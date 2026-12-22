@@ -1,4 +1,4 @@
-# Plan
+# BrightTax plan
 
 The one file everyone works from. Only the orchestrator (Opus) edits it, with Raj's approval. Live task status is in the GitHub issues, not here.
 

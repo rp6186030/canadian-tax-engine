@@ -2,6 +2,7 @@
 
 Newest at the bottom. Add the date, the decision and the reason.
 
+- **2026-12-22 - Named BrightTax.** Raj's choice.
 - **2026-12-22 - Private, all rights reserved.** Raj's choice. No open source licence.
 - **2026-12-22 - Prep and estimate only.** No electronic filing, which needs CRA certification.
 - **2026-12-22 - Engine before UI.** Raj's top priority is that the engine is right.

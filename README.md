@@ -1,4 +1,4 @@
-# canadian-tax-engine
+# BrightTax
 
 A Canadian personal tax (T1) prep and estimate tool. Private and in development.
 
