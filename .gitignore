@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+*.log
+.DS_Store
+.claude/settings.local.json
+
+# Never commit real tax documents
+*.pdf
+*.tax
+*.xlsx
+private/

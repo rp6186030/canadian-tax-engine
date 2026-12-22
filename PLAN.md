@@ -1,0 +1,62 @@
+# Plan
+
+The one file everyone works from. Only the orchestrator (Opus) edits it, with Raj's approval. Live task status is in the GitHub issues, not here.
+
+## Goal
+
+A Canadian personal tax (T1) prep and estimate tool. A person enters their slips and gets a line-by-line draft return, the refund or balance owing, and a checklist of anything missing. They file it themselves with certified software.
+
+It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
+
+## Version 1 scope
+
+- Tax year 2025
+- Saskatchewan resident for the whole year
+- Single, no dependants
+- Employment income from one or more T4 slips
+- RRSP deduction, union dues and registered pension contributions
+- Basic personal amount, CPP, EI and Canada employment amount
+- CPP and EI overpayments
+
+**Not in version 1:** Quebec, other provinces, self-employment, rentals, investments, capital gains, tuition, medical, donations, spouses, dependants, refundable benefits such as the Canada Workers Benefit, and electronic filing. If a person's situation needs one of these, the tool must say so clearly instead of showing a number that looks final.
+
+## Steps
+
+Don't start a step until Raj approves the one before it.
+
+1. **GitHub setup**
+2. **Engine:** built and tested line by line. The biggest and most important step.
+3. **UI:** simple screens on top of the engine, with no tax math in them.
+4. **Raj's test files:** run his test returns and report every difference to the cent. Fix the engine, never the expected answers.
+5. **Later:** more income types, credits, family situations and provinces.
+
+**Current step: 2, Engine.** No UI work until Raj approves the engine (issue #12).
+
+## Roles
+
+| Agent | Tool | Main job |
+| --- | --- | --- |
+| Opus | Claude Code | Orchestrator, architecture, hardest calculations, final review |
+| Sonnet | Claude Code | Engine calculations |
+| Codex | Codex | Engine calculations and independent test returns |
+| Gemini | Antigravity | Rates and rules from CRA pages, then leads the UI |
+
+Any agent may continue a paused task. An agent never reviews its own work.
+
+## Folders
+
+| Folder | Holds |
+| --- | --- |
+| `engine/` | Tax calculations only |
+| `data/` | Rates and amounts, by year and jurisdiction, with sources |
+| `tests/` | Tests and invented test returns |
+| `docs/` | Line map and research notes |
+| `ui/` | Empty until step 3 |
+
+## Official starting points
+
+- Saskatchewan 2025 income tax package: https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan.html
+- Form SK428: https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-c.html
+- Saskatchewan tax information: https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html
+
+Once the 2026 package is out, these addresses will show 2026 forms. Always check the year, and use the CRA's archived 2025 package if needed.
