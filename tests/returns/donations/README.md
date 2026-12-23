@@ -24,9 +24,12 @@ A separate pass from the entries using integer cents and exact rational arithmet
 | 10-high-above-excess | Refund 4505.63 |
 | 11-old-ecological-rate | Refund 4940.63 |
 | 12-low-tax-cut-off | Refund 250.00 |
-| 13-donation-triggers-top-up | Balance 1836.89 |
 | 14-at-income-threshold | Balance 85363.87 |
 | 15-above-income-threshold | Balance 85363.87 |
 | 16-below-income-threshold | Balance 85363.87 |
 | 17-box46-with-null | Balance 6954.09 |
 | 18-zero | Balance 7004.09 |
+
+Naming correction, December 23, 2026: a printed five-digit CRA field code takes precedence over its row number on every form, including S8 and the federal schedules. Schedule SK(S11) has no five-digit field codes, so its row numbers remain unchanged. Listed cases omit unused blank input rows and the unused Schedule 9 capital-property block; calculated zero results remain. No monetary amount was changed. References to row numbers in working text identify the printed form rows.
+
+Case 13 is maintained separately on codex/returns-46-47 because it depends on both items 46 and 47; it is not included on this branch.

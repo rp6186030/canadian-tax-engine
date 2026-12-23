@@ -35,24 +35,6 @@
     },
     {
       "form": "Schedule 9",
-      "line": "2",
-      "amount": "0.00",
-      "working": "Chosen eligible government gifts."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "3",
-      "amount": "0.00",
-      "working": "Chosen eligible registered foreign-university gifts."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "4",
-      "amount": "0.00",
-      "working": "Chosen eligible UN/registered foreign-charity gifts."
-    },
-    {
-      "form": "Schedule 9",
       "line": "5",
       "amount": "500.01",
       "working": "Rows 1-4: 500.01 + 0.00 + 0.00 + 0.00."
@@ -71,30 +53,6 @@
     },
     {
       "form": "Schedule 9",
-      "line": "B",
-      "amount": "0.00",
-      "working": "No depreciable-property gifts."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "C",
-      "amount": "0.00",
-      "working": "No capital-property gift adjustment."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "D",
-      "amount": "0.00",
-      "working": "B + C = 0.00."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "7",
-      "amount": "0.00",
-      "working": "D 0.00 x printed 25%."
-    },
-    {
-      "form": "Schedule 9",
       "line": "8",
       "amount": "190060.50",
       "working": "Rows 6 + 7."
@@ -107,15 +65,9 @@
     },
     {
       "form": "Schedule 9",
-      "line": "10",
+      "line": "34000",
       "amount": "500.01",
       "working": "min(500.01, 190060.50); excess is not claimed this year."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "11",
-      "amount": "0.00",
-      "working": "Chosen eligible ecological/cultural gifts, including old ecological subset."
     },
     {
       "form": "Schedule 9",
@@ -134,12 +86,6 @@
       "line": "14",
       "amount": "300.01",
       "working": "500.01 - 200.00."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "15",
-      "amount": "0.00",
-      "working": "Subset of row 11: ecological gifts after February 10, 2014 and before 2016."
     },
     {
       "form": "Schedule 9",
@@ -215,7 +161,7 @@
     },
     {
       "form": "S8",
-      "line": "1",
+      "line": "50339",
       "amount": "81200.00",
       "working": "Single slip box 26 is printed 81200.00; cap per slip 81200.00.",
       "part": "Part 3"
@@ -267,12 +213,6 @@
       "line": "34",
       "amount": "254488.00",
       "working": "Only income: T4 box 14 254488.00; no other income or benefits."
-    },
-    {
-      "form": "T1",
-      "line": "21200",
-      "amount": "0.00",
-      "working": "Total eligible union/professional dues from T4 box 44: 0.00."
     },
     {
       "form": "T1",

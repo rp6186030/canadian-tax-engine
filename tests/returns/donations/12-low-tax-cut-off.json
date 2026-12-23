@@ -34,24 +34,6 @@
     },
     {
       "form": "Schedule 9",
-      "line": "2",
-      "amount": "0.00",
-      "working": "Chosen eligible government gifts."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "3",
-      "amount": "0.00",
-      "working": "Chosen eligible registered foreign-university gifts."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "4",
-      "amount": "0.00",
-      "working": "Chosen eligible UN/registered foreign-charity gifts."
-    },
-    {
-      "form": "Schedule 9",
       "line": "5",
       "amount": "8000.00",
       "working": "Rows 1-4: 8000.00 + 0.00 + 0.00 + 0.00."
@@ -70,30 +52,6 @@
     },
     {
       "form": "Schedule 9",
-      "line": "B",
-      "amount": "0.00",
-      "working": "No depreciable-property gifts."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "C",
-      "amount": "0.00",
-      "working": "No capital-property gift adjustment."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "D",
-      "amount": "0.00",
-      "working": "B + C = 0.00."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "7",
-      "amount": "0.00",
-      "working": "D 0.00 x printed 25%."
-    },
-    {
-      "form": "Schedule 9",
       "line": "8",
       "amount": "6709.03",
       "working": "Rows 6 + 7."
@@ -106,15 +64,9 @@
     },
     {
       "form": "Schedule 9",
-      "line": "10",
+      "line": "34000",
       "amount": "6709.03",
       "working": "min(8000.00, 6709.03); excess is not claimed this year."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "11",
-      "amount": "0.00",
-      "working": "Chosen eligible ecological/cultural gifts, including old ecological subset."
     },
     {
       "form": "Schedule 9",
@@ -133,12 +85,6 @@
       "line": "14",
       "amount": "6509.03",
       "working": "6709.03 - 200.00."
-    },
-    {
-      "form": "Schedule 9",
-      "line": "15",
-      "amount": "0.00",
-      "working": "Subset of row 11: ecological gifts after February 10, 2014 and before 2016."
     },
     {
       "form": "Schedule 9",
