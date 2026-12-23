@@ -43,15 +43,15 @@ describe('the engine matches the hand-worked returns', () => {
     if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
 
     const byEngine = Object.fromEntries(answer.result.lines.map(({ ref, value }) =>
-      [lineKey(ref), value.kind === 'money' ? value.amount : value.count]));
+      [lineKey(ref), value.kind === 'money' ? `${value.amount} cents` : `count ${value.count}`]));
     const byHand = Object.fromEntries(hand.lines.flatMap(line => {
       const key = lineKey(line.part === undefined ? { form: line.form, line: line.line } : { form: line.form, part: line.part, line: line.line });
       // The one ratio (5000-D1 line 30000 worksheet, row 7) is not an amount. Row 9 uses it.
       if (line.ratio !== undefined) return [];
-      return [[key, line.amount === undefined ? line.count! : toCents(line.amount)] as const];
+      return [[key, line.amount === undefined ? `count ${line.count}` : `${toCents(line.amount)} cents`] as const];
     }));
 
-    // Every line both have must match exactly.
+    // Every line both have must match exactly, and a count of months must not turn into money.
     const shared = Object.keys(byHand).filter(key => key in byEngine);
     expect(Object.fromEntries(shared.map(key => [key, byEngine[key]]))).toEqual(Object.fromEntries(shared.map(key => [key, byHand[key]])));
     // A line only one of them wrote down must be zero, such as a claim nobody made.
@@ -60,7 +60,7 @@ describe('the engine matches the hand-worked returns', () => {
       ...Object.keys(byEngine).filter(key => !(key in byHand)).map(key => [key, byEngine[key]]),
     ];
     if (process.env['SHOW_LINES']) console.log(name, shared.length, JSON.stringify(onlyOne));
-    expect(onlyOne.filter(([, value]) => value !== 0)).toEqual([]);
+    expect(onlyOne.filter(([, value]) => value !== '0 cents')).toEqual([]);
     expect(shared.length).toBeGreaterThan(130);
   });
 });

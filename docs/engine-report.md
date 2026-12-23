@@ -95,4 +95,4 @@ Commercial tax software may round some steps differently, so a difference of a c
 1. Approve the engine, or say what must change first.
 2. Keep giving no number to someone who turned 18 in December 2025 with CPP deducted? Opus recommends yes.
 
-No screens are built until the engine is approved.
+The screen design is already under way (#32). Building the app and connecting it to the engine wait for this approval.
