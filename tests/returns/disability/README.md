@@ -105,3 +105,10 @@ production code. No expected amount was changed to match the engine.
 `npm run typecheck` passed. `npx vitest run tests/returns/format.test.ts` passed
 all 20 tests. Full engine comparison awaits the separate issue #57 implementation
 and independent review.
+
+Format-only follow-up: the four listed returns omit blank T1 25700, T1 41600
+and row 2 of the line 34990 worksheet. This removes 12 placeholder zeros,
+leaving 563 monetary entries. Every retained amount and calculated zero is
+unchanged; the complete return and AMT refusal are unchanged. Included rows on
+the new worksheets/T691 have no additional printed five-digit field codes to
+substitute for their row numbers.
