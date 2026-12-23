@@ -1,0 +1,28 @@
+# Combined 2025 Saskatchewan returns
+
+Invented returns prepared from the saved official 2025 CRA forms, checked December 23, 2026. Each uses `compare: listed`, records a working for every listed line, and reaches T1 row 167 and its refund or balance field. Blank, inapplicable entries are omitted; calculated zero results remain. These are scoped calculation fixtures, not filing advice: unclaimed benefits and other unsupported items are excluded.
+
+The first pass used a standalone Decimal worksheet, with every rate and line dependency transcribed from the forms. A second, separate script rebuilt the listed amounts from the JSON inputs with integer cents and exact `Fraction` arithmetic, without importing the first calculator or any project calculation module. Products and divisions round half up at the form line; bracket constants are copied as printed. No engine calculation code or output was read, and the engine was not run on these returns. The only project checks are typecheck and the format test. This is preparer checking, not independent reviewer approval.
+
+## Sources
+
+The PDF pages were inspected visually, with the saved page text used to locate instructions. Links refer specifically to the 2025 PDFs, not live 2026 replacements.
+
+- [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), pages 3–8.
+- [Federal worksheets](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), dividend and interest worksheets, home accessibility, basic personal amount, top-up and political contributions.
+- [Schedule 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf), page-one completion conditions and deduction limit. All contributions in these cases are deducted, with no other completion trigger, so Schedule 7 is omitted.
+- [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), Parts 2 and 3; [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf).
+- [Schedule 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf), both pages.
+- [Schedule 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf), both pages; [Schedule SK(S11)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s11/5008-s11-25e.pdf).
+- [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), all pages; [Saskatchewan worksheets](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf).
+- [Schedule SK(S12)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf); [SK479](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf).
+- [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), Parts 1–3 and 5.
+
+Eligibility flags confirm the conditions in the input contracts. Adults are Saskatchewan residents throughout 2025. Home-buyer conditions are satisfied separately for each government. Accessibility expenses qualify for the claimant with approved disability; any accessibility and renovation claims are for distinct eligible expenses. Adoption expenses are eligible net expenses of a period ending in 2025. Volunteer claims meet the hours and no-exempt-pay conditions. Tuition institutions meet the fee threshold, CTC claims are within the assessment limit, and nobody moved into Saskatchewan from another province at the end of 2024. Student descriptions use two part-time and six full-time months, retained in inputs; enrolment-only fields are not monetary rows in these listed returns. There are no transfers, spouse claims or gifts of capital property.
+
+## Coverage and outcomes
+
+| Return | Interaction | T1 row 167 |
+| --- | --- | --- |
+| 01 | Home, accessibility, adoption, disability, volunteer and donation credits cross the top-up threshold; RRSP, dues, educator, renovation, fertility and instalments | Refund $22,096.54 |
+| 02 | Federal tuition limited after disability and home amounts; Saskatchewan tuition untouched; loan interest, donations and dividend credit later in the order; CTC refundable | Refund $5,500.00 |
