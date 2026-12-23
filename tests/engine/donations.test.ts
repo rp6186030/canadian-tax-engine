@@ -262,6 +262,7 @@ describe('minimum tax still refuses a return', () => {
     for (const [line, value] of Object.entries({
       '23400': '300000.00', '23500': '0.00', '22215': '0.00', '33800': '2000.00',
       '34990': '100.00', '35000': '2393.00', '40400': '26034.19',
+      '10100': '0.00', '30800': '0.00', '31200': '0.00', '31260': '0.00',
     })) t.money(line, 'Invented form input', parseDollars(value), 'Invented form input', [{ input: line }]);
     // Schedule 9: 29 + 800 x 33% =293. T691: (300,000-177,882) x20.5%=25,034.19;
     // row98=1,000; row99=293 x80%=234.40; row103=23,799.79.

@@ -254,7 +254,7 @@ export const t4Slips: Section<readonly T4Slip[]> = {
   none: [],
   read: (reader, raw, path) => {
     const slips: T4Slip[] = [];
-    if (!Array.isArray(raw) || raw.length === 0) return reader.fail(path, 'Enter at least one T4 slip.');
+    if (!Array.isArray(raw)) return reader.fail(path, 'Enter a list of T4 slips. Use an empty list if you have none.');
     for (let index = 0; index < raw.length; index++) {
       // A hole must not be filled from the array's prototype.
       const slip = readSlip(reader, Object.hasOwn(raw, index) ? raw[index] : undefined, at(path, index));

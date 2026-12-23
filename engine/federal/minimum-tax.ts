@@ -68,7 +68,7 @@ export type MinimumTaxCheck = {
 };
 
 // Run after the federal tax lines are written.
-export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxCheck {
+export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -78,13 +78,18 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxChe
   }
   const amount = (line: UsedLine): Cents => (written(line) === undefined ? ZERO : draft.get('T1', line).amount);
   const must = (line: UsedLine): Cents => draft.get('T1', line).amount;
+  // Issue 67: blank employment lines are valid only with an empty T4 list. Missing rows
+  // on a return with a T4 remain calculation errors, including rows reaching T691 via 33800.
+  if (hasEmployment) {
+    for (const line of ['10100', '22215', '30800', '31200', '31260']) draft.get('T1', line);
+  }
 
   // --- Part 1 ---
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   const row51 = amount('21200');
   const row52 = amount('21400');
   const row53 = add(row51, row52);
-  const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), must('22215'), amount('22300'),
+  const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), hasEmployment ? must('22215') : amount('22215'), amount('22300'),
     amount('23100'), amount('24400'), amount('25500'));
   const row68 = amount('22100');
   const row77 = amount('22900'); // rows 70 to 75 are zero

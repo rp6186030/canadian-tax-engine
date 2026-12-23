@@ -12,7 +12,7 @@ export const INCOME_QUESTIONS = {
   employmentIncomeNotOnT4: {
     code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 line 10400',
     lines: ['T1 10130', 'T1 10400'],
-    ask: 'Did you have employment income, such as tips, that is not on a T4?',
+    ask: 'Were you paid for work in 2025 that is not on a T4 you have entered here? Include tips and cash payments, and work for which your T4 has not arrived. Answer yes if you are unsure.',
     message: 'Employment income that is not on a T4 is not covered yet.',
   },
   oldAgeSecurity: {

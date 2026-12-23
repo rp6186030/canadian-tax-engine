@@ -73,7 +73,7 @@ item must update this list** and build the T691 rows for its lines:
 5. **Zero assumptions:** the item's issue lists what the engine treated as zero because the item was missing. Build each one or block it.
 6. **Tests:** hand-worked returns come from a different agent. Until they are added to the branch, one test in `coverage.test.ts` fails and names the lines that still need a return. See `tests/returns/README.md`. A third agent checks the code against the form.
 
-A supported person is single, has no dependants, lived in Saskatchewan all year and has at least one T4. Spouses, dependants and returns without a T4 are separate items.
+A supported person is single, has no dependants, lived in Saskatchewan all year and may have an empty T4 list. Employment income without a T4 is still refused. Spouses and dependants are separate items.
 
 ## Money, rates and rounding
 

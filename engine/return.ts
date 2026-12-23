@@ -8,6 +8,7 @@ import { createDraft, type Draft } from './draft';
 import { EntryError } from './entry-error';
 import { calculateCpp } from './federal/cpp';
 import { calculateEi } from './federal/ei';
+import { employmentTotal, hasEmployment } from './federal/employment';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { calculateFederalTax } from './federal/tax';
@@ -43,6 +44,7 @@ export type TaxReturn =
     };
 
 type Step6Inputs = {
+  readonly hasEmployment: boolean;
   readonly netFederalTax: LineAmount; // line 42000
   readonly socialBenefitsRepayment: LineAmount; // line 23500
   readonly saskatchewanTax: LineAmount; // SK428 line 82
@@ -74,7 +76,7 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
   credits.push(...draft.askEach('T1', [
     '45200', '45300', '45350', '45355', '45400', '45600', '45700', '46900', '47555', '47556', '47600', '47900',
   ]));
-  const l48200 = addLines(t1, '48200', 'Total credits', credits);
+  const l48200 = employmentTotal(from.hasEmployment, t1, '48200', 'Total credits', credits);
 
   const row167 = t1.money('167', 'Refund or balance owing', subtract(row149.amount, l48200.amount),
     `${show(row149.amount)} minus ${show(l48200.amount)}`, [row149, l48200]);
@@ -112,13 +114,14 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   draft.lines.push(...cpp.lines, ...ei.lines);
   const income = calculateIncome(input, cpp.enhancedDeduction, rateFiles.federal, draft);
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
-  const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit };
+  const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
-  if (checkMinimumTax(draft, rateFiles.federal).owed) {
+  if (checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment).owed) {
     return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
   }
   const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions }, rateFiles.saskatchewan, draft);
   const outcome = calculateStep6({
+    hasEmployment: contributions.hasEmployment,
     netFederalTax: federal.netFederalTax,
     socialBenefitsRepayment: income.socialBenefitsRepayment,
     saskatchewanTax: saskatchewan.saskatchewanTax,

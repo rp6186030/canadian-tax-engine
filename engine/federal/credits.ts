@@ -7,18 +7,20 @@ import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { addLines, federalRates, worksheet, show, type LineAmount } from './worksheet';
+import { employmentLine, employmentTotal as employmentTotalRow } from './employment';
 
 export type CreditInputs = {
-  taxYear: number; employmentIncome: LineAmount; netIncome: LineAmount;
+  taxYear: number; employmentIncome: LineAmount | null; netIncome: LineAmount;
+  hasEmployment?: boolean; // defaults to requiring employment lines for standalone callers
   otherEmploymentIncome?: LineAmount | null; // line 10400, when it is not blank
-  baseCpp: LineAmount; eiPremiums: LineAmount;
+  baseCpp: LineAmount | null; eiPremiums: LineAmount | null;
 };
 
 export type FederalCreditsResult = {
   readonly lines: readonly ResultLine[];
   readonly totalCredits: LineAmount;
   readonly basicPersonalAmount: LineAmount;
-  readonly employmentAmount: LineAmount;
+  readonly employmentAmount: LineAmount | null;
   readonly topUp: LineAmount;
 };
 
@@ -26,6 +28,7 @@ export function calculateFederalCredits(
   from: CreditInputs, rateFile: RateFile, draft: Draft = createDraft(from.taxYear),
 ): FederalCreditsResult {
   const rates = federalRates(rateFile, from.taxYear);
+  const employed = from.hasEmployment ?? true;
   const t = worksheet(from.taxYear, 'T1', undefined, draft.lines);
   const w = worksheet(from.taxYear, '5000-D1', 'Line 30000 worksheet', t.lines);
   const maximum = rates.amount('federalBasicPersonalAmountMax');
@@ -59,16 +62,17 @@ export function calculateFederalCredits(
   const ask = (...lines: string[]): readonly LineAmount[] => draft.askEach('T1', lines);
   const l84 = addLines(t, '84', 'Add lines 77 to 83.', [basicPersonalAmount, ...ask('30100', '30300', '30400', '30425', '30450', '30500')]);
   const l85 = carry('85', 'Enter the amount from line 84 of the previous page.', l84);
-  const cpp = carry('30800', 'Base CPP or QPP contributions through employment income', from.baseCpp);
+  const cpp = employmentLine(employed, from.baseCpp, '30800', source => carry('30800', 'Base CPP or QPP contributions through employment income', source));
   const afterCpp = ask('31000');
-  const ei = carry('31200', 'Employment insurance premiums through employment', from.eiPremiums);
+  const ei = employmentLine(employed, from.eiPremiums, '31200', source => carry('31200', 'Employment insurance premiums through employment', source));
   const afterEi = ask('31217', '31220', '31240');
   const cap = rates.amount('canadaEmploymentAmountMax');
   const employment = [from.employmentIncome, from.otherEmploymentIncome ?? null].filter(line => line !== null); // lines 1 and 2
   const employmentTotal = add(...employment.map(line => line.amount));
-  const employmentAmount = t.money('31260', 'Canada employment amount', minCents(employmentTotal, cap.amount),
-    `Lesser of ${employment.map(line => show(line.amount)).join(' + ')} and ${show(cap.amount)}`, [...employment, cap]);
-  const l96 = addLines(t, '96', 'Add lines 86 to 95.', [cpp, ...afterCpp, ei, ...afterEi, employmentAmount, ...ask('31270', '31285', '31300')]);
+  const employmentAmount = employmentLine(employed, from.employmentIncome, '10100', () =>
+    t.money('31260', 'Canada employment amount', minCents(employmentTotal, cap.amount),
+      `Lesser of ${employment.map(line => show(line.amount)).join(' + ')} and ${show(cap.amount)}`, [...employment, cap]));
+  const l96 = employmentTotalRow(employed, t, '96', 'Add lines 86 to 95.', [cpp, ...afterCpp, ei, ...afterEi, employmentAmount, ...ask('31270', '31285', '31300')]);
   const l98 = addLines(t, '98', 'Add lines 85, 96, and 97.', [l85, l96, ...ask('31400')]);
   const l101 = addLines(t, '101', 'Add lines 98 to 100.', [l98, ...ask('31600', '31800')]);
   const l106 = addLines(t, '106', 'Add lines 101 to 105.', [l101, ...ask('31900', '32300', '32400', '32600')]);
