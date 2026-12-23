@@ -1,0 +1,65 @@
+// A representation check, not a tax limit. Keep every intermediate as bigint until the existing
+// calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { federalRates } from '../federal/worksheet';
+import { ZERO } from '../money';
+import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
+import type { RateFile } from '../rate-file';
+import { INTEREST_BOXES } from './sections/t5';
+import type { Problem, SupportedTaxInput } from './types';
+
+type Entry = { readonly field: string; readonly amount: bigint };
+const LIMIT = BigInt(Number.MAX_SAFE_INTEGER);
+const tooLarge = (field: string): Problem => ({ field,
+  message: 'These amounts make a total too large to calculate safely. Check the entries.',
+});
+
+function sumProblem(entries: readonly Entry[]): Problem | undefined {
+  let total = 0n;
+  for (const { field, amount } of entries) {
+    total += amount;
+    if (total > LIMIT) return tooLarge(field);
+  }
+  return undefined;
+}
+
+// Same exact half-cent rule as the calculation, without narrowing the result to safe cents.
+function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
+  if (rate.grossUp === true) applyGrossUp(ZERO, rate);
+  else applyRate(ZERO, rate);
+  const value = amount * rate.numerator;
+  return value / rate.denominator + (2n * (value % rate.denominator) >= rate.denominator ? 1n : 0n);
+}
+
+export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+  const income: Entry[] = input.t5Slips.flatMap((slip, index) => ['box11', 'box25'].map(box => ({
+    field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box as 'box11' | 'box25'] ?? ZERO),
+  })));
+  const credits: Entry[] = input.t5Slips.flatMap((slip, index) => ['box12', 'box26'].map(box => ({
+    field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box as 'box12' | 'box26'] ?? ZERO),
+  })));
+  if (input.dividendsWithoutSlip !== null) {
+    const rates = federalRates(file, input.taxYear);
+    for (const [key, grossId, creditId] of [
+      ['eligible', 'dividendEligibleGrossUp', 'dividendEligibleCreditRate'],
+      ['other', 'dividendOtherGrossUp', 'dividendOtherCreditRate'],
+    ] as const) {
+      const field = `dividendsWithoutSlip.${key}`;
+      const amount = product(BigInt(input.dividendsWithoutSlip[key]), rates.grossUpRate(grossId).grossUpRate);
+      if (amount > LIMIT) return tooLarge(field);
+      income.push({ field, amount });
+      credits.push({ field, amount: product(amount, rates.rate(creditId).rate) });
+    }
+  }
+  const ownProblem = sumProblem(income) ?? sumProblem(credits);
+  if (ownProblem !== undefined) return ownProblem;
+  if (!income.some(entry => entry.amount > 0n)) return undefined;
+
+  // All other currently supported sources of total income. Check them together with dividends
+  // before Schedule 8 or any form narrows its totals; keep the dividend field for a new overflow.
+  const otherIncome: Entry[] = [
+    ...input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) })),
+    ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
+    ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
+  ];
+  return sumProblem([...otherIncome, ...income]);
+}

@@ -183,3 +183,48 @@ describe('complete student return enrolment format', () => {
     else expect(tick).toBeUndefined();
   });
 });
+
+// Combined returns deliberately list only relevant form rows. These checks are
+// structural and do not import or run any engine calculation.
+describe('combined return format', () => {
+  const combinedDirectory = resolve(directory, 'combined');
+  const combinedFiles = readdirSync(combinedDirectory)
+    .filter((name) => name.endsWith('.json')).sort();
+  for (const name of combinedFiles) {
+    it(`combined/${name}`, () => {
+      const data = JSON.parse(readFileSync(resolve(combinedDirectory, name), 'utf8'));
+      expect(name).toMatch(/^\d{2}-[a-z][a-z0-9]*(?:-[a-z0-9]+)*\.json$/);
+      expect(Object.keys(data).sort()).toEqual(['compare', 'description', 'input', 'lines']);
+      expect(data.compare).toBe('listed');
+      expect(data.description.trim().length).toBeGreaterThan(10);
+      const identities = new Set<string>();
+      for (const row of data.lines as Line[]) {
+        expect(['S8', 'T2204', '5000-D1', '5008-D', 'T1', 'SK428',
+          'Schedule 9', 'Schedule 11', 'Schedule SK(S11)',
+          'Schedule SK(S12)', 'SK479', 'T691']).toContain(row.form);
+        const identity = `${row.form}/${row.part ?? ''}/${row.line}`;
+        expect(identities.has(identity), `duplicate ${identity}`).toBe(false);
+        identities.add(identity);
+        expect(row.line).toMatch(/^(?:\d+|[A-H])$/);
+        expect(row.working.trim().length).toBeGreaterThan(5);
+        const valueKeys = ['amount', 'count', 'ratio'].filter((key) => key in row);
+        expect(valueKeys).toHaveLength(1);
+        expect(Object.keys(row).sort()).toEqual([
+          'form', 'line', 'working', ...valueKeys, ...(row.part ? ['part'] : []),
+        ].sort());
+        if (row.ratio !== undefined) {
+          expect(identity).toBe('5000-D1/Line 30000 worksheet/7');
+          expect(row.ratio).toMatch(/^(?:0|[1-9]\d*)\.\d{2}\/75532\.00$/);
+        } else {
+          expect(valueKeys).toEqual(['amount']);
+          expect(row.amount).toMatch(signedMoney);
+          expect(row.amount).not.toBe('-0.00');
+        }
+      }
+      const balance = data.lines.find((row: Line) => row.form === 'T1' && row.line === '167');
+      expect(balance).toBeDefined();
+      const outcome = balance.amount.startsWith('-') ? '48400' : '48500';
+      if (balance.amount !== '0.00') expect(identities.has(`T1//${outcome}`)).toBe(true);
+    });
+  }
+});
