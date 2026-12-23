@@ -1,5 +1,6 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
 import type { Feed, Section } from '../section';
+import { multigenerationalRenovations } from './multigenerationalRenovations';
 import { adoptions } from './adoptions';
 import { disabilityAmount } from './disabilityAmount';
 import { educatorSupplies } from './educatorSupplies';
@@ -19,7 +20,7 @@ export const SECTIONS = {
   t4Slips, rrsp, t5Slips, otherInterest, politicalContributions, volunteer, educatorSupplies, taxInstalments,
   homeBuyers, homeAccessibility, adoptions,
   skHomeRenovation, skFertility,
-  disabilityAmount,
+  disabilityAmount, multigenerationalRenovations,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };

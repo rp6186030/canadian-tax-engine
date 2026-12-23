@@ -56,7 +56,6 @@ const QUESTION_NAMES = [
   'northernResidents',
   'otherDeductions',
   // Federal credits, taxes and payments
-  'multigenerationalHome',
   'disabilityAmount',
   'studentLoanInterest',
   'tuitionAmounts',
