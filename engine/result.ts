@@ -2,6 +2,7 @@ import { cents, formatDollars, type Cents } from './money';
 import type { Jurisdiction } from './rate-file';
 
 export type FormId = 'T1' | 'S7' | 'S8' | 'T2204' | '5000-D1' | 'SK428';
+// part is the complete printed name, such as Part 3 or Line 30000 worksheet.
 export type LineRef = { readonly form: FormId; readonly part?: string; readonly line: string };
 export type Basis =
   | { readonly kind: 'line'; readonly ref: LineRef }
@@ -17,22 +18,43 @@ export type ResultLine = {
   readonly working: string;
   readonly basis: readonly Basis[];
 };
-export type Result = { readonly lines: readonly ResultLine[] };
+declare const resultBrand: unique symbol;
+export type Result = { readonly [resultBrand]: true; readonly lines: readonly ResultLine[] };
 
 export function lineKey(ref: LineRef): string {
   // Tuple encoding escapes separators and distinguishes absent parts from empty ones.
   return JSON.stringify([ref.form, ref.part ?? null, ref.line]);
 }
 
+function visible(text: string): string {
+  return text.trim() === "" ? JSON.stringify(text) : text;
+}
+
 function lineName(ref: LineRef): string {
-  return `${ref.form}${ref.part === undefined ? '' : ` Part ${ref.part}`} line ${JSON.stringify(ref.line)}`;
+  return `${ref.form}${ref.part === undefined ? "" : `, ${visible(ref.part)}`}, line ${visible(ref.line)}`;
+}
+
+function invalid(value: never, field: string, owner: LineRef): never {
+  throw new Error(`${lineName(owner)}: ${field} is invalid (${JSON.stringify(value)})`);
+}
+
+function dense(values: readonly unknown[], field: string): void {
+  for (let index = 0; index < values.length; index++) {
+    if (!Object.hasOwn(values, index)) throw new Error(`${field}[${index}]: missing entry (sparse array)`);
+  }
 }
 
 function requireText(text: string, field: string, owner: LineRef): void {
-  if (text.trim().length === 0) throw new Error(`${lineName(owner)}: ${field} must not be empty`);
+  if (text.replace(/[\s\p{Cf}]/gu, "").length === 0) throw new Error(`${lineName(owner)}: ${field} must not be empty`);
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029|]/u.test(text)) throw new Error(`${lineName(owner)}: ${field} contains a control character or separator`);
+  if (text !== text.trim()) throw new Error(`${lineName(owner)}: ${field} has surrounding whitespace`);
 }
 
 function copyRef(ref: LineRef, field: string, owner: LineRef): LineRef {
+  switch (ref.form) {
+    case "T1": case "S7": case "S8": case "T2204": case "5000-D1": case "SK428": break;
+    default: invalid(ref.form, `${field}.form`, owner);
+  }
   requireText(ref.line, `${field}.line`, owner);
   if (ref.part !== undefined) requireText(ref.part, `${field}.part`, owner);
   return Object.freeze(ref.part === undefined
@@ -41,6 +63,7 @@ function copyRef(ref: LineRef, field: string, owner: LineRef): LineRef {
 }
 
 export function createResult(lines: readonly ResultLine[]): Result {
+  dense(lines, "lines");
   const seen = new Set<string>();
   const copies = lines.map(line => {
     const ref = copyRef(line.ref, 'ref', line.ref);
@@ -48,13 +71,24 @@ export function createResult(lines: readonly ResultLine[]): Result {
     if (seen.has(key)) throw new Error(`${lineName(ref)}: duplicate line key`);
     requireText(line.label, 'label', ref);
     requireText(line.working, 'working', ref);
-    const value = line.value;
+    const raw = line.value;
+    let value: LineValue;
+    switch (raw.kind) {
+      case "money": value = { kind: "money", amount: raw.amount }; break;
+      case "count": value = { kind: "count", count: raw.count }; break;
+      default: return invalid(raw, "value.kind", ref);
+    }
     if (value.kind === 'money' && !Number.isSafeInteger(value.amount)) {
       throw new Error(`${lineName(ref)}: value.amount must be a safe integer`);
     }
     if (value.kind === 'count' && (!Number.isSafeInteger(value.count) || value.count < 0)) {
       throw new Error(`${lineName(ref)}: value.count must be a non-negative safe integer`);
     }
+    switch (value.kind) {
+      case "money": case "count": break;
+      default: invalid(value, "value.kind", ref);
+    }
+    dense(line.basis, `${lineName(ref)}: basis`);
     if (line.basis.length === 0) throw new Error(`${lineName(ref)}: basis must not be empty`);
     const basis = line.basis.map((entry, index): Basis => {
       const field = `basis[${index}]`;
@@ -67,11 +101,19 @@ export function createResult(lines: readonly ResultLine[]): Result {
           return Object.freeze({ kind: 'line', ref: basisRef });
         }
         case 'rate':
+          if (!Number.isInteger(entry.year) || entry.year < 1000 || entry.year > 9999) {
+            throw new Error(`${lineName(ref)}: ${field}.year must be a 4-digit integer`);
+          }
+          switch (entry.jurisdiction) {
+            case "federal": case "saskatchewan": break;
+            default: invalid(entry.jurisdiction, `${field}.jurisdiction`, ref);
+          }
           requireText(entry.id, `${field}.id`, ref);
           return Object.freeze({ kind: 'rate', year: entry.year, jurisdiction: entry.jurisdiction, id: entry.id });
         case 'input':
           requireText(entry.name, `${field}.name`, ref);
           return Object.freeze({ kind: 'input', name: entry.name });
+        default: return invalid(entry, `${field}.kind`, ref);
       }
     });
     seen.add(key);
@@ -85,7 +127,7 @@ export function createResult(lines: readonly ResultLine[]): Result {
       basis: Object.freeze(basis),
     });
   });
-  return Object.freeze({ lines: Object.freeze(copies) });
+  return Object.freeze({ lines: Object.freeze(copies) }) as Result;
 }
 
 export function getLine(result: Result, ref: LineRef): ResultLine {

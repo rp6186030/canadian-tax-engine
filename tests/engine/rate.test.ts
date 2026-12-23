@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { cents, parseDollars } from '../../engine/money';
+import { type Cents, cents, parseDollars } from '../../engine/money';
 import { applyRate, parseRate } from '../../engine/rate';
 
 describe('printed percentages', () => {
@@ -52,4 +52,15 @@ describe('applyRate', () => {
     expect(() => applyRate(cents(1), { text: 'bad', numerator: 101n, denominator: 100n }))
       .toThrow('applyRate.rate.numerator');
   });
+});
+
+test.each([NaN, 0.5, Number.MAX_SAFE_INTEGER + 1])("validates applyRate input %s", n => {
+  expect(() => applyRate(n as Cents, parseRate("0%"))).toThrow();
+});
+test("preserves exact percentage products", () => {
+  // 100 * 145/1000 = 14.5, half away from zero.
+  expect(applyRate(cents(100), parseRate("14.5%"))).toBe(15);
+  // 9007199254740962 * 145/1000 = 1306043891937439.49.
+  expect(applyRate(cents(9007199254740962), parseRate("14.5%"))).toBe(1306043891937439);
+  expect(Object.isFrozen(parseRate("14.5%"))).toBe(true);
 });

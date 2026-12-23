@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import {
-  add, cents, floorAtZero, formatDollars, maxCents, minCents,
+  type Cents, add, cents, floorAtZero, formatDollars, maxCents, minCents,
   multiplyDivide, parseDollars, subtract, ZERO,
 } from '../../engine/money';
 
@@ -98,4 +98,26 @@ describe('multiplyDivide', () => {
     expect(() => multiplyDivide(cents(limit), cents(2), cents(1))).toThrow('cents.value');
     expect(() => multiplyDivide(cents(-limit), cents(2), cents(1))).toThrow('cents.value');
   });
+});
+
+ test.each([NaN, 0.5, Number.MAX_SAFE_INTEGER + 1])("validates all arithmetic inputs %s", n => {
+  const bad = n as Cents;
+  const good = cents(1);
+  for (const run of [() => add(bad), () => subtract(bad, good), () => subtract(good, bad),
+    () => minCents(bad), () => minCents(good, bad), () => maxCents(bad), () => maxCents(good, bad),
+    () => floorAtZero(bad), () => multiplyDivide(bad, good, good),
+    () => multiplyDivide(good, bad, good), () => multiplyDivide(good, good, bad)]) expect(run).toThrow();
+});
+
+test("keeps exact products until the final rounding", () => {
+  // 2211800 * 159100 / 7553200 = 46589.49849... cents; rounding the ratio first gives 46139.
+  expect(multiplyDivide(cents(2211800), cents(159100), cents(7553200))).toBe(46589);
+  // 944150 / 7553200 = 1/8; 159100/8 = 19887.5 cents.
+  expect(multiplyDivide(cents(944150), cents(159100), cents(7553200))).toBe(19888);
+  // (2^27-1)(2^27+1)/2 = 2^53 - 0.5; rounding exceeds the safe range.
+  expect(() => multiplyDivide(cents(134217727), cents(134217729), cents(2))).toThrow();
+  // 100 * 145 / 1000 = 14.5 cents.
+  expect(multiplyDivide(cents(100), cents(145), cents(1000))).toBe(15);
+  // 9007199254740962 * 145 / 1000 = 1306043891937439.49 cents.
+  expect(multiplyDivide(cents(9007199254740962), cents(145), cents(1000))).toBe(1306043891937439);
 });
