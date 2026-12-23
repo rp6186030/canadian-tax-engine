@@ -54,6 +54,66 @@ function schedule(pay: string, net = pay, changes: Loose = {}, other = '0.00', r
   return createResult(draft.lines).lines;
 }
 
+describe('CWB with no T4', () => {
+  const claims = [
+    ['basic', { claimBasic: true, claimDisabilitySupplement: false }],
+    ['supplement', { claimBasic: false, claimDisabilitySupplement: true }],
+    ['both', { claimBasic: true, claimDisabilitySupplement: true }],
+    ['advances only', { claimBasic: false, claimDisabilitySupplement: false }],
+  ] as const;
+  describe.each(['0.00', '30000.00'])('interest income %s', noSlip => {
+    test.each(claims)('%s gives no benefit or advance repayment without working income', (_name, parts) => {
+      const changes = { t4Slips: [], otherInterest: { creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip } };
+      for (const advancedBasic of ['0.00', '500.00']) {
+        const advancedDisability = advancedBasic === '0.00' ? '0.00' : '200.00';
+        const answer = estimate(cwb({ ...parts, advancedBasic, advancedDisability }), {}, changes);
+        const rows = answer.result.lines;
+        const claiming = parts.claimBasic || parts.claimDisabilitySupplement;
+        expect(find(rows, 'T1', '10100')).toBeUndefined();
+        expect(find(rows, 'Schedule 6', '1')).toBeUndefined();
+        if (claiming) {
+          // Schedule 6 p2: no employment or other working income, so rows 5 and 6 are zero.
+          // Neither exceeds the working-income base; skip Steps 2 and 3 (p2/p3 instructions).
+          expect(find(rows, 'Schedule 6', '5')).toEqual({
+            ref: { form: 'Schedule 6', line: '5' }, label: 'Working income',
+            value: { kind: 'money', amount: 0 },
+            working: 'Nothing was entered for the lines in this total, so zero',
+            basis: [{ kind: 'input', name: 't4Slips' }],
+          });
+          expect(find(rows, 'Schedule 6', '6')).toEqual({
+            ref: { form: 'Schedule 6', line: '6' }, label: 'Family working income',
+            value: { kind: 'money', amount: 0 },
+            working: 'Line 5. Any other line in this total is blank',
+            basis: [{ kind: 'line', ref: { form: 'Schedule 6', line: '5' } }],
+          });
+          expect(money(rows, 'T1', '45300')).toBe('$0.00');
+        } else {
+          // Advances alone start at Step 4: rows 1-42 are not completed.
+          for (const line of ['5', '6', '15']) expect(find(rows, 'Schedule 6', line)).toBeUndefined();
+          expect(find(rows, 'T1', '45300')).toBeUndefined();
+        }
+        for (const line of ['16', '28', '29', '42']) expect(find(rows, 'Schedule 6', line)).toBeUndefined();
+        if (advancedBasic !== '0.00') {
+          // Step 4: row 43 = 0, row 48 = 500 + 200 = 700, row 49 = min(0, 700) = 0.
+          expect(money(rows, 'Schedule 6', '43')).toBe('$0.00');
+          expect(money(rows, 'Schedule 6', '48')).toBe('$700.00');
+          expect(money(rows, 'T1', '41500')).toBe('$0.00');
+        }
+        // No CWB or advance repayment changes the ordinary zero/interest-only tax outcome.
+        expect(answer.outcome).toEqual(estimate(null, {}, changes).outcome);
+      }
+    });
+  });
+  test('a T4 still requires line 10100 even when other employment income is present', () => {
+    const checked = checkInput(entries());
+    if (checked.status !== 'supported') throw new Error('Invalid test input');
+    const draft = createDraft(2025);
+    draft.ask('T1', '10100'); // Deliberately missing after its form reached it: guard must reject it.
+    worksheet(2025, 'T1', undefined, draft.lines).money('10400', 'Invented earlier row', parseDollars('100.00'), 'Test entry', [{ input: 'test' }]);
+    expect(() => advancedWorkersBenefit(checked.input, rateFiles)(draft)).toThrow('T1 line 10100: required when a T4 is entered.');
+  });
+});
+
 describe('basic CWB boundaries', () => {
   // Step 2: min(27% of (working - 3,000), 1,633), minus 15% of (net - 26,855), floors at zero.
   test.each([
