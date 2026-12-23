@@ -530,6 +530,490 @@
         "dateChecked": "2026-12-22"
       },
       "amount": "650.00"
+    },
+    "tuitionCanadianFeesMinimum": {
+      "kind": "amount",
+      "description": "Eligible fees for each Canadian institution must exceed this amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 1: fees for each institution must be more than this amount",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "100.00"
+    },
+    "tuitionTrainingCreditRate": {
+      "kind": "rate",
+      "description": "Percentage of eligible Canadian tuition used to limit the Canada training credit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "50%"
+    },
+    "tuitionIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold above which the tuition schedule divides tax by its credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 11",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "57375.00"
+    },
+    "tuitionTaxRate": {
+      "kind": "rate",
+      "description": "Rate used to divide tax above the tuition schedule income threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 11",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "14.5%"
+    },
+    "tuitionTransferMaximum": {
+      "kind": "amount",
+      "description": "Maximum current-year federal tuition before subtracting required personal use",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 2, line 21",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
+    "trainingCreditLifetimeMaximum": {
+      "kind": "amount",
+      "description": "Lifetime ceiling on the Canada training credit limit",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45350-canada-training-credit.html",
+        "form": "CRA line 45350, tax year 2025",
+        "location": "Who can claim: What is the Canada training credit limit",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
+    "homeBuyersAmountMax": {
+      "kind": "amount",
+      "description": "Maximum federal home buyers' amount, line 31270",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, Step 5, Part B, line 31270 (row 93)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "10000.00"
+    },
+    "homeAccessibilityExpensesMax": {
+      "kind": "amount",
+      "description": "Maximum eligible home accessibility expenses per year per qualifying individual or eligible dwelling, line 31285",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, Line 31285, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "20000.00"
+    },
+    "adoptionExpensesMaxPerChild": {
+      "kind": "amount",
+      "description": "Maximum eligible adoption expenses per eligible child, line 31300",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31300-adoption-expenses.html",
+        "form": "Line 31300 (canada.ca)",
+        "location": "How much you can claim, Maximum claim amounts for each eligible child, Federal amount for 2025",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "19580.00"
+    },
+    "disabilityAmount": {
+      "kind": "amount",
+      "description": "Disability amount for self for a person 18 years of age or older on December 31, 2025 (Federal Worksheet 5000-D1, Line 31600, 18 years of age or older and line 1; also T1 line 31600, row 99)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 5, Line 31600, 18 years of age or older and line 1",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "10138.00"
+    },
+    "donationsNetIncomeLimitRate": {
+      "kind": "rate",
+      "description": "Ordinary charitable donations limit as a percentage of net income",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 6",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "75%"
+    },
+    "donationsFirstBand": {
+      "kind": "amount",
+      "description": "Donations eligible for the first credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 13",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "200.00"
+    },
+    "donationsHighIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold for the higher donation credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 18",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "253414.00"
+    },
+    "donationsHighRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the eligible high-income portion",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 20",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "33%"
+    },
+    "donationsMainRate": {
+      "kind": "rate",
+      "description": "Donation credit rate above the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 21",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "29%"
+    },
+    "donationsFirstRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 22",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "14.5%"
+    },
+    "dividendEligibleGrossUp": {
+      "kind": "grossUpRate",
+      "description": "Taxable eligible dividends without an information slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 1, Lines 12000 and 12010, row 12",
+        "dateChecked": "2026-12-23"
+      },
+      "grossUpRate": "138%"
+    },
+    "dividendOtherGrossUp": {
+      "kind": "grossUpRate",
+      "description": "Taxable other than eligible dividends without an information slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 1, Lines 12000 and 12010, row 15",
+        "dateChecked": "2026-12-23"
+      },
+      "grossUpRate": "115%"
+    },
+    "dividendOtherCreditRate": {
+      "kind": "rate",
+      "description": "Federal dividend credit on other than eligible dividends without a slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 40425, row 6",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "9.0301%"
+    },
+    "dividendEligibleCreditRate": {
+      "kind": "rate",
+      "description": "Federal dividend credit on eligible dividends without a slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 40425, row 7",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "15.0198%"
+    },
+    "minimumTaxOtherDividendRate": {
+      "kind": "rate",
+      "description": "Minimum tax deduction for other than eligible dividend gross-up",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, row 84",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "13.0435%"
+    },
+    "minimumTaxEligibleDividendRate": {
+      "kind": "rate",
+      "description": "Minimum tax deduction for eligible dividend gross-up",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, row 85",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "27.5362%"
+    },
+    "multigenerationalExpensesMax": {
+      "kind": "amount",
+      "description": "MHRTC maximum qualifying expenses per renovation, shared by eligible claimants",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s12/5000-s12-25e.pdf",
+        "form": "5000-S12 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, Step 1, lines 3 and 4"
+      },
+      "amount": "50000.00"
+    },
+    "multigenerationalCreditRate": {
+      "kind": "rate",
+      "description": "MHRTC applicable rate for 2025",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s12/5000-s12-25e.pdf",
+        "form": "5000-S12 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, Step 2, line 9"
+      },
+      "rate": "14.5%"
+    },
+    "cwbBasicWorkingBase": {
+      "kind": "amount",
+      "description": "Basic CWB working-income base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 2, line 17",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "3000.00"
+    },
+    "cwbBasicMaximum": {
+      "kind": "amount",
+      "description": "Maximum basic CWB, no eligible spouse or dependant",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 2, line 21, no eligible spouse or dependant",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1633.00"
+    },
+    "cwbBasicReductionBase": {
+      "kind": "amount",
+      "description": "Basic CWB adjusted-net-income reduction base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 2, line 24, no eligible spouse or dependant",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "26855.00"
+    },
+    "cwbDisabilityWorkingBase": {
+      "kind": "amount",
+      "description": "CWB disability supplement working-income base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 3, line 30",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1150.00"
+    },
+    "cwbDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Maximum CWB disability supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 3, line 34",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "843.00"
+    },
+    "cwbDisabilityReductionBase": {
+      "kind": "amount",
+      "description": "CWB disability supplement adjusted-net-income reduction base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 3, line 36, no eligible spouse or dependant",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "37740.00"
+    },
+    "cwbWorkingRate": {
+      "kind": "rate",
+      "description": "CWB basic and disability working-income rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, lines 19 and 32",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "27%"
+    },
+    "cwbReductionRate": {
+      "kind": "rate",
+      "description": "CWB reduction rate, no eligible spouse",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, lines 26 and 38, no eligible spouse",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "15%"
+    },
+    "cwbBasicNetLimit": {
+      "kind": "amount",
+      "description": "Adjusted net income at which basic CWB is unavailable",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, basic CWB net income limit, no eligible spouse or dependant",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "37742.00"
+    },
+    "cwbDisabilityNetLimit": {
+      "kind": "amount",
+      "description": "Adjusted net income at which CWB disability supplement is unavailable",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, disability supplement net income limit, no eligible spouse or dependant",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "43360.00"
+    },
+    "cwbLatestBirthDate": {
+      "kind": "date",
+      "description": "Latest date of birth meeting age 19 at the end of 2025",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 1, age 19 or older at the end of 2025 for a single person with no dependants",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2006-12-31"
+    },
+    "medicalIncomeRate": {
+      "kind": "rate",
+      "description": "Percentage of net income used for the medical expense threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, row 108",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "3%"
+    },
+    "medicalIncomeMaximum": {
+      "kind": "amount",
+      "description": "Maximum medical expense income threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, row 109",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "2834.00"
+    },
+    "medicalSupplementEarnedMinimum": {
+      "kind": "amount",
+      "description": "Minimum earned income for the refundable medical expense supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "4390.00"
+    },
+    "medicalSupplementNetLimit": {
+      "kind": "amount",
+      "description": "Exclusive adjusted family net income limit for the medical supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "63374.00"
+    },
+    "medicalSupplementThreshold": {
+      "kind": "amount",
+      "description": "Adjusted family net income before supplement reduction",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 7",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "33294.00"
+    },
+    "medicalSupplementRate": {
+      "kind": "rate",
+      "description": "Refundable percentage of eligible medical expenses",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 12",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "25%"
+    },
+    "medicalSupplementMaximum": {
+      "kind": "amount",
+      "description": "Maximum refundable medical expense supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 14",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1504.00"
+    },
+    "medicalSupplementReductionRate": {
+      "kind": "rate",
+      "description": "Reduction rate on income above the supplement threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 15",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "5%"
+    },
+    "medicalSupplementBornBy": {
+      "kind": "date",
+      "description": "At least 18 at the end of 2025",
+      "date": "2007-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      }
     }
   }
 }

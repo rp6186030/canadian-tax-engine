@@ -18,7 +18,7 @@ const saskatchewan = parseRateFile(JSON.parse(readFileSync(fileURLToPath(new URL
 function check(lines: Record<string, string>) {
   const draft = createDraft(2025);
   const t1 = worksheet(2025, 'T1', undefined, draft.lines);
-  const all = { '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
+  const all = { '10100': '0.00', '30800': '0.00', '31200': '0.00', '31260': '0.00', '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
   for (const [line, amount] of Object.entries(all)) t1.money(line, 'Invented', parseDollars(amount), 'Invented', [{ input: 'test' }]);
   return checkMinimumTax(draft, federal);
 }
@@ -88,7 +88,7 @@ describe('every row', () => {
   test('parts 2 and 3: lines 40400, 35000, 41000 and 41400 set the regular tax', () => {
     // Part 2 line 7 = 9,000.00 - 2,000.00 = 7,000.00. Line 15 = 7,000.00 - 650.00 - 750.00 = 5,600.00.
     const found = check({ '40400': '9000.00', '35000': '2000.00', '41000': '650.00', '41400': '750.00' });
-    expect(found.part2).toEqual({ 1: $('9000.00'), 2: $('2000.00'), 7: $('7000.00') });
+    expect(found.part2).toEqual({ 1: $('9000.00'), 2: $('2000.00'), 3: 0, 4: $('2000.00'), 5: $('7000.00'), 7: $('7000.00') });
     expect(found.part3).toEqual({ 10: $('7000.00'), 14: $('1400.00'), 15: $('5600.00') });
   });
 

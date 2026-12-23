@@ -2,7 +2,6 @@
 // Lists are written out by hand on purpose: importing the engine's tables would test nothing.
 import { describe, expect, test } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
-import { QUESTIONS } from '../../../engine/input/scope';
 import { NO_ENTRIES } from '../../../engine/input/sections/index';
 import type { InputCheck, SupportedTaxInput } from '../../../engine/input/types';
 
@@ -19,7 +18,12 @@ const QUESTION_NAMES = [
   'pensionSplitting',
   'universalChildCareBenefit',
   'employmentInsuranceBenefits',
-  'dividends',
+  'dividends', // narrowed to unsupported dividends; T5 and no-slip Canadian dividends have their own sections
+  'dividendType',
+  'familyDividendTransfers',
+  'relatedBusinessDividends',
+  'sharedDividends',
+  'minorT5Dividends',
   'otherInvestmentIncome',
   'interestFromPrivateDebtor',
   'familyTransferInterest',
@@ -56,37 +60,30 @@ const QUESTION_NAMES = [
   'northernResidents',
   'otherDeductions',
   // Federal credits, taxes and payments
-  'homeBuyers',
-  'homeAccessibility',
-  'multigenerationalHome',
-  'adoption',
   'disabilityAmount',
-  'studentLoanInterest',
-  'tuitionAmounts',
   'tuitionTransferredToYou',
-  'medicalExpenses',
+  'medicalExpensesForOthers',
   'donations',
   'splitIncome',
+  'splitIncomeReserve',
   'minimumTax',
   'foreignIncomeTax',
   'investmentTaxCredit',
   'labourSponsoredFunds',
-  'advancedCwbPayments',
   'excessRrspContributions',
   'specialTaxes',
-  'canadaWorkersBenefit',
   'partXii2Credit',
   'gstHstRebate',
   'journalismLabour',
   'farmersFuelCharge',
   'otherFederalCredits',
   // Saskatchewan
-  'skHomeRenovation',
   'skMineralExploration',
   'skGraduateRetention',
-  'skFertility',
   'saskatchewanCredits',
   // Situation
+  'livedOutsideSaskatchewanAtEndOf2024',
+  'tuitionEligibilityUncertain',
   'foreignPropertyReporting',
   'cppDisabilityPension',
   'cpt30ElectionOrRevocation',
@@ -252,7 +249,7 @@ describe('required fields', () => {
 
   test('box 14 cannot be blank and at least one slip is needed', () => {
     expect(problemFields(oneSlip({ box14: null }))).toEqual(['t4Slips[0].box14']);
-    expect(problemFields(entry({ t4Slips: [] }))).toEqual(['t4Slips']);
+    supported(entry({ t4Slips: [] }));
   });
 });
 
@@ -379,14 +376,14 @@ describe('unsupported entries', () => {
   test.each([
     ['selfEmployment', 'SELF_EMPLOYMENT'], ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4'],
     ['otherIncome', 'OTHER_INCOME'], ['indianActExemptIncome', 'INDIAN_ACT_EXEMPT_INCOME'],
-    ['foreignPropertyReporting', 'FOREIGN_PROPERTY'], ['homeBuyers', 'HOME_BUYERS'],
+    ['foreignPropertyReporting', 'FOREIGN_PROPERTY'],
     ['otherDeductions', 'OTHER_DEDUCTIONS'], ['otherFederalCredits', 'OTHER_FEDERAL_CREDITS'],
     ['saskatchewanCredits', 'SASKATCHEWAN_CREDITS'], ['cppDisabilityPension', 'CPP_QPP_DISABILITY'],
     ['cpt30ElectionOrRevocation', 'CPT30_ELECTION'], ['cpt20Election', 'CPT20_ELECTION'],
     ['diedIn2025', 'DEATH_IN_YEAR'], ['hbpOrLlpActivity', 'HBP_OR_LLP'], ['rrspTransfer', 'RRSP_TRANSFER'],
     ['employerPrpp', 'EMPLOYER_PRPP'], ['duesOutsideT4', 'DUES_OUTSIDE_T4'],
     // CRA FHSA reporting page and line 41500 page: reportable even when nothing is claimed.
-    ['fhsaActivity', 'FHSA_ACTIVITY'], ['advancedCwbPayments', 'ADVANCED_CWB_PAYMENTS'],
+    ['fhsaActivity', 'FHSA_ACTIVITY'],
   ])('yes to %s', (name, code) => {
     expect(reasons(entry({ questions: answers({ [name]: true }) }))).toEqual([[code, `questions.${name}`]]);
   });
@@ -395,14 +392,14 @@ describe('unsupported entries', () => {
   test.each([
     ['17', 'QUEBEC_QPP'], ['17A', 'QUEBEC_QPP'], ['39', 'SECURITY_OPTIONS'], ['41', 'SECURITY_OPTIONS'],
     ['91', 'SECURITY_OPTIONS'], ['92', 'SECURITY_OPTIONS'], ['42', 'COMMISSIONS'],
-    ['43', 'FORCES_POLICE_DEDUCTION'], ['46', 'DONATIONS'], ['66', 'RETIRING_ALLOWANCE'],
+    ['43', 'FORCES_POLICE_DEDUCTION'], ['66', 'RETIRING_ALLOWANCE'],
     ['67', 'RETIRING_ALLOWANCE'], ['69', 'INDIAN_ACT_EXEMPT_INCOME'], ['71', 'INDIAN_ACT_EXEMPT_INCOME'],
     ['88', 'INDIAN_ACT_EXEMPT_INCOME'], ['94', 'INDIAN_ACT_EXEMPT_INCOME'], ['95', 'INDIAN_ACT_EXEMPT_INCOME'],
     ['74', 'PAST_SERVICE_PENSION'], ['75', 'PAST_SERVICE_PENSION'], ['77', 'WORKERS_COMPENSATION_REPAID'],
     ['78', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['79', 'SELF_EMPLOYMENT_SLIP_INCOME'],
     ['80', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['81', 'SELF_EMPLOYMENT_SLIP_INCOME'],
     ['82', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['83', 'SELF_EMPLOYMENT_SLIP_INCOME'],
-    ['85', 'MEDICAL_PREMIUMS'], ['87', 'EMERGENCY_VOLUNTEER'], ['55', 'QUEBEC_PPIP'],
+    ['87', 'EMERGENCY_VOLUNTEER'], ['55', 'QUEBEC_PPIP'],
   ])('a non-zero box %s', (box, code) => {
     expect(reasons(oneSlip({ [`box${box}`]: '0.01' }))).toEqual([[code, `t4Slips[0].box${box}`]]);
     supported(oneSlip({ [`box${box}`]: '0.00' }));
@@ -438,30 +435,6 @@ describe('unsupported entries', () => {
 
   test('an invalid entry is reported as invalid, not unsupported', () => {
     expect(checkInput(entry({ hasDependants: true, birthMonth: 0 })).status).toBe('invalid');
-  });
-});
-
-// 5000-S11 line 9 and 5008-S11 line 1 bring unused amounts in whether or not the person wants them.
-describe('tuition is a question of fact', () => {
-  const claimsNothing = { otherDeductions: false, otherFederalCredits: false, saskatchewanCredits: false };
-
-  test('yes is unsupported even with every claim question answered no', () => {
-    const raw = entry({ questions: answers({ ...claimsNothing, tuitionAmounts: true }) });
-    expect(reasons(raw)).toEqual([['TUITION', 'questions.tuitionAmounts']]);
-  });
-
-  test.each([
-    ['current 2025 tuition', /tuition fees for your own studies paid for 2025/],
-    ['a federal carryforward', /unused federal or Saskatchewan amounts on your 2024 notice of assessment/],
-    ['a Saskatchewan carryforward', /unused federal or Saskatchewan amounts/],
-    ['someone who claims nothing', /even if you do not want to claim/],
-  ])('the question asks about %s', (_case, wording) => {
-    expect(QUESTIONS.tuitionAmounts.ask).toMatch(wording);
-  });
-
-  // T1 line 32400 is a separate amount that the tuition question does not cover.
-  test('tuition transferred from a child or grandchild is still asked about', () => {
-    expect(QUESTIONS.tuitionTransferredToYou.ask).toBe('Did a child or grandchild transfer a tuition amount to you?');
   });
 });
 

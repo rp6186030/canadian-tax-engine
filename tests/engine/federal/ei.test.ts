@@ -7,6 +7,7 @@ import { person, rates, shown, sources, workings } from './helpers';
 
 function ei(...args: Parameters<typeof person>) {
   const result = calculateEi(person(...args), rates);
+  if (result.premiumCredit === null) throw new Error("Expected T4 EI credit");
   createResult(result.lines);
   return {
     lines: shown(result.lines),

@@ -5,6 +5,7 @@ import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Feed, type Section } from '../section';
 import type { UnsupportedReason, Warning } from '../types';
+import { DONATIONS_CARRYFORWARD_WARNING } from './donations';
 
 // RC4120, "Box 10 - Province of employment". US and ZZ mean outside Canada's provinces.
 export const EMPLOYMENT_PROVINCES = [
@@ -30,8 +31,10 @@ export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
   readonly box28: { readonly cppQpp: boolean; readonly ei: boolean; readonly ppip: boolean };
   readonly box44: Cents;
   readonly box45: DentalCode | null;
+  readonly box46: Cents;
   readonly box52: Cents;
   readonly box55: Cents;
+  readonly box85: Cents; // reminder only; medical expenses are entered separately
   // The answer to OTHER_BOX_QUESTION: the slip shows something that was not entered.
   readonly hasOtherBoxesOrCodes: boolean;
 };
@@ -89,7 +92,6 @@ export const OUT_OF_SCOPE_BOXES = {
   box41: SECURITY_OPTIONS,
   box42: { code: 'COMMISSIONS', cra: 'T1 lines 10120 and 22900', lines: ['T1 10120'], message: 'Employment commissions are not covered yet.' },
   box43: { code: 'FORCES_POLICE_DEDUCTION', cra: 'T1 line 24400', lines: ['T1 24400'], message: 'The Canadian Armed Forces and police deduction is not covered yet.' },
-  box46: { code: 'DONATIONS', cra: 'Schedule 9; T1 line 34900', lines: ['T1 34900'], message: 'Charitable donations are not covered yet.' },
   box66: RETIRING_ALLOWANCE,
   box67: RETIRING_ALLOWANCE,
   box69: INDIAN_ACT,
@@ -103,7 +105,6 @@ export const OUT_OF_SCOPE_BOXES = {
   box81: WORKER_INCOME,
   box82: WORKER_INCOME,
   box83: WORKER_INCOME,
-  box85: { code: 'MEDICAL_PREMIUMS', cra: 'T1 lines 33099 and 33199', message: 'Medical expenses, including health plan premiums, are not covered yet.' },
   box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 line 10105', lines: ['T1 10105'], message: 'Tax-exempt pay for emergency volunteer work is not covered yet.' },
   box88: INDIAN_ACT,
   box91: SECURITY_OPTIONS,
@@ -145,7 +146,7 @@ const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_BOXES) as OutOfScopeBox[];
 const OPTIONAL_MONEY_BOXES: readonly (InfoBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OUT_BOX_IDS];
 const SLIP_KEYS = [
   'box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box28',
-  'box44', 'box45', 'box52', 'box55', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
+  'box44', 'box45', 'box46', 'box52', 'box55', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
 ];
 const BOX28_KEYS = ['cppQpp', 'ei', 'ppip'];
 
@@ -180,8 +181,10 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
     },
     box44: blankAsZero('box44'),
     box45: dental === undefined || dental === null ? null : reader.choice(obj, 'box45', path, DENTAL_CODES) ?? null,
+    box46: reader.optionalMoney(obj, 'box46', path) ?? ZERO,
     box52: blankAsZero('box52'),
     box55: blankAsZero('box55'),
+    box85: reader.optionalMoney(obj, 'box85', path) ?? ZERO,
     hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false,
   };
 }
@@ -212,6 +215,14 @@ function reasonsFor(slip: T4Slip, path: string, age: number, birthMonth: number)
 
 function warningsFor(slip: T4Slip, path: string): Warning[] {
   const found: Warning[] = [];
+  if (slip.box46 !== ZERO) {
+    // CRA T4 slip (25), Box 46: enter on Schedule 9 line 1. Checked 2026-12-23.
+    // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html
+    found.push({
+      code: 'T4_DONATIONS', field: `${path}.box46`,
+      message: `Your T4 box 46 donation is added automatically to Schedule 9. Do not enter it again in donations. ${DONATIONS_CARRYFORWARD_WARNING}`,
+    });
+  }
   // Map 5.1: the blank box still falls back to box 14, so never tell the person to type zero.
   if (slip.box28.cppQpp && slip.box26 === null) {
     found.push({
@@ -244,11 +255,18 @@ export const t4Slips: Section<readonly T4Slip[]> = {
   none: [],
   read: (reader, raw, path) => {
     const slips: T4Slip[] = [];
-    if (!Array.isArray(raw) || raw.length === 0) return reader.fail(path, 'Enter at least one T4 slip.');
+    let premiums = 0n;
+    if (!Array.isArray(raw)) return reader.fail(path, 'Enter a list of T4 slips. Use an empty list if you have none.');
     for (let index = 0; index < raw.length; index++) {
       // A hole must not be filled from the array's prototype.
       const slip = readSlip(reader, Object.hasOwn(raw, index) ? raw[index] : undefined, at(path, index));
-      if (slip !== undefined) slips.push(slip);
+      if (slip !== undefined) {
+        slips.push(slip);
+        premiums += BigInt(slip.box85);
+        if (premiums > BigInt(Number.MAX_SAFE_INTEGER)) {
+          reader.fail(join(at(path, index), 'box85'), 'The total of the T4 box 85 amounts is too large. Check the amounts.');
+        }
+      }
     }
     return slips;
   },

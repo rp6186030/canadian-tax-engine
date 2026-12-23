@@ -1,51 +1,15 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Federal credits, taxes and payments, T1 lines 31220 to 47600 (5000-R E (25) pages 6 to 8).
 import type { Question } from '../reason';
+import { DONATION_RECIPIENTS_QUESTION, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION } from '../sections/donations';
 
 export const FEDERAL_CREDIT_QUESTIONS = {
-  homeBuyers: {
-    code: 'HOME_BUYERS', cra: 'T1 line 31270; SK428 line 58357',
-    lines: ['T1 31270', 'SK428 58357'],
-    ask: 'Do you want to claim the home buyers\' amount, federal or Saskatchewan?',
-    message: 'The home buyers\' amounts are not covered yet.',
-  },
-  homeAccessibility: {
-    code: 'HOME_ACCESSIBILITY', cra: 'T1 line 31285',
-    lines: ['T1 31285'],
-    ask: 'Do you want to claim home accessibility expenses?',
-    message: 'Home accessibility expenses are not covered yet.',
-  },
-  multigenerationalHome: {
-    code: 'MULTIGENERATIONAL_HOME', cra: 'T1 line 45355; Schedule 12',
-    lines: ['T1 45355'],
-    ask: 'Do you want to claim the multigenerational home renovation tax credit?',
-    message: 'The multigenerational home renovation tax credit is not covered yet.',
-  },
-  adoption: {
-    code: 'ADOPTION', cra: 'T1 line 31300',
-    lines: ['T1 31300'],
-    ask: 'Do you want to claim adoption expenses?',
-    message: 'Adoption expenses are not covered yet.',
-  },
+  // Disability amount for self (T1 31600, SK428 58440) is in sections/disabilityAmount.ts.
   disabilityAmount: {
-    code: 'DISABILITY_AMOUNT', cra: 'T1 lines 31600 and 31800; Form T2201',
-    lines: ['T1 31600', 'T1 31800', 'SK428 58440', 'SK428 58480'],
-    ask: 'Do you want to claim the disability amount, for yourself or transferred to you?',
-    message: 'The disability amount is not covered yet.',
-  },
-  studentLoanInterest: {
-    code: 'STUDENT_LOAN_INTEREST', cra: 'T1 line 31900; SK428 line 58520',
-    lines: ['T1 31900', 'SK428 58520'],
-    ask: 'Do you want to claim interest paid on student loans?',
-    message: 'Student loan interest is not covered yet.',
-  },
-  // Schedule 11 (5000-S11 E (25)) and SK(S11) (5008-S11 E (25)): carried-forward amounts are
-  // calculated, not chosen, so ask what the person has, not what they want to claim.
-  tuitionAmounts: {
-    code: 'TUITION', cra: 'Schedule 11 lines 32000, 32001 and 32300; T1 line 45350; Schedule SK(S11); SK428 line 58560',
-    lines: ['T1 32300', 'T1 45350', 'SK428 58560'],
-    ask: 'Answer yes even if you do not want to claim anything. Were tuition fees for your own studies paid for 2025, at a school in or outside Canada (you may have a T2202, TL11A or TL11C certificate or a receipt)? Or do you have unused tuition, education or textbook amounts from earlier years? To check, look for unused federal or Saskatchewan amounts on your 2024 notice of assessment or reassessment.',
-    message: 'Tuition, and unused tuition amounts from earlier years, are not covered yet.',
+    code: 'DISABILITY_AMOUNT', cra: 'T1 line 31800; SK428 line 58480; Form T2201',
+    lines: ['T1 31800', 'SK428 58480'],
+    ask: 'Do you want to claim a disability amount transferred from a dependant?',
+    message: 'Disability amounts transferred from a dependant are not covered yet.',
   },
   tuitionTransferredToYou: {
     code: 'TUITION_TRANSFER', cra: 'T1 line 32400',
@@ -53,23 +17,29 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Did a child or grandchild transfer a tuition amount to you?',
     message: 'Tuition amounts transferred to you are not covered yet.',
   },
-  medicalExpenses: {
-    code: 'MEDICAL_EXPENSES', cra: 'T1 lines 33099, 33199 and 45200; SK428 lines 58689 and 58729',
-    lines: ['T1 33099', 'T1 33199', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58729', 'SK428 58769'],
-    ask: 'Do you want to claim medical expenses or the refundable medical expense supplement?',
-    message: 'Medical expenses are not covered yet.',
+  medicalExpensesForOthers: {
+    code: 'MEDICAL_EXPENSES_FOR_OTHERS', cra: 'T1 line 33199; SK428 line 58729',
+    lines: ['T1 33199', 'SK428 58729'],
+    ask: 'Do you want to claim medical expenses for anyone other than yourself? Answer yes if you are unsure.',
+    message: 'Medical expenses for other people are not covered yet. No estimate is shown.',
   },
   donations: {
     code: 'DONATIONS', cra: 'T1 line 34900; Schedule 9; SK428 line 58969',
-    lines: ['T1 34900', 'SK428 54', 'SK428 55', 'SK428 58969'],
-    ask: 'Do you want to claim donations or gifts?',
-    message: 'Donations and gifts are not covered yet.',
+    lines: [], // The supported claim is built; these conditions still stop the return.
+    ask: `Before answering, check who received your gifts:\n${DONATION_RECIPIENTS_QUESTION}\n\nEcological and cultural carryforwards:\n${ECOLOGICAL_AND_CULTURAL_QUESTION}\n\nEntry instructions:\n${DONATIONS_QUESTION}\n\nStop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Do you want to claim gifts to charities in the United States, share a claim with a spouse or partner, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.`,
+    message: 'A 2025 gift of capital or depreciable property is not covered yet: its disposition can change other tax calculations. Gifts to United States charities, shared claims, and gifts that do not meet the stated eligibility conditions are also not covered. No estimate is shown.',
   },
   splitIncome: {
     code: 'SPLIT_INCOME', cra: 'T1 line 40424; Form T1206; SK428 line 61510',
     lines: ['T1 40424', 'SK428 61510'],
     ask: 'Must you pay tax on split income (Form T1206)?',
     message: 'Tax on split income is not covered yet.',
+  },
+  // T1206 E (25), page 1: a reserve on line C of the prior-year form requires T1206.
+  splitIncomeReserve: {
+    code: 'SPLIT_INCOME_RESERVE', cra: 'Form T1206, 2024 line C and 2025 page 6', lines: [],
+    ask: 'Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.',
+    message: 'A reserve from the 2024 tax-on-split-income form is not covered yet.',
   },
   // The engine checks whether 2025 minimum tax is owed: see federal/minimum-tax.ts.
   minimumTax: {
@@ -96,13 +66,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Do you want to claim a labour-sponsored fund or venture capital credit, federal or Saskatchewan?',
     message: 'Labour-sponsored fund credits are not covered yet.',
   },
-  // CRA "Line 41500 - Advanced Canada workers benefit": recipients must report the payments.
-  advancedCwbPayments: {
-    code: 'ADVANCED_CWB_PAYMENTS', cra: 'T1 line 41500; Schedule 6',
-    lines: ['T1 41500'],
-    ask: 'Did you receive advance payments of the Canada workers benefit for 2025 (an RC210 slip)?',
-    message: 'Advance Canada workers benefit payments must be reported, which is not covered yet.',
-  },
   // Paid on its own return, not on T1 line 41800, so building line 41800 must not remove this.
   // https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t1-ovp.html (checked 2026-12-22)
   excessRrspContributions: {
@@ -117,12 +80,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     lines: ['T1 41800'],
     ask: 'Must you pay any special tax on your return, such as on accumulated income payments from an RESP or extra payments from an employees profit sharing plan?',
     message: 'Special taxes are not covered yet.',
-  },
-  canadaWorkersBenefit: {
-    code: 'CANADA_WORKERS_BENEFIT_CLAIM', cra: 'T1 line 45300; Schedule 6',
-    lines: ['T1 45300'],
-    ask: 'Do you want to claim the Canada workers benefit?',
-    message: 'The Canada workers benefit is not covered yet.',
   },
   partXii2Credit: {
     code: 'PART_XII_2_CREDIT', cra: 'T1 line 45600',

@@ -1,6 +1,7 @@
 // Schedule 8 (5000-S8 E (25)), Parts 2, 3, 3a and 3b: CPP on employment income.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf
 // Lines the form tells you to skip are left out of the result.
+import { hasEmployment } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -12,8 +13,8 @@ import {
 
 export type CppResult = {
   readonly lines: readonly ResultLine[];
-  readonly baseContributions: LineAmount; // T1 line 30800 and SK428 line 58240
-  readonly enhancedDeduction: LineAmount; // T1 line 22215
+  readonly baseContributions: LineAmount | null; // T1 line 30800 and SK428 line 58240
+  readonly enhancedDeduction: LineAmount | null; // T1 line 22215
   readonly overpayment: LineAmount | null; // T1 line 44800; null when there is none
 };
 
@@ -39,6 +40,7 @@ const plus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} plus $
 export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
+  if (!hasEmployment(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
   const lines: ResultLine[] = [];
 
   // --- Part 2 ---

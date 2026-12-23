@@ -33,14 +33,23 @@ const SK479_PRINTED = words('59800 61268');
 const BLANK_SO_FAR = ['T1 14700', 'T1 25700'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 33099', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58769', // medical expenses
+  'T1 31900', 'T1 32300', 'T1 45350', 'SK428 58520', 'SK428 58560', // tuition and student loan interest
   ...words(`10100 12100 15000 20600 20700 20800 21200 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
   ...BLANK_SO_FAR,
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
+  'T1 45355', // multigenerational home renovation
   // One line for each item built after version 1.
+  'T1 41500', 'T1 45300', // Schedule 6, Canada workers benefit
+  'T1 12000', 'T1 12010', 'T1 40425', 'SK428 61520', // Canadian dividends
   'T1 31220', 'T1 31240', 'SK428 58315', 'SK428 58316', 'SK428 58317', // volunteer amounts
+  'T1 31600', 'SK428 58440', // disability amount for self
   'T1 46800', 'T1 46900', 'T1 47600', // educator supplies and instalments
   'T1 40900', 'T1 41000', 'T1 41600', 'SK428 63554', 'SK428 73', // political contributions
+  'T1 34900', 'SK428 54', 'SK428 55', 'SK428 58969', // donations and gifts
+  'T1 31270', 'T1 31285', 'T1 31300', 'SK428 58357', // home buyers, home accessibility and adoption
+  'SK428 58340', 'SK479 61268', 'T1 47900', // Saskatchewan home renovation and fertility credits
 ];
 
 // Every reason exported by a file in sections/, alone or in a table, so a new file is never missed.
@@ -79,7 +88,7 @@ describe('every printed line has an owner', () => {
     const folder = new URL('../../returns/', import.meta.url);
     const used = new Set(readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.json')).flatMap(name => {
       const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8')) as { lines: { form: string; part?: string; line: string }[] };
-      return lines.filter(({ form, part, line }) => (form === 'T1' || form === 'SK428') && part === undefined && /^\d{5}$/.test(line))
+      return lines.filter(({ form, part, line }) => (form === 'T1' || form === 'SK428' || form === 'SK479') && part === undefined && /^\d{5}$/.test(line))
         .map(({ form, line }) => `${form} ${line}`);
     }));
     expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);

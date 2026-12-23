@@ -1,0 +1,555 @@
+{
+  "description": "11-advance-below: invented single Saskatchewan resident all year, no dependants; all CWB conditions confirmed, not a full-time student. Employment is CPP- and EI-exempt (printed zero boxes 24/26), as in original return 15. No tax-exempt volunteer income, scholarships, self-employment or foreign income. Adult disability amount claimed with approved T2201. Schedule 6 uses column 1; checkboxes are described by inputs, not result lines. Skipped steps stay blank; zero computed benefit is not claimed on 45300.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "10000.00",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "0.00",
+        "box24": "0.00",
+        "box26": "0.00"
+      }
+    ],
+    "rrsp": null,
+    "canadaWorkersBenefit": {
+      "claimBasic": true,
+      "claimDisabilitySupplement": true,
+      "meetsConditions": true,
+      "advancedBasic": "100.00",
+      "advancedDisability": "50.01"
+    },
+    "disabilityAmount": {
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "Schedule 6",
+      "line": "1",
+      "amount": "10000.00",
+      "working": "T1 10100; no 10400 or other working income."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "5",
+      "amount": "10000.00",
+      "working": "Sum rows 1\u20134; only row 1 entered."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "6",
+      "amount": "10000.00",
+      "working": "Column 1 only: single, no spouse."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "7",
+      "amount": "10000.00",
+      "working": "Signed net income: 10000.00 - RRSP 0.00."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "10",
+      "amount": "10000.00",
+      "working": "Row 7, with no rows 8 or 9 amounts."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "12",
+      "amount": "10000.00",
+      "working": "Row 10 less absent row 11, floor zero."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "13",
+      "amount": "10000.00",
+      "working": "Column 1 only."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "15",
+      "amount": "10000.00",
+      "working": "Copy row 13; skip spouse exemption row 14."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "16",
+      "amount": "10000.00",
+      "working": "Copy row 6."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "17",
+      "amount": "3000.00",
+      "working": "Printed base."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "18",
+      "amount": "7000.00",
+      "working": "10000.00 - 3000.00."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "20",
+      "amount": "1890.00",
+      "working": "7000.00 x 27% (row 19), half up."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "21",
+      "amount": "1633.00",
+      "working": "Printed single-person maximum."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "22",
+      "amount": "1633.00",
+      "working": "Lesser of rows 20 and 21."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "23",
+      "amount": "10000.00",
+      "working": "Copy row 15."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "24",
+      "amount": "26855.00",
+      "working": "Printed single-person phase-out base."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "25",
+      "amount": "0.00",
+      "working": "Row 23 - row 24, floor zero."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "27",
+      "amount": "0.00",
+      "working": "0.00 x 15% (row 26), half up."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "28",
+      "amount": "1633.00",
+      "working": "Row 22 - row 27, floor zero; transfer to 45300 unless Step 3 completed."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "29",
+      "amount": "10000.00",
+      "working": "Copy column 1 row 5."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "30",
+      "amount": "1150.00",
+      "working": "Printed base."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "31",
+      "amount": "8850.00",
+      "working": "Row 29 minus row 30, floor zero."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "33",
+      "amount": "2389.50",
+      "working": "8850.00 x 27% (row 32), half up."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "34",
+      "amount": "843.00",
+      "working": "Lesser of row 33 and printed 843.00."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "35",
+      "amount": "10000.00",
+      "working": "Copy row 15."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "36",
+      "amount": "37740.00",
+      "working": "Printed single-person base."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "37",
+      "amount": "0.00",
+      "working": "Row 35 - row 36, floor zero."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "39",
+      "amount": "0.00",
+      "working": "Row 37 x 15% (row 38), half up."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "40",
+      "amount": "843.00",
+      "working": "Row 34 - row 39, floor zero."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "41",
+      "amount": "1633.00",
+      "working": "Copy row 28 if Step 2 completed; otherwise enter zero as instructed."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "42",
+      "amount": "2476.00",
+      "working": "Rows 40 + 41; enter 45300."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "43",
+      "amount": "2476.00",
+      "working": "Greater of rows 28 and 42; zero when no claim."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "38120",
+      "amount": "100.00",
+      "working": "RC210 box 10, own basic advanced payments."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "46",
+      "amount": "100.00",
+      "working": "Row 44 plus absent spouse row 45."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "38122",
+      "amount": "50.01",
+      "working": "RC210 box 11, own disability advanced payments."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "48",
+      "amount": "150.01",
+      "working": "Rows 46 + 47."
+    },
+    {
+      "form": "Schedule 6",
+      "line": "49",
+      "amount": "150.01",
+      "working": "Lesser of rows 43 and 48; enter T1 41500."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "10000.00",
+      "working": "Only income: T4 box 14, CPP/EI-exempt employment with printed zero earnings boxes."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "10000.00",
+      "working": "Only T4 employment income."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "RRSP deduction only; no CPP deduction."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "10000.00",
+      "working": "10000.00 - 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "10000.00",
+      "working": "Net income after deductions; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "10000.00",
+      "working": "Net income after deductions; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "31600",
+      "amount": "10138.00",
+      "working": "Adult with approved T2201: printed 2025 federal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58440",
+      "amount": "13986.00",
+      "working": "Adult: printed 2025 Saskatchewan disability amount."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "1450.00",
+      "working": "10000.00 x 14.5% (first federal column); half up."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "27738.00",
+      "working": "BPA 16129.00 + employment 1471.00 + disability 10138.00; no CPP/EI credits."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "27738.00",
+      "working": "BPA 16129.00 + employment 1471.00 + disability 10138.00; no CPP/EI credits."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "27738.00",
+      "working": "BPA 16129.00 + employment 1471.00 + disability 10138.00; no CPP/EI credits."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "4022.01",
+      "working": "27738.00 x 14.5%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "D1 top-up: max(0, 33800 - 8319.38) x 3.45% = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "4022.01",
+      "working": "33800 plus zero top-up; no donations."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "1450.00",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "1450.00",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "4022.01",
+      "working": "Copy 35000, no other credits."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "4022.01",
+      "working": "Copy 35000, no other credits."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "0.00",
+      "working": "Gross federal tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "0.00",
+      "working": "Gross federal tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "0.00",
+      "working": "Gross federal tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "0.00",
+      "working": "Gross federal tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "0.00",
+      "working": "Gross federal tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "Gross federal tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "41500",
+      "amount": "150.01",
+      "working": "Schedule 6 row 49; advanced payments limited to current benefit."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "150.01",
+      "working": "0.00 + ACWB 150.01."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "150.01",
+      "working": "0.00 + ACWB 150.01."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "1050.00",
+      "working": "10000.00 x 10.5% (first Saskatchewan column), half up."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "33477.00",
+      "working": "Basic 19491.00 plus adult disability amount if claimed; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "33477.00",
+      "working": "Basic 19491.00 plus adult disability amount if claimed; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "33477.00",
+      "working": "Basic 19491.00 plus adult disability amount if claimed; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "3515.09",
+      "working": "33477.00 x 10.5%, half up; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "3515.09",
+      "working": "33477.00 x 10.5%, half up; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "3515.09",
+      "working": "33477.00 x 10.5%, half up; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "3515.09",
+      "working": "33477.00 x 10.5%, half up; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "0.00",
+      "working": "Provincial gross tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "0.00",
+      "working": "Provincial gross tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Provincial gross tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "0.00",
+      "working": "Provincial gross tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "0.00",
+      "working": "Provincial gross tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "0.00",
+      "working": "Provincial gross tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "0.00",
+      "working": "Provincial gross tax less non-refundable credits, floor zero; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "0.00",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "150.01",
+      "working": "Federal 150.01 + provincial 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "150.01",
+      "working": "Federal 150.01 + provincial 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "45300",
+      "amount": "2476.00",
+      "working": "Schedule 6 row 28 or 42. Zero benefit is no claim and stays blank."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "2476.00",
+      "working": "CWB only; no withholding or other refundable credits."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-2325.99",
+      "working": "150.01 - 2476.00; preserve sign."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "2325.99",
+      "working": "Magnitude of negative refund or positive balance owing from row 167."
+    }
+  ]
+}

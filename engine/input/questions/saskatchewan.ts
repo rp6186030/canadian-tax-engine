@@ -3,12 +3,6 @@
 import type { Question } from '../reason';
 
 export const SASKATCHEWAN_QUESTIONS = {
-  skHomeRenovation: {
-    code: 'SK_HOME_RENOVATION', cra: 'SK428 line 58340; Schedule SK(S12)',
-    lines: ['SK428 58340'],
-    ask: 'Do you want to claim Saskatchewan home renovation expenses?',
-    message: 'Saskatchewan home renovation expenses are not covered yet.',
-  },
   skMineralExploration: {
     code: 'SK_MINERAL_EXPLORATION', cra: 'SK428 line 79; Form T1279',
     lines: ['SK428 79'],
@@ -20,12 +14,6 @@ export const SASKATCHEWAN_QUESTIONS = {
     lines: ['SK428 63640'],
     ask: 'Do you want to claim the Saskatchewan graduate tuition tax credit (Graduate Retention Program)?',
     message: 'The Saskatchewan graduate tuition tax credit is not covered yet.',
-  },
-  skFertility: {
-    code: 'SK_FERTILITY', cra: 'SK479 line 61268; T1 line 47900',
-    lines: ['T1 47900', 'SK479 61268'],
-    ask: 'Do you want to claim the Saskatchewan fertility treatment tax credit?',
-    message: 'The Saskatchewan fertility treatment tax credit is not covered yet.',
   },
   saskatchewanCredits: {
     code: 'SASKATCHEWAN_CREDITS', cra: 'SK428; Form SK479',

@@ -17,6 +17,12 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // CWB: neither 41500 nor 45300 is named in T691 E (25), pages 1–10 (checked 2026-12-23).
+  // Neither changes a T691 row. In particular, Part 3 stops before T1 adds 41500;
+  // 45300 is a refundable credit, not part of the non-refundable credits in row 98.
+  // MHRTC (45355) is a Step 6 refundable credit. T691 E (25) names neither it nor
+  // Schedule 12 / 45354, and uses none of its changed totals (48200, 48400, 48500).
+  // No T691 row or used/stops entry is appropriate; see docs/multigenerational-2025.md.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'stops', // rows 5 and 6
@@ -32,13 +38,18 @@ export const T691_T1_LINES = {
   '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59
   '23100': 'used', '24400': 'used', '25500': 'used', // rows 60 to 62
   '22900': 'used', // row 69, all of it
-  '12000': 'stops', '12010': 'stops', // rows 84 and 85
+  '12000': 'used', '12010': 'used', // rows 84 and 85
   '25400': 'stops', '25395': 'stops', // rows 87 to 91
-  '33800': 'used', '34900': 'used', // rows 98 and 99
+  // Medical: 33099/33200 change row 98 through 33800 and Part 2 row 2 through
+  // 35000 (both already used). Neither 45200 nor SK428 medical lines changes T691.
+  // No new stops row is needed; see docs/medical-2025.md.
+  // Tuition (32300) and student loan interest (31900) reach row 98 through 33800,
+  // and Part 2 row 2 through 35000. Training credit (45350) and SK428 claims do not change T691.
+  '33800': 'used', '34900': 'used', // rows 98 and 99; Schedule 9 line 23 is written on T1 34900
   '133': 'stops', // row 100 and Part 3 row 8
   // Parts 2 and 3
-  '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2
-  '40425': 'stops', // Part 2 row 3
+  '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2; 35000 includes donations and the 34990 top-up
+  '40425': 'used', // Part 2 row 3
   '40427': 'stops', // Part 2 row 6, Part 8
   '127': 'stops', // Part 3 row 4 and Part 5 row 5, federal surtax
   '131': 'stops', // Part 3 row 5, investment tax credit recapture
@@ -66,7 +77,7 @@ export type MinimumTaxCheck = {
 };
 
 // Run after the federal tax lines are written.
-export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxCheck {
+export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -76,20 +87,31 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxChe
   }
   const amount = (line: UsedLine): Cents => (written(line) === undefined ? ZERO : draft.get('T1', line).amount);
   const must = (line: UsedLine): Cents => draft.get('T1', line).amount;
+  // Issue 67: blank employment lines are valid only with an empty T4 list. Missing rows
+  // on a return with a T4 remain calculation errors, including rows reaching T691 via 33800.
+  if (hasEmployment) {
+    for (const line of ['10100', '22215', '30800', '31200', '31260']) draft.get('T1', line);
+  }
 
   // --- Part 1 ---
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   const row51 = amount('21200');
   const row52 = amount('21400');
   const row53 = add(row51, row52);
-  const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), must('22215'), amount('22300'),
+  const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), hasEmployment ? must('22215') : amount('22215'), amount('22300'),
     amount('23100'), amount('24400'), amount('25500'));
   const row68 = amount('22100');
   const row77 = amount('22900'); // rows 70 to 75 are zero
   const row78 = add(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);
   const row82 = add(row80, row1); // rows 13 to 44 add nothing to row 1
-  const row93 = floorAtZero(row82); // row 92 is zero
+  // T691 E (25), pages 5-6, checked 2026-12-23: subtract the printed percentages of taxable dividends, not actual
+  // dividends or a recomputed gross-up. Rows 87 and 91 stay zero (their lines still stop).
+  const row84 = applyRate(amount('12010'), rates.rate('minimumTaxOtherDividendRate').rate);
+  const row85 = applyRate(subtract(amount('12000'), amount('12010')), rates.rate('minimumTaxEligibleDividendRate').rate);
+  const row86 = add(row84, row85);
+  const row92 = row86;
+  const row93 = floorAtZero(subtract(row82, row92));
   const row95 = floorAtZero(subtract(row93, rates.amount('minimumTaxBasicExemption').amount));
   const row97 = applyRate(row95, rates.rate('minimumTaxRate').rate);
   const row98 = applyRate(must('33800'), rates.rate('minimumTaxCreditRate').rate);
@@ -98,7 +120,8 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxChe
   const row103 = floorAtZero(subtract(row97, row102));
 
   // --- Part 2. The form does not floor rows 5 and 7. ---
-  const basicFederalTax = subtract(must('40400'), must('35000'));
+  const basicCredits = add(must('35000'), amount('40425'));
+  const basicFederalTax = subtract(must('40400'), basicCredits);
 
   // --- Part 3. Rows 4, 5, 7 and 8 are zero. ---
   const tax10 = floorAtZero(basicFederalTax);
@@ -116,8 +139,9 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxChe
   return {
     owed: net11 > ZERO,
     part1: { 1: row1, 51: row51, 52: row52, 53: row53, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80,
-      82: row82, 93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
-    part2: { 1: must('40400'), 2: must('35000'), 7: basicFederalTax },
+      82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
+      93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
+    part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
     part3: { 10: tax10, 14: tax14, 15: tax15 },
     part5: { 3: net3, 7: net7, 10: net10, 11: net11 },
   };

@@ -7,18 +7,20 @@ import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { addLines, federalRates, worksheet, show, type LineAmount } from './worksheet';
+import { employmentLine, employmentTotal as employmentTotalRow } from './employment';
 
 export type CreditInputs = {
-  taxYear: number; employmentIncome: LineAmount; netIncome: LineAmount;
+  taxYear: number; employmentIncome: LineAmount | null; netIncome: LineAmount;
+  hasEmployment?: boolean; // defaults to requiring employment lines for standalone callers
   otherEmploymentIncome?: LineAmount | null; // line 10400, when it is not blank
-  baseCpp: LineAmount; eiPremiums: LineAmount;
+  baseCpp: LineAmount | null; eiPremiums: LineAmount | null;
 };
 
 export type FederalCreditsResult = {
   readonly lines: readonly ResultLine[];
   readonly totalCredits: LineAmount;
   readonly basicPersonalAmount: LineAmount;
-  readonly employmentAmount: LineAmount;
+  readonly employmentAmount: LineAmount | null;
   readonly topUp: LineAmount;
 };
 
@@ -26,6 +28,7 @@ export function calculateFederalCredits(
   from: CreditInputs, rateFile: RateFile, draft: Draft = createDraft(from.taxYear),
 ): FederalCreditsResult {
   const rates = federalRates(rateFile, from.taxYear);
+  const employed = from.hasEmployment ?? true;
   const t = worksheet(from.taxYear, 'T1', undefined, draft.lines);
   const w = worksheet(from.taxYear, '5000-D1', 'Line 30000 worksheet', t.lines);
   const maximum = rates.amount('federalBasicPersonalAmountMax');
@@ -59,33 +62,40 @@ export function calculateFederalCredits(
   const ask = (...lines: string[]): readonly LineAmount[] => draft.askEach('T1', lines);
   const l84 = addLines(t, '84', 'Add lines 77 to 83.', [basicPersonalAmount, ...ask('30100', '30300', '30400', '30425', '30450', '30500')]);
   const l85 = carry('85', 'Enter the amount from line 84 of the previous page.', l84);
-  const cpp = carry('30800', 'Base CPP or QPP contributions through employment income', from.baseCpp);
+  const cpp = employmentLine(employed, from.baseCpp, '30800', source => carry('30800', 'Base CPP or QPP contributions through employment income', source));
   const afterCpp = ask('31000');
-  const ei = carry('31200', 'Employment insurance premiums through employment', from.eiPremiums);
+  const ei = employmentLine(employed, from.eiPremiums, '31200', source => carry('31200', 'Employment insurance premiums through employment', source));
   const afterEi = ask('31217', '31220', '31240');
   const cap = rates.amount('canadaEmploymentAmountMax');
   const employment = [from.employmentIncome, from.otherEmploymentIncome ?? null].filter(line => line !== null); // lines 1 and 2
   const employmentTotal = add(...employment.map(line => line.amount));
-  const employmentAmount = t.money('31260', 'Canada employment amount', minCents(employmentTotal, cap.amount),
-    `Lesser of ${employment.map(line => show(line.amount)).join(' + ')} and ${show(cap.amount)}`, [...employment, cap]);
-  const l96 = addLines(t, '96', 'Add lines 86 to 95.', [cpp, ...afterCpp, ei, ...afterEi, employmentAmount, ...ask('31270', '31285', '31300')]);
+  const employmentAmount = employmentLine(employed, from.employmentIncome, '10100', () =>
+    t.money('31260', 'Canada employment amount', minCents(employmentTotal, cap.amount),
+      `Lesser of ${employment.map(line => show(line.amount)).join(' + ')} and ${show(cap.amount)}`, [...employment, cap]));
+  const l96 = employmentTotalRow(employed, t, '96', 'Add lines 86 to 95.', [cpp, ...afterCpp, ei, ...afterEi, employmentAmount, ...ask('31270', '31285', '31300')]);
   const l98 = addLines(t, '98', 'Add lines 85, 96, and 97.', [l85, l96, ...ask('31400')]);
   const l101 = addLines(t, '101', 'Add lines 98 to 100.', [l98, ...ask('31600', '31800')]);
   const l106 = addLines(t, '106', 'Add lines 101 to 105.', [l101, ...ask('31900', '32300', '32400', '32600')]);
   const l33500 = addLines(t, '33500', 'Line 106 plus line 112', [l106, ...ask('33200')]);
   const rate = rates.rate('federalNonRefundableCreditRate');
   const l33800 = t.money('33800', 'Line 113 multiplied by the percentage from line 114', applyRate(l33500.amount, rate.rate), `${show(l33500.amount)} times ${rate.rate.text}`, [l33500, rate]);
-  // Donations (line 34900) also change this worksheet: line 2 is Schedule 9 line 22. So line 34900 is
-  // not asked for here. Whoever adds it must change this worksheet and line 35000 together.
+  // 5000-D1 E (25), page 7: Schedule 9 line 22 belongs in row 2, not the whole donation credit.
+  const donations = draft.ask('T1', '34900');
   const top = worksheet(from.taxYear, '5000-D1', 'Line 34990 worksheet', t.lines);
   const l1 = top.money('1', 'Amount from line 33800 of your return', l33800.amount, 'T1 line 33800', [l33800]);
-  const l3 = top.money('3', 'Line 1 plus line 2', l1.amount, `${show(l1.amount)}. Line 2 (Schedule 9 donations) is blank`, [l1]);
+  const schedule9 = donations === null ? null : draft.get('Schedule 9', '22');
+  const l2 = schedule9 === null ? null : top.money('2', 'Amount from line 22 of your Schedule 9', schedule9.amount, 'Schedule 9 line 22', [schedule9]);
+  const l3 = l2 === null
+    ? top.money('3', 'Line 1 plus line 2', l1.amount, `${show(l1.amount)}. Line 2 (Schedule 9 donations) is blank`, [l1])
+    : top.money('3', 'Line 1 plus line 2', add(l1.amount, l2.amount), `${show(l1.amount)} plus ${show(l2.amount)}`, [l1, l2]);
   const threshold = rates.amount('topUpTaxCreditThreshold');
   const l4 = top.money('4', 'Threshold', threshold.amount, show(threshold.amount), [threshold]);
   const l5 = top.money('5', 'Line 3 minus line 4 (if negative, enter "0")', floorAtZero(subtract(l3.amount, l4.amount)), `${show(l3.amount)} minus ${show(l4.amount)}, not below zero`, [l3, l4]);
   const topRate = rates.rate('topUpTaxCreditRate');
   const l7 = top.money('7', 'Line 5 multiplied by the percentage from line 6', applyRate(l5.amount, topRate.rate), `${show(l5.amount)} times ${topRate.rate.text}`, [l5, topRate]);
   const topUp = carry('34990', 'Top-up tax credit', l7);
-  const totalCredits = t.money('35000', 'Total federal non-refundable tax credits', add(l33800.amount, topUp.amount), `${show(l33800.amount)} plus ${show(topUp.amount)}. Line 34900 (donations and gifts) is blank`, [l33800, topUp]);
+  const totalCredits = donations === null
+    ? t.money('35000', 'Total federal non-refundable tax credits', add(l33800.amount, topUp.amount), `${show(l33800.amount)} plus ${show(topUp.amount)}. Line 34900 (donations and gifts) is blank`, [l33800, topUp])
+    : t.money('35000', 'Total federal non-refundable tax credits', add(l33800.amount, donations.amount, topUp.amount), `${show(l33800.amount)} plus ${show(donations.amount)} plus ${show(topUp.amount)}`, [l33800, donations, topUp]);
   return { lines: t.lines, totalCredits, basicPersonalAmount, employmentAmount, topUp };
 }
