@@ -79,12 +79,12 @@
 ## 4. Global Arithmetic & Rounding Rules
 
 - **Whole cents:** Per `DECISIONS.md` (project design choice), store and compute all monetary values as whole cents (integers representing dollars and cents). Schedule 8 explicitly requires `(in dollars and cents)` on lines `25`, `28`, `29`, `36`, and `48` (and `Line 30800` page states to enter the result in dollars and cents).
-- **Percentage multiplications (`DECISION NEEDED (Raj)` — see Section 8.2 #1):**
+- **Percentage multiplications (Project decision — Raj, `2026-12-22`; not a CRA rule — see Section 8.2 #1):**
   - **CRA silence on universal T1 rounding:** None of the opened 2025 T1/SK forms or guides (`5000-R`, `5000-D1`, `5000-S7`, `5000-S8`, `5008-C`, `T2204`, `5000-G`, `5008-PC`, `Line 30800`, `Line 44800`) states a universal intermediate cent-rounding rule for T1 percentage multiplications. Both **half-up** and **half-to-even** reproduce CRA's two printed half-cent bracket constants:
     - Federal bracket 1: `$57,375.00 × 14.5% = $8,319.375` *(derived)* → CRA printed `$8,319.38` (`5000-R` row 75).
     - Saskatchewan bracket 1: `$53,463.00 × 10.5% = $5,613.615` *(derived)* → CRA printed `$5,613.62` (`5008-C` line 7).
   - `RC4022` (*Rounding off fractional amounts* — **GST/HST guide, not T1 return**) is the only opened CRA source that states a half-cent tie direction: less than half a cent *"may round down"* and half a cent or more *"round up"*.
-  - **Proposed project convention (pending Raj's decision):** Round percentage multiplications to the nearest cent **half-up** (`0.5` cent rounds away from zero / up for positive amounts). This is a proposed project convention, not a uniquely CRA-demonstrated T1 rule.
+  - **Project decision (not a CRA rule; CRA source found later wins):** Round percentage results to the nearest cent, with half a cent rounded up (away from zero for negative amounts). Printed CRA amounts are always used as printed.
 - **Use CRA-printed cumulative bracket constants (CRITICAL):**
   - Never compute cumulative bracket constants by summing previously rounded bracket taxes. Always use the values printed directly on the forms:
     - `5000-R` row 75: `$0.00`, `$8,319.38`, `$20,081.25`, `$36,495.57`, `$58,399.85`.
@@ -92,15 +92,15 @@
   - **Derived arithmetic illustration (not printed by CRA; only `$8,319.38`, `$20,081.25`, `$5,613.62`, and `$18,024.49` are printed constants):**
     - Federal bracket 2 exact sum *(derived)*: `$57,375.00 × 14.5% + ($114,750.00 - $57,375.00) × 20.5% = $8,319.375 + $11,761.875 = $20,081.25` (whereas summing rounded `$8,319.38 + $11,761.875 = $20,081.255` would round half-up to `$20,081.26` — off by `$0.01`, derived).
     - Saskatchewan bracket 2 exact sum *(derived)*: `$53,463.00 × 10.5% + ($152,750.00 - $53,463.00) × 12.5% = $5,613.615 + $12,410.875 = $18,024.49` (whereas summing rounded `$5,613.62 + $12,410.875 = $18,024.495` would round half-up to `$18,024.50` — off by `$0.01`, derived).
-- **Intermediate division on `5000-D1` Line `30000` (`DECISION NEEDED (Raj)` — see Section 8.2 #2):**
+- **Intermediate division on `5000-D1` Line `30000` (Project decision — Raj, `2026-12-22`; not a CRA rule — see Section 8.2 #2):**
   - `5000-D1` p. 3 prints line 7 (`line 5 ÷ $75,532.00`) then line 9 (`line 7 × $1,591.00`) with **no printed precision or rounding instruction**.
-  - **Proposed project rule (pending Raj's decision):** Keep full precision on line 7 (do **not** round line 7 to 2 decimal places) before multiplying by `$1,591.00` on line 9, then round line 9 to the nearest cent (half-up).
+  - **Project decision (not a CRA rule; CRA source found later wins):** Keep the exact ratio on line 7 and round once, at line 9 (nearest cent, half-up).
   - Equivalent derived integer-cent expression (`159100` and `7553200` are derived cent unit conversions, not printed CRA constants): `round_half_up((line5_cents × 159100) / 7553200)`.
 - **Schedule 8 Part 3 split (Lines 9 & 10):**
-  - Compute `Line 9 = round_half_up(Line 8 × 83.1933%)` using the CRA-printed ratio `83.1933%` (`5000-S8` p. 4; half-up rounding pending Section 8.2 #1).
+  - Compute `Line 9 = round_half_up(Line 8 × 83.1933%)` using the CRA-printed ratio `83.1933%` (`5000-S8` p. 4; half-up rounding per Section 8.2 #1 project decision).
   - Compute `Line 10 = Line 8 - Line 9` (exact subtraction), guaranteeing `Line 9 + Line 10 === Line 8`.
 - **Schedule 8 Part 2 monthly proration:**
-  - Use the exact CRA-printed monthly proration table (`5000-S8` page 3) for `1..12` months rather than dividing annual maximums by `12`. For `0` months (no 0-month row is printed on `5000-S8` p. 3), see **`DECISION NEEDED (Raj)`** in Section 8.2 #3.
+  - Use the exact CRA-printed monthly proration table (`5000-S8` page 3) for `1..12` months rather than dividing annual maximums by `12`. For `0` months (no 0-month row is printed on `5000-S8` p. 3), apply Raj's project decision in Section 8.2 #3 (`$0.00` for `B/C/D/E` under printed condition `(g)` for age 70+ all year; unsupported warning for under-18-all-year with Box `16`/`16A`).
 - **Clamping & signed lines:**
   - Wherever a form specifies `(if negative, enter "0")` or `(cannot be negative)`, floor the result at `$0.00`.
   - Wherever a form specifies `(if negative, show in brackets)`, preserve the signed value:
@@ -127,7 +127,7 @@ Source: CRA T4 Slip guide (`t4-statement-remuneration-paid.html`), `RC4120` (*Em
 | `Box 22` | Income tax deducted | Sum → T1 Line `43700` (row 150) | Total tax withheld across all T4 slips. |
 | `Box 24` | EI insurable earnings | Per slip (settled CRA rule: use Box 14 if blank) → Sum to T2204 line 1 | See `T2204` p. 1 line 1 (`blank → Box 14`) and Footnote (1): if total `< $2,000.00` (and no self-employment EI), line 1 is `$0.00`. Per `RC4120` (*Boxes 24 and 26* and *Box 24*, **employer/payroll guide**), employers must never leave Box 24 blank, report `"0"` if there are no insurable earnings **and no amount in Box 18**, and where blank CRA uses Box 14. **Project warning:** if `Box 28` EI-exempt is ticked while Box 24 is blank, follow `blank → Box 14` and warn the user to verify the slip or request a corrected T4 from the employer (never prompt the user to type `0` solely because Box 24 is blank). |
 | `Box 26` | CPP/QPP pensionable earnings | Per slip (settled CRA rule: use Box 14 if blank), **capped at `$81,200.00` per slip** → Sum to Schedule 8 line 1 (`50339`) | Per-slip cap applies **before** summing across multiple T4s (`5000-S8` p. 4 line 1, `blank → Box 14`). Per `RC4120` (*Boxes 24 and 26* and *Box 26*, **employer/payroll guide**), employers must never leave Box 26 blank, report `"0"` if there are no pensionable earnings **and no amount is reported in Boxes 16, 16A, 17, or 17A**, and where blank CRA uses Box 14. **Project warning:** if `Box 28` CPP-exempt is ticked while Box 26 is blank, follow `blank → Box 14` and warn the user to verify the slip or request a corrected T4 from the employer (never prompt the user to type `0` solely because Box 26 is blank). |
-| `Box 28` | Exempt – CPP/QPP, EI, and PPIP (`RC4120`, section *"Box 28 – Exempt (CPP/QPP, EI, and PPIP)"*, **employer/payroll guide**) | Scope/consistency warning & Box 55 eligibility | Per `RC4120`, employers mark `"X"` only if exempt for the entire reporting period **and** no `RC4120` "leave blank" exception applies (leave blank if `> $0` is reported in Boxes 16/17/26 for CPP, 18/24 for EI, or 55/56 for PPIP; also leave CPP blank for retiring-allowance-only slips, `0` in Box 26 with Form CPT30, or `0` in Box 26 with Form CPT20 employment types C–O). Governs Box 55 exclusion under `T2204` Footnote (2). Does **not** override the settled CRA `blank → Box 14` calculation rule on `5000-S8` or `T2204`; emit a project validation warning if Box 28 contradicts blank Box 26/24. |
+| `Box 28` | Exempt – CPP/QPP, EI, and PPIP (`RC4120`, section *"Box 28 – Exempt (CPP/QPP, EI, and PPIP)"*, **employer/payroll guide**) | Scope/consistency warning & Box 55 eligibility | Per `RC4120`, employers mark `"X"` only if exempt for the entire reporting period **and** no `RC4120` "leave blank" exception applies (leave blank if `> $0` is reported in Boxes 16/17/26 for CPP or Boxes 18/24 for EI, or if an amount is reported in Boxes 55/56 for PPIP; also leave CPP blank for retiring-allowance-only slips, `0` in Box 26 with Form CPT30, or `0` in Box 26 with Form CPT20 employment types C–O). Governs Box 55 exclusion under `T2204` Footnote (2). Does **not** override the settled CRA `blank → Box 14` calculation rule on `5000-S8` or `T2204`; emit a project validation warning if Box 28 contradicts blank Box 26/24. |
 | `Box 44` | Union dues | Sum → T1 Line `21200` (row 39) | Plus optional non-T4 receipts if approved (see Scope Question #3). |
 | `Box 52` | Pension adjustment | Sum → T1 Line `20600` | Informational only — **not** deducted and **not** included in `23300`. Affects 2026 RRSP room. |
 | `Box 55` | Employee's PPIP premiums | T2204 line 4 (only if non-QC resident and **not** EI-exempt per Footnote 2) | Note: slips with Box 55 usually indicate Quebec employment with QPP (`17`/`17A`), which is out of scope in v1 (see Scope Question #4). |
@@ -183,13 +183,15 @@ The stages below are listed in **exact calculation dependency order**.
 
 | Line | Official Name | Formula / Rule | Rounding / Clamping | Source |
 | --- | --- | --- | --- | --- |
-| `A` | Number of months CPP applied in 2025 | Default `12`. Turned 18 in 2025 (a): `12 - birthMonth`. Turned 70 in 2025 with no CPT30 (f): `birthMonth`. 70+ all of 2025 (g): `0`. Conditions (b) CPP/QPP disability, (c/d/e) age 65–70 CPT30 election/revocation, (h) deceased → **unsupported; flag out of scope.** Under 18 all of 2025: not printed in `5000-S8` Part 2 (`RC4120` *Box 26*, employer/payroll guide, excludes earnings before and during the month the employee turns 18) — see **`DECISION NEEDED (Raj)`** in Section 8.2 #3. | Integer `0..12` | `5000-S8` p. 3; `RC4120` |
-| `B` | Maximum pensionable earnings for 2025 | Lookup `A` (`1..12`) in printed table below (max `$71,300.00`); for `A = 0` (no 0-month row printed), see Section 8.2 #3 | Exact table value | `5000-S8` p. 3 |
-| `C` | Maximum amount subject to second additional contributions | Lookup `A` (`1..12`) in printed table below (max `$9,900.00`); for `A = 0`, see Section 8.2 #3 | Exact table value | `5000-S8` p. 3 |
-| `D` | Additional maximum pensionable earnings | Lookup `A` (`1..12`) in printed table below (max `$81,200.00`); for `A = 0`, see Section 8.2 #3 | Exact table value | `5000-S8` p. 3 |
-| `E` | Maximum basic exemption for 2025 | Lookup `A` (`1..12`) in printed table below (max `$3,500.00`); for `A = 0`, see Section 8.2 #3 | Exact table value | `5000-S8` p. 3 |
+| `A` | Number of months CPP applied in 2025 | Default `12`. Turned 18 in 2025 (a): `12 - birthMonth`. Turned 70 in 2025 with no CPT30 (f): `birthMonth`. 70+ all of 2025 (g): `0`. Conditions (b) CPP/QPP disability, (c/d/e) age 65–70 CPT30 election/revocation, (h) deceased → **unsupported; flag out of scope.** Under 18 all of 2025: not printed in `5000-S8` Part 2 (`RC4120` *Box 26*, employer/payroll guide, excludes earnings before and during the month the employee turns 18) — **project decision (Section 8.2 #3, not a CRA rule):** if Box `16` or `16A` has an amount, show an unsupported warning, not a number. | Integer `0..12` | `5000-S8` p. 3; `RC4120` |
+| `B` | Maximum pensionable earnings for 2025 | Lookup `A` (`1..12`) in printed table below (max `$71,300.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
+| `C` | Maximum amount subject to second additional contributions | Lookup `A` (`1..12`) in printed table below (max `$9,900.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
+| `D` | Additional maximum pensionable earnings | Lookup `A` (`1..12`) in printed table below (max `$81,200.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
+| `E` | Maximum basic exemption for 2025 | Lookup `A` (`1..12`) in printed table below (max `$3,500.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
 
 **CRA 2025 Monthly Proration Table (`5000-S8` page 3 — printed rows `1`–`12` only):**
+
+> **Project decision for `A = 0` (Raj, `2026-12-22`; not printed on `5000-S8` and not a CRA rule — see Section 8.2 #3):** For someone 70 or older all year (printed condition `(g)`, `A = 0`), use `$0.00` for lines `B`, `C`, `D`, and `E`. For someone under 18 all year with an amount in Box `16` or `16A`, show an unsupported warning, not a number.
 
 | Months (`A`) | Line `B` (YMPE) | Line `C` (Max CPP2 Earnings) | Line `D` (YAMPE) | Line `E` (Basic Exemption) |
 | ---: | ---: | ---: | ---: | ---: |
@@ -417,9 +419,9 @@ Use `Line 26000` (row `70`) to select the column:
 | `4` | Income threshold = `$177,882.00` | Exact cents |
 | `5` | `Line 3 - Line 4` | Exact cents |
 | `6` | Phase-out span = `$75,532.00` | Exact cents |
-| `7` | `Line 5 ÷ Line 6` | **Proposed project rule (`DECISION NEEDED (Raj)` — Section 8.2 #2):** keep full precision (do not round to 2 decimals); `5000-D1` prints no precision rule |
+| `7` | `Line 5 ÷ Line 6` | **Project decision (Section 8.2 #2; not a CRA rule):** keep the exact ratio; `5000-D1` prints no precision rule |
 | `8` | `$1,591.00` | Exact cents |
-| `9` | `round_half_up(Line 7 × Line 8)` | Round half-up to nearest cent (pending Section 8.2 #1) |
+| `9` | `round_half_up(Line 7 × Line 8)` | Round once at line 9 to nearest cent, half-up *(project decision, Section 8.2 #1 & #2; not a CRA rule)* |
 | `10` | `max(0, Line 2 - Line 9)` | Floor `$0.00` |
 | `11` | `min($16,129.00, Line 1 + Line 10)` → **T1 Line `30000`** | Cap `$16,129.00` |
 
@@ -454,7 +456,7 @@ Use `Line 26000` (row `70`) to select the column:
 | row `98` / `101` / `106` | Subtotals | `row 85 + row 96` (other lines `$0.00` in v1) | row `85`, row `96` | Exact cents |
 | `33500` (row `113`) | `Line 106 plus line 112` *(editorial label: Total base credit amount — not printed on form)* | `30000 + 30800 + 31200 + 31260` | row `106` | Exact cents |
 | row `114` | Federal non-refundable tax credit rate | **`14.5%` (NEW 2025)** | Data constant | Exact rate |
-| `33800` (row `115`) | `Line 113 multiplied by the percentage from line 114` *(editorial label: Federal non-refundable credit amount — not printed on form)* | `round_half_up(33500 × 14.5%)` | `33500`, row `114` | Round half-up to nearest cent (pending Section 8.2 #1) |
+| `33800` (row `115`) | `Line 113 multiplied by the percentage from line 114` *(editorial label: Federal non-refundable credit amount — not printed on form)* | `round_half_up(33500 × 14.5%)` | `33500`, row `114` | Round half-up to nearest cent *(project decision, Section 8.2 #1; not a CRA rule)* |
 | `34900` (row `116`) | Donations and gifts | `$0.00` (out of scope in v1) | — | Fixed `$0.00` |
 | `34990` (row `117`) | Top-up tax credit (**NEW 2025**) | From Stage 8 (`5000-D1` p. 7; `$0.00` in v1) | `33800` | Round half-up to nearest cent |
 | `35000` (row `118`) | Total federal non-refundable tax credits | `33800 + 34900 + 34990` | `33800`, `34900`, `34990` | Exact cents |
@@ -503,7 +505,7 @@ Use `Line 26000` (lines `1` and `2`) to select the column:
 | `32` / `35` / `38` / `42` | Subtotals | `line 21 + line 31` | `21`, `31` | Exact cents |
 | `51` (`58800`) | `Line 42 plus line 50` *(editorial label: Total SK base credit amount — not printed on form)* | `58040 + 58240 + 58300` | `42` | Exact cents |
 | `52` | Saskatchewan non-refundable tax credit rate | `10.5%` | Data constant | Exact rate |
-| `53` (`58840`) | `Line 51 multiplied by the percentage from line 52` *(editorial label: SK non-refundable credit amount — not printed on form)* | `round_half_up(58800 × 10.5%)` | `58800`, `52` | Round half-up to nearest cent (pending Section 8.2 #1) |
+| `53` (`58840`) | `Line 51 multiplied by the percentage from line 52` *(editorial label: SK non-refundable credit amount — not printed on form)* | `round_half_up(58800 × 10.5%)` | `58800`, `52` | Round half-up to nearest cent *(project decision, Section 8.2 #1; not a CRA rule)* |
 | `56` (`58969`) | Donations and gifts | `$0.00` (out of scope in v1) | — | Fixed `$0.00` |
 | `57` (`61500`) | Saskatchewan non-refundable tax credits | `58840 + 58969` | `58840`, `58969` | Exact cents |
 
@@ -606,27 +608,24 @@ Issues #5 (input scope checks) and #10 (checklist) should surface clear warnings
 3. **Line `21200` (Union, professional, or like dues):** Confirm whether Version 1 should accept optional non-T4 receipts in addition to T4 Box `44`, or T4 Box `44` only.
 4. **Quebec employment on a T4 slip (`Box 10 = QC`, `Box 17/17A` QPP, `Box 55` PPIP):** Confirm that any T4 slip with QPP (`17`/`17A`) or Quebec employment triggers an out-of-scope flag in Version 1 (Schedule 8 explicitly prohibits QPP and requires Form RC381).
 
-### 8.2 `DECISION NEEDED (Raj)` — Remaining Unresolved Calculation Choices
+### 8.2 Decided by Raj (`2026-12-22`)
 
-Only the three choices below remain undecided by opened CRA 2025 T1 sources (blank Box 24/26 → Box 14 is settled by `5000-S8`, `T2204`, and `RC4120`, and moved into Section 5.1 / Stages 1–2 with a contradictory-Box-28 warning).
+These are **project decisions, not CRA rules**, because no opened CRA 2025 T1 source settles them. If an official CRA source is found later that says otherwise, the CRA source wins. (Blank Box 24/26 → Box 14 is settled by `5000-S8`, `T2204`, and `RC4120` in Section 5.1 and Stages 1–2.)
 
-1. **`DECISION NEEDED (Raj)` — Rounding percentage results to the nearest cent (Audit #327):**
-   - **CRA sources opened:** `5000-R`, `5000-D1`, `5000-S7`, `5000-S8`, `5008-C`, `T2204`, `5000-G`, `5008-PC`, `Line 30800`, `Line 44800`, `RC4120` (employer/payroll), and `RC4022` (GST/HST). None of the 2025 T1 forms or guides states a universal intermediate cent-rounding rule. Both **half-up** and **half-to-even** reproduce CRA's two printed half-cent constants (`$57,375.00 × 14.5% = $8,319.375 → $8,319.38` on `5000-R` row 75; `$53,463.00 × 10.5% = $5,613.615 → $5,613.62` on `5008-C` line 7), so those constants do not distinguish them. `RC4022` (*Rounding off fractional amounts*, **GST/HST — not T1**) is the only opened source stating a half-cent direction: below half a cent *"may round down"*; half a cent or more *"round up"*.
-   - **Options:** **(A)** Half-up to nearest cent; **(B)** Half-to-even (banker's rounding); **(C)** Truncate (round down).
-   - **Effect (invented example):** At `Line 26000 = $50,001.00`, `$50,001.00 × 14.5% = $7,250.145` → (A) `$7,250.15` vs (B)/(C) `$7,250.14` (`$0.01` difference). At `$57,375.00 × 14.5% = $8,319.375`, (A) and (B) give `$8,319.38` (matching `5000-R` row 75) vs (C) `$8,319.37` (`$0.01` off).
-   - **Recommendation:** **Option (A) — half-up to nearest cent** as a proposed project convention (not uniquely CRA-demonstrated for T1, but reproduces both printed constants and aligns with `RC4022`'s half-cent rule).
+1. **Rounding percentage results to the nearest cent (Audit #327):**
+   - **Decision (project decision, not a CRA rule):** Round percentage results to the nearest cent, with half a cent rounded up (away from zero for negative amounts). Printed CRA amounts are always used as printed.
+   - **What CRA does and does not say:** Opened `5000-R`, `5000-D1`, `5000-S7`, `5000-S8`, `5008-C`, `T2204`, `5000-G`, `5008-PC`, `Line 30800`, `Line 44800`, `RC4120` (employer/payroll), and `RC4022` (GST/HST). No 2025 T1 form or guide states a universal intermediate cent-rounding rule; both half-up and half-to-even reproduce CRA's two printed half-cent constants (`$8,319.38` on `5000-R` row 75 and `$5,613.62` on `5008-C` line 7). `RC4022` (*Rounding off fractional amounts*, **GST/HST only — not T1**) is the only opened source stating a half-cent direction (below half *"may round down"*; half or more *"round up"*).
+   - **Effect (invented example):** At `Line 26000 = $50,001.00`, `$50,001.00 × 14.5% = $7,250.145` → half-up `$7,250.15` vs half-to-even/truncate `$7,250.14` (`$0.01`).
 
-2. **`DECISION NEEDED (Raj)` — Intermediate precision on `5000-D1` Line `30000` ratio, line 7 (Audit #328):**
-   - **CRA sources opened:** `5000-D1` p. 3 prints `Line 7 = Line 5 ÷ Line 6` and `Line 9 = Line 7 × $1,591.00` with no decimal-precision or rounding instruction; no other opened 2025 T1 source specifies one.
-   - **Options:** **(A)** Keep full exact precision on line 7, rounding once at line 9 (nearest cent); **(B)** Round line 7 to 4 decimal places; **(C)** Round line 7 to 2 decimal places.
-   - **Effect (invented example):** At `Line 23600 = $200,000.00` (`Line 5 = $22,118.00`, exact ratio `0.2928295292...`): (A) Line 9 = `$465.89`, BPA = `$15,663.11`; (B) `0.2928` → BPA `$15,663.16` (`+$0.05` BPA; marginal illustration `-$0.01` federal tax from unrounded credit diff `$0.00725`, actual rounded `33800` change depends on total `33500`); (C) `0.29` → BPA `$15,667.61` (`+$4.50` BPA; marginal illustration `-$0.65` federal tax from unrounded credit diff `$0.65250`, actual rounded `33800` change depends on total `33500`).
-   - **Recommendation:** **Option (A) — keep full precision on line 7**, avoiding arbitrary intermediate rounding error.
+2. **Intermediate precision on `5000-D1` Line `30000` ratio, line 7 (Audit #328):**
+   - **Decision (project decision, not a CRA rule):** Keep the exact ratio on line 7 and round once, at line 9 (nearest cent, half-up).
+   - **What CRA does and does not say:** `5000-D1` p. 3 prints `Line 7 = Line 5 ÷ Line 6` and `Line 9 = Line 7 × $1,591.00` with no decimal-precision or rounding instruction; no other opened 2025 T1 source specifies one.
+   - **Effect (invented example):** At `Line 23600 = $200,000.00` (`Line 5 = $22,118.00`), exact ratio gives Line 9 = `$465.89` (BPA `$15,663.11`), vs 4-decimal `0.2928` (`+$0.05` BPA; marginal illustration `-$0.01` federal tax from `$0.00725` unrounded credit diff) or 2-decimal `0.29` (`+$4.50` BPA; marginal illustration `-$0.65` federal tax from `$0.65250` unrounded credit diff; actual rounded `33800` change depends on total `33500`).
 
-3. **`DECISION NEEDED (Raj)` — Zero-month Schedule 8 representation (`A = 0`) and under-18-all-year scope (Audit #93 & #329):**
-   - **CRA sources opened:** `RC4120` (*Box 26 → CPP*, **employer/payroll guide**) establishes CRA's legal age exclusion — remuneration paid before/during the month of turning 18 or after turning 70 is **not** CPP-pensionable (this exclusion is CRA's rule, not a project choice). `5000-S8` p. 3 prints `A = 0` for condition `(g)` (70+ all year) and `Line 44800` directs refunding excess CPP via Schedule 8, but `5000-S8` p. 3 does **not** print a `0`-month row (`B/C/D/E`) or an under-18-all-year bullet in Part 2.
-   - **Options (scope & derived representation only):** **(A)** Use our proposed derived implementation `B = C = D = E = $0.00` when `A = 0` (for printed condition `(g)` 70+ all year) and flag under-18-all-year taxpayers with non-zero Box 16/16A as out of scope / manual review; **(B)** Apply `A = 0` and our proposed derived `B = C = D = E = $0.00` to both 70+ all year and under-18 all year; **(C)** Flag all `A = 0` cases with non-zero Box 16/16A as out of scope.
-   - **Effect (invented erroneous/inconsistent slip):** A 17-year-old (or 71-year-old) all year whose employer erroneously reported `Box 26 = $10,000.00` and withheld `Box 16 = $386.75` (contrary to `RC4120` Box 26): our proposed derived `B = C = D = E = $0.00` yields `$0.00` required CPP and refunds `$386.75` on `Line 44800`, versus `$0.00` refunded if `A = 12` were mistakenly applied (`$386.75` difference).
-   - **Recommendation:** **Option (A)** (use our proposed derived `B = C = D = E = $0.00` for printed condition `(g)` and flag erroneous under-18-all-year CPP slips for manual review), or **(B)** if Raj wants both handled automatically.
+3. **Zero CPP months (`A = 0`) and under-18-all-year scope (Audit #93 & #329):**
+   - **Decision (project decision, not a CRA rule):** For someone 70 or older all year (printed condition `(g)`, `A = 0`), use `$0.00` for Schedule 8 Part 2 lines `B`, `C`, `D`, and `E`. For someone under 18 all year with an amount in Box `16` or `16A`, show an unsupported warning, not a number.
+   - **What CRA does and does not say:** `RC4120` (*Box 26 → CPP*, **employer/payroll guide**) establishes CRA's legal age exclusion — remuneration paid **before and during the month the employee turned 18** or **after the month the employee turned 70** is not CPP-pensionable (CRA's rule, not a project choice; `5000-S8` p. 3 condition `(f)` likewise includes the month of turning 70). `5000-S8` p. 3 prints `A = 0` for condition `(g)` (70+ all year) and `Line 44800` directs refunding excess CPP via Schedule 8, but `5000-S8` p. 3 prints only rows `1`–`12` (no `0`-month row) and no under-18-all-year bullet in Part 2.
+   - **Effect (invented erroneous/inconsistent slip):** A 71-year-old all year whose employer erroneously reported `Box 26 = $10,000.00` and withheld `Box 16 = $386.75` (contrary to `RC4120` Box 26): derived `B = C = D = E = $0.00` refunds `$386.75` on `Line 44800` (vs `$0.00` if `A = 12` were mistakenly used); an under-18-all-year taxpayer with Box `16`/`16A > $0` gets an unsupported warning instead of a number.
 
 ---
 
@@ -645,17 +644,17 @@ Every mismatched, unverified, and derived item from the independent CRA audit (I
 
 | Audit Item # | What Changed | Disposition / Source |
 | --- | --- | --- |
-| `93` | Removed unprinted `0`-month row from the CRA monthly table in Stage 1; moved `A = 0` handling to Section 8.2 #3. | decision needed (`5000-S8` p. 3 prints rows `1`–`12` only) |
+| `93` | Removed unprinted `0`-month row from the CRA monthly table in Stage 1 (printed rows `1`–`12` only); recorded Raj's `A = 0` project decision (`$0.00` for `B/C/D/E` under printed condition `(g)`) beside the table and in Section 8.2 #3. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-S8` p. 3 prints rows `1`–`12` only) |
 | `178` | Corrected Schedule 7 line 1 input source to latest notice of assessment or reassessment, or Form T1028 for 2025. | `5000-S7` p. 2 |
 | `188` | Corrected Schedule 7 line 11 input source to latest notice of assessment or reassessment, or Form T1028 for 2025; noted no `>= 0` restriction is printed on form (flag negative limit as out of scope). | `5000-S7` p. 3 |
 | `190` | Changed Schedule 7 line 13 to printed formula `Line 11 - Line 12`; marked any floor at zero as ours, not printed. | `5000-S7` p. 3 |
 | `323` | Corrected T1 Stage 10 row `134` (`40600`) subtotal note: excluded input rows `127`, `129`, `131`, `133` are `$0.00`; rows `128`, `130`, `132` carry basic federal tax forward. | `5000-R` p. 7 |
 | `324` | Corrected SK428 Stage 11 line `82` subtotal note: excluded input lines `68`, `70`, `72`–`73`, `75`–`77`, `79`, `81` are `$0.00`; lines `69`, `71`, `74`, `78`, `80` carry tax forward. | `5008-C` p. 3 |
 | `325` | Corrected SK volunteer description (`58315`/`58316`/`58317`) to `$3,000` claim amount (feeding `10.5%` credit; derived max `$315.00` reduction). | `5008-PC`; `5008-C` p. 2 |
-| `326` | Showed verbatim printed arithmetic-instruction labels (`Line 106 plus line 112`, `Line 113 × line 114`, `Line 42 plus line 50`, `Line 51 × line 52`) for `33500`, `33800`, `58800`, `58840` and marked our four descriptive names as editorial. | `5000-R` p. 6; `5008-C` p. 2 |
-| `327` | Documented CRA T1 silence on universal percentage cent-rounding (both half-up and half-to-even match the two printed constants; `RC4022` is GST/HST only and says below half *"may round down"*); marked `DECISION NEEDED (Raj)` in Section 8.2 #1. | decision needed (`5000-R` p. 5; `5008-C` p. 1; `RC4022`) |
-| `328` | Documented CRA silence on `5000-D1` line 7 ratio precision; labelled `159100`/`7553200` as derived unit conversions; marked `DECISION NEEDED (Raj)` in Section 8.2 #2. | decision needed (`5000-D1` p. 3) |
-| `329` | Removed claim that `5000-S8` Part 2 prints under-18-all-year = `0`; cited `RC4120` (*Box 26*, employer/payroll guide) for CRA's age exclusion and marked v1 scope / derived `A = 0` representation `DECISION NEEDED (Raj)` in Section 8.2 #3. | decision needed (`5000-S8` p. 3; `RC4120`) |
+| `326` | Showed verbatim printed arithmetic-instruction labels (`Line 106 plus line 112`, `Line 113 multiplied by the percentage from line 114`, `Line 42 plus line 50`, `Line 51 multiplied by the percentage from line 52`) for `33500`, `33800`, `58800`, `58840` and marked our four descriptive names as editorial. | `5000-R` p. 6; `5008-C` p. 2 |
+| `327` | Documented CRA T1 silence on universal percentage cent-rounding (both half-up and half-to-even match the two printed constants; `RC4022` is GST/HST only and says below half *"may round down"*); recorded Raj's project decision (half-up; printed CRA amounts used as printed) in Section 8.2 #1. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-R` p. 5; `5008-C` p. 1; `RC4022`) |
+| `328` | Documented CRA silence on `5000-D1` line 7 ratio precision; labelled `159100`/`7553200` as derived unit conversions; recorded Raj's project decision (keep exact ratio on line 7, round once at line 9) in Section 8.2 #2. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-D1` p. 3) |
+| `329` | Removed claim that `5000-S8` Part 2 prints under-18-all-year = `0`; cited `RC4120` (*Box 26*, employer/payroll guide) for CRA's age exclusion (before/during month of turning 18, after month of turning 70); recorded Raj's project decision (unsupported warning if under 18 all year with Box `16`/`16A`) in Section 8.2 #3. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-S8` p. 3; `RC4120`) |
 | `330` | Removed unprinted Box 28 CPP-exempt override from Schedule 8 line 1; established settled CRA rule `blank Box 26 → Box 14` with a project validation warning (verify/correct slip with employer) when Box 28 contradicts it. | `5000-S8` p. 4 line 1; `RC4120` (*Boxes 24 and 26*, employer/payroll guide) |
 | `331` | Removed unprinted Box 28 EI-exempt override from T2204 line 1; established settled CRA rule `blank Box 24 → Box 14` with a project validation warning (verify/correct slip with employer) when Box 28 contradicts it. | `T2204` p. 1 line 1; `RC4120` (*Boxes 24 and 26*, employer/payroll guide) |
 | `332` | Cited `RC4120` (*Box 10 – Province of employment* and *Box 28 – Exempt (CPP/QPP, EI, and PPIP)*, employer/payroll guide) with its "leave blank" conditions and exceptions. | `RC4120` (employer/payroll guide) |
