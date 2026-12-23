@@ -104,7 +104,7 @@ export const OUT_OF_SCOPE_BOXES = {
   box82: WORKER_INCOME,
   box83: WORKER_INCOME,
   box85: { code: 'MEDICAL_PREMIUMS', cra: 'T1 lines 33099 and 33199', message: 'Medical expenses, including health plan premiums, are not covered yet.' },
-  box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 lines 10105, 31220 and 31240', lines: ['T1 10105', 'T1 31220', 'T1 31240'], message: 'Emergency services volunteer amounts are not covered yet.' },
+  box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 line 10105', lines: ['T1 10105'], message: 'Tax-exempt pay for emergency volunteer work is not covered yet.' },
   box88: INDIAN_ACT,
   box91: SECURITY_OPTIONS,
   box92: SECURITY_OPTIONS,
