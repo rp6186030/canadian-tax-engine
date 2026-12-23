@@ -1,10 +1,11 @@
 import { cents, formatDollars, type Cents } from './money';
+import type { Jurisdiction } from './rate-file';
 
 export type FormId = 'T1' | 'S7' | 'S8' | 'T2204' | '5000-D1' | 'SK428';
 export type LineRef = { readonly form: FormId; readonly part?: string; readonly line: string };
 export type Basis =
   | { readonly kind: 'line'; readonly ref: LineRef }
-  | { readonly kind: 'rate'; readonly year: number; readonly jurisdiction: 'federal' | 'saskatchewan'; readonly id: string }
+  | { readonly kind: 'rate'; readonly year: number; readonly jurisdiction: Jurisdiction; readonly id: string }
   | { readonly kind: 'input'; readonly name: string };
 export type LineValue =
   | { readonly kind: 'money'; readonly amount: Cents }
