@@ -51,7 +51,8 @@ export const disabilityAmount: Section<DisabilityAmountInput | null> = {
     ...(person.taxYear - person.birthYear < ADULT_AGE ? [reasonAt(path, DISABILITY_UNDER_18_REASON)] : []),
   ]),
   // Schedule 6 (5000-S6 E (25)) page 1: someone approved for the DTC who worked may also qualify
-  // for the Canada workers benefit disability supplement, which is not calculated yet.
+  // for the Canada workers benefit disability supplement. check-input suppresses this reminder
+  // only when that supplement is claimed.
   warnings: (value, path) => (value !== null && value.meetsConditions
     ? [{
       code: 'CWB_DISABILITY_SUPPLEMENT_CHECK',

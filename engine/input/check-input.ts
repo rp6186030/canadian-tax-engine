@@ -1,6 +1,7 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
 import { Reader } from './reader';
+import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
   AGE_REASON, DEPENDANTS_REASON, MARITAL_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON, UNSUPPORTED_FROM_AGE,
@@ -75,6 +76,11 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   if (age >= UNSUPPORTED_FROM_AGE) add('birthYear', AGE_REASON);
 
   found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
+  found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
+  found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
+  if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
+    add('canadaWorkersBenefit', CWB_EXEMPT_ALLOWANCE_REASON);
+  }
   for (const id of QUESTION_IDS) {
     if (input.questions[id]) add(`questions.${id}`, QUESTIONS[id]);
   }
@@ -82,7 +88,9 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 }
 
 function findWarnings(input: TaxInput): Warning[] {
-  return eachSection(input, (section, value, id) => section.warnings(value, id));
+  return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
+    ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
+    .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
 }
 
 // Only ever given objects built here, so the caller's data is never frozen.
