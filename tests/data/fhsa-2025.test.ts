@@ -18,7 +18,7 @@ test.each([
   expect(values[id]).toMatchObject({ kind: 'amount', amount: parseDollars(amount), source: { url, form, dateChecked: '2026-12-23', location: expect.stringMatching(location) } });
 });
 test('fhsaLatestBirthDate is the year-end boundary, not permission to open before the eighteenth birthday', () => {
-  expect(values.fhsaLatestBirthDate).toMatchObject({
+  expect(values['fhsaLatestBirthDate']).toMatchObject({
     kind: 'date', date: '2007-12-31', source: {
       url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/opening-your-fhsas.html',
       form: 'CRA Opening your FHSAs', dateChecked: '2026-12-23', location: expect.stringContaining('18 or older'),

@@ -117,7 +117,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `20600` | Pension adjustment | `5000-R` p. 4 | T4 box `52`; T4A box `034` | partly | Calculated in `engine/federal/income.ts` from T4 box `52` (informational; NOT subtracted in `23300`). T4A box `034` not covered. Reduces next year's RRSP room. |
 | `20700` (row `35`) | Registered pension plan (RPP) deduction | `5000-R` p. 4 | T4 box `20` (and past service boxes `74`, `75`); T4A box `032` | partly | Calculated in `engine/federal/income.ts` from T4 box `20` only (boxes `74`/`75`, T4A box `032`, and non-T4 RPP blocked in `scope.ts`). Reduces `23600` (provincial impact). |
 | `20800` (row `36`) | RRSP deduction | Schedule 7 (`5000-S7`) | RRSP / PRPP / SPP contribution receipts | partly | Calculated in `engine/federal/rrsp.ts` + `income.ts` for basic contributions and carryforward; HBP (`24600`), LLP (`24620`), transfers (`24640`), and employer PRPP (`20810`) assumed zero / blocked in `scope.ts`. Reduces `23600` (provincial impact). |
-| `20805` (row `37`) | FHSA deduction | Schedule 15 (`5000-S15`) | T4FHSA boxes `18`, `32`, `34`, `36`, `38` (`5000-S15` p. 2) | no | Blocked in `scope.ts` (`FHSA_ACTIVITY`). Schedule 15 is required even with zero deduction if an FHSA was opened/active (`5000-S15` p. 2 Step 1 `68930`). Reduces `23600` (provincial impact). |
+| `20805` (row `37`) | FHSA deduction | Schedule 15 (`5000-S15`) | Own T4FHSA box `18` contributions and 2025 participation-room statement | partly | Issue #79: opening, own contributions, deduction choice and unused contributions. Withdrawals, transfers, successor holders, excess contributions and ended participation periods remain blocked. See [FHSA 2025](fhsa-2025.md). Reduces net and taxable income through `23300`. |
 | `20810` | Pooled registered pension plan (PRPP) employer contributions | `5000-R` p. 4; Schedule 7 line `12` | PRPP contribution receipts | no | Informational on T1 (NOT summed into `23300`); reduces RRSP deduction limit on Schedule 7. Blocked in `scope.ts` (`EMPLOYER_PRPP`). |
 | `21000` (row `38`) | Deduction for elected split-pension amount | Form T1032 | — | no | Out of scope (`NOT_SINGLE`). Reduces `23600` (provincial impact and OAS clawback/age amount). |
 | `21200` (row `39`) | Annual union, professional, or like dues | `5000-R` p. 4 | T4 box `44`; union/professional dues receipts | partly | Calculated in `engine/federal/income.ts` from T4 box `44` only (dues outside T4 blocked in `scope.ts`). Feeds Form T691 Part 1 (AMT). Reduces `23600` (provincial impact). |
@@ -354,7 +354,7 @@ This table summarizes every federal deduction and tax credit claimed directly on
 | --- | --- | --- | --- | --- |
 | **Step 3 – Net income deductions** | `20700` | Registered pension plan (RPP) deduction | `5000-R` | partly |
 | Step 3 deduction | `20800` | RRSP deduction | Schedule 7 (`5000-S7`) | partly |
-| Step 3 deduction | `20805` | FHSA deduction | Schedule 15 (`5000-S15`) | no |
+| Step 3 deduction | `20805` | FHSA deduction | Schedule 15 (`5000-S15`) | partly; own contributions and unused deductions (#79) |
 | Step 3 deduction | `21000` | Deduction for elected split-pension amount | Form T1032 | no |
 | Step 3 deduction | `21200` | Annual union, professional, or like dues | `5000-R` | partly |
 | Step 3 deduction | `21300` | Universal child care benefit (UCCB) repayment | `5000-R` | no |

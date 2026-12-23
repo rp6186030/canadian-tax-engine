@@ -28,7 +28,7 @@ const latestBirthYear = Number(federal2025.values.fhsaLatestBirthDate.date.slice
 export const FHSA_ENTRY_QUESTIONS = {
   openedFirstIn2025: 'Did you open your first FHSA in 2025? Answer yes even if you made no contribution. This records the tick in Schedule 15 box 68930.',
   contributions2025: 'Enter the total in box 18 of all your 2025 T4FHSA slips. Include only your own contributions made from January 1 to December 31, 2025. Do not include contributions made in 2026. Enter "0.00" if there were none.',
-  statement: 'If you opened your first FHSA before 2025, copy rows 4, 15, 42, 44 and 52 from your 2025 FHSA participation room statement. Use the statement for 2025, including any reassessment. If you opened your first FHSA in 2025, leave the statement blank. If you are unsure which statement or amounts to use, answer yes to the FHSA activity question.',
+  statement: 'If you opened your first FHSA before 2025, use your 2025 FHSA participation room statement to fill Schedule 15 rows 4, 15, 42, 44 and 52. Use the statement for 2025, including any reassessment. If you opened your first FHSA in 2025, leave the statement blank. If you are unsure which statement or amounts to use, answer yes to the FHSA activity question.',
   amountToDeduct: 'How much do you want to deduct for 2025? Leave this blank to deduct the most allowed. Enter "0.00" to carry all available contributions forward. Your choice cannot exceed either Schedule 15 row 51 or row 56.',
 } as const;
 
@@ -40,13 +40,11 @@ export const FHSA_ACTIVITY_QUESTION = [
   '- You became a successor holder in 2025 or an earlier year.',
   '- Your maximum participation period ended in 2025 or an earlier year. It ends on December 31 of the earliest of the year of the fifteenth anniversary of opening your first FHSA, the year you turn 71, or the year after your first qualifying withdrawal.',
   '- Your contributions and RRSP transfers exceeded your FHSA participation room in 2025 or an earlier year.',
-  '- When you opened your first FHSA, you did not meet all the opening conditions listed below.',
   '- You have FHSA activity or a T4FHSA amount for 2025 that these entries do not cover. Opening your first FHSA, your own box 18 contributions and claiming an unused contribution are covered.',
-  'Opening conditions:',
-  '- You were at least 18 when you opened the account, and no older than 71 at the end of that year.',
-  '- You were a resident of Canada when you opened the account.',
-  '- Before opening the account, you did not live as your principal residence in a home you owned or jointly owned in that calendar year or the four preceding calendar years. This includes a home outside Canada.',
-  '- If you had a spouse or common-law partner when you opened the account, you did not live as your principal residence in a home they owned or jointly owned in that calendar year before opening or the four preceding calendar years. This includes a home outside Canada.',
+  '- You opened your first FHSA before you turned 18, or you were older than 71 at the end of that year.',
+  '- You were not a resident of Canada when you opened your first FHSA.',
+  '- Before opening your first FHSA, you lived as your principal residence in a home you owned or jointly owned in that calendar year or the four preceding calendar years. This includes a home outside Canada.',
+  '- You had a spouse or common-law partner when you opened your first FHSA, and you lived as your principal residence in a home they owned or jointly owned in that calendar year before opening or the four preceding calendar years. This includes a home outside Canada.',
 ].join('\n');
 
 export const FHSA_EXCESS_REASON: Reason = {

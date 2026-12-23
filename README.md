@@ -27,7 +27,8 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
 | T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals, capital gains, pensions, EI benefits and social assistance |
-| RRSP, and the pension contributions and union dues on your T4 | FHSA, moving, child care, employment expenses and other deductions |
+| RRSP, and the pension contributions and union dues on your T4 | Moving, child care, employment expenses and other deductions |
+| FHSA opening, own contributions and deductions, including unused contributions | FHSA withdrawals, transfers, successor holders, excess contributions and ended participation periods |
 | Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Attendant care and care home costs, and amounts for family members |
 | Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
 | Donations, political contributions, and your own medical expenses | Foreign tax credits and investment tax credits |
