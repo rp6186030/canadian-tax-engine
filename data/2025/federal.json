@@ -773,6 +773,28 @@
       },
       "rate": "27.5362%"
     },
+    "multigenerationalExpensesMax": {
+      "kind": "amount",
+      "description": "MHRTC maximum qualifying expenses per renovation, shared by eligible claimants",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s12/5000-s12-25e.pdf",
+        "form": "5000-S12 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, Step 1, lines 3 and 4"
+      },
+      "amount": "50000.00"
+    },
+    "multigenerationalCreditRate": {
+      "kind": "rate",
+      "description": "MHRTC applicable rate for 2025",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s12/5000-s12-25e.pdf",
+        "form": "5000-S12 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, Step 2, line 9"
+      },
+      "rate": "14.5%"
+    },
     "cwbBasicWorkingBase": {
       "kind": "amount",
       "description": "Basic CWB working-income base",
