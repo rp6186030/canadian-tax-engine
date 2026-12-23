@@ -128,17 +128,24 @@ describe('blank and zero', () => {
 describe('the effect on the return', () => {
   const at = (result: Result, form: FormId, line: string): number => moneyAt(result, { form, line } as LineRef);
 
-  // Federal 500: 100 x 50% + 300 = 350. Saskatchewan 1,000: 558.33. Tax on $60,000 is larger than both.
-  test('the refund or balance moves by exactly the two credits', () => {
-    const without = estimate(null).result;
+  // $60,000 of pay: CPP base 2,796.75 and enhanced 565.00, EI 984.00, taxable income 59,435.00.
+  // Federal: tax 8,319.38 + 2,060 x 20.5% = 8,741.68. Credits (16,129 + 2,796.75 + 984 + 1,471) x 14.5% = 3,100.21.
+  // Line 40600 = 5,641.47. Political 500: 100 x 50% + 300 = 350, so line 41700 = 5,291.47.
+  // Saskatchewan: tax 5,613.62 + 5,972 x 12.5% = 6,360.12. Credits (19,491 + 2,796.75 + 984) x 10.5% = 2,443.53.
+  // Line 71 = 3,916.59. Political 1,000: 558.33, so line 74 = 3,358.26.
+  // Payable 5,291.47 + 3,358.26 = 8,649.73, less 9,000.00 deducted = a refund of 350.27.
+  test('both credits reach the refund', () => {
     const answer = estimate(gave('500.00', '1000.00'));
     const { result } = answer;
     expect(money(find(result, 'T1', '41600'))).toBe('$350.00');
-    expect(at(result, 'T1', '41700')).toBe(at(result, 'T1', '40600') - 35000);
-    expect(at(result, 'T1', '42000')).toBe(at(without, 'T1', '42000') - 35000);
-    expect(at(result, 'SK428', '74')).toBe(at(result, 'SK428', '71') - 55833);
-    expect(at(result, 'T1', '42800')).toBe(at(without, 'T1', '42800') - 55833);
-    expect(at(result, 'T1', '167')).toBe(at(without, 'T1', '167') - 90833);
+    expect(at(result, 'T1', '40600')).toBe(564147);
+    expect(at(result, 'T1', '41700')).toBe(529147);
+    expect(at(result, 'T1', '42000')).toBe(529147);
+    expect(at(result, 'SK428', '71')).toBe(391659);
+    expect(at(result, 'SK428', '74')).toBe(335826);
+    expect(at(result, 'T1', '43500')).toBe(864973);
+    expect(at(result, 'T1', '167')).toBe(-35027);
+    expect(answer.outcome).toEqual({ kind: 'refund', amount: 35027 });
   });
 
   // $20,000 of pay: federal tax 2,876.08 (19,835 x 14.5%) less credits 2,717.99 leaves 158.09.

@@ -106,6 +106,22 @@ describe('data/2025/federal.json', () => {
     }
   });
 
+  // 5000-D1 E (25) page 8, "Line 41000". Row 2 is the amount subtracted, row 4 the percentage, row 6 the amount added.
+  test('political credit values match 5000-D1 E (25)', () => {
+    const columns = rateFile.values['politicalCreditColumns'];
+    expect(columns?.kind === 'brackets' && columns.brackets).toEqual([
+      // column 1: $400 or less
+      { over: parseDollars('0.00'), upTo: parseDollars('400.00'), rate: parseRate('75%'), constant: parseDollars('0.00') },
+      // column 2: more than $400 but not more than $750
+      { over: parseDollars('400.00'), upTo: parseDollars('750.00'), rate: parseRate('50%'), constant: parseDollars('300.00') },
+      // column 3: more than $750
+      { over: parseDollars('750.00'), upTo: null, rate: parseRate('33.33%'), constant: parseDollars('475.00') },
+    ]);
+    // Sentence above the columns: "or more" than $1,275, enter $650.
+    expect(rateFile.values['politicalCreditMaximumAt']).toMatchObject({ amount: parseDollars('1275.00') });
+    expect(rateFile.values['politicalCreditMaximum']).toMatchObject({ amount: parseDollars('650.00') });
+  });
+
   test('Schedule 8 monthly proration table matches 5000-S8 E (25) page 3 (with project-decision row 0)', () => {
     const table = getValue('cppMonthlyProrationTable');
     expect(table.kind).toBe('monthTable');

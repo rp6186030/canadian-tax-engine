@@ -81,6 +81,22 @@ describe('data/2025/saskatchewan.json', () => {
     }
   });
 
+  // 5008-D E (25) page 3, "Line 73". Row 2 is the amount subtracted, row 4 the percentage, row 6 the amount added.
+  test('political credit values match 5008-D E (25)', () => {
+    const columns = loadSaskatchewan2025().values['politicalCreditColumns'];
+    expect(columns?.kind === 'brackets' && columns.brackets).toEqual([
+      // column 1: $400 or less
+      { over: parseDollars('0.00'), upTo: parseDollars('400.00'), rate: parseRate('75%'), constant: parseDollars('0.00') },
+      // column 2: more than $400 but not more than $750
+      { over: parseDollars('400.00'), upTo: parseDollars('750.00'), rate: parseRate('50%'), constant: parseDollars('300.00') },
+      // column 3: more than $750
+      { over: parseDollars('750.00'), upTo: null, rate: parseRate('33.33%'), constant: parseDollars('475.00') },
+    ]);
+    // Sentence above the columns: "more than" $1,275, enter $650.
+    expect(loadSaskatchewan2025().values['politicalCreditMaximumAt']).toMatchObject({ amount: parseDollars('1275.00') });
+    expect(loadSaskatchewan2025().values['politicalCreditMaximum']).toMatchObject({ amount: parseDollars('650.00') });
+  });
+
   test('every source points to a specific 2025 form page, not a general landing page', () => {
     const rateFile = loadSaskatchewan2025();
 
