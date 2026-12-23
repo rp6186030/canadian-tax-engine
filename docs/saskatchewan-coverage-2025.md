@@ -14,7 +14,7 @@ This lists what a 2025 Saskatchewan resident's return can include beyond basic t
 - **Slips or receipts:** only what the opened sources name. "None named" means they name none, not that none exists.
 - **Federal line first:** the line of the federal return (or federal form) that must exist before this line can be worked out. "None" means no federal line is needed. "Via line N" means it only needs what line N of this form needs.
 - **Covered today:**
-  - **yes:** the engine works out the row, and nothing that feeds it is missing.
+  - **yes:** the SK428 step for this row is fully built. Whether the federal line that feeds it is complete for every kind of return (line 26000, 30800, 31200) is tracked in #33.
   - **partly:** the engine works out the row from the covered items only. At least one other item that can feed it is not built.
   - **no:** not built.
 
@@ -66,7 +66,7 @@ The box "Internal use 56070" is printed at the top of Part B. It has no row numb
 | 14 | Base amount (eligible dependant) | SK428 | None | None | no | |
 | 15 | Eligible dependant's net income from line 23600 of their return | SK428 | Dependant's return | Dependant's 23600 | no | |
 | 16 (58160) | Amount for an eligible dependant (line 14 minus line 15) | SK428 | None named | 30400 rules; dependant's 23600 | no | |
-| 17 (58200) | Amount for infirm dependants age 18 or older | SK428, Worksheet | Medical practitioner's statement, or approved T2201 | Dependant's 23600 | no | Needs line 58160 first. PC: cannot be claimed for a dependant with a 58400 claim. |
+| 17 (58200) | Amount for infirm dependants age 18 or older | SK428, Worksheet | Medical practitioner's statement, or approved T2201 | Dependant's 23600 | no | Needs line 58160 first. PC: cannot be claimed for a dependant with a 58400 claim. PC pairs it with federal line 30425. |
 | 18 (58209, 58210) | Amount for dependent children born in 2007 or later; number of children | SK428 and its child chart | None named | None; must not be claimed on 58120 or 58160 | no | PC: with a spouse, the one with the lower taxable income (26000) claims first. |
 | 19 (58220) | Senior supplementary amount (born 1960 or earlier) | SK428 | None | None | no | Not income-tested (PC). Engine stops anyone 65 or older. |
 | 20 | Add lines 9, 10, 13, and 16 to 19 | SK428 | None | Via lines 9 to 19 | partly | |
@@ -83,14 +83,14 @@ The box "Internal use 56070" is printed at the top of Part B. It has no row numb
 | 31 | Add lines 22 to 30 | SK428 | None | Via lines 22 to 30 | partly | |
 | 32 | Line 21 plus line 31 | SK428 | None | Via lines 21 and 31 | partly | |
 | 33 (58360) | Pension income amount | SK428 | None named | 31400 | no | |
-| 34 (58400) | Caregiver amount | SK428, Worksheet | None named | Dependant's 23600 | no | Needs line 58160 first. |
+| 34 (58400) | Caregiver amount | SK428, Worksheet | None named | Dependant's 23600 | no | Needs line 58160 first. PC pairs it with federal line 30450. |
 | 35 | Add lines 32 to 34 | SK428 | None | Via lines 32 to 34 | partly | Used by the dependant's disability transfer (Worksheet, line 58480). |
 | 36 (58440) | Disability amount for self | SK428, Worksheet | None named in SK sources | 31600 rules | no | Under 18 also needs child care and attendant care expenses claimed. |
 | 37 (58480) | Disability amount transferred from a dependant | SK428, Worksheet | Dependant's return and SK428 | 31800 rules; dependant's 26000 | no | Special rules if the dependant lived in another province. |
 | 38 | Add lines 35 to 37 | SK428 | None | Via lines 35 to 37 | partly | Used by SK(S11). |
 | 39 (58520) | Interest paid on your student loans (from line 31900) | SK428 | None named | 31900 | no | |
-| 40 (58560) | Your unused tuition and education amounts (attach Schedule SK(S11)) | SK428, SK(S11) | 2024 notice of assessment or reassessment | 26000 | no | |
-| 41 (58640) | Amounts transferred from your spouse or common-law partner (attach Schedule SK(S2)) | SK428, SK(S2) | Partner's SK428; their slips if not filing | Schedule 2 eligibility; partner's 26000 | no | |
+| 40 (58560) | Your unused tuition and education amounts (attach Schedule SK(S11)) | SK428, SK(S11) | 2024 notice of assessment or reassessment | 26000; via line 38 | no | |
+| 41 (58640) | Amounts transferred from your spouse or common-law partner (attach Schedule SK(S2)) | SK428, SK(S2) | Partner's SK428; their slips if not filing | Schedule 2 eligibility; partner's 26000 | no | PC pairs it with federal line 32600. |
 | 42 | Add lines 38 to 41 | SK428 | None | Via lines 38 to 41 | partly | |
 | 43 (58689) | Medical expenses: amount from line 33099 | SK428 | Medical receipts; T4 box 85 (line map 5.3) | 33099 | no | |
 | 44 | Amount from line 23600 | SK428 | None | 23600 | no | |
@@ -133,16 +133,18 @@ The box "Internal use 56070" is printed at the top of Part B. It has no row numb
 | 76 | Labour-sponsored venture capital credit: corporations registered federally | SK428 | T2C slip (Sask.) | None | no | |
 | 77 (63557) | Line 75 plus line 76 | SK428 | None | None | no | |
 | 78 | Line 74 minus line 77 | SK428 | None | Via lines 74 and 77 | partly | Used by T1279. |
-| 79 | Saskatchewan mineral exploration tax credit (Form T1279) | SK428, T1279 | T101 boxes 143, 153; T5013 boxes 198, 242; 2024 notice of assessment | None | no | |
+| 79 | Saskatchewan mineral exploration tax credit (Form T1279) | SK428, T1279 | T101 boxes 143, 153; T5013 boxes 198, 242; 2024 notice of assessment | Via line 78 | no | |
 | 80 | Line 78 minus line 79 | SK428 | None | Via lines 78 and 79 | partly | Used by RC360. |
-| 81 (63640) | Saskatchewan graduate tuition tax credit (Form RC360) | SK428, RC360 | GRP certificate, tuition receipts, 2024 notice of assessment | None | no | |
+| 81 (63640) | Saskatchewan graduate tuition tax credit (Form RC360) | SK428, RC360 | GRP certificate, tuition receipts, 2024 notice of assessment | Via line 80; federal tuition eligibility rule | no | |
 | 82 | Saskatchewan tax (line 80 minus line 81). Enter on line 42800 | SK428 | None | Via lines 58 to 81 | partly | Goes to T1 line 42800. |
+
+PC also pairs these SK428 lines with federal lines, for newcomers and emigrants who reduced a federal claim (the same reduction applies): 58040 with 30000, 58080 with 30100, 58120 with 30300, 58160 with 30400, 58200 with 30425, 58400 with 30450, 58440 with 31600, 58480 with 31800, 58640 with 32600.
 
 SK428 also has an unnumbered chart, "Details of dependent children born in 2007 or later" (name, relationship, date of birth, social insurance number). It supports line 18. The engine does not have it, and this project never commits real names or SINs.
 
 ## Form SK479: Saskatchewan Credits
 
-SK479 is refundable: PC says it can be claimed with no tax to pay. Line 10 goes to T1 line 47900, so **every SK479 amount needs line 47900 in the refund or balance calculation first**. The engine does not have SK479 or line 47900.
+SK479 is refundable: PC says it can be claimed with no tax to pay. Line 10 goes to T1 line 47900, so **every SK479 amount needs line 47900 in the refund or balance calculation first**. The engine does not have SK479 or line 47900, and on this branch it does not have the refund or balance step (lines 42800 to 48500) at all.
 
 | Line | Printed name | Form | Slips or receipts | Federal line first | Covered today | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -163,10 +165,10 @@ SK479 is refundable: PC says it can be claimed with no tax to pay. Line 10 goes 
 | --- | --- | --- | --- | --- | --- | --- |
 | 58080, 58200, 58400, 58440, 58480, 61520, row 73 | The seven worksheet calculations | Worksheet SK428 (D) | As in the SK428 rows | As in the SK428 rows | no | Kept by the taxpayer, not attached. |
 | 58640 (codes 59010, 59020, 59030, 59050, 59070, 59120) | Amounts transferred from your spouse or common-law partner | SK(S2) (S2) | Partner's SK428 | Schedule 2 eligibility; partner's 26000 | no | Uses partner's lines 8, 31, 58040, 58080, 58210, 58220, 58360, 58440, 58560. |
-| 58560, plus carryforward | Saskatchewan tuition and education amounts | SK(S11) (S11) | 2024 notice of assessment | 26000 | no | Uses SK428 lines 8 and 38. S11 has its own rule for people who lived outside Saskatchewan on December 31, 2024. |
+| 58560, plus carryforward | Saskatchewan tuition and education amounts | SK(S11) (S11) | 2024 notice of assessment | 26000; via SK428 line 38 | no | Uses SK428 lines 8 and 38. S11 has its own rule for people who lived outside Saskatchewan on December 31, 2024. |
 | 58340 | Saskatchewan home renovation tax credit | SK(S12) (S12) | Sales slips and contracts | None | no | Family-shared limit, age 65 rule, address of the residence. |
-| 63640 (codes 59700 to 59780) | Saskatchewan Graduate Retention Program | RC360 (R) | GRP certificate from the Saskatchewan Ministry of Advanced Education; tuition receipts; 2024 notice of assessment | None; eligible fees are those that qualified for the federal tuition amount | no | Has a carryforward. Uses SK428 line 80. Has a top-up certificate case. |
-| 79 (codes 63600 to 63603) | Saskatchewan Mineral Exploration Tax Credit | T1279 (M) | T101, T5013 | None | no | Carryforward, and carryback to three earlier years. Uses SK428 line 78. |
+| 63640 (codes 59700 to 59780) | Saskatchewan Graduate Retention Program | RC360 (R) | GRP certificate from the Saskatchewan Ministry of Advanced Education; tuition receipts; 2024 notice of assessment | Via SK428 line 80; eligible fees are those that qualified for the federal tuition amount | no | Has a carryforward. Uses SK428 line 80. Has a top-up certificate case. |
+| 79 (codes 63600 to 63603) | Saskatchewan Mineral Exploration Tax Credit | T1279 (M) | T101, T5013 | Via SK428 line 78 | no | Carryforward, and carryback to three earlier years. Uses SK428 line 78. |
 | 61499 | Saskatchewan Farm and Small Business Capital Gains Tax Credit | T1237 (F) | None named | 26000, 12700, 25300, 25400, Schedule 3 lines 10700, 11000, 12400, T2017 | no | Repeats the Saskatchewan brackets. |
 | 61510 | Saskatchewan tax on split income (Part 3) | T1206 | Not confirmed | 40424 | no | Not opened. PC names it. |
 | 68 | Minimum tax amounts | T691 | None | Federal minimum tax | no | Not opened. |
@@ -197,14 +199,14 @@ Difficulty is judged from the forms: how many inputs, whether another person's r
 
 | Group | Items | Depends on | Looks | Why |
 | --- | --- | --- | --- | --- |
-| 1 | Plumbing: T1 line 47900, and SK428 Part C rows that accept amounts instead of passing them through | Nothing new | Easy to medium | Touches totals and the refund line. Needs agreement with whoever does the federal T1 work (#33). |
+| 1 | Plumbing: SK428 Part C rows that accept amounts instead of passing them through; T1 line 47900 | The SK428 rows need nothing new. Line 47900 needs the T1 refund or balance step, which is not on this branch | Easy to medium | Touches totals and the refund line. Needs agreement with whoever does the federal T1 work (#33). |
 | 2 | Political contributions (72, 73); labour-sponsored venture capital (75 to 77) | Group 1 | Easy | Receipts or a slip, one worksheet or a limit. The separate federal credits are not needed for these rows. |
 | 3 | Home renovation (58340, SK(S12)) | Own inputs | Medium | Date window, eligibility rules, shared family limit, age rule. |
 | 4 | Fertility treatment credit (61268) | Group 1; medical eligibility rules | Medium | One short row, but eligibility follows line 33099 rules and there is a lifetime limit. |
-| 5 | Mineral exploration (T1279), then graduate retention (RC360), in that order | Group 1 | Medium to hard | Carryforwards from the notice of assessment. T1279 also has carrybacks. RC360 needs the line 80 result, which needs T1279. |
+| 5 | Mineral exploration (T1279), then graduate retention (RC360), in that order | Groups 1 and 2 | Medium to hard | Carryforwards from the notice of assessment. T1279 also has carrybacks. T1279 uses line 78, which comes after rows 73 and 77. RC360 uses line 80, which comes after T1279. |
 | 6 | Volunteer emergency medical first responders (58317) | Own inputs, but must know 31220 and 31240 are not claimable | Easy | One fixed amount with conditions. |
 | 7 | Age and senior amounts (58080, 58220) | Line 23600 (have it). Unblocking age 65+ also needs federal 30100 | Easy | One worksheet and one fixed amount. |
-| 8 | Unused tuition (SK(S11), 58560) | 26000 and SK428 lines 8 and 38. Unblocking also needs federal Schedule 11 | Medium | Carryforward. Line 38 includes the disability rows. |
+| 8 | Unused tuition (SK(S11), 58560) | 26000 and SK428 lines 8 and 38. Unblocking also needs federal Schedule 11. Do after groups 3, 6 and 7, or recheck it as rows are added | Medium | Carryforward. Line 38 includes every credit row from 9 to 37, among them age, senior, home renovation, volunteer, home buyers, pension, caregiver and disability. |
 
 ### Must wait for federal work
 
@@ -224,7 +226,7 @@ Difficulty is judged from the forms: how many inputs, whether another person's r
 ## Check of line numbers
 
 - **SK428 row numbers:** a script compared the first cell of each row in the three SK428 tables with the numbers 1 to 82: all present, none twice.
-- **SK428 five-digit codes:** the same script took every five-digit code starting 56, 58, 61 or 63 from the saved text of the three SK428 pages (`5008-c-25e-p1.txt` to `p3.txt`) and looked for each in this file. None missing. The row numbers and codes were also read against the page images of the PDF.
+- **SK428 five-digit codes:** the script took the five-digit codes starting 56, 58, 61 or 63 from the saved text of the three SK428 pages (`5008-c-25e-p1.txt` to `p3.txt`), including codes the text joins to a printed amount, and looked for each in the SK428 tables and the text around them. It found 39 codes, none missing. The row numbers and codes were also read against the page images of the PDF.
 - **SK479:** rows 1 to 10 and codes 59800 and 61268 were read from the page image; the script confirmed rows 1 to 10 and both codes are in the SK479 table.
 
 ## Open questions for Raj
@@ -237,6 +239,7 @@ Difficulty is judged from the forms: how many inputs, whether another person's r
 ## Not confirmed
 
 - **PC row numbers differ from the form in Part C.** PC's headings are one lower than SK428: it says 58, 60, 67, 69, 72, 74 to 76, 78 and 80 where the form has 59, 61, 68, 70, 73, 75 to 77, 79 and 81. This list uses the form. Worksheet SK428 (row 73), T1279 (rows 78, 79) and RC360 (row 80) agree with the form.
+- **Saskatchewan Employment Incentive:** both searches asked about it and returned nothing on it. Whether it exists for 2025 or uses the return is unknown.
 - **T1206, T691, T2036 and T2203** were not opened, so their slips and inputs are not listed.
 - **Programs outside the return:** only the CRA benefits page and two searches of saskatchewan.ca were used (the 10-lookup limit). Three programs above rest on search summaries, and Saskatchewan Income Support appeared in the results but was not checked. There may be other provincial programs that use the return.
 - **Later years:** the search results mention changes announced for 2026. They were not opened and are not part of this 2025 list.
