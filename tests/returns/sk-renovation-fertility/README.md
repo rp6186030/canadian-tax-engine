@@ -168,6 +168,35 @@ of $22,902.50; the no-tax case gives $1,000.00. All three are below the exemptio
 
 Rounding follows `DECISIONS.md`: exact decimal multiplication, nearest cent,
 half up; it is a project convention, not an asserted universal CRA rounding
-instruction. A separate second arithmetic pass and repository test results
-will be recorded here before final handoff. Expected answers must not be changed
-to agree with engine output.
+instruction.
+
+The second pass restarted from the input amounts with integer cents and rational
+rates. It did not import the decimal first-pass calculator, engine, rate files,
+or test helpers. It independently rebuilt the form amounts and matched **all 871
+monetary entries** across 19 files, plus the 12-month count, the complete return's
+full set of applicable line identifiers, and every listed downstream chain. It
+also checked the senior table, the complementary shared pool, the $207.02 tax
+cutoff / $212.98 unused credit, and the three T691 adjusted-income amounts.
+No expected answer changed after comparison with engine output. Both arithmetic
+scripts were temporary scratch work and are not part of the production engine.
+
+Checks on 2026-12-23:
+
+- `npm run typecheck`: passed.
+- `npx vitest run tests/returns/format.test.ts`: passed, 20 tests.
+- Separate exact-arithmetic pass: passed, 871 monetary entries and the checks
+  listed above; fixture keys are unique and all amounts are two-decimal text.
+- `npm test`: 1,149 passed, 20 failed on the pre-implementation branch. All 19
+  new returns are rejected because `skHomeRenovation` and `skFertility` are not
+  yet recognized; one coverage test rejects SK428 58340 and T1 47900 because
+  those lines are not yet marked worked out. These are integration dependencies,
+  not numerical discrepancies. The coordinator confirmed these failures are
+  expected and replaced the full-suite requirement for this fixtures-only branch
+  with typecheck and the format test.
+
+Remaining work is to integrate the issue #49 implementation, compare these
+unchanged answers to its results, and obtain a different agent's review. The
+null cases describe required blank lines; omission from a listed fixture alone
+does not assert absence, so the implementation's own tests must check that
+distinction explicitly. Likewise, the README-only eligibility and age refusals
+need implementation tests; they are not represented as successful numeric returns.
