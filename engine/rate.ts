@@ -17,7 +17,7 @@ export function parseRate(text: string): Rate {
   const numerator = BigInt(percent.replace('.', ''));
   const denominator = 100n * 10n ** BigInt(places);
   if (numerator > denominator) throw new Error('parseRate.text must be between 0% and 100%');
-  return { text, numerator, denominator };
+  return Object.freeze({ text, numerator, denominator });
 }
 
 export function applyRate(value: Cents, rate: Rate): Cents {
@@ -25,7 +25,7 @@ export function applyRate(value: Cents, rate: Rate): Cents {
   if (rate.numerator < 0n || rate.numerator > rate.denominator) {
     throw new Error('applyRate.rate.numerator must be between zero and rate.denominator');
   }
-  const product = BigInt(value) * rate.numerator;
+  const product = BigInt(cents(value)) * rate.numerator;
   const magnitude = product < 0n ? -product : product;
   const rounded = magnitude / rate.denominator
     + (2n * (magnitude % rate.denominator) >= rate.denominator ? 1n : 0n);

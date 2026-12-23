@@ -30,29 +30,34 @@ export function formatDollars(value: Cents): string {
 }
 
 export function add(...values: readonly Cents[]): Cents {
-  return cents(Number(values.reduce((sum, value) => sum + BigInt(value), 0n)));
+  return cents(Number(values.reduce((sum, value) => sum + BigInt(cents(value)), 0n)));
 }
 
 export function subtract(a: Cents, b: Cents): Cents {
-  return cents(Number(BigInt(a) - BigInt(b)));
+  return cents(Number(BigInt(cents(a)) - BigInt(cents(b))));
 }
 
 export function minCents(first: Cents, ...rest: readonly Cents[]): Cents {
+  cents(first);
+  rest.forEach(value => cents(value));
   return cents(rest.reduce((minimum, value) => value < minimum ? value : minimum, first));
 }
 
 export function maxCents(first: Cents, ...rest: readonly Cents[]): Cents {
+  cents(first);
+  rest.forEach(value => cents(value));
   return cents(rest.reduce((maximum, value) => value > maximum ? value : maximum, first));
 }
 
 export function floorAtZero(value: Cents): Cents {
+  cents(value);
   return cents(value < 0 ? 0 : value);
 }
 
 export function multiplyDivide(value: Cents, multiplier: Cents, divisor: Cents): Cents {
   if (divisor === 0) throw new Error('multiplyDivide.divisor must not be zero');
-  const product = BigInt(value) * BigInt(multiplier);
-  const denominator = BigInt(divisor);
+  const product = BigInt(cents(value)) * BigInt(cents(multiplier));
+  const denominator = BigInt(cents(divisor));
   const negative = (product < 0n) !== (denominator < 0n);
   const magnitude = product < 0n ? -product : product;
   const divisorMagnitude = denominator < 0n ? -denominator : denominator;
