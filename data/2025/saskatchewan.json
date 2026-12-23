@@ -39,6 +39,17 @@
       },
       "rate": "10.5%"
     },
+    "volunteerAmount": {
+      "kind": "amount",
+      "description": "Volunteer firefighters', search and rescue volunteers' or emergency medical first responders' amount, lines 58315 to 58317",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html",
+        "form": "5008-PC",
+        "location": "Line 58315, Line 58316 and Line 58317",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "3000.00"
+    },
     "politicalCreditColumns": {
       "kind": "brackets",
       "description": "Three columns of the Line 73 worksheet: over is row 2, rate is row 4, constant is row 6, chosen by line 63554",

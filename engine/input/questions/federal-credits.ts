@@ -3,12 +3,6 @@
 import type { Question } from '../reason';
 
 export const FEDERAL_CREDIT_QUESTIONS = {
-  volunteerFirefighterOrSearch: {
-    code: 'VOLUNTEER_AMOUNT', cra: 'T1 lines 31220 and 31240; SK428 lines 58315 and 58316',
-    lines: ['T1 10105', 'T1 31220', 'T1 31240', 'SK428 58315', 'SK428 58316'],
-    ask: 'Were you a volunteer firefighter or a search and rescue volunteer who wants to claim an amount for it?',
-    message: 'The volunteer firefighter and search and rescue amounts are not covered yet.',
-  },
   homeBuyers: {
     code: 'HOME_BUYERS', cra: 'T1 line 31270; SK428 line 58357',
     lines: ['T1 31270', 'SK428 58357'],
@@ -77,11 +71,12 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Must you pay tax on split income (Form T1206)?',
     message: 'Tax on split income is not covered yet.',
   },
+  // The engine checks whether 2025 minimum tax is owed: see federal/minimum-tax.ts.
   minimumTax: {
     code: 'MINIMUM_TAX', cra: 'T1 line 40427; Form T691; SK428 lines 61540 and 68',
     lines: ['T1 40427', 'SK428 61540', 'SK428 68'],
-    ask: 'Did you pay minimum tax in an earlier year that you can still use, or must you complete Form T691 for 2025?',
-    message: 'Minimum tax and its carryover are not covered yet.',
+    ask: 'Did you pay alternative minimum tax in an earlier year, and is some of it still left to use?',
+    message: 'Minimum tax carried over from an earlier year is not covered yet.',
   },
   foreignIncomeTax: {
     code: 'FOREIGN_TAX', cra: 'T1 line 40500; Forms T2209 and T2036; SK428 line 70',
@@ -141,12 +136,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Do you want to claim the employee and partner GST/HST rebate?',
     message: 'The employee and partner GST/HST rebate is not covered yet.',
   },
-  educatorSupplies: {
-    code: 'EDUCATOR_SUPPLIES', cra: 'T1 lines 46800 and 46900',
-    lines: ['T1 46800', 'T1 46900'],
-    ask: 'Are you an educator who wants to claim school supplies?',
-    message: 'The eligible educator school supply tax credit is not covered yet.',
-  },
   journalismLabour: {
     code: 'JOURNALISM_LABOUR', cra: 'T1 line 47555',
     lines: ['T1 47555'],
@@ -158,12 +147,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     lines: ['T1 47556'],
     ask: 'Do you want to claim the return of fuel charge proceeds to farmers?',
     message: 'The return of fuel charge proceeds to farmers is not covered yet.',
-  },
-  taxInstalments: {
-    code: 'TAX_INSTALMENTS', cra: 'T1 line 47600',
-    lines: ['T1 47600'],
-    ask: 'Did you pay any 2025 tax by instalments?',
-    message: 'Tax paid by instalments is not covered yet, so the balance would be wrong.',
   },
   otherFederalCredits: {
     code: 'OTHER_FEDERAL_CREDITS', cra: 'T1 pages 6 to 8, including rows 127 and 133',

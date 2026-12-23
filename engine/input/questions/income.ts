@@ -57,11 +57,27 @@ export const INCOME_QUESTIONS = {
     ask: 'Did you receive dividends from Canadian corporations (such as on a T5, T3, T4PS or T5013 slip)?',
     message: 'Dividends are not covered yet.',
   },
-  interestAndInvestments: {
-    code: 'INTEREST_INCOME', cra: 'T1 line 12100',
-    lines: ['T1 12100'],
-    ask: 'Did you have interest or other investment income, in or outside Canada, even without a slip?',
-    message: 'Interest and other investment income is not covered yet.',
+  otherInvestmentIncome: {
+    code: 'OTHER_INVESTMENT_INCOME', cra: '5000-D1 Line 12100 worksheet, rows 1, 3, 6, 8 and 10',
+    lines: [],
+    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
+    message: 'That investment income is not covered yet.',
+  },
+  // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
+  // company, partnership or trust, can be split income at any age. T4015 (2025): T5 boxes 13 and 14
+  // can hold dividends. Deposits, government debt and publicly traded debt are excluded.
+  interestFromPrivateDebtor: {
+    code: 'INTEREST_SPLIT_INCOME', cra: 'Form T1206; T1 line 40424',
+    lines: [],
+    ask: 'Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.',
+    message: 'Income that may be split income (Form T1206) is not covered yet.',
+  },
+  // canada.ca "Loans and transfers of property" and "Line 12100".
+  familyTransferInterest: {
+    code: 'FAMILY_TRANSFER_INTEREST', cra: 'T1 line 12100',
+    lines: [],
+    ask: 'Did you lend or give money or property to a relative under 18 that earned interest? Or, if you were under 18 at the end of 2025, is any of your interest from money a relative lent or gave you (not counting Canada child benefit payments)?',
+    message: 'Interest from money lent or given within a family may belong on another person\'s return, which is not covered yet.',
   },
   limitedPartnership: {
     code: 'LIMITED_PARTNERSHIP', cra: 'T1 lines 12200 and 25100',
@@ -108,7 +124,7 @@ export const INCOME_QUESTIONS = {
   otherIncome: {
     code: 'OTHER_INCOME', cra: 'T1 line 13000',
     lines: ['T1 13000'],
-    ask: 'Did you have any other income that these questions do not name, such as a retiring allowance, a death benefit or any other slip?',
+    ask: 'Did you have any other income that these questions do not name, such as a retiring allowance, a death benefit or a slip you are not asked to enter?',
     message: 'That other income is not covered yet.',
   },
   workersCompensation: {

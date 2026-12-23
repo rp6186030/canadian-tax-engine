@@ -3,12 +3,6 @@
 import type { Question } from '../reason';
 
 export const SASKATCHEWAN_QUESTIONS = {
-  skEmergencyMedicalResponder: {
-    code: 'SK_EMERGENCY_MEDICAL_RESPONDER', cra: 'SK428 line 58317',
-    lines: ['SK428 58317'],
-    ask: 'Do you want to claim the volunteer emergency medical first responders\' amount?',
-    message: 'The volunteer emergency medical first responders\' amount is not covered yet.',
-  },
   skHomeRenovation: {
     code: 'SK_HOME_RENOVATION', cra: 'SK428 line 58340; Schedule SK(S12)',
     lines: ['SK428 58340'],
