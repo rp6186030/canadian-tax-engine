@@ -96,6 +96,19 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
         if (!given(box)) reader.fail(join(path, box), 'Enter all three boxes in this dividend group, including any zero amount.');
       }
     }
+    const [actual, taxable, credit] = group.map(box => dividends[box]);
+    // T4015 E (25), chapter 4, pp. 9/11 (checked 2026-12-23): taxable = actual +
+    // a non-negative gross-up; credit is a fraction of taxable or of that gross-up.
+    // Only these necessary relationships are enforced. No annual percentage equality or fixed
+    // cent tolerance: repeated payments and either CRA credit method can round differently.
+    if (actual !== null && actual !== undefined && taxable !== null && taxable !== undefined && credit !== null && credit !== undefined) {
+      if (taxable < actual || (actual === ZERO && taxable > ZERO)) {
+        reader.fail(join(path, group[1]), 'These dividend boxes cannot go together. Check the actual and taxable amounts on your T5 slip.');
+      }
+      if (credit > taxable || (actual === ZERO && credit > ZERO)) {
+        reader.fail(join(path, group[2]), 'These dividend boxes cannot go together. Check the dividend tax credit on your T5 slip.');
+      }
+    }
   }
 
   return {

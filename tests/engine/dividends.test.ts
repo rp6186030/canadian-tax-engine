@@ -205,13 +205,7 @@ describe('excluded dividends give a reason and no number', () => {
       cra: QUESTIONS[question].cra, message: QUESTIONS[question].message }] });
   });
 
-  test('the narrowed question names each excluded situation in plain words', () => {
-    for (const phrase of ['T3, T4PS or T5013', 'foreign dividends', 'capital gains dividends', 'family member lent or gave you',
-      'you lent or gave a family member', 'through a trust', 'business involving a relative', 'neither listed on a designated stock exchange nor shares of a mutual fund corporation',
-      'not a taxable Canadian corporation', 'unsure whether your dividends are eligible or other than eligible']) {
-      expect(QUESTIONS.dividends.ask).toContain(phrase);
-    }
-    expect(QUESTIONS.dividends.lines).toEqual([]);
+  test('the no-slip question specifies actual amounts and no double counting', () => {
     expect(DIVIDENDS_WITHOUT_SLIP_QUESTION).toBe('Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.');
   });
 
@@ -219,6 +213,120 @@ describe('excluded dividends give a reason and no number', () => {
     const answer = calculateReturn(entries({ t5Slips: [t5({ box10: '100.00', box11: '115.00', box12: '10.38', [box]: '1.00' })] }), rateFiles);
     expect(answer.status).toBe('unsupported');
     expect(answer).not.toHaveProperty('outcome');
+  });
+});
+
+describe('each complete dividend screening question', () => {
+  // Exact sentences protect exclusions, inclusions and yes/no direction, not just topic keywords.
+  const questions = {
+    dividends: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive foreign dividends or capital gains dividends? Answer yes if either applies.',
+    dividendType: 'Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
+    familyDividendTransfers: 'Did any dividends come from money or property a family member lent or gave you? Did any dividends come from money or property you lent or gave a family member? Include transfers through a trust. Answer yes if either applies.',
+    relatedBusinessDividends: 'Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange.',
+    sharedDividends: 'Did you receive dividends from an investment you own jointly with someone else? Did you receive dividends that must be shared or allocated to someone else? Include dividends received without a slip. Answer yes if either applies.',
+    minorT5Dividends: 'Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends.',
+    splitIncomeReserve: 'Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.',
+    interestFromPrivateDebtor: 'Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.',
+    otherInvestmentIncome: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest and Canadian dividends you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
+  } as const;
+
+  test.each(Object.keys(questions) as (keyof typeof questions)[])('%s keeps every sentence and stops uncovered answers', key => {
+    expect(QUESTIONS[key].ask).toBe(questions[key]);
+    const raw = entries();
+    (raw.questions as Loose)[key] = true;
+    const answer = calculateReturn(raw, rateFiles);
+    expect(answer).toEqual({ status: 'unsupported', reasons: [{ field: `questions.${key}`, code: QUESTIONS[key].code,
+      cra: QUESTIONS[key].cra, message: QUESTIONS[key].message }] });
+  });
+
+  test.each(['box13', 'box14'])('a minor can report ordinary interest in %s, but dividends are stopped', box => {
+    const raw = entries({ birthYear: 2008, t5Slips: [t5({ [box]: '100.00' })] }, { box16: null });
+    expect(calculateReturn(raw, rateFiles).status).toBe('estimate');
+    (raw.questions as Loose).minorT5Dividends = true;
+    expect(calculateReturn(raw, rateFiles)).toEqual({ status: 'unsupported', reasons: [{
+      field: 'questions.minorT5Dividends', code: 'MINOR_T5_DIVIDENDS', cra: QUESTIONS.minorT5Dividends.cra,
+      message: QUESTIONS.minorT5Dividends.message,
+    }] });
+  });
+
+  test('no dividends, including explicit zeros for a minor, stays supported', () => {
+    expect(estimate().status).toBe('estimate');
+    expect(estimate({ birthYear: 2008, dividendsWithoutSlip: noSlip(),
+      t5Slips: [t5(Object.fromEntries(DIVIDEND_BOXES.map(box => [box, '0.00'])))] }, { box16: null }).status).toBe('estimate');
+  });
+});
+
+describe('T5 relationships without overriding issuer rounding', () => {
+  test.each([['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']] as const)('%s/%s/%s', (actual, taxable, credit) => {
+    for (const values of [['0.00', '0.00', '10000.00'], ['0.00', '1380.00', '207.27'], ['1000.00', '0.00', '0.00'],
+      ['100.00', '99.99', '0.00'], ['1.00', '1.38', '1.39']]) {
+      const raw = entries({ t5Slips: [t5({ [actual]: values[0], [taxable]: values[1], [credit]: values[2] })] });
+      const answer = calculateReturn(raw, rateFiles);
+      expect(answer.status).toBe('invalid');
+      if (answer.status !== 'invalid') continue;
+      expect(answer.problems.every(problem => problem.field.startsWith('t5Slips[0].'))).toBe(true);
+      for (const problem of answer.problems) {
+        expect(problem.message).toMatch(/^These dividend boxes cannot go together\. Check the .+ on your T5 slip\.$/);
+        for (const value of values) expect(problem.message).not.toContain(value);
+      }
+    }
+  });
+
+  // T4015 E (25), pp. 9/11: gross-up 15%/38%, credit either 9/13 or 6/11 of the gross-up,
+  // OR 9.0301%/15.0198% of taxable. Calculate each payment in integer cents, independently
+  // from the engine, and aggregate. An issuer can round each payment, so a fixed annual
+  // tolerance would wrongly reject these slips. Preserve the issuer's taxable and credit boxes.
+  test.each([
+    ['box10', 'box11', 'box12', 15n, 9n, 13n, 90301n],
+    ['box24', 'box25', 'box26', 38n, 6n, 11n, 150198n],
+  ] as const)('both CRA credit methods with repeated payments: %s', (actualBox, taxableBox, creditBox, grossPercent, numerator, denominator, creditPercent) => {
+    const round = (n: bigint, d: bigint) => (n + d / 2n) / d;
+    const text = (n: bigint) => `${n / 100n}.${(n % 100n).toString().padStart(2, '0')}`;
+    for (const payment of [1n, 2n, 4n, 25n, 100n, 10000n]) {
+      const gross = round(payment * grossPercent, 100n);
+      const taxable = payment + gross;
+      const credits = [round(gross * numerator, denominator), round(taxable * creditPercent, 1000000n)];
+      for (const credit of credits) {
+        const copies = 100n;
+        const result = estimate({ t5Slips: [t5({ [actualBox]: text(payment * copies), [taxableBox]: text(taxable * copies), [creditBox]: text(credit * copies) })] }).result;
+        expect(amount(result, 'T1', '12000')).toBe(Number(taxable * copies));
+        expect(amount(result, 'T1', '40425')).toBe(Number(credit * copies));
+      }
+    }
+  });
+});
+
+describe('dividend totals return field errors instead of unsafe-cent exceptions', () => {
+  const message = 'These amounts make a total too large to calculate safely. Check the entries.';
+  const zeroPay = { box14: '0.00', box16: null, box18: null, box24: '0.00', box26: '0.00', box22: '0.00' };
+  test.each([
+    [{ dividendsWithoutSlip: noSlip('90071992547409.91') }, 'dividendsWithoutSlip.eligible'],
+    [{ dividendsWithoutSlip: noSlip('0.00', '90071992547409.91') }, 'dividendsWithoutSlip.other'],
+    [{ dividendsWithoutSlip: noSlip('40000000000000.00', '40000000000000.00') }, 'dividendsWithoutSlip.other'],
+    [{ t5Slips: [t5({ box24: '40000000000000.00', box25: '55200000000000.00', box26: '8290929600000.00' }),
+      t5({ box24: '40000000000000.00', box25: '55200000000000.00', box26: '8290929600000.00' })] }, 't5Slips[1].box25'],
+    [{ dividendsWithoutSlip: noSlip('0.01'), otherInterest: { creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip: '90071992547409.91' } }, 'dividendsWithoutSlip.eligible'],
+    [{ dividendsWithoutSlip: noSlip('0.01'), t5Slips: [t5({ box13: '90071992547409.91' })] }, 'dividendsWithoutSlip.eligible'],
+  ] as const)('rejects an oversized total at %s', (changes, field) => {
+    expect(calculateReturn(entries(changes, zeroPay), rateFiles)).toEqual({ status: 'invalid', problems: [{ field, message }] });
+  });
+  test('includes T4 income in the same bound', () => {
+    expect(calculateReturn(entries({ dividendsWithoutSlip: noSlip('0.01') }, { ...zeroPay, box14: '90071992547409.91' }), rateFiles))
+      .toEqual({ status: 'invalid', problems: [{ field: 'dividendsWithoutSlip.eligible', message }] });
+  });
+  // MAX_SAFE_INTEGER cents: interest MAX-1 plus a one-cent actual eligible dividend (grosses to
+  // one cent) is exactly representable. One more cent of interest crosses the boundary above.
+  test('the exact combined boundary is accepted', () => {
+    expect(estimate({ dividendsWithoutSlip: noSlip('0.01'), otherInterest: {
+      creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip: '90071992547409.90',
+    } }, zeroPay).status).toBe('estimate');
+  });
+  test('configuration errors are not caught as entry errors', () => {
+    const values = { ...rateFiles.federal.values };
+    delete values.dividendEligibleGrossUp;
+    expect(() => calculateReturn(entries({ dividendsWithoutSlip: noSlip('1.00') }), {
+      ...rateFiles, federal: { ...rateFiles.federal, values },
+    })).toThrow('dividendEligibleGrossUp must be present');
   });
 });
 

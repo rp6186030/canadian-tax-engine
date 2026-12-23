@@ -71,6 +71,12 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Must you pay tax on split income (Form T1206)?',
     message: 'Tax on split income is not covered yet.',
   },
+  // T1206 E (25), page 1: a reserve on line C of the prior-year form requires T1206.
+  splitIncomeReserve: {
+    code: 'SPLIT_INCOME_RESERVE', cra: 'Form T1206, 2024 line C and 2025 page 6', lines: [],
+    ask: 'Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.',
+    message: 'A reserve from the 2024 tax-on-split-income form is not covered yet.',
+  },
   // The engine checks whether 2025 minimum tax is owed: see federal/minimum-tax.ts.
   minimumTax: {
     code: 'MINIMUM_TAX', cra: 'T1 line 40427; Form T691; SK428 lines 61540 and 68',

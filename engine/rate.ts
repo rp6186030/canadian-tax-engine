@@ -1,11 +1,12 @@
 import { cents, type Cents } from './money';
 
-export type Rate = {
+type Percentage = {
   readonly text: string;
   readonly numerator: bigint;
   readonly denominator: bigint;
 };
-export type GrossUpRate = Rate & { readonly grossUp: true };
+export type Rate = Percentage & { readonly grossUp?: false };
+export type GrossUpRate = Percentage & { readonly grossUp: true };
 
 export function parseRate(text: string): Rate;
 export function parseRate(text: string, options: { readonly kind: 'grossUpRate' }): GrossUpRate;
@@ -30,6 +31,7 @@ export function parseRate(text: string, options?: { readonly kind: 'grossUpRate'
 }
 
 export function applyRate(value: Cents, rate: Rate): Cents {
+  if (rate.grossUp !== undefined && rate.grossUp !== false) throw new Error('applyRate.rate must be an ordinary rate');
   if (rate.denominator <= 0n) throw new Error('applyRate.rate.denominator must be positive');
   if (rate.numerator < 0n || rate.numerator > rate.denominator) {
     throw new Error('applyRate.rate.numerator must be between zero and rate.denominator');
@@ -44,7 +46,7 @@ export function applyGrossUp(value: Cents, rate: GrossUpRate): Cents {
   return roundedProduct(value, rate);
 }
 
-function roundedProduct(value: Cents, rate: Rate): Cents {
+function roundedProduct(value: Cents, rate: Percentage): Cents {
   const product = BigInt(cents(value)) * rate.numerator;
   const magnitude = product < 0n ? -product : product;
   const rounded = magnitude / rate.denominator

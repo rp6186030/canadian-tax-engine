@@ -56,8 +56,36 @@ export const INCOME_QUESTIONS = {
   dividends: {
     code: 'DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
     lines: [],
-    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip, foreign dividends, or capital gains dividends? Did any dividends come from property a family member lent or gave you, or property you lent or gave a family member, including through a trust? Did any dividends come directly or indirectly from a business involving a relative, on shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation? Are any dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether your dividends are eligible or other than eligible? Answer yes if any of these apply.',
+    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive foreign dividends or capital gains dividends? Answer yes if either applies.',
     message: 'These dividends need rules that are not covered yet. Only eligible and other than eligible dividends from taxable Canadian corporations, on a T5 or without a slip, are covered.',
+  },
+  dividendType: {
+    code: 'DIVIDEND_TYPE', cra: 'T1 lines 12000, 12010 and 40425', lines: [],
+    ask: 'Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
+    message: 'The dividend type or the corporation needs to be checked before these dividends can be calculated. Ask the payer.',
+  },
+  familyDividendTransfers: {
+    code: 'FAMILY_DIVIDEND_TRANSFERS', cra: 'T1 lines 12000 and 12010', lines: [],
+    ask: 'Did any dividends come from money or property a family member lent or gave you? Did any dividends come from money or property you lent or gave a family member? Include transfers through a trust. Answer yes if either applies.',
+    message: 'Dividends from money or property lent or given within a family may belong on another return. That allocation is not covered yet.',
+  },
+  relatedBusinessDividends: {
+    code: 'RELATED_BUSINESS_DIVIDENDS', cra: 'Form T1206; T1 line 40424', lines: [],
+    ask: 'Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange.',
+    message: 'Dividends from a related business may be split income. The exceptions need a check that is not covered yet.',
+  },
+  sharedDividends: {
+    code: 'SHARED_DIVIDENDS', cra: 'T1 lines 12000 and 12010; T5 box 23', lines: [],
+    ask: 'Did you receive dividends from an investment you own jointly with someone else? Did you receive dividends that must be shared or allocated to someone else? Include dividends received without a slip. Answer yes if either applies.',
+    message: 'Jointly owned or shared dividends need an allocation that is not covered yet.',
+  },
+  // T4015 E (25), chapter 4, page 9: credit-union and mortgage-investment-corporation
+  // dividends in box 13 and other dividends in box 14 are not grossed up. Issue #55 still
+  // excludes every dividend for minors, while ordinary interest remains supported.
+  minorT5Dividends: {
+    code: 'MINOR_T5_DIVIDENDS', cra: 'T5 boxes 13 and 14; Form T1206', lines: [],
+    ask: 'Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends.',
+    message: 'Dividends in T5 boxes 13 or 14 for someone under 18 at the end of 2025 are not covered yet. Ordinary interest can still be entered.',
   },
   otherInvestmentIncome: {
     code: 'OTHER_INVESTMENT_INCOME', cra: '5000-D1 Line 12100 worksheet, rows 1, 3, 6, 8 and 10',
