@@ -4,7 +4,8 @@ import { parseDollars, ZERO, type Cents } from '../money';
 import {
   ADULT_AGE, AGE_REASON, BOX55_REASON, DEPENDANTS_REASON, INFO_BOXES, MARITAL_REASON,
   NEGATIVE_LIMIT_REASON, NORTHERN_BOXES, OTHER_BOX_REASON, OUT_OF_SCOPE_BOXES, OUTSIDE_CANADA_REASON,
-  QUEBEC_PROVINCE_REASON, QUESTIONS, RESIDENCY_REASON, UNDER_18_CPP_REASON, UNSUPPORTED_FROM_AGE,
+  QUEBEC_PROVINCE_REASON, QUESTIONS, RESIDENCY_REASON, TURNED_18_IN_DECEMBER_CPP_REASON, UNDER_18_CPP_REASON,
+  UNSUPPORTED_FROM_AGE,
   type InfoBox, type OutOfScopeBox, type QuestionId, type Reason,
 } from './scope';
 import {
@@ -248,6 +249,11 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (age < ADULT_AGE) {
       if (slip.box16 !== ZERO) add(`${path}.box16`, UNDER_18_CPP_REASON);
       if (slip.box16A !== ZERO) add(`${path}.box16A`, UNDER_18_CPP_REASON);
+    }
+    // Temporary: see scope.ts.
+    if (age === ADULT_AGE && input.birthMonth === 12) {
+      if (slip.box16 !== ZERO) add(`${path}.box16`, TURNED_18_IN_DECEMBER_CPP_REASON);
+      if (slip.box16A !== ZERO) add(`${path}.box16A`, TURNED_18_IN_DECEMBER_CPP_REASON);
     }
   });
 

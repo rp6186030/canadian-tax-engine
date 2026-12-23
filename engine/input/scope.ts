@@ -226,3 +226,11 @@ export const UNDER_18_CPP_REASON: Reason = {
   code: 'UNDER_18_WITH_CPP', cra: 'Schedule 8 Part 2; T4 boxes 16 and 16A',
   message: 'CPP contributions for someone under 18 for all of 2025 are not covered.',
 };
+
+// TEMPORARY, waiting on Raj: born in December, turning 18 in 2025, gives zero CPP months under
+// Schedule 8 condition (a). No 0-month row is printed and DECISIONS.md does not cover it.
+// Remove this, and its one use in check-input.ts, once Raj decides.
+export const TURNED_18_IN_DECEMBER_CPP_REASON: Reason = {
+  code: 'TURNED_18_IN_DECEMBER_WITH_CPP', cra: 'Schedule 8 Part 2, condition (a); T4 boxes 16 and 16A',
+  message: 'CPP contributions for someone who turned 18 in December 2025 are waiting on a BrightTax project decision, so no number is shown yet. This is not a CRA rule excluding them.',
+};

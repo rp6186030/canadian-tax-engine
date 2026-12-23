@@ -372,7 +372,18 @@ describe('ages, from year and month of birth', () => {
 
   test('turning 18 in 2025 is not under 18 all year', () => {
     supported(entry({ birthYear: 2007, birthMonth: 1 }));
-    supported(entry({ birthYear: 2007, birthMonth: 12 }));
+    // Schedule 8 condition (a): born November leaves one CPP month (December).
+    supported(entry({ birthYear: 2007, birthMonth: 11 }));
+  });
+
+  // Born December: zero CPP months, which no decision covers yet.
+  test('turning 18 in December 2025 with box 16 or 16A waits on a project decision', () => {
+    const born = { birthYear: 2007, birthMonth: 12 };
+    expect(reasons(entry(born))).toEqual([['TURNED_18_IN_DECEMBER_WITH_CPP', 't4Slips[0].box16']]);
+    expect(reasons(entry({ ...born, t4Slips: [slip({ box16: null, box16A: '1.00' })] })))
+      .toEqual([['TURNED_18_IN_DECEMBER_WITH_CPP', 't4Slips[0].box16A']]);
+    supported(entry({ ...born, t4Slips: [slip({ box16: null, box16A: null })] }));
+    supported(entry({ ...born, t4Slips: [slip({ box16: '0.00', box16A: '0.00' })] }));
   });
 });
 
