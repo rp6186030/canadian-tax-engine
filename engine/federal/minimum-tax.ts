@@ -1,0 +1,123 @@
+// Form T691 E (25), Part 1, Parts 2 and 3, and Part 5: is minimum tax owed? Checked 2026-12-22.
+// https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf
+// Minimum tax itself is not calculated, so nothing here is written on the return. Part 4 (special
+// foreign tax credit) is not worked out: foreign tax stops the check.
+import type { Draft } from '../draft';
+import type { Reason } from '../input/reason';
+import { add, floorAtZero, subtract, ZERO, type Cents } from '../money';
+import { applyRate } from '../rate';
+import type { RateFile } from '../rate-file';
+import { federalRates } from './worksheet';
+
+export const MINIMUM_TAX_OWED: Reason = {
+  code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
+  message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
+};
+
+// Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
+// not built: the item that adds the line must build the row here and change it to 'used'.
+export const T691_T1_LINES = {
+  // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
+  '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
+  '12600': 'stops', // rows 5 and 6
+  '12200': 'stops', '14100': 'stops', // row 8, footnote 4
+  '22100': 'used', // rows 64 to 67, all of it. Also rows 2, 10 and Part 9
+  '23200': 'stops', // row 2 and Part 9
+  '22400': 'stops', // Part 9, row 14
+  '25600': 'stops', // row 17
+  '12700': 'stops', // row 21
+  '24900': 'stops', // rows 28 to 38
+  '25100': 'stops', '25200': 'stops', '25300': 'stops', // rows 39 to 50
+  '21200': 'used', '21400': 'used', // rows 51 and 52
+  '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59
+  '23100': 'used', '24400': 'used', '25500': 'used', // rows 60 to 62
+  '22900': 'used', // row 69, all of it
+  '12000': 'stops', '12010': 'stops', // rows 84 and 85
+  '25400': 'stops', '25395': 'stops', // rows 87 to 91
+  '33800': 'used', '34900': 'used', // rows 98 and 99
+  '133': 'stops', // row 100 and Part 3 row 8
+  // Parts 2 and 3
+  '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2
+  '40425': 'stops', // Part 2 row 3
+  '40427': 'stops', // Part 2 row 6, Part 8
+  '131': 'stops', // Part 3 row 5, investment tax credit recapture
+  '40500': 'stops', // Part 3 row 7. It also needs Part 4
+  '41000': 'used', '41200': 'used', '41400': 'used', // Part 3 rows 11 to 13
+} as const;
+
+// Lines the form names that cannot change whether minimum tax is owed.
+export const T691_OTHER_LINES = {
+  '41600': 'Parts 7 and 8, the minimum tax carryover',
+  '41700': 'Where Part 6 puts the minimum tax',
+  '42900': 'Part 6 footnote, the Quebec and Yukon abatements',
+  '137': 'Row 100 for Quebec residents, who are not covered',
+} as const;
+
+type T1Lines = typeof T691_T1_LINES;
+type UsedLine = { [Line in keyof T1Lines]: T1Lines[Line] extends 'used' ? Line : never }[keyof T1Lines];
+type Rows = Readonly<Record<number, Cents>>;
+export type MinimumTaxCheck = {
+  readonly owed: boolean; // Part 5 line 11 is positive
+  readonly part1: Rows; // rows that are not listed are zero
+  readonly part2: Rows;
+  readonly part3: Rows;
+  readonly part5: Rows;
+};
+
+// Run after the federal tax lines are written.
+export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxCheck {
+  const rates = federalRates(rateFile, draft.taxYear);
+  // Read from what is written, because no form asks for some of these lines, such as 34900.
+  const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
+  const stops = Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'stops' && written(line) !== undefined);
+  if (stops.length > 0) {
+    throw new Error(`Form T691: the minimum tax check does not yet handle T1 line ${stops.map(([line]) => line).join(', ')}.`);
+  }
+  const amount = (line: UsedLine): Cents => (written(line) === undefined ? ZERO : draft.get('T1', line).amount);
+  const must = (line: UsedLine): Cents => draft.get('T1', line).amount;
+
+  // --- Part 1 ---
+  const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
+  const row51 = amount('21200');
+  const row52 = amount('21400');
+  const row53 = add(row51, row52);
+  const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), must('22215'), amount('22300'),
+    amount('23100'), amount('24400'), amount('25500'));
+  const row68 = amount('22100');
+  const row77 = amount('22900'); // rows 70 to 75 are zero
+  const row78 = add(row63, row68, row77);
+  const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);
+  const row82 = add(row80, row1); // rows 13 to 44 add nothing to row 1
+  const row93 = floorAtZero(row82); // row 92 is zero
+  const row95 = floorAtZero(subtract(row93, rates.amount('minimumTaxBasicExemption').amount));
+  const row97 = applyRate(row95, rates.rate('minimumTaxRate').rate);
+  const row98 = applyRate(must('33800'), rates.rate('minimumTaxCreditRate').rate);
+  const row99 = applyRate(amount('34900'), rates.rate('minimumTaxDonationRate').rate);
+  const row102 = add(row98, row99);
+  const row103 = floorAtZero(subtract(row97, row102));
+
+  // --- Part 2. The form does not floor rows 5 and 7. ---
+  const basicFederalTax = subtract(must('40400'), must('35000'));
+
+  // --- Part 3. Rows 4, 5, 7 and 8 are zero. ---
+  const tax10 = floorAtZero(basicFederalTax);
+  const tax12 = amount('41200');
+  const tax14 = add(amount('41000'), tax12, amount('41400'));
+  const tax15 = floorAtZero(subtract(tax10, tax14));
+
+  // --- Part 5. Row 2 is zero without foreign tax, and row 5 without a surtax. ---
+  const net3 = row103;
+  const net7 = floorAtZero(subtract(net3, tax15));
+  // Row 9 is Form T2038(IND) Part D line 15, which is the amount that form puts on line 41200.
+  const net10 = floorAtZero(subtract(tax12, amount('41200')));
+  const net11 = floorAtZero(subtract(net7, net10));
+
+  return {
+    owed: net11 > ZERO,
+    part1: { 1: row1, 51: row51, 52: row52, 53: row53, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80,
+      82: row82, 93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
+    part2: { 1: must('40400'), 2: must('35000'), 7: basicFederalTax },
+    part3: { 10: tax10, 14: tax14, 15: tax15 },
+    part5: { 3: net3, 7: net7, 10: net10, 11: net11 },
+  };
+}

@@ -8,9 +8,11 @@ import { createDraft, type Draft } from './draft';
 import { calculateCpp } from './federal/cpp';
 import { calculateEi } from './federal/ei';
 import { calculateIncome } from './federal/income';
+import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { calculateFederalTax } from './federal/tax';
 import { addLines, show, worksheet, type LineAmount } from './federal/worksheet';
 import { checkInput } from './input/check-input';
+import { reasonAt } from './input/section';
 import { feedsOf } from './input/sections/index';
 import type { Problem, UnsupportedReason } from './input/types';
 import { subtract, ZERO, type Cents } from './money';
@@ -102,6 +104,9 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
+  if (checkMinimumTax(draft, rateFiles.federal).owed) {
+    return { status: 'unsupported', reasons: [reasonAt('', MINIMUM_TAX_OWED)] };
+  }
   const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions }, rateFiles.saskatchewan, draft);
   const outcome = calculateStep6({
     netFederalTax: federal.netFederalTax,

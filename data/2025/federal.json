@@ -390,6 +390,61 @@
         "dateChecked": "2026-12-22"
       },
       "date": "2026-04-30"
+    },
+    "minimumTaxBasicExemption": {
+      "kind": "amount",
+      "description": "Alternative minimum tax basic exemption",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 94",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "177882.00"
+    },
+    "minimumTaxRate": {
+      "kind": "rate",
+      "description": "Rate applied to net adjusted taxable income for the gross minimum amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 96",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "20.5%"
+    },
+    "minimumTaxAddBackRate": {
+      "kind": "rate",
+      "description": "Share of the listed deductions added back to adjusted taxable income",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 4, Part 1, line 79",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "50%"
+    },
+    "minimumTaxCreditRate": {
+      "kind": "rate",
+      "description": "Share of net non-refundable tax credits (T1 line 33800) allowed against the minimum amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 98",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "50%"
+    },
+    "minimumTaxDonationRate": {
+      "kind": "rate",
+      "description": "Share of donations and gifts (T1 line 34900) allowed against the minimum amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 99",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "80%"
     }
   }
 }
