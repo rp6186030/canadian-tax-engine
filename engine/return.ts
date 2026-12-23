@@ -14,6 +14,7 @@ import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { calculateFederalTax } from './federal/tax';
 import { addLines, show, worksheet, type LineAmount } from './federal/worksheet';
 import { checkInput } from './input/check-input';
+import { checkDividendTotals } from './input/dividend-totals';
 import { reasonAt } from './input/section';
 import { feedsOf } from './input/sections/index';
 import type { Problem, UnsupportedReason } from './input/types';
@@ -107,6 +108,8 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   if (check.status === 'unsupported') return { status: 'unsupported', reasons: check.reasons };
   const { input } = check;
   const { taxYear } = input;
+  const dividendProblem = checkDividendTotals(input, rateFiles.federal);
+  if (dividendProblem !== undefined) return { status: 'invalid', problems: [dividendProblem] };
 
   const draft = createDraft(taxYear, feedsOf(input), addedLinesFor(input, rateFiles));
   const cpp = calculateCpp(check, rateFiles.federal);

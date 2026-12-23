@@ -1,0 +1,491 @@
+{
+  "description": "High dividends of both kinds with eligible union dues near/above the AMT crossing; T691 reverses each gross-up separately and retains the dividend tax credit in regular tax.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "300000.00",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "0.00",
+        "box24": "300000.00",
+        "box26": "300000.00",
+        "box44": "260612.38"
+      }
+    ],
+    "rrsp": null,
+    "t5Slips": [
+      {
+        "hasOtherBoxesOrCodes": false,
+        "box10": "50000.00",
+        "box11": "57500.00",
+        "box12": "5192.31",
+        "box24": "150000.00",
+        "box25": "207000.00",
+        "box26": "31090.99"
+      }
+    ],
+    "dividendsWithoutSlip": null
+  },
+  "lines": [
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "1",
+      "amount": "302813.62",
+      "working": "Signed taxable income before zero floors; positive here."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "12",
+      "amount": "302813.62",
+      "working": "Row 1, all film/rental/shelter adjustments zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "13",
+      "amount": "302813.62",
+      "working": "Row 12."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "27",
+      "amount": "302813.62",
+      "working": "Row 13; no resource, capital-gain or securities-gift adjustments."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "33",
+      "amount": "302813.62",
+      "working": "Row 27; no security options."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "34",
+      "amount": "302813.62",
+      "working": "Row 33."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "44",
+      "amount": "302813.62",
+      "working": "Row 34; no additional options or loss adjustments."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "51",
+      "amount": "260612.38",
+      "working": "T1 21200."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "53",
+      "amount": "260612.38",
+      "working": "Rows 47,50,51,52: dues only."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "54",
+      "amount": "260612.38",
+      "working": "Row 53."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "58",
+      "amount": "1074.00",
+      "working": "T1 22215."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "63",
+      "amount": "261686.38",
+      "working": "Rows 54-62: dues and enhanced CPP."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "78",
+      "amount": "261686.38",
+      "working": "Row 63; no property or employment adjustments."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "80",
+      "amount": "130843.19",
+      "working": "Row 78 x 50%."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "81",
+      "amount": "302813.62",
+      "working": "Row 44."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "82",
+      "amount": "433656.81",
+      "working": "Rows 80 plus 81."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "83",
+      "amount": "433656.81",
+      "working": "Row 82."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "84",
+      "amount": "7500.01",
+      "working": "12010 57500.00 x 13.0435%, rounded separately."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "85",
+      "amount": "56999.93",
+      "working": "(12000 minus 12010) 207000.00 x 27.5362%, rounded separately."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "86",
+      "amount": "64499.94",
+      "working": "Rows 84 plus 85."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "87",
+      "amount": "0.00",
+      "working": "No capital-gains exemption."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "88",
+      "amount": "64499.94",
+      "working": "Rows 86 plus 87."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "91",
+      "amount": "0.00",
+      "working": "No qualifying-business-transfer deduction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "92",
+      "amount": "64499.94",
+      "working": "Rows 88 plus 91."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "93",
+      "amount": "369156.87",
+      "working": "Row 83 minus row 92, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "94",
+      "amount": "177882.00",
+      "working": "Printed exemption."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "95",
+      "amount": "191274.87",
+      "working": "Rows 93 minus 94, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "97",
+      "amount": "39211.35",
+      "working": "Row 95 x 20.5%."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "98",
+      "amount": "1482.09",
+      "working": "T1 33800 x 50%, not 35000; rounded."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "99",
+      "amount": "0.00",
+      "working": "No donations."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "100",
+      "amount": "0.00",
+      "working": "No logging credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "101",
+      "amount": "0.00",
+      "working": "No former-resident credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "102",
+      "amount": "1482.09",
+      "working": "Rows 98-101."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "103",
+      "amount": "37729.26",
+      "working": "Rows 97 minus 102, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "1",
+      "amount": "74701.72",
+      "working": "T1 40400."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "2",
+      "amount": "2964.17",
+      "working": "T1 35000."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "3",
+      "amount": "36283.30",
+      "working": "T1 40425."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "4",
+      "amount": "39247.47",
+      "working": "Rows 2 plus 3."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "5",
+      "amount": "35454.25",
+      "working": "Rows 1 minus 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "6",
+      "amount": "0.00",
+      "working": "No carryover."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "7",
+      "amount": "35454.25",
+      "working": "Rows 5 minus 6."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "1",
+      "amount": "35454.25",
+      "working": "Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "4",
+      "amount": "0.00",
+      "working": "No non-resident or foreign-business surtax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "5",
+      "amount": "0.00",
+      "working": "No recapture."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "6",
+      "amount": "35454.25",
+      "working": "Rows 1,4,5."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "7",
+      "amount": "0.00",
+      "working": "No foreign credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "8",
+      "amount": "0.00",
+      "working": "No logging credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Rows 7 plus 8."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "10",
+      "amount": "35454.25",
+      "working": "Rows 6 minus 9, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "11",
+      "amount": "0.00",
+      "working": "No political credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "12",
+      "amount": "0.00",
+      "working": "No investment credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "13",
+      "amount": "0.00",
+      "working": "No labour-sponsored credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Rows 11-13."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "15",
+      "amount": "35454.25",
+      "working": "Rows 10 minus 14, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "1",
+      "amount": "37729.26",
+      "working": "Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No special foreign tax credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "3",
+      "amount": "37729.26",
+      "working": "Rows 1 minus 2, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "4",
+      "amount": "35454.25",
+      "working": "Part 3 row 15."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Part 3 row 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "6",
+      "amount": "35454.25",
+      "working": "Rows 4 minus 5, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "7",
+      "amount": "2275.01",
+      "working": "Rows 3 minus 6, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "8",
+      "amount": "0.00",
+      "working": "Part 3 row 12."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "9",
+      "amount": "0.00",
+      "working": "No T2038 amount."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Rows 8 minus 9, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "11",
+      "amount": "2275.01",
+      "working": "Rows 7 minus 10, floor zero: positive means AMT owed; refuse normal return."
+    }
+  ],
+  "expect": "MINIMUM_TAX_OWED"
+}

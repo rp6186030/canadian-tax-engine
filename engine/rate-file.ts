@@ -1,5 +1,5 @@
 import { parseDollars, ZERO, type Cents } from './money';
-import { parseRate, type Rate } from './rate';
+import { parseRate, type GrossUpRate, type Rate } from './rate';
 
 export type Jurisdiction = 'federal' | 'saskatchewan';
 export type Source = {
@@ -12,6 +12,7 @@ type Common = { readonly description: string; readonly source: Source };
 export type RateValue = Common & (
   | { readonly kind: 'amount'; readonly amount: Cents }
   | { readonly kind: 'rate'; readonly rate: Rate }
+  | { readonly kind: 'grossUpRate'; readonly grossUpRate: GrossUpRate }
   | { readonly kind: 'date'; readonly date: string }
   | { readonly kind: 'brackets'; readonly brackets: readonly Bracket[] }
   | {
@@ -45,6 +46,7 @@ const VALUE_ID_PATTERN = /^[A-Za-z][A-Za-z0-9]*$/;
 const KIND_KEYS: Readonly<Record<RateValue['kind'], readonly string[]>> = {
   amount: ['kind', 'description', 'source', 'amount'],
   rate: ['kind', 'description', 'source', 'rate'],
+  grossUpRate: ['kind', 'description', 'source', 'grossUpRate'],
   date: ['kind', 'description', 'source', 'date'],
   brackets: ['kind', 'description', 'source', 'brackets'],
   monthTable: ['kind', 'description', 'source', 'columns', 'rows'],
@@ -125,6 +127,19 @@ function describeType(value: unknown): string {
   if (value === null) return 'null';
   if (Array.isArray(value)) return 'array';
   return typeof value;
+}
+
+function parseGrossUpField(value: unknown, path: string, errors: string[]): GrossUpRate | undefined {
+  if (typeof value !== 'string') {
+    errors.push(`${path}: must be a gross-up percentage string, got ${describeType(value)}`);
+    return undefined;
+  }
+  try {
+    return parseRate(value, { kind: 'grossUpRate' });
+  } catch (err) {
+    errors.push(`${path}: ${err instanceof Error ? err.message : String(err)}`);
+    return undefined;
+  }
 }
 
 function daysInMonth(year: number, month: number): number {
@@ -474,6 +489,13 @@ function parseRateValue(value: unknown, path: string, errors: string[]): RateVal
         : undefined;
       if (description === undefined || source === undefined || rate === undefined) return undefined;
       return { kind: 'rate', description, source, rate };
+    }
+    case 'grossUpRate': {
+      const grossUpRate = Object.hasOwn(value, 'grossUpRate')
+        ? parseGrossUpField(value['grossUpRate'], `${path}.grossUpRate`, errors)
+        : undefined;
+      if (description === undefined || source === undefined || grossUpRate === undefined) return undefined;
+      return { kind: 'grossUpRate', description, source, grossUpRate };
     }
     case 'date': {
       const date = Object.hasOwn(value, 'date')
