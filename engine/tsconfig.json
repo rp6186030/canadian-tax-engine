@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "lib": ["ES2022"]
+  },
+  // Allow an empty engine today; include still discovers every future source file.
+  "files": [],
+  "include": ["**/*.ts"]
+}
