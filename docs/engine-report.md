@@ -4,11 +4,22 @@ Written by Opus on 2026-12-22 for Raj's approval (issue #12).
 
 ## Result
 
-**The engine matches all 18 hand-worked test returns to the cent.** It compared 2,593 line values and found no differences.
+**The engine matches all 67 hand-worked test returns.** 60 match to the cent, and 7 are correctly refused because they would owe minimum tax.
+
+- **The first 18 returns** cover version 1: 2,593 line values compared, no differences.
+- **49 more returns** cover political contributions, interest, minimum tax, and volunteer, educator and instalment claims.
 
 The results are estimates. BrightTax is not certified by the CRA and cannot file a return.
 
-## The 18 returns
+## A mistake found and fixed
+
+An earlier draft of this report said the engine was ready. It was not. A person with extremely large union dues could owe alternative minimum tax, and the engine showed a number without it. In one example the engine gave $14,505.51 of federal tax when the minimum was about $34,008.
+
+Codex found this on 2026-12-22 while checking another part. The engine now works through Form T691 for every return (#50). If minimum tax is owed, it says so and shows no number. A normal return is not affected: in 2,048 random cases every other answer stayed the same.
+
+The first 18 returns did not catch it because none had dues that large. Similar gaps are possible in cases nobody has thought of yet, so each new part gets its own returns and its own independent check.
+
+## The first 18 returns
 
 Codex worked these out from the CRA forms without opening the engine. Gemini reworked returns 05, 07, 12, 14, 16 and 18 from the entries alone, without seeing Codex's answers. All 922 amounts they both wrote down agree. As the reviewer, Gemini then recalculated the other 12 returns with its own script. All 1,711 amounts agree, so every amount has been worked out by two agents.
 
@@ -35,7 +46,18 @@ Codex worked these out from the CRA forms without opening the engine. Gemini rew
 
 Some lines appear in only one of the two, because one side wrote a zero and the other left the line out. All of them are zero, except one ratio in return 05 (5000-D1, line 30000 worksheet, row 7). The engine uses that ratio inside row 9, which matches.
 
-`tests/returns/engine.test.ts` repeats this comparison every time the tests run. The run for this report used the finished engine on `main` (commit b31554f).
+## The 49 added returns
+
+Codex worked these out from the CRA forms without opening the engine. Unlike the first 18, no second agent has reworked them, but a different Codex worker checked each calculation with its own separate cases.
+
+| Part | Returns | Result |
+| --- | --- | --- |
+| Political contribution credits, federal and Saskatchewan (#43) | 18 | All match |
+| Interest income (#44) | 6 | All match |
+| Minimum tax check (#50) | 12 | 5 match, 7 correctly refused |
+| Volunteer amounts, educator supplies and instalments (#45) | 13 | All match |
+
+`tests/returns/engine.test.ts` repeats every comparison each time the tests run. The run for this report used `main` at commit @@COMMIT@@.
 
 ## How each part was checked
 
@@ -52,6 +74,10 @@ The agent that wrote a part never approved it.
 | Saskatchewan tax (#9) | Sonnet | Codex |
 | Full return and checklist (#10) | Opus | Codex |
 | Test returns (#11) | Codex | Gemini |
+| Political credits (#43) | Sonnet | Codex, 2,725 cases |
+| Interest (#44) | Sonnet | Codex, 2,048 cases |
+| Minimum tax check (#50) | Sonnet, with changes by Opus | Codex, 2,048 cases |
+| Volunteer, educator and instalments (#45) | Sonnet, with changes by Opus | Codex, 2,012 cases |
 
 Reviewers also broke the code on purpose to confirm that the tests notice.
 
@@ -74,13 +100,14 @@ Commercial tax software may round some steps differently, so a difference of a c
 **It gives a reason and no number for:**
 - anyone 65 or older, not single, with dependants, or not in Saskatchewan all year
 - any tax year except 2025
-- income other than T4 employment income
+- income other than T4 employment income and interest
+- anyone who owes alternative minimum tax, or has some left over from an earlier year
 - Quebec employment
 - tuition, medical, donations and other credits or deductions not listed below
 - First Home Savings Accounts, Home Buyers' Plan and Lifelong Learning Plan activity
-- tax paid by instalments
+- tax-exempt pay for emergency volunteer work
 
-**It covers:** T4 income, RRSP, pension plan contributions and union dues on T4 slips, the basic personal amount, CPP, EI, the Canada employment amount, and CPP and EI overpayments.
+**It covers:** T4 income, interest (T5 slips and interest without a slip), RRSP, pension plan contributions and union dues on T4 slips, the basic personal amount, CPP, EI, the Canada employment amount, CPP and EI overpayments, federal and Saskatchewan political contributions, volunteer firefighter, search and rescue and medical first responder amounts, educator school supplies, and tax paid by instalments.
 
 **It leaves out, and says so on the checklist:**
 - the Canada workers benefit, so a person with low income may get more back than shown
@@ -88,7 +115,7 @@ Commercial tax software may round some steps differently, so a difference of a c
 
 **It relies on the person** to enter slips correctly and answer the questions honestly. It cannot see a slip that was not entered.
 
-**Not tested yet:** real tax returns. All the test people are invented. Raj's own test files come in step 4. Federal and Saskatchewan lines outside this version are being added separately.
+**Not tested yet:** real tax returns. All the test people are invented. Raj's own test files come in step 4. The remaining federal and Saskatchewan lines are listed in `docs/federal-coverage-2025.md` and `docs/saskatchewan-coverage-2025.md`.
 
 ## What Raj is asked to decide
 
