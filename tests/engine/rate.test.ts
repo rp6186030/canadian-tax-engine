@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { type Cents, cents, parseDollars } from '../../engine/money';
-import { applyRate, parseRate } from '../../engine/rate';
+import { applyGrossUp, applyRate, parseRate, type GrossUpRate } from '../../engine/rate';
 
 describe('printed percentages', () => {
   test.each(['14.5', '.5%', '14.%', '-1%', '14.5 %', '', '101%', '100.0001%',
@@ -63,4 +63,39 @@ test("preserves exact percentage products", () => {
   // 9007199254740962 * 145/1000 = 1306043891937439.49.
   expect(applyRate(cents(9007199254740962), parseRate("14.5%"))).toBe(1306043891937439);
   expect(Object.isFrozen(parseRate("14.5%"))).toBe(true);
+});
+
+describe('explicit gross-up percentages', () => {
+  test.each([['100%', 100n], ['115%', 115n], ['138%', 138n], ['200%', 200n]] as const)('holds %s exactly', (text, numerator) => {
+    const rate = parseRate(text, { kind: 'grossUpRate' });
+    expect(rate).toEqual({ text, numerator, denominator: 100n, grossUp: true });
+    expect(Object.isFrozen(rate)).toBe(true);
+    expect(applyGrossUp(cents(100), rate)).toBe(Number(numerator));
+  });
+  test.each(['99.99%', '200.01%', '0%', '1e2%', '-100%', '100%\n'])('rejects %s', text => {
+    expect(() => parseRate(text, { kind: 'grossUpRate' })).toThrow('parseRate.text');
+  });
+  test('ordinary parsing and application retain their 100% ceiling', () => {
+    expect(() => parseRate('100.01%')).toThrow('between 0% and 100%');
+    // @ts-expect-error A gross-up is not an ordinary rate, even if its value happens to be 100%.
+    expect(() => applyRate(cents(100), parseRate('138%', { kind: 'grossUpRate' }))).toThrow('ordinary rate');
+    // @ts-expect-error The public types must remain disjoint at the common numeric boundary.
+    expect(() => applyRate(cents(123), parseRate('100%', { kind: 'grossUpRate' }))).toThrow('ordinary rate');
+    // @ts-expect-error An ordinary rate is not a gross-up, including at 100%.
+    expect(() => applyGrossUp(cents(123), parseRate('100%'))).toThrow('explicit gross-up rate');
+    expect(() => applyGrossUp(cents(100), parseRate('100%') as unknown as GrossUpRate)).toThrow('explicit gross-up rate');
+  });
+  // 25 cents x 138% = 34.5 cents; 10 cents x 115% = 11.5 cents. Half cents round away from zero.
+  test.each([[25, '138%', 35], [-25, '138%', -35], [10, '115%', 12], [-10, '115%', -12], [0, '138%', 0]] as const)(
+    '%s cents at %s gives %s cents', (value, text, expected) => {
+      expect(applyGrossUp(cents(value), parseRate(text, { kind: 'grossUpRate' }))).toBe(expected);
+    });
+  test('checks malformed rates and unsafe amounts', () => {
+    const rate = parseRate('138%', { kind: 'grossUpRate' });
+    for (const changes of [{ numerator: 99n }, { numerator: 201n }, { denominator: 0n }]) {
+      expect(() => applyGrossUp(cents(1), { ...rate, ...changes })).toThrow('applyGrossUp.rate');
+    }
+    expect(() => applyGrossUp(cents(Number.MAX_SAFE_INTEGER), rate)).toThrow();
+    expect(() => applyGrossUp(0.5 as Cents, rate)).toThrow();
+  });
 });
