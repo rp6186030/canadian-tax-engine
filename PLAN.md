@@ -22,15 +22,20 @@ It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
 
 ## Steps
 
-Don't start a step until Raj approves the one before it.
+Don't start a step until Raj approves the one before it. One exception: Raj started the step 3 design early, on 2026-12-22.
 
 1. **GitHub setup**
 2. **Engine:** built and tested line by line. The biggest and most important step.
 3. **UI:** simple screens on top of the engine, with no tax math in them.
 4. **Raj's test files:** run his test returns and report every difference to the cent. Fix the engine, never the expected answers.
-5. **Later:** more income types, credits, family situations and provinces.
+5. **Grow to all of Canada**, in this order:
+   1. Everything federal: all income, slips, deductions, credits, benefits and family situations on the federal return.
+   2. Everything in Saskatchewan: its remaining credits and programs.
+   3. The other provinces and territories, one at a time.
 
-**Current step: 2, Engine.** No UI work until Raj approves the engine (issue #12).
+The screens are designed for all of Canada from the start. They ask about the person first, then which slips they have, and show only those. Until a part is built, the tool says it is not ready and shows no number.
+
+**Current step: 2, Engine.** The screens may be designed now, in `ui/design/`. Building the app and connecting it to the engine wait until Raj approves the engine (issue #12).
 
 ## Roles
 
@@ -38,8 +43,8 @@ Don't start a step until Raj approves the one before it.
 | --- | --- | --- |
 | Opus | Claude Code | Orchestrator, architecture, hardest calculations, final review |
 | Sonnet | Claude Code | Engine calculations |
-| Codex | Codex | Engine calculations and independent test returns |
-| Gemini | Antigravity | Rates and rules from CRA pages, then leads the UI |
+| Codex | Codex | Engine calculations, independent test returns, and leads the UI design in step 3 (GPT-6.3 Astra, medium effort) |
+| Gemini | Antigravity | Rates and rules from CRA pages, and independent checks |
 
 Any agent may continue a paused task. An agent never reviews its own work.
 
@@ -51,7 +56,7 @@ Any agent may continue a paused task. An agent never reviews its own work.
 | `data/` | Rates and amounts, by year and jurisdiction, with sources |
 | `tests/` | Tests and invented test returns |
 | `docs/` | Line map and research notes |
-| `ui/` | Empty until step 3 |
+| `ui/` | Screen design now, the app in step 3 |
 
 ## Official starting points
 
