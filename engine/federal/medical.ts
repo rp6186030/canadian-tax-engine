@@ -104,7 +104,7 @@ export const refundableMedicalSupplement = (input: SupportedTaxInput, files: Rat
   const l15 = s.money('15', 'Amount from line 8', applyRate(l8.amount, reduction.rate), `${show(l8.amount)} times ${reduction.rate.text}`, [l8, reduction]);
   const l16 = s.money('16', 'Line 14 minus line 15 (if negative, enter "0") Enter this amount on line 45200 of your return.', floorAtZero(subtract(l14.amount, l15.amount)), `${show(l14.amount)} minus ${show(l15.amount)}, not below zero`, [l14, l15]);
   const working = input.medicalExpenses?.wageLossPlanIncome && l16.amount === ZERO
-    ? 'The income reduction makes the supplement zero even before excluding wage-loss replacement plan income.'
+    ? 'The supplement comes to zero even when all of your T4 pay is counted, so wage-loss replacement plan income does not change it.'
     : eligibility.working;
   return t.money('45200', label, l16.amount, `5000-D1, Line 45200 worksheet, line 16. ${working}`, [l16, ...eligibility.sources]);
 };

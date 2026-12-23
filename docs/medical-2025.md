@@ -133,12 +133,11 @@ and applicable prescription/certification/T2201 requirements. The amount prompt
 now states the taxable, undeducted reimbursement exception directly, including
 reimbursements received or expected by someone else.
 
-When wage-loss income is flagged and the reduction eliminates the supplement,
-line 45200 now explains that the result is zero even before excluding wage-loss
-pay. It no longer asserts an exact earned-income amount or a passed minimum test.
+When wage-loss income is flagged and the supplement is zero, whether through
+rounding or the income reduction, line 45200 explains: "The supplement comes to zero even when all of your T4 pay is counted, so wage-loss replacement plan income does not change it." It no longer asserts an exact earned-income amount or a passed minimum test.
 The regression test compares all monetary rows and the outcome with the unflagged
 case; neither changes. Separate regressions cover a simplified meal and an eligible
 taxable reimbursement, alongside the complete-sentence wording checks.
 
-Final `npm test`: both TypeScript checks and all 2,254 tests pass (50 test files).
+Final `npm test`: both TypeScript checks and all 2,255 tests pass (50 test files).
 No return fixtures were edited. No PR, GitHub comment, label change or merge was made.

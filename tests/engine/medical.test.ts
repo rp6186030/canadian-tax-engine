@@ -131,6 +131,17 @@ describe('refusals and privacy', () => {
     // 25% of ($1,501 - $1,500) is $0.25; reduction is $835.30, so zero either way.
     expect(amount(entries('50000.00', { medicalExpenses: claim('1501.00', { wageLossPlanIncome: true }) }), '45200')).toEqual({ kind: 'money', amount: 0 });
   });
+  test('a supplement rounded to zero does not attribute the zero to an income reduction', () => {
+    // $300.01 expenses less 3% of $10,000 leaves $0.01; 25% rounds to zero.
+    // Income is below the reduction threshold, so worksheet row 15 is also zero.
+    const raw = entries('10000.00', { medicalExpenses: claim('300.01', { wageLossPlanIncome: true }) });
+    expect(amount(raw, '33200')).toEqual({ kind: 'money', amount: dollars('0.01') });
+    expect(row(raw, '15', '5000-D1', 'Line 45200 worksheet')?.value).toEqual({ kind: 'money', amount: 0 });
+    expect(row(raw, '45200')).toMatchObject({
+      value: { kind: 'money', amount: 0 },
+      working: '5000-D1, Line 45200 worksheet, line 16. The supplement comes to zero even when all of your T4 pay is counted, so wage-loss replacement plan income does not change it.',
+    });
+  });
   test('a zero supplement does not claim wage-loss pay met the earned-income test', () => {
     const raw = entries('50000.00', { medicalExpenses: claim('1800.00') });
     const slips = [{ ...raw.t4Slips[0], box16: '2766.75', box18: '820.00', box24: '50000.00', box26: '50000.00' }];
@@ -142,7 +153,7 @@ describe('refusals and privacy', () => {
     expect(wageLoss.outcome).toEqual(regular.outcome);
     const supplement = wageLoss.result.lines.find(line => line.ref.form === 'T1' && line.ref.line === '45200')!;
     expect(supplement.value).toEqual({ kind: 'money', amount: 0 });
-    expect(supplement.working).toBe('5000-D1, Line 45200 worksheet, line 16. The income reduction makes the supplement zero even before excluding wage-loss replacement plan income.');
+    expect(supplement.working).toBe('5000-D1, Line 45200 worksheet, line 16. The supplement comes to zero even when all of your T4 pay is counted, so wage-loss replacement plan income does not change it.');
     expect(supplement.working).not.toContain('Earned income:');
     expect(supplement.working).not.toContain('at least');
     expect(supplement.working).not.toContain('tests met');
