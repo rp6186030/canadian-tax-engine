@@ -8,6 +8,8 @@ import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
 import type { RateFiles } from './rate-file';
+import { skFertilityCredit } from './saskatchewan/fertility';
+import { skHomeRenovationExpenses } from './saskatchewan/home-renovation';
 import { saskatchewanPoliticalCredit } from './saskatchewan/political';
 import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount } from './saskatchewan/volunteer';
 
@@ -18,9 +20,11 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 31240': searchAndRescueAmount,
   'T1 46900': educatorSupplyCredit,
   'T1 47600': instalmentsPaid,
+  'T1 47900': skFertilityCredit,
   'SK428 58315': skFirefighterAmount,
   'SK428 58316': skSearchAndRescueAmount,
   'SK428 58317': skMedicalResponderAmount,
+  'SK428 58340': skHomeRenovationExpenses,
   'T1 12100': interestLine,
   'T1 41000': federalPoliticalCredit,
   'SK428 73': saskatchewanPoliticalCredit,

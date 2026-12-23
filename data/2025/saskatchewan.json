@@ -101,6 +101,61 @@
         "dateChecked": "2026-12-22"
       },
       "amount": "650.00"
+    },
+    "homeRenovationExpensesMax": {
+      "kind": "amount",
+      "description": "Schedule SK(S12), line 1: maximum total eligible home renovation expenses",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf",
+        "form": "5008-S12 E (25)",
+        "location": "Page 1 of 1, line 1",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
+    "homeRenovationSeniorExpensesMax": {
+      "kind": "amount",
+      "description": "Schedule SK(S12), footnote (1): maximum total eligible home renovation expenses when you and all eligible family members were 65 or older at the end of the year",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf",
+        "form": "5008-S12 E (25)",
+        "location": "Page 1 of 1, footnote (1)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "6000.00"
+    },
+    "homeRenovationBaseAmount": {
+      "kind": "amount",
+      "description": "Schedule SK(S12), line 2: base amount subtracted from total eligible home renovation expenses",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf",
+        "form": "5008-S12 E (25)",
+        "location": "Page 1 of 1, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1000.00"
+    },
+    "fertilityCreditRate": {
+      "kind": "rate",
+      "description": "Form SK479, line 9: Saskatchewan fertility treatment tax credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf",
+        "form": "5008-TC E (25)",
+        "location": "Page 1 of 1, line 9",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "50%"
+    },
+    "fertilityCreditMax": {
+      "kind": "amount",
+      "description": "Form SK479, line 9: maximum Saskatchewan fertility treatment tax credit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf",
+        "form": "5008-TC E (25)",
+        "location": "Page 1 of 1, line 9",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "10000.00"
     }
   }
 }
