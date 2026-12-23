@@ -183,3 +183,41 @@ describe('complete student return enrolment format', () => {
     else expect(tick).toBeUndefined();
   });
 });
+
+// Format and applicability checks only; no engine imports or calculations.
+describe('returns without T4 slips format', () => {
+  const noT4Directory = resolve(directory, 'no-t4');
+  const noT4Files = readdirSync(noT4Directory).filter((name) => name.endsWith('.json')).sort();
+  it('contains the eight requested cases', () => {
+    expect(noT4Files).toHaveLength(8);
+  });
+  for (const name of noT4Files) {
+    it(`no-t4/${name}`, () => {
+      const data = JSON.parse(readFileSync(resolve(noT4Directory, name), 'utf8'));
+      expect(Object.keys(data).sort()).toEqual(['compare', 'description', 'input', 'lines']);
+      expect(data.compare).toBe('listed');
+      expect(data.input.t4Slips).toEqual([]);
+      const seen = new Set<string>();
+      for (const row of data.lines as Line[]) {
+        expect(['T1', 'SK428', '5000-D1', 'Schedule 9', 'Schedule 11', 'Schedule SK(S11)']).toContain(row.form);
+        const identity = `${row.form}/${row.part ?? ''}/${row.line}`;
+        expect(seen.has(identity), `duplicate ${identity}`).toBe(false);
+        seen.add(identity);
+        expect(row.line).toMatch(/^(?:\d+|[A-H])$/);
+        expect(row.amount).toMatch(signedMoney);
+        expect(row.amount).not.toBe('-0.00');
+        expect(row.working.trim().length).toBeGreaterThan(5);
+        expect(Object.keys(row).sort()).toEqual(['amount', 'form', 'line', 'working', ...(row.part ? ['part'] : [])].sort());
+      }
+      for (const number of ['10100', '22215', '30800', '31000', '31200', '31260', '43700', '44800', '45000']) {
+        expect(seen.has(`T1//${number}`), `inapplicable T4 item ${number}`).toBe(false);
+      }
+      for (const number of ['21', '28', '15000', '23300', '23400', '23500', '23600', '26000', '96', '33500', '33800', '35000', '48200', '167']) {
+        expect(seen.has(`T1//${number}`), `missing total ${number}`).toBe(true);
+      }
+      expect(seen.has('SK428//31')).toBe(true);
+      expect(seen.has('SK428//58240')).toBe(false);
+      expect(seen.has('SK428//58300')).toBe(false);
+    });
+  }
+});
