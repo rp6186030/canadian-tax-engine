@@ -2,6 +2,20 @@
 
 Builder: Codex. Checked 2026-12-23. This is a build handoff, not independent approval.
 
+## Review corrections, 2026-12-23
+
+The eligibility gaps described in the original build record below have now been addressed using [CRA Folio S1-F2-C2](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-2-students/income-tax-folio-s1-f2-c2-tuition-tax-credit.html), paragraphs 2.3–2.11, 2.17–2.20, 2.30–2.45 and 2.62–2.68. The folio is effective May 3, 2021 and specifies the relevant 2011-and-later and 2017-and-later rules; its obsolete tax-rate examples were not used. Canadian course and occupational requirements, excluded employer/government funding, professional exam requirements, and the certified eligible portion of receipts are explained separately. Foreign university and US-commuter routes have separate instructions, including duration exceptions, attendance, thresholds and documents. Unconfirmed special cases, including short-course exceptions needing individual confirmation and deemed-resident claims, must answer the new mandatory `questions.tuitionEligibilityUncertain` question yes and receive no estimate.
+
+`questions.livedOutsideSaskatchewanAtEndOf2024` is required for every return, including `tuition: null`. Yes routes to the existing previous-province refusal regardless of current balances. The original residence field inside a non-null tuition entry is retained and still refuses a false answer. Entry producers must now supply both new questions; missing answers are invalid rather than silently defaulted by the engine.
+
+The [2025 CRA line 45350 page](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45350-canada-training-credit.html), “What is the Canada training credit limit,” supplies the $5,000.00 lifetime ceiling, checked 2026-12-23. `trainingCreditLifetimeMaximum` in federal data validates the entered notice limit, including when no credit is claimed. An excessive limit is invalid, never capped. The actual notice limit still controls Schedule 11. No confirmed arithmetic was changed.
+
+Schedule 11 uses codes 32000, 32001 and 32700 for printed rows 1, 7 and 24. Box 32005 is written only when checked; 32010 and 32020 only when their month counts are positive.
+
+Validation after these corrections: TypeScript passes; `npm test` has 1,267 passing tests and only the expected hand-worked-return coverage failure. All six previously surviving mutations were rerun separately in a temporary copy containing only engine code, rate data and builder tests: all six now fail the intended assertions. This follow-up used eight page-open operations over two official URLs, with no search or additional source download. The independent returns were neither read nor changed. The other review remains pending.
+
+The sections below preserve the original build record and its then-outstanding review items.
+
 Implemented T1 31900, 32300 and 45350; SK428 58520 and 58560; Schedule 11 and Schedule SK(S11), including their unused amounts carried forward. Entries retain the exact issue shapes. `null` means none. A non-null tuition entry records enrolment and calculates mandatory use even when the student would prefer to save the amount. Student loan interest is the eligible amount the person chooses to claim, not an automatically optimized claim.
 
 The coordinator authorized `engine/entry-error.ts` and a narrow catch in `engine/return.ts`. A claim above its calculated maximum returns `invalid` with that maximum and no result. Other errors still throw. No shared draft, section, reader, supporting-line or total-row implementation changed. No PR, issue comment or label was created.
