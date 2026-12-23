@@ -1,0 +1,132 @@
+// Yes means unsupported. When an item is built, remove its question here in the same pull request.
+// Income on T1 lines 10130 to 14700 (5000-R E (25) page 3), other than the T4 boxes in sections/t4.ts.
+import type { Question } from '../reason';
+
+export const INCOME_QUESTIONS = {
+  selfEmployment: {
+    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; Schedule 8 Parts 4 and 5',
+    lines: ['T1 13499', 'T1 13500', 'T1 13699', 'T1 13700', 'T1 13899', 'T1 13900', 'T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 22200', 'T1 31000', 'T1 31217', 'T1 42100', 'T1 42120', 'SK428 58280', 'SK428 58305'],
+    ask: 'Did you have any self-employment, business, commission, farming or fishing income?',
+    message: 'Self-employment income is not covered yet.',
+  },
+  employmentIncomeNotOnT4: {
+    code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 line 10400',
+    lines: ['T1 10130', 'T1 10400'],
+    ask: 'Did you have employment income, such as tips, that is not on a T4?',
+    message: 'Employment income that is not on a T4 is not covered yet.',
+  },
+  oldAgeSecurity: {
+    code: 'OLD_AGE_SECURITY', cra: 'T1 lines 11300 and 14600',
+    lines: ['T1 11300', 'T1 14600', 'T1 25000'],
+    ask: 'Did you receive Old Age Security, the Guaranteed Income Supplement or an Allowance (a T4A(OAS) slip)?',
+    message: 'Old Age Security and federal supplements are not covered yet.',
+  },
+  cppBenefits: {
+    code: 'CPP_BENEFITS', cra: 'T1 lines 11400 and 11410',
+    lines: ['T1 11400', 'T1 11410'],
+    ask: 'Did you receive any CPP or QPP benefit (a T4A(P) slip)?',
+    message: 'CPP and QPP benefits are not covered yet.',
+  },
+  pensionIncome: {
+    code: 'PENSION_INCOME', cra: 'T1 lines 11500 and 31400',
+    lines: ['T1 11500', 'T1 31400', 'SK428 58360'],
+    ask: 'Did you receive any other pension, annuity or RRIF income (such as on a T4A or T4RIF slip)?',
+    message: 'Pension, annuity and RRIF income is not covered yet.',
+  },
+  pensionSplitting: {
+    code: 'PENSION_SPLITTING', cra: 'T1 lines 11600 and 21000; Form T1032',
+    lines: ['T1 11600', 'T1 21000'],
+    ask: 'Are you splitting pension income with a spouse or common-law partner on Form T1032?',
+    message: 'Pension splitting is not covered yet.',
+  },
+  universalChildCareBenefit: {
+    code: 'UCCB', cra: 'T1 lines 11700, 11701 and 21300',
+    lines: ['T1 11700', 'T1 11701', 'T1 21300'],
+    ask: 'Did you receive or repay the universal child care benefit (an RC62 slip)?',
+    message: 'The universal child care benefit is not covered yet.',
+  },
+  employmentInsuranceBenefits: {
+    code: 'EI_BENEFITS', cra: 'T1 lines 11900, 11905 and 23500',
+    lines: ['T1 11900', 'T1 11905', 'T1 42200'],
+    ask: 'Did you receive employment insurance or other benefits (a T4E slip), or provincial parental insurance benefits?',
+    message: 'Employment insurance and parental insurance benefits are not covered yet.',
+  },
+  dividends: {
+    code: 'DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
+    lines: ['T1 12000', 'T1 12010', 'T1 40425', 'SK428 61520'],
+    ask: 'Did you receive dividends from Canadian corporations (such as on a T5, T3, T4PS or T5013 slip)?',
+    message: 'Dividends are not covered yet.',
+  },
+  interestAndInvestments: {
+    code: 'INTEREST_INCOME', cra: 'T1 line 12100',
+    lines: ['T1 12100'],
+    ask: 'Did you have interest or other investment income, in or outside Canada, even without a slip?',
+    message: 'Interest and other investment income is not covered yet.',
+  },
+  limitedPartnership: {
+    code: 'LIMITED_PARTNERSHIP', cra: 'T1 lines 12200 and 25100',
+    lines: ['T1 12200', 'T1 25100'],
+    ask: 'Were you a limited or non-active partner in a partnership (such as on a T5013 slip), or do you have limited partnership losses from other years?',
+    message: 'Limited or non-active partnership income and losses are not covered yet.',
+  },
+  rdspIncome: {
+    code: 'RDSP_INCOME', cra: 'T1 line 12500',
+    lines: ['T1 12500'],
+    ask: 'Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?',
+    message: 'Registered disability savings plan income is not covered yet.',
+  },
+  rentalIncome: {
+    code: 'RENTAL_INCOME', cra: 'T1 lines 12599 and 12600; Form T776',
+    lines: ['T1 12599', 'T1 12600'],
+    ask: 'Did you have rental income?',
+    message: 'Rental income is not covered yet.',
+  },
+  capitalGains: {
+    code: 'CAPITAL_GAINS', cra: 'Schedule 3; T1 line 12700',
+    lines: ['T1 12700', 'SK428 61499'],
+    ask: 'In 2025, did you sell or dispose of property, such as shares, funds, crypto-assets, land or your home, or have a capital gain or loss on a slip?',
+    message: 'Dispositions of property and capital gains or losses are not covered yet.',
+  },
+  supportReceived: {
+    code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800',
+    lines: ['T1 12799', 'T1 12800'],
+    ask: 'Did you receive or repay support payments?',
+    message: 'Support payments received are not covered yet.',
+  },
+  rrspWithdrawals: {
+    code: 'RRSP_INCOME', cra: 'T1 line 12900',
+    lines: ['T1 12900'],
+    ask: 'Did you get a T4RSP slip or any income from an RRSP?',
+    message: 'Income from an RRSP is not covered yet.',
+  },
+  scholarships: {
+    code: 'SCHOLARSHIPS', cra: 'T1 line 13010',
+    lines: ['T1 13010'],
+    ask: 'Did you receive scholarships, fellowships, bursaries or artists\' project grants?',
+    message: 'Scholarships, fellowships, bursaries and grants are not covered yet.',
+  },
+  otherIncome: {
+    code: 'OTHER_INCOME', cra: 'T1 line 13000',
+    lines: ['T1 13000'],
+    ask: 'Did you have any other income that these questions do not name, such as a retiring allowance, a death benefit or any other slip?',
+    message: 'That other income is not covered yet.',
+  },
+  workersCompensation: {
+    code: 'WORKERS_COMPENSATION', cra: 'T1 lines 14400 and 25000',
+    lines: ['T1 14400'],
+    ask: 'Did you receive workers\' compensation benefits (box 10 of a T5007 slip)?',
+    message: 'Workers\' compensation benefits are not covered yet.',
+  },
+  socialAssistance: {
+    code: 'SOCIAL_ASSISTANCE', cra: 'T1 lines 14500 and 25000',
+    lines: ['T1 14500'],
+    ask: 'Did you receive social assistance payments (such as box 11 of a T5007 slip)?',
+    message: 'Social assistance payments are not covered yet.',
+  },
+  indianActExemptIncome: {
+    code: 'INDIAN_ACT_EXEMPT_INCOME', cra: 'Form T90',
+    lines: [],
+    ask: 'Do you have income that is exempt under the Indian Act?',
+    message: 'Income exempt under the Indian Act is not covered yet.',
+  },
+} as const satisfies Readonly<Record<string, Question>>;

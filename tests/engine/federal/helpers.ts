@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { expect } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { QUESTIONS } from '../../../engine/input/scope';
+import { NO_ENTRIES } from '../../../engine/input/sections/index';
 import type { InputCheck } from '../../../engine/input/types';
 import { formatDollars } from '../../../engine/money';
 import { parseRateFile, type RateFile } from '../../../engine/rate-file';
@@ -19,7 +20,7 @@ export const rates: RateFile = parseRateFile(rawRates());
 export function person(slips: readonly Loose[], changes: Loose = {}): InputCheck {
   return checkInput({
     taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single', hasDependants: false,
-    residentOfSaskatchewanAllYear: true, rrsp: null,
+    residentOfSaskatchewanAllYear: true, ...NO_ENTRIES,
     questions: Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false])),
     t4Slips: slips.map(slip => ({
       box10: 'SK', box14: '0.00', box16: null, box16A: null, box18: null, box20: null, box22: null,

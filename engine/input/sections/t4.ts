@@ -1,0 +1,260 @@
+// The T4 slip. Box numbers: docs/line-map-2025-sk.md section 5. What version 1 leaves out:
+// sections 5.3, 7 and 8 of that map, PLAN.md and DECISIONS.md.
+import { ZERO, type Cents } from '../../money';
+import { join, type Reader } from '../reader';
+import type { Reason } from '../reason';
+import { reasonAt, type Feed, type Section } from '../section';
+import type { UnsupportedReason, Warning } from '../types';
+
+// RC4120, "Box 10 - Province of employment". US and ZZ mean outside Canada's provinces.
+export const EMPLOYMENT_PROVINCES = [
+  'AB', 'BC', 'MB', 'NB', 'NL', 'NT', 'NS', 'NU', 'ON', 'PE', 'QC', 'SK', 'YT', 'US', 'ZZ',
+] as const;
+export type EmploymentProvince = (typeof EMPLOYMENT_PROVINCES)[number];
+
+// CRA "T4 slip - Information for employers", box 45 dental access codes.
+export const DENTAL_CODES = ['1', '2', '3', '4', '5'] as const;
+export type DentalCode = (typeof DENTAL_CODES)[number];
+
+export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
+  readonly box10: EmploymentProvince;
+  readonly box14: Cents;
+  readonly box16: Cents;
+  readonly box16A: Cents;
+  readonly box18: Cents;
+  readonly box20: Cents;
+  readonly box22: Cents;
+  // null is a blank box; 0 is a printed zero. The box 14 fallback belongs to the calculation.
+  readonly box24: Cents | null;
+  readonly box26: Cents | null;
+  readonly box28: { readonly cppQpp: boolean; readonly ei: boolean; readonly ppip: boolean };
+  readonly box44: Cents;
+  readonly box45: DentalCode | null;
+  readonly box52: Cents;
+  readonly box55: Cents;
+  // The answer to OTHER_BOX_QUESTION: the slip shows something that was not entered.
+  readonly hasOtherBoxesOrCodes: boolean;
+};
+
+// --- Map 8.1 #4: Quebec employment, QPP and PPIP are not covered (working default) ---
+export const QUEBEC_PROVINCE_REASON: Reason = {
+  code: 'QUEBEC_EMPLOYMENT', cra: 'Form RC381',
+  message: 'Employment in Quebec is not covered yet.',
+};
+const QUEBEC_QPP: Reason = {
+  code: 'QUEBEC_QPP', cra: 'Form RC381',
+  message: 'Quebec Pension Plan contributions are not covered yet.',
+};
+const QUEBEC_PPIP: Reason = {
+  code: 'QUEBEC_PPIP', cra: 'T2204 line 4; T1 line 31200',
+  message: 'Quebec parental insurance (PPIP) premiums are not covered yet.',
+};
+
+// T4 boxes already inside box 14 or for information only (map 5.2). Box 45 is a code, not money.
+// Box 90 is not in the map: CRA's T4 slip page reports that benefit in box 14 and code 38 or 90.
+export const INFO_BOXES = [
+  'box30', 'box31', 'box32', 'box33', 'box34', 'box36', 'box38', 'box40', 'box56', 'box86', 'box90',
+] as const;
+export type InfoBox = (typeof INFO_BOXES)[number];
+
+// Checklist notes from map 5.2. These do not block.
+export const NORTHERN_BOXES = ['box32', 'box33'] as const satisfies readonly InfoBox[];
+
+const SECURITY_OPTIONS: Reason = {
+  code: 'SECURITY_OPTIONS', cra: 'T1 line 24900', lines: ['T1 24900'],
+  message: 'Security options deductions are not covered yet.',
+};
+const RETIRING_ALLOWANCE: Reason = {
+  code: 'RETIRING_ALLOWANCE', cra: 'T1 line 13000', lines: ['T1 13000'],
+  message: 'Retiring allowances are not covered yet.',
+};
+const INDIAN_ACT: Reason = {
+  code: 'INDIAN_ACT_EXEMPT_INCOME', cra: 'Form T90',
+  message: 'Income exempt under the Indian Act is not covered yet.',
+};
+const PAST_SERVICE: Reason = {
+  code: 'PAST_SERVICE_PENSION', cra: 'T1 line 20700',
+  message: 'Past service pension contributions for 1989 or earlier are not covered yet.',
+};
+const WORKER_INCOME: Reason = {
+  code: 'SELF_EMPLOYMENT_SLIP_INCOME', cra: 'Forms T2121 and T2125',
+  message: 'Fishing, agency, taxi and barber income is not covered yet.',
+};
+
+// Map 5.3, plus codes 94 and 95 (RC4120). A non-zero amount means unsupported.
+export const OUT_OF_SCOPE_BOXES = {
+  box17: QUEBEC_QPP,
+  box17A: QUEBEC_QPP,
+  box39: SECURITY_OPTIONS,
+  box41: SECURITY_OPTIONS,
+  box42: { code: 'COMMISSIONS', cra: 'T1 lines 10120 and 22900', lines: ['T1 10120'], message: 'Employment commissions are not covered yet.' },
+  box43: { code: 'FORCES_POLICE_DEDUCTION', cra: 'T1 line 24400', lines: ['T1 24400'], message: 'The Canadian Armed Forces and police deduction is not covered yet.' },
+  box46: { code: 'DONATIONS', cra: 'Schedule 9; T1 line 34900', lines: ['T1 34900'], message: 'Charitable donations are not covered yet.' },
+  box66: RETIRING_ALLOWANCE,
+  box67: RETIRING_ALLOWANCE,
+  box69: INDIAN_ACT,
+  box71: INDIAN_ACT,
+  box74: PAST_SERVICE,
+  box75: PAST_SERVICE,
+  box77: { code: 'WORKERS_COMPENSATION_REPAID', cra: 'T1 line 22900', message: 'Workers\' compensation repaid to an employer is not covered yet.' },
+  box78: WORKER_INCOME,
+  box79: WORKER_INCOME,
+  box80: WORKER_INCOME,
+  box81: WORKER_INCOME,
+  box82: WORKER_INCOME,
+  box83: WORKER_INCOME,
+  box85: { code: 'MEDICAL_PREMIUMS', cra: 'T1 lines 33099 and 33199', message: 'Medical expenses, including health plan premiums, are not covered yet.' },
+  box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 lines 10105, 31220 and 31240', lines: ['T1 10105', 'T1 31220', 'T1 31240'], message: 'Emergency services volunteer amounts are not covered yet.' },
+  box88: INDIAN_ACT,
+  box91: SECURITY_OPTIONS,
+  box92: SECURITY_OPTIONS,
+  box94: INDIAN_ACT,
+  box95: INDIAN_ACT,
+} as const satisfies Readonly<Record<string, Reason>>;
+export type OutOfScopeBox = keyof typeof OUT_OF_SCOPE_BOXES;
+
+export const BOX55_REASON: Reason = QUEBEC_PPIP;
+
+export const OUTSIDE_CANADA_REASON: Reason = {
+  code: 'EMPLOYMENT_OUTSIDE_CANADA', cra: 'T4 box 10',
+  message: 'Employment outside a Canadian province or territory is not covered yet.',
+};
+// The question behind T4Slip.hasOtherBoxesOrCodes. It catches entries the person left out.
+export const OTHER_BOX_QUESTION =
+  'Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 12), the pension plan registration number (box 50) and the employer\'s account number (box 54).';
+export const OTHER_BOX_REASON: Reason = {
+  code: 'T4_OTHER_BOX', cra: 'T4 slip',
+  message: 'This slip has a box or code that was not entered and may not be covered yet.',
+};
+// DECISIONS.md (Raj): under 18 all year with CPP contributions gets no number.
+export const ADULT_AGE = 18;
+export const UNDER_18_CPP_REASON: Reason = {
+  code: 'UNDER_18_WITH_CPP', cra: 'Schedule 8 Part 2; T4 boxes 16 and 16A',
+  message: 'CPP contributions for someone under 18 for all of 2025 are not covered.',
+};
+
+// TEMPORARY, waiting on Raj: born in December, turning 18 in 2025, gives zero CPP months under
+// Schedule 8 condition (a). No 0-month row is printed and DECISIONS.md does not cover it.
+// Remove this, and its one use below, once Raj decides.
+export const TURNED_18_IN_DECEMBER_CPP_REASON: Reason = {
+  code: 'TURNED_18_IN_DECEMBER_WITH_CPP', cra: 'Schedule 8 Part 2, condition (a); T4 boxes 16 and 16A',
+  message: 'CPP contributions for someone who turned 18 in December 2025 are waiting on a BrightTax project decision, so no number is shown yet. This is not a CRA rule excluding them.',
+};
+
+const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_BOXES) as OutOfScopeBox[];
+const OPTIONAL_MONEY_BOXES: readonly (InfoBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OUT_BOX_IDS];
+const SLIP_KEYS = [
+  'box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box28',
+  'box44', 'box45', 'box52', 'box55', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
+];
+const BOX28_KEYS = ['cppQpp', 'ei', 'ppip'];
+
+function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefined {
+  const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
+  if (obj === undefined) return undefined;
+  const blankAsZero = (key: string): Cents => reader.money(obj, key, path) ?? ZERO;
+
+  const others = Object.fromEntries(OPTIONAL_MONEY_BOXES.map(key => [
+    key, Object.hasOwn(obj, key) ? blankAsZero(key) : ZERO,
+  ])) as Record<InfoBox | OutOfScopeBox, Cents>;
+
+  const box28Path = join(path, 'box28');
+  const box28 = reader.object(reader.get(obj, 'box28'), box28Path, BOX28_KEYS);
+  const dental = reader.get(obj, 'box45');
+
+  return {
+    ...others,
+    box10: reader.choice(obj, 'box10', path, EMPLOYMENT_PROVINCES) ?? 'SK',
+    box14: reader.requiredMoney(obj, 'box14', path) ?? ZERO,
+    box16: blankAsZero('box16'),
+    box16A: blankAsZero('box16A'),
+    box18: blankAsZero('box18'),
+    box20: blankAsZero('box20'),
+    box22: blankAsZero('box22'),
+    box24: reader.money(obj, 'box24', path) ?? null,
+    box26: reader.money(obj, 'box26', path) ?? null,
+    box28: {
+      cppQpp: box28 !== undefined && reader.boolean(box28, 'cppQpp', box28Path) === true,
+      ei: box28 !== undefined && reader.boolean(box28, 'ei', box28Path) === true,
+      ppip: box28 !== undefined && reader.boolean(box28, 'ppip', box28Path) === true,
+    },
+    box44: blankAsZero('box44'),
+    box45: dental === undefined || dental === null ? null : reader.choice(obj, 'box45', path, DENTAL_CODES) ?? null,
+    box52: blankAsZero('box52'),
+    box55: blankAsZero('box55'),
+    hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false,
+  };
+}
+
+
+function reasonsFor(slip: T4Slip, path: string, age: number, birthMonth: number): UnsupportedReason[] {
+  const found: UnsupportedReason[] = [];
+  const add = (box: string, reason: Reason): void => { found.push(reasonAt(join(path, box), reason)); };
+  if (slip.box10 === 'QC') add('box10', QUEBEC_PROVINCE_REASON);
+  if (slip.box10 === 'US' || slip.box10 === 'ZZ') add('box10', OUTSIDE_CANADA_REASON);
+  for (const box of OUT_BOX_IDS) {
+    if (slip[box] !== ZERO) add(box, OUT_OF_SCOPE_BOXES[box]);
+  }
+  if (slip.box55 !== ZERO) add('box55', BOX55_REASON);
+  if (slip.hasOtherBoxesOrCodes) add('hasOtherBoxesOrCodes', OTHER_BOX_REASON);
+  // Under 18 all year means they do not reach 18 in the tax year.
+  if (age < ADULT_AGE) {
+    if (slip.box16 !== ZERO) add('box16', UNDER_18_CPP_REASON);
+    if (slip.box16A !== ZERO) add('box16A', UNDER_18_CPP_REASON);
+  }
+  // Temporary: see TURNED_18_IN_DECEMBER_CPP_REASON.
+  if (age === ADULT_AGE && birthMonth === 12) {
+    if (slip.box16 !== ZERO) add('box16', TURNED_18_IN_DECEMBER_CPP_REASON);
+    if (slip.box16A !== ZERO) add('box16A', TURNED_18_IN_DECEMBER_CPP_REASON);
+  }
+  return found;
+}
+
+function warningsFor(slip: T4Slip, path: string): Warning[] {
+  const found: Warning[] = [];
+  // Map 5.1: the blank box still falls back to box 14, so never tell the person to type zero.
+  if (slip.box28.cppQpp && slip.box26 === null) {
+    found.push({
+      code: 'CPP_EXEMPT_BOX26_BLANK', field: `${path}.box26`,
+      message: 'Box 28 says CPP exempt but box 26 is blank, so box 14 will be used. Check the slip or ask your employer for a corrected T4.',
+    });
+  }
+  if (slip.box28.ei && slip.box24 === null) {
+    found.push({
+      code: 'EI_EXEMPT_BOX24_BLANK', field: `${path}.box24`,
+      message: 'Box 28 says EI exempt but box 24 is blank, so box 14 will be used. Check the slip or ask your employer for a corrected T4.',
+    });
+  }
+  for (const box of NORTHERN_BOXES) {
+    if (slip[box] !== ZERO) {
+      found.push({
+        code: 'NORTHERN_RESIDENTS_CHECK', field: `${path}.${box}`,
+        message: 'This box may mean you can claim the northern residents deduction (line 25500), which is not included in this estimate.',
+      });
+    }
+  }
+  return found;
+}
+
+const FEEDS = [['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22']] as const;
+
+const at = (path: string, index: number): string => `${path}[${index}]`;
+
+export const t4Slips: Section<readonly T4Slip[]> = {
+  none: [],
+  read: (reader, raw, path) => {
+    const slips: T4Slip[] = [];
+    if (!Array.isArray(raw) || raw.length === 0) return reader.fail(path, 'Enter at least one T4 slip.');
+    for (let index = 0; index < raw.length; index++) {
+      // A hole must not be filled from the array's prototype.
+      const slip = readSlip(reader, Object.hasOwn(raw, index) ? raw[index] : undefined, at(path, index));
+      if (slip !== undefined) slips.push(slip);
+    }
+    return slips;
+  },
+  reasons: (slips, path, person) =>
+    slips.flatMap((slip, index) => reasonsFor(slip, at(path, index), person.taxYear - person.birthYear, person.birthMonth)),
+  warnings: (slips, path) => slips.flatMap((slip, index) => warningsFor(slip, at(path, index))),
+  feeds: (slips, path) => FEEDS.flatMap(([line, box]): Feed[] =>
+    slips.map((slip, index) => ({ line, input: `${at(path, index)}.${box}`, amount: slip[box] }))),
+};
