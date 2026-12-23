@@ -44,36 +44,36 @@ export function calculateRrsp(input: SupportedTaxInput): RrspResult {
 
   const lines: ResultLine[] = [];
   const partA = worksheet(input.taxYear, 'S7', 'Part A', lines);
-  const l1 = partA.money('1', 'Unused RRSP contributions previously reported and available to deduct for 2025', unused,
+  const l1 = partA.money('1', 'Enter your unused RRSP contributions previously reported and available to deduct for 2025 as shown on your latest notice of assessment or reassessment, or Form T1028 for 2025 (unused RRSP contributions also include your unused PRPP and SPP contributions).', unused,
     'Entered from your notice of assessment or Form T1028', [{ input: 'rrsp.unusedContributions' }]);
-  const l2 = partA.money('2', 'Contributions from March 4, 2025, to December 31, 2025', first,
+  const l2 = partA.money('2', "Enter contributions made to your RRSP, SPP or PRPP, or to your spouse's or common-law partner's RRSP or SPP from March 4, 2025, to December 31, 2025 (attach all receipts).", first,
     'Entered from your receipts', [{ input: 'rrsp.contributionsMar4ToDec31of2025' }]);
-  const l3 = partA.money('3', 'Contributions from January 1, 2026, to March 2, 2026', second,
+  const l3 = partA.money('3', "Enter contributions made to your RRSP, SPP or PRPP, or to your spouse's or common-law partner's RRSP or SPP from January 1, 2026, to March 2, 2026 (attach all receipts).", second,
     'Entered from your receipts', [{ input: 'rrsp.contributionsJan1ToMar2of2026' }]);
-  const l4 = partA.money('4', 'Line 2 plus line 3 (24500)', add(l2.amount, l3.amount),
+  const l4 = partA.money('4', 'Line 2 plus line 3', add(l2.amount, l3.amount),
     `${show(l2.amount)} plus ${show(l3.amount)}`, [l2, l3]);
   const l5 = partA.money('5', 'Total contributions', add(l1.amount, l4.amount),
     `${show(l1.amount)} plus ${show(l4.amount)}`, [l1, l4]);
 
   const partB = worksheet(input.taxYear, 'S7', 'Part B', lines);
-  const l6 = partB.money('6', 'Total contributions from line 5', l5.amount, 'Part A line 5', [l5]);
+  const l6 = partB.money('6', 'Total contributions from line 5 of the previous page', l5.amount, 'Part A line 5', [l5]);
   const l9 = partB.money('9', 'Total repayments under the HBP and the LLP', ZERO,
     'No repayment: lines 7 and 8 (HBP and LLP) are not covered', [{ input: 'questions.hbpOrLlpActivity' }]);
   const l10 = partB.money('10', 'Contributions available to deduct', subtract(l6.amount, l9.amount),
     `${show(l6.amount)} minus ${show(l9.amount)}`, [l6, l9]);
 
   const partC = worksheet(input.taxYear, 'S7', 'Part C', lines);
-  const l11 = partC.money('11', 'RRSP deduction limit for 2025', rrsp.deductionLimit,
+  const l11 = partC.money('11', 'Enter your RRSP deduction limit for 2025 as shown on your latest notice of assessment or reassessment, or Form T1028 for 2025.', rrsp.deductionLimit,
     'Entered from your notice of assessment or Form T1028', [{ input: 'rrsp.deductionLimit' }]);
   const l13 = partC.money('13', 'Line 11 minus line 12', l11.amount,
     'Line 11. Line 12 (employer PRPP contributions) is not covered', [l11, { input: 'questions.employerPrpp' }]);
-  const l14 = partC.money('14', 'Contributions available to deduct from line 10', l10.amount, 'Part B line 10', [l10]);
+  const l14 = partC.money('14', 'Contributions available to deduct from line 10 above', l10.amount, 'Part B line 10', [l10]);
   const l16 = partC.money('16', 'Line 14 minus line 15', l14.amount,
     'Line 14. Line 15 (transfers) is not covered', [l14, { input: 'questions.rrspTransfer' }]);
-  const l17 = partC.money('17', 'Lesser of line 13 and line 16', minCents(l13.amount, l16.amount),
+  const l17 = partC.money('17', 'Enter whichever is less: amount from line 13 or line 16.', minCents(l13.amount, l16.amount),
     `Lesser of ${show(l13.amount)} and ${show(l16.amount)}`, [l13, l16]);
   const chosen = rrsp.amountToDeduct !== null;
-  const l18 = partC.money('18', 'RRSP contributions you are deducting for 2025', deducting,
+  const l18 = partC.money('18', 'Enter your RRSP, PRPP, or SPP contributions you are deducting for 2025 (cannot be more than the amount on line 17).', deducting,
     chosen ? `Your choice, at most ${show(l17.amount)}` : `The maximum on line 17, ${show(l17.amount)}`,
     chosen ? [l17, { input: 'rrsp.amountToDeduct' }] : [l17]);
   const l19 = partC.money('19', 'Line 15 plus line 18', l18.amount, 'Line 18. Line 15 (transfers) is not covered', [l18]);
@@ -81,9 +81,9 @@ export function calculateRrsp(input: SupportedTaxInput): RrspResult {
     `Lesser of ${show(l10.amount)} and ${show(l19.amount)}`, [l10, l19]);
 
   const partD = worksheet(input.taxYear, 'S7', 'Part D', lines);
-  const l21 = partD.money('21', 'Contributions available to deduct from line 10', l10.amount, 'Part B line 10', [l10]);
-  const l22 = partD.money('22', 'RRSP deduction from line 20', l20.amount, 'Part C line 20', [l20]);
-  const l23 = partD.money('23', 'Unused contributions available to carry forward to a future year',
+  const l21 = partD.money('21', 'Enter your contributions available to deduct from line 10 of the previous page.', l10.amount, 'Part B line 10', [l10]);
+  const l22 = partD.money('22', 'Enter your RRSP deduction from line 20 of the previous page.', l20.amount, 'Part C line 20', [l20]);
+  const l23 = partD.money('23', 'Your unused contributions available to carry forward to a future year',
     subtract(l21.amount, l22.amount), `${show(l21.amount)} minus ${show(l22.amount)}`, [l21, l22]);
 
   return {

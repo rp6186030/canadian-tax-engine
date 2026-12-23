@@ -146,21 +146,21 @@ test('refuses a rate file for another year', () => {
 
 const T1 = (line: string) => ({ form: 'T1', line });
 const LABELS = {
-  10100: 'Employment income',
-  21: 'Add lines 1 to 20',
+  10100: 'Employment income (box 14 of all T4 slips)',
+  21: 'Add lines 1 to 20.',
   28: 'Line 21 plus line 27',
   15000: 'Total income',
-  34: 'Amount from line 33',
-  20600: 'Pension adjustment',
-  20700: 'Registered pension plan (RPP) deduction',
-  20800: 'RRSP deduction',
-  21200: 'Annual union, professional, or like dues',
-  22215: 'Deduction for CPP or QPP enhanced contributions on employment income',
-  23300: 'Add lines 35 to 52',
+  34: 'Enter the amount from line 33 of the previous page.',
+  20600: 'Pension adjustment (box 52 of all T4 slips and box 034 of all T4A slips)',
+  20700: 'Registered pension plan (RPP) deduction (box 20 of all T4 slips and box 032 of all T4A slips)',
+  20800: 'RRSP deduction (complete Schedule 7 and attach receipts)',
+  21200: 'Annual union, professional, or like dues (receipts and box 44 of all T4 slips)',
+  22215: 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
+  23300: 'Add lines 35 to 52.',
   23400: 'Net income before adjustments',
   23500: 'Social benefits repayment',
   23600: 'Net income',
-  57: 'Amount from line 56',
+  57: 'Enter the amount from line 56 of the previous page.',
   26000: 'Taxable income',
 };
 const slips = (box: string) => [`input t4Slips[0].${box}`, `input t4Slips[1].${box}`];
