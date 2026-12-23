@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
 import { QUESTIONS } from '../../../engine/input/scope';
+import { NO_ENTRIES } from '../../../engine/input/sections/index';
 import { parseRateFile } from '../../../engine/rate-file';
 import { calculateReturn } from '../../../engine/return';
 import { formatDollars } from '../../../engine/money';
@@ -25,6 +26,7 @@ const PAY_60K = job('60000.00', '3361.75', '984.00', '9000.00');
 const t5 = (changes: Loose = {}): Loose => ({ hasOtherBoxesOrCodes: false, ...changes });
 const other = (changes: Loose = {}): Loose => ({ creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip: '0.00', ...changes });
 const entries = (changes: Loose = {}, slip: Loose = PAY_50K): Loose => ({
+  ...NO_ENTRIES,
   taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single', hasDependants: false,
   residentOfSaskatchewanAllYear: true, t4Slips: [slip], rrsp: null, t5Slips: [], otherInterest: null,
   questions: Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false])), ...changes,
