@@ -20,6 +20,9 @@ Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in
 - **Exact text for money and rates:** Never write JSON numbers for money or percentages.
   - Money is a non-negative string (`"0.00"` or more; negatives are rejected) with exactly two decimal places and no `$` or commas (for example, `"1234.50"`).
   - Rates are percentage strings as printed on the form (for example, `"12.5%"`).
+  - Ordinary `rate` entries and bracket rates must be between 0% and 100%. A printed gross-up
+    percentage uses `"kind": "grossUpRate"` and its own `"grossUpRate": "138%"` field, limited
+    to 100% through 200%. Calculations use `applyGrossUp` for this kind; `applyRate` keeps its 100% cap.
   - Dates are real `YYYY-MM-DD` calendar dates.
 - **Brackets:** Must start at `"0.00"`, stay contiguous (`over` is exclusive, `upTo` is inclusive), increase strictly, and end with `"upTo": null` only on the last bracket. Copy `constant` directly as printed on the form — never compute it by summing earlier brackets.
 - **Month tables:** Must list unique, non-empty `columns` and exactly 13 `rows` for `months` `0` through `12` in order, with one money string per column.

@@ -18,123 +18,19 @@
         "maxBasicExemption"
       ],
       "rows": [
-        {
-          "months": 0,
-          "amounts": [
-            "0.00",
-            "0.00",
-            "0.00",
-            "0.00"
-          ]
-        },
-        {
-          "months": 1,
-          "amounts": [
-            "5941.67",
-            "825.00",
-            "6766.67",
-            "291.67"
-          ]
-        },
-        {
-          "months": 2,
-          "amounts": [
-            "11883.33",
-            "1650.00",
-            "13533.33",
-            "583.33"
-          ]
-        },
-        {
-          "months": 3,
-          "amounts": [
-            "17825.00",
-            "2475.00",
-            "20300.00",
-            "875.00"
-          ]
-        },
-        {
-          "months": 4,
-          "amounts": [
-            "23766.67",
-            "3300.00",
-            "27066.67",
-            "1166.67"
-          ]
-        },
-        {
-          "months": 5,
-          "amounts": [
-            "29708.33",
-            "4125.00",
-            "33833.33",
-            "1458.33"
-          ]
-        },
-        {
-          "months": 6,
-          "amounts": [
-            "35650.00",
-            "4950.00",
-            "40600.00",
-            "1750.00"
-          ]
-        },
-        {
-          "months": 7,
-          "amounts": [
-            "41591.67",
-            "5775.00",
-            "47366.67",
-            "2041.67"
-          ]
-        },
-        {
-          "months": 8,
-          "amounts": [
-            "47533.33",
-            "6600.00",
-            "54133.33",
-            "2333.33"
-          ]
-        },
-        {
-          "months": 9,
-          "amounts": [
-            "53475.00",
-            "7425.00",
-            "60900.00",
-            "2625.00"
-          ]
-        },
-        {
-          "months": 10,
-          "amounts": [
-            "59416.67",
-            "8250.00",
-            "67666.67",
-            "2916.67"
-          ]
-        },
-        {
-          "months": 11,
-          "amounts": [
-            "65358.33",
-            "9075.00",
-            "74433.33",
-            "3208.33"
-          ]
-        },
-        {
-          "months": 12,
-          "amounts": [
-            "71300.00",
-            "9900.00",
-            "81200.00",
-            "3500.00"
-          ]
-        }
+        { "months": 0, "amounts": ["0.00", "0.00", "0.00", "0.00"] },
+        { "months": 1, "amounts": ["5941.67", "825.00", "6766.67", "291.67"] },
+        { "months": 2, "amounts": ["11883.33", "1650.00", "13533.33", "583.33"] },
+        { "months": 3, "amounts": ["17825.00", "2475.00", "20300.00", "875.00"] },
+        { "months": 4, "amounts": ["23766.67", "3300.00", "27066.67", "1166.67"] },
+        { "months": 5, "amounts": ["29708.33", "4125.00", "33833.33", "1458.33"] },
+        { "months": 6, "amounts": ["35650.00", "4950.00", "40600.00", "1750.00"] },
+        { "months": 7, "amounts": ["41591.67", "5775.00", "47366.67", "2041.67"] },
+        { "months": 8, "amounts": ["47533.33", "6600.00", "54133.33", "2333.33"] },
+        { "months": 9, "amounts": ["53475.00", "7425.00", "60900.00", "2625.00"] },
+        { "months": 10, "amounts": ["59416.67", "8250.00", "67666.67", "2916.67"] },
+        { "months": 11, "amounts": ["65358.33", "9075.00", "74433.33", "3208.33"] },
+        { "months": 12, "amounts": ["71300.00", "9900.00", "81200.00", "3500.00"] }
       ]
     },
     "cppBasicExemption": {
@@ -367,36 +263,11 @@
         "dateChecked": "2026-12-22"
       },
       "brackets": [
-        {
-          "over": "0.00",
-          "upTo": "57375.00",
-          "rate": "14.5%",
-          "constant": "0.00"
-        },
-        {
-          "over": "57375.00",
-          "upTo": "114750.00",
-          "rate": "20.5%",
-          "constant": "8319.38"
-        },
-        {
-          "over": "114750.00",
-          "upTo": "177882.00",
-          "rate": "26%",
-          "constant": "20081.25"
-        },
-        {
-          "over": "177882.00",
-          "upTo": "253414.00",
-          "rate": "29%",
-          "constant": "36495.57"
-        },
-        {
-          "over": "253414.00",
-          "upTo": null,
-          "rate": "33%",
-          "constant": "58399.85"
-        }
+        { "over": "0.00", "upTo": "57375.00", "rate": "14.5%", "constant": "0.00" },
+        { "over": "57375.00", "upTo": "114750.00", "rate": "20.5%", "constant": "8319.38" },
+        { "over": "114750.00", "upTo": "177882.00", "rate": "26%", "constant": "20081.25" },
+        { "over": "177882.00", "upTo": "253414.00", "rate": "29%", "constant": "36495.57" },
+        { "over": "253414.00", "upTo": null, "rate": "33%", "constant": "58399.85" }
       ]
     },
     "federalBasicPersonalAmountMax": {
@@ -661,7 +532,7 @@
       "amount": "650.00"
     },
     "dividendEligibleGrossUp": {
-      "kind": "rate",
+      "kind": "grossUpRate",
       "description": "Taxable eligible dividends without an information slip",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
@@ -669,10 +540,10 @@
         "location": "Page 1, Lines 12000 and 12010, row 12",
         "dateChecked": "2026-12-23"
       },
-      "rate": "138%"
+      "grossUpRate": "138%"
     },
     "dividendOtherGrossUp": {
-      "kind": "rate",
+      "kind": "grossUpRate",
       "description": "Taxable other than eligible dividends without an information slip",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
@@ -680,7 +551,7 @@
         "location": "Page 1, Lines 12000 and 12010, row 15",
         "dateChecked": "2026-12-23"
       },
-      "rate": "115%"
+      "grossUpRate": "115%"
     },
     "dividendOtherCreditRate": {
       "kind": "rate",

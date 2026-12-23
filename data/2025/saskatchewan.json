@@ -12,24 +12,9 @@
         "dateChecked": "2026-12-22"
       },
       "brackets": [
-        {
-          "over": "0.00",
-          "upTo": "53463.00",
-          "rate": "10.5%",
-          "constant": "0.00"
-        },
-        {
-          "over": "53463.00",
-          "upTo": "152750.00",
-          "rate": "12.5%",
-          "constant": "5613.62"
-        },
-        {
-          "over": "152750.00",
-          "upTo": null,
-          "rate": "14.5%",
-          "constant": "18024.49"
-        }
+        { "over": "0.00", "upTo": "53463.00", "rate": "10.5%", "constant": "0.00" },
+        { "over": "53463.00", "upTo": "152750.00", "rate": "12.5%", "constant": "5613.62" },
+        { "over": "152750.00", "upTo": null, "rate": "14.5%", "constant": "18024.49" }
       ]
     },
     "basicPersonalAmount": {

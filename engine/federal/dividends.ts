@@ -6,7 +6,7 @@ import type { Draft } from '../draft';
 import type { DividendBox } from '../input/sections/t5';
 import type { SupportedTaxInput } from '../input/types';
 import { add, subtract } from '../money';
-import { applyRate } from '../rate';
+import { applyGrossUp, applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
@@ -33,16 +33,16 @@ export const dividendIncome = (input: SupportedTaxInput, rateFiles: RateFiles) =
 
   if (input.dividendsWithoutSlip !== null) {
     const rates = federalRates(rateFiles.federal, draft.taxYear);
-    const eligibleRate = rates.rate('dividendEligibleGrossUp');
-    const otherRate = rates.rate('dividendOtherGrossUp');
+    const eligibleRate = rates.grossUpRate('dividendEligibleGrossUp');
+    const otherRate = rates.grossUpRate('dividendOtherGrossUp');
     const row11 = sheet.money('11', 'Actual amount of eligible dividends received', input.dividendsWithoutSlip.eligible,
       'The actual amount received without an information slip', [{ input: 'dividendsWithoutSlip.eligible' }]);
-    const row13 = sheet.money('13', 'Line 11 multiplied by the percentage from line 12', applyRate(row11.amount, eligibleRate.rate),
-      `${show(row11.amount)} times ${eligibleRate.rate.text}`, [row11, eligibleRate]);
+    const row13 = sheet.money('13', 'Line 11 multiplied by the percentage from line 12', applyGrossUp(row11.amount, eligibleRate.grossUpRate),
+      `${show(row11.amount)} times ${eligibleRate.grossUpRate.text}`, [row11, eligibleRate]);
     const row14 = sheet.money('14', 'Actual amount of dividends other than eligible dividends received', input.dividendsWithoutSlip.other,
       'The actual amount received without an information slip', [{ input: 'dividendsWithoutSlip.other' }]);
     const row16 = sheet.money('16', 'Line 14 multiplied by the percentage from line 15. Include this amount on line 12010 of your return.',
-      applyRate(row14.amount, otherRate.rate), `${show(row14.amount)} times ${otherRate.rate.text}`, [row14, otherRate]);
+      applyGrossUp(row14.amount, otherRate.grossUpRate), `${show(row14.amount)} times ${otherRate.grossUpRate.text}`, [row14, otherRate]);
     other.push(row16);
     total.push(addLines(sheet, '17', 'Line 13 plus line 16. Include this amount on line 12000 of your return.', [row13, row16]));
   }

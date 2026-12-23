@@ -16,7 +16,10 @@ describe.each([
 ])('%s %s', (jurisdiction, id, rate, form, location) => {
   test('matches the printed percentage and records its source and check date', () => {
     const file = parseRateFile(JSON.parse(readFileSync(`data/2025/${jurisdiction}.json`, 'utf8')));
-    expect(file.values[id]).toMatchObject({ kind: 'rate', rate: parseRate(rate), source: {
+    const value = id.endsWith('GrossUp')
+      ? { kind: 'grossUpRate', grossUpRate: parseRate(rate, { kind: 'grossUpRate' }) }
+      : { kind: 'rate', rate: parseRate(rate) };
+    expect(file.values[id]).toMatchObject({ ...value, source: {
       url: `https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/${form}/${form}-25e.pdf`,
       form: `${form.toUpperCase()} E (25)`, location, dateChecked: '2026-12-23',
     } });

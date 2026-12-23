@@ -143,13 +143,19 @@ describe('blank, zero, and invalid entries', () => {
     expect(calculateReturn(entries({ dividendsWithoutSlip }), rateFiles).status).toBe('invalid');
   });
 
-  test.each(['private-value', '-1.00', '-0.00', '1', '1.001', '1e2', 100, true, {}, []])('wrong money never appears in a message: %s', value => {
+  test.each(['private-value', '-1.00', '-0.00', '1', '1.001', '1e2', 100, true, {}, []].map(value => [value]))('wrong money produces only fixed messages: %s', value => {
+    const message = typeof value !== 'string' ? 'Enter the amount as text, for example "1234.56".'
+      : value.startsWith('-') ? 'This amount cannot be negative.'
+        : 'Enter dollars and cents with two decimals and no $ sign, commas or spaces, for example "1234.56". Very large amounts are not accepted.';
     for (const box of DIVIDEND_BOXES) {
       const answer = calculateReturn(entries({ t5Slips: [t5({ [box]: value })] }), rateFiles);
       expect(answer.status).toBe('invalid');
-      if (answer.status === 'invalid') expect(answer.problems.map(problem => problem.message).join(' ')).not.toContain(String(value));
+      if (answer.status === 'invalid') expect(answer.problems.map(problem => problem.message)).toEqual([message]);
     }
-    for (const key of ['eligible', 'other']) expect(checkInput(entries({ dividendsWithoutSlip: { ...noSlip(), [key]: value } })).status).toBe('invalid');
+    for (const key of ['eligible', 'other']) {
+      const answer = checkInput(entries({ dividendsWithoutSlip: { ...noSlip(), [key]: value } }));
+      expect(answer).toEqual({ status: 'invalid', problems: [{ field: `dividendsWithoutSlip.${key}`, message }] });
+    }
   });
 
   test.each(['box22', 'box28', 'box29', 'businessNumber', 'private-key'])('private and unknown fields are rejected without echoing their content: %s', field => {
