@@ -46,7 +46,7 @@ function dense(values: readonly unknown[], field: string): void {
 
 function requireText(text: string, field: string, owner: LineRef): void {
   if (text.replace(/[\s\p{Cf}]/gu, "").length === 0) throw new Error(`${lineName(owner)}: ${field} must not be empty`);
-  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029|]/u.test(text)) throw new Error(`${lineName(owner)}: ${field} contains a control character or separator`);
+  if (/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069|]/u.test(text)) throw new Error(`${lineName(owner)}: ${field} contains a control character or separator`);
   if (text !== text.trim()) throw new Error(`${lineName(owner)}: ${field} has surrounding whitespace`);
 }
 
@@ -83,10 +83,6 @@ export function createResult(lines: readonly ResultLine[]): Result {
     }
     if (value.kind === 'count' && (!Number.isSafeInteger(value.count) || value.count < 0)) {
       throw new Error(`${lineName(ref)}: value.count must be a non-negative safe integer`);
-    }
-    switch (value.kind) {
-      case "money": case "count": break;
-      default: invalid(value, "value.kind", ref);
     }
     dense(line.basis, `${lineName(ref)}: basis`);
     if (line.basis.length === 0) throw new Error(`${lineName(ref)}: basis must not be empty`);

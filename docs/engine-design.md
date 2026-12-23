@@ -12,7 +12,7 @@ BrightTax is a Canadian T1 tax **prep and estimate** tool. It is **not CRA certi
 
 ## How Data Flows
 
-Taxpayer inputs and JSON rate files parsed by `parseRateFile` (`engine/rate-file.ts`) will feed future calculation stages in the exact dependency order from `docs/line-map-2025-sk.md`:
+`parseRateFile` parses and deeply freezes rate files only, not taxpayer inputs. Both will feed future calculations in the order from `docs/line-map-2025-sk.md`:
 
 `S8` (CPP/CPP2) → `T2204` (EI) → `S7` (RRSP) → `T1` Total income (`10100`–`15000`) → `T1` Net income (`20700`–`23600`) → `T1` Taxable income (`26000`) → `T1` Federal tax (Part A) → `5000-D1` (`30000` BPA; `34990` top-up after `33800`) → `T1` Federal credits (`30000`–`35000`) → `T1` Net federal tax (`42000`) → `SK428` Saskatchewan tax (`42800`) → `T1` Refund or balance owing (`48400` / `48500`).
 
@@ -41,7 +41,7 @@ Every calculated output uses a `LineRef` (`{ form, part?, line }`) keyed uniquel
 
 ## What Automatic Checks Catch — and Do Not Catch
 
-- **Caught automatically:** Type errors and Node/browser leaks in `engine/` (`npm run typecheck`); rounding, input and result safe-integer checks, and cent math (`tests/engine/money.test.ts`, `tests/engine/rate.test.ts`); duplicate `lineKey`, forward/self/missing line references, empty text or `basis`, invalid values or non-4-digit rate `year`, and mutation (`tests/engine/result.test.ts`); stray paths in `data/`, year/jurisdiction path mismatches, duplicate JSON keys, missing/unknown fields, non-`https` or non-`canada.ca`/`saskatchewan.ca` URLs, invalid or future `dateChecked`, malformed money/rates, non-contiguous brackets, and incomplete `0..12` month tables (`tests/engine/rate-file.test.ts`, `tests/data/rate-files.test.ts`).
+- **Caught automatically:** Type errors and normal Node/browser use in `engine/`, not every deliberate bypass (`npm run typecheck`); rounding, input and result safe-integer checks, and cent math (`tests/engine/money.test.ts`, `tests/engine/rate.test.ts`); duplicate `lineKey`, forward/self/missing line references, empty text or `basis`, invalid values or non-4-digit rate `year`, and mutation (`tests/engine/result.test.ts`); stray paths in `data/`, year/jurisdiction path mismatches, duplicate JSON keys, missing/unknown fields, non-`https` or non-`canada.ca`/`saskatchewan.ca` URLs, invalid or future `dateChecked`, malformed money/rates, non-contiguous brackets, and incomplete `0..12` month tables (`tests/engine/rate-file.test.ts`, `tests/data/rate-files.test.ts`).
 - **NOT caught automatically:** Whether a number, constant, date, or formula actually matches the CRA form. A wrong value with a valid `canada.ca` link and today's `dateChecked` still passes every test. A second agent (never the author) must independently open the official source and check every value and formula against the CRA form before Raj approves.
 
 ## Running the Tests

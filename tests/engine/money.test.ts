@@ -110,7 +110,8 @@ describe('multiplyDivide', () => {
 });
 
 test("keeps exact products until the final rounding", () => {
-  // 2211800 * 159100 / 7553200 = 46589.49849... cents; rounding the ratio first gives 46139.
+  // Long division: 351897380000 = 7553200 * 46589 + 1345200.
+  // 2211800 * 159100 / 7553200 = 46589.178096700... cents; rounding the ratio first gives 46139.
   expect(multiplyDivide(cents(2211800), cents(159100), cents(7553200))).toBe(46589);
   // 944150 / 7553200 = 1/8; 159100/8 = 19887.5 cents.
   expect(multiplyDivide(cents(944150), cents(159100), cents(7553200))).toBe(19888);
