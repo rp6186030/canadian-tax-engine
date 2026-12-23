@@ -14,7 +14,7 @@ export const educatorSupplyCredit = (input: SupportedTaxInput, rateFiles: RateFi
   const maximum = rates.amount('educatorSupplyExpensesMax');
   const rate = rates.rate('educatorSupplyCreditRate');
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
-  const claimed = t1.money('46800', 'Supplies expenses (maximum $1,000)', minCents(expenses, maximum.amount),
+  const claimed = t1.money('46800', 'Supplies expenses', minCents(expenses, maximum.amount),
     expenses > maximum.amount ? `Your eligible expenses are limited to ${show(maximum.amount)}` : 'Your eligible expenses',
     [{ input: 'educatorSupplies.expenses' }, maximum]);
   return t1.money('46900', 'Eligible educator school supply tax credit', applyRate(claimed.amount, rate.rate),

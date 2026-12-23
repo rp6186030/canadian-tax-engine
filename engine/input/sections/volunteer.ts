@@ -18,13 +18,13 @@ export type VolunteerInput = {
   readonly receivedExemptPay: boolean;
 };
 
-const FIRE_AND_RESCUE_QUESTION =
-  'Answer yes only if all of this is true. In 2025 you were a volunteer firefighter or a search and rescue volunteer. You did at least 200 hours of eligible volunteer firefighting or search and rescue services in 2025. Eligible services are: responding to and being on call for firefighting, search and rescue and related emergency calls; attending meetings held by the fire department or search and rescue organization; and required training. You may add firefighting hours and search and rescue hours together. Do not count hours for an organization that also employed you to do the same or similar work for pay. A search and rescue organization must be a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or be recognized by a provincial, municipal or public authority. You did not go bankrupt in 2025.';
+const fireOrRescueQuestion = (role: string): string =>
+  `Answer yes only if all of this is true. In 2025 you were ${role}. You did at least 200 hours of eligible volunteer firefighting or search and rescue services in 2025. Eligible services are: responding to and being on call for firefighting, search and rescue and related emergency calls; attending meetings held by the fire department or search and rescue organization; and required training. You may add firefighting hours and search and rescue hours together. Do not count hours for an organization that also employed you to do the same or similar work for pay. A search and rescue organization must be a member of the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary, or be recognized by a provincial, municipal or public authority. You did not go bankrupt in 2025.`;
 
 // The yes or no question behind had200EligibleHours, for each claim.
 export const VOLUNTEER_HOURS_QUESTIONS: Readonly<Record<VolunteerClaim, string>> = {
-  firefighter: FIRE_AND_RESCUE_QUESTION,
-  searchAndRescue: FIRE_AND_RESCUE_QUESTION,
+  firefighter: fireOrRescueQuestion('a volunteer firefighter'),
+  searchAndRescue: fireOrRescueQuestion('a search and rescue volunteer'),
   medicalFirstResponder:
     'Answer yes only if all of this is true. You cannot claim the volunteer firefighters\' amount or the search and rescue volunteers\' amount. In 2025 you did at least 200 hours of eligible volunteer emergency medical first responder service. You provided that service to the provincial health authority. It was responding to and being on call for medical first responder and related emergency calls, attending meetings held by the provincial health authority, and required training. You did not go bankrupt in 2025.',
 };

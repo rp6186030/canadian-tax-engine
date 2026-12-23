@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { EDUCATOR_CONDITIONS_QUESTION } from '../../engine/input/sections/educatorSupplies';
 import { NO_ENTRIES } from '../../engine/input/sections/index';
+import { INSTALMENTS_QUESTION } from '../../engine/input/sections/taxInstalments';
 import { VOLUNTEER_EXEMPT_PAY_QUESTION, VOLUNTEER_HOURS_QUESTIONS } from '../../engine/input/sections/volunteer';
 import { QUESTIONS } from '../../engine/input/scope';
 import { formatDollars, parseDollars } from '../../engine/money';
@@ -116,7 +117,11 @@ describe('volunteer amounts', () => {
 
   test('the questions list the conditions of each claim', () => {
     const { firefighter, searchAndRescue, medicalFirstResponder } = VOLUNTEER_HOURS_QUESTIONS;
-    expect(searchAndRescue).toBe(firefighter);
+    expect(firefighter).toContain('you were a volunteer firefighter.');
+    expect(firefighter).not.toContain('you were a search and rescue volunteer');
+    expect(searchAndRescue).toContain('you were a search and rescue volunteer.');
+    expect(searchAndRescue).not.toContain('you were a volunteer firefighter');
+    expect(searchAndRescue).toContain('add firefighting hours and search and rescue hours together');
     expect(firefighter).toContain('at least 200 hours');
     expect(firefighter).toContain('add firefighting hours and search and rescue hours together');
     expect(firefighter).toContain('also employed you');
@@ -161,7 +166,7 @@ describe('educator school supplies', () => {
 
   test('the question lists the conditions', () => {
     for (const phrase of ['early childhood educator', 'teaching certificate', 'in 2025', 'consumed or used directly',
-      'computers to use outside', 'repaid', 'deducted the cost', 'bankrupt']) {
+      'computers to use outside', 'repaid', 'deducted the cost', 'or tax credit', 'bankrupt']) {
       expect(EDUCATOR_CONDITIONS_QUESTION).toContain(phrase);
     }
   });
@@ -177,6 +182,11 @@ describe('tax instalments', () => {
   ])('%s paid', (paid, expected) => {
     expect(money(estimate(instalments(paid)).result, 'T1', '47600')).toBe(formatDollars(parseDollars(paid)));
     expect(outcome(instalments(paid))).toBe(expected);
+  });
+
+  test('the question says what to count', () => {
+    expect(INSTALMENTS_QUESTION).toContain('for your 2025 tax');
+    expect(INSTALMENTS_QUESTION).toContain('line 43700');
   });
 
   // Refundable: 341.91 + 1,200.00 = 1,541.91.
@@ -215,7 +225,7 @@ describe('labels, workings and sources', () => {
       'Volunteer firefighters\' amount', 'Line 31220 of your return is claimed, so enter $3,000.00', 'T1 31220, saskatchewan:volunteerAmount',
     ]);
     expect(shown(result, 'T1', '46800')).toEqual([
-      'Supplies expenses (maximum $1,000)', 'Your eligible expenses are limited to $1,000.00', 'educatorSupplies.expenses, federal:educatorSupplyExpensesMax',
+      'Supplies expenses', 'Your eligible expenses are limited to $1,000.00', 'educatorSupplies.expenses, federal:educatorSupplyExpensesMax',
     ]);
     expect(shown(result, 'T1', '46900')).toEqual([
       'Eligible educator school supply tax credit', '$1,000.00 times 25%', 'T1 46800, federal:educatorSupplyCreditRate',
