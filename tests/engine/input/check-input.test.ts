@@ -8,11 +8,27 @@ import type { InputCheck, SupportedTaxInput } from '../../../engine/input/types'
 type Loose = Record<string, unknown>;
 
 const QUESTION_NAMES = [
-  'selfEmployment', 'employmentIncomeNotOnT4', 'otherIncome', 'indianActExemptIncome',
-  'foreignPropertyReporting', 'taxInstalments', 'otherDeductions', 'otherFederalCredits',
-  'saskatchewanCredits', 'cppDisabilityPension', 'cpt30ElectionOrRevocation', 'cpt20Election',
-  'diedIn2025', 'hbpOrLlpActivity', 'rrspTransfer', 'employerPrpp', 'duesOutsideT4',
-  'fhsaActivity', 'advancedCwbPayments', 'tuitionAmounts',
+  // Income
+  'selfEmployment', 'employmentIncomeNotOnT4', 'oldAgeSecurity', 'cppBenefits', 'pensionIncome', 'pensionSplitting',
+  'universalChildCareBenefit', 'employmentInsuranceBenefits', 'dividends', 'interestAndInvestments', 'limitedPartnership',
+  'rdspIncome', 'rentalIncome', 'capitalGains', 'supportReceived', 'rrspWithdrawals', 'scholarships', 'otherIncome',
+  'workersCompensation', 'socialAssistance', 'indianActExemptIncome',
+  // Deductions
+  'hbpOrLlpActivity', 'rrspTransfer', 'employerPrpp', 'fhsaActivity', 'duesOutsideT4', 'pensionContributionsNotInBox20',
+  'childCare', 'disabilitySupports', 'businessInvestmentLoss', 'movingExpenses', 'supportPaid', 'carryingCharges',
+  'explorationExpenses', 'employmentExpenses', 'clergyResidence', 'securityOptions', 'lossesOfOtherYears',
+  'capitalGainsDeduction', 'northernResidents', 'otherDeductions',
+  // Federal credits, taxes and payments
+  'volunteerFirefighterOrSearch', 'homeBuyers', 'homeAccessibility', 'multigenerationalHome', 'adoption', 'disabilityAmount',
+  'studentLoanInterest', 'tuitionAmounts', 'tuitionTransferredToYou', 'medicalExpenses', 'donations', 'splitIncome',
+  'minimumTax', 'foreignIncomeTax', 'federalPolitical', 'investmentTaxCredit', 'labourSponsoredFunds', 'advancedCwbPayments',
+  'specialTaxes', 'canadaWorkersBenefit', 'partXii2Credit', 'gstHstRebate', 'educatorSupplies', 'journalismLabour',
+  'farmersFuelCharge', 'taxInstalments', 'otherFederalCredits',
+  // Saskatchewan
+  'skEmergencyMedicalResponder', 'skHomeRenovation', 'skPolitical', 'skMineralExploration', 'skGraduateRetention',
+  'skFertility', 'saskatchewanCredits',
+  // Situation
+  'foreignPropertyReporting', 'cppDisabilityPension', 'cpt30ElectionOrRevocation', 'cpt20Election', 'diedIn2025',
 ];
 
 function slip(changes: Loose = {}): Loose {
@@ -382,7 +398,7 @@ describe('tuition is a question of fact', () => {
 
   // T1 line 32400 is a separate amount that the tuition question does not cover.
   test('tuition transferred from a child or grandchild is still asked about', () => {
-    expect(QUESTIONS.otherFederalCredits.ask).toContain('tuition transferred to you by a child or grandchild');
+    expect(QUESTIONS.tuitionTransferredToYou.ask).toBe('Did a child or grandchild transfer a tuition amount to you?');
   });
 });
 

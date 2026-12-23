@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { NO_ENTRIES } from '../../engine/input/sections/index';
 import { QUESTIONS } from '../../engine/input/scope';
 import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn } from '../../engine/return';
@@ -11,7 +12,8 @@ import { lineKey, type FormId } from '../../engine/result';
 
 type HandLine = { form: FormId; part?: string; line: string; amount?: string; count?: number; ratio?: string; working: string };
 type HandReturn = {
-  input: { birthYear: number; birthMonth: number; t4Slips: Record<string, string>[]; rrsp: Record<string, string | null> | null };
+  compare?: 'listed';
+  input: { birthYear: number; birthMonth: number; t4Slips?: Record<string, string>[] } & Record<string, unknown>;
   lines: HandLine[];
 };
 
@@ -21,21 +23,25 @@ const rateFiles = {
   saskatchewan: parseRateFile(read('data/2025/saskatchewan.json')),
 };
 
-// Everyone in these returns is in scope. A box the return leaves out is blank on the slip.
-const entries = ({ birthYear, birthMonth, t4Slips, rrsp }: HandReturn['input']) => ({
-  taxYear: 2025, birthYear, birthMonth, maritalStatus: 'single', hasDependants: false, residentOfSaskatchewanAllYear: true,
-  rrsp, questions: Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false])),
+// Everyone in these returns is in scope. A kind of slip or claim the return leaves out is "none",
+// and a T4 box it leaves out is blank on the slip.
+const entries = ({ t4Slips = [], ...input }: HandReturn['input']) => ({
+  ...NO_ENTRIES,
+  taxYear: 2025, maritalStatus: 'single', hasDependants: false, residentOfSaskatchewanAllYear: true,
+  questions: Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false])),
   t4Slips: t4Slips.map(slip => ({
     box16: null, box16A: null, box18: null, box20: null, box22: null, box24: null, box26: null, box44: null, box52: null, box55: null,
     box28: { cppQpp: false, ei: false, ppip: false }, hasOtherBoxesOrCodes: false, ...slip,
   })),
+  ...input,
 });
 
 const toCents = (text: string): number => Number(text.replace('.', ''));
 
 describe('the engine matches the hand-worked returns', () => {
-  const files = readdirSync(resolve(process.cwd(), 'tests/returns')).filter(name => name.endsWith('.json')).sort();
-  test('all 18 returns are here', () => expect(files).toHaveLength(18));
+  const files = readdirSync(resolve(process.cwd(), 'tests/returns'), { recursive: true, encoding: 'utf8' })
+    .filter(name => name.endsWith('.json')).sort();
+  test('the 18 returns of version 1 are here', () => expect(files.filter(name => /^\d\d-/.test(name))).toHaveLength(18));
 
   test.each(files)('%s', name => {
     const hand = read(`tests/returns/${name}`) as HandReturn;
@@ -54,6 +60,11 @@ describe('the engine matches the hand-worked returns', () => {
     // Every line both have must match exactly, and a count of months must not turn into money.
     const shared = Object.keys(byHand).filter(key => key in byEngine);
     expect(Object.fromEntries(shared.map(key => [key, byEngine[key]]))).toEqual(Object.fromEntries(shared.map(key => [key, byHand[key]])));
+    if (hand.compare === 'listed') {
+      expect(shared).toEqual(Object.keys(byHand));
+      expect(shared.some(key => key === lineKey({ form: 'T1', line: '167' }))).toBe(true);
+      return;
+    }
     // A line only one of them wrote down must be zero, such as a claim nobody made.
     const onlyOne = [
       ...Object.keys(byHand).filter(key => !(key in byEngine)).map(key => [key, byHand[key]]),

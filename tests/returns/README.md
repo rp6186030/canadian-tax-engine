@@ -76,3 +76,15 @@ changed after that initial input push.
 `format.test.ts` checks structure and named coverage only; it neither imports the
 engine nor recalculates tax. Run `npx vitest run tests/returns` and
 `npm run typecheck`. The coordinator runs the full engine suite separately.
+
+## Returns for items added after version 1
+
+Each item has its own folder, such as `tests/returns/sk-political/01-all-three-tiers.json`, so
+several agents can add returns side by side. `engine.test.ts` finds them on its own.
+
+- Same shape as above: `description`, `input`, `lines`. `input` may also hold the item's own
+  entries, named and shaped as its issue says. Leave out what the person does not have.
+- At least one return per item is complete: every form line, as in the 18 above.
+- Others may add `"compare": "listed"`. Then only the lines written down are compared. List every
+  line the item changes, all the way to T1 line 167.
+- The author works from the CRA form only, and never opens the engine or another agent's answers.

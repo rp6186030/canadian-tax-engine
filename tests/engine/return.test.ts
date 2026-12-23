@@ -47,8 +47,8 @@ describe('T1 Step 6', () => {
     expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: 55806 });
     expect(workings(lines)).toEqual({
       143: 'Line 42000', 42800: 'Form SK428, line 82',
-      43500: '$5,641.47 plus $3,916.59. Lines 42100, 42120 and 42200 are not covered', 149: 'Line 43500',
-      43700: 'Sum of slips: $9,000.00', 48200: '$9,000.00. The other credits on lines 151 to 165 are not covered',
+      43500: '$5,641.47 + $3,916.59. Any other line in this total is blank', 149: 'Line 43500',
+      43700: 'Sum of slips: $9,000.00', 48200: 'Line 43700. Any other line in this total is blank',
       167: '$9,558.06 minus $9,000.00', 48500: 'Line 167 is positive, so it is a balance owing',
     });
     expect(sources(lines)).toEqual({
@@ -91,7 +91,7 @@ describe('T1 Step 6', () => {
     expect(shown(lines)).toEqual({ ...BASE, 43700: '$9,000.00', 44800: '$38.25', 45000: '$16.00', 48200: '$9,054.25', 167: '$503.81', 48500: '$503.81' });
     expect(workings(lines)).toMatchObject({
       44800: 'Schedule 8, Part 3a, line 29', 45000: 'Form T2204, line 15',
-      48200: '$9,000.00 + $38.25 + $16.00. The other credits on lines 151 to 165 are not covered',
+      48200: '$9,000.00 + $38.25 + $16.00. Any other line in this total is blank',
     });
     expect(sources(lines)).toMatchObject({ 44800: 'Part 3a/29', 45000: '15', 48200: '43700, 44800, 45000' });
     expect(lines.find(line => line.ref.line === '44800')!.label).toBe('CPP or QPP overpayment');
@@ -179,7 +179,7 @@ describe('how the parts connect', () => {
     expect(getLine(result, T('30000')).basis[0]).toEqual(from(T('23600')));
     expect(getLine(result, T('30000')).working).toBe('Net income $59,435.00: at or below $177,882.00');
     expect(getLine(result, T('31260')).basis).toEqual([from(T('10100')), { kind: 'rate', year: 2025, jurisdiction: 'federal', id: 'canadaEmploymentAmountMax' }]);
-    expect(getLine(result, T('31260')).working).toBe('Lesser of $60,000.00 and $1,471.00; other employment income is out of scope');
+    expect(getLine(result, T('31260')).working).toBe('Lesser of $60,000.00 and $1,471.00');
   });
 
   // Net income is zero here, but the employment amount uses line 10100.
