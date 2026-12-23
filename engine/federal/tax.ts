@@ -3,10 +3,19 @@
 import { add, subtract, floorAtZero } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
+import type { ResultLine } from '../result';
 import { federalRates, worksheet, show, type LineAmount } from './worksheet';
 import { calculateFederalCredits, type CreditInputs } from './credits';
 
-export function calculateFederalTax(from: CreditInputs & { taxableIncome: LineAmount }, rateFile: RateFile) {
+export type FederalTaxResult = {
+  readonly lines: readonly ResultLine[];
+  readonly totalCredits: LineAmount;
+  readonly basicFederalTax: LineAmount;
+  readonly netFederalTax: LineAmount;
+  readonly taxOnTaxableIncome: LineAmount;
+};
+
+export function calculateFederalTax(from: CreditInputs & { taxableIncome: LineAmount }, rateFile: RateFile): FederalTaxResult {
   const rates = federalRates(rateFile, from.taxYear);
   const t = worksheet(from.taxYear, 'T1');
   const selected = rates.bracketFor('federalTaxBrackets', from.taxableIncome.amount);
@@ -19,7 +28,8 @@ export function calculateFederalTax(from: CreditInputs & { taxableIncome: LineAm
   const taxOnTaxableIncome = t.money('76', 'Federal tax on taxable income', add(l74.amount, l75.amount), `${show(l74.amount)} plus ${show(l75.amount)}`, [l74, l75]);
   const credits = calculateFederalCredits(from, rateFile);
   t.lines.push(...credits.lines);
-  const carry = (line: string, label: string, source: LineAmount, note = '') => t.money(line, label, source.amount, `${show(source.amount)}${note}`, [source]);
+  const carry = (line: string, label: string, source: LineAmount, note = '') => t.money(line, label, source.amount,
+    `${source.ref.form} line ${source.ref.line}: ${show(source.amount)}${note}`, [source]);
   const omitted = '; other items in this calculation are out of scope';
   const l119 = carry('119', 'Enter the amount from line 76.', taxOnTaxableIncome);
   const l40400 = carry('40400', 'Line 119 plus line 120', l119, omitted);

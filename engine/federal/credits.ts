@@ -4,6 +4,7 @@
 import { add, subtract, minCents, floorAtZero, multiplyDivide } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
+import type { ResultLine } from '../result';
 import { federalRates, worksheet, show, type LineAmount } from './worksheet';
 
 export type CreditInputs = {
@@ -11,7 +12,15 @@ export type CreditInputs = {
   baseCpp: LineAmount; eiPremiums: LineAmount;
 };
 
-export function calculateFederalCredits(from: CreditInputs, rateFile: RateFile) {
+export type FederalCreditsResult = {
+  readonly lines: readonly ResultLine[];
+  readonly totalCredits: LineAmount;
+  readonly basicPersonalAmount: LineAmount;
+  readonly employmentAmount: LineAmount;
+  readonly topUp: LineAmount;
+};
+
+export function calculateFederalCredits(from: CreditInputs, rateFile: RateFile): FederalCreditsResult {
   const rates = federalRates(rateFile, from.taxYear);
   const t = worksheet(from.taxYear, 'T1');
   const w = worksheet(from.taxYear, '5000-D1', 'Line 30000 worksheet', t.lines);
@@ -24,7 +33,7 @@ export function calculateFederalCredits(from: CreditInputs, rateFile: RateFile) 
     const selected = from.netIncome.amount <= lower.amount ? maximum : minimum;
     basicPersonalAmount = t.money('30000', 'Basic personal amount', selected.amount,
       `Net income ${show(from.netIncome.amount)}: ${from.netIncome.amount <= lower.amount ? 'at or below' : 'at or above'} ${show(from.netIncome.amount <= lower.amount ? lower.amount : upper.amount)}`,
-      [from.netIncome, lower, upper, selected]);
+      [from.netIncome, from.netIncome.amount <= lower.amount ? lower : upper, selected]);
   } else {
     const supplement = rates.amount('federalBasicPersonalAmountSupplement');
     const span = rates.amount('federalBasicPersonalAmountPhaseOutSpan');
@@ -41,7 +50,8 @@ export function calculateFederalCredits(from: CreditInputs, rateFile: RateFile) 
     const k = w.money('11', 'Line 1 plus line 10', minCents(add(a.amount, j.amount), maximum.amount), `${show(a.amount)} plus ${show(j.amount)}, maximum ${show(maximum.amount)}`, [a, j, maximum]);
     basicPersonalAmount = t.money('30000', 'Basic personal amount', k.amount, 'Line 30000 worksheet line 11', [k]);
   }
-  const carry = (line: string, label: string, source: LineAmount, note = '') => t.money(line, label, source.amount, `${show(source.amount)}${note}`, [source]);
+  const carry = (line: string, label: string, source: LineAmount, note = '') => t.money(line, label, source.amount,
+    `${source.ref.form}${source.ref.part === undefined ? '' : ` ${source.ref.part}`} line ${source.ref.line}: ${show(source.amount)}${note}`, [source]);
   const omitted = '; other rows in this total are out of scope';
   const l84 = carry('84', 'Add lines 77 to 83.', basicPersonalAmount, omitted);
   const l85 = carry('85', 'Enter the amount from line 84 of the previous page.', l84);
