@@ -210,6 +210,13 @@ describe('Every line, its working and its sources', () => {
     ]);
   });
 
+  // Line 20 is the lesser of line 10 (1,100.00) and line 19 (500.00), more than this year's 100.00.
+  test('unused contributions deducted beyond this year\'s own', () => {
+    const result = rrsp({ unused: '1000.00', first: '100.00', limit: '500.00' });
+    expect(result.part('Part C')).toMatchObject({ 19: '$500.00', 20: '$500.00' });
+    expect(result).toMatchObject({ deduction: '$500.00', carry: '$600.00' });
+  });
+
   test('everything deducted: working and sources for line 20800', () => {
     const result = calculateRrsp(supported({ unused: '500.05', first: '1000.10', second: '200.20', limit: '9000.00' }));
     expect(result).toEqual({
