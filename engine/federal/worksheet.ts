@@ -1,0 +1,87 @@
+// Shared by the federal calculations: who may be calculated, rate lookups and writing form lines.
+import type { InputCheck, TaxInput } from '../input/types';
+import { formatDollars, type Cents } from '../money';
+import type { Rate } from '../rate';
+import type { RateFile, RateValue } from '../rate-file';
+import type { Basis, FormId, LineRef, ResultLine } from '../result';
+
+export type LineAmount = { readonly ref: LineRef; readonly amount: Cents };
+type RateSource = { readonly rateId: string };
+type InputSource = { readonly input: string };
+export type Source = { readonly ref: LineRef } | RateSource | InputSource;
+
+export type Rates = {
+  readonly amount: (id: string) => RateSource & { readonly amount: Cents };
+  readonly rate: (id: string) => RateSource & { readonly rate: Rate };
+  readonly monthRow: (id: string, columns: readonly string[], month: number) => RateSource & { readonly amounts: readonly Cents[] };
+};
+
+// Contribution forms are the same at 65 or older; only the age credits are missing from the full
+// return. Every other unsupported reason stops here, so a new reason is refused by default.
+const REASON_ALLOWED = 'AGE_65_OR_OLDER';
+
+export function inputForContributions(check: InputCheck): TaxInput {
+  if (check.status === 'invalid') throw new Error('Cannot calculate: the entry is invalid.');
+  if (check.status === 'supported') return check.input;
+  const blocked = check.reasons.filter(reason => reason.code !== REASON_ALLOWED).map(reason => reason.code);
+  if (blocked.length > 0) throw new Error(`Cannot calculate: not supported (${blocked.join(', ')}).`);
+  return check.unsupportedInput;
+}
+
+export function federalRates(file: RateFile, taxYear: number): Rates {
+  if (file.jurisdiction !== 'federal' || file.year !== taxYear) {
+    throw new Error(`Expected the ${taxYear} federal rate file, got ${file.year} ${file.jurisdiction}.`);
+  }
+  function find<K extends RateValue['kind']>(id: string, kind: K): Extract<RateValue, { kind: K }> {
+    const value = Object.hasOwn(file.values, id) ? file.values[id] : undefined;
+    if (value === undefined || value.kind !== kind) throw new Error(`Rate file: ${id} must be present with kind ${kind}.`);
+    return value as Extract<RateValue, { kind: K }>;
+  }
+  return {
+    amount: id => ({ rateId: id, amount: find(id, 'amount').amount }),
+    rate: id => ({ rateId: id, rate: find(id, 'rate').rate }),
+    monthRow: (id, columns, month) => {
+      const table = find(id, 'monthTable');
+      const row = table.rows[month];
+      if (row === undefined) throw new Error(`Rate file: ${id} has no row for ${month} months.`);
+      const amounts = columns.map(column => {
+        const amount = row[table.columns.indexOf(column)];
+        if (amount === undefined) throw new Error(`Rate file: ${id} has no column ${column}.`);
+        return amount;
+      });
+      return { rateId: id, amounts };
+    },
+  };
+}
+
+function toBasis(source: Source, year: number): Basis {
+  if ('ref' in source) return { kind: 'line', ref: source.ref };
+  if ('rateId' in source) return { kind: 'rate', year, jurisdiction: 'federal', id: source.rateId };
+  return { kind: 'input', name: source.input };
+}
+
+export type Worksheet = {
+  readonly lines: ResultLine[];
+  readonly money: (line: string, label: string, amount: Cents, working: string, sources: readonly Source[]) => LineAmount;
+  readonly count: (line: string, label: string, count: number, working: string, sources: readonly Source[]) => { readonly ref: LineRef };
+};
+
+// Writes lines for one part of one form. Parts of the same form can share one list.
+export function worksheet(year: number, form: FormId, part?: string, lines: ResultLine[] = []): Worksheet {
+  const refTo = (line: string): LineRef => (part === undefined ? { form, line } : { form, part, line });
+  return {
+    lines,
+    money: (line, label, amount, working, sources) => {
+      const ref = refTo(line);
+      lines.push({ ref, label, value: { kind: 'money', amount }, working, basis: sources.map(s => toBasis(s, year)) });
+      return { ref, amount };
+    },
+    count: (line, label, count, working, sources) => {
+      const ref = refTo(line);
+      lines.push({ ref, label, value: { kind: 'count', count }, working, basis: sources.map(s => toBasis(s, year)) });
+      return { ref };
+    },
+  };
+}
+
+export const show = formatDollars;

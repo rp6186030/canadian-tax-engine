@@ -1,0 +1,241 @@
+// Expected answers are worked by hand from Schedule 8 (5000-S8 E (25)) pages 3 to 6, using the
+// rounding and zero-month decisions in DECISIONS.md. None were copied from the engine.
+import { describe, expect, test } from 'vitest';
+import { calculateCpp } from '../../../engine/federal/cpp';
+import { cents, formatDollars } from '../../../engine/money';
+import { parseRateFile } from '../../../engine/rate-file';
+import { createResult } from '../../../engine/result';
+import { person, rates, rawRates, shown } from './helpers';
+
+function cpp(...args: Parameters<typeof person>) {
+  const result = calculateCpp(person(...args), rates);
+  createResult(result.lines); // every line cites an earlier line, a rate or an input
+  return {
+    lines: shown(result.lines),
+    base: formatDollars(result.baseContributions.amount),
+    enhanced: formatDollars(result.enhancedDeduction.amount),
+    overpaid: result.overpayment === null ? null : formatDollars(result.overpayment.amount),
+  };
+}
+
+describe('Part 3b: nothing overpaid', () => {
+  test('one employer, $50,000, exact contributions', () => {
+    const { lines, ...carried } = cpp([{ box26: '50000.00', box16: '2766.75' }]);
+    expect(lines).toEqual({
+      A: 12, B: '$71,300.00', C: '$9,900.00', D: '$81,200.00', E: '$3,500.00',
+      1: '$50,000.00', 2: '$50,000.00', 3: '$71,300.00', 4: '$0.00', 5: '$50,000.00', 6: '$3,500.00', 7: '$46,500.00',
+      8: '$2,766.75', 9: '$2,301.75', 10: '$465.00', 11: '$2,301.75', 12: '$465.00', 13: '$2,766.75',
+      14: '$2,301.75', 15: '$2,301.75', 16: '$0.00', 17: '$465.00', 18: '$465.00', 19: '$0.00', 20: '$0.00',
+      21: '$0.00', 22: '$0.00', 23: '$0.00', 24: '$0.00',
+      30: '$2,301.75', 36: '$2,301.75', 37: '$465.00', 43: '$465.00', 44: '$0.00', 47: '$0.00', 48: '$465.00',
+    });
+    expect(carried).toEqual({ base: '$2,301.75', enhanced: '$465.00', overpaid: null });
+  });
+
+  test('one employer above both limits pays exactly the maximums', () => {
+    const { lines, ...carried } = cpp([{ box14: '90000.00', box26: '81200.00', box16: '4034.10', box16A: '396.00' }]);
+    expect(lines).toMatchObject({
+      1: '$81,200.00', 4: '$9,900.00', 5: '$71,300.00', 7: '$67,800.00', 9: '$3,356.10', 10: '$678.00',
+      11: '$3,356.10', 12: '$678.00', 22: '$396.00', 24: '$0.00',
+    });
+    expect(carried).toEqual({ base: '$3,356.10', enhanced: '$1,074.00', overpaid: null });
+  });
+
+  // Each employer gave the full exemption, so too little was taken off in total.
+  test('two small jobs, both kinds short', () => {
+    const slip = { box26: '20000.00', box16: '981.75' };
+    const { lines, ...carried } = cpp([slip, slip]);
+    expect(lines).toMatchObject({
+      1: '$40,000.00', 7: '$36,500.00', 8: '$1,963.50', 9: '$1,633.50', 10: '$330.00', 11: '$1,806.75', 12: '$365.00',
+      16: '-$173.25', 19: '-$35.00', 20: '-$208.25', 24: '-$208.25',
+      30: '$1,633.50', 31: '$173.25', 32: '$0.00', 33: '$173.25', 34: '$1,633.50', 35: '$0.00', 36: '$1,633.50',
+      37: '$330.00', 38: '$35.00', 39: '$0.00', 40: '$35.00', 41: '$330.00', 42: '$0.00', 43: '$330.00',
+      44: '$0.00', 47: '$0.00', 48: '$330.00',
+    });
+    expect(carried).toEqual({ base: '$1,633.50', enhanced: '$330.00', overpaid: null });
+  });
+
+  test('second additional excess fills only part of the base shortfall', () => {
+    const { lines } = cpp([{ box26: '40000.00', box16: '1963.50', box16A: '100.00' }]);
+    expect(lines).toMatchObject({
+      23: '$100.00', 24: '-$108.25', 33: '$173.25', 35: '$100.00', 36: '$1,733.50',
+      40: '$35.00', 42: '$0.00', 43: '$330.00', 44: '$0.00', 47: '$0.00', 48: '$330.00',
+    });
+  });
+
+  test('second additional excess left after line 35 goes to line 42', () => {
+    const { lines } = cpp([{ box26: '40000.00', box16: '1963.50', box16A: '190.00' }]);
+    expect(lines).toMatchObject({
+      24: '-$18.25', 35: '$173.25', 36: '$1,806.75', 42: '$16.75', 43: '$346.75', 48: '$346.75',
+    });
+  });
+
+  test('two jobs: base and first additional excess covers part of missing CPP2', () => {
+    const { lines, ...carried } = cpp([
+      { box26: '45000.00', box16: '2469.25' }, { box26: '35000.00', box16: '1874.25' },
+    ]);
+    expect(lines).toMatchObject({
+      1: '$80,000.00', 4: '$8,700.00', 7: '$67,800.00', 8: '$4,343.50', 9: '$3,613.50', 10: '$730.00',
+      16: '$257.40', 19: '$52.00', 20: '$309.40', 22: '$348.00', 23: '-$348.00', 24: '-$38.60',
+      30: '$3,356.10', 36: '$3,356.10', 37: '$678.00', 43: '$678.00',
+      44: '$0.00', 45: '$348.00', 46: '$309.40', 47: '$309.40', 48: '$987.40',
+    });
+    expect(carried).toEqual({ base: '$3,356.10', enhanced: '$987.40', overpaid: null });
+  });
+
+  // $185.67 x 83.1933% = $154.4650..., one cent over the required base and one under the first additional.
+  test('one cent of base excess moves to the first additional amount', () => {
+    const { lines } = cpp([{ box26: '6620.50', box16: '185.67' }]);
+    expect(lines).toMatchObject({
+      7: '$3,120.50', 9: '$154.47', 10: '$31.20', 11: '$154.46', 12: '$31.21', 16: '$0.01', 19: '-$0.01', 24: '$0.00',
+      36: '$154.46', 37: '$31.20', 38: '$0.01', 39: '$0.01', 40: '$0.00', 41: '$31.21', 42: '$0.00', 43: '$31.21',
+    });
+  });
+
+  // Line 32 needs base short and first additional over. The real 2025 split does not produce that,
+  // so this uses an INVENTED 80% split only to check the form's instruction.
+  test('first additional excess moves to the base shortfall (invented split rate)', () => {
+    const raw = rawRates();
+    raw.values['cppBaseContributionSplitRate'] = { ...raw.values['cppBaseContributionSplitRate'], rate: '80%' };
+    const lines = shown(calculateCpp(person([{ box26: '40000.00', box16: '1963.50' }]), parseRateFile(raw)).lines);
+    expect(lines).toMatchObject({
+      16: '-$235.95', 19: '$27.70', 24: '-$208.25', 30: '$1,570.80', 31: '$235.95', 32: '$27.70', 33: '$208.25',
+      34: '$1,598.50', 35: '$0.00', 36: '$1,598.50', 37: '$365.00', 43: '$365.00', 48: '$365.00',
+    });
+  });
+
+  test('lines the form skips are not shown', () => {
+    const { lines } = cpp([{ box26: '50000.00', box16: '2766.75' }]);
+    for (const line of [25, 29, 31, 35, 38, 42, 45, 46]) expect(lines).not.toHaveProperty(String(line));
+  });
+});
+
+describe('Part 3a: overpaid', () => {
+  test('two employers at $60,000 each, no CPP2 taken off', () => {
+    const slip = { box26: '60000.00', box16: '3361.75' };
+    const { lines, ...carried } = cpp([slip, slip]);
+    expect(lines).toMatchObject({
+      1: '$120,000.00', 2: '$81,200.00', 4: '$9,900.00', 5: '$71,300.00', 7: '$67,800.00', 8: '$6,723.50',
+      9: '$5,593.50', 10: '$1,130.00', 16: '$2,237.40', 19: '$452.00', 20: '$2,689.40', 23: '-$396.00', 24: '$2,293.40',
+      25: '$3,356.10', 26: '$678.00', 27: '$396.00', 28: '$1,074.00', 29: '$2,293.40',
+    });
+    expect(lines).not.toHaveProperty('30');
+    expect(carried).toEqual({ base: '$3,356.10', enhanced: '$1,074.00', overpaid: '$2,293.40' });
+  });
+
+  test('one cent over is an overpayment', () => {
+    expect(cpp([{ box26: '50000.00', box16: '2766.76' }])).toMatchObject({ base: '$2,301.75', enhanced: '$465.00', overpaid: '$0.01' });
+  });
+
+  test('exempt all year: CPP taken off by mistake is all overpaid', () => {
+    expect(cpp([{ box14: '30000.00', box26: '0.00', box16: '500.00' }])).toMatchObject({ base: '$0.00', enhanced: '$0.00', overpaid: '$500.00' });
+  });
+});
+
+describe('line 1 earnings', () => {
+  test('a blank box 26 uses box 14; a printed zero does not', () => {
+    expect(cpp([{ box14: '42000.00', box26: null }]).lines[1]).toBe('$42,000.00');
+    expect(cpp([{ box14: '42000.00', box26: '0.00' }]).lines[1]).toBe('$0.00');
+  });
+
+  test('the $81,200 cap is per slip, before adding', () => {
+    expect(cpp([{ box26: '90000.00' }, { box26: '5000.00' }]).lines[1]).toBe('$86,200.00');
+    expect(cpp([{ box14: '90000.00', box26: null }]).lines[1]).toBe('$81,200.00');
+  });
+
+  test('the limits: $3,500 exemption and $71,300', () => {
+    expect(cpp([{ box26: '3500.00' }]).lines[7]).toBe('$0.00');
+    expect(cpp([{ box26: '3499.99' }]).lines[7]).toBe('$0.00');
+    expect(cpp([{ box26: '3500.01' }]).lines[7]).toBe('$0.01');
+    expect(cpp([{ box26: '71300.00' }]).lines).toMatchObject({ 4: '$0.00', 7: '$67,800.00' });
+    expect(cpp([{ box26: '71300.01' }]).lines).toMatchObject({ 4: '$0.01', 7: '$67,800.00' });
+  });
+
+  test('earnings but no contributions gives no credit and no overpayment', () => {
+    expect(cpp([{ box26: '50000.00' }])).toMatchObject({ base: '$0.00', enhanced: '$0.00', overpaid: null });
+  });
+});
+
+describe('Part 2 months', () => {
+  const months = (birthYear: number, birthMonth: number) => cpp([{}], { birthYear, birthMonth }).lines['A'];
+
+  test('conditions a), f) and g), and 12 otherwise', () => {
+    expect(months(2007, 1)).toBe(11);
+    expect(months(2007, 11)).toBe(1);
+    expect(months(2007, 12)).toBe(0);
+    expect(months(2006, 12)).toBe(12);
+    expect(months(1960, 1)).toBe(12); // turns 65
+    expect(months(1956, 12)).toBe(12); // turns 69
+    expect(months(1955, 1)).toBe(1);
+    expect(months(1955, 12)).toBe(12);
+    expect(months(1954, 12)).toBe(0);
+  });
+
+  test('turned 18 in March: 9 months', () => {
+    const { lines, ...carried } = cpp([{ box26: '10000.00', box16: '438.81' }], { birthYear: 2007, birthMonth: 3 });
+    expect(lines).toMatchObject({
+      A: 9, B: '$53,475.00', C: '$7,425.00', D: '$60,900.00', E: '$2,625.00',
+      7: '$7,375.00', 9: '$365.06', 10: '$73.75', 11: '$365.06', 12: '$73.75', 24: '$0.00',
+    });
+    expect(carried).toEqual({ base: '$365.06', enhanced: '$73.75', overpaid: null });
+  });
+
+  test('turned 70 in April: 4 months', () => {
+    const { lines, ...carried } = cpp([{ box26: '30000.00', box16: '1344.70', box16A: '132.00' }], { birthYear: 1955, birthMonth: 4 });
+    expect(lines).toMatchObject({
+      A: 4, 2: '$27,066.67', 4: '$3,300.00', 5: '$23,766.67', 6: '$1,166.67', 7: '$22,600.00',
+      11: '$1,118.70', 12: '$226.00', 22: '$132.00', 24: '$0.00',
+    });
+    expect(carried).toEqual({ base: '$1,118.70', enhanced: '$358.00', overpaid: null });
+  });
+
+  test('70 or older all year: everything taken off is overpaid', () => {
+    const { lines, ...carried } = cpp([{ box26: '10000.00', box16: '386.75' }], { birthYear: 1950 });
+    expect(lines).toMatchObject({
+      A: 0, B: '$0.00', C: '$0.00', D: '$0.00', E: '$0.00', 1: '$10,000.00', 2: '$0.00', 7: '$0.00',
+      9: '$321.75', 10: '$65.00', 11: '$0.00', 24: '$386.75', 25: '$0.00', 28: '$0.00', 29: '$386.75',
+    });
+    expect(carried).toEqual({ base: '$0.00', enhanced: '$0.00', overpaid: '$386.75' });
+  });
+
+  test('under 18 all year with no CPP taken off gives nothing', () => {
+    expect(cpp([{ box14: '9000.00', box26: null }], { birthYear: 2008 })).toMatchObject({ base: '$0.00', enhanced: '$0.00', overpaid: null });
+  });
+});
+
+describe('refuses what it cannot calculate', () => {
+  test.each([
+    ['UNDER_18_WITH_CPP', [{ box16: '10.00' }], { birthYear: 2008 }],
+    ['TURNED_18_IN_DECEMBER_WITH_CPP', [{ box16: '10.00' }], { birthYear: 2007, birthMonth: 12 }],
+    ['QUEBEC_QPP', [{ box17: '10.00' }], {}],
+    ['QUEBEC_EMPLOYMENT', [{ box10: 'QC' }], {}],
+    ['NOT_SASKATCHEWAN_ALL_YEAR', [{}], { residentOfSaskatchewanAllYear: false }],
+    ['TAX_YEAR_NOT_COVERED', [{}], { taxYear: 2024 }],
+    ['QUEBEC_QPP', [{ box17: '10.00' }], { birthYear: 1950 }],
+  ])('%s', (code, slips, changes) => {
+    expect(() => cpp(slips, changes)).toThrow(code);
+  });
+
+  test('an invalid entry, and the wrong rate file', () => {
+    expect(() => cpp([{ box16: 'x' }])).toThrow('invalid');
+    expect(() => calculateCpp(person([{}]), { ...rates, year: 2024 })).toThrow('2025 federal');
+    expect(() => calculateCpp(person([{}]), { ...rates, jurisdiction: 'saskatchewan' })).toThrow('2025 federal');
+    expect(() => calculateCpp(person([{}]), { ...rates, values: {} })).toThrow('cppMonthlyProrationTable');
+  });
+});
+
+// The form only moves money around: what was paid is credited, deducted or refunded.
+test('every dollar taken off is accounted for', () => {
+  const amounts = ['0.00', '0.01', '185.67', '981.75', '2766.75', '4034.10', '4500.01'];
+  const seconds = ['0.00', '55.55', '396.00', '700.00'];
+  for (const box26 of ['0.00', '3500.00', '6620.50', '40000.00', '71300.00', '76000.00', '81200.00']) {
+    for (const box16 of amounts) for (const box16A of seconds) {
+      const check = person([{ box26, box16, box16A }]);
+      const { baseContributions, enhancedDeduction, overpayment } = calculateCpp(check, rates);
+      const paid = Math.round(Number(box16) * 100) + Math.round(Number(box16A) * 100);
+      expect(baseContributions.amount + enhancedDeduction.amount + (overpayment?.amount ?? 0), `${box26} ${box16} ${box16A}`).toBe(paid);
+      expect(enhancedDeduction.amount).toBeLessThanOrEqual(cents(107400)); // 5000-R page 4, line 22215
+      expect(baseContributions.amount).toBeLessThanOrEqual(cents(335610));
+    }
+  }
+});

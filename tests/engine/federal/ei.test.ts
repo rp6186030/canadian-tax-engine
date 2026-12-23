@@ -1,0 +1,82 @@
+// Expected answers are worked by hand from Form T2204 (T2204 E (25)), not from the engine.
+import { describe, expect, test } from 'vitest';
+import { calculateEi } from '../../../engine/federal/ei';
+import { formatDollars } from '../../../engine/money';
+import { createResult } from '../../../engine/result';
+import { person, rates, shown } from './helpers';
+
+function ei(...args: Parameters<typeof person>) {
+  const result = calculateEi(person(...args), rates);
+  createResult(result.lines);
+  return {
+    lines: shown(result.lines),
+    credit: formatDollars(result.premiumCredit.amount),
+    overpaid: result.overpayment === null ? null : formatDollars(result.overpayment.amount),
+  };
+}
+
+describe('Form T2204', () => {
+  test('one employer, $50,000, exact premiums', () => {
+    const { lines, ...carried } = ei([{ box24: '50000.00', box18: '820.00' }]);
+    expect(lines).toEqual({
+      1: '$50,000.00', 2: '$0.00', 3: '$50,000.00', 4: '$820.00', 5: '$0.00', 6: '$820.00', 7: '$48,000.00', 8: '$0.00',
+      9: '$820.00', 10: '$820.00', 12: '$820.00', 13: '$0.00', 14: '$0.00', 15: '$0.00', 16: '$820.00',
+    });
+    expect(carried).toEqual({ credit: '$820.00', overpaid: null });
+  });
+
+  test('two employers over the limit', () => {
+    const slip = { box24: '60000.00', box18: '984.00' };
+    const { lines, ...carried } = ei([slip, slip]);
+    expect(lines).toMatchObject({
+      1: '$120,000.00', 3: '$65,700.00', 7: '$63,700.00', 9: '$1,968.00', 10: '$1,077.48', 13: '$890.52', 15: '$890.52', 16: '$1,077.48',
+    });
+    expect(carried).toEqual({ credit: '$1,077.48', overpaid: '$890.52' });
+  });
+
+  test('premiums below the required amount: credit is what was paid', () => {
+    expect(ei([{ box24: '50000.00', box18: '700.00' }])).toMatchObject({ credit: '$700.00', overpaid: null });
+  });
+
+  test('just over $2,000: line 8 is the larger overpayment', () => {
+    const { lines, ...carried } = ei([{ box24: '2010.00', box18: '32.96' }]);
+    expect(lines).toMatchObject({ 7: '$10.00', 8: '$22.96', 12: '$32.96', 13: '$0.00', 14: '$22.96', 15: '$22.96' });
+    expect(carried).toEqual({ credit: '$10.00', overpaid: '$22.96' });
+  });
+
+  test('footnote 1: under $2,000 in total is zero; exactly $2,000 is not', () => {
+    const low = ei([{ box24: '1000.00', box18: '16.40' }, { box24: '999.99', box18: '16.40' }]);
+    expect(low.lines).toMatchObject({ 1: '$0.00', 10: '$0.00', 15: '$32.80' });
+    expect(low).toMatchObject({ credit: '$0.00', overpaid: '$32.80' });
+    const exact = ei([{ box24: '1000.00', box18: '16.40' }, { box24: '1000.00', box18: '16.40' }]);
+    expect(exact.lines).toMatchObject({ 1: '$2,000.00', 7: '$0.00', 10: '$32.80', 13: '$0.00', 15: '$32.80' });
+    expect(exact).toMatchObject({ credit: '$0.00', overpaid: '$32.80' });
+  });
+
+  test('an overpayment must be more than $1', () => {
+    const one = ei([{ box24: '50000.00', box18: '821.00' }]);
+    expect(one.lines[15]).toBe('$1.00');
+    expect(one).toMatchObject({ credit: '$820.00', overpaid: null });
+    expect(ei([{ box24: '50000.00', box18: '821.01' }])).toMatchObject({ credit: '$820.00', overpaid: '$1.01' });
+  });
+
+  test('a blank box 24 uses box 14; a printed zero does not', () => {
+    expect(ei([{ box14: '42000.00', box24: null }]).lines[1]).toBe('$42,000.00');
+    expect(ei([{ box14: '42000.00', box24: '0.00' }]).lines[1]).toBe('$0.00');
+  });
+
+  test('exempt all year: premiums taken off by mistake are overpaid', () => {
+    expect(ei([{ box14: '30000.00', box24: '0.00', box18: '100.00' }])).toMatchObject({ credit: '$0.00', overpaid: '$100.00' });
+  });
+
+  test('the $65,700 limit', () => {
+    expect(ei([{ box24: '65700.00', box18: '1077.48' }])).toMatchObject({ credit: '$1,077.48', overpaid: null });
+    expect(ei([{ box24: '65699.00', box18: '1077.46' }]).lines[10]).toBe('$1,077.46');
+  });
+
+  test('works at 70, and refuses Quebec premiums', () => {
+    expect(ei([{ box24: '50000.00', box18: '820.00' }], { birthYear: 1950 }).credit).toBe('$820.00');
+    expect(() => ei([{ box55: '10.00' }])).toThrow('QUEBEC_PPIP');
+    expect(() => ei([{ box18: 'x' }])).toThrow('invalid');
+  });
+});
