@@ -39,6 +39,8 @@ const SOURCE_KEYS = ['url', 'form', 'location', 'dateChecked'] as const;
 const BRACKET_KEYS = ['over', 'upTo', 'rate', 'constant'] as const;
 const MONTH_ROW_KEYS = ['months', 'amounts'] as const;
 const ALLOWED_HOSTS = ['canada.ca', 'saskatchewan.ca'] as const;
+// Value IDs are quoted in calculation results, so keep them plain alphanumeric identifiers.
+const VALUE_ID_PATTERN = /^[A-Za-z][A-Za-z0-9]*$/;
 const KIND_KEYS: Readonly<Record<RateValue['kind'], readonly string[]>> = {
   amount: ['kind', 'description', 'source', 'amount'],
   rate: ['kind', 'description', 'source', 'rate'],
@@ -535,11 +537,12 @@ export function parseRateFile(input: unknown): RateFile {
       }
       for (const id of keys) {
         const entryPath = joinPath('values', id);
-        if (id.trim().length === 0) {
-          errors.push(`${entryPath}: value key must be non-empty`);
+        const validId = VALUE_ID_PATTERN.test(id);
+        if (!validId) {
+          errors.push(`${entryPath}: value id must match ^[A-Za-z][A-Za-z0-9]*$`);
         }
         const parsed = parseRateValue(rawValues[id], entryPath, errors);
-        if (parsed !== undefined) {
+        if (validId && parsed !== undefined) {
           Object.defineProperty(values, id, {
             value: parsed,
             enumerable: true,
