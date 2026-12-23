@@ -533,7 +533,7 @@
     },
     "donationsNetIncomeLimitRate": {
       "kind": "rate",
-      "description": "donationsNetIncomeLimitRate",
+      "description": "Ordinary charitable donations limit as a percentage of net income",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
         "form": "Schedule 9 (5000-S9 E (25))",
@@ -544,7 +544,7 @@
     },
     "donationsFirstBand": {
       "kind": "amount",
-      "description": "donationsFirstBand",
+      "description": "Donations eligible for the first credit rate",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
         "form": "Schedule 9 (5000-S9 E (25))",
@@ -555,7 +555,7 @@
     },
     "donationsHighIncomeThreshold": {
       "kind": "amount",
-      "description": "donationsHighIncomeThreshold",
+      "description": "Taxable income threshold for the higher donation credit rate",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
         "form": "Schedule 9 (5000-S9 E (25))",
@@ -566,7 +566,7 @@
     },
     "donationsHighRate": {
       "kind": "rate",
-      "description": "donationsHighRate",
+      "description": "Donation credit rate on the eligible high-income portion",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
         "form": "Schedule 9 (5000-S9 E (25))",
@@ -577,7 +577,7 @@
     },
     "donationsMainRate": {
       "kind": "rate",
-      "description": "donationsMainRate",
+      "description": "Donation credit rate above the first band",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
         "form": "Schedule 9 (5000-S9 E (25))",
@@ -588,7 +588,7 @@
     },
     "donationsFirstRate": {
       "kind": "rate",
-      "description": "donationsFirstRate",
+      "description": "Donation credit rate on the first band",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
         "form": "Schedule 9 (5000-S9 E (25))",

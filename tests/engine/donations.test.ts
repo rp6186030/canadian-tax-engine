@@ -172,8 +172,8 @@ describe('blank claims and final return', () => {
     },
   );
 
-  test.each([['0.00', '0.00'], ['9000.00', '0.00'], ['20000.00', '0.00']])(
-    'donations reduce final tax and affect refund or balance, with tax deducted %s', (tax, _zero) => {
+  test.each(['0.00', '9000.00', '20000.00'])(
+    'donations reduce final tax and affect refund or balance, with tax deducted %s', tax => {
       // A 1,000 gift reduces federal tax by 261 and SK tax by 137: final signed tax falls by 398.
       const changes = { t4Slips: [slip({ box22: tax })] };
       const before = estimate(null, changes);
@@ -294,7 +294,7 @@ describe('entries, conditions and privacy', () => {
       const answer = calculateReturn(entries(gave('0.00', { [field]: value })), rates);
       expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field: `donations.${field}` })] });
       expect(JSON.stringify(answer)).not.toContain('private-marker');
-      if (typeof value === 'string' && value !== '1.5') expect(JSON.stringify(answer)).not.toContain(value);
+      if (typeof value === 'string') expect(JSON.stringify(answer)).not.toContain(value);
     }
     const missing = gave();
     delete missing[field];
@@ -348,5 +348,100 @@ describe('entries, conditions and privacy', () => {
     }
     expect(ECOLOGICAL_FEB_2014_TO_2015_QUESTION).toContain('after February 10, 2014 and before 2016');
     expect(ECOLOGICAL_FEB_2014_TO_2015_QUESTION).toContain('still within the ten-year carryforward period for 2025');
+  });
+});
+
+const sources = (line: ResultLine | undefined): string[] => (line?.basis ?? []).map(source => {
+  if (source.kind === 'input') return `input:${source.name}`;
+  if (source.kind === 'rate') return `${source.jurisdiction}:${source.id}`;
+  return `${source.ref.form}${source.ref.part === undefined ? '' : `/${source.ref.part}`}:${source.ref.line}`;
+});
+
+describe('every new line has its full printed label, working and sources', () => {
+  test('complete Schedule 9 and SK428 ledger', () => {
+    // Four ordinary gifts of 100 =400; ecological carryforward600 =total1,000; old portion200.
+    // 75% x300,000=225,000. First200; excess800; high-rate base min(800-200,300,000-253,414)=600.
+    // 600 x33%=198; (800-600) x29%=58; 200 x14.5%=29; credit285.
+    // SK: 200 x10.5%=21; 800 x14.5%=116; credit137.
+    const { result } = schedule(gave('100.00', {
+      governments: '100.00', foreignUniversities: '100.00', unitedNationsAndForeignCharities: '100.00',
+      ecologicalAndCultural: '600.00', ecologicalFeb2014To2015: '200.00',
+    }), '300000.00');
+    const blank = '. Any other line in this total is blank';
+    const expected: readonly (readonly [FormId, string, string, string, string, readonly string[]])[] = [
+      ['Schedule 9', '1', 'Donations made to registered charities, registered Canadian amateur athletic associations, registered journalism organizations and registered housing corporations resident in Canada set up only to provide low-cost housing for the aged', '$100.00', 'Eligible charities amount plus T4 box 46 donations; do not enter payroll donations twice', ['input:donations.charities']],
+      ['Schedule 9', '32900', 'Donations made to the Government of Canada or a province or territory, registered municipalities in Canada, or registered municipal or public bodies performing functions of government in Canada', '$100.00', 'Eligible amount chosen for 2025', ['input:donations.governments']],
+      ['Schedule 9', '33300', 'Donations made to registered universities outside Canada', '$100.00', 'Eligible amount chosen for 2025', ['input:donations.foreignUniversities']],
+      ['Schedule 9', '33400', 'Donations made to the United Nations and its agencies, and registered foreign charities that have received a gift from the Government of Canada', '$100.00', 'Eligible amount chosen for 2025', ['input:donations.unitedNationsAndForeignCharities']],
+      ['Schedule 9', '5', 'Total eligible amount of charitable donations', '$400.00', `$100.00 + $100.00 + $100.00 + $100.00${blank}`, ['Schedule 9:1', 'Schedule 9:32900', 'Schedule 9:33300', 'Schedule 9:33400']],
+      ['Schedule 9', 'A', 'Enter your net income from line 23600 of your return.', '$300,000.00', 'T1 line 23600', ['T1:23600']],
+      ['Schedule 9', '6', 'Line 6', '$225,000.00', '$300,000.00 times 75%', ['Schedule 9:A', 'federal:donationsNetIncomeLimitRate']],
+      ['Schedule 9', '8', 'Line 6 plus line 7', '$225,000.00', 'Line 6; line 7 is blank because current-year capital-property gifts are not covered', ['Schedule 9:6']],
+      ['Schedule 9', '9', 'Total charitable donations limit', '$225,000.00', 'Lesser of $300,000.00 and $225,000.00', ['Schedule 9:A', 'Schedule 9:8']],
+      ['Schedule 9', '34000', 'Enter whichever is less: amount from line 5 or line 9.', '$400.00', 'Lesser of $400.00 and $225,000.00', ['Schedule 9:5', 'Schedule 9:9']],
+      ['Schedule 9', '34200', 'Eligible amount of ecological gifts and cultural gifts (see Guide P113)', '$600.00', 'Eligible amount chosen for 2025', ['input:donations.ecologicalAndCultural']],
+      ['Schedule 9', '12', 'Line 10 plus line 11', '$1,000.00', `$400.00 + $600.00${blank}`, ['Schedule 9:34000', 'Schedule 9:34200']],
+      ['Schedule 9', '13', 'Enter whichever is less: amount from line 12 or $200.', '$200.00', 'Lesser of $1,000.00 and $200.00', ['Schedule 9:12', 'federal:donationsFirstBand']],
+      ['Schedule 9', '14', 'Line 12 minus line 13', '$800.00', '$1,000.00 minus $200.00', ['Schedule 9:12', 'Schedule 9:13']],
+      ['Schedule 9', '34210', 'Total ecological gifts made after February 10, 2014, and before 2016 included in the amount on line 11', '$200.00', 'Eligible amount chosen for 2025', ['input:donations.ecologicalFeb2014To2015']],
+      ['Schedule 9', '16', 'Line 14 minus line 15 (if negative, enter "0")', '$600.00', '$800.00 minus $200.00, not below zero', ['Schedule 9:14', 'Schedule 9:34210']],
+      ['Schedule 9', '17', 'Enter your taxable income from line 26000 of your return.', '$300,000.00', 'T1 line 26000', ['T1:26000']],
+      ['Schedule 9', '18', 'Income threshold', '$253,414.00', '$253,414.00', ['federal:donationsHighIncomeThreshold']],
+      ['Schedule 9', '19', 'Line 17 minus line 18 (if negative, enter "0")', '$46,586.00', '$300,000.00 minus $253,414.00, not below zero', ['Schedule 9:17', 'Schedule 9:18']],
+      ['Schedule 9', 'E', 'Amount from line 14 of the previous page', '$800.00', 'Schedule 9 line 14', ['Schedule 9:14']],
+      ['Schedule 9', 'F', 'Enter whichever is less: amount from line 16 or line 19.', '$600.00', 'Lesser of $600.00 and $46,586.00', ['Schedule 9:16', 'Schedule 9:19']],
+      ['Schedule 9', '20', 'Line 20', '$198.00', '$600.00 times 33%', ['Schedule 9:F', 'federal:donationsHighRate']],
+      ['Schedule 9', 'G', 'Amount E minus amount F', '$200.00', '$800.00 minus $600.00', ['Schedule 9:E', 'Schedule 9:F']],
+      ['Schedule 9', '21', 'Line 21', '$58.00', '$200.00 times 29%', ['Schedule 9:G', 'federal:donationsMainRate']],
+      ['Schedule 9', 'H', 'Amount from line 13 of the previous page', '$200.00', 'Schedule 9 line 13', ['Schedule 9:13']],
+      ['Schedule 9', '22', 'Line 22', '$29.00', '$200.00 times 14.5%', ['Schedule 9:H', 'federal:donationsFirstRate']],
+      ['Schedule 9', '23', 'Allowable donations for 2025', '$285.00', `$198.00 + $58.00 + $29.00${blank}`, ['Schedule 9:20', 'Schedule 9:21', 'Schedule 9:22']],
+      ['T1', '34900', 'Donations and gifts (complete Schedule 9)', '$285.00', 'Schedule 9 line 23', ['Schedule 9:23']],
+      ['SK428', '54', 'Amount from line 13 of your federal Schedule 9', '$21.00', '$200.00 times 10.5%', ['Schedule 9:13', 'saskatchewan:donationsFirstRate']],
+      ['SK428', '55', 'Amount from line 14 of your federal Schedule 9', '$116.00', '$800.00 times 14.5%', ['Schedule 9:14', 'saskatchewan:donationsMainRate']],
+      ['SK428', '58969', 'Line 54 plus line 55', '$137.00', `$21.00 + $116.00${blank}`, ['SK428:54', 'SK428:55']],
+    ];
+    expect(result.lines.slice(2).map(line => [line.ref.form, line.ref.line, line.label,
+      line.value.kind === 'money' ? formatDollars(line.value.amount) : null, line.working, sources(line)])).toEqual(expected);
+  });
+
+  test('every wording branch for missing ordinary or ecological donations', () => {
+    const onlyCultural = schedule(gave('0.00', { ecologicalAndCultural: '100.00' })).result;
+    expect(row(onlyCultural, 'Schedule 9', '5')).toMatchObject({
+      label: 'Total eligible amount of charitable donations', value: { kind: 'money', amount: 0 },
+      working: 'Lines 1 to 4 are blank; only ecological or cultural gifts are claimed',
+    });
+    expect(sources(row(onlyCultural, 'Schedule 9', '5'))).toEqual(['input:donations.ecologicalAndCultural']);
+    const ordinary = schedule(gave('100.00')).result;
+    expect(row(ordinary, 'Schedule 9', '5')?.working).toBe('Line 1. Any other line in this total is blank');
+    expect(sources(row(ordinary, 'Schedule 9', '5'))).toEqual(['Schedule 9:1']);
+    expect(row(ordinary, 'Schedule 9', '12')?.working).toBe('Line 34000. Any other line in this total is blank');
+    expect(sources(row(ordinary, 'Schedule 9', '12'))).toEqual(['Schedule 9:34000']);
+    expect(row(ordinary, 'Schedule 9', '16')?.working).toBe('Line 14; line 15 is blank');
+    expect(sources(row(ordinary, 'Schedule 9', '16'))).toEqual(['Schedule 9:14']);
+    expect(['32900', '33300', '33400', '34200', '34210'].map(line => row(ordinary, 'Schedule 9', line))).toEqual(Array(5).fill(undefined));
+    const onlyPayroll = schedule(null, '60000.00', '60000.00', [slip({ box46: '100.00' })]).result;
+    expect(row(onlyPayroll, 'Schedule 9', '1')?.working).toBe('Eligible charities amount plus T4 box 46 donations; do not enter payroll donations twice');
+    expect(sources(row(onlyPayroll, 'Schedule 9', '1'))).toEqual(['input:t4Slips[0].box46']);
+  });
+
+  test('the new top-up row and both changed totals name all their sources', () => {
+    // Schedule 8 base CPP=2,796.75. T1 33800=(16,129+2,796.75+984+1,471)x14.5%=3,100.21.
+    // Top-up row3=3,100.21+29=3,129.21 (below8,319.38); T1 35000=3,100.21+261+0=3,361.21.
+    const { result } = estimate(gave('1000.00'));
+    const top = 'Line 34990 worksheet';
+    const l2 = row(result, '5000-D1', '2', top);
+    expect([l2?.label, l2?.working, sources(l2)]).toEqual([
+      'Amount from line 22 of your Schedule 9', 'Schedule 9 line 22', ['Schedule 9:22'],
+    ]);
+    const l3 = row(result, '5000-D1', '3', top);
+    expect([l3?.label, l3?.working, sources(l3)]).toEqual([
+      'Line 1 plus line 2', '$3,100.21 plus $29.00', [`5000-D1/${top}:1`, `5000-D1/${top}:2`],
+    ]);
+    const total = row(result, 'T1', '35000');
+    expect([total?.label, total?.working, sources(total)]).toEqual([
+      'Total federal non-refundable tax credits', '$3,100.21 plus $261.00 plus $0.00', ['T1:33800', 'T1:34900', 'T1:34990'],
+    ]);
+    expect(amount(result, 'T1', '35000')).toBe('$3,361.21');
   });
 });

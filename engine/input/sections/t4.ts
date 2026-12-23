@@ -215,6 +215,8 @@ function reasonsFor(slip: T4Slip, path: string, age: number, birthMonth: number)
 function warningsFor(slip: T4Slip, path: string): Warning[] {
   const found: Warning[] = [];
   if (slip.box46 !== ZERO) {
+    // CRA T4 slip (25), Box 46: enter on Schedule 9 line 1. Checked 2026-12-23.
+    // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html
     found.push({
       code: 'T4_DONATIONS', field: `${path}.box46`,
       message: `Your T4 box 46 donation is added automatically to Schedule 9. Do not enter it again in donations. ${DONATIONS_CARRYFORWARD_WARNING}`,
