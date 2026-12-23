@@ -136,7 +136,7 @@ describe('a half-built item stops the return', () => {
     ['social assistance without line 25000', ['T1 14500'], 'line 25000 must be worked out when line 14700'],
     // These also change other lines, so the forms do not ask for them yet.
     ['employer PRPP contributions, which lower the RRSP limit', ['T1 20810'], 'never used in the return: T1 20810'],
-    ['donations', ['T1 34900'], 'never used in the return: T1 34900'],
+    ['donations without Schedule 9', ['T1 34900'], 'Schedule 9 line 22 is needed'],
     ['split income', ['T1 40424'], 'never used in the return: T1 40424'],
     ['a line that is not on the form', ['T1 99999'], 'never used in the return: T1 99999'],
   ])('%s', (_name, added, message) => {

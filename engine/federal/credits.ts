@@ -75,17 +75,23 @@ export function calculateFederalCredits(
   const l33500 = addLines(t, '33500', 'Line 106 plus line 112', [l106, ...ask('33200')]);
   const rate = rates.rate('federalNonRefundableCreditRate');
   const l33800 = t.money('33800', 'Line 113 multiplied by the percentage from line 114', applyRate(l33500.amount, rate.rate), `${show(l33500.amount)} times ${rate.rate.text}`, [l33500, rate]);
-  // Donations (line 34900) also change this worksheet: line 2 is Schedule 9 line 22. So line 34900 is
-  // not asked for here. Whoever adds it must change this worksheet and line 35000 together.
+  // 5000-D1 E (25), page 7: Schedule 9 line 22 belongs in row 2, not the whole donation credit.
+  const donations = draft.ask('T1', '34900');
   const top = worksheet(from.taxYear, '5000-D1', 'Line 34990 worksheet', t.lines);
   const l1 = top.money('1', 'Amount from line 33800 of your return', l33800.amount, 'T1 line 33800', [l33800]);
-  const l3 = top.money('3', 'Line 1 plus line 2', l1.amount, `${show(l1.amount)}. Line 2 (Schedule 9 donations) is blank`, [l1]);
+  const schedule9 = donations === null ? null : draft.get('Schedule 9', '22');
+  const l2 = schedule9 === null ? null : top.money('2', 'Amount from line 22 of your Schedule 9', schedule9.amount, 'Schedule 9 line 22', [schedule9]);
+  const l3 = l2 === null
+    ? top.money('3', 'Line 1 plus line 2', l1.amount, `${show(l1.amount)}. Line 2 (Schedule 9 donations) is blank`, [l1])
+    : top.money('3', 'Line 1 plus line 2', add(l1.amount, l2.amount), `${show(l1.amount)} plus ${show(l2.amount)}`, [l1, l2]);
   const threshold = rates.amount('topUpTaxCreditThreshold');
   const l4 = top.money('4', 'Threshold', threshold.amount, show(threshold.amount), [threshold]);
   const l5 = top.money('5', 'Line 3 minus line 4 (if negative, enter "0")', floorAtZero(subtract(l3.amount, l4.amount)), `${show(l3.amount)} minus ${show(l4.amount)}, not below zero`, [l3, l4]);
   const topRate = rates.rate('topUpTaxCreditRate');
   const l7 = top.money('7', 'Line 5 multiplied by the percentage from line 6', applyRate(l5.amount, topRate.rate), `${show(l5.amount)} times ${topRate.rate.text}`, [l5, topRate]);
   const topUp = carry('34990', 'Top-up tax credit', l7);
-  const totalCredits = t.money('35000', 'Total federal non-refundable tax credits', add(l33800.amount, topUp.amount), `${show(l33800.amount)} plus ${show(topUp.amount)}. Line 34900 (donations and gifts) is blank`, [l33800, topUp]);
+  const totalCredits = donations === null
+    ? t.money('35000', 'Total federal non-refundable tax credits', add(l33800.amount, topUp.amount), `${show(l33800.amount)} plus ${show(topUp.amount)}. Line 34900 (donations and gifts) is blank`, [l33800, topUp])
+    : t.money('35000', 'Total federal non-refundable tax credits', add(l33800.amount, donations.amount, topUp.amount), `${show(l33800.amount)} plus ${show(donations.amount)} plus ${show(topUp.amount)}`, [l33800, donations, topUp]);
   return { lines: t.lines, totalCredits, basicPersonalAmount, employmentAmount, topUp };
 }

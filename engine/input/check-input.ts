@@ -8,6 +8,7 @@ import {
 } from './scope';
 import { reasonAt, type Section } from './section';
 import { eachSection, SECTION_IDS, SECTIONS, type SectionValues } from './sections/index';
+import { checkDonationTotals } from './sections/donations';
 import {
   MARITAL_STATUSES,
   type InputCheck, type SupportedTaxInput, type TaxInput, type UnsupportedReason, type Warning,
@@ -100,6 +101,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }
