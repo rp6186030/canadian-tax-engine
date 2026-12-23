@@ -30,6 +30,6 @@ A separate pass from the entries using integer cents and exact rational arithmet
 | 17-box46-with-null | Balance 6954.09 |
 | 18-zero | Balance 7004.09 |
 
-Naming correction, December 23, 2026: a printed five-digit CRA field code takes precedence over its row number on every form, including S8 and the federal schedules. Schedule SK(S11) has no five-digit field codes, so its row numbers remain unchanged. Listed cases omit unused blank input rows and the unused Schedule 9 capital-property block; calculated zero results remain. No monetary amount was changed. References to row numbers in working text identify the printed form rows.
+Naming correction, December 23, 2026: on new forms, a printed five-digit CRA field code takes precedence over its row number. Version 1 forms retain their original names, including S8 Part 3 rows 1, 8 and 21. Schedule SK(S11) has no five-digit field codes, so its row numbers remain unchanged. Listed cases omit unused blank input rows and the unused Schedule 9 capital-property block; calculated zero results remain. No monetary amount was changed. References to row numbers in working text identify the printed form rows.
 
 Case 13 is maintained separately on codex/returns-46-47 because it depends on both items 46 and 47; it is not included on this branch.
