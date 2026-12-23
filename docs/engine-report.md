@@ -4,7 +4,13 @@ Written by Opus on 2026-12-22 for Raj's approval (issue #12).
 
 ## Result
 
-**The engine matches all 67 hand-worked test returns.** 60 match to the cent, and 7 are correctly refused because they would owe minimum tax.
+**The engine passes all 67 hand-worked test returns.** They do not all check the same amount of detail:
+
+| Returns | What is compared |
+| --- | --- |
+| 26 | Every line written down, to the cent |
+| 34 | Only the lines the new item changes, through to the refund or balance owing, to the cent |
+| 7 | That the engine refuses to give a number, because minimum tax is owed. The hand-worked minimum tax rows are not compared |
 
 - **The first 18 returns** cover version 1: 2,593 line values compared, no differences.
 - **49 more returns** cover political contributions, interest, minimum tax, and volunteer, educator and instalment claims.
@@ -15,7 +21,7 @@ The results are estimates. BrightTax is not certified by the CRA and cannot file
 
 An earlier draft of this report said the engine was ready. It was not. A person with extremely large union dues could owe alternative minimum tax, and the engine showed a number without it. In one example the engine gave $14,505.51 of federal tax when the minimum was about $34,008.
 
-Codex found this on 2026-12-22 while checking another part. The engine now works through Form T691 for every return (#50). If minimum tax is owed, it says so and shows no number. A normal return is not affected: in 2,048 random cases every other answer stayed the same.
+Codex found this on 2026-12-22 while checking another part. For the situations it supports, the engine now checks on Form T691 whether minimum tax is owed (#50). If it is, the engine says so and shows no number. It does not complete the whole form. In 2,048 random cases, every return that did not owe minimum tax kept the same answer.
 
 The first 18 returns did not catch it because none had dues that large. Similar gaps are possible in cases nobody has thought of yet, so each new part gets its own returns and its own independent check.
 
@@ -81,6 +87,14 @@ The agent that wrote a part never approved it.
 
 Reviewers also broke the code on purpose to confirm that the tests notice.
 
+**The random cases are samples, not proof of the whole engine:**
+- The 2,048 minimum tax cases had no pay that counts for CPP or EI, and no CPP deducted.
+- The 2,048 interest cases used a T4 with zero income.
+- The 2,012 volunteer, educator and instalment cases had income up to $50,000 and no CPP, EI or RRSP.
+- The 2,400 mixed cases used the maximum CPP and EI. They did not cover every CPP or minimum tax situation.
+
+The full reviews are on GitHub: issues #43 and #44, and pull requests #52 and #53.
+
 ## Choices the CRA forms do not settle
 
 These are project decisions, not CRA rules. If a CRA source is found, it wins.
@@ -108,6 +122,10 @@ Commercial tax software may round some steps differently, so a difference of a c
 - tax-exempt pay for emergency volunteer work
 
 **It covers:** T4 income, interest (T5 slips and interest without a slip), RRSP, pension plan contributions and union dues on T4 slips, the basic personal amount, CPP, EI, the Canada employment amount, CPP and EI overpayments, federal and Saskatchewan political contributions, volunteer firefighter, search and rescue and medical first responder amounts, educator school supplies, and tax paid by instalments.
+
+**Every person needs at least one T4.** Someone with only interest income gets no number.
+
+**Interest is covered only in ordinary cases.** It gives no number for T5 slips on a joint account, foreign interest or currency, accrued annuity income (T5 box 19), amounts already reported in an earlier year, and interest that needs the family transfer, private loan or split income rules. For joint interest without a slip, it asks the person to enter only their own share.
 
 **It leaves out, and says so on the checklist:**
 - the Canada workers benefit, so a person with low income may get more back than shown
