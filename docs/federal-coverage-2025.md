@@ -1,0 +1,579 @@
+# 2025 Federal Personal Tax Return (T1) Coverage Inventory
+
+**Author:** Agent: Gemini  
+**Reviewer:** Codex  
+**Issue:** #33  
+**Date checked:** `2026-12-22`  
+**Scope of this document:** Inventory only — no tax rates, thresholds, dollar maximums, or calculation formulas. All items come from official 2025 CRA sources on `canada.ca` (saved local copies in `/tmp/cra-audit-2025-CkpIWK/` plus 10 `canada.ca` web lookups). Anything not verified from an opened official source is marked as **Not confirmed**.
+
+> **Disclaimer:** BrightTax is a personal tax prep and estimate tool only. It is **not** CRA certified and does **not** file returns (no NETFILE or EFILE).
+
+---
+
+## 1. Summary of Current Engine Coverage (`engine/` & `engine/input/scope.ts`)
+
+Current engine coverage reflects what is implemented in `engine/` (at branch base `761732b`) and allowed by `engine/input/scope.ts`:
+
+- **Implemented calculation modules (`engine/`):**
+  - `engine/federal/cpp.ts` — Schedule 8 Parts 2, 3, 3a, 3b (employment CPP/CPP2 only; produces base CPP for line `30800`, enhanced CPP deduction for line `22215`, and CPP overpayment for line `44800`).
+  - `engine/federal/ei.ts` — Form T2204 (non-Quebec employment EI only; produces EI credit for line `31200` and EI overpayment for line `45000`).
+  - `engine/federal/credits.ts` — T1 Step 5 Part B (`30000`, rows `84`–`85`, `30800`, `31200`, `31260`, rows `96`, `98`, `101`, `106`, `33500`, `33800`, `34990`, `35000`) and `5000-D1` worksheets for lines `30000` and `34990`.
+  - `engine/federal/tax.ts` — T1 Step 5 Part A (rows `70`–`76`) and Part C (row `119`, `40400`, rows `122`, `125`, `42900`, rows `128`, `130`, `132`, `40600`, `41700`, `42000`).
+  - `engine/saskatchewan/tax.ts` — Form SK428 (single full-year Saskatchewan resident, v1 credits only; feeds line `42800`).
+  - `engine/input/types.ts`, `engine/input/scope.ts`, `engine/input/check-input.ts` — Input validation and scope gating for 2025 single full-year Saskatchewan residents with T4 employment income and basic RRSP inputs.
+- **Not yet merged as calculation modules in `engine/`:**
+  - T1 Step 2 (income assembly: `10100`, `15000`), Step 3 (Schedule 7 RRSP deduction `20800`, RPP `20700`, dues `21200`, pension adjustment `20600`, net income `23300`/`23400`/`23600`), Step 4 (taxable income `26000`), and Step 6 (total payable `43500`, tax deducted `43700`, total credits `48200`, refund/balance owing `48400`/`48500`). Inputs for v1 T4 boxes and RRSP are accepted in `engine/input/types.ts`, so those lines are marked `no` with a note that v1 input acceptance exists but no calculation module is merged in `engine/` yet.
+
+**Coverage labels used in tables below:**
+- **`yes`** — Fully calculated in `engine/` for all federal situations on that line.
+- **`partly`** — Calculated in `engine/` for Version 1 scope (e.g., non-Quebec single SK resident, employment income only) with other paths/inputs out of scope in `engine/input/scope.ts`.
+- **`no`** — Not calculated in `engine/` today (including lines whose inputs are accepted in `engine/input/types.ts` for v1 but whose Step 2/3/4/6 or Schedule 7 calculation module is not yet merged).
+
+---
+
+## 2. 2025 Federal T1 (`5000-R E (25)`) Line-by-Line Inventory
+
+Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `5000-G` (2025), `5000-S7 E (25)`, `5000-S8 E (25)`, `5000-S11 E (25)`, and `T2204 E (25)`.
+
+### Step 1 – Identification and other information (`5000-R` pages 1–2)
+
+| Line / Field | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| Page 1 — Identification | First name, Last name, Mailing address, PO Box, RR, City, Prov./Terr., Postal code, Email address, SIN/TTN/ITN, Language of correspondence | `5000-R` p. 1 | — | no | Intentionally excluded from `engine/input/types.ts` (no PII stored in engine). |
+| Page 1 — Date of birth | Date of birth (Year Month Day) | `5000-R` p. 1 | — | partly | `birthYear` and `birthMonth` accepted in `engine/input/types.ts` (used for Schedule 8 Part 2 months and age-65 scope check). Day not collected. Drives age-based credits (`30100`, `31400`, `31600`, `45200`, `45300`, `45350`). |
+| Page 1 — Date of death | If this return is for a deceased person, enter the date of death | `5000-R` p. 1 | — | no | Blocked as unsupported in `scope.ts` (`DEATH_IN_YEAR`). Special rules in `5000-G` (Guide T4011 / Form RC552). |
+| Page 1 — Marital status | Marital status on December 31, 2025 (1 Married, 2 Living common-law, 3 Widowed, 4 Divorced, 5 Separated, 6 Single); date of change if changed in 2025 | `5000-R` p. 1 | — | partly | Accepted in `engine/input/types.ts`; only `single` is supported in `scope.ts`. Affects `30300`, `30400`, `32600`, `45200`, `45300`, provincial credits, and post-filing benefits (CCB, CGEB/GST/HST credit, GIS). |
+| Page 1 — Residence information | Province or territory of residence on December 31, 2025; current province/territory if different; provinces/territories of business permanent establishments if self-employed; date of entry / date of departure | `5000-R` p. 1; Form T2203 (if multi-jurisdiction business); Form T1248 (factual resident) | — | partly | `residentOfSaskatchewanAllYear` boolean in `engine/input/types.ts`; only full-year SK supported. Determines which provincial Form 428/479 applies (or Quebec `5005-R` + Revenu Québec `TP-1`). Entry/departure dates affect prorated non-refundable credits (`5000-G`). |
+| Page 1 — Spouse's or common-law partner's information | Their first name; Their SIN/TTN/ITN; Tick box if self-employed; Net income from line `23600` of their return; Amount of UCCB from line `11700` of their return; Amount of UCCB repayment from line `21300` of their return | `5000-R` p. 1; Schedule 5; Schedule 2; Schedule 6; `5000-D1` | — | no | Out of scope (`NOT_SINGLE`). Spouse's `23600`, `11700`, `21300` feed `30300`, `30425`, `32600`, `45200`, `45300`, provincial credits, and post-filing benefits. |
+| `17200`, `17100` | Do not use this area | `5000-R` p. 1 (CRA internal) | — | no | Printed CRA-only administrative fields on page 1; taxpayer leaves blank. |
+| Page 2 — Elections Canada | A) Do you have Canadian citizenship? B) Authorization to share info with Elections Canada (National Register of Electors / Register of Future Electors) | `5000-R` p. 2 | — | no | Administrative election only; no tax calculation effect. |
+| Page 2 — Indian Act – Exempt income | Tick this box if you have income that is exempt under the Indian Act | `5000-R` p. 2; Form T90 | T4 boxes `69`, `71`, `88`, `94`, `95` (and T4A — Not confirmed) | no | Blocked in `scope.ts` (`INDIAN_ACT_EXEMPT_INCOME`). Form T90 feeds CWB (`45300`), Canada training credit limit, and provincial/territorial benefits. |
+| `26600` | Foreign property — Did you own or hold specified foreign property where the total cost amount at any time in 2025 was more than the reporting threshold? | `5000-R` p. 2; Form T1135 | — | no | Blocked in `scope.ts` (`FOREIGN_PROPERTY`). Reporting compliance question only; triggers Form T1135. |
+
+---
+
+### Step 2 – Total income (`5000-R` page 3)
+
+| Line (Row) | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `10100` (row `1`) | Employment income | `5000-R` p. 3 | T4 box `14` | no | Input (`t4Slips[].box14`) accepted in `engine/input/types.ts` and passed to `credits.ts`, but no Step 2 calculation module is merged in `engine/` yet. Feeds `31260`, `45200`, `45300`, provincial returns via `23600`/`26000`. |
+| `10105` | Tax-exempt income for emergency services volunteers | `5000-R` p. 3 | T4 box `87` | no | Informational sub-line (not added into row `21`). Blocked in `scope.ts` (`EMERGENCY_VOLUNTEER`). Interacts with `31220` / `31240`. |
+| `10120` | Commissions included on line 10100 | `5000-R` p. 3 | T4 box `42` | no | Informational sub-line (already in `10100`). Blocked in `scope.ts` (`COMMISSIONS`). |
+| `10130` | Wage-loss replacement contributions | `5000-R` p. 3 | — (employer/plan records; slip boxes Not confirmed) | no | Informational sub-line used to reduce taxable wage-loss replacement plan benefits included in `10100`. |
+| `10400` (row `2`) | Other employment income | `5000-R` p. 3 | T4A (specific boxes Not confirmed), foreign employment, tips, research grants | no | Blocked in `scope.ts` (`EMPLOYMENT_INCOME_NOT_ON_T4`). Feeds `31260` (Canada employment amount) and `45200`. |
+| `11300` (row `3`) | Old age security (OAS) pension | `5000-R` p. 3 | T4A(OAS) box `18` | no | Blocked in `scope.ts` (`OTHER_INCOME`). Feeds OAS recovery tax calculation on `5000-D1` line `23500`. |
+| `11400` (row `4`) | CPP or QPP benefits | `5000-R` p. 3 | T4A(P) box `20` | no | Blocked in `scope.ts` (`OTHER_INCOME`). Quebec residents also receive QPP benefits on T4A(P) / RL-2. |
+| `11410` | Disability benefits included on line 11400 | `5000-R` p. 3 | T4A(P) box `16` | no | Informational sub-line (already in `11400`). Receiving CPP/QPP disability affects Schedule 8 Part 2 months (`scope.ts`: `CPP_QPP_DISABILITY`). |
+| `11500` (row `5`) | Other pensions and superannuation | `5000-R` p. 3 | T4A boxes `016`, `024`, `133`, `194` (and `018` lump-sum SPP/RPP if 65+ or death of spouse); T4RIF boxes `16`, `22` (if 65+ or death of spouse); T3 box `31`; T5 box `19` (if 65+ or death of spouse) (`5000-G` Retirement income summary table) | no | Blocked in `scope.ts`. Feeds pension income splitting (`11600`/`21000`, Form T1032) and pension income amount (`31400`, `5000-D1`), and provincial pension income credit. |
+| `11600` (row `6`) | Elected split-pension amount | Form T1032 | — (transferred from spouse's `11500` / eligible `12900`) | no | Out of scope (`NOT_SINGLE`, `OTHER_INCOME`). Also feeds `31400` and provincial pension credit. |
+| `11700` (row `7`) | Universal child care benefit (UCCB) | `5000-R` p. 3 | RC62 (exact box Not confirmed; `5000-R` says "see the RC62 slip") | no | Blocked in `scope.ts`. Excluded from adjusted net income on `5000-D1` lines `23500`, `25000`, `45200`. |
+| `11701` | UCCB amount designated to a dependant | `5000-R` p. 3 | RC62 | no | Informational sub-line for single parents designating UCCB to an eligible dependant. |
+| `11900` (row `8`) | Employment insurance (EI) and other benefits | `5000-R` p. 3 | T4E box `14` | no | Blocked in `scope.ts`. Triggers EI clawback check on `5000-D1` line `23500` (using T4E repayment chart). |
+| `11905` | Employment insurance maternity and parental benefits, and provincial parental insurance plan (PPIP) benefits | `5000-R` p. 3 | T4E / Quebec PPIP slip (exact boxes Not confirmed) | no | Informational sub-line (Quebec residents report PPIP maternity/parental benefits here as well). |
+| `12000` (row `9`) | Taxable amount of dividends from taxable Canadian corporations — Amount of dividends (eligible and other than eligible) | `5000-D1` p. 1 | T3 boxes `32`, `50`; T4PS boxes `25`, `31`; T5 boxes `11`, `25`; T5013 boxes `130`, `133` (`5000-D1` p. 1) | no | Blocked in `scope.ts`. Drives federal dividend tax credit (`40425`) and provincial dividend tax credit on Form 428. |
+| `12010` | Taxable amount of dividends (other than eligible) | `5000-D1` p. 1 | T3 box `32`; T4PS box `25`; T5 box `11`; T5013 box `130` (`5000-D1` p. 1) | no | Sub-line of `12000` (not added separately). Separates non-eligible from eligible dividends for `40425` and provincial Form 428 dividend tax credit. |
+| `12100` (row `10`) | Interest and other investment income | `5000-D1` p. 1 | T3 box `25`; T5 boxes `13`, `14`, `15`, `30` (and `19` if under 65 / non-spousal-death); T5013 boxes `128`, `135`, `146`; CRA NOA refund interest; foreign investment income (`5000-D1` p. 1, `5000-G`) | no | Blocked in `scope.ts`. |
+| `12200` (row `11`) | Net partnership income (limited or non-active partners only) | `5000-R` p. 3 | T5013 (exact boxes Not confirmed) | no | Blocked in `scope.ts`. |
+| `12500` (row `12`) | Registered disability savings plan (RDSP) income | `5000-R` p. 3 | T4A box `131` | no | Blocked in `scope.ts`. Excluded from adjusted net income on `5000-D1` lines `23500`, `25000`, `45200`. |
+| `12599` | Rental income — Gross | Form T776 | — (rental records; T5013 if partnership, Not confirmed) | no | Gross informational line; not summed into `15000`. |
+| `12600` (row `13`) | Rental income — Net | Form T776 | — | no | Blocked in `scope.ts`. |
+| `12700` (row `14`) | Taxable capital gains | Schedule 3 (`5000-S3`) | T5008, T3, T5, T5013 (exact capital gains boxes Not confirmed) | no | Blocked in `scope.ts`. Interacts with `25300`, `25395`, `25400`, and minimum tax (Form T691). |
+| `12799` | Support payments received — Total | `5000-R` p. 3 | — (court order / written agreement) | no | Gross informational line; not summed into `15000`. |
+| `12800` (row `15`) | Support payments received — Taxable amount | `5000-R` p. 3 | — (court order / written agreement) | no | Blocked in `scope.ts`. |
+| `12900` (row `16`) | Registered retirement savings plan (RRSP) income | `5000-R` p. 3; Schedule 7 (if HBP/LLP shortfall) | T4RSP boxes `16`, `18`, `20`, `22`, `26`, `28`, `34` (`5000-G` Retirement income summary table) | no | Blocked in `scope.ts`. Box `16` annuity payments can qualify for `31400` and pension splitting if 65+ or on death of spouse (`5000-D1` p. 5). |
+| `12905` (row `17`) | Taxable first home savings account (FHSA) income | Schedule 15 (`5000-S15`) | T4FHSA (exact boxes Not confirmed) | no | Blocked in `scope.ts` (`FHSA_ACTIVITY`). |
+| `12906` (row `18`) | Taxable FHSA income – other | Schedule 15 (`5000-S15`) | T4FHSA (exact boxes Not confirmed) | no | Blocked in `scope.ts` (`FHSA_ACTIVITY`). |
+| `13000` (row `19`) | Other income (specify) | `5000-R` p. 3 | T4 boxes `66`, `67`; T4A boxes `018`, `024`, `106`, `133`, `194` (when not on `11500`); T4A-RCA boxes `14`, `16`, `18`, `20`; T4RIF boxes `16`, `18`, `22` (when not on `11500`); T3 boxes `22`, `26` (`5000-G` Retirement income summary table; other T4A boxes Not confirmed) | no | Blocked in `scope.ts`. Catch-all income line (retiring allowances, RESP EAPs, lump sums, death benefits, etc.). |
+| `13010` (row `20`) | Taxable scholarships, fellowships, bursaries and artists' project grants | `5000-R` p. 3 | T4A (exact box Not confirmed) | no | Blocked in `scope.ts`. Interacts with enrolment months on Schedule 11 (`32010`/`32020`). |
+| row `21` | Add lines 1 to 20 | `5000-R` p. 3 | — | no | Subtotal row; no Step 2 module merged yet. |
+| `13499` | Self-employment income — Business income — Gross | Form T2125 (Guide T4002) | T4A, T5018, T1204, T4 boxes `81`–`83` (exact mapping Not confirmed) | no | Gross informational line. Blocked in `scope.ts` (`SELF_EMPLOYMENT`). |
+| `13500` (row `22`) | Self-employment income — Business income — Net | Form T2125 (Guide T4002) | Same as `13499` | no | Blocked in `scope.ts`. Feeds Schedule 8 (CPP on self-employment), Schedule 13 (EI), `45200`, `45300`, and Form T2203 if multi-province. Quebec: also feeds Schedule 10 / line `22300` PPIP. |
+| `13699` | Self-employment income — Professional income — Gross | Form T2125 (Guide T4002) | — | no | Gross informational line. Blocked in `scope.ts`. |
+| `13700` (row `23`) | Self-employment income — Professional income — Net | Form T2125 (Guide T4002) | — | no | Blocked in `scope.ts`. Feeds Schedule 8, Schedule 13, `45200`, `45300`. |
+| `13899` | Self-employment income — Commission income — Gross | Form T2125 (Guide T4002) | T4A (exact box Not confirmed) | no | Gross informational line. Blocked in `scope.ts`. |
+| `13900` (row `24`) | Self-employment income — Commission income — Net | Form T2125 (Guide T4002) | Same as `13899` | no | Blocked in `scope.ts`. Feeds Schedule 8, Schedule 13, `45200`, `45300`. |
+| `14099` | Self-employment income — Farming income — Gross | Form T2042 / AgriStability/AgriInvest (Guide T4002) | T4A / T5013 (Not confirmed) | no | Gross informational line. Blocked in `scope.ts`. |
+| `14100` (row `25`) | Self-employment income — Farming income — Net | Form T2042 (Guide T4002) | Same as `14099` | no | Blocked in `scope.ts`. Feeds Schedule 8, Schedule 13, `45200`, `45300`, `47556`. |
+| `14299` | Self-employment income — Fishing income — Gross | Form T2121 (Guide T4002) | T4 boxes `78`–`80` (`scope.ts`) | no | Gross informational line. Blocked in `scope.ts`. |
+| `14300` (row `26`) | Self-employment income — Fishing income — Net | Form T2121 (Guide T4002) | T4 boxes `78`–`80` (`scope.ts`) | no | Blocked in `scope.ts`. Feeds Schedule 8, Schedule 13, `45200`, `45300`. |
+| row `27` | Add lines 22 to 26 (Net self-employment income) | `5000-R` p. 3 | — | no | Subtotal row. |
+| row `28` | Line 21 plus line 27 | `5000-R` p. 3 | — | no | Subtotal row. |
+| `14400` (row `29`) | Workers' compensation benefits | `5000-R` p. 3 | T5007 box `10` | no | Blocked in `scope.ts`. Included in `15000`/`23600` (affects income-tested credits & benefits) then deducted on `25000` so not taxed. |
+| `14500` (row `30`) | Social assistance payments | `5000-R` p. 3 | T5007 (exact box Not confirmed; `5000-R` does not print box number for `14500`) | no | Blocked in `scope.ts`. Included in `15000`/`23600`, deducted on `25000`. |
+| `14600` (row `31`) | Net federal supplements paid | `5000-R` p. 3 | T4A(OAS) box `21` | no | Blocked in `scope.ts`. GIS/Allowance; triggers `5000-D1` worksheet for `23500` and `25000`. |
+| `14700` (row `32`) | Add lines 29 to 31 (see line 25000 in Step 4) | `5000-R` p. 3 | — | no | Subtotal of non-taxable social benefits included in net income. |
+| `15000` (row `33`) | Total income (Line 28 plus line 32) | `5000-R` p. 3 | — | no | No Step 2 module merged in `engine/` yet. |
+
+---
+
+### Step 3 – Net income (`5000-R` page 4)
+
+| Line (Row) | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| row `34` | Enter the amount from line 33 of the previous page | `5000-R` p. 4 | — | no | Carries `15000` into Step 3. |
+| `20600` | Pension adjustment | `5000-R` p. 4 | T4 box `52`; T4A box `034` | no | Informational only (NOT subtracted in `23300`). T4 box `52` accepted in `engine/input/types.ts`, but no Step 3 module merged yet. Reduces next year's RRSP room. |
+| `20700` (row `35`) | Registered pension plan (RPP) deduction | `5000-R` p. 4 | T4 box `20` (and past service boxes `74`, `75`); T4A box `032` | no | T4 box `20` accepted in `engine/input/types.ts` (boxes `74`/`75` and non-T4 RPP blocked in `scope.ts`), but no Step 3 module merged yet. Reduces `23600` (provincial impact). |
+| `20800` (row `36`) | RRSP deduction | Schedule 7 (`5000-S7`) | RRSP / PRPP / SPP contribution receipts | no | Basic RRSP inputs accepted in `engine/input/types.ts` (HBP, LLP, transfers, employer PRPP blocked in `scope.ts`), but no Schedule 7 / Step 3 module merged in `engine/` yet. Reduces `23600` (provincial impact). |
+| `20805` (row `37`) | FHSA deduction | Schedule 15 (`5000-S15`) | T4FHSA (exact boxes Not confirmed) | no | Blocked in `scope.ts` (`FHSA_ACTIVITY`). Schedule 15 is also required even with zero deduction if an FHSA was opened/active (`scope.ts`). Reduces `23600` (provincial impact). |
+| `20810` | Pooled registered pension plan (PRPP) employer contributions | `5000-R` p. 4; Schedule 7 line `12` | PRPP contribution receipts | no | Informational on T1 (NOT summed into `23300`); reduces RRSP deduction limit on Schedule 7. Blocked in `scope.ts` (`EMPLOYER_PRPP`). |
+| `21000` (row `38`) | Deduction for elected split-pension amount | Form T1032 | — | no | Out of scope (`NOT_SINGLE`). Reduces `23600` (provincial impact and OAS clawback/age amount). |
+| `21200` (row `39`) | Annual union, professional, or like dues | `5000-R` p. 4 | T4 box `44`; union/professional dues receipts | no | T4 box `44` accepted in `engine/input/types.ts` (outside-T4 dues blocked in `scope.ts`), but no Step 3 module merged yet. Reduces `23600` (provincial impact). |
+| `21300` (row `40`) | Universal child care benefit (UCCB) repayment | `5000-R` p. 4 | RC62 box `12` | no | Blocked in `scope.ts`. Added back in adjusted net income on `5000-D1` lines `23500`, `25000`, `45200`. |
+| `21400` (row `41`) | Child care expenses | Form T778 | — (child care receipts) | no | Out of scope (`DEPENDANTS`, `OTHER_DEDUCTIONS`). Reduces `23600` (provincial impact and CCB/CGEB). |
+| `21500` (row `42`) | Disability supports deduction | Form T929 | — (receipts) | no | Blocked in `scope.ts`. Also feeds Refundable medical expense supplement (`45200`). |
+| `21699` | Business investment loss — Gross | Guide T4037 | — | no | Gross informational line. |
+| `21700` (row `43`) | Business investment loss — Allowable deduction | Guide T4037 | — | no | Blocked in `scope.ts`. |
+| `21900` (row `44`) | Moving expenses | Form T1-M | — (receipts) | no | Blocked in `scope.ts`. |
+| `21999` | Support payments made — Total | `5000-R` p. 4 | — (court order / written agreement) | no | Gross informational line. |
+| `22000` (row `45`) | Support payments made — Allowable deduction | `5000-R` p. 4 | — (court order / written agreement) | no | Blocked in `scope.ts`. |
+| `22100` (row `46`) | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | T5013 (exact boxes Not confirmed); investment statements | no | Blocked in `scope.ts`. |
+| `22200` (row `47`) | Deduction for CPP or QPP contributions on self-employment income and other earnings | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | — (computed from self-employment income / CPT20) | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`, `CPT20_ELECTION`, `QUEBEC_QPP`). |
+| `22215` (row `48`) | Deduction for CPP or QPP enhanced contributions on employment income | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | T4 boxes `16`, `16A` (and `17`, `17A` for QPP) | partly | Calculated in `engine/federal/cpp.ts` for non-QC CPP employment income only; QPP/RC381, CPT20/CPT30, disability, deceased, under-18/Dec-18 with CPP are out of scope; not yet wired into a Step 3 module. Reduces `23600` (provincial impact). |
+| *`22300` (Quebec only — not on `5000-R`)* | *Deduction for PPIP premiums on self-employment income (for residents of Quebec only)* | *`5005-R`; Schedule 10 (`5005-S10`)* | *—* | *no* | *Documented in `5000-G` for Quebec federal return (`5005-R`) only; does not appear on `5000-R`.* |
+| `22400` (row `49`) | Exploration and development expenses | Form T1229 | T5013 / T101 / T5003 (exact boxes Not confirmed) | no | Blocked in `scope.ts`. |
+| `22900` (row `50`) | Other employment expenses | Form T777 / T777S / TL2 (Guide T4044); Form T2200 | T4 box `77` (workers' comp repaid); employer Form T2200 | no | Blocked in `scope.ts` (`OTHER_DEDUCTIONS`, `WORKERS_COMPENSATION_REPAID`). |
+| `23100` (row `51`) | Clergy residence deduction | Form T1223 | — | no | Blocked in `scope.ts`. |
+| `23200` (row `52`) | Other deductions (specify) | `5000-R` p. 4 | T4RIF box `22` (if negative), T4RSP box `28` (if negative) (`5000-G`); T4E repayment; RDSP repayment; legal fees | no | Blocked in `scope.ts`. RDSP repayment included here is added back on `5000-D1` lines `23500`, `25000`, `45200`. |
+| `23300` (row `53`) | Add lines 35 to 52 | `5000-R` p. 4 | — | no | Total Step 3 deductions; no Step 3 module merged yet. |
+| `23400` (row `54`) | Net income before adjustments (Line 34 minus line 53; if negative, show in brackets) | `5000-R` p. 4 | — | no | Signed line; feeds `5000-D1` lines `23500` and `25000`. |
+| `23500` (row `55`) | Social benefits repayment | `5000-D1` p. 2 | T4A(OAS) box `20`; T4E repayment chart | no | OAS/GIS/EI clawback; also carried to line `42200` in Step 6. |
+| `23600` (row `56`) | Net income (Line 54 minus line 55; if negative, enter "0"; see Form T1A if negative) | `5000-R` p. 4 | — | no | **Key cross-return driver:** feeds federal `30000`, `30100`, `33099` threshold, `45200`, Schedule 6 (CWB), provincial Form 428/479 income-tested credits, and post-filing benefits (CCB, CGEB/GST/HST credit, GIS, CDCP, CDB). Passed into `credits.ts` as an input, but no Step 3 module calculates `23600` yet. |
+
+---
+
+### Step 4 – Taxable income (`5000-R` page 5)
+
+| Line (Row) | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| row `57` | Enter the amount from line 56 of the previous page | `5000-R` p. 5 | — | no | Carries `23600` into Step 4. |
+| `24400` (row `58`) | Canadian Armed Forces personnel and police deduction | `5000-R` p. 5 | T4 box `43` | no | Blocked in `scope.ts` (`FORCES_POLICE_DEDUCTION`). |
+| `24900` (row `59`) | Security options deductions | Form T1212 (if applicable) | T4 boxes `39`, `41`, `91`, `92` | no | Blocked in `scope.ts` (`SECURITY_OPTIONS`). |
+| `25000` (row `60`) | Other payments deduction | `5000-D1` p. 3 (if `14600 > 0`) | Derived from `14700` (T5007, T4A(OAS) box `21`) | no | Removes non-taxable `14400`/`14500`/`14600` from taxable income. |
+| `25100` (row `61`) | Limited partnership losses of other years | `5000-R` p. 5 | — (prior NOA / tracking) | no | Blocked in `scope.ts`. |
+| `25200` (row `62`) | Non-capital losses of other years | `5000-R` p. 5 | — (prior NOA / Form T1A) | no | Blocked in `scope.ts`. |
+| `25300` (row `63`) | Net capital losses of other years | `5000-R` p. 5 | — (prior NOA / Schedule 3) | no | Blocked in `scope.ts`. |
+| `25395` (row `64`) | Capital gains deduction for qualifying business transfers or qualifying cooperative conversions | Form T2048 | — | no | Blocked in `scope.ts`. |
+| `25400` (row `65`) | Capital gains deduction | Form T657 | — (Schedule 3 / T3 / T5013) | no | Blocked in `scope.ts`. |
+| `25500` (row `66`) | Northern residents deductions | Form T2222 | T4 boxes `32`, `33` (checklist indicators) | no | Blocked in `scope.ts`. `engine/input/scope.ts` flags T4 boxes `32`/`33` as non-blocking checklist notes. |
+| `25600` (row `67`) | Additional deductions (specify) | `5000-R` p. 5 | T4A / foreign pension treaty-exempt / vow of perpetual poverty / adult basic education (details Not confirmed) | no | Blocked in `scope.ts`. Foreign pension deducted here is subtracted on `5000-D1` line `31400`. |
+| `25700` (row `68`) | Add lines 58 to 67 | `5000-R` p. 5 | — | no | Total Step 4 deductions. |
+| `26000` (row `69`) | Taxable income (Line 57 minus line 68; if negative, enter "0") | `5000-R` p. 5 | — | no | **Key provincial driver:** feeds federal Step 5 Part A (`70`) AND every non-Quebec provincial/territorial Form 428 Part A tax bracket table (and Schedule 11 tuition cap). Passed into `tax.ts` and `saskatchewan/tax.ts`, but no Step 4 module calculates `26000` yet. |
+
+---
+
+### Step 5, Part A – Federal tax on taxable income (`5000-R` page 5)
+
+| Line (Row) | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| row `70` | Amount from line 26000 | `5000-R` p. 5 | — | yes | Calculated in `engine/federal/tax.ts`. |
+| row `71` | Bracket base threshold subtracted from line 70 | `5000-R` p. 5 | — | yes | Calculated in `engine/federal/tax.ts` using federal rate file. |
+| row `72` | Line 70 minus line 71 (cannot be negative) | `5000-R` p. 5 | — | yes | Calculated in `engine/federal/tax.ts`. |
+| row `73` | Applicable federal tax rate | `5000-R` p. 5 | — | yes | Rate looked up from `data/` in `engine/federal/tax.ts`. |
+| row `74` | Line 72 multiplied by the percentage from line 73 | `5000-R` p. 5 | — | yes | Calculated in `engine/federal/tax.ts`. |
+| row `75` | Cumulative tax constant added to line 74 | `5000-R` p. 5 | — | yes | Printed bracket constant from `data/` in `engine/federal/tax.ts`. |
+| row `76` | Federal tax on taxable income (Line 74 plus line 75) | `5000-R` p. 5 | — | yes | Calculated in `engine/federal/tax.ts`; carried to row `119` (and used on Schedule 11 line `11`). |
+
+---
+
+### Step 5, Part B – Federal non-refundable tax credits (`5000-R` pages 5–6)
+
+| Line (Row) | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| `30000` (row `77`) | Basic personal amount | `5000-D1` p. 3 | — | yes | Full calculation (including phase-out worksheet) in `engine/federal/credits.ts`. Note: newcomers/emigrants proration (`5000-G`) is out of scope via `NOT_SASKATCHEWAN_ALL_YEAR`. |
+| `30100` (row `78`) | Age amount (if you were born in 1960 or earlier) | `5000-D1` p. 4 | — | no | Blocked in `scope.ts` (`AGE_65_OR_OLDER`). Parallel provincial age amount on Form 428 (`58080`). Unused portion transferable on Schedule 2. |
+| `30300` (row `79`) | Spouse or common-law partner amount | Schedule 5 (`5000-S5`) | — (uses spouse's `23600`) | no | Out of scope (`NOT_SINGLE`). Parallel provincial credit on Form 428. |
+| `30400` (row `80`) | Amount for an eligible dependant | Schedule 5 (`5000-S5`) | — | no | Out of scope (`DEPENDANTS`). Parallel provincial credit on Form 428. |
+| `30425` (row `81`) | Canada caregiver amount for spouse or common-law partner, or eligible dependant age 18 or older | Schedule 5 (`5000-S5`) | — | no | Out of scope (`NOT_SINGLE`, `DEPENDANTS`). |
+| `30450` (row `82`) | Canada caregiver amount for other infirm dependants age 18 or older | Schedule 5 (`5000-S5`) | — | no | Out of scope (`DEPENDANTS`). |
+| `30499` | Number of children you are claiming this amount for | Schedule 5 (`5000-S5`) | — | no | Count field feeding `30500`. |
+| `30500` (row `83`) | Canada caregiver amount for infirm children under 18 years of age | Schedule 5 (`5000-S5`) | — | no | Out of scope (`DEPENDANTS`). |
+| row `84` | Add lines 77 to 83 | `5000-R` p. 5 | — | partly | Calculated in `engine/federal/credits.ts` (carries `30000` only; rows `78`–`83` out of scope). |
+| row `85` | Enter the amount from line 84 of the previous page | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts`. |
+| `30800` (row `86`) | Base CPP or QPP contributions through employment income | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | T4 box `16` (QPP: box `17`) | partly | Calculated in `engine/federal/cpp.ts` + `credits.ts` for non-QC employment CPP only. Directly feeds provincial Form 428 (`58240`). |
+| `31000` (row `87`) | Base CPP or QPP contributions on self-employment income and other earnings | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | — | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`, `CPT20_ELECTION`, `QUEBEC_QPP`). Feeds provincial Form 428 (`58280`). |
+| `31200` (row `88`) | Employment insurance premiums through employment | Form T2204 (or QC Schedule 10 `5005-S10`) | T4 boxes `18`, `55` | partly | Calculated in `engine/federal/ei.ts` + `credits.ts` for non-QC T4 box `18` only (QC rates and box `55` out of scope). Feeds provincial Form 428 (`58300`). |
+| *`31205` (Quebec only — not on `5000-R`)* | *Provincial parental insurance plan (PPIP) premiums paid (for residents of Quebec only)* | *`5005-R`; Schedule 10 (`5005-S10`)* | *T4 box `55`* | *no* | *Documented in `5000-G` for Quebec federal return (`5005-R`) only; does not appear on `5000-R`.* |
+| *`31210` (Quebec only — not on `5000-R`)* | *PPIP premiums payable on employment income (for residents of Quebec only)* | *`5005-R`; Schedule 10 (`5005-S10`)* | *T4 box `56` (Not confirmed)* | *no* | *Documented in `5000-G` for Quebec federal return (`5005-R`) only; does not appear on `5000-R`.* |
+| `31217` (row `89`) | Employment insurance premiums on self-employment and other eligible earnings | Schedule 13 (`5000-S13`) | — | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`). Feeds provincial Form 428. |
+| `31220` (row `90`) | Volunteer firefighters' amount (VFA) | `5000-R` p. 6 | T4 box `87` (interacts with `10105`) | no | Blocked in `scope.ts` (`EMERGENCY_VOLUNTEER`, `OTHER_FEDERAL_CREDITS`). |
+| `31240` (row `91`) | Search and rescue volunteers' amount (SRVA) | `5000-R` p. 6 | T4 box `87` (interacts with `10105`) | no | Blocked in `scope.ts` (`EMERGENCY_VOLUNTEER`, `OTHER_FEDERAL_CREDITS`). |
+| `31260` (row `92`) | Canada employment amount | `5000-R` p. 6 | Derived from `10100` + `10400` | partly | Calculated in `engine/federal/credits.ts` using `10100` only (`10400` out of scope). |
+| `31270` (row `93`) | Home buyers' amount | `5000-R` p. 6 | — (home purchase records) | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). Some provinces have parallel credits (e.g. SK428). |
+| `31285` (row `94`) | Home accessibility expenses | `5000-D1` p. 4 | — (receipts / invoices) | no | Blocked in `scope.ts`. |
+| `31300` (row `95`) | Adoption expenses | `5000-R` p. 6 | — (receipts) | no | Blocked in `scope.ts`. |
+| row `96` | Add lines 86 to 95 | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts` (`30800 + 31200 + 31260` only). |
+| `31400` (row `97`) | Pension income amount | `5000-D1` p. 5; Form T1032 (if splitting) | Derived from `11500`, `11600`, T4RSP box `16` (`12900`) | no | Blocked in `scope.ts`. Parallel provincial pension credit on Form 428. Unused portion transferable on Schedule 2. |
+| row `98` | Add lines 85, 96, and 97 | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts`. Referenced by `5000-D1` line `31800` (Quebec equivalent is `5005-R` line 102). |
+| `31600` (row `99`) | Disability amount for self | `5000-D1` p. 5 (if under 18); Form T2201 (CRA approval) | — (approved T2201) | no | Blocked in `scope.ts`. Parallel provincial disability amount on Form 428. Also required for Canada Disability Benefit and Child Disability Benefit. |
+| `31800` (row `100`) | Disability amount transferred from a dependant | `5000-D1` p. 6; Form T2201 | — | no | Blocked in `scope.ts` (`DEPENDANTS`). Parallel provincial credit on Form 428. |
+| row `101` | Add lines 98 to 100 | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts`. Used on Schedule 11 line `12` to compute federal tuition claim. |
+| `31900` (row `102`) | Interest paid on your student loans | `5000-R` p. 6 | — (government student loan interest statement) | no | Blocked in `scope.ts`. Parallel provincial credit on Form 428. |
+| `32300` (row `103`) | Your federal tuition amount | Schedule 11 (`5000-S11` / QC `5005-S11`) | T2202, TL11A, TL11C, prior NOA unused federal tuition | no | Blocked in `scope.ts` (`TUITION`). Interacts with Canada training credit (`45350`). Provincial tuition uses separate Schedule `(S11)`. |
+| `32400` (row `104`) | Tuition amount transferred from a child or grandchild | `5000-R` p. 6 (student's Schedule 11 line `32700`) | Student's signed T2202 / TL11A / TL11C | no | Blocked in `scope.ts`. |
+| `32600` (row `105`) | Amounts transferred from your spouse or common-law partner | Schedule 2 (`5000-S2` / QC `5005-S2`) | — (spouse's unused `30100`, `30500`, `31400`, `31600`, `32300`) | no | Out of scope (`NOT_SINGLE`). Parallel provincial Schedule `(S2)`. |
+| row `106` | Add lines 101 to 105 | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts`. |
+| `33099` (row `107`) | Medical expenses for self, spouse or common-law partner and your dependent children under 18 years of age | `5000-R` p. 6 (Guide RC4065) | T4 box `85` (private health services plan premiums); medical receipts | no | Blocked in `scope.ts` (`MEDICAL_PREMIUMS`, `OTHER_FEDERAL_CREDITS`). Feeds `33200`, `45200`, and provincial Form 428 medical expenses. |
+| row `108` | Amount from line 23600 × income percentage | `5000-R` p. 6 | — | no | Medical expense income threshold calculation. |
+| row `109` | Lesser of fixed dollar cap or line 108 | `5000-R` p. 6 | — | no | Referenced by `5000-D1` line `33199` (Quebec equivalent is `5005-R` line 113). |
+| row `110` | Line 107 minus line 109 (if negative, enter "0") | `5000-R` p. 6 | — | no | Allowable medical expenses for self/spouse/children under 18. |
+| `33199` (row `111`) | Allowable amount of medical expenses for other dependants | `5000-D1` p. 7 (Guide RC4065) | — (medical receipts) | no | Blocked in `scope.ts` (`DEPENDANTS`). |
+| `33200` (row `112`) | Line 110 plus line 111 | `5000-R` p. 6 | — | no | Total allowable medical expenses; also feeds `45200`. |
+| `33500` (row `113`) | Line 106 plus line 112 | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts` for v1 credits only. |
+| row `114` | Federal non-refundable tax credit rate | `5000-R` p. 6 | — | yes | Rate looked up from `data/` in `engine/federal/credits.ts`. |
+| `33800` (row `115`) | Line 113 multiplied by the percentage from line 114 | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts` for v1 credits only. Feeds `34990` worksheet. |
+| `34900` (row `116`) | Donations and gifts | Schedule 9 (`5000-S9`) | T4 box `46`, T3, T5013 (exact T3/T5013 boxes Not confirmed), official donation receipts | no | Blocked in `scope.ts` (`DONATIONS`). Schedule 9 line `22` also feeds `34990` (`5000-D1` p. 7). Parallel provincial donation credit on Form 428. |
+| `34990` (row `117`) | Top-up tax credit (**NEW 2025**) | `5000-D1` p. 7 | Derived from `33800` + Schedule 9 line `22` | partly | Calculated in `engine/federal/credits.ts` using `33800` only (Schedule 9 line `22` out of scope). |
+| `35000` (row `118`) | Total federal non-refundable tax credits (Add lines 115 to 117) | `5000-R` p. 6 | — | partly | Calculated in `engine/federal/credits.ts` for v1 credits only. Carried to Part C row `122`. |
+
+---
+
+### Step 5, Part C – Net federal tax (`5000-R` page 7)
+
+| Line (Row) | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| row `119` | Enter the amount from line 76 | `5000-R` p. 7 | — | yes | Calculated in `engine/federal/tax.ts`. |
+| `40424` (row `120`) | Federal tax on split income (TOSI) | Form T1206 | — | no | Out of scope in `engine/federal/tax.ts`. Also affects provincial Form 428 TOSI. |
+| `40400` (row `121`) | Line 119 plus line 120 | `5000-R` p. 7 | — | partly | Calculated in `engine/federal/tax.ts` (`40424` omitted). |
+| row `122` | Amount from line 35000 | `5000-R` p. 7 | — | partly | Carried in `engine/federal/tax.ts`. |
+| `40425` (row `123`) | Federal dividend tax credit | `5000-D1` p. 8 | T3 boxes `39`, `51`; T4PS boxes `26`, `32`; T5 boxes `12`, `26`; T5013 boxes `131`, `134` (`5000-D1` p. 8) | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). |
+| `40427` (row `124`) | Minimum tax carryover | Form T691 | — (prior years' alternative minimum tax) | no | Blocked in `scope.ts`. Parallel provincial carryover on Form 428. |
+| row `125` | Add lines 122 to 124 | `5000-R` p. 7 | — | partly | Calculated in `engine/federal/tax.ts` (`40425`, `40427` omitted). |
+| `42900` (row `126`) | Basic federal tax (Line 121 minus line 125; if negative, enter "0") | `5000-R` p. 7 | — | partly | Calculated in `engine/federal/tax.ts`. **Quebec difference:** `42900` is the base for the Refundable Quebec abatement (`44000`). Also feeds federal foreign tax credit (`40500`) and surtax (row `127`). |
+| row `127` | Federal surtax on income earned outside Canada | Form T2203 | — | no | No 5-digit field code printed on `5000-R`. Applies to non-residents/deemed residents or business income outside any province. |
+| row `128` | Line 126 plus line 127 | `5000-R` p. 7 | — | partly | Carried in `engine/federal/tax.ts` (row `127` omitted). |
+| `40500` (row `129`) | Federal foreign tax credit | Form T2209 | T3, T5, T5013 foreign tax paid boxes (exact boxes Not confirmed); foreign statements | no | Blocked in `scope.ts`. Excess non-business foreign tax credit may carry to provincial Form 428 (Form T2036). |
+| row `130` | Line 128 minus line 129 | `5000-R` p. 7 | — | partly | Carried in `engine/federal/tax.ts` (`40500` omitted). |
+| row `131` | Recapture of investment tax credit | Form T2038(IND) | — | no | No 5-digit field code printed on `5000-R` (`5000-G` confirms SR&ED recapture). |
+| row `132` | Line 130 plus line 131 | `5000-R` p. 7 | — | partly | Carried in `engine/federal/tax.ts` (row `131` omitted). |
+| row `133` | Federal logging tax credit | `5000-G` formula | — (provincial logging tax paid) | no | No 5-digit field code printed on `5000-R`. |
+| `40600` (row `134`) | Federal tax (Line 132 minus line 133; if negative, enter "0") | `5000-R` p. 7 | — | partly | Calculated in `engine/federal/tax.ts` (omitted Part C rows assumed zero). |
+| `40900` | Total federal political contributions (attach receipts) | `5000-D1` p. 8 | — (official federal political contribution receipts) | no | Input line feeding `41000`. |
+| `41000` (row `135`) | Federal political contribution tax credit | `5000-D1` p. 8 | Derived from `40900` | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). Separate provincial political contribution credit on Form 428. |
+| `41200` (row `136`) | Investment tax credit | Form T2038(IND) | T5013 / T3 (exact boxes Not confirmed) | no | Blocked in `scope.ts`. |
+| `41300` | Labour-sponsored funds tax credit — Net cost of shares of a provincially registered fund | `5000-R` p. 7 | T5006 (Not confirmed — slip page not opened) | no | Input line feeding `41400`. |
+| `41400` (row `137`) | Labour-sponsored funds tax credit — Allowable credit | `5000-R` p. 7 | Same as `41300` | no | Blocked in `scope.ts`. Parallel provincial credit on Form 428. |
+| `41600` (row `138`) | Add lines 135 to 137 | `5000-R` p. 7 | — | no | Subtotal of Part C non-refundable tax credits. |
+| `41700` (row `139`) | Line 134 minus line 138 (if negative, enter "0") (also Minimum Tax adjustments per `5000-G` / Form T691) | `5000-R` p. 7; Form T691 (if AMT applies) | — | partly | Calculated in `engine/federal/tax.ts` (`41600` and Form T691 AMT omitted). |
+| `41500` (row `140`) | Advanced Canada workers benefit (ACWB) | Schedule 6 (`5000-S6` / QC `5005-S6`) | RC210 (exact box Not confirmed) | no | Blocked in `scope.ts` (`ADVANCED_CWB_PAYMENTS`). Reconciles advance CWB payments against final CWB (`45300`). |
+| `41800` (row `141`) | Special taxes | `5000-R` p. 7; Form T1172 (RESP AIP, Not confirmed) | — | no | Out of scope in `engine/federal/tax.ts`. |
+| `42000` (row `142`) | Net federal tax (Add lines 139 to 141) | `5000-R` p. 7 | — | partly | Calculated in `engine/federal/tax.ts` (`41500`, `41800` omitted). Carried to Step 6 row `143`. |
+
+---
+
+### Step 6 – Refund or balance owing (`5000-R` pages 7–8)
+
+| Line (Row) | Printed name | Form or schedule | Slips and boxes | Covered today | Notes |
+| --- | --- | --- | --- | --- | --- |
+| row `143` | Amount from line 42000 | `5000-R` p. 7 | — | no | No Step 6 assembler module merged in `engine/` yet. |
+| `42100` (row `144`) | CPP contributions payable on self-employment income and other earnings | Schedule 8 (`5000-S8`) or Form RC381 | — | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`, `CPT20_ELECTION`). **Quebec difference:** QPP self-employment contributions are paid on the Revenu Québec return, not federal `42100` (Not confirmed — `5005-R` PDF not opened). |
+| `42120` (row `145`) | Employment insurance premiums payable on self-employment and other eligible earnings | Schedule 13 (`5000-S13`) | — | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`). |
+| `42200` (row `146`) | Social benefits repayment (amount from line 23500) | `5000-D1` p. 2 | Derived from `23500` | no | Adds EI/OAS/GIS clawback to total payable. |
+| `42800` (row `147`) | Provincial or territorial tax (complete and attach your provincial or territorial Form 428, even if the result is "0") | Provincial/territorial Form `428` (e.g. `5008-C` SK428) or Form T2203 | — | partly | `engine/saskatchewan/tax.ts` calculates SK428 for v1 single SK residents only; not yet wired into a Step 6 module. **Quebec difference:** Quebec residents do not complete Form 428 (`42800` does not apply; they file Revenu Québec `TP-1`). |
+| *`43200` (Yukon only — not on `5000-R`)* | *Yukon First Nations tax (for residents of Yukon only)* | *Yukon Form YT432 (`5000-G`)* | *—* | *no* | *Documented in `5000-G` for Yukon residents only; does not appear on `5000-R`.* |
+| `43500` (row `148`) | Total payable (Add lines 143 to 147) | `5000-R` p. 7 | — | no | No Step 6 module merged yet. |
+| row `149` | Enter the amount from line 148 of the previous page | `5000-R` p. 8 | — | no | Carries `43500` to page 8. |
+| `43700` (row `150`) | Total income tax deducted (amounts from all Canadian slips) | `5000-R` p. 8 | T4 box `22`; plus tax deducted boxes on T4A, T4A(OAS), T4A(P), T4E, T4FHSA, T4RIF, T4RSP, T3, T5, T5013 (non-T4 box numbers Not confirmed) | no | T4 box `22` accepted in `engine/input/types.ts`, but no Step 6 module merged yet. |
+| *`43800` (Quebec only — not on `5000-R`)* | *Tax transfer for residents of Quebec (for residents of Quebec only)* | *`5005-R` (`5000-G`)* | *T4 box `22` from outside-Quebec employment* | *no* | *Documented in `5000-G` for Quebec federal return (`5005-R`) only; transfers part of federal tax withheld outside Quebec to Revenu Québec.* |
+| `44000` (row `151`) | Refundable Quebec abatement | `5000-R` p. 8 / `5005-R`; Form T2203 (if business income outside Quebec) | — (derived from `42900`) | no | **Quebec difference:** applies to Quebec residents (and non-Quebec residents with business income allocated to Quebec via T2203). Out of scope (`NOT_SASKATCHEWAN_ALL_YEAR`). |
+| `44800` (row `152`) | CPP or QPP overpayment | Schedule 8 (`5000-S8`) or Form RC381 | T4 boxes `16`, `16A` (QPP: `17`, `17A`) | partly | Calculated in `engine/federal/cpp.ts` for non-QC employment CPP only; not yet wired into a Step 6 module. **Quebec difference:** QPP overpayment is claimed on the Revenu Québec return unless Form RC381 applies (Not confirmed). |
+| `45000` (row `153`) | Employment insurance (EI) overpayment | Form T2204 (or QC Schedule 10 `5005-S10`) | T4 boxes `18`, `24`, `55` | partly | Calculated in `engine/federal/ei.ts` for non-QC employment EI only; not yet wired into a Step 6 module. |
+| `45200` (row `154`) | Refundable medical expense supplement | `5000-D1` p. 9 | Derived from `21500`, `33200`, `23600`, employment/self-employment income | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). |
+| `45300` (row `155`) | Canada workers benefit (CWB) | Schedule 6 (`5000-S6` / QC `5005-S6`) | Form T90 (if Indian Act exempt income); working income & adjusted family net income | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). **Quebec difference:** Quebec has its own federal Schedule 6 (`5005-S6`) with Quebec-reconfigured CWB parameters. |
+| `45350` (row `156`) | Canada training credit (CTC) | Schedule 11 (`5000-S11` / QC `5005-S11`) | T2202 (`32000`) + Canada training credit limit from prior NOA | no | Blocked in `scope.ts` (`TUITION`). Reduces Canadian tuition fees available for `32300` on Schedule 11. |
+| `45355` (row `157`) | Multigenerational home renovation tax credit (MHRTC) | Schedule 12 (`5000-S12`) | — (renovation receipts) | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). |
+| `45400` (row `158`) | Refund of investment tax credit | Form T2038(IND) | — | no | Blocked in `scope.ts`. |
+| `45600` (row `159`) | Part XII.2 tax credit | `5000-R` p. 8 | T3 box `38`; T5013 box `209` | no | Blocked in `scope.ts`. |
+| `45700` (row `160`) | Employee and partner GST/HST rebate | Form GST370 | — (employment/partnership expenses) | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). |
+| `46800` | Eligible educator school supply tax credit — Supplies expenses | `5000-R` p. 8 | — (receipts & employer certification) | no | Input line feeding `46900`. |
+| `46900` (row `161`) | Eligible educator school supply tax credit | `5000-R` p. 8 | Derived from `46800` | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). |
+| `47555` (row `162`) | Canadian journalism labour tax credit | `5000-R` p. 8 | T5013 box `236` | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). |
+| `47556` (row `163`) | Return of fuel charge proceeds to farmers tax credit | Form T2043 | — (farming expenses; T5013 if partnership, Not confirmed) | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`). |
+| `47600` (row `164`) | Tax paid by instalments | `5000-R` p. 8 | — (CRA instalment account / INNS3) | no | Blocked in `scope.ts` (`TAX_INSTALMENTS`). |
+| `47900` (row `165`) | Provincial or territorial credits (complete Form 479, if it applies) | Provincial/territorial Form `479` (e.g. `SK479`) | — | no | Blocked in `scope.ts` (`SASKATCHEWAN_CREDITS`). **Quebec difference:** does not apply to Quebec residents (claimed on Revenu Québec `TP-1`). |
+| `48200` (row `166`) | Total credits (Add lines 150 to 165) | `5000-R` p. 8 | — | no | No Step 6 module merged yet. |
+| row `167` | Refund or balance owing (Line 149 minus line 166) | `5000-R` p. 8 | — | no | Signed difference splitting into `48400` (if negative) or `48500` (if positive). |
+| `48400` | Refund | `5000-R` p. 8 | — | no | Entered if row `167` is negative. |
+| `48500` | Balance owing | `5000-R` p. 8 | — | no | Entered if row `167` is positive. |
+| `49000`, `48900` | Tax preparer section — Was a fee charged? (`49000`: 1 Yes / 2 No); EFILE number (`48900`) | `5000-R` p. 8 | — | no | Administrative preparer metadata; BrightTax is not an EFILE/NETFILE tool. |
+| `48600`, `48700`, `48800` | Do not use this area | `5000-R` p. 8 (CRA internal) | — | no | Printed CRA-only administrative fields at bottom of page 8; taxpayer leaves blank. |
+
+---
+
+## 3. Federal Information Slips Inventory
+
+Sources: CRA *Tax slips – Personal income tax* (`tax-slips.html`, 20 listed entries, checked `2026-12-22`), plus additional federal slips explicitly named in `5000-R`, `5000-D1`, `5000-G`, `5000-S11`, and `t4-statement-remuneration-paid.txt`. Provincial slips (such as Quebec `RL-1` / `Relevé 1` mentioned in `5000-G`) are excluded from this federal table.
+
+### 3.1 The 20 federal slips listed on CRA's *Tax slips* page (`tax-slips.html`)
+
+| # | Slip | Official CRA name | T1 lines & forms/schedules fed (verified from opened sources) | Covered today | Unconfirmed / notes |
+| ---: | --- | --- | --- | --- | --- |
+| 1 | **T4** | Statement of Remuneration Paid | `10100` (box `14`), `10105` (box `87`), `10120` (box `42`), `13000` (boxes `66`, `67`), `13499`–`14300` (boxes `78`–`83`), `20600` (box `52`), `20700` (boxes `20`, `74`, `75`), `21200` (box `44`), `22215` (Schedule 8 / RC381: boxes `16`, `16A`, `17`, `17A`, `26`), `22900` (box `77`), `24400` (box `43`), `24900` (boxes `39`, `41`, `91`, `92`), `30800` (boxes `16`, `17`, `26`), `31200` (boxes `18`, `24`, `55`), `31205` (QC box `55`), `33099` (box `85`), `34900` (box `46`), `43700` (box `22`), `44800` (boxes `16`, `16A`), `45000` (boxes `18`, `24`, `55`), Form T90 (boxes `69`, `71`, `88`, `94`, `95`). Info/checklist boxes: `10`, `28`, `30`–`34`, `36`, `38`, `40`, `45`, `56`, `86`, `90`. | partly | Fully audited in `docs/line-map-2025-sk.md` and `engine/input/scope.ts`. |
+| 2 | **T4A** | Statement of Pension, Retirement, Annuity, and Other Income | `11500` (boxes `016`, `024`, `133`, `194`, conditional `018`), `12500` (box `131`), `13000` (boxes `018`, `024`, `106`, `133`, `194`), `13010` (scholarships/bursaries), `13499`–`14300` (self-employed commissions/fees), `20600` (box `034`), `20700` (box `032`), `43700` (tax deducted). | no | **Not confirmed:** full list of T4A footnote/other-information codes (e.g., box `022`, `028`, `048`, `105`, `015` CDCP, etc.) — `t4a-slip.html` not opened within 10-lookup limit. |
+| 3 | **T4A(OAS)** | Statement of Old Age Security | `11300` (box `18`), `14600` (box `21`), `23500` (`5000-D1` OAS recovery: box `20`), `43700` (tax deducted). | no | **Not confirmed:** remaining T4A(OAS) boxes (e.g., tax deducted box number, recovery tax withheld) — slip page not opened. |
+| 4 | **T4A(P)** | Statement of Canada Pension Plan Benefits | `11400` (box `20`), `11410` (box `16`), `43700` (tax deducted). | no | **Not confirmed:** remaining T4A(P) boxes (retirement, survivor, death benefit, months of disability, tax deducted box number) — slip page not opened. |
+| 5 | **T4E** | Statement of Employment Insurance and Other Benefits | `11900` (box `14`), `11905` (maternity/parental benefits), `23200` (EI repayments), `23500` (`5000-D1` repayment chart), `43700` (tax deducted). | no | **Not confirmed:** full T4E box numbers (tax deducted, repayment rate/amount, tuition/training assistance) — slip page not opened. |
+| 6 | **T4FHSA** | First Home Savings Account Statement | `12905`, `12906`, `20805` (Schedule 15 `5000-S15`), `43700` (tax deducted). | no | **Not confirmed:** exact T4FHSA box numbers — slip page not opened. |
+| 7 | **T4RIF** | Statement of income from a Registered Retirement Income Fund | `11500` (boxes `16`, `22` if 65+ or death of spouse), `13000` (boxes `16`, `18`, `22` in other cases), `23200` (box `22` if negative), `43700` (tax deducted). | no | **Not confirmed:** remaining T4RIF boxes (e.g., excess amount, tax deducted box number) — slip page not opened. |
+| 8 | **T4RSP** | Statement of RRSP Income | `12900` (boxes `16`, `18`, `20`, `22`, `26`, `28`, `34`), `23200` (box `28` if negative), `31400` (box `16` annuity if 65+ or death of spouse), `43700` (tax deducted). | no | **Not confirmed:** remaining T4RSP boxes (e.g., HBP/LLP withdrawal boxes, tax deducted box number) — slip page not opened. |
+| 9 | **T5** | Statement of Investment Income | `12000` (boxes `11`, `25`), `12010` (box `11`), `12100` (boxes `13`, `14`, `15`, `30`, and `19` if under 65 / non-spousal-death), `11500` (box `19` if 65+ or death of spouse), `12700` (capital gains dividends via Schedule 3), `40425` (boxes `12`, `26`), `40500` (foreign tax paid). | no | **Not confirmed:** exact T5 box numbers for capital gains dividends, foreign income, foreign tax paid, and tax deducted — slip page not opened. |
+| 10 | **T5007** | Statement of Benefits | `14400` (box `10`), `14500` (social assistance). Both carry into `14700` and `25000`. | no | **Not confirmed:** exact T5007 box number for social assistance (`14500`) — slip page not opened. |
+| 11 | **T5008** | Statement of Securities Transactions | `12700` (Schedule 3 capital gains/losses) or `13500` (if on income account). | no | **Not confirmed:** exact T5008 box numbers (proceeds, ACB/book value, currency) — slip page not opened. |
+| 12 | **T5013** | Statement of Partnership Income | `12000` (boxes `130`, `133`), `12010` (box `130`), `12100` (boxes `128`, `135`, `146`), `12200`, `12600`, `12700` (Schedule 3), `13499`–`14300`, `22100`, `22400`, `34900` (Schedule 9), `40425` (boxes `131`, `134`), `40500`, `41200`, `45600` (box `209`), `47555` (box `236`), Form T5004 (if tax shelter). | no | **Not confirmed:** full T5013 box catalogue beyond the boxes printed on `5000-R` and `5000-D1` — slip page not opened. |
+| 13 | **T5018** | Statement of Contract Payments | `13499` / `13500` (construction subcontractor business income, Form T2125). | no | **Not confirmed:** exact T5018 box numbers — slip page not opened. |
+| 14 | **T3** | Statement of Trust Income Allocations and Designations | `11500` (box `31`), `12000` (boxes `32`, `50`), `12010` (box `32`), `12100` (box `25`), `12700` (Schedule 3), `13000` (boxes `22`, `26`), `40425` (boxes `39`, `51`), `40500` (foreign tax paid), `45600` (box `38`). | no | **Not confirmed:** exact T3 box numbers for capital gains, foreign income/tax, return of capital, and tax deducted — slip page not opened. |
+| 15 | **T2202** | Tuition and Enrolment Certificate | Schedule 11 (`5000-S11`): `32000`, `32010` (box `24` part-time months), `32020` (box `25` full-time months), `32300`, `32400` (if transferred), `45350` (CTC); provincial Schedule `(S11)`. | no | Verified from `5000-S11 E (25)`. Exact box number for eligible tuition fees on T2202 not printed on `5000-S11` (**Not confirmed**). |
+| 16 | **T1204** | Government Services Contract Payments | `13499` / `13500` (or `13699` / `13700`) — federal government service contract income (Form T2125). | no | **Not confirmed:** exact T1204 box numbers — slip page not opened. |
+| 17 | **RC210** | Advanced Canada workers benefit (ACWB) statement | `41500` (Schedule 6 `5000-S6` / QC `5005-S6`). | no | **Not confirmed:** exact RC210 box numbers — slip page not opened. |
+| 18 | **RC62** | Universal Child Care Benefit statement | `11700`, `11701`, `21300` (box `12`). | no | Box `12` (`21300`) verified on `5000-R` p. 4; exact box number for `11700` **Not confirmed**. |
+| 19 | **RRSP contribution receipt** | RRSP contribution receipt | `20800` (Schedule 7 `5000-S7`, lines `2` and `3`). | no | Inputs accepted in `engine/input/types.ts` (Schedule 7 module not yet merged). |
+| 20 | **PRPP contribution receipt** | PRPP contribution receipt | `20800` (employee contributions, Schedule 7), `20810` (employer contributions, Schedule 7 line `12`). | no | Employer PRPP blocked in `scope.ts` (`EMPLOYER_PRPP`). |
+
+### 3.2 Additional federal slips & certificates named in 2025 CRA sources (`5000-G`, `5000-D1`, `5000-S11`, `tax-slips.html`)
+
+| # | Slip / Certificate | Official name | T1 lines & forms/schedules fed | Covered today | Unconfirmed / notes |
+| ---: | --- | --- | --- | --- | --- |
+| 21 | **T4PS** | Statement of Employees Profit Sharing Plan Allocations and Payments | `12000` (boxes `25`, `31`), `12010` (box `25`), `40425` (boxes `26`, `32`) (`5000-D1` pp. 1, 8). | no | **Not confirmed:** other T4PS boxes (e.g., capital gains, other income, foreign income) — slip page not opened. |
+| 22 | **T4A-RCA** | Statement of Distributions from a Retirement Compensation Arrangement | `13000` (boxes `14`, `16`, `18`, `20`; box `17` included in box `16` and eligible for pension splitting — `5000-G`). | no | **Not confirmed:** tax deducted box and any other T4A-RCA boxes. |
+| 23 | **T5003** | Statement of Tax Shelter Information | Form T5004 (*Claim for Tax Shelter Loss or Deduction*) — feeds applicable loss/deduction/credit lines (`5000-G`). | no | **Not confirmed:** exact T5003 box mapping. |
+| 24 | **NR4** | Statement of Amounts Paid or Credited to Non-Residents of Canada | Non-resident / part-year resident reporting (named on `tax-slips.html` under issuing deadlines). | no | **Not confirmed:** exact NR4 box mapping and section 216/217 interaction. |
+| 25 | **TL11A / TL11C** | Tuition and Enrolment Certificate (University Outside Canada / Commuter to the US) | Schedule 11 (`5000-S11`): `32001`, `32010` (column B), `32020` (column C), `32300`, `32400`. | no | Verified from `5000-S11 E (25)`. |
+| 26 | **T1198** | Statement of Qualifying Retroactive Lump-Sum Payment | Reported on the applicable income line (e.g., `10100`, `11500`, `13000`); CRA applies special prior-year tax calculation on assessment (`5000-G`). | no | Engine cannot replicate CRA's multi-year reassessment calculation without prior-year returns. |
+
+> **Other specialized federal slips not listed on `tax-slips.html` and not opened (see Section 8):** slips such as `T5006` (labour-sponsored funds for line `41300`/`41400`), `T101` (flow-through shares for line `22400`), `T4A-NR`, `RC210` Quebec equivalents, and `T2200` (employer declaration for line `22900`) were not opened and are listed under **Not confirmed**.
+
+---
+
+## 4. Federal Deductions and Credits Claimed on the Return
+
+This table summarizes every federal deduction and tax credit claimed directly on the 2025 T1 (`5000-R` + `5000-G`), separated from provincial credits and post-filing benefits.
+
+| Category | T1 Line(s) | Name | Form / Schedule | Covered today |
+| --- | --- | --- | --- | --- |
+| **Step 3 – Net income deductions** | `20700` | Registered pension plan (RPP) deduction | `5000-R` | no (input accepted for T4 box `20`) |
+| Step 3 deduction | `20800` | RRSP deduction | Schedule 7 (`5000-S7`) | no (v1 inputs accepted) |
+| Step 3 deduction | `20805` | FHSA deduction | Schedule 15 (`5000-S15`) | no |
+| Step 3 deduction | `21000` | Deduction for elected split-pension amount | Form T1032 | no |
+| Step 3 deduction | `21200` | Annual union, professional, or like dues | `5000-R` | no (input accepted for T4 box `44`) |
+| Step 3 deduction | `21300` | Universal child care benefit (UCCB) repayment | `5000-R` | no |
+| Step 3 deduction | `21400` | Child care expenses | Form T778 | no |
+| Step 3 deduction | `21500` | Disability supports deduction | Form T929 | no |
+| Step 3 deduction | `21700` (`21699`) | Allowable business investment loss | Guide T4037 | no |
+| Step 3 deduction | `21900` | Moving expenses | Form T1-M | no |
+| Step 3 deduction | `22000` (`21999`) | Support payments made | `5000-R` | no |
+| Step 3 deduction | `22100` | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | no |
+| Step 3 deduction | `22200` | Deduction for CPP or QPP contributions on self-employment income and other earnings | Schedule 8 / Form RC381 | no |
+| Step 3 deduction | `22215` | Deduction for CPP or QPP enhanced contributions on employment income | Schedule 8 / Form RC381 | partly |
+| Step 3 deduction (QC only) | `22300` | Deduction for PPIP premiums on self-employment income (Quebec only) | `5005-R` / Schedule 10 (`5005-S10`) | no |
+| Step 3 deduction | `22400` | Exploration and development expenses | Form T1229 | no |
+| Step 3 deduction | `22900` | Other employment expenses | Form T777 / TL2 (Guide T4044) | no |
+| Step 3 deduction | `23100` | Clergy residence deduction | Form T1223 | no |
+| Step 3 deduction | `23200` | Other deductions | `5000-R` | no |
+| **Step 4 – Taxable income deductions** | `24400` | Canadian Armed Forces personnel and police deduction | `5000-R` | no |
+| Step 4 deduction | `24900` | Security options deductions | Form T1212 | no |
+| Step 4 deduction | `25000` | Other payments deduction | `5000-D1` p. 3 | no |
+| Step 4 deduction | `25100` | Limited partnership losses of other years | `5000-R` | no |
+| Step 4 deduction | `25200` | Non-capital losses of other years | `5000-R` | no |
+| Step 4 deduction | `25300` | Net capital losses of other years | `5000-R` | no |
+| Step 4 deduction | `25395` | Capital gains deduction for qualifying business transfers or qualifying cooperative conversions | Form T2048 | no |
+| Step 4 deduction | `25400` | Capital gains deduction | Form T657 | no |
+| Step 4 deduction | `25500` | Northern residents deductions | Form T2222 | no |
+| Step 4 deduction | `25600` | Additional deductions | `5000-R` | no |
+| **Step 5, Part B – Non-refundable tax credits** | `30000` | Basic personal amount | `5000-D1` p. 3 | yes |
+| Part B credit | `30100` | Age amount | `5000-D1` p. 4 | no |
+| Part B credit | `30300` | Spouse or common-law partner amount | Schedule 5 | no |
+| Part B credit | `30400` | Amount for an eligible dependant | Schedule 5 | no |
+| Part B credit | `30425` | Canada caregiver amount for spouse/common-law partner or eligible dependant 18+ | Schedule 5 | no |
+| Part B credit | `30450` | Canada caregiver amount for other infirm dependants 18+ | Schedule 5 | no |
+| Part B credit | `30500` (`30499`) | Canada caregiver amount for infirm children under 18 | Schedule 5 | no |
+| Part B credit | `30800` | Base CPP or QPP contributions through employment income | Schedule 8 / Form RC381 | partly |
+| Part B credit | `31000` | Base CPP or QPP contributions on self-employment income and other earnings | Schedule 8 / Form RC381 | no |
+| Part B credit | `31200` | Employment insurance premiums through employment | Form T2204 / QC Schedule 10 | partly |
+| Part B credit (QC only) | `31205`, `31210` | PPIP premiums paid / PPIP premiums payable on employment income (Quebec only) | `5005-R` / Schedule 10 (`5005-S10`) | no |
+| Part B credit | `31217` | Employment insurance premiums on self-employment and other eligible earnings | Schedule 13 | no |
+| Part B credit | `31220` | Volunteer firefighters' amount (VFA) | `5000-R` | no |
+| Part B credit | `31240` | Search and rescue volunteers' amount (SRVA) | `5000-R` | no |
+| Part B credit | `31260` | Canada employment amount | `5000-R` | partly |
+| Part B credit | `31270` | Home buyers' amount | `5000-R` | no |
+| Part B credit | `31285` | Home accessibility expenses | `5000-D1` p. 4 | no |
+| Part B credit | `31300` | Adoption expenses | `5000-R` | no |
+| Part B credit | `31400` | Pension income amount | `5000-D1` p. 5 / Form T1032 | no |
+| Part B credit | `31600` | Disability amount for self | `5000-D1` p. 5 / Form T2201 | no |
+| Part B credit | `31800` | Disability amount transferred from a dependant | `5000-D1` p. 6 / Form T2201 | no |
+| Part B credit | `31900` | Interest paid on your student loans | `5000-R` | no |
+| Part B credit | `32300` | Your federal tuition amount | Schedule 11 (`5000-S11` / `5005-S11`) | no |
+| Part B credit | `32400` | Tuition amount transferred from a child or grandchild | `5000-R` / student Schedule 11 | no |
+| Part B credit | `32600` | Amounts transferred from your spouse or common-law partner | Schedule 2 (`5000-S2` / `5005-S2`) | no |
+| Part B credit | `33200` (`33099`, `33199`) | Allowable medical expenses | `5000-R` / `5000-D1` p. 7 | no |
+| Part B credit | `34900` | Donations and gifts | Schedule 9 (`5000-S9`) | no |
+| Part B credit | `34990` | Top-up tax credit (**NEW 2025**) | `5000-D1` p. 7 | partly |
+| **Step 5, Part C – Tax credits against federal tax** | `40425` | Federal dividend tax credit | `5000-D1` p. 8 | no |
+| Part C credit | `40427` | Minimum tax carryover | Form T691 | no |
+| Part C credit | `40500` | Federal foreign tax credit | Form T2209 | no |
+| Part C credit | row `133` | Federal logging tax credit | `5000-G` | no |
+| Part C credit | `41000` (`40900`) | Federal political contribution tax credit | `5000-D1` p. 8 | no |
+| Part C credit | `41200` | Investment tax credit | Form T2038(IND) | no |
+| Part C credit | `41400` (`41300`) | Labour-sponsored funds tax credit | `5000-R` | no |
+| **Step 6 – Refundable credits & overpayments** | `44000` | Refundable Quebec abatement | `5000-R` / `5005-R` / Form T2203 | no |
+| Step 6 overpayment | `44800` | CPP or QPP overpayment | Schedule 8 / Form RC381 | partly |
+| Step 6 overpayment | `45000` | Employment insurance (EI) overpayment | Form T2204 / QC Schedule 10 | partly |
+| Step 6 refundable credit | `45200` | Refundable medical expense supplement | `5000-D1` p. 9 | no |
+| Step 6 refundable credit | `45300` (and `41500` ACWB) | Canada workers benefit (CWB) | Schedule 6 (`5000-S6` / `5005-S6`) | no |
+| Step 6 refundable credit | `45350` | Canada training credit (CTC) | Schedule 11 (`5000-S11` / `5005-S11`) | no |
+| Step 6 refundable credit | `45355` | Multigenerational home renovation tax credit (MHRTC) | Schedule 12 (`5000-S12`) | no |
+| Step 6 refundable credit | `45400` | Refund of investment tax credit | Form T2038(IND) | no |
+| Step 6 refundable credit | `45600` | Part XII.2 tax credit | `5000-R` | no |
+| Step 6 refundable credit | `45700` | Employee and partner GST/HST rebate | Form GST370 | no |
+| Step 6 refundable credit | `46900` (`46800`) | Eligible educator school supply tax credit | `5000-R` | no |
+| Step 6 refundable credit | `47555` | Canadian journalism labour tax credit | `5000-R` | no |
+| Step 6 refundable credit | `47556` | Return of fuel charge proceeds to farmers tax credit | Form T2043 | no |
+
+---
+
+## 5. Federal Benefits Worked Out from the Return After Filing
+
+Sources: `5000-G` (*Who has to file a return*, *Notice of assessment*), CRA *Overview of child and family benefits* (`child-family-benefits.html`, modified `2026-11-30`), and Service Canada *Public pensions* (`publicpensions.html`, modified `2026-12-02`).
+
+These are **not** paid as part of line `48400` on the T1, but are calculated by CRA or Service Canada from the assessed 2025 T1 return (mainly adjusted family net income from line `23600` and family/residency details).
+
+| Program | Administering agency | How it uses the 2025 T1 return | Could BrightTax calculate/estimate it? | Notes |
+| --- | --- | --- | --- | --- |
+| **Canada child benefit (CCB)** | CRA | Uses adjusted family net income (from line `23600` of both spouses/partners, adjusted for UCCB/RDSP), marital status, and number/ages of children under 18 (`child-family-benefits.html`, `5000-G`). | **Yes (as an estimate)** | Deterministic statutory formula once family net income and children's ages/custody are known. Requires separate benefit-year rate tables (July 2026–June 2027) and family/shared-custody inputs. |
+| **Child disability benefit (CDB)** | CRA | Supplement to CCB for families caring for a child under 18 who is DTC-eligible; uses adjusted family net income from the return (`child-family-benefits.html`). | **Yes (as an estimate)** | Deterministic formula alongside CCB once child DTC approval is entered. |
+| **Canada Groceries and Essentials Benefit (formerly the GST/HST credit)** (and 2027 Supplement) | CRA | Uses adjusted family net income (from line `23600`), marital status, and number of eligible children (`child-family-benefits.html`, `5000-G`). Note: `child-family-benefits.html` (modified `2026-11-30`) renames the GST/HST credit to the *Canada Groceries and Essentials Benefit* and notes a 2027 supplement. | **Yes (as an estimate)** | Deterministic statutory formula using benefit-year rate tables and family inputs. (Exact 2026–27 CGEB calculation page not opened — **Not confirmed**.) |
+| **Advanced Canada workers benefit (ACWB)** (next-year advance payments) | CRA | Eligibility and automatic advance payments for the next year are determined from the assessed Schedule 6 (`45300`) on the 2025 return (`5000-G`). | **Yes (as an estimate)** | Directly derived from Schedule 6 CWB entitlement. |
+| **Guaranteed Income Supplement (GIS)** | Service Canada / ESDC | Income-tested monthly non-taxable benefit for low-income OAS recipients; renewed automatically from the 2025 T1 return (`publicpensions.html`, `5000-G`). | **Partly (estimate only)** | Uses T1 income (excluding OAS/GIS and with specific employment/self-employment exemptions), marital status, and spouse's OAS/GIS status. Requires Service Canada quarterly GIS tables (not opened — **Not confirmed**) and OAS residency years. |
+| **Allowance & Allowance for the Survivor** | Service Canada / ESDC | Income-tested monthly benefits for ages 60–64 whose spouse receives GIS (Allowance) or who are widowed (Allowance for the Survivor); renewed from the T1 return (`publicpensions.html`). | **Partly (estimate only)** | Same caveats as GIS (Service Canada tables and residency history required). |
+| **Notice of Assessment (NOA) carryforward & room updates** (RRSP deduction limit, FHSA participation room, Canada training credit limit, unused tuition/losses) | CRA | CRA updates next year's RRSP deduction limit (using earned income and `20600`), FHSA room (Schedule 15), and Canada training credit limit (using working income / Form T90) on the NOA (`5000-G`). | **Partly (estimate only)** | BrightTax can compute unused RRSP carryforward (Schedule 7 line `23`), unused tuition carryforward (Schedule 11 line `25`), and estimate next-year RRSP earned-income room, but CRA's official NOA is authoritative for prior-year balances and pension adjustments/PARs. |
+
+---
+
+## 6. Federal Programs People May Expect That Are Not Part of the T1
+
+Sources: `dental-care-plan.html` (modified `2026-12-17`), `canada-disability-benefit.html` (modified `2026-10-19`), `publicpensions.html` (modified `2026-12-02`), `child-family-benefits.html` (modified `2026-11-30`), `5000-G`, and `docs/line-map-2025-sk.md`.
+
+| Program | Administering agency | Relationship to the 2025 T1 | Could BrightTax calculate/estimate it? |
+| --- | --- | --- | --- |
+| **Canadian Dental Care Plan (CDCP)** | Service Canada / Health Canada | Separate application and renewal program (not on the T1). Uses adjusted family net income from the tax return (below the program's income threshold per `dental-care-plan.html`) and employer dental-access codes on T4 box `45` / T4A box `015` to verify eligibility. | **No calculation** (could show an informational eligibility/copay checklist note only; detailed copay tiers not opened — **Not confirmed**). |
+| **Canada Disability Benefit (CDB)** | Service Canada / ESDC | Separate application program for ages 18–64 with an approved DTC (`Form T2201`) and low income; eligibility began June 2025 and payments began July 2025 (`canada-disability-benefit.html`). Not claimed on the T1, though filing a T1 is required. | **Not confirmed** (exact income-reduction formula page not opened; not part of T1). |
+| **Old Age Security (OAS) pension application & payment calculation** | Service Canada / ESDC | Separate application based on age 65+ and years of Canadian residence (`publicpensions.html`). Only the *received* OAS (`T4A(OAS)` box `18` → line `11300`) and *recovery tax* (`23500` / `42200`) appear on the T1. | **No** (for pension entitlement, which depends on residence history; **Yes** for OAS recovery tax on `23500` once OAS is received). |
+| **Canada Pension Plan (CPP) benefits** (retirement, PRB, disability, survivor, children's, death benefit) | Service Canada / ESDC | Separate application based on lifetime CPP contribution history (`publicpensions.html`). Only *received* CPP (`T4A(P)` → `11400`/`11410`) and current-year *contributions* (Schedule 8) appear on the T1. | **No** (requires lifetime earnings/contributions record held by Service Canada). |
+| **Employment Insurance (EI) benefit claims** | Service Canada / ESDC | Separate claim based on insurable hours and regional unemployment rate. Only *received* EI (`T4E` → `11900`/`11905`), EI *premiums/overpayment* (T2204 / Schedule 13), and EI *repayment* (`23500`) appear on the T1. | **No** (only T1 premiums, overpayment, and repayment are in T1 scope). |
+| **Children's special allowances** | CRA | Paid to federal/provincial agencies and institutions (e.g., children's aid societies), not to individual taxpayers (`child-family-benefits.html`). | **No** (not an individual T1 item). |
+| **Canada Carbon Rebate (formerly Climate Action Incentive)** | CRA | **Removed for 2025** — no Schedule 14 and no rural supplement tick-box exist on 2025 `5000-R` (`docs/line-map-2025-sk.md`, `saskatchewan.txt`). People may still look for it from 2024 returns. | **No** (discontinued for 2025). |
+| **TFSA, RESP, and RDSP account administration** (contribution room, CESG/CLB, CDSG/CDSB) | CRA / ESDC | TFSA contributions/withdrawals are not reported on the T1. RESP/RDSP contributions are not deductible on the T1 (only taxable withdrawals appear on `13000` / `12500`). | **No** (outside the T1 return; CRA My Account tracks TFSA room). |
+
+---
+
+## 7. Cross-Jurisdiction Notes: Provincial Impact & Quebec Differences
+
+### 7.1 Federal lines that directly change provincial/territorial returns (non-Quebec Form 428 / Form 479)
+
+- **Step 1 residency (`5000-R` p. 1):** Province/territory of residence on December 31, 2025 determines which provincial Form `428` and Form `479` apply (or Form `T2203` if self-employed with permanent establishments in multiple jurisdictions).
+- **Line `23600` (Net income):** Drives income-tested provincial credits on Form `428` (e.g., provincial age amount, spouse/dependant amounts, medical expense threshold) and refundable provincial credits on Form `479`, as well as CRA-administered provincial/territorial child and family benefits.
+- **Line `26000` (Taxable income):** Feeds directly into Part A of every non-Quebec provincial/territorial Form `428` tax bracket table.
+- **Shared federal → provincial credit bases:**
+  - `11500` / `11600` / `12900` (eligible pension income) → provincial pension income credit on Form `428`
+  - `12000` / `12010` (eligible and non-eligible Canadian dividends) → provincial dividend tax credit on Form `428`
+  - `30800` / `31000` (base CPP) → provincial Form `428` CPP credit (`58240` / `58280`)
+  - `31200` / `31217` (EI premiums) → provincial Form `428` EI credit (`58300` / `58305`)
+  - `31600` / `31800` (disability), `31900` (student loan interest), `33099` / `33199` (medical expenses), `34900` (donations) → parallel provincial credits on Form `428`
+  - `40424` (TOSI), `40427` (minimum tax carryover), `40500` (excess foreign tax credit via Form `T2036`) → provincial Form `428` adjustments
+  - Schedule 11 (`T2202`) & Schedule 2 → parallel provincial Schedule `(S11)` and Schedule `(S2)` where offered by the province.
+
+### 7.2 Where Quebec residents differ (verified from `quebec.html` & `5000-G`, checked `2026-12-22`)
+
+- **Separate provincial return:** Quebec administers its own provincial income tax (`Revenu Québec TP-1-V`). Quebec residents do **not** file a provincial Form `428` (`42800`) or Form `479` (`47900`) with the CRA.
+- **Different federal return form & schedules (`quebec.html`):**
+  - Main federal return is **`5005-R`** (not `5000-R`), paired with **`5005-PC`** (*Quebec Tax Information*).
+  - Quebec-specific federal schedules: **`5005-S2`** (Schedule 2), **`5005-S6`** (Schedule 6 – Canada Workers Benefit), **`5005-S8`** (Schedule 8 – *Quebec Pension Plan Contributions*), **`5005-S10`** (Schedule 10 – *Employment Insurance (EI) and Provincial Parental Insurance Plan (PPIP) Premiums*), and **`5005-S11`** (Schedule 11 – *Federal Tuition Amount and Canada Training Credit*).
+- **Quebec-only lines on the federal return (`5000-G`):**
+  - `22300` — Deduction for PPIP premiums on self-employment income
+  - `31205` — PPIP premiums paid (employment, T4 box `55`)
+  - `31210` — PPIP premiums payable on employment income (Schedule 10)
+  - `43800` — Tax transfer for residents of Quebec (transferring federal tax deducted outside Quebec to Revenu Québec)
+  - `44000` — Refundable Quebec abatement (reduces federal tax based on `42900`; printed on both `5000-R` and `5005-R`)
+- **QPP / PPIP / EI differences:** Quebec residents contribute to QPP (`5005-S8`, or Form `RC381` if both CPP and QPP contributions exist), pay PPIP (`5005-S10`), and have a lower Quebec EI rate on Form `T2204` line `11` / Schedule 10.
+- **Row-number offset:** Because `5005-R` includes lines `31205` and `31210` in Step 5 Part B, later row numbers shift (for example, `5000-D1` pp. 6–7 notes that non-Quebec rows `98` and `109` correspond to Quebec rows `102` and `113`).
+
+---
+
+## 8. Suggested Federal Build Order
+
+> **Note on frequency:** CRA T1 return line-by-line filing statistics were **not** opened within the 10-lookup limit, so no usage counts or percentages are stated below ("CRA frequency data not checked"). Ordering puts foundational single-taxpayer T1 flows first, followed by common life/investment/family situations, and isolates specialized/rare regimes last.
+
+| Order | Group & T1 lines | Forms / schedules needed | Depends on | CRA frequency | Estimated difficulty & why |
+| ---: | --- | --- | --- | --- | --- |
+| **1** | **Complete v1 T1 assembly (Steps 2, 3, 4, 6 & Schedule 7 basic)** — `10100`, `15000`, `20600`, `20700`, `20800`, `21200`, `23300`, `23400`, `23600`, `26000`, `43500`, `43700`, `48200`, `48400`, `48500` | `5000-R`, `5000-S7` (Parts A–D basic) | Existing `cpp.ts`, `ei.ts`, `credits.ts`, `tax.ts` (and Raj's approval of #12) | CRA frequency data not checked | **Low** — Straightforward sums, carries, and Schedule 7 basic cap/carryforward; inputs already exist in `engine/input/types.ts`. |
+| **2** | **RRSP full features & FHSA** — `12900`, `12905`, `12906`, `20800` (HBP/LLP/transfers/PRPP), `20805`, `20810` | `5000-S7` (full), `5000-S15` | Group 1 | CRA frequency data not checked | **Medium** — HBP/LLP minimum repayments and transfers, plus FHSA participation room and non-qualifying withdrawals (`T4RSP`, `T4FHSA`). |
+| **3** | **Other employment & standard personal deductions/credits** — `10400`, `10105`, `10120`, `10130`, `21200` (outside T4), `21900`, `22900`, `31220`, `31240`, `31270`, `31285`, `31300`, `31900`, `34900`, `40900`/`41000`, `46800`/`46900`, `47600` | `5000-R`, `5000-D1` (`31285`, `41000`, `34990` with S9), `5000-S9`, `T1-M`, `T777`/`T777S` | Group 1 | CRA frequency data not checked | **Medium** — Mostly independent deductions/credits, though `34900` (Schedule 9 tiered donation credit + `34990` interaction) and `T777` employment expenses have non-trivial rules. |
+| **4** | **Students & tuition** — `13010`, `32300`, `32400`, `45350` | `5000-S11` (and `T2202`, `TL11A`, `TL11C`) | Group 1, Part A (`76`), Part B (`101`) | CRA frequency data not checked | **Medium** — Schedule 11 uses a mandatory claim-order calculation (prior unused vs current year), interacts with CTC (`45350`), and tracks transfer (`32700`) and carryforward. |
+| **5** | **Investments: interest, Canadian dividends & capital gains** — `12000`, `12010`, `12100`, `12700`, `22100`, `25300`, `40425`, `40500` | `5000-D1` (`12000`, `12100`, `22100`, `40425`), `5000-S3`, `T2209` | Group 1 | CRA frequency data not checked | **Medium–High** — Dividend gross-up/credit split (eligible vs non-eligible) is clean; Schedule 3 capital gains/losses (`T5008`, `T3`, `T5`) and foreign tax credit (`T2209`) add complexity. |
+| **6** | **Government benefits, seniors & retirement income** — `11300`, `11400`, `11410`, `11500`, `11900`, `11905`, `12500`, `13000`, `14400`–`14700`, `23200`, `23500`, `25000`, `30100`, `31400`, `42200` | `5000-D1` (`23500`, `25000`, `30100`, `31400`) | Groups 1 & 2 | CRA frequency data not checked | **Medium–High** — Interlocking `23400` → `23500` (OAS/EI clawback) → `23600` → `25000` (other payments deduction) → `30100` (age amount) and `31400` (pension credit); age-dependent slip routing (`T4A`, `T4RIF`, `T4RSP`, `T5`). |
+| **7** | **Medical, disability & caregiving (single first, then dependants)** — `21500`, `31600`, `31800`, `33099`, `33199`, `33200`, `45200`, `45355` | `5000-D1` (`31600`, `31800`, `33199`, `45200`), `5000-S12`, `T929` | Group 1 (and Group 8 for spouse/dependant transfers) | CRA frequency data not checked | **Medium** — `33099`/`33200` and `45200` are straightforward once `23600` and working income exist; `31600`/`31800` under-18 supplements interact with child/attendant care. |
+| **8** | **Spouses, dependants, pension splitting & CWB** — Step 1 marital/spouse fields, `11600`, `11700`, `11701`, `12799`/`12800`, `21000`, `21300`, `21400`, `21999`/`22000`, `30300`, `30400`, `30425`, `30450`, `30499`/`30500`, `32600`, `41500`, `45300` | `5000-S2`, `5000-S5`, `5000-S6`, `T778`, `T1032` | Groups 1, 4, 6, 7 | CRA frequency data not checked | **High** — Moves engine from single-person model to linked couple/household model (coupled `23600`, pension-split optimization `T1032`, lower-income-spouse child care `T778`, Schedule 2 transfers, Schedule 6 CWB/ACWB). |
+| **9** | **Self-employment & rental income** — `12599`/`12600`, `13499`–`14300`, `22200`, `31000`, `31217`, `42100`, `42120`, `45700`, `47556` | `T776`, `T2125`, `T2042`, `T2121`, `5000-S8` (Parts 4–5), `5000-S13`, `GST370`, `T2043` | Groups 1 & 6 | CRA frequency data not checked | **High** — Statement of business/rental/farming/fishing income (CCA, home office, inventory), Schedule 8 Parts 4–5 (self-employed CPP/CPP2), and Schedule 13 (optional EI). |
+| **10** | **Post-filing federal benefit estimators** — CCB, Child disability benefit, Canada Groceries and Essentials Benefit (formerly GST/HST credit), GIS / Allowance | Benefit-year rate tables & CRA eligibility rules | Group 8 (household `23600` & family profile) | CRA frequency data not checked | **Medium** — Separate from T1 calculation; uses assessed family net income and separate July–June benefit-year tables. |
+| **11** | **Specialized & rare federal lines** — `12200`, `21699`/`21700`, `22400`, `23100`, `24400`, `24900`, `25100`, `25200`, `25395`, `25400`, `25500`, `25600`, `40424`, `40427`, `41200`, `41300`/`41400`, `41700` (AMT), `41800`, `45400`, `45600`, `47555`, rows `127`, `131`, `133`, `26600` (T1135), Form T90 | `T1206`, `T691`, `T2038(IND)`, `T2203`, `T2222`, `T657`, `T2048`, `T1212`, `T1223`, `T1229`, `T5004`, `T90`, `T1135` | Groups 1, 5, 9 | CRA frequency data not checked | **Very High** — Complex statutory forms (Alternative Minimum Tax `T691`, TOSI `T1206`, multi-jurisdiction `T2203`, lifetime capital gains exemption `T657`, ITC `T2038(IND)`). |
+| **12** | **Quebec federal return & cross-province CPP/QPP** — `22300`, `31205`, `31210`, `43800`, `44000`, QPP/CPP cross-over (`RC381`), Yukon `43200` | `5005-R`, `5005-S2`, `5005-S6`, `5005-S8`, `5005-S10`, `5005-S11`, `RC381`, `T2204` line `11` | Groups 1–9 (when Quebec/national expansion starts) | CRA frequency data not checked | **High** — Separate federal form (`5005-R`), five Quebec-specific federal schedules, QPP/PPIP/RC381, plus a completely separate Revenu Québec provincial return (`TP-1`) when Quebec provincial support is added. |
+
+---
+
+## 9. Open Questions for Raj
+
+1. **Post-filing benefit estimators (Section 5):** Should BrightTax include post-filing estimators for the **Canada child benefit (CCB)**, **Canada Groceries and Essentials Benefit (formerly GST/HST credit)**, and **GIS** as part of the federal roadmap, or keep BrightTax strictly focused on the T1 return itself (`5000-R` + schedules) first?
+2. **Non-T1 program checklists (Section 6):** Should BrightTax show non-calculating checklist/awareness notes for programs like the **Canadian Dental Care Plan (CDCP)** (e.g., when T4 box `45` is present and net income is low) and **Canada Disability Benefit (CDB)** (when DTC is claimed), or omit them entirely?
+3. **Rare / complex federal regimes (Build Order Group 11):** Are high-complexity specialist regimes — such as Alternative Minimum Tax (`Form T691`), Tax on Split Income (`Form T1206`), Multi-Jurisdiction Business (`Form T2203`), Investment Tax Credits (`Form T2038(IND)`), and Non-Resident/Deemed-Resident/Deceased returns — intended to be built eventually, or kept as permanent out-of-scope warnings?
+4. **Quebec federal return (`5005-R`):** Since you want everything federal first, then Saskatchewan, then other provinces/territories one at a time, should Quebec-specific federal lines (`22300`, `31205`, `31210`, `43800`, `44000`, `RC381`, `5005-S8`/`S10`) wait until the Quebec province phase, or be built during the federal phase?
+5. **Couples / linked returns (Build Order Group 8):** Supporting spouses/common-law partners (`30300`, `32600`, `T1032` pension splitting, `T778` child care, `45200`, `45300`) requires linking two taxpayers' returns (or at minimum entering the spouse's key lines). Confirm whether you want a full two-return household engine when we reach Group 8.
+
+---
+
+## 10. Not Confirmed
+
+Because of the 10-web-lookup limit in `AGENTS.md`, the following items were **not** opened directly on `canada.ca` and must be verified from official CRA pages/PDFs before creating rate files or implementing calculations for them:
+
+1. **Full box-by-box mappings for non-T4 federal slips:** Individual slip guide pages for `T4A`, `T4A(OAS)`, `T4A(P)`, `T4E`, `T4FHSA`, `T4RIF`, `T4RSP`, `T5`, `T5007`, `T5008`, `T5013`, `T5018`, `T3`, `T2202` (tuition fee box number), `T1204`, `RC210`, `RC62` (line `11700` box number), `T4PS` (non-dividend boxes), `T4A-RCA` (non-income boxes), `T5003`, `NR4`, and specialized slips not listed on `tax-slips.html` (`T5006`, `T101`, `T4A-NR`, `T2200`).
+2. **2025 federal schedules not saved locally:** Full PDFs of Schedule 2 (`5000-S2`), Schedule 3 (`5000-S3`), Schedule 5 (`5000-S5`), Schedule 6 (`5000-S6`), Schedule 9 (`5000-S9`), Schedule 12 (`5000-S12`), Schedule 13 (`5000-S13`), Schedule 15 (`5000-S15`), and standalone T1 forms (`T776`, `T777`, `T778`, `T929`, `T1032`, `T1135`, `T1206`, `T1212`, `T1223`, `T1229`, `T2038(IND)`, `T2043`, `T2048`, `T2121`, `T2125`, `T2201`, `T2203`, `T2209`, `T2222`, `T657`, `T691`, `T90`, `RC381`, `GST370`, `T1-M`).
+3. **2025 Quebec federal return (`5005-R`) and schedules (`5005-S2`, `5005-S6`, `5005-S8`, `5005-S10`, `5005-S11`):** Exact line numbers and row-number shifts on `5005-R` (e.g., exact treatment of `42100` and `44800` for QPP-only vs CPP+QPP Quebec residents).
+4. **Post-filing benefit calculation rules:** Detailed 2026–27 calculation pages for the **Canada Groceries and Essentials Benefit (formerly GST/HST credit)**, **Canada child benefit**, **GIS / Allowance**, **Canada Disability Benefit** income-reduction rules, and **CDCP** copay/eligibility rules.
+5. **CRA T1 filing frequency statistics:** Official CRA Individual Income Tax Return Statistics (final T1 table counts) were not opened, so no usage frequencies are cited in Section 8.
+6. **Line `41800` (Special taxes):** Exact list of forms feeding `41800` (such as Form `T1172` for RESP accumulated income payments) was not opened.
+
+---
+
+## 11. Official Sources (`canada.ca` only — checked `2026-12-22`)
+
+### Saved local CRA files used (0 web lookups)
+
+| Document | Local file (`/tmp/cra-audit-2025-CkpIWK/`) | Official `canada.ca` URL |
+| --- | --- | --- |
+| T1 Income Tax and Benefit Return (`5000-R E (25)`) | `5000-r-25e.pdf`, `5000-r-25e-p1.txt`–`p8.txt` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf |
+| Federal Worksheet (`5000-D1 E (25)`) | `5000-d1-25e.pdf`, `5000-d1-25e-p1.txt`–`p9.txt` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf |
+| Federal Income Tax and Benefit Information (`5000-G`, 2025, page date `2026-01-20`) | `5000-g.html`, `5000-g.txt` | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html |
+| Schedule 7 (`5000-S7 E (25)`) | `5000-s7-25e.pdf`, `5000-s7-25e-p1.txt`–`p4.txt` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf |
+| Schedule 8 (`5000-S8 E (25)`) | `5000-s8-25e.pdf`, `5000-s8-25e-p1.txt`–`p11.txt` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf |
+| Schedule 11 (`5000-S11 E (25)`) | `5000-s11-25e.pdf` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf |
+| Form T2204 (`T2204 E (25)`) | `t2204-25e.pdf`, `t2204-25e-p1.txt` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf |
+| Saskatchewan 2025 Income Tax Package (page date `2026-01-20`) | `saskatchewan.html`, `saskatchewan.txt` | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan.html |
+| T4 Statement of Remuneration Paid (page date `2026-02-02`) | `t4-statement-remuneration-paid.txt` | https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html |
+
+### Live `canada.ca` web lookups used (10 of 10 maximum)
+
+| # | Page / Query | Page modified date | Official `canada.ca` URL | Date checked |
+| ---: | --- | --- | --- | --- |
+| 1 | Tax slips – Personal income tax (20 slip types) | `2026-11-30` | https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips.html | `2026-12-22` |
+| 2 | Overview of child and family benefits | `2026-11-30` | https://www.canada.ca/en/revenue-agency/services/child-family-benefits.html | `2026-12-22` |
+| 3 | Public pensions (CPP, OAS, GIS, Allowance) | `2026-12-02` | https://www.canada.ca/en/services/benefits/publicpensions.html | `2026-12-22` |
+| 4 | Canadian Dental Care Plan (CDCP) | `2026-12-17` | https://www.canada.ca/en/services/benefits/dental/dental-care-plan.html | `2026-12-22` |
+| 5 | Canada Disability Benefit (CDB) | `2026-10-19` | https://www.canada.ca/en/services/benefits/disability/canada-disability-benefit.html | `2026-12-22` |
+| 6 | Quebec – 2025 Income tax package | `2026-01-20` | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/quebec.html | `2026-12-22` |
+| 7–10 | Initial discovery searches on `canada.ca` for tax slips, child/family benefits, and Quebec 2025 federal lines (3 web searches + 1 failed scrape of `understand-your-tax-slips.html` before scraping `tax-slips.html`) | — | `canada.ca` | `2026-12-22` |
+
+---
+
+## 12. Verification of `5000-R` Line Coverage
+
+Every 5-digit line number and every numbered row printed on `5000-R E (25)` pages 1–8 was cross-checked programmatically against Section 2 of this document:
+
+- **Method:** Extracted all 5-digit numbers from `/tmp/cra-audit-2025-CkpIWK/5000-r-25e-p1.txt` through `p8.txt` (accounting for two PDF text-extraction merges: `11133200` → row `111` + line `33200` on page 6, and `490001` → line `49000` + checkbox `1` on page 8), yielding **165 unique 5-digit line numbers**, plus all **167 numbered rows** (`1`–`167`) across Steps 2–6.
+- **Check:** Verified via Python script that all 165 unique 5-digit line numbers and all 167 row numbers appear in Section 2 of `docs/federal-coverage-2025.md`, plus the 5 jurisdiction-specific lines documented in `5000-G` (`22300`, `31205`, `31210`, `43200`, `43800`).
