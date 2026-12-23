@@ -57,7 +57,7 @@ Codex worked these out from the CRA forms without opening the engine. Unlike the
 | Minimum tax check (#50) | 12 | 5 match, 7 correctly refused |
 | Volunteer amounts, educator supplies and instalments (#45) | 13 | All match |
 
-`tests/returns/engine.test.ts` repeats every comparison each time the tests run. The run for this report used `main` at commit @@COMMIT@@.
+`tests/returns/engine.test.ts` repeats every comparison each time the tests run. The run for this report used `main` at commit 3289699.
 
 ## How each part was checked
 
@@ -77,7 +77,7 @@ The agent that wrote a part never approved it.
 | Political credits (#43) | Sonnet | Codex, 2,725 cases |
 | Interest (#44) | Sonnet | Codex, 2,048 cases |
 | Minimum tax check (#50) | Sonnet, with changes by Opus | Codex, 2,048 cases |
-| Volunteer, educator and instalments (#45) | Sonnet, with changes by Opus | Codex, 2,012 cases |
+| Volunteer, educator and instalments (#45) | Sonnet, with changes by Opus | Codex, 2,012 cases, then 2,400 mixed with the other parts |
 
 Reviewers also broke the code on purpose to confirm that the tests notice.
 
