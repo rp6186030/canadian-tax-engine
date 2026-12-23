@@ -1,7 +1,8 @@
 import { cents, formatDollars, type Cents } from './money';
 import type { Jurisdiction } from './rate-file';
 
-export type FormId = 'T1' | 'S7' | 'S8' | 'T2204' | '5000-D1' | 'SK428';
+export const FORM_IDS = ['T1', 'S7', 'S8', 'T2204', '5000-D1', 'SK428'] as const;
+export type FormId = (typeof FORM_IDS)[number];
 // part is the complete printed name, such as Part 3 or Line 30000 worksheet.
 export type LineRef = { readonly form: FormId; readonly part?: string; readonly line: string };
 export type Basis =
@@ -51,10 +52,7 @@ function requireText(text: string, field: string, owner: LineRef): void {
 }
 
 function copyRef(ref: LineRef, field: string, owner: LineRef): LineRef {
-  switch (ref.form) {
-    case "T1": case "S7": case "S8": case "T2204": case "5000-D1": case "SK428": break;
-    default: invalid(ref.form, `${field}.form`, owner);
-  }
+  if (!FORM_IDS.includes(ref.form)) throw new Error(`${lineName(owner)}: ${field}.form is invalid (${JSON.stringify(ref.form)})`);
   requireText(ref.line, `${field}.line`, owner);
   if (ref.part !== undefined) requireText(ref.part, `${field}.part`, owner);
   return Object.freeze(ref.part === undefined

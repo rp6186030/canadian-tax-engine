@@ -1,0 +1,23 @@
+// Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
+import type { Feed, Section } from '../section';
+import { rrsp } from './rrsp';
+import { t4Slips } from './t4';
+
+export const SECTIONS = { t4Slips, rrsp } as const;
+export type SectionId = keyof typeof SECTIONS;
+export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };
+
+export const SECTION_IDS = Object.keys(SECTIONS) as SectionId[];
+
+// "I have none" for every kind, to start an empty set of entries.
+export const NO_ENTRIES: Readonly<Record<SectionId, unknown>> =
+  Object.fromEntries(SECTION_IDS.map(id => [id, SECTIONS[id].none])) as Record<SectionId, unknown>;
+
+// Runs over every section with its own value. Each value came from the same section's reader.
+export function eachSection<R>(values: SectionValues, run: (section: Section<unknown>, value: unknown, id: SectionId) => readonly R[]): R[] {
+  return SECTION_IDS.flatMap(id => run(SECTIONS[id] as Section<unknown>, values[id], id));
+}
+
+export function feedsOf(values: SectionValues): Feed[] {
+  return eachSection(values, (section, value, id) => section.feeds(value, id));
+}

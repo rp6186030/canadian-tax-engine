@@ -211,30 +211,30 @@ const EVERY_LINE: readonly (readonly [string, string, string, string, readonly o
   ['7', 'Amount added to line 6', '$5,613.62', COLUMN_2, [BRACKETS]],
   ['8', 'Saskatchewan tax on taxable income', '$8,802.50', '$3,188.88 plus $5,613.62', [line('6'), line('7')]],
   ['58040', 'Basic personal amount', '$19,491.00', 'Claim $19,491.00', [rate('basicPersonalAmount')]],
-  ['20', 'Add lines 9, 10, 13, and 16 to 19.', '$19,491.00', 'Line 58040 (row 9). Rows 10, 13 and 16 to 19 are not covered', [line('58040')]],
+  ['20', 'Add lines 9, 10, 13, and 16 to 19.', '$19,491.00', 'Line 58040. Any other line in this total is blank', [line('58040')]],
   ['21', 'Amount from line 20 of the previous page', '$19,491.00', 'Line 20', [line('20')]],
   ['58240', 'CPP or QPP contributions: amount from line 30800 of your return', '$3,356.10', 'T1 line 30800, carried from S8, Part 3a, line 25', [other(CPP_3A)]],
   ['58300', 'Employment insurance premiums: amount from line 31200 of your return', '$1,077.48', 'T1 line 31200, carried from T2204, line 16', [other(EI_LINE)]],
-  ['31', 'Add lines 22 to 30.', '$4,433.58', '$3,356.10 plus $1,077.48. Rows 23 and 25 to 30 are not covered', [line('58240'), line('58300')]],
+  ['31', 'Add lines 22 to 30.', '$4,433.58', '$3,356.10 + $1,077.48. Any other line in this total is blank', [line('58240'), line('58300')]],
   ['32', 'Line 21 plus line 31', '$23,924.58', '$19,491.00 plus $4,433.58', [line('21'), line('31')]],
-  ['35', 'Add lines 32 to 34.', '$23,924.58', 'Line 32. Rows 33 and 34 are not covered', [line('32')]],
-  ['38', 'Add lines 35 to 37.', '$23,924.58', 'Line 35. Rows 36 and 37 are not covered', [line('35')]],
-  ['42', 'Add lines 38 to 41.', '$23,924.58', 'Line 38. Rows 39 to 41 are not covered', [line('38')]],
-  ['58800', 'Line 42 plus line 50', '$23,924.58', 'Line 42. Medical expenses (rows 43 to 50) are not covered', [line('42')]],
+  ['35', 'Add lines 32 to 34.', '$23,924.58', 'Line 32. Any other line in this total is blank', [line('32')]],
+  ['38', 'Add lines 35 to 37.', '$23,924.58', 'Line 35. Any other line in this total is blank', [line('35')]],
+  ['42', 'Add lines 38 to 41.', '$23,924.58', 'Line 38. Any other line in this total is blank', [line('38')]],
+  ['58800', 'Line 42 plus line 50', '$23,924.58', 'Line 42. Any other line in this total is blank', [line('42')]],
   ['58840', 'Line 51 multiplied by the percentage from line 52', '$2,512.08', '$23,924.58 times 10.5%', [line('58800'), rate('nonRefundableTaxCreditRate')]],
-  ['61500', 'Saskatchewan non-refundable tax credits', '$2,512.08', 'Line 58840 (row 53). Donations and gifts (rows 54 to 56) are not covered', [line('58840')]],
+  ['61500', 'Saskatchewan non-refundable tax credits', '$2,512.08', 'Line 58840. Any other line in this total is blank', [line('58840')]],
   ['58', 'Saskatchewan tax on taxable income from line 8', '$8,802.50', 'Line 8', [line('8')]],
-  ['60', 'Line 58 minus line 59', '$8,802.50', 'Line 58. Row 59 is not covered', [line('58')]],
-  ['62', 'Line 60 plus line 61', '$8,802.50', 'Line 60. Row 61 is not covered', [line('60')]],
+  ['60', 'Line 58 minus line 59', '$8,802.50', 'Line 58. Line 59 is blank', [line('58')]],
+  ['62', 'Line 60 plus line 61', '$8,802.50', 'Line 60. Any other line in this total is blank', [line('60')]],
   ['63', 'Saskatchewan non-refundable tax credits from line 57', '$2,512.08', 'Line 61500 (row 57)', [line('61500')]],
-  ['66', 'Add lines 63 to 65.', '$2,512.08', 'Line 63. Rows 64 and 65 are not covered', [line('63')]],
+  ['66', 'Add lines 63 to 65.', '$2,512.08', 'Line 63. Any other line in this total is blank', [line('63')]],
   ['67', 'Line 62 minus line 66 (if negative, enter "0")', '$6,290.42', '$8,802.50 minus $2,512.08, not below zero', [line('62'), line('66')]],
-  ['69', 'Line 67 plus line 68', '$6,290.42', 'Line 67. Row 68 is not covered', [line('67')]],
-  ['71', 'Line 69 minus line 70 (if negative, enter "0")', '$6,290.42', 'Line 69. Row 70 is not covered', [line('69')]],
-  ['74', 'Line 71 minus line 73 (if negative, enter "0")', '$6,290.42', 'Line 71. Political contributions (rows 72 and 73) are not covered', [line('71')]],
-  ['78', 'Line 74 minus line 77 (if negative, enter "0")', '$6,290.42', 'Line 74. Rows 75 to 77 are not covered', [line('74')]],
-  ['80', 'Line 78 minus line 79 (if negative, enter "0")', '$6,290.42', 'Line 78. Row 79 is not covered', [line('78')]],
-  ['82', 'Saskatchewan tax', '$6,290.42', 'Line 80. Row 81 is not covered', [line('80')]],
+  ['69', 'Line 67 plus line 68', '$6,290.42', 'Line 67. Any other line in this total is blank', [line('67')]],
+  ['71', 'Line 69 minus line 70 (if negative, enter "0")', '$6,290.42', 'Line 69. Line 70 is blank', [line('69')]],
+  ['74', 'Line 71 minus line 73 (if negative, enter "0")', '$6,290.42', 'Line 71. Line 73 is blank', [line('71')]],
+  ['78', 'Line 74 minus line 77 (if negative, enter "0")', '$6,290.42', 'Line 74. Line 77 is blank', [line('74')]],
+  ['80', 'Line 78 minus line 79 (if negative, enter "0")', '$6,290.42', 'Line 78. Line 79 is blank', [line('78')]],
+  ['82', 'Saskatchewan tax', '$6,290.42', 'Line 80. Line 81 is blank', [line('80')]],
 ];
 
 const written = (lines: readonly ResultLine[]) => lines.map(l => [
@@ -256,7 +256,7 @@ describe('every line, its working and its sources', () => {
       ...MIDDLE_WORKINGS,
       3: column, 7: column,
       4: '$29,735.00 minus $0.00, not below zero', 6: '$29,735.00 times 10.5%', 8: '$3,122.18 plus $0.00',
-      31: '$1,311.75 plus $492.00. Rows 23 and 25 to 30 are not covered', 32: '$19,491.00 plus $1,803.75',
+      31: '$1,311.75 + $492.00. Any other line in this total is blank', 32: '$19,491.00 plus $1,803.75',
       58840: '$21,294.75 times 10.5%', 67: '$3,122.18 minus $2,235.95, not below zero',
     });
   });
@@ -282,7 +282,7 @@ describe('every line, its working and its sources', () => {
       ...MIDDLE_WORKINGS,
       3: column, 7: column,
       4: '$10,000.00 minus $0.00, not below zero', 6: '$10,000.00 times 10.5%', 8: '$1,050.00 plus $0.00',
-      31: '$321.75 plus $164.00. Rows 23 and 25 to 30 are not covered', 32: '$19,491.00 plus $485.75',
+      31: '$321.75 + $164.00. Any other line in this total is blank', 32: '$19,491.00 plus $485.75',
       58840: '$19,976.75 times 10.5%', 67: '$1,050.00 minus $2,097.56, not below zero',
     });
   });
@@ -302,7 +302,7 @@ describe('every line, its working and its sources', () => {
     );
     // 8: (5,000.00 - 2,000.00) x 40% + 700.00 = 1,900.00. 82: 1,900.00 - 1,000.00 x 20% = 1,700.00
     expect(written(lines).map(l => l[2]).slice(2, 8)).toEqual(['$2,000.00', '$3,000.00', '$1,200.00', '$700.00', '$1,900.00', '$1,000.00']);
-    expect(workings(lines)).toMatchObject({ 58040: 'Claim $1,000.00', 58840: '$1,000.00 times 20%', 82: 'Line 80. Row 81 is not covered' });
+    expect(workings(lines)).toMatchObject({ 58040: 'Claim $1,000.00', 58840: '$1,000.00 times 20%', 82: 'Line 80. Line 81 is blank' });
     expect(written(lines).at(-1)?.[2]).toBe('$1,700.00');
   });
 });

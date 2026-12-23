@@ -31,6 +31,7 @@ export type RateFile = {
   readonly jurisdiction: Jurisdiction;
   readonly values: Readonly<Record<string, RateValue>>;
 };
+export type RateFiles = { readonly federal: RateFile; readonly saskatchewan: RateFile };
 
 type JsonObject = Readonly<Record<string, unknown>>;
 

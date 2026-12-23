@@ -1,17 +1,21 @@
 // T1 (5000-R E (25)) Steps 2 to 4, lines 10100 to 26000, with Schedule 7 ahead of them.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf
-// Lines that only hold income or deductions this tool does not cover are left out.
+// Blank lines are left out. Lines this file does not work out are asked for (see draft.ts).
+import { createDraft, type Draft } from '../draft';
+import { feedsOf } from '../input/sections/index';
 import type { SupportedTaxInput } from '../input/types';
-import { add, floorAtZero, minCents, subtract, ZERO } from '../money';
+import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { calculateRrsp } from './rrsp';
-import { federalRates, show, worksheet, type LineAmount } from './worksheet';
+import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 export type IncomeResult = {
   readonly lines: readonly ResultLine[];
   readonly employmentIncome: LineAmount; // line 10100
+  readonly otherEmploymentIncome: LineAmount | null; // line 10400
   readonly totalIncome: LineAmount; // line 15000
+  readonly socialBenefitsRepayment: LineAmount; // line 23500
   readonly netIncomeBeforeAdjustments: LineAmount; // line 23400, may be negative
   readonly netIncome: LineAmount; // line 23600
   readonly taxableIncome: LineAmount; // line 26000
@@ -19,43 +23,54 @@ export type IncomeResult = {
 };
 
 // enhancedCpp is Schedule 8 line 28 or line 48.
-export function calculateIncome(input: SupportedTaxInput, enhancedCpp: LineAmount, rateFile: RateFile): IncomeResult {
+export function calculateIncome(
+  input: SupportedTaxInput, enhancedCpp: LineAmount, rateFile: RateFile,
+  draft: Draft = createDraft(input.taxYear, feedsOf(input)),
+): IncomeResult {
   const rates = federalRates(rateFile, input.taxYear);
   const rrsp = calculateRrsp(input);
-  const lines: ResultLine[] = [...rrsp.lines];
+  const { lines } = draft;
+  lines.push(...rrsp.lines);
   const t1 = worksheet(input.taxYear, 'T1', undefined, lines);
-
-  const slipSum = (line: string, label: string, box: 'box14' | 'box20' | 'box44' | 'box52'): LineAmount =>
-    t1.money(line, label, add(...input.t4Slips.map(slip => slip[box])),
-      `Sum of slips: ${input.t4Slips.map(slip => show(slip[box])).join(' + ')}`,
-      input.t4Slips.map((_slip, index) => ({ input: `t4Slips[${index}].${box}` })));
+  const given = (line: string): LineAmount => {
+    const found = draft.ask('T1', line);
+    if (found === null) throw new Error(`T1 line ${line}: nothing was entered for it.`);
+    return found;
+  };
 
   // --- Step 2: total income ---
-  const l10100 = slipSum('10100', 'Employment income (box 14 of all T4 slips)', 'box14');
-  const row21 = t1.money('21', 'Add lines 1 to 20.', l10100.amount,
-    'Line 10100. The other income on lines 2 to 20 is not covered', [l10100]);
-  const row28 = t1.money('28', 'Line 21 plus line 27', row21.amount,
-    'Line 21. Self-employment income (line 27) is not covered', [row21]);
-  const l15000 = t1.money('15000', 'Total income', row28.amount,
-    'Line 28. The benefits on line 32 are not covered', [row28]);
+  const l10100 = given('10100');
+  draft.askEach('T1', ['10105', '10120', '10130']); // for information: not added
+  const row21 = addLines(t1, '21', 'Add lines 1 to 20.', [l10100, ...draft.askEach('T1', [
+    '10400', '11300', '11400', '11500', '11600', '11700', '11900', '12000', '12100', '12200', '12500', '12600',
+    '12700', '12800', '12900', '12905', '12906', '13000', '13010',
+  ])]);
+  const selfEmployment = draft.askEach('T1', ['13500', '13700', '13900', '14100', '14300']);
+  const row27 = selfEmployment.length === 0 ? [] : [addLines(t1, '27', 'Net self-employment income', selfEmployment)];
+  const row28 = addLines(t1, '28', 'Line 21 plus line 27', [row21, ...row27]);
+  const benefits = draft.askEach('T1', ['14400', '14500', '14600']);
+  const l14700 = benefits.length === 0 ? [] : [addLines(t1, '14700', 'Add lines 29 to 31 (see line 25000 in Step 4).', benefits)];
+  const l15000 = addLines(t1, '15000', 'Total income', [row28, ...l14700]);
 
   // --- Step 3: net income ---
   const row34 = t1.money('34', 'Enter the amount from line 33 of the previous page.', l15000.amount, 'Line 15000', [l15000]);
-  slipSum('20600', 'Pension adjustment (box 52 of all T4 slips and box 034 of all T4A slips)', 'box52'); // for information: never deducted
-  const l20700 = slipSum('20700', 'Registered pension plan (RPP) deduction (box 20 of all T4 slips and box 032 of all T4A slips)', 'box20');
+  draft.ask('T1', '20600'); // for information: not deducted
+  // Line 20810 is not asked for: Schedule 7 line 12 takes it off the RRSP limit, so it must be
+  // added to Schedule 7 and here together.
+  const l20700 = given('20700');
   const l20800 = t1.money('20800', 'RRSP deduction (complete Schedule 7 and attach receipts)', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
-  const l21200 = slipSum('21200', 'Annual union, professional, or like dues (receipts and box 44 of all T4 slips)', 'box44');
+  const before22215 = draft.askEach('T1', [
+    '20805', '21000', '21200', '21300', '21400', '21500', '21700', '21900', '22000', '22100', '22200',
+  ]);
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
   const l22215 = t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
     minCents(enhancedCpp.amount, cppMax.amount),
     `${show(enhancedCpp.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [enhancedCpp, cppMax]);
-  const deductions = [l20700, l20800, l21200, l22215];
-  const l23300 = t1.money('23300', 'Add lines 35 to 52.', add(...deductions.map(d => d.amount)),
-    `${deductions.map(d => show(d.amount)).join(' + ')}. The other deductions on lines 35 to 52 are not covered`, deductions);
+  const l23300 = addLines(t1, '23300', 'Add lines 35 to 52.',
+    [l20700, l20800, ...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])]);
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),
     `${show(row34.amount)} minus ${show(l23300.amount)}`, [row34, l23300]);
-  const l23500 = t1.money('23500', 'Social benefits repayment', ZERO,
-    'No EI benefits or OAS pension, which are not covered, so zero', [{ input: 'questions.otherIncome' }]);
+  const l23500 = draft.ask('T1', '23500') ?? noRepayment(draft, t1);
   const difference = subtract(l23400.amount, l23500.amount);
   const l23600 = t1.money('23600', 'Net income', floorAtZero(difference),
     `${show(l23400.amount)} minus ${show(l23500.amount)}, not below zero${difference < 0 ? '. You may have a non-capital loss (Form T1A), which is not calculated' : ''}`,
@@ -63,16 +78,36 @@ export function calculateIncome(input: SupportedTaxInput, enhancedCpp: LineAmoun
 
   // --- Step 4: taxable income ---
   const row57 = t1.money('57', 'Enter the amount from line 56 of the previous page.', l23600.amount, 'Line 23600', [l23600]);
-  const l26000 = t1.money('26000', 'Taxable income', floorAtZero(row57.amount),
-    'Line 57. The deductions on lines 58 to 67 are not covered', [row57]);
+  const step4 = draft.askEach('T1', ['24400', '24900', '25000', '25100', '25200', '25300', '25395', '25400', '25500', '25600']);
+  if (l14700.length > 0 && draft.find('T1', '25000') === null) {
+    throw new Error('T1 line 25000 must be worked out when line 14700 is not blank.');
+  }
+  let l26000: LineAmount;
+  if (step4.length === 0) {
+    l26000 = t1.money('26000', 'Taxable income', floorAtZero(row57.amount), 'Line 57. Lines 58 to 68 are blank', [row57]);
+  } else {
+    const l25700 = addLines(t1, '25700', 'Add lines 58 to 67.', step4);
+    l26000 = t1.money('26000', 'Taxable income', floorAtZero(subtract(row57.amount, l25700.amount)),
+      `${show(row57.amount)} minus ${show(l25700.amount)}, not below zero`, [row57, l25700]);
+  }
 
   return {
     lines,
     employmentIncome: l10100,
+    otherEmploymentIncome: draft.find('T1', '10400'),
     totalIncome: l15000,
     netIncomeBeforeAdjustments: l23400,
+    socialBenefitsRepayment: l23500,
     netIncome: l23600,
     taxableIncome: l26000,
     rrspCarryforward: rrsp.carryforward,
   };
+}
+
+// The form enters "0" on line 23500 only when none of these lines makes a repayment possible.
+function noRepayment(draft: Draft, t1: Worksheet): LineAmount {
+  const benefits = ['11300', '11900', '14600'].filter(line => draft.find('T1', line) !== null);
+  if (benefits.length > 0) throw new Error(`T1 line 23500 must be worked out when line ${benefits.join(', ')} is not blank.`);
+  return t1.money('23500', 'Social benefits repayment', ZERO, 'No EI benefits, OAS pension or federal supplements, so zero',
+    [{ input: 'questions.oldAgeSecurity' }, { input: 'questions.employmentInsuranceBenefits' }]);
 }

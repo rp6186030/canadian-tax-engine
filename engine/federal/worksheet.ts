@@ -1,7 +1,7 @@
 // Shared by the federal and Saskatchewan calculations: who may be calculated, rate lookups and
 // writing form lines.
 import type { InputCheck, TaxInput } from '../input/types';
-import { formatDollars, type Cents } from '../money';
+import { add, formatDollars, type Cents } from '../money';
 import type { Rate } from '../rate';
 import type { Bracket, Jurisdiction, RateFile, RateValue } from '../rate-file';
 import type { Basis, FormId, LineRef, ResultLine } from '../result';
@@ -74,6 +74,7 @@ function toBasis(source: Source, year: number): Basis {
 }
 
 export type Worksheet = {
+  readonly form: FormId;
   readonly lines: ResultLine[];
   readonly money: (line: string, label: string, amount: Cents, working: string, sources: readonly Source[]) => LineAmount;
   readonly count: (line: string, label: string, count: number, working: string, sources: readonly Source[]) => { readonly ref: LineRef };
@@ -83,6 +84,7 @@ export type Worksheet = {
 export function worksheet(year: number, form: FormId, part?: string, lines: ResultLine[] = []): Worksheet {
   const refTo = (line: string): LineRef => (part === undefined ? { form, line } : { form, part, line });
   return {
+    form,
     lines,
     money: (line, label, amount, working, sources) => {
       const ref = refTo(line);
@@ -98,3 +100,14 @@ export function worksheet(year: number, form: FormId, part?: string, lines: Resu
 }
 
 export const show = formatDollars;
+
+const nameOf = ({ form, part, line }: LineRef, here: FormId): string =>
+  `${form === here ? 'Line' : `${form}${part === undefined ? '' : ` ${part}`} line`} ${line}`;
+
+// A printed "Add lines" row. parts are the lines that are not blank, in printed order.
+export function addLines(sheet: Worksheet, line: string, label: string, parts: readonly LineAmount[]): LineAmount {
+  const [only] = parts;
+  if (only === undefined) throw new Error(`Line ${line} has nothing to add.`);
+  const working = parts.length === 1 ? nameOf(only.ref, sheet.form) : parts.map(part => show(part.amount)).join(' + ');
+  return sheet.money(line, label, add(...parts.map(part => part.amount)), `${working}. Any other line in this total is blank`, parts);
+}

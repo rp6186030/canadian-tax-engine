@@ -1,0 +1,128 @@
+// Yes means unsupported. When an item is built, remove its question here in the same pull request.
+// Deductions on T1 lines 20700 to 25600 (5000-R E (25) pages 4 and 5). RRSP, dues and FHSA included.
+import type { Question } from '../reason';
+
+export const DEDUCTION_QUESTIONS = {
+  hbpOrLlpActivity: {
+    code: 'HBP_OR_LLP', cra: 'Schedule 7 lines 24600 and 24620; T1 line 12900',
+    lines: [],
+    ask: 'For 2025, must you repay the Home Buyers\' Plan or Lifelong Learning Plan, are you designating a repayment, or did you withdraw under either plan?',
+    message: 'Home Buyers\' Plan and Lifelong Learning Plan repayments and withdrawals are not covered yet.',
+  },
+  rrspTransfer: {
+    code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',
+    lines: [],
+    ask: 'Did you transfer any income, such as a retiring allowance or pension payment, to an RRSP, PRPP or SPP?',
+    message: 'Transfers to an RRSP, PRPP or SPP are not covered yet.',
+  },
+  employerPrpp: {
+    code: 'EMPLOYER_PRPP', cra: 'T1 line 20810; Schedule 7 line 12',
+    lines: ['T1 20810'],
+    ask: 'Did your employer contribute to a pooled registered pension plan (PRPP) for you?',
+    message: 'Employer PRPP contributions are not covered yet.',
+  },
+  // CRA "Reporting FHSA activities on your income tax and benefit return" (2025): Schedule 15 is
+  // needed even when nothing is claimed, for example after only opening a first FHSA.
+  fhsaActivity: {
+    code: 'FHSA_ACTIVITY', cra: 'Schedule 15; T1 lines 20805, 12905 and 12906',
+    lines: ['T1 12905', 'T1 12906', 'T1 20805'],
+    ask: 'For 2025, did you open your first FHSA, contribute to an FHSA, transfer money from an RRSP to an FHSA, make any withdrawal or transfer out of an FHSA, become a successor holder of one, get a T4FHSA slip or any amount from an FHSA, or do you want to claim an FHSA deduction?',
+    message: 'First home savings account (FHSA) activity is not covered yet.',
+  },
+  duesOutsideT4: {
+    code: 'DUES_OUTSIDE_T4', cra: 'T1 line 21200',
+    lines: [],
+    ask: 'Did you pay union dues or professional fees that are not in box 44 of a T4?',
+    message: 'Only the dues in T4 box 44 are covered. Other dues and professional fees are not covered yet.',
+  },
+  pensionContributionsNotInBox20: {
+    code: 'RPP_NOT_IN_BOX_20', cra: 'T1 line 20700',
+    lines: [],
+    ask: 'Do you want to deduct registered pension plan contributions that are not in box 20 of a T4?',
+    message: 'Pension plan contributions that are not in T4 box 20 are not covered yet.',
+  },
+  childCare: {
+    code: 'CHILD_CARE', cra: 'T1 line 21400; Form T778',
+    lines: ['T1 21400'],
+    ask: 'Do you want to claim child care expenses?',
+    message: 'Child care expenses are not covered yet.',
+  },
+  disabilitySupports: {
+    code: 'DISABILITY_SUPPORTS', cra: 'T1 line 21500; Form T929',
+    lines: ['T1 21500'],
+    ask: 'Do you want to claim the disability supports deduction?',
+    message: 'The disability supports deduction is not covered yet.',
+  },
+  businessInvestmentLoss: {
+    code: 'BUSINESS_INVESTMENT_LOSS', cra: 'T1 lines 21699 and 21700',
+    lines: ['T1 21699', 'T1 21700'],
+    ask: 'Do you want to claim a business investment loss?',
+    message: 'Business investment losses are not covered yet.',
+  },
+  movingExpenses: {
+    code: 'MOVING_EXPENSES', cra: 'T1 line 21900; Form T1-M',
+    lines: ['T1 21900'],
+    ask: 'Do you want to claim moving expenses?',
+    message: 'Moving expenses are not covered yet.',
+  },
+  supportPaid: {
+    code: 'SUPPORT_PAID', cra: 'T1 lines 21999 and 22000',
+    lines: ['T1 21999', 'T1 22000'],
+    ask: 'Did you pay support that you want to deduct?',
+    message: 'Support payments made are not covered yet.',
+  },
+  carryingCharges: {
+    code: 'CARRYING_CHARGES', cra: 'T1 line 22100',
+    lines: ['T1 22100'],
+    ask: 'Do you want to claim carrying charges, interest expenses or other investment costs?',
+    message: 'Carrying charges and interest expenses are not covered yet.',
+  },
+  explorationExpenses: {
+    code: 'EXPLORATION_EXPENSES', cra: 'T1 line 22400; Form T1229',
+    lines: ['T1 22400'],
+    ask: 'Do you want to claim exploration and development expenses?',
+    message: 'Exploration and development expenses are not covered yet.',
+  },
+  employmentExpenses: {
+    code: 'EMPLOYMENT_EXPENSES', cra: 'T1 line 22900; Form T777',
+    lines: ['T1 22900'],
+    ask: 'Do you want to claim employment expenses, such as home office, vehicle or tools?',
+    message: 'Employment expenses are not covered yet.',
+  },
+  clergyResidence: {
+    code: 'CLERGY_RESIDENCE', cra: 'T1 line 23100; Form T1223',
+    lines: ['T1 23100'],
+    ask: 'Do you want to claim the clergy residence deduction?',
+    message: 'The clergy residence deduction is not covered yet.',
+  },
+  securityOptions: {
+    code: 'SECURITY_OPTIONS', cra: 'T1 line 24900; Form T1212',
+    lines: ['T1 24900'],
+    ask: 'Do you want to claim a security options deduction?',
+    message: 'Security options deductions are not covered yet.',
+  },
+  lossesOfOtherYears: {
+    code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 lines 25200 and 25300',
+    lines: ['T1 25200', 'T1 25300'],
+    ask: 'Do you want to claim non-capital or net capital losses from other years?',
+    message: 'Losses from other years are not covered yet.',
+  },
+  capitalGainsDeduction: {
+    code: 'CAPITAL_GAINS_DEDUCTION', cra: 'T1 lines 25395 and 25400; Forms T2048 and T657',
+    lines: ['T1 25395', 'T1 25400'],
+    ask: 'Do you want to claim a capital gains deduction?',
+    message: 'The capital gains deduction is not covered yet.',
+  },
+  northernResidents: {
+    code: 'NORTHERN_RESIDENTS', cra: 'T1 line 25500; Form T2222',
+    lines: ['T1 25500'],
+    ask: 'Do you want to claim the northern residents deductions?',
+    message: 'The northern residents deductions are not covered yet.',
+  },
+  otherDeductions: {
+    code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',
+    lines: ['T1 23200', 'T1 25600'],
+    ask: 'Do you want to claim any other deduction that these questions do not name?',
+    message: 'That deduction is not covered yet.',
+  },
+} as const satisfies Readonly<Record<string, Question>>;
