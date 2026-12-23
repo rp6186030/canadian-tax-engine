@@ -1,7 +1,7 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Federal credits, taxes and payments, T1 lines 31220 to 47600 (5000-R E (25) pages 6 to 8).
 import type { Question } from '../reason';
-import { DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION } from '../sections/donations';
+import { DONATION_RECIPIENTS_QUESTION, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION } from '../sections/donations';
 
 export const FEDERAL_CREDIT_QUESTIONS = {
   homeBuyers: {
@@ -63,7 +63,7 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   donations: {
     code: 'DONATIONS', cra: 'T1 line 34900; Schedule 9; SK428 line 58969',
     lines: [], // The supported claim is built; these conditions still stop the return.
-    ask: `Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Do you want to claim gifts to charities in the United States, share a claim with a spouse or partner, or claim gifts that do not meet the following conditions? ${DONATIONS_QUESTION} ${ECOLOGICAL_AND_CULTURAL_QUESTION} Answer yes if any condition is not met or you are unsure.`,
+    ask: `Before answering, check who received your gifts:\n${DONATION_RECIPIENTS_QUESTION}\n\nEcological and cultural carryforwards:\n${ECOLOGICAL_AND_CULTURAL_QUESTION}\n\nEntry instructions:\n${DONATIONS_QUESTION}\n\nStop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Do you want to claim gifts to charities in the United States, share a claim with a spouse or partner, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.`,
     message: 'A 2025 gift of capital or depreciable property is not covered yet: its disposition can change other tax calculations. Gifts to United States charities, shared claims, and gifts that do not meet the stated eligibility conditions are also not covered. No estimate is shown.',
   },
   splitIncome: {

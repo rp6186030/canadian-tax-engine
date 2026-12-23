@@ -8,7 +8,7 @@ import { calculateFederalCredits } from '../../engine/federal/credits';
 import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
 import { worksheet } from '../../engine/federal/worksheet';
 import { checkInput } from '../../engine/input/check-input';
-import { DONATION_FIELDS, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION, ECOLOGICAL_FEB_2014_TO_2015_QUESTION } from '../../engine/input/sections/donations';
+import { DONATION_FIELDS, DONATION_RECIPIENTS_QUESTION, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION, ECOLOGICAL_FEB_2014_TO_2015_QUESTION } from '../../engine/input/sections/donations';
 import { NO_ENTRIES } from '../../engine/input/sections/index';
 import { QUESTIONS } from '../../engine/input/scope';
 import { formatDollars, parseDollars } from '../../engine/money';
@@ -202,6 +202,16 @@ describe('blank claims and final return', () => {
     expect(JSON.stringify(answer.checklist)).toContain('Do not enter it again');
     expect(JSON.stringify(answer.checklist)).toContain('not refundable');
   });
+
+  test.each([null, gave()])('multiple payroll-only gifts survive when manual charities are zero: %j', claim => {
+    // Schedule 9 line 1 =100+200=300; federal credit =200 x14.5%+100 x29%=58;
+    // Saskatchewan =200 x10.5%+100 x14.5%=35.50. Both slips must be counted.
+    const answer = estimate(claim, { t4Slips: [slip({ box46: '100.00' }), slip({ box46: '200.00' })] });
+    expect(s9(answer.result, '1')).toBe('$300.00');
+    expect(amount(answer.result, 'T1', '34900')).toBe('$58.00');
+    expect(amount(answer.result, 'SK428', '58969')).toBe('$35.50');
+    expect(sources(row(answer.result, 'Schedule 9', '1'))).toEqual(['input:t4Slips[0].box46', 'input:t4Slips[1].box46']);
+  });
 });
 
 describe('top-up worksheet', () => {
@@ -337,17 +347,82 @@ describe('entries, conditions and privacy', () => {
     expect(QUESTIONS.donations.ask).toContain(DONATIONS_QUESTION);
     expect(QUESTIONS.donations.ask).toContain(ECOLOGICAL_AND_CULTURAL_QUESTION);
   });
-  test('the exported questions explain evidence, eligible amounts, certification and carryforwards', () => {
-    for (const wording of ['official receipts, slips or certificates', 'after any benefit', 'your own gifts to qualified donees',
-      'previous five years, or ten years', 'Use older gifts before current gifts', 'January or February 2025 gifts claimed on your 2024 return', 'T4 box 46']) {
-      expect(DONATIONS_QUESTION).toContain(wording);
-    }
-    for (const wording of ['earlier years', 'Canadian Cultural Property Export Review Board', 'designated at the time',
-      'environmental certification and value determination', 'private foundation is not eligible', 'five years', 'ten years', 'in 2025']) {
-      expect(ECOLOGICAL_AND_CULTURAL_QUESTION).toContain(wording);
-    }
-    expect(ECOLOGICAL_FEB_2014_TO_2015_QUESTION).toContain('after February 10, 2014 and before 2016');
-    expect(ECOLOGICAL_FEB_2014_TO_2015_QUESTION).toContain('still within the ten-year carryforward period for 2025');
+  // Whole instructions, not keywords: removing "not" or "must", or reversing the date rule,
+  // must fail even when the same condition names are still present.
+  test('the entry instructions prohibit prior claims and repeating box 46', () => {
+    expect(DONATIONS_QUESTION).toBe('Enter the eligible amounts you choose to claim for 2025 from your official receipts, slips or certificates, after any benefit you received in return. These must be your own gifts to the eligible recipients described above. Include unused gifts from the previous five years, or ten years for ecological gifts, only while they are still eligible. Use older gifts before current gifts. Do not include anything already claimed, including January or February 2025 gifts claimed on your 2024 return. Do not enter T4 box 46 again: it is added automatically.');
+  });
+
+  test('the old ecological instruction excludes 2014 gifts from 2025', () => {
+    expect(ECOLOGICAL_FEB_2014_TO_2015_QUESTION).toBe('Of the ecological and cultural amount above, how much is an unused eligible ecological gift made after February 10, 2014 and before 2016? Include only amounts still within the ten-year carryforward period for 2025. A 2014 gift is outside that period for a 2025 claim. This is part of the amount above, not an extra gift.');
+  });
+
+  test('certification and recipient approval instructions distinguish 2015, March 21 and March 22, 2017', () => {
+    // Finance 2017 clause43 applies the changes AFTER March21: 2015 and March21 stay on the
+    // earlier rule, while March22 requires municipal approval and excludes private foundations.
+    expect(ECOLOGICAL_AND_CULTURAL_QUESTION.split('\n')).toEqual([
+      'Enter only unused eligible ecological or cultural gifts from earlier years that you choose to claim now. Cultural gifts can be carried forward for five years and ecological gifts for ten years.',
+      'Cultural gifts must be certified by the Canadian Cultural Property Export Review Board and given to a Canadian institution or public authority designated by the Minister of Canadian Heritage at the time of the gift.',
+      'For ecological gifts, the Minister of Environment and Climate Change Canada or their designated person must certify that the land is ecologically sensitive and important to preserving Canada\'s environmental heritage. The Minister must determine its value. Keep the certificates and use the certified eligible amount.',
+      'The ecological recipient must be Canada, a province or territory; a Canadian municipality or municipal or public body performing government functions in Canada; or an eligible registered charity. For a charity, protecting Canada\'s environmental heritage must be one of its main purposes in the Minister\'s opinion. The Minister or their designated person must have approved that charity for the gift.',
+      'For gifts made on or before March 21, 2017, including gifts made in 2015, a municipality or municipal or public body does not need the later gift-specific approval. A private foundation may qualify if it meets the registered-charity conditions above.',
+      'For gifts made on or after March 22, 2017, the Minister or their designated person must also have approved the gift to a municipality or municipal or public body. A private foundation cannot qualify for these gifts.',
+      'A gift of capital property in 2025, including ecological land or cultural property, is not covered yet because its disposition may affect other tax calculations. If you cannot confirm the rules for the year of your gift, answer yes to the stop question below.',
+    ]);
+  });
+
+  test('all ordinary recipient rules and the CRA list appear before the answer', () => {
+    expect(DONATION_RECIPIENTS_QUESTION.split('\n')).toEqual([
+      'Charities: registered charities, registered Canadian amateur athletic associations, registered journalism organizations, and registered housing corporations resident in Canada set up only to provide low-cost housing for older people.',
+      'Governments: Canada, a province or territory; registered Canadian municipalities; and registered municipal or public bodies performing government functions in Canada.',
+      'Foreign universities: the university must be registered with the CRA and ordinarily have students from Canada. An overseas university receipt alone is not enough.',
+      'United Nations and foreign charities: the United Nations and its agencies, or a registered foreign charity that has received a gift from the Government of Canada.',
+      'Check registration and whether the organization could issue a receipt for your gift on the CRA lists: https://www.canada.ca/en/revenue-agency/services/charities-giving/list-charities/list-charities-other-qualified-donees.html . Canada, provinces, territories, and the United Nations and its agencies qualify without appearing on those lists.',
+    ]);
+    // The exported strings themselves are checked in full above; this checks placement and
+    // the entire yes/no instruction, independently of the production template.
+    expect(QUESTIONS.donations.ask.split('\n\n')).toEqual([
+      `Before answering, check who received your gifts:\n${DONATION_RECIPIENTS_QUESTION}`,
+      `Ecological and cultural carryforwards:\n${ECOLOGICAL_AND_CULTURAL_QUESTION}`,
+      `Entry instructions:\n${DONATIONS_QUESTION}`,
+      'Stop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Do you want to claim gifts to charities in the United States, share a claim with a spouse or partner, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.',
+    ]);
+  });
+});
+
+describe('donation totals stay within exact integer-cent storage', () => {
+  // The engine storage maximum is 2^53-1 cents, not a tax-rule limit. These are input-validation
+  // cases, so they do not derive any expected tax from engine output.
+  const maximum = '90071992547409.91';
+  test.each([
+    ['ordinary total', gave(maximum, { governments: '0.01' }), [slip()], 'donations.governments'],
+    ['ordinary plus ecological', gave('0.01', { ecologicalAndCultural: maximum }), [slip()], 'donations.ecologicalAndCultural'],
+    ['payroll plus manual', gave(maximum), [slip({ box46: '0.01' })], 't4Slips[0].box46'],
+    ['payroll plus ecological', gave('0.00', { ecologicalAndCultural: maximum }), [slip({ box46: '0.01' })], 't4Slips[0].box46'],
+    ['payroll only', null, [slip({ box46: maximum }), slip({ box46: '0.01' })], 't4Slips[1].box46'],
+    ['payroll with zero manual claim', gave(), [slip({ box46: maximum }), slip({ box46: '0.01' })], 't4Slips[1].box46'],
+  ])('%s gives a field error rather than an exception', (_name, claim, slips, field) => {
+    const raw = entries(claim, { t4Slips: slips });
+    const expected = { status: 'invalid', problems: [{
+      field, message: 'The combined donations and T4 box 46 amounts are too large. Check the entries.',
+    }] };
+    expect(checkInput(raw)).toEqual(expected);
+    expect(calculateReturn(raw, rates)).toEqual(expected);
+    expect(JSON.stringify(expected)).not.toContain(maximum);
+    expect(JSON.stringify(expected)).not.toContain('0.01');
+  });
+
+  test.each(['90071992547409.90', maximum])('a representable total %s remains valid', total => {
+    expect(checkInput(entries(gave(total))).status).toBe('supported');
+    expect(checkInput(entries(null, { t4Slips: [slip({ box46: total })] })).status).toBe('supported');
+    // The old ecological amount is part of, not added to, the ecological total.
+    expect(checkInput(entries(gave('0.00', { ecologicalAndCultural: total, ecologicalFeb2014To2015: total }))).status).toBe('supported');
+  });
+
+  test('the exact sum limit includes all slips without floating-point rounding', () => {
+    const raw = entries(gave('0.01'), { t4Slips: [slip({ box46: '90071992547409.89' }), slip({ box46: '0.01' })] });
+    expect(checkInput(raw).status).toBe('supported');
+    expect(calculateReturn(raw, rates).status).toBe('estimate');
   });
 });
 
