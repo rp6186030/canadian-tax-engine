@@ -20,7 +20,9 @@ const QUESTION_NAMES = [
   'universalChildCareBenefit',
   'employmentInsuranceBenefits',
   'dividends',
-  'interestAndInvestments',
+  'otherInvestmentIncome',
+  'interestFromPrivateDebtor',
+  'familyTransferInterest',
   'limitedPartnership',
   'rdspIncome',
   'rentalIncome',
@@ -202,7 +204,7 @@ describe('supported entries', () => {
 describe('required fields', () => {
   test.each([
     'taxYear', 'birthYear', 'birthMonth', 'maritalStatus', 'hasDependants',
-    'residentOfSaskatchewanAllYear', 't4Slips', 'rrsp', 'questions',
+    'residentOfSaskatchewanAllYear', 't4Slips', 'rrsp', 't5Slips', 'otherInterest', 'questions',
   ])('%s', key => {
     const raw = entry();
     delete raw[key];
