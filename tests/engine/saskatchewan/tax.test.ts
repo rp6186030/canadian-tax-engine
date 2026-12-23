@@ -148,10 +148,32 @@ describe('rounding and limits', () => {
 });
 
 describe('sources and rate files', () => {
-  test.each([CPP_3A, CPP_3B])('line 58240 cites Schedule 8 line $line', ref => {
-    const line = sk('40000.00', '1000.00', '600.00', ref).all.find(l => l.ref.line === '58240');
-    expect(line?.basis).toEqual([{ kind: 'line', ref }]);
-    expect(line?.working).toContain(`line ${ref.line}`);
+  const at = (lines: readonly ResultLine[], name: string) => lines.find(l => l.ref.line === name);
+
+  test.each([
+    [CPP_3A, 'T1 line 30800, carried from S8, Part 3a, line 25'],
+    [CPP_3B, 'T1 line 30800, carried from S8, Part 3b, line 36'],
+  ])('line 58240 names the Schedule 8 line it came from', (ref, working) => {
+    const { all } = sk('40000.00', '1000.00', '600.00', ref);
+    expect(at(all, '58240')?.basis).toEqual([{ kind: 'line', ref }]);
+    expect(at(all, '58240')?.working).toBe(working);
+  });
+
+  test('lines 1 and 58300 name the form they came from', () => {
+    const { all } = sk('40000.00', '1000.00', '600.00');
+    expect(at(all, '1')?.working).toBe('T1, line 26000');
+    expect(at(all, '58300')?.working).toBe('T1 line 31200, carried from T2204, line 16');
+  });
+
+  test.each([
+    ['0.00', '$53,463.00 or less'],
+    ['53463.00', '$53,463.00 or less'],
+    ['53463.01', 'more than $53,463.00 but not more than $152,750.00'],
+    ['152750.01', 'more than $152,750.00'],
+  ])('lines 3 and 7 at %s name the column used', (income, column) => {
+    const { all } = sk(income);
+    expect(at(all, '3')?.working).toBe(`Printed in the column: Line 1 is ${column}`);
+    expect(at(all, '7')?.working).toBe(`Printed in the column: Line 1 is ${column}`);
   });
 
   test('the multiplication rows cite their rate', () => {

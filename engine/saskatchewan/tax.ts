@@ -5,13 +5,16 @@
 import { add, floorAtZero, subtract } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
-import type { ResultLine } from '../result';
+import type { LineRef, ResultLine } from '../result';
 import { ratesFor, show, worksheet, type LineAmount } from '../federal/worksheet';
 
 export type SaskatchewanTaxResult = {
   readonly lines: readonly ResultLine[];
   readonly saskatchewanTax: LineAmount; // SK428 line 82, for T1 line 42800
 };
+
+// Names the other form, because SK428 has rows with the same numbers.
+const nameOf = ({ form, part, line }: LineRef): string => `${form}${part === undefined ? '' : `, ${part}`}, line ${line}`;
 
 export function calculateSaskatchewanTax(
   from: { taxYear: number; taxableIncome: LineAmount; baseCpp: LineAmount; eiPremiums: LineAmount },
@@ -24,12 +27,11 @@ export function calculateSaskatchewanTax(
 
   // --- Part A: tax on taxable income, in the one column that applies ---
   const l1 = form.money('1', 'Taxable income from line 26000 of your return', from.taxableIncome.amount,
-    `Line ${from.taxableIncome.ref.line}`, [from.taxableIncome]);
+    nameOf(from.taxableIncome.ref), [from.taxableIncome]);
   const column = rates.bracketFor('taxBrackets', l1.amount);
   const { over, upTo, rate, constant } = column.bracket;
-  const heading = upTo === null
-    ? `Line 1 is more than ${show(over)}`
-    : `Line 1 is more than ${show(over)} but not more than ${show(upTo)}`;
+  let heading = `Line 1 is more than ${show(over)}`;
+  if (upTo !== null) heading = over === 0 ? `Line 1 is ${show(upTo)} or less` : `${heading} but not more than ${show(upTo)}`;
   const l2 = carry('2', 'Amount from line 1', l1);
   const l3 = form.money('3', 'Amount subtracted from line 2', over, `Printed in the column: ${heading}`, [column]);
   const l4 = form.money('4', 'Line 2 minus line 3 (cannot be negative)', floorAtZero(subtract(l2.amount, l3.amount)),
@@ -47,9 +49,9 @@ export function calculateSaskatchewanTax(
     'Line 58040 (row 9). Rows 10, 13 and 16 to 19 are not covered', [l58040]);
   const l21 = carry('21', 'Amount from line 20 of the previous page', l20);
   const l58240 = form.money('58240', 'CPP or QPP contributions: amount from line 30800 of your return', from.baseCpp.amount,
-    `Line 30800, carried from line ${from.baseCpp.ref.line}`, [from.baseCpp]);
+    `T1 line 30800, carried from ${nameOf(from.baseCpp.ref)}`, [from.baseCpp]);
   const l58300 = form.money('58300', 'Employment insurance premiums: amount from line 31200 of your return', from.eiPremiums.amount,
-    `Line 31200, carried from line ${from.eiPremiums.ref.line}`, [from.eiPremiums]);
+    `T1 line 31200, carried from ${nameOf(from.eiPremiums.ref)}`, [from.eiPremiums]);
   const l31 = form.money('31', 'Add lines 22 to 30.', add(l58240.amount, l58300.amount),
     `${show(l58240.amount)} plus ${show(l58300.amount)}. Rows 23 and 25 to 30 are not covered`, [l58240, l58300]);
   const l32 = form.money('32', 'Line 21 plus line 31', add(l21.amount, l31.amount),
