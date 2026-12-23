@@ -1,0 +1,395 @@
+{
+  "year": 2025,
+  "jurisdiction": "federal",
+  "values": {
+    "cppMonthlyProrationTable": {
+      "kind": "monthTable",
+      "description": "2025 CPP monthly proration table for Schedule 8 Part 2 lines B, C, D, and E. Rows 1 to 12 are copied verbatim from Schedule 8 page 3. The CRA prints no row 0; row 0 is set to 0.00 in every column by Raj's project decision (DECISIONS.md) so that the rate-file format has rows 0 to 12, and is not a CRA-printed figure.",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 3, Part 2, Monthly proration for 2025 (lines B, C, D, and E)",
+        "dateChecked": "2026-12-22"
+      },
+      "columns": [
+        "maxPensionableEarnings",
+        "maxSecondAdditionalEarnings",
+        "additionalMaxPensionableEarnings",
+        "maxBasicExemption"
+      ],
+      "rows": [
+        { "months": 0, "amounts": ["0.00", "0.00", "0.00", "0.00"] },
+        { "months": 1, "amounts": ["5941.67", "825.00", "6766.67", "291.67"] },
+        { "months": 2, "amounts": ["11883.33", "1650.00", "13533.33", "583.33"] },
+        { "months": 3, "amounts": ["17825.00", "2475.00", "20300.00", "875.00"] },
+        { "months": 4, "amounts": ["23766.67", "3300.00", "27066.67", "1166.67"] },
+        { "months": 5, "amounts": ["29708.33", "4125.00", "33833.33", "1458.33"] },
+        { "months": 6, "amounts": ["35650.00", "4950.00", "40600.00", "1750.00"] },
+        { "months": 7, "amounts": ["41591.67", "5775.00", "47366.67", "2041.67"] },
+        { "months": 8, "amounts": ["47533.33", "6600.00", "54133.33", "2333.33"] },
+        { "months": 9, "amounts": ["53475.00", "7425.00", "60900.00", "2625.00"] },
+        { "months": 10, "amounts": ["59416.67", "8250.00", "67666.67", "2916.67"] },
+        { "months": 11, "amounts": ["65358.33", "9075.00", "74433.33", "3208.33"] },
+        { "months": 12, "amounts": ["71300.00", "9900.00", "81200.00", "3500.00"] }
+      ]
+    },
+    "cppBasicExemption": {
+      "kind": "amount",
+      "description": "Maximum CPP basic exemption for 2025 (Schedule 8 Part 2, line E)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 3, Part 2, line E",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "3500.00"
+    },
+    "cppPerSlipMaxPensionableEarnings": {
+      "kind": "amount",
+      "description": "Maximum CPP pensionable earnings per T4 slip (Schedule 8 Part 3, line 1, field 50339)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 1 (50339)",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "81200.00"
+    },
+    "cppMaxContributoryEarnings": {
+      "kind": "amount",
+      "description": "Maximum earnings subject to base and first additional CPP contributions (Schedule 8 Part 3, line 7)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 7",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "67800.00"
+    },
+    "cppBaseContributionSplitRate": {
+      "kind": "rate",
+      "description": "Printed ratio used to calculate actual base CPP contributions from total T4 Box 16 contributions (Schedule 8 Part 3, line 9)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 9",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "83.1933%"
+    },
+    "cppBaseRate": {
+      "kind": "rate",
+      "description": "Required base CPP contribution rate on employment pensionable earnings (Schedule 8 Part 3, line 11)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 11",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "4.95%"
+    },
+    "cppMaxBaseContribution": {
+      "kind": "amount",
+      "description": "Maximum required base CPP contributions on employment income (Schedule 8 Part 3, line 11; also caps T1 line 30800)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 11",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "3356.10"
+    },
+    "cppFirstAdditionalRate": {
+      "kind": "rate",
+      "description": "Required first additional CPP contribution rate on employment pensionable earnings (Schedule 8 Part 3, line 12)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 12",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "1%"
+    },
+    "cppMaxFirstAdditionalContribution": {
+      "kind": "amount",
+      "description": "Maximum required first additional CPP contributions on employment income (Schedule 8 Part 3, line 12)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 12",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "678.00"
+    },
+    "cppSecondAdditionalRate": {
+      "kind": "rate",
+      "description": "Required second additional CPP (CPP2) contribution rate on employment pensionable earnings (Schedule 8 Part 3, line 22)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 22",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "4%"
+    },
+    "cppMaxSecondAdditionalContribution": {
+      "kind": "amount",
+      "description": "Maximum required second additional CPP (CPP2) contributions on employment income (Schedule 8 Part 3, line 22)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 4, Part 3, line 22",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "396.00"
+    },
+    "cppMaxEnhancedDeduction": {
+      "kind": "amount",
+      "description": "Maximum deduction for CPP or QPP enhanced contributions on employment income (T1 Step 3, line 22215, row 48)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 4, Step 3, line 22215 (row 48)",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1074.00"
+    },
+    "eiInsurableEarningsThreshold": {
+      "kind": "amount",
+      "description": "Minimum EI insurable earnings threshold used for the line 1 footnote (1) cliff and line 7 subtraction (Form T2204, line 7 and footnote 1)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf",
+        "form": "T2204 E (25)",
+        "location": "Page 1, line 7 and footnote (1)",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "2000.00"
+    },
+    "eiMaxInsurableEarnings": {
+      "kind": "amount",
+      "description": "Maximum EI insurable earnings for 2025 (Form T2204, line 3)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf",
+        "form": "T2204 E (25)",
+        "location": "Page 1, line 3",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "65700.00"
+    },
+    "eiRate": {
+      "kind": "rate",
+      "description": "EI premium rate for residents of provinces and territories other than Quebec (Form T2204, line 10)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf",
+        "form": "T2204 E (25)",
+        "location": "Page 1, line 10",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "1.64%"
+    },
+    "eiMaxPremium": {
+      "kind": "amount",
+      "description": "Maximum required EI premiums for residents of other than Quebec (Form T2204, line 10; also caps T1 line 31200 on 5000-R page 6, row 88)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf",
+        "form": "T2204 E (25)",
+        "location": "Page 1, line 10",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1077.48"
+    },
+    "eiOverpaymentThreshold": {
+      "kind": "amount",
+      "description": "Minimum EI overpayment threshold; overpayment must be strictly greater than $1.00 to enter on T1 line 45000 (Form T2204, line 15)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf",
+        "form": "T2204 E (25)",
+        "location": "Page 1, line 15",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1.00"
+    },
+    "rrspContributionPeriod1Start": {
+      "kind": "date",
+      "description": "Start date of the first 2025 RRSP contribution window (Schedule 7 Part A, line 2)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 2, Part A, line 2",
+        "dateChecked": "2026-12-22"
+      },
+      "date": "2025-03-04"
+    },
+    "rrspContributionPeriod1End": {
+      "kind": "date",
+      "description": "End date of the first 2025 RRSP contribution window (Schedule 7 Part A, line 2)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 2, Part A, line 2",
+        "dateChecked": "2026-12-22"
+      },
+      "date": "2025-12-31"
+    },
+    "rrspContributionPeriod2Start": {
+      "kind": "date",
+      "description": "Start date of the second 2025 RRSP contribution window (Schedule 7 Part A, line 3)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 2, Part A, line 3",
+        "dateChecked": "2026-12-22"
+      },
+      "date": "2026-01-01"
+    },
+    "rrspContributionPeriod2End": {
+      "kind": "date",
+      "description": "End date of the second 2025 RRSP contribution window (Schedule 7 Part A, line 3)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 2, Part A, line 3",
+        "dateChecked": "2026-12-22"
+      },
+      "date": "2026-03-02"
+    },
+    "federalTaxBrackets": {
+      "kind": "brackets",
+      "description": "2025 federal tax on taxable income brackets, rates, and CRA-printed cumulative constants (T1 Step 5, Part A, lines 70 to 76)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 5, Step 5, Part A, lines 70 to 76",
+        "dateChecked": "2026-12-22"
+      },
+      "brackets": [
+        { "over": "0.00", "upTo": "57375.00", "rate": "14.5%", "constant": "0.00" },
+        { "over": "57375.00", "upTo": "114750.00", "rate": "20.5%", "constant": "8319.38" },
+        { "over": "114750.00", "upTo": "177882.00", "rate": "26%", "constant": "20081.25" },
+        { "over": "177882.00", "upTo": "253414.00", "rate": "29%", "constant": "36495.57" },
+        { "over": "253414.00", "upTo": null, "rate": "33%", "constant": "58399.85" }
+      ]
+    },
+    "federalBasicPersonalAmountMax": {
+      "kind": "amount",
+      "description": "Maximum federal basic personal amount when line 23600 is $177,882 or less (Federal Worksheet 5000-D1, Line 30000 intro and line 11; also T1 line 30000, row 77)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 3, Line 30000, intro and line 11",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "16129.00"
+    },
+    "federalBasicPersonalAmountMin": {
+      "kind": "amount",
+      "description": "Base (minimum) federal basic personal amount when line 23600 is $253,414 or more (Federal Worksheet 5000-D1, Line 30000 intro and line 1; also T1 line 30000, row 77)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 3, Line 30000, intro and line 1",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "14538.00"
+    },
+    "federalBasicPersonalAmountSupplement": {
+      "kind": "amount",
+      "description": "Supplement amount for the income-based federal basic personal amount reduction (Federal Worksheet 5000-D1, Line 30000, lines 2 and 8)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 3, Line 30000, lines 2 and 8",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1591.00"
+    },
+    "federalBasicPersonalAmountThreshold": {
+      "kind": "amount",
+      "description": "Net income (line 23600) threshold where the federal basic personal amount reduction begins (Federal Worksheet 5000-D1, Line 30000 intro and line 4)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 3, Line 30000, intro and line 4",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "177882.00"
+    },
+    "federalBasicPersonalAmountUpperThreshold": {
+      "kind": "amount",
+      "description": "Net income (line 23600) threshold at or above which the federal basic personal amount equals the base amount (Federal Worksheet 5000-D1, Line 30000 intro)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 3, Line 30000, intro",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "253414.00"
+    },
+    "federalBasicPersonalAmountPhaseOutSpan": {
+      "kind": "amount",
+      "description": "Income phase-out span divisor for the federal basic personal amount calculation (Federal Worksheet 5000-D1, Line 30000, line 6)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 3, Line 30000, line 6",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "75532.00"
+    },
+    "topUpTaxCreditThreshold": {
+      "kind": "amount",
+      "description": "Threshold subtracted from line 33800 plus Schedule 9 line 22 for the top-up tax credit (Federal Worksheet 5000-D1, Line 34990, line 4)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 7, Line 34990, line 4",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "8319.38"
+    },
+    "topUpTaxCreditRate": {
+      "kind": "rate",
+      "description": "Applicable rate for the top-up tax credit (Federal Worksheet 5000-D1, Line 34990, line 6)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 7, Line 34990, line 6",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "3.45%"
+    },
+    "canadaEmploymentAmountMax": {
+      "kind": "amount",
+      "description": "Maximum Canada employment amount (T1 Step 5, Part B, line 31260, row 92)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, Step 5, Part B, line 31260 (row 92)",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1471.00"
+    },
+    "federalNonRefundableCreditRate": {
+      "kind": "rate",
+      "description": "Federal non-refundable tax credit rate applied to line 33500 to calculate line 33800 (T1 Step 5, Part B, line 114)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, Step 5, Part B, line 114",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "14.5%"
+    },
+    "balanceOwingDueDate": {
+      "kind": "date",
+      "description": "Payment due date for a 2025 balance owing (T1 Step 6, line 48500)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 8, Step 6, line 48500",
+        "dateChecked": "2026-12-22"
+      },
+      "date": "2026-04-30"
+    }
+  }
+}
