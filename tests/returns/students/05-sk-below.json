@@ -35,7 +35,7 @@
   "lines": [
     {
       "form": "Schedule 11",
-      "line": "1",
+      "line": "32000",
       "amount": "10000.00",
       "working": "Copy eligible input or preceding-page amount: 10000.00."
     },
@@ -44,12 +44,6 @@
       "line": "6",
       "amount": "10000.00",
       "working": "10000.00 - training credit 0.00."
-    },
-    {
-      "form": "Schedule 11",
-      "line": "7",
-      "amount": "0.00",
-      "working": "Copy eligible input or preceding-page amount: 0.00."
     },
     {
       "form": "Schedule 11",
@@ -185,7 +179,7 @@
     },
     {
       "form": "S8",
-      "line": "1",
+      "line": "50339",
       "amount": "81200.00",
       "working": "Single slip box 26 is printed 81200.00; cap per slip 81200.00.",
       "part": "Part 3"
@@ -375,13 +369,6 @@
       "line": "1",
       "amount": "7752.13",
       "working": "Copy T1 33800.",
-      "part": "Line 34990 worksheet"
-    },
-    {
-      "form": "5000-D1",
-      "line": "2",
-      "amount": "0.00",
-      "working": "Copy Schedule 9 row 22; zero if no donations.",
       "part": "Line 34990 worksheet"
     },
     {

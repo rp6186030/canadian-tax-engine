@@ -34,7 +34,7 @@
   "lines": [
     {
       "form": "Schedule 11",
-      "line": "1",
+      "line": "32000",
       "amount": "4999.99",
       "working": "Copy eligible input or preceding-page amount: 4999.99."
     },
@@ -43,12 +43,6 @@
       "line": "6",
       "amount": "4999.99",
       "working": "4999.99 - training credit 0.00."
-    },
-    {
-      "form": "Schedule 11",
-      "line": "7",
-      "amount": "0.00",
-      "working": "Copy eligible input or preceding-page amount: 0.00."
     },
     {
       "form": "Schedule 11",
@@ -148,7 +142,7 @@
     },
     {
       "form": "Schedule 11",
-      "line": "24",
+      "line": "32700",
       "amount": "4999.99",
       "working": "Authorized transfer, no more than row 23."
     },
@@ -235,13 +229,6 @@
       "line": "1",
       "amount": "2612.88",
       "working": "Copy T1 33800.",
-      "part": "Line 34990 worksheet"
-    },
-    {
-      "form": "5000-D1",
-      "line": "2",
-      "amount": "0.00",
-      "working": "Copy Schedule 9 row 22; zero if no donations.",
       "part": "Line 34990 worksheet"
     },
     {

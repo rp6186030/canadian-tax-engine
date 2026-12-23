@@ -27,3 +27,5 @@ Schedule 11 row 12 uses T1 row 101, before student interest and tuition. SK(S11)
 | 13-training-above-half-limit-fees | Refund 500.00 |
 | 14-training-at-half-limit | Refund 500.00 |
 | 15-unused-first | Nil |
+
+Naming correction, December 23, 2026: a printed five-digit CRA field code takes precedence over its row number on every form, including S8 and the federal schedules. Schedule SK(S11) has no five-digit field codes, so its row numbers remain unchanged. Listed cases omit unused blank input rows and the unused Schedule 9 capital-property block; calculated zero results remain. No monetary amount was changed. References to row numbers in working text identify the printed form rows.

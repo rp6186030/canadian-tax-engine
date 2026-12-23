@@ -34,7 +34,7 @@
   "lines": [
     {
       "form": "Schedule 11",
-      "line": "1",
+      "line": "32000",
       "amount": "500.01",
       "working": "Copy eligible input or preceding-page amount: 500.01."
     },
@@ -70,21 +70,9 @@
     },
     {
       "form": "Schedule 11",
-      "line": "7",
-      "amount": "0.00",
-      "working": "Copy eligible input or preceding-page amount: 0.00."
-    },
-    {
-      "form": "Schedule 11",
       "line": "8",
       "amount": "250.01",
       "working": "250.01 + 0.00."
-    },
-    {
-      "form": "Schedule 11",
-      "line": "9",
-      "amount": "0.00",
-      "working": "Copy eligible input or preceding-page amount: 0.00."
     },
     {
       "form": "Schedule 11",
@@ -160,12 +148,6 @@
     },
     {
       "form": "Schedule SK(S11)",
-      "line": "1",
-      "amount": "0.00",
-      "working": "Unused Saskatchewan amount from 2024 assessment."
-    },
-    {
-      "form": "Schedule SK(S11)",
       "line": "2",
       "amount": "8945.37",
       "working": "T1 26000 at/below 53463.00; otherwise SK428 row 8 939.26 / printed 10.5%, half up."
@@ -235,13 +217,6 @@
       "line": "1",
       "amount": "2612.88",
       "working": "Copy T1 33800.",
-      "part": "Line 34990 worksheet"
-    },
-    {
-      "form": "5000-D1",
-      "line": "2",
-      "amount": "0.00",
-      "working": "Copy Schedule 9 row 22; zero if no donations.",
       "part": "Line 34990 worksheet"
     },
     {

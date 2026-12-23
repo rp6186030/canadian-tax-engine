@@ -34,7 +34,7 @@
   "lines": [
     {
       "form": "Schedule 11",
-      "line": "1",
+      "line": "32000",
       "amount": "6000.01",
       "working": "Copy eligible input or preceding-page amount: 6000.01."
     },
@@ -70,7 +70,7 @@
     },
     {
       "form": "Schedule 11",
-      "line": "7",
+      "line": "32001",
       "amount": "500.00",
       "working": "Copy eligible input or preceding-page amount: 500.00."
     },
@@ -243,7 +243,7 @@
     },
     {
       "form": "S8",
-      "line": "1",
+      "line": "50339",
       "amount": "81200.00",
       "working": "S8 row 1: min(140123.45, 81200.00); blank box 26 uses box 14, printed zero stays zero; cap each slip at 81200.00.",
       "part": "Part 3"
@@ -292,7 +292,7 @@
     },
     {
       "form": "S8",
-      "line": "8",
+      "line": "50340",
       "amount": "4034.10",
       "working": "Sum T4 box 16: 4034.10.",
       "part": "Part 3"
@@ -383,7 +383,7 @@
     },
     {
       "form": "S8",
-      "line": "21",
+      "line": "50341",
       "amount": "396.00",
       "working": "Sum T4 box 16A: 396.00.",
       "part": "Part 3"
