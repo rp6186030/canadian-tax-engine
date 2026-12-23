@@ -12,6 +12,7 @@ import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { worksheet } from '../../engine/federal/worksheet';
 import { checkInput } from '../../engine/input/check-input';
 import { QUESTIONS } from '../../engine/input/scope';
+import { DONATION_FIELDS } from '../../engine/input/sections/donations';
 import { NO_ENTRIES, feedsOf } from '../../engine/input/sections/index';
 import { parseDollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
@@ -101,6 +102,41 @@ describe('no T4 slips', () => {
     }
   });
 
+  test('a refundable training credit can refund a person with no income', () => {
+    // S11 rows 2-5: 200 x 50% = 100, within the 100 credit limit; T1 45350 = 100.
+    // T1 43500 = 0; 48200 = 100, so row 167 = -100 and 48400 = 100.
+    const answer = estimate({ tuition: {
+      canadianFees: '200.00', foreignFees: '0.00', unusedFederal: '0.00', unusedSaskatchewan: '0.00',
+      trainingCreditLimit: '100.00', trainingCreditClaimed: '100.00', transferredOut: '0.00',
+      monthsPartTime: 0, monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
+    } });
+    expect(answer.outcome).toEqual({ kind: 'refund', amount: parseDollars('100.00') });
+    expect(answer.result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '48200')).toMatchObject({
+      label: 'Total credits', value: { kind: 'money', amount: parseDollars('100.00') },
+      working: 'Line 45350. Any other line in this total is blank',
+      basis: [{ kind: 'line', ref: { form: 'T1', line: '45350' } }],
+    });
+  });
+
+  test.each(['0.00', '200.00'])('donations %s work with an empty payroll donation list', charities => {
+    const donations = Object.fromEntries(DONATION_FIELDS.map(key => [key, key === 'charities' ? charities : '0.00']));
+    // On 30,000 interest: ordinary tax 3,114.73. A 200 gift reduces it by
+    // federal 200 x 14.5% = 29 and SK 200 x 10.5% = 21, giving 3,064.73.
+    expect(estimate({ otherInterest: interest('30000.00'), donations }).outcome).toEqual({
+      kind: 'balanceOwing', amount: parseDollars(charities === '0.00' ? '3114.73' : '3064.73'),
+    });
+  });
+
+  test('dividends alone use the newly merged calculation without requiring employment', () => {
+    // 5000-D1: 1,000 x 138% + 1,000 x 115% = 2,530 taxable dividends.
+    // Both basic personal amounts exceed this income, so no tax or refund is due.
+    const answer = estimate({ dividendsWithoutSlip: { eligible: '1000.00', other: '1000.00' } });
+    expect(answer.outcome).toEqual({ kind: 'zero' });
+    expect(answer.result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '15000')?.value)
+      .toEqual({ kind: 'money', amount: parseDollars('2530.00') });
+    expect(answer.result.lines.filter(({ ref }) => ref.form === 'T1' && missingT1.includes(ref.line))).toEqual([]);
+  });
+
   test.each([2025, 2008, 2007, 2006, 1961])('age at year-end, all birth months: born %i', birthYear => {
     for (let birthMonth = 1; birthMonth <= 12; birthMonth++) {
       expect(estimate({ birthYear, birthMonth }).outcome).toEqual({ kind: 'zero' });
@@ -147,12 +183,17 @@ describe('missing slips and unsafe entries', () => {
     expect(JSON.stringify(answer)).not.toContain('private-value-8675309');
     expect(answer).not.toHaveProperty('result');
   });
+  test('the invalid-list message explains how to enter none', () => {
+    expect(calculateReturn(entries({ t4Slips: null }), rates)).toEqual({ status: 'invalid', problems: [{
+      field: 't4Slips', message: 'Enter a list of T4 slips. Use an empty list if you have none.',
+    }] });
+  });
   test.each([undefined, null, 'private-value-8675309', 0])('missing or malformed answer %j cannot silently mean no', answer => {
     const result = calculateReturn(entries({ questions: { ...questions, employmentIncomeNotOnT4: answer } }), rates);
     expect(result.status).toBe('invalid');
     expect(JSON.stringify(result)).not.toContain('private-value-8675309');
   });
-  test.each(['selfEmployment', 'dividends', 'cppBenefits', 'oldAgeSecurity', 'pensionIncome'])('%s remains blocked without a T4', question => {
+  test.each(['selfEmployment', 'rentalIncome', 'cppBenefits', 'oldAgeSecurity', 'pensionIncome'])('%s remains blocked without a T4', question => {
     const answer = calculateReturn(entries({ questions: { ...questions, [question]: true } }), rates);
     expect(answer.status).toBe('unsupported');
     expect(answer).not.toHaveProperty('result');

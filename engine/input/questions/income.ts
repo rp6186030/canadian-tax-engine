@@ -10,6 +10,9 @@ export const INCOME_QUESTIONS = {
     message: 'Self-employment income is not covered yet.',
   },
   employmentIncomeNotOnT4: {
+    // CRA line 10400 (tips and occasional earnings), checked 2026-12-23. Also refuse a
+    // missing T4 for line 10100: an empty list must not silently omit employment income.
+    // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html
     code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 line 10400',
     lines: ['T1 10130', 'T1 10400'],
     ask: 'Were you paid for work in 2025 that is not on a T4 you have entered here? Include tips and cash payments, and work for which your T4 has not arrived. Answer yes if you are unsure.',
