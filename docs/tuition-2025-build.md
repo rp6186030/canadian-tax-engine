@@ -2,6 +2,33 @@
 
 Builder: Codex. Checked 2026-12-23. This is a build handoff, not independent approval.
 
+## Second wording review, 2026-12-23
+
+Pulled the branch containing the independently prepared returns without inspecting their files. The remaining changes are wording and tests only. Tuition and qualifying exam fees are combined for each institution's greater-than-$100 test. Courses now present the post-secondary and occupational routes as alternatives, explicitly require enrolment, and do not require the student to be currently working in the occupation. Employer payments and labour-force assistance apply to both fees; parental employer allowances and athlete assistance are explicitly tuition-only. Extra charges or study materials outside a clearly certified eligible total, and flight-training fees, route to the unresolved-eligibility answer rather than an improvised amount.
+
+Before pushing, the complete exported prompts and their fixed-text snapshot were reread against these sources, paragraph by paragraph:
+
+| Prompt portion | CRA check |
+| --- | --- |
+| Opening, previous balances, required personal use | 2025 Schedule 11 introduction and rows 9–17; folio 2.46–2.48 |
+| Canadian institution threshold | Folio 2.2–2.3 and 2.41: combined eligible tuition and exam fees at each institution |
+| Canadian course alternatives and occupational skills | Folio 2.3, 2.7(a)–(b), 2.8–2.9 |
+| Exam purpose, recipients, admission and preparation exclusions | Folio 2.40–2.42 |
+| Year, certified amount, refunds and documents | Folio 2.30 and 2.62–2.68 |
+| Shared funding exclusions and tuition-only exclusions | Folio 2.7(c)–(f) versus 2.41 |
+| Living costs, books, extra school or exam charges | Folio 2.34–2.37 and 2.43–2.45; unresolved extras explicitly stop |
+| Flight-training special review | Folio 2.38–2.39; no generic claim for flight hours |
+| Foreign university and commuter routes, documents and funding | Folio 2.10–2.20, 2.31–2.33 and 2.63 |
+| Training credit and notice ceiling | 2025 CRA line 45350; Schedule 11 rows 1–6 |
+| Transfer and enrolment prompts | 2025 Schedule 11 page 2 |
+| Saskatchewan carryforward and prior residence | 2025 SK(S11), note and rows 1–8 |
+| Student loan interest | 2025 CRA line 31900; no wording changes |
+| Unresolved eligibility | Project refusal path; no unverified amount is estimated |
+
+Complete snapshots now protect every exported eligibility prompt and both mandatory scope questions, including sentences previously tested only by fragments. Seven isolated wording mutations were caught by the snapshot assertions: rent allowed, uncertainty answered no, occupational skills narrowed to current use, parental exclusion extended to exams, flight-review sentence removed, uncertified extras allowed, and an otherwise untested carryforward sentence deleted. Explicit whole-instruction assertions also cover the two reported survivors. Snapshot updates require a source review, not automatic acceptance of changed wording.
+
+Final `npm test`: both typechecks and all 1,285 tests in 33 files pass, including the integrated hand-worked tests. Six page-open operations were used in this follow-up; the 2025 schedules were read from saved official text. No calculation, rate, input shape or return fixture changed.
+
 ## Review corrections, 2026-12-23
 
 The eligibility gaps described in the original build record below have now been addressed using [CRA Folio S1-F2-C2](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-2-students/income-tax-folio-s1-f2-c2-tuition-tax-credit.html), paragraphs 2.3–2.11, 2.17–2.20, 2.30–2.45 and 2.62–2.68. The folio is effective May 3, 2021 and specifies the relevant 2011-and-later and 2017-and-later rules; its obsolete tax-rate examples were not used. Canadian course and occupational requirements, excluded employer/government funding, professional exam requirements, and the certified eligible portion of receipts are explained separately. Foreign university and US-commuter routes have separate instructions, including duration exceptions, attendance, thresholds and documents. Unconfirmed special cases, including short-course exceptions needing individual confirmation and deemed-resident claims, must answer the new mandatory `questions.tuitionEligibilityUncertain` question yes and receive no estimate.
