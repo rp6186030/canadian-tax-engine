@@ -22,20 +22,20 @@ It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
 
 ## Steps
 
-Don't start a step until Raj approves the one before it. One exception: Raj started the step 3 design early, on 2026-12-22.
+Don't start a step until Raj approves the one before it. Raj made two exceptions on 2026-12-22: the step 3 design started early, and the federal and Saskatchewan work in step 5 goes ahead without waiting for his engine approval.
 
 1. **GitHub setup**
 2. **Engine:** built and tested line by line. The biggest and most important step.
 3. **UI:** simple screens on top of the engine, with no tax math in them.
 4. **Raj's test files:** run his test returns and report every difference to the cent. Fix the engine, never the expected answers.
-5. **Grow to all of Canada**, in this order:
+5. **Grow to all of Canada**, in this order. Saskatchewan work that does not depend on unfinished federal lines runs alongside the federal work:
    1. Everything federal: all income, slips, deductions, credits, benefits and family situations on the federal return.
    2. Everything in Saskatchewan: its remaining credits and programs.
    3. The other provinces and territories, one at a time.
 
 The screens are designed for all of Canada from the start. They ask about the person first, then which slips they have, and show only those. Until a part is built, the tool says it is not ready and shows no number.
 
-**Current step: 2, Engine.** The screens may be designed now, in `ui/design/`. Building the app and connecting it to the engine wait until Raj approves the engine (issue #12).
+**Current step: 2, Engine.** The screens may be designed now, in `ui/design/`. Building the app and connecting it to the engine wait until Raj approves the engine (issue #12). The federal and Saskatchewan calculations continue meanwhile, with the same rules: CRA sources, a different agent checks, and hand-worked tests, planned as each part is split into issues. Opus tells Raj when the federal part is done and carries on without waiting.
 
 ## Roles
 
