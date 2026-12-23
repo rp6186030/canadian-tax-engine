@@ -1,15 +1,21 @@
 {
-  "description": "01-below-cap: invented 35-year-old Saskatchewan resident, single with no dependants; Canadian bank interest from own funds is the only income, and no income tax was withheld. Every positive renovation satisfies Schedule 12: the claimant owns the eligible dwelling and is an adult qualifying relation of a financially independent qualifying individual aged at least 65. Each distinct renovation creates a compliant secondary unit, was completed in 2025, has qualifying expenses after 2022, and is the first lifetime claim for that qualifying individual. Required occupancy within 12 months is satisfied. All reimbursements and agreed claims by other eligible individuals are disclosed. No expense is claimed for federal home accessibility or medical expenses.",
+  "description": "01-below-cap: invented 35-year-old Saskatchewan resident, single with no dependants; one T4 is the only income. Employment has ordinary full-year CPP and EI contributions and 9000.00 income tax deducted. Every positive renovation satisfies Schedule 12: the claimant owns the eligible dwelling and is an adult qualifying relation of a financially independent qualifying individual aged at least 65. Each distinct renovation creates a compliant secondary unit, was completed in 2025, has qualifying expenses after 2022, and is the first lifetime claim for that qualifying individual. Required occupancy within 12 months is satisfied. All reimbursements and agreed claims by other eligible individuals are disclosed. No expense is claimed for federal home accessibility or medical expenses.",
   "input": {
     "birthYear": 1990,
     "birthMonth": 6,
-    "t4Slips": [],
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "60000.00",
+        "box16": "3361.75",
+        "box16A": "0.00",
+        "box18": "984.00",
+        "box22": "9000.00",
+        "box24": "60000.00",
+        "box26": "60000.00"
+      }
+    ],
     "rrsp": null,
-    "otherInterest": {
-      "creditedNotReceived": "0.00",
-      "onTaxRefund": "0.00",
-      "noSlip": "60000.00"
-    },
     "multigenerationalRenovations": [
       {
         "expenses": "49999.99",
@@ -21,160 +27,340 @@
   },
   "lines": [
     {
+      "form": "S8",
+      "line": "9",
+      "amount": "2796.75",
+      "working": "Schedule 8 page 4: Actual box 16 3361.75 x 83.1933% = 2796.75, half up.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "10",
+      "amount": "565.00",
+      "working": "Schedule 8 page 4: Box 16 3361.75 - actual base 2796.75 = 565.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "11",
+      "amount": "2796.75",
+      "working": "Schedule 8 page 4: (60000.00 - 3500.00) x 4.95% = 2796.75.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "12",
+      "amount": "565.00",
+      "working": "Schedule 8 page 4: (60000.00 - 3500.00) x 1% = 565.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "13",
+      "amount": "3361.75",
+      "working": "Schedule 8 page 4: Required base 2796.75 + first additional 565.00 = 3361.75.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "16",
+      "amount": "0.00",
+      "working": "Schedule 8 page 4: Actual base 2796.75 - required base 2796.75 = 0.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Schedule 8 page 4: Actual first additional 565.00 - required 565.00 = 0.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "20",
+      "amount": "0.00",
+      "working": "Schedule 8 page 4: Row 16 zero + row 19 zero = 0.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Schedule 8 page 4: Earnings below 71300.00: second-additional earnings zero x 4% = 0.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Schedule 8 page 4: Actual second additional zero - required zero = 0.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Schedule 8 page 4: Row 20 zero + row 23 zero = 0.00; continue at Part 3b.",
+      "part": "Part 3"
+    },
+    {
+      "form": "S8",
+      "line": "30",
+      "amount": "2796.75",
+      "working": "Schedule 8 pages 5-6: Row 16 is zero: enter row 15, skip rows 31-35.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "36",
+      "amount": "2796.75",
+      "working": "Schedule 8 pages 5-6: Row 16 is zero: carry required base row 15 to row 36; T1 30800 and SK428 58240.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "37",
+      "amount": "565.00",
+      "working": "Schedule 8 pages 5-6: Row 19 is zero: carry row 18 and skip rows 38-42.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "43",
+      "amount": "565.00",
+      "working": "Schedule 8 pages 5-6: Row 19 is zero: row 18 is 565.00.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "44",
+      "amount": "0.00",
+      "working": "Schedule 8 pages 5-6: Row 23 is zero: carry row 22 and skip rows 45-46.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "47",
+      "amount": "0.00",
+      "working": "Schedule 8 pages 5-6: Row 23 is zero: carry required second additional 0.00.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "S8",
+      "line": "48",
+      "amount": "565.00",
+      "working": "Schedule 8 pages 5-6: Row 43 565.00 + row 47 0.00 = 565.00; T1 22215.",
+      "part": "Part 3b"
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "amount": "984.00",
+      "working": "T2204 page 1: 60000.00 insurable earnings x 1.64% = 984.00; below 1077.48 maximum."
+    },
+    {
+      "form": "T2204",
+      "line": "15",
+      "amount": "0.00",
+      "working": "T2204 page 1: Row 7 = 60000.00 - 2000.00 = 58000.00; row 8 = max(0,984.00-58000.00) = 0.00; row 13 = 984.00-984.00 = 0.00; min(984.00,max(0.00,0.00)) = 0.00, so no refund."
+    },
+    {
+      "form": "T2204",
+      "line": "16",
+      "amount": "984.00",
+      "working": "T2204 page 1: Least of row 7 58000.00, row 9 984.00 and row 12 984.00 = 984.00; T1 31200 and SK428 58300."
+    },
+    {
       "form": "T1",
-      "line": "12100",
+      "line": "10100",
       "amount": "60000.00",
-      "working": "T1 page 3: Canadian bank interest without a slip; no other investment income."
+      "working": "T1 page 3: employment income from the only T4 box 14."
     },
     {
       "form": "T1",
       "line": "15000",
       "amount": "60000.00",
-      "working": "T1 page 3: total income is the bank interest only; all other income rows are blank."
+      "working": "T1 page 3: employment income only; all other income lines blank."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "565.00",
+      "working": "Schedule 8 Part 3b row 48: enhanced CPP deduction 565.00."
     },
     {
       "form": "T1",
       "line": "23600",
-      "amount": "60000.00",
-      "working": "T1 page 4: total income less no deductions or repayments; net income cannot be negative."
+      "amount": "59435.00",
+      "working": "T1 page 4: 60000.00 income - 565.00 enhanced CPP deduction = 59435.00; no other deductions or repayments."
     },
     {
       "form": "T1",
       "line": "26000",
-      "amount": "60000.00",
-      "working": "T1 page 5: net income less no taxable-income deductions."
+      "amount": "59435.00",
+      "working": "T1 page 5: net income with no taxable-income deductions."
     },
     {
       "form": "T1",
       "line": "70",
-      "amount": "60000.00",
-      "working": "T1 page 5: carry taxable income from line 26000."
+      "amount": "59435.00",
+      "working": "T1 page 5: Taxable income from 26000."
     },
     {
       "form": "T1",
       "line": "71",
       "amount": "57375.00",
-      "working": "T1 page 5: printed lower limit of the selected column."
+      "working": "T1 page 5: Printed lower limit of selected column."
     },
     {
       "form": "T1",
       "line": "72",
-      "amount": "2625.00",
-      "working": "T1 page 5: 60000.00 - 57375.00 = 2625.00; not below zero."
+      "amount": "2060.00",
+      "working": "T1 page 5: 59435.00 - 57375.00 = 2060.00."
     },
     {
       "form": "T1",
       "line": "74",
-      "amount": "538.13",
-      "working": "T1 page 5: 2625.00 x 20.500% = 538.13, nearest cent half up."
+      "amount": "422.30",
+      "working": "T1 page 5: 2060.00 x 20.500% = 422.30, half up."
     },
     {
       "form": "T1",
       "line": "75",
       "amount": "8319.38",
-      "working": "T1 page 5: printed accumulated tax in the selected column, used as printed."
+      "working": "T1 page 5: Printed accumulated tax in selected column."
     },
     {
       "form": "T1",
       "line": "76",
-      "amount": "8857.51",
-      "working": "T1 page 5: 538.13 + 8319.38 = 8857.51."
+      "amount": "8741.68",
+      "working": "T1 page 5: 422.30 + 8319.38 = 8741.68."
     },
     {
       "form": "T1",
       "line": "30000",
       "amount": "16129.00",
-      "working": "T1 page 5: net income is at most 177882.00; printed basic personal amount 16129.00."
+      "working": "T1 page 5: net income below 177882.00; printed basic personal amount 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "2796.75",
+      "working": "Schedule 8 Part 3b row 36: base CPP credit 2796.75."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "984.00",
+      "working": "T2204 row 16: eligible EI premium credit 984.00."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "T1 page 6: lesser of employment income 60000.00 and 1471.00 = 1471.00."
     },
     {
       "form": "T1",
       "line": "33500",
-      "amount": "16129.00",
-      "working": "T1 page 6: basic personal amount only; no other federal non-refundable credits."
+      "amount": "21380.75",
+      "working": "T1 page 6: 16129.00 + base CPP 2796.75 + EI 984.00 + employment amount 1471.00 = 21380.75."
     },
     {
       "form": "T1",
       "line": "33800",
-      "amount": "2338.71",
-      "working": "T1 page 6: 16129.00 x 14.5% = 2338.71, nearest cent half up."
+      "amount": "3100.21",
+      "working": "T1 page 6: 21380.75 x 14.5% = 3100.21, half up."
     },
     {
       "form": "T1",
       "line": "35000",
-      "amount": "2338.71",
-      "working": "T1 page 6: line 33800 only; no donations and no top-up at this basic-personal-amount-only level."
+      "amount": "3100.21",
+      "working": "T1 page 6: line 33800 only; no donations or top-up at this credit level."
     },
     {
       "form": "T1",
       "line": "42000",
-      "amount": "6518.80",
-      "working": "T1 page 7: max(0, 8857.51 - 2338.71) = 6518.80; no other federal taxes or credits."
+      "amount": "5641.47",
+      "working": "T1 page 7: max(0, 8741.68 - 3100.21) = 5641.47; no other federal tax adjustments."
     },
     {
       "form": "SK428",
       "line": "1",
-      "amount": "60000.00",
-      "working": "SK428 page 1: taxable income from T1 line 26000."
+      "amount": "59435.00",
+      "working": "SK428 page 1: Taxable income from T1 26000."
     },
     {
       "form": "SK428",
       "line": "3",
       "amount": "53463.00",
-      "working": "SK428 page 1: printed lower limit of selected tax column."
+      "working": "SK428 page 1: Printed lower limit of selected column."
     },
     {
       "form": "SK428",
       "line": "4",
-      "amount": "6537.00",
-      "working": "SK428 page 1: 60000.00 - 53463.00 = 6537.00."
+      "amount": "5972.00",
+      "working": "SK428 page 1: 59435.00 - 53463.00 = 5972.00."
     },
     {
       "form": "SK428",
       "line": "6",
-      "amount": "817.13",
-      "working": "SK428 page 1: 6537.00 x 12.500% = 817.13, nearest cent half up."
+      "amount": "746.50",
+      "working": "SK428 page 1: 5972.00 x 12.500% = 746.50, half up."
     },
     {
       "form": "SK428",
       "line": "7",
       "amount": "5613.62",
-      "working": "SK428 page 1: printed accumulated tax, used as printed."
+      "working": "SK428 page 1: Printed accumulated tax."
     },
     {
       "form": "SK428",
       "line": "8",
-      "amount": "6430.75",
-      "working": "SK428 page 1: 817.13 + 5613.62 = 6430.75."
+      "amount": "6360.12",
+      "working": "SK428 page 1: 746.50 + 5613.62 = 6360.12."
     },
     {
       "form": "SK428",
       "line": "58040",
       "amount": "19491.00",
-      "working": "SK428 page 1: printed Saskatchewan basic personal amount 19491.00."
+      "working": "SK428 page 1: printed basic personal amount 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "2796.75",
+      "working": "SK428 page 2: T1 30800, base CPP 2796.75."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "984.00",
+      "working": "SK428 page 2: T1 31200, eligible EI 984.00."
     },
     {
       "form": "SK428",
       "line": "58800",
-      "amount": "19491.00",
-      "working": "SK428 page 2: 19491.00 basic personal amount + 0.00 renovation expenses = 19491.00; other credits blank."
+      "amount": "23271.75",
+      "working": "SK428 page 2: 19491.00 + base CPP 2796.75 + EI 984.00 + renovation 0.00 = 23271.75."
     },
     {
       "form": "SK428",
       "line": "58840",
-      "amount": "2046.56",
-      "working": "SK428 page 2: 19491.00 x 10.5% = 2046.56, nearest cent half up."
+      "amount": "2443.53",
+      "working": "SK428 page 2: 23271.75 x 10.5% = 2443.53, half up."
     },
     {
       "form": "SK428",
       "line": "61500",
-      "amount": "2046.56",
-      "working": "SK428 page 2: line 58840 plus no donations credit."
+      "amount": "2443.53",
+      "working": "SK428 page 2: line 58840; no donations credit."
     },
     {
       "form": "SK428",
       "line": "82",
-      "amount": "4384.19",
-      "working": "SK428 page 3: max(0, 6430.75 tax - 2046.56 credits) = 4384.19; no other tax adjustments."
+      "amount": "3916.59",
+      "working": "SK428 page 3: max(0, 6360.12 - 2443.53) = 3916.59; no other provincial adjustments."
     },
     {
       "form": "Schedule 12",
@@ -226,50 +412,56 @@
     {
       "form": "T1",
       "line": "143",
-      "amount": "6518.80",
-      "working": "T1 page 7: carry line 42000 net federal tax."
+      "amount": "5641.47",
+      "working": "T1 pages 7-8: Net federal tax from T1 42000."
     },
     {
       "form": "T1",
       "line": "42800",
-      "amount": "4384.19",
-      "working": "T1 page 7: Saskatchewan tax from SK428 row 82."
+      "amount": "3916.59",
+      "working": "T1 pages 7-8: Saskatchewan tax from SK428 row 82."
     },
     {
       "form": "T1",
       "line": "43500",
-      "amount": "10902.99",
-      "working": "T1 page 7: 6518.80 federal + 4384.19 provincial = 10902.99; other payable lines blank."
+      "amount": "9558.06",
+      "working": "T1 pages 7-8: 5641.47 federal + 3916.59 provincial = 9558.06; no other amounts payable."
     },
     {
       "form": "T1",
       "line": "149",
-      "amount": "10902.99",
-      "working": "T1 page 8: carry total payable from line 43500."
+      "amount": "9558.06",
+      "working": "T1 pages 7-8: Carry total payable from line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "9000.00",
+      "working": "T1 page 8: tax deducted from the only T4 box 22."
     },
     {
       "form": "T1",
       "line": "45355",
       "amount": "7250.00",
-      "working": "T1 page 8: refundable MHRTC from Schedule 12 row 10; not limited to tax payable."
+      "working": "T1 page 8: refundable MHRTC from Schedule 12 row 10, not limited to tax payable."
     },
     {
       "form": "T1",
       "line": "48200",
-      "amount": "7250.00",
-      "working": "T1 page 8: add lines 150-165; only MHRTC is claimed, and there is no tax withheld or other refundable payment."
+      "amount": "16250.00",
+      "working": "T1 page 8: 9000.00 tax deducted + 7250.00 refundable MHRTC = 16250.00; no other payments or refunds."
     },
     {
       "form": "T1",
       "line": "167",
-      "amount": "3652.99",
-      "working": "T1 page 8: 10902.99 payable - 7250.00 total credits = 3652.99; negative is a refund."
+      "amount": "-6691.94",
+      "working": "T1 page 8: 9558.06 payable - 16250.00 total credits = -6691.94."
     },
     {
       "form": "T1",
-      "line": "48500",
-      "amount": "3652.99",
-      "working": "T1 page 8: positive row 167 is the balance owing."
+      "line": "48400",
+      "amount": "6691.94",
+      "working": "T1 page 8: absolute negative row 167, refunded in full."
     }
   ],
   "compare": "listed"
