@@ -6,6 +6,7 @@ import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
 import type { TuitionInput } from './tuition';
+import type { Warning } from '../types';
 
 export type CanadaWorkersBenefitInput = {
   readonly claimBasic: boolean;
@@ -63,6 +64,31 @@ export function cwbTuitionReasons(cwb: CanadaWorkersBenefitInput | null, tuition
     tuition.trainingCreditClaimed, tuition.transferredOut, tuition.monthsPartTime, tuition.monthsFullTime].some(value => value > 0);
   return active ? ['canadaWorkersBenefit.meetsConditions', 'tuition.disabilityOrImpairment']
     .map(field => reasonAt(field, CWB_TUITION_DISABILITY_CONFLICT)) : [];
+}
+
+// Project review decision, 2026-12-23: these are checks of conflicting answers, not CRA
+// month-based eligibility limits. Schedule 6 uses total weeks. Schedule 11 and T2202 (25)
+// do not instruct a person ticking 32005 to move part-time months into 32020.
+const STUDY_REMINDER_MONTHS = 4;
+const STUDY_CONFLICT_MONTHS = 8;
+export const CWB_STUDY_CONFLICT: Reason = {
+  code: 'CWB_STUDY_CONFLICT', cra: 'Schedule 6 page 1; Schedule 11 box 32020',
+  message: 'Your full-time study months and CWB conditions answer need checking. So many full-time months usually means more than 13 weeks of full-time study in total. Check the total weeks in 2025, the full-time months on your tuition certificates, and both answers. No estimate is shown until these answers are resolved.',
+};
+const studyMonths = (cwb: CanadaWorkersBenefitInput | null, tuition: TuitionInput | null) =>
+  claimsCwb(cwb) && cwb?.meetsConditions === true ? tuition?.monthsFullTime ?? 0 : 0;
+
+export function cwbStudyReasons(cwb: CanadaWorkersBenefitInput | null, tuition: TuitionInput | null) {
+  return studyMonths(cwb, tuition) >= STUDY_CONFLICT_MONTHS
+    ? ['canadaWorkersBenefit.meetsConditions', 'tuition.monthsFullTime'].map(field => reasonAt(field, CWB_STUDY_CONFLICT)) : [];
+}
+
+export function cwbStudyWarnings(cwb: CanadaWorkersBenefitInput | null, tuition: TuitionInput | null): Warning[] {
+  const months = studyMonths(cwb, tuition);
+  return months >= STUDY_REMINDER_MONTHS && months < STUDY_CONFLICT_MONTHS ? [{
+    code: 'CWB_STUDY_WEEKS_CHECK', field: 'tuition.monthsFullTime',
+    message: 'Check that your full-time study in 2025 came to 13 weeks or less in total, as confirmed in your CWB conditions answer. Count weeks, not calendar months: a short course can touch several months. If the total was more than 13 weeks, correct your CWB conditions answer before relying on this estimate.',
+  }] : [];
 }
 
 function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitInput | null | undefined {

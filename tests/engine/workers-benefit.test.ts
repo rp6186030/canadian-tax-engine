@@ -182,6 +182,68 @@ describe('entries and reasons', () => {
     monthsPartTime: 0, monthsFullTime: 0, disabilityOrImpairment: false,
     livedInSaskatchewanAtEndOf2024: true, ...changes,
   });
+  describe.each([
+    ['basic', { claimBasic: true, claimDisabilitySupplement: false }],
+    ['supplement', { claimBasic: false, claimDisabilitySupplement: true }],
+    ['both', { claimBasic: true, claimDisabilitySupplement: true }],
+  ])('full-time study with %s claimed', (_name, choices) => {
+    test.each([3, 4, 7, 8, 12])('checks %s full-time months with box 32005 ticked', monthsFullTime => {
+      // 32005 confirms DTC OR impairment; neither Schedule 11 nor T2202 (25) says to
+      // convert part-time months to full-time. It does not bypass the month check.
+      const answer = calculateReturn(entries(cwb(choices), {}, {
+        tuition: tuition({ monthsFullTime, disabilityOrImpairment: true }),
+      }), rateFiles);
+      if (monthsFullTime >= 8) {
+        expect(answer).toEqual({ status: 'unsupported', reasons: [
+          expect.objectContaining({ code: 'CWB_STUDY_CONFLICT', field: 'canadaWorkersBenefit.meetsConditions' }),
+          expect.objectContaining({ code: 'CWB_STUDY_CONFLICT', field: 'tuition.monthsFullTime' }),
+        ] });
+      } else {
+        expect(answer.status).toBe('estimate');
+        if (answer.status !== 'estimate') return;
+        const warning = answer.checklist.find(item => item.code === 'CWB_STUDY_WEEKS_CHECK');
+        if (monthsFullTime === 3) expect(warning).toBeUndefined();
+        else expect(warning).toEqual({ code: 'CWB_STUDY_WEEKS_CHECK', field: 'tuition.monthsFullTime', cra: null,
+          message: 'Check that your full-time study in 2025 came to 13 weeks or less in total, as confirmed in your CWB conditions answer. Count weeks, not calendar months: a short course can touch several months. If the total was more than 13 weeks, correct your CWB conditions answer before relying on this estimate.',
+        });
+      }
+    });
+  });
+  test.each([3, 4, 7, 8, 12])('basic claim with box 32005 unticked and %s months uses the same study check', monthsFullTime => {
+    const answer = calculateReturn(entries(cwb(), {}, { tuition: tuition({ monthsFullTime }) }), rateFiles);
+    expect(answer.status).toBe(monthsFullTime >= 8 ? 'unsupported' : 'estimate');
+    if (answer.status === 'unsupported') expect(answer.reasons).toEqual([
+      expect.objectContaining({ code: 'CWB_STUDY_CONFLICT', field: 'canadaWorkersBenefit.meetsConditions' }),
+      expect.objectContaining({ code: 'CWB_STUDY_CONFLICT', field: 'tuition.monthsFullTime' }),
+    ]);
+    if (answer.status === 'estimate') expect(answer.checklist.some(item => item.code === 'CWB_STUDY_WEEKS_CHECK')).toBe(monthsFullTime >= 4);
+  });
+  test('study conflict explains both answers without echoing the entered months', () => {
+    const answer = calculateReturn(entries(cwb(), {}, { tuition: tuition({ monthsFullTime: 12 }) }), rateFiles);
+    expect(answer).toMatchObject({ status: 'unsupported', reasons: [
+      { message: 'Your full-time study months and CWB conditions answer need checking. So many full-time months usually means more than 13 weeks of full-time study in total. Check the total weeks in 2025, the full-time months on your tuition certificates, and both answers. No estimate is shown until these answers are resolved.' },
+      { code: 'CWB_STUDY_CONFLICT' },
+    ] });
+    expect(JSON.stringify(answer)).not.toContain('12');
+  });
+  test.each([3, 4, 7, 8, 12])('no claim or advances only with %s months never triggers the study check', monthsFullTime => {
+    for (const claim of [null, cwb({ claimBasic: false }), cwb({ claimBasic: false, meetsConditions: false }),
+      cwb({ claimBasic: false, advancedBasic: '100.00' }), cwb({ claimBasic: false, meetsConditions: false, advancedBasic: '100.00' })]) {
+      const answer = estimate(claim, {}, { tuition: tuition({ monthsFullTime }) });
+      expect(answer.checklist.some(item => item.code === 'CWB_STUDY_WEEKS_CHECK')).toBe(false);
+      // Regression for Gemini mutation M13: a non-null entry without a claim still needs this reminder.
+      expect(answer.checklist.map(item => item.code)).toContain('CANADA_WORKERS_BENEFIT');
+    }
+  });
+  test('part-time months and zero tuition do not trigger a full-time study check', () => {
+    for (const value of [null, tuition(), tuition({ monthsPartTime: 12 })]) {
+      expect(estimate(cwb(), {}, { tuition: value }).checklist.some(item => item.code === 'CWB_STUDY_WEEKS_CHECK')).toBe(false);
+    }
+  });
+  test('conditions answered no retain the eligibility refusal without a second study conflict', () => {
+    expect(calculateReturn(entries(cwb({ meetsConditions: false }), {}, { tuition: tuition({ monthsFullTime: 12 }) }), rateFiles))
+      .toMatchObject({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'CWB_CONDITIONS_NOT_MET' })] });
+  });
   test('the review example refuses contradictory disability answers and identifies both fields', () => {
     const answer = calculateReturn(entries(cwb({ claimDisabilitySupplement: true }), {
       box16: '981.75', box18: '328.00', box24: null, box26: null,
