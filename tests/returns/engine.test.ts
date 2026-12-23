@@ -13,6 +13,7 @@ import { lineKey, type FormId } from '../../engine/result';
 type HandLine = { form: FormId; part?: string; line: string; amount?: string; count?: number; ratio?: string; working: string };
 type HandReturn = {
   compare?: 'listed';
+  expect?: 'MINIMUM_TAX_OWED'; // no number; lines hold the T691 working, which is not compared
   input: { birthYear: number; birthMonth: number; t4Slips?: Record<string, string>[] } & Record<string, unknown>;
   lines: HandLine[];
 };
@@ -46,6 +47,10 @@ describe('the engine matches the hand-worked returns', () => {
   test.each(files)('%s', name => {
     const hand = read(`tests/returns/${name}`) as HandReturn;
     const answer = calculateReturn(entries(hand.input), rateFiles);
+    if (hand.expect !== undefined) {
+      expect(answer.status === 'unsupported' && answer.reasons.map(reason => reason.code)).toEqual([hand.expect]);
+      return;
+    }
     if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
 
     const byEngine = Object.fromEntries(answer.result.lines.map(({ ref, value }) =>
