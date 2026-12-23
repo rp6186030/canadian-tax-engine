@@ -173,8 +173,15 @@ describe('home buyers amounts (T1 31270 and SK428 58357)', () => {
     expect(HOME_BUYERS_FEDERAL_AMOUNT_QUESTION).toContain('$10,000.00');
     expect(HOME_BUYERS_SK_AMOUNT_QUESTION).toContain('your share');
     expect(HOME_BUYERS_SK_AMOUNT_QUESTION).toContain('$15,000.00');
-    for (const phrase of ['in Canada', 'registered in your name', 'did not live in another home', 'four preceding years',
-      'disability tax credit', 'one year', '$10,000']) {
+    for (const phrase of [
+      'in Canada',
+      'registered in your name',
+      'did not live in another home inside or outside Canada that you owned in 2025 or in any of the four preceding years',
+      'either you are eligible for the disability tax credit for 2025, or you acquired the home for the benefit of a related person who is eligible for the disability tax credit for 2025',
+      'In either disability case, the purchase must be made to allow the person with the disability to live in a home that is more accessible or better suited to their needs.',
+      'occupy the home as a principal place of residence no later than one year after it is acquired',
+      'no more than $10,000',
+    ]) {
       expect(HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION).toContain(phrase);
     }
     for (const phrase of ['line 31270', 'located in Saskatchewan', 'Land Titles Registry', 'previously own another home',
@@ -215,8 +222,8 @@ describe('home accessibility expenses (5000-D1 Line 31285 and T1 31285)', () => 
     expect(outcome(access({ expenses: '20000.00' }), LOW)).toBe('refund $500.00');
   });
 
-  test('conditions not met gives a reason and no number, even at zero expenses', () => {
-    for (const expenses of ['5000.00', '0.00']) {
+  test('conditions not met gives a reason and no number when expenses are above zero', () => {
+    for (const expenses of ['0.01', '5000.00']) {
       expect(calculateReturn(entries(access({ expenses, meetsConditions: false })), rateFiles)).toEqual({
         status: 'unsupported',
         reasons: [expect.objectContaining({ code: 'HOME_ACCESSIBILITY_CONDITIONS_NOT_MET', field: 'homeAccessibility.meetsConditions' })],
@@ -227,9 +234,17 @@ describe('home accessibility expenses (5000-D1 Line 31285 and T1 31285)', () => 
   test('questions explain amounts and list all CRA conditions', () => {
     expect(HOME_ACCESSIBILITY_EXPENSES_QUESTION).toContain('$20,000.00');
     expect(HOME_ACCESSIBILITY_CLAIMED_BY_OTHERS_QUESTION).toContain('line 31285');
-    for (const phrase of ['disability tax credit', '65 or older', 'eligible individual', 'eligible dwelling in Canada',
+    for (const phrase of [
+      'eligible for the disability tax credit at any time in 2025, or 65 or older at the end of 2025',
+      'child (including the child\'s spouse or common-law partner)',
+      'of the qualifying individual or of their spouse or common-law partner',
+      'could have claimed it if the qualifying individual had no income, had been 18 or older in 2025 (if a child), was not married or in a common-law partnership (for the eligible dependant amount), or was 65 or older without the disability tax credit and dependent because of mental or physical infirmity',
+      'entitled to claim the disability amount for them, or who would be entitled if neither they nor their spouse or common-law partner claimed it',
+      'eligible dwelling in Canada owned alone or jointly and ordinarily inhabited (or expected to be) in 2025 by the qualifying individual',
+      'owned alone or jointly by you and ordinarily inhabited (or expected to be) in 2025 by both you and the qualifying individual when they did not own and ordinarily inhabit another housing unit in Canada throughout 2025',
       'enduring and integral', 'risk of harm', 'in 2025', 'labour or tools', 'registered for GST/HST',
-      'personal-use portion', 'household appliances', 'financing costs']) {
+      'personal-use portion', 'household appliances', 'financing costs',
+    ]) {
       expect(HOME_ACCESSIBILITY_CONDITIONS_QUESTION).toContain(phrase);
     }
   });
@@ -274,9 +289,9 @@ describe('adoption expenses (T1 31300)', () => {
     expect(outcome({ adoptions: [child({ expenses: '19580.00' })] }, LOW)).toBe('refund $500.00');
   });
 
-  test('finalizedIn2025 false gives a reason and no number, naming each child that failed', () => {
+  test('finalizedIn2025 false gives a reason and no number when expenses are above zero, naming each child that failed', () => {
     const answer = calculateReturn(entries({
-      adoptions: [child(), child({ expenses: '0.00', finalizedIn2025: false })],
+      adoptions: [child(), child({ expenses: '0.01', finalizedIn2025: false })],
     }), rateFiles);
     expect(answer).toEqual({
       status: 'unsupported',
@@ -356,7 +371,11 @@ describe('blank and zero entries', () => {
     ['homeBuyers zero with both conditions false',
       buyers({ federal: '0.00', saskatchewan: '0.00', meetsFederalConditions: false, meetsSaskatchewanConditions: false })],
     ['homeAccessibility zero expenses', access({ expenses: '0.00', claimedByOthers: '0.00' })],
+    ['homeAccessibility zero expenses with conditions false',
+      access({ expenses: '0.00', claimedByOthers: '0.00', meetsConditions: false })],
     ['adoptions with zero-expense child', { adoptions: [child({ expenses: '0.00' })] }],
+    ['adoptions with zero-expense child and finalizedIn2025 false',
+      { adoptions: [child({ expenses: '0.00', finalizedIn2025: false })] }],
   ])('%s leaves every new line and worksheet row blank', (_name, claim) => {
     const { result } = estimate(claim);
     for (const [form, line] of NEW_LINES) expect(find(result, form, line), `${form} ${line}`).toBeUndefined();

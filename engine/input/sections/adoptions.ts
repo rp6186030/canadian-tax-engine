@@ -1,7 +1,7 @@
 // Adoption expenses, T1 line 31300 (Saskatchewan has no provincial adoption credit: $0 for 2025).
 // Conditions and maximum, checked 2026-12-23: canada.ca "Line 31300 - Adoption expenses"
 // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31300-adoption-expenses.html
-import { cents, minCents, subtract, type Cents } from '../../money';
+import { cents, minCents, subtract, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
@@ -74,7 +74,9 @@ export const adoptions: Section<readonly AdoptionChildInput[]> = {
     return children;
   },
   reasons: (children, path) => children.flatMap((child, index) =>
-    (child.finalizedIn2025 ? [] : [reasonAt(join(at(path, index), 'finalizedIn2025'), ADOPTION_CONDITIONS_REASON)])),
+    (child.expenses > ZERO && !child.finalizedIn2025
+      ? [reasonAt(join(at(path, index), 'finalizedIn2025'), ADOPTION_CONDITIONS_REASON)]
+      : [])),
   warnings: () => [],
   feeds: () => [], // added calculation works out T1 line 31300
 };
