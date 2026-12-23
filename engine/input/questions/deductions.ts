@@ -6,8 +6,13 @@ export const DEDUCTION_QUESTIONS = {
   hbpOrLlpActivity: {
     code: 'HBP_OR_LLP', cra: 'Schedule 7 lines 24600 and 24620; T1 line 12900',
     lines: [],
-    ask: 'For 2025, must you repay the Home Buyers\' Plan or Lifelong Learning Plan, are you designating a repayment, or did you withdraw under either plan?',
-    message: 'Home Buyers\' Plan and Lifelong Learning Plan repayments and withdrawals are not covered yet.',
+    ask: 'For 2025, does any of this apply to your Home Buyers\' Plan or Lifelong Learning Plan?\n- You withdrew money under either plan in 2025.\n- Your participation ended or was cancelled. Do not count simply paying off the remaining balance.\n- You took over a deceased participant’s balance.\nAnswer yes if any item applies or you are unsure. Ordinary repayments are entered separately.',
+    message: 'HBP and LLP withdrawals, ended or cancelled participation, and taking over a deceased participant’s balance need rules that are not covered yet.',
+  },
+  hbpLlpRepaymentDetails: {
+    code: 'HBP_LLP_REPAYMENT_DETAILS', cra: 'Schedule 7 Part B, lines 24600 and 24620', lines: [],
+    ask: 'Does any of this apply to the HBP or LLP repayments you entered?\n- Your designated contributions were made before March 4, 2025, or after March 2, 2026.\n- You cannot confirm your 2025 minimum repayment from your latest notice of assessment or reassessment, or Form T1028.\n- Any designated contribution fails a condition in the repayment instructions, or exceeds the plan’s remaining balance.\nAnswer yes if any item applies or you are unsure. Answer no if you have no required or designated repayment.',
+    message: 'These HBP or LLP repayment details need checking. Designations from January 1 to March 3, 2025, and other contributions outside the supported dates are not covered. No estimate is shown.',
   },
   rrspTransfer: {
     code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',
