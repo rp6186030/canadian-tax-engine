@@ -2,20 +2,20 @@
 
 Written by Opus on 2026-12-22 for Raj's approval (issue #12). Updated on 2026-12-23.
 
-This report describes `main` at commit e5e84d7. Anything merged later is not covered here.
+This report describes `main` at commit 4daef0f. Anything merged later is not covered here.
 
 ## Result
 
-**The engine passes all 216 hand-worked test returns.** They do not all check the same amount of detail:
+**The engine passes all 244 hand-worked test returns.** They do not all check the same amount of detail:
 
 | Returns | What is compared |
 | --- | --- |
 | 32 | All recorded amounts and counts, to the cent. A line only one side wrote down must be zero |
-| 173 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
+| 201 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
 | 11 | Only that the engine refuses to give a number, because minimum tax is owed. The hand-worked minimum tax rows are not compared |
 
 - **The first 18 returns** cover version 1: 2,593 line values compared, no differences.
-- **198 more returns** cover the parts added since then, listed below.
+- **226 more returns** cover the parts added since then, listed below.
 
 The results are estimates. BrightTax is not certified by the CRA and cannot file a return.
 
@@ -32,6 +32,8 @@ The first 18 returns did not catch it because none had dues that large. Similar 
 These were fixed before the part was merged:
 - **Canada workers benefit, disability:** in a test, two answers that contradict each other gave $843 too much. Contradicting answers now get no number.
 - **Canada workers benefit, students:** in a test, a full-time student could be shown up to $2,476 they may not qualify for. The question asks about more than 13 weeks of full-time study, but the tuition slip counts months. So someone who confirms they qualify but enters 4 to 7 full-time months now gets a reminder, and someone with 8 or more months gets no number. This is a project safeguard, not a CRA rule. It also stops the rare person whose short courses total 13 weeks or less.
+- **RRSP contributions before a withdrawal:** nothing asked about money put into an RRSP less than 90 days before a home buyer or lifelong learning withdrawal. In a test this showed a $915.54 refund instead of $558.06 owing. There is now a question.
+- **Investment expenses:** the question let someone claim interest on borrowed money they had taken back out and spent on themselves.
 - **Returns without a T4:** some claims stopped the program instead of giving an answer.
 - **Medical expenses:** the explanation blamed income for a zero that came from rounding.
 
@@ -62,7 +64,7 @@ Codex worked these out from the CRA forms without opening the engine. Gemini rew
 
 Some lines appear in only one of the two, because one side wrote a zero and the other left the line out. All of them are zero, except one ratio in return 05 (5000-D1, line 30000 worksheet, row 7). The engine uses that ratio inside row 9, which matches.
 
-## The 198 added returns
+## The 226 added returns
 
 These were worked out from the CRA forms by an agent that did not build the part. Unlike the first 18, no second agent has reworked them. Instead, the reviewer of each part checked the calculation with its own separate cases.
 
@@ -82,13 +84,17 @@ These were worked out from the CRA forms by an agent that did not build the part
 | Multigenerational home renovation (#66) | 10 | All match |
 | Returns without a T4 (#67) | 8 | All match |
 | Medical expenses (#72) | 10 | All match |
-| Several of these parts together | 8 | All match |
+| Home Buyers' Plan and Lifelong Learning Plan repayments (#78) | 8 | All match |
+| First home savings account (#79) | 8 | All match |
+| Union and professional dues not on a T4 (#80) | 6 | All match |
+| Investment expenses (#84) | 6 | All match |
+| Several of the earlier parts together | 8 | All match |
 
 T4 health plan premiums (#75) have no returns of their own, because they change no amount. They only add a reminder.
 
 "Correctly refused" means minimum tax is owed, so the engine gives no number.
 
-`tests/returns/engine.test.ts` reruns these 216 checks each time the tests run. The reviewers' own separate calculations are not rerun. The run for this report used `main` at commit e5e84d7, where all 2,272 tests pass.
+`tests/returns/engine.test.ts` reruns these 244 checks each time the tests run. The reviewers' own separate calculations are not rerun. The run for this report used `main` at commit 4daef0f, where all 2,539 tests pass.
 
 ## How each part was checked
 
@@ -120,6 +126,13 @@ The agent that wrote a part never approved it.
 | Returns without a T4 (#67) | Codex | Two other Codex workers, 1,250 and 1,100 cases |
 | Medical expenses (#72) | Codex | Two other Codex workers, 2,244 and 1,200 cases; Gemini, 1,623 cases |
 | T4 health plan premiums (#75) | Codex | Two other Codex workers, 1,200 and 1,500 cases |
+| Home Buyers' Plan and Lifelong Learning Plan repayments (#78) | Codex | Another Codex worker, 1,500 cases |
+| First home savings account (#79) | Codex | Another Codex worker, 1,200 cases |
+| Dues not on a T4 (#80) | Codex | Another Codex worker, 1,500 cases |
+| #78, #79 and #80 together | Codex | The Codex worker that reviewed #79, 1,500 cases |
+| Investment expenses (#84) | Codex | The Codex worker that reviewed #80, 1,200 cases |
+
+The last four parts were checked by Codex only. Gemini's review of #79 failed because of connection problems, and its review of #78 had not finished when this was written.
 
 Where Codex both built and checked a part, the checker was a separate worker that had not worked on that part.
 
@@ -147,6 +160,7 @@ These are project decisions, not CRA rules. If a CRA source is found, it wins.
 | Someone under 18 all year with CPP deducted gets no number | Decided by Raj |
 | Student rules follow CRA Folio S1-F2-C2, the 2025 line pages and Schedule 11, because the 2025 guide P105 was not available | For now |
 | Multigenerational renovation costs from 2023 get no number, because CRA sources disagree on whether they count | **Unresolved. Raj can ask the CRA to clarify** |
+| A Home Buyers' Plan or Lifelong Learning Plan repayment can be made early. Schedule 7 says to enter 0 when none is required, but both CRA plan pages allow it | For now |
 | Someone who turned 18 in December 2025 with CPP deducted gets no number | **Temporary. Raj to confirm** |
 
 Commercial tax software may round some steps differently, so a difference of a cent or two is possible.
@@ -159,7 +173,9 @@ Commercial tax software may round some steps differently, so a difference of a c
 - income other than T4 employment income, Canadian interest and Canadian dividends. EI benefits, workers' compensation and social assistance are not covered (#56)
 - anyone who owes alternative minimum tax, or has some left over from an earlier year
 - employment in Quebec or outside Canada
-- First Home Savings Accounts, Home Buyers' Plan and Lifelong Learning Plan activity
+- first home savings account withdrawals, transfers and contributions above the room
+- Home Buyers' Plan and Lifelong Learning Plan withdrawals in 2025, and contributions from January 1 to March 3, 2025 used as a repayment
+- investment expenses for policy loans, financing costs or life insurance used as loan collateral
 - moving, child care, employment expenses and other deductions not listed below
 - tax-exempt pay for emergency volunteer work
 - medical expenses for someone else, and transfers such as another person's disability amount
@@ -170,7 +186,8 @@ Commercial tax software may round some steps differently, so a difference of a c
 
 **It covers:**
 - **Income:** T4 slips, or no T4 at all; interest and Canadian dividends, on a T5 slip or without one
-- **Deductions:** RRSP, and the pension plan contributions and union dues on T4 slips
+- **Deductions:** RRSP, first home savings account, pension plan contributions on T4 slips, union and professional dues, and investment expenses
+- **Repayments:** Home Buyers' Plan and Lifelong Learning Plan
 - **Usual credits:** the basic personal amount, CPP, EI, the Canada employment amount, and CPP and EI overpayments
 - **Personal credits:** disability amount, medical expenses, tuition, training credit, student loan interest, donations, political contributions, volunteer amounts and educator supplies
 - **Home and family:** home buyers, home accessibility, multigenerational renovation and adoption
