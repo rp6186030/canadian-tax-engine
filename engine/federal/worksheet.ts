@@ -2,7 +2,7 @@
 // writing form lines.
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, formatDollars, type Cents } from '../money';
-import type { Rate } from '../rate';
+import type { GrossUpRate, Rate } from '../rate';
 import type { Bracket, Jurisdiction, RateFile, RateValue } from '../rate-file';
 import type { Basis, FormId, LineRef, ResultLine } from '../result';
 
@@ -14,6 +14,7 @@ export type Source = { readonly ref: LineRef } | RateSource | InputSource;
 export type Rates = {
   readonly amount: (id: string) => RateSource & { readonly amount: Cents };
   readonly rate: (id: string) => RateSource & { readonly rate: Rate };
+  readonly grossUpRate: (id: string) => RateSource & { readonly grossUpRate: GrossUpRate };
   // The bracket an income falls in: more than `over`, up to and including `upTo`.
   readonly bracketFor: (id: string, income: Cents) => RateSource & { readonly bracket: Bracket };
   readonly monthRow: (id: string, columns: readonly string[], month: number) => RateSource & { readonly amounts: readonly Cents[] };
@@ -47,6 +48,7 @@ export function ratesFor(jurisdiction: Jurisdiction, file: RateFile, taxYear: nu
   return {
     amount: id => ({ rateId: id, jurisdiction, amount: find(id, 'amount').amount }),
     rate: id => ({ rateId: id, jurisdiction, rate: find(id, 'rate').rate }),
+    grossUpRate: id => ({ rateId: id, jurisdiction, grossUpRate: find(id, 'grossUpRate').grossUpRate }),
     bracketFor: (id, income) => {
       if (income < 0) throw new Error(`${id}: income cannot be negative.`);
       const bracket = find(id, 'brackets').brackets.find(b => b.upTo === null || income <= b.upTo);

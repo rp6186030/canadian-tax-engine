@@ -132,10 +132,8 @@ describe('what gets no number', () => {
   };
 
   test.each([
-    ['box10', 'T5_DIVIDENDS'], ['box11', 'T5_DIVIDENDS'], ['box12', 'T5_DIVIDENDS'],
     ['box15', 'T5_FOREIGN_INCOME'], ['box16', 'T5_FOREIGN_INCOME'], ['box17', 'T5_ROYALTIES'],
     ['box18', 'T5_CAPITAL_GAINS_DIVIDENDS'], ['box19', 'T5_ACCRUED_ANNUITY'],
-    ['box24', 'T5_DIVIDENDS'], ['box25', 'T5_DIVIDENDS'], ['box26', 'T5_DIVIDENDS'],
   ])('T5 %s with an amount', (box, code) => {
     expect(codes({ t5Slips: [t5({ [box]: '0.01' })] })).toEqual([`${code} t5Slips[0].${box}`]);
     expect(estimate({ t5Slips: [t5({ [box]: '0.00' })] }).status).toBe('estimate');
@@ -193,7 +191,7 @@ describe('what the questions ask', () => {
   });
 
   test('the interest being entered does not count as other investment income', () => {
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('any investment income other than the interest you enter here?');
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('any investment income other than the interest and Canadian dividends you enter here?');
   });
 
   test('amounts already reported in an earlier year are asked about', () => {

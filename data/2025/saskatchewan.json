@@ -222,6 +222,28 @@
         "dateChecked": "2026-12-23"
       },
       "rate": "14.5%"
+    },
+    "dividendOtherCreditRate": {
+      "kind": "rate",
+      "description": "Saskatchewan dividend credit on taxable other than eligible dividends",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 3, Line 61520, row 1",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "2.519%"
+    },
+    "dividendEligibleCreditRate": {
+      "kind": "rate",
+      "description": "Saskatchewan dividend credit on taxable eligible dividends",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 3, Line 61520, row 2",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "11%"
     }
   }
 }
