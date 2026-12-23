@@ -2,13 +2,19 @@
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
 import type { AddedLines } from './draft';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
+import { federalDisabilityAmount } from './federal/disability';
 import { educatorSupplyCredit } from './federal/educator';
+import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
 import { interestLine } from './federal/interest';
 import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
 import type { RateFiles } from './rate-file';
+import { skFirstTimeHomeBuyersAmount } from './saskatchewan/home-buyers';
+import { skFertilityCredit } from './saskatchewan/fertility';
+import { skHomeRenovationExpenses } from './saskatchewan/home-renovation';
+import { skDisabilityAmount } from './saskatchewan/disability';
 import { saskatchewanPoliticalCredit } from './saskatchewan/political';
 import { saskatchewanDividendCredit } from './saskatchewan/dividends';
 import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount } from './saskatchewan/volunteer';
@@ -21,11 +27,19 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 61520': saskatchewanDividendCredit,
   'T1 31220': firefighterAmount,
   'T1 31240': searchAndRescueAmount,
+  'T1 31270': federalHomeBuyersAmount,
+  'T1 31285': homeAccessibilityExpenses,
+  'T1 31300': adoptionExpenses,
+  'T1 31600': federalDisabilityAmount,
   'T1 46900': educatorSupplyCredit,
   'T1 47600': instalmentsPaid,
+  'T1 47900': skFertilityCredit,
   'SK428 58315': skFirefighterAmount,
   'SK428 58316': skSearchAndRescueAmount,
   'SK428 58317': skMedicalResponderAmount,
+  'SK428 58357': skFirstTimeHomeBuyersAmount,
+  'SK428 58340': skHomeRenovationExpenses,
+  'SK428 58440': skDisabilityAmount,
   'T1 12100': interestLine,
   'T1 41000': federalPoliticalCredit,
   'SK428 73': saskatchewanPoliticalCredit,

@@ -1,0 +1,229 @@
+{
+  "description": "06-accessibility-at-cap: invented eligible claims with all issue 46 conditions confirmed. Home buyers qualify separately under each government rule; accessibility claimant is an eligible adult child for a qualifying parent whose own income prevents other dependant credits; only the claims listed here are made. Adoption periods ended in 2025 for each eligible child, including permanent residence by year end.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "140123.45",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "30000.00",
+        "box24": "140123.45",
+        "box26": "140123.45"
+      }
+    ],
+    "rrsp": null,
+    "homeBuyers": null,
+    "homeAccessibility": {
+      "expenses": "20000.00",
+      "claimedByOthers": "0.00",
+      "meetsConditions": true
+    },
+    "adoptions": []
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "20000.00",
+      "working": "Sum eligible invoices for this dwelling, including taxes.",
+      "part": "Line 31285 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "2",
+      "amount": "20000.00",
+      "working": "Lesser of row 1 20000.00 and printed 20000.00.",
+      "part": "Line 31285 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "4",
+      "amount": "20000.00",
+      "working": "Rows 2 - 3 = 20000.00 - 0.00; no unprinted floor. Enter on T1 31285.",
+      "part": "Line 31285 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "31285",
+      "amount": "20000.00",
+      "working": "Copy 5000-D1 line 31285 worksheet row 4."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "25904.58",
+      "working": "Existing rows 86-95 5904.58 + new eligible claims 20000.00 = 25904.58."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "42033.58",
+      "working": "Existing credit amounts 22033.58 + new eligible claims 20000.00 = 42033.58; no other applicable categories."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "42033.58",
+      "working": "Existing credit amounts 22033.58 + new eligible claims 20000.00 = 42033.58; no other applicable categories."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "42033.58",
+      "working": "Existing credit amounts 22033.58 + new eligible claims 20000.00 = 42033.58; no other applicable categories."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "42033.58",
+      "working": "Existing credit amounts 22033.58 + new eligible claims 20000.00 = 42033.58; no other applicable categories."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "6094.87",
+      "working": "42033.58 x 14.5% (T1 page 6 row 114), nearest cent half up."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "6094.87",
+      "working": "Copy T1 33800.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "6094.87",
+      "working": "Rows 1 + 2 = 6094.87 + 0.00.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "max(0.00, 6094.87 - printed 8319.38).",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 0.00 x 3.45% (5000-D1 line 34990 row 6), half up; enter T1 34990.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy 5000-D1 line 34990 worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "6094.87",
+      "working": "Rows 115-117 = 6094.87 + donations 0.00 + top-up 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "6094.87",
+      "working": "Copy T1 35000; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "6094.87",
+      "working": "Copy T1 35000; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "20304.24",
+      "working": "max(0.00, 26399.11 - 6094.87) = 20304.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "20304.24",
+      "working": "max(0.00, 26399.11 - 6094.87) = 20304.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "20304.24",
+      "working": "max(0.00, 26399.11 - 6094.87) = 20304.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "20304.24",
+      "working": "max(0.00, 26399.11 - 6094.87) = 20304.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "20304.24",
+      "working": "max(0.00, 26399.11 - 6094.87) = 20304.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "20304.24",
+      "working": "max(0.00, 26399.11 - 6094.87) = 20304.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "20304.24",
+      "working": "max(0.00, 26399.11 - 6094.87) = 20304.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "20304.24",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "13799.85",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "34104.09",
+      "working": "Rows 143-147 = 20304.24 + 0.00 + 0.00 + 0.00 + 13799.85."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "34104.09",
+      "working": "Copy row 148 (43500)."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "30000.00",
+      "working": "Rows 150-165: withholding 30000.00; no other refundable amounts in these fixtures."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "4104.09",
+      "working": "Row 149 - 166 = 34104.09 - 30000.00; retain sign."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "4104.09",
+      "working": "Row 167 is 4104.09; positive balance owing; leave refund blank."
+    }
+  ],
+  "compare": "listed"
+}

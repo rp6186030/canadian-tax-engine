@@ -123,6 +123,83 @@
         "dateChecked": "2026-12-23"
       },
       "rate": "11%"
+    },
+    "firstTimeHomeBuyersAmountMax": {
+      "kind": "amount",
+      "description": "Maximum Saskatchewan first-time home buyers' amount, line 58357",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 2 of 3, Part B, line 30 (58357)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "15000.00"
+    },
+    "homeRenovationExpensesMax": {
+      "kind": "amount",
+      "description": "Schedule SK(S12), line 1: maximum total eligible home renovation expenses",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf",
+        "form": "5008-S12 E (25)",
+        "location": "Page 1 of 1, line 1",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
+    "homeRenovationSeniorExpensesMax": {
+      "kind": "amount",
+      "description": "Schedule SK(S12), footnote (1): maximum total eligible home renovation expenses when you and all eligible family members were 65 or older at the end of the year",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf",
+        "form": "5008-S12 E (25)",
+        "location": "Page 1 of 1, footnote (1)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "6000.00"
+    },
+    "homeRenovationBaseAmount": {
+      "kind": "amount",
+      "description": "Schedule SK(S12), line 2: base amount subtracted from total eligible home renovation expenses",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf",
+        "form": "5008-S12 E (25)",
+        "location": "Page 1 of 1, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1000.00"
+    },
+    "fertilityCreditRate": {
+      "kind": "rate",
+      "description": "Form SK479, line 9: Saskatchewan fertility treatment tax credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf",
+        "form": "5008-TC E (25)",
+        "location": "Page 1 of 1, line 9",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "50%"
+    },
+    "fertilityCreditMax": {
+      "kind": "amount",
+      "description": "Form SK479, line 9: maximum Saskatchewan fertility treatment tax credit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf",
+        "form": "5008-TC E (25)",
+        "location": "Page 1 of 1, line 9",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "10000.00"
+    },
+    "disabilityAmount": {
+      "kind": "amount",
+      "description": "Saskatchewan disability amount for self for a person 18 years of age or older on December 31, 2025 (Form SK428 Part B, line 36, line 58440; also Worksheet SK428 5008-D page 2, line 1, and 5008-PC)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 2 of 3, Part B, line 36 (58440)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "13986.00"
     }
   }
 }

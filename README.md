@@ -41,6 +41,8 @@ If your situation isn't covered, BrightTax is built to tell you so instead of sh
 - Where the CRA doesn't state a rule, the choice is written down in [DECISIONS.md](DECISIONS.md).
 - No AI model ever calculates a tax amount. The math is ordinary code that gives the same answer every time.
 
+Want to check it yourself? See [How to check the engine](docs/how-to-check-the-engine.md).
+
 ## Privacy
 
 BrightTax never asks for your name, address or SIN.
