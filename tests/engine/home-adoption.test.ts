@@ -244,10 +244,11 @@ describe('home accessibility expenses (5000-D1 Line 31285 and T1 31285)', () => 
   test('questions state every claimant, dwelling and expense rule in full', () => {
     expect(HOME_ACCESSIBILITY_EXPENSES_QUESTION).toBe([
       'Enter the total eligible home accessibility expenses paid or incurred in 2025 for the eligible dwelling, including all applicable taxes, before the $20,000.00 annual limit.',
-      'A qualifying individual can have only one eligible dwelling at any time; if they moved during 2025, include eligible expenses for each consecutive eligible dwelling, but never combine two homes held at the same time.',
+      'Only one dwelling can qualify for a qualifying individual at a time.',
+      'If different dwellings qualified at different times in 2025, include the eligible expenses for each, subject to one annual limit of $20,000.',
       'For a condominium or co-operative housing corporation, enter only your share of eligible common-area expenses.',
       'Do not subtract federal, provincial or territorial government grants, forgivable loans or tax credits, and generally do not subtract reasonable vendor or manufacturer rebates or incentives.',
-      'The $20,000.00 limit applies per qualifying individual across any moves in 2025 and is also shared per eligible dwelling when more than one qualifying individual lives there.',
+      'The $20,000.00 limit applies per qualifying individual across all eligible dwellings in 2025 and is also shared per eligible dwelling when more than one qualifying individual lives there.',
       'Enter "0.00" if there were none.',
     ].join(' '));
     expect(HOME_ACCESSIBILITY_CLAIMED_BY_OTHERS_QUESTION).toBe([
@@ -265,11 +266,12 @@ describe('home accessibility expenses (5000-D1 Line 31285 and T1 31285)', () => 
         'Dwelling: The expenses are for an eligible dwelling in Canada owned alone or jointly by the qualifying individual and ordinarily inhabited (or expected to be ordinarily inhabited) in 2025 by the qualifying individual, or owned alone or jointly by you and ordinarily inhabited (or expected to be ordinarily inhabited) in 2025 by both you and the qualifying individual when the qualifying individual did not, throughout 2025, own (alone or jointly) and ordinarily inhabit another housing unit in Canada.',
         'A share of the capital stock of a co-operative housing corporation counts only if it was acquired for the sole purpose of acquiring the right to inhabit the housing unit owned by the corporation.',
         'Land under the dwelling and adjacent land up to half a hectare (1.24 acres) counts as part of the dwelling.',
-        'The qualifying individual had only one eligible dwelling at any time (more than one in 2025 is allowed only when moving, never two simultaneous homes), and the $20,000 annual limit applies both per qualifying individual across moves and per eligible dwelling shared by more than one qualifying individual.',
+        'Only one dwelling can qualify for the qualifying individual at a time.',
+        'If different dwellings qualified at different times in 2025, include the eligible expenses for each, subject to one annual limit of $20,000, and that $20,000 limit is also shared per eligible dwelling when more than one qualifying individual lives there.',
       ].join(' '),
       [
         'Renovation and expenses: The renovation or alteration is enduring and integral to the dwelling (not an item that will not become a permanent part of it) and either allows the qualifying individual to gain access to or be mobile or functional within the dwelling, or reduces their risk of harm within the dwelling or in gaining access to it.',
-        'The expenses were paid or incurred in 2025 for work performed and goods acquired in 2025, and are backed by acceptable invoices, receipts, proof of payment, or an authorized condo or co-op statement.',
+        'The expenses were paid or incurred in 2025 for work performed and goods acquired in 2025, and are backed by itemized agreements, invoices or receipts that identify the supplier (including business address and GST/HST number if applicable), the work or goods (including the address where work was done), the dates and the amounts, plus other proof of payment if the records do not show payment in full (and, where applicable, a statement from the condominium or co-operative housing corporation signed by an authorized individual).',
         'For a condominium or co-operative housing corporation, you included only your share of eligible common-area expenses.',
         'You did not include the value of your own labour or tools for work you did yourself, and you did not include goods or services provided by a person related to either the qualifying individual or the eligible individual unless that person is registered for GST/HST under the Excise Tax Act.',
         'If part of the dwelling is used to earn business or rental income, you included only the personal-use portion (dividing whole-dwelling or common-area costs between personal and income-earning use).',
