@@ -172,6 +172,20 @@ describe('invalid and unsupported claims', () => {
     });
   });
 
+  test.each(['expenses', 'reimbursed', 'claimedByOthers', 'meetsConditions'])(
+    'messages never echo a typed value in %s', field => {
+      const privateText = 'invented-private-marker';
+      const answer = calculateReturn(entries([claim('1000.00', { [field]: privateText })]), rateFiles);
+      expect(answer.status).toBe('invalid');
+      expect(JSON.stringify(answer)).not.toContain(privateText);
+    });
+
+  test('invalid numeric amounts are not repeated in messages either', () => {
+    const answer = calculateReturn(entries([claim('987.65', { reimbursed: '1234.57', claimedByOthers: '87654.32' })]), rateFiles);
+    expect(answer.status).toBe('invalid');
+    for (const typed of ['987.65', '1234.57', '87654.32']) expect(JSON.stringify(answer)).not.toContain(typed);
+  });
+
   test('another year is unsupported without applying the 2025 maximum', () => {
     const answer = calculateReturn(entries([claim('1.00', { reimbursed: '2.00', claimedByOthers: '60000.00' })], { taxYear: 2026 }), rateFiles);
     expect(answer.status).toBe('unsupported');
@@ -226,5 +240,31 @@ describe('entry questions', () => {
     expect(lines[0]).toBe('- Answer yes only if every statement below is true. Answer no if you are unsure; BrightTax will give a reason and no estimate.');
     expect(lines[14]).toBe('- Every expense entered was paid or incurred after December 31, 2023. If any were paid or incurred in 2023, answer no and ask the CRA: the 2025 Schedule 12 page 2 allows them, but the CRA expenses page does not, so BrightTax gives no estimate. Expenses from 2022 or earlier do not qualify.');
     expect(lines[20]).toBe('- None of these expenses is also claimed as medical expenses or home accessibility expenses (line 31285). If you enter a home accessibility claim too, BrightTax accepts both only on your confirmation that their expenses do not overlap. Medical expense claims are not yet supported and stop the estimate.');
+  });
+  test('each remaining condition matches its full CRA-based wording (source map in the research note)', () => {
+    const lines = MULTIGENERATIONAL_CONDITIONS_QUESTION.split('\n');
+    const expected: Record<number, string> = {
+      1: 'You were resident in Canada throughout 2025.',
+      2: 'The renovation was completed in 2025. The renovation period starts with the first qualifying expense and ends when the work is complete, such as at final inspection.',
+      3: 'The qualifying individual was at least 65 at the end of 2025, or at least 18 and eligible for the disability tax credit during 2025 (including someone who would qualify without the attendant-care restriction).',
+      4: 'A qualifying relation was at least 18 at the end of 2025. They were a parent, grandparent, child, grandchild, brother, sister, aunt, uncle, niece or nephew of the qualifying individual or their cohabiting spouse or common-law partner at some time in 2025.',
+      5: 'You are the qualifying individual, their cohabiting spouse or common-law partner at some time in 2025, or a qualifying relation, and you live or intend to live in the dwelling within 12 months after completion. Alternatively, you are a qualifying relation who owns the dwelling or is a beneficiary of the trust that owns it.',
+      6: 'The dwelling is in Canada. At some time in 2025, it was owned, alone or jointly, by the qualifying individual or a qualifying relation, or by a trust of which either is a beneficiary.',
+      7: 'Both the qualifying individual and a qualifying relation live, or reasonably expect to live, in the dwelling within 12 months after completion.',
+      8: 'The land included is no more than half a hectare (1.24 acres), unless more is needed to use and enjoy the home.',
+      9: 'The renovation is lasting and integral to the dwelling. It creates a secondary unit so the qualifying individual can live with a qualifying relation; either may occupy the secondary unit.',
+      10: 'The secondary unit has its own entrance, kitchen, bathroom and sleeping area, and meets local permits, codes, by-laws and other requirements. It is newly built or made from space that did not already meet the local requirements for a secondary unit. A separate building on the same land can qualify.',
+      11: 'Only this one renovation is being claimed for the qualifying individual in their lifetime. You have not entered the same renovation twice or claimed another renovation for that individual.',
+      12: 'Each person sharing the claim is eligible and claims only expenses they incurred. The shared expense limit is $50,000 for this renovation, even if it houses more than one qualifying individual. Your claims follow the portions you agreed on, or those decided by the Minister of National Revenue.',
+      13: 'Your expenses are reasonable, directly relate to this renovation and were paid or incurred before the renovation period ended.',
+      15: 'For expenses incurred by a trust of which you are a beneficiary, the trust notified you of the amount attributable to the dwelling, and the expense would qualify if you had incurred it yourself.',
+      16: 'You have excluded your own labour and tools, routine repairs or maintenance, household appliances, home-entertainment electronics, housekeeping, security monitoring, gardening, outdoor maintenance, similar services and financing costs.',
+      17: 'Anyone supplying goods or services who is related to the qualifying individual or an eligible individual, or otherwise not dealing at arm\'s length with them, is registered for GST/HST.',
+      18: 'You have receipts and records showing the supplier, business address and GST/HST number if any, the goods and purchase and delivery dates, or the work, address and dates, the invoice amount and proof of payment. Keep these records; do not enter identifying details here.',
+      19: 'You have entered all reimbursements, assistance received or receivable and related rebates separately.',
+      21: 'The Saskatchewan home renovation credit is separate. Its eligible expenses are not reduced by other tax credits or grants; BrightTax does not refuse both claims just because both are entered. The MHRTC reimbursement rule still applies.',
+      22: 'No eligible or qualifying individual died in 2025. BrightTax does not yet apply the special MHRTC rules for a death.',
+    };
+    for (const [index, sentence] of Object.entries(expected)) expect(lines[Number(index)]).toBe(`- ${sentence}`);
   });
 });

@@ -31,7 +31,7 @@ export const multigenerationalCredit = (input: SupportedTaxInput, rateFiles: Rat
   });
   if (parts.length === 0) return null;
   const sheet = worksheet(draft.taxYear, 'Schedule 12', undefined, draft.lines);
-  const total = sheet.money('45354', 'Your total qualifying expenditures', add(...parts.map(part => part.amount)),
+  const total = sheet.money('45354', 'Your total qualifying expenditures', parts.reduce((total, part) => add(total, part.amount), ZERO),
     'Add line 7 for each qualifying renovation', parts);
   const rate = rates.rate('multigenerationalCreditRate');
   const credit = sheet.money('10', 'Multigenerational home renovation tax credit (maximum $7,250 per qualifying renovation)',

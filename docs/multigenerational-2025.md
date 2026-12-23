@@ -41,7 +41,7 @@ The question is a bullet list. This sentence-by-sentence source map follows its 
 | 10 | Enduring integral renovation; either person can occupy secondary unit | Schedule 12 page 2, Qualifying renovation |
 | 11 | Facilities, local rules, new unit or conversion; separate structure permitted | Schedule 12 page 2; Who can claim, secondary unit and separate structure |
 | 12 | One lifetime renovation per qualifying individual; no duplicate entries | Schedule 12 page 1 notes; Who can claim |
-| 13 | Eligible claimants, own costs, agreed shared maximum, not multiplied by occupants | Schedule 12 page 1 notes; How to claim, Splitting the credit |
+| 13 | Eligible claimants, own costs, agreed or Minister-decided allocation; shared maximum, not multiplied by occupants | Schedule 12 page 1 notes; How to claim, Splitting the credit |
 | 14 | Reasonable directly attributable expenses before completion | Schedule 12 page 2, Qualifying expenditure |
 | 15 | Expense-date restriction and conflict explanation | Both conflicting sources and coordinator decision above |
 | 16 | Trust attribution, beneficiary notification, otherwise qualifying expense | Expenses you can claim, If expenses were incurred by a trust |
@@ -64,3 +64,5 @@ Form ID is `Schedule 12`. For each nonzero-expense entry, rows 1–7 use part `R
 No new line is named by T691: neither T1 45355 nor Schedule 12 row 45354/10 changes its taxable-income adjustments or non-refundable-credit comparison. Changed T1 totals 48200, 48400 and 48500 are not used there either. Thus no `used` or `stops` entry or T691 calculation is added; the audit comment beside `T691_T1_LINES` records this conclusion. A whole-return test proves minimum tax remains unsupported even with the maximum MHRTC: $600,000 pay less $500,000 union dues produces T691 adjusted income $350,000 and minimum amount $34,008.19, greater than regular federal tax $14,505.51. The return exposes no amount.
 
 Builder tests cover caps, shared amounts, full reimbursements, zero/blank/wrong entries, cent rounding, multiple renovations, every new line's full label/working/source, final refund/balance effects, independent Saskatchewan claims, blocked medical claims and minimum-tax refusal. Independent hand-worked returns and a different agent's review remain required.
+
+Final builder validation: `npm ci` succeeded. `npm test` passed both TypeScript checks and 1,470 tests; the single expected failure is `tests/engine/input/coverage.test.ts`, naming only `T1 45355` as awaiting an independent hand-worked return. `git diff --check` passed. Finished before 02:15 Saskatchewan time on 2026-12-23.
