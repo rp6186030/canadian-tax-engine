@@ -1,0 +1,934 @@
+{
+  "description": "12-600k-large-dues: invented eligible union/professional dues; no other AMT items, foreign income, losses, capital gains, dividends or carryovers. T691 screening (all other adjustment/credit fields zero): Part 1 row 1 signed taxable income 98926.00; row 51 dues 500000.00; row 58 enhanced CPP 1074.00; row 78 501074.00; row 80 = 50% x 501074.00 = 250537.00; row 81 98926.00; rows 82/83 349463.00; row 93 349463.00; row 94 177882.00; row 95 171581.00. Row 97 = 171581.00 x 20.5% = 35174.11; row 98/102 = 3194.87 x 50% = 1597.44; row 103 = 33576.67. Part 2 rows 1/2 are 16837.34/3194.87, row 5/7 signed difference 13642.47; Part 3 row 10/15 floors this to 13642.47; no other credits or surtaxes. Part 5 row 3 33576.67 less row 6 13642.47, floor zero, gives row 7/11 19934.20; no investment adjustment. All percentage products rounded half up separately.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "600000.00",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "0.00",
+        "box24": "65700.00",
+        "box26": "81200.00",
+        "box44": "500000.00"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": [
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "1",
+      "amount": "98926.00",
+      "working": "2025 T1 26000 without floors on 23600 and 26000: 600000.00 - dues 500000.00 - enhanced CPP 1074.00 = 98926.00; signed amount required."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "2",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "6",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "8",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "12",
+      "amount": "98926.00",
+      "working": "Carry signed taxable income forward; all other terms in this subtotal are zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "13",
+      "amount": "98926.00",
+      "working": "Carry signed taxable income forward; all other terms in this subtotal are zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "16",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "18",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "20",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "21",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "25",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "26",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "27",
+      "amount": "98926.00",
+      "working": "Carry signed taxable income forward; all other terms in this subtotal are zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "28",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "29",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "30",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "31",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "32",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "33",
+      "amount": "98926.00",
+      "working": "Carry signed taxable income forward; all other terms in this subtotal are zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "34",
+      "amount": "98926.00",
+      "working": "Carry signed taxable income forward; all other terms in this subtotal are zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "35",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "36",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "37",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "38",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "41",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "42",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "43",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "44",
+      "amount": "98926.00",
+      "working": "Carry signed taxable income forward; all other terms in this subtotal are zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "45",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "46",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "47",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "48",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "49",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "50",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "51",
+      "amount": "500000.00",
+      "working": "Copy T1 21200 eligible dues."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "52",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "53",
+      "amount": "500000.00",
+      "working": "Carry eligible dues from preceding subtotal."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "54",
+      "amount": "500000.00",
+      "working": "Carry eligible dues from preceding subtotal."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "55",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "56",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "57",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "58",
+      "amount": "1074.00",
+      "working": "Copy T1 22215 enhanced CPP."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "59",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "60",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "61",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "62",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "63",
+      "amount": "501074.00",
+      "working": "Rows 54-62: 500000.00 + 1074.00; other deductions zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "64",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "65",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "66",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "67",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "68",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "69",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "70",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "72",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "73",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "74",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "76",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "77",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "78",
+      "amount": "501074.00",
+      "working": "Rows 63 + 68 + 77 = 501074.00 + 0.00 + 0.00."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "80",
+      "amount": "250537.00",
+      "working": "Row 78 501074.00 x 50% (printed row 79), nearest cent half up."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "81",
+      "amount": "98926.00",
+      "working": "Copy Part 1 row 44; retain sign."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "82",
+      "amount": "349463.00",
+      "working": "Rows 80 + 81 = 250537.00 + (98926.00)."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "83",
+      "amount": "349463.00",
+      "working": "Copy preceding subtotal."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "84",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "85",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "86",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "87",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "88",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "89",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "90",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "91",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "92",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "93",
+      "amount": "349463.00",
+      "working": "Row 83 349463.00 less row 92 0.00; floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "94",
+      "amount": "177882.00",
+      "working": "Printed basic exemption 177882.00."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "95",
+      "amount": "171581.00",
+      "working": "max(0.00, 349463.00 - 177882.00)."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "97",
+      "amount": "35174.11",
+      "working": "Row 95 171581.00 x 20.5% (printed row 96), nearest cent half up."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "98",
+      "amount": "1597.44",
+      "working": "T1 33800 3194.87 x printed 50%, nearest cent half up."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "99",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "100",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "101",
+      "amount": "0.00",
+      "working": "Zero: no applicable item or source amount in this invented T4-only return; follow printed sum/subtraction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "102",
+      "amount": "1597.44",
+      "working": "Rows 98-101: 1597.44 + 0.00 + 0.00 + 0.00."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "103",
+      "amount": "33576.67",
+      "working": "max(0.00, 35174.11 - 1597.44)."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "1",
+      "amount": "16837.34",
+      "working": "T1 40400."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "2",
+      "amount": "3194.87",
+      "working": "T1 35000."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "3",
+      "amount": "0.00",
+      "working": "No dividend tax credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "4",
+      "amount": "3194.87",
+      "working": "Rows 2 + 3."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "5",
+      "amount": "13642.47",
+      "working": "Rows 1 - 4 = 16837.34 - 3194.87; no printed floor."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "6",
+      "amount": "0.00",
+      "working": "No minimum-tax carryover."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "7",
+      "amount": "13642.47",
+      "working": "Rows 5 - 6; preserve sign."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "1",
+      "amount": "13642.47",
+      "working": "Copy Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Resident of Canada, no foreign business: enter zero; surtax rows 2-3 do not apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "5",
+      "amount": "0.00",
+      "working": "No recapture."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "6",
+      "amount": "13642.47",
+      "working": "Rows 1 + 4 + 5; preserve sign."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "7",
+      "amount": "0.00",
+      "working": "No foreign credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "8",
+      "amount": "0.00",
+      "working": "No logging credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Rows 7 + 8."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "10",
+      "amount": "13642.47",
+      "working": "max(0.00, 13642.47 - 0.00)."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "11",
+      "amount": "0.00",
+      "working": "No political credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "12",
+      "amount": "0.00",
+      "working": "No investment credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "13",
+      "amount": "0.00",
+      "working": "No labour-sponsored credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Rows 11-13 sum to zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "15",
+      "amount": "13642.47",
+      "working": "Rows 10 - 14, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "1",
+      "amount": "33576.67",
+      "working": "Copy Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "2",
+      "amount": "0.00",
+      "working": "No foreign income or special foreign tax credit."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "3",
+      "amount": "33576.67",
+      "working": "Rows 1 - 2, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "4",
+      "amount": "13642.47",
+      "working": "Copy Part 3 row 15."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Part 3 row 4 surtax is zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "6",
+      "amount": "13642.47",
+      "working": "Rows 4 - 5, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "7",
+      "amount": "19934.20",
+      "working": "max(0.00, 33576.67 - 13642.47)."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "8",
+      "amount": "0.00",
+      "working": "Part 3 row 12 is zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "9",
+      "amount": "0.00",
+      "working": "No investment credit; Form T2038 Part D row 15 zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Rows 8 - 9, floor zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "11",
+      "amount": "19934.20",
+      "working": "Rows 7 - 10, floor zero; positive means MINIMUM_TAX_OWED, no ordinary return number."
+    }
+  ],
+  "expect": "MINIMUM_TAX_OWED"
+}

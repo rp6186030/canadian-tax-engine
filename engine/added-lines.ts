@@ -3,6 +3,7 @@
 import type { AddedLines } from './draft';
 import { educatorSupplyCredit } from './federal/educator';
 import { instalmentsPaid } from './federal/instalments';
+import { interestLine } from './federal/interest';
 import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
@@ -20,6 +21,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58315': skFirefighterAmount,
   'SK428 58316': skSearchAndRescueAmount,
   'SK428 58317': skMedicalResponderAmount,
+  'T1 12100': interestLine,
   'T1 41000': federalPoliticalCredit,
   'SK428 73': saskatchewanPoliticalCredit,
 };

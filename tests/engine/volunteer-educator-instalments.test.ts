@@ -217,6 +217,22 @@ describe('labels, workings and sources', () => {
     return [found.label, found.working, basis(found)];
   };
 
+  test('the search and rescue lines', () => {
+    const { result } = estimate(volunteer('searchAndRescue'));
+    expect(shown(result, 'T1', '31240')).toEqual([
+      'Search and rescue volunteers\' amount (SRVA)', 'Claim $6,000.00', 'volunteer.claim, federal:volunteerAmount',
+    ]);
+    expect(shown(result, 'SK428', '58316')).toEqual([
+      'Search and rescue volunteers\' amount', 'Line 31240 of your return is claimed, so enter $3,000.00', 'T1 31240, saskatchewan:volunteerAmount',
+    ]);
+  });
+
+  test.each(['999.99', '1000.00'])('school supplies of %s are not described as limited', expenses => {
+    expect(shown(estimate(supplies(expenses)).result, 'T1', '46800')).toEqual([
+      'Supplies expenses', 'Your eligible expenses', 'educatorSupplies.expenses, federal:educatorSupplyExpensesMax',
+    ]);
+  });
+
   test('each new line', () => {
     const all = { ...volunteer('firefighter'), ...supplies('1500.00'), ...instalments('100.00') };
     const { result } = estimate(all);
