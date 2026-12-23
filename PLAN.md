@@ -28,7 +28,11 @@ Don't start a step until Raj approves the one before it. One exception: Raj star
 2. **Engine:** built and tested line by line. The biggest and most important step.
 3. **UI:** simple screens on top of the engine, with no tax math in them.
 4. **Raj's test files:** run his test returns and report every difference to the cent. Fix the engine, never the expected answers.
-5. **Later:** more income types, credits, family situations and provinces.
+5. **Everything federal:** all income, slips, deductions, credits, benefits and family situations on the federal return.
+6. **Everything in Saskatchewan:** its remaining credits and programs.
+7. **Other provinces and territories, one at a time.**
+
+The screens are designed for all of Canada from the start. They ask about the person first, then which slips they have, and show only those. Until a part is built, the tool says it is not ready and shows no number.
 
 **Current step: 2, Engine.** The screens may be designed now, in `ui/design/`. Building the app and connecting it to the engine wait until Raj approves the engine (issue #12).
 
