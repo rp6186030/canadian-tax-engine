@@ -5,7 +5,7 @@ import { calculateCpp } from '../../../engine/federal/cpp';
 import { cents, formatDollars } from '../../../engine/money';
 import { parseRateFile } from '../../../engine/rate-file';
 import { createResult } from '../../../engine/result';
-import { person, rates, rawRates, shown } from './helpers';
+import { person, rates, rawRates, shown, sources, workings } from './helpers';
 
 function cpp(...args: Parameters<typeof person>) {
   const result = calculateCpp(person(...args), rates);
@@ -200,6 +200,85 @@ describe('Part 2 months', () => {
 
   test('under 18 all year with no CPP taken off gives nothing', () => {
     expect(cpp([{ box14: '9000.00', box26: null }], { birthYear: 2008 })).toMatchObject({ base: '$0.00', enhanced: '$0.00', overpaid: null });
+  });
+});
+
+// Typed from the form: the lines, rates and slips each instruction names.
+describe('each line names what it really used', () => {
+  const R = 'rate:2025:federal:';
+  const P3 = (line: number) => `Part 3/${line}`;
+  const P3b = (line: number) => `Part 3b/${line}`;
+  const linesOf = (...args: Parameters<typeof person>) => calculateCpp(person(...args), rates).lines;
+  const table = `Part 2/A, ${R}cppMonthlyProrationTable`;
+  const parts2and3 = {
+    A: 'input:birthYear, input:birthMonth', B: table, C: table, D: table, E: table,
+    2: `Part 2/D, ${P3(1)}`, 3: 'Part 2/B', 4: `${P3(2)}, ${P3(3)}`, 5: `${P3(2)}, ${P3(4)}`, 6: 'Part 2/E',
+    7: `${P3(5)}, ${P3(6)}, ${R}cppMaxContributoryEarnings`,
+    9: `${P3(8)}, ${R}cppBaseContributionSplitRate`, 10: `${P3(8)}, ${P3(9)}`,
+    11: `${P3(7)}, ${R}cppBaseRate, ${R}cppMaxBaseContribution`,
+    12: `${P3(7)}, ${R}cppFirstAdditionalRate, ${R}cppMaxFirstAdditionalContribution`,
+    13: `${P3(11)}, ${P3(12)}`, 14: P3(9), 15: P3(11), 16: `${P3(14)}, ${P3(15)}`,
+    17: P3(10), 18: P3(12), 19: `${P3(17)}, ${P3(18)}`, 20: `${P3(16)}, ${P3(19)}`,
+    22: `${P3(4)}, ${R}cppSecondAdditionalRate, ${R}cppMaxSecondAdditionalContribution`,
+    23: `${P3(21)}, ${P3(22)}`, 24: `${P3(20)}, ${P3(23)}`,
+  };
+  const cap = `${R}cppPerSlipMaxPensionableEarnings`;
+
+  test('Part 3a, two slips, one with box 26 blank', () => {
+    const slip = { box14: '60000.00', box26: '60000.00', box16: '3361.75' };
+    expect(sources(linesOf([slip, { ...slip, box26: null }]))).toEqual({
+      ...parts2and3,
+      1: `input:t4Slips[0].box26, input:t4Slips[1].box14, ${cap}`,
+      8: 'input:t4Slips[0].box16, input:t4Slips[1].box16', 21: 'input:t4Slips[0].box16A, input:t4Slips[1].box16A',
+      25: P3(15), 26: P3(18), 27: P3(22), 28: 'Part 3a/26, Part 3a/27', 29: P3(24),
+    });
+  });
+
+  const oneSlip = { 1: `input:t4Slips[0].box26, ${cap}`, 8: 'input:t4Slips[0].box16', 21: 'input:t4Slips[0].box16A' };
+
+  test('Part 3b with lines 16 and 19 negative', () => {
+    expect(sources(linesOf([{ box26: '40000.00', box16: '1963.50', box16A: '100.00' }]))).toEqual({
+      ...parts2and3, ...oneSlip,
+      30: `${P3(14)}, ${P3(16)}`, 31: P3(16), 32: `${P3(19)}, ${P3b(31)}`, 33: `${P3b(31)}, ${P3b(32)}`,
+      34: `${P3b(30)}, ${P3b(32)}`, 35: `${P3(23)}, ${P3b(33)}`, 36: `${P3b(34)}, ${P3b(35)}`,
+      37: `${P3(17)}, ${P3(19)}`, 38: P3(19), 39: `${P3(16)}, ${P3b(38)}`, 40: `${P3b(38)}, ${P3b(39)}`,
+      41: `${P3b(37)}, ${P3b(39)}`, 42: `${P3(23)}, ${P3b(35)}, ${P3b(40)}`, 43: `${P3b(41)}, ${P3b(42)}`,
+      44: `${P3(22)}, ${P3(23)}`, 47: `${P3(22)}, ${P3(23)}`, 48: `${P3b(43)}, ${P3b(47)}`,
+    });
+  });
+
+  test('Part 3b with only line 23 negative', () => {
+    expect(sources(linesOf([{ box26: '80000.00', box16: '4343.50' }]))).toEqual({
+      ...parts2and3, ...oneSlip,
+      30: `${P3(15)}, ${P3(16)}`, 36: `${P3(15)}, ${P3(16)}`, 37: `${P3(18)}, ${P3(19)}`, 43: `${P3(18)}, ${P3(19)}`,
+      44: `${P3(21)}, ${P3(23)}`, 45: P3(23), 46: `${P3(20)}, ${P3b(45)}`, 47: `${P3b(44)}, ${P3b(46)}`,
+      48: `${P3b(43)}, ${P3b(47)}`,
+    });
+  });
+
+  // Line 35 is blank when line 16 is positive or zero, so line 42 cannot cite it.
+  test('Part 3b with only line 19 negative', () => {
+    expect(sources(linesOf([{ box26: '6620.50', box16: '185.67' }]))[42]).toBe(`${P3(23)}, ${P3b(40)}`);
+  });
+
+  test('the working states the printed maximums and rates', () => {
+    expect(workings(linesOf([{ box14: '90000.00', box26: null, box16: '4034.10', box16A: '396.00' }]))).toMatchObject({
+      1: 'Sum of slips, each at most $81,200.00: $81,200.00 (box 26 blank, box 14 used)',
+      2: 'Lesser of $81,200.00 and $81,200.00', 4: '$81,200.00 minus $71,300.00, not below zero',
+      7: '$71,300.00 minus $3,500.00, not below zero, maximum $67,800.00',
+      9: '$4,034.10 times 83.1933%', 11: '$67,800.00 times 4.95%, maximum $3,356.10',
+      12: '$67,800.00 times 1%, maximum $678.00', 22: '$9,900.00 times 4%, maximum $396.00', 24: '$0.00 plus $0.00',
+      30: 'Part 3 line 15, because line 16 is positive or zero', 48: '$678.00 plus $396.00',
+    });
+  });
+
+  test('zero months: only 70 or older all year is credited to the project decision', () => {
+    const rowB = (changes: Parameters<typeof person>[1]) => workings(linesOf([{ box14: '9000.00' }], changes))['B'];
+    expect(rowB({ birthYear: 1954 })).toBe('Zero months. The CRA prints no row for zero months; $0.00 is a project decision for people 70 or older all year (DECISIONS.md)');
+    const young = 'Zero months. The CRA prints no row for zero months; $0.00 is used because no CPP was deducted, so nothing carried to the return depends on it';
+    expect(rowB({ birthYear: 2008 })).toBe(young);
+    expect(rowB({ birthYear: 2007, birthMonth: 12 })).toBe(young);
+    expect(rowB({ birthYear: 2007, birthMonth: 11 })).toBe('Monthly proration table, row 1');
   });
 });
 
