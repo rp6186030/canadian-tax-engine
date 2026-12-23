@@ -2,7 +2,7 @@
 
 **See your Canadian personal tax return (T1) worked out line by line, before you file.**
 
-Enter your T4 slips and RRSP amounts. BrightTax fills in the same lines as the CRA forms, shows the math behind each one, and ends with your estimated refund or balance owing.
+Enter your slips and the amounts you want to claim. BrightTax fills in the same lines as the CRA forms, shows the math behind each one, and ends with your estimated refund or balance owing.
 
 > [!IMPORTANT]
 > BrightTax gives estimates only. It is not certified by the CRA and cannot file a return. Check the results, then file with certified software.
@@ -19,17 +19,24 @@ In development. The calculations are being built and checked now, and there is n
 
 See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) for what is being worked on today.
 
-## What the first version covers
+## What the engine covers so far
 
 | Covered | Not covered yet |
 | --- | --- |
 | Tax year 2025 | Other years |
-| Living in Saskatchewan all year | Other provinces, and work in Quebec |
+| Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
-| One or more T4 slips | Self-employment, investments, rentals and other income |
-| RRSP, pension contributions and union dues | FHSA, moving, child care and other deductions |
-| Basic personal, CPP, EI and Canada employment amounts | Tuition, medical, donations and other credits |
-| CPP and EI overpayments | Canada Workers Benefit and other benefits |
+| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals, capital gains, pensions, EI benefits and social assistance |
+| RRSP, and the pension contributions and union dues on your T4 | FHSA, moving, child care, employment expenses and other deductions |
+| Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Medical expenses and amounts for family members |
+| Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
+| Donations and political contributions | Foreign tax credits and investment tax credits |
+| Disability amount for yourself if you are 18 or older, and the Canada workers benefit | Disability amounts transferred from someone else |
+| Home buyers', home accessibility, multigenerational renovation and adoption credits | |
+| Volunteer firefighter and search and rescue amounts, educator supplies, and tax instalments | |
+| Saskatchewan home renovation and fertility credits, and volunteer amounts, including for medical first responders | Other Saskatchewan credits, such as the graduate tuition credit |
+
+Each item has its own limits. Special cases it can't handle yet are refused, not guessed.
 
 If your situation isn't covered, BrightTax is built to tell you so instead of showing a number that looks final.
 
