@@ -26,3 +26,7 @@ Eligibility flags confirm the conditions in the input contracts. Adults are Sask
 | --- | --- | --- |
 | 01 | Home, accessibility, adoption, disability, volunteer and donation credits cross the top-up threshold; RRSP, dues, educator, renovation, fertility and instalments | Refund $22,096.54 |
 | 02 | Federal tuition limited after disability and home amounts; Saskatchewan tuition untouched; loan interest, donations and dividend credit later in the order; CTC refundable | Refund $5,500.00 |
+| 03 | Two T4s, CPP/EI refunds, RRSP, T5 interest, both dividend kinds, payroll donations, volunteer, student interest and educator supplies: taxable income $57,374.99 | Refund $38,758.51 |
+| 04 | Same inputs except an RRSP deduction two cents smaller: taxable income $57,375.01, using the next federal column | Refund $38,758.50 |
+
+The two-T4 pair deliberately uses accumulated RRSP room of $200,000.00 from a fictional assessment. Each employer withheld the annual CPP and EI maximums, so excess payroll contributions are refunded independently of the tax-credit order. T5 boxes 11/25 and 12/26 are copied as supplied; no-slip dividends, where present, are grossed up and credited separately.
