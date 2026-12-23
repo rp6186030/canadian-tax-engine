@@ -1,8 +1,8 @@
 # 2025 Federal and Saskatchewan Line Map (Version 1)
 
 **Author:** Agent: Gemini  
-**Reviewer:** Opus  
-**Issue:** #2  
+**Reviewer:** Codex (Issue #14 audit corrections; original Issue #2 reviewed by Opus)  
+**Issues:** #2, #14  
 **Date checked:** `2026-12-22`
 
 ---
@@ -24,18 +24,22 @@
 
 ## 2. Official 2025 CRA Primary Sources (Checked `2026-12-22`)
 
-| Form / Guide | Edition Code | Direct Official URL | Landing Page |
-| --- | --- | --- | --- |
-| Saskatchewan 2025 Income Tax Package | 2025 | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan.html | — |
-| T1 Income Tax and Benefit Return | `5000-R E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf | https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5000-r.html |
-| Federal Worksheet | `5000-D1 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf | https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5000-d1.html |
-| Schedule 7 – RRSP, PRPP, and SPP Contributions and Transfers, and HBP and LLP Activities | `5000-S7 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf | https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5000-s7.html |
-| Schedule 8 – Canada Pension Plan Contributions and Overpayment | `5000-S8 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf | https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5000-s8.html |
-| Form SK428 – Saskatchewan Tax | `5008-C E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf | https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/5008-c.html |
-| Form T2204 – Employee Overpayment of Employment Insurance Premiums | `T2204 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf | — |
-| Federal Income Tax and Benefit Information | `5000-G` (2025) | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html | — |
-| Saskatchewan Tax Information | `5008-PC` (2025) | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html | — |
-| T4 Slip – Statement of Remuneration Paid | CRA Guide (2026-02-02) | https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html | — |
+| Form / Guide | Edition / Scope Note | Direct Official URL |
+| --- | --- | --- |
+| Saskatchewan 2025 Income Tax Package | 2025 (page date `2026-01-20`) | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan.html |
+| T1 Income Tax and Benefit Return | `5000-R E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf |
+| Federal Worksheet | `5000-D1 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf |
+| Schedule 7 – RRSP, PRPP, and SPP Contributions and Transfers, and HBP and LLP Activities | `5000-S7 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf |
+| Schedule 8 – Canada Pension Plan Contributions and Overpayment | `5000-S8 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf |
+| Form SK428 – Saskatchewan Tax | `5008-C E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf |
+| Form T2204 – Employee Overpayment of Employment Insurance Premiums | `T2204 E (25)` | https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf |
+| Federal Income Tax and Benefit Information | `5000-G` (2025, page date `2026-01-20`) | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html |
+| Saskatchewan Tax Information | `5008-PC` (2025, page date `2026-01-20`) | https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html |
+| T4 Slip – Statement of Remuneration Paid | Evergreen CRA guide (page date `2026-02-02`; cross-checked against 2025 forms) | https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html |
+| Employers' Guide – Filing the T4 Slip and Summary (`RC4120`) | **Employer/payroll guide (not T1 return)** (page date `2026-01-06`) | https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html |
+| Line 30800 – Base CPP or QPP contributions through employment income | 2025 T1 line guide (page date `2026-01-20`) | https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-30800-cpp-qpp-contributions-through-employment.html |
+| Line 44800 – CPP or QPP overpayment | 2025 T1 line guide (page date `2026-01-20`) | https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-44800-cpp-overpayment.html |
+| General Information for GST/HST Registrants (`RC4022`) | **GST/HST guide (not T1 return)** — checked only for CRA's published fractional-cent rounding convention (page date `2026-01-07`) | https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4022/general-information-gst-hst-registrants.html |
 
 ---
 
@@ -43,13 +47,13 @@
 
 ### Federal changes (`5000-R`, `5000-D1`, `5000-G`, `5000-S7`, `5000-S8`, `T2204`)
 
-- **Lowest federal tax bracket rate reduced to `14.5%` (from 15%):**
+- **Lowest federal tax bracket rate is `14.5%` for 2025:**
   - `5000-R` Part A line 73: first bracket `$57,375.00` taxed at `14.5%` (cumulative constant `$8,319.38`).
   - `5000-R` Part B line 114: federal non-refundable tax credit rate is `14.5%`.
 - **NEW! Line `34990` – Top-up tax credit:**
   - Flagged `NEW!` in `5000-G`, added on `5000-R` page 6 row 117, calculated on `5000-D1` page 7.
   - Formula: `3.45% × max(0, (line 33800 + Schedule 9 line 22) - $8,319.38)`.
-  - Under Version 1 inputs, maximum `line 33500` is `$16,129.00 + $3,356.10 + $1,077.48 + $1,471.00 = $22,033.58`, so maximum `line 33800` is `$3,194.87` (`< $8,319.38`). Therefore `34990` always evaluates to `$0.00` in Version 1, but it is mapped here for accuracy and future scope.
+  - **Derived (not printed by CRA):** Under Version 1 inputs, maximum `line 33500` is `$16,129.00 + $3,356.10 + $1,077.48 + $1,471.00 = $22,033.58` (derived), so maximum `line 33800` is `$3,194.87` (derived, under half-up cent rounding, `< $8,319.38`). Therefore `34990` evaluates to `$0.00` (derived) in Version 1, and is mapped here for accuracy and future scope.
 - **Canada Carbon Rebate removed:**
   - No Schedule 14 appears in the 2025 Saskatchewan tax package, and no rural supplement tick-box appears on `5000-R` page 2.
 - **2025 Federal indexed amounts and limits (summary; authoritative data files will be created in Issue #3):**
@@ -58,8 +62,8 @@
   - Canada employment amount (`31260`): maximum `$1,471`.
   - CPP / CPP2 (`5000-S8`): YMPE `$71,300`, basic exemption `$3,500`, max contributory earnings `$67,800`, YAMPE `$81,200`, max CPP2 earnings `$9,900`; base rate `4.95%` (max `$3,356.10`), first additional `1%` (max `$678.00`), second additional `4%` (max `$396.00`); combined max enhanced deduction (`22215`) `$1,074.00`; base/total split ratio printed as `83.1933%`.
   - EI (`T2204`): max insurable earnings `$65,700`, non-Quebec rate `1.64%`, max premium `$1,077.48`.
-  - RRSP contribution window (`5000-S7`): March 4, 2025 to December 31, 2025, plus January 1, 2026 to March 2, 2026 (first 60 days of 2026; deadline March 2, 2026).
-  - Return filing and balance-owing due date: **April 30, 2026** (`5000-R` page 8).
+  - RRSP contribution window (`5000-S7` p. 2): March 4, 2025 to December 31, 2025, plus January 1, 2026 to March 2, 2026.
+  - Return filing and balance-owing due date: **April 30, 2026** (payment deadline on `5000-R` page 8; ordinary filing deadline in `5000-G`).
 
 ### Saskatchewan changes (`5008-C`, `5008-PC`)
 
@@ -74,25 +78,29 @@
 
 ## 4. Global Arithmetic & Rounding Rules
 
-- **Whole cents:** Per `DECISIONS.md`, store and compute all monetary values as whole cents (integers representing dollars and cents). Schedule 8 explicitly requires `(in dollars and cents)` on lines `25`, `28`, `29`, `36`, and `48` (and Part 4/5 outputs).
-- **Percentage multiplications:** Round to the nearest cent using standard **half-up** (`0.5` cent rounds away from zero / up for positive amounts). Verified directly against CRA's printed constants:
-  - Federal bracket 1: `$57,375.00 × 14.5% = $8,319.375` → printed `$8,319.38`.
-  - Saskatchewan bracket 1: `$53,463.00 × 10.5% = $5,613.615` → printed `$5,613.62`.
+- **Whole cents:** Per `DECISIONS.md` (project design choice), store and compute all monetary values as whole cents (integers representing dollars and cents). Schedule 8 explicitly requires `(in dollars and cents)` on lines `25`, `28`, `29`, `36`, and `48` (and `Line 30800` page states to enter the result in dollars and cents).
+- **Percentage multiplications (Project decision — Raj, `2026-12-22`; not a CRA rule — see Section 8.2 #1):**
+  - **CRA silence on universal T1 rounding:** None of the opened 2025 T1/SK forms or guides (`5000-R`, `5000-D1`, `5000-S7`, `5000-S8`, `5008-C`, `T2204`, `5000-G`, `5008-PC`, `Line 30800`, `Line 44800`) states a universal intermediate cent-rounding rule for T1 percentage multiplications. Both **half-up** and **half-to-even** reproduce CRA's two printed half-cent bracket constants:
+    - Federal bracket 1: `$57,375.00 × 14.5% = $8,319.375` *(derived)* → CRA printed `$8,319.38` (`5000-R` row 75).
+    - Saskatchewan bracket 1: `$53,463.00 × 10.5% = $5,613.615` *(derived)* → CRA printed `$5,613.62` (`5008-C` line 7).
+  - `RC4022` (*Rounding off fractional amounts* — **GST/HST guide, not T1 return**) is the only opened CRA source that states a half-cent tie direction: less than half a cent *"may round down"* and half a cent or more *"round up"*.
+  - **Project decision (not a CRA rule; CRA source found later wins):** Round percentage results to the nearest cent, with half a cent rounded up (away from zero for negative amounts). Printed CRA amounts are always used as printed.
 - **Use CRA-printed cumulative bracket constants (CRITICAL):**
   - Never compute cumulative bracket constants by summing previously rounded bracket taxes. Always use the values printed directly on the forms:
     - `5000-R` row 75: `$0.00`, `$8,319.38`, `$20,081.25`, `$36,495.57`, `$58,399.85`.
     - `5008-C` line 7: `$0.00`, `$5,613.62`, `$18,024.49`.
-  - **Proof:**
-    - Federal bracket 2 exact sum: `$57,375.00 × 14.5% + ($114,750.00 - $57,375.00) × 20.5% = $8,319.375 + $11,761.875 = $20,081.25` (whereas summing rounded `$8,319.38 + $11,761.875 = $20,081.255` would round to `$20,081.26` — off by `$0.01`).
-    - Saskatchewan bracket 2 exact sum: `$53,463.00 × 10.5% + ($152,750.00 - $53,463.00) × 12.5% = $5,613.615 + $12,410.875 = $18,024.49` (whereas summing rounded `$5,613.62 + $12,410.875 = $18,024.495` would round to `$18,024.50` — off by `$0.01`).
-- **Intermediate division on `5000-D1` Line `30000` (CRITICAL):**
-  - Do **not** round line 7 (`line 5 ÷ $75,532.00`) to 2 decimal places. Keep full precision before multiplying by `$1,591.00` on line 9, then round line 9 to the nearest cent (half-up).
-  - Equivalent integer-cent expression: `round_half_up((line5_cents × 159100) / 7553200)`.
+  - **Derived arithmetic illustration (not printed by CRA; only `$8,319.38`, `$20,081.25`, `$5,613.62`, and `$18,024.49` are printed constants):**
+    - Federal bracket 2 exact sum *(derived)*: `$57,375.00 × 14.5% + ($114,750.00 - $57,375.00) × 20.5% = $8,319.375 + $11,761.875 = $20,081.25` (whereas summing rounded `$8,319.38 + $11,761.875 = $20,081.255` would round half-up to `$20,081.26` — off by `$0.01`, derived).
+    - Saskatchewan bracket 2 exact sum *(derived)*: `$53,463.00 × 10.5% + ($152,750.00 - $53,463.00) × 12.5% = $5,613.615 + $12,410.875 = $18,024.49` (whereas summing rounded `$5,613.62 + $12,410.875 = $18,024.495` would round half-up to `$18,024.50` — off by `$0.01`, derived).
+- **Intermediate division on `5000-D1` Line `30000` (Project decision — Raj, `2026-12-22`; not a CRA rule — see Section 8.2 #2):**
+  - `5000-D1` p. 3 prints line 7 (`line 5 ÷ $75,532.00`) then line 9 (`line 7 × $1,591.00`) with **no printed precision or rounding instruction**.
+  - **Project decision (not a CRA rule; CRA source found later wins):** Keep the exact ratio on line 7 and round once, at line 9 (nearest cent, half-up).
+  - Equivalent derived integer-cent expression (`159100` and `7553200` are derived cent unit conversions, not printed CRA constants): `round_half_up((line5_cents × 159100) / 7553200)`.
 - **Schedule 8 Part 3 split (Lines 9 & 10):**
-  - Compute `Line 9 = round_half_up(Line 8 × 83.1933%)` using the CRA-printed ratio `83.1933%` (not `4.95 / 5.95` rounded arbitrarily).
+  - Compute `Line 9 = round_half_up(Line 8 × 83.1933%)` using the CRA-printed ratio `83.1933%` (`5000-S8` p. 4; half-up rounding per Section 8.2 #1 project decision).
   - Compute `Line 10 = Line 8 - Line 9` (exact subtraction), guaranteeing `Line 9 + Line 10 === Line 8`.
 - **Schedule 8 Part 2 monthly proration:**
-  - Use the exact CRA-printed monthly proration table (`5000-S8` page 3) for `1..12` months (and `$0.00` for `0` months) rather than dividing annual maximums by `12`.
+  - Use the exact CRA-printed monthly proration table (`5000-S8` page 3) for `1..12` months rather than dividing annual maximums by `12`. For `0` months (no 0-month row is printed on `5000-S8` p. 3), apply Raj's project decision in Section 8.2 #3 (`$0.00` for `B/C/D/E` under printed condition `(g)` for age 70+ all year; unsupported warning for under-18-all-year with Box `16`/`16A`).
 - **Clamping & signed lines:**
   - Wherever a form specifies `(if negative, enter "0")` or `(cannot be negative)`, floor the result at `$0.00`.
   - Wherever a form specifies `(if negative, show in brackets)`, preserve the signed value:
@@ -104,22 +112,22 @@
 
 ## 5. T4 Slip Box-to-Line Mapping
 
-Source: CRA T4 Slip guide (`t4-statement-remuneration-paid.html`), `5000-R`, `5000-S8`, `T2204`.
+Source: CRA T4 Slip guide (`t4-statement-remuneration-paid.html`), `RC4120` (*Employers' Guide – Filing the T4 Slip and Summary*, **employer/payroll guide — not T1 return**), `5000-R`, `5000-S8`, `T2204`.
 
 ### 5.1 In-scope T4 boxes
 
 | T4 Box | Description | Destination / Usage | Notes |
 | --- | --- | --- | --- |
-| `Box 10` | Province of employment | Scope / validation check | If `QC`, check for QPP (`17`/`17A`) and PPIP (`55`); QPP requires Form RC381 (out of scope in v1). |
-| `Box 14` | Employment income | Sum → T1 Line `10100` (row 1) | Also fallback for Schedule 8 line 1 when Box 26 is blank (and not CPP-exempt in Box 28), and fallback for T2204 line 1 when Box 24 is blank (and not EI-exempt in Box 28). |
+| `Box 10` | Province of employment (`RC4120`, section *"Box 10 – Province of employment"*) | Scope / validation check | Provincial/territorial code (`SK`, `QC`, etc.). If `QC`, check for QPP (`17`/`17A`) and PPIP (`55`); QPP requires Form RC381 (out of scope in v1). |
+| `Box 14` | Employment income | Sum → T1 Line `10100` (row 1) | Also printed fallback for Schedule 8 line 1 when Box 26 is blank (`5000-S8` p. 4) and for T2204 line 1 when Box 24 is blank (`T2204` p. 1). |
 | `Box 16` | Employee's CPP contributions | Sum → Schedule 8 Part 3 line 8 (`50340`) | Drives T1 Lines `30800`, `22215`, `44800`, and SK428 Line `58240`. |
 | `Box 16A` | Employee's second CPP contributions (CPP2) | Sum → Schedule 8 Part 3 line 21 (`50341`) | Drives T1 Lines `22215`, `44800` (and Part 3b reallocation). |
 | `Box 18` | Employee's EI premiums | Sum → Form T2204 line 4 | Drives T1 Lines `31200`, `45000`, and SK428 Line `58300`. |
 | `Box 20` | RPP contributions (incl. past service) | Sum → T1 Line `20700` (row 35) | Includes past service contributions reported in Box 20; Boxes 74/75 require warning. |
 | `Box 22` | Income tax deducted | Sum → T1 Line `43700` (row 150) | Total tax withheld across all T4 slips. |
-| `Box 24` | EI insurable earnings | Per slip (fallback Box 14 if blank & not EI-exempt) → Sum to T2204 line 1 | See T2204 Footnote (1): if total `< $2,000.00` (and no self-employment EI), line 1 is `$0.00`. |
-| `Box 26` | CPP/QPP pensionable earnings | Per slip (fallback Box 14 if blank & not CPP-exempt), **capped at `$81,200.00` per slip** → Sum to Schedule 8 line 1 (`50339`) | Per-slip cap applies **before** summing across multiple T4s. |
-| `Box 28` | Exempt – CPP/QPP, EI, PPIP | Controls fallback & Box 55 eligibility | Do **not** fall back to Box 14 for Box 26 when CPP-exempt, or for Box 24 when EI-exempt. Governs Box 55 exclusion under T2204 Footnote (2). |
+| `Box 24` | EI insurable earnings | Per slip (settled CRA rule: use Box 14 if blank) → Sum to T2204 line 1 | See `T2204` p. 1 line 1 (`blank → Box 14`) and Footnote (1): if total `< $2,000.00` (and no self-employment EI), line 1 is `$0.00`. Per `RC4120` (*Boxes 24 and 26* and *Box 24*, **employer/payroll guide**), employers must never leave Box 24 blank, report `"0"` if there are no insurable earnings **and no amount in Box 18**, and where blank CRA uses Box 14. **Project warning:** if `Box 28` EI-exempt is ticked while Box 24 is blank, follow `blank → Box 14` and warn the user to verify the slip or request a corrected T4 from the employer (never prompt the user to type `0` solely because Box 24 is blank). |
+| `Box 26` | CPP/QPP pensionable earnings | Per slip (settled CRA rule: use Box 14 if blank), **capped at `$81,200.00` per slip** → Sum to Schedule 8 line 1 (`50339`) | Per-slip cap applies **before** summing across multiple T4s (`5000-S8` p. 4 line 1, `blank → Box 14`). Per `RC4120` (*Boxes 24 and 26* and *Box 26*, **employer/payroll guide**), employers must never leave Box 26 blank, report `"0"` if there are no pensionable earnings **and no amount is reported in Boxes 16, 16A, 17, or 17A**, and where blank CRA uses Box 14. **Project warning:** if `Box 28` CPP-exempt is ticked while Box 26 is blank, follow `blank → Box 14` and warn the user to verify the slip or request a corrected T4 from the employer (never prompt the user to type `0` solely because Box 26 is blank). |
+| `Box 28` | Exempt – CPP/QPP, EI, and PPIP (`RC4120`, section *"Box 28 – Exempt (CPP/QPP, EI, and PPIP)"*, **employer/payroll guide**) | Scope/consistency warning & Box 55 eligibility | Per `RC4120`, employers mark `"X"` only if exempt for the entire reporting period **and** no `RC4120` "leave blank" exception applies (leave blank if `> $0` is reported in Boxes 16/17/26 for CPP or Boxes 18/24 for EI, or if an amount is reported in Boxes 55/56 for PPIP; also leave CPP blank for retiring-allowance-only slips, `0` in Box 26 with Form CPT30, or `0` in Box 26 with Form CPT20 employment types C–O). Governs Box 55 exclusion under `T2204` Footnote (2). Does **not** override the settled CRA `blank → Box 14` calculation rule on `5000-S8` or `T2204`; emit a project validation warning if Box 28 contradicts blank Box 26/24. |
 | `Box 44` | Union dues | Sum → T1 Line `21200` (row 39) | Plus optional non-T4 receipts if approved (see Scope Question #3). |
 | `Box 52` | Pension adjustment | Sum → T1 Line `20600` | Informational only — **not** deducted and **not** included in `23300`. Affects 2026 RRSP room. |
 | `Box 55` | Employee's PPIP premiums | T2204 line 4 (only if non-QC resident and **not** EI-exempt per Footnote 2) | Note: slips with Box 55 usually indicate Quebec employment with QPP (`17`/`17A`), which is out of scope in v1 (see Scope Question #4). |
@@ -175,17 +183,18 @@ The stages below are listed in **exact calculation dependency order**.
 
 | Line | Official Name | Formula / Rule | Rounding / Clamping | Source |
 | --- | --- | --- | --- | --- |
-| `A` | Number of months CPP applied in 2025 | Default `12`. Under 18 all year: `0`. Turned 18 in 2025 (a): `12 - birthMonth`. Turned 70 in 2025 with no CPT30 (f): `birthMonth`. 70+ all of 2025 (g): `0`. Conditions (b) CPP/QPP disability, (c/d/e) age 65–70 CPT30 election/revocation, (h) deceased → **unsupported; flag out of scope.** | Integer `0..12` | `5000-S8` p. 3 |
-| `B` | Maximum pensionable earnings for 2025 | Lookup `A` in table below (max `$71,300.00`) | Exact table value | `5000-S8` p. 3 |
-| `C` | Maximum amount subject to second additional contributions | Lookup `A` in table below (max `$9,900.00`) | Exact table value | `5000-S8` p. 3 |
-| `D` | Additional maximum pensionable earnings | Lookup `A` in table below (max `$81,200.00`) | Exact table value | `5000-S8` p. 3 |
-| `E` | Maximum basic exemption for 2025 | Lookup `A` in table below (max `$3,500.00`) | Exact table value | `5000-S8` p. 3 |
+| `A` | Number of months CPP applied in 2025 | Default `12`. Turned 18 in 2025 (a): `12 - birthMonth`. Turned 70 in 2025 with no CPT30 (f): `birthMonth`. 70+ all of 2025 (g): `0`. Conditions (b) CPP/QPP disability, (c/d/e) age 65–70 CPT30 election/revocation, (h) deceased → **unsupported; flag out of scope.** Under 18 all of 2025: not printed in `5000-S8` Part 2 (`RC4120` *Box 26*, employer/payroll guide, excludes earnings before and during the month the employee turns 18) — **project decision (Section 8.2 #3, not a CRA rule):** if Box `16` or `16A` has an amount, show an unsupported warning, not a number. | Integer `0..12` | `5000-S8` p. 3; `RC4120` |
+| `B` | Maximum pensionable earnings for 2025 | Lookup `A` (`1..12`) in printed table below (max `$71,300.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
+| `C` | Maximum amount subject to second additional contributions | Lookup `A` (`1..12`) in printed table below (max `$9,900.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
+| `D` | Additional maximum pensionable earnings | Lookup `A` (`1..12`) in printed table below (max `$81,200.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
+| `E` | Maximum basic exemption for 2025 | Lookup `A` (`1..12`) in printed table below (max `$3,500.00`); for `A = 0` (condition `(g)`), `$0.00` *(project decision, Section 8.2 #3 — not printed)* | Exact table value | `5000-S8` p. 3 |
 
-**CRA 2025 Monthly Proration Table (`5000-S8` page 3):**
+**CRA 2025 Monthly Proration Table (`5000-S8` page 3 — printed rows `1`–`12` only):**
+
+> **Project decision for `A = 0` (Raj, `2026-12-22`; not printed on `5000-S8` and not a CRA rule — see Section 8.2 #3):** For someone 70 or older all year (printed condition `(g)`, `A = 0`), use `$0.00` for lines `B`, `C`, `D`, and `E`. For someone under 18 all year with an amount in Box `16` or `16A`, show an unsupported warning, not a number.
 
 | Months (`A`) | Line `B` (YMPE) | Line `C` (Max CPP2 Earnings) | Line `D` (YAMPE) | Line `E` (Basic Exemption) |
 | ---: | ---: | ---: | ---: | ---: |
-| `0` | `$0.00` | `$0.00` | `$0.00` | `$0.00` |
 | `1` | `$5,941.67` | `$825.00` | `$6,766.67` | `$291.67` |
 | `2` | `$11,883.33` | `$1,650.00` | `$13,533.33` | `$583.33` |
 | `3` | `$17,825.00` | `$2,475.00` | `$20,300.00` | `$875.00` |
@@ -205,7 +214,7 @@ The stages below are listed in **exact calculation dependency order**.
 
 | Line (Field) | Official Name | Formula | Inputs | Rounding / Clamping |
 | --- | --- | --- | --- | --- |
-| `1` (`50339`) | Total CPP pensionable earnings | `sum(min(slip.box26 ?? (slip.cppExempt ? 0 : slip.box14), $81,200.00))` | T4 Boxes `26`, `14`, `28` | Cap `$81,200.00` **per slip** |
+| `1` (`50339`) | Total CPP pensionable earnings | `sum(min(slip.box26 ?? slip.box14, $81,200.00))` *(settled CRA rule: `5000-S8` p. 4 line 1 & `RC4120` "Boxes 24 and 26"; project warning if `Box 28` CPP-exempt is ticked while `Box 26` is blank — ask user to verify/correct slip with employer)* | T4 Boxes `26`, `14`, `28` | Cap `$81,200.00` **per slip** |
 | `2` | Capped pensionable earnings | `min(Part2.D, Line 1)` | `Part2.D`, `Line 1` | Exact cents |
 | `3` | Maximum pensionable earnings | `Part2.B` | `Part2.B` | Exact cents |
 | `4` | Earnings subject to second additional contributions | `max(0, Line 2 - Line 3)` | `Line 2`, `Line 3` | Floor `$0.00` |
@@ -237,7 +246,7 @@ The stages below are listed in **exact calculation dependency order**.
 | `25` | Base CPP contributions through employment income | `Line 15` | T1 Line `30800` & SK428 Line `58240` (dollars and cents) |
 | `26` | Required first additional contributions | `Line 18` | Feeds Line `28` |
 | `27` | Required second additional contributions | `Line 22` | Feeds Line `28` |
-| `28` | Deduction for CPP enhanced contributions on employment income | `Line 26 + Line 27` | T1 Line `22215` (cap `$1,074.00`, dollars and cents) |
+| `28` | Deduction for CPP enhanced contributions on employment income | `Line 26 + Line 27` | T1 Line `22215` (max `$1,074.00` printed on `5000-R` p. 4 row 48, dollars and cents) |
 | `29` | CPP overpayment | `Line 24` | T1 Line `44800` (dollars and cents) |
 
 #### Part 3b — When `Line 24 <= 0` (`5000-S8` pages 5–6)
@@ -264,7 +273,7 @@ The stages below are listed in **exact calculation dependency order**.
 | `45` | Second additional shortfall | If `Line 23 < 0`: `abs(Line 23)`. Else: `0`. | — |
 | `46` | Reallocated from base + first additional excess | If `Line 23 < 0 && Line 20 > 0`: `min(Line 20, Line 45)`. Else: `0`. | — |
 | `47` | Second additional final amount | If `Line 23 >= 0`: `Line 44`. Else: `Line 44 + Line 46`. | Feeds Line `48` |
-| `48` | Deduction for CPP enhanced contributions on employment income | `Line 43 + Line 47` | T1 Line `22215` (cap `$1,074.00`, dollars and cents) |
+| `48` | Deduction for CPP enhanced contributions on employment income | `Line 43 + Line 47` | T1 Line `22215` (max `$1,074.00` printed on `5000-R` p. 4 row 48, dollars and cents) |
 
 ---
 
@@ -276,7 +285,7 @@ The stages below are listed in **exact calculation dependency order**.
 
 | Line | Official Name | Formula | Inputs | Rounding / Clamping |
 | --- | --- | --- | --- | --- |
-| `1` | Total EI insurable earnings | Let `rawEI = sum(slip.box24 ?? (slip.eiExempt ? 0 : slip.box14))`. Per Footnote (1): if `rawEI < $2,000.00` (and no self-employment EI), enter **`$0.00`**; else `rawEI`. | T4 Boxes `24`, `14`, `28` | Cliff to `$0.00` if `< $2,000.00` |
+| `1` | Total EI insurable earnings | Let `rawEI = sum(slip.box24 ?? slip.box14)` *(settled CRA rule: `T2204` p. 1 line 1 & `RC4120` "Boxes 24 and 26"; project warning if `Box 28` EI-exempt is ticked while `Box 24` is blank — ask user to verify/correct slip with employer)*. Per Footnote (1): if `rawEI < $2,000.00` (and no self-employment EI), enter **`$0.00`**; else `rawEI`. | T4 Boxes `24`, `14`, `28` | Cliff to `$0.00` if `< $2,000.00` |
 | `2` | Self-employment EI-eligible earnings | `$0.00` (out of scope) | — | Fixed `$0.00` |
 | `3` | Total insurable earnings (capped) | `min($65,700.00, Line 1 + Line 2)` | `Line 1`, `Line 2` | Cap `$65,700.00` |
 | `4` | Total premiums deducted | `sum(T4 Box 18)` + eligible `Box 55` only if non-EI-exempt per Footnote (2) | T4 Boxes `18`, `55`, `28` | Exact cents |
@@ -301,7 +310,7 @@ The stages below are listed in **exact calculation dependency order**.
 
 | Part / Line (Field) | Official Name | Formula | Inputs | Rounding / Clamping |
 | --- | --- | --- | --- | --- |
-| Part A `1` | Unused RRSP contributions from prior years | Taxpayer input (from 2024 NOA / Form T1028) | User input | Exact cents, `>= 0` |
+| Part A `1` | Unused RRSP contributions from prior years | Taxpayer input (from latest notice of assessment or reassessment, or Form T1028 for 2025) | User input | Exact cents, `>= 0` (project input validation) |
 | Part A `2` | Contributions March 4, 2025 – December 31, 2025 | Taxpayer input | User input | Exact cents, `>= 0` |
 | Part A `3` | Contributions January 1, 2026 – March 2, 2026 | Taxpayer input | User input | Exact cents, `>= 0` |
 | Part A `4` (`24500`) | Contributions for 2025 | `Line 2 + Line 3` | `Line 2`, `Line 3` | Exact cents |
@@ -311,9 +320,9 @@ The stages below are listed in **exact calculation dependency order**.
 | Part B `8` (`24620`) | Designated LLP repayment | `$0.00` (out of scope in v1; see Scope Question #2) | — | Fixed `$0.00` |
 | Part B `9` | Total HBP and LLP repayments | `Line 7 + Line 8` | `Line 7`, `Line 8` | `$0.00` in v1 |
 | Part B `10` | Contributions available to deduct | `Line 6 - Line 9` | `Line 6`, `Line 9` | Exact cents |
-| Part C `11` | 2025 RRSP deduction limit | Taxpayer input (from 2024 NOA / Form T1028) | User input | Exact cents, `>= 0` |
+| Part C `11` | 2025 RRSP deduction limit | Taxpayer input (from latest notice of assessment or reassessment, or Form T1028 for 2025) | User input | Exact cents; **no `>= 0` restriction is printed on `5000-S7`** (if negative limit entered, flag out of scope / manual review rather than silently clamping) |
 | Part C `12` | Employer PRPP contributions (`20810`) | `$0.00` (out of scope in v1; see Scope Question #2) | — | Fixed `$0.00` |
-| Part C `13` | Effective RRSP deduction limit | `max(0, Line 11 - Line 12)` | `Line 11`, `Line 12` | Floor `$0.00` |
+| Part C `13` | Effective RRSP deduction limit | Printed formula: `Line 11 - Line 12` *(form prints **no** "if negative, enter 0" floor; any floor at `$0.00` is a project choice, not printed on `5000-S7` — redundant in v1 when `Line 12 = $0.00` and `Line 11 >= 0`)* | `Line 11`, `Line 12` | No printed floor |
 | Part C `14` | Contributions available to deduct (carry) | `Line 10` | `Line 10` | Exact cents |
 | Part C `15` (`24640`) | Transfers | `$0.00` (out of scope in v1; see Scope Question #2) | — | Fixed `$0.00` |
 | Part C `16` | Non-transfer contributions available | `Line 14 - Line 15` | `Line 14`, `Line 15` | Exact cents |
@@ -410,15 +419,15 @@ Use `Line 26000` (row `70`) to select the column:
 | `4` | Income threshold = `$177,882.00` | Exact cents |
 | `5` | `Line 3 - Line 4` | Exact cents |
 | `6` | Phase-out span = `$75,532.00` | Exact cents |
-| `7` | `Line 5 ÷ Line 6` | **Keep full precision (do NOT round to 2 decimals)** |
+| `7` | `Line 5 ÷ Line 6` | **Project decision (Section 8.2 #2; not a CRA rule):** keep the exact ratio; `5000-D1` prints no precision rule |
 | `8` | `$1,591.00` | Exact cents |
-| `9` | `round_half_up(Line 7 × Line 8)` | Round half-up to nearest cent |
+| `9` | `round_half_up(Line 7 × Line 8)` | Round once at line 9 to nearest cent, half-up *(project decision, Section 8.2 #1 & #2; not a CRA rule)* |
 | `10` | `max(0, Line 2 - Line 9)` | Floor `$0.00` |
 | `11` | `min($16,129.00, Line 1 + Line 10)` → **T1 Line `30000`** | Cap `$16,129.00` |
 
 #### Line `34990` — Top-up tax credit (`5000-D1` page 7) — **NEW FOR 2025**
 
-> Calculated **after** T1 Line `33800` in Stage 9. Always `$0.00` under Version 1 inputs because max `33800 = $3,194.87 < $8,319.38`.
+> Calculated **after** T1 Line `33800` in Stage 9. **Derived (not printed by CRA):** evaluates to `$0.00` under Version 1 inputs because derived max `33800 = $3,194.87 < $8,319.38` and Schedule 9 is `$0.00`.
 
 | Worksheet Line | Formula | Rounding / Clamping |
 | --- | --- | --- |
@@ -445,9 +454,9 @@ Use `Line 26000` (row `70`) to select the column:
 | `31260` (row `92`) | Canada employment amount | `min($1,471.00, Line 10100 + Line 10400)` (`10400 = $0.00` in v1) | `10100` | Cap `$1,471.00` |
 | row `96` | Add lines 86 to 95 | `30800 + 31200 + 31260` | `30800`, `31200`, `31260` | Exact cents |
 | row `98` / `101` / `106` | Subtotals | `row 85 + row 96` (other lines `$0.00` in v1) | row `85`, row `96` | Exact cents |
-| `33500` (row `113`) | Total base credit amount | `30000 + 30800 + 31200 + 31260` | row `106` | Exact cents |
+| `33500` (row `113`) | `Line 106 plus line 112` *(editorial label: Total base credit amount — not printed on form)* | `30000 + 30800 + 31200 + 31260` | row `106` | Exact cents |
 | row `114` | Federal non-refundable tax credit rate | **`14.5%` (NEW 2025)** | Data constant | Exact rate |
-| `33800` (row `115`) | Federal non-refundable credit amount | `round_half_up(33500 × 14.5%)` | `33500`, row `114` | Round half-up to nearest cent |
+| `33800` (row `115`) | `Line 113 multiplied by the percentage from line 114` *(editorial label: Federal non-refundable credit amount — not printed on form)* | `round_half_up(33500 × 14.5%)` | `33500`, row `114` | Round half-up to nearest cent *(project decision, Section 8.2 #1; not a CRA rule)* |
 | `34900` (row `116`) | Donations and gifts | `$0.00` (out of scope in v1) | — | Fixed `$0.00` |
 | `34990` (row `117`) | Top-up tax credit (**NEW 2025**) | From Stage 8 (`5000-D1` p. 7; `$0.00` in v1) | `33800` | Round half-up to nearest cent |
 | `35000` (row `118`) | Total federal non-refundable tax credits | `33800 + 34900 + 34990` | `33800`, `34900`, `34990` | Exact cents |
@@ -464,7 +473,7 @@ Use `Line 26000` (row `70`) to select the column:
 | `40400` (row `121`) | Line 119 plus line 120 | `row 119 + 40424` (`40424 = $0.00` in v1) | row `119` | Exact cents |
 | row `122` / `125` | Total non-refundable credits (carry) | `Line 35000` (`40425`, `40427 = $0.00` in v1) | `35000` | Exact cents |
 | `42900` (row `126`) | Basic federal tax | `max(0, 40400 - row 125)` | `40400`, row `125` | Floor `$0.00` |
-| `40600` (row `134`) | Federal tax | `max(0, 42900)` (rows 127–133 are `$0.00` in v1) | `42900` | Floor `$0.00` |
+| `40600` (row `134`) | Federal tax | `max(0, 42900)` (excluded input rows `127`, `129`, `131`, `133` are `$0.00` in v1; subtotal/carry rows `128`, `130`, `132` carry basic federal tax forward) | `42900` | Floor `$0.00` |
 | `41700` (row `139`) | Line 134 minus line 138 | `max(0, 40600 - 41600)` (`41600 = $0.00` in v1) | `40600` | Floor `$0.00` |
 | `42000` (row `142`) | Net federal tax | `41700 + 41500 + 41800` (`41500`, `41800 = $0.00` in v1) | `41700` | Exact cents |
 
@@ -494,9 +503,9 @@ Use `Line 26000` (lines `1` and `2`) to select the column:
 | `24` (`58300`) | Employment insurance premiums through employment | `T1 Line 31200` | Stage 2 / Stage 9 | Exact cents |
 | `31` | Add lines 22 to 30 | `58240 + 58300` | `58240`, `58300` | Exact cents |
 | `32` / `35` / `38` / `42` | Subtotals | `line 21 + line 31` | `21`, `31` | Exact cents |
-| `51` (`58800`) | Total SK base credit amount | `58040 + 58240 + 58300` | `42` | Exact cents |
+| `51` (`58800`) | `Line 42 plus line 50` *(editorial label: Total SK base credit amount — not printed on form)* | `58040 + 58240 + 58300` | `42` | Exact cents |
 | `52` | Saskatchewan non-refundable tax credit rate | `10.5%` | Data constant | Exact rate |
-| `53` (`58840`) | SK non-refundable credit amount | `round_half_up(58800 × 10.5%)` | `58800`, `52` | Round half-up to nearest cent |
+| `53` (`58840`) | `Line 51 multiplied by the percentage from line 52` *(editorial label: SK non-refundable credit amount — not printed on form)* | `round_half_up(58800 × 10.5%)` | `58800`, `52` | Round half-up to nearest cent *(project decision, Section 8.2 #1; not a CRA rule)* |
 | `56` (`58969`) | Donations and gifts | `$0.00` (out of scope in v1) | — | Fixed `$0.00` |
 | `57` (`61500`) | Saskatchewan non-refundable tax credits | `58840 + 58969` | `58840`, `58969` | Exact cents |
 
@@ -507,7 +516,7 @@ Use `Line 26000` (lines `1` and `2`) to select the column:
 | `58` / `60` / `62` | SK tax on taxable income (carry) | `SK428 Line 8` (`61499`, `61510 = $0.00` in v1) | Part A `8` | Exact cents |
 | `63` / `66` | SK non-refundable credits (carry) | `SK428 Line 61500` (`61520`, `61540 = $0.00` in v1) | Part B `57` | Exact cents |
 | `67` | Line 62 minus line 66 | `max(0, line 62 - line 66)` | `62`, `66` | Floor `$0.00` (credits cannot push tax below zero) |
-| `82` | **Saskatchewan tax** | `line 67` (lines `68`–`81` are `$0.00` in v1) → **T1 Line `42800`** | `67` | Floor `$0.00` |
+| `82` | **Saskatchewan tax** | `line 67` (excluded input lines `68`, `70`, `72`–`73`, `75`–`77`, `79`, `81` are `$0.00` in v1; subtotal/carry lines `69`, `71`, `74`, `78`, `80` carry tax forward) → **T1 Line `42800`** | `67` | Floor `$0.00` |
 
 ---
 
@@ -528,7 +537,7 @@ Use `Line 26000` (lines `1` and `2`) to select the column:
 | `48400` | **Refund** | If `row 167 < 0`: `abs(row 167)`. Else: `$0.00`. | row `167` | Non-negative cents |
 | `48500` | **Balance owing** | If `row 167 > 0`: `row 167`. Else: `$0.00`. | row `167` | Non-negative cents |
 
-> **Administrative note (`$2.00` threshold):** BrightTax reports the exact cent figure on lines `48400` and `48500` as calculated from `5000-R`. For the checklist/summary note, remember that the CRA generally does not issue a refund or collect a balance owing of `$2.00` or less (verify exact 2025 CRA wording if displaying this note in the UI). Balance owing is due **April 30, 2026**.
+> **Payment due date:** BrightTax reports the exact cent figure on lines `48400` and `48500` as calculated from `5000-R`. Balance owing is due **April 30, 2026** (`5000-R` p. 8).
 
 ---
 
@@ -541,11 +550,11 @@ Issues #5 (input scope checks) and #10 (checklist) should surface clear warnings
 | Item | Line / Form | Trigger / When to Warn |
 | --- | --- | --- |
 | GST/HST credit | Automatic on filing | Calculated by CRA from return (not on `5000-R`). Remind low/modest-income earners to file by April 30, 2026. |
-| Canada Workers Benefit (CWB) & ACWB | `45300` / `41500` / Schedule 6 | Lower-income working individual (age 19+). |
+| Canada Workers Benefit (CWB) & ACWB | `45300` / `41500` / Schedule 6 | Lower-income working individual (see CRA eligibility rules for Schedule 6). |
 | First Home Savings Account (FHSA) | `20805` / `12905` / `12906` / Schedule 15 | Opened or contributed to an FHSA in 2025. |
 | Age amount | `30100` / `5000-D1` p. 4 | Born in 1960 or earlier (see Scope Question #1). |
 | Federal tuition amount | `32300` / Schedule 11 | Paid eligible tuition in 2025 or carrying forward unused amounts. |
-| Canada Training Credit (CTC) | `45350` / Schedule 11 | Eligible tuition + accumulated CTC limit on 2024 NOA. |
+| Canada Training Credit (CTC) | `45350` / Schedule 11 | Eligible tuition and available Canada Training Credit limit (see latest CRA notice of assessment or reassessment and Schedule 11). |
 | Student loan interest | `31900` | Paid interest on qualifying government student loans. |
 | Medical expenses | `33099` / `33200` (and T4 Box `85`) | Paid qualifying medical expenses exceeding `min($2,834, 3% of line 23600)`. |
 | Refundable medical expense supplement | `45200` / `5000-D1` p. 9 | Has `21500` or `33200`, net income `< $63,374`, eligible employment income `>= $4,390`. |
@@ -553,13 +562,13 @@ Issues #5 (input scope checks) and #10 (checklist) should surface clear warnings
 | Disability amount (self) | `31600` / `5000-D1` p. 5 | Approved Form T2201 (DTC). |
 | Disability supports deduction | `21500` / Form T929 | Paid disability supports needed to work. |
 | Home buyers' amount | `31270` | Bought a qualifying first home in 2025. |
-| Home accessibility expenses | `31285` / `5000-D1` p. 4 | Qualifying renovation (65+ or DTC-eligible). |
+| Home accessibility expenses | `31285` / `5000-D1` p. 4 | Qualifying home accessibility renovation (see CRA eligibility rules for line `31285`). |
 | Multigenerational home renovation tax credit | `45355` / Schedule 12 | Qualifying secondary unit renovation. |
-| Moving expenses | `21900` / Form T1-M | Moved 40+ km closer to a new job. |
+| Moving expenses | `21900` / Form T1-M | Moved for a new job, business, or post-secondary study (see Form T1-M eligibility rules). |
 | Other employment expenses | `22900` / Guide T4044 (T2200) | Work-from-home, travel, tools, or commission expenses (T4 Box `42`). |
 | Employee & partner GST/HST rebate | `45700` / Form GST370 | Claimed qualifying expenses on `22900`. |
 | Eligible educator school supply tax credit | `46800` / `46900` | Eligible teacher/educator bought teaching supplies (`25%` up to `$1,000`). |
-| Volunteer firefighters' / Search & rescue amount | `31220` / `31240` (T4 Box `87`) | Completed 200+ eligible volunteer hours. |
+| Volunteer firefighters' / Search & rescue amount | `31220` / `31240` (T4 Box `87`) | Eligible volunteer firefighter or search and rescue volunteer (see CRA eligibility rules for lines `31220` / `31240`). |
 | Northern residents deductions | `25500` / Form T2222 (T4 Boxes `32`/`33`) | Lived in a prescribed northern or intermediate zone (northern SK). |
 | Federal political contributions | `40900` / `41000` / `5000-D1` p. 8 | Contributed to a registered federal political party/candidate. |
 | Labour-sponsored funds tax credit | `41300` / `41400` | Purchased eligible labour-sponsored shares. |
@@ -583,19 +592,40 @@ Issues #5 (input scope checks) and #10 (checklist) should surface clear warnings
 | **NEW 2025** SK Fertility Treatment Tax Credit | `SK479` line `61268` | Qualifying fertility/surrogacy expenses paid in SK (50% up to `$20,000`, max `$10,000`). |
 | SK First-time home buyers' amount | `58357` (max `$15,000`) | Bought qualifying first home in SK (and did not use GRP First Home Plan loan). |
 | SK unused tuition & education carryforward | `58560` / Schedule SK(S11) | Has unused SK tuition carryforward from prior years. |
-| SK volunteer firefighters / SAR / EMFR | `58315` / `58316` / `58317` | `$3,000` credit for 200+ eligible volunteer hours in SK. |
+| SK volunteer firefighters / SAR / EMFR | `58315` / `58316` / `58317` | `$3,000` **claim amount** (feeds the `10.5%` non-refundable credit calculation — a derived maximum `$315.00` tax reduction before tax limitation, not a `$3,000` tax reduction) for `200+` eligible volunteer hours in SK (`5008-PC`). |
 | SK political contributions | `63554` / Worksheet SK428 | Contributed to a registered SK party/candidate (receipts `>= $25`). |
 | SK labour-sponsored venture capital credit | `63557` / T2C Slip (Sask.) | Eligible investment in registered labour-sponsored VCC (max `$875`). |
 | SK mineral exploration tax credit | Form T1279 (T101/T5013) | Purchased qualifying SK flow-through mining shares (`30%`). |
 
 ---
 
-## 8. Open Scope Questions for Raj (`needs-raj`)
+## 8. Open Scope Questions & Calculation Decisions for Raj (`needs-raj`)
+
+### 8.1 Existing Version 1 Scope Questions
 
 1. **Age 65+ credits (`30100`, `58080`, `58220`) vs Issue #6 turning-70 test:** Issue #6 requires testing taxpayers who turn 70 in 2025 for Schedule 8 CPP proration, while `PLAN.md` v1 scope omits the federal Age amount (`30100`), SK Age amount (`58080`), and SK Senior supplementary amount (`58220` = `$2,028`, not income-tested). Should Version 1 keep those 3 lines out of scope (showing a clear warning for taxpayers born in 1960 or earlier), or add them to Version 1?
 2. **Schedule 7 (RRSP) boundaries:** Please confirm that HBP/LLP repayments (`24600`/`24620`), RRSP transfers (`24640`), and employer PRPP contributions (`20810`) are out of scope in Version 1 (warn if present). Also confirm whether Version 1 should support a user-chosen partial deduction (`Line 18 <= Line 17`) with unused carryforward (`Part D Line 23`), or always deduct the maximum available up to the deduction limit.
 3. **Line `21200` (Union, professional, or like dues):** Confirm whether Version 1 should accept optional non-T4 receipts in addition to T4 Box `44`, or T4 Box `44` only.
 4. **Quebec employment on a T4 slip (`Box 10 = QC`, `Box 17/17A` QPP, `Box 55` PPIP):** Confirm that any T4 slip with QPP (`17`/`17A`) or Quebec employment triggers an out-of-scope flag in Version 1 (Schedule 8 explicitly prohibits QPP and requires Form RC381).
+
+### 8.2 Decided by Raj (`2026-12-22`)
+
+These are **project decisions, not CRA rules**, because no opened CRA 2025 T1 source settles them. If an official CRA source is found later that says otherwise, the CRA source wins. (Blank Box 24/26 → Box 14 is settled by `5000-S8`, `T2204`, and `RC4120` in Section 5.1 and Stages 1–2.)
+
+1. **Rounding percentage results to the nearest cent (Audit #327):**
+   - **Decision (project decision, not a CRA rule):** Round percentage results to the nearest cent, with half a cent rounded up (away from zero for negative amounts). Printed CRA amounts are always used as printed.
+   - **What CRA does and does not say:** Opened `5000-R`, `5000-D1`, `5000-S7`, `5000-S8`, `5008-C`, `T2204`, `5000-G`, `5008-PC`, `Line 30800`, `Line 44800`, `RC4120` (employer/payroll), and `RC4022` (GST/HST). No 2025 T1 form or guide states a universal intermediate cent-rounding rule; both half-up and half-to-even reproduce CRA's two printed half-cent constants (`$8,319.38` on `5000-R` row 75 and `$5,613.62` on `5008-C` line 7). `RC4022` (*Rounding off fractional amounts*, **GST/HST only — not T1**) is the only opened source stating a half-cent direction (below half *"may round down"*; half or more *"round up"*).
+   - **Effect (invented example):** At `Line 26000 = $50,001.00`, `$50,001.00 × 14.5% = $7,250.145` → half-up `$7,250.15` vs half-to-even/truncate `$7,250.14` (`$0.01`).
+
+2. **Intermediate precision on `5000-D1` Line `30000` ratio, line 7 (Audit #328):**
+   - **Decision (project decision, not a CRA rule):** Keep the exact ratio on line 7 and round once, at line 9 (nearest cent, half-up).
+   - **What CRA does and does not say:** `5000-D1` p. 3 prints `Line 7 = Line 5 ÷ Line 6` and `Line 9 = Line 7 × $1,591.00` with no decimal-precision or rounding instruction; no other opened 2025 T1 source specifies one.
+   - **Effect (invented example):** At `Line 23600 = $200,000.00` (`Line 5 = $22,118.00`), exact ratio gives Line 9 = `$465.89` (BPA `$15,663.11`), vs 4-decimal `0.2928` (`+$0.05` BPA; marginal illustration `-$0.01` federal tax from `$0.00725` unrounded credit diff) or 2-decimal `0.29` (`+$4.50` BPA; marginal illustration `-$0.65` federal tax from `$0.65250` unrounded credit diff; actual rounded `33800` change depends on total `33500`).
+
+3. **Zero CPP months (`A = 0`) and under-18-all-year scope (Audit #93 & #329):**
+   - **Decision (project decision, not a CRA rule):** For someone 70 or older all year (printed condition `(g)`, `A = 0`), use `$0.00` for Schedule 8 Part 2 lines `B`, `C`, `D`, and `E`. For someone under 18 all year with an amount in Box `16` or `16A`, show an unsupported warning, not a number.
+   - **What CRA does and does not say:** `RC4120` (*Box 26 → CPP*, **employer/payroll guide**) establishes CRA's legal age exclusion — remuneration paid **before and during the month the employee turned 18** or **after the month the employee turned 70** is not CPP-pensionable (CRA's rule, not a project choice; `5000-S8` p. 3 condition `(f)` likewise includes the month of turning 70). `5000-S8` p. 3 prints `A = 0` for condition `(g)` (70+ all year) and `Line 44800` directs refunding excess CPP via Schedule 8, but `5000-S8` p. 3 prints only rows `1`–`12` (no `0`-month row) and no under-18-all-year bullet in Part 2.
+   - **Effect (invented erroneous/inconsistent slip):** A 71-year-old all year whose employer erroneously reported `Box 26 = $10,000.00` and withheld `Box 16 = $386.75` (contrary to `RC4120` Box 26): derived `B = C = D = E = $0.00` refunds `$386.75` on `Line 44800` (vs `$0.00` if `A = 12` were mistakenly used); an under-18-all-year taxpayer with Box `16`/`16A > $0` gets an unsupported warning instead of a number.
 
 ---
 
@@ -605,3 +635,44 @@ Per `PLAN.md`, only Opus edits `PLAN.md` with Raj's approval. Suggested updates 
 - Record the confirmed 2025 direct PDF URLs (`5000-R`, `5000-D1`, `5000-S7`, `5000-S8`, `5008-C`, `T2204`) alongside the package landing pages.
 - Note the 2025 federal changes (`14.5%` lowest rate, `NEW` Line `34990` Top-up tax credit, removal of Schedule 14 / Canada Carbon Rebate) and SK 2025 additions (Home Renovation Tax Credit, Fertility Treatment Tax Credit, higher GRP max).
 - Raj also noted a longer-term goal of pairing the deterministic T1 engine with an AI assistant layer. Consider noting where that agent layer fits in Step 3 / Step 5 while preserving the core `AGENTS.md` rule that **all tax math remains plain, deterministic code**.
+
+---
+
+## 10. Audit Change Log (Issue #14)
+
+Every mismatched, unverified, and derived item from the independent CRA audit (Issue #3 comment `7973080554`, checked `2026-12-22`):
+
+| Audit Item # | What Changed | Disposition / Source |
+| --- | --- | --- |
+| `93` | Removed unprinted `0`-month row from the CRA monthly table in Stage 1 (printed rows `1`–`12` only); recorded Raj's `A = 0` project decision (`$0.00` for `B/C/D/E` under printed condition `(g)`) beside the table and in Section 8.2 #3. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-S8` p. 3 prints rows `1`–`12` only) |
+| `178` | Corrected Schedule 7 line 1 input source to latest notice of assessment or reassessment, or Form T1028 for 2025. | `5000-S7` p. 2 |
+| `188` | Corrected Schedule 7 line 11 input source to latest notice of assessment or reassessment, or Form T1028 for 2025; noted no `>= 0` restriction is printed on form (flag negative limit as out of scope). | `5000-S7` p. 3 |
+| `190` | Changed Schedule 7 line 13 to printed formula `Line 11 - Line 12`; marked any floor at zero as ours, not printed. | `5000-S7` p. 3 |
+| `323` | Corrected T1 Stage 10 row `134` (`40600`) subtotal note: excluded input rows `127`, `129`, `131`, `133` are `$0.00`; rows `128`, `130`, `132` carry basic federal tax forward. | `5000-R` p. 7 |
+| `324` | Corrected SK428 Stage 11 line `82` subtotal note: excluded input lines `68`, `70`, `72`–`73`, `75`–`77`, `79`, `81` are `$0.00`; lines `69`, `71`, `74`, `78`, `80` carry tax forward. | `5008-C` p. 3 |
+| `325` | Corrected SK volunteer description (`58315`/`58316`/`58317`) to `$3,000` claim amount (feeding `10.5%` credit; derived max `$315.00` reduction). | `5008-PC`; `5008-C` p. 2 |
+| `326` | Showed verbatim printed arithmetic-instruction labels (`Line 106 plus line 112`, `Line 113 multiplied by the percentage from line 114`, `Line 42 plus line 50`, `Line 51 multiplied by the percentage from line 52`) for `33500`, `33800`, `58800`, `58840` and marked our four descriptive names as editorial. | `5000-R` p. 6; `5008-C` p. 2 |
+| `327` | Documented CRA T1 silence on universal percentage cent-rounding (both half-up and half-to-even match the two printed constants; `RC4022` is GST/HST only and says below half *"may round down"*); recorded Raj's project decision (half-up; printed CRA amounts used as printed) in Section 8.2 #1. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-R` p. 5; `5008-C` p. 1; `RC4022`) |
+| `328` | Documented CRA silence on `5000-D1` line 7 ratio precision; labelled `159100`/`7553200` as derived unit conversions; recorded Raj's project decision (keep exact ratio on line 7, round once at line 9) in Section 8.2 #2. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-D1` p. 3) |
+| `329` | Removed claim that `5000-S8` Part 2 prints under-18-all-year = `0`; cited `RC4120` (*Box 26*, employer/payroll guide) for CRA's age exclusion (before/during month of turning 18, after month of turning 70); recorded Raj's project decision (unsupported warning if under 18 all year with Box `16`/`16A`) in Section 8.2 #3. | project decision (Raj, `2026-12-22`; not a CRA rule — `5000-S8` p. 3; `RC4120`) |
+| `330` | Removed unprinted Box 28 CPP-exempt override from Schedule 8 line 1; established settled CRA rule `blank Box 26 → Box 14` with a project validation warning (verify/correct slip with employer) when Box 28 contradicts it. | `5000-S8` p. 4 line 1; `RC4120` (*Boxes 24 and 26*, employer/payroll guide) |
+| `331` | Removed unprinted Box 28 EI-exempt override from T2204 line 1; established settled CRA rule `blank Box 24 → Box 14` with a project validation warning (verify/correct slip with employer) when Box 28 contradicts it. | `T2204` p. 1 line 1; `RC4120` (*Boxes 24 and 26*, employer/payroll guide) |
+| `332` | Cited `RC4120` (*Box 10 – Province of employment* and *Box 28 – Exempt (CPP/QPP, EI, and PPIP)*, employer/payroll guide) with its "leave blank" conditions and exceptions. | `RC4120` (employer/payroll guide) |
+| `333` | Removed unsupported `(from 15%)` prior-rate claim in Section 3. | removed |
+| `334` | Removed unsupported `first 60 days of 2026` wording in Section 3; kept verified `5000-S7` p. 2 dates. | removed |
+| `335` | Removed unsupported `$2.00` CRA administrative threshold note under Stage 12. | removed |
+| `336` | Removed unsupported `age 19+` CWB trigger in Section 7.1; kept general warning. | removed |
+| `337` | Removed unsupported `40+ km closer` moving trigger in Section 7.1; kept general warning. | removed |
+| `338` | Removed unsupported `200+` federal volunteer hours detail in Section 7.1; kept general warning. | removed |
+| `339` | Removed unsupported `65+ or DTC-eligible` home accessibility trigger in Section 7.1; kept general warning. | removed |
+| `340` | Removed unsupported `on 2024 NOA` CTC detail in Section 7.1; kept general warning. | removed |
+| `342` | Removed unopened landing-page link `5000-r.html` from Section 2 (verified direct PDF link retained). | removed |
+| `343` | Removed unopened landing-page link `5000-d1.html` from Section 2 (verified direct PDF link retained). | removed |
+| `344` | Removed unopened landing-page link `5000-s7.html` from Section 2 (verified direct PDF link retained). | removed |
+| `345` | Removed unopened landing-page link `5000-s8.html` from Section 2 (verified direct PDF link retained). | removed |
+| `346` | Removed unopened landing-page link `5008-c.html` from Section 2 (verified direct PDF link retained). | removed |
+| `347` | Labelled `$22,033.58` v1 total base credit in Section 3 as derived (not printed by CRA). | derived (`5000-R` pp. 5–6; `5000-S8` p. 4) |
+| `348` | Labelled `$3,194.87` v1 federal credit maximum in Section 3 and Stage 8 as derived (not printed by CRA). | derived (`5000-R` p. 6 row 115) |
+| `349` | Labelled `$0.00` v1 top-up credit outcome in Section 3 and Stage 8 as derived (not printed by CRA). | derived (`5000-D1` p. 7) |
+| `350` | Labelled federal rounding demonstration (`$8,319.375`, `$11,761.875`, `$20,081.255`, `$20,081.26`, `$0.01`) in Section 4 as derived arithmetic (only `$8,319.38` and `$20,081.25` are printed). | derived (`5000-R` p. 5) |
+| `351` | Labelled SK rounding demonstration (`$5,613.615`, `$12,410.875`, `$18,024.495`, `$18,024.50`, `$0.01`) in Section 4 as derived arithmetic (only `$5,613.62` and `$18,024.49` are printed). | derived (`5008-C` p. 1) |
