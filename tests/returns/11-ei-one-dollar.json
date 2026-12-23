@@ -1,0 +1,21 @@
+{
+  "description": "EI overpayment exactly 1.00 is not transferred to return",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "10000.00",
+        "box16": "386.75",
+        "box16A": "0.00",
+        "box18": "165.00",
+        "box22": "0.00",
+        "box24": "10000.00",
+        "box26": "10000.00"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

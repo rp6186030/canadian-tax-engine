@@ -1,0 +1,31 @@
+{
+  "description": "Two slips with CPP CPP2 and EI overpayments",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "90000.13",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "24000.00",
+        "box24": "90000.13",
+        "box26": "90000.13"
+      },
+      {
+        "box10": "SK",
+        "box14": "85000.27",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "22000.00",
+        "box24": "85000.27",
+        "box26": "85000.27"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

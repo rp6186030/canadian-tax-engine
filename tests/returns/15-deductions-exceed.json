@@ -1,0 +1,22 @@
+{
+  "description": "Deductions exceed income; printed zero pensionable and insurable earnings for exempt employment",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "1000.17",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "30.00",
+        "box24": "0.00",
+        "box26": "0.00",
+        "box44": "1200.33"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

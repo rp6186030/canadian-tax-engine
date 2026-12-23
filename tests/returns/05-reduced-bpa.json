@@ -1,0 +1,21 @@
+{
+  "description": "Fourth federal bracket, third Saskatchewan bracket and reduced basic personal amount",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "210123.45",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "50000.00",
+        "box24": "210123.45",
+        "box26": "210123.45"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

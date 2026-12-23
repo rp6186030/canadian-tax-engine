@@ -1,0 +1,21 @@
+{
+  "description": "Fifth federal bracket and minimum basic personal amount above phaseout",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "300123.45",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "90000.00",
+        "box24": "300123.45",
+        "box26": "300123.45"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

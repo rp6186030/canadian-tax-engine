@@ -1,0 +1,21 @@
+{
+  "description": "Too little base and first additional CPP withheld; Part 3b negative paths",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "50000.77",
+        "box16": "2000.01",
+        "box16A": "0.00",
+        "box18": "820.01",
+        "box22": "8000.00",
+        "box24": "50000.77",
+        "box26": "50000.77"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

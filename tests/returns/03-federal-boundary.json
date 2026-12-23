@@ -1,0 +1,21 @@
+{
+  "description": "Taxable income exactly 57375.00 after 547.73 enhanced CPP deduction",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "57922.73",
+        "box16": "3238.15",
+        "box16A": "0.00",
+        "box18": "949.93",
+        "box22": "9000.00",
+        "box24": "57922.73",
+        "box26": "57922.73"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

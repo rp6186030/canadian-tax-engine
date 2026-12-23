@@ -1,0 +1,21 @@
+{
+  "description": "Low income with cent rounding and balance owing",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "30001.37",
+        "box16": "1576.83",
+        "box16A": "0.00",
+        "box18": "492.02",
+        "box22": "0.00",
+        "box24": "30001.37",
+        "box26": "30001.37"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Turned 18 in June 2025 with six CPP months",
+  "input": {
+    "birthYear": 2007,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "40599.87",
+        "box16": "1912.94",
+        "box16A": "188.01",
+        "box18": "656.01",
+        "box22": "5000.00",
+        "box24": "40599.87",
+        "box26": "40599.87"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Low income with no tax payable and withholding refunded",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "9000.37",
+        "box16": "327.27",
+        "box16A": "0.00",
+        "box18": "147.61",
+        "box22": "250.00",
+        "box24": "9000.37",
+        "box26": "9000.37"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}

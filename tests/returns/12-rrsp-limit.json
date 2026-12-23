@@ -1,0 +1,25 @@
+{
+  "description": "RRSP maximum limited by deduction limit; blank boxes 24 and 26 use box 14",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "60000.33",
+        "box16": "3361.77",
+        "box16A": "0.00",
+        "box18": "984.01",
+        "box22": "10000.00"
+      }
+    ],
+    "rrsp": {
+      "unusedContributions": "1000.17",
+      "contributionsMar4ToDec31of2025": "4000.33",
+      "contributionsJan1ToMar2of2026": "999.51",
+      "deductionLimit": "3000.00",
+      "amountToDeduct": null
+    }
+  },
+  "lines": []
+}
