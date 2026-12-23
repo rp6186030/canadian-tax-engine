@@ -66,3 +66,17 @@ No new line is named by T691: neither T1 45355 nor Schedule 12 row 45354/10 chan
 Builder tests cover caps, shared amounts, full reimbursements, zero/blank/wrong entries, cent rounding, multiple renovations, every new line's full label/working/source, final refund/balance effects, independent Saskatchewan claims, blocked medical claims and minimum-tax refusal. Independent hand-worked returns and a different agent's review remain required.
 
 Final builder validation: `npm ci` succeeded. `npm test` passed both TypeScript checks and 1,470 tests; the single expected failure is `tests/engine/input/coverage.test.ts`, naming only `T1 45355` as awaiting an independent hand-worked return. `git diff --check` passed. Finished before 02:15 Saskatchewan time on 2026-12-23.
+
+## Wording review follow-up, 2026-12-23
+
+Addressed both mandatory items in [the independent review](https://github.com/rp6186030/canadian-tax-engine/issues/66#issuecomment-7984570496). Reread all 23 condition bullets and the three amount prompts against Schedule 12 pages 1–2 and the CRA page text already obtained above; no new web lookups.
+
+- Both residence conditions now require normally living there, rather than visits or temporary stays. The alternative qualifying-relative owner/trust-beneficiary route explicitly does not require that claimant to live there.
+- The unit must explicitly be self-contained, have a private entrance and have its own facilities. Applicable local requirements and the separate-building allowance remain.
+- The expense prompt includes the beneficiary's notified, reasonably attributable qualifying trust amount once. The shared-claim bullet also preserves that trust treatment, so it does not contradict the expense prompt.
+- The exclusion list now names annual, recurring and routine repairs or maintenance. The records bullet also includes type and quantity of goods or services, as suggested by the reviewer.
+- Full-sentence tests cover every changed sentence. Calculations, validation, rates and independent return files were not changed.
+
+The optional section-order suggestion referred to main at `80fd23c7a52423c46df2eec3abc08db95ff141d9`. Current `origin/main` already orders disability before tuition, matching this branch's relative order of existing sections; no additional order change was made.
+
+After pulling the coordinator's merged branch, `npm test` passed both typechecks and 1,609 tests. The only failure remains the expected independent-return coverage check for `T1 45355`. `git diff --check` passed.
