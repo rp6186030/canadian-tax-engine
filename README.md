@@ -1,15 +1,71 @@
 # BrightTax
 
-A Canadian personal tax (T1) prep and estimate tool. Private and in development.
+**See your Canadian personal tax return (T1) worked out line by line, before you file.**
 
-It is not certified by the CRA and cannot file a return. Results are estimates to be checked before filing with certified software.
+Enter your T4 slips and RRSP amounts. BrightTax fills in the same lines as the CRA forms, shows the math behind each one, and ends with your estimated refund or balance owing.
 
-- What we're building: `PLAN.md`
-- Rules for agents: `AGENTS.md`
-- How work gets done: `CONTRIBUTING.md`
-- Why things are the way they are: `DECISIONS.md`
-- Who is doing what: the GitHub issues
+> [!IMPORTANT]
+> BrightTax gives estimates only. It is not certified by the CRA and cannot file a return. Check the results, then file with certified software.
 
-**To start any agent,** open this repo in it and say: "Get the context from GitHub and continue."
+## Status
+
+In development. The calculations are being built and checked now, and there is no app to use yet.
+
+1. GitHub setup: done
+2. **Tax engine: in progress**
+3. Screens
+4. Testing with sample returns
+5. More income types, credits, family situations and provinces
+
+See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) for what is being worked on today.
+
+## What the first version covers
+
+| Covered | Not covered yet |
+| --- | --- |
+| Tax year 2025 | Other years |
+| Living in Saskatchewan all year | Other provinces, and work in Quebec |
+| Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
+| One or more T4 slips | Self-employment, investments, rentals and other income |
+| RRSP, pension contributions and union dues | FHSA, moving, child care and other deductions |
+| Basic personal, CPP, EI and Canada employment amounts | Tuition, medical, donations and other credits |
+| CPP and EI overpayments | Canada Workers Benefit and other benefits |
+
+If your situation isn't covered, BrightTax is built to tell you so instead of showing a number that looks final.
+
+## How the numbers are checked
+
+- Every rate and rule comes from an official government page, with a link and the date it was checked.
+- Whoever writes a calculation never approves it. Someone else checks it against the CRA form.
+- Expected test answers are worked out from the CRA forms, not copied from the engine.
+- Where the CRA doesn't state a rule, the choice is written down in [DECISIONS.md](DECISIONS.md).
+- No AI model ever calculates a tax amount. The math is ordinary code that gives the same answer every time.
+
+## Privacy
+
+BrightTax never asks for your name, address or SIN.
+
+## For developers
+
+You need Node 22.12 or newer.
+
+```sh
+npm ci
+npm test
+```
+
+| Folder | What's inside |
+| --- | --- |
+| [`engine/`](engine) | The tax calculations |
+| [`data/`](data) | Rates and amounts, by year, with sources |
+| [`tests/`](tests) | Automatic tests, using invented people only |
+| [`docs/`](docs) | How the engine works, and the CRA line map |
+| [`ui/`](ui) | Empty until the engine is approved |
+
+More: [plan](PLAN.md), [decisions](DECISIONS.md), [how work gets done](CONTRIBUTING.md) and [rules for AI agents](AGENTS.md).
+
+To start an AI agent, open this repo in it and say: "Get the context from GitHub and continue."
+
+---
 
 Copyright 2026 Raj Patel. All rights reserved.
