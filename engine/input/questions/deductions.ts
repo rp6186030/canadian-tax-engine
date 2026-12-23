@@ -78,12 +78,6 @@ export const DEDUCTION_QUESTIONS = {
     ask: 'Did you pay support that you want to deduct?',
     message: 'Support payments made are not covered yet.',
   },
-  carryingCharges: {
-    code: 'CARRYING_CHARGES', cra: 'T1 line 22100',
-    lines: ['T1 22100'],
-    ask: 'Do you want to claim carrying charges, interest expenses or other investment costs?',
-    message: 'Carrying charges and interest expenses are not covered yet.',
-  },
   explorationExpenses: {
     code: 'EXPLORATION_EXPENSES', cra: 'T1 line 22400; Form T1229',
     lines: ['T1 22400'],
