@@ -28,7 +28,7 @@ Lines marked **CRA** are facts from the linked page. Lines marked **Our suggesti
 
 ### 2026 returns
 
-We did not find 2026 filing or payment dates in the pages we read. The CRA's [important dates page][dates] is the place to check. We did not open it. Do not assume they match 2025.
+**Not checked.** Our 2025 sources do not give 2026 dates. The CRA's [important dates page][dates] is the place to check, and we did not open it. Do not assume 2026 dates match 2025.
 
 ## Ways to file
 
@@ -36,12 +36,13 @@ We did not find 2026 filing or payment dates in the pages we read. The CRA's [im
 | --- | --- | --- |
 | NETFILE | You file online yourself with certified software or a web app. The CRA list includes some free ones | [guide][guide] |
 | EFILE | An authorized service provider, such as a tax preparer, files for you | [guide][guide] |
-| Paper | Complete the return in the tax package and mail it | [guide][guide] |
+| Paper | Complete the return in the tax package and file it | [guide][guide] |
 | SimpleFile | Free. For eligible people with lower income and a simple, non-taxable situation. The CRA files from your answers | [guide][guide] |
 
-- **CRA:** The list of certified software is on the [find software page][find]. Some software has restrictions, so ask the developer ([certified software page][cert]).
-- **CRA:** Free tax clinics exist for some people ([guide][guide]).
+- **CRA:** The list of certified software is on the [find software page][find]. Check with the developer whether the software has restrictions ([certified software page][cert]).
+- **CRA:** Free tax clinics can do the return for people with a modest income and a simple tax situation ([guide][guide]).
 - **CRA:** The CRA does not take custom-made, preprinted T1 returns ([IC97-2, paragraph 18][ic]).
+- **CRA:** Returns printed by software that will not be certified should be identical to the CRA's return, with no bar codes ([IC97-2, paragraph 23(1)][ic]). So certification is not the only route to a printed return.
 - **Our suggestion:** Do not print a BrightTax screen and mail it. Copy the numbers into certified software or the official CRA forms, and check them.
 
 ## What you need
@@ -85,12 +86,17 @@ You can pay through your bank (online, app or phone), the CRA's [My Payment][myp
 
 ## What the CRA does not publish
 
-Here this means: not found in the pages we read.
+### Not found in the pages we read
 
 | Item | Where to ask |
 | --- | --- |
-| 2026 filing and payment dates | [Important dates page][dates] (not opened) or [contact the CRA][contact] |
-| When online filing reopens after January 29, 2027 | [NETFILE page][netfile] or [contact the CRA][contact] |
+| When online filing reopens after January 29, 2027 | [Contact the CRA][contact] |
+
+### Not checked: page not opened
+
+| Item | Where to look |
+| --- | --- |
+| 2026 filing and payment dates | [Important dates page][dates] |
 
 [netfile]: https://www.canada.ca/en/services/taxes/income-tax/personal-income-tax/how-file/tax-software.html
 [guide]: https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html

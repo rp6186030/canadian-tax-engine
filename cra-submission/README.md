@@ -24,11 +24,11 @@ Checked on 2026-12-22. "CRA" means the Canada Revenue Agency.
 | Step | What to do | Who | BrightTax step first | CRA date or window |
 | --- | --- | --- | --- | --- |
 | A1 | File your 2025 return with certified software or on paper | You | None | Was due [April 30, 2026][guide] (self-employed: [June 15, 2026][guide], payment April 30). NETFILE open [to January 29, 2027][netfile] |
-| A2 | Use BrightTax to check a return before filing (optional) | You | 2, then 3 and 4 | 2025 returns only. BrightTax is not ready yet |
+| A2 | Optional: use BrightTax to check a return before filing. It covers 2025 only and is not ready yet | You | 2, then 3 and 4 | No separate CRA date |
 | A3 | File your 2026 return | You | Not BrightTax: it covers 2025 only | 2026 dates: not found in the pages we read |
 | B1 | Decide whether to seek certification | Project owner | None. Can be decided any time | No CRA date |
 | B2 | Add certification to the plan and build what it needs | Owner and agents | 2, 3, 4, then much of 5 | No CRA date |
-| B3 | Ask the CRA how to join and for its developer rules | Project owner | B1 | Our estimate: early 2027 |
+| B3 | Ask the CRA how to join and for its developer rules (we suggest early 2027) | Project owner | B1 | No CRA date found |
 | B4 | Ask to be certified and get test returns | Project owner | B2 | Test returns go out [mid-November each year][cert] |
 | B5 | Send test results. Wait for the confirmation letter | Project owner and agents | B4 | [No closing date found][cert] |
 

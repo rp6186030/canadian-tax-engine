@@ -66,9 +66,10 @@ For printed returns, the CRA works with developers so forms meet its technical r
 
 | Tax year | Situation on 2026-12-22 | Type |
 | --- | --- | --- |
-| 2025 | Test returns are sent in mid-November, so for this season that was November 2025. Filing opened February 23, 2026 ([certification testing][cert], [NETFILE page][netfile]) | CRA |
+| 2025 | The CRA sends test returns in mid-November of each year ([certification testing][cert]). We read that as November 2025 for this season | CRA, plus our reading |
+| 2025 | Online filing opened February 23, 2026 ([NETFILE page][netfile]) | CRA |
 | 2025 | The CRA publishes no closing date that we found, so we cannot say it is formally closed. With filing ending January 29, 2027, it is not realistic | Our estimate |
-| 2026 | Test returns normally go out in mid-November, so that date has passed ([certification testing][cert]). Whether a late request is accepted is not published | CRA, plus not found |
+| 2026 | Test returns normally go out in mid-November, so we read that as already passed ([certification testing][cert]). We found nothing on late requests | CRA, plus our reading |
 | 2026 | Not realistic: BrightTax has 2025 rates only, the engine is unfinished, and there is no certification step in the plan | Our estimate |
 | 2027 | **Earliest realistic target.** Ask early in 2027, be ready for test returns in mid-November 2027, file in 2028. No promise that it is achievable | Our estimate |
 
@@ -94,12 +95,14 @@ BrightTax today: see [PLAN.md](../PLAN.md) and [README](../README.md).
 | Name and Social Insurance Number at the top of each printed page | CRA, [IC97-2][ic] | BrightTax never asks for name, address or SIN |
 | "Protected B when completed", form numbers, page layout that matches the CRA | CRA, [IC97-2][ic] | No printed forms |
 | 2D bar code on printed returns (not required for software free to all users) | CRA, [IC97-2][ic] | None |
-| Screens where a person enters name, address and SIN | CRA, [software steps][complete] | No screens yet |
+| Screens where a person enters name, address and SIN | Our reading of the [CRA's steps for users][complete] | No screens yet |
 | Sending returns to the CRA (and maybe Auto-fill and ReFILE) | Our suggestion | None |
 | Safe storage and sending of SINs and tax data | Our suggestion | Not designed. README promises no name, address or SIN, so that promise would change |
 | Updates and re-testing every year | CRA, [certification testing][cert] | 2025 only |
 
-On printed returns: a product never certified for EFILE or NETFILE must be certified for one of them before it can be submitted for 2D bar code certification ([IC97-2, paragraph 22][ic]).
+Printing without certification: returns from software that will **not** be certified should be identical to the CRA's income tax and benefit return, with no bar codes ([IC97-2, paragraph 23(1)][ic]). Approval from the CRA is needed to generate the forms ([paragraph 18][ic]).
+
+On bar codes: a product never certified for EFILE or NETFILE must be certified for one of them before it can be submitted for 2D bar code certification ([IC97-2, paragraph 22][ic]).
 
 ## Our suggested next steps
 
@@ -109,7 +112,9 @@ On printed returns: a product never certified for EFILE or NETFILE must be certi
 
 ## What the CRA does not publish
 
-This means: not found in the pages we read. Some of it may be given only to registered developers, or be on pages we did not open.
+Some of this may be given only to registered developers, or be on pages we did not open.
+
+### Not found in the pages we read
 
 | Question | Where to ask |
 | --- | --- |
@@ -118,10 +123,16 @@ This means: not found in the pages we read. Some of it may be given only to regi
 | Is there a separate NETFILE application or test? | [Contact the CRA][contact] |
 | Are there fees? | [Contact the CRA][contact] |
 | What privacy and security rules apply to developers? | [Contact the CRA][contact] |
-| Can a one-province or limited product be certified? | [Contact the CRA][contact] |
+| Can a one-province or limited product be certified electronically? | [Contact the CRA][contact] |
 | Where are the electronic record format and test cases? | [Contact the CRA][contact]; draft forms: `EDDSADMING@cra-arc.gc.ca` ([IC97-2][ic]) |
 
-Pages we saw linked but did **not** open, which may answer some of these: [Electronic Filers Manual RC4018][rc4018], [EFILE helpdesk for T1][helpdesk] and [EFILE legal obligations][legal].
+### Not checked: page not opened
+
+These linked pages may answer some of the questions above:
+
+- [Electronic Filers Manual RC4018][rc4018]
+- [EFILE helpdesk for T1][helpdesk]
+- [EFILE legal obligations][legal]
 
 [netfile]: https://www.canada.ca/en/services/taxes/income-tax/personal-income-tax/how-file/tax-software.html
 [guide]: https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html
