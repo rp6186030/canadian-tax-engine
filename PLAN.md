@@ -22,7 +22,7 @@ It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
 
 ## Steps
 
-Don't start a step until Raj approves the one before it. One exception: Raj started the step 3 design early, on 2026-12-22.
+Don't start a step until Raj approves the one before it. Raj made two exceptions on 2026-12-22: the step 3 design started early, and the federal and Saskatchewan work in step 5 goes ahead without waiting for his engine approval.
 
 1. **GitHub setup**
 2. **Engine:** built and tested line by line. The biggest and most important step.
@@ -35,7 +35,7 @@ Don't start a step until Raj approves the one before it. One exception: Raj star
 
 The screens are designed for all of Canada from the start. They ask about the person first, then which slips they have, and show only those. Until a part is built, the tool says it is not ready and shows no number.
 
-**Current step: 2, Engine.** The screens may be designed now, in `ui/design/`. Building the app and connecting it to the engine wait until Raj approves the engine (issue #12).
+**Current step: 2, Engine.** The screens may be designed now, in `ui/design/`. Building the app and connecting it to the engine wait until Raj approves the engine (issue #12). The federal and Saskatchewan calculations continue meanwhile, with the same rules: CRA sources, a different agent checks, and hand-worked tests.
 
 ## Roles
 
