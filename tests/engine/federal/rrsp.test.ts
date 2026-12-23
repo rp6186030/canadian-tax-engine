@@ -106,14 +106,14 @@ describe('Parts A to D', () => {
   test('refuses a choice above line 17 that skipped the input check', () => {
     const input = supported({ first: '100.00', limit: '100.00' });
     const bad = { ...input, rrsp: { ...input.rrsp!, amountToDeduct: 10001 as never } };
-    expect(() => calculateRrsp(bad)).toThrow('Cannot calculate: the RRSP deduction is outside what Schedule 7 allows.');
+    expect(() => calculateRrsp(bad)).toThrow(/^Cannot calculate: the RRSP deduction is outside what Schedule 7 allows\.$/);
   });
 });
 
 test('refuses a negative choice that skipped the input check', () => {
   const input = supported({ first: '100.00', limit: '100.00' });
   const bad = { ...input, rrsp: { ...input.rrsp!, amountToDeduct: -1 as never } };
-  expect(() => calculateRrsp(bad)).toThrow('Cannot calculate: the RRSP deduction is outside what Schedule 7 allows.');
+  expect(() => calculateRrsp(bad)).toThrow(/^Cannot calculate: the RRSP deduction is outside what Schedule 7 allows\.$/);
 });
 
 const LABELS = {
