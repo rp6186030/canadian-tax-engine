@@ -8,6 +8,8 @@ import { homeBuyers } from './homeBuyers';
 import { otherInterest } from './other-interest';
 import { politicalContributions } from './politicalContributions';
 import { rrsp } from './rrsp';
+import { skFertility } from './skFertility';
+import { skHomeRenovation } from './skHomeRenovation';
 import { t4Slips } from './t4';
 import { t5Slips } from './t5';
 import { taxInstalments } from './taxInstalments';
@@ -16,6 +18,7 @@ import { volunteer } from './volunteer';
 export const SECTIONS = {
   t4Slips, rrsp, t5Slips, otherInterest, politicalContributions, volunteer, educatorSupplies, taxInstalments,
   homeBuyers, homeAccessibility, adoptions,
+  skHomeRenovation, skFertility,
   disabilityAmount,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
