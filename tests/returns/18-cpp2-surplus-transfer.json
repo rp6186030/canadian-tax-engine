@@ -1,0 +1,21 @@
+{
+  "description": "Part 3b transfers CPP2 surplus to base and first additional CPP deficits",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "81200.00",
+        "box16": "4000.00",
+        "box16A": "425.00",
+        "box18": "1077.48",
+        "box22": "15000.00",
+        "box24": "81200.00",
+        "box26": "81200.00"
+      }
+    ],
+    "rrsp": null
+  },
+  "lines": []
+}
