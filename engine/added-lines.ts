@@ -16,7 +16,7 @@ import { fhsaDeduction } from './federal/fhsa';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
 import { interestLine } from './federal/interest';
-import { investmentExpenseDeduction } from "./federal/investment-expenses";
+import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { annualDues } from './federal/other-dues';
 import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';

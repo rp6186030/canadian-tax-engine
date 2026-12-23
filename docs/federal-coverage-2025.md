@@ -131,7 +131,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `21900` (row `44`) | Moving expenses | Form T1-M | — (receipts) | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 (AMT). |
 | `21999` | Support payments made — Total | `5000-R` p. 4 | — (court order / written agreement) | no | Gross informational line. |
 | `22000` (row `45`) | Support payments made — Allowable deduction | `5000-R` p. 4 | — (court order / written agreement) | no | Blocked in `scope.ts`. |
-| `22100` (row `46`) | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | T5013 (exact boxes Not confirmed); investment statements | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 and Part 9 (AMT). |
+| `22100` (row `46`) | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | Supported expense receipts; T5013 refused | partly | Issue #84: worksheet rows 1–4 and T1 22100 built. T691 row 68 adds only counsel fees and borrowing interest; other expenses are not added back. See [investment-expenses-2025.md](investment-expenses-2025.md) for exact scope. |
 | `22200` (row `47`) | Deduction for CPP or QPP contributions on self-employment income and other earnings | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | — (computed from self-employment income / CPT20) | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`, `CPT20_ELECTION`, `QUEBEC_QPP`). Feeds Form T691 Part 1 (AMT). |
 | `22215` (row `48`) | Deduction for CPP or QPP enhanced contributions on employment income | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | T4 boxes `16`, `16A` (and `17`, `17A` for QPP) | partly | Calculated in `engine/federal/cpp.ts` + `income.ts` for non-QC CPP employment income only; QPP/RC381, CPT20/CPT30, disability, deceased, under-18/Dec-18 with CPP are out of scope. Feeds Form T691 Part 1 (AMT). Reduces `23600` (provincial impact). |
 | *`22300` (Quebec only — not on `5000-R`)* | *Deduction for PPIP premiums on self-employment income (for residents of Quebec only)* | *`5005-R`; Schedule 10 (`5005-S10`)* | *—* | *no* | *Documented in `5000-G` for Quebec federal return (`5005-R`) only; does not appear on `5000-R`.* |
@@ -365,7 +365,7 @@ This table summarizes every federal deduction and tax credit claimed directly on
 | Step 3 deduction | `21700` (`21699`) | Allowable business investment loss | Guide T4037 | no |
 | Step 3 deduction | `21900` | Moving expenses | Form T1-M | no |
 | Step 3 deduction | `22000` (`21999`) | Support payments made | `5000-R` | no |
-| Step 3 deduction | `22100` | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | no |
+| Step 3 deduction | `22100` | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | partly — issue #84; see investment-expenses-2025.md |
 | Step 3 deduction | `22200` | Deduction for CPP or QPP contributions on self-employment income and other earnings | Schedule 8 / Form RC381 | no |
 | Step 3 deduction | `22215` | Deduction for CPP or QPP enhanced contributions on employment income | Schedule 8 / Form RC381 | partly |
 | Step 3 deduction (QC only) | `22300` | Deduction for PPIP premiums on self-employment income (Quebec only) | `5005-R` / Schedule 10 (`5005-S10`) | no |
@@ -704,3 +704,5 @@ Every 5-digit line number and every numbered row printed on `5000-R E (25)` page
 
 - **Method:** Extracted all 5-digit numbers from `/Users/rajpatel/Main/Project/canadian-tax-engine/private/cra-2025/5000-r-25e-p1.txt` through `p8.txt` (accounting for two PDF text-extraction merges: `11133200` → row `111` + line `33200` on page 6, and `490001` → line `49000` + checkbox `1` on page 8), yielding **165 unique 5-digit line numbers**, plus all **167 numbered rows** (`1`–`167`) across Steps 2–6.
 - **Check:** Verified via Python script that all 165 unique 5-digit line numbers and all 167 row numbers appear in Section 2 of `docs/federal-coverage-2025.md`, plus the 5 jurisdiction-specific lines documented in `5000-G` (`22300`, `31205`, `31210`, `43200`, `43800`), and confirmed zero dollar amounts or percentage rates appear anywhere in the document.
+
+Issue #84 follow-up to A11: domestic investment expense worksheet and T1 22100 now feed 23300 and the existing downstream totals. T691 row 68 uses only the supported counsel and borrowing-interest categories. The broader A11 historical gap list above still includes refused foreign, resource, partnership and slip cases; see [investment-expenses-2025.md](investment-expenses-2025.md).

@@ -14,7 +14,7 @@ export type InvestmentExpensesInput = {
 
 export const INVESTMENT_EXPENSES_QUESTION = [
   'Does your claim meet these conditions? Answer yes only if every applicable condition is met. If an expense fits none of these categories, or you are unsure, answer no and check with the CRA.',
-  '- Enter zero for a category with no claim. Pay each expense in 2025, claim it only once, and exclude reimbursed amounts.',
+  '- Enter zero for a category with no claim. You paid each expense in 2025. Claim it only once and exclude reimbursed amounts.',
   '- Claim only expenses for taxable interest or taxable Canadian dividends. Do not include foreign income, tax shelters, resource expenses, or amounts from a T3 or T5013.',
   '- In carrying charges, enter reasonable investment counsel fees for advice on buying or selling your specific shares or securities, or for administering or managing them.',
   '- The provider’s main business must be advice on buying or selling specific shares, or include administering or managing shares or securities. Include record-keeping that qualifies as this investment administration here, not in other expenses.',

@@ -11,7 +11,7 @@ import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
 import { homeBuyers } from './homeBuyers';
 import { otherInterest } from './other-interest';
-import { investmentExpenses } from "./investmentExpenses";
+import { investmentExpenses } from './investmentExpenses';
 import { otherDues } from './otherDues';
 import { politicalContributions } from './politicalContributions';
 import { rrspRepayments } from './rrspRepayments';
