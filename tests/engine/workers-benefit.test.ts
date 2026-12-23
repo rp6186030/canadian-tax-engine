@@ -176,6 +176,65 @@ describe('RC210 and final return', () => {
 });
 
 describe('entries and reasons', () => {
+  const tuition = (changes: Loose = {}) => ({
+    canadianFees: '0.00', foreignFees: '0.00', unusedFederal: '0.00', unusedSaskatchewan: '0.00',
+    trainingCreditLimit: '0.00', trainingCreditClaimed: '0.00', transferredOut: '0.00',
+    monthsPartTime: 0, monthsFullTime: 0, disabilityOrImpairment: false,
+    livedInSaskatchewanAtEndOf2024: true, ...changes,
+  });
+  test('the review example refuses contradictory disability answers and identifies both fields', () => {
+    const answer = calculateReturn(entries(cwb({ claimDisabilitySupplement: true }), {
+      box16: '981.75', box18: '328.00', box24: null, box26: null,
+    }, { tuition: tuition({ canadianFees: '4500.00', monthsPartTime: 2 }) }), rateFiles);
+    const message = 'Your CWB disability supplement and tuition disability answers disagree. The supplement needs eligibility for the disability tax credit in 2025 and CRA approval of Form T2201 covering 2025. The tuition answer says you were not eligible for that credit and did not have the separately certified impairment. Check your CRA approval and your tuition disability answer, then correct the answer that is wrong. No estimate is shown until they agree.';
+    expect(answer).toEqual({ status: 'unsupported', reasons: [
+      { code: 'CWB_TUITION_DISABILITY_CONFLICT', cra: 'Schedule 6; Schedule 11 box 32005; Form T2201', field: 'canadaWorkersBenefit.meetsConditions', message },
+      { code: 'CWB_TUITION_DISABILITY_CONFLICT', cra: 'Schedule 6; Schedule 11 box 32005; Form T2201', field: 'tuition.disabilityOrImpairment', message },
+    ] });
+  });
+  test.each([
+    ['canadianFees', '4500.00'], ['foreignFees', '500.00'], ['unusedFederal', '500.00'],
+    ['unusedSaskatchewan', '500.00'], ['trainingCreditClaimed', '100.00'], ['transferredOut', '100.00'],
+    ['monthsPartTime', 1], ['monthsFullTime', 1],
+  ])('active tuition field %s makes the conflicting answer relevant', (field, value) => {
+    const answer = checkInput(entries(cwb({ claimBasic: false, claimDisabilitySupplement: true }), {}, { tuition: tuition({ [field]: value }) }));
+    expect(answer).toMatchObject({ status: 'unsupported', reasons: [
+      expect.objectContaining({ code: 'CWB_TUITION_DISABILITY_CONFLICT', field: 'canadaWorkersBenefit.meetsConditions' }),
+      expect.objectContaining({ code: 'CWB_TUITION_DISABILITY_CONFLICT', field: 'tuition.disabilityOrImpairment' }),
+    ] });
+  });
+  test.each([null, tuition(), tuition({ trainingCreditLimit: '500.00' })])('absent or zero tuition never contradicts a supplement claim', value => {
+    const answer = estimate(cwb({ claimBasic: false, claimDisabilitySupplement: true }), {}, { tuition: value });
+    expect(money(answer.result.lines, 'T1', '45300')).toBe('$843.00'); // Schedule 6 maximum supplement, net income below reduction base.
+  });
+  test.each([true, false])('confirmed supplement with basic claim %s does not require line 31600', claimBasic => {
+    for (const disabilityAmount of [null, { meetsConditions: true }]) {
+      const answer = estimate(cwb({ claimBasic, claimDisabilitySupplement: true }), {}, {
+        disabilityAmount, tuition: tuition({ canadianFees: '4500.00', monthsPartTime: 2, disabilityOrImpairment: true }),
+      });
+      expect(money(answer.result.lines, 'T1', '45300')).toBe(claimBasic ? '$2,476.00' : '$843.00'); // 1633 + 843, or 843 alone.
+      if (disabilityAmount === null) expect(find(answer.result.lines, 'T1', '31600')).toBeUndefined();
+    }
+  });
+  test.each([true, false])('tuition answer %s does not itself claim or establish the supplement', disabilityOrImpairment => {
+    const changes = { tuition: tuition({ canadianFees: '4500.00', monthsPartTime: 2, disabilityOrImpairment }) };
+    expect(money(estimate(cwb(), {}, changes).result.lines, 'T1', '45300')).toBe('$1,633.00');
+    expect(estimate(null, {}, changes).status).toBe('estimate');
+    expect(estimate(cwb({ claimBasic: false, meetsConditions: false, advancedBasic: '100.00' }), {}, changes).status).toBe('estimate');
+    expect(calculateReturn(entries(cwb({ claimDisabilitySupplement: true, meetsConditions: false }), {}, changes), rateFiles))
+      .toMatchObject({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'CWB_CONDITIONS_NOT_MET' })] });
+  });
+  test.each([
+    [false, true, true], [true, true, false], [true, false, false], [false, false, false],
+  ])('basic %s supplement %s: missing-basic reminder is %s', (claimBasic, claimDisabilitySupplement, reminder) => {
+    const checklist = estimate(cwb({ claimBasic, claimDisabilitySupplement })).checklist;
+    const found = checklist.find(item => item.code === 'CWB_BASIC_AMOUNT_CHECK');
+    if (reminder) expect(found).toEqual({
+      code: 'CWB_BASIC_AMOUNT_CHECK', field: 'canadaWorkersBenefit.claimBasic', cra: null,
+      message: 'You are claiming only the Canada workers benefit disability supplement. Check whether you also qualify for the basic amount in Schedule 6, Step 2. It is not included in this estimate.',
+    });
+    else expect(found).toBeUndefined();
+  });
   test.each([null, cwb({ claimBasic: false, meetsConditions: false }), cwb({ claimBasic: false, advancedBasic: null, advancedDisability: null })])(
     'none or zero with no claims leaves every new line blank', claim => {
       const answer = estimate(claim);

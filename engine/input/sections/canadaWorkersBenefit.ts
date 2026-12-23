@@ -5,6 +5,7 @@ import { add, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
+import type { TuitionInput } from './tuition';
 
 export type CanadaWorkersBenefitInput = {
   readonly claimBasic: boolean;
@@ -47,6 +48,23 @@ export const CWB_EXEMPT_ALLOWANCE_REASON: Reason = {
 export const claimsCwb = (value: CanadaWorkersBenefitInput | null): boolean =>
   value !== null && (value.claimBasic || value.claimDisabilitySupplement);
 
+export const CWB_TUITION_DISABILITY_CONFLICT: Reason = {
+  code: 'CWB_TUITION_DISABILITY_CONFLICT', cra: 'Schedule 6; Schedule 11 box 32005; Form T2201',
+  message: 'Your CWB disability supplement and tuition disability answers disagree. The supplement needs eligibility for the disability tax credit in 2025 and CRA approval of Form T2201 covering 2025. The tuition answer says you were not eligible for that credit and did not have the separately certified impairment. Check your CRA approval and your tuition disability answer, then correct the answer that is wrong. No estimate is shown until they agree.',
+};
+
+// Schedule 11 box 32005 is DTC eligibility OR a separately certified impairment. A no conflicts
+// with confirmed supplement eligibility; a yes alone never establishes supplement eligibility.
+export function cwbTuitionReasons(cwb: CanadaWorkersBenefitInput | null, tuition: TuitionInput | null) {
+  if (!cwb?.claimDisabilitySupplement || !cwb.meetsConditions || tuition === null || tuition.disabilityOrImpairment) return [];
+  // An unused training-credit limit alone is not a claim. Ignore default answers in an empty
+  // section; enrolment months or actual fees, carryforwards, claims or transfers make it active.
+  const active = [tuition.canadianFees, tuition.foreignFees, tuition.unusedFederal, tuition.unusedSaskatchewan,
+    tuition.trainingCreditClaimed, tuition.transferredOut, tuition.monthsPartTime, tuition.monthsFullTime].some(value => value > 0);
+  return active ? ['canadaWorkersBenefit.meetsConditions', 'tuition.disabilityOrImpairment']
+    .map(field => reasonAt(field, CWB_TUITION_DISABILITY_CONFLICT)) : [];
+}
+
 function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitInput | null | undefined {
   if (raw === null) return null;
   if (raw === undefined) return reader.fail(path, 'This is required. Say that there is none if you have no claim and no RC210 advance payments.');
@@ -72,6 +90,9 @@ export const canadaWorkersBenefit: Section<CanadaWorkersBenefitInput | null> = {
     ...(value?.meetsConditions === false ? [reasonAt(join(path, 'meetsConditions'), CWB_CONDITIONS_REASON)] : []),
     ...(person.birthYear > Number(federal.values.cwbLatestBirthDate.date.slice(0, 4)) ? [reasonAt(path, CWB_AGE_REASON)] : []),
   ],
-  warnings: () => [],
+  warnings: value => value?.claimDisabilitySupplement && !value.claimBasic ? [{
+    code: 'CWB_BASIC_AMOUNT_CHECK', field: 'canadaWorkersBenefit.claimBasic',
+    message: 'You are claiming only the Canada workers benefit disability supplement. Check whether you also qualify for the basic amount in Schedule 6, Step 2. It is not included in this estimate.',
+  }] : [],
   feeds: () => [],
 };
