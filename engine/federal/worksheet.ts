@@ -1,18 +1,21 @@
-// Shared by the federal calculations: who may be calculated, rate lookups and writing form lines.
+// Shared by the federal and Saskatchewan calculations: who may be calculated, rate lookups and
+// writing form lines.
 import type { InputCheck, TaxInput } from '../input/types';
 import { formatDollars, type Cents } from '../money';
 import type { Rate } from '../rate';
-import type { RateFile, RateValue } from '../rate-file';
+import type { Bracket, Jurisdiction, RateFile, RateValue } from '../rate-file';
 import type { Basis, FormId, LineRef, ResultLine } from '../result';
 
 export type LineAmount = { readonly ref: LineRef; readonly amount: Cents };
-type RateSource = { readonly rateId: string };
+type RateSource = { readonly rateId: string; readonly jurisdiction: Jurisdiction };
 type InputSource = { readonly input: string };
 export type Source = { readonly ref: LineRef } | RateSource | InputSource;
 
 export type Rates = {
   readonly amount: (id: string) => RateSource & { readonly amount: Cents };
   readonly rate: (id: string) => RateSource & { readonly rate: Rate };
+  // The bracket an income falls in: more than `over`, up to and including `upTo`.
+  readonly bracketFor: (id: string, income: Cents) => RateSource & { readonly bracket: Bracket };
   readonly monthRow: (id: string, columns: readonly string[], month: number) => RateSource & { readonly amounts: readonly Cents[] };
 };
 
@@ -29,8 +32,12 @@ export function inputForContributions(check: InputCheck): TaxInput {
 }
 
 export function federalRates(file: RateFile, taxYear: number): Rates {
-  if (file.jurisdiction !== 'federal' || file.year !== taxYear) {
-    throw new Error(`Expected the ${taxYear} federal rate file, got ${file.year} ${file.jurisdiction}.`);
+  return ratesFor('federal', file, taxYear);
+}
+
+export function ratesFor(jurisdiction: Jurisdiction, file: RateFile, taxYear: number): Rates {
+  if (file.jurisdiction !== jurisdiction || file.year !== taxYear) {
+    throw new Error(`Expected the ${taxYear} ${jurisdiction} rate file, got ${file.year} ${file.jurisdiction}.`);
   }
   function find<K extends RateValue['kind']>(id: string, kind: K): Extract<RateValue, { kind: K }> {
     const value = Object.hasOwn(file.values, id) ? file.values[id] : undefined;
@@ -38,8 +45,14 @@ export function federalRates(file: RateFile, taxYear: number): Rates {
     return value as Extract<RateValue, { kind: K }>;
   }
   return {
-    amount: id => ({ rateId: id, amount: find(id, 'amount').amount }),
-    rate: id => ({ rateId: id, rate: find(id, 'rate').rate }),
+    amount: id => ({ rateId: id, jurisdiction, amount: find(id, 'amount').amount }),
+    rate: id => ({ rateId: id, jurisdiction, rate: find(id, 'rate').rate }),
+    bracketFor: (id, income) => {
+      if (income < 0) throw new Error(`${id}: income cannot be negative.`);
+      const bracket = find(id, 'brackets').brackets.find(b => b.upTo === null || income <= b.upTo);
+      if (bracket === undefined) throw new Error(`Rate file: ${id} has no bracket for this income.`);
+      return { rateId: id, jurisdiction, bracket };
+    },
     monthRow: (id, columns, month) => {
       const table = find(id, 'monthTable');
       const row = table.rows[month];
@@ -49,14 +62,14 @@ export function federalRates(file: RateFile, taxYear: number): Rates {
         if (amount === undefined) throw new Error(`Rate file: ${id} has no column ${column}.`);
         return amount;
       });
-      return { rateId: id, amounts };
+      return { rateId: id, jurisdiction, amounts };
     },
   };
 }
 
 function toBasis(source: Source, year: number): Basis {
   if ('ref' in source) return { kind: 'line', ref: source.ref };
-  if ('rateId' in source) return { kind: 'rate', year, jurisdiction: 'federal', id: source.rateId };
+  if ('rateId' in source) return { kind: 'rate', year, jurisdiction: source.jurisdiction, id: source.rateId };
   return { kind: 'input', name: source.input };
 }
 
