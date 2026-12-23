@@ -84,6 +84,8 @@ const QUESTION_NAMES = [
   'skFertility',
   'saskatchewanCredits',
   // Situation
+  'livedOutsideSaskatchewanAtEndOf2024',
+  'tuitionEligibilityUncertain',
   'foreignPropertyReporting',
   'cppDisabilityPension',
   'cpt30ElectionOrRevocation',

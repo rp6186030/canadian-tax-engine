@@ -5,6 +5,16 @@ import { parseDollars } from '../../engine/money';
 import { parseRate } from '../../engine/rate';
 import { parseRateFile } from '../../engine/rate-file';
 
+test('2025 CRA line 45350 limits the assessment limit to the lifetime ceiling', () => {
+  const { values } = parseRateFile(JSON.parse(readFileSync('data/2025/federal.json', 'utf8')));
+  expect(values['trainingCreditLifetimeMaximum']).toMatchObject({ kind: 'amount', amount: parseDollars('5000.00'),
+    source: {
+      url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45350-canada-training-credit.html',
+      form: 'CRA line 45350, tax year 2025', location: 'Who can claim: What is the Canada training credit limit', dateChecked: '2026-12-23',
+    },
+  });
+});
+
 describe.each([
   ['federal', '5000-s11', [
     ['tuitionCanadianFeesMinimum', 'amount', '100.00', 'Page 1, line 1'],

@@ -164,7 +164,7 @@ describe('limits and blank entries', () => {
     const { result } = estimate({ tuition: tuition(), studentLoanInterest: '0.00' });
     expect(shown(result.lines, 'Schedule 11', '25')).toBe('$0.00');
     expect(shown(result.lines, 'Schedule SK(S11)', '8')).toBe('$0.00');
-    expect(shown(result.lines, 'Schedule 11', '32005')).toBe(0);
+    for (const code of ['32005', '32010', '32020']) expect(find(result.lines, 'Schedule 11', code)).toBeUndefined();
     for (const line of ['2', '3', '4', '5', '21', '22', '23', '32700']) expect(find(result.lines, 'Schedule 11', line)).toBeUndefined();
     expect(find(result.lines, 'T1', '31900')).toBeUndefined();
     expect(find(result.lines, 'T1', '45350')).toBeUndefined();
@@ -460,7 +460,7 @@ describe('every printed label, working and source', () => {
       'T1:26000, 2025:federal:tuitionIncomeThreshold, T1:76, 2025:federal:tuitionTaxRate']);
     expect(federal['25']).toEqual(['Unused federal tuition amount available to carry forward to a future year',
       'Line 20; no tuition is transferred', 'Schedule 11:20, tuition.transferredOut']);
-    expect(federal['32005']![1]).toBe('Box not checked');
+    expect(federal['32005']).toBeUndefined();
     expect(metadata(lines, 'Schedule SK(S11)')['2']).toEqual(['Line 2', 'SK428 line 8: $6,430.75 divided by 10.5%',
       'T1:26000, 2025:saskatchewan:tuitionIncomeThreshold, SK428:8, 2025:saskatchewan:tuitionTaxRate']);
   });
@@ -475,5 +475,118 @@ describe('every printed label, working and source', () => {
     expect(federal['45350']).toEqual(['Canada training credit (CTC) (complete Schedule 11)', 'Schedule 11 line 5', 'Schedule 11:5']);
     expect(sk['58520']).toEqual(['Interest paid on your student loans (amount from line 31900 of your return)', 'T1 line 31900', 'T1:31900']);
     expect(sk['58560']).toEqual(['Your unused tuition and education amounts (attach Schedule SK(S11))', 'Schedule SK(S11) line 5', 'Schedule SK(S11):5']);
+  });
+});
+
+describe('review regressions and complete eligibility instructions', () => {
+  // Interest alone: 310 x 14.5% = 44.95 federal, 310 x 10.5% = 32.55 SK.
+  // Baseline payable 10,689.70 falls to 10,612.20; 9,000 withheld leaves 1,612.20 owing.
+  test('student loan interest reaches both forms without a tuition entry', () => {
+    const answer = estimate({ tuition: null, studentLoanInterest: '310.00' });
+    expect(shown(answer.result.lines, 'T1', '31900')).toBe('$310.00');
+    expect(shown(answer.result.lines, 'SK428', '58520')).toBe('$310.00');
+    expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: $('1612.20') });
+  });
+
+  test.each(['0.00', '1000.00'])('an explicit prior-province mover is refused with unused SK %s', unusedSaskatchewan => {
+    expect(calculateReturn(entries({ tuition: tuition({ unusedSaskatchewan, livedInSaskatchewanAtEndOf2024: false }) }), rateFiles))
+      .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'TUITION_PREVIOUS_PROVINCE' })] });
+  });
+  test.each([null, tuition(), tuition({ unusedSaskatchewan: '1000.00' })])('the always-required residence question refuses movers even with none', claim => {
+    const raw = entries({ tuition: claim });
+    raw['questions'] = { ...raw['questions'] as Loose, livedOutsideSaskatchewanAtEndOf2024: true };
+    expect(calculateReturn(raw, rateFiles)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({
+      code: 'TUITION_PREVIOUS_PROVINCE', field: 'questions.livedOutsideSaskatchewanAtEndOf2024',
+    })] });
+  });
+  test('residence cannot be omitted when tuition is none', () => {
+    const raw = entries({ tuition: null });
+    delete (raw['questions'] as Loose)['livedOutsideSaskatchewanAtEndOf2024'];
+    expect(calculateReturn(raw, rateFiles)).toEqual({ status: 'invalid', problems: [{
+      field: 'questions.livedOutsideSaskatchewanAtEndOf2024', message: 'Answer yes or no.',
+    }] });
+  });
+  test('uncertain eligibility stops even if the student entered a receipt amount', () => {
+    const raw = entries({ tuition: tuition({ canadianFees: '2000.00' }) });
+    raw['questions'] = { ...raw['questions'] as Loose, tuitionEligibilityUncertain: true };
+    expect(calculateReturn(raw, rateFiles)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({
+      code: 'TUITION_ELIGIBILITY_UNRESOLVED', field: 'questions.tuitionEligibilityUncertain',
+    })] });
+  });
+  test('an Error with the same name as EntryError still propagates unchanged', () => {
+    const error = new Error('Internal failure');
+    error.name = 'EntryError';
+    const broken = { ...rateFiles, federal: Object.defineProperty({ ...rateFiles.federal }, 'values', {
+      get: () => { throw error; },
+    }) };
+    let caught: unknown;
+    try { calculateReturn(entries(), broken); } catch (thrown) { caught = thrown; }
+    expect(caught).toBe(error);
+  });
+
+  // The lifetime cap is 5,000. The actual notice limit must still restrict the claim.
+  test.each(['4999.99', '5000.00'])('a notice limit at or below the lifetime ceiling %s is preserved', limit => {
+    const answer = estimate({ tuition: tuition({ canadianFees: '10002.00', trainingCreditLimit: limit, trainingCreditClaimed: limit }) });
+    expect(shown(answer.result.lines, 'Schedule 11', '3')).toBe(formatDollars($(limit)));
+    expect(shown(answer.result.lines, 'T1', '45350')).toBe(formatDollars($(limit)));
+  });
+  test.each(['0.00', '5000.01', '5001.00'])('a notice over the ceiling is invalid even if the claim is %s', trainingCreditClaimed => {
+    expect(calculateReturn(entries({ tuition: tuition({ canadianFees: '10002.00', trainingCreditLimit: '5001.00', trainingCreditClaimed }) }), rateFiles))
+      .toEqual({ status: 'invalid', problems: [{ field: 'tuition.trainingCreditLimit',
+        message: 'The Canada training credit limit cannot exceed the lifetime ceiling of $5,000.00. Check your notice of assessment.' }] });
+  });
+  test('one cent above the notice ceiling is rejected without echoing the entry', () => {
+    const answer = calculateReturn(entries({ tuition: tuition({ trainingCreditLimit: '5000.01' }) }), rateFiles);
+    expect(answer.status).toBe('invalid');
+    expect(JSON.stringify(answer)).not.toContain('5000.01');
+  });
+  test('the ceiling is read from the supplied rate data rather than a code constant', () => {
+    const raw = JSON.parse(readFileSync('data/2025/federal.json', 'utf8'));
+    raw.values.trainingCreditLifetimeMaximum.amount = '4000.00'; // invented test ceiling
+    const answer = calculateReturn(entries({ tuition: tuition({ trainingCreditLimit: '4000.01' }) }),
+      { ...rateFiles, federal: parseRateFile(raw) });
+    expect(answer).toEqual({ status: 'invalid', problems: [{ field: 'tuition.trainingCreditLimit',
+      message: 'The Canada training credit limit cannot exceed the lifetime ceiling of $4,000.00. Check your notice of assessment.' }] });
+  });
+
+  test.each([
+    [false, 0, 0, []], [true, 0, 0, ['32005']], [false, 1, 0, ['32010']],
+    [false, 0, 12, ['32020']], [true, 12, 12, ['32005', '32010', '32020']],
+  ] as const)('enrolment outputs only checked and positive boxes (%s, %s, %s)', (disabilityOrImpairment, monthsPartTime, monthsFullTime, expected) => {
+    const { result } = estimate({ tuition: tuition({ disabilityOrImpairment, monthsPartTime, monthsFullTime }) });
+    const codes = result.lines.filter(line => line.ref.form === 'Schedule 11' && ['32005', '32010', '32020'].includes(line.ref.line));
+    expect(codes.map(line => line.ref.line)).toEqual(expected);
+    for (const line of codes) expect(line.value).toEqual({ kind: 'count', count:
+      line.ref.line === '32005' ? 1 : line.ref.line === '32010' ? monthsPartTime : monthsFullTime });
+  });
+
+  // Whole exclusions and instructions, not words that would still match after reversing the meaning.
+  test('private, combined and court-judgment loans are excluded explicitly', () => {
+    expect(STUDENT_LOAN_INTEREST_QUESTION).toContain('Do not include private loans, loans combined, renegotiated or reconsolidated with another loan, or interest paid because of a court judgment for failing to repay.');
+  });
+  test('Canadian per-institution threshold and receipt requirements are complete instructions', () => {
+    expect(TUITION_AMOUNT_QUESTIONS.canadianFees.split('\n\n')[0]).toBe('What Canadian tuition and examination fees qualify for 2025? Count only institutions where your eligible fees were more than $100. Enter zero if none.');
+    expect(TUITION_AMOUNT_QUESTIONS.canadianFees.split('\n\n')[3]).toBe('Use only the amount identified as eligible tuition or eligible examination fees on your T2202, official tax receipt or certification letter, for the part of the course or exam taken in 2025. Do not enter the total bill or add an expense already included in that eligible amount. Keep the supporting document. If the school refunded fees, use its amended certificate. A payment receipt alone is not enough unless it certifies the eligible amount and the course or exam.');
+    expect(TUITION_AMOUNT_QUESTIONS.canadianFees.split('\n\n')[4]).toBe('Remove fees your employer paid or reimbursed unless that payment is included in your income. Remove fees covered by a tax-free education allowance from your parent\'s employer. Remove fees covered by assistance or a reimbursement you were entitled to under a federal or provincial program for entering or returning to work, unless included in your income. For tuition, also remove fees paid or reimbursable under a federal athlete-assistance program unless included in your income. A certificate does not override these exclusions. Report scholarships separately when asked.');
+  });
+  test('Canadian course and exam eligibility cannot lose their conditions', () => {
+    expect(TUITION_AMOUNT_QUESTIONS.canadianFees.split('\n\n')[1]).toBe('Courses: you must have enrolled at a Canadian university, college or other institution offering post-secondary courses, or an occupational-skills school certified by the Minister of Employment and Social Development. The course must be at the post-secondary level, normally giving credit toward a degree, diploma or certificate and requiring high-school completion. For a non-post-secondary course, or a course at a certified occupational-skills school, you must have been at least 16 at the end of 2025 and taking it to gain enough skills to work in an occupation or improve skills you already use in that occupation. Personal-interest or recreational courses do not qualify. An introductory occupational course alone normally does not qualify unless you also take the further courses needed to work in that occupation.');
+    expect(TUITION_AMOUNT_QUESTIONS.canadianFees.split('\n\n')[2]).toBe('Exams: include an exam taken in 2025 only if it is required for professional status recognized by federal or provincial law, or a trade licence or certification, that lets you practise in Canada. Pay the fee to an eligible educational institution, professional association, provincial ministry or similar body. Admission tests for starting a course of study do not qualify as professional exams. An exam-preparation course does not qualify as an exam fee; assess it separately under the course rules.');
+  });
+  test('foreign fees require documents, and the university and commuter routes stay distinct', () => {
+    expect(TUITION_AMOUNT_QUESTIONS.foreignFees.split('\n\n')).toEqual([
+      'What foreign tuition fees qualify for your studies in 2025? Enter only eligible fees supported by your TL11A, TL11C or other official tuition tax receipt and certification. Do not include foreign fees without supporting documents. Enter zero if none.',
+      'University route: you must have attended full time at a recognized university outside Canada in a course leading to a bachelor-level or higher degree. The institution itself must be able to grant that level of degree. Each course normally must last at least three consecutive weeks. There is no $100 minimum for this route. Full-time scheduled, interactive online attendance can qualify if the university confirms it. Correspondence or self-paced study without that attendance does not qualify.',
+      'The three-week rule can still be met if you left an otherwise qualifying course early after attending full time, a normally qualifying term fell slightly short because of a holiday, or a holiday interrupted the term. Other short-course exceptions need individual confirmation: answer yes to the unresolved-eligibility question if you need one and cannot confirm it.',
+      'US commuter route: you must have lived in Canada near the US border throughout 2025 and regularly travelled physically to a qualifying US university, college or other institution for post-secondary courses. Count only schools where your eligible fees were more than $100. This route does not require full-time degree study or a three-week course. Internet-only attendance is not commuting. Use a TL11C or equivalent official certification for this route.',
+      'Enter only the certified eligible tuition for the part of the course taken in 2025, after any school refund. Exclude employer-paid tuition not included in your income and tuition covered by a tax-free education allowance from your parent\'s employer. Do not add separate books, travel, parking, accommodation, meals, equipment or ancillary school charges. If the institution, attendance, course duration, funding or supporting documents do not establish eligibility, answer yes to the unresolved-eligibility question. Deemed-resident claims using TL11D need separate rules and are not covered by these instructions; answer yes to that question.',
+    ]);
+  });
+  test('opening and training questions use the requested reader-facing wording', () => {
+    expect(TUITION_QUESTION).toContain('Were tuition or occupational, trade or professional examination fees paid for your own studies or exams taken in 2025, or do you have unused tuition, education or textbook amounts from earlier years?');
+    expect(TUITION_QUESTION).toContain('First answer the question about where you lived on December 31, 2024, even if you have nothing to enter.');
+    expect(TUITION_AMOUNT_QUESTIONS.trainingCreditClaimed).toContain('Include the eligible fees in the Canadian tuition and examination fees amount.');
+    expect(TUITION_AMOUNT_QUESTIONS.trainingCreditClaimed).not.toContain('canadianFees');
+    expect(QUESTIONS.livedOutsideSaskatchewanAtEndOf2024.ask).toBe('On December 31, 2024, did you live outside Saskatchewan? Answer this before saying you have no tuition. Answer yes even if you have no current fees and no unused amounts on your 2024 notice: Saskatchewan may require a separate calculation using your 2016 federal amounts and later claims.');
   });
 });

@@ -585,6 +585,17 @@
         "dateChecked": "2026-12-23"
       },
       "amount": "5000.00"
+    },
+    "trainingCreditLifetimeMaximum": {
+      "kind": "amount",
+      "description": "Lifetime ceiling on the Canada training credit limit",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45350-canada-training-credit.html",
+        "form": "CRA line 45350, tax year 2025",
+        "location": "Who can claim: What is the Canada training credit limit",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
     }
   }
 }

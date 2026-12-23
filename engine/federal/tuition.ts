@@ -20,6 +20,10 @@ export const federalTuitionAmount = (input: SupportedTaxInput, rateFiles: RateFi
   const claim = input.tuition;
   if (claim === null) return null;
   const rates = federalRates(rateFiles.federal, draft.taxYear);
+  const trainingCeiling = rates.amount('trainingCreditLifetimeMaximum');
+  if (claim.trainingCreditLimit > trainingCeiling.amount) {
+    throw new EntryError('tuition.trainingCreditLimit', `The Canada training credit limit cannot exceed the lifetime ceiling of ${show(trainingCeiling.amount)}. Check your notice of assessment.`);
+  }
   const feesMinimum = rates.amount('tuitionCanadianFeesMinimum');
   if (claim.canadianFees > ZERO && claim.canadianFees <= feesMinimum.amount) {
     throw new EntryError('tuition.canadianFees', `Include only institutions with eligible fees greater than ${show(feesMinimum.amount)}, or enter zero.`);
@@ -74,11 +78,11 @@ export const federalTuitionAmount = (input: SupportedTaxInput, rateFiles: RateFi
   const l17 = s.money('17', 'Your federal tuition amount', add(l14.amount, l16.amount),
     `${show(l14.amount)} plus ${show(l16.amount)}`, [l14, l16]);
 
-  s.count('32005', 'Tick this box if you were eligible for the disability tax credit in 2025 or had a mental or physical impairment in 2025 and a medical practitioner has certified that you cannot reasonably be expected to be enrolled as a full-time student because of the effects of your impairment.',
-    claim.disabilityOrImpairment ? 1 : 0, claim.disabilityOrImpairment ? 'Box checked' : 'Box not checked', [{ input: 'tuition.disabilityOrImpairment' }]);
-  s.count('32010', 'Number of months you were enrolled as a part-time student (box 24 of your Form T2202 and column B of your forms TL11A and TL11C) (maximum 12)',
+  if (claim.disabilityOrImpairment) s.count('32005', 'Tick this box if you were eligible for the disability tax credit in 2025 or had a mental or physical impairment in 2025 and a medical practitioner has certified that you cannot reasonably be expected to be enrolled as a full-time student because of the effects of your impairment.',
+    1, 'Box checked', [{ input: 'tuition.disabilityOrImpairment' }]);
+  if (claim.monthsPartTime > 0) s.count('32010', 'Number of months you were enrolled as a part-time student (box 24 of your Form T2202 and column B of your forms TL11A and TL11C) (maximum 12)',
     claim.monthsPartTime, 'Part-time months from your tuition and enrolment certificates', [{ input: 'tuition.monthsPartTime' }]);
-  s.count('32020', 'Number of months you were enrolled as a full-time student (box 25 of your Form T2202 and column C of your forms TL11A and TL11C) (maximum 12)',
+  if (claim.monthsFullTime > 0) s.count('32020', 'Number of months you were enrolled as a full-time student (box 25 of your Form T2202 and column C of your forms TL11A and TL11C) (maximum 12)',
     claim.monthsFullTime, 'Full-time months from your tuition and enrolment certificates', [{ input: 'tuition.monthsFullTime' }]);
   const l18 = s.money('18', 'Amount from line 10 of the previous page', l10.amount, 'Schedule 11 line 10', [l10]);
   const l19 = s.money('19', 'Amount from line 17 of the previous page', l17.amount, 'Schedule 11 line 17', [l17]);
