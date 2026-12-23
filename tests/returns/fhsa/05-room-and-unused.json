@@ -1,0 +1,915 @@
+{
+  "description": "Opened in 2024, contributed 5000.00 and deducted 3200.00. Use 2025 room carried forward and deduct both current and unused contributions. Single Saskatchewan resident all year, no dependants, CPP- and EI-exempt employment.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1992,
+    "birthMonth": 5,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "72000.00",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "10000.00",
+        "box24": "0.00",
+        "box26": "0.00"
+      }
+    ],
+    "rrsp": null,
+    "fhsa": {
+      "openedFirstIn2025": false,
+      "contributions2025": "11000.00",
+      "statement": {
+        "variableB2024": "0.00",
+        "carryforward2025": "3000.00",
+        "annualLimitsPriorYears": "5000.00",
+        "deductionsPriorYears": "3200.00",
+        "unusedContributions": "1800.00"
+      },
+      "amountToDeduct": null
+    }
+  },
+  "lines": [
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68935",
+      "amount": "11000.00",
+      "working": "Row 1 from T4FHSA box 18."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68940",
+      "amount": "0.00",
+      "working": "No qualifying withdrawal, so no later contributions."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "3",
+      "amount": "11000.00",
+      "working": "Row 1 less zero on row 2."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Variable B from the statement."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "5",
+      "amount": "11000.00",
+      "working": "Add rows 3 and 4."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68945",
+      "amount": "0.00",
+      "working": "No designated withdrawals in box 38."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Rows 7 and 8 are equal because there was no qualifying withdrawal."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Copy row 2."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Add rows 9 and 10."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Row 6 less row 11, minimum zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "13",
+      "amount": "11000.00",
+      "working": "Row 5 less zero on row 12, minimum zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "14",
+      "amount": "8000.00",
+      "working": "Printed annual amount."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "15",
+      "amount": "3000.00",
+      "working": "2025 carryforward on the statement."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "16",
+      "amount": "11000.00",
+      "working": "Add rows 14 and 15."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "17",
+      "amount": "0.00",
+      "working": "No prior RRSP transfers."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68950",
+      "amount": "0.00",
+      "working": "No 2025 transfers in boxes 32 or 34."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Add rows 17 and 18."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "20",
+      "amount": "0.00",
+      "working": "No prior designated transfers."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68955",
+      "amount": "0.00",
+      "working": "No designated transfers in box 36."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Add rows 20 and 21."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Row 19 less row 22."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Copy row 23."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "25",
+      "amount": "0.00",
+      "working": "Copy row 17."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "26",
+      "amount": "0.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "27",
+      "amount": "0.00",
+      "working": "Row 25 less row 26."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "28",
+      "amount": "0.00",
+      "working": "No prior transfers for variable H."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "29",
+      "amount": "0.00",
+      "working": "Row 27 less row 28, minimum zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "33",
+      "amount": "0.00",
+      "working": "Row 29 is zero and row 32 is at least 8000.00, so the lesser is zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "34",
+      "amount": "0.00",
+      "working": "No prior transfers for variable F."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "35",
+      "amount": "0.00",
+      "working": "Add rows 33 and 34."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "36",
+      "amount": "0.00",
+      "working": "Row 24 less row 35."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "37",
+      "amount": "11000.00",
+      "working": "Copy row 16."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "38",
+      "amount": "0.00",
+      "working": "Copy row 36."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "39",
+      "amount": "11000.00",
+      "working": "Row 37 less row 38, minimum zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "40",
+      "amount": "11000.00",
+      "working": "Lesser of row 13 (11000.00) and row 39 (11000.00)."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "41",
+      "amount": "11000.00",
+      "working": "Copy row 40."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "42",
+      "amount": "5000.00",
+      "working": "Prior annual limits on statement."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "43",
+      "amount": "16000.00",
+      "working": "Add rows 41 and 42."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "44",
+      "amount": "3200.00",
+      "working": "Prior deductions on statement."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "45",
+      "amount": "12800.00",
+      "working": "Row 43 less row 44."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "46",
+      "amount": "40000.00",
+      "working": "Printed lifetime limit."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "47",
+      "amount": "3200.00",
+      "working": "Copy row 44."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "48",
+      "amount": "36800.00",
+      "working": "Row 46 less row 47."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "49",
+      "amount": "0.00",
+      "working": "Copy row 24."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "50",
+      "amount": "36800.00",
+      "working": "Row 48 less row 49, minimum zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "51",
+      "amount": "12800.00",
+      "working": "Lesser of rows 45 and 50."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "52",
+      "amount": "1800.00",
+      "working": "Unused contributions on statement."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "53",
+      "amount": "11000.00",
+      "working": "Copy row 3."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "54",
+      "amount": "12800.00",
+      "working": "Add rows 52 and 53."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "55",
+      "amount": "0.00",
+      "working": "Copy row 12."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "56",
+      "amount": "12800.00",
+      "working": "Row 54 less row 55."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "57",
+      "amount": "12800.00",
+      "working": "Claim the lesser of rows 51 and 56."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "58",
+      "amount": "0.00",
+      "working": "Row 56 less row 57, 12800.00 - 12800.00."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "72000.00",
+      "working": "T4 box 14."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "72000.00",
+      "working": "Sum rows 1 to 20, employment only."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "72000.00",
+      "working": "Row 21 with no self-employment."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "72000.00",
+      "working": "Row 28 with no benefits."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "72000.00",
+      "working": "Copy line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "20805",
+      "amount": "12800.00",
+      "working": "Schedule 15 row 57."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "12800.00",
+      "working": "Sum rows 35 to 52, RRSP 0.00 plus FHSA 12800.00."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "59200.00",
+      "working": "Row 34 less line 23300, 72000.00 - 12800.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No benefit repayment applies."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "59200.00",
+      "working": "Line 23400 less line 23500."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "59200.00",
+      "working": "Copy line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "59200.00",
+      "working": "Row 57 less line 25700."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "59200.00",
+      "working": "Copy line 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Printed lower bound for taxable income."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "1825.00",
+      "working": "59200.00 less 57375.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "374.13",
+      "working": "Row 72 times 20.5%, rounded half up."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Printed base tax for this column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "8693.51",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income below 177882.00, full basic amount."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Sum rows 77 to 83, basic amount only."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Lesser of employment income and 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "1471.00",
+      "working": "Add rows 86 to 95, employment amount only."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "17600.00",
+      "working": "Rows 85 and 96, 16129.00 + 1471.00, no pension credit."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "17600.00",
+      "working": "Sum rows 98 to 100, only row 98 applies."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "17600.00",
+      "working": "Sum rows 101 to 105, only row 101 applies."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "17600.00",
+      "working": "Row 106 with no medical claim."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2552.00",
+      "working": "Line 33500 times 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2552.00",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2552.00",
+      "working": "Add rows 1 and 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 less row 4, minimum zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 times 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Federal Worksheet line 34990, row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2552.00",
+      "working": "Line 33800 plus zero top-up, no donations."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "8693.51",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "8693.51",
+      "working": "Row 119 with no split income tax."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2552.00",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2552.00",
+      "working": "Add rows 122 to 124, only row 122 applies."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "6141.51",
+      "working": "Line 40400 less row 125, minimum zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "6141.51",
+      "working": "Line 42900 with no surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "6141.51",
+      "working": "Row 128 with no foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "6141.51",
+      "working": "Row 130 with no recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "6141.51",
+      "working": "Row 132 with no logging credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "6141.51",
+      "working": "Line 40600 less line 41600, minimum zero."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "6141.51",
+      "working": "Line 41700 with no advances or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "6141.51",
+      "working": "Copy line 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "59200.00",
+      "working": "T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "59200.00",
+      "working": "Copy row 1."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Printed lower bound for taxable income."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "5737.00",
+      "working": "59200.00 less 53463.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "717.13",
+      "working": "Row 4 times 12.5%, rounded half up."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Printed base tax for this column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "6330.75",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Basic personal amount only in rows 9 to 19."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "0.00",
+      "working": "No CPP, EI or other credits in rows 22 to 30."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Add rows 21 and 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Add rows 32 to 34, only row 32 applies."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Add rows 35 to 37, only row 35 applies."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Add rows 38 to 41, only row 38 applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 with no medical claim."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Line 58800 times 10.5%, rounded half up."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Line 58840 with no donations."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "6330.75",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "6330.75",
+      "working": "Row 58 with no reduction on row 59."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "6330.75",
+      "working": "Row 60 with no addition on row 61."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Copy line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Sum rows 63 to 65, only row 63 applies."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "4284.19",
+      "working": "Row 62 less row 66, minimum zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "4284.19",
+      "working": "Row 67 with no minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "4284.19",
+      "working": "Row 69 with no foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "4284.19",
+      "working": "Row 71 with no political credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "4284.19",
+      "working": "Row 74 with no row 77 credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "4284.19",
+      "working": "Row 78 with no row 79 credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "4284.19",
+      "working": "Row 80 with no row 81 credit."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "4284.19",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "10425.70",
+      "working": "Federal 6141.51 plus Saskatchewan 4284.19."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "10425.70",
+      "working": "Copy line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "10000.00",
+      "working": "T4 box 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "10000.00",
+      "working": "Only tax withheld on line 43700."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "425.70",
+      "working": "Row 149 less line 48200, 10425.70 - 10000.00."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "425.70",
+      "working": "Positive balance from row 167."
+    }
+  ]
+}
