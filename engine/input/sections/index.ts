@@ -1,9 +1,10 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
 import type { Feed, Section } from '../section';
+import { politicalContributions } from './politicalContributions';
 import { rrsp } from './rrsp';
 import { t4Slips } from './t4';
 
-export const SECTIONS = { t4Slips, rrsp } as const;
+export const SECTIONS = { t4Slips, rrsp, politicalContributions } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };
 

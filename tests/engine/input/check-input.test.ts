@@ -68,7 +68,6 @@ const QUESTION_NAMES = [
   'splitIncome',
   'minimumTax',
   'foreignIncomeTax',
-  'federalPolitical',
   'investmentTaxCredit',
   'labourSponsoredFunds',
   'advancedCwbPayments',
@@ -85,7 +84,6 @@ const QUESTION_NAMES = [
   // Saskatchewan
   'skEmergencyMedicalResponder',
   'skHomeRenovation',
-  'skPolitical',
   'skMineralExploration',
   'skGraduateRetention',
   'skFertility',

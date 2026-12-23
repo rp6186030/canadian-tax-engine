@@ -30,13 +30,15 @@ const SK428_PRINTED = words(`
 const SK479_PRINTED = words('59800 61268');
 
 // Sums that stay blank until one of their lines is built.
-const BLANK_SO_FAR = ['T1 14700', 'T1 25700', 'T1 41600'];
+const BLANK_SO_FAR = ['T1 14700', 'T1 25700'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
   ...words(`10100 15000 20600 20700 20800 21200 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
   ...BLANK_SO_FAR,
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
+  // One line for each item built after version 1.
+  'T1 40900', 'T1 41000', 'T1 41600', 'SK428 63554', 'SK428 73', // political contributions
 ];
 
 // Every reason exported by a file in sections/, alone or in a table, so a new file is never missed.
