@@ -10,7 +10,7 @@ The results are estimates. BrightTax is not certified by the CRA and cannot file
 
 ## The 18 returns
 
-Codex worked these out from the CRA forms without opening the engine. Gemini reworked returns 05, 07, 12, 14, 16 and 18 from the entries alone, without seeing Codex's answers. All 922 amounts they both wrote down agree.
+Codex worked these out from the CRA forms without opening the engine. Gemini reworked returns 05, 07, 12, 14, 16 and 18 from the entries alone, without seeing Codex's answers. All 922 amounts they both wrote down agree. As the reviewer, Gemini then recalculated the other 12 returns with its own script. All 1,711 amounts agree, so every amount has been worked out by two agents.
 
 | Return | What it tests | Answer | Engine |
 | --- | --- | --- | --- |
