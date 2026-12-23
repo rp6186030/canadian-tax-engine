@@ -33,6 +33,7 @@ const SK479_PRINTED = words('59800 61268');
 const BLANK_SO_FAR = ['T1 14700', 'T1 25700'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).
   'T1 20805', // Schedule 15, FHSA deduction
   'T1 12900', // HBP and LLP repayment shortfalls only
   'T1 33099', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58769', // medical expenses

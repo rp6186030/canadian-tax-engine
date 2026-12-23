@@ -42,12 +42,6 @@ export const DEDUCTION_QUESTIONS = {
     ask: FHSA_ACTIVITY_QUESTION,
     message: 'FHSA withdrawals, transfers, successor holders, ended participation periods, excess contributions, unresolved opening conditions and other unlisted activity need a separate review. No estimate is shown.',
   },
-  duesOutsideT4: {
-    code: 'DUES_OUTSIDE_T4', cra: 'T1 line 21200',
-    lines: [],
-    ask: 'Did you pay union dues or professional fees that are not in box 44 of a T4?',
-    message: 'Only the dues in T4 box 44 are covered. Other dues and professional fees are not covered yet.',
-  },
   pensionContributionsNotInBox20: {
     code: 'RPP_NOT_IN_BOX_20', cra: 'T1 line 20700',
     lines: [],

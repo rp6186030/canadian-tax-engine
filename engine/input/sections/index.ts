@@ -11,6 +11,7 @@ import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
 import { homeBuyers } from './homeBuyers';
 import { otherInterest } from './other-interest';
+import { otherDues } from './otherDues';
 import { politicalContributions } from './politicalContributions';
 import { rrspRepayments } from './rrspRepayments';
 import { rrsp } from './rrsp';
@@ -28,7 +29,7 @@ export const SECTIONS = {
   rrspRepayments, t4Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions,
   volunteer, fhsa, tuition, studentLoanInterest, educatorSupplies, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
-  multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses,
+  multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };
