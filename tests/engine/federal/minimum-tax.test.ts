@@ -18,7 +18,7 @@ const saskatchewan = parseRateFile(JSON.parse(readFileSync(fileURLToPath(new URL
 function check(lines: Record<string, string>) {
   const draft = createDraft(2025);
   const t1 = worksheet(2025, 'T1', undefined, draft.lines);
-  const all = { '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
+  const all = { '10100': '0.00', '30800': '0.00', '31200': '0.00', '31260': '0.00', '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
   for (const [line, amount] of Object.entries(all)) t1.money(line, 'Invented', parseDollars(amount), 'Invented', [{ input: 'test' }]);
   return checkMinimumTax(draft, federal);
 }

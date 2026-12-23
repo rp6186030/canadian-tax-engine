@@ -249,7 +249,7 @@ describe('required fields', () => {
 
   test('box 14 cannot be blank and at least one slip is needed', () => {
     expect(problemFields(oneSlip({ box14: null }))).toEqual(['t4Slips[0].box14']);
-    expect(problemFields(entry({ t4Slips: [] }))).toEqual(['t4Slips']);
+    supported(entry({ t4Slips: [] }));
   });
 });
 

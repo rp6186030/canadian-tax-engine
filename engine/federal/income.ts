@@ -8,11 +8,12 @@ import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { calculateRrsp } from './rrsp';
+import { employmentLine, employmentTotal, hasEmployment } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 export type IncomeResult = {
   readonly lines: readonly ResultLine[];
-  readonly employmentIncome: LineAmount; // line 10100
+  readonly employmentIncome: LineAmount | null; // line 10100
   readonly otherEmploymentIncome: LineAmount | null; // line 10400
   readonly totalIncome: LineAmount; // line 15000
   readonly socialBenefitsRepayment: LineAmount; // line 23500
@@ -24,24 +25,22 @@ export type IncomeResult = {
 
 // enhancedCpp is Schedule 8 line 28 or line 48.
 export function calculateIncome(
-  input: SupportedTaxInput, enhancedCpp: LineAmount, rateFile: RateFile,
+  input: SupportedTaxInput, enhancedCpp: LineAmount | null, rateFile: RateFile,
   draft: Draft = createDraft(input.taxYear, feedsOf(input)),
 ): IncomeResult {
   const rates = federalRates(rateFile, input.taxYear);
+  const employed = hasEmployment(input);
   const rrsp = calculateRrsp(input);
   const { lines } = draft;
   lines.push(...rrsp.lines);
   const t1 = worksheet(input.taxYear, 'T1', undefined, lines);
-  const given = (line: string): LineAmount => {
-    const found = draft.ask('T1', line);
-    if (found === null) throw new Error(`T1 line ${line}: nothing was entered for it.`);
-    return found;
-  };
+  const given = (line: string): LineAmount | null =>
+    employmentLine(employed, draft.ask('T1', line), line, found => found);
 
   // --- Step 2: total income ---
   const l10100 = given('10100');
   draft.askEach('T1', ['10105', '10120', '10130']); // for information: not added
-  const row21 = addLines(t1, '21', 'Add lines 1 to 20.', [l10100, ...draft.askEach('T1', [
+  const row21 = employmentTotal(employed, t1, '21', 'Add lines 1 to 20.', [l10100, ...draft.askEach('T1', [
     '10400', '11300', '11400', '11500', '11600', '11700', '11900', '12000', '12100', '12200', '12500', '12600',
     '12700', '12800', '12900', '12905', '12906', '13000', '13010',
   ])]);
@@ -63,10 +62,11 @@ export function calculateIncome(
     '20805', '21000', '21200', '21300', '21400', '21500', '21700', '21900', '22000', '22100', '22200',
   ]);
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
-  const l22215 = t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
-    minCents(enhancedCpp.amount, cppMax.amount),
-    `${show(enhancedCpp.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [enhancedCpp, cppMax]);
-  const l23300 = addLines(t1, '23300', 'Add lines 35 to 52.',
+  const l22215 = employmentLine(employed, enhancedCpp, '22215', source =>
+    t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
+      minCents(source.amount, cppMax.amount),
+      `${show(source.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [source, cppMax]));
+  const l23300 = employmentTotal(employed, t1, '23300', 'Add lines 35 to 52.',
     [l20700, l20800, ...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])]);
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),
     `${show(row34.amount)} minus ${show(l23300.amount)}`, [row34, l23300]);

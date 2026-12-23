@@ -104,7 +104,7 @@ test.each([
 
 // T1 line 31260: lesser of employment income and printed maximum.
 test.each([['1470.99', '1470.99'], ['1471.00', '1471.00'], ['1471.01', '1471.00']])('employment amount for %s', (income, expected) => {
-  expect(calculate(income, income).employmentAmount.amount).toBe(parseDollars(expected));
+  expect(calculate(income, income).employmentAmount?.amount).toBe(parseDollars(expected));
 });
 
 test('top-up is zero with ordinary credits and positive with a labelled invented threshold', () => {

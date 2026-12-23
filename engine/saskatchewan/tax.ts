@@ -8,6 +8,7 @@ import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import type { LineRef, ResultLine } from '../result';
 import { addLines, ratesFor, show, worksheet, type LineAmount } from '../federal/worksheet';
+import { employmentLine, employmentTotal } from '../federal/employment';
 
 export type SaskatchewanTaxResult = {
   readonly lines: readonly ResultLine[];
@@ -18,11 +19,12 @@ export type SaskatchewanTaxResult = {
 const nameOf = ({ form, part, line }: LineRef): string => `${form}${part === undefined ? '' : `, ${part}`}, line ${line}`;
 
 export function calculateSaskatchewanTax(
-  from: { taxYear: number; taxableIncome: LineAmount; baseCpp: LineAmount; eiPremiums: LineAmount },
+  from: { taxYear: number; taxableIncome: LineAmount; baseCpp: LineAmount | null; eiPremiums: LineAmount | null; hasEmployment?: boolean },
   rateFile: RateFile,
   draft: Draft = createDraft(from.taxYear),
 ): SaskatchewanTaxResult {
   const rates = ratesFor('saskatchewan', rateFile, from.taxYear);
+  const employed = from.hasEmployment ?? true;
   const form = worksheet(from.taxYear, 'SK428', undefined, draft.lines);
   const carry = (line: string, label: string, source: LineAmount): LineAmount =>
     form.money(line, label, source.amount, `Line ${source.ref.line}`, [source]);
@@ -58,12 +60,14 @@ export function calculateSaskatchewanTax(
   const l58040 = form.money('58040', 'Basic personal amount', bpa.amount, `Claim ${show(bpa.amount)}`, [bpa]);
   const l20 = addLines(form, '20', 'Add lines 9, 10, 13, and 16 to 19.', [l58040, ...ask('58080', '58120', '58160', '58200', '58210', '58220')]);
   const l21 = carry('21', 'Amount from line 20 of the previous page', l20);
-  const l58240 = form.money('58240', 'CPP or QPP contributions: amount from line 30800 of your return', from.baseCpp.amount,
-    `T1 line 30800, carried from ${nameOf(from.baseCpp.ref)}`, [from.baseCpp]);
+  const l58240 = employmentLine(employed, from.baseCpp, '30800', source =>
+    form.money('58240', 'CPP or QPP contributions: amount from line 30800 of your return', source.amount,
+      `T1 line 30800, carried from ${nameOf(source.ref)}`, [source]));
   const afterCpp = ask('58280');
-  const l58300 = form.money('58300', 'Employment insurance premiums: amount from line 31200 of your return', from.eiPremiums.amount,
-    `T1 line 31200, carried from ${nameOf(from.eiPremiums.ref)}`, [from.eiPremiums]);
-  const l31 = addLines(form, '31', 'Add lines 22 to 30.',
+  const l58300 = employmentLine(employed, from.eiPremiums, '31200', source =>
+    form.money('58300', 'Employment insurance premiums: amount from line 31200 of your return', source.amount,
+      `T1 line 31200, carried from ${nameOf(source.ref)}`, [source]));
+  const l31 = employmentTotal(employed, form, '31', 'Add lines 22 to 30.',
     [l58240, ...afterCpp, l58300, ...ask('58305', '58315', '58316', '58317', '58340', '58357')]);
   const l32 = form.money('32', 'Line 21 plus line 31', add(l21.amount, l31.amount),
     `${show(l21.amount)} plus ${show(l31.amount)}`, [l21, l31]);

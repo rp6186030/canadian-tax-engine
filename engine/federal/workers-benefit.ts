@@ -7,6 +7,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
+import { employmentLine, employmentTotal, hasEmployment } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
 
 const claimSources = [{ input: 'canadaWorkersBenefit.claimBasic' }, { input: 'canadaWorkersBenefit.claimDisabilitySupplement' }];
@@ -32,10 +33,13 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   };
   // Rows 2, 3 and 4 stay blank: scholarships, self-employment and tax-exempt income stay blocked.
   // T4 box 87 also stays blocked: its inclusion on both rows 4 and 8 is an optional choice.
+  const employed = hasEmployment(input);
   const other = draft.find('T1', '10400');
-  const l1 = addLines(s6, '1', 'Employment income and other employment income from line 10100 and line 10400 of the return',
-    [draft.get('T1', '10100'), ...(other === null ? [] : [other])]);
-  const l5 = addLines(s6, '5', 'Working income', [l1]);
+  const l1 = employmentLine(employed, draft.find('T1', '10100'), '10100', employment =>
+    addLines(s6, '1', 'Employment income and other employment income from line 10100 and line 10400 of the return',
+      [employment, ...(other === null ? [] : [other])]));
+  // Schedule 6 page 2 explicitly requires row 5 even when working income is zero.
+  const l5 = employmentTotal(employed, s6, '5', 'Working income', [l1]);
   const l6 = addLines(s6, '6', 'Family working income', [l5]);
   // 23400 is signed. Reconstruct 23600 without its floor, as row 7 explicitly requires.
   const before = draft.get('T1', '23400');
