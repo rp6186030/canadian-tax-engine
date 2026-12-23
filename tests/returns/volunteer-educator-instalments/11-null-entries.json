@@ -1,0 +1,68 @@
+{
+  "description": "Explicit null means none; all item-specific lines remain blank. Invented single full-year Saskatchewan resident; no exempt volunteer pay; only eligible expenses after repayments and no duplicate claims.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "30001.37",
+        "box16": "1576.83",
+        "box16A": "0.00",
+        "box18": "492.02",
+        "box22": "0.00",
+        "box24": "30001.37",
+        "box26": "30001.37"
+      }
+    ],
+    "rrsp": null,
+    "volunteer": null,
+    "educatorSupplies": null,
+    "taxInstalments": null
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1498.21",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "886.36",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "2384.57",
+      "working": "Rows 143-147 = 1498.21 + 0.00 + 0.00 + 0.00 + 886.36."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "2384.57",
+      "working": "Copy row 148 (43500)."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "Rows 150-165: tax withheld 0.00 + refundable educator credit 0.00 + instalments 0.00 = 0.00; no other refundable credits."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "2384.57",
+      "working": "Row 149 - 166 = 2384.57 - 0.00; retain sign."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "2384.57",
+      "working": "Row 167 is 2384.57; positive balance owing; leave refund blank."
+    }
+  ],
+  "compare": "listed"
+}

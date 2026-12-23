@@ -130,8 +130,8 @@ The box "Internal use 56070" is printed at the top of Part B. It has no row numb
 | 69 | Line 67 plus line 68 | SK428 | None | Via lines 67 and 68 | partly | |
 | 70 | Provincial foreign tax credit (Form T2036) | SK428, T2036 | None named | Federal foreign tax credit; T2036 | no | T2036 not opened. |
 | 71 | Line 69 minus line 70 | SK428 | None | Via lines 69 and 70 | partly | |
-| 72 (63554) | Saskatchewan political contributions made in 2025 | SK428 | Official receipts | None | no | |
-| 73 | Saskatchewan political contribution tax credit | SK428, Worksheet | Official receipts | None | no | |
+| 72 (63554) | Saskatchewan political contributions made in 2025 | SK428 | Official receipts | None | yes | |
+| 73 | Saskatchewan political contribution tax credit | SK428, Worksheet | Official receipts | None | yes | |
 | 74 | Line 71 minus line 73 | SK428 | None | Via lines 71 and 73 | partly | |
 | 75 | Labour-sponsored venture capital credit: corporations registered in Saskatchewan | SK428 | T2C slip (Sask.) | None | no | |
 | 76 | Labour-sponsored venture capital credit: corporations registered federally | SK428 | T2C slip (Sask.) | None | no | |

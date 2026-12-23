@@ -3,9 +3,11 @@
 import type { AddedLines } from './draft';
 import { educatorSupplyCredit } from './federal/educator';
 import { instalmentsPaid } from './federal/instalments';
+import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
 import type { RateFiles } from './rate-file';
+import { saskatchewanPoliticalCredit } from './saskatchewan/political';
 import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount } from './saskatchewan/volunteer';
 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
@@ -18,6 +20,8 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58315': skFirefighterAmount,
   'SK428 58316': skSearchAndRescueAmount,
   'SK428 58317': skMedicalResponderAmount,
+  'T1 41000': federalPoliticalCredit,
+  'SK428 73': saskatchewanPoliticalCredit,
 };
 
 export function addedLinesFor(input: SupportedTaxInput, rateFiles: RateFiles, registered = ADDED_LINES): AddedLines {
