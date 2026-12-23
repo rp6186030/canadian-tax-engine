@@ -168,26 +168,36 @@ describe('home buyers amounts (T1 31270 and SK428 58357)', () => {
     expect(answer.reasons.map(r => [r.code, r.field])).toEqual(expected);
   });
 
-  test('questions list the separate federal and Saskatchewan rules and explain shares', () => {
-    expect(HOME_BUYERS_FEDERAL_AMOUNT_QUESTION).toContain('your share');
-    expect(HOME_BUYERS_FEDERAL_AMOUNT_QUESTION).toContain('$10,000.00');
-    expect(HOME_BUYERS_SK_AMOUNT_QUESTION).toContain('your share');
-    expect(HOME_BUYERS_SK_AMOUNT_QUESTION).toContain('$15,000.00');
-    for (const phrase of [
-      'in Canada',
-      'registered in your name',
-      'did not live in another home inside or outside Canada that you owned in 2025 or in any of the four preceding years',
-      'either you are eligible for the disability tax credit for 2025, or you acquired the home for the benefit of a related person who is eligible for the disability tax credit for 2025',
+  test('questions state every federal and Saskatchewan rule and share limit in full', () => {
+    expect(HOME_BUYERS_FEDERAL_AMOUNT_QUESTION).toBe([
+      'Enter your share of the federal home buyers\' amount, up to $10,000.00.',
+      'If more than one eligible buyer bought the same home, you can split the claim, but the combined total for that home cannot be more than $10,000.00.',
+      'Enter "0.00" if you are not claiming the federal amount.',
+    ].join(' '));
+    expect(HOME_BUYERS_SK_AMOUNT_QUESTION).toBe([
+      'Enter your share of the Saskatchewan first-time home buyers\' amount, up to $15,000.00.',
+      'If more than one eligible buyer bought the same home, you can split the claim, but the combined total for that home cannot be more than $15,000.00.',
+      'Enter "0.00" if you are not claiming the Saskatchewan amount.',
+    ].join(' '));
+    expect(HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION).toBe([
+      'Answer yes only if all of this is true.',
+      'You acquired a qualifying home in Canada in 2025 (an existing home or a home under construction, such as a house, townhouse, mobile home, condo, apartment, or a co-operative housing share that gives you ownership and an equity interest, not only a right to tenancy).',
+      'The home is registered in your name under the applicable land registration system.',
+      'You did not live in another home inside or outside Canada that you owned in 2025 or in any of the four preceding years (2021 to 2024).',
+      'You do not have to meet this four-year rule if either you are eligible for the disability tax credit for 2025, or you acquired the home for the benefit of a related person who is eligible for the disability tax credit for 2025.',
       'In either disability case, the purchase must be made to allow the person with the disability to live in a home that is more accessible or better suited to their needs.',
-      'occupy the home as a principal place of residence no later than one year after it is acquired',
-      'no more than $10,000',
-    ]) {
-      expect(HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION).toContain(phrase);
-    }
-    for (const phrase of ['line 31270', 'located in Saskatchewan', 'Land Titles Registry', 'previously own another home',
-      'previous four years', 'one year of purchase', 'Graduate Retention Program First Home Plan', '$15,000']) {
-      expect(HOME_BUYERS_SK_CONDITIONS_QUESTION).toContain(phrase);
-    }
+      'You intend that you, or the related person with a disability, will occupy the home as a principal place of residence no later than one year after it is acquired.',
+      'If more than one eligible person is splitting the claim for the same home, the total of all amounts claimed for that home is no more than $10,000.',
+    ].join(' '));
+    expect(HOME_BUYERS_SK_CONDITIONS_QUESTION).toBe([
+      'Answer yes only if all of this is true.',
+      'You meet the rules for the federal home buyers\' amount (line 31270).',
+      'The qualifying home is located in Saskatchewan and is registered in your name with the Land Titles Registry.',
+      'You did not previously own another home during 2025 or in any of the previous four years (2021 to 2024).',
+      'You occupy the home within one year of purchase.',
+      'You did not receive a loan through the Graduate Retention Program First Home Plan.',
+      'If more than one eligible person is splitting the claim for the same home, the total of all amounts claimed for that home is no more than $15,000.',
+    ].join(' '));
   });
 });
 
@@ -231,22 +241,42 @@ describe('home accessibility expenses (5000-D1 Line 31285 and T1 31285)', () => 
     }
   });
 
-  test('questions explain amounts and list all CRA conditions', () => {
-    expect(HOME_ACCESSIBILITY_EXPENSES_QUESTION).toContain('$20,000.00');
-    expect(HOME_ACCESSIBILITY_CLAIMED_BY_OTHERS_QUESTION).toContain('line 31285');
-    for (const phrase of [
-      'eligible for the disability tax credit at any time in 2025, or 65 or older at the end of 2025',
-      'child (including the child\'s spouse or common-law partner)',
-      'of the qualifying individual or of their spouse or common-law partner',
-      'could have claimed it if the qualifying individual had no income, had been 18 or older in 2025 (if a child), was not married or in a common-law partnership (for the eligible dependant amount), or was 65 or older without the disability tax credit and dependent because of mental or physical infirmity',
-      'entitled to claim the disability amount for them, or who would be entitled if neither they nor their spouse or common-law partner claimed it',
-      'eligible dwelling in Canada owned alone or jointly and ordinarily inhabited (or expected to be) in 2025 by the qualifying individual',
-      'owned alone or jointly by you and ordinarily inhabited (or expected to be) in 2025 by both you and the qualifying individual when they did not own and ordinarily inhabit another housing unit in Canada throughout 2025',
-      'enduring and integral', 'risk of harm', 'in 2025', 'labour or tools', 'registered for GST/HST',
-      'personal-use portion', 'household appliances', 'financing costs',
-    ]) {
-      expect(HOME_ACCESSIBILITY_CONDITIONS_QUESTION).toContain(phrase);
-    }
+  test('questions state every claimant, dwelling and expense rule in full', () => {
+    expect(HOME_ACCESSIBILITY_EXPENSES_QUESTION).toBe([
+      'Enter the total eligible home accessibility expenses paid or incurred in 2025 for the eligible dwelling, including all applicable taxes, before the $20,000.00 annual limit.',
+      'A qualifying individual can have only one eligible dwelling at any time; if they moved during 2025, include eligible expenses for each consecutive eligible dwelling, but never combine two homes held at the same time.',
+      'For a condominium or co-operative housing corporation, enter only your share of eligible common-area expenses.',
+      'Do not subtract federal, provincial or territorial government grants, forgivable loans or tax credits, and generally do not subtract reasonable vendor or manufacturer rebates or incentives.',
+      'The $20,000.00 limit applies per qualifying individual across any moves in 2025 and is also shared per eligible dwelling when more than one qualifying individual lives there.',
+      'Enter "0.00" if there were none.',
+    ].join(' '));
+    expect(HOME_ACCESSIBILITY_CLAIMED_BY_OTHERS_QUESTION).toBe([
+      'Enter the total amount claimed on line 31285 by other qualifying individuals and eligible individuals living in the same eligible dwelling.',
+      'The combined claim for the dwelling (and for any one qualifying individual across moves in 2025) cannot be more than $20,000.00, and this entry cannot be more than the lesser of your total eligible expenses and $20,000.00.',
+      'Enter "0.00" if no one else is claiming an amount for the dwelling.',
+    ].join(' '));
+    expect(HOME_ACCESSIBILITY_CONDITIONS_QUESTION.split('\n')).toEqual([
+      'Answer yes only if every condition below is true for the expenses you entered.',
+      [
+        'Claimant: You are either a qualifying individual (eligible for the disability tax credit at any time in 2025, or 65 years of age or older at the end of 2025) or an eligible individual claiming for a qualifying individual.',
+        'An eligible individual is: (1) the qualifying individual\'s spouse or common-law partner; (2) a parent, grandparent, child (including the child\'s spouse or common-law partner), grandchild, brother, sister, aunt, uncle, nephew or niece of the qualifying individual or of their spouse or common-law partner who claimed the amount for an eligible dependant, the Canada caregiver amount for spouse or common-law partner, or eligible dependant age 18 or older, or the Canada caregiver amount for other infirm dependants age 18 or older for the qualifying individual — or could have claimed one of those amounts if the qualifying individual had no income, had been 18 or older in 2025 (if a child), was not married or in a common-law partnership (for the eligible dependant amount), or was 65 or older at the end of 2025 without eligibility for the disability tax credit and was dependent on you because of mental or physical infirmity (for the Canada caregiver amount for other infirm dependants age 18 or older); or (3) if (2) does not apply, someone who is entitled to claim the disability amount for the qualifying individual, or would be entitled to if no amount was claimed for 2025 by the qualifying individual or their spouse or common-law partner.',
+      ].join(' '),
+      [
+        'Dwelling: The expenses are for an eligible dwelling in Canada owned alone or jointly by the qualifying individual and ordinarily inhabited (or expected to be ordinarily inhabited) in 2025 by the qualifying individual, or owned alone or jointly by you and ordinarily inhabited (or expected to be ordinarily inhabited) in 2025 by both you and the qualifying individual when the qualifying individual did not, throughout 2025, own (alone or jointly) and ordinarily inhabit another housing unit in Canada.',
+        'A share of the capital stock of a co-operative housing corporation counts only if it was acquired for the sole purpose of acquiring the right to inhabit the housing unit owned by the corporation.',
+        'Land under the dwelling and adjacent land up to half a hectare (1.24 acres) counts as part of the dwelling.',
+        'The qualifying individual had only one eligible dwelling at any time (more than one in 2025 is allowed only when moving, never two simultaneous homes), and the $20,000 annual limit applies both per qualifying individual across moves and per eligible dwelling shared by more than one qualifying individual.',
+      ].join(' '),
+      [
+        'Renovation and expenses: The renovation or alteration is enduring and integral to the dwelling (not an item that will not become a permanent part of it) and either allows the qualifying individual to gain access to or be mobile or functional within the dwelling, or reduces their risk of harm within the dwelling or in gaining access to it.',
+        'The expenses were paid or incurred in 2025 for work performed and goods acquired in 2025, and are backed by acceptable invoices, receipts, proof of payment, or an authorized condo or co-op statement.',
+        'For a condominium or co-operative housing corporation, you included only your share of eligible common-area expenses.',
+        'You did not include the value of your own labour or tools for work you did yourself, and you did not include goods or services provided by a person related to either the qualifying individual or the eligible individual unless that person is registered for GST/HST under the Excise Tax Act.',
+        'If part of the dwelling is used to earn business or rental income, you included only the personal-use portion (dividing whole-dwelling or common-area costs between personal and income-earning use).',
+        'You did not include property that can be used independently of the renovation, annual, recurring or routine repairs or maintenance, household appliances, electronic home-entertainment devices, housekeeping, security monitoring, gardening, outdoor maintenance or similar services, financing costs, or renovations done mainly to increase or maintain the dwelling\'s value.',
+        'Government assistance (grants, forgivable loans or tax credits) does not reduce eligible expenses, and reasonable vendor or manufacturer rebates or incentives generally do not reduce them either.',
+      ].join(' '),
+    ]);
   });
 });
 
@@ -299,14 +329,28 @@ describe('adoption expenses (T1 31300)', () => {
     });
   });
 
-  test('questions explain total across both parents and list CRA conditions', () => {
-    expect(ADOPTION_EXPENSES_QUESTION).toContain('across both parents');
-    expect(ADOPTION_REIMBURSED_QUESTION).toContain('reimbursements');
-    expect(ADOPTION_CLAIMED_BY_OTHER_PARENT_QUESTION).toContain('$19,580.00');
-    for (const phrase of ['under 18 years of age', 'adoption period ended in 2025', 'live permanently with you',
-      'licensed adoption agency', 'Canadian court', 'immigration expenses']) {
-      expect(ADOPTION_CONDITIONS_QUESTION).toContain(phrase);
-    }
+  test('questions state every adoption amount rule and condition in full', () => {
+    expect(ADOPTION_EXPENSES_QUESTION).toBe(
+      'For each eligible child, enter the total eligible adoption expenses across both parents for the entire adoption period, even if the adoption took more than one year.',
+    );
+    expect(ADOPTION_REIMBURSED_QUESTION).toBe([
+      'Enter the total reimbursements or other forms of assistance that you or anyone else received, or is entitled to receive, for this child\'s adoption expenses.',
+      'This cannot be more than the total eligible expenses for the child.',
+      'Enter "0.00" if there were none.',
+    ].join(' '));
+    expect(ADOPTION_CLAIMED_BY_OTHER_PARENT_QUESTION).toBe([
+      'Enter the amount claimed by the other parent on line 31300 for this child.',
+      'The combined claim for the child cannot be more than the lesser of the net eligible expenses (expenses minus reimbursements) and $19,580.00.',
+      'Enter "0.00" if no one else is claiming an amount for this child.',
+    ].join(' '));
+    expect(ADOPTION_CONDITIONS_QUESTION).toBe([
+      'Answer yes only if all of this is true for this child.',
+      'You adopted this child, and the child was under 18 years of age when the adoption order was issued or recognized by a government in Canada.',
+      'The adoption period ended in 2025.',
+      'The adoption period ends on the later of when an adoption order is issued or recognized by a government in Canada and when the child first starts to live permanently with you.',
+      'The expenses were incurred during the adoption period, starting on the earliest of when an application was made to register with a provincial or territorial ministry responsible for adoption or an adoption agency licensed by a provincial or territorial government, or when an application related to the adoption was made to a Canadian court.',
+      'The expenses are eligible adoption expenses related to the child: fees paid to an adoption agency licensed by a provincial or territorial government, court costs and legal and administrative expenses related to an adoption order for the child, reasonable and necessary travel and living expenses of the child and the adoptive parents, document translation fees, mandatory fees paid to a foreign institution, mandatory expenses paid for the child\'s immigration, or other reasonable expenses related to the adoption required by a provincial or territorial government or a licensed adoption agency.',
+    ].join(' '));
   });
 });
 
