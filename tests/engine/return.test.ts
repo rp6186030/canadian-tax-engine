@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { QUESTIONS } from '../../engine/input/scope';
 import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn, ESTIMATE_NOTICE } from '../../engine/return';
-import { lineKey } from '../../engine/result';
+import { getLine, lineKey, moneyAt, type LineRef } from '../../engine/result';
 import { rates as federal, shown, sources, workings } from './federal/helpers';
 
 type Loose = Record<string, unknown>;
@@ -57,7 +57,7 @@ describe('T1 Step 6', () => {
     });
     expect(lines.find(line => line.ref.line === '42800')!.basis).toEqual([{ kind: 'line', ref: { form: 'SK428', line: '82' } }]);
     expect(Object.fromEntries(lines.map(line => [line.ref.line, line.label]))).toEqual({
-      143: 'Amount from line 42000', 42800: 'Provincial or territorial tax', 43500: 'Total payable', 149: 'Amount from line 148',
+      143: 'Amount from line 42000', 42800: 'Provincial or territorial tax', 43500: 'Total payable', 149: 'Enter the amount from line 148 of the previous page.',
       43700: 'Total income tax deducted', 48200: 'Total credits', 167: 'Refund or balance owing', 48500: 'Balance owing',
     });
   });
@@ -144,6 +144,73 @@ const rrsp = (changes: Loose = {}): Loose => ({
   deductionLimit: '10000.00', amountToDeduct: null, ...changes,
 });
 const ALWAYS = ['ALL_T4_SLIPS', 'CANADA_WORKERS_BENEFIT', 'CREDITS_AFTER_FILING'];
+
+// Each part must be given the right line from the part before it. Two lines can hold the same
+// amount, so these check the source as well as the number.
+describe('how the parts connect', () => {
+  const T = (line: string): LineRef => ({ form: 'T1', line });
+  const SK = (line: string): LineRef => ({ form: 'SK428', line });
+  const S8 = (part: string, line: string): LineRef => ({ form: 'S8', part, line });
+  const from = (ref: LineRef) => ({ kind: 'line', ref });
+
+  // Schedule 8 uses Part 3a when too much CPP was deducted and Part 3b when not.
+  test.each([
+    ['nothing overpaid', {}, 'Part 3b', '36', '48'],
+    ['CPP overpaid', { box16: '3400.00' }, 'Part 3a', '25', '28'],
+  ])('every connecting line names the line it came from: %s', (_name, changes, part, base, enhancedLine) => {
+    const { result } = estimate([slip(changes)]);
+    const connections: [LineRef, LineRef, string][] = [
+      [T('30800'), S8(part, base), `S8 ${part} line ${base}: $2,796.75`],
+      [SK('58240'), S8(part, base), `T1 line 30800, carried from S8, ${part}, line ${base}`],
+      [T('31200'), { form: 'T2204', line: '16' }, 'T2204 line 16: $984.00'],
+      [SK('58300'), { form: 'T2204', line: '16' }, 'T1 line 31200, carried from T2204, line 16'],
+      [T('70'), T('26000'), 'T1 line 26000'],
+      [SK('1'), T('26000'), 'T1, line 26000'],
+      [T('143'), T('42000'), 'Line 42000'],
+      [T('42800'), SK('82'), 'Form SK428, line 82'],
+    ];
+    for (const [to, source, working] of connections) {
+      expect(getLine(result, to).basis, to.line).toEqual([from(source)]);
+      expect(getLine(result, to).working, to.line).toBe(working);
+    }
+    const enhanced = getLine(result, T('22215'));
+    expect(enhanced.basis).toEqual([from(S8(part, enhancedLine)), { kind: 'rate', year: 2025, jurisdiction: 'federal', id: 'cppMaxEnhancedDeduction' }]);
+    expect(enhanced.working).toBe('$565.00 from Schedule 8, maximum $1,074.00');
+    expect(getLine(result, T('30000')).basis[0]).toEqual(from(T('23600')));
+    expect(getLine(result, T('30000')).working).toBe('Net income $59,435.00: at or below $177,882.00');
+    expect(getLine(result, T('31260')).basis).toEqual([from(T('10100')), { kind: 'rate', year: 2025, jurisdiction: 'federal', id: 'canadaEmploymentAmountMax' }]);
+    expect(getLine(result, T('31260')).working).toBe('Lesser of $60,000.00 and $1,471.00; other employment income is out of scope');
+  });
+
+  // Net income is zero here, but the employment amount uses line 10100.
+  test('the employment amount uses employment income, not net income', () => {
+    const { result } = estimate([slip({ box14: '1000.00', box16: null, box18: null, box22: '10.00' })],
+      { rrsp: rrsp({ contributionsMar4ToDec31of2025: '1000.01' }) });
+    expect(moneyAt(result, T('23600'))).toBe(0);
+    expect(moneyAt(result, T('31260'))).toBe(100000);
+  });
+
+  // Line 23600: 200000 - 1074 = 198926. 5000-D1: 198926 - 177882 = 21044; 21044/75532 x 1591 = 443.27;
+  // 1591 - 443.27 = 1147.73; 14538 + 1147.73 = 15685.73. Gross income would give 15663.11.
+  test('the reduced basic personal amount uses net income, not employment income', () => {
+    const { result } = estimate([slip({ box14: '200000.00', box16: '4034.10', box16A: '396.00', box18: '1077.48', box22: '50000.00' })]);
+    expect(moneyAt(result, T('22215'))).toBe(107400);
+    expect(moneyAt(result, T('23600'))).toBe(19892600);
+    expect(moneyAt(result, { form: '5000-D1', part: 'Line 30000 worksheet', line: '3' })).toBe(19892600);
+    expect(getLine(result, { form: '5000-D1', part: 'Line 30000 worksheet', line: '3' }).basis).toEqual([from(T('23600'))]);
+    expect(moneyAt(result, T('30000'))).toBe(1568573);
+  });
+
+  // 5000-R pages 7 and 8, top to bottom.
+  test.each([
+    ['balance owing', {}, ['143', '42800', '43500', '149', '43700', '48200', '167', '48500']],
+    ['refund', { box22: '10000.00' }, ['143', '42800', '43500', '149', '43700', '48200', '167', '48400']],
+    ['zero', { box22: '9558.06' }, ['143', '42800', '43500', '149', '43700', '48200', '167']],
+    ['overpayments', { box16: '3400.00', box18: '1000.00' }, ['143', '42800', '43500', '149', '43700', '44800', '45000', '48200', '167', '48500']],
+  ])('Step 6 lines are in form order: %s', (_name, changes, order) => {
+    expect(step6(estimate([slip(changes)])).map(line => line.ref.line)).toEqual(order);
+  });
+});
 
 describe('checklist', () => {
   test('full text when tax is owing and no RRSP is entered', () => {
