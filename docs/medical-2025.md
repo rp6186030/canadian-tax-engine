@@ -3,15 +3,17 @@
 Checked 2026-12-23. Only 2025 rules and amounts are used. The entry is
 `medicalExpenses: null`, or an object with `expenses`, `meetsConditions`,
 `wageLossPlanIncome` and `attendantOrFacilityCare`. The amount is one eligible total
-for the person's own expenses, after reimbursements. Both flags are required yes/no
+for the person's own expenses, after reimbursements except those included in income
+and not deducted elsewhere. Both flags are required yes/no
 answers inside that object. There is no automatic selection of the 12-month period.
 
 ## Sources and rates
 
 The saved PDFs were read as text and their relevant pages rendered and visually
 checked. The source folder was read only. Web pages below expressly identify 2025.
-Eight web lookups were used: three initial page opens, one search, and four follow-up
-page opens (including revisits). No other tax software was used.
+Nine web lookups were used: three initial page opens, one search, four follow-up
+page opens (including revisits), and one travel-method page check for the review
+fixes below. No other tax software was used.
 
 | Source | Rule or value |
 | --- | --- |
@@ -41,7 +43,8 @@ The condition question is a list, not a paragraph. Its statements map as follows
 | Not claimed by anyone for 2024 or by someone else for 2025 | RC4065 prior-year restriction and the requirement to claim only one's own eligible expenses once. |
 | Each expense meets its own CRA rules; check the linked list | CRA lines 33099/33199 expense list and its supporting-document columns. The list is linked instead of recreated or shortened. |
 | Exclude reimbursements unless included in income and not deducted elsewhere | CRA lines 33099/33199, medical expenses you can claim; preserves the exception instead of excluding all reimbursed expenses. |
-| Receipts, prescription, written certification or approved T2201 as required | CRA lines 33099/33199, documents needed; required documents depend on the expense. No identifying details are collected. |
+| Records required for each expense and method; payee details where receipts are required | CRA lines 33099/33199, documents needed, and CRA meal/vehicle travel instructions. Simplified meals and vehicle travel do not need detailed expense receipts; supporting records and a vehicle kilometre log are retained. Accommodation still needs receipts. |
+| Prescription, written certification or approved T2201 as required | CRA lines 33099/33199; these requirements depend on the expense. No identifying details are collected. |
 | No overlap with disability supports or MHRTC | RC4065 permits splitting costs with 21500 but not claiming the same costs twice; 21500 is outside this issue. The existing Schedule 12 condition excludes expenses used for medical claims. Separate MHRTC and medical expenses remain supported. |
 | Not a deceased person's return | RC4065 has a different 24-month period for death; that case remains outside scope. |
 
@@ -117,9 +120,25 @@ or balance effects. Expected arithmetic was checked independently with decimal
 arithmetic using the printed forms, not copied from engine output.
 
 No medical return fixtures or `codex/returns-*` branches were read or written.
-The expected coverage failure lists 33099, 33200, 45200, 58689 and 58769 until the
-independent hand-worked returns arrive. This implementation is not its own approval.
+The coordinator added independent hand-worked returns before the review fixes.
+This implementation is not its own approval.
 
-Final `npm test`: both TypeScript checks pass; 2,240 tests pass and only that one
-expected coverage test fails (50 test files). The two new medical test files contain
-106 passing cases. No PR, GitHub comment, label change or merge was made.
+## Review wording fixes
+
+On 2026-12-23, checked the [CRA 2025 meal and vehicle travel instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25500-northern-residents-deductions/meal-vehicle-rates-used-calculate-travel-expenses.html).
+The confirmation now asks for the records required by the chosen method and
+explicitly allows simplified meals and vehicle travel without detailed expense
+receipts. It retains supporting records, kilometre logs, accommodation receipts,
+and applicable prescription/certification/T2201 requirements. The amount prompt
+now states the taxable, undeducted reimbursement exception directly, including
+reimbursements received or expected by someone else.
+
+When wage-loss income is flagged and the reduction eliminates the supplement,
+line 45200 now explains that the result is zero even before excluding wage-loss
+pay. It no longer asserts an exact earned-income amount or a passed minimum test.
+The regression test compares all monetary rows and the outcome with the unflagged
+case; neither changes. Separate regressions cover a simplified meal and an eligible
+taxable reimbursement, alongside the complete-sentence wording checks.
+
+Final `npm test`: both TypeScript checks and all 2,254 tests pass (50 test files).
+No return fixtures were edited. No PR, GitHub comment, label change or merge was made.

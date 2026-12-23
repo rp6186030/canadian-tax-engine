@@ -131,6 +131,22 @@ describe('refusals and privacy', () => {
     // 25% of ($1,501 - $1,500) is $0.25; reduction is $835.30, so zero either way.
     expect(amount(entries('50000.00', { medicalExpenses: claim('1501.00', { wageLossPlanIncome: true }) }), '45200')).toEqual({ kind: 'money', amount: 0 });
   });
+  test('a zero supplement does not claim wage-loss pay met the earned-income test', () => {
+    const raw = entries('50000.00', { medicalExpenses: claim('1800.00') });
+    const slips = [{ ...raw.t4Slips[0], box16: '2766.75', box18: '820.00', box24: '50000.00', box26: '50000.00' }];
+    const regular = estimate(entries('50000.00', { t4Slips: slips, medicalExpenses: claim('1800.00') }));
+    const wageLoss = estimate(entries('50000.00', { t4Slips: slips, medicalExpenses: claim('1800.00', { wageLossPlanIncome: true }) }));
+    // 5000-D1 row 16 is already zero after the income reduction. Changing only the
+    // wage-loss flag must change the explanation, not any monetary row or final amount.
+    expect(wageLoss.result.lines.map(({ ref, value }) => ({ ref, value }))).toEqual(regular.result.lines.map(({ ref, value }) => ({ ref, value })));
+    expect(wageLoss.outcome).toEqual(regular.outcome);
+    const supplement = wageLoss.result.lines.find(line => line.ref.form === 'T1' && line.ref.line === '45200')!;
+    expect(supplement.value).toEqual({ kind: 'money', amount: 0 });
+    expect(supplement.working).toBe('5000-D1, Line 45200 worksheet, line 16. The income reduction makes the supplement zero even before excluding wage-loss replacement plan income.');
+    expect(supplement.working).not.toContain('Earned income:');
+    expect(supplement.working).not.toContain('at least');
+    expect(supplement.working).not.toContain('tests met');
+  });
   test('wage-loss yes cannot affect an under-age, zero-medical or no-employment claim', () => {
     for (const changes of [
       { birthYear: 2008, medicalExpenses: claim('7000.00', { wageLossPlanIncome: true }) },
@@ -204,14 +220,38 @@ test('medical questions are complete, plain sentence lists with an unsure answer
     '- Neither you nor anyone else claimed these expenses for 2024, and no one else is claiming them for 2025.',
     '- Each expense meets the CRA rules for that expense. Check the CRA list of eligible medical expenses and its required documents before answering.',
     '- You excluded amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return.',
-    '- You have receipts showing who was paid, and any prescription, written certification or CRA-approved Form T2201 required for each expense. Keep these records; do not enter personal details here.',
+    '- You have the records the CRA requires for each expense and the method you used. Where receipts are required, they show who was paid.',
+    '- For eligible meals and vehicle travel under the simplified method, detailed expense receipts are not required, but you must keep supporting records, including a kilometre log for vehicle travel.',
+    '- Accommodation still requires receipts.',
+    '- You have any prescription, written certification or CRA-approved Form T2201 required for each expense. Keep these records; do not enter personal details here.',
     '- None of these expenses is also claimed as a disability supports deduction or for the multigenerational home renovation tax credit.',
     '- This is not a return for someone who died. BrightTax does not yet handle the special medical expense period for a death.',
   ]);
   expect(MEDICAL_ELIGIBLE_EXPENSES_URL).toMatch(/^https:\/\/www.canada.ca\//);
-  expect(MEDICAL_EXPENSES_QUESTION).toBe('Enter the total eligible medical expenses you paid for yourself in one period of 12 months in a row ending in 2025, after reimbursements. Enter each expense once, including any eligible health plan premiums. Enter "0.00" if zero, or say that you have no claim.');
+  expect(MEDICAL_EXPENSES_QUESTION).toBe('Enter the total eligible medical expenses you paid for yourself in one period of 12 months in a row ending in 2025. Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below. Enter each expense once, including any eligible health plan premiums. Enter "0.00" if zero, or say that you have no claim.');
   expect(MEDICAL_CARE_QUESTION).toBe('Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.');
   expect(MEDICAL_WAGE_LOSS_QUESTION).toBe('Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. BrightTax gives no estimate if excluding that income could affect the refundable medical expense supplement.');
+});
+
+test('simplified medical travel can be confirmed without detailed meal or vehicle receipts', () => {
+  expect(MEDICAL_CONDITIONS_QUESTION).toContain('For eligible meals and vehicle travel under the simplified method, detailed expense receipts are not required, but you must keep supporting records, including a kilometre log for vehicle travel.');
+  expect(MEDICAL_CONDITIONS_QUESTION).toContain('Where receipts are required, they show who was paid.');
+  expect(MEDICAL_CONDITIONS_QUESTION).toContain('Accommodation still requires receipts.');
+  // CRA 2025 simplified meal method: one eligible meal is $23 without a receipt.
+  // At $10,000 net income, $300 other expenses plus $23 meal less 3% of income
+  // leaves $23 on 33200; worksheet row 13 is $23 * 25% = $5.75, with no reduction.
+  const raw = entries('10000.00', { medicalExpenses: claim('323.00') });
+  expect(amount(raw, '33200')).toEqual({ kind: 'money', amount: dollars('23.00') });
+  expect(amount(raw, '45200')).toEqual({ kind: 'money', amount: dollars('5.75') });
+});
+
+test('the amount prompt preserves taxable reimbursements before a person chooses no claim', () => {
+  expect(MEDICAL_EXPENSES_QUESTION).toContain('Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below.');
+  // Total T4 pay already includes the reimbursement. The eligible expense is entered
+  // once; $2,000 - 3% of $10,000 = $1,700, and 25% gives a $425 supplement.
+  const raw = entries('10000.00', { medicalExpenses: claim('2000.00') });
+  expect(amount(raw, '33099')).toEqual({ kind: 'money', amount: dollars('2000.00') });
+  expect(amount(raw, '45200')).toEqual({ kind: 'money', amount: dollars('425.00') });
 });
 
 // Expected amounts below follow the printed rows with net income $10,000 and expenses $7,000:
