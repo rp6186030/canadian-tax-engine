@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json && tsc -p engine/tsconfig.json",
-    "test": "npm run typecheck && vitest run"
+    "test": "npm run typecheck && vitest run",
+    "try": "node scripts/try-return.mjs"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
