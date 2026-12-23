@@ -296,8 +296,9 @@ describe('Saskatchewan fertility treatment tax credit (Form SK479 and T1 line 47
 describe('blank and zero entries', () => {
   test.each([
     ['none (null)', {}],
-    ['zero amounts', { ...reno('0.00'), ...fertility('0.00') }],
-    ['home renovation zero expenses with claimedByOthers', reno('0.00', { claimedByOthers: '500.00' })],
+    ['zero amounts with meetsConditions true', { ...reno('0.00'), ...fertility('0.00') }],
+    ['zero amounts with meetsConditions false', { ...reno('0.00', { meetsConditions: false }), ...fertility('0.00', false) }],
+    ['home renovation zero expenses with claimedByOthers and meetsConditions false', reno('0.00', { claimedByOthers: '500.00', meetsConditions: false })],
   ])('%s leaves every new line blank and the return unchanged', (_name, claims) => {
     const { result } = estimate(claims);
     expect(written(result)).toEqual([]);
@@ -412,8 +413,8 @@ describe('labels, workings and sources', () => {
 });
 
 describe('blocked cases and condition questions', () => {
-  test('home renovation meetsConditions false gives a reason and no number', () => {
-    for (const expenses of ['3000.00', '0.00']) {
+  test('home renovation meetsConditions false with positive expenses gives a reason and no number', () => {
+    for (const expenses of ['0.01', '3000.00']) {
       expect(calculateReturn(entries(reno(expenses, { meetsConditions: false })), rateFiles)).toEqual({
         status: 'unsupported',
         reasons: [expect.objectContaining({
@@ -424,8 +425,8 @@ describe('blocked cases and condition questions', () => {
     }
   });
 
-  test('fertility meetsConditions false gives a reason and no number', () => {
-    for (const expenses of ['5000.00', '0.00']) {
+  test('fertility meetsConditions false with positive expenses gives a reason and no number', () => {
+    for (const expenses of ['0.01', '5000.00']) {
       expect(calculateReturn(entries(fertility(expenses, false)), rateFiles)).toEqual({
         status: 'unsupported',
         reasons: [expect.objectContaining({
@@ -464,28 +465,44 @@ describe('blocked cases and condition questions', () => {
     });
   });
 
-  test('the questions list every CRA condition in plain language', () => {
-    for (const phrase of [
-      'owned, alone or jointly', 'principal residence in Saskatchewan',
-      'October 1, 2024 and December 31, 2025', 'no third party paid them directly',
-      'enduring improvements', 'business or rental income', 'routine repairs',
-      'registered for GST/HST', 'bankrupt in 2025',
-    ]) {
-      expect(SK_HOME_RENOVATION_CONDITIONS_QUESTION).toContain(phrase);
-    }
+  // Whole-sentence checks so deleting, reversing or narrowing any condition, exclusion, provider
+  // list or date fails the test.
+  test('the home renovation conditions question lists every complete condition and exclusion', () => {
+    expect(SK_HOME_RENOVATION_CONDITIONS_QUESTION).toBe([
+      'Answer yes only if all of this is true for the expenses you entered.',
+      'At the time of the renovations, you owned, alone or jointly with another person, an eligible dwelling (a house, cottage, condominium unit, or a housing unit or share in a co-operative housing corporation) that was your principal residence in Saskatchewan.',
+      'You or an eligible family member paid or incurred the expenses between October 1, 2024 and December 31, 2025, and no third party paid them directly.',
+      'The expenses were for improvements of an enduring nature that are integral to your principal residence or the land needed to use and enjoy it.',
+      'For a condominium or co-operative housing corporation, the expenses are only for your unit or your share of common areas.',
+      'If you earn business or rental income from part of the property, the expenses include only renovations to personal-use areas and the personal-use share of renovations to the property as a whole.',
+      'None of the expenses are for annual, recurring or routine repairs, maintenance or services, furniture, appliances, hot tubs, audio or visual electronics, tools, carpet or house cleaning, maintenance contracts, or financing costs.',
+      'Any goods or services provided by someone related to you came from a person registered for GST/HST.',
+      'You did not go bankrupt in 2025.',
+    ].join(' '));
+  });
 
-    for (const phrase of ['65 years of age or older at the end of 2025', 'spouse or common-law partner', 'under 18']) {
-      expect(SK_HOME_RENOVATION_SENIOR_QUESTION).toContain(phrase);
-    }
+  test('the home renovation senior question defines eligible family members and child exclusions completely', () => {
+    expect(SK_HOME_RENOVATION_SENIOR_QUESTION).toBe([
+      'Were you and all eligible family members 65 years of age or older at the end of 2025?',
+      'An eligible family member is you, your spouse or common-law partner, and any child of either of you who was under 18 at the end of 2025.',
+      'Do not count a child who was married, in a common-law relationship or a parent at any time during the eligibility period (October 1, 2024 to December 31, 2025).',
+    ].join(' '));
+  });
 
-    for (const phrase of [
-      'resident of Saskatchewan at the end of 2025', 'one lifetime claim',
-      'not splitting this claim', 'line 33099', 'within Saskatchewan',
-      '12-month period ending in 2025', 'reimbursement under a private insurance',
-      'travel costs', 'vasectomy or tubal ligation', 'bankrupt in 2025',
-    ]) {
-      expect(SK_FERTILITY_CONDITIONS_QUESTION).toContain(phrase);
-    }
+  test('the fertility conditions question lists every complete condition, provider and exclusion', () => {
+    expect(SK_FERTILITY_CONDITIONS_QUESTION).toBe([
+      'Answer yes only if all of this is true for the expenses you entered.',
+      'You were a resident of Saskatchewan at the end of 2025.',
+      'You or your spouse or common-law partner paid the expenses for fertility treatments or surrogacy.',
+      'You have never claimed the Saskatchewan fertility treatment tax credit before (only one lifetime claim per individual is allowed).',
+      'You are not splitting this claim with a spouse or common-law partner.',
+      'The expenses are eligible medical expenses that you or your spouse or common-law partner can claim on line 33099 of your return.',
+      'All fees were paid to a health care professional, a donor bank, a public or licensed clinic, or a public or licensed hospital within Saskatchewan.',
+      'All of the expenses were paid within one 12-month period ending in 2025.',
+      'None of the expenses are eligible for reimbursement under a private insurance or similar health care plan.',
+      'None of the expenses are for travel costs or for reversing a vasectomy or tubal ligation.',
+      'You did not go bankrupt in 2025.',
+    ].join(' '));
   });
 });
 
