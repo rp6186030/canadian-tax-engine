@@ -6,7 +6,7 @@ Every tax year and jurisdiction has its own JSON file at:
 data/<year>/<jurisdiction>.json
 ```
 
-Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in `data/` except this `README.md`.
+Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in `data/` except this `README.md` (regular macOS `.DS_Store` files are ignored; symbolic links and other non-regular entries are always rejected, including symlinked `README.md` or `.DS_Store`).
 
 ## Rules for every value
 
@@ -15,6 +15,7 @@ Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in
   - `form`: the official form or guide name (for example, `5000-R`).
   - `location`: the exact page, part, or line where the number appears.
   - `dateChecked`: the real `YYYY-MM-DD` date you verified it (never later than today in UTC).
+- **Value IDs:** Every key inside `values` must start with a letter and use only ASCII letters and digits (`^[A-Za-z][A-Za-z0-9]*$`, for example `exampleCreditAmount` — no spaces, underscores, punctuation, or line breaks).
 - **No duplicate keys:** Every JSON object must have unique keys — duplicate value IDs or duplicate nested keys are rejected so one number can never silently overwrite another.
 - **Exact text for money and rates:** Never write JSON numbers for money or percentages.
   - Money is a non-negative string (`"0.00"` or more; negatives are rejected) with exactly two decimal places and no `$` or commas (for example, `"1234.50"`).

@@ -213,14 +213,44 @@ describe('parseRateFile top-level and structural validation', () => {
       values: {
         badKind: { kind: 'multiplier', amount: '10.00' },
         noKind: { description: 'Missing kind', source: validSource() },
-        '': { kind: 'amount', description: 'Blank key', source: validSource(), amount: '1.00' },
       },
     });
     expect(msg).toContain('values.badKind.kind:');
     expect(msg).toContain('values.badKind.description: missing required key');
     expect(msg).toContain('values.badKind.source: missing required key');
     expect(msg).toContain('values.noKind.kind: missing required key');
-    expect(msg).toContain('values[""]: value key must be non-empty');
+  });
+
+  test('rejects invalid value ids including spaces, pipe, line break, __proto__, and empty id', () => {
+    const entry = {
+      kind: 'amount',
+      description: 'Valid payload under invalid id',
+      source: validSource(),
+      amount: '1.00',
+    };
+    const rawFromJson = JSON.parse(
+      JSON.stringify({
+        year: 2099,
+        jurisdiction: 'federal',
+        values: {
+          '': entry,
+          'bad id': entry,
+          'bad|id': entry,
+          'bad\nid': entry,
+          '1startsWithDigit': entry,
+          'has_underscore': entry,
+        },
+      }).replace('"values":{', '"values":{"__proto__":' + JSON.stringify(entry) + ','),
+    ) as unknown;
+
+    const msg = captureError(rawFromJson);
+    expect(msg).toContain('values[""]: value id must match ^[A-Za-z][A-Za-z0-9]*$');
+    expect(msg).toContain('values["bad id"]: value id must match ^[A-Za-z][A-Za-z0-9]*$');
+    expect(msg).toContain('values["bad|id"]: value id must match ^[A-Za-z][A-Za-z0-9]*$');
+    expect(msg).toContain('values["bad\\nid"]: value id must match ^[A-Za-z][A-Za-z0-9]*$');
+    expect(msg).toContain('values.__proto__: value id must match ^[A-Za-z][A-Za-z0-9]*$');
+    expect(msg).toContain('values.1startsWithDigit: value id must match ^[A-Za-z][A-Za-z0-9]*$');
+    expect(msg).toContain('values.has_underscore: value id must match ^[A-Za-z][A-Za-z0-9]*$');
   });
 
   test('rejects money/rate format errors delegated to parseDollars and parseRate', () => {

@@ -1,4 +1,6 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,23 +14,45 @@ function todayUtcDate(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function collectEntries(currentDir: string, prefix: string, out: string[]): void {
-  const entries = readdirSync(currentDir, { withFileTypes: true })
-    // macOS Finder creates .DS_Store automatically and git ignores it; ignore only that exact file.
-    .filter(entry => !(entry.name === '.DS_Store' && entry.isFile()))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  if (entries.length === 0 && prefix !== '') {
-    out.push(`${prefix}/`);
-    return;
-  }
-  for (const entry of entries) {
-    const relPath = prefix === '' ? entry.name : `${prefix}/${entry.name}`;
-    const fullPath = join(currentDir, entry.name);
-    if (entry.isDirectory()) {
-      collectEntries(fullPath, relPath, out);
-    } else {
-      out.push(relPath);
+type DiscoveredEntry =
+  | { readonly kind: 'file'; readonly relPath: string }
+  | { readonly kind: 'emptyDir'; readonly relPath: string }
+  | { readonly kind: 'nonRegular'; readonly relPath: string; readonly detail: string };
+
+function collectEntries(currentDir: string, prefix: string, out: DiscoveredEntry[]): void {
+  const names = readdirSync(currentDir).sort((a, b) => a.localeCompare(b));
+  let visibleCount = 0;
+
+  for (const name of names) {
+    const relPath = prefix === '' ? name : `${prefix}/${name}`;
+    const fullPath = join(currentDir, name);
+    // lstat does not follow symlinks, so symlinked files, folders, README.md, and .DS_Store are caught.
+    const stat = lstatSync(fullPath);
+
+    if (stat.isSymbolicLink()) {
+      visibleCount += 1;
+      out.push({ kind: 'nonRegular', relPath, detail: 'symbolic links are not allowed' });
+      continue;
     }
+    if (stat.isDirectory()) {
+      visibleCount += 1;
+      collectEntries(fullPath, relPath, out);
+      continue;
+    }
+    if (stat.isFile()) {
+      // macOS Finder creates regular .DS_Store files automatically and git ignores them.
+      if (name === '.DS_Store') continue;
+      visibleCount += 1;
+      out.push({ kind: 'file', relPath });
+      continue;
+    }
+
+    visibleCount += 1;
+    out.push({ kind: 'nonRegular', relPath, detail: 'must be a regular file or directory' });
+  }
+
+  if (visibleCount === 0 && prefix !== '') {
+    out.push({ kind: 'emptyDir', relPath: `${prefix}/` });
   }
 }
 
@@ -143,10 +167,22 @@ function findDuplicateJsonKeys(rawText: string): string[] {
 
 export function validateDataDirectory(dataDir: string, todayUtc = todayUtcDate()): string[] {
   const problems: string[] = [];
-  const entries: string[] = [];
+  const entries: DiscoveredEntry[] = [];
   collectEntries(dataDir, '', entries);
 
-  for (const relPath of entries) {
+  for (const entry of entries) {
+    if (entry.kind === 'nonRegular') {
+      problems.push(`${entry.relPath}: ${entry.detail}`);
+      continue;
+    }
+    if (entry.kind === 'emptyDir') {
+      problems.push(
+        `${entry.relPath}: unexpected path (expected data/<year>/<jurisdiction>.json for federal or saskatchewan)`,
+      );
+      continue;
+    }
+
+    const { relPath } = entry;
     if (relPath === 'README.md') continue;
 
     const pathMatch = RATE_FILE_PATH.exec(relPath);
@@ -521,6 +557,42 @@ describe('data/ rate files gate', () => {
         expect(problems.join('\n')).toContain('2099/my.DS_Store: unexpected path');
       },
     );
+  });
+
+  test('rejects symlinks to files, directories, README.md, and .DS_Store', () => {
+    const outsideDir = mkdtempSync(join(tmpdir(), 'brighttax-outside-'));
+    try {
+      const outsideFile = join(outsideDir, 'federal.json');
+      const outsideReadme = join(outsideDir, 'README.md');
+      const outsideDsStore = join(outsideDir, 'ds');
+      writeFileSync(outsideFile, sampleRateFileJson({ year: 2099, jurisdiction: 'federal' }), 'utf8');
+      writeFileSync(outsideReadme, '# External readme\n', 'utf8');
+      writeFileSync(outsideDsStore, 'metadata', 'utf8');
+
+      withTempDataDir({}, dir => {
+        mkdirSync(join(dir, '2099'), { recursive: true });
+        symlinkSync(outsideFile, join(dir, '2099/federal.json'));
+        symlinkSync(outsideReadme, join(dir, 'README.md'));
+        symlinkSync(outsideDsStore, join(dir, '.DS_Store'));
+        symlinkSync(outsideDsStore, join(dir, '2099/.DS_Store'));
+
+        const problems = validateDataDirectory(dir, '2026-12-22');
+        expect(problems).toHaveLength(4);
+        expect(problems.join('\n')).toContain('.DS_Store: symbolic links are not allowed');
+        expect(problems.join('\n')).toContain('2099/.DS_Store: symbolic links are not allowed');
+        expect(problems.join('\n')).toContain('2099/federal.json: symbolic links are not allowed');
+        expect(problems.join('\n')).toContain('README.md: symbolic links are not allowed');
+      });
+
+      withTempDataDir({}, dir => {
+        symlinkSync(outsideDir, join(dir, '2099'));
+        const problems = validateDataDirectory(dir, '2026-12-22');
+        expect(problems).toHaveLength(1);
+        expect(problems[0]).toContain('2099: symbolic links are not allowed');
+      });
+    } finally {
+      rmSync(outsideDir, { recursive: true, force: true });
+    }
   });
 
   test('the example JSON in data/README.md parses cleanly', () => {
