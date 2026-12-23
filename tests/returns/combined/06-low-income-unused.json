@@ -75,9 +75,7 @@
       "federal": "1275.01",
       "saskatchewan": "1275.01"
     },
-    "taxInstalments": "100.00",
-    "livedOutsideSaskatchewanAtEndOf2024": false,
-    "tuitionEligibilityUncertain": false
+    "taxInstalments": "100.00"
   },
   "compare": "listed",
   "lines": [
