@@ -103,7 +103,10 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
     // Only these necessary relationships are enforced. No annual percentage equality or fixed
     // cent tolerance: repeated payments and either CRA credit method can round differently.
     if (actual !== null && actual !== undefined && taxable !== null && taxable !== undefined && credit !== null && credit !== undefined) {
-      if (taxable < actual || (actual === ZERO && taxable > ZERO)) {
+      // T4015's 15%/38% gross-ups cannot exceed a non-negative whole-cent payment,
+      // even rounded per payment: rounding is monotone and the payment is already whole cents.
+      // Adding payments preserves that bound; the alternative credit methods do not change it.
+      if (taxable < actual || (actual === ZERO && taxable > ZERO) || taxable - actual > actual) {
         reader.fail(join(path, group[1]), 'These dividend boxes cannot go together. Check the actual and taxable amounts on your T5 slip.');
       }
       if (credit > actual || credit > taxable || (taxable >= actual && credit > taxable - actual)) {

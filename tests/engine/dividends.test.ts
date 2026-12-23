@@ -257,6 +257,26 @@ describe('each complete dividend screening question', () => {
 });
 
 describe('T5 relationships without overriding issuer rounding', () => {
+  test.each([['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']] as const)(
+    'gross-up bound for %s/%s/%s', (actual, taxable, credit) => {
+      const check = (a: string, t: string, c = '0.00') =>
+        checkInput(entries({ t5Slips: [t5({ [actual]: a, [taxable]: t, [credit]: c })] }));
+      const invalid = { status: 'invalid', problems: [{ field: `t5Slips[0].${taxable}`,
+        message: 'These dividend boxes cannot go together. Check the actual and taxable amounts on your T5 slip.',
+      }] };
+      // This is a conservative inequality, not an annual percentage reconciliation:
+      // actual 100, taxable 199.99/200/200.01 => gross-up 99.99/100/100.01.
+      expect(check('100.00', '199.99').status).toBe('supported');
+      expect(check('100.00', '200.00').status).toBe('supported');
+      expect(check('100.00', '200.01')).toEqual(invalid);
+      // Misplaced decimal cases from the review, without an invalid credit masking the error.
+      expect(check('100.00', '1380.00', '20.73')).toEqual(invalid);
+      expect(check('100.00', '1150.00', '10.38')).toEqual(invalid);
+      // Isolate zero actual / positive taxable: the zero credit passes all credit checks.
+      expect(check('0.00', '1.00', '0.00')).toEqual(invalid);
+      expect(check('0.00', '0.00', '0.00').status).toBe('supported');
+    });
+
   test.each([['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']] as const)('%s/%s/%s', (actual, taxable, credit) => {
     for (const values of [['0.00', '0.00', '10000.00'], ['0.00', '1380.00', '207.27'], ['1000.00', '0.00', '0.00'],
       ['100.00', '99.99', '0.00'], ['1.00', '1.38', '1.39'], ['100.00', '138.00', '38.01'], ['1.00', '100.00', '1.01']]) {
@@ -282,12 +302,13 @@ describe('T5 relationships without overriding issuer rounding', () => {
   ] as const)('both CRA credit methods with repeated payments: %s', (actualBox, taxableBox, creditBox, grossPercent, numerator, denominator, creditPercent) => {
     const round = (n: bigint, d: bigint) => (n + d / 2n) / d;
     const text = (n: bigint) => `${n / 100n}.${(n % 100n).toString().padStart(2, '0')}`;
-    for (const payment of [1n, 2n, 4n, 25n, 100n, 10000n]) {
+    for (const payment of [1n, 2n, 3n, 4n, 5n, 6n, 7n, 8n, 9n, 10n, 25n, 100n, 10000n]) {
       const gross = round(payment * grossPercent, 100n);
+      expect(gross).toBeLessThanOrEqual(payment);
       const taxable = payment + gross;
       const credits = [round(gross * numerator, denominator), round(taxable * creditPercent, 1000000n)];
       for (const credit of credits) {
-        const copies = 100n;
+        const copies = 379n;
         const result = estimate({ t5Slips: [t5({ [actualBox]: text(payment * copies), [taxableBox]: text(taxable * copies), [creditBox]: text(credit * copies) })] }).result;
         expect(amount(result, 'T1', '12000')).toBe(Number(taxable * copies));
         expect(amount(result, 'T1', '40425')).toBe(Number(credit * copies));
