@@ -1,7 +1,7 @@
 import { cents, formatDollars, type Cents } from './money';
 import type { Jurisdiction } from './rate-file';
 
-export const FORM_IDS = ['T1', 'S7', 'S8', 'T2204', '5000-D1', 'SK428', '5008-D', 'Schedule 9'] as const;
+export const FORM_IDS = ['T1', 'S7', 'S8', 'T2204', '5000-D1', 'SK428', '5008-D', 'Schedule SK(S12)', 'SK479', 'Schedule 9'] as const;
 export type FormId = (typeof FORM_IDS)[number];
 // part is the complete printed name, such as Part 3 or Line 30000 worksheet.
 export type LineRef = { readonly form: FormId; readonly part?: string; readonly line: string };
