@@ -537,3 +537,21 @@ describe('parseRateFile monthTable validation', () => {
     expect(msg).toContain('values.tbl.columns:');
   });
 });
+
+test("deeply freezes all parsed rate data without freezing input", () => {
+  const input = validRateFile();
+  const result = parseRateFile(input);
+  function check(value: unknown): void {
+    if (typeof value !== "object" || value === null) return;
+    expect(Object.isFrozen(value)).toBe(true);
+    for (const key of Object.keys(value)) {
+      expect(Reflect.set(value, key, "changed")).toBe(false);
+    }
+    for (const child of Object.values(value)) check(child);
+  }
+  check(result);
+  expect(Object.isFrozen(input)).toBe(false);
+  expect(Object.isFrozen(input["values"])).toBe(false);
+  input["year"] = 2100;
+  expect(result.year).toBe(2099);
+});

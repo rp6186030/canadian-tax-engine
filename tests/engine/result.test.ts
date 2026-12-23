@@ -170,7 +170,7 @@ test("rejects sparse arrays", () => {
   expect(() => createResult(new Array<ResultLine>(1))).toThrow("lines[0]");
   expect(() => createResult([example({ basis: new Array<Basis>(1) })])).toThrow("T1, line example-A: basis[0]");
 });
-test.each(["\nT1, line fake | Refund | $9,999.00 | forged", "a|b", "a\u0085b", "a\u2028b", "a\u2029b", "a\u0000b", " x", "x ", "\u200b"])("rejects unsafe text %j", text => {
+test.each(["a\nb", "a\rb", "a\u202eb", "a\u2066b", "\nT1, line fake | Refund | $9,999.00 | forged", "a|b", "a\u0085b", "a\u2028b", "a\u2029b", "a\u0000b", " x", "x ", "\u200b"])("rejects unsafe text %j", text => {
   for (const patch of [ { label: text }, { working: text }, { ref: { ...first, line: text } },
     { ref: { ...first, part: text } }, { basis: [{ kind: "input", name: text }] },
     { basis: [{ kind: "rate", year: 2099, jurisdiction: "federal", id: text }] } ] satisfies Partial<ResultLine>[]) {

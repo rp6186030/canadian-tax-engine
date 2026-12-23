@@ -496,6 +496,14 @@ function parseRateValue(value: unknown, path: string, errors: string[]): RateVal
   }
 }
 
+function deepFreeze<T>(value: T): T {
+  if (typeof value === 'object' && value !== null) {
+    for (const child of Object.values(value)) deepFreeze(child);
+    Object.freeze(value);
+  }
+  return value;
+}
+
 export function parseRateFile(input: unknown): RateFile {
   const errors: string[] = [];
 
@@ -558,5 +566,5 @@ export function parseRateFile(input: unknown): RateFile {
     throw new Error(`Invalid rate file:\n- ${errors.join('\n- ')}`);
   }
 
-  return { year, jurisdiction, values };
+  return deepFreeze({ year, jurisdiction, values });
 }
