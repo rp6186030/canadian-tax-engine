@@ -52,7 +52,7 @@ function calculateStep6(input: SupportedTaxInput, from: Step6Inputs): { lines: r
   const l42800 = t1.money('42800', 'Provincial or territorial tax', from.saskatchewanTax.amount, 'Form SK428, line 82', [from.saskatchewanTax]);
   const l43500 = t1.money('43500', 'Total payable', add(row143.amount, l42800.amount),
     `${show(row143.amount)} plus ${show(l42800.amount)}. Lines 42100, 42120 and 42200 are not covered`, [row143, l42800]);
-  const row149 = t1.money('149', 'Amount from line 148', l43500.amount, 'Line 43500', [l43500]);
+  const row149 = t1.money('149', 'Enter the amount from line 148 of the previous page.', l43500.amount, 'Line 43500', [l43500]);
 
   const slips = input.t4Slips;
   const credits = [t1.money('43700', 'Total income tax deducted', add(...slips.map(slip => slip.box22)),
