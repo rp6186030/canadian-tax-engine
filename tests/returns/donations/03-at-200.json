@@ -1,0 +1,444 @@
+{
+  "description": "Invented person 04: 03-at-200. Eligible chosen donations only; no current capital-property gains, depreciable property, US charity claims, spouse sharing, or gifts already claimed in 2024. Older ecological amounts are unclaimed 2015 gifts within their ten-year period.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "140123.45",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "30000.00",
+        "box24": "140123.45",
+        "box26": "140123.45"
+      }
+    ],
+    "rrsp": null,
+    "donations": {
+      "charities": "200.00",
+      "governments": "0.00",
+      "foreignUniversities": "0.00",
+      "unitedNationsAndForeignCharities": "0.00",
+      "ecologicalAndCultural": "0.00",
+      "ecologicalFeb2014To2015": "0.00"
+    }
+  },
+  "lines": [
+    {
+      "form": "Schedule 9",
+      "line": "1",
+      "amount": "200.00",
+      "working": "Chosen charities 200.00 plus T4 box 46 0.00; payroll gift not entered twice."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "2",
+      "amount": "0.00",
+      "working": "Chosen eligible government gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Chosen eligible registered foreign-university gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Chosen eligible UN/registered foreign-charity gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "5",
+      "amount": "200.00",
+      "working": "Rows 1-4: 200.00 + 0.00 + 0.00 + 0.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "A",
+      "amount": "139049.45",
+      "working": "T1 23600."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "6",
+      "amount": "104287.09",
+      "working": "139049.45 x printed 75%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "B",
+      "amount": "0.00",
+      "working": "No depreciable-property gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "C",
+      "amount": "0.00",
+      "working": "No capital-property gift adjustment."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "D",
+      "amount": "0.00",
+      "working": "B + C = 0.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "7",
+      "amount": "0.00",
+      "working": "D 0.00 x printed 25%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "8",
+      "amount": "104287.09",
+      "working": "Rows 6 + 7."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "9",
+      "amount": "104287.09",
+      "working": "Lesser of A and row 8."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "10",
+      "amount": "200.00",
+      "working": "min(200.00, 104287.09); excess is not claimed this year."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Chosen eligible ecological/cultural gifts, including old ecological subset."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "12",
+      "amount": "200.00",
+      "working": "200.00 + 0.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "13",
+      "amount": "200.00",
+      "working": "min(200.00, 200.00)."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "14",
+      "amount": "0.00",
+      "working": "200.00 - 200.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Subset of row 11: ecological gifts after February 10, 2014 and before 2016."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "16",
+      "amount": "0.00",
+      "working": "max(0.00, 0.00 - 0.00)."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "17",
+      "amount": "139049.45",
+      "working": "T1 26000."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "18",
+      "amount": "253414.00",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "19",
+      "amount": "0.00",
+      "working": "max(0.00, 139049.45 - 253414.00)."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "E",
+      "amount": "0.00",
+      "working": "Copy row 14."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "F",
+      "amount": "0.00",
+      "working": "min(row 16 0.00, row 19 0.00)."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "20",
+      "amount": "0.00",
+      "working": "F 0.00 x printed 33%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "G",
+      "amount": "0.00",
+      "working": "E 0.00 - F 0.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "21",
+      "amount": "0.00",
+      "working": "G 0.00 x printed 29%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "H",
+      "amount": "200.00",
+      "working": "Copy row 13."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "22",
+      "amount": "29.00",
+      "working": "H 200.00 x printed 14.5%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "23",
+      "amount": "29.00",
+      "working": "0.00 + 0.00 + 29.00; enter T1 34900."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "3194.87",
+      "working": "Copy T1 33800.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "2",
+      "amount": "29.00",
+      "working": "Copy Schedule 9 row 22; zero if no donations.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "3223.87",
+      "working": "Rows 1 + 2 = 3194.87 + 29.00.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "max(0.00, 3223.87 - printed 8319.38).",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 0.00 x 3.45% (5000-D1 line 34990 row 6), half up; enter T1 34990.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "34900",
+      "amount": "29.00",
+      "working": "Schedule 9 row 23."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy 5000-D1 line 34990 worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3223.87",
+      "working": "Rows 115-117 = 3194.87 + donations 29.00 + top-up 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3223.87",
+      "working": "Copy T1 35000; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3223.87",
+      "working": "Copy T1 35000; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "23175.24",
+      "working": "max(0.00, 26399.11 - 3223.87) = 23175.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "23175.24",
+      "working": "max(0.00, 26399.11 - 3223.87) = 23175.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "23175.24",
+      "working": "max(0.00, 26399.11 - 3223.87) = 23175.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "23175.24",
+      "working": "max(0.00, 26399.11 - 3223.87) = 23175.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "23175.24",
+      "working": "max(0.00, 26399.11 - 3223.87) = 23175.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "23175.24",
+      "working": "max(0.00, 26399.11 - 3223.87) = 23175.24; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "23175.24",
+      "working": "max(0.00, 26399.11 - 3223.87) = 23175.24; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "54",
+      "amount": "21.00",
+      "working": "Schedule 9 row 13 200.00 x printed 10.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "55",
+      "amount": "0.00",
+      "working": "Schedule 9 row 14 0.00 x printed 14.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "58969",
+      "amount": "21.00",
+      "working": "Rows 54 + 55 = 21.00 + 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2533.08",
+      "working": "Row 53 2512.08 + donation credit 21.00; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2533.08",
+      "working": "Row 53 2512.08 + donation credit 21.00; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2533.08",
+      "working": "Row 53 2512.08 + donation credit 21.00; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "13778.85",
+      "working": "max(0.00, 16311.93 - 2533.08) = 13778.85; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "13778.85",
+      "working": "max(0.00, 16311.93 - 2533.08) = 13778.85; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "13778.85",
+      "working": "max(0.00, 16311.93 - 2533.08) = 13778.85; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "13778.85",
+      "working": "max(0.00, 16311.93 - 2533.08) = 13778.85; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "13778.85",
+      "working": "max(0.00, 16311.93 - 2533.08) = 13778.85; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "13778.85",
+      "working": "max(0.00, 16311.93 - 2533.08) = 13778.85; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "13778.85",
+      "working": "max(0.00, 16311.93 - 2533.08) = 13778.85; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "23175.24",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "13778.85",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "36954.09",
+      "working": "Rows 143-147 = 23175.24 + 0.00 + 0.00 + 0.00 + 13778.85."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "36954.09",
+      "working": "Copy row 148 (43500)."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "30000.00",
+      "working": "Rows 150-165: withholding 30000.00; no other refundable amounts in these fixtures."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "6954.09",
+      "working": "Row 149 - 166 = 36954.09 - 30000.00; retain sign."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "6954.09",
+      "working": "Row 167 is 6954.09; positive balance owing; leave refund blank."
+    }
+  ],
+  "compare": "listed"
+}
