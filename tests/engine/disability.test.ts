@@ -225,9 +225,15 @@ describe('blocked cases and questions', () => {
       'certified by a medical practitioner',
       'covers 2025',
       'eligible for 2024',
-      'previous period of approval ended before 2025',
-      'full-time nursing home care fees',
-      'full-time attendant care expenses',
+      // 5000-D1 E (25) page 5: both renewal triggers must stay required.
+      'unless your previous period of approval ended before 2025 or the CRA asked you to send one',
+      // Guide RC4065 chart: covers claims made by the person or anyone else, and names each ruling-out expense.
+      'Neither you nor anyone else is claiming any of these medical expenses for you on line 33099 or 33199',
+      'fees paid for full-time care in a nursing home',
+      'a full-time attendant at home',
+      'salaries and wages for one full-time attendant outside a self-contained domestic establishment',
+      'more than $10,000 in salaries and wages for attendant care given in Canada',
+      'Guide RC4065',
     ]) {
       expect(DISABILITY_CONDITIONS_QUESTION).toContain(phrase);
     }
