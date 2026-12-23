@@ -1,5 +1,5 @@
 {
-  "description": "Invented eligible student: 01-complete. Enrolment fields 32005=false, 32010=2, 32020=6 (input only). Saskatchewan resident at end of 2024; no scholarships, incoming tuition transfer or LLP. Eligible Canadian fees at each institution exceed 100.00. Training eligibility and designated-parent transfer authorization are confirmed where claimed.",
+  "description": "Invented eligible student: 01-complete. Enrolment fields 32005=false, 32010=2, 32020=6 (month counts also recorded on Schedule 11; unticked 32005 omitted). Saskatchewan resident at end of 2024; no scholarships, incoming tuition transfer or LLP. Eligible Canadian fees at each institution exceed 100.00. Training eligibility and designated-parent transfer authorization are confirmed where claimed.",
   "input": {
     "birthYear": 1990,
     "birthMonth": 6,
@@ -136,6 +136,18 @@
     },
     {
       "form": "Schedule 11",
+      "line": "32010",
+      "count": 2,
+      "working": "Enrolment information from the invented tuition certificate: 2 months."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "32020",
+      "count": 6,
+      "working": "Enrolment information from the invented tuition certificate: 6 months."
+    },
+    {
+      "form": "Schedule 11",
       "line": "18",
       "amount": "8250.01",
       "working": "Copy eligible input or preceding-page amount: 8250.01."
@@ -243,7 +255,7 @@
     },
     {
       "form": "S8",
-      "line": "50339",
+      "line": "1",
       "amount": "81200.00",
       "working": "S8 row 1: min(140123.45, 81200.00); blank box 26 uses box 14, printed zero stays zero; cap each slip at 81200.00.",
       "part": "Part 3"
@@ -292,7 +304,7 @@
     },
     {
       "form": "S8",
-      "line": "50340",
+      "line": "8",
       "amount": "4034.10",
       "working": "Sum T4 box 16: 4034.10.",
       "part": "Part 3"
@@ -383,7 +395,7 @@
     },
     {
       "form": "S8",
-      "line": "50341",
+      "line": "21",
       "amount": "396.00",
       "working": "Sum T4 box 16A: 396.00.",
       "part": "Part 3"
