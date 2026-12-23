@@ -161,3 +161,25 @@ describe('independent CRA form return format', () => {
     expect(line('01-no-tax', 'T1', '48400').amount).toBe('250.00');
   });
 });
+
+// New-form enrolment values are counts, not monetary amounts.
+describe('complete student return enrolment format', () => {
+  it('records reported months and only a ticked impairment checkbox', () => {
+    const data = JSON.parse(readFileSync(resolve(directory, 'students/01-complete.json'), 'utf8'));
+    const tuition = data.input.tuition;
+    for (const [number, value] of [
+      ['32010', tuition.monthsPartTime], ['32020', tuition.monthsFullTime],
+    ] as const) {
+      const row = data.lines.find((r: Line) => r.form === 'Schedule 11' && r.line === number);
+      expect(row).toBeDefined();
+      expect(row.count).toBe(value);
+      expect(Number.isInteger(row.count)).toBe(true);
+      expect(row.count).toBeGreaterThanOrEqual(0);
+      expect(row.count).toBeLessThanOrEqual(12);
+      expect(row).not.toHaveProperty('amount');
+    }
+    const tick = data.lines.find((r: Line) => r.form === 'Schedule 11' && r.line === '32005');
+    if (tuition.disabilityOrImpairment) expect(tick?.count).toBe(1);
+    else expect(tick).toBeUndefined();
+  });
+});
