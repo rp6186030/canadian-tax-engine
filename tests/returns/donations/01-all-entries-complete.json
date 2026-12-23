@@ -250,7 +250,7 @@
     },
     {
       "form": "S8",
-      "line": "50339",
+      "line": "1",
       "amount": "81200.00",
       "working": "S8 row 1: min(140123.45, 81200.00); blank box 26 uses box 14, printed zero stays zero; cap each slip at 81200.00.",
       "part": "Part 3"
@@ -299,7 +299,7 @@
     },
     {
       "form": "S8",
-      "line": "50340",
+      "line": "8",
       "amount": "4034.10",
       "working": "Sum T4 box 16: 4034.10.",
       "part": "Part 3"
@@ -390,7 +390,7 @@
     },
     {
       "form": "S8",
-      "line": "50341",
+      "line": "21",
       "amount": "396.00",
       "working": "Sum T4 box 16A: 396.00.",
       "part": "Part 3"
