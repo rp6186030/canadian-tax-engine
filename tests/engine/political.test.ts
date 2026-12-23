@@ -125,6 +125,29 @@ describe('blank and zero', () => {
   });
 });
 
+// 5008-PC: receipts are issued only for contributions of at least $25. The amount is still worked out.
+describe('a Saskatchewan total under $25', () => {
+  const warned = (answer: ReturnType<typeof estimate>) => answer.checklist.filter(item => item.code === 'SK_POLITICAL_UNDER_25');
+
+  // 0.01 x 75% = 0.0075 -> 0.01. 24.99 x 75% = 18.7425 -> 18.74. 25 x 75% = 18.75.
+  test.each([
+    ['0.00', null, false],
+    ['0.01', '$0.01', true],
+    ['24.99', '$18.74', true],
+    ['25.00', '$18.75', false],
+  ] as const)('%s', (given, credit, warns) => {
+    const answer = estimate(gave('0.00', given));
+    expect(money(find(answer.result, 'SK428', '73'))).toBe(credit);
+    expect(warned(answer)).toEqual(warns
+      ? [{ code: 'SK_POLITICAL_UNDER_25', field: 'politicalContributions.saskatchewan', cra: null, message: expect.stringContaining('at least $25') }]
+      : []);
+  });
+
+  test('a small federal total has no such warning', () => {
+    expect(warned(estimate(gave('10.00', '0.00')))).toEqual([]);
+  });
+});
+
 describe('the effect on the return', () => {
   const at = (result: Result, form: FormId, line: string): number => moneyAt(result, { form, line } as LineRef);
 
