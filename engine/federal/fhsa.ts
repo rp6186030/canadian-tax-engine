@@ -14,14 +14,15 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
   const rates = federalRates(rateFiles.federal, draft.taxYear);
   const annual = rates.amount('fhsaAnnualAmount');
   const lifetime = rates.amount('fhsaLifetimeLimit');
-  const s = worksheet(draft.taxYear, 'S15', undefined, draft.lines);
+  let s = worksheet(draft.taxYear, 'Schedule 15', 'Step 2', draft.lines);
   const noActivity = { input: 'questions.fhsaActivity' };
   const entered = (line: string, label: string, key: keyof NonNullable<typeof claim.statement>) =>
     s.money(line, label, claim.statement?.[key] ?? ZERO,
       claim.statement === null ? 'First FHSA opened in 2025, so no prior-year amount' : 'From your 2025 FHSA participation room statement',
       [{ input: claim.statement === null ? 'fhsa.openedFirstIn2025' : `fhsa.statement.${key}` }]);
   const zero = (line: string, label: string, working: string) => s.money(line, label, ZERO, working, [noActivity]);
-  const copy = (line: string, label: string, from: LineAmount) => s.money(line, label, from.amount, `Line ${from.ref.line}`, [from]);
+  const printedRow: Readonly<Record<string, string>> = { 68935: '1', 68940: '2', 68945: '6', 68950: '18', 68955: '21' };
+  const copy = (line: string, label: string, from: LineAmount) => s.money(line, label, from.amount, `${from.ref.part}, line ${printedRow[from.ref.line] ?? from.ref.line}${printedRow[from.ref.line] === undefined ? '' : ` (${from.ref.line})`}`, [from]);
   const sum = (line: string, label: string, a: LineAmount, b: LineAmount) =>
     s.money(line, label, add(a.amount, b.amount), `${show(a.amount)} plus ${show(b.amount)}`, [a, b]);
   const minus = (line: string, label: string, a: LineAmount, b: LineAmount, floor = false) =>
@@ -30,14 +31,14 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
   const lesser = (line: string, label: string, a: LineAmount, b: LineAmount) =>
     s.money(line, label, minCents(a.amount, b.amount), `Lesser of ${show(a.amount)} and ${show(b.amount)}`, [a, b]);
 
-  // Numbered rows identify the printed calculation; code 68935 identifies the same row 1.
+  // Use each printed five-digit code; other lines keep their printed row number.
   const l1 = s.money('68935', 'Total contributions made to your FHSAs in 2025 (box 18 of your 2025 T4FHSA slips)',
     claim.contributions2025, 'Total of your 2025 T4FHSA box 18 contributions', [{ input: 'fhsa.contributions2025' }]);
-  const l2 = zero('2', 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal', 'No qualifying withdrawal in any year');
+  const l2 = zero('68940', 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal', 'No qualifying withdrawal in any year');
   const l3 = minus('3', 'Line 1 minus line 2', l1, l2);
   const l4 = entered('4', 'Variable "B" amount of your annual FHSA limit for 2024 (from your 2025 FHSA participation room statement)', 'variableB2024');
   const l5 = sum('5', 'Line 3 plus line 4', l3, l4);
-  const l6 = zero('6', 'Total designated withdrawals from your FHSAs in 2025 (box 38 of your 2025 T4FHSA slips)', 'No designated withdrawal in any year');
+  const l6 = zero('68945', 'Total designated withdrawals from your FHSAs in 2025 (box 38 of your 2025 T4FHSA slips)', 'No designated withdrawal in any year');
   // Rows 7 and 8 are equal without any qualifying withdrawal. Their individual amounts
   // are not in the entry, so do not invent them; only their known difference is written.
   const l9 = zero('9', 'Line 7 minus line 8', 'No qualifying withdrawal in any year, so all 2024 contributions were before a first qualifying withdrawal and lines 7 and 8 are equal');
@@ -49,10 +50,10 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
   const l15 = entered('15', 'Your FHSA carryforward for 2025 (from your 2025 FHSA participation room statement)', 'carryforward2025');
   const l16 = sum('16', 'Line 14 plus line 15', l14, l15);
   const l17 = zero('17', 'Total transfers from your RRSPs to your FHSAs in 2024 and prior years (from your 2025 FHSA participation room statement)', 'No RRSP-to-FHSA transfer in any year');
-  const l18 = zero('18', 'Total transfers from your RRSPs to your FHSAs in 2025 (boxes 32 and 34 of your 2025 T4FHSA slips)', 'No RRSP-to-FHSA transfer in any year');
+  const l18 = zero('68950', 'Total transfers from your RRSPs to your FHSAs in 2025 (boxes 32 and 34 of your 2025 T4FHSA slips)', 'No RRSP-to-FHSA transfer in any year');
   const l19 = sum('19', 'Line 17 plus line 18', l17, l18);
   const l20 = zero('20', 'Total designated transfers from your FHSAs to your RRSPs or RRIFs in 2024 and prior years (from your 2025 FHSA participation room statement)', 'No designated transfer in any year');
-  const l21 = zero('21', 'Total designated transfers from your FHSAs to your RRSPs or RRIFs in 2025 (box 36 of your 2025 T4FHSA slips)', 'No designated transfer in any year');
+  const l21 = zero('68955', 'Total designated transfers from your FHSAs to your RRSPs or RRIFs in 2025 (box 36 of your 2025 T4FHSA slips)', 'No designated transfer in any year');
   const l22 = sum('22', 'Line 20 plus line 21', l20, l21);
   const l23 = minus('23', 'Net RRSP-to-FHSA transfer amount', l19, l22);
   const l24 = copy('24', 'Amount from line 23 of the previous page', l23);
@@ -71,6 +72,7 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
   const l38 = copy('38', 'Amount from line 36', l36);
   const l39 = minus('39', 'Line 37 minus line 38 (if negative, enter "0")', l37, l38, true);
   const l40 = lesser('40', 'Annual FHSA limit for 2025', l13, l39);
+  s = worksheet(draft.taxYear, 'Schedule 15', 'Step 3', draft.lines);
   const l41 = copy('41', 'Annual FHSA limit from line 40', l40);
   const l42 = entered('42', 'Your total annual FHSA limits for 2024 and prior years (from your 2025 FHSA participation room statement)', 'annualLimitsPriorYears');
   const l43 = sum('43', 'Line 41 plus line 42', l41, l42);
@@ -95,5 +97,5 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
     claim.amountToDeduct === null ? 'The lesser of lines 51 and 56' : 'Your chosen deduction, no more than either line 51 or line 56', basis);
   minus('58', 'Your unused FHSA contributions available to deduct in future years', l56, l57);
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('20805',
-    'FHSA deduction (complete Schedule 15 and attach receipts)', l57.amount, 'Schedule 15 line 57', [l57]);
+    'FHSA deduction (complete Schedule 15 and attach receipts)', l57.amount, 'Schedule 15 Step 3 line 57', [l57]);
 };

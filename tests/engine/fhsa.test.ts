@@ -28,7 +28,8 @@ function estimate(fhsa: unknown, changes: Loose = {}) {
   if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
   return answer;
 }
-const at = (result: Result, line: string) => moneyAt(result, { form: 'S15', line });
+const ref = (line: string) => ({ form: 'Schedule 15' as const, part: Number(line) >= 41 && Number(line) <= 58 ? 'Step 3' : 'Step 2', line });
+const at = (result: Result, line: string) => moneyAt(result, ref(line));
 const t1 = (result: Result, line: string) => moneyAt(result, { form: 'T1', line });
 const zeroClaim = claim({ openedFirstIn2025: false, contributions2025: '0.00', statement: statement(), amountToDeduct: '0.00' });
 
@@ -88,7 +89,7 @@ describe('Schedule 15 boundaries', () => {
 describe('blank, zero and refused entries', () => {
   test.each([null, zeroClaim, claim({ contributions2025: '0.00' })])('no amount rows for no contributions or unused contributions', value => {
     const answer = estimate(value);
-    expect(answer.result.lines.filter(line => line.ref.form === 'S15' || line.ref.line === '20805')).toEqual([]);
+    expect(answer.result.lines.filter(line => line.ref.form === 'Schedule 15' || line.ref.line === '20805')).toEqual([]);
     expect(answer.outcome).toEqual(estimate(null).outcome);
   });
   test('the first-opening tick survives input checking without an invented amount line', () => {
@@ -181,69 +182,70 @@ test('entry questions name the form rows and the safe answer when uncertain', ()
 // row 45 = 8,000, row 50 = 40,000, row 51 = 8,000, row 56 = 8,000, row 58 = 0.
 const FORM_ROWS = [
   ['68935', 800000, 'Total contributions made to your FHSAs in 2025 (box 18 of your 2025 T4FHSA slips)', 'Total of your 2025 T4FHSA box 18 contributions', 'input:fhsa.contributions2025'],
-  ['2', 0, 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal', 'No qualifying withdrawal in any year', 'input:questions.fhsaActivity'],
-  ['3', 800000, 'Line 1 minus line 2', '$8,000.00 minus $0.00', 'S15:68935,S15:2'],
+  ['68940', 0, 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal', 'No qualifying withdrawal in any year', 'input:questions.fhsaActivity'],
+  ['3', 800000, 'Line 1 minus line 2', '$8,000.00 minus $0.00', 'Schedule 15:Step 2:68935,Schedule 15:Step 2:68940'],
   ['4', 0, 'Variable "B" amount of your annual FHSA limit for 2024 (from your 2025 FHSA participation room statement)', 'First FHSA opened in 2025, so no prior-year amount', 'input:fhsa.openedFirstIn2025'],
-  ['5', 800000, 'Line 3 plus line 4', '$8,000.00 plus $0.00', 'S15:3,S15:4'],
-  ['6', 0, 'Total designated withdrawals from your FHSAs in 2025 (box 38 of your 2025 T4FHSA slips)', 'No designated withdrawal in any year', 'input:questions.fhsaActivity'],
+  ['5', 800000, 'Line 3 plus line 4', '$8,000.00 plus $0.00', 'Schedule 15:Step 2:3,Schedule 15:Step 2:4'],
+  ['68945', 0, 'Total designated withdrawals from your FHSAs in 2025 (box 38 of your 2025 T4FHSA slips)', 'No designated withdrawal in any year', 'input:questions.fhsaActivity'],
   ['9', 0, 'Line 7 minus line 8', 'No qualifying withdrawal in any year, so all 2024 contributions were before a first qualifying withdrawal and lines 7 and 8 are equal', 'input:questions.fhsaActivity'],
-  ['10', 0, 'Amount from line 2', 'Line 2', 'S15:2'],
-  ['11', 0, 'Line 9 plus line 10', '$0.00 plus $0.00', 'S15:9,S15:10'],
-  ['12', 0, 'Line 6 minus line 11 (if negative, enter "0")', '$0.00 minus $0.00, not below zero', 'S15:6,S15:11'],
-  ['13', 800000, 'Line 5 minus line 12 (if negative, enter "0")', '$8,000.00 minus $0.00, not below zero', 'S15:5,S15:12'],
+  ['10', 0, 'Amount from line 2', 'Step 2, line 2 (68940)', 'Schedule 15:Step 2:68940'],
+  ['11', 0, 'Line 9 plus line 10', '$0.00 plus $0.00', 'Schedule 15:Step 2:9,Schedule 15:Step 2:10'],
+  ['12', 0, 'Line 6 minus line 11 (if negative, enter "0")', '$0.00 minus $0.00, not below zero', 'Schedule 15:Step 2:68945,Schedule 15:Step 2:11'],
+  ['13', 800000, 'Line 5 minus line 12 (if negative, enter "0")', '$8,000.00 minus $0.00, not below zero', 'Schedule 15:Step 2:5,Schedule 15:Step 2:12'],
   ['14', 800000, 'Line 14', 'Annual amount printed on Schedule 15', 'rate:2025:federal:fhsaAnnualAmount'],
   ['15', 0, 'Your FHSA carryforward for 2025 (from your 2025 FHSA participation room statement)', 'First FHSA opened in 2025, so no prior-year amount', 'input:fhsa.openedFirstIn2025'],
-  ['16', 800000, 'Line 14 plus line 15', '$8,000.00 plus $0.00', 'S15:14,S15:15'],
+  ['16', 800000, 'Line 14 plus line 15', '$8,000.00 plus $0.00', 'Schedule 15:Step 2:14,Schedule 15:Step 2:15'],
   ['17', 0, 'Total transfers from your RRSPs to your FHSAs in 2024 and prior years (from your 2025 FHSA participation room statement)', 'No RRSP-to-FHSA transfer in any year', 'input:questions.fhsaActivity'],
-  ['18', 0, 'Total transfers from your RRSPs to your FHSAs in 2025 (boxes 32 and 34 of your 2025 T4FHSA slips)', 'No RRSP-to-FHSA transfer in any year', 'input:questions.fhsaActivity'],
-  ['19', 0, 'Line 17 plus line 18', '$0.00 plus $0.00', 'S15:17,S15:18'],
+  ['68950', 0, 'Total transfers from your RRSPs to your FHSAs in 2025 (boxes 32 and 34 of your 2025 T4FHSA slips)', 'No RRSP-to-FHSA transfer in any year', 'input:questions.fhsaActivity'],
+  ['19', 0, 'Line 17 plus line 18', '$0.00 plus $0.00', 'Schedule 15:Step 2:17,Schedule 15:Step 2:68950'],
   ['20', 0, 'Total designated transfers from your FHSAs to your RRSPs or RRIFs in 2024 and prior years (from your 2025 FHSA participation room statement)', 'No designated transfer in any year', 'input:questions.fhsaActivity'],
-  ['21', 0, 'Total designated transfers from your FHSAs to your RRSPs or RRIFs in 2025 (box 36 of your 2025 T4FHSA slips)', 'No designated transfer in any year', 'input:questions.fhsaActivity'],
-  ['22', 0, 'Line 20 plus line 21', '$0.00 plus $0.00', 'S15:20,S15:21'],
-  ['23', 0, 'Net RRSP-to-FHSA transfer amount', '$0.00 minus $0.00', 'S15:19,S15:22'],
-  ['24', 0, 'Amount from line 23 of the previous page', 'Line 23', 'S15:23'],
-  ['25', 0, 'Amount from line 17 of the previous page', 'Line 17', 'S15:17'],
-  ['26', 0, 'Amount from line 20 of the previous page', 'Line 20', 'S15:20'],
-  ['27', 0, 'Net RRSP-to-FHSA transfer amount for 2024 and prior years: Line 25 minus line 26', '$0.00 minus $0.00', 'S15:25,S15:26'],
+  ['68955', 0, 'Total designated transfers from your FHSAs to your RRSPs or RRIFs in 2025 (box 36 of your 2025 T4FHSA slips)', 'No designated transfer in any year', 'input:questions.fhsaActivity'],
+  ['22', 0, 'Line 20 plus line 21', '$0.00 plus $0.00', 'Schedule 15:Step 2:20,Schedule 15:Step 2:68955'],
+  ['23', 0, 'Net RRSP-to-FHSA transfer amount', '$0.00 minus $0.00', 'Schedule 15:Step 2:19,Schedule 15:Step 2:22'],
+  ['24', 0, 'Amount from line 23 of the previous page', 'Step 2, line 23', 'Schedule 15:Step 2:23'],
+  ['25', 0, 'Amount from line 17 of the previous page', 'Step 2, line 17', 'Schedule 15:Step 2:17'],
+  ['26', 0, 'Amount from line 20 of the previous page', 'Step 2, line 20', 'Schedule 15:Step 2:20'],
+  ['27', 0, 'Net RRSP-to-FHSA transfer amount for 2024 and prior years: Line 25 minus line 26', '$0.00 minus $0.00', 'Schedule 15:Step 2:25,Schedule 15:Step 2:26'],
   ['28', 0, 'Variable "H" amount of your annual FHSA limit for 2024 (from your 2025 FHSA participation room statement)', 'No transfers in any year, so the prior-year transfer adjustment is zero', 'input:questions.fhsaActivity'],
-  ['29', 0, 'Line 27 minus line 28 (if negative, enter "0")', '$0.00 minus $0.00, not below zero', 'S15:27,S15:28'],
-  ['33', 0, 'Enter whichever is less: amount from line 29 or line 32.', 'Line 29 is zero and line 32 is non-negative, so the lesser is zero', 'S15:29,input:questions.fhsaActivity'],
+  ['29', 0, 'Line 27 minus line 28 (if negative, enter "0")', '$0.00 minus $0.00, not below zero', 'Schedule 15:Step 2:27,Schedule 15:Step 2:28'],
+  ['33', 0, 'Enter whichever is less: amount from line 29 or line 32.', 'Line 29 is zero and line 32 is non-negative, so the lesser is zero', 'Schedule 15:Step 2:29,input:questions.fhsaActivity'],
   ['34', 0, 'Variable "F" amount of your annual FHSA limit for 2024 (from your 2025 FHSA participation room statement)', 'No transfers in any year, so the cumulative prior-year transfer adjustment is zero', 'input:questions.fhsaActivity'],
-  ['35', 0, 'Line 33 plus line 34', '$0.00 plus $0.00', 'S15:33,S15:34'],
-  ['36', 0, 'Line 24 minus line 35', '$0.00 minus $0.00', 'S15:24,S15:35'],
-  ['37', 800000, 'Amount from line 16 of the previous page', 'Line 16', 'S15:16'],
-  ['38', 0, 'Amount from line 36', 'Line 36', 'S15:36'],
-  ['39', 800000, 'Line 37 minus line 38 (if negative, enter "0")', '$8,000.00 minus $0.00, not below zero', 'S15:37,S15:38'],
-  ['40', 800000, 'Annual FHSA limit for 2025', 'Lesser of $8,000.00 and $8,000.00', 'S15:13,S15:39'],
-  ['41', 800000, 'Annual FHSA limit from line 40', 'Line 40', 'S15:40'],
+  ['35', 0, 'Line 33 plus line 34', '$0.00 plus $0.00', 'Schedule 15:Step 2:33,Schedule 15:Step 2:34'],
+  ['36', 0, 'Line 24 minus line 35', '$0.00 minus $0.00', 'Schedule 15:Step 2:24,Schedule 15:Step 2:35'],
+  ['37', 800000, 'Amount from line 16 of the previous page', 'Step 2, line 16', 'Schedule 15:Step 2:16'],
+  ['38', 0, 'Amount from line 36', 'Step 2, line 36', 'Schedule 15:Step 2:36'],
+  ['39', 800000, 'Line 37 minus line 38 (if negative, enter "0")', '$8,000.00 minus $0.00, not below zero', 'Schedule 15:Step 2:37,Schedule 15:Step 2:38'],
+  ['40', 800000, 'Annual FHSA limit for 2025', 'Lesser of $8,000.00 and $8,000.00', 'Schedule 15:Step 2:13,Schedule 15:Step 2:39'],
+  ['41', 800000, 'Annual FHSA limit from line 40', 'Step 2, line 40', 'Schedule 15:Step 2:40'],
   ['42', 0, 'Your total annual FHSA limits for 2024 and prior years (from your 2025 FHSA participation room statement)', 'First FHSA opened in 2025, so no prior-year amount', 'input:fhsa.openedFirstIn2025'],
-  ['43', 800000, 'Line 41 plus line 42', '$8,000.00 plus $0.00', 'S15:41,S15:42'],
+  ['43', 800000, 'Line 41 plus line 42', '$8,000.00 plus $0.00', 'Schedule 15:Step 3:41,Schedule 15:Step 3:42'],
   ['44', 0, 'Your total FHSA deductions for 2024 and prior years (from your 2025 FHSA participation room statement)', 'First FHSA opened in 2025, so no prior-year amount', 'input:fhsa.openedFirstIn2025'],
-  ['45', 800000, 'Line 43 minus line 44', '$8,000.00 minus $0.00', 'S15:43,S15:44'],
+  ['45', 800000, 'Line 43 minus line 44', '$8,000.00 minus $0.00', 'Schedule 15:Step 3:43,Schedule 15:Step 3:44'],
   ['46', 4000000, 'Lifetime FHSA limit', 'Lifetime limit printed on Schedule 15', 'rate:2025:federal:fhsaLifetimeLimit'],
-  ['47', 0, 'Your FHSA deduction from line 44', 'Line 44', 'S15:44'],
-  ['48', 4000000, 'Line 46 minus line 47', '$40,000.00 minus $0.00', 'S15:46,S15:47'],
-  ['49', 0, 'Net RRSP-to-FHSA transfer amount from line 24', 'Line 24', 'S15:24'],
-  ['50', 4000000, 'Line 48 minus line 49 (if negative, enter "0")', '$40,000.00 minus $0.00, not below zero', 'S15:48,S15:49'],
-  ['51', 800000, 'Maximum FHSA deduction available for 2025', 'Lesser of $8,000.00 and $40,000.00', 'S15:45,S15:50'],
+  ['47', 0, 'Your FHSA deduction from line 44', 'Step 3, line 44', 'Schedule 15:Step 3:44'],
+  ['48', 4000000, 'Line 46 minus line 47', '$40,000.00 minus $0.00', 'Schedule 15:Step 3:46,Schedule 15:Step 3:47'],
+  ['49', 0, 'Net RRSP-to-FHSA transfer amount from line 24', 'Step 2, line 24', 'Schedule 15:Step 2:24'],
+  ['50', 4000000, 'Line 48 minus line 49 (if negative, enter "0")', '$40,000.00 minus $0.00, not below zero', 'Schedule 15:Step 3:48,Schedule 15:Step 3:49'],
+  ['51', 800000, 'Maximum FHSA deduction available for 2025', 'Lesser of $8,000.00 and $40,000.00', 'Schedule 15:Step 3:45,Schedule 15:Step 3:50'],
   ['52', 0, 'Your unused FHSA contributions available to deduct in future years (from your 2025 FHSA participation room statement)', 'First FHSA opened in 2025, so no prior-year amount', 'input:fhsa.openedFirstIn2025'],
-  ['53', 800000, 'Amount from line 3 of page 2', 'Line 3', 'S15:3'],
-  ['54', 800000, 'Line 52 plus line 53', '$0.00 plus $8,000.00', 'S15:52,S15:53'],
-  ['55', 0, 'Amount from line 12 of page 2', 'Line 12', 'S15:12'],
-  ['56', 800000, 'Line 54 minus line 55', '$8,000.00 minus $0.00', 'S15:54,S15:55'],
-  ['57', 800000, 'FHSA deduction for 2025', 'The lesser of lines 51 and 56', 'S15:51,S15:56'],
-  ['58', 0, 'Your unused FHSA contributions available to deduct in future years', '$8,000.00 minus $8,000.00', 'S15:56,S15:57'],
+  ['53', 800000, 'Amount from line 3 of page 2', 'Step 2, line 3', 'Schedule 15:Step 2:3'],
+  ['54', 800000, 'Line 52 plus line 53', '$0.00 plus $8,000.00', 'Schedule 15:Step 3:52,Schedule 15:Step 3:53'],
+  ['55', 0, 'Amount from line 12 of page 2', 'Step 2, line 12', 'Schedule 15:Step 2:12'],
+  ['56', 800000, 'Line 54 minus line 55', '$8,000.00 minus $0.00', 'Schedule 15:Step 3:54,Schedule 15:Step 3:55'],
+  ['57', 800000, 'FHSA deduction for 2025', 'The lesser of lines 51 and 56', 'Schedule 15:Step 3:51,Schedule 15:Step 3:56'],
+  ['58', 0, 'Your unused FHSA contributions available to deduct in future years', '$8,000.00 minus $8,000.00', 'Schedule 15:Step 3:56,Schedule 15:Step 3:57'],
 ] as const;
 
 test('every new line has its complete printed label, amount, working and sources', () => {
   const { result } = estimate(claim());
-  const found = result.lines.filter(line => line.ref.form === 'S15');
+  const found = result.lines.filter(line => line.ref.form === 'Schedule 15');
+  expect(found.map(line => line.ref)).toEqual(FORM_ROWS.map(([line]) => ref(line)));
   expect(found.map(line => [line.ref.line, line.value.kind === 'money' ? line.value.amount : null, line.label, line.working,
     line.basis.map(source => source.kind === 'input' ? `input:${source.name}`
-      : source.kind === 'rate' ? `rate:${source.year}:${source.jurisdiction}:${source.id}` : `${source.ref.form}:${source.ref.line}`).join(',')])).toEqual(FORM_ROWS);
+      : source.kind === 'rate' ? `rate:${source.year}:${source.jurisdiction}:${source.id}` : `${source.ref.form}:${source.ref.part}:${source.ref.line}`).join(',')])).toEqual(FORM_ROWS);
   expect(getLine(result, { form: 'T1', line: '20805' })).toEqual({
     ref: { form: 'T1', line: '20805' }, label: 'FHSA deduction (complete Schedule 15 and attach receipts)',
-    value: { kind: 'money', amount: 800000 }, working: 'Schedule 15 line 57', basis: [{ kind: 'line', ref: { form: 'S15', line: '57' } }],
+    value: { kind: 'money', amount: 800000 }, working: 'Schedule 15 Step 3 line 57', basis: [{ kind: 'line', ref: { form: 'Schedule 15', part: 'Step 3', line: '57' } }],
   });
 });
 
@@ -253,12 +255,12 @@ test('every alternative wording and source: a statement and an explicit deductio
   const { result } = estimate(claim({ openedFirstIn2025: false, contributions2025: '12000.00', amountToDeduct: '2000.00',
     statement: statement({ carryforward2025: '4000.00', annualLimitsPriorYears: '4000.00', deductionsPriorYears: '1000.00', unusedContributions: '3000.00' }) }));
   for (const [row, name, amount] of [['4', 'variableB2024', 0], ['15', 'carryforward2025', 400000], ['42', 'annualLimitsPriorYears', 400000], ['44', 'deductionsPriorYears', 100000], ['52', 'unusedContributions', 300000]] as const) {
-    expect(getLine(result, { form: 'S15', line: row })).toMatchObject({ value: { kind: 'money', amount },
+    expect(getLine(result, ref(row))).toMatchObject({ value: { kind: 'money', amount },
       working: 'From your 2025 FHSA participation room statement', basis: [{ kind: 'input', name: `fhsa.statement.${name}` }] });
   }
-  expect(getLine(result, { form: 'S15', line: '57' })).toMatchObject({ value: { kind: 'money', amount: 200000 },
+  expect(getLine(result, { form: 'Schedule 15', part: 'Step 3', line: '57' })).toMatchObject({ value: { kind: 'money', amount: 200000 },
     working: 'Your chosen deduction, no more than either line 51 or line 56', basis: [
-      { kind: 'line', ref: { form: 'S15', line: '51' } }, { kind: 'line', ref: { form: 'S15', line: '56' } }, { kind: 'input', name: 'fhsa.amountToDeduct' },
+      { kind: 'line', ref: { form: 'Schedule 15', part: 'Step 3', line: '51' } }, { kind: 'line', ref: { form: 'Schedule 15', part: 'Step 3', line: '56' } }, { kind: 'input', name: 'fhsa.amountToDeduct' },
     ] });
   expect(at(result, '58')).toBe(1300000);
 });
