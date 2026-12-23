@@ -190,6 +190,10 @@ describe('what the questions ask', () => {
     expect(QUESTIONS.otherInvestmentIncome.ask.startsWith('Did you have any interest from outside Canada?')).toBe(true);
   });
 
+  test('the interest being entered does not count as other investment income', () => {
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('any investment income other than the interest you enter here?');
+  });
+
   test('amounts already reported in an earlier year are asked about', () => {
     expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Is any amount you are entering already reported on an earlier year\'s return?');
     expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Answer yes if any of these apply.');

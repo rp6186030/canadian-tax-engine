@@ -60,7 +60,7 @@ export const INCOME_QUESTIONS = {
   otherInvestmentIncome: {
     code: 'OTHER_INVESTMENT_INCOME', cra: '5000-D1 Line 12100 worksheet, rows 1, 3, 6, 8 and 10',
     lines: [],
-    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties or any other investment income? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
+    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
     message: 'That investment income is not covered yet.',
   },
   // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
