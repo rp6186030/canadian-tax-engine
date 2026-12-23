@@ -12,8 +12,8 @@ worksheet pages were also visually inspected. Sources:
 - [CRA T4E box descriptions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4e-statement-employment-insurance-other-benefits.html).
 - [CRA T5007 box descriptions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/statement-benefits-t5007.html).
 
-Ten web lookups were used (two searches, five form/description/sample-page
-opens, and three additional PDF opens; four PDF opens in total failed). The
+Ten web lookups were used (two searches, four form/description/sample-page
+opens, and four PDF opens; all four PDF opens failed). The
 saved form directory does not contain T4E or T5007. Current CRA form landing
 pages link 2026. Attempts at the year-specific `t4e-25e.pdf`, `t4e-25b.pdf`,
 `t5007-25e.pdf` and `t5007-25b.pdf` URLs did not return accessible PDFs. A link to
