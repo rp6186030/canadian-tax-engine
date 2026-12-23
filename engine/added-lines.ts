@@ -5,12 +5,12 @@ import { interestLine } from './federal/interest';
 import type { SupportedTaxInput } from './input/types';
 import type { RateFiles } from './rate-file';
 
-type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
+export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
-const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 12100': interestLine,
 };
 
-export function addedLinesFor(input: SupportedTaxInput, rateFiles: RateFiles): AddedLines {
-  return Object.fromEntries(Object.entries(ADDED_LINES).map(([name, line]) => [name, line(input, rateFiles)]));
+export function addedLinesFor(input: SupportedTaxInput, rateFiles: RateFiles, registered = ADDED_LINES): AddedLines {
+  return Object.fromEntries(Object.entries(registered).map(([name, line]) => [name, line(input, rateFiles)]));
 }

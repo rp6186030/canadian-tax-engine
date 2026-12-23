@@ -13,6 +13,7 @@ import { addLines, federalRates, show, worksheet, type LineAmount, type Workshee
 export type IncomeResult = {
   readonly lines: readonly ResultLine[];
   readonly employmentIncome: LineAmount; // line 10100
+  readonly otherEmploymentIncome: LineAmount | null; // line 10400
   readonly totalIncome: LineAmount; // line 15000
   readonly socialBenefitsRepayment: LineAmount; // line 23500
   readonly netIncomeBeforeAdjustments: LineAmount; // line 23400, may be negative
@@ -53,7 +54,9 @@ export function calculateIncome(
 
   // --- Step 3: net income ---
   const row34 = t1.money('34', 'Enter the amount from line 33 of the previous page.', l15000.amount, 'Line 15000', [l15000]);
-  draft.askEach('T1', ['20600', '20810']); // for information: never deducted here
+  draft.ask('T1', '20600'); // for information: not deducted
+  // Line 20810 is not asked for: Schedule 7 line 12 takes it off the RRSP limit, so it must be
+  // added to Schedule 7 and here together.
   const l20700 = given('20700');
   const l20800 = t1.money('20800', 'RRSP deduction (complete Schedule 7 and attach receipts)', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
   const before22215 = draft.askEach('T1', [
@@ -91,6 +94,7 @@ export function calculateIncome(
   return {
     lines,
     employmentIncome: l10100,
+    otherEmploymentIncome: draft.find('T1', '10400'),
     totalIncome: l15000,
     netIncomeBeforeAdjustments: l23400,
     socialBenefitsRepayment: l23500,

@@ -164,9 +164,35 @@ describe('what gets no number', () => {
       if (answer.status !== 'supported') throw new Error(answer.status);
       return answer.warnings.map(warning => `${warning.code} ${warning.field}`);
     };
-    expect(notes({ box21: 'O', box23: '1' })).toEqual(['T5_INFORMATION_ONLY t5Slips[0].box21', 'T5_INFORMATION_ONLY t5Slips[0].box23']);
+    expect(notes({ box21: 'O', box23: '1' })).toEqual([]);
     expect(notes({ box21: 'A' })).toEqual(['T5_AMENDED t5Slips[0].box21']);
-    expect(estimate({ otherInterest: other({ noSlip: '1.00' }) }).checklist.map(item => item.code)).toContain('JOINT_INTEREST_SHARE');
+  });
+
+  test.each<[string, string[]]>([
+    ['creditedNotReceived', ['otherInterest.creditedNotReceived']],
+    ['noSlip', ['otherInterest.noSlip']],
+    ['onTaxRefund', []],
+  ])('asks for only your share of a joint account: %s', (row, fields) => {
+    const shares = estimate({ otherInterest: other({ [row]: '1.00' }) }).checklist.filter(item => item.code === 'JOINT_INTEREST_SHARE');
+    expect(shares.map(item => item.field)).toEqual(fields);
+  });
+});
+
+// Answering yes only protects someone if the question asks the right thing.
+describe('what the questions ask', () => {
+  test('at 18 or older, a private business counts when a relative is in it or owns part of it', () => {
+    const { ask } = QUESTIONS.interestFromPrivateDebtor;
+    expect(ask).toContain('paid by a private company, a partnership or a trust');
+    expect(ask).toContain('If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.');
+  });
+
+  test('foreign interest is asked about first', () => {
+    expect(QUESTIONS.otherInvestmentIncome.ask.startsWith('Did you have any interest from outside Canada?')).toBe(true);
+  });
+
+  test('amounts already reported in an earlier year are asked about', () => {
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Is any amount you are entering already reported on an earlier year\'s return?');
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Answer yes if any of these apply.');
   });
 });
 
@@ -186,8 +212,6 @@ describe('mistakes in the entries', () => {
     ['a negative amount', entries({ t5Slips: [t5({ box13: '-1.00' })] }), 't5Slips[0].box13'],
     ['an amount as a number', entries({ t5Slips: [t5({ box14: 5 })] }), 't5Slips[0].box14'],
     ['an unknown box', entries({ t5Slips: [t5({ box20: '1.00' })] }), 't5Slips[0].box20'],
-    ['a SIN box', entries({ t5Slips: [t5({ box22: 'x' })] }), 't5Slips[0].box22'],
-    ['an account box', entries({ t5Slips: [t5({ box29: 'x' })] }), 't5Slips[0].box29'],
     ['a report code not on the slip', entries({ t5Slips: [t5({ box21: 'Z' })] }), 't5Slips[0].box21'],
     ['a recipient type not on the slip', entries({ t5Slips: [t5({ box23: '9' })] }), 't5Slips[0].box23'],
     ['an empty currency', entries({ t5Slips: [t5({ box27: '' })] }), 't5Slips[0].box27'],
@@ -196,5 +220,15 @@ describe('mistakes in the entries', () => {
     ['a negative row', entries({ otherInterest: other({ onTaxRefund: '-1.00' }) }), 'otherInterest.onTaxRefund'],
   ])('%s', (_name, raw, field) => {
     expect(fields(raw)).toContain(field);
+  });
+
+  // Box 22 is a SIN, box 28 a transit number and box 29 an account number.
+  test.each(['box22', 'box28', 'box29'])('refuses %s and never repeats what was typed', box => {
+    for (const value of ['987654321', 987654321]) {
+      const answer = calculateReturn(entries({ t5Slips: [t5({ [box]: value })] }), { federal, saskatchewan });
+      expect(answer.status).toBe('invalid');
+      expect(fields(entries({ t5Slips: [t5({ [box]: value })] }))).toEqual([`t5Slips[0].${box}`]);
+      expect(JSON.stringify(answer)).not.toContain('987654321');
+    }
   });
 });

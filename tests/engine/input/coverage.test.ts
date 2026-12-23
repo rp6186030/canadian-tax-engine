@@ -1,11 +1,12 @@
 // Every line printed on the 2025 return must be worked out or kept blocked by a named reason, so
 // that building one item can never quietly open another. The codes were copied from the printed
 // forms, not from the engine: 5000-R E (25) pages 3 to 8, 5008-C E (25) and 5008-TC E (25).
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
+import { ADDED_LINES } from '../../../engine/added-lines';
 import type { Reason } from '../../../engine/input/reason';
 import * as scope from '../../../engine/input/scope';
-import * as t4 from '../../../engine/input/sections/t4';
-import * as t5 from '../../../engine/input/sections/t5';
 
 const words = (text: string): string[] => text.trim().split(/\s+/);
 
@@ -17,8 +18,9 @@ const T1_PRINTED = words(`
   25700 26000 30000 30100 30300 30400 30425 30450 30499 30500 30800 31000 31200 31217 31220 31240 31260 31270 31285 31300
   31400 31600 31800 31900 32300 32400 32600 33099 33199 33200 33500 33800 34900 34990 35000 40400 40424 40425 40427 40500
   40600 40900 41000 41200 41300 41400 41500 41600 41700 41800 42000 42100 42120 42200 42800 42900 43500 43700 44000 44800
-  45000 45200 45300 45350 45355 45400 45600 45700 46800 46900 47555 47556 47600 47900 48200 48400 48500`);
-// 48600 to 49000 are for the CRA or a tax professional.
+  45000 45200 45300 45350 45355 45400 45600 45700 46800 46900 47555 47556 47600 47900 48200 48400 48500
+  127 131 133`);
+// The last three are tax and claim rows with no code. 48600 to 49000 are for the CRA or a tax professional.
 
 // Rows with no code are listed by row number.
 const SK428_PRINTED = words(`
@@ -27,25 +29,34 @@ const SK428_PRINTED = words(`
   79 63640 82`);
 const SK479_PRINTED = words('59800 61268');
 
+// Sums that stay blank until one of their lines is built.
+const BLANK_SO_FAR = ['T1 14700', 'T1 25700', 'T1 41600'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
   ...words(`10100 12100 15000 20600 20700 20800 21200 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
-  ...words('14700 25700 41600').map(line => `T1 ${line}`), // sums that stay blank until one of their lines is built
+  ...BLANK_SO_FAR,
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
 ];
 
-const reasons: Reason[] = [
-  ...Object.values(scope.QUESTIONS), ...Object.values(t4.OUT_OF_SCOPE_BOXES), ...Object.values(t5.OUT_OF_SCOPE_T5_BOXES),
-  ...[...Object.values(scope), ...Object.values(t4), ...Object.values(t5)].filter((item): item is Reason =>
-    typeof item === 'object' && 'code' in item && 'message' in item),
-];
+// Every reason exported by a file in sections/, alone or in a table, so a new file is never missed.
+const SECTIONS_FOLDER = new URL('../../../engine/input/sections/', import.meta.url);
+const sectionFiles = readdirSync(fileURLToPath(SECTIONS_FOLDER)).filter(name => name.endsWith('.ts') && name !== 'index.ts');
+const modules: object[] = [scope, ...await Promise.all(sectionFiles.map(name => import(new URL(name, SECTIONS_FOLDER).href)))];
+const isReason = (item: unknown): item is Reason => typeof item === 'object' && item !== null && 'code' in item && 'message' in item;
+const reasons = modules.flatMap(module => Object.values(module) as unknown[])
+  .flatMap(item => (isReason(item) || typeof item !== 'object' || item === null ? [item] : Object.values(item) as unknown[]))
+  .filter(isReason);
 const blocked = new Set(reasons.flatMap(reason => reason.lines ?? []));
 const printed = [
   ...T1_PRINTED.map(line => `T1 ${line}`), ...SK428_PRINTED.map(line => `SK428 ${line}`), ...SK479_PRINTED.map(line => `SK479 ${line}`),
 ];
 
 describe('every printed line has an owner', () => {
+  test('reasons are read from every section file', () => {
+    expect(sectionFiles).toContain('t4.ts');
+    expect(reasons.map(reason => reason.code)).toEqual(expect.arrayContaining(['DONATIONS', 'NEGATIVE_RRSP_LIMIT']));
+  });
   test('no line is forgotten', () => {
     expect(printed.filter(line => !blocked.has(line) && !WORKED_OUT.includes(line))).toEqual([]);
   });
@@ -55,6 +66,20 @@ describe('every printed line has an owner', () => {
   test('reasons and this test name only printed lines', () => {
     expect([...blocked, ...WORKED_OUT].filter(line => !printed.includes(line))).toEqual([]);
     expect(new Set(printed).size).toBe(printed.length);
+  });
+  // The lists above are only as good as the people who edit them, so compare them with what is built.
+  test('every added calculation is listed as worked out', () => {
+    expect(Object.keys(ADDED_LINES).filter(line => !WORKED_OUT.includes(line))).toEqual([]);
+  });
+  test('the hand-worked returns use the lines listed as worked out, and no others', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set(readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.json')).flatMap(name => {
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8')) as { lines: { form: string; part?: string; line: string }[] };
+      return lines.filter(({ form, part, line }) => (form === 'T1' || form === 'SK428') && part === undefined && /^\d{5}$/.test(line))
+        .map(({ form, line }) => `${form} ${line}`);
+    }));
+    expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);
+    expect(WORKED_OUT.filter(line => /\d{5}$/.test(line) && !used.has(line) && !BLANK_SO_FAR.includes(line))).toEqual([]);
   });
   test('every question has its own code, wording and message', () => {
     const questions = Object.values(scope.QUESTIONS);

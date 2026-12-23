@@ -12,6 +12,7 @@ export type OtherInterest = {
 };
 
 const KEYS = ['creditedNotReceived', 'onTaxRefund', 'noSlip'] as const;
+const JOINT_ROWS = ['creditedNotReceived', 'noSlip'] as const; // rows 4 and 7
 
 function read(reader: Reader, raw: unknown, path: string): OtherInterest | null | undefined {
   if (raw === null) return null;
@@ -30,11 +31,9 @@ export const otherInterest: Section<OtherInterest | null> = {
   read,
   reasons: () => [],
   // canada.ca "Line 12100": for a joint account or investment, report your share.
-  warnings: (value, path) => (value !== null && value.noSlip !== ZERO
-    ? [{
-        code: 'JOINT_INTEREST_SHARE', field: join(path, 'noSlip'),
-        message: 'For a joint account or investment, enter only your share, generally based on how much you contributed.',
-      }]
-    : []),
+  warnings: (value, path) => (value === null ? [] : JOINT_ROWS.filter(key => value[key] !== ZERO).map(key => ({
+    code: 'JOINT_INTEREST_SHARE', field: join(path, key),
+    message: 'For a joint account or investment, enter only your share, generally based on how much you contributed.',
+  }))),
   feeds: () => [], // the line 12100 worksheet works out the line
 };

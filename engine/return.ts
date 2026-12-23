@@ -99,9 +99,9 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   const ei = calculateEi(check, rateFiles.federal);
   draft.lines.push(...cpp.lines, ...ei.lines);
   const income = calculateIncome(input, cpp.enhancedDeduction, rateFiles.federal, draft);
-  const { employmentIncome, netIncome, taxableIncome } = income;
+  const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit };
-  const federal = calculateFederalTax({ taxYear, employmentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
+  const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
   const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions }, rateFiles.saskatchewan, draft);
   const outcome = calculateStep6({
     netFederalTax: federal.netFederalTax,

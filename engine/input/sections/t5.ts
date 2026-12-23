@@ -83,8 +83,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
   const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
   if (obj === undefined) return undefined;
   const given = (key: string): boolean => reader.get(obj, key) !== undefined && reader.get(obj, key) !== null;
-  // A box left out or null is blank.
-  const amount = (key: string): Cents | null => (given(key) ? reader.money(obj, key, path) ?? null : null);
+  const amount = (key: string): Cents | null => reader.optionalMoney(obj, key, path) ?? null;
 
   for (const box of PRIVATE_BOXES) {
     if (given(box)) reader.fail(join(path, box), 'Leave this box out. SINs, transit and account numbers are never needed.');
@@ -127,11 +126,6 @@ function warningsFor(slip: T5Slip, path: string): Warning[] {
       code: 'T5_AMENDED', field: join(path, 'box21'),
       message: 'Box 21 says this slip is amended. Enter only the amended slip, not the one it replaces.',
     });
-  } else if (slip.box21 !== null) {
-    found.push({ code: 'T5_INFORMATION_ONLY', field: join(path, 'box21'), message: 'Box 21 is for information only. It does not change the estimate.' });
-  }
-  if (slip.box23 !== null) {
-    found.push({ code: 'T5_INFORMATION_ONLY', field: join(path, 'box23'), message: 'Box 23 is for information only. It does not change the estimate.' });
   }
   return found;
 }
