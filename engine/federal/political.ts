@@ -10,6 +10,7 @@ import { federalRates, show, worksheet, type LineAmount, type Rates, type Worksh
 
 // The three printed columns, which the federal and Saskatchewan worksheets lay out the same way.
 // total is the line holding the contributions. Returns row 7. Row 4 is a printed percentage.
+// Rows 2 and 6 have no printed label, so they are named by number.
 export function politicalColumn(
   sheet: Worksheet, rates: Rates, total: LineAmount, labels: { readonly row1: string; readonly row3: string },
 ): LineAmount {
@@ -19,12 +20,12 @@ export function politicalColumn(
   if (upTo !== null) heading = over === ZERO ? `Line ${total.ref.line} is ${show(upTo)} or less` : `${heading} but not more than ${show(upTo)}`;
 
   const l1 = sheet.money('1', labels.row1, total.amount, `Line ${total.ref.line}`, [total]);
-  const l2 = sheet.money('2', 'Amount subtracted from line 1', over, `Printed in the column: ${heading}`, [l1, column]);
+  const l2 = sheet.money('2', 'Line 2', over, `Amount subtracted from line 1, printed in the column: ${heading}`, [l1, column]);
   const l3 = sheet.money('3', labels.row3, floorAtZero(subtract(l1.amount, l2.amount)),
     `${show(l1.amount)} minus ${show(l2.amount)}`, [l1, l2]);
   const l5 = sheet.money('5', 'Line 3 multiplied by the percentage from line 4', applyRate(l3.amount, rate),
     `${show(l3.amount)} times ${rate.text}`, [l3, column]);
-  const l6 = sheet.money('6', 'Amount added to line 5', constant, `Printed in the column: ${heading}`, [column]);
+  const l6 = sheet.money('6', 'Line 6', constant, `Amount added to line 5, printed in the column: ${heading}`, [column]);
   return sheet.money('7', 'Line 5 plus line 6', add(l5.amount, l6.amount), `${show(l5.amount)} plus ${show(l6.amount)}`, [l5, l6]);
 }
 

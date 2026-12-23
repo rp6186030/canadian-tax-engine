@@ -214,19 +214,35 @@ describe('labels, workings and sources', () => {
     const row = (name: string) => find(result, '5000-D1', name, 'Line 41000 worksheet')!;
     const sk = (name: string) => find(result, '5008-D', name, 'Line 73 worksheet')!;
     expect(['1', '2', '3', '5', '6', '7'].map(name => row(name).label)).toEqual([
-      'Total federal political contributions from line 40900 of your return', 'Amount subtracted from line 1',
+      'Total federal political contributions from line 40900 of your return', 'Line 2',
       'Line 1 minus line 2 (if negative, enter "0")', 'Line 3 multiplied by the percentage from line 4',
-      'Amount added to line 5', 'Line 5 plus line 6',
+      'Line 6', 'Line 5 plus line 6',
     ]);
     expect(sk('1').label).toBe('Enter your total political contributions from line 63554 of your Form SK428.');
     expect(sk('3').label).toBe('Line 1 minus line 2 (cannot be negative)');
-    expect(row('2').working).toBe('Printed in the column: Line 40900 is more than $400.00 but not more than $750.00');
+    expect([sk('2').label, sk('6').label]).toEqual(['Line 2', 'Line 6']);
     expect(row('5').working).toBe('$100.00 times 50%');
     expect(sk('5').working).toBe('$100.00 times 50%');
     expect(basis(row('1'))).toBe('40900');
     expect(basis(row('5'))).toBe('3, federal:politicalCreditColumns');
     expect(basis(sk('5'))).toBe('3, saskatchewan:politicalCreditColumns');
     expect(basis(sk('1'))).toBe('63554');
+  });
+
+  // 500 is in the second column: 500 - 400 = 100, x 50% = 50, plus 300 = 350.
+  test.each([
+    ['federal', '5000-D1', 'Line 41000 worksheet', '40900'],
+    ['saskatchewan', '5008-D', 'Line 73 worksheet', '63554'],
+  ] as const)('%s rows 2, 3, 6 and 7 show where they came from', (jurisdiction, form, part, total) => {
+    const { result } = estimate(gave('500.00', '500.00'));
+    const row = (name: string) => find(result, form, name, part)!;
+    const column = `Line ${total} is more than $400.00 but not more than $750.00`;
+    expect(['2', '3', '6', '7'].map(name => [basis(row(name)), row(name).working])).toEqual([
+      [`1, ${jurisdiction}:politicalCreditColumns`, `Amount subtracted from line 1, printed in the column: ${column}`],
+      ['1, 2', '$500.00 minus $400.00'],
+      [`${jurisdiction}:politicalCreditColumns`, `Amount added to line 5, printed in the column: ${column}`],
+      ['5, 6', '$50.00 plus $300.00'],
+    ]);
   });
 
   test('the maximum says which rule applied', () => {
@@ -262,6 +278,22 @@ describe('wrong entries and returns with no numbers', () => {
     ['one left out', { federal: '0.00' }, ['politicalContributions.saskatchewan']],
     ['an unknown field', { ...gave('0.00', '0.00'), party: 'x' }, ['politicalContributions']],
   ])('%s', (_name, given, fields) => expect(problems(entries(given))).toEqual(fields));
+
+  // Made-up personal text, in a field name and in a value. It must never come back.
+  const marker = 'Zzyzx Invented Person 000 000 000';
+  test.each([
+    ['an unknown field', { ...gave('0.00', '0.00'), [marker]: marker }, 'politicalContributions'],
+    ['a badly formed value', gave(marker, '0.00'), 'politicalContributions.federal'],
+  ])('%s with personal text is not repeated back', (_name, given, field) => {
+    const answer = calculateReturn(entries(given), rateFiles);
+    expect(problems(entries(given))).toEqual([field]);
+    expect(JSON.stringify(answer)).not.toContain('Zzyzx');
+  });
+
+  test('a married person is still blocked, because a spouse\'s receipts are not handled', () => {
+    const answer = calculateReturn(entries(gave('100.00', '100.00'), {}, { maritalStatus: 'married' }), rateFiles);
+    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ field: 'maritalStatus' })] });
+  });
 
   test('a return that is not covered still shows no number', () => {
     const answer = calculateReturn(entries(gave('100.00', '100.00'), {}, { birthYear: 1950 }), rateFiles);
