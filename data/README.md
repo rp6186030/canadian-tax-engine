@@ -15,8 +15,9 @@ Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in
   - `form`: the official form or guide name (for example, `5000-R`).
   - `location`: the exact page, part, or line where the number appears.
   - `dateChecked`: the real `YYYY-MM-DD` date you verified it (never later than today in UTC).
+- **No duplicate keys:** Every JSON object must have unique keys — duplicate value IDs or duplicate nested keys are rejected so one number can never silently overwrite another.
 - **Exact text for money and rates:** Never write JSON numbers for money or percentages.
-  - Money is a string with exactly two decimal places and no `$` or commas (for example, `"1234.50"`).
+  - Money is a non-negative string (`"0.00"` or more; negatives are rejected) with exactly two decimal places and no `$` or commas (for example, `"1234.50"`).
   - Rates are percentage strings as printed on the form (for example, `"12.5%"`).
   - Dates are real `YYYY-MM-DD` calendar dates.
 - **Brackets:** Must start at `"0.00"`, stay contiguous (`over` is exclusive, `upTo` is inclusive), increase strictly, and end with `"upTo": null` only on the last bracket. Copy `constant` directly as printed on the form — never compute it by summing earlier brackets.

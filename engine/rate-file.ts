@@ -88,13 +88,20 @@ function parseMoneyField(value: unknown, path: string, errors: string[]): Cents 
     errors.push(`${path}: must be a money string (e.g. "57375.00"), got ${describeType(value)}`);
     return undefined;
   }
+  let parsed: Cents;
   try {
-    return parseDollars(value);
+    parsed = parseDollars(value);
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     errors.push(`${path}: ${detail}`);
     return undefined;
   }
+  // Reject negative values and "-0.00" because form amounts, brackets, and tables are >= 0.
+  if (parsed < ZERO || value.startsWith('-')) {
+    errors.push(`${path}: must be zero or positive`);
+    return undefined;
+  }
+  return parsed;
 }
 
 function parseRateField(value: unknown, path: string, errors: string[]): Rate | undefined {

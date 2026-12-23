@@ -13,9 +13,10 @@ function todayUtcDate(): string {
 }
 
 function collectEntries(currentDir: string, prefix: string, out: string[]): void {
-  const entries = readdirSync(currentDir, { withFileTypes: true }).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
+  const entries = readdirSync(currentDir, { withFileTypes: true })
+    // macOS Finder creates .DS_Store automatically and git ignores it; ignore only that exact file.
+    .filter(entry => !(entry.name === '.DS_Store' && entry.isFile()))
+    .sort((a, b) => a.name.localeCompare(b.name));
   if (entries.length === 0 && prefix !== '') {
     out.push(`${prefix}/`);
     return;
@@ -29,6 +30,115 @@ function collectEntries(currentDir: string, prefix: string, out: string[]): void
       out.push(relPath);
     }
   }
+}
+
+function joinKeyPath(base: string, key: string): string {
+  const safe = /^[A-Za-z0-9_-]+$/.test(key);
+  if (base === '') return safe ? key : `[${JSON.stringify(key)}]`;
+  return safe ? `${base}.${key}` : `${base}[${JSON.stringify(key)}]`;
+}
+
+// JSON.parse silently keeps the last duplicate key, so scan valid JSON text for duplicates.
+function findDuplicateJsonKeys(rawText: string): string[] {
+  const duplicates: string[] = [];
+  let pos = 0;
+
+  function skipWs(): void {
+    while (pos < rawText.length) {
+      const ch = rawText[pos];
+      if (ch === ' ' || ch === '\t' || ch === '\r' || ch === '\n') {
+        pos += 1;
+      } else {
+        break;
+      }
+    }
+  }
+
+  function readString(): string {
+    const start = pos;
+    pos += 1; // opening quote
+    while (pos < rawText.length) {
+      const ch = rawText[pos];
+      if (ch === '\\') {
+        pos += 2;
+      } else if (ch === '"') {
+        pos += 1;
+        return JSON.parse(rawText.slice(start, pos)) as string;
+      } else {
+        pos += 1;
+      }
+    }
+    return '';
+  }
+
+  function scanValue(path: string): void {
+    skipWs();
+    const ch = rawText[pos];
+    if (ch === '{') {
+      pos += 1;
+      skipWs();
+      const seen = new Set<string>();
+      if (rawText[pos] === '}') {
+        pos += 1;
+        return;
+      }
+      while (pos < rawText.length) {
+        skipWs();
+        const key = readString();
+        const keyPath = joinKeyPath(path, key);
+        if (seen.has(key)) {
+          duplicates.push(keyPath);
+        } else {
+          seen.add(key);
+        }
+        skipWs();
+        pos += 1; // ':'
+        scanValue(keyPath);
+        skipWs();
+        if (rawText[pos] === ',') {
+          pos += 1;
+        } else {
+          pos += 1; // '}'
+          return;
+        }
+      }
+    } else if (ch === '[') {
+      pos += 1;
+      skipWs();
+      if (rawText[pos] === ']') {
+        pos += 1;
+        return;
+      }
+      let index = 0;
+      while (pos < rawText.length) {
+        scanValue(`${path}[${index}]`);
+        index += 1;
+        skipWs();
+        if (rawText[pos] === ',') {
+          pos += 1;
+        } else {
+          pos += 1; // ']'
+          return;
+        }
+      }
+    } else if (ch === '"') {
+      readString();
+    } else {
+      while (pos < rawText.length) {
+        const cur = rawText[pos];
+        if (
+          cur === ',' || cur === ']' || cur === '}'
+          || cur === ' ' || cur === '\t' || cur === '\r' || cur === '\n'
+        ) {
+          break;
+        }
+        pos += 1;
+      }
+    }
+  }
+
+  scanValue('');
+  return duplicates;
 }
 
 export function validateDataDirectory(dataDir: string, todayUtc = todayUtcDate()): string[] {
@@ -51,13 +161,18 @@ export function validateDataDirectory(dataDir: string, todayUtc = todayUtcDate()
     const pathJurisdiction = pathMatch[2];
     const fullPath = join(dataDir, relPath);
 
+    const rawText = readFileSync(fullPath, 'utf8');
     let rawJson: unknown;
     try {
-      rawJson = JSON.parse(readFileSync(fullPath, 'utf8'));
+      rawJson = JSON.parse(rawText);
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
       problems.push(`${relPath}: invalid JSON (${detail})`);
       continue;
+    }
+
+    for (const duplicatePath of findDuplicateJsonKeys(rawText)) {
+      problems.push(`${relPath}: duplicate JSON key at ${duplicatePath}`);
     }
 
     let parsed;
@@ -281,6 +396,131 @@ describe('data/ rate files gate', () => {
       expect(problems).toHaveLength(1);
       expect(problems[0]).toContain('2099/federal.json: invalid JSON');
     });
+  });
+
+  test('fails on duplicate value ids and duplicate nested keys while passing normally formatted files', () => {
+    const normallyFormatted = `{
+  "year": 2099,
+  "jurisdiction": "federal",
+  "values": {
+    "firstAmount": {
+      "kind": "amount",
+      "description": "Normally formatted with \\"quotes\\", {braces}, and [brackets]",
+      "source": {
+        "url": "https://www.canada.ca/en/example-form-only",
+        "form": "FORM-EXAMPLE",
+        "location": "Page 1, line 1",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "100.00"
+    },
+    "secondAmount": {
+      "kind": "amount",
+      "description": "Second distinct value id",
+      "source": {
+        "url": "https://www.canada.ca/en/example-form-only",
+        "form": "FORM-EXAMPLE",
+        "location": "Page 1, line 2",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "200.00"
+    }
+  }
+}
+`;
+
+    withTempDataDir({ '2099/federal.json': normallyFormatted }, dir => {
+      expect(validateDataDirectory(dir, '2026-12-22')).toEqual([]);
+    });
+
+    const duplicateValueId = `{
+  "year": 2099,
+  "jurisdiction": "federal",
+  "values": {
+    "sameId": {
+      "kind": "amount",
+      "description": "First entry",
+      "source": {
+        "url": "https://www.canada.ca/en/example-form-only",
+        "form": "FORM-EXAMPLE",
+        "location": "Page 1, line 1",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "100.00"
+    },
+    "sameId": {
+      "kind": "amount",
+      "description": "Hidden duplicate entry",
+      "source": {
+        "url": "https://www.canada.ca/en/example-form-only",
+        "form": "FORM-EXAMPLE",
+        "location": "Page 1, line 2",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "200.00"
+    }
+  }
+}`;
+
+    withTempDataDir({ '2099/federal.json': duplicateValueId }, dir => {
+      const problems = validateDataDirectory(dir, '2026-12-22');
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain('2099/federal.json: duplicate JSON key at values.sameId');
+    });
+
+    const duplicateNestedKey = `{
+  "year": 2099,
+  "jurisdiction": "federal",
+  "values": {
+    "sampleAmount": {
+      "kind": "amount",
+      "description": "Duplicate nested key inside source",
+      "source": {
+        "url": "https://www.canada.ca/en/example-form-only",
+        "url": "https://www.canada.ca/en/second-link",
+        "form": "FORM-EXAMPLE",
+        "location": "Page 1, line 1",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "100.00"
+    }
+  }
+}`;
+
+    withTempDataDir({ '2099/federal.json': duplicateNestedKey }, dir => {
+      const problems = validateDataDirectory(dir, '2026-12-22');
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain(
+        '2099/federal.json: duplicate JSON key at values.sampleAmount.source.url',
+      );
+    });
+  });
+
+  test('ignores only exact .DS_Store files and still rejects similar names', () => {
+    withTempDataDir(
+      {
+        '.DS_Store': 'macOS Finder metadata',
+        'README.md': '# Rate data\n',
+        '2099/.DS_Store': 'macOS Finder metadata',
+        '2099/federal.json': sampleRateFileJson({ year: 2099, jurisdiction: 'federal' }),
+      },
+      dir => {
+        expect(validateDataDirectory(dir, '2026-12-22')).toEqual([]);
+      },
+    );
+
+    withTempDataDir(
+      {
+        '.DS_Store.bak': 'not exact name',
+        '2099/my.DS_Store': 'not exact name',
+      },
+      dir => {
+        const problems = validateDataDirectory(dir, '2026-12-22');
+        expect(problems).toHaveLength(2);
+        expect(problems.join('\n')).toContain('.DS_Store.bak: unexpected path');
+        expect(problems.join('\n')).toContain('2099/my.DS_Store: unexpected path');
+      },
+    );
   });
 
   test('the example JSON in data/README.md parses cleanly', () => {

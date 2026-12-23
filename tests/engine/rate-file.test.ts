@@ -235,6 +235,57 @@ describe('parseRateFile top-level and structural validation', () => {
     expect(msg).toContain('values.a.amount:');
     expect(msg).toContain('values.b.rate:');
   });
+
+  test('rejects negative money in amount, brackets (over, upTo, constant), and monthTable', () => {
+    const rowsWithNegative = validMonthRows(2);
+    rowsWithNegative[3] = { months: 3, amounts: ['10.00', '-0.01'] };
+    rowsWithNegative[4] = { months: 4, amounts: ['-0.00', '20.00'] };
+
+    const msg = captureError({
+      year: 2099,
+      jurisdiction: 'federal',
+      values: {
+        negAmount: {
+          kind: 'amount',
+          description: 'Negative amount',
+          source: validSource(),
+          amount: '-1.00',
+        },
+        negZeroAmount: {
+          kind: 'amount',
+          description: 'Negative zero amount',
+          source: validSource(),
+          amount: '-0.00',
+        },
+        negBrackets: {
+          kind: 'brackets',
+          description: 'Brackets with negative money fields',
+          source: validSource(),
+          brackets: [
+            { over: '-10.00', upTo: '-5.00', rate: '10%', constant: '-1.00' },
+            { over: '-5.00', upTo: null, rate: '20%', constant: '-0.01' },
+          ],
+        },
+        negTable: {
+          kind: 'monthTable',
+          description: 'Month table with negative entries',
+          source: validSource(),
+          columns: ['colA', 'colB'],
+          rows: rowsWithNegative,
+        },
+      },
+    });
+
+    expect(msg).toContain('values.negAmount.amount: must be zero or positive');
+    expect(msg).toContain('values.negZeroAmount.amount: must be zero or positive');
+    expect(msg).toContain('values.negBrackets.brackets[0].over: must be zero or positive');
+    expect(msg).toContain('values.negBrackets.brackets[0].upTo: must be zero or positive');
+    expect(msg).toContain('values.negBrackets.brackets[0].constant: must be zero or positive');
+    expect(msg).toContain('values.negBrackets.brackets[1].over: must be zero or positive');
+    expect(msg).toContain('values.negBrackets.brackets[1].constant: must be zero or positive');
+    expect(msg).toContain('values.negTable.rows[3].amounts[1]: must be zero or positive');
+    expect(msg).toContain('values.negTable.rows[4].amounts[0]: must be zero or positive');
+  });
 });
 
 describe('parseRateFile URL validation', () => {
