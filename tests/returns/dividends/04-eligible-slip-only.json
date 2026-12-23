@@ -65,23 +65,9 @@
     },
     {
       "form": "5008-D",
-      "line": "B",
-      "amount": "0.00",
-      "working": "T1 12010: all other-than-eligible taxable dividends, zero if none.",
-      "part": "Line 61520 worksheet"
-    },
-    {
-      "form": "5008-D",
       "line": "C",
       "amount": "6900.01",
       "working": "A minus B.",
-      "part": "Line 61520 worksheet"
-    },
-    {
-      "form": "5008-D",
-      "line": "1",
-      "amount": "0.00",
-      "working": "B x 2.519%, rounded separately.",
       "part": "Line 61520 worksheet"
     },
     {
@@ -169,12 +155,6 @@
       "line": "57",
       "amount": "46535.01",
       "working": "Carry 23600."
-    },
-    {
-      "form": "T1",
-      "line": "25700",
-      "amount": "0.00",
-      "working": "Rows 58-67: other payments deduction only, when present."
     },
     {
       "form": "T1",
@@ -299,13 +279,6 @@
     },
     {
       "form": "5000-D1",
-      "line": "2",
-      "amount": "0.00",
-      "working": "No Schedule 9 donations.",
-      "part": "Line 34990 worksheet"
-    },
-    {
-      "form": "5000-D1",
       "line": "3",
       "amount": "2909.10",
       "working": "Rows 1 plus 2.",
@@ -403,12 +376,6 @@
       "line": "40600",
       "amount": "2802.11",
       "working": "Row 132 minus no logging credit, floor zero."
-    },
-    {
-      "form": "T1",
-      "line": "41600",
-      "amount": "0.00",
-      "working": "No political, investment or labour-sponsored credits."
     },
     {
       "form": "T1",

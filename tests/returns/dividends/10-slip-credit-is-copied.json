@@ -195,12 +195,6 @@
     },
     {
       "form": "T1",
-      "line": "25700",
-      "amount": "0.00",
-      "working": "Rows 58-67: other payments deduction only, when present."
-    },
-    {
-      "form": "T1",
       "line": "26000",
       "amount": "292635.00",
       "working": "Row 57 minus 25700, floor zero."
@@ -322,13 +316,6 @@
     },
     {
       "form": "5000-D1",
-      "line": "2",
-      "amount": "0.00",
-      "working": "No Schedule 9 donations.",
-      "part": "Line 34990 worksheet"
-    },
-    {
-      "form": "5000-D1",
       "line": "3",
       "amount": "2678.40",
       "working": "Rows 1 plus 2.",
@@ -426,12 +413,6 @@
       "line": "40600",
       "amount": "37552.49",
       "working": "Row 132 minus no logging credit, floor zero."
-    },
-    {
-      "form": "T1",
-      "line": "41600",
-      "amount": "0.00",
-      "working": "No political, investment or labour-sponsored credits."
     },
     {
       "form": "T1",

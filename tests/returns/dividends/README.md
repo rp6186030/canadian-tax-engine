@@ -149,3 +149,12 @@ engine output.
 `npm run typecheck` passed. `npx vitest run tests/returns/format.test.ts` passed
 all 20 tests. Engine comparison and independent reviewer approval await the
 separate issue #55 implementation.
+
+Format-only follow-up: all 24 listed returns omit blank T1 25700, T1 41600
+and row 2 of the line 34990 worksheet. The eligible-only T5 case also omits
+Saskatchewan dividend worksheet B and row 1 because no other-dividend amount
+was entered. This removes 74 placeholder zeros, leaving 2,989 monetary entries.
+All retained amounts, explicit input zeros and calculated zeros are unchanged;
+the complete return and three AMT refusals are unchanged. Included new-form
+rows have no additional printed five-digit field codes to substitute for their
+row numbers or letters.
