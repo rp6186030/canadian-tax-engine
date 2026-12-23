@@ -41,6 +41,7 @@ const WORKED_OUT = [
   'T1 31220', 'T1 31240', 'SK428 58315', 'SK428 58316', 'SK428 58317', // volunteer amounts
   'T1 46800', 'T1 46900', 'T1 47600', // educator supplies and instalments
   'T1 40900', 'T1 41000', 'T1 41600', 'SK428 63554', 'SK428 73', // political contributions
+  'T1 34900', 'SK428 54', 'SK428 55', 'SK428 58969', // donations and gifts
 ];
 
 // Every reason exported by a file in sections/, alone or in a table, so a new file is never missed.

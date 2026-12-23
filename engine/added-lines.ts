@@ -1,6 +1,7 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
 import type { AddedLines } from './draft';
+import { federalDonations } from './federal/donations';
 import { educatorSupplyCredit } from './federal/educator';
 import { instalmentsPaid } from './federal/instalments';
 import { interestLine } from './federal/interest';
@@ -9,11 +10,14 @@ import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
 import type { RateFiles } from './rate-file';
 import { saskatchewanPoliticalCredit } from './saskatchewan/political';
+import { saskatchewanDonations } from './saskatchewan/donations';
 import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount } from './saskatchewan/volunteer';
 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 34900': federalDonations,
+  'SK428 58969': saskatchewanDonations,
   'T1 31220': firefighterAmount,
   'T1 31240': searchAndRescueAmount,
   'T1 46900': educatorSupplyCredit,
