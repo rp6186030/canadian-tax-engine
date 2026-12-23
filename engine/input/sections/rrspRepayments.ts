@@ -18,7 +18,7 @@ export const RRSP_REPAYMENTS_QUESTION = [
   '- Designated: enter the contributions you choose to use as that plan’s 2025 repayment. You may repay more than the minimum, up to your remaining balance.',
   '- Use contributions to your own RRSP, PRPP or SPP. Do not use contributions to a spouse’s plan or contributions a spouse made to your plan.',
   '- Do not use employer PRPP contributions or direct transfers from an RPP, DPSP, RRIF, FHSA, SPP, RRSP or PRPP.',
-  '- Do not use money withdrawn to have a provisional past service pension adjustment approved, then recontributed to a plan and claimed as a deduction.',
+  '- Do not use money withdrawn to have a provisional past service pension adjustment approved, then recontributed to that plan and for which you can claim a deduction.',
   '- Do not use amounts already deducted or designated on your 2024 return, amounts refunded to you, or amounts you will deduct or report as transfers on your 2025 Schedule 7.',
   '- Do not designate the same contribution under both plans.',
   '- This version handles designations only from contributions made from March 4, 2025, to March 2, 2026. Include them in the matching RRSP contribution fields.',

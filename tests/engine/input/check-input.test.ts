@@ -41,6 +41,7 @@ const QUESTION_NAMES = [
   // Deductions
   'hbpOrLlpActivity',
   'hbpLlpRepaymentDetails',
+  'rrspContributionsBeforeWithdrawal',
   'rrspTransfer',
   'employerPrpp',
   'fhsaActivity',

@@ -3,6 +3,13 @@
 import type { Question } from '../reason';
 
 export const DEDUCTION_QUESTIONS = {
+  // Schedule 7 E (25) p. 2; CRA HBP withdrawal page, deduction calculation.
+  // Checked 2026-12-23. Asked independently of the repayment section.
+  rrspContributionsBeforeWithdrawal: {
+    code: 'RRSP_CONTRIBUTIONS_BEFORE_WITHDRAWAL', cra: 'Schedule 7 Part A, lines 2 and 3', lines: [],
+    ask: 'Could an HBP or LLP withdrawal affect any RRSP contributions you entered for your 2025 return? Check this even if you have no repayments.\n- Include withdrawals in early 2026, not just 2025.\n- Check contributions made less than 90 days before a withdrawal from that RRSP.\n- Check your own RRSP and a spouse’s or common-law partner’s RRSP to which you contributed.\n- Some or all of these contributions may not be deductible. Check the CRA rules for each withdrawal, including the value left in that RRSP immediately afterwards.\n- Answer yes if any entered contribution is affected, or if you are unsure.\n- Answer no if none is affected. A 2026 withdrawal alone does not mean yes: if you have confirmed that enough value remained in that RRSP to leave the contributions fully deductible, answer no.',
+    message: 'An HBP or LLP withdrawal may limit the deduction of contributions made shortly before it. Those contribution exclusions need checking before a 2025 estimate can be shown.',
+  },
   hbpOrLlpActivity: {
     code: 'HBP_OR_LLP', cra: 'Schedule 7 lines 24600 and 24620; T1 line 12900',
     lines: [],

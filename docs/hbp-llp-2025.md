@@ -78,3 +78,19 @@ Schedule 6 includes the shortfall in adjusted net income, not working income. Me
 thresholds use the changed 23600, and other net-income consumers use the same existing totals.
 The tests check these paths, the final balance/refund, and a return that owes minimum tax:
 that return must still be unsupported, with no numbers.
+
+## Review corrections, December 23, 2026
+
+The independent review identified the contribution exclusion on Schedule 7 page 2 for
+contributions made less than 90 days before a plan withdrawal. A mandatory question now
+covers every RRSP contributor, including those without repayments, early-2026 withdrawals,
+and contributions to a spouse or common-law partner’s RRSP. Affected or uncertain entries
+are refused. A confirmed unaffected contribution remains supported when sufficient value
+remains in the account after withdrawal. The question delegates the per-withdrawal CRA check
+rather than implementing a new calculation. The PSPA exclusion now says money for which
+the person can claim a deduction, whether or not already claimed.
+
+One additional web lookup: [CRA HBP withdrawal deduction calculation](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan/withdraw-funds-rrsp-s-under-home-buyers-plan.html), checked December 23, 2026, deduction calculation lines 1–6 and footnotes.
+No calculation amount or rate changed. Regression tests cover complete wording, the
+reviewer’s emptied-account example, mandatory answers without repayments, and the
+sufficient-remaining-value case. All 2,341 tests pass.

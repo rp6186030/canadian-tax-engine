@@ -252,7 +252,7 @@ test('the repayment instructions contain every complete eligibility sentence', (
     '- Designated: enter the contributions you choose to use as that plan’s 2025 repayment. You may repay more than the minimum, up to your remaining balance.',
     '- Use contributions to your own RRSP, PRPP or SPP. Do not use contributions to a spouse’s plan or contributions a spouse made to your plan.',
     '- Do not use employer PRPP contributions or direct transfers from an RPP, DPSP, RRIF, FHSA, SPP, RRSP or PRPP.',
-  '- Do not use money withdrawn to have a provisional past service pension adjustment approved, then recontributed to a plan and claimed as a deduction.',
+  '- Do not use money withdrawn to have a provisional past service pension adjustment approved, then recontributed to that plan and for which you can claim a deduction.',
     '- Do not use amounts already deducted or designated on your 2024 return, amounts refunded to you, or amounts you will deduct or report as transfers on your 2025 Schedule 7.',
     '- Do not designate the same contribution under both plans.',
     '- This version handles designations only from contributions made from March 4, 2025, to March 2, 2026. Include them in the matching RRSP contribution fields.',
@@ -261,6 +261,15 @@ test('the repayment instructions contain every complete eligibility sentence', (
 });
 
 test('scope questions give the complete conditions and a clear answer when unsure', () => {
+  expect(QUESTIONS.rrspContributionsBeforeWithdrawal.ask).toBe([
+    'Could an HBP or LLP withdrawal affect any RRSP contributions you entered for your 2025 return? Check this even if you have no repayments.',
+    '- Include withdrawals in early 2026, not just 2025.',
+    '- Check contributions made less than 90 days before a withdrawal from that RRSP.',
+    '- Check your own RRSP and a spouse’s or common-law partner’s RRSP to which you contributed.',
+    '- Some or all of these contributions may not be deductible. Check the CRA rules for each withdrawal, including the value left in that RRSP immediately afterwards.',
+    '- Answer yes if any entered contribution is affected, or if you are unsure.',
+    '- Answer no if none is affected. A 2026 withdrawal alone does not mean yes: if you have confirmed that enough value remained in that RRSP to leave the contributions fully deductible, answer no.',
+  ].join('\n'));
   expect(QUESTIONS.hbpOrLlpActivity.ask).toBe([
     "For 2025, does any of this apply to your Home Buyers' Plan or Lifelong Learning Plan? Answer yes if any item applies or you are unsure.",
     '- You withdrew money under either plan in 2025.',
@@ -276,4 +285,31 @@ test('scope questions give the complete conditions and a clear answer when unsur
     'Answer no if you have no required or designated repayment.',
   ].join('\n'));
   expect(QUESTIONS.rrspWithdrawals.ask).toBe('Did you get a T4RSP slip or any income from an RRSP? Do not count an HBP or LLP repayment shortfall entered in the repayment section. Answer yes if you are unsure.');
+});
+
+describe('contributions before a withdrawal across year-end', () => {
+  // Review example: June 2025 contribution of 1,000 to A pays the LLP minimum.
+  // January 5, 2026 contribution of 5,000 to B precedes February 10 HBP withdrawal.
+  // B is emptied: CRA withdrawal worksheet 5,000 - 0 = 5,000 not deductible.
+  const example = () => ({ t4Slips: [slip()],
+    rrsp: rrsp({ contributionsMar4ToDec31of2025: '1000.00', contributionsJan1ToMar2of2026: '5000.00' }),
+    rrspRepayments: repayments({ llpRequired: '1000.00', llpDesignated: '1000.00' }),
+  });
+  test('the affected receipt gives a reason and no erroneous refund', () => {
+    expect(calculateReturn(entries({ ...example(), questions: answers({ rrspContributionsBeforeWithdrawal: true }) }), rateFiles))
+      .toEqual({ status: 'unsupported', reasons: [{ code: 'RRSP_CONTRIBUTIONS_BEFORE_WITHDRAWAL', field: 'questions.rrspContributionsBeforeWithdrawal', cra: 'Schedule 7 Part A, lines 2 and 3', message: 'An HBP or LLP withdrawal may limit the deduction of contributions made shortly before it. Those contribution exclusions need checking before a 2025 estimate can be shown.' }] });
+  });
+  test('the question is mandatory even without a repayment entry', () => {
+    const questions = answers();
+    delete questions.rrspContributionsBeforeWithdrawal;
+    expect(fields({ rrsp: rrsp(), questions })).toEqual(['questions.rrspContributionsBeforeWithdrawal']);
+    expect(calculateReturn(entries({ rrsp: rrsp(), questions: answers({ rrspContributionsBeforeWithdrawal: true }) }), rateFiles).status).toBe('unsupported');
+  });
+  test('confirmed sufficient remaining value does not block an early 2026 withdrawal', () => {
+    // Same receipts, but B retains at least 5,000 after withdrawal. CRA worksheet
+    // exclusion is zero; existing arithmetic remains 5,000 deduction and 915.54 refund.
+    const answer = estimate(example());
+    expect(amount(answer.result, 'T1', '20800')).toBe(500000);
+    expect(answer.outcome).toEqual({ kind: 'refund', amount: 91554 });
+  });
 });
