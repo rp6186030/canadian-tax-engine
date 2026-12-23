@@ -105,7 +105,7 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
   if (checkMinimumTax(draft, rateFiles.federal).owed) {
-    return { status: 'unsupported', reasons: [reasonAt('', MINIMUM_TAX_OWED)] };
+    return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
   }
   const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions }, rateFiles.saskatchewan, draft);
   const outcome = calculateStep6({

@@ -155,7 +155,7 @@ function withDues(box14: string, box44: string) {
 const refused = {
   status: 'unsupported',
   reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: '', cra: 'Form T691; T1 line 41700',
+    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
     message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
   }],
 };
