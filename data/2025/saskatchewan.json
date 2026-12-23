@@ -102,6 +102,17 @@
       },
       "amount": "650.00"
     },
+    "firstTimeHomeBuyersAmountMax": {
+      "kind": "amount",
+      "description": "Maximum Saskatchewan first-time home buyers' amount, line 58357",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 2 of 3, Part B, line 30 (58357)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "15000.00"
+    },
     "homeRenovationExpensesMax": {
       "kind": "amount",
       "description": "Schedule SK(S12), line 1: maximum total eligible home renovation expenses",

@@ -531,6 +531,39 @@
       },
       "amount": "650.00"
     },
+    "homeBuyersAmountMax": {
+      "kind": "amount",
+      "description": "Maximum federal home buyers' amount, line 31270",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, Step 5, Part B, line 31270 (row 93)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "10000.00"
+    },
+    "homeAccessibilityExpensesMax": {
+      "kind": "amount",
+      "description": "Maximum eligible home accessibility expenses per year per qualifying individual or eligible dwelling, line 31285",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, Line 31285, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "20000.00"
+    },
+    "adoptionExpensesMaxPerChild": {
+      "kind": "amount",
+      "description": "Maximum eligible adoption expenses per eligible child, line 31300",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31300-adoption-expenses.html",
+        "form": "Line 31300 (canada.ca)",
+        "location": "How much you can claim, Maximum claim amounts for each eligible child, Federal amount for 2025",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "19580.00"
+    },
     "disabilityAmount": {
       "kind": "amount",
       "description": "Disability amount for self for a person 18 years of age or older on December 31, 2025 (Federal Worksheet 5000-D1, Line 31600, 18 years of age or older and line 1; also T1 line 31600, row 99)",

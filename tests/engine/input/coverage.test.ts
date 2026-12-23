@@ -42,6 +42,7 @@ const WORKED_OUT = [
   'T1 31600', 'SK428 58440', // disability amount for self
   'T1 46800', 'T1 46900', 'T1 47600', // educator supplies and instalments
   'T1 40900', 'T1 41000', 'T1 41600', 'SK428 63554', 'SK428 73', // political contributions
+  'T1 31270', 'T1 31285', 'T1 31300', 'SK428 58357', // home buyers, home accessibility and adoption
   'SK428 58340', 'SK479 61268', 'T1 47900', // Saskatchewan home renovation and fertility credits
 ];
 
