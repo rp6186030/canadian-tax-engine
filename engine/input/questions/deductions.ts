@@ -1,6 +1,7 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Deductions on T1 lines 20700 to 25600 (5000-R E (25) pages 4 and 5). RRSP, dues and FHSA included.
 import type { Question } from '../reason';
+import { FHSA_ACTIVITY_QUESTION } from '../sections/fhsa';
 
 export const DEDUCTION_QUESTIONS = {
   hbpOrLlpActivity: {
@@ -25,9 +26,9 @@ export const DEDUCTION_QUESTIONS = {
   // needed even when nothing is claimed, for example after only opening a first FHSA.
   fhsaActivity: {
     code: 'FHSA_ACTIVITY', cra: 'Schedule 15; T1 lines 20805, 12905 and 12906',
-    lines: ['T1 12905', 'T1 12906', 'T1 20805'],
-    ask: 'For 2025, did you open your first FHSA, contribute to an FHSA, transfer money from an RRSP to an FHSA, make any withdrawal or transfer out of an FHSA, become a successor holder of one, get a T4FHSA slip or any amount from an FHSA, or do you want to claim an FHSA deduction?',
-    message: 'First home savings account (FHSA) activity is not covered yet.',
+    lines: ['T1 12905', 'T1 12906'],
+    ask: FHSA_ACTIVITY_QUESTION,
+    message: 'FHSA withdrawals, transfers, successor holders, ended participation periods, excess contributions, unresolved opening conditions and other unlisted activity need a separate review. No estimate is shown.',
   },
   duesOutsideT4: {
     code: 'DUES_OUTSIDE_T4', cra: 'T1 line 21200',

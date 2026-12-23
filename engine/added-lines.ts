@@ -11,6 +11,7 @@ import { federalDonations } from './federal/donations';
 import { federalDisabilityAmount } from './federal/disability';
 import { advancedWorkersBenefit, workersBenefit } from './federal/workers-benefit';
 import { educatorSupplyCredit } from './federal/educator';
+import { fhsaDeduction } from './federal/fhsa';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
 import { interestLine } from './federal/interest';
@@ -30,6 +31,7 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 20805': fhsaDeduction,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,
   'SK428 58769': skMedicalExpenses,
