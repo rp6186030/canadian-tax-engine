@@ -38,6 +38,7 @@ const WORKED_OUT = [
   ...BLANK_SO_FAR,
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
   // One line for each item built after version 1.
+  'T1 41500', 'T1 45300', // Schedule 6, Canada workers benefit
   'T1 31220', 'T1 31240', 'SK428 58315', 'SK428 58316', 'SK428 58317', // volunteer amounts
   'T1 31600', 'SK428 58440', // disability amount for self
   'T1 46800', 'T1 46900', 'T1 47600', // educator supplies and instalments

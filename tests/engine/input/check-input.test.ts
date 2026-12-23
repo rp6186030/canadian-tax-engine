@@ -68,10 +68,8 @@ const QUESTION_NAMES = [
   'foreignIncomeTax',
   'investmentTaxCredit',
   'labourSponsoredFunds',
-  'advancedCwbPayments',
   'excessRrspContributions',
   'specialTaxes',
-  'canadaWorkersBenefit',
   'partXii2Credit',
   'gstHstRebate',
   'journalismLabour',
@@ -381,7 +379,7 @@ describe('unsupported entries', () => {
     ['diedIn2025', 'DEATH_IN_YEAR'], ['hbpOrLlpActivity', 'HBP_OR_LLP'], ['rrspTransfer', 'RRSP_TRANSFER'],
     ['employerPrpp', 'EMPLOYER_PRPP'], ['duesOutsideT4', 'DUES_OUTSIDE_T4'],
     // CRA FHSA reporting page and line 41500 page: reportable even when nothing is claimed.
-    ['fhsaActivity', 'FHSA_ACTIVITY'], ['advancedCwbPayments', 'ADVANCED_CWB_PAYMENTS'],
+    ['fhsaActivity', 'FHSA_ACTIVITY'],
   ])('yes to %s', (name, code) => {
     expect(reasons(entry({ questions: answers({ [name]: true }) }))).toEqual([[code, `questions.${name}`]]);
   });

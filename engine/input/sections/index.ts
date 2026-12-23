@@ -1,6 +1,7 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
 import type { Feed, Section } from '../section';
 import { adoptions } from './adoptions';
+import { canadaWorkersBenefit } from './canadaWorkersBenefit';
 import { disabilityAmount } from './disabilityAmount';
 import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
@@ -16,6 +17,7 @@ import { taxInstalments } from './taxInstalments';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
+  canadaWorkersBenefit,
   t4Slips, rrsp, t5Slips, otherInterest, politicalContributions, volunteer, educatorSupplies, taxInstalments,
   homeBuyers, homeAccessibility, adoptions,
   skHomeRenovation, skFertility,

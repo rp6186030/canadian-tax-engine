@@ -50,7 +50,7 @@ export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rr
       message: 'Your deductions are more than your income. You may have a non-capital loss, which is not calculated here.',
     });
   }
-  items.push({
+  if (input.canadaWorkersBenefit?.claimBasic !== true && input.canadaWorkersBenefit?.claimDisabilitySupplement !== true) items.push({
     code: 'CANADA_WORKERS_BENEFIT', cra: 'T1 line 45300; Schedule 6', field: null,
     message: 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.',
   });

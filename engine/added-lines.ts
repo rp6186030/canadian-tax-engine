@@ -2,6 +2,7 @@
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
 import type { AddedLines } from './draft';
 import { federalDisabilityAmount } from './federal/disability';
+import { advancedWorkersBenefit, workersBenefit } from './federal/workers-benefit';
 import { educatorSupplyCredit } from './federal/educator';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
@@ -20,6 +21,8 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 41500': advancedWorkersBenefit,
+  'T1 45300': workersBenefit,
   'T1 31220': firefighterAmount,
   'T1 31240': searchAndRescueAmount,
   'T1 31270': federalHomeBuyersAmount,
