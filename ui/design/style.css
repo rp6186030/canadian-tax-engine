@@ -547,3 +547,13 @@ form section {
     break-inside: avoid;
   }
 }
+.item{border-top:1px solid var(--line);padding:5px 0}
+.item small{margin:3px 0}.item em{display:inline-block;margin-right:5px}
+.pending{font-size:14px;color:var(--muted);font-weight:600}
+.quantity{margin:0 0 12px 34px;display:block}
+.quantity input,input[type=search]{border:1px solid #738584;border-radius:7px;min-height:48px;padding:8px 12px;width:6em}
+input[type=search]{display:block;width:100%;margin-top:8px}
+#list details{margin:0}
+#list summary{min-height:60px}
+#list .notice,.item .notice{margin:0 0 12px}
+.step{line-height:1.3}
