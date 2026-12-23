@@ -1,0 +1,153 @@
+// The T5 slip, Statement of Investment Income. Box meanings: CRA guide T4015 (2025), chapter 4,
+// https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4015/t4015-25e.pdf (checked 2026-12-22).
+// Which boxes go on line 12100: 5000-D1 (2025) "Line 12100" row 2 lists 13, 14, 15 and 30.
+// Box 15 is foreign income, which is not covered. Joint accounts, report only your share:
+// https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
+// (checked 2026-12-22).
+import { ZERO, type Cents } from '../../money';
+import { join, type Reader } from '../reader';
+import type { Reason } from '../reason';
+import { reasonAt, type Section } from '../section';
+import type { UnsupportedReason, Warning } from '../types';
+
+export const INTEREST_BOXES = ['box13', 'box14', 'box30'] as const;
+export type InterestBox = (typeof INTEREST_BOXES)[number];
+
+const DIVIDENDS: Reason = {
+  code: 'T5_DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
+  message: 'Dividends are not covered yet.',
+};
+const FOREIGN: Reason = {
+  code: 'T5_FOREIGN_INCOME', cra: 'T1 line 12100; Form T2209',
+  message: 'Foreign income and foreign tax are not covered yet.',
+};
+
+// A non-zero amount in any of these means no number.
+export const OUT_OF_SCOPE_T5_BOXES = {
+  box10: DIVIDENDS,
+  box11: DIVIDENDS,
+  box12: DIVIDENDS,
+  box15: FOREIGN,
+  box16: FOREIGN,
+  box17: { code: 'T5_ROYALTIES', cra: 'T1 lines 10400, 12100 and 13500', message: 'Royalties are not covered yet.' },
+  box18: { code: 'T5_CAPITAL_GAINS_DIVIDENDS', cra: 'Schedule 3; T1 line 12700', message: 'Capital gains dividends are not covered yet.' },
+  box19: { code: 'T5_ACCRUED_ANNUITY', cra: 'T5 box 19', message: 'Accrued income from annuities and life insurance policies in box 19 is not covered yet.' },
+  box24: DIVIDENDS,
+  box25: DIVIDENDS,
+  box26: DIVIDENDS,
+} as const satisfies Readonly<Record<string, Reason>>;
+export type OutOfScopeT5Box = keyof typeof OUT_OF_SCOPE_T5_BOXES;
+
+export const T5_FOREIGN_CURRENCY_REASON: Reason = {
+  code: 'T5_FOREIGN_CURRENCY', cra: 'T5 box 27',
+  message: 'A slip in a foreign currency is not covered yet.',
+};
+export const T5_CANCELLED_REASON: Reason = {
+  code: 'T5_CANCELLED_SLIP', cra: 'T5 box 21',
+  message: 'Box 21 says this slip is cancelled, so its amounts cannot be used. Remove it, and enter the slip that replaces it if there is one.',
+};
+export const T5_JOINT_REASON: Reason = {
+  code: 'T5_JOINT_ACCOUNT', cra: 'T5 box 23; T1 line 12100',
+  message: 'Box 23 says this is a joint account. You report only your share, which is not covered yet for a slip.',
+};
+export const T5_NOT_INDIVIDUAL_REASON: Reason = {
+  code: 'T5_NOT_AN_INDIVIDUAL', cra: 'T5 box 23',
+  message: 'Box 23 says this slip was not issued to an individual, which is not covered.',
+};
+export const T5_OTHER_BOX_QUESTION =
+  'Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 22), the transit number (box 28) and your account number (box 29).';
+export const T5_OTHER_BOX_REASON: Reason = {
+  code: 'T5_OTHER_BOX', cra: 'T5 slip',
+  message: 'This slip has a box or code that was not entered and may not be covered yet.',
+};
+
+const REPORT_CODES = ['O', 'A', 'C'] as const; // original, amended, cancelled
+const RECIPIENT_TYPES = ['1', '2', '3', '4', '5'] as const;
+
+export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox, Cents | null>> & {
+  readonly box21: (typeof REPORT_CODES)[number] | null;
+  readonly box23: (typeof RECIPIENT_TYPES)[number] | null;
+  readonly box27: boolean; // something is in the box
+  // The answer to T5_OTHER_BOX_QUESTION.
+  readonly hasOtherBoxesOrCodes: boolean;
+};
+
+const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_T5_BOXES) as OutOfScopeT5Box[];
+// These identify a person or account, so they are never taken.
+const PRIVATE_BOXES = ['box22', 'box28', 'box29'];
+const SLIP_KEYS = [...INTEREST_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
+
+function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefined {
+  const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
+  if (obj === undefined) return undefined;
+  const given = (key: string): boolean => reader.get(obj, key) !== undefined && reader.get(obj, key) !== null;
+  // A box left out or null is blank.
+  const amount = (key: string): Cents | null => (given(key) ? reader.money(obj, key, path) ?? null : null);
+
+  for (const box of PRIVATE_BOXES) {
+    if (given(box)) reader.fail(join(path, box), 'Leave this box out. SINs, transit and account numbers are never needed.');
+  }
+  const currency = reader.get(obj, 'box27');
+  if (given('box27') && (typeof currency !== 'string' || currency.trim() === '')) {
+    reader.fail(join(path, 'box27'), 'Enter the currency code as text, or leave the box blank.');
+  }
+
+  return {
+    ...Object.fromEntries(OUT_BOX_IDS.map(box => [box, amount(box) ?? ZERO])) as Record<OutOfScopeT5Box, Cents>,
+    box13: amount('box13'),
+    box14: amount('box14'),
+    box30: amount('box30'),
+    box21: given('box21') ? reader.choice(obj, 'box21', path, REPORT_CODES) ?? null : null,
+    box23: given('box23') ? reader.choice(obj, 'box23', path, RECIPIENT_TYPES) ?? null : null,
+    box27: given('box27'),
+    hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false,
+  };
+}
+
+function reasonsFor(slip: T5Slip, path: string): UnsupportedReason[] {
+  const found: UnsupportedReason[] = [];
+  const add = (box: string, reason: Reason): void => { found.push(reasonAt(join(path, box), reason)); };
+  for (const box of OUT_BOX_IDS) {
+    if (slip[box] !== ZERO) add(box, OUT_OF_SCOPE_T5_BOXES[box]);
+  }
+  if (slip.box21 === 'C') add('box21', T5_CANCELLED_REASON);
+  if (slip.box23 === '2') add('box23', T5_JOINT_REASON);
+  else if (slip.box23 !== null && slip.box23 !== '1') add('box23', T5_NOT_INDIVIDUAL_REASON);
+  if (slip.box27) add('box27', T5_FOREIGN_CURRENCY_REASON);
+  if (slip.hasOtherBoxesOrCodes) add('hasOtherBoxesOrCodes', T5_OTHER_BOX_REASON);
+  return found;
+}
+
+function warningsFor(slip: T5Slip, path: string): Warning[] {
+  const found: Warning[] = [];
+  if (slip.box21 === 'A') {
+    found.push({
+      code: 'T5_AMENDED', field: join(path, 'box21'),
+      message: 'Box 21 says this slip is amended. Enter only the amended slip, not the one it replaces.',
+    });
+  } else if (slip.box21 !== null) {
+    found.push({ code: 'T5_INFORMATION_ONLY', field: join(path, 'box21'), message: 'Box 21 is for information only. It does not change the estimate.' });
+  }
+  if (slip.box23 !== null) {
+    found.push({ code: 'T5_INFORMATION_ONLY', field: join(path, 'box23'), message: 'Box 23 is for information only. It does not change the estimate.' });
+  }
+  return found;
+}
+
+const at = (path: string, index: number): string => `${path}[${index}]`;
+
+export const t5Slips: Section<readonly T5Slip[]> = {
+  none: [],
+  read: (reader, raw, path) => {
+    if (!Array.isArray(raw)) return reader.fail(path, 'This is required. Enter an empty list if you have no T5 slips.');
+    const slips: T5Slip[] = [];
+    for (let index = 0; index < raw.length; index++) {
+      const slip = readSlip(reader, Object.hasOwn(raw, index) ? raw[index] : undefined, at(path, index));
+      if (slip !== undefined) slips.push(slip);
+    }
+    return slips;
+  },
+  reasons: (slips, path) => slips.flatMap((slip, index) => reasonsFor(slip, at(path, index))),
+  warnings: (slips, path) => slips.flatMap((slip, index) => warningsFor(slip, at(path, index))),
+  feeds: () => [], // the line 12100 worksheet works out the line
+};

@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest';
 import type { Reason } from '../../../engine/input/reason';
 import * as scope from '../../../engine/input/scope';
 import * as t4 from '../../../engine/input/sections/t4';
+import * as t5 from '../../../engine/input/sections/t5';
 
 const words = (text: string): string[] => text.trim().split(/\s+/);
 
@@ -28,15 +29,15 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
-  ...words(`10100 15000 20600 20700 20800 21200 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800
+  ...words(`10100 12100 15000 20600 20700 20800 21200 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
   ...words('14700 25700 41600').map(line => `T1 ${line}`), // sums that stay blank until one of their lines is built
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
 ];
 
 const reasons: Reason[] = [
-  ...Object.values(scope.QUESTIONS), ...Object.values(t4.OUT_OF_SCOPE_BOXES),
-  ...[...Object.values(scope), ...Object.values(t4)].filter((item): item is Reason =>
+  ...Object.values(scope.QUESTIONS), ...Object.values(t4.OUT_OF_SCOPE_BOXES), ...Object.values(t5.OUT_OF_SCOPE_T5_BOXES),
+  ...[...Object.values(scope), ...Object.values(t4), ...Object.values(t5)].filter((item): item is Reason =>
     typeof item === 'object' && 'code' in item && 'message' in item),
 ];
 const blocked = new Set(reasons.flatMap(reason => reason.lines ?? []));

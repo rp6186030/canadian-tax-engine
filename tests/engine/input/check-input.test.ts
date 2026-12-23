@@ -10,7 +10,7 @@ type Loose = Record<string, unknown>;
 const QUESTION_NAMES = [
   // Income
   'selfEmployment', 'employmentIncomeNotOnT4', 'oldAgeSecurity', 'cppBenefits', 'pensionIncome', 'pensionSplitting',
-  'universalChildCareBenefit', 'employmentInsuranceBenefits', 'dividends', 'interestAndInvestments', 'limitedPartnership',
+  'universalChildCareBenefit', 'employmentInsuranceBenefits', 'dividends', 'otherInvestmentIncome', 'interestFromPrivateDebtor', 'familyTransferInterest', 'limitedPartnership',
   'rdspIncome', 'rentalIncome', 'capitalGains', 'supportReceived', 'rrspWithdrawals', 'scholarships', 'otherIncome',
   'workersCompensation', 'socialAssistance', 'indianActExemptIncome',
   // Deductions
@@ -56,7 +56,7 @@ function answers(changes: Loose = {}): Loose {
 function entry(changes: Loose = {}): Loose {
   return {
     taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single', hasDependants: false,
-    residentOfSaskatchewanAllYear: true, t4Slips: [slip()], rrsp: null, questions: answers(),
+    residentOfSaskatchewanAllYear: true, t4Slips: [slip()], rrsp: null, t5Slips: [], otherInterest: null, questions: answers(),
     ...changes,
   };
 }
@@ -137,7 +137,7 @@ describe('supported entries', () => {
 describe('required fields', () => {
   test.each([
     'taxYear', 'birthYear', 'birthMonth', 'maritalStatus', 'hasDependants',
-    'residentOfSaskatchewanAllYear', 't4Slips', 'rrsp', 'questions',
+    'residentOfSaskatchewanAllYear', 't4Slips', 'rrsp', 't5Slips', 'otherInterest', 'questions',
   ])('%s', key => {
     const raw = entry();
     delete raw[key];
