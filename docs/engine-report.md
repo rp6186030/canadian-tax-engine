@@ -35,7 +35,7 @@ Codex worked these out from the CRA forms without opening the engine. Gemini rew
 
 Some lines appear in only one of the two, because one side wrote a zero and the other left the line out. All of them are zero, except one ratio in return 05 (5000-D1, line 30000 worksheet, row 7). The engine uses that ratio inside row 9, which matches.
 
-`tests/returns/engine.test.ts` repeats this comparison every time the tests run.
+`tests/returns/engine.test.ts` repeats this comparison every time the tests run. The run for this report used the finished engine on `main` (commit b31554f).
 
 ## How each part was checked
 
@@ -88,7 +88,7 @@ Commercial tax software may round some steps differently, so a difference of a c
 
 **It relies on the person** to enter slips correctly and answer the questions honestly. It cannot see a slip that was not entered.
 
-**Not tested yet:** real tax returns. All the test people are invented. Raj's own test files come in step 4.
+**Not tested yet:** real tax returns. All the test people are invented. Raj's own test files come in step 4. Federal and Saskatchewan lines outside this version are being added separately.
 
 ## What Raj is asked to decide
 
