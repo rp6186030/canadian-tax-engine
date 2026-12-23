@@ -1,0 +1,229 @@
+{
+  "description": "Both entries null: Schedule SK(S12), SK428 58340, SK479 and T1 47900 stay blank.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "40000.00",
+        "box16": "2171.75",
+        "box16A": "0.00",
+        "box18": "656.00",
+        "box22": "5000.00",
+        "box24": "40000.00",
+        "box26": "40000.00"
+      }
+    ],
+    "rrsp": null,
+    "skHomeRenovation": null,
+    "skFertility": null
+  },
+  "compare": "listed",
+  "lines": [
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "39635.00",
+      "working": "23400 minus 23500, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "39635.00",
+      "working": "Row 57 minus 25700, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "1806.75",
+      "working": "S8 Part 3b row 36."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "656.00",
+      "working": "T2204 row 16."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2909.10",
+      "working": "20062.75 x 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "2837.98",
+      "working": "41700 plus no advanced CWB or special taxes."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "2462.75",
+      "working": "1806.75 CPP + 656.00 EI + 0.00 renovation; all other rows 22-30 blank."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "21953.75",
+      "working": "Row 21 plus row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "21953.75",
+      "working": "Row 32; no pension income or caregiver amount."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "21953.75",
+      "working": "Row 35; no disability claims."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "21953.75",
+      "working": "Row 38; no student interest, tuition or spouse transfer."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "21953.75",
+      "working": "Row 42; no medical-expense claim."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2305.14",
+      "working": "21953.75 x 10.5%, rounded once on the total."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2305.14",
+      "working": "58840 plus no donations credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "4161.68",
+      "working": "Carry row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "4161.68",
+      "working": "Row 58 minus no farm/small-business gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "4161.68",
+      "working": "Row 60 plus no split-income tax."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2305.14",
+      "working": "Carry 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2305.14",
+      "working": "Row 63 plus no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1856.54",
+      "working": "4161.68 minus 2305.14, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1856.54",
+      "working": "Row 67 plus no minimum-tax addition."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "1856.54",
+      "working": "Row 69 minus no foreign credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "1856.54",
+      "working": "Row 71 minus no political credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "1856.54",
+      "working": "Row 74 minus no labour-sponsored credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "1856.54",
+      "working": "Row 78 minus no mineral-exploration credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "1856.54",
+      "working": "Row 80 minus no graduate-tuition credit, floored at zero; carry to T1 42800."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "2837.98",
+      "working": "Carry 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "1856.54",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "4694.52",
+      "working": "Rows 143 plus 147; no self-employment CPP/EI or social-benefit repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "4694.52",
+      "working": "Carry 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "5000.00",
+      "working": "T4 box 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "5000.00",
+      "working": "43700 plus provincial credits, if claimed; all other rows 150-165 blank."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-305.48",
+      "working": "4694.52 minus 5000.00; retain the signed difference."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "305.48",
+      "working": "Magnitude of negative row 167 (refund)."
+    }
+  ]
+}
