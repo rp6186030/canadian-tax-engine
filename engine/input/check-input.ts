@@ -1,6 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
-import { checkRrspRepayments } from "./sections/rrspRepayments";
+import { checkRrspRepayments } from './sections/rrspRepayments';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';

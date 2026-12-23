@@ -1014,8 +1014,7 @@
         "location": "Page 9, Line 45200 eligibility",
         "dateChecked": "2026-12-23"
       }
-    }
-,
+    },
     "hbpLlpDesignationStart": {
       "kind": "date",
       "description": "First contribution date CRA permits for a 2025 HBP or LLP designation",

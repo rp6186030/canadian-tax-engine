@@ -4,9 +4,9 @@ Checked December 23, 2026. Issue #78. This implementation still needs independen
 and the separately prepared hand-worked returns.
 
 Sources inspected: all four pages of the saved [2025 Schedule 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf),
-page 3 of the saved [2025 T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf),
+pages 3 and 5–7 of the saved [2025 T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf),
 and all ten pages of saved [2025 T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
-were rendered and viewed. Also checked CRA's [HBP repayment instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan/repay-funds-withdrawn-rrsp-s-under-home-buyers-plan.html)
+were rendered and viewed. For integration tests, also viewed all three pages of [2025 SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) and pages 2–3 of [2025 Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf). Also checked CRA's [HBP repayment instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan/repay-funds-withdrawn-rrsp-s-under-home-buyers-plan.html)
 and [LLP repayment instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/lifelong-learning-plan/repayments-your-rrsp-under.html).
 Four web lookups: two searches and two page opens. The live HBP page already refers to
 later withdrawal years: its extended relief date and later-year examples are not used.

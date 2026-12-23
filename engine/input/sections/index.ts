@@ -12,7 +12,7 @@ import { homeAccessibility } from './homeAccessibility';
 import { homeBuyers } from './homeBuyers';
 import { otherInterest } from './other-interest';
 import { politicalContributions } from './politicalContributions';
-import { rrspRepayments } from "./rrspRepayments";
+import { rrspRepayments } from './rrspRepayments';
 import { rrsp } from './rrsp';
 import { skFertility } from './skFertility';
 import { skHomeRenovation } from './skHomeRenovation';
