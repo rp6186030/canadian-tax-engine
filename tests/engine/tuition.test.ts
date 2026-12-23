@@ -75,10 +75,10 @@ describe('Schedule 11 and Schedule SK(S11)', () => {
       trainingCreditLimit: '1000.00', trainingCreditClaimed: '500.00', transferredOut: '3600.00',
       monthsPartTime: 2, monthsFullTime: 8, disabilityOrImpairment: true });
     expect(rows(lines, 'Schedule 11')).toEqual({
-      1: '$6,000.00', 2: '$3,000.00', 3: '$1,000.00', 4: '$1,000.00', 5: '$500.00', 6: '$5,500.00', 7: '$0.00',
+      32000: '$6,000.00', 2: '$3,000.00', 3: '$1,000.00', 4: '$1,000.00', 5: '$500.00', 6: '$5,500.00', 32001: '$0.00',
       8: '$5,500.00', 9: '$1,000.00', 10: '$6,500.00', 11: '$20,000.00', 12: '$17,600.00', 13: '$2,400.00',
       14: '$1,000.00', 15: '$1,400.00', 16: '$1,400.00', 17: '$2,400.00', 18: '$6,500.00', 19: '$2,400.00',
-      20: '$4,100.00', 21: '$5,000.00', 22: '$1,400.00', 23: '$3,600.00', 24: '$3,600.00', 25: '$500.00',
+      20: '$4,100.00', 21: '$5,000.00', 22: '$1,400.00', 23: '$3,600.00', 32700: '$3,600.00', 25: '$500.00',
       32005: 1, 32010: 2, 32020: 8,
     });
     expect(rows(lines, 'Schedule SK(S11)')).toEqual({ 1: '$2,000.00', 2: '$20,000.00', 3: '$19,491.00',
@@ -165,7 +165,7 @@ describe('limits and blank entries', () => {
     expect(shown(result.lines, 'Schedule 11', '25')).toBe('$0.00');
     expect(shown(result.lines, 'Schedule SK(S11)', '8')).toBe('$0.00');
     expect(shown(result.lines, 'Schedule 11', '32005')).toBe(0);
-    for (const line of ['2', '3', '4', '5', '21', '22', '23', '24']) expect(find(result.lines, 'Schedule 11', line)).toBeUndefined();
+    for (const line of ['2', '3', '4', '5', '21', '22', '23', '32700']) expect(find(result.lines, 'Schedule 11', line)).toBeUndefined();
     expect(find(result.lines, 'T1', '31900')).toBeUndefined();
     expect(find(result.lines, 'T1', '45350')).toBeUndefined();
   });
@@ -402,15 +402,15 @@ describe('every printed label, working and source', () => {
 
   test('all federal schedule rows when claiming training credit and making a transfer', () => {
     expect(metadata(schedule(claim), 'Schedule 11')).toEqual({
-      1: ['Eligible tuition fees paid to Canadian educational institutions for 2025 (fees for each institution must be more than $100)',
-        'Eligible Canadian fees from your tuition certificates or official receipts', 'tuition.canadianFees, 2025:federal:tuitionCanadianFeesMinimum'],
-      2: ['Line 2', '$6,000.00 times 50%', 'Schedule 11:1, 2025:federal:tuitionTrainingCreditRate'],
+      32000: ['Eligible tuition fees paid to Canadian educational institutions for 2025 (fees for each institution must be more than $100)',
+        'Schedule 11 row 1: eligible Canadian fees from your tuition certificates or official receipts', 'tuition.canadianFees, 2025:federal:tuitionCanadianFeesMinimum'],
+      2: ['Line 2', '$6,000.00 times 50%', 'Schedule 11:32000, 2025:federal:tuitionTrainingCreditRate'],
       3: ['Your Canada training credit limit from your latest notice of assessment or reassessment', 'Your Canada training credit limit for 2025', 'tuition.trainingCreditLimit'],
       4: ['Enter whichever is less: amount from line 2 or line 3.', 'The lesser of $3,000.00 and $1,000.00', 'Schedule 11:2, Schedule 11:3'],
       5: ['Your Canada training credit', 'Your chosen claim, no more than Schedule 11 line 4', 'tuition.trainingCreditClaimed, Schedule 11:4'],
-      6: ['Canadian tuition amount available for 2025:', '$6,000.00 minus $500.00', 'Schedule 11:1, Schedule 11:5'],
-      7: ['Eligible tuition fees paid to foreign educational institutions for 2025', 'Eligible foreign fees from your tuition certificates or official receipts', 'tuition.foreignFees'],
-      8: ['Line 6 plus line 7', '$5,500.00 plus $0.00', 'Schedule 11:6, Schedule 11:7'],
+      6: ['Canadian tuition amount available for 2025:', '$6,000.00 minus $500.00', 'Schedule 11:32000, Schedule 11:5'],
+      32001: ['Eligible tuition fees paid to foreign educational institutions for 2025', 'Schedule 11 row 7: eligible foreign fees from your tuition certificates or official receipts', 'tuition.foreignFees'],
+      8: ['Line 6 plus line 7', '$5,500.00 plus $0.00', 'Schedule 11:6, Schedule 11:32001'],
       9: ['Unused federal tuition from your 2024 notice of assessment or reassessment', 'Your unused federal tuition, including any pre-2017 education and textbook amounts', 'tuition.unusedFederal'],
       10: ['Total tuition amount available for 2025:', '$5,500.00 plus $1,000.00', 'Schedule 11:8, Schedule 11:9'],
       11: ['Line 11', 'T1 line 26000 is $57,375.00 or less', 'T1:26000, 2025:federal:tuitionIncomeThreshold'],
@@ -426,8 +426,8 @@ describe('every printed label, working and source', () => {
       21: ['Amount from line 8 of the previous page (maximum $5,000)', 'The lesser of $5,500.00 and $5,000.00', 'Schedule 11:8, 2025:federal:tuitionTransferMaximum'],
       22: ['Amount from line 16 of the previous page', 'Schedule 11 line 16', 'Schedule 11:16'],
       23: ['Unused federal tuition amount available to transfer', '$5,000.00 minus $1,400.00, not below zero', 'Schedule 11:21, Schedule 11:22'],
-      24: ['Federal tuition amount transferred', 'Your authorized transfer, no more than Schedule 11 line 23', 'tuition.transferredOut, Schedule 11:23'],
-      25: ['Unused federal tuition amount available to carry forward to a future year', '$4,100.00 minus $3,600.00', 'Schedule 11:20, Schedule 11:24'],
+      32700: ['Federal tuition amount transferred', 'Schedule 11 row 24: your authorized transfer, no more than Schedule 11 line 23', 'tuition.transferredOut, Schedule 11:23'],
+      25: ['Unused federal tuition amount available to carry forward to a future year', '$4,100.00 minus $3,600.00', 'Schedule 11:20, Schedule 11:32700'],
       32005: ['Tick this box if you were eligible for the disability tax credit in 2025 or had a mental or physical impairment in 2025 and a medical practitioner has certified that you cannot reasonably be expected to be enrolled as a full-time student because of the effects of your impairment.',
         'Box checked', 'tuition.disabilityOrImpairment'],
       32010: ['Number of months you were enrolled as a part-time student (box 24 of your Form T2202 and column B of your forms TL11A and TL11C) (maximum 12)',
@@ -455,7 +455,7 @@ describe('every printed label, working and source', () => {
     const lines = schedule({ canadianFees: '1000.00' }, '60000.00', '8857.51', '17600.00', '6430.75');
     const federal = metadata(lines, 'Schedule 11');
     expect(federal['6']).toEqual(['Canadian tuition amount available for 2025:', 'Line 1; no Canada training credit is claimed',
-      'Schedule 11:1, tuition.trainingCreditClaimed']);
+      'Schedule 11:32000, tuition.trainingCreditClaimed']);
     expect(federal['11']).toEqual(['Line 11', 'T1 line 76: $8,857.51 divided by 14.5%',
       'T1:26000, 2025:federal:tuitionIncomeThreshold, T1:76, 2025:federal:tuitionTaxRate']);
     expect(federal['25']).toEqual(['Unused federal tuition amount available to carry forward to a future year',

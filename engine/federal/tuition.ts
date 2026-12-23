@@ -25,8 +25,8 @@ export const federalTuitionAmount = (input: SupportedTaxInput, rateFiles: RateFi
     throw new EntryError('tuition.canadianFees', `Include only institutions with eligible fees greater than ${show(feesMinimum.amount)}, or enter zero.`);
   }
   const s = worksheet(draft.taxYear, 'Schedule 11', undefined, draft.lines);
-  const l1 = s.money('1', 'Eligible tuition fees paid to Canadian educational institutions for 2025 (fees for each institution must be more than $100)',
-    claim.canadianFees, 'Eligible Canadian fees from your tuition certificates or official receipts',
+  const l1 = s.money('32000', 'Eligible tuition fees paid to Canadian educational institutions for 2025 (fees for each institution must be more than $100)',
+    claim.canadianFees, 'Schedule 11 row 1: eligible Canadian fees from your tuition certificates or official receipts',
     [{ input: 'tuition.canadianFees' }, feesMinimum]);
   let l5: LineAmount | null = null;
   if (claim.trainingCreditClaimed > ZERO) {
@@ -46,8 +46,8 @@ export const federalTuitionAmount = (input: SupportedTaxInput, rateFiles: RateFi
   const l6 = s.money('6', 'Canadian tuition amount available for 2025:', subtract(l1.amount, l5?.amount ?? ZERO),
     l5 === null ? 'Line 1; no Canada training credit is claimed' : `${show(l1.amount)} minus ${show(l5.amount)}`,
     l5 === null ? [l1, { input: 'tuition.trainingCreditClaimed' }] : [l1, l5]);
-  const l7 = s.money('7', 'Eligible tuition fees paid to foreign educational institutions for 2025', claim.foreignFees,
-    'Eligible foreign fees from your tuition certificates or official receipts', [{ input: 'tuition.foreignFees' }]);
+  const l7 = s.money('32001', 'Eligible tuition fees paid to foreign educational institutions for 2025', claim.foreignFees,
+    'Schedule 11 row 7: eligible foreign fees from your tuition certificates or official receipts', [{ input: 'tuition.foreignFees' }]);
   const l8 = s.money('8', 'Line 6 plus line 7', add(l6.amount, l7.amount), `${show(l6.amount)} plus ${show(l7.amount)}`, [l6, l7]);
   const l9 = s.money('9', 'Unused federal tuition from your 2024 notice of assessment or reassessment', claim.unusedFederal,
     'Your unused federal tuition, including any pre-2017 education and textbook amounts', [{ input: 'tuition.unusedFederal' }]);
@@ -95,8 +95,8 @@ export const federalTuitionAmount = (input: SupportedTaxInput, rateFiles: RateFi
     if (claim.transferredOut > l23.amount) {
       throw new EntryError('tuition.transferredOut', `The most federal tuition you can transfer is ${show(l23.amount)}.`);
     }
-    l24 = s.money('24', 'Federal tuition amount transferred', claim.transferredOut,
-      'Your authorized transfer, no more than Schedule 11 line 23', [{ input: 'tuition.transferredOut' }, l23]);
+    l24 = s.money('32700', 'Federal tuition amount transferred', claim.transferredOut,
+      'Schedule 11 row 24: your authorized transfer, no more than Schedule 11 line 23', [{ input: 'tuition.transferredOut' }, l23]);
   }
   s.money('25', 'Unused federal tuition amount available to carry forward to a future year', subtract(l20.amount, l24?.amount ?? ZERO),
     l24 === null ? 'Line 20; no tuition is transferred' : `${show(l20.amount)} minus ${show(l24.amount)}`,
