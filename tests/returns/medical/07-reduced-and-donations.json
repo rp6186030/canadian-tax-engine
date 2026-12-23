@@ -1,0 +1,655 @@
+{
+  "description": "07-reduced-and-donations: single Saskatchewan resident, age 35, T4 CPP/EI-exempt employment with printed zero boxes as in original return 15; no RRSP. Own eligible expenses, consecutive 12-month period ending in 2025, receipts retained, not claimed before, net of reimbursement. No attendant/facility care or wage-loss income. Earned income test: 40000.00 - union 0.00 - RPP 0.00 = 40000.00. Supplement requires earned income at least 4390.00, adjusted net below 63374.00 and positive 33200; otherwise worksheet omitted.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "40000.00",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "0.00",
+        "box24": "0.00",
+        "box26": "0.00"
+      }
+    ],
+    "rrsp": null,
+    "medicalExpenses": {
+      "expenses": "10000.00",
+      "meetsConditions": true
+    },
+    "wageLossPlanIncome": false,
+    "attendantOrFacilityCare": false,
+    "donations": {
+      "charities": "200.02",
+      "governments": "0.00",
+      "foreignUniversities": "0.00",
+      "unitedNationsAndForeignCharities": "0.00",
+      "ecologicalAndCultural": "0.00",
+      "ecologicalFeb2014To2015": "0.00"
+    }
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "40000.00",
+      "working": "Only employment income, CPP/EI exempt with printed zero earnings boxes."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "40000.00",
+      "working": "Only T4 income."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "Union dues plus RPP contributions."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "40000.00",
+      "working": "40000.00 - 0.00 - 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "40000.00",
+      "working": "No further adjustment."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "40000.00",
+      "working": "No taxable-income deductions."
+    },
+    {
+      "form": "T1",
+      "line": "33099",
+      "amount": "10000.00",
+      "working": "Eligible own medical expenses after reimbursement."
+    },
+    {
+      "form": "T1",
+      "line": "108",
+      "amount": "1200.00",
+      "working": "40000.00 x printed 3%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "109",
+      "amount": "1200.00",
+      "working": "min(2834.00, 1200.00)."
+    },
+    {
+      "form": "T1",
+      "line": "110",
+      "amount": "8800.00",
+      "working": "max(0.00, 10000.00 - 1200.00)."
+    },
+    {
+      "form": "T1",
+      "line": "33200",
+      "amount": "8800.00",
+      "working": "Row 110; no dependant expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58689",
+      "amount": "10000.00",
+      "working": "Copy T1 33099."
+    },
+    {
+      "form": "SK428",
+      "line": "44",
+      "amount": "40000.00",
+      "working": "Copy T1 23600."
+    },
+    {
+      "form": "SK428",
+      "line": "46",
+      "amount": "1200.00",
+      "working": "40000.00 x 3% (row 45), half up."
+    },
+    {
+      "form": "SK428",
+      "line": "47",
+      "amount": "1200.00",
+      "working": "min(2681.00, 1200.00)."
+    },
+    {
+      "form": "SK428",
+      "line": "48",
+      "amount": "8800.00",
+      "working": "max(0.00, 10000.00 - 1200.00)."
+    },
+    {
+      "form": "SK428",
+      "line": "58769",
+      "amount": "8800.00",
+      "working": "Row 48; no dependants."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "40000.00",
+      "working": "Signed T1 23600.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "40000.00",
+      "working": "Row 1; no repayment entries.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "40000.00",
+      "working": "Row 3 less absent UCCB/RDSP income, floor zero.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "6",
+      "amount": "40000.00",
+      "working": "Single person: column 1 only.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "33294.00",
+      "working": "Printed threshold.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "8",
+      "amount": "6706.00",
+      "working": "Row 6 - row 7, floor zero.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "10",
+      "amount": "8800.00",
+      "working": "Copy T1 33200; no 21500.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "11",
+      "amount": "8800.00",
+      "working": "Row 9 blank plus row 10.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "13",
+      "amount": "2200.00",
+      "working": "8800.00 x 25% (row 12), half up.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "14",
+      "amount": "1504.00",
+      "working": "min(2200.00, 1504.00).",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "15",
+      "amount": "335.30",
+      "working": "6706.00 x printed 5%, half up.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "16",
+      "amount": "1168.70",
+      "working": "Row 14 - row 15, floor zero; enter T1 45200.",
+      "part": "Line 45200 worksheet"
+    },
+    {
+      "form": "Schedule 9",
+      "line": "1",
+      "amount": "200.02",
+      "working": "Chosen eligible charity gift."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "5",
+      "amount": "200.02",
+      "working": "Only row 1."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "A",
+      "amount": "40000.00",
+      "working": "T1 23600."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "6",
+      "amount": "30000.00",
+      "working": "A x 75%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "8",
+      "amount": "30000.00",
+      "working": "No capital-property adjustment."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "9",
+      "amount": "30000.00",
+      "working": "Lesser of A and row 8."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "34000",
+      "amount": "200.02",
+      "working": "Lesser of row 5 and row 9."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "12",
+      "amount": "200.02",
+      "working": "No ecological/cultural gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "13",
+      "amount": "200.00",
+      "working": "Lesser of row 12 and 200.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "14",
+      "amount": "0.02",
+      "working": "Row 12 less row 13."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "16",
+      "amount": "0.02",
+      "working": "No old ecological gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "17",
+      "amount": "40000.00",
+      "working": "T1 26000."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "18",
+      "amount": "253414.00",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Income below threshold: floor zero."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "E",
+      "amount": "0.02",
+      "working": "Copy row 14."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "F",
+      "amount": "0.00",
+      "working": "Lesser of rows 16 and 19."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "20",
+      "amount": "0.00",
+      "working": "F x 33%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "G",
+      "amount": "0.02",
+      "working": "E minus F."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "21",
+      "amount": "0.01",
+      "working": "G x 29%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "H",
+      "amount": "200.00",
+      "working": "Copy row 13."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "22",
+      "amount": "29.00",
+      "working": "H x 14.5%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "23",
+      "amount": "29.01",
+      "working": "Rows 20 + 21 + 22."
+    },
+    {
+      "form": "T1",
+      "line": "34900",
+      "amount": "29.01",
+      "working": "Schedule 9 row 23."
+    },
+    {
+      "form": "SK428",
+      "line": "54",
+      "amount": "21.00",
+      "working": "Schedule 9 row 13 x 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "55",
+      "amount": "0.00",
+      "working": "Schedule 9 row 14 x 14.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "58969",
+      "amount": "21.00",
+      "working": "Rows 54 + 55."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "3828.00",
+      "working": "T1 33800.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "3857.00",
+      "working": "33800 plus Schedule 9 row 22 if present.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 minus row 4, floor zero.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 x 3.45%, half up.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "2",
+      "amount": "29.00",
+      "working": "Schedule 9 row 22.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "5800.00",
+      "working": "Printed federal column: 14.5% to 57375.00; otherwise 8319.38 + (taxable - 57375.00) x 20.5%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "17600.00",
+      "working": "BPA 16129.00 + employment amount 1471.00; no payroll credits."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "26400.00",
+      "working": "17600.00 + medical 8800.00."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3828.00",
+      "working": "26400.00 x 14.5%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "D1 top-up row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3857.01",
+      "working": "33800 plus donations and top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "5800.00",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "5800.00",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3857.01",
+      "working": "Copy 35000; no other credits."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3857.01",
+      "working": "Copy 35000; no other credits."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1942.99",
+      "working": "max(0, 5800.00 - 3857.01); no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "4200.00",
+      "working": "Printed Saskatchewan column: 10.5% to 53463.00, otherwise 5613.62 + (taxable - 53463.00) x 12.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Basic personal amount; no other credits."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "28291.00",
+      "working": "19491.00 + medical 8800.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2970.56",
+      "working": "28291.00 x 10.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2991.56",
+      "working": "58840 plus donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2991.56",
+      "working": "58840 plus donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2991.56",
+      "working": "58840 plus donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1208.44",
+      "working": "max(0, 4200.00 - 2991.56); no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1208.44",
+      "working": "max(0, 4200.00 - 2991.56); no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "1208.44",
+      "working": "max(0, 4200.00 - 2991.56); no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "1208.44",
+      "working": "max(0, 4200.00 - 2991.56); no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "1208.44",
+      "working": "max(0, 4200.00 - 2991.56); no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "1208.44",
+      "working": "max(0, 4200.00 - 2991.56); no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "1208.44",
+      "working": "max(0, 4200.00 - 2991.56); no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "1208.44",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "3151.43",
+      "working": "Federal plus Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "3151.43",
+      "working": "Federal plus Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "45200",
+      "amount": "1168.70",
+      "working": "D1 Line 45200 worksheet row 16."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "1168.70",
+      "working": "Medical supplement only; no withholding or other refundable claims."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "1982.73",
+      "working": "3151.43 - 1168.70."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "1982.73",
+      "working": "Refund magnitude if negative, otherwise balance owing."
+    }
+  ]
+}
