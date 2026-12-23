@@ -17,6 +17,6 @@ Newest at the bottom. Add the date, the decision and the reason.
 - **2026-12-22 - Design starts now.** Raj's choice, while the last engine reviews finish. Building the app still waits for his engine approval.
 - **2026-12-22 - Grow to all of Canada.** Raj's choice. Order: everything federal, then everything in Saskatchewan, then the other provinces and territories one at a time. Version 1 stays the starting point.
 - **2026-12-22 - Ask which slips a person has.** Raj's choice. The person is asked about first, then picks their slips, and only those are shown.
-- **2026-12-22 - Keep building without waiting.** Raj's words: "Start taking work as you need it don't wait for me". Federal and Saskatchewan work continues before he approves the engine. This is not his approval of the engine (issue #12), and the app still waits for that.
+- **2026-12-22 - Keep building without waiting.** Raj's words: "Start taking work as you need it don't wait for me". Federal and Saskatchewan work run side by side, before he approves the engine. Tests are lined up for later parts too. He is told when federal is done, and work carries on. This is not his approval of the engine (issue #12), and the app still waits for that.
 
 Proposed items stand once Raj tells an agent to start step 2, unless he changes them.
