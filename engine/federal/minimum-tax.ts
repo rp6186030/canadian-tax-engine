@@ -35,7 +35,7 @@ export const T691_T1_LINES = {
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'stops', // rows 5 and 6
   '12200': 'stops', '14100': 'stops', // row 8, footnote 4
-  '22100': 'used', // rows 64 to 67, all of it. Also rows 2, 10 and Part 9
+  '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   '23200': 'stops', // row 2 and Part 9
   '22400': 'stops', // Part 9, row 14
   '25600': 'stops', // row 17
@@ -110,7 +110,13 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row53 = add(row51, row52);
   const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), hasEmployment ? must('22215') : amount('22215'), amount('22300'),
     amount('23100'), amount('24400'), amount('25500'));
-  const row68 = amount('22100');
+  // The three-field claim restricts row 1 to counsel fees and row 2 to borrowing interest.
+  // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
+  // in T691 rows 64-67. Preserve the existing check when no expense worksheet was written.
+  const hasExpenseWorksheet = draft.lines.some(({ ref }) => ref.form === '5000-D1' && ref.part === 'Line 22100 worksheet');
+  const row68 = hasExpenseWorksheet
+    ? add(draft.get('5000-D1', '1', 'Line 22100 worksheet').amount, draft.get('5000-D1', '2', 'Line 22100 worksheet').amount)
+    : amount('22100');
   const row77 = amount('22900'); // rows 70 to 75 are zero
   const row78 = add(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);

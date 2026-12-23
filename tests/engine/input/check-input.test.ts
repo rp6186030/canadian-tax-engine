@@ -51,7 +51,6 @@ const QUESTION_NAMES = [
   'businessInvestmentLoss',
   'movingExpenses',
   'supportPaid',
-  'carryingCharges',
   'explorationExpenses',
   'employmentExpenses',
   'clergyResidence',
