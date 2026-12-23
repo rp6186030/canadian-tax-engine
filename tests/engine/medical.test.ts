@@ -205,11 +205,13 @@ describe('interaction with other claims and minimum tax rows', () => {
   test('MHRTC can coexist for separately confirmed expenses', () => {
     expect(estimate(entries('10000.00', { multigenerationalRenovations: [{ expenses: '5000.00', reimbursed: '0.00', claimedByOthers: '0.00', meetsConditions: true }] })).status).toBe('estimate');
   });
-  test('T4 box 85 is explicitly refused instead of silently omitted or double counted', () => {
+  test('T4 box 85 gives a reminder without double counting medical expenses', () => {
     const raw = entries();
-    expect(calculateReturn({ ...raw, t4Slips: [{ ...raw.t4Slips[0], box85: '700.00' }] }, files)).toMatchObject({
-      status: 'unsupported', reasons: [{ code: 'MEDICAL_PREMIUMS', message: 'T4 box 85 health plan premiums are not yet reconciled with the medical expense total. No estimate is shown.' }],
-    });
+    const before = estimate(raw);
+    const after = estimate(entries('10000.00', { t4Slips: [{ ...raw.t4Slips[0], box85: '700.00' }] }));
+    expect(after.result).toEqual(before.result);
+    expect(after.outcome).toEqual(before.outcome);
+    expect(after.checklist).toEqual(expect.arrayContaining([expect.objectContaining({ code: 'T4_MEDICAL_PREMIUMS' })]));
   });
   test('medical expenses feed T691 row 98 and Part 2 row 2', () => {
     // $10,000 pay: base $16,129 + employment $1,471 + medical $6,700 = $24,300.

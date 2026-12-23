@@ -84,11 +84,10 @@ their final refund effect. Ordinary medical expenses also coexist with a support
 disability amount; attendant/facility costs remain refused even if no disability
 amount is entered. Separate MHRTC expenses can coexist on confirmation of no overlap.
 
-T4 box 85 remains explicitly unsupported: reconciling slip premiums with the
-selected-period total is not built. Its reason now explains this limitation rather
-than incorrectly saying all medical expenses are unsupported. Eligible premiums
-without that unsupported slip entry can be included once in the expense total.
-No instruction tells the person to omit a real slip box.
+Issue #75 accepts T4 box 85 without changing any medical amount. Its premiums
+produce a reminder to check eligibility and include the selected-period amount
+once in the separately entered medical total. An absent or smaller medical claim
+does not block the estimate. See [box 85 entry notes](t4-box85-2025.md).
 
 Null and zero expense claims write no medical lines and change nothing, including
 when the conditions answer is false. Missing entries and missing answers are

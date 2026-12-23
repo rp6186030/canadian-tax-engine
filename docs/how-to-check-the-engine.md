@@ -73,7 +73,7 @@ Start with these T1 lines. If they all match, the lines between them are very li
    cp docs/examples/one-job.json private/my-return.json
    ```
 
-2. Open `private/my-return.json` in a text editor and change the amounts. Keep the quotes and two decimals, like `"50000.00"`. Each T4 box is named by its number: `box14` is box 14. Never type a name or SIN.
+2. Open `private/my-return.json` in a text editor and change the amounts. Keep the quotes and two decimals, like `"50000.00"`. Each T4 box is named by its number: `box14` is box 14. Never type a name or SIN. Box 85 is optional (`box85`); blank or zero adds nothing. A positive amount only adds a reminder: if you claim eligible private health services plan premiums, include them once in your separate medical expense total for the selected period. See [box 85 entry notes](t4-box85-2025.md).
 
 3. Run it:
 

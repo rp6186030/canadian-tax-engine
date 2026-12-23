@@ -1,6 +1,7 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
 import { Reader } from './reader';
+import { t4MedicalWarnings } from './t4-medical';
 import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
@@ -89,6 +90,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 
 function findWarnings(input: TaxInput): Warning[] {
   return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
+    ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
     .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
 }
