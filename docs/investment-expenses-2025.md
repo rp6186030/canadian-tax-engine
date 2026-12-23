@@ -18,7 +18,9 @@ The saved PDF pages were rendered and inspected visually, as well as read as tex
 - [IT-238R2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/it238r2/archived-fees-paid-investment-counsel.html), paragraphs 1–4 and 6–8: counsel fees, provider's business, reasonableness, management and record-keeping, general planning and registered-plan exclusions. This archived bulletin is linked by the current line 22100 page.
 - [IT-99R5, paragraph 6](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/it99r5-consolid/archived-consolidated-legal-accounting-fees.html): reasonable return-preparation assistance for business or property income. Business income remains outside this item.
 
-Five web lookups, including one failed URL and the bulletin landing page. Local PDF reads do not use web lookups.
+- [CRA Folio S3-F6-C1](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plan-folio-6-interest/income-tax-folio-s3-f6-c1-interest-deductibility.html), paragraphs 1.12, 1.20, 1.35 and 1.40, Example 7: checked December 23, 2026 for the review wording fix. The page is dated August 8, 2024.
+
+Five web lookups for implementation, including one failed URL and the bulletin landing page; two further web calls for the wording review. Local PDF reads do not use web lookups.
 
 ## Category mapping and question comparison
 
@@ -30,10 +32,13 @@ test asserts the complete text, including the introductory uncertainty instructi
 | Question item | CRA text or explicit supported-scope restriction |
 | --- | --- |
 | Zero, paid in 2025, once, unreimbursed | Issue #84 requires paid-in-year and unreimbursed costs; the page describes amounts paid, and forbids already-deducted preparation fees. This scope does not implement accrual or reimbursement adjustments. |
-| Taxable interest and Canadian dividends only | Supported-scope restriction, not a claim that other income cannot qualify under CRA rules. Foreign income, resources, tax shelters, T3 and T5013 remain refused. |
+| Taxable interest and Canadian dividends only | Supported-scope restriction, not a claim that other income cannot qualify under CRA rules. Foreign income, resources, carrying charges on flow-through shares, tax shelters, T3 and T5013 remain refused. Flow-through charges are explicitly named because T691 Part 9 row 1 gives them separate treatment. |
 | Reasonable advice, administration or management of specific shares/securities | IT-238R2 paragraphs 1–3. General planning is excluded. |
 | Provider's principal business; investment-administration record-keeping goes in carrying charges | IT-238R2 paragraphs 1 and 4. Accounting records can be investment counsel services; they must not be put in the non-add-back category just because they are called record-keeping. |
-| Interest on money borrowed and used to try to earn income; capital-gains-only exclusion | Line 22100 interest bullet and its note. No requirement that the investment actually paid income this year. |
+| Legal obligation and reasonable interest limit | Folio 1.12 and 1.20: the lesser of actual interest and a reasonable amount. |
+| Trace the use during each interest period, including after returned capital | Folio 1.35 and 1.40: current use controls. |
+| Personal use excluded, even while shares remain; capital-gains-only exclusion | Folio Example 7 and the line 22100 note. No requirement that income actually arose this year. |
+| Uncertain allocation or exceptions require no | Scope safeguard: special interest rules are not implemented. |
 | Other record-keeping and reasonable preparation/filing fees | Line 22100 second and third bullets, IT-99R5 paragraph 6. Only non-counsel record-keeping goes here. Preparation fees require property income and must not already be deducted. |
 | Refund interest repaid after reassessment | Line 22100 tax-refund-interest paragraph: repayment in 2025, limited to previously reported income. No restriction to current-year interest income is invented. |
 | Six plans excluded for management/advice | Line 22100 first bullet: PRPP, RRIF, RRSP, SPP, TFSA, FHSA. |
@@ -64,6 +69,8 @@ all-zero and null claims write no worksheet. The existing suite verifies old
 returns, and focused tests verify a mixed claim, false-refusal prevention,
 minimum-tax refusal without T4 income, and the one-cent minimum-tax boundary.
 
-No hand-worked investment-expense return was read or written. The independent
-return and independent review are still required; the coverage test intentionally
-reports T1 22100 as waiting for that return.
+The wording fix was made on top of the independent-return commit 14e6bd0 without
+opening or changing those returns. It changes no amount or calculation. The
+whole-question test now checks current use, legal obligation, reasonableness,
+uncertain allocations and the explicit flow-through exclusion. Reviewer recheck
+is still required.
