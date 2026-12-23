@@ -1,8 +1,20 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Situations that change the return as a whole.
 import type { Question } from '../reason';
+import { TUITION_PREVIOUS_PROVINCE_REASON } from '../sections/tuition';
 
 export const SITUATION_QUESTIONS = {
+  livedOutsideSaskatchewanAtEndOf2024: {
+    ...TUITION_PREVIOUS_PROVINCE_REASON,
+    lines: [],
+    ask: 'On December 31, 2024, did you live outside Saskatchewan? Answer this before saying you have no tuition. Answer yes even if you have no current fees and no unused amounts on your 2024 notice: Saskatchewan may require a separate calculation using your 2016 federal amounts and later claims.',
+  },
+  tuitionEligibilityUncertain: {
+    code: 'TUITION_ELIGIBILITY_UNRESOLVED', cra: 'Schedule 11; CRA Folio S1-F2-C2',
+    lines: [],
+    ask: 'Are you unable to confirm that a tuition or examination fee qualifies under the instructions, or do you need a special case that the instructions do not cover? Answer yes if you cannot confirm the eligible amount, institution, course, funding or required documents. Do not guess or enter an unverified amount. Answer no if there are no such fees or all entered fees are confirmed.',
+    message: 'Tuition eligibility needs to be confirmed before an estimate can be shown. Check the uncertain fees with the school, exam body or CRA using the conditions in the question.',
+  },
   foreignPropertyReporting: {
     code: 'FOREIGN_PROPERTY', cra: 'T1 line 26600; Form T1135',
     lines: [],
