@@ -31,8 +31,8 @@ export function calculateIncome(input: SupportedTaxInput, enhancedCpp: LineAmoun
       input.t4Slips.map((_slip, index) => ({ input: `t4Slips[${index}].${box}` })));
 
   // --- Step 2: total income ---
-  const l10100 = slipSum('10100', 'Employment income', 'box14');
-  const row21 = t1.money('21', 'Add lines 1 to 20', l10100.amount,
+  const l10100 = slipSum('10100', 'Employment income (box 14 of all T4 slips)', 'box14');
+  const row21 = t1.money('21', 'Add lines 1 to 20.', l10100.amount,
     'Line 10100. The other income on lines 2 to 20 is not covered', [l10100]);
   const row28 = t1.money('28', 'Line 21 plus line 27', row21.amount,
     'Line 21. Self-employment income (line 27) is not covered', [row21]);
@@ -40,17 +40,17 @@ export function calculateIncome(input: SupportedTaxInput, enhancedCpp: LineAmoun
     'Line 28. The benefits on line 32 are not covered', [row28]);
 
   // --- Step 3: net income ---
-  const row34 = t1.money('34', 'Amount from line 33', l15000.amount, 'Line 15000', [l15000]);
-  slipSum('20600', 'Pension adjustment', 'box52'); // for information: never deducted
-  const l20700 = slipSum('20700', 'Registered pension plan (RPP) deduction', 'box20');
-  const l20800 = t1.money('20800', 'RRSP deduction', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
-  const l21200 = slipSum('21200', 'Annual union, professional, or like dues', 'box44');
+  const row34 = t1.money('34', 'Enter the amount from line 33 of the previous page.', l15000.amount, 'Line 15000', [l15000]);
+  slipSum('20600', 'Pension adjustment (box 52 of all T4 slips and box 034 of all T4A slips)', 'box52'); // for information: never deducted
+  const l20700 = slipSum('20700', 'Registered pension plan (RPP) deduction (box 20 of all T4 slips and box 032 of all T4A slips)', 'box20');
+  const l20800 = t1.money('20800', 'RRSP deduction (complete Schedule 7 and attach receipts)', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
+  const l21200 = slipSum('21200', 'Annual union, professional, or like dues (receipts and box 44 of all T4 slips)', 'box44');
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
-  const l22215 = t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income',
+  const l22215 = t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
     minCents(enhancedCpp.amount, cppMax.amount),
     `${show(enhancedCpp.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [enhancedCpp, cppMax]);
   const deductions = [l20700, l20800, l21200, l22215];
-  const l23300 = t1.money('23300', 'Add lines 35 to 52', add(...deductions.map(d => d.amount)),
+  const l23300 = t1.money('23300', 'Add lines 35 to 52.', add(...deductions.map(d => d.amount)),
     `${deductions.map(d => show(d.amount)).join(' + ')}. The other deductions on lines 35 to 52 are not covered`, deductions);
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),
     `${show(row34.amount)} minus ${show(l23300.amount)}`, [row34, l23300]);
@@ -62,7 +62,7 @@ export function calculateIncome(input: SupportedTaxInput, enhancedCpp: LineAmoun
     [l23400, l23500]);
 
   // --- Step 4: taxable income ---
-  const row57 = t1.money('57', 'Amount from line 56', l23600.amount, 'Line 23600', [l23600]);
+  const row57 = t1.money('57', 'Enter the amount from line 56 of the previous page.', l23600.amount, 'Line 23600', [l23600]);
   const l26000 = t1.money('26000', 'Taxable income', floorAtZero(row57.amount),
     'Line 57. The deductions on lines 58 to 67 are not covered', [row57]);
 

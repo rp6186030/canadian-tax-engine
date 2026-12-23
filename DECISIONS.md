@@ -15,5 +15,8 @@ Newest at the bottom. Add the date, the decision and the reason.
 - **2026-12-22 - Zero CPP months (Schedule 8 Part 2).** Project decision (not a CRA rule): for someone 70 or older all year (printed condition (g), months = 0), use $0.00 for lines B, C, D and E (Schedule 8 prints rows 1–12 only); for someone under 18 all year with an amount in T4 box 16 or 16A, show an unsupported warning instead of a number. If an official CRA source is found later, the CRA source wins.
 - **2026-12-22 - Codex leads the UI design.** Raj's choice: GPT-6.3 Astra at medium effort, instead of Gemini.
 - **2026-12-22 - Design starts now.** Raj's choice, while the last engine reviews finish. Building the app still waits for his engine approval.
+- **2026-12-22 - Grow to all of Canada.** Raj's choice. Order: everything federal, then everything in Saskatchewan, then the other provinces and territories one at a time. Version 1 stays the starting point.
+- **2026-12-22 - Ask which slips a person has.** Raj's choice. The person is asked about first, then picks their slips, and only those are shown.
+- **2026-12-22 - Keep building without waiting.** Raj's words: "Start taking work as you need it don't wait for me". Federal and Saskatchewan work run side by side, before he approves the engine. Tests are lined up for later parts too. He is told when federal is done, and work carries on. This is not his approval of the engine (issue #12), and the app still waits for that.
 
 Proposed items stand once Raj tells an agent to start step 2, unless he changes them.
