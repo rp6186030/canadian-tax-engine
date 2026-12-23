@@ -34,6 +34,8 @@ export const T691_T1_LINES = {
   '12700': 'stops', // row 21
   '24900': 'stops', // rows 28 to 38
   '25100': 'stops', '25200': 'stops', '25300': 'stops', // rows 39 to 50
+  // 21200 includes receipts outside T4 box 44 (#80), with the same row 51 add-back.
+  // Changed income and medical credits also flow through the existing used rows; see docs/other-dues-2025.md.
   '21200': 'used', '21400': 'used', // rows 51 and 52
   '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59
   '23100': 'used', '24400': 'used', '25500': 'used', // rows 60 to 62

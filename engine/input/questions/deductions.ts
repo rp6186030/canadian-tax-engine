@@ -29,12 +29,6 @@ export const DEDUCTION_QUESTIONS = {
     ask: 'For 2025, did you open your first FHSA, contribute to an FHSA, transfer money from an RRSP to an FHSA, make any withdrawal or transfer out of an FHSA, become a successor holder of one, get a T4FHSA slip or any amount from an FHSA, or do you want to claim an FHSA deduction?',
     message: 'First home savings account (FHSA) activity is not covered yet.',
   },
-  duesOutsideT4: {
-    code: 'DUES_OUTSIDE_T4', cra: 'T1 line 21200',
-    lines: [],
-    ask: 'Did you pay union dues or professional fees that are not in box 44 of a T4?',
-    message: 'Only the dues in T4 box 44 are covered. Other dues and professional fees are not covered yet.',
-  },
   pensionContributionsNotInBox20: {
     code: 'RPP_NOT_IN_BOX_20', cra: 'T1 line 20700',
     lines: [],

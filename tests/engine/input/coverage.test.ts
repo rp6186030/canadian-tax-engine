@@ -33,6 +33,7 @@ const SK479_PRINTED = words('59800 61268');
 const BLANK_SO_FAR = ['T1 14700', 'T1 25700'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).
   'T1 33099', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58769', // medical expenses
   'T1 31900', 'T1 32300', 'T1 45350', 'SK428 58520', 'SK428 58560', // tuition and student loan interest
   ...words(`10100 12100 15000 20600 20700 20800 21200 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800

@@ -43,7 +43,6 @@ const QUESTION_NAMES = [
   'rrspTransfer',
   'employerPrpp',
   'fhsaActivity',
-  'duesOutsideT4',
   'pensionContributionsNotInBox20',
   'childCare',
   'disabilitySupports',
@@ -381,7 +380,7 @@ describe('unsupported entries', () => {
     ['saskatchewanCredits', 'SASKATCHEWAN_CREDITS'], ['cppDisabilityPension', 'CPP_QPP_DISABILITY'],
     ['cpt30ElectionOrRevocation', 'CPT30_ELECTION'], ['cpt20Election', 'CPT20_ELECTION'],
     ['diedIn2025', 'DEATH_IN_YEAR'], ['hbpOrLlpActivity', 'HBP_OR_LLP'], ['rrspTransfer', 'RRSP_TRANSFER'],
-    ['employerPrpp', 'EMPLOYER_PRPP'], ['duesOutsideT4', 'DUES_OUTSIDE_T4'],
+    ['employerPrpp', 'EMPLOYER_PRPP'],
     // CRA FHSA reporting page and line 41500 page: reportable even when nothing is claimed.
     ['fhsaActivity', 'FHSA_ACTIVITY'],
   ])('yes to %s', (name, code) => {

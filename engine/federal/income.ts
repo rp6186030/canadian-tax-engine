@@ -8,6 +8,7 @@ import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { calculateRrsp } from './rrsp';
+import { checkDeductionTotal } from './deduction-total';
 import { employmentLine, employmentTotal, hasEmployment } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
@@ -66,8 +67,9 @@ export function calculateIncome(
     t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
       minCents(source.amount, cppMax.amount),
       `${show(source.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [source, cppMax]));
-  const l23300 = employmentTotal(employed, t1, '23300', 'Add lines 35 to 52.',
-    [l20700, l20800, ...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])]);
+  const deductions = [l20700, l20800, ...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])];
+  checkDeductionTotal(deductions);
+  const l23300 = employmentTotal(employed, t1, '23300', 'Add lines 35 to 52.', deductions);
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),
     `${show(row34.amount)} minus ${show(l23300.amount)}`, [row34, l23300]);
   const l23500 = draft.ask('T1', '23500') ?? noRepayment(draft, t1);
