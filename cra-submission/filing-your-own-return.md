@@ -9,9 +9,9 @@ Lines marked **CRA** are facts from the linked page. Lines marked **Our suggesti
 | Who | Return due | Payment due | Source |
 | --- | --- | --- | --- |
 | Most people | April 30, 2026 | April 30, 2026 | [CRA guide][guide] |
-| Self-employed, and their spouse or partner | June 15, 2026 | April 30, 2026 | [CRA guide][guide] |
-| Self-employed with business costs mainly tied to a tax shelter, and their spouse or partner | April 30, 2026 | April 30, 2026 | [CRA guide][guide] |
-| Someone who has died | Depends on the date of death | See the CRA guide | [CRA guide][guide] |
+| Self-employed, and their spouse or common-law partner who lived with them at any time in the year | June 15, 2026 | April 30, 2026 | [CRA guide][guide] |
+| Self-employed with business costs mainly tied to a tax shelter, and their spouse or common-law partner who lived with them at any time in the year | April 30, 2026 | April 30, 2026 | [CRA guide][guide] |
+| Someone who has died, and their surviving spouse or common-law partner | Depends on the date of death, and on whether the person or their spouse or partner was self-employed | See the CRA guide | [CRA guide][guide] |
 
 - **CRA:** If a due date is a weekend or CRA holiday, the next business day still counts ([guide][guide]).
 
@@ -20,6 +20,7 @@ Lines marked **CRA** are facts from the linked page. Lines marked **Our suggesti
 | Question | Answer | Type |
 | --- | --- | --- |
 | Can a 2025 return still be filed online? | Yes. NETFILE is open until Friday, January 29, 2027 ([NETFILE page][netfile]) | CRA |
+| Can a tax preparer still EFILE it? | Yes. EFILE is open until January 29, 2027, for 2018 to 2025 returns ([EFILE page][efile]) | CRA |
 | Which years does NETFILE take now? | 2018 to 2025 ([NETFILE page][netfile]) | CRA |
 | What happens after January 29, 2027? | The page we read does not say when online filing opens again | Not found |
 | You file late and owe money | The CRA may charge a late-filing penalty. It charges daily compound interest on unpaid amounts from the day after the due date ([guide][guide]) | CRA |
@@ -28,7 +29,7 @@ Lines marked **CRA** are facts from the linked page. Lines marked **Our suggesti
 
 ### 2026 returns
 
-**Not checked.** Our 2025 sources do not give 2026 dates. The CRA's [important dates page][dates] is the place to check, and we did not open it. Do not assume 2026 dates match 2025.
+**Not confirmed.** The CRA's [important dates page][dates] is headed "Filing dates for 2025 taxes". It gives no filing or payment deadline for 2026 returns. Check it again in early 2027. Do not assume 2026 dates match 2025.
 
 ## Ways to file
 
@@ -84,19 +85,12 @@ You can pay through your bank (online, app or phone), the CRA's [My Payment][myp
 - It covers only a narrow case: 2025, Saskatchewan all year, single, no dependants, employment income and a few deductions ([README](../README.md)).
 - It gives an estimate. It does not file, and it is not certified.
 
-## What the CRA does not publish
+## What we have not confirmed
 
-### Not found in the pages we read
-
-| Item | Where to ask |
-| --- | --- |
-| When online filing reopens after January 29, 2027 | [Contact the CRA][contact] |
-
-### Not checked: page not opened
-
-| Item | Where to look |
-| --- | --- |
-| 2026 filing and payment dates | [Important dates page][dates] |
+| Item | What we checked | Where to look or ask |
+| --- | --- | --- |
+| 2026 filing and payment deadlines | The [important dates page][dates] covers 2025 taxes | The same page, later |
+| When online filing reopens after January 29, 2027 | [NETFILE page][netfile] and [EFILE page][efile] | [Contact the CRA][contact] |
 
 [netfile]: https://www.canada.ca/en/services/taxes/income-tax/personal-income-tax/how-file/tax-software.html
 [guide]: https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html
@@ -107,3 +101,4 @@ You can pay through your bank (online, app or phone), the CRA's [My Payment][myp
 [dates]: https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html
 [mypay]: https://www.canada.ca/en/revenue-agency/services/e-services/payment-save-time-pay-online.html
 [contact]: https://www.canada.ca/en/revenue-agency/corporate/contact-information.html
+[efile]: https://www.canada.ca/en/revenue-agency/services/e-services/digital-services-individuals/efile-electronic-filers.html
