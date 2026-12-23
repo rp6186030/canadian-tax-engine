@@ -38,8 +38,8 @@ Don't start a step until Raj approves the one before it.
 | --- | --- | --- |
 | Opus | Claude Code | Orchestrator, architecture, hardest calculations, final review |
 | Sonnet | Claude Code | Engine calculations |
-| Codex | Codex | Engine calculations and independent test returns |
-| Gemini | Antigravity | Rates and rules from CRA pages, then leads the UI |
+| Codex | Codex | Engine calculations, independent test returns, and leads the UI design in step 3 (GPT-6.3 Astra, medium effort) |
+| Gemini | Antigravity | Rates and rules from CRA pages, and independent checks |
 
 Any agent may continue a paused task. An agent never reviews its own work.
 
