@@ -1015,6 +1015,61 @@
         "dateChecked": "2026-12-23"
       }
     },
+    "fhsaAnnualAmount": {
+      "kind": "amount",
+      "description": "Annual FHSA amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf",
+        "form": "5000-S15 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 2, line 14 (also page 3, line 30)"
+      },
+      "amount": "8000.00"
+    },
+    "fhsaLifetimeLimit": {
+      "kind": "amount",
+      "description": "Lifetime FHSA limit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf",
+        "form": "5000-S15 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, line 46"
+      },
+      "amount": "40000.00"
+    },
+    "fhsaPriorAnnualLimitsMaximum": {
+      "kind": "amount",
+      "description": "Maximum cumulative annual FHSA limits before 2025",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf",
+        "form": "5000-S15 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 1 (opened in 2023 or 2024), page 2 line 14: two years of annual room; page 3 line 42"
+      },
+      "amount": "16000.00"
+    },
+    "fhsaCarryforwardMaximum": {
+      "kind": "amount",
+      "description": "Maximum FHSA carryforward",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/definitions.html",
+        "form": "CRA FHSA definitions",
+        "location": "FHSA carryforward: least of $8,000 and the stated calculation; used on 2025 Schedule 15 line 15",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "8000.00"
+    },
+    "fhsaLatestBirthDate": {
+      "kind": "date",
+      "description": "Latest birth date to be at least 18 by the end of 2025",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/opening-your-fhsas.html",
+        "form": "CRA Opening your FHSAs",
+        "location": "Who can open an FHSA: 18 or older; 2025 example of turning 18",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2007-12-31"
+    },
     "hbpLlpDesignationStart": {
       "kind": "date",
       "description": "First contribution date CRA permits for a 2025 HBP or LLP designation",

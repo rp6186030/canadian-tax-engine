@@ -17,6 +17,10 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // FHSA: T691 E (25) does not name 20805 or Schedule 15. The deduction reaches
+  // Part 1 row 1 through 23400/23600/26000, all used below; it is not added back.
+  // Changed income-based credits reach row 98 / Part 2 row 2 through 33800/35000.
+  // Regular tax reaches Part 2 row 1 through 40400. See docs/fhsa-2025.md.
   // HBP/LLP: T1 12900 and 20800 / Schedule 7 are not separately named in T691 E (25).
   // Their net effect reaches Part 1 row 1 through 23400/23600/26000, already used.
   // Income-sensitive credits reach row 98 via 33800 and Part 2 via 35000/40400.
