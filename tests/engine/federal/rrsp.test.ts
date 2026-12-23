@@ -117,25 +117,25 @@ test('refuses a negative choice that skipped the input check', () => {
 });
 
 const LABELS = {
-  1: 'Unused RRSP contributions previously reported and available to deduct for 2025',
-  2: 'Contributions from March 4, 2025, to December 31, 2025',
-  3: 'Contributions from January 1, 2026, to March 2, 2026',
-  4: 'Line 2 plus line 3 (24500)',
+  1: 'Enter your unused RRSP contributions previously reported and available to deduct for 2025 as shown on your latest notice of assessment or reassessment, or Form T1028 for 2025 (unused RRSP contributions also include your unused PRPP and SPP contributions).',
+  2: "Enter contributions made to your RRSP, SPP or PRPP, or to your spouse's or common-law partner's RRSP or SPP from March 4, 2025, to December 31, 2025 (attach all receipts).",
+  3: "Enter contributions made to your RRSP, SPP or PRPP, or to your spouse's or common-law partner's RRSP or SPP from January 1, 2026, to March 2, 2026 (attach all receipts).",
+  4: 'Line 2 plus line 3',
   5: 'Total contributions',
-  6: 'Total contributions from line 5',
+  6: 'Total contributions from line 5 of the previous page',
   9: 'Total repayments under the HBP and the LLP',
   10: 'Contributions available to deduct',
-  11: 'RRSP deduction limit for 2025',
+  11: 'Enter your RRSP deduction limit for 2025 as shown on your latest notice of assessment or reassessment, or Form T1028 for 2025.',
   13: 'Line 11 minus line 12',
-  14: 'Contributions available to deduct from line 10',
+  14: 'Contributions available to deduct from line 10 above',
   16: 'Line 14 minus line 15',
-  17: 'Lesser of line 13 and line 16',
-  18: 'RRSP contributions you are deducting for 2025',
+  17: 'Enter whichever is less: amount from line 13 or line 16.',
+  18: 'Enter your RRSP, PRPP, or SPP contributions you are deducting for 2025 (cannot be more than the amount on line 17).',
   19: 'Line 15 plus line 18',
   20: 'RRSP deduction',
-  21: 'Contributions available to deduct from line 10',
-  22: 'RRSP deduction from line 20',
-  23: 'Unused contributions available to carry forward to a future year',
+  21: 'Enter your contributions available to deduct from line 10 of the previous page.',
+  22: 'Enter your RRSP deduction from line 20 of the previous page.',
+  23: 'Your unused contributions available to carry forward to a future year',
 };
 const ENTERED = 'Entered from your notice of assessment or Form T1028';
 const RECEIPTS = 'Entered from your receipts';
@@ -200,6 +200,21 @@ describe('Every line, its working and its sources', () => {
       ['S7 Part D 23', '$3,530.12', '$5,030.12 minus $1,500.00', ['S7 Part D 21', 'S7 Part D 22']],
     ]);
     expect(result.deduction.amount).toBe(150000);
+  });
+
+  // The limit is the lesser on line 17 and less than the limit is chosen.
+  test('a chosen amount when the limit binds', () => {
+    const result = calculateRrsp(supported({ first: '5000.00', limit: '2000.00', deduct: '1000.00' }));
+    expect(dump(result.lines).find(entry => entry[0] === 'S7 Part C 18')).toEqual([
+      'S7 Part C 18', LABELS[18], '$1,000.00', 'Your choice, at most $2,000.00', ['S7 Part C 17', 'input rrsp.amountToDeduct'],
+    ]);
+  });
+
+  // Line 20 is the lesser of line 10 (1,100.00) and line 19 (500.00), more than this year's 100.00.
+  test('unused contributions deducted beyond this year\'s own', () => {
+    const result = rrsp({ unused: '1000.00', first: '100.00', limit: '500.00' });
+    expect(result.part('Part C')).toMatchObject({ 19: '$500.00', 20: '$500.00' });
+    expect(result).toMatchObject({ deduction: '$500.00', carry: '$600.00' });
   });
 
   test('everything deducted: working and sources for line 20800', () => {
