@@ -161,6 +161,18 @@ describe('RC210 and final return', () => {
     expect(answer.outcome).toEqual({ kind: 'refund', amount: parseDollars('1274.91') });
     expect(estimate(null, slip).outcome).toEqual({ kind: 'refund', amount: parseDollars('341.91') });
   });
+  test('the remaining CWB reduces a balance owing, and full advances cancel it exactly', () => {
+    // Same 20,000 employment example above, but no tax withheld: ordinary tax is 158.09.
+    // CWB 1633 less advances 1600 leaves 33; balance = 158.09 - 33 = 125.09.
+    // Advances at or above the credit cap leave the ordinary 158.09 balance unchanged.
+    const slip = { box16: '981.75', box18: '328.00', box24: null, box26: null };
+    expect(estimate(cwb({ advancedBasic: '1600.00' }), slip).outcome)
+      .toEqual({ kind: 'balanceOwing', amount: parseDollars('125.09') });
+    for (const advancedBasic of ['1633.00', '2000.00']) {
+      expect(estimate(cwb({ advancedBasic }), slip).outcome)
+        .toEqual({ kind: 'balanceOwing', amount: parseDollars('158.09') });
+    }
+  });
 });
 
 describe('entries and reasons', () => {
@@ -270,7 +282,8 @@ describe('plain questions checked sentence by sentence', () => {
       // Page 1 exclusions: >13 weeks, a period >=90 days, tax-exempt foreign official/family/employee.
       '- You were not enrolled as a full-time student at a designated educational institution for a total of more than 13 weeks in 2025.',
       '- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
-      '- You were not exempt from Canadian income tax for any period in 2025 because you were an officer or servant of another country, such as a diplomat residing in Canada, a family member living with that person, or an employee of that person.',
+      '- You were not exempt from Canadian income tax for any period in 2025 as an officer or servant of another country residing in Canada, such as a diplomat.',
+      '- You were not exempt from Canadian income tax for any period in 2025 as a family member living with such a person or as their employee.',
       // CRA Who is eligible: DTC eligible with approved T2201 on file; only required for the supplement.
       '- If you are claiming the disability supplement, you were eligible for the disability tax credit for 2025 and the CRA has an approved Form T2201 for you that covers 2025.',
     ]);
@@ -287,5 +300,89 @@ describe('minimum tax is still refused', () => {
       box14: '1000000.00', box44: '1100000.00',
     }), rateFiles);
     expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  });
+});
+
+describe('every line label, working and source', () => {
+  const describeRow = (row: ResultLine) => [row.label, row.working, row.basis.map(source => {
+    if (source.kind === 'input') return source.name;
+    if (source.kind === 'rate') return `${source.jurisdiction}:${source.id}`;
+    return `${source.ref.form} ${source.ref.line}`;
+  }).join(', ')];
+  const details = (rows: readonly ResultLine[]) => Object.fromEntries(rows
+    .filter(row => row.ref.form === 'S6' || ['41500', '45300'].includes(row.ref.line))
+    .map(row => [`${row.ref.form} ${row.ref.line}`, describeRow(row)]));
+
+  test('all completed steps, both claims and both RC210 boxes', () => {
+    // At 20,000 working/net income: rows 18/20 = 17,000/4,590, rows 31/33 = 18,850/5,089.50.
+    // No phase-out: credit = 1,633 + 843 = 2,476; advances = 500 + 200 = 700, below credit.
+    expect(details(schedule('20000.00', '20000.00', { claimDisabilitySupplement: true, advancedBasic: '500.00', advancedDisability: '200.00' }))).toEqual({
+      'S6 1': ['Employment income and other employment income from line 10100 and line 10400 of the return', '$20,000.00 + $0.00. Any other line in this total is blank', 'T1 10100, T1 10400'],
+      'S6 5': ['Working income', 'Line 1. Any other line in this total is blank', 'S6 1'],
+      'S6 6': ['Family working income', 'Line 5. Any other line in this total is blank', 'S6 5'],
+      'S6 7': ['Net income from line 23600 of the return (or the amount you would have entered if the instructions on line 23600 said "if negative, show in brackets")', 'T1 line 23400 minus line 23500, keeping a negative result', 'T1 23400, T1 23500'],
+      'S6 10': ['Add lines 7 to 9.', 'Line 7. Any other line in this total is blank', 'S6 7'],
+      'S6 12': ['Line 10 minus line 11 (if negative, enter "0")', 'Line 10, not below zero. Line 11 is blank', 'S6 10'],
+      'S6 13': ['Add the amounts from line 12 in columns 1 and 2.', 'Line 12. Any other line in this total is blank', 'S6 12'],
+      'S6 15': ['Adjusted family net income', 'Line 13. Line 14 is blank because there is no eligible spouse', 'S6 13'],
+      'S6 16': ['Family working income from line 6', 'S6 line 6', 'S6 6'],
+      'S6 17': ['Base amount', 'Printed amount: $3,000.00', 'federal:cwbBasicWorkingBase'],
+      'S6 18': ['Line 16 minus line 17 (if negative, enter "0")', '$20,000.00 minus $3,000.00, not below zero', 'S6 16, S6 17'],
+      'S6 20': ['Line 18 multiplied by the percentage from line 19', '$17,000.00 times 27%', 'S6 18, federal:cwbWorkingRate'],
+      'S6 21': ['Maximum benefit', 'Printed amount: $1,633.00', 'federal:cwbBasicMaximum'],
+      'S6 22': ['Enter whichever is less: amount from line 20 or line 21.', 'Lesser of $4,590.00 and $1,633.00', 'S6 20, S6 21'],
+      'S6 23': ['Adjusted family net income from line 15', 'S6 line 15', 'S6 15'],
+      'S6 24': ['Base amount', 'Printed amount: $26,855.00', 'federal:cwbBasicReductionBase'],
+      'S6 25': ['Line 23 minus line 24 (if negative, enter "0")', '$20,000.00 minus $26,855.00, not below zero', 'S6 23, S6 24'],
+      'S6 27': ['Line 25 multiplied by the percentage from line 26', '$0.00 times 15%', 'S6 25, federal:cwbReductionRate'],
+      'S6 28': ['Line 22 minus line 27 (if negative, enter "0")', '$1,633.00 minus $0.00, not below zero', 'S6 22, S6 27'],
+      'S6 29': ['Amount from line 5 in column 1', 'S6 line 5', 'S6 5'],
+      'S6 30': ['Base amount', 'Printed amount: $1,150.00', 'federal:cwbDisabilityWorkingBase'],
+      'S6 31': ['Line 29 minus line 30 (if negative, enter "0")', '$20,000.00 minus $1,150.00, not below zero', 'S6 29, S6 30'],
+      'S6 33': ['Line 31 multiplied by the percentage from line 32', '$18,850.00 times 27%', 'S6 31, federal:cwbWorkingRate'],
+      'S6 34': ['Enter whichever is less: amount from line 33 or $843.', 'Lesser of $5,089.50 and $843.00', 'S6 33, federal:cwbDisabilityMaximum'],
+      'S6 35': ['Adjusted family net income from line 15', 'S6 line 15', 'S6 15'],
+      'S6 36': ['Base amount', 'Printed amount: $37,740.00', 'federal:cwbDisabilityReductionBase'],
+      'S6 37': ['Line 35 minus line 36 (if negative, enter "0")', '$20,000.00 minus $37,740.00, not below zero', 'S6 35, S6 36'],
+      'S6 39': ['Line 37 multiplied by the percentage from line 38', '$0.00 times 15%', 'S6 37, federal:cwbReductionRate'],
+      'S6 40': ['Line 34 minus line 39 (if negative, enter "0")', '$843.00 minus $0.00, not below zero', 'S6 34, S6 39'],
+      'S6 41': ['If you completed Step 2, enter the amount from line 28. If not, enter "0".', 'S6 line 28', 'S6 28'],
+      'S6 42': ['Line 40 plus line 41', '$843.00 + $1,633.00. Any other line in this total is blank', 'S6 40, S6 41'],
+      'S6 43': ['Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".', 'S6 line 42', 'S6 42'],
+      'S6 38120': ['Total basic ACWB paid to you (box 10 of your RC210 slip)', 'Total from your RC210 box 10', 'canadaWorkersBenefit.advancedBasic'],
+      'S6 46': ['Line 44 plus line 45', 'Line 38120. Any other line in this total is blank', 'S6 38120'],
+      'S6 38122': ['Total ACWB disability supplement paid to you (box 11 of your RC210 slip)', 'Total from your RC210 box 11', 'canadaWorkersBenefit.advancedDisability'],
+      'S6 48': ['Line 46 plus line 47', '$500.00 + $200.00. Any other line in this total is blank', 'S6 46, S6 38122'],
+      'S6 49': ['Advanced Canada workers benefit', 'Lesser of $2,476.00 and $700.00', 'S6 43, S6 48'],
+      'T1 41500': ['Advanced Canada workers benefit (ACWB) (complete Schedule 6)', 'S6 line 49', 'S6 49'],
+      'T1 45300': ['Canada workers benefit (CWB) (complete Schedule 6)', 'S6 line 42', 'S6 42'],
+    });
+  });
+  test('actual return with 10400 blank, and no advances', () => {
+    const rows = details(estimate().result.lines);
+    expect(rows['S6 1']).toEqual(['Employment income and other employment income from line 10100 and line 10400 of the return', 'T1 line 10100. Any other line in this total is blank', 'T1 10100']);
+    expect(rows['S6 49']).toEqual(['Advanced Canada workers benefit', 'No RC210 advance payments, so zero', 'canadaWorkersBenefit.advancedBasic, canadaWorkersBenefit.advancedDisability']);
+    expect(rows['T1 45300']).toEqual(['Canada workers benefit (CWB) (complete Schedule 6)', 'S6 line 28', 'S6 28']);
+  });
+  test('basic-only advances use row 28', () => {
+    const rows = details(schedule('20000.00', '20000.00', { advancedBasic: '500.00' }));
+    expect(rows['S6 43']).toEqual(['Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".', 'S6 line 28', 'S6 28']);
+  });
+  test('row 41 explains zero when Step 2 was not completed', () => {
+    const rows = details(schedule('2000.00', '2000.00', { claimDisabilitySupplement: true }));
+    expect(rows['S6 41']).toEqual(['If you completed Step 2, enter the amount from line 28. If not, enter "0".', 'Step 2 was not completed, so zero', 'canadaWorkersBenefit.claimBasic, canadaWorkersBenefit.claimDisabilitySupplement']);
+  });
+  test('advances-only row 43 explains why it is zero', () => {
+    const rows = details(estimate(cwb({ claimBasic: false, advancedBasic: '1.00' })).result.lines);
+    expect(rows['S6 43']).toEqual(['Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".', 'Neither part is claimed, so zero', 'canadaWorkersBenefit.claimBasic, canadaWorkersBenefit.claimDisabilitySupplement']);
+  });
+  test('requested claims outside the limits explain zero with all the limit sources', () => {
+    const rows = details(schedule('50000.00', '50000.00', { advancedBasic: '500.00' }));
+    const explanation = [
+      'No requested part meets the Schedule 6 working-income and adjusted-net-income limits, so zero',
+      'S6 5, S6 15, canadaWorkersBenefit.claimBasic, canadaWorkersBenefit.claimDisabilitySupplement, federal:cwbBasicWorkingBase, federal:cwbBasicNetLimit, federal:cwbDisabilityWorkingBase, federal:cwbDisabilityNetLimit',
+    ];
+    expect(rows['S6 43']).toEqual(['Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".', ...explanation]);
+    expect(rows['T1 45300']).toEqual(['Canada workers benefit (CWB) (complete Schedule 6)', ...explanation]);
   });
 });

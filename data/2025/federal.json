@@ -18,123 +18,19 @@
         "maxBasicExemption"
       ],
       "rows": [
-        {
-          "months": 0,
-          "amounts": [
-            "0.00",
-            "0.00",
-            "0.00",
-            "0.00"
-          ]
-        },
-        {
-          "months": 1,
-          "amounts": [
-            "5941.67",
-            "825.00",
-            "6766.67",
-            "291.67"
-          ]
-        },
-        {
-          "months": 2,
-          "amounts": [
-            "11883.33",
-            "1650.00",
-            "13533.33",
-            "583.33"
-          ]
-        },
-        {
-          "months": 3,
-          "amounts": [
-            "17825.00",
-            "2475.00",
-            "20300.00",
-            "875.00"
-          ]
-        },
-        {
-          "months": 4,
-          "amounts": [
-            "23766.67",
-            "3300.00",
-            "27066.67",
-            "1166.67"
-          ]
-        },
-        {
-          "months": 5,
-          "amounts": [
-            "29708.33",
-            "4125.00",
-            "33833.33",
-            "1458.33"
-          ]
-        },
-        {
-          "months": 6,
-          "amounts": [
-            "35650.00",
-            "4950.00",
-            "40600.00",
-            "1750.00"
-          ]
-        },
-        {
-          "months": 7,
-          "amounts": [
-            "41591.67",
-            "5775.00",
-            "47366.67",
-            "2041.67"
-          ]
-        },
-        {
-          "months": 8,
-          "amounts": [
-            "47533.33",
-            "6600.00",
-            "54133.33",
-            "2333.33"
-          ]
-        },
-        {
-          "months": 9,
-          "amounts": [
-            "53475.00",
-            "7425.00",
-            "60900.00",
-            "2625.00"
-          ]
-        },
-        {
-          "months": 10,
-          "amounts": [
-            "59416.67",
-            "8250.00",
-            "67666.67",
-            "2916.67"
-          ]
-        },
-        {
-          "months": 11,
-          "amounts": [
-            "65358.33",
-            "9075.00",
-            "74433.33",
-            "3208.33"
-          ]
-        },
-        {
-          "months": 12,
-          "amounts": [
-            "71300.00",
-            "9900.00",
-            "81200.00",
-            "3500.00"
-          ]
-        }
+        { "months": 0, "amounts": ["0.00", "0.00", "0.00", "0.00"] },
+        { "months": 1, "amounts": ["5941.67", "825.00", "6766.67", "291.67"] },
+        { "months": 2, "amounts": ["11883.33", "1650.00", "13533.33", "583.33"] },
+        { "months": 3, "amounts": ["17825.00", "2475.00", "20300.00", "875.00"] },
+        { "months": 4, "amounts": ["23766.67", "3300.00", "27066.67", "1166.67"] },
+        { "months": 5, "amounts": ["29708.33", "4125.00", "33833.33", "1458.33"] },
+        { "months": 6, "amounts": ["35650.00", "4950.00", "40600.00", "1750.00"] },
+        { "months": 7, "amounts": ["41591.67", "5775.00", "47366.67", "2041.67"] },
+        { "months": 8, "amounts": ["47533.33", "6600.00", "54133.33", "2333.33"] },
+        { "months": 9, "amounts": ["53475.00", "7425.00", "60900.00", "2625.00"] },
+        { "months": 10, "amounts": ["59416.67", "8250.00", "67666.67", "2916.67"] },
+        { "months": 11, "amounts": ["65358.33", "9075.00", "74433.33", "3208.33"] },
+        { "months": 12, "amounts": ["71300.00", "9900.00", "81200.00", "3500.00"] }
       ]
     },
     "cppBasicExemption": {
@@ -367,36 +263,11 @@
         "dateChecked": "2026-12-22"
       },
       "brackets": [
-        {
-          "over": "0.00",
-          "upTo": "57375.00",
-          "rate": "14.5%",
-          "constant": "0.00"
-        },
-        {
-          "over": "57375.00",
-          "upTo": "114750.00",
-          "rate": "20.5%",
-          "constant": "8319.38"
-        },
-        {
-          "over": "114750.00",
-          "upTo": "177882.00",
-          "rate": "26%",
-          "constant": "20081.25"
-        },
-        {
-          "over": "177882.00",
-          "upTo": "253414.00",
-          "rate": "29%",
-          "constant": "36495.57"
-        },
-        {
-          "over": "253414.00",
-          "upTo": null,
-          "rate": "33%",
-          "constant": "58399.85"
-        }
+        { "over": "0.00", "upTo": "57375.00", "rate": "14.5%", "constant": "0.00" },
+        { "over": "57375.00", "upTo": "114750.00", "rate": "20.5%", "constant": "8319.38" },
+        { "over": "114750.00", "upTo": "177882.00", "rate": "26%", "constant": "20081.25" },
+        { "over": "177882.00", "upTo": "253414.00", "rate": "29%", "constant": "36495.57" },
+        { "over": "253414.00", "upTo": null, "rate": "33%", "constant": "58399.85" }
       ]
     },
     "federalBasicPersonalAmountMax": {
@@ -706,7 +577,7 @@
     },
     "cwbBasicWorkingBase": {
       "kind": "amount",
-      "description": "cwbBasicWorkingBase",
+      "description": "Basic CWB working-income base",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -717,7 +588,7 @@
     },
     "cwbBasicMaximum": {
       "kind": "amount",
-      "description": "cwbBasicMaximum",
+      "description": "Maximum basic CWB, no eligible spouse or dependant",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -728,7 +599,7 @@
     },
     "cwbBasicReductionBase": {
       "kind": "amount",
-      "description": "cwbBasicReductionBase",
+      "description": "Basic CWB adjusted-net-income reduction base",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -739,7 +610,7 @@
     },
     "cwbDisabilityWorkingBase": {
       "kind": "amount",
-      "description": "cwbDisabilityWorkingBase",
+      "description": "CWB disability supplement working-income base",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -750,7 +621,7 @@
     },
     "cwbDisabilityMaximum": {
       "kind": "amount",
-      "description": "cwbDisabilityMaximum",
+      "description": "Maximum CWB disability supplement",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -761,7 +632,7 @@
     },
     "cwbDisabilityReductionBase": {
       "kind": "amount",
-      "description": "cwbDisabilityReductionBase",
+      "description": "CWB disability supplement adjusted-net-income reduction base",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -772,7 +643,7 @@
     },
     "cwbWorkingRate": {
       "kind": "rate",
-      "description": "cwbWorkingRate",
+      "description": "CWB basic and disability working-income rate",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -783,7 +654,7 @@
     },
     "cwbReductionRate": {
       "kind": "rate",
-      "description": "cwbReductionRate",
+      "description": "CWB reduction rate, no eligible spouse",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -794,7 +665,7 @@
     },
     "cwbBasicNetLimit": {
       "kind": "amount",
-      "description": "cwbBasicNetLimit",
+      "description": "Adjusted net income at which basic CWB is unavailable",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -805,7 +676,7 @@
     },
     "cwbDisabilityNetLimit": {
       "kind": "amount",
-      "description": "cwbDisabilityNetLimit",
+      "description": "Adjusted net income at which CWB disability supplement is unavailable",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",
@@ -816,7 +687,7 @@
     },
     "cwbLatestBirthDate": {
       "kind": "date",
-      "description": "cwbLatestBirthDate",
+      "description": "Latest date of birth meeting age 19 at the end of 2025",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
         "form": "5000-S6 E (25)",

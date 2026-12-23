@@ -20,11 +20,11 @@ describe('2025 Schedule 6 values', () => {
     expect(values[id]).toMatchObject({ kind: 'amount', amount: parseDollars(amount), source: { location } });
   });
   test('rates match the printed percentages', () => {
-    expect(values.cwbWorkingRate).toMatchObject({ kind: 'rate', rate: parseRate('27%'), source: { location: 'Page 4, lines 19 and 32' } });
-    expect(values.cwbReductionRate).toMatchObject({ kind: 'rate', rate: parseRate('15%'), source: { location: 'Page 4, lines 26 and 38, no eligible spouse' } });
+    expect(values['cwbWorkingRate']).toMatchObject({ kind: 'rate', rate: parseRate('27%'), source: { location: 'Page 4, lines 19 and 32' } });
+    expect(values['cwbReductionRate']).toMatchObject({ kind: 'rate', rate: parseRate('15%'), source: { location: 'Page 4, lines 26 and 38, no eligible spouse' } });
   });
   test('19 by December 31, 2025 means born on or before December 31, 2006', () => {
-    expect(values.cwbLatestBirthDate).toMatchObject({ kind: 'date', date: '2006-12-31' });
+    expect(values['cwbLatestBirthDate']).toMatchObject({ kind: 'date', date: '2006-12-31' });
   });
   test('all sources name the 2025 form and date actually checked', () => {
     const entries = Object.entries(values).filter(([id]) => id.startsWith('cwb'));

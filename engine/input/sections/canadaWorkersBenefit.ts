@@ -23,7 +23,8 @@ export const CWB_CONDITIONS_QUESTION = [
   '- You were at least 19 years old on December 31, 2025. This claim covers only a single person with no dependants.',
   '- You were not enrolled as a full-time student at a designated educational institution for a total of more than 13 weeks in 2025.',
   '- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
-  '- You were not exempt from Canadian income tax for any period in 2025 because you were an officer or servant of another country, such as a diplomat residing in Canada, a family member living with that person, or an employee of that person.',
+  '- You were not exempt from Canadian income tax for any period in 2025 as an officer or servant of another country residing in Canada, such as a diplomat.',
+  '- You were not exempt from Canadian income tax for any period in 2025 as a family member living with such a person or as their employee.',
   '- If you are claiming the disability supplement, you were eligible for the disability tax credit for 2025 and the CRA has an approved Form T2201 for you that covers 2025.',
 ].join('\n');
 
