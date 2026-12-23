@@ -11,14 +11,21 @@ It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
 ## Version 1 scope
 
 - Tax year 2025
-- Saskatchewan resident for the whole year
-- Single, no dependants
-- Employment income from one or more T4 slips
-- RRSP deduction, union dues and registered pension contributions
-- Basic personal amount, CPP, EI and Canada employment amount
-- CPP and EI overpayments
+- Saskatchewan resident for the whole year, and on December 31, 2024
+- Single, no dependants, under 65
+- **Income:** T4 slips or no T4 at all, Canadian interest, and Canadian dividends
+- **Deductions:** RRSP, first home savings account, registered pension contributions on a T4, union and professional dues, and investment expenses
+- **Repayments:** Home Buyers' Plan and Lifelong Learning Plan
+- **Credits:** basic personal amount, CPP, EI, Canada employment amount, disability, medical expenses, tuition, training credit, student loan interest, donations, political contributions, volunteers, educator supplies, home buyers, home accessibility, multigenerational renovation and adoption
+- **Benefit:** Canada workers benefit
+- **Saskatchewan:** home renovation, fertility, volunteer and political credits
+- CPP and EI overpayments, and tax paid by instalments
 
-**Not in version 1:** Quebec, other provinces, self-employment, rentals, investments, capital gains, tuition, medical, donations, spouses, dependants, refundable benefits such as the Canada Workers Benefit, and electronic filing. If a person's situation needs one of these, the tool must say so clearly instead of showing a number that looks final.
+Each item has its own limits. The [README](README.md) lists what is covered today.
+
+**Not covered yet:** Quebec, other provinces, self-employment, rentals, capital gains, pensions, EI benefits, workers' compensation, social assistance, moving, child care and employment expenses, spouses, dependants, and people 65 or older. Step 5 adds these. If a person's situation needs one of them, the tool must say so clearly instead of showing a number that looks final.
+
+**Never:** electronic filing.
 
 ## Steps
 
