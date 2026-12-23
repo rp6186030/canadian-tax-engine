@@ -1,0 +1,68 @@
+// What to check or add before relying on the estimate. Nothing here changes a number.
+import type { SupportedTaxInput, Warning } from './input/types';
+import { formatDollars, ZERO, type Cents } from './money';
+
+export type ChecklistItem = {
+  readonly code: string;
+  readonly message: string;
+  readonly cra: string | null; // the CRA line or form; null when the item is about one entry
+  readonly field: string | null; // the entry to look at, such as "t4Slips[0].box22"
+};
+
+type ChecklistInputs = {
+  readonly input: SupportedTaxInput;
+  readonly warnings: readonly Warning[];
+  readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
+  readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
+  readonly owes: boolean;
+};
+
+export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, owes }: ChecklistInputs): readonly ChecklistItem[] {
+  const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
+
+  input.t4Slips.forEach((slip, index) => {
+    if (slip.box14 > ZERO && slip.box22 === ZERO) {
+      items.push({
+        code: 'NO_TAX_DEDUCTED', cra: 'T1 line 43700', field: `t4Slips[${index}].box22`,
+        message: 'No income tax is entered for this slip. Check box 22.',
+      });
+    }
+  });
+  items.push({
+    code: 'ALL_T4_SLIPS', cra: 'T1 line 10100', field: 't4Slips',
+    message: 'Check that you entered a T4 from every employer you had in 2025.',
+  });
+  if (input.rrsp === null) {
+    items.push({
+      code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',
+      message: 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.',
+    });
+  }
+  if (rrspCarryforward !== null && rrspCarryforward > ZERO) {
+    items.push({
+      code: 'RRSP_CARRYFORWARD', cra: 'Schedule 7 line 23', field: null,
+      message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
+    });
+  }
+  if (netIncomeBeforeAdjustments < ZERO) {
+    items.push({
+      code: 'POSSIBLE_LOSS', cra: 'T1 line 23400; Form T1A', field: null,
+      message: 'Your deductions are more than your income. You may have a non-capital loss, which is not calculated here.',
+    });
+  }
+  items.push({
+    code: 'CANADA_WORKERS_BENEFIT', cra: 'T1 line 45300; Schedule 6', field: null,
+    message: 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.',
+  });
+  items.push({
+    code: 'CREDITS_AFTER_FILING', cra: 'GST/HST credit; Saskatchewan low-income tax credit', field: null,
+    message: 'The GST/HST credit and the Saskatchewan low-income tax credit are not in this estimate. The CRA works them out after you file.',
+  });
+  if (owes) {
+    items.push({
+      code: 'PAYMENT_DUE', cra: 'T1 line 48500', field: null,
+      message: 'The due date for a 2025 balance owing is April 30, 2026.',
+    });
+  }
+  return items;
+}
