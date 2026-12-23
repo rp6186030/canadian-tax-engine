@@ -60,7 +60,7 @@ npm test
 | [`data/`](data) | Rates and amounts, by year, with sources |
 | [`tests/`](tests) | Automatic tests, using invented people only |
 | [`docs/`](docs) | How the engine works, and the CRA line map |
-| [`ui/`](ui) | Empty until the engine is approved |
+| [`ui/`](ui) | Screen design now, the app after the engine is approved |
 
 More: [plan](PLAN.md), [decisions](DECISIONS.md), [how work gets done](CONTRIBUTING.md) and [rules for AI agents](AGENTS.md).
 

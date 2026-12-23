@@ -11,6 +11,9 @@ const RATE_FILE_PATH = resolve(
   '../../data/2025/saskatchewan.json',
 );
 
+// The version 1 values. Items added later test their values in their own file in this folder.
+const EXPECTED_IDS = ['basicPersonalAmount', 'nonRefundableTaxCreditRate', 'taxBrackets'];
+
 const FORM_SK428_2025_URL =
   'https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf';
 
@@ -20,16 +23,12 @@ function loadSaskatchewan2025() {
 }
 
 describe('data/2025/saskatchewan.json', () => {
-  test('parses with parseRateFile, has year 2025, jurisdiction saskatchewan, and exact value IDs', () => {
+  test('parses with parseRateFile, has year 2025, jurisdiction saskatchewan, and the expected IDs', () => {
     const rateFile = loadSaskatchewan2025();
 
     expect(rateFile.year).toBe(2025);
     expect(rateFile.jurisdiction).toBe('saskatchewan');
-    expect(Object.keys(rateFile.values).sort()).toEqual([
-      'basicPersonalAmount',
-      'nonRefundableTaxCreditRate',
-      'taxBrackets',
-    ]);
+    expect(Object.keys(rateFile.values)).toEqual(expect.arrayContaining(EXPECTED_IDS));
   });
 
   test('matches every 2025 Form SK428 (5008-C E (25)) value typed from the form', () => {
@@ -81,7 +80,8 @@ describe('data/2025/saskatchewan.json', () => {
   test('every source points to a specific 2025 form page, not a general landing page', () => {
     const rateFile = loadSaskatchewan2025();
 
-    for (const entry of Object.values(rateFile.values)) {
+    for (const [id, entry] of Object.entries(rateFile.values)) {
+      if (!EXPECTED_IDS.includes(id)) continue;
       const url = new URL(entry.source.url);
       expect(entry.source.url).toBe(FORM_SK428_2025_URL);
       expect(url.pathname).toMatch(/\/5008-c-25e\.pdf$/);

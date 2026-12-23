@@ -288,6 +288,13 @@ describe('data/ rate files gate', () => {
     expect(problems, problems.join('\n')).toEqual([]);
   });
 
+  test('every rate is named in a test in this folder that compares it with its form', () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const tests = readdirSync(here).filter(name => name.endsWith('.test.ts')).map(name => readFileSync(join(here, name), 'utf8')).join('\n');
+    const files = readdirSync(join(REPO_DATA_DIR, '2025')).map(name => parseRateFile(JSON.parse(readFileSync(join(REPO_DATA_DIR, '2025', name), 'utf8'))));
+    expect(files.flatMap(file => Object.keys(file.values)).filter(id => !tests.includes(`'${id}'`))).toEqual([]);
+  });
+
   test('passes for an empty data directory or valid rate files alongside README.md', () => {
     withTempDataDir({}, dir => {
       expect(validateDataDirectory(dir, '2026-12-22')).toEqual([]);

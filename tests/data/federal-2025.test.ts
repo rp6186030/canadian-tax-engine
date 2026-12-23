@@ -13,6 +13,7 @@ const FEDERAL_2025_PATH = resolve(
 
 const rateFile = parseRateFile(JSON.parse(readFileSync(FEDERAL_2025_PATH, 'utf8')));
 
+// The version 1 values. Items added later test their values in their own file in this folder.
 const EXPECTED_IDS = [
   'cppMonthlyProrationTable',
   'cppBasicExemption',
@@ -90,14 +91,15 @@ function getDate(id: (typeof EXPECTED_IDS)[number]): string {
 }
 
 describe('data/2025/federal.json', () => {
-  test('parses with parseRateFile, has year 2025 and federal jurisdiction, and contains exact expected IDs', () => {
+  test('parses with parseRateFile, has year 2025 and federal jurisdiction, and contains the expected IDs', () => {
     expect(rateFile.year).toBe(2025);
     expect(rateFile.jurisdiction).toBe('federal');
-    expect(Object.keys(rateFile.values).sort()).toEqual([...EXPECTED_IDS].sort());
+    expect(Object.keys(rateFile.values)).toEqual(expect.arrayContaining([...EXPECTED_IDS]));
   });
 
   test('every source URL is a specific 2025 CRA form PDF, not a general landing page', () => {
-    for (const [id, entry] of Object.entries(rateFile.values)) {
+    for (const id of EXPECTED_IDS) {
+      const entry = getValue(id);
       expect(SPECIFIC_2025_FORM_URLS.has(entry.source.url), `${id}: ${entry.source.url}`).toBe(true);
       expect(entry.source.form).toContain('(25)');
     }

@@ -111,16 +111,16 @@ test.each([
   const result = calculate(income);
   expect(ledger(result.lines.slice(-11))).toEqual([
     [{ form: 'T1', line: '119' }, tax, `T1 line 76: ${tax}`, [l('76')]],
-    [{ form: 'T1', line: '40400' }, tax, `T1 line 119: ${tax}; other items in this calculation are out of scope`, [l('119')]],
+    [{ form: 'T1', line: '40400' }, tax, `T1 line 119: ${tax}. Line 120 is blank`, [l('119')]],
     [{ form: 'T1', line: '122' }, credit, `T1 line 35000: ${credit}`, [l('35000')]],
-    [{ form: 'T1', line: '125' }, credit, `T1 line 122: ${credit}; other items in this calculation are out of scope`, [l('122')]],
+    [{ form: 'T1', line: '125' }, credit, 'Line 122. Any other line in this total is blank', [l('122')]],
     [{ form: 'T1', line: '42900' }, net, `${tax} minus ${credit}, not below zero`, [l('40400'), l('125')]],
-    [{ form: 'T1', line: '128' }, net, `T1 line 42900: ${net}; other items in this calculation are out of scope`, [l('42900')]],
-    [{ form: 'T1', line: '130' }, net, `T1 line 128: ${net}; other items in this calculation are out of scope`, [l('128')]],
-    [{ form: 'T1', line: '132' }, net, `T1 line 130: ${net}; other items in this calculation are out of scope`, [l('130')]],
-    [{ form: 'T1', line: '40600' }, net, `T1 line 132: ${net}; other items in this calculation are out of scope`, [l('132')]],
-    [{ form: 'T1', line: '41700' }, net, `T1 line 40600: ${net}; other items in this calculation are out of scope`, [l('40600')]],
-    [{ form: 'T1', line: '42000' }, net, `T1 line 41700: ${net}; other items in this calculation are out of scope`, [l('41700')]],
+    [{ form: 'T1', line: '128' }, net, `T1 line 42900: ${net}. Line 127 is blank`, [l('42900')]],
+    [{ form: 'T1', line: '130' }, net, `T1 line 128: ${net}. Line 129 is blank`, [l('128')]],
+    [{ form: 'T1', line: '132' }, net, `T1 line 130: ${net}. Line 131 is blank`, [l('130')]],
+    [{ form: 'T1', line: '40600' }, net, `T1 line 132: ${net}, not below zero. Line 133 is blank`, [l('132')]],
+    [{ form: 'T1', line: '41700' }, net, `T1 line 40600: ${net}. Line 138 is blank`, [l('40600')]],
+    [{ form: 'T1', line: '42000' }, net, 'Line 41700. Any other line in this total is blank', [l('41700')]],
   ]);
   expect(result.totalCredits.ref).toEqual({ form: 'T1', line: '35000' });
   expect(result.basicFederalTax.ref).toEqual({ form: 'T1', line: '42900' });
