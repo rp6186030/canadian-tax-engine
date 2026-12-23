@@ -17,6 +17,14 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // FHSA: T691 E (25) does not name 20805 or Schedule 15. The deduction reaches
+  // Part 1 row 1 through 23400/23600/26000, all used below; it is not added back.
+  // Changed income-based credits reach row 98 / Part 2 row 2 through 33800/35000.
+  // Regular tax reaches Part 2 row 1 through 40400. See docs/fhsa-2025.md.
+  // HBP/LLP: T1 12900 and 20800 / Schedule 7 are not separately named in T691 E (25).
+  // Their net effect reaches Part 1 row 1 through 23400/23600/26000, already used.
+  // Income-sensitive credits reach row 98 via 33800 and Part 2 via 35000/40400.
+  // No new stops row is needed. See docs/hbp-llp-2025.md (checked 2026-12-23).
   // CWB: neither 41500 nor 45300 is named in T691 E (25), pages 1–10 (checked 2026-12-23).
   // Neither changes a T691 row. In particular, Part 3 stops before T1 adds 41500;
   // 45300 is a refundable credit, not part of the non-refundable credits in row 98.
@@ -27,13 +35,15 @@ export const T691_T1_LINES = {
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'stops', // rows 5 and 6
   '12200': 'stops', '14100': 'stops', // row 8, footnote 4
-  '22100': 'used', // rows 64 to 67, all of it. Also rows 2, 10 and Part 9
+  '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   '23200': 'stops', // row 2 and Part 9
   '22400': 'stops', // Part 9, row 14
   '25600': 'stops', // row 17
   '12700': 'stops', // row 21
   '24900': 'stops', // rows 28 to 38
   '25100': 'stops', '25200': 'stops', '25300': 'stops', // rows 39 to 50
+  // 21200 includes receipts outside T4 box 44 (#80), with the same row 51 add-back.
+  // Changed income and medical credits also flow through the existing used rows; see docs/other-dues-2025.md.
   '21200': 'used', '21400': 'used', // rows 51 and 52
   '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59
   '23100': 'used', '24400': 'used', '25500': 'used', // rows 60 to 62
@@ -100,7 +110,13 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row53 = add(row51, row52);
   const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), hasEmployment ? must('22215') : amount('22215'), amount('22300'),
     amount('23100'), amount('24400'), amount('25500'));
-  const row68 = amount('22100');
+  // The three-field claim restricts row 1 to counsel fees and row 2 to borrowing interest.
+  // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
+  // in T691 rows 64-67. Preserve the existing check when no expense worksheet was written.
+  const hasExpenseWorksheet = draft.lines.some(({ ref }) => ref.form === '5000-D1' && ref.part === 'Line 22100 worksheet');
+  const row68 = hasExpenseWorksheet
+    ? add(draft.get('5000-D1', '1', 'Line 22100 worksheet').amount, draft.get('5000-D1', '2', 'Line 22100 worksheet').amount)
+    : amount('22100');
   const row77 = amount('22900'); // rows 70 to 75 are zero
   const row78 = add(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);

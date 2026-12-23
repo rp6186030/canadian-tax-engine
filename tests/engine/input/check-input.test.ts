@@ -40,17 +40,17 @@ const QUESTION_NAMES = [
   'indianActExemptIncome',
   // Deductions
   'hbpOrLlpActivity',
+  'hbpLlpRepaymentDetails',
+  'rrspContributionsBeforeWithdrawal',
   'rrspTransfer',
   'employerPrpp',
   'fhsaActivity',
-  'duesOutsideT4',
   'pensionContributionsNotInBox20',
   'childCare',
   'disabilitySupports',
   'businessInvestmentLoss',
   'movingExpenses',
   'supportPaid',
-  'carryingCharges',
   'explorationExpenses',
   'employmentExpenses',
   'clergyResidence',
@@ -312,10 +312,10 @@ describe('invalid values', () => {
 
   test('huge RRSP amounts do not throw', () => {
     const huge = '90071992547409.91';
-    supported(entry({ rrsp: rrsp({
+    expect(problemFields(entry({ rrsp: rrsp({
       unusedContributions: huge, contributionsMar4ToDec31of2025: huge,
       contributionsJan1ToMar2of2026: huge, deductionLimit: huge, amountToDeduct: huge,
-    }) }));
+    }) }))).toEqual(["rrsp"]);
   });
 
   test('reports all problems together', () => {
@@ -381,8 +381,8 @@ describe('unsupported entries', () => {
     ['saskatchewanCredits', 'SASKATCHEWAN_CREDITS'], ['cppDisabilityPension', 'CPP_QPP_DISABILITY'],
     ['cpt30ElectionOrRevocation', 'CPT30_ELECTION'], ['cpt20Election', 'CPT20_ELECTION'],
     ['diedIn2025', 'DEATH_IN_YEAR'], ['hbpOrLlpActivity', 'HBP_OR_LLP'], ['rrspTransfer', 'RRSP_TRANSFER'],
-    ['employerPrpp', 'EMPLOYER_PRPP'], ['duesOutsideT4', 'DUES_OUTSIDE_T4'],
-    // CRA FHSA reporting page and line 41500 page: reportable even when nothing is claimed.
+    ['employerPrpp', 'EMPLOYER_PRPP'],
+    // Uncovered FHSA activity still stops the return; opening and own contributions now have a section.
     ['fhsaActivity', 'FHSA_ACTIVITY'],
   ])('yes to %s', (name, code) => {
     expect(reasons(entry({ questions: answers({ [name]: true }) }))).toEqual([[code, `questions.${name}`]]);

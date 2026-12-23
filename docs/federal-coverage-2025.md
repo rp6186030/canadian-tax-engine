@@ -9,6 +9,8 @@
 
 > **Disclaimer:** BrightTax is a personal tax prep and estimate tool only. It is **not** CRA certified and does **not** file returns (no NETFILE or EFILE).
 
+**Update, 2026-12-23 (#78):** HBP/LLP designations on Schedule 7 rows 7–10 and their repayment shortfalls on T1 12900 are now implemented for the scope in [hbp-llp-2025.md](hbp-llp-2025.md). Line 20800 uses contributions after designations. Item A1 remains partial: transfers, employer PRPP, withdrawals and the documented special cases are refused. The older snapshot descriptions below have not otherwise been refreshed.
+
 ---
 
 ## 1. Summary of Current Engine Coverage (`engine/` & `engine/input/scope.ts` at `cb22f89`)
@@ -117,7 +119,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `20600` | Pension adjustment | `5000-R` p. 4 | T4 box `52`; T4A box `034` | partly | Calculated in `engine/federal/income.ts` from T4 box `52` (informational; NOT subtracted in `23300`). T4A box `034` not covered. Reduces next year's RRSP room. |
 | `20700` (row `35`) | Registered pension plan (RPP) deduction | `5000-R` p. 4 | T4 box `20` (and past service boxes `74`, `75`); T4A box `032` | partly | Calculated in `engine/federal/income.ts` from T4 box `20` only (boxes `74`/`75`, T4A box `032`, and non-T4 RPP blocked in `scope.ts`). Reduces `23600` (provincial impact). |
 | `20800` (row `36`) | RRSP deduction | Schedule 7 (`5000-S7`) | RRSP / PRPP / SPP contribution receipts | partly | Calculated in `engine/federal/rrsp.ts` + `income.ts` for basic contributions and carryforward; HBP (`24600`), LLP (`24620`), transfers (`24640`), and employer PRPP (`20810`) assumed zero / blocked in `scope.ts`. Reduces `23600` (provincial impact). |
-| `20805` (row `37`) | FHSA deduction | Schedule 15 (`5000-S15`) | T4FHSA boxes `18`, `32`, `34`, `36`, `38` (`5000-S15` p. 2) | no | Blocked in `scope.ts` (`FHSA_ACTIVITY`). Schedule 15 is required even with zero deduction if an FHSA was opened/active (`5000-S15` p. 2 Step 1 `68930`). Reduces `23600` (provincial impact). |
+| `20805` (row `37`) | FHSA deduction | Schedule 15 (`5000-S15`) | Own T4FHSA box `18` contributions and 2025 participation-room statement | partly | Issue #79: opening, own contributions, deduction choice and unused contributions. Withdrawals, transfers, successor holders, excess contributions and ended participation periods remain blocked. See [FHSA 2025](fhsa-2025.md). Reduces net and taxable income through `23300`. |
 | `20810` | Pooled registered pension plan (PRPP) employer contributions | `5000-R` p. 4; Schedule 7 line `12` | PRPP contribution receipts | no | Informational on T1 (NOT summed into `23300`); reduces RRSP deduction limit on Schedule 7. Blocked in `scope.ts` (`EMPLOYER_PRPP`). |
 | `21000` (row `38`) | Deduction for elected split-pension amount | Form T1032 | — | no | Out of scope (`NOT_SINGLE`). Reduces `23600` (provincial impact and OAS clawback/age amount). |
 | `21200` (row `39`) | Annual union, professional, or like dues | `5000-R` p. 4 | T4 box `44`; union/professional dues receipts | partly | Calculated in `engine/federal/income.ts` from T4 box `44` only (dues outside T4 blocked in `scope.ts`). Feeds Form T691 Part 1 (AMT). Reduces `23600` (provincial impact). |
@@ -129,7 +131,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `21900` (row `44`) | Moving expenses | Form T1-M | — (receipts) | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 (AMT). |
 | `21999` | Support payments made — Total | `5000-R` p. 4 | — (court order / written agreement) | no | Gross informational line. |
 | `22000` (row `45`) | Support payments made — Allowable deduction | `5000-R` p. 4 | — (court order / written agreement) | no | Blocked in `scope.ts`. |
-| `22100` (row `46`) | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | T5013 (exact boxes Not confirmed); investment statements | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 and Part 9 (AMT). |
+| `22100` (row `46`) | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | Supported expense receipts; T5013 refused | partly | Issue #84: worksheet rows 1–4 and T1 22100 built. T691 row 68 adds only counsel fees and borrowing interest; other expenses are not added back. See [investment-expenses-2025.md](investment-expenses-2025.md) for exact scope. |
 | `22200` (row `47`) | Deduction for CPP or QPP contributions on self-employment income and other earnings | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | — (computed from self-employment income / CPT20) | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`, `CPT20_ELECTION`, `QUEBEC_QPP`). Feeds Form T691 Part 1 (AMT). |
 | `22215` (row `48`) | Deduction for CPP or QPP enhanced contributions on employment income | Schedule 8 (`5000-S8` / QC `5005-S8`) or Form RC381 | T4 boxes `16`, `16A` (and `17`, `17A` for QPP) | partly | Calculated in `engine/federal/cpp.ts` + `income.ts` for non-QC CPP employment income only; QPP/RC381, CPT20/CPT30, disability, deceased, under-18/Dec-18 with CPP are out of scope. Feeds Form T691 Part 1 (AMT). Reduces `23600` (provincial impact). |
 | *`22300` (Quebec only — not on `5000-R`)* | *Deduction for PPIP premiums on self-employment income (for residents of Quebec only)* | *`5005-R`; Schedule 10 (`5005-S10`)* | *—* | *no* | *Documented in `5000-G` for Quebec federal return (`5005-R`) only; does not appear on `5000-R`.* |
@@ -354,7 +356,7 @@ This table summarizes every federal deduction and tax credit claimed directly on
 | --- | --- | --- | --- | --- |
 | **Step 3 – Net income deductions** | `20700` | Registered pension plan (RPP) deduction | `5000-R` | partly |
 | Step 3 deduction | `20800` | RRSP deduction | Schedule 7 (`5000-S7`) | partly |
-| Step 3 deduction | `20805` | FHSA deduction | Schedule 15 (`5000-S15`) | no |
+| Step 3 deduction | `20805` | FHSA deduction | Schedule 15 (`5000-S15`) | partly; own contributions and unused deductions (#79) |
 | Step 3 deduction | `21000` | Deduction for elected split-pension amount | Form T1032 | no |
 | Step 3 deduction | `21200` | Annual union, professional, or like dues | `5000-R` | partly |
 | Step 3 deduction | `21300` | Universal child care benefit (UCCB) repayment | `5000-R` | no |
@@ -363,7 +365,7 @@ This table summarizes every federal deduction and tax credit claimed directly on
 | Step 3 deduction | `21700` (`21699`) | Allowable business investment loss | Guide T4037 | no |
 | Step 3 deduction | `21900` | Moving expenses | Form T1-M | no |
 | Step 3 deduction | `22000` (`21999`) | Support payments made | `5000-R` | no |
-| Step 3 deduction | `22100` | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | no |
+| Step 3 deduction | `22100` | Carrying charges, interest expenses and other expenses | `5000-D1` p. 2 | partly — issue #84; see investment-expenses-2025.md |
 | Step 3 deduction | `22200` | Deduction for CPP or QPP contributions on self-employment income and other earnings | Schedule 8 / Form RC381 | no |
 | Step 3 deduction | `22215` | Deduction for CPP or QPP enhanced contributions on employment income | Schedule 8 / Form RC381 | partly |
 | Step 3 deduction (QC only) | `22300` | Deduction for PPIP premiums on self-employment income (Quebec only) | `5005-R` / Schedule 10 (`5005-S10`) | no |
@@ -702,3 +704,5 @@ Every 5-digit line number and every numbered row printed on `5000-R E (25)` page
 
 - **Method:** Extracted all 5-digit numbers from `/Users/rajpatel/Main/Project/canadian-tax-engine/private/cra-2025/5000-r-25e-p1.txt` through `p8.txt` (accounting for two PDF text-extraction merges: `11133200` → row `111` + line `33200` on page 6, and `490001` → line `49000` + checkbox `1` on page 8), yielding **165 unique 5-digit line numbers**, plus all **167 numbered rows** (`1`–`167`) across Steps 2–6.
 - **Check:** Verified via Python script that all 165 unique 5-digit line numbers and all 167 row numbers appear in Section 2 of `docs/federal-coverage-2025.md`, plus the 5 jurisdiction-specific lines documented in `5000-G` (`22300`, `31205`, `31210`, `43200`, `43800`), and confirmed zero dollar amounts or percentage rates appear anywhere in the document.
+
+Issue #84 follow-up to A11: domestic investment expense worksheet and T1 22100 now feed 23300 and the existing downstream totals. T691 row 68 uses only the supported counsel and borrowing-interest categories. The broader A11 historical gap list above still includes refused foreign, resource, partnership and slip cases; see [investment-expenses-2025.md](investment-expenses-2025.md).

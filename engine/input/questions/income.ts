@@ -147,9 +147,9 @@ export const INCOME_QUESTIONS = {
   },
   rrspWithdrawals: {
     code: 'RRSP_INCOME', cra: 'T1 line 12900',
-    lines: ['T1 12900'],
-    ask: 'Did you get a T4RSP slip or any income from an RRSP?',
-    message: 'Income from an RRSP is not covered yet.',
+    lines: [],
+    ask: 'Did you get a T4RSP slip or any income from an RRSP? Do not count an HBP or LLP repayment shortfall entered in the repayment section. Answer yes if you are unsure.',
+    message: 'T4RSP slips and RRSP income other than the entered HBP or LLP repayment shortfalls are not covered yet.',
   },
   scholarships: {
     code: 'SCHOLARSHIPS', cra: 'T1 line 13010',

@@ -139,7 +139,7 @@ const LABELS = {
 };
 const ENTERED = 'Entered from your notice of assessment or Form T1028';
 const RECEIPTS = 'Entered from your receipts';
-const NO_HBP = 'No repayment: lines 7 and 8 (HBP and LLP) are not covered';
+const NO_HBP = 'No HBP or LLP repayments were entered';
 const NO_PRPP = 'Line 11. Line 12 (employer PRPP contributions) is not covered';
 const NO_TRANSFER_16 = 'Line 14. Line 15 (transfers) is not covered';
 const NO_TRANSFER_19 = 'Line 18. Line 15 (transfers) is not covered';
@@ -155,7 +155,7 @@ describe('Every line, its working and its sources', () => {
       ['S7 Part A 4', LABELS[4], '$500.55', '$200.22 plus $300.33', ['S7 Part A 2', 'S7 Part A 3']],
       ['S7 Part A 5', LABELS[5], '$600.66', '$100.11 plus $500.55', ['S7 Part A 1', 'S7 Part A 4']],
       ['S7 Part B 6', LABELS[6], '$600.66', 'Part A line 5', ['S7 Part A 5']],
-      ['S7 Part B 9', LABELS[9], '$0.00', NO_HBP, ['input questions.hbpOrLlpActivity']],
+      ['S7 Part B 9', LABELS[9], '$0.00', NO_HBP, ['input rrspRepayments']],
       ['S7 Part B 10', LABELS[10], '$600.66', '$600.66 minus $0.00', ['S7 Part B 6', 'S7 Part B 9']],
       ['S7 Part C 11', LABELS[11], '$250.00', ENTERED, ['input rrsp.deductionLimit']],
       ['S7 Part C 13', LABELS[13], '$250.00', NO_PRPP, ['S7 Part C 11', 'input questions.employerPrpp']],
@@ -185,7 +185,7 @@ describe('Every line, its working and its sources', () => {
       ['S7 Part A 4', '$5,020.02', '$5,000.00 plus $20.02', ['S7 Part A 2', 'S7 Part A 3']],
       ['S7 Part A 5', '$5,030.12', '$10.10 plus $5,020.02', ['S7 Part A 1', 'S7 Part A 4']],
       ['S7 Part B 6', '$5,030.12', 'Part A line 5', ['S7 Part A 5']],
-      ['S7 Part B 9', '$0.00', NO_HBP, ['input questions.hbpOrLlpActivity']],
+      ['S7 Part B 9', '$0.00', NO_HBP, ['input rrspRepayments']],
       ['S7 Part B 10', '$5,030.12', '$5,030.12 minus $0.00', ['S7 Part B 6', 'S7 Part B 9']],
       ['S7 Part C 11', '$8,000.00', ENTERED, ['input rrsp.deductionLimit']],
       ['S7 Part C 13', '$8,000.00', NO_PRPP, ['S7 Part C 11', 'input questions.employerPrpp']],
