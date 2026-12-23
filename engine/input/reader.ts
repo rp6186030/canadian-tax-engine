@@ -76,6 +76,11 @@ export class Reader {
     }
   }
 
+  // For slips with many boxes: a box left out is blank, the same as null.
+  optionalMoney(obj: Obj, key: string, path: string): Cents | null | undefined {
+    return this.get(obj, key) === undefined ? null : this.money(obj, key, path);
+  }
+
   requiredMoney(obj: Obj, key: string, path: string, allowNegative = false): Cents | undefined {
     const raw = this.get(obj, key);
     if (raw === undefined || raw === null) {

@@ -10,6 +10,7 @@ import { addLines, federalRates, worksheet, show, type LineAmount } from './work
 
 export type CreditInputs = {
   taxYear: number; employmentIncome: LineAmount; netIncome: LineAmount;
+  otherEmploymentIncome?: LineAmount | null; // line 10400, when it is not blank
   baseCpp: LineAmount; eiPremiums: LineAmount;
 };
 
@@ -63,7 +64,7 @@ export function calculateFederalCredits(
   const ei = carry('31200', 'Employment insurance premiums through employment', from.eiPremiums);
   const afterEi = ask('31217', '31220', '31240');
   const cap = rates.amount('canadaEmploymentAmountMax');
-  const employment = [from.employmentIncome, draft.find('T1', '10400')].filter(line => line !== null); // lines 1 and 2
+  const employment = [from.employmentIncome, from.otherEmploymentIncome ?? null].filter(line => line !== null); // lines 1 and 2
   const employmentTotal = add(...employment.map(line => line.amount));
   const employmentAmount = t.money('31260', 'Canada employment amount', minCents(employmentTotal, cap.amount),
     `Lesser of ${employment.map(line => show(line.amount)).join(' + ')} and ${show(cap.amount)}`, [...employment, cap]);

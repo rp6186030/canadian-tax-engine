@@ -91,7 +91,7 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   },
   investmentTaxCredit: {
     code: 'INVESTMENT_TAX_CREDIT', cra: 'T1 lines 41200 and 45400; Form T2038(IND)',
-    lines: ['T1 41200', 'T1 45400'],
+    lines: ['T1 41200', 'T1 45400', 'T1 131'],
     ask: 'Do you have an investment tax credit to claim or pay back (Form T2038(IND))?',
     message: 'Investment tax credits are not covered yet.',
   },
@@ -108,10 +108,19 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Did you receive advance payments of the Canada workers benefit for 2025 (an RC210 slip)?',
     message: 'Advance Canada workers benefit payments must be reported, which is not covered yet.',
   },
+  // Paid on its own return, not on T1 line 41800, so building line 41800 must not remove this.
+  // https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t1-ovp.html (checked 2026-12-22)
+  excessRrspContributions: {
+    code: 'EXCESS_RRSP_CONTRIBUTIONS', cra: 'Form T1-OVP',
+    lines: [],
+    ask: 'Did you put more into your RRSP, PRPP or SPP than you were allowed, so that you may have to file Form T1-OVP and pay a tax on the extra?',
+    message: 'The tax on extra RRSP, PRPP or SPP contributions is paid on a separate form, which is not covered.',
+  },
+  // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-41800-special-taxes.html
   specialTaxes: {
     code: 'SPECIAL_TAXES', cra: 'T1 line 41800',
     lines: ['T1 41800'],
-    ask: 'Must you pay any special tax, such as on payments from an RESP or extra RRSP contributions?',
+    ask: 'Must you pay any special tax on your return, such as on accumulated income payments from an RESP or extra payments from an employees profit sharing plan?',
     message: 'Special taxes are not covered yet.',
   },
   canadaWorkersBenefit: {
@@ -157,9 +166,9 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     message: 'Tax paid by instalments is not covered yet, so the balance would be wrong.',
   },
   otherFederalCredits: {
-    code: 'OTHER_FEDERAL_CREDITS', cra: 'T1 pages 6 to 8',
-    lines: [],
-    ask: 'Do you want to claim, or must you pay, any other federal credit or tax that these questions do not name?',
+    code: 'OTHER_FEDERAL_CREDITS', cra: 'T1 pages 6 to 8, including rows 127 and 133',
+    lines: ['T1 127', 'T1 133'],
+    ask: 'Do you want to claim, or must you pay, any other federal credit or tax that these questions do not name, such as the federal logging tax credit or the federal surtax on income earned outside Canada?',
     message: 'That federal credit or tax is not covered yet.',
   },
 } as const satisfies Readonly<Record<string, Question>>;

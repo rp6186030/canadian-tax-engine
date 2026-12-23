@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
 import { QUESTIONS } from '../../engine/input/scope';
+import { NO_ENTRIES } from '../../engine/input/sections/index';
 import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn, ESTIMATE_NOTICE } from '../../engine/return';
 import { getLine, lineKey, moneyAt, type LineRef } from '../../engine/result';
@@ -18,7 +19,7 @@ const slip = (changes: Loose = {}): Loose => ({
 });
 const entries = (slips: readonly Loose[], changes: Loose = {}): Loose => ({
   taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single', hasDependants: false,
-  residentOfSaskatchewanAllYear: true, rrsp: null, politicalContributions: null,
+  residentOfSaskatchewanAllYear: true, ...NO_ENTRIES,
   questions: Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false])), t4Slips: slips, ...changes,
 });
 function estimate(slips: readonly Loose[], changes: Loose = {}) {

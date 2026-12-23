@@ -13,6 +13,7 @@ const FEDERAL_2025_PATH = resolve(
 
 const rateFile = parseRateFile(JSON.parse(readFileSync(FEDERAL_2025_PATH, 'utf8')));
 
+// The version 1 values. Items added later test their values in their own file in this folder.
 const EXPECTED_IDS = [
   'cppMonthlyProrationTable',
   'cppBasicExemption',
@@ -47,9 +48,6 @@ const EXPECTED_IDS = [
   'canadaEmploymentAmountMax',
   'federalNonRefundableCreditRate',
   'balanceOwingDueDate',
-  'politicalCreditColumns',
-  'politicalCreditMaximumAt',
-  'politicalCreditMaximum',
 ] as const;
 
 const SPECIFIC_2025_FORM_URLS = new Set<string>([
@@ -93,33 +91,18 @@ function getDate(id: (typeof EXPECTED_IDS)[number]): string {
 }
 
 describe('data/2025/federal.json', () => {
-  test('parses with parseRateFile, has year 2025 and federal jurisdiction, and contains exact expected IDs', () => {
+  test('parses with parseRateFile, has year 2025 and federal jurisdiction, and contains the expected IDs', () => {
     expect(rateFile.year).toBe(2025);
     expect(rateFile.jurisdiction).toBe('federal');
-    expect(Object.keys(rateFile.values).sort()).toEqual([...EXPECTED_IDS].sort());
+    expect(Object.keys(rateFile.values)).toEqual(expect.arrayContaining([...EXPECTED_IDS]));
   });
 
   test('every source URL is a specific 2025 CRA form PDF, not a general landing page', () => {
-    for (const [id, entry] of Object.entries(rateFile.values)) {
+    for (const id of EXPECTED_IDS) {
+      const entry = getValue(id);
       expect(SPECIFIC_2025_FORM_URLS.has(entry.source.url), `${id}: ${entry.source.url}`).toBe(true);
       expect(entry.source.form).toContain('(25)');
     }
-  });
-
-  // 5000-D1 E (25) page 8, "Line 41000". Row 2 is the amount subtracted, row 4 the percentage, row 6 the amount added.
-  test('political credit values match 5000-D1 E (25)', () => {
-    const columns = rateFile.values['politicalCreditColumns'];
-    expect(columns?.kind === 'brackets' && columns.brackets).toEqual([
-      // column 1: $400 or less
-      { over: parseDollars('0.00'), upTo: parseDollars('400.00'), rate: parseRate('75%'), constant: parseDollars('0.00') },
-      // column 2: more than $400 but not more than $750
-      { over: parseDollars('400.00'), upTo: parseDollars('750.00'), rate: parseRate('50%'), constant: parseDollars('300.00') },
-      // column 3: more than $750
-      { over: parseDollars('750.00'), upTo: null, rate: parseRate('33.33%'), constant: parseDollars('475.00') },
-    ]);
-    // Sentence above the columns: "or more" than $1,275, enter $650.
-    expect(rateFile.values['politicalCreditMaximumAt']).toMatchObject({ amount: parseDollars('1275.00') });
-    expect(rateFile.values['politicalCreditMaximum']).toMatchObject({ amount: parseDollars('650.00') });
   });
 
   test('Schedule 8 monthly proration table matches 5000-S8 E (25) page 3 (with project-decision row 0)', () => {

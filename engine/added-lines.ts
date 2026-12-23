@@ -6,13 +6,13 @@ import type { SupportedTaxInput } from './input/types';
 import type { RateFiles } from './rate-file';
 import { saskatchewanPoliticalCredit } from './saskatchewan/political';
 
-type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
+export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
-const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 41000': federalPoliticalCredit,
   'SK428 73': saskatchewanPoliticalCredit,
 };
 
-export function addedLinesFor(input: SupportedTaxInput, rateFiles: RateFiles): AddedLines {
-  return Object.fromEntries(Object.entries(ADDED_LINES).map(([name, line]) => [name, line(input, rateFiles)]));
+export function addedLinesFor(input: SupportedTaxInput, rateFiles: RateFiles, registered = ADDED_LINES): AddedLines {
+  return Object.fromEntries(Object.entries(registered).map(([name, line]) => [name, line(input, rateFiles)]));
 }

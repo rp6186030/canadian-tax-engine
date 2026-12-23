@@ -11,6 +11,9 @@ const RATE_FILE_PATH = resolve(
   '../../data/2025/saskatchewan.json',
 );
 
+// The version 1 values. Items added later test their values in their own file in this folder.
+const EXPECTED_IDS = ['basicPersonalAmount', 'nonRefundableTaxCreditRate', 'taxBrackets'];
+
 const FORM_SK428_2025_URL =
   'https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf';
 
@@ -20,19 +23,12 @@ function loadSaskatchewan2025() {
 }
 
 describe('data/2025/saskatchewan.json', () => {
-  test('parses with parseRateFile, has year 2025, jurisdiction saskatchewan, and exact value IDs', () => {
+  test('parses with parseRateFile, has year 2025, jurisdiction saskatchewan, and the expected IDs', () => {
     const rateFile = loadSaskatchewan2025();
 
     expect(rateFile.year).toBe(2025);
     expect(rateFile.jurisdiction).toBe('saskatchewan');
-    expect(Object.keys(rateFile.values).sort()).toEqual([
-      'basicPersonalAmount',
-      'nonRefundableTaxCreditRate',
-      'politicalCreditColumns',
-      'politicalCreditMaximum',
-      'politicalCreditMaximumAt',
-      'taxBrackets',
-    ]);
+    expect(Object.keys(rateFile.values)).toEqual(expect.arrayContaining(EXPECTED_IDS));
   });
 
   test('matches every 2025 Form SK428 (5008-C E (25)) value typed from the form', () => {
@@ -81,34 +77,12 @@ describe('data/2025/saskatchewan.json', () => {
     }
   });
 
-  // 5008-D E (25) page 3, "Line 73". Row 2 is the amount subtracted, row 4 the percentage, row 6 the amount added.
-  test('political credit values match 5008-D E (25)', () => {
-    const columns = loadSaskatchewan2025().values['politicalCreditColumns'];
-    expect(columns?.kind === 'brackets' && columns.brackets).toEqual([
-      // column 1: $400 or less
-      { over: parseDollars('0.00'), upTo: parseDollars('400.00'), rate: parseRate('75%'), constant: parseDollars('0.00') },
-      // column 2: more than $400 but not more than $750
-      { over: parseDollars('400.00'), upTo: parseDollars('750.00'), rate: parseRate('50%'), constant: parseDollars('300.00') },
-      // column 3: more than $750
-      { over: parseDollars('750.00'), upTo: null, rate: parseRate('33.33%'), constant: parseDollars('475.00') },
-    ]);
-    // Sentence above the columns: "more than" $1,275, enter $650.
-    expect(loadSaskatchewan2025().values['politicalCreditMaximumAt']).toMatchObject({ amount: parseDollars('1275.00') });
-    expect(loadSaskatchewan2025().values['politicalCreditMaximum']).toMatchObject({ amount: parseDollars('650.00') });
-  });
-
   test('every source points to a specific 2025 form page, not a general landing page', () => {
     const rateFile = loadSaskatchewan2025();
 
     for (const [id, entry] of Object.entries(rateFile.values)) {
+      if (!EXPECTED_IDS.includes(id)) continue;
       const url = new URL(entry.source.url);
-      if (id.startsWith('politicalCredit')) {
-        // The political credit is on Worksheet SK428, not on the form itself.
-        expect(entry.source.url).toBe('https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf');
-        expect(entry.source.form).toBe('5008-D E (25)');
-        expect(entry.source.location).toMatch(/^Page 3, Line 73, /);
-        continue;
-      }
       expect(entry.source.url).toBe(FORM_SK428_2025_URL);
       expect(url.pathname).toMatch(/\/5008-c-25e\.pdf$/);
       expect(url.pathname).not.toMatch(/\/(?:saskatchewan|5008-c)\.html$/);
