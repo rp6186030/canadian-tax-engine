@@ -10,6 +10,9 @@ BrightTax estimates a 2025 T1 return. It is **not CRA certified** and **cannot f
 2. **Work through the forms in printed order.** Schedule 8, T2204, Schedule 7, then T1 Steps 2 to 5, SK428 and T1 Step 6.
 3. **Return the lines, the refund or balance owing, and a checklist.**
 
+After federal tax, `engine/federal/minimum-tax.ts` works through Form T691. If alternative minimum
+tax is owed, the answer is unsupported with no number. See "The minimum tax check".
+
 Each form line is written once with its printed label, its amount, a readable working and its sources: an entry, a rate, or an earlier line.
 
 ## The draft return
@@ -42,13 +45,24 @@ The forms do not ask for these lines yet, or a single added line would give a wr
 | --- | --- |
 | Donations, T1 34900 | Row 2 of the line 34990 worksheet |
 | Split income, T1 40424, and rows 127, 131 and 133 | Their own rows in Part C, and the other lines Form T1206 changes |
-| Minimum tax | T1 41700 and SK428 rows 65 and 68 |
+| Calculating minimum tax (today the return is only refused) | T1 41700 and SK428 rows 65 and 68 |
 | Employer PRPP contributions, T1 20810; transfers, HBP and LLP | Schedule 7, before the RRSP deduction is worked out |
 | EI, OAS and other benefits | T1 23500 and 25000. The return stops if a benefit needs them and they are missing |
 | Self-employment | Schedule 8, before lines 22200, 22215, 30800, 31000 and 42100 |
 | SK479 credits | `SK479` in `FORM_IDS`, then T1 47900 |
 | Quebec abatement, T1 44000 | Asking for it in Step 6 |
 | Gross amounts and "included on" lines, such as 12599 or 11410 | Nothing in the form code: the calculation of the net line writes them |
+
+## The minimum tax check
+
+`T691_T1_LINES` in `engine/federal/minimum-tax.ts` lists the T1 lines that change the answer. **A new
+item must update this list** and build the T691 rows for its lines:
+
+- A `used` line is already read as the form says. Check that the item writes it under that line number.
+- A `stops` line throws as soon as it is written. Build its T691 rows, then mark it `used`.
+- A line not on the list is skipped without notice. Read Form T691 for rows that the item changes
+  without a T1 line, such as gifts of securities (row 26, Form T1170), employment expenses that are
+  not added back (rows 70 to 75) and carrying charges that are added back in full (rows 2, 10 and 14).
 
 ## Adding a slip or claim
 

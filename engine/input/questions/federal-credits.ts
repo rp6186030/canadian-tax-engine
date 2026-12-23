@@ -77,11 +77,12 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Must you pay tax on split income (Form T1206)?',
     message: 'Tax on split income is not covered yet.',
   },
+  // The engine checks whether 2025 minimum tax is owed: see federal/minimum-tax.ts.
   minimumTax: {
     code: 'MINIMUM_TAX', cra: 'T1 line 40427; Form T691; SK428 lines 61540 and 68',
     lines: ['T1 40427', 'SK428 61540', 'SK428 68'],
-    ask: 'Did you pay minimum tax in an earlier year that you can still use, or must you complete Form T691 for 2025?',
-    message: 'Minimum tax and its carryover are not covered yet.',
+    ask: 'Did you pay alternative minimum tax in an earlier year, and is some of it still left to use?',
+    message: 'Minimum tax carried over from an earlier year is not covered yet.',
   },
   foreignIncomeTax: {
     code: 'FOREIGN_TAX', cra: 'T1 line 40500; Forms T2209 and T2036; SK428 line 70',

@@ -15,6 +15,9 @@ import { calculateReturn } from '../../engine/return';
 
 const invented = vi.hoisted(() => ({ lines: {} as AddedLines }));
 vi.mock('../../engine/added-lines', () => ({ addedLinesFor: () => invented.lines }));
+// These invented amounts are on lines Form T691 cannot check yet, so its check is left out here.
+// tests/engine/federal/minimum-tax.test.ts covers it.
+vi.mock('../../engine/federal/minimum-tax', () => ({ checkMinimumTax: () => ({ owed: false }) }));
 afterEach(() => { invented.lines = {}; });
 
 const read = (path: string): unknown => JSON.parse(readFileSync(resolve(process.cwd(), path), 'utf8'));
