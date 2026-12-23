@@ -1,6 +1,7 @@
 // Form T2204 (T2204 E (25)): EI overpayment and the credit for EI premiums, residents of
 // other than Quebec with no self-employment earnings.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf
+import { hasEmployment } from './employment';
 import type { InputCheck } from '../input/types';
 import { add, floorAtZero, maxCents, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
@@ -10,7 +11,7 @@ import { federalRates, inputForContributions, show, worksheet, type LineAmount }
 
 export type EiResult = {
   readonly lines: readonly ResultLine[];
-  readonly premiumCredit: LineAmount; // T1 line 31200 and SK428 line 58300
+  readonly premiumCredit: LineAmount | null; // T1 line 31200 and SK428 line 58300
   // T1 line 45000. Null when line 15 is $1 or less, because the form then enters nothing.
   readonly overpayment: LineAmount | null;
 };
@@ -18,6 +19,7 @@ export type EiResult = {
 export function calculateEi(check: InputCheck, rateFile: RateFile): EiResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
+  if (!hasEmployment(input)) return { lines: [], premiumCredit: null, overpayment: null };
   const form = worksheet(input.taxYear, 'T2204');
   const slips = input.t4Slips;
 

@@ -28,6 +28,7 @@ function income(slips: Parameters<typeof person>[0], options: { cpp?: string; rr
   if (check.status !== 'supported') throw new Error(JSON.stringify(check));
   const cpp = fromSchedule8(options.cpp ?? '0.00');
   const result = calculateIncome(check.input, cpp.amount, rates);
+  if (result.employmentIncome === null) throw new Error("Expected T4 income");
   createResult([cpp.stub, ...result.lines]); // every line cites an earlier line, a rate or an input
   const t1 = result.lines.filter(line => line.ref.form === 'T1');
   return {
