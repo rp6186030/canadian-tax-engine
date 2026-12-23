@@ -129,10 +129,10 @@ The agent that wrote a part never approved it.
 | Home Buyers' Plan and Lifelong Learning Plan repayments (#78) | Codex | Another Codex worker, 1,500 cases |
 | First home savings account (#79) | Codex | Another Codex worker, 1,200 cases |
 | Dues not on a T4 (#80) | Codex | Another Codex worker, 1,500 cases |
-| #78, #79 and #80 together | Codex | The Codex worker that reviewed #79, 1,500 cases |
-| Investment expenses (#84) | Codex | The Codex worker that reviewed #80, 1,200 cases |
+| #78, #79 and #80 together | Codex | A Codex worker that built none of them, 1,500 cases |
+| Investment expenses (#84) | Codex | Another Codex worker, 1,200 cases |
 
-The last four parts were checked by Codex only. Gemini's review of #79 failed because of connection problems, and its review of #78 had not finished when this was written.
+The last four parts were checked by Codex only. Gemini's review of #79 failed because of connection problems, and it had not posted a verdict on #78 when this was written.
 
 Where Codex both built and checked a part, the checker was a separate worker that had not worked on that part.
 
@@ -170,7 +170,7 @@ Commercial tax software may round some steps differently, so a difference of a c
 **It gives a reason and no number for:**
 - anyone 65 or older, not single, with dependants, or not in Saskatchewan all year
 - any tax year except 2025
-- income other than T4 employment income, Canadian interest and Canadian dividends. EI benefits, workers' compensation and social assistance are not covered (#56)
+- income other than the types listed below. This includes EI benefits, workers' compensation, social assistance (#56) and other RRSP income
 - anyone who owes alternative minimum tax, or has some left over from an earlier year
 - employment in Quebec or outside Canada
 - first home savings account withdrawals, transfers and contributions above the room
@@ -187,7 +187,7 @@ Commercial tax software may round some steps differently, so a difference of a c
 **It covers:**
 - **Income:** T4 slips, or no T4 at all; interest and Canadian dividends, on a T5 slip or without one
 - **Deductions:** RRSP, first home savings account, pension plan contributions on T4 slips, union and professional dues, and investment expenses
-- **Repayments:** Home Buyers' Plan and Lifelong Learning Plan
+- **Repayments:** Home Buyers' Plan and Lifelong Learning Plan. If someone repays less than the required amount, the unpaid part counts as income on line 12900. The two plans are checked separately
 - **Usual credits:** the basic personal amount, CPP, EI, the Canada employment amount, and CPP and EI overpayments
 - **Personal credits:** disability amount, medical expenses, tuition, training credit, student loan interest, donations, political contributions, volunteer amounts and educator supplies
 - **Home and family:** home buyers, home accessibility, multigenerational renovation and adoption
