@@ -9,6 +9,8 @@ import { parseDollars as dollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn } from '../../engine/return';
 import type { FormId } from '../../engine/result';
+import { createDraft } from '../../engine/draft';
+import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 
 const files = { federal: parseRateFile(federalJson), saskatchewan: parseRateFile(skJson) };
 const claim = (expenses = '7000.00', changes = {}) => ({ expenses, meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false, ...changes });
@@ -73,9 +75,11 @@ describe('refundable supplement eligibility and boundaries', () => {
   test.each([
     ['4389.99', '7000.00', '0.00'], ['4390.00', '7000.00', '1504.00'], ['4390.01', '7000.00', '1504.00'],
     ['33293.99', '10000.00', '1504.00'], ['33294.00', '10000.00', '1504.00'],
-    ['33294.10', '10000.00', '1503.99'], ['63373.80', '10000.00', '0.01'],
+    ['33294.01', '10000.00', '1504.00'], ['33294.10', '10000.00', '1503.99'], ['63373.80', '10000.00', '0.01'],
+    ['63373.99', '10000.00', '0.00'],
     ['63374.00', '10000.00', '0.00'], ['63374.01', '10000.00', '0.00'],
-    ['10000.00', '6315.97', '1503.99'], ['10000.00', '6316.00', '1504.00'], ['10000.00', '6316.01', '1504.00'],
+    ['10000.00', '6315.97', '1503.99'], ['10000.00', '6315.98', '1504.00'], ['10000.00', '6315.99', '1504.00'],
+    ['10000.00', '6316.00', '1504.00'], ['10000.00', '6316.01', '1504.00'],
     ['50000.00', '1501.00', '0.00'],
   ])('%s income and %s expenses yield %s', (pay, expenses, expected) => {
     expect(amount(entries(pay, { medicalExpenses: claim(expenses) }), '45200')).toEqual({ kind: 'money', amount: dollars(expected) });
@@ -87,12 +91,17 @@ describe('refundable supplement eligibility and boundaries', () => {
     const raw = entries('0.00', { t4Slips: [], otherInterest: { creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip: '10000.00' } });
     expect(amount(raw, '45200')).toEqual({ kind: 'money', amount: dollars('0.00') });
     expect(amount(raw, '33200')).toEqual({ kind: 'money', amount: dollars('6700.00') });
+    expect(estimate(entries('0.00', { t4Slips: [] })).outcome).toEqual({ kind: 'zero' });
   });
   test('RPP and dues reduce earned income; RRSP does not', () => {
     const raw = entries('5000.00');
     const slip = raw.t4Slips[0]!;
     expect(amount({ ...raw, t4Slips: [{ ...slip, box20: '300.00', box44: '310.01' }] } as unknown as ReturnType<typeof entries>, '45200')).toEqual({ kind: 'money', amount: 0 });
     expect(amount({ ...raw, t4Slips: [{ ...slip, box20: '300.00', box44: '310.00' }] } as unknown as ReturnType<typeof entries>, '45200')).toEqual({ kind: 'money', amount: dollars('1504.00') });
+    const negative = entries('10000.00', { rrsp: { unusedContributions: '20000.00', contributionsMar4ToDec31of2025: '0.00', contributionsJan1ToMar2of2026: '0.00', deductionLimit: '20000.00', amountToDeduct: '20000.00' } });
+    expect(amount(negative, '45200')).toEqual({ kind: 'money', amount: dollars('1504.00') });
+    expect(row(negative, '1', '5000-D1', 'Line 45200 worksheet')?.value).toEqual({ kind: 'money', amount: dollars('-10000.00') });
+    expect(row(negative, '5', '5000-D1', 'Line 45200 worksheet')?.value).toEqual({ kind: 'money', amount: 0 });
   });
 });
 
@@ -103,7 +112,8 @@ describe('refusals and privacy', () => {
   });
   test.each([undefined, {}, 'private-value', { ...claim(), expenses: null }, { ...claim(), expenses: '-1.00' },
     { ...claim(), expenses: '90071992547409.92' }, { ...claim(), expenses: 100 },
-    { ...claim(), meetsConditions: 'private-value' }, { ...claim(), 'private-field': 'private-value' }])('invalid input is not repeated', medicalExpenses => {
+    { ...claim(), meetsConditions: 'private-value' }, { ...claim(), wageLossPlanIncome: 'private-value' },
+    { ...claim(), attendantOrFacilityCare: 'private-value' }, { ...claim(), 'private-field': 'private-value' }])('invalid input is not repeated', medicalExpenses => {
     const result = calculateReturn(entries('10000.00', { medicalExpenses }), files);
     expect(result.status).toBe('invalid'); expect(JSON.stringify(result)).not.toContain('private-value'); expect(JSON.stringify(result)).not.toContain('private-field');
   });
@@ -117,6 +127,17 @@ describe('refusals and privacy', () => {
   test.each(['4389.99', '63374.00'])('wage loss cannot change an already ineligible claim at %s', pay => {
     expect(estimate(entries(pay, { medicalExpenses: claim('7000.00', { wageLossPlanIncome: true }) }))).toHaveProperty('result');
   });
+  test('a supplement fully removed by the reduction is unaffected by wage-loss income', () => {
+    // 25% of ($1,501 - $1,500) is $0.25; reduction is $835.30, so zero either way.
+    expect(amount(entries('50000.00', { medicalExpenses: claim('1501.00', { wageLossPlanIncome: true }) }), '45200')).toEqual({ kind: 'money', amount: 0 });
+  });
+  test('wage-loss yes cannot affect an under-age, zero-medical or no-employment claim', () => {
+    for (const changes of [
+      { birthYear: 2008, medicalExpenses: claim('7000.00', { wageLossPlanIncome: true }) },
+      { medicalExpenses: claim('1.00', { wageLossPlanIncome: true }) },
+      { t4Slips: [], medicalExpenses: claim('7000.00', { wageLossPlanIncome: true }) },
+    ]) expect(amount(entries('10000.00', changes), '45200')).toEqual({ kind: 'money', amount: 0 });
+  });
   test('AMT still refuses a medical claim', () => {
     // $600,000 pay, $500,000 dues: T691 adjusted income $350,000. Medical claim
     // $6,166 raises 33800 by $894.07; half enters row 98, still far below gross AMT.
@@ -129,6 +150,49 @@ describe('refusals and privacy', () => {
     expect(checkInput(entries('10000.00', { residentOfSaskatchewanAllYear: false })).status).toBe('unsupported');
     const raw = entries();
     expect(checkInput({ ...raw, questions: { ...raw.questions, medicalExpensesForOthers: true } }).status).toBe('unsupported');
+  });
+  test('unsupported messages never repeat the entered expense total', () => {
+    for (const changes of [{ meetsConditions: false }, { attendantOrFacilityCare: true }, { wageLossPlanIncome: true }]) {
+      const answer = calculateReturn(entries('10000.00', { medicalExpenses: claim('8765.43', changes) }), files);
+      expect(answer.status).toBe('unsupported'); expect(JSON.stringify(answer)).not.toContain('8765');
+    }
+  });
+});
+
+describe('interaction with other claims and minimum tax rows', () => {
+  test('the same fertility expenses can be claimed without adding them twice to medical', () => {
+    // 5008-PC fertility rules: eligible expenses are claimable on 33099. SK479 grants
+    // 50% of $7,000 = $3,500 independently. Medical supplement remains $1,504.
+    const raw = entries('10000.00', { skFertility: { expenses: '7000.00', meetsConditions: true } });
+    expect(amount(raw, '33099')).toEqual({ kind: 'money', amount: dollars('7000.00') });
+    expect(amount(raw, '47900')).toEqual({ kind: 'money', amount: dollars('3500.00') });
+    expect(estimate(raw).outcome).toEqual({ kind: 'refund', amount: dollars('5004.00') });
+  });
+  test('ordinary medical expenses can coexist with the disability amount', () => {
+    const raw = entries('10000.00', { disabilityAmount: { meetsConditions: true } });
+    expect(amount(raw, '33099')).toEqual({ kind: 'money', amount: dollars('7000.00') });
+    expect(amount(raw, '31600')).toEqual({ kind: 'money', amount: dollars('10138.00') });
+    const blocked = calculateReturn({ ...raw, medicalExpenses: claim('7000.00', { attendantOrFacilityCare: true }) }, files);
+    expect(blocked).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MEDICAL_ATTENDANT_OR_FACILITY_CARE' }] });
+  });
+  test('MHRTC can coexist for separately confirmed expenses', () => {
+    expect(estimate(entries('10000.00', { multigenerationalRenovations: [{ expenses: '5000.00', reimbursed: '0.00', claimedByOthers: '0.00', meetsConditions: true }] })).status).toBe('estimate');
+  });
+  test('T4 box 85 is explicitly refused instead of silently omitted or double counted', () => {
+    const raw = entries();
+    expect(calculateReturn({ ...raw, t4Slips: [{ ...raw.t4Slips[0], box85: '700.00' }] }, files)).toMatchObject({
+      status: 'unsupported', reasons: [{ code: 'MEDICAL_PREMIUMS', message: 'T4 box 85 health plan premiums are not yet reconciled with the medical expense total. No estimate is shown.' }],
+    });
+  });
+  test('medical expenses feed T691 row 98 and Part 2 row 2', () => {
+    // $10,000 pay: base $16,129 + employment $1,471 + medical $6,700 = $24,300.
+    // 33800 = $24,300 * 14.5% = $3,523.50. T691 row 98 = 50% = $1,761.75.
+    const answer = estimate();
+    const draft = createDraft(2025); draft.lines.push(...answer.result.lines);
+    const amt = checkMinimumTax(draft, files.federal);
+    expect(amt.part1[98]).toBe(dollars('1761.75'));
+    expect(amt.part2[2]).toBe(dollars('3523.50'));
+    expect(amt.owed).toBe(false);
   });
 });
 
@@ -146,6 +210,58 @@ test('medical questions are complete, plain sentence lists with an unsure answer
   ]);
   expect(MEDICAL_ELIGIBLE_EXPENSES_URL).toMatch(/^https:\/\/www.canada.ca\//);
   expect(MEDICAL_EXPENSES_QUESTION).toBe('Enter the total eligible medical expenses you paid for yourself in one period of 12 months in a row ending in 2025, after reimbursements. Enter each expense once, including any eligible health plan premiums. Enter "0.00" if zero, or say that you have no claim.');
-  expect(MEDICAL_CARE_QUESTION).toBe('Does this claim include attendant care, or care in a nursing home, group home, school, institution or other facility? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.');
+  expect(MEDICAL_CARE_QUESTION).toBe('Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.');
   expect(MEDICAL_WAGE_LOSS_QUESTION).toBe('Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. BrightTax gives no estimate if excluding that income could affect the refundable medical expense supplement.');
+});
+
+// Expected amounts below follow the printed rows with net income $10,000 and expenses $7,000:
+// 3% = $300; eligible expenses $6,700; 25% = $1,675, capped at $1,504; reduction zero.
+// Printed percentage-only rows (SK428 45 and worksheet 12) are represented by their rate sources.
+describe('every new line has its complete label, working and sources', () => {
+  const expected = [
+    ['T1 33099', 'Medical expenses for self, spouse or common-law partner and your dependent children under 18 years of age', '7000.00', 'Your eligible medical expenses for the selected 12-month period', 'medicalExpenses.expenses'],
+    ['T1 108', 'Amount from line 23600', '300.00', '$10,000.00 times 3%', 'T1 23600, federal:medicalIncomeRate'],
+    ['T1 109', 'Enter whichever is less: $2,834 or the amount from line 108.', '300.00', 'Lesser of $2,834.00 and $300.00', 'federal:medicalIncomeMaximum, T1 108'],
+    ['T1 110', 'Line 107 minus line 109 (if negative, enter "0")', '6700.00', '$7,000.00 minus $300.00, not below zero', 'T1 33099, T1 109'],
+    ['T1 33200', 'Line 110 plus line 111', '6700.00', 'Line 110. Any other line in this total is blank', 'T1 110'],
+    ['SK428 58689', 'Amount from line 33099 of your return', '7000.00', 'T1 line 33099; the same expenses and 12-month period', 'T1 33099'],
+    ['SK428 44', 'Amount from line 23600 of your return', '10000.00', 'T1 line 23600', 'T1 23600'],
+    ['SK428 46', 'Line 44 multiplied by the percentage from line 45', '300.00', '$10,000.00 times 3%', 'SK428 44, saskatchewan:medicalIncomeRate'],
+    ['SK428 47', 'Enter whichever is less: $2,681 or the amount on line 46.', '300.00', 'Lesser of $2,681.00 and $300.00', 'saskatchewan:medicalIncomeMaximum, SK428 46'],
+    ['SK428 48', 'Line 43 minus line 47 (if negative, enter "0")', '6700.00', '$7,000.00 minus $300.00, not below zero', 'SK428 58689, SK428 47'],
+    ['SK428 58769', 'Line 48 plus line 49', '6700.00', 'Line 48. Any other line in this total is blank', 'SK428 48'],
+    ['W 1', 'Net income amount from line 23600 of the return (or the amount you would have entered if the instructions on line 23600 said "if negative, show in brackets")', '10000.00', 'T1 line 23400 minus line 23500, keeping a negative result', 'T1 23400, T1 23500'],
+    ['W 3', 'Line 1 plus line 2', '10000.00', 'Line 1. Any other line in this total is blank', 'W 1'],
+    ['W 5', 'Line 3 minus line 4 (if negative, enter "0")', '10000.00', 'Line 3, not below zero. Line 4 is blank', 'W 3'],
+    ['W 6', 'Adjusted family net income', '10000.00', 'Line 5, column 1. There is no spouse or common-law partner', 'W 5, maritalStatus'],
+    ['W 7', 'Income threshold', '33294.00', 'Printed amount: $33,294.00', 'federal:medicalSupplementThreshold'],
+    ['W 8', 'Line 6 minus line 7 (if negative, enter "0")', '0.00', '$10,000.00 minus $33,294.00, not below zero', 'W 6, W 7'],
+    ['W 10', 'Amount from line 33200 of your return', '6700.00', 'T1 line 33200', 'T1 33200'],
+    ['W 11', 'Line 9 plus line 10', '6700.00', 'Line 10. Any other line in this total is blank', 'W 10'],
+    ['W 13', 'Line 11 multiplied by the percentage from line 12', '1675.00', '$6,700.00 times 25%', 'W 11, federal:medicalSupplementRate'],
+    ['W 14', 'Enter whichever is less: amount from line 13 or $1,504', '1504.00', 'Lesser of $1,675.00 and $1,504.00', 'W 13, federal:medicalSupplementMaximum'],
+    ['W 15', 'Amount from line 8', '0.00', '$0.00 times 5%', 'W 8, federal:medicalSupplementReductionRate'],
+    ['W 16', 'Line 14 minus line 15 (if negative, enter "0") Enter this amount on line 45200 of your return.', '1504.00', '$1,504.00 minus $0.00, not below zero', 'W 14, W 15'],
+    ['T1 45200', 'Refundable medical expense supplement (use Federal Worksheet)', '1504.00', '5000-D1, Line 45200 worksheet, line 16. Earned income: $10,000.00 minus $0.00 for lines 20700, 21200, 22900 and 23100, not below zero, is $10,000.00; at least $4,390.00. Age and full-year residence tests met', 'W 16, birthYear, residentOfSaskatchewanAllYear, federal:medicalSupplementBornBy, T1 33200, T1 23600, federal:medicalSupplementNetLimit, T1 10100, T1 20700, T1 21200, federal:medicalSupplementEarnedMinimum, medicalExpenses.wageLossPlanIncome'],
+  ] as const;
+  const key = (ref: { form: string; line: string; part?: string }) => `${ref.form === '5000-D1' && ref.part === 'Line 45200 worksheet' ? 'W' : ref.form} ${ref.line}`;
+  const sourceNames = (value: NonNullable<ReturnType<typeof row>>) => value.basis.map(b => b.kind === 'input' ? b.name : b.kind === 'rate' ? `${b.jurisdiction}:${b.id}` : key(b.ref)).join(', ');
+  test.each(expected)('%s', (name, label, value, working, sources) => {
+    const found = estimate().result.lines.find(line => key(line.ref) === name);
+    expect(found).toBeDefined(); if (!found) return;
+    expect(found.label).toBe(label); expect(found.value).toEqual({ kind: 'money', amount: dollars(value) });
+    expect(found.working).toBe(working); expect(sourceNames(found)).toBe(sources);
+  });
+  test.each([
+    [entries('10000.00', { birthYear: 2008 }), 'You were under 18 at the end of 2025, so no supplement', 'birthYear, residentOfSaskatchewanAllYear, federal:medicalSupplementBornBy'],
+    [entries('10000.00', { medicalExpenses: claim('300.00') }), 'Line 33200 is zero, so no supplement', 'birthYear, residentOfSaskatchewanAllYear, federal:medicalSupplementBornBy, T1 33200'],
+    [entries('63374.00'), 'Adjusted family net income is at or above the supplement limit, so no supplement', 'birthYear, residentOfSaskatchewanAllYear, federal:medicalSupplementBornBy, T1 33200, T1 23600, federal:medicalSupplementNetLimit'],
+    [entries('0.00', { t4Slips: [] }), 'There are no T4 slips and no supported earned income, so no supplement', 'birthYear, residentOfSaskatchewanAllYear, federal:medicalSupplementBornBy, T1 33200, T1 23600, federal:medicalSupplementNetLimit, t4Slips'],
+    [entries('4389.99'), 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement', 'birthYear, residentOfSaskatchewanAllYear, federal:medicalSupplementBornBy, T1 33200, T1 23600, federal:medicalSupplementNetLimit, T1 10100, T1 20700, T1 21200, federal:medicalSupplementEarnedMinimum, medicalExpenses.wageLossPlanIncome'],
+  ] as const)('zero supplement wording and sources: %#', (raw, working, sources) => {
+    const found = row(raw, '45200')!;
+    expect(found.label).toBe('Refundable medical expense supplement (use Federal Worksheet)');
+    expect(found.value).toEqual({ kind: 'money', amount: 0 });
+    expect(found.working).toBe(working); expect(sourceNames(found)).toBe(sources);
+  });
 });

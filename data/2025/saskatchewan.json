@@ -244,11 +244,10 @@
         "dateChecked": "2026-12-23"
       },
       "rate": "11%"
-    }
-,
+    },
     "medicalIncomeRate": {
       "kind": "rate",
-      "description": "medicalIncomeRate",
+      "description": "Percentage of net income used for the medical expense threshold",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
         "form": "5008-C E (25)",
@@ -259,7 +258,7 @@
     },
     "medicalIncomeMaximum": {
       "kind": "amount",
-      "description": "medicalIncomeMaximum",
+      "description": "Maximum medical expense income threshold",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
         "form": "5008-C E (25)",

@@ -915,11 +915,10 @@
         "dateChecked": "2026-12-23"
       },
       "date": "2006-12-31"
-    }
-,
+    },
     "medicalIncomeRate": {
       "kind": "rate",
-      "description": "medicalIncomeRate",
+      "description": "Percentage of net income used for the medical expense threshold",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
         "form": "5000-R E (25)",
@@ -930,7 +929,7 @@
     },
     "medicalIncomeMaximum": {
       "kind": "amount",
-      "description": "medicalIncomeMaximum",
+      "description": "Maximum medical expense income threshold",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
         "form": "5000-R E (25)",
@@ -941,7 +940,7 @@
     },
     "medicalSupplementEarnedMinimum": {
       "kind": "amount",
-      "description": "medicalSupplementEarnedMinimum",
+      "description": "Minimum earned income for the refundable medical expense supplement",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
         "form": "5000-D1 E (25)",
@@ -952,7 +951,7 @@
     },
     "medicalSupplementNetLimit": {
       "kind": "amount",
-      "description": "medicalSupplementNetLimit",
+      "description": "Exclusive adjusted family net income limit for the medical supplement",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
         "form": "5000-D1 E (25)",
@@ -963,7 +962,7 @@
     },
     "medicalSupplementThreshold": {
       "kind": "amount",
-      "description": "medicalSupplementThreshold",
+      "description": "Adjusted family net income before supplement reduction",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
         "form": "5000-D1 E (25)",
@@ -974,7 +973,7 @@
     },
     "medicalSupplementRate": {
       "kind": "rate",
-      "description": "medicalSupplementRate",
+      "description": "Refundable percentage of eligible medical expenses",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
         "form": "5000-D1 E (25)",
@@ -985,7 +984,7 @@
     },
     "medicalSupplementMaximum": {
       "kind": "amount",
-      "description": "medicalSupplementMaximum",
+      "description": "Maximum refundable medical expense supplement",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
         "form": "5000-D1 E (25)",
@@ -996,7 +995,7 @@
     },
     "medicalSupplementReductionRate": {
       "kind": "rate",
-      "description": "medicalSupplementReductionRate",
+      "description": "Reduction rate on income above the supplement threshold",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
         "form": "5000-D1 E (25)",

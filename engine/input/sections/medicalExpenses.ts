@@ -24,7 +24,7 @@ export const MEDICAL_CONDITIONS_QUESTION = [
   'This is not a return for someone who died. BrightTax does not yet handle the special medical expense period for a death.',
 ].map(sentence => `- ${sentence}`).join('\n');
 export const MEDICAL_ELIGIBLE_EXPENSES_URL = 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-33099-33199-eligible-medical-expenses-you-claim-on-your-tax-return.html';
-export const MEDICAL_CARE_QUESTION = 'Does this claim include attendant care, or care in a nursing home, group home, school, institution or other facility? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.';
+export const MEDICAL_CARE_QUESTION = 'Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.';
 export const MEDICAL_WAGE_LOSS_QUESTION = 'Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. BrightTax gives no estimate if excluding that income could affect the refundable medical expense supplement.';
 
 export const MEDICAL_REASONS = {

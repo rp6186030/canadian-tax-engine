@@ -31,15 +31,15 @@ export const federalMedicalExpenses = (input: SupportedTaxInput, files: RateFile
   return addLines(t, '33200', 'Line 110 plus line 111', [l110]);
 };
 
-function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft: Draft): { reason: string | null; sources: Source[] } {
+function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft: Draft):
+  { reason: string; sources: Source[] } | { reason: null; sources: Source[]; working: string } {
   const rates = federalRates(files.federal, draft.taxYear);
   const born = files.federal.values['medicalSupplementBornBy'];
   if (born?.kind !== 'date') throw new Error('medicalSupplementBornBy must be a date.');
   const sources: Source[] = [{ input: 'birthYear' }, { input: 'residentOfSaskatchewanAllYear' },
     { rateId: 'medicalSupplementBornBy', jurisdiction: 'federal' }];
   if (input.birthYear > Number(born.date.slice(0, 4))) return { reason: 'You were under 18 at the end of 2025, so no supplement', sources };
-  const medical = draft.find('T1', '33200');
-  if (medical === null) return { reason: 'There is no medical expense claim, so no supplement', sources };
+  const medical = draft.get('T1', '33200');
   sources.push(medical);
   if (medical.amount === ZERO) return { reason: 'Line 33200 is zero, so no supplement', sources };
   const net = draft.get('T1', '23600');
@@ -52,19 +52,26 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
     const value = draft.find('T1', line); return value === null ? [] : [value];
   });
   // Other employment and all self-employment remain blocked by the scope questions.
-  const earned = floorAtZero(subtract(employment.amount, add(...deductions.map(line => line.amount))));
+  const deducted = add(...deductions.map(line => line.amount));
+  const earned = floorAtZero(subtract(employment.amount, deducted));
   const minimum = rates.amount('medicalSupplementEarnedMinimum');
   sources.push(employment, ...deductions, minimum, { input: 'medicalExpenses.wageLossPlanIncome' });
   if (earned < minimum.amount) return { reason: 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement', sources };
-  return { reason: null, sources };
+  return { reason: null, sources,
+    working: `Earned income: ${show(employment.amount)} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
 }
 
 // Called after the federal credits, before an estimate is returned. A yes cannot affect a claim
 // already ruled out by another test; otherwise separating wage-loss pay needs more entries.
 export function medicalSupplementReasons(input: SupportedTaxInput, files: RateFiles, draft: Draft) {
   if (!input.medicalExpenses?.wageLossPlanIncome || input.medicalExpenses.expenses === ZERO) return [];
-  return supplementEligibility(input, files, draft).reason === null
-    ? [reasonAt('medicalExpenses.wageLossPlanIncome', MEDICAL_REASONS.wageLoss)] : [];
+  if (supplementEligibility(input, files, draft).reason !== null) return [];
+  const rates = federalRates(files.federal, draft.taxYear);
+  const beforeReduction = minCents(applyRate(draft.get('T1', '33200').amount, rates.rate('medicalSupplementRate').rate), rates.amount('medicalSupplementMaximum').amount);
+  const excess = floorAtZero(subtract(draft.get('T1', '23600').amount, rates.amount('medicalSupplementThreshold').amount));
+  // If the supplement is already zero, excluding wage-loss income cannot create entitlement.
+  if (beforeReduction <= applyRate(excess, rates.rate('medicalSupplementReductionRate').rate)) return [];
+  return [reasonAt('medicalExpenses.wageLossPlanIncome', MEDICAL_REASONS.wageLoss)];
 }
 
 export const refundableMedicalSupplement = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
@@ -95,6 +102,6 @@ export const refundableMedicalSupplement = (input: SupportedTaxInput, files: Rat
   const l14 = s.money('14', 'Enter whichever is less: amount from line 13 or $1,504', minCents(l13.amount, maximum.amount), `Lesser of ${show(l13.amount)} and ${show(maximum.amount)}`, [l13, maximum]);
   const reduction = rates.rate('medicalSupplementReductionRate');
   const l15 = s.money('15', 'Amount from line 8', applyRate(l8.amount, reduction.rate), `${show(l8.amount)} times ${reduction.rate.text}`, [l8, reduction]);
-  const l16 = s.money('16', 'Line 14 minus line 15 (if negative, enter "0")', floorAtZero(subtract(l14.amount, l15.amount)), `${show(l14.amount)} minus ${show(l15.amount)}, not below zero`, [l14, l15]);
-  return t.money('45200', label, l16.amount, '5000-D1, Line 45200 worksheet, line 16; age, residence and earned-income tests met', [l16, ...eligibility.sources]);
+  const l16 = s.money('16', 'Line 14 minus line 15 (if negative, enter "0") Enter this amount on line 45200 of your return.', floorAtZero(subtract(l14.amount, l15.amount)), `${show(l14.amount)} minus ${show(l15.amount)}, not below zero`, [l14, l15]);
+  return t.money('45200', label, l16.amount, `5000-D1, Line 45200 worksheet, line 16. ${eligibility.working}`, [l16, ...eligibility.sources]);
 };
