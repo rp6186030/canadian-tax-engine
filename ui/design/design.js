@@ -1,10 +1,18 @@
 "use strict";
 const app = document.querySelector("main");
-const PICK=11, CLAIMS=12;
-function route(){
- return [[1,'About you'],[PICK,'Your slips'],
- ...(person.T4?[[2,'T4 slips']]:[]),...(person.RRSP?[[3,'RRSP']]:[]),
- [CLAIMS,'Deductions and credits'],[4,'Remaining questions'],[9,'Check entries'],[10,'Estimate']];
+const PICK = 11,
+  CLAIMS = 12;
+function route() {
+  return [
+    [1, "About you"],
+    [PICK, "Your slips"],
+    ...(person.T4 ? [[2, "T4 slips"]] : []),
+    ...(person.RRSP ? [[3, "RRSP"]] : []),
+    [CLAIMS, "Deductions and credits"],
+    [4, "Remaining questions"],
+    [9, "Check entries"],
+    [10, "Estimate"],
+  ];
 }
 const groups = [
   [
@@ -122,7 +130,7 @@ function start() {
  ${heading("Will you get money back or owe?", "See a sample refund or balance owing, follow the math line by line and check what you might have missed.")}
  <div class="actions">${btn("Get started &nbsp; →", 1, "primary")}${btn("View sample result", "result0")}</div></div>
  <img src="desk.svg" alt=""></section>
- <div class="intro"><section><h2>What works today?</h2><p>Basic tax in one province, for single people under 65 with no dependants. Only T4 income and RRSP contributions are supported. Check your province in the first step.</p>
+ <div class="intro"><section><h2>What works today?</h2><p>Federal and basic provincial tax in one province, for single people under 65 with no dependants. Only T4 income and RRSP contributions are supported. Check your province in the first step.</p>
  <details><summary>What’s outside this estimate?</summary><p>Work in Quebec, other income, FHSA activity, tuition, medical costs, gifts to charity and most other credits and benefits are outside this version.</p></details></section>
  <section><h2>What to have ready</h2><ul><li>One T4 slip from each job in 2025</li><li>RRSP receipts, if you have any</li><li>Your 2024 notice of assessment for RRSP details</li></ul></section></div>
  <p class="notice"><b>Design preview.</b> Use made-up entries. This preview shows fixed examples only. It cannot calculate or file a return.</p>`;
@@ -143,8 +151,14 @@ function about() {
       "Separated",
     ]) +
     ask("deps", "Did you have any dependants?") +
-    field("province","Where did you live on December 31, 2025?",provinces,"Only Saskatchewan is ready. Other provinces and territories are not ready yet.")+
-    '<div id="region" role="alert"></div>'+ask("sk", "Did you live there all year?")
+    field(
+      "province",
+      "Where did you live on December 31, 2025?",
+      provinces,
+      "Only Saskatchewan is ready. Other provinces and territories are not ready yet.",
+    ) +
+    '<div id="region" role="alert"></div>' +
+    ask("sk", "Did you live there all year?")
   );
 }
 function t4() {
@@ -165,8 +179,14 @@ function t4() {
 }
 function savings() {
   return (
-    heading("RRSP contributions", "Use the totals from all your receipts for each period. Enter 0 if you have none for a period.")+
- Object.entries(rrsp).map(([k,[label,hint]])=>field(k,label,null,hint)).join(""));
+    heading(
+      "RRSP contributions",
+      "Use the totals from all your receipts for each period. Enter 0 if you have none for a period.",
+    ) +
+    Object.entries(rrsp)
+      .map(([k, [label, hint]]) => field(k, label, null, hint))
+      .join("")
+  );
 }
 function questions() {
   const [title, ...ids] = groups[page - 4];
@@ -190,9 +210,15 @@ function review() {
       row("Born", person.month + " " + person.year) +
         row("Status", person.status) +
         row("Dependants", person.deps) +
-        row("Province or territory",person.province)+row("All year", person.sk),
+        row("Province or territory", person.province) +
+        row("All year", person.sk),
     ) +
-    section("Your slips",PICK,row("T4",slips.length)+(person.RRSP?row("RRSP",person.qtyRRSP||1):""))+
+    section(
+      "Your slips",
+      PICK,
+      row("T4", slips.length) +
+        (person.RRSP ? row("RRSP", person.qtyRRSP || 1) : ""),
+    ) +
     slips
       .map((s, i) =>
         section(
@@ -220,8 +246,23 @@ function review() {
         ),
       )
       .join("") +
-    (person.RRSP?section("RRSP",3,Object.keys(rrsp).map(k=>row(rrsp[k][0],escapeText(person[k])||"Maximum")).join("")):"")+
- section("Deductions and credits",CLAIMS,claims.filter(([k])=>person[k]).map(([,title])=>title).join(", ")||"None selected")+
+    (person.RRSP
+      ? section(
+          "RRSP",
+          3,
+          Object.keys(rrsp)
+            .map((k) => row(rrsp[k][0], escapeText(person[k]) || "Maximum"))
+            .join(""),
+        )
+      : "") +
+    section(
+      "Deductions and credits",
+      CLAIMS,
+      claims
+        .filter(([k]) => person[k])
+        .map(([, title]) => title)
+        .join(", ") || "None selected",
+    ) +
     "<h2>Questions</h2>" +
     groups
       .map(
@@ -252,6 +293,8 @@ const labels = {
   42800: "Saskatchewan tax",
   43500: "Total payable",
   43700: "Tax deducted from pay",
+  44800: "CPP overpayment",
+  45000: "EI overpayment",
   48200: "Total credits",
   167: "Refund or balance owing",
   48400: "Refund",
@@ -277,13 +320,28 @@ function result() {
  ${heading(["Estimated refund", "Estimated balance owing", "No refund or balance owing"][sample])}
  <div class="total">${dollars(lines.at(-1).amount)}</div>
  <p>This is an estimate, not a filed return. BrightTax is not certified by the CRA and cannot file. Check every amount before you file with certified software.</p>
- <div class="actions screen">${btn("Print estimate", "print", "outline")}${["Refund", "Owing", "Zero"].map((s, i) => (i === sample ? `<b>${s}</b>` : btn(s, "result" + i))).join("")}</div>
- <h2>How it adds up</h2>${["15000", "26000", "42000", "42800", "43500", "43700", "48200"].map((k) => row(labels[k] + " · " + k, amount(k))).join("")}
+ <div class="actions screen">${["Refund", "Owing", "Zero"].map((s, i) => (i === sample ? `<b>${s}</b>` : btn(s, "result" + i))).join("")}</div>
+ <h2>How it adds up</h2>
+ ${[
+   ["", "42000"],
+   ["+ ", "42800"],
+   ["= ", "43500"],
+   ["− ", "43700"],
+   ["− ", "44800"],
+   ["− ", "45000"],
+ ]
+   .filter(([, id]) => lines.some((l) => l.form === "T1" && l.line === id))
+   .map(([sign, id]) => row(sign + labels[id] + " · " + id, amount(id)))
+   .join("")}
+ <div class="answer">${row("= " + ["Refund", "Balance owing", "No amount due"][sample], amount("167").replace("$-", "−$"))}</div>
+ ${sample === 0 ? "<p>The minus sign means you paid more than you owed. You get the difference back.</p>" : ""}
+ <h2>Benefits and credits · Not included</h2><p>The Canada workers benefit, GST/HST credit and Saskatchewan low-income tax credit are outside this estimate.</p>
  <h2>Before you file</h2>${checks
    .filter(Boolean)
    .map((s) => `<label class="check"><input type="checkbox">${s}</label>`)
    .join("")}
- <h2>Line by line</h2><p class="screen">Open a form, then choose a line to see where it came from.</p>
+ <div class="screen"><label class="check"><input id="full" type="checkbox"> Include full line-by-line workings</label>${btn("Print summary", "print", "outline")}</div>
+ <div class="workings"><h2>Line by line</h2><p class="screen">Open a form, then choose a line to see where it came from.</p>
  ${Object.entries(forms)
    .map(([form, title]) => {
      const list = lines.filter((l) => l.form === form);
@@ -291,16 +349,18 @@ function result() {
        ? ""
        : `<details class="form"><summary>${form} · ${title}</summary>${list.map((l) => `<details><summary><span>${l.part ? l.part + " · " : ""}Line ${l.line} ${form === "T1" ? labels[l.line] || "" : ""}</span><strong>${l.amount ? dollars(l.amount) : l.count}</strong></summary><p>${escapeText(l.working)}</p></details>`).join("")}</details>`;
    })
-   .join("")}`;
+   .join("")}</div>`;
 }
 function draw(stop, focus) {
-  const path=route(),steps=path.map(x=>x[1]);
- const current=path.findIndex(([id])=>id===(page>=4&&page<=8?4:page))+1;
- const back=page>4&&page<=8?page-1:path[current-2]?.[0]??0;
+  const path = route(),
+    steps = path.map((x) => x[1]);
+  const current =
+    path.findIndex(([id]) => id === (page >= 4 && page <= 8 ? 4 : page)) + 1;
+  const back = page > 4 && page <= 8 ? page - 1 : (path[current - 2]?.[0] ?? 0);
   const next =
     page === 9
       ? "View sample result"
-      : reviewing && page!==PICK
+      : reviewing && page !== PICK
         ? "Back to review"
         : "Continue";
   const summary = Object.keys(errors).length
@@ -321,18 +381,22 @@ function draw(stop, focus) {
             ? t4
             : page === 3
               ? savings
-              : page===PICK?picker:page===CLAIMS?deductions:page <= 8
-                ? questions
-                : page === 9
-                  ? review
-                  : result)();
+              : page === PICK
+                ? picker
+                : page === CLAIMS
+                  ? deductions
+                  : page <= 8
+                    ? questions
+                    : page === 9
+                      ? review
+                      : result)();
   app.innerHTML =
     page === 0
       ? body
       : `<div class="layout"><aside><div class="kicker">2025 estimate</div>${steps.map((s, i) => `<div class="step" ${current === i + 1 ? 'aria-current="step"' : ""}><span>${i + 1}</span>${s}</div>`).join("")}</aside>
  <form autocomplete="off" novalidate><div class="mobile">Step ${current} of ${steps.length} · ${steps[current - 1]}</div>${summary}${body}
- ${stop ? "" : `<div class="bottom screen">${reviewing && page !== 10 && page!==9 && page!==PICK ? "<span></span>" : btn("← Back", page === 10 ? (reviewing ? 9 : 0) : back)}${page === 10 ? btn("Start again", "reset", "outline") : btn(next + " &nbsp; →", "next", "primary")}</div>`}</form></div>`;
-  if(!stop&&page===1)regionNotice();
+ ${stop ? "" : `<div class="bottom screen">${reviewing && page !== 10 && page !== 9 && page !== PICK ? "<span></span>" : btn("← Back", page === 10 ? (reviewing ? 9 : 0) : back)}${page === 10 ? btn("Start again", "reset", "outline") : btn(next + " &nbsp; →", "next", "primary")}</div>`}</form></div>`;
+  if (!stop && page === 1) regionNotice();
   document.title = app.querySelector("h1").textContent + " · BrightTax";
   if (focus) {
     document.getElementById(focus)?.focus();
@@ -362,23 +426,39 @@ function validate() {
     required("month", "Choose a birth month.");
     required("status", "Choose your marital status.");
     required("deps", "Answer the question about dependants.");
-    required("province","Choose your province or territory.");
- required("sk","Answer the question about living there all year.");
- if(s.province&&s.province!=="Saskatchewan")return [s.province+" · Not ready yet",scope.RESIDENCY_REASON];
+    required("province", "Choose your province or territory.");
+    required("sk", "Answer the question about living there all year.");
+    if (s.province && s.province !== "Saskatchewan")
+      return [s.province + " · Not ready yet", scope.RESIDENCY_REASON];
     if (!errors.year && s.year <= 1960) return ["Birth year", scope.AGE_REASON];
     if (s.status && s.status !== "Single")
       return ["Marital status · " + s.status, scope.MARITAL_REASON];
     if (s.deps === "Yes") return ["Dependants · Yes", scope.DEPENDANTS_REASON];
     if (s.sk === "No")
       return ["Saskatchewan all year · No", scope.RESIDENCY_REASON];
-  } else if(page===PICK||page===CLAIMS){
- const items=page===PICK?Object.values(catalog).flat():claims;
- for(const [id,title] of items){
- if(!person[id])continue;
- if(!ready.includes(id))return [title+" · Not ready yet",{message:"No estimate can be shown. Leaving this out could give you the wrong amount."}];
- if(page===PICK&&!/^[1-9]\d{0,2}$/.test(person["qty"+id]??1))errors["qty"+id]="Enter a count from 1 to 999 for "+id+".";
- }
- if(page===PICK&&!s.T4)return ["No T4 selected",{message:"This version needs employment income from a T4 to show an estimate."}];
+  } else if (page === PICK || page === CLAIMS) {
+    const items = page === PICK ? Object.values(catalog).flat() : claims;
+    for (const [id, title] of items) {
+      if (!person[id]) continue;
+      if (!ready.includes(id))
+        return [
+          title + " · Not ready yet",
+          {
+            message:
+              "No estimate can be shown. Leaving this out could give you the wrong amount.",
+          },
+        ];
+      if (page === PICK && !/^[1-9]\d{0,2}$/.test(person["qty" + id] ?? 1))
+        errors["qty" + id] = "Enter a count from 1 to 999 for " + id + ".";
+    }
+    if (page === PICK && !s.T4)
+      return [
+        "No T4 selected",
+        {
+          message:
+            "This version needs employment income from a T4 to show an estimate.",
+        },
+      ];
   } else if (page === 2) {
     required("box10", "Choose the province in box 10.");
     required("other", "Answer the question about other boxes.");
@@ -422,13 +502,36 @@ function validate() {
     }
   }
 }
-function regionNotice(){
- const unavailable=person.province&&person.province!=="Saskatchewan"||person.sk==="No";
- document.getElementById("region").innerHTML=unavailable?'<p class="notice">Not ready yet. No estimate can be shown. Without full provincial or territorial tax, the amount could be wrong.</p>':'';
+function regionNotice() {
+  const unavailable =
+    (person.province && person.province !== "Saskatchewan") ||
+    person.sk === "No";
+  document.getElementById("region").innerHTML = unavailable
+    ? '<p class="notice">Not ready yet. No estimate can be shown. Without full provincial or territorial tax, the amount could be wrong.</p>'
+    : "";
 }
 app.oninput = ({ target: t }) => {
- if(t.id==="search"){filterSlips(t.value);return}
+  if (t.id === "search") {
+    filterSlips(t.value);
+    return;
+  }
+  if (t.id === "full") {
+    app.querySelector('[data-go="print"]').textContent = t.checked
+      ? "Print full workings"
+      : "Print summary";
+    return;
+  }
   if (!t.name) return;
+  if (
+    page === PICK &&
+    t.type === "checkbox" &&
+    !t.checked &&
+    errors["qty" + t.name]
+  ) {
+    delete errors["qty" + t.name];
+    app.querySelector('[data-go="focus:qty' + t.name + '"]')?.remove();
+    if (!Object.keys(errors).length) app.querySelector(".mistakes")?.remove();
+  }
   source()[t.name] = t.type === "checkbox" ? t.checked : t.value;
   if (errors[t.name]) {
     delete errors[t.name];
@@ -440,16 +543,40 @@ app.oninput = ({ target: t }) => {
     });
     if (!Object.keys(errors).length) app.querySelector(".mistakes")?.remove();
   }
-  if(page===1)regionNotice();
- if((page===PICK||page===CLAIMS)&&t.type==="checkbox"){
- const item=t.closest(".item");
- const data=(page===PICK?Object.values(catalog).flat():claims).find(([id])=>id===t.name);
- item.outerHTML=option(data,page===PICK);
- document.getElementById(t.name).focus({preventScroll:true});
- const list=route();
- app.querySelector("aside").innerHTML='<div class="kicker">2025 estimate</div>'+list.map(([id,title],i)=>`<div class="step" ${id===page?'aria-current="step"':''}><span>${i+1}</span>${title}</div>`).join('');
- app.querySelector(".mobile").textContent="Step "+(list.findIndex(([id])=>id===page)+1)+" of "+list.length+" · "+list.find(([id])=>id===page)[1];
- }
+  if (page === 1) regionNotice();
+  if (page >= 4 && page <= 8 && scope.QUESTIONS[t.name]) {
+    const group = t.closest("fieldset");
+    group.querySelector(".notice")?.remove();
+    if (t.value === "Yes")
+      group.insertAdjacentHTML(
+        "beforeend",
+        `<p class="notice" role="alert">Not ready yet. ${scope.QUESTIONS[t.name].message} We can’t show an estimate because leaving this out could make it wrong.</p>`,
+      );
+  }
+  if ((page === PICK || page === CLAIMS) && t.type === "checkbox") {
+    const item = t.closest(".item");
+    const data = (page === PICK ? Object.values(catalog).flat() : claims).find(
+      ([id]) => id === t.name,
+    );
+    item.outerHTML = option(data, page === PICK);
+    document.getElementById(t.name).focus({ preventScroll: true });
+    const list = route();
+    app.querySelector("aside").innerHTML =
+      '<div class="kicker">2025 estimate</div>' +
+      list
+        .map(
+          ([id, title], i) =>
+            `<div class="step" ${id === page ? 'aria-current="step"' : ""}><span>${i + 1}</span>${title}</div>`,
+        )
+        .join("");
+    app.querySelector(".mobile").textContent =
+      "Step " +
+      (list.findIndex(([id]) => id === page) + 1) +
+      " of " +
+      list.length +
+      " · " +
+      list.find(([id]) => id === page)[1];
+  }
 };
 app.onsubmit = (e) => {
   e.preventDefault();
@@ -460,6 +587,7 @@ app.onclick = (e) => {
   if (!action) return;
   if (action.startsWith("focus:")) {
     const target = app.querySelector('[name="' + action.slice(6) + '"]');
+    if (!target) return;
     const details = target.closest("details");
     if (details) details.open = true;
     target.focus();
@@ -501,10 +629,12 @@ app.onclick = (e) => {
     }
   }
   if (action === "remove") {
-    slips.splice(slip, 1);person.qtyT4=slips.length;
+    slips.splice(slip, 1);
+    person.qtyT4 = slips.length;
     slip = 0;
   } else if (action === "add") {
-    slip = slips.push({}) - 1;person.qtyT4=slips.length;
+    slip = slips.push({}) - 1;
+    person.qtyT4 = slips.length;
   } else if (action.startsWith("slip")) {
     page = 2;
     slip = Number(action.slice(4));
@@ -518,13 +648,20 @@ app.onclick = (e) => {
     if (page === 9) {
       page = 10;
       sample = 0;
-    } else if(page===PICK){
- reviewing=false;
- slips=Array.from({length:Number(person.qtyT4??1)},(_,i)=>slips[i]||{});
- slip=0;page=2;
- }else if(reviewing)page=9;
- else if(page>=4&&page<=8)page++;
- else {const path=route();page=path[path.findIndex(([id])=>id===page)+1][0];}
+    } else if (page === PICK) {
+      reviewing = false;
+      slips = Array.from(
+        { length: Number(person.qtyT4 ?? 1) },
+        (_, i) => slips[i] || {},
+      );
+      slip = 0;
+      page = 2;
+    } else if (reviewing) page = 9;
+    else if (page >= 4 && page <= 8) page++;
+    else {
+      const path = route();
+      page = path[path.findIndex(([id]) => id === page) + 1][0];
+    }
   } else page = Number(action);
   if (page === 9) reviewing = true;
   if (page === 0) {
@@ -535,8 +672,15 @@ app.onclick = (e) => {
 };
 let closed = [];
 window.onbeforeprint = () => {
+  const full = document.getElementById("full")?.checked;
+  document.body.classList.toggle("full", !!full);
+  if (!full) return;
   closed = [...app.querySelectorAll("details:not([open])")];
   closed.forEach((d) => (d.open = true));
 };
-window.onafterprint = () => closed.forEach((d) => (d.open = false));
+window.onafterprint = () => {
+  closed.forEach((d) => (d.open = false));
+  closed = [];
+  document.body.classList.remove("full");
+};
 draw();
