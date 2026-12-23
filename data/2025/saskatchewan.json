@@ -12,9 +12,24 @@
         "dateChecked": "2026-12-22"
       },
       "brackets": [
-        { "over": "0.00", "upTo": "53463.00", "rate": "10.5%", "constant": "0.00" },
-        { "over": "53463.00", "upTo": "152750.00", "rate": "12.5%", "constant": "5613.62" },
-        { "over": "152750.00", "upTo": null, "rate": "14.5%", "constant": "18024.49" }
+        {
+          "over": "0.00",
+          "upTo": "53463.00",
+          "rate": "10.5%",
+          "constant": "0.00"
+        },
+        {
+          "over": "53463.00",
+          "upTo": "152750.00",
+          "rate": "12.5%",
+          "constant": "5613.62"
+        },
+        {
+          "over": "152750.00",
+          "upTo": null,
+          "rate": "14.5%",
+          "constant": "18024.49"
+        }
       ]
     },
     "basicPersonalAmount": {
@@ -101,6 +116,28 @@
         "dateChecked": "2026-12-22"
       },
       "amount": "650.00"
+    },
+    "dividendOtherCreditRate": {
+      "kind": "rate",
+      "description": "Saskatchewan dividend credit on taxable other than eligible dividends",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 3, Line 61520, row 1",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "2.519%"
+    },
+    "dividendEligibleCreditRate": {
+      "kind": "rate",
+      "description": "Saskatchewan dividend credit on taxable eligible dividends",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 3, Line 61520, row 2",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "11%"
     }
   }
 }

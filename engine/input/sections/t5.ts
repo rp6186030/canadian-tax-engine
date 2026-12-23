@@ -11,14 +11,13 @@ import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
 import type { UnsupportedReason, Warning } from '../types';
+import { dividendAgeReasons } from './dividends';
 
 export const INTEREST_BOXES = ['box13', 'box14', 'box30'] as const;
 export type InterestBox = (typeof INTEREST_BOXES)[number];
 
-const DIVIDENDS: Reason = {
-  code: 'T5_DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
-  message: 'Dividends are not covered yet.',
-};
+export const DIVIDEND_BOXES = ['box10', 'box11', 'box12', 'box24', 'box25', 'box26'] as const;
+export type DividendBox = (typeof DIVIDEND_BOXES)[number];
 const FOREIGN: Reason = {
   code: 'T5_FOREIGN_INCOME', cra: 'T1 line 12100; Form T2209',
   message: 'Foreign income and foreign tax are not covered yet.',
@@ -26,17 +25,11 @@ const FOREIGN: Reason = {
 
 // A non-zero amount in any of these means no number.
 export const OUT_OF_SCOPE_T5_BOXES = {
-  box10: DIVIDENDS,
-  box11: DIVIDENDS,
-  box12: DIVIDENDS,
   box15: FOREIGN,
   box16: FOREIGN,
   box17: { code: 'T5_ROYALTIES', cra: 'T1 lines 10400, 12100 and 13500', message: 'Royalties are not covered yet.' },
   box18: { code: 'T5_CAPITAL_GAINS_DIVIDENDS', cra: 'Schedule 3; T1 line 12700', message: 'Capital gains dividends are not covered yet.' },
   box19: { code: 'T5_ACCRUED_ANNUITY', cra: 'T5 box 19; T1 lines 11500 and 12100', message: 'Accrued income from annuities and life insurance policies in box 19 is not covered yet.' },
-  box24: DIVIDENDS,
-  box25: DIVIDENDS,
-  box26: DIVIDENDS,
 } as const satisfies Readonly<Record<string, Reason>>;
 export type OutOfScopeT5Box = keyof typeof OUT_OF_SCOPE_T5_BOXES;
 
@@ -66,7 +59,7 @@ export const T5_OTHER_BOX_REASON: Reason = {
 const REPORT_CODES = ['O', 'A', 'C'] as const; // original, amended, cancelled
 const RECIPIENT_TYPES = ['1', '2', '3', '4', '5'] as const;
 
-export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox, Cents | null>> & {
+export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox | DividendBox, Cents | null>> & {
   readonly box21: (typeof REPORT_CODES)[number] | null;
   readonly box23: (typeof RECIPIENT_TYPES)[number] | null;
   readonly box27: boolean; // something is in the box
@@ -77,7 +70,7 @@ export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_T5_BOXES) as OutOfScopeT5Box[];
 // These identify a person or account, so they are never taken.
 const PRIVATE_BOXES = ['box22', 'box28', 'box29'];
-const SLIP_KEYS = [...INTEREST_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
+const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
 
 function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefined {
   const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
@@ -93,7 +86,18 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
     reader.fail(join(path, 'box27'), 'Enter the currency code as text, or leave the box blank.');
   }
 
+  const dividends = Object.fromEntries(DIVIDEND_BOXES.map(box => [box, amount(box)])) as Record<DividendBox, Cents | null>;
+  // A positive amount needs all three printed boxes in that dividend group (issue #55).
+  for (const group of [['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']] as const) {
+    if (group.some(box => (dividends[box] ?? ZERO) > ZERO)) {
+      for (const box of group) {
+        if (!given(box)) reader.fail(join(path, box), 'Enter all three boxes in this dividend group, including any zero amount.');
+      }
+    }
+  }
+
   return {
+    ...dividends,
     ...Object.fromEntries(OUT_BOX_IDS.map(box => [box, amount(box) ?? ZERO])) as Record<OutOfScopeT5Box, Cents>,
     box13: amount('box13'),
     box14: amount('box14'),
@@ -143,7 +147,10 @@ export const t5Slips: Section<readonly T5Slip[]> = {
     }
     return slips;
   },
-  reasons: (slips, path) => slips.flatMap((slip, index) => reasonsFor(slip, at(path, index))),
+  reasons: (slips, path, person) => slips.flatMap((slip, index) => [
+    ...reasonsFor(slip, at(path, index)),
+    ...dividendAgeReasons(DIVIDEND_BOXES.some(box => (slip[box] ?? ZERO) > ZERO), at(path, index), person),
+  ]),
   warnings: (slips, path) => slips.flatMap((slip, index) => warningsFor(slip, at(path, index))),
   feeds: () => [], // the line 12100 worksheet works out the line
 };

@@ -53,14 +53,14 @@ export const INCOME_QUESTIONS = {
   },
   dividends: {
     code: 'DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
-    lines: ['T1 12000', 'T1 12010', 'T1 40425', 'SK428 61520'],
-    ask: 'Did you receive dividends from Canadian corporations (such as on a T5, T3, T4PS or T5013 slip)?',
-    message: 'Dividends are not covered yet.',
+    lines: [],
+    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip, foreign dividends, or capital gains dividends? Did any dividends come from property a family member lent or gave you, or property you lent or gave a family member, including through a trust? Are any dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether your dividends are eligible or other than eligible? Answer yes if any of these apply.',
+    message: 'These dividends need rules that are not covered yet. Only eligible and other than eligible dividends from taxable Canadian corporations, on a T5 or without a slip, are covered.',
   },
   otherInvestmentIncome: {
     code: 'OTHER_INVESTMENT_INCOME', cra: '5000-D1 Line 12100 worksheet, rows 1, 3, 6, 8 and 10',
     lines: [],
-    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
+    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest and Canadian dividends you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
     message: 'That investment income is not covered yet.',
   },
   // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
