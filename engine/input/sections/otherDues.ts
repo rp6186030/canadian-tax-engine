@@ -16,7 +16,7 @@ export const OTHER_DUES_CONDITIONS_QUESTION = [
   '- You paid it in 2025, or it was paid for you in 2025 and reported as your income.',
   '- You were not reimbursed and are not entitled to reimbursement for the dues.',
   '- It includes only the following eligible amounts:',
-  '  - Annual dues to a trade union or an association of public servants. This includes dues withheld under a collective agreement even if you are not a member.',
+  '  - Annual dues needed to maintain membership in a trade union or an association of public servants. The association\'s main purpose must be to improve its members\' employment or working conditions. This also includes dues withheld under a collective agreement even if you are not a member.',
   '  - Professional board dues required by provincial or territorial law.',
   '  - Annual professional membership dues or professional or malpractice liability insurance needed to maintain a professional status recognized by law.',
   '  - Dues to a parity or advisory committee, or a similar body, required by provincial or territorial law.',

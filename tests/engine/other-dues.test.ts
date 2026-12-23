@@ -71,6 +71,11 @@ describe('line 21200: every working, source and full printed label', () => {
       working: 'Sum of slips: $12.34', basis: [{ kind: 'input', name: 't4Slips[0].box44' }],
     });
   });
+  test('separate eligible receipt and T4 payments may have equal amounts', () => {
+    // Two distinct payments of $100 are $200; equal amounts are not proof of duplication.
+    const result = estimate(entries(claim('100.00'), { t4Slips: [slip({ box44: '100.00' })] }));
+    expect(amount(result.result.lines, '21200')).toEqual(money('200.00'));
+  });
   test.each([true, false])('zero with conditions %s changes nothing, with or without a T4', meetsConditions => {
     for (const t4Slips of [[], [slip()]]) {
       expect(estimate(entries(claim('0.00', meetsConditions), { t4Slips }))).toEqual(estimate(entries(null, { t4Slips })));
@@ -161,6 +166,9 @@ describe('safe representation of totals', () => {
       expect(() => checkDeductionTotal([null, source(max)])).not.toThrow();
       expect(() => checkDeductionTotal([source(max), source('0.01')])).toThrow('line 23300');
     }
+    const negative = { ref: { form: 'T1' as const, line: '23200' }, amount: dollars('-90071992547409.91') };
+    expect(() => checkDeductionTotal([negative])).not.toThrow();
+    expect(() => checkDeductionTotal([negative, { ...negative, amount: dollars('-0.01') }])).toThrow('line 23300');
   });
   test.each(['20805', '23200'])('income checks the actual added line %s before summing', line => {
     const checked = checkInput(entries(claim(max), { t4Slips: [] }));
@@ -174,6 +182,13 @@ describe('safe representation of totals', () => {
 });
 
 describe('effect on the final return and existing credits', () => {
+  test.each([['49999.99', '0.01'], ['50000.00', '0.00'], ['50000.01', '-0.01']])('dues %s straddle zero net income without an income cap', (dues, signed) => {
+    // T1 p4: row54=$50,000-dues, signed; row56 floors at zero. Credits eliminate the penny of tax.
+    const result = estimate(entries(claim(dues)));
+    expect(amount(result.result.lines, '23400')).toEqual(money(signed!));
+    expect(amount(result.result.lines, '23600')).toEqual(money(signed === '-0.01' ? '0.00' : signed!));
+    expect(result.outcome).toEqual({ kind: 'refund', amount: dollars('7800.00') });
+  });
   // 5000-R p5-6: $50,000 x14.5% - (16,129+1,471)x14.5% = 4,698.00.
   // SK428 p1: $50,000 x10.5% - rounded(19,491x10.5%) = 3,203.44.
   // Total = 7,901.44, less 7,800 withheld = 101.44 owing. $1,000 dues saves 145+105=250.
@@ -267,6 +282,14 @@ describe('T691 reads the combined line 21200', () => {
     expect(amount(result.result.lines, '23400')).toEqual(money('-300000.00'));
     expect(result.outcome).toEqual({ kind: 'zero' });
   });
+  test('no T4 does not bypass the minimum-tax refusal', () => {
+    // T691: $600,000 interest - $500,000 eligible receipt dues + 50% dues = $350,000.
+    // AMT=(350,000-177,882)x20.5%-rounded(2,338.71x50%)=34,114.83.
+    // Regular=8,319.38+rounded(42,625x20.5%)-2,338.71=14,718.80, below AMT.
+    expect(calculateReturn(entries(claim('500000.00'), { t4Slips: [],
+      otherInterest: { creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip: '600000.00' },
+    }), files)).toEqual(refused);
+  });
 });
 
 test('the amount question and every full condition sentence match the CRA source comparison', () => {
@@ -278,7 +301,7 @@ test('the amount question and every full condition sentence match the CRA source
     '- You paid it in 2025, or it was paid for you in 2025 and reported as your income.',
     '- You were not reimbursed and are not entitled to reimbursement for the dues.',
     '- It includes only the following eligible amounts:',
-    '  - Annual dues to a trade union or an association of public servants. This includes dues withheld under a collective agreement even if you are not a member.',
+    '  - Annual dues needed to maintain membership in a trade union or an association of public servants. The association\'s main purpose must be to improve its members\' employment or working conditions. This also includes dues withheld under a collective agreement even if you are not a member.',
     '  - Professional board dues required by provincial or territorial law.',
     '  - Annual professional membership dues or professional or malpractice liability insurance needed to maintain a professional status recognized by law.',
     '  - Dues to a parity or advisory committee, or a similar body, required by provincial or territorial law.',

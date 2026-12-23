@@ -9,14 +9,14 @@ unsupported, with a reason and no estimate. The GST/HST rebate (45700) remains b
 ## Sources checked 2026-12-23
 
 - [CRA line 21200](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21200-annual-union-professional-like-dues.html), page dated 2026-01-20: categories, exclusions, GST/HST and duplicate receipts. It has no year-specific amount; the entry explicitly uses 2025.
-- [Folio S2-F2-C1](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-2-employers-employees/series-2-employers-employees-folio-2-employment-benefits/income-tax-folio-s2-f2-c1-employee-professional-membership-other-dues.html), effective 2025-07-15: paragraphs 1.2, 1.4-1.5, 1.17-1.24.
+- [Folio S2-F2-C1](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-2-employers-employees/folio-2-employment-expenses/income-tax-folio-s2-f2-c1-employee-professional-membership-other-dues.html), effective 2025-07-15: paragraphs 1.2, 1.4-1.5, 1.17-1.24.
 - [5000-R E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), visually checked pages 4-6: row 39, totals and medical threshold.
 - [T691 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), visually checked pages 1, 3-6 and 8: minimum tax.
 - [5000-S6 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), visually checked pages 2-4: CWB working and adjusted net income.
 - [5000-D1 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), visually checked page 9: refundable medical supplement.
 - [5008-C E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), visually checked pages 1-2: Saskatchewan tax and medical threshold.
 
-Two web lookups; PDFs were read from the saved 2025 package. No 2026 amount is used.
+Four web lookups (including one failed URL check and one repeat to verify the link); PDFs were read from the saved 2025 package. No 2026 amount is used.
 There is no new percentage, fixed limit or income cap for the dues deduction. Existing T691
 data are independently checked in `tests/data/other-dues-2025.test.ts`: 50% add-back (row 79),
 $177,882 exemption (row 94), 20.5% tax (row 96), and 50% of net non-refundable credits (row 98).
@@ -34,7 +34,7 @@ its size or reject matching receipt/T4 amounts, since separate payments can be e
 | Relates to employment; reasonable in the circumstances | Line 21200 opening; folio 1.2(c), (e) |
 | Paid in 2025, or paid for you and reported as income | Line 21200 opening; folio 1.2(b). Employer-paid taxable dues are not wrongly excluded |
 | No reimbursement or entitlement to reimbursement | Folio 1.2(d), applied to other dues by 1.17 |
-| Annual union/public-servant dues, including collective-agreement withholding for non-members | Line 21200 category 1; folio 1.18-1.19 |
+| Dues needed for union/public-servant membership; association primarily improves members' employment/working conditions; collective-agreement withholding for non-members | Line 21200 category 1; folio 1.18-1.19 |
 | Professional board dues required under provincial/territorial law | Line 21200 category 2 |
 | Annual professional membership dues or required professional/malpractice insurance | Line 21200 category 3; folio 1.2(a), 1.4 and 1.23(b) |
 | Parity/advisory/similar-body dues required under provincial/territorial law | Line 21200 category 4; folio 1.20 |
