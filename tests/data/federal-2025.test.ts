@@ -47,6 +47,9 @@ const EXPECTED_IDS = [
   'canadaEmploymentAmountMax',
   'federalNonRefundableCreditRate',
   'balanceOwingDueDate',
+  'politicalCreditColumns',
+  'politicalCreditMaximumAt',
+  'politicalCreditMaximum',
 ] as const;
 
 const SPECIFIC_2025_FORM_URLS = new Set<string>([

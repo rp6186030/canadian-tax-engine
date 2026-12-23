@@ -21,11 +21,11 @@ const QUESTION_NAMES = [
   // Federal credits, taxes and payments
   'volunteerFirefighterOrSearch', 'homeBuyers', 'homeAccessibility', 'multigenerationalHome', 'adoption', 'disabilityAmount',
   'studentLoanInterest', 'tuitionAmounts', 'tuitionTransferredToYou', 'medicalExpenses', 'donations', 'splitIncome',
-  'minimumTax', 'foreignIncomeTax', 'federalPolitical', 'investmentTaxCredit', 'labourSponsoredFunds', 'advancedCwbPayments',
+  'minimumTax', 'foreignIncomeTax', 'investmentTaxCredit', 'labourSponsoredFunds', 'advancedCwbPayments',
   'specialTaxes', 'canadaWorkersBenefit', 'partXii2Credit', 'gstHstRebate', 'educatorSupplies', 'journalismLabour',
   'farmersFuelCharge', 'taxInstalments', 'otherFederalCredits',
   // Saskatchewan
-  'skEmergencyMedicalResponder', 'skHomeRenovation', 'skPolitical', 'skMineralExploration', 'skGraduateRetention',
+  'skEmergencyMedicalResponder', 'skHomeRenovation', 'skMineralExploration', 'skGraduateRetention',
   'skFertility', 'saskatchewanCredits',
   // Situation
   'foreignPropertyReporting', 'cppDisabilityPension', 'cpt30ElectionOrRevocation', 'cpt20Election', 'diedIn2025',
@@ -56,7 +56,7 @@ function answers(changes: Loose = {}): Loose {
 function entry(changes: Loose = {}): Loose {
   return {
     taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single', hasDependants: false,
-    residentOfSaskatchewanAllYear: true, t4Slips: [slip()], rrsp: null, questions: answers(),
+    residentOfSaskatchewanAllYear: true, t4Slips: [slip()], rrsp: null, politicalContributions: null, questions: answers(),
     ...changes,
   };
 }

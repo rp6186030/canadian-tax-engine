@@ -390,6 +390,58 @@
         "dateChecked": "2026-12-22"
       },
       "date": "2026-04-30"
+    },
+    "politicalCreditColumns": {
+      "kind": "brackets",
+      "description": "Three columns of the Line 41000 worksheet: over is row 2, rate is row 4, constant is row 6, chosen by line 40900",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 41000, rows 2, 4 and 6 of each column",
+        "dateChecked": "2026-12-22"
+      },
+      "brackets": [
+        {
+          "over": "0.00",
+          "upTo": "400.00",
+          "rate": "75%",
+          "constant": "0.00"
+        },
+        {
+          "over": "400.00",
+          "upTo": "750.00",
+          "rate": "50%",
+          "constant": "300.00"
+        },
+        {
+          "over": "750.00",
+          "upTo": null,
+          "rate": "33.33%",
+          "constant": "475.00"
+        }
+      ]
+    },
+    "politicalCreditMaximumAt": {
+      "kind": "amount",
+      "description": "Total contributions at or above which the maximum credit is entered on line 41000 without the worksheet",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 41000, sentence above the columns",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1275.00"
+    },
+    "politicalCreditMaximum": {
+      "kind": "amount",
+      "description": "Maximum political contribution tax credit, line 41000",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 41000, sentence above the columns",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "650.00"
     }
   }
 }

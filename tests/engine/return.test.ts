@@ -18,7 +18,7 @@ const slip = (changes: Loose = {}): Loose => ({
 });
 const entries = (slips: readonly Loose[], changes: Loose = {}): Loose => ({
   taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single', hasDependants: false,
-  residentOfSaskatchewanAllYear: true, rrsp: null,
+  residentOfSaskatchewanAllYear: true, rrsp: null, politicalContributions: null,
   questions: Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false])), t4Slips: slips, ...changes,
 });
 function estimate(slips: readonly Loose[], changes: Loose = {}) {

@@ -28,6 +28,9 @@ describe('data/2025/saskatchewan.json', () => {
     expect(Object.keys(rateFile.values).sort()).toEqual([
       'basicPersonalAmount',
       'nonRefundableTaxCreditRate',
+      'politicalCreditColumns',
+      'politicalCreditMaximum',
+      'politicalCreditMaximumAt',
       'taxBrackets',
     ]);
   });
@@ -81,8 +84,15 @@ describe('data/2025/saskatchewan.json', () => {
   test('every source points to a specific 2025 form page, not a general landing page', () => {
     const rateFile = loadSaskatchewan2025();
 
-    for (const entry of Object.values(rateFile.values)) {
+    for (const [id, entry] of Object.entries(rateFile.values)) {
       const url = new URL(entry.source.url);
+      if (id.startsWith('politicalCredit')) {
+        // The political credit is on Worksheet SK428, not on the form itself.
+        expect(entry.source.url).toBe('https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf');
+        expect(entry.source.form).toBe('5008-D E (25)');
+        expect(entry.source.location).toMatch(/^Page 3, Line 73, /);
+        continue;
+      }
       expect(entry.source.url).toBe(FORM_SK428_2025_URL);
       expect(url.pathname).toMatch(/\/5008-c-25e\.pdf$/);
       expect(url.pathname).not.toMatch(/\/(?:saskatchewan|5008-c)\.html$/);
