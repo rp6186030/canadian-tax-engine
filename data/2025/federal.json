@@ -531,6 +531,72 @@
       },
       "amount": "650.00"
     },
+    "tuitionCanadianFeesMinimum": {
+      "kind": "amount",
+      "description": "Eligible fees for each Canadian institution must exceed this amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 1: fees for each institution must be more than this amount",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "100.00"
+    },
+    "tuitionTrainingCreditRate": {
+      "kind": "rate",
+      "description": "Percentage of eligible Canadian tuition used to limit the Canada training credit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "50%"
+    },
+    "tuitionIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold above which the tuition schedule divides tax by its credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 11",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "57375.00"
+    },
+    "tuitionTaxRate": {
+      "kind": "rate",
+      "description": "Rate used to divide tax above the tuition schedule income threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 11",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "14.5%"
+    },
+    "tuitionTransferMaximum": {
+      "kind": "amount",
+      "description": "Maximum current-year federal tuition before subtracting required personal use",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 2, line 21",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
+    "trainingCreditLifetimeMaximum": {
+      "kind": "amount",
+      "description": "Lifetime ceiling on the Canada training credit limit",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45350-canada-training-credit.html",
+        "form": "CRA line 45350, tax year 2025",
+        "location": "Who can claim: What is the Canada training credit limit",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
     "homeBuyersAmountMax": {
       "kind": "amount",
       "description": "Maximum federal home buyers' amount, line 31270",
@@ -574,6 +640,72 @@
         "dateChecked": "2026-12-23"
       },
       "amount": "10138.00"
+    },
+    "donationsNetIncomeLimitRate": {
+      "kind": "rate",
+      "description": "Ordinary charitable donations limit as a percentage of net income",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 6",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "75%"
+    },
+    "donationsFirstBand": {
+      "kind": "amount",
+      "description": "Donations eligible for the first credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 13",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "200.00"
+    },
+    "donationsHighIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold for the higher donation credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 18",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "253414.00"
+    },
+    "donationsHighRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the eligible high-income portion",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 20",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "33%"
+    },
+    "donationsMainRate": {
+      "kind": "rate",
+      "description": "Donation credit rate above the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 21",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "29%"
+    },
+    "donationsFirstRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 22",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "14.5%"
     },
     "cwbBasicWorkingBase": {
       "kind": "amount",

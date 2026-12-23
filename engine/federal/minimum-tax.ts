@@ -37,10 +37,12 @@ export const T691_T1_LINES = {
   '22900': 'used', // row 69, all of it
   '12000': 'stops', '12010': 'stops', // rows 84 and 85
   '25400': 'stops', '25395': 'stops', // rows 87 to 91
-  '33800': 'used', '34900': 'used', // rows 98 and 99
+  // Tuition (32300) and student loan interest (31900) reach row 98 through 33800,
+  // and Part 2 row 2 through 35000. Training credit (45350) and SK428 claims do not change T691.
+  '33800': 'used', '34900': 'used', // rows 98 and 99; Schedule 9 line 23 is written on T1 34900
   '133': 'stops', // row 100 and Part 3 row 8
   // Parts 2 and 3
-  '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2
+  '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2; 35000 includes donations and the 34990 top-up
   '40425': 'stops', // Part 2 row 3
   '40427': 'stops', // Part 2 row 6, Part 8
   '127': 'stops', // Part 3 row 4 and Part 5 row 5, federal surtax

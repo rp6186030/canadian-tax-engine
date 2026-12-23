@@ -1,6 +1,7 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Federal credits, taxes and payments, T1 lines 31220 to 47600 (5000-R E (25) pages 6 to 8).
 import type { Question } from '../reason';
+import { DONATION_RECIPIENTS_QUESTION, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION } from '../sections/donations';
 
 export const FEDERAL_CREDIT_QUESTIONS = {
   multigenerationalHome: {
@@ -16,20 +17,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Do you want to claim a disability amount transferred from a dependant?',
     message: 'Disability amounts transferred from a dependant are not covered yet.',
   },
-  studentLoanInterest: {
-    code: 'STUDENT_LOAN_INTEREST', cra: 'T1 line 31900; SK428 line 58520',
-    lines: ['T1 31900', 'SK428 58520'],
-    ask: 'Do you want to claim interest paid on student loans?',
-    message: 'Student loan interest is not covered yet.',
-  },
-  // Schedule 11 (5000-S11 E (25)) and SK(S11) (5008-S11 E (25)): carried-forward amounts are
-  // calculated, not chosen, so ask what the person has, not what they want to claim.
-  tuitionAmounts: {
-    code: 'TUITION', cra: 'Schedule 11 lines 32000, 32001 and 32300; T1 line 45350; Schedule SK(S11); SK428 line 58560',
-    lines: ['T1 32300', 'T1 45350', 'SK428 58560'],
-    ask: 'Answer yes even if you do not want to claim anything. Were tuition fees for your own studies paid for 2025, at a school in or outside Canada (you may have a T2202, TL11A or TL11C certificate or a receipt)? Or do you have unused tuition, education or textbook amounts from earlier years? To check, look for unused federal or Saskatchewan amounts on your 2024 notice of assessment or reassessment.',
-    message: 'Tuition, and unused tuition amounts from earlier years, are not covered yet.',
-  },
   tuitionTransferredToYou: {
     code: 'TUITION_TRANSFER', cra: 'T1 line 32400',
     lines: ['T1 32400'],
@@ -44,9 +31,9 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   },
   donations: {
     code: 'DONATIONS', cra: 'T1 line 34900; Schedule 9; SK428 line 58969',
-    lines: ['T1 34900', 'SK428 54', 'SK428 55', 'SK428 58969'],
-    ask: 'Do you want to claim donations or gifts?',
-    message: 'Donations and gifts are not covered yet.',
+    lines: [], // The supported claim is built; these conditions still stop the return.
+    ask: `Before answering, check who received your gifts:\n${DONATION_RECIPIENTS_QUESTION}\n\nEcological and cultural carryforwards:\n${ECOLOGICAL_AND_CULTURAL_QUESTION}\n\nEntry instructions:\n${DONATIONS_QUESTION}\n\nStop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Do you want to claim gifts to charities in the United States, share a claim with a spouse or partner, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.`,
+    message: 'A 2025 gift of capital or depreciable property is not covered yet: its disposition can change other tax calculations. Gifts to United States charities, shared claims, and gifts that do not meet the stated eligibility conditions are also not covered. No estimate is shown.',
   },
   splitIncome: {
     code: 'SPLIT_INCOME', cra: 'T1 line 40424; Form T1206; SK428 line 61510',

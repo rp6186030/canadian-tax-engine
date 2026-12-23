@@ -11,15 +11,15 @@ import { addLines, federalRates, show, worksheet, type LineAmount, type Source }
 
 const claimSources = [{ input: 'canadaWorkersBenefit.claimBasic' }, { input: 'canadaWorkersBenefit.claimDisabilitySupplement' }];
 const existing = (draft: Draft, line: string): LineAmount | null =>
-  draft.lines.some(row => row.ref.form === 'S6' && row.ref.line === line) ? draft.get('S6', line) : null;
+  draft.lines.some(row => row.ref.form === 'Schedule 6' && row.ref.line === line) ? draft.get('Schedule 6', line) : null;
 
 function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft): void {
   const entry = input.canadaWorkersBenefit;
   if (entry === null || !claimsCwb(entry)) return;
   const rates = federalRates(rateFiles.federal, draft.taxYear);
-  const s6 = worksheet(draft.taxYear, 'S6', undefined, draft.lines);
+  const s6 = worksheet(draft.taxYear, 'Schedule 6', undefined, draft.lines);
   const copy = (line: string, label: string, from: LineAmount) =>
-    s6.money(line, label, from.amount, `${from.ref.form} line ${from.ref.line}`, [from]);
+    s6.money(line, label, from.amount, `${from.ref.form}, line ${from.ref.line}`, [from]);
   const base = (line: string, id: string, label = 'Base amount') => {
     const value = rates.amount(id);
     return s6.money(line, label, value.amount, `Printed amount: ${show(value.amount)}`, [value]);
@@ -78,7 +78,7 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     const l39 = percentage('39', l37, 'cwbReductionRate', 'Line 37 multiplied by the percentage from line 38');
     const l40 = difference('40', l34, l39, 'Line 34 minus line 39 (if negative, enter "0")');
     const l41 = s6.money('41', 'If you completed Step 2, enter the amount from line 28. If not, enter "0".', basic?.amount ?? ZERO,
-      basic === null ? 'Step 2 was not completed, so zero' : 'S6 line 28', basic === null ? claimSources : [basic]);
+      basic === null ? 'Step 2 was not completed, so zero' : 'Schedule 6, line 28', basic === null ? claimSources : [basic]);
     addLines(s6, '42', 'Line 40 plus line 41', [l40, l41]);
   }
 }
@@ -86,12 +86,12 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
 // A requested part may be zero before Step 2/3: page 2 working-income bases and page 3 income limits.
 function claim(draft: Draft, rateFiles: RateFiles): { amount: LineAmount['amount']; working: string; sources: readonly Source[] } {
   const total = existing(draft, '42') ?? existing(draft, '28');
-  if (total !== null) return { amount: total.amount, working: `S6 line ${total.ref.line}`, sources: [total] };
+  if (total !== null) return { amount: total.amount, working: `Schedule 6, line ${total.ref.line}`, sources: [total] };
   const rates = federalRates(rateFiles.federal, draft.taxYear);
   return {
     amount: ZERO,
     working: 'No requested part meets the Schedule 6 working-income and adjusted-net-income limits, so zero',
-    sources: [draft.get('S6', '5'), draft.get('S6', '15'), ...claimSources,
+    sources: [draft.get('Schedule 6', '5'), draft.get('Schedule 6', '15'), ...claimSources,
       ...['cwbBasicWorkingBase', 'cwbBasicNetLimit', 'cwbDisabilityWorkingBase', 'cwbDisabilityNetLimit'].map(rates.amount)],
   };
 }
@@ -100,7 +100,7 @@ export const advancedWorkersBenefit = (input: SupportedTaxInput, rateFiles: Rate
   const entry = input.canadaWorkersBenefit;
   if (entry === null || (!claimsCwb(entry) && entry.advancedBasic === ZERO && entry.advancedDisability === ZERO)) return null;
   steps1To3(input, rateFiles, draft);
-  const s6 = worksheet(draft.taxYear, 'S6', undefined, draft.lines);
+  const s6 = worksheet(draft.taxYear, 'Schedule 6', undefined, draft.lines);
   let l49: LineAmount;
   if (entry.advancedBasic === ZERO && entry.advancedDisability === ZERO) {
     l49 = s6.money('49', 'Advanced Canada workers benefit', ZERO, 'No RC210 advance payments, so zero',
@@ -121,7 +121,7 @@ export const advancedWorkersBenefit = (input: SupportedTaxInput, rateFiles: Rate
       `Lesser of ${show(l43.amount)} and ${show(l48.amount)}`, [l43, l48]);
   }
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('41500', 'Advanced Canada workers benefit (ACWB) (complete Schedule 6)',
-    l49.amount, 'S6 line 49', [l49]);
+    l49.amount, 'Schedule 6, line 49', [l49]);
 };
 
 export const workersBenefit = (input: SupportedTaxInput, rateFiles: RateFiles) => (draft: Draft): LineAmount | null => {

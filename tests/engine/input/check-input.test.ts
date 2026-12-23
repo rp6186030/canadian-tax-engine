@@ -2,7 +2,6 @@
 // Lists are written out by hand on purpose: importing the engine's tables would test nothing.
 import { describe, expect, test } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
-import { QUESTIONS } from '../../../engine/input/scope';
 import { NO_ENTRIES } from '../../../engine/input/sections/index';
 import type { InputCheck, SupportedTaxInput } from '../../../engine/input/types';
 
@@ -58,8 +57,6 @@ const QUESTION_NAMES = [
   // Federal credits, taxes and payments
   'multigenerationalHome',
   'disabilityAmount',
-  'studentLoanInterest',
-  'tuitionAmounts',
   'tuitionTransferredToYou',
   'medicalExpenses',
   'donations',
@@ -80,6 +77,8 @@ const QUESTION_NAMES = [
   'skGraduateRetention',
   'saskatchewanCredits',
   // Situation
+  'livedOutsideSaskatchewanAtEndOf2024',
+  'tuitionEligibilityUncertain',
   'foreignPropertyReporting',
   'cppDisabilityPension',
   'cpt30ElectionOrRevocation',
@@ -388,7 +387,7 @@ describe('unsupported entries', () => {
   test.each([
     ['17', 'QUEBEC_QPP'], ['17A', 'QUEBEC_QPP'], ['39', 'SECURITY_OPTIONS'], ['41', 'SECURITY_OPTIONS'],
     ['91', 'SECURITY_OPTIONS'], ['92', 'SECURITY_OPTIONS'], ['42', 'COMMISSIONS'],
-    ['43', 'FORCES_POLICE_DEDUCTION'], ['46', 'DONATIONS'], ['66', 'RETIRING_ALLOWANCE'],
+    ['43', 'FORCES_POLICE_DEDUCTION'], ['66', 'RETIRING_ALLOWANCE'],
     ['67', 'RETIRING_ALLOWANCE'], ['69', 'INDIAN_ACT_EXEMPT_INCOME'], ['71', 'INDIAN_ACT_EXEMPT_INCOME'],
     ['88', 'INDIAN_ACT_EXEMPT_INCOME'], ['94', 'INDIAN_ACT_EXEMPT_INCOME'], ['95', 'INDIAN_ACT_EXEMPT_INCOME'],
     ['74', 'PAST_SERVICE_PENSION'], ['75', 'PAST_SERVICE_PENSION'], ['77', 'WORKERS_COMPENSATION_REPAID'],
@@ -431,30 +430,6 @@ describe('unsupported entries', () => {
 
   test('an invalid entry is reported as invalid, not unsupported', () => {
     expect(checkInput(entry({ hasDependants: true, birthMonth: 0 })).status).toBe('invalid');
-  });
-});
-
-// 5000-S11 line 9 and 5008-S11 line 1 bring unused amounts in whether or not the person wants them.
-describe('tuition is a question of fact', () => {
-  const claimsNothing = { otherDeductions: false, otherFederalCredits: false, saskatchewanCredits: false };
-
-  test('yes is unsupported even with every claim question answered no', () => {
-    const raw = entry({ questions: answers({ ...claimsNothing, tuitionAmounts: true }) });
-    expect(reasons(raw)).toEqual([['TUITION', 'questions.tuitionAmounts']]);
-  });
-
-  test.each([
-    ['current 2025 tuition', /tuition fees for your own studies paid for 2025/],
-    ['a federal carryforward', /unused federal or Saskatchewan amounts on your 2024 notice of assessment/],
-    ['a Saskatchewan carryforward', /unused federal or Saskatchewan amounts/],
-    ['someone who claims nothing', /even if you do not want to claim/],
-  ])('the question asks about %s', (_case, wording) => {
-    expect(QUESTIONS.tuitionAmounts.ask).toMatch(wording);
-  });
-
-  // T1 line 32400 is a separate amount that the tuition question does not cover.
-  test('tuition transferred from a child or grandchild is still asked about', () => {
-    expect(QUESTIONS.tuitionTransferredToYou.ask).toBe('Did a child or grandchild transfer a tuition amount to you?');
   });
 });
 
