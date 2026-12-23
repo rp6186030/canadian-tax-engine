@@ -69,6 +69,13 @@ export const QUESTIONS = {
     ask: 'Did you receive advance payments of the Canada workers benefit for 2025 (an RC210 slip)?',
     message: 'Advance Canada workers benefit payments must be reported, which is not covered yet.',
   },
+  // Schedule 11 (5000-S11 E (25)) and SK(S11) (5008-S11 E (25)): carried-forward amounts are
+  // calculated, not chosen, so ask what the person has, not what they want to claim.
+  tuitionAmounts: {
+    code: 'TUITION', cra: 'Schedule 11 lines 32000, 32001 and 32300; T1 line 45350; Schedule SK(S11); SK428 line 58560',
+    ask: 'Answer yes even if you do not want to claim anything. Were tuition fees for your own studies paid for 2025, at a school in or outside Canada (you may have a T2202, TL11A or TL11C certificate or a receipt)? Or do you have unused tuition, education or textbook amounts from earlier years? To check, look for unused federal or Saskatchewan amounts on your 2024 notice of assessment or reassessment.',
+    message: 'Tuition, and unused tuition amounts from earlier years, are not covered yet.',
+  },
   selfEmployment: {
     code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; Schedule 8 Parts 4 and 5',
     ask: 'Did you have any self-employment, business, commission, farming or fishing income?',
@@ -106,12 +113,12 @@ export const QUESTIONS = {
   },
   otherFederalCredits: {
     code: 'OTHER_FEDERAL_CREDITS', cra: 'T1 lines 30100 to 34900 (other than 30800, 31200 and 31260), 40425 to 41500 and 45200 to 47555',
-    ask: 'Do you want to claim any other federal credit or benefit, such as tuition, training, student loan interest, medical, donations, disability, home buyers, home accessibility or renovation, adoption, volunteer firefighter or search and rescue, political contributions, labour-sponsored funds, Canada workers benefit, teacher supplies or a GST/HST rebate?',
+    ask: 'Do you want to claim any other federal credit or benefit, such as tuition transferred to you by a child or grandchild, training, student loan interest, medical, donations, disability, home buyers, home accessibility or renovation, adoption, volunteer firefighter or search and rescue, political contributions, labour-sponsored funds, Canada workers benefit, teacher supplies or a GST/HST rebate?',
     message: 'That federal credit is not covered yet.',
   },
   saskatchewanCredits: {
     code: 'SASKATCHEWAN_CREDITS', cra: 'SK428; Forms SK479, RC360 and T1279',
-    ask: 'Do you want to claim any other Saskatchewan credit, such as home renovation, fertility treatment, first-time home buyer, unused tuition, graduate retention, volunteer emergency services, political contributions, labour-sponsored funds or mineral exploration?',
+    ask: 'Do you want to claim any other Saskatchewan credit, such as home renovation, fertility treatment, first-time home buyer, graduate retention, volunteer emergency services, political contributions, labour-sponsored funds or mineral exploration?',
     message: 'That Saskatchewan credit is not covered yet.',
   },
   cppDisabilityPension: {
