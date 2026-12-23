@@ -1,5 +1,5 @@
 {
-  "description": "Explicit zero claims, distinct from null: Schedule SK(S12) row 3 is negative 1000.00 and row 5 is zero; fertility row 9 is printed zero.",
+  "description": "Both expense entries are 0.00, so neither credit is claimed: Schedule SK(S12), SK428 58340, SK479 and T1 47900 stay blank. This follows the forms completion instructions when there are no eligible expenses; all tax totals are unchanged. Return 04-below-base retains negative Schedule SK(S12) row 3 with positive expenses.",
   "input": {
     "birthYear": 1990,
     "birthMonth": 6,
@@ -64,42 +64,6 @@
       "line": "42000",
       "amount": "2837.98",
       "working": "41700 plus no advanced CWB or special taxes."
-    },
-    {
-      "form": "Schedule SK(S12)",
-      "line": "1",
-      "amount": "0.00",
-      "working": "Lesser of eligible expenses 0.00 and ordinary maximum 5000.00."
-    },
-    {
-      "form": "Schedule SK(S12)",
-      "line": "2",
-      "amount": "1000.00",
-      "working": "Printed base amount; subtract once before sharing."
-    },
-    {
-      "form": "Schedule SK(S12)",
-      "line": "3",
-      "amount": "-1000.00",
-      "working": "0.00 minus 1000.00. No if-negative instruction on this row; retain the sign."
-    },
-    {
-      "form": "Schedule SK(S12)",
-      "line": "4",
-      "amount": "0.00",
-      "working": "Post-base eligible expenses claimed by other eligible family members."
-    },
-    {
-      "form": "Schedule SK(S12)",
-      "line": "5",
-      "amount": "0.00",
-      "working": "-1000.00 minus 0.00, floored at zero as printed; carry to SK428 58340."
-    },
-    {
-      "form": "SK428",
-      "line": "58340",
-      "amount": "0.00",
-      "working": "Schedule SK(S12) row 5, including an explicit zero when claimed."
     },
     {
       "form": "SK428",
@@ -222,24 +186,6 @@
       "working": "Row 80 minus no graduate-tuition credit, floored at zero; carry to T1 42800."
     },
     {
-      "form": "SK479",
-      "line": "61268",
-      "amount": "0.00",
-      "working": "Full eligible medical expenses for fertility treatment; no input cap is printed here."
-    },
-    {
-      "form": "SK479",
-      "line": "9",
-      "amount": "0.00",
-      "working": "0.00 x 50%, rounded to cents, maximum credit 10000.00."
-    },
-    {
-      "form": "SK479",
-      "line": "10",
-      "amount": "0.00",
-      "working": "Row 8 is blank (no active families benefit); add row 9. Carry to T1 47900."
-    },
-    {
       "form": "T1",
       "line": "143",
       "amount": "2837.98",
@@ -268,12 +214,6 @@
       "line": "43700",
       "amount": "5000.00",
       "working": "T4 box 22."
-    },
-    {
-      "form": "T1",
-      "line": "47900",
-      "amount": "0.00",
-      "working": "SK479 row 10; refundable even when 43500 is zero."
     },
     {
       "form": "T1",
