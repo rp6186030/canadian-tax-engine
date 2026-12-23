@@ -89,12 +89,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Did you pay income tax to another country that you want to claim?',
     message: 'Foreign tax credits are not covered yet.',
   },
-  federalPolitical: {
-    code: 'FEDERAL_POLITICAL', cra: 'T1 lines 40900 and 41000',
-    lines: ['T1 40900', 'T1 41000'],
-    ask: 'Do you want to claim federal political contributions?',
-    message: 'Federal political contributions are not covered yet.',
-  },
   investmentTaxCredit: {
     code: 'INVESTMENT_TAX_CREDIT', cra: 'T1 lines 41200 and 45400; Form T2038(IND)',
     lines: ['T1 41200', 'T1 45400', 'T1 131'],

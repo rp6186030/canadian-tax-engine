@@ -1,0 +1,147 @@
+{
+  "description": "Reuse invented person 02: eligible federal contributions 0.00 and Saskatchewan contributions 400.01. Work the printed political-credit column/boundary and all downstream totals.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "30001.37",
+        "box16": "1576.83",
+        "box16A": "0.00",
+        "box18": "492.02",
+        "box22": "0.00",
+        "box24": "30001.37",
+        "box26": "30001.37"
+      }
+    ],
+    "rrsp": null,
+    "politicalContributions": {
+      "federal": "0.00",
+      "saskatchewan": "400.01"
+    }
+  },
+  "lines": [
+    {
+      "form": "5008-D",
+      "line": "1",
+      "amount": "400.01",
+      "working": "Copy SK428 63554.",
+      "part": "Line 73 worksheet"
+    },
+    {
+      "form": "5008-D",
+      "line": "2",
+      "amount": "400.00",
+      "working": "Printed lower limit of the selected column.",
+      "part": "Line 73 worksheet"
+    },
+    {
+      "form": "5008-D",
+      "line": "3",
+      "amount": "0.01",
+      "working": "Rows 1 - 2 = 400.01 - 400.00; non-negative.",
+      "part": "Line 73 worksheet"
+    },
+    {
+      "form": "5008-D",
+      "line": "5",
+      "amount": "0.01",
+      "working": "Row 3 0.01 x 50% (printed row 4 of this worksheet); nearest cent, half up.",
+      "part": "Line 73 worksheet"
+    },
+    {
+      "form": "5008-D",
+      "line": "6",
+      "amount": "300.00",
+      "working": "Printed amount from selected column; do not reconstruct.",
+      "part": "Line 73 worksheet"
+    },
+    {
+      "form": "5008-D",
+      "line": "7",
+      "amount": "300.01",
+      "working": "Rows 5 + 6 = 0.01 + 300.00; enter on SK428 row 73.",
+      "part": "Line 73 worksheet"
+    },
+    {
+      "form": "SK428",
+      "line": "63554",
+      "amount": "400.01",
+      "working": "Total eligible 2025 political contributions from invented official receipts; no advantage."
+    },
+    {
+      "form": "SK428",
+      "line": "73",
+      "amount": "300.01",
+      "working": "Copy 5008-D Line 73 worksheet row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "586.35",
+      "working": "Rows 71 - 73 = max(0.00, 886.36 - 300.01)."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "586.35",
+      "working": "Carry row 74 (586.35) less 0.00: no other applicable provincial credits; non-negative."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "586.35",
+      "working": "Carry row 78 (586.35) less 0.00: no other applicable provincial credits; non-negative."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "586.35",
+      "working": "Carry row 80 (586.35) less 0.00: no other applicable provincial credits; non-negative. Enter on T1 42800."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1498.21",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "586.35",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "2084.56",
+      "working": "Rows 143-147 = 1498.21 + 0.00 + 0.00 + 0.00 + 586.35."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "2084.56",
+      "working": "Copy row 148 (43500)."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "Rows 150-165: withholding 0.00; no other refundable amounts in these fixtures."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "2084.56",
+      "working": "Row 149 - 166 = 2084.56 - 0.00; retain sign."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "2084.56",
+      "working": "Row 167 is 2084.56; positive balance owing; leave refund blank."
+    }
+  ],
+  "compare": "listed"
+}

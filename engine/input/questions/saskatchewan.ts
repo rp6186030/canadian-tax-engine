@@ -15,12 +15,6 @@ export const SASKATCHEWAN_QUESTIONS = {
     ask: 'Do you want to claim Saskatchewan home renovation expenses?',
     message: 'Saskatchewan home renovation expenses are not covered yet.',
   },
-  skPolitical: {
-    code: 'SK_POLITICAL', cra: 'SK428 lines 63554 and 73',
-    lines: ['SK428 63554', 'SK428 73'],
-    ask: 'Do you want to claim Saskatchewan political contributions?',
-    message: 'Saskatchewan political contributions are not covered yet.',
-  },
   skMineralExploration: {
     code: 'SK_MINERAL_EXPLORATION', cra: 'SK428 line 79; Form T1279',
     lines: ['SK428 79'],
