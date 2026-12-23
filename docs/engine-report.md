@@ -10,9 +10,9 @@ This report describes `main` at commit e5e84d7. Anything merged later is not cov
 
 | Returns | What is compared |
 | --- | --- |
-| 32 | Every line written down, to the cent |
-| 173 | Only the lines the new item changes, through to the refund or balance owing, to the cent |
-| 11 | That the engine refuses to give a number, because minimum tax is owed. The hand-worked minimum tax rows are not compared |
+| 32 | All recorded amounts and counts, to the cent. A line only one side wrote down must be zero |
+| 173 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
+| 11 | Only that the engine refuses to give a number, because minimum tax is owed. The hand-worked minimum tax rows are not compared |
 
 - **The first 18 returns** cover version 1: 2,593 line values compared, no differences.
 - **198 more returns** cover the parts added since then, listed below.
@@ -30,7 +30,8 @@ The first 18 returns did not catch it because none had dues that large. Similar 
 ## Mistakes the reviews caught
 
 These were fixed before the part was merged:
-- **Canada workers benefit:** two answers that contradict each other about disability paid $843 too much. Someone studying full time could have been shown up to $2,476 they may not qualify for. Both now get no number.
+- **Canada workers benefit, disability:** in a test, two answers that contradict each other gave $843 too much. Contradicting answers now get no number.
+- **Canada workers benefit, students:** in a test, a full-time student could be shown up to $2,476 they may not qualify for. The question asks about more than 13 weeks of full-time study, but the tuition slip counts months. So someone who confirms they qualify but enters 4 to 7 full-time months now gets a reminder, and someone with 8 or more months gets no number. This is a project safeguard, not a CRA rule. It also stops the rare person whose short courses total 13 weeks or less.
 - **Returns without a T4:** some claims stopped the program instead of giving an answer.
 - **Medical expenses:** the explanation blamed income for a zero that came from rounding.
 
@@ -87,7 +88,7 @@ T4 health plan premiums (#75) have no returns of their own, because they change 
 
 "Correctly refused" means minimum tax is owed, so the engine gives no number.
 
-`tests/returns/engine.test.ts` repeats every comparison each time the tests run. The run for this report used `main` at commit e5e84d7, where all 2,272 tests pass.
+`tests/returns/engine.test.ts` reruns these 216 checks each time the tests run. The reviewers' own separate calculations are not rerun. The run for this report used `main` at commit e5e84d7, where all 2,272 tests pass.
 
 ## How each part was checked
 
@@ -117,7 +118,7 @@ The agent that wrote a part never approved it.
 | Canada workers benefit (#65) | Codex | Another Codex worker, 3,276 cases; Gemini, 2,283 cases |
 | Multigenerational renovation (#66) | Codex | Another Codex worker, 2,400 cases; Gemini |
 | Returns without a T4 (#67) | Codex | Two other Codex workers, 1,250 and 1,100 cases |
-| Medical expenses (#72) | Codex | Another Codex worker, 2,244 cases; Gemini, 1,623 cases |
+| Medical expenses (#72) | Codex | Two other Codex workers, 2,244 and 1,200 cases; Gemini, 1,623 cases |
 | T4 health plan premiums (#75) | Codex | Two other Codex workers, 1,200 and 1,500 cases |
 
 Where Codex both built and checked a part, the checker was a separate worker that had not worked on that part.
@@ -145,7 +146,7 @@ These are project decisions, not CRA rules. If a CRA source is found, it wins.
 | Someone 70 or older all year has zero CPP months and uses $0.00 | Decided by Raj |
 | Someone under 18 all year with CPP deducted gets no number | Decided by Raj |
 | Student rules follow CRA Folio S1-F2-C2, the 2025 line pages and Schedule 11, because the 2025 guide P105 was not available | For now |
-| Multigenerational renovation costs from 2023 get no number, because CRA sources disagree on whether they count | **Waiting for an answer from the CRA** |
+| Multigenerational renovation costs from 2023 get no number, because CRA sources disagree on whether they count | **Unresolved. Raj can ask the CRA to clarify** |
 | Someone who turned 18 in December 2025 with CPP deducted gets no number | **Temporary. Raj to confirm** |
 
 Commercial tax software may round some steps differently, so a difference of a cent or two is possible.
@@ -157,11 +158,11 @@ Commercial tax software may round some steps differently, so a difference of a c
 - any tax year except 2025
 - income other than T4 employment income, Canadian interest and Canadian dividends. EI benefits, workers' compensation and social assistance are not covered (#56)
 - anyone who owes alternative minimum tax, or has some left over from an earlier year
-- Quebec employment
+- employment in Quebec or outside Canada
 - First Home Savings Accounts, Home Buyers' Plan and Lifelong Learning Plan activity
 - moving, child care, employment expenses and other deductions not listed below
 - tax-exempt pay for emergency volunteer work
-- amounts for, shared with or transferred from someone else, such as a parent's medical expenses
+- medical expenses for someone else, and transfers such as another person's disability amount
 - attendant care and care home costs
 - a claim for the Canada workers benefit with 8 or more months of full-time study
 - 2025 donations of property, such as shares
@@ -177,11 +178,17 @@ Commercial tax software may round some steps differently, so a difference of a c
 - **Saskatchewan:** home renovation, fertility, volunteer and political credits
 - **Payments:** tax paid by instalments
 
+The disability amount and dividends need the person to be 18 or older at the end of 2025. Eligible buyers can split a home buyers' claim, and some renovation claims can be shared.
+
 Each of these has its own limits. Special cases it cannot handle get a reason and no number.
 
 **Interest is covered only in ordinary cases.** It gives no number for T5 slips on a joint account, foreign interest or currency, accrued annuity income (T5 box 19), amounts already reported in an earlier year, and interest that needs the family transfer, private loan or split income rules. For joint interest without a slip, it asks the person to enter only their own share.
 
 **It leaves out** the GST/HST credit and the Saskatchewan low-income tax credit, which the CRA works out after filing. The checklist says so.
+
+**It may still show a number that leaves something out, with a reminder:**
+- **Canada workers benefit:** if the person claims neither part of it, the estimate leaves it out and reminds them to check.
+- **Losses:** if deductions are more than income, it warns about a possible loss but does not calculate the loss.
 
 **It relies on the person** to enter slips correctly and answer the questions honestly. It cannot see a slip that was not entered.
 
