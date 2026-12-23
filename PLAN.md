@@ -22,7 +22,7 @@ It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
 
 ## Steps
 
-Don't start a step until Raj approves the one before it.
+Don't start a step until Raj approves the one before it. One exception: Raj started the step 3 design early, on 2026-12-22.
 
 1. **GitHub setup**
 2. **Engine:** built and tested line by line. The biggest and most important step.
@@ -30,7 +30,7 @@ Don't start a step until Raj approves the one before it.
 4. **Raj's test files:** run his test returns and report every difference to the cent. Fix the engine, never the expected answers.
 5. **Later:** more income types, credits, family situations and provinces.
 
-**Current step: 2, Engine.** No UI work until Raj approves the engine (issue #12).
+**Current step: 2, Engine.** The screens may be designed now, in `ui/design/`. Building the app and connecting it to the engine wait until Raj approves the engine (issue #12).
 
 ## Roles
 
@@ -51,7 +51,7 @@ Any agent may continue a paused task. An agent never reviews its own work.
 | `data/` | Rates and amounts, by year and jurisdiction, with sources |
 | `tests/` | Tests and invented test returns |
 | `docs/` | Line map and research notes |
-| `ui/` | Empty until step 3 |
+| `ui/` | Screen design now, the app in step 3 |
 
 ## Official starting points
 
