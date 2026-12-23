@@ -95,12 +95,18 @@ describe('Form T2204', () => {
       7: `3, ${R}eiInsurableEarningsThreshold`, 8: '6, 7', 9: '4', 10: `1, ${R}eiRate, ${R}eiMaxPremium`, 12: '10',
       13: '9, 12', 14: '8, 13', 15: `9, 14, ${R}eiOverpaymentThreshold`, 16: '7, 9, 12',
     });
-    expect(workings(lines)).toMatchObject({
-      1: 'Sum of slips: $60,000.00 + $10,000.00 (box 24 blank, box 14 used)',
-      3: '$70,000.00 plus $0.00, maximum $65,700.00', 7: '$65,700.00 minus $2,000.00, not below zero',
-      10: '$70,000.00 times 1.64%, maximum $1,077.48', 13: '$1,148.00 minus $1,077.48, not below zero',
+    const none = 'None: self-employment is not covered';
+    expect(workings(lines)).toEqual({
+      1: 'Sum of slips: $60,000.00 + $10,000.00 (box 24 blank, box 14 used)', 2: none,
+      3: '$70,000.00 plus $0.00, maximum $65,700.00', 4: 'Sum of slips: $984.00 + $164.00', 5: none, 6: '$1,148.00 plus $0.00',
+      7: '$65,700.00 minus $2,000.00, not below zero', 8: '$1,148.00 minus $63,700.00, not below zero', 9: 'Line 4',
+      10: '$70,000.00 times 1.64%, maximum $1,077.48', 12: 'Line 10', 13: '$1,148.00 minus $1,077.48, not below zero',
+      14: 'Greater of $0.00 and $70.52',
       15: 'Lesser of $1,148.00 and $70.52. More than $1.00, so entered on T1 line 45000',
       16: 'Least of $63,700.00, $1,148.00 and $1,077.48',
     });
+    const low = workings(calculateEi(person([{ box24: '1999.99', box18: '0.50' }]), rates).lines);
+    expect(low[1]).toBe('Sum of slips: $1,999.99. Less than $2,000.00, so zero (footnote 1)');
+    expect(low[15]).toBe('Lesser of $0.50 and $0.50. Not more than $1.00, so not entered on T1 line 45000');
   });
 });

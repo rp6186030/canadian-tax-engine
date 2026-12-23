@@ -272,6 +272,50 @@ describe('each line names what it really used', () => {
     });
   });
 
+  const table12 = 'Monthly proration table, row 12';
+  test('full working: every Part 3b step with lines 16 and 19 negative', () => {
+    expect(workings(linesOf([{ box26: '40000.00', box16: '1963.50', box16A: '190.00' }]))).toEqual({
+      A: 'No condition applies', B: table12, C: table12, D: table12, E: table12,
+      1: 'Sum of slips, each at most $81,200.00: $40,000.00', 2: 'Lesser of $81,200.00 and $40,000.00',
+      3: 'Part 2 line B', 4: '$40,000.00 minus $71,300.00, not below zero', 5: '$40,000.00 minus $0.00, not below zero',
+      6: 'Part 2 line E', 7: '$40,000.00 minus $3,500.00, not below zero, maximum $67,800.00',
+      8: 'Sum of slips: $1,963.50', 9: '$1,963.50 times 83.1933%', 10: '$1,963.50 minus $1,633.50',
+      11: '$36,500.00 times 4.95%, maximum $3,356.10', 12: '$36,500.00 times 1%, maximum $678.00',
+      13: '$1,806.75 plus $365.00', 14: 'Line 9', 15: 'Line 11', 16: '$1,633.50 minus $1,806.75',
+      17: 'Line 10', 18: 'Line 12', 19: '$330.00 minus $365.00', 20: '-$173.25 plus -$35.00',
+      21: 'Sum of slips: $190.00', 22: '$0.00 times 4%, maximum $396.00', 23: '$190.00 minus $0.00', 24: '-$208.25 plus $190.00',
+      30: 'Part 3 line 14, because line 16 is negative', 31: 'Part 3 line 16 is -$173.25',
+      32: 'Not both positive: -$35.00 and $173.25', 33: '$173.25 minus $0.00', 34: '$1,633.50 plus $0.00',
+      35: 'Lesser of $190.00 and $173.25', 36: '$1,633.50 plus $173.25',
+      37: 'Part 3 line 17, because line 19 is negative', 38: 'Part 3 line 19 is -$35.00',
+      39: 'Not both positive: -$173.25 and $35.00', 40: '$35.00 minus $0.00', 41: '$330.00 plus $0.00',
+      42: 'Lesser of $35.00 and $16.75', 43: '$330.00 plus $16.75',
+      44: 'Part 3 line 22, because line 23 is positive or zero', 47: 'Part 3 line 22, because line 23 is positive or zero',
+      48: '$346.75 plus $0.00',
+    });
+  });
+
+  test('full working: the other Part 3b path, line 42 with nothing to move, and Part 3a', () => {
+    expect(workings(linesOf([{ box26: '80000.00', box16: '4343.50' }]))).toMatchObject({
+      30: 'Part 3 line 15, because line 16 is positive or zero', 36: 'Part 3 line 15, because line 16 is positive or zero',
+      37: 'Part 3 line 18, because line 19 is positive or zero', 43: 'Part 3 line 18, because line 19 is positive or zero',
+      44: 'Part 3 line 21, because line 23 is negative', 45: 'Part 3 line 23 is -$348.00',
+      46: 'Lesser of $309.40 and $348.00', 47: '$0.00 plus $309.40', 48: '$678.00 plus $309.40',
+    });
+    expect(workings(linesOf([{ box26: '40000.00', box16: '1963.50' }]))[42]).toBe('Lines 23 and 40 are not both positive: $0.00 and $35.00');
+    expect(workings(linesOf([{ box26: '120000.00', box16: '6723.50' }]))).toMatchObject({
+      25: 'Part 3 line 15', 26: 'Part 3 line 18', 27: 'Part 3 line 22', 28: '$678.00 plus $396.00', 29: 'Part 3 line 24',
+    });
+  });
+
+  test('line A says which condition applied', () => {
+    const lineA = (birthYear: number) => workings(linesOf([{}], { birthYear }))['A'];
+    expect(lineA(2007)).toBe('Condition a): months after the month of turning 18');
+    expect(lineA(1955)).toBe('Condition f): months up to and including the month of turning 70');
+    expect(lineA(1954)).toBe('Condition g): 70 or older all year');
+    expect(lineA(2008)).toBe('Under 18 all year, so CPP did not apply, and no CPP was deducted');
+  });
+
   test('zero months: only 70 or older all year is credited to the project decision', () => {
     const rowB = (changes: Parameters<typeof person>[1]) => workings(linesOf([{ box14: '9000.00' }], changes))['B'];
     expect(rowB({ birthYear: 1954 })).toBe('Zero months. The CRA prints no row for zero months; $0.00 is a project decision for people 70 or older all year (DECISIONS.md)');
