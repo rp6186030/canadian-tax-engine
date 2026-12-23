@@ -33,20 +33,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Do you want to claim the disability amount, for yourself or transferred to you?',
     message: 'The disability amount is not covered yet.',
   },
-  studentLoanInterest: {
-    code: 'STUDENT_LOAN_INTEREST', cra: 'T1 line 31900; SK428 line 58520',
-    lines: ['T1 31900', 'SK428 58520'],
-    ask: 'Do you want to claim interest paid on student loans?',
-    message: 'Student loan interest is not covered yet.',
-  },
-  // Schedule 11 (5000-S11 E (25)) and SK(S11) (5008-S11 E (25)): carried-forward amounts are
-  // calculated, not chosen, so ask what the person has, not what they want to claim.
-  tuitionAmounts: {
-    code: 'TUITION', cra: 'Schedule 11 lines 32000, 32001 and 32300; T1 line 45350; Schedule SK(S11); SK428 line 58560',
-    lines: ['T1 32300', 'T1 45350', 'SK428 58560'],
-    ask: 'Answer yes even if you do not want to claim anything. Were tuition fees for your own studies paid for 2025, at a school in or outside Canada (you may have a T2202, TL11A or TL11C certificate or a receipt)? Or do you have unused tuition, education or textbook amounts from earlier years? To check, look for unused federal or Saskatchewan amounts on your 2024 notice of assessment or reassessment.',
-    message: 'Tuition, and unused tuition amounts from earlier years, are not covered yet.',
-  },
   tuitionTransferredToYou: {
     code: 'TUITION_TRANSFER', cra: 'T1 line 32400',
     lines: ['T1 32400'],
