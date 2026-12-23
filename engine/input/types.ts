@@ -35,7 +35,7 @@ export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
   readonly box45: DentalCode | null;
   readonly box52: Cents;
   readonly box55: Cents;
-  // The slip shows a box or code that has no field here.
+  // The answer to OTHER_BOX_QUESTION: the slip shows something that was not entered.
   readonly hasOtherBoxesOrCodes: boolean;
 };
 

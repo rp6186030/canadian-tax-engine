@@ -87,12 +87,12 @@ export const QUESTIONS = {
     message: 'Tax paid by instalments is not covered yet, so the balance would be wrong.',
   },
   otherDeductions: {
-    code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 20805 to 25600 (other than RRSP, RPP, dues and CPP)',
-    ask: 'Do you want to claim any other deduction, such as FHSA, child care, moving, disability supports, support paid, interest or carrying charges, employment expenses, northern residents or losses from other years?',
+    code: 'OTHER_DEDUCTIONS', cra: 'T1 line 20700 (not in T4 box 20); T1 lines 20805 to 25600 (other than RRSP, dues and CPP)',
+    ask: 'Do you want to claim any other deduction, such as pension plan contributions that are not in box 20 of a T4, FHSA, child care, moving, disability supports, support paid, interest or carrying charges, employment expenses, northern residents or losses from other years?',
     message: 'That deduction is not covered yet.',
   },
   otherFederalCredits: {
-    code: 'OTHER_FEDERAL_CREDITS', cra: 'T1 lines 30300 to 34900, 40900 to 41500 and 45200 to 47555',
+    code: 'OTHER_FEDERAL_CREDITS', cra: 'T1 lines 30100 to 34900 (other than 30800, 31200 and 31260), 40425 to 41500 and 45200 to 47555',
     ask: 'Do you want to claim any other federal credit or benefit, such as tuition, training, student loan interest, medical, donations, disability, home buyers, home accessibility or renovation, adoption, volunteer firefighter or search and rescue, political contributions, labour-sponsored funds, Canada workers benefit, teacher supplies or a GST/HST rebate?',
     message: 'That federal credit is not covered yet.',
   },
@@ -128,8 +128,9 @@ export const QUESTIONS = {
 export type QuestionId = keyof typeof QUESTIONS;
 
 // T4 boxes already inside box 14 or for information only (map 5.2). Box 45 is a code, not money.
+// Box 90 is not in the map: CRA's T4 slip page reports that benefit in box 14 and code 38 or 90.
 export const INFO_BOXES = [
-  'box30', 'box31', 'box32', 'box33', 'box34', 'box36', 'box38', 'box40', 'box56', 'box86',
+  'box30', 'box31', 'box32', 'box33', 'box34', 'box36', 'box38', 'box40', 'box56', 'box86', 'box90',
 ] as const;
 export type InfoBox = (typeof INFO_BOXES)[number];
 
@@ -207,9 +208,12 @@ export const OUTSIDE_CANADA_REASON: Reason = {
   code: 'EMPLOYMENT_OUTSIDE_CANADA', cra: 'T4 box 10',
   message: 'Employment outside a Canadian province or territory is not covered yet.',
 };
+// The question behind T4Slip.hasOtherBoxesOrCodes. It catches entries the person left out.
+export const OTHER_BOX_QUESTION =
+  'Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 12), the pension plan registration number (box 50) and the employer\'s account number (box 54).';
 export const OTHER_BOX_REASON: Reason = {
   code: 'T4_OTHER_BOX', cra: 'T4 slip',
-  message: 'This slip shows a box or code that is not covered yet.',
+  message: 'This slip has a box or code that was not entered and may not be covered yet.',
 };
 export const NEGATIVE_LIMIT_REASON: Reason = {
   code: 'NEGATIVE_RRSP_LIMIT', cra: 'Schedule 7 line 11',

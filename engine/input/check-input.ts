@@ -96,7 +96,7 @@ class Reader {
     const value = this.get(obj, key);
     const field = join(path, key);
     if (value === null) return null;
-    if (value === undefined) return this.fail(field, 'This is required. Use null if it is blank.');
+    if (value === undefined) return this.fail(field, 'This is required. Say that the box is blank if nothing is there.');
     if (typeof value !== 'string') return this.fail(field, 'Enter the amount as text, for example "1234.56".');
     if (!allowNegative && value.startsWith('-')) return this.fail(field, 'This amount cannot be negative.');
     try {
@@ -107,9 +107,11 @@ class Reader {
   }
 
   requiredMoney(obj: Obj, key: string, path: string, allowNegative = false): Cents | undefined {
-    const value = this.money(obj, key, path, allowNegative);
-    if (value === null) return this.fail(join(path, key), 'An amount is required. Enter "0.00" if it is zero.');
-    return value;
+    const raw = this.get(obj, key);
+    if (raw === undefined || raw === null) {
+      return this.fail(join(path, key), 'An amount is required. Enter "0.00" if it is zero.');
+    }
+    return this.money(obj, key, path, allowNegative) ?? undefined;
   }
 }
 
@@ -152,7 +154,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
 
 function readRrsp(reader: Reader, raw: unknown): RrspInput | null | undefined {
   if (raw === null) return null;
-  if (raw === undefined) return reader.fail('rrsp', 'This is required. Use null if there are no RRSP contributions.');
+  if (raw === undefined) return reader.fail('rrsp', 'This is required. Say that there are none if you have no RRSP contributions.');
   const obj = reader.object(raw, 'rrsp', RRSP_KEYS);
   if (obj === undefined) return undefined;
   const unused = reader.requiredMoney(obj, 'unusedContributions', 'rrsp');

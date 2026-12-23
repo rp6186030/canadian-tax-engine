@@ -96,6 +96,13 @@ describe('supported entries', () => {
     expect(input.t4Slips[0]).toMatchObject({ box30: 1000, box40: 500, box45: '3', box42: 0, box17: 0 });
   });
 
+  // CRA T4 slip page: security options benefits are reported in box 14 and code 38 or 90.
+  test.each(['box38', 'box90'])('%s is already inside box 14', box => {
+    const { input, warnings } = supported(oneSlip({ [box]: '500.00' }));
+    expect(input.t4Slips[0]?.box14).toBe(5_000_000);
+    expect(warnings).toEqual([]);
+  });
+
   test('accepts unusual but possible slips', () => {
     supported(oneSlip({ box16: '99999.00', box22: '60000.00', box26: '90000.00' }));
   });
@@ -147,6 +154,19 @@ describe('required fields', () => {
     const raw = answers();
     delete raw[name];
     expect(problemFields(entry({ questions: raw }))).toEqual([`questions.${name}`]);
+  });
+
+  test('a missing required amount is not told to be left blank', () => {
+    const noBox14 = slip();
+    delete noBox14['box14'];
+    const noUnused = rrsp();
+    delete noUnused['unusedContributions'];
+    const found = problems(entry({ t4Slips: [noBox14], rrsp: noUnused }));
+    expect(found).toHaveLength(2);
+    for (const problem of found) {
+      expect(problem.message).toContain('0.00');
+      expect(problem.message).not.toMatch(/blank|null/i);
+    }
   });
 
   test('box 14 cannot be blank and at least one slip is needed', () => {
