@@ -53,6 +53,35 @@ test('distinct invented stage inputs are not substituted for one another', () =>
   expect(result.taxOnTaxableIncome.amount).toBe(parseDollars('8319.38'));
   expect(result.totalCredits.amount).toBe(parseDollars('2253.01'));
   expect(result.netFederalTax.amount).toBe(parseDollars('6066.37'));
+  // T1 row 72 uses taxable income, not net income: 57375 minus 0.
+  expect(ledger(result.lines).find(row => (row[0] as { line: string }).line === '72')).toEqual([
+    { form: 'T1', line: '72' }, '$57,375.00', '$57,375.00 minus $0.00, not below zero', [l('70'), l('71')],
+  ]);
+});
+
+test('exact printed labels in Parts A and C', () => {
+  // Checked against 5000-R pp. 5 and 7 (2026-12-22). Rows 71 and 75 print
+  // constants, not descriptive wording; their editorial labels are retained.
+  const result = calculate('57375.00');
+  expect([...result.lines.slice(0, 6), ...result.lines.slice(-11)].map(row => [row.ref, row.label])).toEqual([
+    [{ form: 'T1', line: '70' }, 'Amount from line 26000'],
+    [{ form: 'T1', line: '71' }, 'Income threshold'],
+    [{ form: 'T1', line: '72' }, 'Line 70 minus line 71 (cannot be negative)'],
+    [{ form: 'T1', line: '74' }, 'Line 72 multiplied by the percentage from line 73'],
+    [{ form: 'T1', line: '75' }, 'Tax on income up to the threshold'],
+    [{ form: 'T1', line: '76' }, 'Federal tax on taxable income'],
+    [{ form: 'T1', line: '119' }, 'Enter the amount from line 76.'],
+    [{ form: 'T1', line: '40400' }, 'Line 119 plus line 120'],
+    [{ form: 'T1', line: '122' }, 'Amount from line 35000'],
+    [{ form: 'T1', line: '125' }, 'Add lines 122 to 124.'],
+    [{ form: 'T1', line: '42900' }, 'Basic federal tax'],
+    [{ form: 'T1', line: '128' }, 'Line 126 plus line 127'],
+    [{ form: 'T1', line: '130' }, 'Line 128 minus line 129'],
+    [{ form: 'T1', line: '132' }, 'Line 130 plus line 131'],
+    [{ form: 'T1', line: '40600' }, 'Federal tax'],
+    [{ form: 'T1', line: '41700' }, 'Line 134 minus line 138 (if negative, enter "0")'],
+    [{ form: 'T1', line: '42000' }, 'Net federal tax'],
+  ]);
 });
 
 // 5000-R Part A, all five columns: literal hand-worked excess, product and total.

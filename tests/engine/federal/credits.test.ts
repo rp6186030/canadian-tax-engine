@@ -13,6 +13,59 @@ const l = (line: string, part?: string): Basis => ({ kind: 'line', ref: part ===
   ? { form: 'T1', line } : { form: '5000-D1', part, line } });
 const bp = 'Line 30000 worksheet';
 const top = 'Line 34990 worksheet';
+
+// Checked against 5000-R pp. 5–6 and 5000-D1 pp. 3, 7 (2026-12-22).
+// The form has no descriptive wording for BPA rows 6 and 8 or top-up row 4;
+// those retain the existing editorial labels with Opus's approval.
+const creditLabels = [
+  ['T1', undefined, '30000', 'Basic personal amount'],
+  ['T1', undefined, '84', 'Add lines 77 to 83.'],
+  ['T1', undefined, '85', 'Enter the amount from line 84 of the previous page.'],
+  ['T1', undefined, '30800', 'Base CPP or QPP contributions through employment income'],
+  ['T1', undefined, '31200', 'Employment insurance premiums through employment'],
+  ['T1', undefined, '31260', 'Canada employment amount'],
+  ['T1', undefined, '96', 'Add lines 86 to 95.'],
+  ['T1', undefined, '98', 'Add lines 85, 96, and 97.'],
+  ['T1', undefined, '101', 'Add lines 98 to 100.'],
+  ['T1', undefined, '106', 'Add lines 101 to 105.'],
+  ['T1', undefined, '33500', 'Line 106 plus line 112'],
+  ['T1', undefined, '33800', 'Line 113 multiplied by the percentage from line 114'],
+  ['5000-D1', top, '1', 'Amount from line 33800 of your return'],
+  ['5000-D1', top, '3', 'Line 1 plus line 2'],
+  ['5000-D1', top, '4', 'Threshold'],
+  ['5000-D1', top, '5', 'Line 3 minus line 4 (if negative, enter "0")'],
+  ['5000-D1', top, '7', 'Line 5 multiplied by the percentage from line 6'],
+  ['T1', undefined, '34990', 'Top-up tax credit'],
+  ['T1', undefined, '35000', 'Total federal non-refundable tax credits'],
+];
+
+test.each(['100000.00', '200000.00', '300000.00'])('exact printed labels for credit path %s', income => {
+  const worksheetLabels = income === '200000.00' ? [
+    ['5000-D1', bp, '1', 'Base amount'],
+    ['5000-D1', bp, '2', 'Supplement amount'],
+    ['5000-D1', bp, '3', 'Amount from line 23600 of your return'],
+    ['5000-D1', bp, '4', 'Income threshold'],
+    ['5000-D1', bp, '5', 'Line 3 minus line 4'],
+    ['5000-D1', bp, '6', 'Divisor'],
+    ['5000-D1', bp, '8', 'Supplement amount'],
+    ['5000-D1', bp, '9', 'Line 7 multiplied by line 8'],
+    ['5000-D1', bp, '10', 'Line 2 minus line 9 (if negative, enter "0")'],
+    ['5000-D1', bp, '11', 'Line 1 plus line 10'],
+  ] : [];
+  expect(calculate(income).lines.map(row => [row.ref.form, row.ref.part, row.ref.line, row.label]))
+    .toEqual([...worksheetLabels, ...creditLabels]);
+});
+
+test.each([
+  ['177881.99', '$16,129.00', 'Net income $177,881.99: at or below $177,882.00', 'federalBasicPersonalAmountThreshold', 'federalBasicPersonalAmountMax'],
+  ['177882.00', '$16,129.00', 'Net income $177,882.00: at or below $177,882.00', 'federalBasicPersonalAmountThreshold', 'federalBasicPersonalAmountMax'],
+  ['253414.00', '$14,538.00', 'Net income $253,414.00: at or above $253,414.00', 'federalBasicPersonalAmountUpperThreshold', 'federalBasicPersonalAmountMin'],
+  ['253414.01', '$14,538.00', 'Net income $253,414.01: at or above $253,414.00', 'federalBasicPersonalAmountUpperThreshold', 'federalBasicPersonalAmountMin'],
+])('BPA short-path boundary provenance at %s', (income, amount, working, threshold, selected) => {
+  const result = calculate(income);
+  expect(ledger(result.lines)[0]).toEqual(['30000', amount, working, [l('23600'), r(threshold), r(selected)]]);
+  expect(result.lines.some(row => row.ref.part === bp)).toBe(false);
+});
 type LedgerRow = readonly [string, string, string, readonly Basis[]];
 function ledger(lines: readonly ResultLine[]): LedgerRow[] {
   return lines.map(line => {
