@@ -125,8 +125,10 @@ describe('Saskatchewan home renovation expenses (Schedule SK(S12) and SK428 line
     ['3500.00', '0.00', '$3,500.00', '$2,500.00', '$0.00', '$2,500.00'],
     ['3500.00', '1000.00', '$3,500.00', '$2,500.00', '$1,000.00', '$1,500.00'],
     ['3500.00', '2500.00', '$3,500.00', '$2,500.00', '$2,500.00', '$0.00'],
-    // Other family members' claim exceeds line 3: row 5 floors at zero.
+    // Other family members' claim exceeds line 3 (up to equal to total expenses): row 5 floors at zero.
     ['3500.00', '3000.00', '$3,500.00', '$2,500.00', '$3,000.00', '$0.00'],
+    ['3500.00', '3500.00', '$3,500.00', '$2,500.00', '$3,500.00', '$0.00'],
+    ['0.01', '0.01', '$0.01', '-$999.99', '$0.01', '$0.00'],
     // Standard maximum boundary ($5,000.00).
     ['4999.99', '0.00', '$4,999.99', '$3,999.99', '$0.00', '$3,999.99'],
     ['5000.00', '0.00', '$5,000.00', '$4,000.00', '$0.00', '$4,000.00'],
@@ -299,6 +301,7 @@ describe('blank and zero entries', () => {
     ['zero amounts with meetsConditions true', { ...reno('0.00'), ...fertility('0.00') }],
     ['zero amounts with meetsConditions false', { ...reno('0.00', { meetsConditions: false }), ...fertility('0.00', false) }],
     ['home renovation zero expenses with claimedByOthers and meetsConditions false', reno('0.00', { claimedByOthers: '500.00', meetsConditions: false })],
+    ['home renovation zero expenses with extreme claimedByOthers', reno('0.00', { claimedByOthers: '90071992547409.91' })],
   ])('%s leaves every new line blank and the return unchanged', (_name, claims) => {
     const { result } = estimate(claims);
     expect(written(result)).toEqual([]);
@@ -530,6 +533,9 @@ describe('wrong entries and privacy', () => {
     ['home renovation blank expenses', reno('0.00', { expenses: null }), ['skHomeRenovation.expenses']],
     ['home renovation number expenses', reno('0.00', { expenses: 2000 }), ['skHomeRenovation.expenses']],
     ['home renovation negative claimedByOthers', reno('2000.00', { claimedByOthers: '-0.01' }), ['skHomeRenovation.claimedByOthers']],
+    ['home renovation claimedByOthers one cent above expenses (3500.00)', reno('3500.00', { claimedByOthers: '3500.01' }), ['skHomeRenovation.claimedByOthers']],
+    ['home renovation claimedByOthers one cent above expenses (0.01)', reno('0.01', { claimedByOthers: '0.02' }), ['skHomeRenovation.claimedByOthers']],
+    ['home renovation extreme claimedByOthers above expenses', reno('0.01', { claimedByOthers: '90071992547409.91' }), ['skHomeRenovation.claimedByOthers']],
     ['home renovation blank claimedByOthers', reno('2000.00', { claimedByOthers: null }), ['skHomeRenovation.claimedByOthers']],
     ['home renovation non-boolean senior flag', reno('2000.00', { allFamilyMembers65OrOlder: 'no' }), ['skHomeRenovation.allFamilyMembers65OrOlder']],
     ['home renovation non-boolean meetsConditions', reno('2000.00', { meetsConditions: 1 }), ['skHomeRenovation.meetsConditions']],
@@ -545,6 +551,18 @@ describe('wrong entries and privacy', () => {
     ['fertility extra field', { skFertility: { expenses: '500.00', meetsConditions: true, clinic: 'x' } }, ['skFertility']],
   ])('%s', (_name, claims, fields) => {
     expect(problems(entries(claims))).toEqual(fields);
+  });
+
+  test('claimedByOthers above expenses explains the error without repeating the typed amount', () => {
+    const answer = calculateReturn(entries(reno('0.01', { claimedByOthers: '90071992547409.91' })), rateFiles);
+    expect(answer).toEqual({
+      status: 'invalid',
+      problems: [{
+        field: 'skHomeRenovation.claimedByOthers',
+        message: expect.stringContaining('cannot be more than the total eligible expenses entered'),
+      }],
+    });
+    expect(JSON.stringify(answer)).not.toContain('90071992547409.91');
   });
 
   // Made-up personal text in field names and typed values must never appear in any message.

@@ -45,7 +45,7 @@ export const SK_HOME_RENOVATION_CONDITIONS_REASON: Reason = {
 
 const KEYS = ['expenses', 'claimedByOthers', 'allFamilyMembers65OrOlder', 'meetsConditions'];
 
-function read(reader: Reader, raw: unknown, path: string): SkHomeRenovationInput | null | undefined {
+function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): SkHomeRenovationInput | null | undefined {
   if (raw === null) return null;
   if (raw === undefined) return reader.fail(path, 'This is required. Say that there is none if you have no home renovation claim.');
   const obj = reader.object(raw, path, KEYS);
@@ -57,6 +57,14 @@ function read(reader: Reader, raw: unknown, path: string): SkHomeRenovationInput
   if (expenses === undefined || claimedByOthers === undefined
     || allFamilyMembers65OrOlder === undefined || meetsConditions === undefined) {
     return undefined;
+  }
+  // Schedule SK(S12) line 4 is the part of line 3 claimed by other eligible family members, so it
+  // cannot exceed the eligible expenses entered when expenses are above zero.
+  if (!otherYear && expenses > ZERO && claimedByOthers > expenses) {
+    reader.fail(
+      join(path, 'claimedByOthers'),
+      'The amount claimed by other eligible family members cannot be more than the total eligible expenses entered (Schedule SK(S12) line 4).',
+    );
   }
   return { expenses, claimedByOthers, allFamilyMembers65OrOlder, meetsConditions };
 }
