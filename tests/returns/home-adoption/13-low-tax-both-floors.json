@@ -46,13 +46,6 @@
     },
     {
       "form": "5000-D1",
-      "line": "3",
-      "amount": "0.00",
-      "working": "Agreed amount claimed by other qualifying/eligible individuals in the same dwelling.",
-      "part": "Line 31285 worksheet"
-    },
-    {
-      "form": "5000-D1",
       "line": "4",
       "amount": "20000.00",
       "working": "Rows 2 - 3 = 20000.00 - 0.00; no unprinted floor. Enter on T1 31285.",
@@ -111,13 +104,6 @@
       "line": "1",
       "amount": "7163.56",
       "working": "Copy T1 33800.",
-      "part": "Line 34990 worksheet"
-    },
-    {
-      "form": "5000-D1",
-      "line": "2",
-      "amount": "0.00",
-      "working": "Copy Schedule 9 row 22; zero if no donations.",
       "part": "Line 34990 worksheet"
     },
     {

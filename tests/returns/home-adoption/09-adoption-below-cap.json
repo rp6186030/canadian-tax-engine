@@ -79,13 +79,6 @@
     },
     {
       "form": "5000-D1",
-      "line": "2",
-      "amount": "0.00",
-      "working": "Copy Schedule 9 row 22; zero if no donations.",
-      "part": "Line 34990 worksheet"
-    },
-    {
-      "form": "5000-D1",
       "line": "3",
       "amount": "6033.97",
       "working": "Rows 1 + 2 = 6033.97 + 0.00.",

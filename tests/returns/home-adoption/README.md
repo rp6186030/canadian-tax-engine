@@ -31,3 +31,5 @@ Home-buyer claims above 10000.00/15000.00 and accessibility other claims above t
 | 12-two-children-net-shared | Owing $4860.99 |
 | 13-low-tax-both-floors | Nil $0.00 |
 | 14-null-and-empty | Owing $7004.09 |
+
+Naming correction, December 23, 2026: a printed five-digit CRA field code takes precedence over its row number on every form, including S8 and the federal schedules. Schedule SK(S11) has no five-digit field codes, so its row numbers remain unchanged. Listed cases omit unused blank input rows and the unused Schedule 9 capital-property block; calculated zero results remain. No monetary amount was changed. References to row numbers in working text identify the printed form rows.
