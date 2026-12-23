@@ -66,13 +66,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Do you want to claim a labour-sponsored fund or venture capital credit, federal or Saskatchewan?',
     message: 'Labour-sponsored fund credits are not covered yet.',
   },
-  // CRA "Line 41500 - Advanced Canada workers benefit": recipients must report the payments.
-  advancedCwbPayments: {
-    code: 'ADVANCED_CWB_PAYMENTS', cra: 'T1 line 41500; Schedule 6',
-    lines: ['T1 41500'],
-    ask: 'Did you receive advance payments of the Canada workers benefit for 2025 (an RC210 slip)?',
-    message: 'Advance Canada workers benefit payments must be reported, which is not covered yet.',
-  },
   // Paid on its own return, not on T1 line 41800, so building line 41800 must not remove this.
   // https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t1-ovp.html (checked 2026-12-22)
   excessRrspContributions: {
@@ -87,12 +80,6 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     lines: ['T1 41800'],
     ask: 'Must you pay any special tax on your return, such as on accumulated income payments from an RESP or extra payments from an employees profit sharing plan?',
     message: 'Special taxes are not covered yet.',
-  },
-  canadaWorkersBenefit: {
-    code: 'CANADA_WORKERS_BENEFIT_CLAIM', cra: 'T1 line 45300; Schedule 6',
-    lines: ['T1 45300'],
-    ask: 'Do you want to claim the Canada workers benefit?',
-    message: 'The Canada workers benefit is not covered yet.',
   },
   partXii2Credit: {
     code: 'PART_XII_2_CREDIT', cra: 'T1 line 45600',

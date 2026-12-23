@@ -7,6 +7,7 @@ import type { AddedLines } from './draft';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
 import { federalDonations } from './federal/donations';
 import { federalDisabilityAmount } from './federal/disability';
+import { advancedWorkersBenefit, workersBenefit } from './federal/workers-benefit';
 import { educatorSupplyCredit } from './federal/educator';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
@@ -27,6 +28,8 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 41500': advancedWorkersBenefit,
+  'T1 45300': workersBenefit,
   'T1 45355': multigenerationalCredit,
   'T1 12000': dividendIncome,
   'T1 40425': federalDividendCredit,
