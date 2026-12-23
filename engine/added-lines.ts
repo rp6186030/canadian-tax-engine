@@ -4,6 +4,7 @@ import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit }
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
+import { federalDonations } from './federal/donations';
 import { federalDisabilityAmount } from './federal/disability';
 import { educatorSupplyCredit } from './federal/educator';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
@@ -19,6 +20,7 @@ import { skHomeRenovationExpenses } from './saskatchewan/home-renovation';
 import { skDisabilityAmount } from './saskatchewan/disability';
 import { saskatchewanPoliticalCredit } from './saskatchewan/political';
 import { saskatchewanDividendCredit } from './saskatchewan/dividends';
+import { saskatchewanDonations } from './saskatchewan/donations';
 import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount } from './saskatchewan/volunteer';
 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
@@ -27,6 +29,8 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 12000': dividendIncome,
   'T1 40425': federalDividendCredit,
   'SK428 61520': saskatchewanDividendCredit,
+  'T1 34900': federalDonations,
+  'SK428 58969': saskatchewanDonations,
   'T1 31900': studentLoanInterestAmount,
   'T1 32300': federalTuitionAmount,
   'T1 45350': canadaTrainingCredit,

@@ -531,72 +531,6 @@
       },
       "amount": "650.00"
     },
-    "dividendEligibleGrossUp": {
-      "kind": "grossUpRate",
-      "description": "Taxable eligible dividends without an information slip",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
-        "form": "5000-D1 E (25)",
-        "location": "Page 1, Lines 12000 and 12010, row 12",
-        "dateChecked": "2026-12-23"
-      },
-      "grossUpRate": "138%"
-    },
-    "dividendOtherGrossUp": {
-      "kind": "grossUpRate",
-      "description": "Taxable other than eligible dividends without an information slip",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
-        "form": "5000-D1 E (25)",
-        "location": "Page 1, Lines 12000 and 12010, row 15",
-        "dateChecked": "2026-12-23"
-      },
-      "grossUpRate": "115%"
-    },
-    "dividendOtherCreditRate": {
-      "kind": "rate",
-      "description": "Federal dividend credit on other than eligible dividends without a slip",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
-        "form": "5000-D1 E (25)",
-        "location": "Page 8, Line 40425, row 6",
-        "dateChecked": "2026-12-23"
-      },
-      "rate": "9.0301%"
-    },
-    "dividendEligibleCreditRate": {
-      "kind": "rate",
-      "description": "Federal dividend credit on eligible dividends without a slip",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
-        "form": "5000-D1 E (25)",
-        "location": "Page 8, Line 40425, row 7",
-        "dateChecked": "2026-12-23"
-      },
-      "rate": "15.0198%"
-    },
-    "minimumTaxOtherDividendRate": {
-      "kind": "rate",
-      "description": "Minimum tax deduction for other than eligible dividend gross-up",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
-        "form": "T691 E (25)",
-        "location": "Page 5, Part 1, row 84",
-        "dateChecked": "2026-12-23"
-      },
-      "rate": "13.0435%"
-    },
-    "minimumTaxEligibleDividendRate": {
-      "kind": "rate",
-      "description": "Minimum tax deduction for eligible dividend gross-up",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
-        "form": "T691 E (25)",
-        "location": "Page 5, Part 1, row 85",
-        "dateChecked": "2026-12-23"
-      },
-      "rate": "27.5362%"
-    },
     "tuitionCanadianFeesMinimum": {
       "kind": "amount",
       "description": "Eligible fees for each Canadian institution must exceed this amount",
@@ -706,6 +640,138 @@
         "dateChecked": "2026-12-23"
       },
       "amount": "10138.00"
+    },
+    "donationsNetIncomeLimitRate": {
+      "kind": "rate",
+      "description": "Ordinary charitable donations limit as a percentage of net income",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 6",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "75%"
+    },
+    "donationsFirstBand": {
+      "kind": "amount",
+      "description": "Donations eligible for the first credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 13",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "200.00"
+    },
+    "donationsHighIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold for the higher donation credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 18",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "253414.00"
+    },
+    "donationsHighRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the eligible high-income portion",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 20",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "33%"
+    },
+    "donationsMainRate": {
+      "kind": "rate",
+      "description": "Donation credit rate above the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 21",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "29%"
+    },
+    "donationsFirstRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 22",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "14.5%"
+    },
+    "dividendEligibleGrossUp": {
+      "kind": "grossUpRate",
+      "description": "Taxable eligible dividends without an information slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 1, Lines 12000 and 12010, row 12",
+        "dateChecked": "2026-12-23"
+      },
+      "grossUpRate": "138%"
+    },
+    "dividendOtherGrossUp": {
+      "kind": "grossUpRate",
+      "description": "Taxable other than eligible dividends without an information slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 1, Lines 12000 and 12010, row 15",
+        "dateChecked": "2026-12-23"
+      },
+      "grossUpRate": "115%"
+    },
+    "dividendOtherCreditRate": {
+      "kind": "rate",
+      "description": "Federal dividend credit on other than eligible dividends without a slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 40425, row 6",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "9.0301%"
+    },
+    "dividendEligibleCreditRate": {
+      "kind": "rate",
+      "description": "Federal dividend credit on eligible dividends without a slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 40425, row 7",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "15.0198%"
+    },
+    "minimumTaxOtherDividendRate": {
+      "kind": "rate",
+      "description": "Minimum tax deduction for other than eligible dividend gross-up",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, row 84",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "13.0435%"
+    },
+    "minimumTaxEligibleDividendRate": {
+      "kind": "rate",
+      "description": "Minimum tax deduction for eligible dividend gross-up",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, row 85",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "27.5362%"
     }
   }
 }
