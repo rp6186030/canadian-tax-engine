@@ -390,6 +390,39 @@
         "dateChecked": "2026-12-22"
       },
       "date": "2026-04-30"
+    },
+    "volunteerAmount": {
+      "kind": "amount",
+      "description": "Volunteer firefighters' amount (line 31220) or search and rescue volunteers' amount (line 31240)",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31220-volunteer-firefighters-amount-line-31240-search-rescue-volunteers-amount.html",
+        "form": "Lines 31220 and 31240 (canada.ca)",
+        "location": "How much you can claim, Federal amount for 2025",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "6000.00"
+    },
+    "educatorSupplyExpensesMax": {
+      "kind": "amount",
+      "description": "Maximum eligible school supply expenses, line 46800",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 8, line 46800, row 161",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1000.00"
+    },
+    "educatorSupplyCreditRate": {
+      "kind": "rate",
+      "description": "Eligible educator school supply tax credit rate, line 46900",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 8, line 46900, row 161",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "25%"
     }
   }
 }

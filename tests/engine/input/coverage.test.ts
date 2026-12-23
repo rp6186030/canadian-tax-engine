@@ -37,6 +37,9 @@ const WORKED_OUT = [
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
   ...BLANK_SO_FAR,
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
+  // One line for each item built after version 1.
+  'T1 31220', 'T1 31240', 'SK428 58315', 'SK428 58316', 'SK428 58317', // volunteer amounts
+  'T1 46800', 'T1 46900', 'T1 47600', // educator supplies and instalments
 ];
 
 // Every reason exported by a file in sections/, alone or in a table, so a new file is never missed.

@@ -79,9 +79,9 @@ The box "Internal use 56070" is printed at the top of Part B. It has no row numb
 | 23 (58280) | CPP or QPP contributions: amount from line 31000 | SK428 | None named | 31000 | no | Self-employment. |
 | 24 (58300) | Employment insurance premiums: amount from line 31200 | SK428 | T4 box 18 (through T2204) | 31200 | yes | |
 | 25 (58305) | Employment insurance premiums: amount from line 31217 | SK428 | None named | 31217 | no | Self-employment. |
-| 26 (58315) | Volunteer firefighters' amount | SK428 | None named | 31220 | no | PC: entered if line 31220 is claimed. |
-| 27 (58316) | Search and rescue volunteers' amount | SK428 | None named | 31240 | no | PC: entered if line 31240 is claimed. |
-| 28 (58317) | Volunteer emergency medical first responders' amount | SK428 | None named | None; checks that 31220 or 31240 rules are not met | no | PC: service hour conditions; only one of lines 26 to 28. |
+| 26 (58315) | Volunteer firefighters' amount | SK428 | None named | 31220 | yes | PC: entered if line 31220 is claimed. |
+| 27 (58316) | Search and rescue volunteers' amount | SK428 | None named | 31240 | yes | PC: entered if line 31240 is claimed. |
+| 28 (58317) | Volunteer emergency medical first responders' amount | SK428 | None named | None; checks that 31220 or 31240 rules are not met | yes | PC: service hour conditions; only one of lines 26 to 28. |
 | 29 (58340) | Home renovation expenses (attach Schedule SK(S12)) | SK428, SK(S12) | Receipts or invoices from vendors or contractors | None | no | New for 2025. |
 | 30 (58357) | First-time home buyers' amount | SK428 | Supporting documents, kept | 31270 rules | no | PC: not allowed with a Graduate Retention Program First Home Plan loan. |
 | 31 | Add lines 22 to 30 | SK428 | None | Via lines 22 to 30 | partly | |

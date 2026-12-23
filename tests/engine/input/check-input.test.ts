@@ -54,7 +54,6 @@ const QUESTION_NAMES = [
   'northernResidents',
   'otherDeductions',
   // Federal credits, taxes and payments
-  'volunteerFirefighterOrSearch',
   'homeBuyers',
   'homeAccessibility',
   'multigenerationalHome',
@@ -77,13 +76,10 @@ const QUESTION_NAMES = [
   'canadaWorkersBenefit',
   'partXii2Credit',
   'gstHstRebate',
-  'educatorSupplies',
   'journalismLabour',
   'farmersFuelCharge',
-  'taxInstalments',
   'otherFederalCredits',
   // Saskatchewan
-  'skEmergencyMedicalResponder',
   'skHomeRenovation',
   'skPolitical',
   'skMineralExploration',
@@ -383,7 +379,7 @@ describe('unsupported entries', () => {
   test.each([
     ['selfEmployment', 'SELF_EMPLOYMENT'], ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4'],
     ['otherIncome', 'OTHER_INCOME'], ['indianActExemptIncome', 'INDIAN_ACT_EXEMPT_INCOME'],
-    ['foreignPropertyReporting', 'FOREIGN_PROPERTY'], ['taxInstalments', 'TAX_INSTALMENTS'],
+    ['foreignPropertyReporting', 'FOREIGN_PROPERTY'], ['homeBuyers', 'HOME_BUYERS'],
     ['otherDeductions', 'OTHER_DEDUCTIONS'], ['otherFederalCredits', 'OTHER_FEDERAL_CREDITS'],
     ['saskatchewanCredits', 'SASKATCHEWAN_CREDITS'], ['cppDisabilityPension', 'CPP_QPP_DISABILITY'],
     ['cpt30ElectionOrRevocation', 'CPT30_ELECTION'], ['cpt20Election', 'CPT20_ELECTION'],
