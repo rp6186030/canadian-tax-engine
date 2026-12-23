@@ -1,0 +1,661 @@
+{
+  "description": "Invented eligible student: 04-fed-above. Enrolment fields 32005=false, 32010=2, 32020=6 (input only). Saskatchewan resident at end of 2024; no scholarships, incoming tuition transfer or LLP. Eligible Canadian fees at each institution exceed 100.00. Training eligibility and designated-parent transfer authorization are confirmed where claimed.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "140123.45",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "0.00",
+        "box24": "65700.00",
+        "box26": "81200.00",
+        "box44": "81674.44"
+      }
+    ],
+    "rrsp": null,
+    "tuition": {
+      "canadianFees": "10000.00",
+      "foreignFees": "0.00",
+      "unusedFederal": "50000.00",
+      "unusedSaskatchewan": "50000.00",
+      "trainingCreditLimit": "0.00",
+      "trainingCreditClaimed": "0.00",
+      "transferredOut": "0.00",
+      "monthsPartTime": 2,
+      "monthsFullTime": 6,
+      "disabilityOrImpairment": false,
+      "livedInSaskatchewanAtEndOf2024": true
+    },
+    "studentLoanInterest": null
+  },
+  "lines": [
+    {
+      "form": "Schedule 11",
+      "line": "32000",
+      "amount": "10000.00",
+      "working": "Copy eligible input or preceding-page amount: 10000.00."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "6",
+      "amount": "10000.00",
+      "working": "10000.00 - training credit 0.00."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "8",
+      "amount": "10000.00",
+      "working": "10000.00 + 0.00."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "9",
+      "amount": "50000.00",
+      "working": "Copy eligible input or preceding-page amount: 50000.00."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "10",
+      "amount": "60000.00",
+      "working": "10000.00 + 50000.00."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "11",
+      "amount": "57375.03",
+      "working": "T1 26000 directly at/below 57375.00; otherwise T1 row 76 8319.38 / printed 14.5%, half up."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "12",
+      "amount": "22033.58",
+      "working": "Copy T1 row 101 before student interest and tuition."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "13",
+      "amount": "35341.45",
+      "working": "max(0.00, 57375.03 - 22033.58)."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "14",
+      "amount": "35341.45",
+      "working": "min(unused 50000.00, need 35341.45); unused first."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "15",
+      "amount": "0.00",
+      "working": "35341.45 - 35341.45."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "16",
+      "amount": "0.00",
+      "working": "min(current 10000.00, remaining need 0.00)."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "17",
+      "amount": "35341.45",
+      "working": "35341.45 + 0.00; T1 32300."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "18",
+      "amount": "60000.00",
+      "working": "Copy eligible input or preceding-page amount: 60000.00."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "19",
+      "amount": "35341.45",
+      "working": "Copy eligible input or preceding-page amount: 35341.45."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "20",
+      "amount": "24658.55",
+      "working": "60000.00 - 35341.45."
+    },
+    {
+      "form": "Schedule 11",
+      "line": "25",
+      "amount": "24658.55",
+      "working": "24658.55 - transfer 0.00; federal carryforward."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "1",
+      "amount": "50000.00",
+      "working": "Unused Saskatchewan amount from 2024 assessment."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "2",
+      "amount": "58120.19",
+      "working": "T1 26000 at/below 53463.00; otherwise SK428 row 8 6102.62 / printed 10.5%, half up."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "3",
+      "amount": "23924.58",
+      "working": "Copy SK428 row 38, before interest."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "4",
+      "amount": "34195.61",
+      "working": "max(0.00, 58120.19 - 23924.58)."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "5",
+      "amount": "34195.61",
+      "working": "min(50000.00, 34195.61); enter 58560."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "6",
+      "amount": "50000.00",
+      "working": "Copy row 1."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "7",
+      "amount": "34195.61",
+      "working": "Copy row 5."
+    },
+    {
+      "form": "Schedule SK(S11)",
+      "line": "8",
+      "amount": "15804.39",
+      "working": "50000.00 - 34195.61; provincial carryforward."
+    },
+    {
+      "form": "S8",
+      "line": "1",
+      "amount": "81200.00",
+      "working": "Single slip box 26 is printed 81200.00; cap per slip 81200.00.",
+      "part": "Part 3"
+    },
+    {
+      "form": "T2204",
+      "line": "1",
+      "amount": "65700.00",
+      "working": "Single slip box 24 is printed 65700.00."
+    },
+    {
+      "form": "T2204",
+      "line": "3",
+      "amount": "65700.00",
+      "working": "Row 1 65700.00 + row 2 0.00, maximum 65700.00."
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "amount": "1077.48",
+      "working": "65700.00 x 1.64% (T2204 row 10) = 1077.48, at the printed maximum."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "140123.45",
+      "working": "Only income: T4 box 14 140123.45; no other income or benefits."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "140123.45",
+      "working": "Only income: T4 box 14 140123.45; no other income or benefits."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "140123.45",
+      "working": "Only income: T4 box 14 140123.45; no other income or benefits."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "140123.45",
+      "working": "Only income: T4 box 14 140123.45; no other income or benefits."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "140123.45",
+      "working": "Only income: T4 box 14 140123.45; no other income or benefits."
+    },
+    {
+      "form": "T1",
+      "line": "21200",
+      "amount": "81674.44",
+      "working": "Total eligible union/professional dues from T4 box 44: 81674.44."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "82748.44",
+      "working": "Dues 81674.44 + enhanced CPP 1074.00 = 82748.44."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "57375.01",
+      "working": "140123.45 - 82748.44 = 57375.01; preserve sign."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "57375.01",
+      "working": "Income after deductions 57375.01, floor at zero for T1 23600/26000; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "57375.01",
+      "working": "Income after deductions 57375.01, floor at zero for T1 23600/26000; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "57375.01",
+      "working": "Income after deductions 57375.01, floor at zero for T1 23600/26000; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "57375.01",
+      "working": "Income after deductions 57375.01, floor at zero for T1 23600/26000; no other adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Printed lower limit from T1 page 5 selected column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "0.01",
+      "working": "57375.01 - 57375.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "0.00",
+      "working": "0.01 x 20.5% (T1 row 73), nearest cent half up."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Printed T1 row 75 constant."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "8319.38",
+      "working": "0.00 + 8319.38."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "2025 T1/5000-D1 basic personal amount for net income 57375.01: 16129.00. No other personal amounts."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "2025 T1/5000-D1 basic personal amount for net income 57375.01: 16129.00. No other personal amounts."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "2025 T1/5000-D1 basic personal amount for net income 57375.01: 16129.00. No other personal amounts."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Lesser of printed 1471.00 and employment income 140123.45."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "22033.58",
+      "working": "BPA 16129.00 + CPP 3356.10 + EI 1077.48 + employment amount 1471.00 = 22033.58."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "22033.58",
+      "working": "BPA 16129.00 + CPP 3356.10 + EI 1077.48 + employment amount 1471.00 = 22033.58."
+    },
+    {
+      "form": "T1",
+      "line": "32300",
+      "amount": "35341.45",
+      "working": "Schedule 11 row 17."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "57375.03",
+      "working": "Row 101 22033.58 + interest 0.00 + tuition 35341.45."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "57375.03",
+      "working": "Row 101 22033.58 + interest 0.00 + tuition 35341.45."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "8319.38",
+      "working": "57375.03 x printed 14.5%, half up."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "8319.38",
+      "working": "Copy T1 33800.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "8319.38",
+      "working": "Rows 1 + 2 = 8319.38 + 0.00.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - printed 8319.38).",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 0.00 x 3.45% (5000-D1 line 34990 row 6), half up; enter T1 34990.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy 5000-D1 line 34990 worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "8319.38",
+      "working": "Rows 115-117 = 8319.38 + donations 0.00 + top-up 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "8319.38",
+      "working": "Copy row 76; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "8319.38",
+      "working": "Copy row 76; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "8319.38",
+      "working": "Copy T1 35000; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "8319.38",
+      "working": "Copy T1 35000; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - 8319.38) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - 8319.38) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - 8319.38) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - 8319.38) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - 8319.38) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - 8319.38) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "0.00",
+      "working": "max(0.00, 8319.38 - 8319.38) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "57375.01",
+      "working": "Copy T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "57375.01",
+      "working": "Copy row 1."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Printed column lower bound."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "3912.01",
+      "working": "57375.01 - 53463.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "489.00",
+      "working": "3912.01 x 12.5% (SK428 row 5), nearest cent half up."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Printed constant."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "6102.62",
+      "working": "489.00 + 5613.62; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "58560",
+      "amount": "34195.61",
+      "working": "Schedule SK(S11) row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "58120.19",
+      "working": "Row 38 23924.58 + interest 0.00 + unused tuition 34195.61."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "58120.19",
+      "working": "Row 38 23924.58 + interest 0.00 + unused tuition 34195.61."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "6102.62",
+      "working": "58120.19 x printed 10.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "6102.62",
+      "working": "Row 53 6102.62 + donation credit 0.00; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "6102.62",
+      "working": "489.00 + 5613.62; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "6102.62",
+      "working": "489.00 + 5613.62; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "6102.62",
+      "working": "489.00 + 5613.62; no other adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "6102.62",
+      "working": "Row 53 6102.62 + donation credit 0.00; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "6102.62",
+      "working": "Row 53 6102.62 + donation credit 0.00; no dividend credit or minimum-tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "0.00",
+      "working": "max(0.00, 6102.62 - 6102.62) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "0.00",
+      "working": "max(0.00, 6102.62 - 6102.62) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "0.00",
+      "working": "max(0.00, 6102.62 - 6102.62) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "0.00",
+      "working": "max(0.00, 6102.62 - 6102.62) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "0.00",
+      "working": "max(0.00, 6102.62 - 6102.62) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "0.00",
+      "working": "max(0.00, 6102.62 - 6102.62) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "0.00",
+      "working": "max(0.00, 6102.62 - 6102.62) = 0.00; no intervening adjustments."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "0.00",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "0.00",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "0.00",
+      "working": "Rows 143-147 = 0.00 + 0.00 + 0.00 + 0.00 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "0.00",
+      "working": "Copy row 148 (43500)."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "0.00",
+      "working": "No T4 income tax withheld."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "Rows 150-165: withholding 0.00; no other refundable amounts in these fixtures."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "0.00",
+      "working": "Row 149 - 166 = 0.00 - 0.00; retain sign."
+    }
+  ],
+  "compare": "listed"
+}

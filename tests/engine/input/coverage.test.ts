@@ -33,6 +33,7 @@ const SK479_PRINTED = words('59800 61268');
 const BLANK_SO_FAR = ['T1 14700', 'T1 25700'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 31900', 'T1 32300', 'T1 45350', 'SK428 58520', 'SK428 58560', // tuition and student loan interest
   ...words(`10100 12100 15000 20600 20700 20800 21200 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
   ...BLANK_SO_FAR,

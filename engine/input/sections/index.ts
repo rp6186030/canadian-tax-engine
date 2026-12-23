@@ -14,12 +14,14 @@ import { skHomeRenovation } from './skHomeRenovation';
 import { t4Slips } from './t4';
 import { t5Slips } from './t5';
 import { taxInstalments } from './taxInstalments';
+import { tuition } from './tuition';
+import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
   t4Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
-  educatorSupplies, taxInstalments, homeBuyers, homeAccessibility, adoptions, skHomeRenovation,
-  skFertility, disabilityAmount,
+  tuition, studentLoanInterest, educatorSupplies, taxInstalments, homeBuyers, homeAccessibility,
+  adoptions, skHomeRenovation, skFertility, disabilityAmount,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };

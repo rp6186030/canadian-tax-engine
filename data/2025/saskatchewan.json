@@ -124,6 +124,28 @@
       },
       "rate": "11%"
     },
+    "tuitionIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold above which the tuition schedule divides tax by its credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s11/5008-s11-25e.pdf",
+        "form": "5008-S11 E (25)",
+        "location": "Page 1, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "53463.00"
+    },
+    "tuitionTaxRate": {
+      "kind": "rate",
+      "description": "Rate used to divide tax above the tuition schedule income threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s11/5008-s11-25e.pdf",
+        "form": "5008-S11 E (25)",
+        "location": "Page 1, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "10.5%"
+    },
     "firstTimeHomeBuyersAmountMax": {
       "kind": "amount",
       "description": "Maximum Saskatchewan first-time home buyers' amount, line 58357",
