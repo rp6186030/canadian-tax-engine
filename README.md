@@ -24,17 +24,17 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Covered | Not covered yet |
 | --- | --- |
 | Tax year 2025 | Other years |
-| Living in Saskatchewan all year | Other provinces, and work in Quebec |
+| Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
-| T4 slips, Canadian interest, and Canadian dividends | Self-employment, rentals, capital gains, pensions, EI and social assistance |
-| RRSP, pension contributions and union dues | FHSA, moving, child care, employment expenses and other deductions |
+| T4 slips (at least one, for now), Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals, capital gains, pensions, EI benefits and social assistance |
+| RRSP, and the pension contributions and union dues on your T4 | FHSA, moving, child care, employment expenses and other deductions |
 | Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Medical expenses and amounts for family members |
 | Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
 | Donations and political contributions | Foreign tax credits and investment tax credits |
-| Disability amount for yourself, and the Canada workers benefit | Disability amounts transferred from someone else |
+| Disability amount for yourself if you are 18 or older, and the Canada workers benefit | Disability amounts transferred from someone else |
 | Home buyers', home accessibility, multigenerational renovation and adoption credits | |
 | Volunteer firefighter and search and rescue amounts, educator supplies, and tax instalments | |
-| Saskatchewan home renovation and fertility credits | Other Saskatchewan credits, such as the graduate tuition credit |
+| Saskatchewan home renovation and fertility credits, and volunteer amounts, including for medical first responders | Other Saskatchewan credits, such as the graduate tuition credit |
 
 Each item has its own limits. Special cases it can't handle yet are refused, not guessed.
 
