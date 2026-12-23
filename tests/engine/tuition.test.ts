@@ -94,6 +94,11 @@ describe('Schedule 11 and Schedule SK(S11)', () => {
   ])('federal line 11 at taxable income %s', (taxable, tax, expected) => {
     expect(shown(schedule({}, taxable, tax), 'Schedule 11', '11')).toBe(expected);
   });
+  test('federal line 11 rounds the division up to the nearest cent', () => {
+    // Schedule 11 line 11: 8,857.51 / 14.5% = 885,751 / 14.5
+    // = 61,086 + 4 / 14.5 = 61,086.275862... dollars, rounded to 61,086.28.
+    expect(shown(schedule({}, '60000.00', '8857.51'), 'Schedule 11', '11')).toBe('$61,086.28');
+  });
   test.each([
     ['53462.99', '5613.61', '$53,462.99'], ['53463.00', '5613.62', '$53,463.00'], ['53463.01', '5613.62', '$53,463.05'],
   ])('Saskatchewan line 2 at taxable income %s', (taxable, tax, expected) => {
@@ -168,6 +173,18 @@ describe('limits and blank entries', () => {
     for (const line of ['2', '3', '4', '5', '21', '22', '23', '32700']) expect(find(result.lines, 'Schedule 11', line)).toBeUndefined();
     expect(find(result.lines, 'T1', '31900')).toBeUndefined();
     expect(find(result.lines, 'T1', '45350')).toBeUndefined();
+  });
+  test('T1 32300 is present for an explicit tuition entry with a zero claim', () => {
+    // Schedule 11: no current or unused tuition, so line 14 + line 16 = 0 + 0.
+    // Line 17 is copied to T1 32300 even when it is zero.
+    const { result } = estimate({ tuition: tuition() });
+    expect(shown(result.lines, 'T1', '32300')).toBe('$0.00');
+  });
+  test('SK428 58560 is present for an explicit tuition entry with a zero claim', () => {
+    // Schedule SK(S11) line 5: lesser of zero unused tuition and available room = 0.
+    // Copy line 5 to SK428 58560 even when it is zero.
+    const { result } = estimate({ tuition: tuition() });
+    expect(shown(result.lines, 'SK428', '58560')).toBe('$0.00');
   });
   test.each(['0.01', '99.99', '100.00'])('Canadian eligible total %s cannot contain a school over $100', canadianFees => {
     expect(calculateReturn(entries({ tuition: tuition({ canadianFees }) }), rateFiles)).toEqual({ status: 'invalid',
@@ -279,6 +296,16 @@ describe('wrong entries, privacy and blocked cases', () => {
     const answer = calculateReturn(entries({ birthYear: 2025 - age, tuition: tuition({ canadianFees: '1000.00', trainingCreditLimit: '1000.00', trainingCreditClaimed: '100.00' }) }), rateFiles);
     expect(answer.status).toBe(age >= 26 && age < 65 ? 'estimate' : 'unsupported');
     if (age === 25 || age === 66) expect(answer).toMatchObject({ reasons: expect.arrayContaining([expect.objectContaining({ code: 'TRAINING_CREDIT_AGE' })]) });
+  });
+  test('age 65 is within the training credit age range despite the general age refusal', () => {
+    // Schedule 11 permits CTC at ages 26 through 65; the engine separately excludes age 65+.
+    const answer = calculateReturn(entries({ birthYear: 1960, tuition: tuition({
+      canadianFees: '1000.00', trainingCreditLimit: '1000.00', trainingCreditClaimed: '100.00',
+    }) }), rateFiles);
+    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER' })] });
+    if (answer.status === 'unsupported') {
+      expect(answer.reasons.map(reason => reason.code)).not.toContain('TRAINING_CREDIT_AGE');
+    }
   });
   test('a younger student with no training claim may still claim tuition', () => {
     expect(estimate({ birthYear: 2000, tuition: tuition({ canadianFees: '1000.00' }) }).status).toBe('estimate');
