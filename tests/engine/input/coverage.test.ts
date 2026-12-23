@@ -38,6 +38,7 @@ const WORKED_OUT = [
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
   ...BLANK_SO_FAR,
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
+  'T1 45355', // multigenerational home renovation
   // One line for each item built after version 1.
   'T1 12000', 'T1 12010', 'T1 40425', 'SK428 61520', // Canadian dividends
   'T1 31220', 'T1 31240', 'SK428 58315', 'SK428 58316', 'SK428 58317', // volunteer amounts
