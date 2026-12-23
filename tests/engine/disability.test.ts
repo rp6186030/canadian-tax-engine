@@ -218,25 +218,25 @@ describe('blocked cases and questions', () => {
     });
   });
 
-  test('the conditions question lists every CRA condition in plain language', () => {
-    for (const phrase of [
-      'severe and prolonged impairment in physical or mental functions during 2025',
-      'Form T2201',
-      'certified by a medical practitioner',
-      'covers 2025',
-      'eligible for 2024',
-      // 5000-D1 E (25) page 5: both renewal triggers must stay required.
-      'unless your previous period of approval ended before 2025 or the CRA asked you to send one',
-      // Guide RC4065 chart: covers claims made by the person or anyone else, and names each ruling-out expense.
-      'Neither you nor anyone else is claiming any of these medical expenses for you on line 33099 or 33199',
-      'fees paid for full-time care in a nursing home',
-      'a full-time attendant at home',
-      'salaries and wages for one full-time attendant outside a self-contained domestic establishment',
-      'more than $10,000 in salaries and wages for attendant care given in Canada',
-      'Guide RC4065',
-    ]) {
-      expect(DISABILITY_CONDITIONS_QUESTION).toContain(phrase);
+  test('the conditions question states every CRA condition in full sentences', () => {
+    const sentences = [
+      'Answer yes only if all of this is true.',
+      'You had a severe and prolonged impairment in physical or mental functions during 2025.',
+      'The CRA approved your Form T2201, Disability Tax Credit Certificate, certified by a medical practitioner, and that approval covers 2025.',
+      // 5000-D1 E (25) page 5: both prior-year T2201 renewal triggers must stay required.
+      'If you were eligible for 2024 and still meet the eligibility requirements in 2025, you do not need a new Form T2201 unless your previous period of approval ended before 2025 or the CRA asked you to send one.',
+      // Guide RC4065(E) 25 chart and "Choosing what is more beneficial": incompatible options by anyone,
+      // the permitted $10,000 salaries-and-wages option, the separate group-home and specialized-care rules,
+      // and what to answer when unsure which option another person used.
+      'Neither you nor anyone else is claiming medical expenses for you on line 33099 or 33199 under an option that does not allow the disability amount: fees paid for full-time care in a nursing home; a full-time attendant at home; salaries and wages for one full-time attendant outside a self-contained domestic establishment; or more than $10,000 in salaries and wages for attendant care given in Canada.',
+      'A claim limited to salaries and wages for attendant care given in Canada, up to $10,000, does not rule out the disability amount, including the salary and wage part of full-time care at home or in a nursing home.',
+      'A claim for salaries and wages for care or supervision in a group home in Canada (without the $10,000 limit), or for care, or training and care, at a school, institution, or other place (such as a detoxification clinic), also does not rule out the disability amount (see the chart in Guide RC4065, "Attendant care and care in a facility").',
+      'If another person claimed care expenses for you and you are unsure which option they used, answer no, and no estimate is shown.',
+    ];
+    for (const sentence of sentences) {
+      expect(DISABILITY_CONDITIONS_QUESTION).toContain(sentence);
     }
+    expect(DISABILITY_CONDITIONS_QUESTION).toBe(sentences.join(' '));
   });
 
   test('checklist keeps the Canada workers benefit and notes the disability supplement when claimed', () => {
