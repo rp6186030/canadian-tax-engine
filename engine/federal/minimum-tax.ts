@@ -40,6 +40,7 @@ export const T691_T1_LINES = {
   '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2
   '40425': 'stops', // Part 2 row 3
   '40427': 'stops', // Part 2 row 6, Part 8
+  '127': 'stops', // Part 3 row 4 and Part 5 row 5, federal surtax
   '131': 'stops', // Part 3 row 5, investment tax credit recapture
   '40500': 'stops', // Part 3 row 7. It also needs Part 4
   '41000': 'used', '41200': 'used', '41400': 'used', // Part 3 rows 11 to 13

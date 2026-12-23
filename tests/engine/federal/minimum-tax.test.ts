@@ -107,15 +107,15 @@ describe('every row', () => {
 });
 
 describe('the list of T1 lines that Form T691 names', () => {
-  // Copied from the pages of T691 E (25), not from the engine. 41200 is Part 3 row 12; 131 and 40500
-  // are the T1 amounts behind Part 3 rows 5 and 7.
+  // Copied from the pages of T691 E (25), not from the engine. 41200 is Part 3 row 12; 127, 131 and
+  // 40500 are the T1 amounts behind Part 3 rows 4, 5 and 7.
   const named = [
     '26000', '23600', '22100', '23200', '12600', '12200', '14100', // pages 1 and 4
     '25600', '12700', '24900', // page 2
     '25100', '25200', '25300', '21200', '21400', // page 3
     '21500', '21900', '22200', '22215', '22300', '23100', '24400', '25500', '22900', // page 4
     '12000', '12010', '25400', '25395', '33800', '34900', '133', '137', // page 5
-    '40400', '35000', '40425', '41000', '41400', '41200', '131', '40500', // page 6
+    '40400', '35000', '40425', '41000', '41400', '41200', '127', '131', '40500', // page 6
     '41700', '42900', // page 8
     '41600', '40427', // pages 9 and 10
     '22400', // page 10
