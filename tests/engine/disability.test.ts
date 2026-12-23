@@ -195,10 +195,10 @@ describe('blocked cases and questions', () => {
     });
   });
 
-  test('medical expenses remain blocked alongside a disability claim', () => {
-    expect(calculateReturn(entries(CLAIM, {}, { questions: baseQuestions({ medicalExpenses: true }) }), rateFiles)).toEqual({
+  test('medical expenses for others remain blocked alongside a disability claim', () => {
+    expect(calculateReturn(entries(CLAIM, {}, { questions: baseQuestions({ medicalExpensesForOthers: true }) }), rateFiles)).toEqual({
       status: 'unsupported',
-      reasons: [expect.objectContaining({ code: 'MEDICAL_EXPENSES', field: 'questions.medicalExpenses' })],
+      reasons: [expect.objectContaining({ code: 'MEDICAL_EXPENSES_FOR_OTHERS', field: 'questions.medicalExpensesForOthers' })],
     });
     expect(calculateReturn(entries(CLAIM, { box85: '100.00' }), rateFiles)).toEqual({
       status: 'unsupported',

@@ -4,9 +4,7 @@
 // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31600-disability-amount-self.html
 // Guide RC4065, "Attendant care and care in a facility"
 // https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4065/medical-expenses.html
-// Medical expenses (T1 lines 33099 and 33199; SK428 lines 58689 and 58729) stay blocked, so the
-// rule that limits attendant care claimed on this return together with the disability amount cannot
-// apply yet. When medical expenses are built, that interaction must be enforced.
+// Medical claims refuse attendant/facility care in medicalExpenses.ts, preserving this interaction.
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';

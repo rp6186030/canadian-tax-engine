@@ -1,5 +1,7 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { federalMedicalExpenses, refundableMedicalSupplement } from './federal/medical';
+import { skMedicalExpenses } from './saskatchewan/medical';
 import { multigenerationalCredit } from './federal/multigenerational';
 import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit } from './federal/tuition';
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
@@ -28,6 +30,9 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 33200': federalMedicalExpenses,
+  'T1 45200': refundableMedicalSupplement,
+  'SK428 58769': skMedicalExpenses,
   'T1 41500': advancedWorkersBenefit,
   'T1 45300': workersBenefit,
   'T1 45355': multigenerationalCredit,

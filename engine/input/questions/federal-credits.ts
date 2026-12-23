@@ -17,11 +17,11 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Did a child or grandchild transfer a tuition amount to you?',
     message: 'Tuition amounts transferred to you are not covered yet.',
   },
-  medicalExpenses: {
-    code: 'MEDICAL_EXPENSES', cra: 'T1 lines 33099, 33199 and 45200; SK428 lines 58689 and 58729',
-    lines: ['T1 33099', 'T1 33199', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58729', 'SK428 58769'],
-    ask: 'Do you want to claim medical expenses or the refundable medical expense supplement?',
-    message: 'Medical expenses are not covered yet.',
+  medicalExpensesForOthers: {
+    code: 'MEDICAL_EXPENSES_FOR_OTHERS', cra: 'T1 line 33199; SK428 line 58729',
+    lines: ['T1 33199', 'SK428 58729'],
+    ask: 'Do you want to claim medical expenses for anyone other than yourself? Answer yes if you are unsure.',
+    message: 'Medical expenses for other people are not covered yet. No estimate is shown.',
   },
   donations: {
     code: 'DONATIONS', cra: 'T1 line 34900; Schedule 9; SK428 line 58969',

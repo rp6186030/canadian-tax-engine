@@ -44,7 +44,7 @@ export const MULTIGENERATIONAL_CONDITIONS_QUESTION = [
   'Anyone supplying goods or services who is related to the qualifying individual or an eligible individual, or otherwise not dealing at arm\'s length with them, is registered for GST/HST.',
   'You have receipts and records showing the supplier, business address and GST/HST number if any, the type and quantity of goods or services, the goods and purchase and delivery dates, or the work, address and dates, the invoice amount and proof of payment. Keep these records; do not enter identifying details here.',
   'You have entered all reimbursements, assistance received or receivable and related rebates separately.',
-  'None of these expenses is also claimed as medical expenses or home accessibility expenses (line 31285). If you enter a home accessibility claim too, BrightTax accepts both only on your confirmation that their expenses do not overlap. Medical expense claims are not yet supported and stop the estimate.',
+  'None of these expenses is also claimed as medical expenses or home accessibility expenses (line 31285). If you enter a home accessibility claim too, BrightTax accepts both only on your confirmation that their expenses do not overlap. If you enter a medical expense claim too, its expenses must not overlap this claim.',
   'The Saskatchewan home renovation credit is separate. Its eligible expenses are not reduced by other tax credits or grants; BrightTax does not refuse both claims just because both are entered. The MHRTC reimbursement rule still applies.',
   'No eligible or qualifying individual died in 2025. BrightTax does not yet apply the special MHRTC rules for a death.',
 ].map(sentence => `- ${sentence}`).join('\n');
