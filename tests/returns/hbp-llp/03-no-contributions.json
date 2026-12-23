@@ -1,0 +1,538 @@
+{
+  "description": "Both minimums are outstanding. Include both on 12900 with no RRSP contributions or Schedule 7. Single Saskatchewan resident throughout 2025, no dependants, CPP- and EI-exempt employment.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "46000.00",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "7500.00",
+        "box24": "0.00",
+        "box26": "0.00"
+      }
+    ],
+    "rrsp": null,
+    "rrspRepayments": {
+      "hbpRequired": "1200.00",
+      "hbpDesignated": "0.00",
+      "llpRequired": "550.00",
+      "llpDesignated": "0.00"
+    }
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "46000.00",
+      "working": "Employment income from T4 box 14."
+    },
+    {
+      "form": "T1",
+      "line": "12900",
+      "amount": "1750.00",
+      "working": "HBP max(0, 1200.00 - 0.00) + LLP max(0, 550.00 - 0.00)."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "47750.00",
+      "working": "Rows 1 to 20 = employment 46000.00 + repayment shortfall 1750.00 (HBP max(0, 1200.00 - 0.00) + LLP max(0, 550.00 - 0.00))."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "47750.00",
+      "working": "Row 21 unchanged, no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "47750.00",
+      "working": "Row 28 unchanged, no other payments on row 32."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "47750.00",
+      "working": "Total income from 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "No deductions on rows 35 to 52."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "47750.00",
+      "working": "Row 34 less 23300 = 47750.00 - 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI benefits, OAS or supplements to repay."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "47750.00",
+      "working": "23400 less zero on 23500."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "47750.00",
+      "working": "Net income from 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "47750.00",
+      "working": "Row 57 less zero on 25700."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "47750.00",
+      "working": "Taxable income from 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed federal bracket floor for row 70."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "47750.00",
+      "working": "Row 70 less row 71 = 47750.00 - 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "6923.75",
+      "working": "Row 72 × 14.5% = 47750.00 × 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed federal tax at the bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "6923.75",
+      "working": "Rows 74 + 75 = 6923.75 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "23600 is at most 177882.00, so use the full basic amount."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Rows 77 to 83 contain only 30000."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry row 84 forward."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Lesser of employment income and 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "1471.00",
+      "working": "Rows 86 to 95 contain only the employment amount."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "17600.00",
+      "working": "Rows 85 + 96 + 97 = 16129.00 + 1471.00 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "17600.00",
+      "working": "Row 98 unchanged, no disability amounts."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "17600.00",
+      "working": "Row 101 unchanged, no claims on rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "17600.00",
+      "working": "Row 106 unchanged, no medical expense claim."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2552.00",
+      "working": "33500 × 14.5% = 17600.00 × 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2552.00",
+      "working": "From T1 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2552.00",
+      "working": "Row 1 unchanged, no Schedule 9 amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Rows 3 less 4 = max(0, 2552.00 - 8319.38)."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 × 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "5000-D1 top-up worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2552.00",
+      "working": "33800 plus 34990, no donations."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "6923.75",
+      "working": "Federal tax from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "6923.75",
+      "working": "Row 119 unchanged, no split income tax."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2552.00",
+      "working": "Credits from 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2552.00",
+      "working": "Row 122 unchanged, no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "4371.75",
+      "working": "40400 less row 125 = max(0, 6923.75 - 2552.00)."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "4371.75",
+      "working": "42900 unchanged, no surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "4371.75",
+      "working": "Row 128 unchanged, no foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "4371.75",
+      "working": "Row 130 unchanged, no recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "4371.75",
+      "working": "Row 132 unchanged, no logging credit, minimum zero."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "4371.75",
+      "working": "40600 unchanged, no credits on 41600, minimum zero."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "4371.75",
+      "working": "41700 unchanged, no advances or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "4371.75",
+      "working": "Net federal tax from 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "47750.00",
+      "working": "Taxable income from T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "47750.00",
+      "working": "Row 1 in the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed provincial bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "47750.00",
+      "working": "Row 2 less row 3 = 47750.00 - 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "5013.75",
+      "working": "Row 4 × 10.5% = 47750.00 × 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed Saskatchewan tax at the bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "5013.75",
+      "working": "Rows 6 + 7 = 5013.75 + 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Only 58040 applies in rows 9 to 19."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20 forward."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "0.00",
+      "working": "Rows 22 to 30 total zero for exempt employment with no other claims."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Row 21 plus zero on row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Row 32 unchanged, no claims on rows 33 and 34."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Row 35 unchanged, no claims on rows 36 and 37."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Row 38 unchanged, no claims on rows 39 to 41."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 unchanged, no medical claim."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "58800 × 10.5% = 19491.00 × 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "58840 unchanged, no donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "5013.75",
+      "working": "Saskatchewan tax from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "5013.75",
+      "working": "Row 58 unchanged, no farm or small business credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "5013.75",
+      "working": "Row 60 unchanged, no tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Saskatchewan credits from 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Row 63 unchanged, no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "2967.19",
+      "working": "Row 62 less row 66 = max(0, 5013.75 - 2046.56)."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "2967.19",
+      "working": "Row 67 unchanged, no additional minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "2967.19",
+      "working": "Row 69 unchanged, no foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "2967.19",
+      "working": "Row 71 unchanged, no political credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "2967.19",
+      "working": "Row 74 unchanged, no labour-sponsored credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "2967.19",
+      "working": "Row 78 unchanged, no mineral exploration credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "2967.19",
+      "working": "Row 80 unchanged, no graduate tuition credit."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "2967.19",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "7338.94",
+      "working": "Rows 143 to 147 = federal 4371.75 + Saskatchewan 2967.19."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "7338.94",
+      "working": "Total payable from 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "7500.00",
+      "working": "Income tax withheld from T4 box 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "7500.00",
+      "working": "Rows 150 to 165 = tax withheld 7500.00 + CWB 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-161.06",
+      "working": "Row 149 less 48200 = 7338.94 - 7500.00."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "161.06",
+      "working": "Refund is the magnitude of negative row 167."
+    }
+  ]
+}

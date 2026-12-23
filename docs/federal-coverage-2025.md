@@ -9,6 +9,8 @@
 
 > **Disclaimer:** BrightTax is a personal tax prep and estimate tool only. It is **not** CRA certified and does **not** file returns (no NETFILE or EFILE).
 
+**Update, 2026-12-23 (#78):** HBP/LLP designations on Schedule 7 rows 7–10 and their repayment shortfalls on T1 12900 are now implemented for the scope in [hbp-llp-2025.md](hbp-llp-2025.md). Line 20800 uses contributions after designations. Item A1 remains partial: transfers, employer PRPP, withdrawals and the documented special cases are refused. The older snapshot descriptions below have not otherwise been refreshed.
+
 ---
 
 ## 1. Summary of Current Engine Coverage (`engine/` & `engine/input/scope.ts` at `cb22f89`)

@@ -4,11 +4,23 @@ import type { Question } from '../reason';
 import { FHSA_ACTIVITY_QUESTION } from '../sections/fhsa';
 
 export const DEDUCTION_QUESTIONS = {
+  // Schedule 7 E (25) p. 2; CRA HBP withdrawal page, deduction calculation.
+  // Checked 2026-12-23. Asked independently of the repayment section.
+  rrspContributionsBeforeWithdrawal: {
+    code: 'RRSP_CONTRIBUTIONS_BEFORE_WITHDRAWAL', cra: 'Schedule 7 Part A, lines 2 and 3', lines: [],
+    ask: 'Could an HBP or LLP withdrawal affect any RRSP contributions you entered for your 2025 return? Check this even if you have no repayments.\n- Include withdrawals in early 2026, not just 2025.\n- Check contributions made less than 90 days before a withdrawal from that RRSP.\n- Check your own RRSP and a spouse’s or common-law partner’s RRSP to which you contributed.\n- Some or all of these contributions may not be deductible. Check the CRA rules for each withdrawal, including the value left in that RRSP immediately afterwards.\n- Answer yes if any entered contribution is affected, or if you are unsure.\n- Answer no if none is affected. A 2026 withdrawal alone does not mean yes: if you have confirmed that enough value remained in that RRSP to leave the contributions fully deductible, answer no.',
+    message: 'An HBP or LLP withdrawal may limit the deduction of contributions made shortly before it. Those contribution exclusions need checking before a 2025 estimate can be shown.',
+  },
   hbpOrLlpActivity: {
     code: 'HBP_OR_LLP', cra: 'Schedule 7 lines 24600 and 24620; T1 line 12900',
     lines: [],
-    ask: 'For 2025, must you repay the Home Buyers\' Plan or Lifelong Learning Plan, are you designating a repayment, or did you withdraw under either plan?',
-    message: 'Home Buyers\' Plan and Lifelong Learning Plan repayments and withdrawals are not covered yet.',
+    ask: 'For 2025, does any of this apply to your Home Buyers\' Plan or Lifelong Learning Plan? Answer yes if any item applies or you are unsure.\n- You withdrew money under either plan in 2025.\n- Your participation ended or was cancelled. Do not count simply paying off the remaining balance.\n- You took over a deceased participant’s balance.\nOrdinary repayments are entered separately.',
+    message: 'HBP and LLP withdrawals, ended or cancelled participation, and taking over a deceased participant’s balance need rules that are not covered yet.',
+  },
+  hbpLlpRepaymentDetails: {
+    code: 'HBP_LLP_REPAYMENT_DETAILS', cra: 'Schedule 7 Part B, lines 24600 and 24620', lines: [],
+    ask: 'Does any of this apply to the HBP or LLP repayments you entered? Answer yes if any item applies or you are unsure.\n- Your designated contributions were made before March 4, 2025, or after March 2, 2026.\n- You cannot confirm your 2025 minimum repayment from your latest notice of assessment or reassessment, or Form T1028.\n- Any designated contribution fails a condition in the repayment instructions, or exceeds the plan’s remaining balance.\nAnswer no if you have no required or designated repayment.',
+    message: 'These HBP or LLP repayment details need checking. Designations from January 1 to March 3, 2025, and other contributions outside the supported dates are not covered. No estimate is shown.',
   },
   rrspTransfer: {
     code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',

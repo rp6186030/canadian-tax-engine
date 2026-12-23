@@ -1069,6 +1069,39 @@
         "dateChecked": "2026-12-23"
       },
       "date": "2007-12-31"
+    },
+    "hbpLlpDesignationStart": {
+      "kind": "date",
+      "description": "First contribution date CRA permits for a 2025 HBP or LLP designation",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 3, Part B, contribution designation dates",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2025-01-01"
+    },
+    "rrspCurrentContributionStart": {
+      "kind": "date",
+      "description": "First contribution date in 2025 Schedule 7 line 2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 2, Part A, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2025-03-04"
+    },
+    "hbpLlpDesignationEnd": {
+      "kind": "date",
+      "description": "Last contribution date CRA permits for a 2025 HBP or LLP designation",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 3, Part B, contribution designation dates",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2026-03-02"
     }
   }
 }
