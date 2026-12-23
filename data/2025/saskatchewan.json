@@ -156,6 +156,17 @@
         "dateChecked": "2026-12-23"
       },
       "amount": "10000.00"
+    },
+    "disabilityAmount": {
+      "kind": "amount",
+      "description": "Saskatchewan disability amount for self for a person 18 years of age or older on December 31, 2025 (Form SK428 Part B, line 36, line 58440; also Worksheet SK428 5008-D page 2, line 1, and 5008-PC)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 2 of 3, Part B, line 36 (58440)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "13986.00"
     }
   }
 }
