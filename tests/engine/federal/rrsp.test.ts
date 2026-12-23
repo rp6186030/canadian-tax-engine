@@ -30,14 +30,14 @@ function rrsp(entry: Entry | null) {
   return {
     lines: result.lines,
     part,
-    deduction: result.deduction === null ? null : formatDollars(result.deduction.amount),
+    deduction: formatDollars(result.deduction.amount),
     carry: result.carryforward === null ? null : formatDollars(result.carryforward.amount),
   };
 }
 
 describe('Page 1: the schedule is not completed when everything is deducted', () => {
   test('no RRSP amounts entered', () => {
-    expect(rrsp(null)).toMatchObject({ lines: [], deduction: null, carry: null });
+    expect(rrsp(null)).toMatchObject({ lines: [], deduction: '$0.00', carry: null });
   });
 
   test.each([

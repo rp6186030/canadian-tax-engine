@@ -8,14 +8,16 @@ import { show, worksheet, type LineAmount, type Source } from './worksheet';
 
 export type RrspResult = {
   readonly lines: readonly ResultLine[];
-  // What goes on T1 line 20800; null when there are no RRSP amounts.
-  readonly deduction: { readonly amount: Cents; readonly working: string; readonly sources: readonly Source[] } | null;
+  // What goes on T1 line 20800.
+  readonly deduction: { readonly amount: Cents; readonly working: string; readonly sources: readonly Source[] };
   readonly carryforward: LineAmount | null; // Part D line 23; null when the schedule is not completed
 };
 
 export function calculateRrsp(input: SupportedTaxInput): RrspResult {
   const rrsp = input.rrsp;
-  if (rrsp === null) return { lines: [], deduction: null, carryforward: null };
+  if (rrsp === null) {
+    return { lines: [], deduction: { amount: ZERO, working: 'No RRSP amounts were entered', sources: [{ input: 'rrsp' }] }, carryforward: null };
+  }
 
   const unused = rrsp.unusedContributions;
   const first = rrsp.contributionsMar4ToDec31of2025;

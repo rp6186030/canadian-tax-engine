@@ -43,14 +43,13 @@ export function calculateIncome(input: SupportedTaxInput, enhancedCpp: LineAmoun
   const row34 = t1.money('34', 'Amount from line 33', l15000.amount, 'Line 15000', [l15000]);
   slipSum('20600', 'Pension adjustment', 'box52'); // for information: never deducted
   const l20700 = slipSum('20700', 'Registered pension plan (RPP) deduction', 'box20');
-  const l20800 = rrsp.deduction === null ? null
-    : t1.money('20800', 'RRSP deduction', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
+  const l20800 = t1.money('20800', 'RRSP deduction', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
   const l21200 = slipSum('21200', 'Annual union, professional, or like dues', 'box44');
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
   const l22215 = t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income',
     minCents(enhancedCpp.amount, cppMax.amount),
     `${show(enhancedCpp.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [enhancedCpp, cppMax]);
-  const deductions = [l20700, ...(l20800 === null ? [] : [l20800]), l21200, l22215];
+  const deductions = [l20700, l20800, l21200, l22215];
   const l23300 = t1.money('23300', 'Add lines 35 to 52', add(...deductions.map(d => d.amount)),
     `${deductions.map(d => show(d.amount)).join(' + ')}. The other deductions on lines 35 to 52 are not covered`, deductions);
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),
