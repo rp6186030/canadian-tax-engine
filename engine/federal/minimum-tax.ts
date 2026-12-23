@@ -89,7 +89,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile): MinimumTaxChe
   const row78 = add(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);
   const row82 = add(row80, row1); // rows 13 to 44 add nothing to row 1
-  // T691 E (25), page 5: subtract the printed percentages of taxable dividends, not actual
+  // T691 E (25), pages 5-6, checked 2026-12-23: subtract the printed percentages of taxable dividends, not actual
   // dividends or a recomputed gross-up. Rows 87 and 91 stay zero (their lines still stop).
   const row84 = applyRate(amount('12010'), rates.rate('minimumTaxOtherDividendRate').rate);
   const row85 = applyRate(subtract(amount('12000'), amount('12010')), rates.rate('minimumTaxEligibleDividendRate').rate);

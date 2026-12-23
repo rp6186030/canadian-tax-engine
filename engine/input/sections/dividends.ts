@@ -6,6 +6,9 @@ import { reasonAt, type Person, type Section } from '../section';
 
 export type DividendsWithoutSlip = { readonly eligible: Cents; readonly other: Cents };
 
+export const DIVIDENDS_WITHOUT_SLIP_QUESTION =
+  'Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.';
+
 export const DIVIDENDS_UNDER_18: Reason = {
   code: 'DIVIDENDS_UNDER_18', cra: 'T1 lines 12000 and 12010; Form T1206',
   message: 'Dividends for someone under 18 at the end of 2025 are not covered yet.',

@@ -5,10 +5,14 @@ import { checkInput } from '../../engine/input/check-input';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections/index';
 import { DIVIDEND_BOXES } from '../../engine/input/sections/t5';
+import { DIVIDENDS_WITHOUT_SLIP_QUESTION } from '../../engine/input/sections/dividends';
 import { parseDollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import type { FormId, Result, ResultLine } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
+import { createDraft } from '../../engine/draft';
+import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
+import { worksheet } from '../../engine/federal/worksheet';
 
 type Loose = Record<string, unknown>;
 const rateFiles = {
@@ -143,7 +147,7 @@ describe('blank, zero, and invalid entries', () => {
     expect(calculateReturn(entries({ dividendsWithoutSlip }), rateFiles).status).toBe('invalid');
   });
 
-  test.each(['private-value', '-1.00', '-0.00', '1', '1.001', '1e2', 100, true, {}, []].map(value => [value]))('wrong money produces only fixed messages: %s', value => {
+  test.each(['private-value', '-1.00', '-0.00', '1', '1.001', '1e2', '90071992547409.92', 100, true, {}, []].map(value => [value]))('wrong money produces only fixed messages: %s', value => {
     const message = typeof value !== 'string' ? 'Enter the amount as text, for example "1234.56".'
       : value.startsWith('-') ? 'This amount cannot be negative.'
         : 'Enter dollars and cents with two decimals and no $ sign, commas or spaces, for example "1234.56". Very large amounts are not accepted.';
@@ -164,11 +168,20 @@ describe('blank, zero, and invalid entries', () => {
     expect(JSON.stringify(answer)).not.toContain('private-value');
     if (field === 'private-key') expect(JSON.stringify(answer)).not.toContain(field);
   });
+
+  test('unknown no-slip fields never appear in errors', () => {
+    const answer = calculateReturn(entries({ dividendsWithoutSlip: { ...noSlip(), 'private-key': 'private-value' } }), rateFiles);
+    expect(answer.status).toBe('invalid');
+    expect(JSON.stringify(answer)).not.toContain('private-key');
+    expect(JSON.stringify(answer)).not.toContain('private-value');
+  });
 });
 
 describe('excluded dividends give a reason and no number', () => {
   test.each([2008, 2025])('under 18: birth year %s', birthYear => {
-    for (const changes of [{ dividendsWithoutSlip: noSlip('0.01') }, { t5Slips: [t5({ box24: '0.01', box25: '0.01', box26: '0.00' })] }]) {
+    for (const changes of [{ dividendsWithoutSlip: noSlip('0.01') }, { dividendsWithoutSlip: noSlip('0.00', '0.01') },
+      { t5Slips: [t5({ box24: '0.01', box25: '0.01', box26: '0.00' })] },
+      { t5Slips: [t5({ box10: '0.01', box11: '0.01', box12: '0.00' })] }]) {
       const answer = calculateReturn(entries({ ...changes, birthYear }, { box16: null, box16A: null }), rateFiles);
       expect(answer.status).toBe('unsupported');
       if (answer.status !== 'unsupported') return;
@@ -194,15 +207,195 @@ describe('excluded dividends give a reason and no number', () => {
 
   test('the narrowed question names each excluded situation in plain words', () => {
     for (const phrase of ['T3, T4PS or T5013', 'foreign dividends', 'capital gains dividends', 'family member lent or gave you',
-      'you lent or gave a family member', 'through a trust', 'not a taxable Canadian corporation', 'unsure whether your dividends are eligible or other than eligible']) {
+      'you lent or gave a family member', 'through a trust', 'business involving a relative', 'neither listed on a designated stock exchange nor shares of a mutual fund corporation',
+      'not a taxable Canadian corporation', 'unsure whether your dividends are eligible or other than eligible']) {
       expect(QUESTIONS.dividends.ask).toContain(phrase);
     }
     expect(QUESTIONS.dividends.lines).toEqual([]);
+    expect(DIVIDENDS_WITHOUT_SLIP_QUESTION).toBe('Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.');
   });
 
   test.each(['box15', 'box16', 'box18'])('unsupported T5 %s still stops even alongside supported dividend boxes', box => {
     const answer = calculateReturn(entries({ t5Slips: [t5({ box10: '100.00', box11: '115.00', box12: '10.38', [box]: '1.00' })] }), rateFiles);
     expect(answer.status).toBe('unsupported');
     expect(answer).not.toHaveProperty('outcome');
+  });
+});
+
+describe('the final refund or balance', () => {
+  // $60,000 T4: enhanced CPP deduction 565, taxable before dividends 59,435.
+  // Mixed dividends add 4,266.50: taxable 63,701.50.
+  // Federal: 8,319.38 + (63,701.50 - 57,375) x 20.5% = 9,616.31.
+  // Credits: (16,129 + 2,796.75 + 984 + 1,471) x 14.5% = 3,100.21; dividend credit 492.71.
+  // Federal payable 6,023.39. SK: 5,613.62 + (63,701.50 - 53,463) x 12.5% = 6,893.43.
+  // SK credits: (19,491 + 2,796.75 + 984) x 10.5% = 2,443.53; dividend credit 259.62.
+  // SK payable 4,190.28; total payable 10,213.67. Deduct tax withheld to get the outcome.
+  test.each([['9000.00', 'balanceOwing', '1213.67'], ['11000.00', 'refund', '786.33']] as const)(
+    '%s withheld produces a %s', (withheld, kind, expected) => {
+      const answer = estimate(mixed, { box22: withheld });
+      expect(amount(answer.result, 'T1', '15000')).toBe($('64266.50'));
+      expect(amount(answer.result, 'T1', '26000')).toBe($('63701.50'));
+      expect(amount(answer.result, 'T1', '42000')).toBe($('6023.39'));
+      expect(amount(answer.result, 'T1', '42800')).toBe($('4190.28'));
+      expect(amount(answer.result, 'T1', '43500')).toBe($('10213.67'));
+      expect(answer.outcome).toEqual({ kind, amount: $(expected) });
+    });
+
+  // No CPP/EI, $1,000 of pay and $1,000 actual eligible dividends: taxable 2,380. Federal tax
+  // 345.10 is less than BPA/employment credits; SK tax 249.90 is less than its BPA credit.
+  // Dividend credits do not create a refund: only the $100 withheld comes back.
+  test('unused dividend credits are not refunded', () => {
+    const answer = estimate({ dividendsWithoutSlip: noSlip('1000.00') }, {
+      box14: '1000.00', box16: null, box18: null, box24: '0.00', box26: '0.00', box22: '100.00',
+    });
+    expect(amount(answer.result, 'T1', '40425')).toBe($('207.27'));
+    expect(amount(answer.result, 'SK428', '61520')).toBe($('151.80'));
+    expect(amount(answer.result, 'T1', '43500')).toBe(0);
+    expect(answer.outcome).toEqual({ kind: 'refund', amount: $('100.00') });
+  });
+
+  test('interest and dividends on the same slip feed separate income lines', () => {
+    const answer = estimate({ t5Slips: [t5({ box10: '100.00', box11: '115.00', box12: '10.38', box13: '50.00' })] });
+    expect(amount(answer.result, 'T1', '12100')).toBe($('50.00'));
+    expect(amount(answer.result, 'T1', '12000')).toBe($('115.00'));
+    expect(amount(answer.result, 'T1', '15000')).toBe($('60165.00'));
+  });
+});
+
+describe('T691 dividend rows and the minimum-tax boundary', () => {
+  function check(lines: Record<string, string>) {
+    const draft = createDraft(2025);
+    const t1 = worksheet(2025, 'T1', undefined, draft.lines);
+    const all = { '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
+    for (const [line, value] of Object.entries(all)) t1.money(line, 'Invented', $(value), 'Invented', [{ input: 'test' }]);
+    return checkMinimumTax(draft, rateFiles.federal);
+  }
+
+  test('all three formerly stopped lines are now used', () => {
+    for (const line of ['12000', '12010', '40425'] as const) expect(T691_T1_LINES[line]).toBe('used');
+  });
+
+  // Form T691 page 5: 2,300 x 13.0435% = 300.0005 -> 300; 1,380 x 27.5362% = 379.99956 -> 380.
+  // Rows 86, 88 and 92 = 680. Row 93 = 400,000 - 680 = 399,320.
+  // Part 2: row 4 = 2,000 + 414.96 = 2,414.96; rows 5 and 7 = 30,000 - 2,414.96 = 27,585.04.
+  test('uses taxable dividends and the printed percentages, then subtracts the credit in Part 2', () => {
+    const found = check({ '23400': '400000.00', '12000': '3680.00', '12010': '2300.00',
+      '40425': '414.96', '40400': '30000.00', '35000': '2000.00' });
+    expect(found.part1).toMatchObject({ 83: $('400000.00'), 84: $('300.00'), 85: $('380.00'), 86: $('680.00'), 88: $('680.00'), 92: $('680.00'), 93: $('399320.00') });
+    expect(found.part2).toEqual({ 1: $('30000.00'), 2: $('2000.00'), 3: $('414.96'), 4: $('2414.96'), 5: $('27585.04'), 7: $('27585.04') });
+  });
+
+  // Small row rounding: 0.02 x 27.5362% = .00550724 -> .01; .04 x 13.0435% = .0052174 -> .01.
+  // The row 93 floor and unfloored Part 2 rows 5/7 remain exactly as printed.
+  test('rounds each printed dividend row and preserves the form floors', () => {
+    const found = check({ '23400': '0.01', '12000': '0.06', '12010': '0.04', '40425': '0.02' });
+    expect(found.part1).toMatchObject({ 84: $('0.01'), 85: $('0.01'), 86: $('0.02'), 93: 0 });
+    expect(found.part2[5]).toBe($('-0.02'));
+    expect(found.part2[7]).toBe($('-0.02'));
+    expect(found.part3[10]).toBe(0);
+  });
+
+  // $1m pay, no CPP/EI; actual eligible 1,000 and other 2,000. Taxable dividends 3,680, federal
+  // dividend credit 414.96. T1 33800 = (14,538 + 1,471) x 14.5% = 2,321.31; T691 row 98 = 1,160.66.
+  // Dues 594,561.89: taxable 409,118.11; T691 row 80 297,280.95; row 82 706,399.06;
+  // less rows 84/85 680 => row 93 705,719.06; less 177,882 => row 95 527,837.06.
+  // Row 97 = 108,206.60; row 103 = 107,045.94. Regular tax:
+  // 58,399.85 + (409,118.11 - 253,414) x 33% - 2,321.31 - 414.96 = 107,045.94. No AMT.
+  // Dues 594,561.90: taxable 409,118.10; row 93 705,719.05; row 103 remains 107,045.94.
+  // Regular tax rounds to 107,045.93, so Part 5 row 11 is 0.01: refuse the whole return.
+  test.each([['594561.89', 'estimate'], ['594561.90', 'unsupported']] as const)('dues %s: %s', (dues, status) => {
+    const answer = calculateReturn(entries({ dividendsWithoutSlip: noSlip('1000.00', '2000.00') }, {
+      box14: '1000000.00', box44: dues, box16: null, box18: null, box24: '0.00', box26: '0.00', box22: '0.00',
+    }), rateFiles);
+    expect(answer.status).toBe(status);
+    if (answer.status === 'estimate') {
+      expect(amount(answer.result, 'T1', '42000')).toBe($('107045.94'));
+    } else {
+      expect(answer).toEqual({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input',
+        cra: 'Form T691; T1 line 41700', message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] });
+    }
+  });
+});
+
+describe('every printed label, working and source', () => {
+  const income = (line: string) => `5000-D1/${incomePart}/${line}`;
+  const credit = (line: string) => `5000-D1/${creditPart}/${line}`;
+  const sk = (line: string) => `5008-D/${skPart}/${line}`;
+  const meta = (row: ResultLine | undefined) => {
+    if (row === undefined) throw new Error('Missing row');
+    return [row.label, row.working, row.basis.map(source => source.kind === 'input' ? source.name
+      : source.kind === 'rate' ? `${source.year}/${source.jurisdiction}/${source.id}`
+        : `${source.ref.form}/${source.ref.part ?? ''}/${source.ref.line}`)];
+  };
+  const blank = '. Any other line in this total is blank';
+
+  test('all rows of the mixed case have exact labels, workings and sources', () => {
+    const { result } = estimate(mixed);
+    const table = (form: FormId, part?: string) => Object.fromEntries(result.lines
+      .filter(row => row.ref.form === form && row.ref.part === part).map(row => [row.ref.line, meta(row)]));
+    expect(table('5000-D1', incomePart)).toEqual({
+      3: ['Box 11 of all T5 slips', 'Sum of slips: $115.00 + $57.50', ['t5Slips[0].box11', 't5Slips[1].box11']],
+      5: ['Add lines 1 to 4. Enter this amount on line 12010 of your return.', `Line 3${blank}`, [income('3')]],
+      8: ['Boxes 11 and 25 of all T5 slips', 'Sum of slips: $115.00 + $276.00 + $57.50 + $138.00',
+        ['t5Slips[0].box11', 't5Slips[0].box25', 't5Slips[1].box11', 't5Slips[1].box25']],
+      10: ['Add lines 6 to 9. Enter this amount on line 12000 of your return.', `Line 8${blank}`, [income('8')]],
+      11: ['Actual amount of eligible dividends received', 'The actual amount received without an information slip', ['dividendsWithoutSlip.eligible']],
+      13: ['Line 11 multiplied by the percentage from line 12', '$1,000.00 times 138%', [income('11'), '2025/federal/dividendEligibleGrossUp']],
+      14: ['Actual amount of dividends other than eligible dividends received', 'The actual amount received without an information slip', ['dividendsWithoutSlip.other']],
+      16: ['Line 14 multiplied by the percentage from line 15. Include this amount on line 12010 of your return.', '$2,000.00 times 115%', [income('14'), '2025/federal/dividendOtherGrossUp']],
+      17: ['Line 13 plus line 16. Include this amount on line 12000 of your return.', `$1,380.00 + $2,300.00${blank}`, [income('13'), income('16')]],
+    });
+    expect(table('5000-D1', creditPart)).toEqual({
+      3: ['Boxes 12 and 26 of all T5 slips', 'Sum of slips: $10.38 + $41.45 + $5.19 + $20.73',
+        ['t5Slips[0].box12', 't5Slips[0].box26', 't5Slips[1].box12', 't5Slips[1].box26']],
+      5: ['Add lines 1 to 4.', `Line 3${blank}`, [credit('3')]],
+      A: ['Amount from line 12000 of your return (1)', 'Only dividends not shown on an information slip: lines 12000 and 12010 worksheet line 17', [income('17')]],
+      B: ['Amount from line 12010 of your return (1)', 'Only dividends not shown on an information slip: lines 12000 and 12010 worksheet line 16', [income('16')]],
+      C: ['Amount A minus amount B', '$3,680.00 minus $2,300.00', [credit('A'), credit('B')]],
+      6: ['Line 6', 'Amount B: $2,300.00 times 9.0301%', [credit('B'), '2025/federal/dividendOtherCreditRate']],
+      7: ['Line 7', 'Amount C: $1,380.00 times 15.0198%', [credit('C'), '2025/federal/dividendEligibleCreditRate']],
+      8: ['Line 6 plus line 7', `$207.69 + $207.27${blank}`, [credit('6'), credit('7')]],
+      9: ['Line 5 plus line 8. Enter this amount on line 40425 of your return.', `$77.75 + $414.96${blank}`, [credit('5'), credit('8')]],
+    });
+    expect(table('5008-D', skPart)).toEqual({
+      A: ['Amount from line 12000 of your return', 'T1 line 12000', ['T1//12000']],
+      B: ['Amount from line 12010 of your return', 'T1 line 12010', ['T1//12010']],
+      C: ['Amount A minus amount B', '$4,266.50 minus $2,472.50', [sk('A'), sk('B')]],
+      1: ['Line 1', 'Amount B: $2,472.50 times 2.519%', [sk('B'), '2025/saskatchewan/dividendOtherCreditRate']],
+      2: ['Line 2', 'Amount C: $1,794.00 times 11%', [sk('C'), '2025/saskatchewan/dividendEligibleCreditRate']],
+      3: ['Line 1 plus line 2. Enter this amount on line 61520 of your Form SK428.', `$62.28 + $197.34${blank}`, [sk('1'), sk('2')]],
+    });
+    expect(meta(find(result, 'T1', '12010'))).toEqual(['Amount of dividends (other than eligible)', `$172.50 + $2,300.00${blank}`, [income('5'), income('16')]]);
+    expect(meta(find(result, 'T1', '12000'))).toEqual(['Amount of dividends (eligible and other than eligible)', `$586.50 + $3,680.00${blank}`, [income('10'), income('17')]]);
+    expect(meta(find(result, 'T1', '40425'))).toEqual(['Federal dividend tax credit (use Federal Worksheet)', 'Line 40425 worksheet line 9', [credit('9')]]);
+    expect(meta(find(result, 'SK428', '61520'))).toEqual(['Saskatchewan dividend tax credit (use Worksheet SK428)', 'Line 61520 worksheet line 3', [sk('3')]]);
+  });
+
+  test('slip-only, no-slip-only and blank other-dividend wording each have the right sources', () => {
+    const slipOnly = estimate({ t5Slips: [t5({ box24: '100.00', box25: '138.00', box26: '20.73' })] }).result;
+    expect(meta(find(slipOnly, 'T1', '12000'))).toEqual(['Amount of dividends (eligible and other than eligible)',
+      `5000-D1 ${incomePart} line 10${blank}`, [income('10')]]);
+    expect(meta(find(slipOnly, 'T1', '40425'))).toEqual(['Federal dividend tax credit (use Federal Worksheet)',
+      'Line 40425 worksheet line 5; all dividends are shown on information slips', [credit('5')]]);
+    expect(meta(find(slipOnly, '5008-D', 'C', skPart))).toEqual(['Amount A minus amount B', 'Amount A. Amount B is blank', [sk('A')]]);
+    expect(meta(find(slipOnly, '5008-D', '3', skPart))).toEqual(['Line 1 plus line 2. Enter this amount on line 61520 of your Form SK428.', `Line 2${blank}`, [sk('2')]]);
+    expect(meta(find(slipOnly, '5000-D1', '8', incomePart))).toEqual(['Boxes 11 and 25 of all T5 slips', 'Sum of slips: $138.00', ['t5Slips[0].box25']]);
+    expect(meta(find(slipOnly, '5000-D1', '3', creditPart))).toEqual(['Boxes 12 and 26 of all T5 slips', 'Sum of slips: $20.73', ['t5Slips[0].box26']]);
+    const without = estimate({ dividendsWithoutSlip: noSlip('1000.00', '2000.00') }).result;
+    expect(meta(find(without, 'T1', '12000'))).toEqual(['Amount of dividends (eligible and other than eligible)',
+      `5000-D1 ${incomePart} line 17${blank}`, [income('17')]]);
+    expect(meta(find(without, 'T1', '12010'))).toEqual(['Amount of dividends (other than eligible)',
+      `5000-D1 ${incomePart} line 16${blank}`, [income('16')]]);
+    expect(meta(find(without, '5000-D1', '9', creditPart))).toEqual(['Line 5 plus line 8. Enter this amount on line 40425 of your return.', `Line 8${blank}`, [credit('8')]]);
+    const otherSlip = estimate({ t5Slips: [t5({ box10: '100.00', box11: '115.00', box12: '10.38' })] }).result;
+    expect(meta(find(otherSlip, 'T1', '12010'))).toEqual(['Amount of dividends (other than eligible)',
+      `5000-D1 ${incomePart} line 5${blank}`, [income('5')]]);
+  });
+
+  test('a zero taxable box alone does not invent a missing slip credit', () => {
+    const result = estimate({ t5Slips: [t5({ box11: '0.00' })] }).result;
+    expect(amount(result, 'T1', '12000')).toBe(0);
+    expect(find(result, 'T1', '40425')).toBeUndefined();
+    expect(rows(result, '5000-D1', creditPart)).toEqual({});
   });
 });

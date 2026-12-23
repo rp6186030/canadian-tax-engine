@@ -51,10 +51,12 @@ export const INCOME_QUESTIONS = {
     ask: 'Did you receive employment insurance or other benefits (a T4E slip), or provincial parental insurance benefits?',
     message: 'Employment insurance and parental insurance benefits are not covered yet.',
   },
+  // 5000-D1 E (25) page 1; T1206 E (25) pages 1-2; CRA line 12000 page, checked 2026-12-23.
+  // See docs/dividends-2025.md for source links and the conservative split-income restriction.
   dividends: {
     code: 'DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
     lines: [],
-    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip, foreign dividends, or capital gains dividends? Did any dividends come from property a family member lent or gave you, or property you lent or gave a family member, including through a trust? Are any dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether your dividends are eligible or other than eligible? Answer yes if any of these apply.',
+    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip, foreign dividends, or capital gains dividends? Did any dividends come from property a family member lent or gave you, or property you lent or gave a family member, including through a trust? Did any dividends come directly or indirectly from a business involving a relative, on shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation? Are any dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether your dividends are eligible or other than eligible? Answer yes if any of these apply.',
     message: 'These dividends need rules that are not covered yet. Only eligible and other than eligible dividends from taxable Canadian corporations, on a T5 or without a slip, are covered.',
   },
   otherInvestmentIncome: {

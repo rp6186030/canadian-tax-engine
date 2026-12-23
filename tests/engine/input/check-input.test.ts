@@ -19,7 +19,7 @@ const QUESTION_NAMES = [
   'pensionSplitting',
   'universalChildCareBenefit',
   'employmentInsuranceBenefits',
-  'dividends',
+  'dividends', // narrowed to unsupported dividends; T5 and no-slip Canadian dividends have their own sections
   'otherInvestmentIncome',
   'interestFromPrivateDebtor',
   'familyTransferInterest',

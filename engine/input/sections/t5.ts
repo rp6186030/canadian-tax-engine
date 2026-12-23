@@ -6,6 +6,8 @@
 // Box 15 is foreign income, which is not covered. Joint accounts, report only your share:
 // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
 // (checked 2026-12-22).
+// Dividend boxes: CRA T5 slip information for individuals and 5000-D1 E (25), pages 1 and 8,
+// checked 2026-12-23. The box amounts are copied, never recomputed; links: docs/dividends-2025.md.
 import { ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
