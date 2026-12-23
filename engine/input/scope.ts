@@ -56,6 +56,19 @@ const QUEBEC_PPIP: Reason = {
 
 // Every question must be answered. Yes means unsupported.
 export const QUESTIONS = {
+  // CRA "Reporting FHSA activities on your income tax and benefit return" (2025): Schedule 15 is
+  // needed even when nothing is claimed, for example after only opening a first FHSA.
+  fhsaActivity: {
+    code: 'FHSA_ACTIVITY', cra: 'Schedule 15; T1 lines 20805, 12905 and 12906',
+    ask: 'For 2025, did you open your first FHSA, contribute to an FHSA, transfer money from an RRSP to an FHSA, make any withdrawal or transfer out of an FHSA, become a successor holder of one, get a T4FHSA slip or any amount from an FHSA, or do you want to claim an FHSA deduction?',
+    message: 'First home savings account (FHSA) activity is not covered yet.',
+  },
+  // CRA "Line 41500 - Advanced Canada workers benefit": recipients must report the payments.
+  advancedCwbPayments: {
+    code: 'ADVANCED_CWB_PAYMENTS', cra: 'T1 line 41500; Schedule 6',
+    ask: 'Did you receive advance payments of the Canada workers benefit for 2025 (an RC210 slip)?',
+    message: 'Advance Canada workers benefit payments must be reported, which is not covered yet.',
+  },
   selfEmployment: {
     code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; Schedule 8 Parts 4 and 5',
     ask: 'Did you have any self-employment, business, commission, farming or fishing income?',
@@ -68,7 +81,7 @@ export const QUESTIONS = {
   },
   otherIncome: {
     code: 'OTHER_INCOME', cra: 'T1 lines 11300 to 13010 and 14400 to 14600',
-    ask: 'Did you have any other income, such as CPP, OAS, EI or other benefits, pensions, interest, dividends, rent, capital gains, RRSP or FHSA withdrawals, scholarships, support, workers\' compensation or social assistance?',
+    ask: 'Did you have any other income, such as CPP, OAS, EI or other benefits, pensions, interest, dividends, rent, capital gains, RRSP withdrawals, scholarships, support, workers\' compensation or social assistance?',
     message: 'Income other than T4 employment income is not covered yet.',
   },
   indianActExemptIncome: {
@@ -87,8 +100,8 @@ export const QUESTIONS = {
     message: 'Tax paid by instalments is not covered yet, so the balance would be wrong.',
   },
   otherDeductions: {
-    code: 'OTHER_DEDUCTIONS', cra: 'T1 line 20700 (not in T4 box 20); T1 lines 20805 to 25600 (other than RRSP, dues and CPP)',
-    ask: 'Do you want to claim any other deduction, such as pension plan contributions that are not in box 20 of a T4, FHSA, child care, moving, disability supports, support paid, interest or carrying charges, employment expenses, northern residents or losses from other years?',
+    code: 'OTHER_DEDUCTIONS', cra: 'T1 line 20700 (not in T4 box 20); T1 lines 20806 to 25600 (other than RRSP, dues and CPP)',
+    ask: 'Do you want to claim any other deduction, such as pension plan contributions that are not in box 20 of a T4, child care, moving, disability supports, support paid, interest or carrying charges, employment expenses, northern residents or losses from other years?',
     message: 'That deduction is not covered yet.',
   },
   otherFederalCredits: {
@@ -192,6 +205,10 @@ export type OutOfScopeBox = keyof typeof OUT_OF_SCOPE_BOXES;
 
 export const BOX55_REASON: Reason = QUEBEC_PPIP;
 
+export const TAX_YEAR_REASON: Reason = {
+  code: 'TAX_YEAR_NOT_COVERED', cra: 'T1 2025 (5000-R E (25))',
+  message: 'Only the 2025 tax year is covered.',
+};
 export const RESIDENCY_REASON: Reason = {
   code: 'NOT_SASKATCHEWAN_ALL_YEAR', cra: 'T1 page 1; SK428',
   message: 'Only people who lived in Saskatchewan for all of 2025 are covered.',

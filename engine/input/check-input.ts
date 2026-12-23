@@ -4,13 +4,13 @@ import { parseDollars, ZERO, type Cents } from '../money';
 import {
   ADULT_AGE, AGE_REASON, BOX55_REASON, DEPENDANTS_REASON, INFO_BOXES, MARITAL_REASON,
   NEGATIVE_LIMIT_REASON, NORTHERN_BOXES, OTHER_BOX_REASON, OUT_OF_SCOPE_BOXES, OUTSIDE_CANADA_REASON,
-  QUEBEC_PROVINCE_REASON, QUESTIONS, RESIDENCY_REASON, TURNED_18_IN_DECEMBER_CPP_REASON, UNDER_18_CPP_REASON,
+  QUEBEC_PROVINCE_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON, TURNED_18_IN_DECEMBER_CPP_REASON, UNDER_18_CPP_REASON,
   UNSUPPORTED_FROM_AGE,
   type InfoBox, type OutOfScopeBox, type QuestionId, type Reason,
 } from './scope';
 import {
   DENTAL_CODES, EMPLOYMENT_PROVINCES, MARITAL_STATUSES,
-  type InputCheck, type Problem, type RrspInput, type T4Slip, type TaxInput,
+  type InputCheck, type Problem, type RrspInput, type SupportedTaxInput, type T4Slip, type TaxInput,
   type UnsupportedReason, type Warning,
 } from './types';
 
@@ -153,7 +153,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
   };
 }
 
-function readRrsp(reader: Reader, raw: unknown): RrspInput | null | undefined {
+function readRrsp(reader: Reader, raw: unknown, otherYear: boolean): RrspInput | null | undefined {
   if (raw === null) return null;
   if (raw === undefined) return reader.fail('rrsp', 'This is required. Say that there are none if you have no RRSP contributions.');
   const obj = reader.object(raw, 'rrsp', RRSP_KEYS);
@@ -169,7 +169,7 @@ function readRrsp(reader: Reader, raw: unknown): RrspInput | null | undefined {
   // Schedule 7 line 18 "cannot be more than the amount on line 17", which is at most both
   // line 11 and lines 1 + 2 + 3. BigInt so that huge entries cannot overflow.
   // A negative limit is unsupported instead (map stage 3).
-  if (chosen !== null && limit >= 0) {
+  if (!otherYear && chosen !== null && limit >= 0) {
     const available = BigInt(unused) + BigInt(first) + BigInt(second);
     if (BigInt(chosen) > BigInt(limit) || BigInt(chosen) > available) {
       reader.fail('rrsp.amountToDeduct', 'The amount to deduct cannot be more than your deduction limit or the contributions you have available (Schedule 7 line 18).');
@@ -188,8 +188,12 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   const obj = reader.object(raw === undefined ? null : raw, '', ROOT_KEYS);
   if (obj === undefined) return undefined;
 
-  const taxYear = reader.integer(obj, 'taxYear', TAX_YEAR, TAX_YEAR, 'Only the 2025 tax year is covered.');
-  const birthYear = reader.integer(obj, 'birthYear', 1000, TAX_YEAR, 'Enter a four-digit year of birth, no later than 2025.');
+  const taxYear = reader.integer(obj, 'taxYear', 1000, 9999, 'Enter the tax year as a four-digit number.');
+  // Another year is unsupported, so the 2025 limits below do not apply to it.
+  const otherYear = taxYear !== undefined && taxYear !== TAX_YEAR;
+  const birthYear = otherYear
+    ? reader.integer(obj, 'birthYear', 1000, 9999, 'Enter a four-digit year of birth.')
+    : reader.integer(obj, 'birthYear', 1000, TAX_YEAR, 'Enter a four-digit year of birth, no later than 2025.');
   const birthMonth = reader.integer(obj, 'birthMonth', 1, 12, 'Enter the month of birth as a number from 1 to 12.');
   const maritalStatus = reader.choice(obj, 'maritalStatus', '', MARITAL_STATUSES);
   const hasDependants = reader.boolean(obj, 'hasDependants', '');
@@ -201,12 +205,14 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
     reader.fail('t4Slips', 'Enter at least one T4 slip.');
   } else {
     for (let index = 0; index < rawSlips.length; index++) {
-      const slip = readSlip(reader, rawSlips[index], `t4Slips[${index}]`);
+      // A hole must not be filled from the array's prototype.
+      const raw: unknown = Object.hasOwn(rawSlips, index) ? rawSlips[index] : undefined;
+      const slip = readSlip(reader, raw, `t4Slips[${index}]`);
       if (slip !== undefined) t4Slips.push(slip);
     }
   }
 
-  const rrsp = readRrsp(reader, reader.get(obj, 'rrsp'));
+  const rrsp = readRrsp(reader, reader.get(obj, 'rrsp'), otherYear);
 
   const answers = reader.object(reader.get(obj, 'questions'), 'questions', QUESTION_IDS);
   const questions = Object.fromEntries(QUESTION_IDS.map(id => [
@@ -218,7 +224,7 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
     return undefined;
   }
   return {
-    taxYear: TAX_YEAR, birthYear, birthMonth, maritalStatus, hasDependants,
+    taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, t4Slips, rrsp, questions,
   };
 }
@@ -228,6 +234,11 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   const add = (field: string, { code, cra, message }: Reason): void => {
     found.push({ code, field, cra, message });
   };
+  // Every other rule here is a 2025 rule, so another year gets this one reason only.
+  if (input.taxYear !== TAX_YEAR) {
+    add('taxYear', TAX_YEAR_REASON);
+    return found;
+  }
   // Age at the end of the tax year.
   const age = input.taxYear - input.birthYear;
 
@@ -302,6 +313,10 @@ function deepFreeze<T>(value: T): T {
   return value;
 }
 
+function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
+  return input.taxYear === TAX_YEAR;
+}
+
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
@@ -309,6 +324,9 @@ export function checkInput(raw: unknown): InputCheck {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }
   const reasons = findUnsupported(input);
-  if (reasons.length > 0) return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });
+  // Another year always has a reason; the second test tells the compiler the year is 2025.
+  if (reasons.length > 0 || !isCoveredYear(input)) {
+    return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });
+  }
   return deepFreeze({ status: 'supported', input, warnings: findWarnings(input) });
 }

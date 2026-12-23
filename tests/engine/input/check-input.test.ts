@@ -2,7 +2,7 @@
 // Lists are written out by hand on purpose: importing the engine's tables would test nothing.
 import { describe, expect, test } from 'vitest';
 import { checkInput } from '../../../engine/input/check-input';
-import type { InputCheck, TaxInput } from '../../../engine/input/types';
+import type { InputCheck, SupportedTaxInput } from '../../../engine/input/types';
 
 type Loose = Record<string, unknown>;
 
@@ -11,6 +11,7 @@ const QUESTION_NAMES = [
   'foreignPropertyReporting', 'taxInstalments', 'otherDeductions', 'otherFederalCredits',
   'saskatchewanCredits', 'cppDisabilityPension', 'cpt30ElectionOrRevocation', 'cpt20Election',
   'diedIn2025', 'hbpOrLlpActivity', 'rrspTransfer', 'employerPrpp', 'duesOutsideT4',
+  'fhsaActivity', 'advancedCwbPayments',
 ];
 
 function slip(changes: Loose = {}): Loose {
@@ -62,7 +63,7 @@ function reasons(raw: unknown): [string, string][] {
   return result.reasons.map(reason => [reason.code, reason.field]);
 }
 
-function supported(raw: unknown): { input: TaxInput; warnings: [string, string][] } {
+function supported(raw: unknown): { input: SupportedTaxInput; warnings: [string, string][] } {
   const result = checkInput(raw);
   if (result.status !== 'supported') throw new Error(`expected supported, got ${JSON.stringify(result)}`);
   return { input: result.input, warnings: result.warnings.map(w => [w.code, w.field]) };
@@ -187,7 +188,8 @@ describe('invalid values', () => {
   );
 
   test.each([
-    ['taxYear', 2024], ['taxYear', 2026], ['taxYear', '2025'], ['birthYear', 2026], ['birthYear', 90],
+    ['taxYear', '2025'], ['taxYear', '2024'], ['taxYear', 2025.5], ['taxYear', 25], ['taxYear', -2025],
+    ['taxYear', 10000], ['taxYear', NaN], ['taxYear', null], ['birthYear', 2026], ['birthYear', 90],
     ['birthYear', 1990.5], ['birthMonth', 0], ['birthMonth', 13], ['birthMonth', '6'],
     ['maritalStatus', 'unknown'], ['hasDependants', 'no'], ['residentOfSaskatchewanAllYear', 1],
     ['t4Slips', {}], ['rrsp', 'none'], ['questions', []],
@@ -206,6 +208,14 @@ describe('invalid values', () => {
 
   test.each([null, undefined, 5, 'text', []])('a whole entry of %j', raw => {
     expect(problemFields(raw)).toEqual(['input']);
+  });
+
+  test('a hole filled through the prototype is still a hole', () => {
+    const prototype = Object.create(Array.prototype) as Record<string, unknown>;
+    prototype['0'] = slip();
+    const slips: unknown[] = new Array(1);
+    Object.setPrototypeOf(slips, prototype);
+    expect(problemFields(entry({ t4Slips: slips }))).toEqual(['t4Slips[0]']);
   });
 
   test('a hole in the slip list', () => {
@@ -295,6 +305,8 @@ describe('unsupported entries', () => {
     ['cpt30ElectionOrRevocation', 'CPT30_ELECTION'], ['cpt20Election', 'CPT20_ELECTION'],
     ['diedIn2025', 'DEATH_IN_YEAR'], ['hbpOrLlpActivity', 'HBP_OR_LLP'], ['rrspTransfer', 'RRSP_TRANSFER'],
     ['employerPrpp', 'EMPLOYER_PRPP'], ['duesOutsideT4', 'DUES_OUTSIDE_T4'],
+    // CRA FHSA reporting page and line 41500 page: reportable even when nothing is claimed.
+    ['fhsaActivity', 'FHSA_ACTIVITY'], ['advancedCwbPayments', 'ADVANCED_CWB_PAYMENTS'],
   ])('yes to %s', (name, code) => {
     expect(reasons(entry({ questions: answers({ [name]: true }) }))).toEqual([[code, `questions.${name}`]]);
   });
@@ -346,6 +358,31 @@ describe('unsupported entries', () => {
 
   test('an invalid entry is reported as invalid, not unsupported', () => {
     expect(checkInput(entry({ hasDependants: true, birthMonth: 0 })).status).toBe('invalid');
+  });
+});
+
+// PLAN.md covers 2025 only: a project limit, so a real other year is unsupported, not invalid.
+describe('another tax year', () => {
+  test.each([2024, 2026])('%i is unsupported for the year alone', taxYear => {
+    const raw = entry({ taxYear, birthYear: 1950, maritalStatus: 'married', t4Slips: [slip({ box10: 'QC' })] });
+    expect(reasons(raw)).toEqual([['TAX_YEAR_NOT_COVERED', 'taxYear']]);
+    const result = checkInput(raw);
+    if (result.status !== 'unsupported') throw new Error('expected unsupported');
+    expect(result.unsupportedInput.taxYear).toBe(taxYear);
+  });
+
+  test('2025 birth-year and RRSP limits are not applied to it', () => {
+    const raw = entry({ taxYear: 2026, birthYear: 2026, rrsp: rrsp({ amountToDeduct: '999999.00' }) });
+    expect(reasons(raw)).toEqual([['TAX_YEAR_NOT_COVERED', 'taxYear']]);
+  });
+
+  test('a badly formed entry for another year is still invalid', () => {
+    expect(problemFields(entry({ taxYear: 2024, birthMonth: 13, birthYear: 90 }))).toEqual(['birthYear', 'birthMonth']);
+  });
+
+  test('the supported branch guarantees 2025 in its type', () => {
+    const year: 2025 = supported(entry()).input.taxYear;
+    expect(year).toBe(2025);
   });
 });
 

@@ -48,7 +48,7 @@ export type RrspInput = {
 };
 
 export type TaxInput = {
-  readonly taxYear: 2025;
+  readonly taxYear: number;
   readonly birthYear: number;
   readonly birthMonth: number;
   readonly maritalStatus: MaritalStatus;
@@ -58,6 +58,9 @@ export type TaxInput = {
   readonly rrsp: RrspInput | null;
   readonly questions: Readonly<Record<QuestionId, boolean>>;
 };
+
+// Only the supported branch promises the covered year.
+export type SupportedTaxInput = TaxInput & { readonly taxYear: 2025 };
 
 // field is a path such as "t4Slips[1].box16". Messages never repeat what was typed.
 export type Problem = { readonly field: string; readonly message: string };
@@ -76,4 +79,4 @@ export type InputCheck =
       readonly unsupportedInput: TaxInput;
       readonly reasons: readonly UnsupportedReason[];
     }
-  | { readonly status: 'supported'; readonly input: TaxInput; readonly warnings: readonly Warning[] };
+  | { readonly status: 'supported'; readonly input: SupportedTaxInput; readonly warnings: readonly Warning[] };
