@@ -623,3 +623,18 @@ input[type="search"] {
     height: 14px;
   }
 }
+.print-options {
+  margin-top: 28px;
+  padding: 22px;
+  background: var(--mint);
+  border-top: 2px solid var(--green);
+}
+.print-options h2 {
+  margin: 0;
+}
+.print-options p {
+  margin: 8px 0 0;
+}
+.print-options button {
+  margin-top: 6px;
+}

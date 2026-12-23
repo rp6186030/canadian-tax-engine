@@ -130,7 +130,7 @@ function start() {
  ${heading("Will you get money back or owe?", "See a sample refund or balance owing, follow the math line by line and check what you might have missed.")}
  <div class="actions">${btn("Get started &nbsp; →", 1, "primary")}${btn("View sample result", "result0")}</div></div>
  <img src="desk.svg" alt=""></section>
- <div class="intro"><section><h2>What works today?</h2><p>Federal and basic provincial tax in one province, for single people under 65 with no dependants. Only T4 income and RRSP contributions are supported. Check your province in the first step.</p>
+ <div class="intro"><section><h2>What works today?</h2><p>Estimates are available today for people who lived in Saskatchewan all year. Other provinces and territories will come later. For now, you must be single, under 65 and have no dependants. We cover T4 income and RRSP contributions.</p>
  <details><summary>What’s outside this estimate?</summary><p>Work in Quebec, other income, FHSA activity, tuition, medical costs, gifts to charity and most other credits and benefits are outside this version.</p></details></section>
  <section><h2>What to have ready</h2><ul><li>One T4 slip from each job in 2025</li><li>RRSP receipts, if you have any</li><li>Your 2024 notice of assessment for RRSP details</li></ul></section></div>
  <p class="notice"><b>Design preview.</b> Use made-up entries. This preview shows fixed examples only. It cannot calculate or file a return.</p>`;
@@ -340,7 +340,7 @@ function result() {
    .filter(Boolean)
    .map((s) => `<label class="check"><input type="checkbox">${s}</label>`)
    .join("")}
- <div class="screen"><label class="check"><input id="full" type="checkbox"> Include full line-by-line workings</label>${btn("Print summary", "print", "outline")}</div>
+ <section class="screen print-options" aria-labelledby="print-title"><h2 id="print-title">Print your estimate</h2><p>The summary fits on one page.</p><label class="check"><input id="full" type="checkbox"> Include full line-by-line workings</label>${btn("Print summary", "print", "outline")}</section>
  <div class="workings"><h2>Line by line</h2><p class="screen">Open a form, then choose a line to see where it came from.</p>
  ${Object.entries(forms)
    .map(([form, title]) => {
