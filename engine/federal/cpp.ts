@@ -49,9 +49,12 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
     'maxPensionableEarnings', 'maxSecondAdditionalEarnings', 'additionalMaxPensionableEarnings', 'maxBasicExemption',
   ], months);
   const [maxEarnings = ZERO, maxSecond = ZERO, additionalMax = ZERO, exemption = ZERO] = row.amounts;
+  const zeroWhy = input.taxYear - input.birthYear >= 70
+    ? '$0.00 is a project decision for people 70 or older all year (DECISIONS.md)'
+    : '$0.00 is used because no CPP was deducted, so nothing carried to the return depends on it';
   const rowWhy = months === 0
-    ? 'Zero months. The CRA prints no row for zero months; $0.00 is a project decision (DECISIONS.md)'
-    : `Monthly proration table, ${months} months`;
+    ? `Zero months. The CRA prints no row for zero months; ${zeroWhy}`
+    : `Monthly proration table, row ${months}`;
   const fromTable: readonly Source[] = [lineA, row];
   const lineB = p2.money('B', 'Maximum pensionable earnings', maxEarnings, rowWhy, fromTable);
   p2.money('C', 'Maximum amount subject to second additional contributions', maxSecond, rowWhy, fromTable);

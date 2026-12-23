@@ -37,3 +37,16 @@ export function shown(lines: readonly ResultLine[]): Record<string, string | num
     line.ref.line, line.value.kind === 'money' ? formatDollars(line.value.amount) : line.value.count,
   ]));
 }
+
+// Every line's sources, in short form: "Part 3/7" or "7" for a line, "rate:id", "input:name".
+export function sources(lines: readonly ResultLine[]): Record<string, string> {
+  return Object.fromEntries(lines.map(line => [line.ref.line, line.basis.map(basis => {
+    if (basis.kind === 'rate') return `rate:${basis.year}:${basis.jurisdiction}:${basis.id}`;
+    if (basis.kind === 'input') return `input:${basis.name}`;
+    return basis.ref.part === undefined ? basis.ref.line : `${basis.ref.part}/${basis.ref.line}`;
+  }).join(', ')]));
+}
+
+export function workings(lines: readonly ResultLine[]): Record<string, string> {
+  return Object.fromEntries(lines.map(line => [line.ref.line, line.working]));
+}
