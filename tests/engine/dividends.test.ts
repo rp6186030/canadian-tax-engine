@@ -259,7 +259,7 @@ describe('each complete dividend screening question', () => {
 describe('T5 relationships without overriding issuer rounding', () => {
   test.each([['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']] as const)('%s/%s/%s', (actual, taxable, credit) => {
     for (const values of [['0.00', '0.00', '10000.00'], ['0.00', '1380.00', '207.27'], ['1000.00', '0.00', '0.00'],
-      ['100.00', '99.99', '0.00'], ['1.00', '1.38', '1.39']]) {
+      ['100.00', '99.99', '0.00'], ['1.00', '1.38', '1.39'], ['100.00', '138.00', '38.01'], ['1.00', '100.00', '1.01']]) {
       const raw = entries({ t5Slips: [t5({ [actual]: values[0], [taxable]: values[1], [credit]: values[2] })] });
       const answer = calculateReturn(raw, rateFiles);
       expect(answer.status).toBe('invalid');

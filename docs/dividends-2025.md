@@ -2,8 +2,9 @@
 
 Built by Codex; requires independent return fixtures and review. Sources checked on **2026-12-23**.
 The saved 2025 PDFs were read without modifying them and rendered for visual inspection.
-Six web lookups were used: two unsuccessful opens, two unsuccessful direct requests, and two
-searches that found the correct CRA dividend and T5 pages. No 2026 amounts were used.
+Seven web lookups were used across the build and revision: two unsuccessful opens, two unsuccessful
+direct requests, two searches that found the correct CRA dividend and T5 pages, and one download
+of the 2025 T4015 guide for the revision. No 2026 amounts were used.
 
 ## Sources and rates
 
@@ -38,7 +39,7 @@ the issuer's slip. No-slip entries are actual dividends, with both `eligible` an
 `null` means none. Missing sections are invalid. Explicit zeros stay as zero rows; absent boxes
 and a null no-slip entry leave their rows blank.
 
-The narrowed `dividends` question refuses T3/T4PS/T5013 dividends, foreign and capital gains
+The dividend questions refuse T3/T4PS/T5013 dividends, foreign and capital gains
 dividends, family property loans/transfers (including through trusts), amounts not from taxable
 Canadian corporations, and an unknown dividend type. It also conservatively refuses dividends
 from related businesses on unlisted, non-mutual-fund shares: the engine does not determine TOSI
@@ -81,5 +82,46 @@ be represented by the existing ordinary rate kind.
 Tests cover the rate-kind bounds, input errors/privacy, blank/zero values, each dividend type,
 multiple slips, no-slip rounding, every public line's full label/working/sources and wording
 branches, interest alongside dividends, final refunds/balances, non-refundability, and T691.
-Independent dividend return fixtures were neither opened nor edited; the expected coverage
-failure names T1 12000, 12010, 40425 and SK428 61520 until that separate work is integrated.
+Independent dividend return fixtures were neither opened nor edited. They were subsequently added
+to this branch by the coordinator; the complete test suite now passes, including their coverage.
+
+## Extra-check revisions, 2026-12-23
+
+All four requests in [the extra Codex review](https://github.com/rp6186030/canadian-tax-engine/issues/55#issuecomment-7983288014)
+were addressed without changing the confirmed calculations. The follow-up used one additional web
+lookup: [T4015 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4015/t4015-25e.pdf).
+Chapter 4, printed pages 9 and 11, was read as rendered PDF pages and checked on 2026-12-23.
+
+- **Impossible T5 combinations:** the taxable amount cannot be below the actual amount, and zero
+  actual dividends cannot have a positive taxable amount. The credit cannot exceed the actual
+  dividend, taxable amount, or gross-up (taxable less actual). Both CRA credit methods are smaller
+  than the gross-up/actual dividend, including cent rounding on each payment. Checks enforce these
+  necessary relationships only: they do not reconstruct the issuer's percentage or impose a fixed
+  tolerance on annual totals. Issuer amounts remain unchanged. Tests include both the fractional
+  gross-up method (9/13 or 6/11) and the taxable-amount percentage method, summed over repeated
+  payments, including tiny payments with zero credits. Errors identify the box and ask the person
+  to check the slip without repeating any entered value. These comparisons need no percentage in
+  the implementation and introduce no new rates.
+- **Oversized totals:** `engine/input/dividend-totals.ts` checks no-slip gross-ups, taxable dividend
+  totals, credit totals and dividends combined with every currently supported other income source.
+  It uses bigint for products and sums and the sourced rate data for percentages, then returns a
+  field problem before the existing calculations narrow to safe cents. This is a representation
+  limit, not a CRA tax limit. No broad exception handler was added: missing or malformed rates and
+  unrelated engine errors still throw. Tests cover both individual gross-ups, two no-slip types,
+  multiple slips, T4 income, T5 interest, other interest, and the exact safe combined boundary.
+- **Disjoint rates:** ordinary `Rate` allows no gross-up marker (or `false`); `GrossUpRate` requires
+  `true`. Neither is assignable to the other. `applyRate` rejects the gross-up marker at runtime,
+  even at 100%; `applyGrossUp` rejects ordinary rates at 100%. Type-error tests and runtime tests
+  protect both directions. Ordinary outputs and all numeric calculations are unchanged.
+- **Screening by topic:** separate questions now cover slip/source exclusions, uncertain dividend
+  types, family transfers including trusts, related businesses, jointly owned or shared dividends
+  including no-slip amounts, under-18 dividends in T5 boxes 13/14, and a 2024 T1206 line C reserve.
+  The minor question expressly excludes ordinary interest; zero dividend entries remain supported.
+  The reserve question applies even without 2025 dividends or a sale. Tests compare the complete
+  question text, including trust inclusion and yes/no direction, and prove each affirmative answer
+  returns reasons without numbers.
+
+Validation after revision: `npm test` passes both typechecks and **1,307 tests in 32 files**. No return
+fixture was opened or changed, no confirmed calculation function was changed, and no other branch
+was merged. Shared changes for review are `engine/rate.ts` and the preflight call in `engine/return.ts`;
+the earlier authorized rate-file kind and worksheet accessor remain as described above.
