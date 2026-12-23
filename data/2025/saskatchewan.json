@@ -104,7 +104,7 @@
     },
     "tuitionIncomeThreshold": {
       "kind": "amount",
-      "description": "tuitionIncomeThreshold",
+      "description": "Taxable income threshold above which the tuition schedule divides tax by its credit rate",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s11/5008-s11-25e.pdf",
         "form": "5008-S11 E (25)",
@@ -115,7 +115,7 @@
     },
     "tuitionTaxRate": {
       "kind": "rate",
-      "description": "tuitionTaxRate",
+      "description": "Rate used to divide tax above the tuition schedule income threshold",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s11/5008-s11-25e.pdf",
         "form": "5008-S11 E (25)",

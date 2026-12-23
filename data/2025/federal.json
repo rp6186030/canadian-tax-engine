@@ -533,7 +533,7 @@
     },
     "tuitionCanadianFeesMinimum": {
       "kind": "amount",
-      "description": "tuitionCanadianFeesMinimum",
+      "description": "Eligible fees for each Canadian institution must exceed this amount",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
         "form": "5000-S11 E (25)",
@@ -544,7 +544,7 @@
     },
     "tuitionTrainingCreditRate": {
       "kind": "rate",
-      "description": "tuitionTrainingCreditRate",
+      "description": "Percentage of eligible Canadian tuition used to limit the Canada training credit",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
         "form": "5000-S11 E (25)",
@@ -555,7 +555,7 @@
     },
     "tuitionIncomeThreshold": {
       "kind": "amount",
-      "description": "tuitionIncomeThreshold",
+      "description": "Taxable income threshold above which the tuition schedule divides tax by its credit rate",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
         "form": "5000-S11 E (25)",
@@ -566,7 +566,7 @@
     },
     "tuitionTaxRate": {
       "kind": "rate",
-      "description": "tuitionTaxRate",
+      "description": "Rate used to divide tax above the tuition schedule income threshold",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
         "form": "5000-S11 E (25)",
@@ -577,7 +577,7 @@
     },
     "tuitionTransferMaximum": {
       "kind": "amount",
-      "description": "tuitionTransferMaximum",
+      "description": "Maximum current-year federal tuition before subtracting required personal use",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
         "form": "5000-S11 E (25)",

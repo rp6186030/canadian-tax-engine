@@ -132,6 +132,23 @@ describe('Schedule 11 and Schedule SK(S11)', () => {
     expect(shown(lines, 'Schedule 11', '16')).toBe('$0.00');
     expect(shown(lines, 'Schedule 11', '25')).toBe('$14,700.00'); // 9,100 + 8,000 - 2,400
   });
+
+  // With no old tuition the current-year claim is min(current,2,400).
+  test.each([
+    ['2399.99', '$2,399.99', '$0.00'], ['2400.00', '$2,400.00', '$0.00'], ['2400.01', '$2,400.00', '$0.01'],
+  ])('current tuition at the personal-use boundary %s', (foreignFees, expected, carry) => {
+    const lines = schedule({ foreignFees });
+    expect(shown(lines, 'Schedule 11', '16')).toBe(expected);
+    expect(shown(lines, 'Schedule 11', '25')).toBe(carry);
+  });
+  // SK room = 20,000 - 19,491 = 509: claim the lesser of unused and room.
+  test.each([
+    ['508.99', '$508.99', '$0.00'], ['509.00', '$509.00', '$0.00'], ['509.01', '$509.00', '$0.01'],
+  ])('Saskatchewan unused amount at the personal-use boundary %s', (unusedSaskatchewan, expected, carry) => {
+    const lines = schedule({ unusedSaskatchewan });
+    expect(shown(lines, 'Schedule SK(S11)', '5')).toBe(expected);
+    expect(shown(lines, 'Schedule SK(S11)', '8')).toBe(carry);
+  });
 });
 
 describe('limits and blank entries', () => {
@@ -187,6 +204,8 @@ describe('limits and blank entries', () => {
     expect(() => schedule({ canadianFees: '6000.00', unusedFederal: '1000.00', transferredOut: '3600.01' }))
       .toThrow('The most federal tuition you can transfer is $3,600.00.');
     // min(6,000,5,000) - (2,400-1,000) = 3,600.
+    expect(shown(schedule({ canadianFees: '6000.00', unusedFederal: '1000.00', transferredOut: '3599.99' }), 'Schedule 11', '25')).toBe('$1,000.01');
+    expect(shown(schedule({ canadianFees: '6000.00', unusedFederal: '1000.00', transferredOut: '3600.00' }), 'Schedule 11', '25')).toBe('$1,000.00');
   });
   test('current use above $5,000 floors the transfer maximum at zero', () => {
     expect(() => schedule({ canadianFees: '10000.00', transferredOut: '0.01' }, '30000.00'))
@@ -282,5 +301,179 @@ describe('wrong entries, privacy and blocked cases', () => {
     const broken = { ...rateFiles, federal: { ...rateFiles.federal, values: { ...rateFiles.federal.values, tuitionTaxRate: undefined } } };
     // Deliberately corrupt a parsed rate file, mimicking an internal programming error.
     expect(() => calculateReturn(entries({ tuition: tuition() }), broken as unknown as typeof rateFiles)).toThrow('tuitionTaxRate must be present');
+  });
+});
+
+describe('final refund, balance and minimum tax', () => {
+  const claims = { tuition: tuition({ canadianFees: '4000.00', unusedFederal: '2000.00', unusedSaskatchewan: '1000.00',
+    trainingCreditLimit: '1000.00', trainingCreditClaimed: '500.00' }), studentLoanInterest: '310.00' };
+
+  // T4 pay 60,000, no pensionable/insurable earnings. Federal tax 8,319.38 + 2,625 x 20.5% = 8,857.51.
+  // SK tax 5,613.62 + 6,537 x 12.5% = 6,430.75. Basic credits: federal 17,600 x 14.5% = 2,552;
+  // SK 19,491 x 10.5% = 2,046.56. Baseline payable = 6,305.51 + 4,384.19 = 10,689.70.
+  // Tuition: 4,000 - 500 + 2,000 = 5,500; loan interest 310. Federal credits = 23,410 x 14.5% = 3,394.45.
+  // SK credits = (19,491 + 1,000 + 310) x 10.5% = 2,184.11. Payable = 5,463.06 + 4,246.64 = 9,709.70.
+  // 9,000 deducted + 500 refundable CTC => balance 209.70. With 11,000 deducted, refund = 1,790.30.
+  test.each([['9000.00', 'balanceOwing', '209.70'], ['11000.00', 'refund', '1790.30']] as const)(
+    'all five lines reach the %s withholding outcome', (box22, kind, amount) => {
+      const baseline = estimate({}, { box22 });
+      expect(shown(baseline.result.lines, 'T1', '43500')).toBe('$10,689.70');
+      const { result, outcome } = estimate(claims, { box22 });
+      expect(shown(result.lines, 'T1', '31900')).toBe('$310.00');
+      expect(shown(result.lines, 'T1', '32300')).toBe('$5,500.00');
+      expect(shown(result.lines, 'T1', '45350')).toBe('$500.00');
+      expect(shown(result.lines, 'SK428', '58520')).toBe('$310.00');
+      expect(shown(result.lines, 'SK428', '58560')).toBe('$1,000.00');
+      expect(shown(result.lines, 'T1', '42000')).toBe('$5,463.06');
+      expect(shown(result.lines, 'T1', '42800')).toBe('$4,246.64');
+      expect(shown(result.lines, 'T1', '43500')).toBe('$9,709.70');
+      expect(outcome).toEqual({ kind, amount: $(amount) });
+    },
+  );
+
+  // Only 2,400 federal room at 20,000 income. Interest is after T1 row 101 and SK428 row 38.
+  // It must not shrink the tuition used (2,400 federal; 509 SK), even though it creates excess credits.
+  test('interest does not reduce the mandatory tuition use; excess credits are not refunded', () => {
+    const { result, outcome } = estimate({ tuition: tuition({ canadianFees: '6000.00', unusedSaskatchewan: '2000.00' }), studentLoanInterest: '310.00' },
+      { box14: '20000.00', box22: '500.00' });
+    expect(shown(result.lines, 'T1', '32300')).toBe('$2,400.00');
+    expect(shown(result.lines, 'SK428', '58560')).toBe('$509.00');
+    expect(shown(result.lines, 'Schedule 11', '25')).toBe('$3,600.00');
+    expect(shown(result.lines, 'Schedule SK(S11)', '8')).toBe('$1,491.00');
+    expect(shown(result.lines, 'T1', '43500')).toBe('$0.00');
+    expect(outcome).toEqual({ kind: 'refund', amount: $('500.00') });
+  });
+
+  // With zero income the non-refundable credits have no effect; only CTC is refundable.
+  test('training credit is refunded when there is no tax', () => {
+    const { result, outcome } = estimate({ tuition: tuition({ canadianFees: '1000.00', trainingCreditLimit: '500.00', trainingCreditClaimed: '500.00' }) },
+      { box14: '0.00', box22: '0.00' });
+    expect(shown(result.lines, 'T1', '43500')).toBe('$0.00');
+    expect(shown(result.lines, 'Schedule 11', '25')).toBe('$500.00');
+    expect(outcome).toEqual({ kind: 'refund', amount: $('500.00') });
+  });
+
+  // T1 credit sum 17,600 + 60,000 = 77,600: line 33800 = 11,252.
+  // 5000-D1 E (25) p.7: top-up = (11,252 - 8,319.38) x 3.45% = 101.18; line 35000 = 11,353.18.
+  test('tuition reaches the existing top-up worksheet', () => {
+    const { result } = estimate({ tuition: tuition({ canadianFees: '60000.00' }) }, { box14: '150000.00' });
+    expect(shown(result.lines, 'T1', '33800')).toBe('$11,252.00');
+    expect(shown(result.lines, 'T1', '34990')).toBe('$101.18');
+    expect(shown(result.lines, 'T1', '35000')).toBe('$11,353.18');
+  });
+
+  const refused = { status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
+    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] };
+
+  // Pay 600,000 minus dues 500,000 = 100,000; T691 add-back 250,000 => adjusted income 350,000.
+  // Tuition 1,500 - CTC 500 = 1,000; interest 310. Line 33800 = 18,910 x 14.5% = 2,741.95.
+  // T691 row 98 = 1,370.98; row 103 = (350,000 - 177,882) x 20.5% - 1,370.98 = 33,913.21.
+  // Regular federal tax 17,057.51 - 2,741.95 = 14,315.56. Minimum tax owed => no result or outcome.
+  test('a minimum-tax return with every new claim is still refused', () => {
+    const answer = calculateReturn(entries({ tuition: tuition({ canadianFees: '1500.00', unusedSaskatchewan: '1000.00',
+      trainingCreditLimit: '500.00', trainingCreditClaimed: '500.00' }), studentLoanInterest: '310.00' },
+    { box14: '600000.00', box44: '500000.00' }), rateFiles);
+    expect(answer).toEqual(refused);
+  });
+
+  // Pay 400,000, dues 250,000: taxable 150,000; T691 adjusted 275,000, gross minimum 19,909.19.
+  // Without tuition: minimum 18,633.19 < regular 26,694.25, so supported.
+  // With 120,000 tuition: line 33800 = 137,600 x 14.5% = 19,952; T691 row 98 = 9,976.
+  // Minimum = 9,933.19. Top-up = (19,952 - 8,319.38) x 3.45% = 401.33.
+  // Regular = 29,246.25 - 19,952 - 401.33 = 8,892.92, below minimum => refuse.
+  test('tuition can itself turn a supported return into a minimum-tax refusal', () => {
+    const slip = { box14: '400000.00', box44: '250000.00' };
+    expect(estimate({}, slip).status).toBe('estimate');
+    expect(calculateReturn(entries({ tuition: tuition({ canadianFees: '120000.00' }) }, slip), rateFiles)).toEqual(refused);
+  });
+});
+
+describe('every printed label, working and source', () => {
+  const metadata = (lines: readonly ResultLine[], form: FormId) => Object.fromEntries(lines.filter(line => line.ref.form === form).map(line => [
+    line.ref.line, [line.label, line.working, line.basis.map(source => {
+      if (source.kind === 'input') return source.name;
+      if (source.kind === 'rate') return `${source.year}:${source.jurisdiction}:${source.id}`;
+      return `${source.ref.form}:${source.ref.line}`;
+    }).join(', ')],
+  ]));
+  const claim = { canadianFees: '6000.00', unusedFederal: '1000.00', unusedSaskatchewan: '2000.00',
+    trainingCreditLimit: '1000.00', trainingCreditClaimed: '500.00', transferredOut: '3600.00',
+    monthsPartTime: 2, monthsFullTime: 8, disabilityOrImpairment: true };
+
+  test('all federal schedule rows when claiming training credit and making a transfer', () => {
+    expect(metadata(schedule(claim), 'Schedule 11')).toEqual({
+      1: ['Eligible tuition fees paid to Canadian educational institutions for 2025 (fees for each institution must be more than $100)',
+        'Eligible Canadian fees from your tuition certificates or official receipts', 'tuition.canadianFees, 2025:federal:tuitionCanadianFeesMinimum'],
+      2: ['Line 2', '$6,000.00 times 50%', 'Schedule 11:1, 2025:federal:tuitionTrainingCreditRate'],
+      3: ['Your Canada training credit limit from your latest notice of assessment or reassessment', 'Your Canada training credit limit for 2025', 'tuition.trainingCreditLimit'],
+      4: ['Enter whichever is less: amount from line 2 or line 3.', 'The lesser of $3,000.00 and $1,000.00', 'Schedule 11:2, Schedule 11:3'],
+      5: ['Your Canada training credit', 'Your chosen claim, no more than Schedule 11 line 4', 'tuition.trainingCreditClaimed, Schedule 11:4'],
+      6: ['Canadian tuition amount available for 2025:', '$6,000.00 minus $500.00', 'Schedule 11:1, Schedule 11:5'],
+      7: ['Eligible tuition fees paid to foreign educational institutions for 2025', 'Eligible foreign fees from your tuition certificates or official receipts', 'tuition.foreignFees'],
+      8: ['Line 6 plus line 7', '$5,500.00 plus $0.00', 'Schedule 11:6, Schedule 11:7'],
+      9: ['Unused federal tuition from your 2024 notice of assessment or reassessment', 'Your unused federal tuition, including any pre-2017 education and textbook amounts', 'tuition.unusedFederal'],
+      10: ['Total tuition amount available for 2025:', '$5,500.00 plus $1,000.00', 'Schedule 11:8, Schedule 11:9'],
+      11: ['Line 11', 'T1 line 26000 is $57,375.00 or less', 'T1:26000, 2025:federal:tuitionIncomeThreshold'],
+      12: ['Enter the amount from line 101 of your return.', 'T1 line 101', 'T1:101'],
+      13: ['Line 11 minus line 12 (if negative, enter "0")', '$20,000.00 minus $17,600.00, not below zero', 'Schedule 11:11, Schedule 11:12'],
+      14: ['Unused tuition amount that you are claiming for 2025:', 'The lesser of $1,000.00 and $2,400.00; unused amounts must be used first', 'Schedule 11:9, Schedule 11:13'],
+      15: ['Line 13 minus line 14', '$2,400.00 minus $1,000.00', 'Schedule 11:13, Schedule 11:14'],
+      16: ['2025 tuition amount:', 'The lesser of $5,500.00 and $1,400.00', 'Schedule 11:8, Schedule 11:15'],
+      17: ['Your federal tuition amount', '$1,000.00 plus $1,400.00', 'Schedule 11:14, Schedule 11:16'],
+      18: ['Amount from line 10 of the previous page', 'Schedule 11 line 10', 'Schedule 11:10'],
+      19: ['Amount from line 17 of the previous page', 'Schedule 11 line 17', 'Schedule 11:17'],
+      20: ['Total unused federal tuition amount', '$6,500.00 minus $2,400.00', 'Schedule 11:18, Schedule 11:19'],
+      21: ['Amount from line 8 of the previous page (maximum $5,000)', 'The lesser of $5,500.00 and $5,000.00', 'Schedule 11:8, 2025:federal:tuitionTransferMaximum'],
+      22: ['Amount from line 16 of the previous page', 'Schedule 11 line 16', 'Schedule 11:16'],
+      23: ['Unused federal tuition amount available to transfer', '$5,000.00 minus $1,400.00, not below zero', 'Schedule 11:21, Schedule 11:22'],
+      24: ['Federal tuition amount transferred', 'Your authorized transfer, no more than Schedule 11 line 23', 'tuition.transferredOut, Schedule 11:23'],
+      25: ['Unused federal tuition amount available to carry forward to a future year', '$4,100.00 minus $3,600.00', 'Schedule 11:20, Schedule 11:24'],
+      32005: ['Tick this box if you were eligible for the disability tax credit in 2025 or had a mental or physical impairment in 2025 and a medical practitioner has certified that you cannot reasonably be expected to be enrolled as a full-time student because of the effects of your impairment.',
+        'Box checked', 'tuition.disabilityOrImpairment'],
+      32010: ['Number of months you were enrolled as a part-time student (box 24 of your Form T2202 and column B of your forms TL11A and TL11C) (maximum 12)',
+        'Part-time months from your tuition and enrolment certificates', 'tuition.monthsPartTime'],
+      32020: ['Number of months you were enrolled as a full-time student (box 25 of your Form T2202 and column C of your forms TL11A and TL11C) (maximum 12)',
+        'Full-time months from your tuition and enrolment certificates', 'tuition.monthsFullTime'],
+    });
+  });
+
+  test('all Saskatchewan schedule rows', () => {
+    expect(metadata(schedule(claim), 'Schedule SK(S11)')).toEqual({
+      1: ['Unused tuition and education amounts:', 'Unused Saskatchewan tuition and education from your 2024 notice of assessment or reassessment; you lived in Saskatchewan at the end of 2024',
+        'tuition.unusedSaskatchewan, tuition.livedInSaskatchewanAtEndOf2024'],
+      2: ['Line 2', 'T1 line 26000 is $53,463.00 or less', 'T1:26000, 2025:saskatchewan:tuitionIncomeThreshold'],
+      3: ['Enter the amount from line 38 of your Form SK428.', 'SK428 line 38', 'SK428:38'],
+      4: ['Line 2 minus line 3 (if negative, enter "0")', '$20,000.00 minus $19,491.00, not below zero', 'Schedule SK(S11):2, Schedule SK(S11):3'],
+      5: ['Your unused Saskatchewan tuition and education amounts claimed for 2025', 'The lesser of $2,000.00 and $509.00', 'Schedule SK(S11):1, Schedule SK(S11):4'],
+      6: ['Amount from line 1 above', 'Schedule SK(S11) line 1', 'Schedule SK(S11):1'],
+      7: ['Amount from line 5 above', 'Schedule SK(S11) line 5', 'Schedule SK(S11):5'],
+      8: ['Unused provincial tuition and education amounts available to carry forward to a future year', '$2,000.00 minus $509.00', 'Schedule SK(S11):6, Schedule SK(S11):7'],
+    });
+  });
+
+  test('wording and sources for every alternative branch', () => {
+    const lines = schedule({ canadianFees: '1000.00' }, '60000.00', '8857.51', '17600.00', '6430.75');
+    const federal = metadata(lines, 'Schedule 11');
+    expect(federal['6']).toEqual(['Canadian tuition amount available for 2025:', 'Line 1; no Canada training credit is claimed',
+      'Schedule 11:1, tuition.trainingCreditClaimed']);
+    expect(federal['11']).toEqual(['Line 11', 'T1 line 76: $8,857.51 divided by 14.5%',
+      'T1:26000, 2025:federal:tuitionIncomeThreshold, T1:76, 2025:federal:tuitionTaxRate']);
+    expect(federal['25']).toEqual(['Unused federal tuition amount available to carry forward to a future year',
+      'Line 20; no tuition is transferred', 'Schedule 11:20, tuition.transferredOut']);
+    expect(federal['32005']![1]).toBe('Box not checked');
+    expect(metadata(lines, 'Schedule SK(S11)')['2']).toEqual(['Line 2', 'SK428 line 8: $6,430.75 divided by 10.5%',
+      'T1:26000, 2025:saskatchewan:tuitionIncomeThreshold, SK428:8, 2025:saskatchewan:tuitionTaxRate']);
+  });
+
+  test('all five main-form lines carry full labels and their own sources', () => {
+    const { result } = estimate({ tuition: tuition({ canadianFees: '1000.00', trainingCreditLimit: '100.00', trainingCreditClaimed: '100.00', unusedSaskatchewan: '100.00' }), studentLoanInterest: '310.00' });
+    const federal = metadata(result.lines, 'T1');
+    const sk = metadata(result.lines, 'SK428');
+    expect(federal['31900']).toEqual(['Interest paid on your student loans (go to canada.ca/taxes-students)',
+      'Eligible student loan interest you chose to claim', 'studentLoanInterest']);
+    expect(federal['32300']).toEqual(['Your federal tuition amount (complete Schedule 11)', 'Schedule 11 line 17', 'Schedule 11:17']);
+    expect(federal['45350']).toEqual(['Canada training credit (CTC) (complete Schedule 11)', 'Schedule 11 line 5', 'Schedule 11:5']);
+    expect(sk['58520']).toEqual(['Interest paid on your student loans (amount from line 31900 of your return)', 'T1 line 31900', 'T1:31900']);
+    expect(sk['58560']).toEqual(['Your unused tuition and education amounts (attach Schedule SK(S11))', 'Schedule SK(S11) line 5', 'Schedule SK(S11):5']);
   });
 });
