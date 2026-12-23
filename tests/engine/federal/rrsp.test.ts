@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { calculateRrsp } from '../../../engine/federal/rrsp';
 import type { SupportedTaxInput } from '../../../engine/input/types';
 import { formatDollars } from '../../../engine/money';
-import { createResult } from '../../../engine/result';
+import { createResult, type ResultLine } from '../../../engine/result';
 import { person, shown } from './helpers';
 
 type Entry = { unused?: string; first?: string; second?: string; limit?: string; deduct?: string | null };
@@ -33,6 +33,18 @@ function rrsp(entry: Entry | null) {
     deduction: formatDollars(result.deduction.amount),
     carry: result.carryforward === null ? null : formatDollars(result.carryforward.amount),
   };
+}
+
+// Each line as [name, label, value, working, sources].
+function dump(lines: readonly ResultLine[]) {
+  const name = (ref: ResultLine['ref']) => [ref.form, ref.part, ref.line].filter(Boolean).join(' ');
+  return lines.map(line => [
+    name(line.ref), line.label,
+    line.value.kind === 'money' ? formatDollars(line.value.amount) : line.value.count,
+    line.working,
+    line.basis.map(basis => basis.kind === 'line' ? name(basis.ref)
+      : basis.kind === 'input' ? `input ${basis.name}` : `rate ${basis.year} ${basis.jurisdiction} ${basis.id}`),
+  ]);
 }
 
 describe('Page 1: the schedule is not completed when everything is deducted', () => {
@@ -94,6 +106,121 @@ describe('Parts A to D', () => {
   test('refuses a choice above line 17 that skipped the input check', () => {
     const input = supported({ first: '100.00', limit: '100.00' });
     const bad = { ...input, rrsp: { ...input.rrsp!, amountToDeduct: 10001 as never } };
-    expect(() => calculateRrsp(bad)).toThrow();
+    expect(() => calculateRrsp(bad)).toThrow(/^Cannot calculate: the RRSP deduction is outside what Schedule 7 allows\.$/);
+  });
+});
+
+test('refuses a negative choice that skipped the input check', () => {
+  const input = supported({ first: '100.00', limit: '100.00' });
+  const bad = { ...input, rrsp: { ...input.rrsp!, amountToDeduct: -1 as never } };
+  expect(() => calculateRrsp(bad)).toThrow(/^Cannot calculate: the RRSP deduction is outside what Schedule 7 allows\.$/);
+});
+
+const LABELS = {
+  1: 'Unused RRSP contributions previously reported and available to deduct for 2025',
+  2: 'Contributions from March 4, 2025, to December 31, 2025',
+  3: 'Contributions from January 1, 2026, to March 2, 2026',
+  4: 'Line 2 plus line 3 (24500)',
+  5: 'Total contributions',
+  6: 'Total contributions from line 5',
+  9: 'Total repayments under the HBP and the LLP',
+  10: 'Contributions available to deduct',
+  11: 'RRSP deduction limit for 2025',
+  13: 'Line 11 minus line 12',
+  14: 'Contributions available to deduct from line 10',
+  16: 'Line 14 minus line 15',
+  17: 'Lesser of line 13 and line 16',
+  18: 'RRSP contributions you are deducting for 2025',
+  19: 'Line 15 plus line 18',
+  20: 'RRSP deduction',
+  21: 'Contributions available to deduct from line 10',
+  22: 'RRSP deduction from line 20',
+  23: 'Unused contributions available to carry forward to a future year',
+};
+const ENTERED = 'Entered from your notice of assessment or Form T1028';
+const RECEIPTS = 'Entered from your receipts';
+const NO_HBP = 'No repayment: lines 7 and 8 (HBP and LLP) are not covered';
+const NO_PRPP = 'Line 11. Line 12 (employer PRPP contributions) is not covered';
+const NO_TRANSFER_16 = 'Line 14. Line 15 (transfers) is not covered';
+const NO_TRANSFER_19 = 'Line 18. Line 15 (transfers) is not covered';
+
+describe('Every line, its working and its sources', () => {
+  // Line 13 (the limit) is the lesser on line 17, and the maximum is deducted.
+  test('the limit binds', () => {
+    const result = calculateRrsp(supported({ unused: '100.11', first: '200.22', second: '300.33', limit: '250.00' }));
+    expect(dump(result.lines)).toEqual([
+      ['S7 Part A 1', LABELS[1], '$100.11', ENTERED, ['input rrsp.unusedContributions']],
+      ['S7 Part A 2', LABELS[2], '$200.22', RECEIPTS, ['input rrsp.contributionsMar4ToDec31of2025']],
+      ['S7 Part A 3', LABELS[3], '$300.33', RECEIPTS, ['input rrsp.contributionsJan1ToMar2of2026']],
+      ['S7 Part A 4', LABELS[4], '$500.55', '$200.22 plus $300.33', ['S7 Part A 2', 'S7 Part A 3']],
+      ['S7 Part A 5', LABELS[5], '$600.66', '$100.11 plus $500.55', ['S7 Part A 1', 'S7 Part A 4']],
+      ['S7 Part B 6', LABELS[6], '$600.66', 'Part A line 5', ['S7 Part A 5']],
+      ['S7 Part B 9', LABELS[9], '$0.00', NO_HBP, ['input questions.hbpOrLlpActivity']],
+      ['S7 Part B 10', LABELS[10], '$600.66', '$600.66 minus $0.00', ['S7 Part B 6', 'S7 Part B 9']],
+      ['S7 Part C 11', LABELS[11], '$250.00', ENTERED, ['input rrsp.deductionLimit']],
+      ['S7 Part C 13', LABELS[13], '$250.00', NO_PRPP, ['S7 Part C 11', 'input questions.employerPrpp']],
+      ['S7 Part C 14', LABELS[14], '$600.66', 'Part B line 10', ['S7 Part B 10']],
+      ['S7 Part C 16', LABELS[16], '$600.66', NO_TRANSFER_16, ['S7 Part C 14', 'input questions.rrspTransfer']],
+      ['S7 Part C 17', LABELS[17], '$250.00', 'Lesser of $250.00 and $600.66', ['S7 Part C 13', 'S7 Part C 16']],
+      ['S7 Part C 18', LABELS[18], '$250.00', 'The maximum on line 17, $250.00', ['S7 Part C 17']],
+      ['S7 Part C 19', LABELS[19], '$250.00', NO_TRANSFER_19, ['S7 Part C 18']],
+      ['S7 Part C 20', LABELS[20], '$250.00', 'Lesser of $600.66 and $250.00', ['S7 Part B 10', 'S7 Part C 19']],
+      ['S7 Part D 21', LABELS[21], '$600.66', 'Part B line 10', ['S7 Part B 10']],
+      ['S7 Part D 22', LABELS[22], '$250.00', 'Part C line 20', ['S7 Part C 20']],
+      ['S7 Part D 23', LABELS[23], '$350.66', '$600.66 minus $250.00', ['S7 Part D 21', 'S7 Part D 22']],
+    ]);
+    expect(result.deduction).toEqual({
+      amount: 25000, working: 'Schedule 7 Part C line 20', sources: [{ ref: { form: 'S7', part: 'Part C', line: '20' }, amount: 25000 }],
+    });
+    expect(result.carryforward).toEqual({ ref: { form: 'S7', part: 'Part D', line: '23' }, amount: 35066 });
+  });
+
+  // Line 16 (the contributions) is the lesser on line 17, and less than that is chosen.
+  test('a chosen amount under the contributions', () => {
+    const result = calculateRrsp(supported({ unused: '10.10', first: '5000.00', second: '20.02', limit: '8000.00', deduct: '1500.00' }));
+    expect(dump(result.lines).map(([name, , value, working, sources]) => [name, value, working, sources])).toEqual([
+      ['S7 Part A 1', '$10.10', ENTERED, ['input rrsp.unusedContributions']],
+      ['S7 Part A 2', '$5,000.00', RECEIPTS, ['input rrsp.contributionsMar4ToDec31of2025']],
+      ['S7 Part A 3', '$20.02', RECEIPTS, ['input rrsp.contributionsJan1ToMar2of2026']],
+      ['S7 Part A 4', '$5,020.02', '$5,000.00 plus $20.02', ['S7 Part A 2', 'S7 Part A 3']],
+      ['S7 Part A 5', '$5,030.12', '$10.10 plus $5,020.02', ['S7 Part A 1', 'S7 Part A 4']],
+      ['S7 Part B 6', '$5,030.12', 'Part A line 5', ['S7 Part A 5']],
+      ['S7 Part B 9', '$0.00', NO_HBP, ['input questions.hbpOrLlpActivity']],
+      ['S7 Part B 10', '$5,030.12', '$5,030.12 minus $0.00', ['S7 Part B 6', 'S7 Part B 9']],
+      ['S7 Part C 11', '$8,000.00', ENTERED, ['input rrsp.deductionLimit']],
+      ['S7 Part C 13', '$8,000.00', NO_PRPP, ['S7 Part C 11', 'input questions.employerPrpp']],
+      ['S7 Part C 14', '$5,030.12', 'Part B line 10', ['S7 Part B 10']],
+      ['S7 Part C 16', '$5,030.12', NO_TRANSFER_16, ['S7 Part C 14', 'input questions.rrspTransfer']],
+      ['S7 Part C 17', '$5,030.12', 'Lesser of $8,000.00 and $5,030.12', ['S7 Part C 13', 'S7 Part C 16']],
+      ['S7 Part C 18', '$1,500.00', 'Your choice, at most $5,030.12', ['S7 Part C 17', 'input rrsp.amountToDeduct']],
+      ['S7 Part C 19', '$1,500.00', NO_TRANSFER_19, ['S7 Part C 18']],
+      ['S7 Part C 20', '$1,500.00', 'Lesser of $5,030.12 and $1,500.00', ['S7 Part B 10', 'S7 Part C 19']],
+      ['S7 Part D 21', '$5,030.12', 'Part B line 10', ['S7 Part B 10']],
+      ['S7 Part D 22', '$1,500.00', 'Part C line 20', ['S7 Part C 20']],
+      ['S7 Part D 23', '$3,530.12', '$5,030.12 minus $1,500.00', ['S7 Part D 21', 'S7 Part D 22']],
+    ]);
+    expect(result.deduction.amount).toBe(150000);
+  });
+
+  test('everything deducted: working and sources for line 20800', () => {
+    const result = calculateRrsp(supported({ unused: '500.05', first: '1000.10', second: '200.20', limit: '9000.00' }));
+    expect(result).toEqual({
+      lines: [],
+      deduction: {
+        amount: 170035,
+        working: '$500.05 unused plus $1,000.10 plus $200.20, all deducted within the limit of $9,000.00, so Schedule 7 is not completed',
+        sources: [
+          { input: 'rrsp.unusedContributions' }, { input: 'rrsp.contributionsMar4ToDec31of2025' },
+          { input: 'rrsp.contributionsJan1ToMar2of2026' }, { input: 'rrsp.deductionLimit' },
+        ],
+      },
+      carryforward: null,
+    });
+  });
+
+  test('nothing entered', () => {
+    expect(calculateRrsp(supported(null))).toEqual({
+      lines: [], deduction: { amount: 0, working: 'No RRSP amounts were entered', sources: [{ input: 'rrsp' }] }, carryforward: null,
+    });
   });
 });
