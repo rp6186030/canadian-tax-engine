@@ -42,6 +42,7 @@ const WORKED_OUT = [
   'T1 31600', 'SK428 58440', // disability amount for self
   'T1 46800', 'T1 46900', 'T1 47600', // educator supplies and instalments
   'T1 40900', 'T1 41000', 'T1 41600', 'SK428 63554', 'SK428 73', // political contributions
+  'SK428 58340', 'SK479 61268', 'T1 47900', // Saskatchewan home renovation and fertility credits
 ];
 
 // Every reason exported by a file in sections/, alone or in a table, so a new file is never missed.
@@ -80,7 +81,7 @@ describe('every printed line has an owner', () => {
     const folder = new URL('../../returns/', import.meta.url);
     const used = new Set(readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(name => name.endsWith('.json')).flatMap(name => {
       const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8')) as { lines: { form: string; part?: string; line: string }[] };
-      return lines.filter(({ form, part, line }) => (form === 'T1' || form === 'SK428') && part === undefined && /^\d{5}$/.test(line))
+      return lines.filter(({ form, part, line }) => (form === 'T1' || form === 'SK428' || form === 'SK479') && part === undefined && /^\d{5}$/.test(line))
         .map(({ form, line }) => `${form} ${line}`);
     }));
     expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);

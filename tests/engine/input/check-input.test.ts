@@ -81,10 +81,8 @@ const QUESTION_NAMES = [
   'farmersFuelCharge',
   'otherFederalCredits',
   // Saskatchewan
-  'skHomeRenovation',
   'skMineralExploration',
   'skGraduateRetention',
-  'skFertility',
   'saskatchewanCredits',
   // Situation
   'foreignPropertyReporting',
