@@ -12,6 +12,7 @@ import { homeAccessibility } from './homeAccessibility';
 import { homeBuyers } from './homeBuyers';
 import { otherInterest } from './other-interest';
 import { politicalContributions } from './politicalContributions';
+import { rrspRepayments } from './rrspRepayments';
 import { rrsp } from './rrsp';
 import { skFertility } from './skFertility';
 import { skHomeRenovation } from './skHomeRenovation';
@@ -23,6 +24,7 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
+  rrspRepayments,
   t4Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
   tuition, studentLoanInterest, educatorSupplies, taxInstalments, homeBuyers, homeAccessibility,
   adoptions, skHomeRenovation, skFertility, disabilityAmount, donations, multigenerationalRenovations,

@@ -40,6 +40,8 @@ const QUESTION_NAMES = [
   'indianActExemptIncome',
   // Deductions
   'hbpOrLlpActivity',
+  'hbpLlpRepaymentDetails',
+  'rrspContributionsBeforeWithdrawal',
   'rrspTransfer',
   'employerPrpp',
   'fhsaActivity',
@@ -312,10 +314,10 @@ describe('invalid values', () => {
 
   test('huge RRSP amounts do not throw', () => {
     const huge = '90071992547409.91';
-    supported(entry({ rrsp: rrsp({
+    expect(problemFields(entry({ rrsp: rrsp({
       unusedContributions: huge, contributionsMar4ToDec31of2025: huge,
       contributionsJan1ToMar2of2026: huge, deductionLimit: huge, amountToDeduct: huge,
-    }) }));
+    }) }))).toEqual(["rrsp"]);
   });
 
   test('reports all problems together', () => {
