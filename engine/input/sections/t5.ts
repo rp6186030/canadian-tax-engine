@@ -1,6 +1,8 @@
 // The T5 slip, Statement of Investment Income. Box meanings: CRA guide T4015 (2025), chapter 4,
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4015/t4015-25e.pdf (checked 2026-12-22).
 // Which boxes go on line 12100: 5000-D1 (2025) "Line 12100" row 2 lists 13, 14, 15 and 30.
+// The back of the 2025 slip sends 13, 14 and 30 to line 12100 too:
+// https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf (checked 2026-12-22).
 // Box 15 is foreign income, which is not covered. Joint accounts, report only your share:
 // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
 // (checked 2026-12-22).
@@ -31,7 +33,7 @@ export const OUT_OF_SCOPE_T5_BOXES = {
   box16: FOREIGN,
   box17: { code: 'T5_ROYALTIES', cra: 'T1 lines 10400, 12100 and 13500', message: 'Royalties are not covered yet.' },
   box18: { code: 'T5_CAPITAL_GAINS_DIVIDENDS', cra: 'Schedule 3; T1 line 12700', message: 'Capital gains dividends are not covered yet.' },
-  box19: { code: 'T5_ACCRUED_ANNUITY', cra: 'T5 box 19', message: 'Accrued income from annuities and life insurance policies in box 19 is not covered yet.' },
+  box19: { code: 'T5_ACCRUED_ANNUITY', cra: 'T5 box 19; T1 lines 11500 and 12100', message: 'Accrued income from annuities and life insurance policies in box 19 is not covered yet.' },
   box24: DIVIDENDS,
   box25: DIVIDENDS,
   box26: DIVIDENDS,

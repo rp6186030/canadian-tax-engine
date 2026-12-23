@@ -1,5 +1,6 @@
 // Interest and investment income without a slip: 5000-D1 (2025) "Line 12100" rows 4, 5 and 7.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf
+// (checked 2026-12-22).
 import { ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Section } from '../section';

@@ -63,13 +63,14 @@ export const INCOME_QUESTIONS = {
     ask: 'Apart from interest you enter from T5 slips or without a slip, did you have any other investment income: a T3 or T5013 slip, income from outside Canada (including foreign interest or dividends), royalties or anything else? Also answer yes if an amount you enter was already reported on an earlier year\'s return.',
     message: 'That investment income is not covered yet.',
   },
-  // Form T1206 (2025) page 1: interest on a debt of a private company, partnership or trust can be
-  // split income at any age. Deposits, government debt and publicly traded debt are excluded.
+  // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
+  // company, partnership or trust, can be split income at any age. T4015 (2025): T5 boxes 13 and 14
+  // can hold dividends. Deposits, government debt and publicly traded debt are excluded.
   interestFromPrivateDebtor: {
     code: 'INTEREST_SPLIT_INCOME', cra: 'Form T1206; T1 line 40424',
     lines: [],
-    ask: 'Was any of your interest paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.',
-    message: 'Interest that may be split income (Form T1206) is not covered yet.',
+    ask: 'Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.',
+    message: 'Income that may be split income (Form T1206) is not covered yet.',
   },
   // canada.ca "Loans and transfers of property" and "Line 12100".
   familyTransferInterest: {
