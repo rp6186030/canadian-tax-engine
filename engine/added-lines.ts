@@ -1,6 +1,7 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
 import type { AddedLines } from './draft';
+import { federalDisabilityAmount } from './federal/disability';
 import { educatorSupplyCredit } from './federal/educator';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
@@ -10,6 +11,7 @@ import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
 import type { RateFiles } from './rate-file';
 import { skFirstTimeHomeBuyersAmount } from './saskatchewan/home-buyers';
+import { skDisabilityAmount } from './saskatchewan/disability';
 import { saskatchewanPoliticalCredit } from './saskatchewan/political';
 import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount } from './saskatchewan/volunteer';
 
@@ -21,12 +23,14 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 31270': federalHomeBuyersAmount,
   'T1 31285': homeAccessibilityExpenses,
   'T1 31300': adoptionExpenses,
+  'T1 31600': federalDisabilityAmount,
   'T1 46900': educatorSupplyCredit,
   'T1 47600': instalmentsPaid,
   'SK428 58315': skFirefighterAmount,
   'SK428 58316': skSearchAndRescueAmount,
   'SK428 58317': skMedicalResponderAmount,
   'SK428 58357': skFirstTimeHomeBuyersAmount,
+  'SK428 58440': skDisabilityAmount,
   'T1 12100': interestLine,
   'T1 41000': federalPoliticalCredit,
   'SK428 73': saskatchewanPoliticalCredit,

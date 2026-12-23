@@ -9,11 +9,12 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Do you want to claim the multigenerational home renovation tax credit?',
     message: 'The multigenerational home renovation tax credit is not covered yet.',
   },
+  // Disability amount for self (T1 31600, SK428 58440) is in sections/disabilityAmount.ts.
   disabilityAmount: {
-    code: 'DISABILITY_AMOUNT', cra: 'T1 lines 31600 and 31800; Form T2201',
-    lines: ['T1 31600', 'T1 31800', 'SK428 58440', 'SK428 58480'],
-    ask: 'Do you want to claim the disability amount, for yourself or transferred to you?',
-    message: 'The disability amount is not covered yet.',
+    code: 'DISABILITY_AMOUNT', cra: 'T1 line 31800; SK428 line 58480; Form T2201',
+    lines: ['T1 31800', 'SK428 58480'],
+    ask: 'Do you want to claim a disability amount transferred from a dependant?',
+    message: 'Disability amounts transferred from a dependant are not covered yet.',
   },
   studentLoanInterest: {
     code: 'STUDENT_LOAN_INTEREST', cra: 'T1 line 31900; SK428 line 58520',
