@@ -7,6 +7,7 @@ import { buildChecklist, type ChecklistItem } from './checklist';
 import { createDraft, type Draft } from './draft';
 import { EntryError } from './entry-error';
 import { calculateCpp } from './federal/cpp';
+import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi } from './federal/ei';
 import { employmentTotal, hasEmployment } from './federal/employment';
 import { calculateIncome } from './federal/income';
@@ -122,6 +123,8 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   if (checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment).owed) {
     return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
   }
+  const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);
+  if (medicalReasons.length > 0) return { status: 'unsupported', reasons: medicalReasons };
   const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions }, rateFiles.saskatchewan, draft);
   const outcome = calculateStep6({
     hasEmployment: contributions.hasEmployment,

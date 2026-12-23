@@ -40,6 +40,9 @@ export const T691_T1_LINES = {
   '22900': 'used', // row 69, all of it
   '12000': 'used', '12010': 'used', // rows 84 and 85
   '25400': 'stops', '25395': 'stops', // rows 87 to 91
+  // Medical: 33099/33200 change row 98 through 33800 and Part 2 row 2 through
+  // 35000 (both already used). Neither 45200 nor SK428 medical lines changes T691.
+  // No new stops row is needed; see docs/medical-2025.md.
   // Tuition (32300) and student loan interest (31900) reach row 98 through 33800,
   // and Part 2 row 2 through 35000. Training credit (45350) and SK428 claims do not change T691.
   '33800': 'used', '34900': 'used', // rows 98 and 99; Schedule 9 line 23 is written on T1 34900

@@ -62,7 +62,7 @@ const QUESTION_NAMES = [
   // Federal credits, taxes and payments
   'disabilityAmount',
   'tuitionTransferredToYou',
-  'medicalExpenses',
+  'medicalExpensesForOthers',
   'donations',
   'splitIncome',
   'splitIncomeReserve',

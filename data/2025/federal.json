@@ -916,5 +916,105 @@
       },
       "date": "2006-12-31"
     }
+,
+    "medicalIncomeRate": {
+      "kind": "rate",
+      "description": "medicalIncomeRate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, row 108",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "3%"
+    },
+    "medicalIncomeMaximum": {
+      "kind": "amount",
+      "description": "medicalIncomeMaximum",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, row 109",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "2834.00"
+    },
+    "medicalSupplementEarnedMinimum": {
+      "kind": "amount",
+      "description": "medicalSupplementEarnedMinimum",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "4390.00"
+    },
+    "medicalSupplementNetLimit": {
+      "kind": "amount",
+      "description": "medicalSupplementNetLimit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "63374.00"
+    },
+    "medicalSupplementThreshold": {
+      "kind": "amount",
+      "description": "medicalSupplementThreshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 7",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "33294.00"
+    },
+    "medicalSupplementRate": {
+      "kind": "rate",
+      "description": "medicalSupplementRate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 12",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "25%"
+    },
+    "medicalSupplementMaximum": {
+      "kind": "amount",
+      "description": "medicalSupplementMaximum",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 14",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1504.00"
+    },
+    "medicalSupplementReductionRate": {
+      "kind": "rate",
+      "description": "medicalSupplementReductionRate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 15",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "5%"
+    },
+    "medicalSupplementBornBy": {
+      "kind": "date",
+      "description": "At least 18 at the end of 2025",
+      "date": "2007-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      }
+    }
   }
 }

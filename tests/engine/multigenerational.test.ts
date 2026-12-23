@@ -196,9 +196,9 @@ describe('other claims and the final return', () => {
   test('home accessibility may coexist for distinct expenses confirmed by the question', () => {
     expect(estimate([claim()], { homeAccessibility: { expenses: '1000.00', claimedByOthers: '0.00', meetsConditions: true } }).status).toBe('estimate');
   });
-  test('medical expenses remain unsupported', () => {
+  test('medical expenses for others remain unsupported', () => {
     const raw = entries([claim()]);
-    const answer = calculateReturn({ ...raw, questions: { ...raw.questions as Loose, medicalExpenses: true } }, rateFiles);
+    const answer = calculateReturn({ ...raw, questions: { ...raw.questions as Loose, medicalExpensesForOthers: true } }, rateFiles);
     expect(answer.status).toBe('unsupported');
     expect(answer).not.toHaveProperty('result');
   });
@@ -239,7 +239,7 @@ describe('entry questions', () => {
     expect(lines.every(line => line.startsWith('- ') && line.endsWith('.'))).toBe(true);
     expect(lines[0]).toBe('- Answer yes only if every statement below is true. Answer no if you are unsure; BrightTax will give a reason and no estimate.');
     expect(lines[14]).toBe('- Every expense entered was paid or incurred after December 31, 2023. If any were paid or incurred in 2023, answer no and ask the CRA: the 2025 Schedule 12 page 2 allows them, but the CRA expenses page does not, so BrightTax gives no estimate. Expenses from 2022 or earlier do not qualify.');
-    expect(lines[20]).toBe('- None of these expenses is also claimed as medical expenses or home accessibility expenses (line 31285). If you enter a home accessibility claim too, BrightTax accepts both only on your confirmation that their expenses do not overlap. Medical expense claims are not yet supported and stop the estimate.');
+    expect(lines[20]).toBe('- None of these expenses is also claimed as medical expenses or home accessibility expenses (line 31285). If you enter a home accessibility claim too, BrightTax accepts both only on your confirmation that their expenses do not overlap. If you enter a medical expense claim too, its expenses must not overlap this claim.');
   });
   test('each remaining condition matches its full CRA-based wording (source map in the research note)', () => {
     const lines = MULTIGENERATIONAL_CONDITIONS_QUESTION.split('\n');
