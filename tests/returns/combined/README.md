@@ -32,7 +32,13 @@ Eligibility flags confirm the conditions in the input contracts. Adults are Sask
 
 | 05 | T5 and no-slip dividends, interest, dues, accessibility, donations and instalments: dividend credit exactly clears federal tax | Refund $2,273.44 |
 | 06 | Low income: home, disability, volunteer, donations and political claims unused; tuition carried forward; CTC, educator, fertility and instalments refunded | Refund $1,450.00 |
+| 07 | Saskatchewan home, disability, volunteer and renovation credits exceed tax; donations and political credits follow; federal tax remains owing after instalments | Balance $626.92 |
+| 08 | High income, both dividend kinds with and without slips, interest, donations, dues, RRSP and instalments: regular federal tax is one cent above T691 minimum tax | Refund $58,247.65 |
 
 The two-T4 pair deliberately uses accumulated RRSP room of $200,000.00 from a fictional assessment. Each employer withheld the annual CPP and EI maximums, so excess payroll contributions are refunded independently of the tax-credit order. T5 boxes 11/25 and 12/26 are copied as supplied; no-slip dividends, where present, are grossed up and credited separately.
 
 Case 05 has federal bracket tax of $6,521.38, other non-refundable credits of $4,241.16, and a dividend credit of exactly $2,280.22. Saskatchewan tax remains $726.56. Case 06 deliberately claims donations despite the lack of remaining tax: the credit is wasted, rather than treated as refundable; choosing to preserve eligible donations for a later year would ordinarily avoid that waste. Its federal tuition carryforward is $17,500.00 and its Saskatchewan carryforward is $1,500.00. The $999.99 renovation expense produces signed Schedule SK(S12) row 3 of -$0.01 and row 5 of $0.00.
+
+Case 08 is a deliberate stress input with eligible unreimbursed dues of $248,870.23 against $300,000.00 employment income. It is not a typical dues claim. T691 adds back half the dues and enhanced CPP, and reverses the two dividend gross-ups separately. Adjusted taxable income is $375,527.95; the minimum amount is $37,744.93 and regular federal tax is $37,744.94. The $0.01 margin leaves no minimum tax payable. Donations enter T691 at 80% of their federal credit, while the full dividend credit remains in the regular-tax comparison.
+
+Final second pass: all **1,285 monetary entries across eight returns** independently matched exact rational arithmetic. It also asserts the two bracket targets, exact-zero dividend equation, and one-cent T691 margin. All eight mix at least five requested items. Typecheck and the format-only suite pass; the engine comparison is intentionally left to the coordinator after the remaining items merge.
