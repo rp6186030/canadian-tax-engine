@@ -5,6 +5,7 @@
 import { addedLinesFor } from './added-lines';
 import { buildChecklist, type ChecklistItem } from './checklist';
 import { createDraft, type Draft } from './draft';
+import { EntryError } from './entry-error';
 import { calculateCpp } from './federal/cpp';
 import { calculateEi } from './federal/ei';
 import { calculateIncome } from './federal/income';
@@ -90,6 +91,15 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
 
 // entries is whatever the person typed. It is checked here, so nothing unchecked is calculated.
 export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxReturn {
+  try {
+    return calculateCheckedReturn(entries, rateFiles);
+  } catch (error) {
+    if (!(error instanceof EntryError)) throw error;
+    return { status: 'invalid', problems: [{ field: error.field, message: error.message }] };
+  }
+}
+
+function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxReturn {
   const check = checkInput(entries);
   if (check.status === 'invalid') return { status: 'invalid', problems: check.problems };
   if (check.status === 'unsupported') return { status: 'unsupported', reasons: check.reasons };
