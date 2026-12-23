@@ -4,12 +4,6 @@ import type { Question } from '../reason';
 import { DONATION_RECIPIENTS_QUESTION, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION } from '../sections/donations';
 
 export const FEDERAL_CREDIT_QUESTIONS = {
-  multigenerationalHome: {
-    code: 'MULTIGENERATIONAL_HOME', cra: 'T1 line 45355; Schedule 12',
-    lines: ['T1 45355'],
-    ask: 'Do you want to claim the multigenerational home renovation tax credit?',
-    message: 'The multigenerational home renovation tax credit is not covered yet.',
-  },
   // Disability amount for self (T1 31600, SK428 58440) is in sections/disabilityAmount.ts.
   disabilityAmount: {
     code: 'DISABILITY_AMOUNT', cra: 'T1 line 31800; SK428 line 58480; Form T2201',
