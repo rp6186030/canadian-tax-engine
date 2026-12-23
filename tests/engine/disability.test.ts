@@ -200,10 +200,7 @@ describe('blocked cases and questions', () => {
       status: 'unsupported',
       reasons: [expect.objectContaining({ code: 'MEDICAL_EXPENSES_FOR_OTHERS', field: 'questions.medicalExpensesForOthers' })],
     });
-    expect(calculateReturn(entries(CLAIM, { box85: '100.00' }), rateFiles)).toEqual({
-      status: 'unsupported',
-      reasons: [expect.objectContaining({ code: 'MEDICAL_PREMIUMS', field: 't4Slips[0].box85' })],
-    });
+    expect(calculateReturn(entries(CLAIM, { box85: '100.00' }), rateFiles).status).toBe('estimate');
   });
 
   test.each([

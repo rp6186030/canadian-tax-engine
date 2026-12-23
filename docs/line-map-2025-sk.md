@@ -132,6 +132,8 @@ Source: CRA T4 Slip guide (`t4-statement-remuneration-paid.html`), `RC4120` (*Em
 | `Box 52` | Pension adjustment | Sum → T1 Line `20600` | Informational only — **not** deducted and **not** included in `23300`. Affects 2026 RRSP room. |
 | `Box 55` | Employee's PPIP premiums | T2204 line 4 (only if non-QC resident and **not** EI-exempt per Footnote 2) | Note: slips with Box 55 usually indicate Quebec employment with QPP (`17`/`17A`), which is out of scope in v1 (see Scope Question #4). |
 
+| `Box 85` | Employee-paid private health services plan premiums | Reminder only; no automatic tax line | Issue #75: optional amount; check eligible premiums are included once in the selected-period medical expense total. A smaller or absent claim does not block the estimate. See [box 85 entry notes](t4-box85-2025.md). |
+
 ### 5.2 Informational / already included in Box 14 (do not report separately)
 
 | T4 Box | Description | Handling |
@@ -162,7 +164,6 @@ Source: CRA T4 Slip guide (`t4-statement-remuneration-paid.html`), `RC4120` (*Em
 | `74`, `75` | Past service RPP contributions (1989 or earlier) | Special T1 Line `20700` rules |
 | `77` | Workers' compensation benefits repaid to employer | T1 Line `22900` |
 | `78`–`83` | Fishers / agency / taxi / barber gross or net income | Form T2121 / Form T2125 (self-employment) |
-| `85` | Employee-paid private health services plan premiums | Medical expenses T1 Lines `33099` / `33199` |
 | `87` | Emergency services volunteer exempt amount | T1 Lines `10105` / `31220` / `31240` |
 
 ---

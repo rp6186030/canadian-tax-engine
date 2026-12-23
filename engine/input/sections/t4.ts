@@ -34,6 +34,7 @@ export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
   readonly box46: Cents;
   readonly box52: Cents;
   readonly box55: Cents;
+  readonly box85: Cents; // reminder only; medical expenses are entered separately
   // The answer to OTHER_BOX_QUESTION: the slip shows something that was not entered.
   readonly hasOtherBoxesOrCodes: boolean;
 };
@@ -104,7 +105,6 @@ export const OUT_OF_SCOPE_BOXES = {
   box81: WORKER_INCOME,
   box82: WORKER_INCOME,
   box83: WORKER_INCOME,
-  box85: { code: 'MEDICAL_PREMIUMS', cra: 'T1 lines 33099 and 33199', message: 'T4 box 85 health plan premiums are not yet reconciled with the medical expense total. No estimate is shown.' },
   box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 line 10105', lines: ['T1 10105'], message: 'Tax-exempt pay for emergency volunteer work is not covered yet.' },
   box88: INDIAN_ACT,
   box91: SECURITY_OPTIONS,
@@ -146,7 +146,7 @@ const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_BOXES) as OutOfScopeBox[];
 const OPTIONAL_MONEY_BOXES: readonly (InfoBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OUT_BOX_IDS];
 const SLIP_KEYS = [
   'box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box28',
-  'box44', 'box45', 'box46', 'box52', 'box55', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
+  'box44', 'box45', 'box46', 'box52', 'box55', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
 ];
 const BOX28_KEYS = ['cppQpp', 'ei', 'ppip'];
 
@@ -184,6 +184,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
     box46: reader.optionalMoney(obj, 'box46', path) ?? ZERO,
     box52: blankAsZero('box52'),
     box55: blankAsZero('box55'),
+    box85: reader.optionalMoney(obj, 'box85', path) ?? ZERO,
     hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false,
   };
 }
@@ -254,11 +255,18 @@ export const t4Slips: Section<readonly T4Slip[]> = {
   none: [],
   read: (reader, raw, path) => {
     const slips: T4Slip[] = [];
+    let premiums = 0n;
     if (!Array.isArray(raw)) return reader.fail(path, 'Enter a list of T4 slips. Use an empty list if you have none.');
     for (let index = 0; index < raw.length; index++) {
       // A hole must not be filled from the array's prototype.
       const slip = readSlip(reader, Object.hasOwn(raw, index) ? raw[index] : undefined, at(path, index));
-      if (slip !== undefined) slips.push(slip);
+      if (slip !== undefined) {
+        slips.push(slip);
+        premiums += BigInt(slip.box85);
+        if (premiums > BigInt(Number.MAX_SAFE_INTEGER)) {
+          reader.fail(join(at(path, index), 'box85'), 'The total of the T4 box 85 amounts is too large. Check the amounts.');
+        }
+      }
     }
     return slips;
   },

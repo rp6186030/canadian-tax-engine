@@ -399,7 +399,7 @@ describe('unsupported entries', () => {
     ['78', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['79', 'SELF_EMPLOYMENT_SLIP_INCOME'],
     ['80', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['81', 'SELF_EMPLOYMENT_SLIP_INCOME'],
     ['82', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['83', 'SELF_EMPLOYMENT_SLIP_INCOME'],
-    ['85', 'MEDICAL_PREMIUMS'], ['87', 'EMERGENCY_VOLUNTEER'], ['55', 'QUEBEC_PPIP'],
+    ['87', 'EMERGENCY_VOLUNTEER'], ['55', 'QUEBEC_PPIP'],
   ])('a non-zero box %s', (box, code) => {
     expect(reasons(oneSlip({ [`box${box}`]: '0.01' }))).toEqual([[code, `t4Slips[0].box${box}`]]);
     supported(oneSlip({ [`box${box}`]: '0.00' }));
