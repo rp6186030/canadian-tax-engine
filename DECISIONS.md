@@ -13,5 +13,7 @@ Newest at the bottom. Add the date, the decision and the reason.
 - **2026-12-22 - Percentage rounding: nearest cent, half up.** Project decision (not a CRA rule): round percentage results to the nearest cent, with half a cent rounded up (away from zero for negative amounts), while always using printed CRA amounts as printed. No opened 2025 CRA T1 form or guide states a universal intermediate rounding rule; if an official CRA source is found later, the CRA source wins.
 - **2026-12-22 - 5000-D1 line 30000 ratio (line 7): keep exact precision.** Project decision (not a CRA rule): keep the exact ratio on line 7 and round once at line 9, avoiding arbitrary intermediate rounding error where 5000-D1 prints no precision rule. If an official CRA source is found later, the CRA source wins.
 - **2026-12-22 - Zero CPP months (Schedule 8 Part 2).** Project decision (not a CRA rule): for someone 70 or older all year (printed condition (g), months = 0), use $0.00 for lines B, C, D and E (Schedule 8 prints rows 1–12 only); for someone under 18 all year with an amount in T4 box 16 or 16A, show an unsupported warning instead of a number. If an official CRA source is found later, the CRA source wins.
+- **2026-12-22 - Codex leads the UI design.** Raj's choice: GPT-6.3 Astra at medium effort, instead of Gemini.
+- **2026-12-22 - Design starts now.** Raj's choice, while the last engine reviews finish. Building the app still waits for his engine approval.
 
 Proposed items stand once Raj tells an agent to start step 2, unless he changes them.
