@@ -59,7 +59,7 @@ export function buildChecklist({
   }
   if (input.birthYear <= seniorBirthYear) items.push({
     code: 'GIS_RENEWAL', cra: '5000-G, Who has to file a return', field: null,
-    message: 'File your 2025 return on time to begin or continue receiving the Guaranteed Income Supplement (GIS).',
+    message: 'File a 2025 return if you want to begin or continue receiving the Guaranteed Income Supplement (GIS).',
   });
   if (input.rrsp === null && input.birthYear <= turningSeventyOne) {
     items.push({

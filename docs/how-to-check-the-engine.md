@@ -93,7 +93,7 @@ The engine should refuse to give a number when it can't be sure. Change your fil
 
 | Change | What should happen |
 | --- | --- |
-| Set `birthYear` to `1950` | Refuses: age 65 or older is not covered yet |
+| Set `birthYear` to `1950` | Still gives an answer, and SK428 line 58220 shows $2,028.00 |
 | Set `box10` to `"QC"` | Refuses: Quebec employment is not covered |
 | Set `box14` to `"-5.00"` | Says the amount needs fixing |
 | Add `"maritalStatus": "married",` on the line after the first `{` | Refuses: only single people are covered |

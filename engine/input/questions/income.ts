@@ -80,11 +80,12 @@ export const INCOME_QUESTIONS = {
     code: 'PENSION_INCOME', cra: 'T1 lines 11500 and 31400',
     lines: ['T1 11500', 'T1 31400', 'SK428 58360'],
     ask: [
-      'Did you receive any of the following or want to claim the pension income amount? Answer yes if you are unsure.',
+      'Did you receive any of the following? Answer yes if you are unsure.',
       '- A private pension, annuity, RRIF income or a T4RIF slip.',
       '- A pension in T4A box 016 or a lump sum in box 018.',
       '- Any other pension apart from OAS, federal supplements and CPP or QPP benefits.',
       '- Leave out amounts entered on a T4RSP. BrightTax checks those separately.',
+      '- Answer no if your only pensions are OAS, federal supplements and CPP benefits.',
     ].join('\n'),
     message: 'Private pensions, RRIFs, other annuities, lump sums and the pension income amount are not covered.',
   },
