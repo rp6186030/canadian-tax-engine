@@ -196,3 +196,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added optional amounts for expenses and tips at the new workplace. T1-M line 28 subtracts the stated expenses and leaves out tips earned outside T4 slips. Blank answers keep the earlier checks.
 - Tested: Both type checks and all 3,065 tests passed. Covered the three issue examples, all four mixed-check cases, a one-cent EI repayment, invalid answers and a one-cent minimum tax refusal.
 - Left or unclear: Independent review remains. Split T4 pay can still leave the enhanced CPP share unknown.
+
+### 2026-12-24 13:26 - #109 - Codex GPT-6.3 Astra - builder
+- Did: Fixed the December move when the new job first pays in January. All net moving costs carry forward and parking stays on line 22900. Named legal and accounting fees in the question.
+- Tested: The review example gives $4,682.02 owing and $2,000.00 carried forward. Checked blank and zero shares, tips and the refusal with one cent of pay. A deliberate change that ignored a stated zero failed the new source test. Restored the code and passed both type checks and all 3,071 tests.
+- Left or unclear: The fix needs independent review.

@@ -76,7 +76,9 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
     'New workplace tips cannot exceed the tips entered outside your T4 slips.');
   const expensesKnown = newWorkExpenses !== null && allExpenses > ZERO;
   const tipsKnown = newWorkTips !== null && tips > ZERO;
-  const employment = newWorkExpenses ?? (income > ZERO ? allExpenses : ZERO);
+  // #109: before the first T4 pay, the move carries forward. Keep the
+  // stated share as a source without reducing the full deduction on 22900.
+  const employment = income === ZERO ? ZERO : newWorkExpenses ?? allExpenses;
   const before = subtract(income, expenses);
   const split = income > ZERO && income !== t4Income;
   // T1-M p. 6 uses only deductions for this workplace. Under #103, even with
@@ -116,7 +118,9 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   const range = low !== high;
   if (range) sources.push(r27);
   const automatic = expenses22900 ? 'lines 22215 and 22900' : 'line 22215';
-  const why = expensesKnown ? 'Only the entered share of line 22900 applies to the new workplace'
+  const why = expensesKnown && income === ZERO
+    ? 'With no T4 pay from the new workplace, the moving claim is zero. The full employment expense deduction stays on line 22900'
+    : expensesKnown ? 'Only the entered share of line 22900 applies to the new workplace'
     : income === ZERO ? `There was no ${tipsKnown ? 'T4 ' : ''}pay from the new workplace, so none of ${automatic} applies`
     : split ? 'No enhanced CPP or employment expenses apply' : 'All T4 pay is from the new workplace';
   const employmentStep = expenses22900 ? ` minus ${show(employment)} from line 22900` : '';

@@ -506,7 +506,7 @@ test('new-job home office costs are certain even when collection fees are not', 
 
 test('ask only about applicable amounts when there is a moving claim', () => {
   const question = 'How much of each amount was for your new workplace?';
-  const costs = '- Employment expenses claimed on line 22900';
+  const costs = '- Employment expenses claimed on line 22900, including legal and accounting fees';
   const tips = '- Tips outside your T4 slips on line 10400';
   const help = 'Enter zero for none. Leave an amount blank if you are unsure.';
   expect(movingWorkQuestion(false, true, true)).toBeNull();
@@ -657,4 +657,52 @@ test('tips alone at the new location provide no slip pay for row 28', () => {
     working: 'New workplace tips of $2,000.00 are outside T4 slips and excluded here. $0.00 minus $0.00 minus $0.00 from line 22215. There was no T4 pay from the new workplace, so none of line 22215 applies',
   });
   expect(value(answer, '30', 'T1-M')).toEqual(money('1000.00'));
+});
+
+const decemberJob = {
+  t4Slips: [slip({ box14: '40000.00', box26: '40000.00', box16: '2171.75', box24: '40000.00', box18: '656.00', box22: null })],
+  employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', parking: '50.00' },
+};
+
+test.each([
+  [null, null], ['0.00', null], ['50.00', null], ['50.00', '100.00'],
+] as const)('first new-job cheque in January, expense share %s and tips %s', (newWorkExpenses, newWorkTips) => {
+  // T1-M p. 6: no new T4 pay, so no claim and all $2,000 carries forward.
+  // T777 rows 6 and 17 still deduct $50. S8 enhanced CPP = $365 on old pay.
+  // Taxable $39,585. Federal and SK credits use base CPP $1,806.75 and EI $656.
+  // Another $100 of off-slip tips adds $14.50 federal and $10.50 SK tax.
+  const answer = estimate(entries(move({ newWorkIncome: '0.00', travel: '2000.00', newWorkExpenses, newWorkTips }), {
+    ...decemberJob, otherEmploymentIncome: newWorkTips ? { tips: newWorkTips, occasionalEarnings: '0.00', meetsConditions: true } : null,
+  }));
+  const row = answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
+  expect(row?.value).toEqual(money('0.00'));
+  expect(value(answer, '29', 'T1-M')).toEqual(money('0.00'));
+  expect(value(answer, '30', 'T1-M')).toEqual(money('2000.00'));
+  expect(value(answer, '21900')).toEqual(money('0.00'));
+  expect(value(answer, '22900')).toEqual(money('50.00'));
+  expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: dollars(newWorkTips ? '4707.02' : '4682.02') });
+  if (newWorkExpenses !== null) {
+    expect(row?.basis).toContainEqual({ kind: 'input', name: 'movingExpenses.newWorkExpenses' });
+    expect(row?.working).toBe((newWorkTips ? 'New workplace tips of $100.00 are outside T4 slips and excluded here. ' : '') +
+      '$0.00 minus $0.00 minus $0.00 from line 22215 minus $0.00 from line 22900. ' +
+      'With no T4 pay from the new workplace, the moving claim is zero. The full employment expense deduction stays on line 22900');
+  }
+});
+
+test('a stated zero share is a source even when the claim would be the same either way', () => {
+  // $1,000 of new pay, no CPP. Zero of $50 parking belongs here. Row 28
+  // is exactly $1,000, even though $100 of costs would fit either way.
+  const job = slip({ box14: '1000.00', box22: null });
+  const answer = estimate(entries(move({ newWorkIncome: '1000.00', travel: '100.00', newWorkExpenses: '0.00' }),
+    { ...decemberJob, t4Slips: [job, job] }));
+  const row = answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
+  expect(row?.basis).toContainEqual({ kind: 'input', name: 'movingExpenses.newWorkExpenses' });
+  expect(row?.working).toBe('$1,000.00 minus $0.00 minus $0.00 from line 22215 minus $0.00 from line 22900. Only the entered share of line 22900 applies to the new workplace');
+});
+
+test('even one cent of T4 pay keeps the negative income refusal', () => {
+  // $0.01 of new pay less $50 of stated parking is negative even before CPP.
+  expect(run({ newWorkIncome: '0.01', newWorkExpenses: '50.00' }, decemberJob)).toEqual({
+    status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_NEGATIVE_INCOME' })],
+  });
 });

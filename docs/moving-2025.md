@@ -20,13 +20,14 @@ T1-M page 6 subtracts only deductions related to the new workplace. BrightTax us
 
 Ask only for a move with employment expenses or off-slip tips. Show only the amounts the person has. Enter zero for none and omit or leave an answer null if unsure.
 
-- `movingExpenses.newWorkExpenses` is the part of line 22900 for the new workplace. Subtract just that amount on row 28, even if the former job paid nothing in 2025. Keep the full deduction on line 22900.
+- `movingExpenses.newWorkExpenses` is the part of line 22900 for the new workplace, including legal and accounting fees. When that workplace paid T4 wages in 2025, subtract just that amount on row 28, even if the former job paid nothing in 2025. Keep the full deduction on line 22900.
 - `movingExpenses.newWorkTips` is the part of off-slip tips for the new workplace. Check it against tips alone, excluding occasional earnings. Show it in the working but leave it out of row 28 because it is outside the slips. Line 10400 already includes the full amount.
 - A known expense share settles the expense deduction even if the tip share is unknown. Split T4 pay can still leave enhanced CPP uncertain. The checklist points to row 30 for costs to carry forward.
 
+If the new workplace paid no T4 wages in 2025 and its share of lines 20700 and 21200 is zero, rows 28 and 29 are zero. Row 30 carries forward all net moving costs. This applies whether the expense answer is blank, zero or positive, even with off-slip tips. For example, parking paid before the first January paycheque stays on line 22900. A stated zero is still recorded as an answer. With positive new workplace pay, BrightTax still stops if related deductions make row 28 negative.
+
 When the expense share is unknown, the following allocation rules are project decisions from [issue #103](https://github.com/rp6186030/canadian-tax-engine/issues/103), updating [issue #94](https://github.com/rp6186030/canadian-tax-engine/issues/94).
 
-- With no new workplace pay, neither deduction applies. With no related deductions entered, row 29 is zero and all net costs carry forward.
 - With all T4 pay from the new workplace, subtract all of 22215. If there is no income on 10400, also subtract the part of 22900 outside T777 row 1. Accounting and legal fees on row 1 may relate to another workplace, even one that paid no wages this year. See [T4044, chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html). With income on 10400, the workplace share of all of 22900 is uncertain.
 - With T4 pay split between workplaces, the shares of both 22215 and 22900 are uncertain.
 

@@ -37,7 +37,7 @@ export function movingWorkQuestion(hasClaim: boolean, hasExpenses: boolean, hasT
   if (!hasClaim || (!hasExpenses && !hasTips)) return null;
   return [
     'How much of each amount was for your new workplace?',
-    ...(hasExpenses ? ['- Employment expenses claimed on line 22900'] : []),
+    ...(hasExpenses ? ['- Employment expenses claimed on line 22900, including legal and accounting fees'] : []),
     ...(hasTips ? ['- Tips outside your T4 slips on line 10400'] : []),
     'Enter zero for none. Leave an amount blank if you are unsure.',
   ].join('\n');
