@@ -59,14 +59,17 @@ export function calculateIncome(
   // added to Schedule 7 and here together.
   const l20700 = given('20700');
   const l20800 = t1.money('20800', 'RRSP deduction (complete Schedule 7 and attach receipts)', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
-  const before22215 = draft.askEach('T1', [
-    '20805', '21000', '21200', '21300', '21400', '21500', '21700', '21900', '22000', '22100', '22200',
-  ]);
+  // T1-M line 28 needs 22215 early. Restore printed order before totalling.
+  const cppIndex = lines.length;
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
   const l22215 = employmentLine(employed, enhancedCpp, '22215', source =>
     t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
       minCents(source.amount, cppMax.amount),
       `${show(source.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [source, cppMax]));
+  const before22215 = draft.askEach('T1', [
+    '20805', '21000', '21200', '21300', '21400', '21500', '21700', '21900', '22000', '22100', '22200',
+  ]);
+  if (l22215) lines.push(...lines.splice(cppIndex, 1));
   const deductions = [l20700, l20800, ...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])];
   checkDeductionTotal(deductions);
   const l23300 = employmentTotal(employed, t1, '23300', 'Add lines 35 to 52.', deductions);
