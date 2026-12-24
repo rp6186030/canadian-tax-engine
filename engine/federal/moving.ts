@@ -4,13 +4,14 @@ import { EntryError } from '../entry-error';
 import { costs } from '../input/sections/movingExpenses';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import { UnsupportedError } from '../unsupported-error';
+import { employmentExpenseTotal } from './employment-expenses';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
 
 const input = (key: string) => ({ input: 'movingExpenses.' + key });
 const km = (n: number) => `${Math.trunc(n / 10)}.${n % 10} km`;
 const total = (lines: readonly (LineAmount | null)[]) => lines.reduce((sum, line) => sum + BigInt(line?.amount ?? 0), 0n);
 
-export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => draft => {
+export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExpenses }, files) => draft => {
   if (!move) return null;
   const { taxYear, lines } = draft;
   const limit = federalRates(files.federal, taxYear).amount('movingVacantHomeMaximum');
@@ -19,6 +20,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   const sum = costs.reduce((n, key) => n + BigInt(key === 'vacantHomeCosts' ? vacant : move[key]), 0n);
   if (sum > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError('movingExpenses', 'The moving costs total more than this calculator can handle. Check the costs.');
 
+  const expenses22900 = employmentExpenses ? employmentExpenseTotal(employmentExpenses, draft) : null;
   const form = worksheet(taxYear, 'T1-M', undefined, lines);
   const old = move.oldHomeToNewWorkKm;
   const current = move.newHomeToNewWorkKm;
@@ -63,32 +65,41 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   const { newWorkIncome: income, newWorkDeductions: expenses } = move;
   if (income > t4Income) throw new EntryError(input('newWorkIncome').input,
     'New workplace pay cannot exceed T4 pay on line 10100. Enter only T4 pay from the new workplace. Leave out pay without a slip, including tips and occasional earnings on line 10400.');
-  if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined.');
+  if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined. BrightTax handles lines 22215 and 22900.');
   const cpp = income > ZERO && pay !== null ? draft.get('T1', '22215').amount : ZERO;
-  const beforeCpp = subtract(income, expenses);
+  const employment = income > ZERO && expenses22900 ? expenses22900.amount : ZERO;
+  const before = subtract(income, expenses);
   const split = income > ZERO && income !== t4Income;
-  if (beforeCpp < ZERO || (!split && beforeCpp < cpp)) throw new UnsupportedError({
+  // Compare before subtracting both amounts. Even their sum may exceed safe cents.
+  const afterCpp = before < ZERO ? ZERO : subtract(before, cpp);
+  const insufficient = afterCpp < employment;
+  if (before < ZERO || (!split && insufficient)) throw new UnsupportedError({
     code: 'MOVING_NEGATIVE_INCOME', field: 'movingExpenses', cra: 'T1-M line 28',
     message: 'Net eligible income would be negative. Check the new workplace amounts with the CRA.',
   });
-  const net = subtract(beforeCpp, cpp);
-  if (split && (net < ZERO || minCents(r27.amount, net) !== minCents(r27.amount, beforeCpp))) throw new UnsupportedError({
-    code: 'MOVING_CPP_ALLOCATION', field: 'movingExpenses', cra: 'T1-M line 28',
-    message: 'The claim depends on how much of line 22215 relates to the new workplace. BrightTax cannot determine that share.',
+  // For split pay, compare the row 29 claim with all and none of both deductions.
+  const net = insufficient ? ZERO : subtract(afterCpp, employment);
+  if (split && (insufficient || minCents(r27.amount, net) !== minCents(r27.amount, before))) throw new UnsupportedError({
+    code: employment ? 'MOVING_EXPENSE_ALLOCATION' : 'MOVING_CPP_ALLOCATION', field: 'movingExpenses', cra: 'T1-M line 28',
+    message: employment
+      ? 'The claim depends on the new workplace share of lines 22215 and 22900. BrightTax cannot determine that share.'
+      : 'The claim depends on how much of line 22215 relates to the new workplace. BrightTax cannot determine that share.',
   });
   // Line 22215 prints later. Cite its earlier Schedule 8 source and limit directly.
   const sources: Source[] = [input('newWorkIncome'), input('newWorkDeductions'),
-    ...[pay, ...deductions].filter((line): line is LineAmount => line !== null)];
+    ...[pay, ...deductions, expenses22900].filter((line): line is LineAmount => line !== null)];
   const cppLine = income === ZERO ? undefined : lines.find(line => line.ref.form === 'T1' && line.ref.line === '22215');
   for (const basis of cppLine?.basis ?? []) {
     if (basis.kind === 'line') sources.push({ ref: basis.ref });
     if (basis.kind === 'rate') sources.push({ rateId: basis.id, jurisdiction: basis.jurisdiction });
   }
   if (split) sources.push(r27);
-  const why = income === ZERO ? 'There was no pay from the new workplace, so none of line 22215 applies'
-    : split ? 'The claim is the same with none or all of line 22215, so all is used' : 'All T4 pay is from the new workplace';
+  const automatic = expenses22900 ? 'lines 22215 and 22900' : 'line 22215';
+  const why = income === ZERO ? `There was no pay from the new workplace, so none of ${automatic} applies`
+    : split ? `The claim is the same with none or all of ${automatic}, so all is used` : 'All T4 pay is from the new workplace';
+  const employmentStep = expenses22900 ? ` minus ${show(employment)} from line 22900` : '';
   const r28 = form.money('28', 'Net eligible income', net,
-    `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215. ${why}`, sources);
+    `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215${employmentStep}. ${why}`, sources);
   const r29 = form.money('29', 'Allowable moving expenses', minCents(r27.amount, net),
     `Lines 1 to 3: ${km(old)} minus ${km(current)} = ${km(old - current)}. Lesser of ${show(r27.amount)} and ${show(net)}`,
     [r27, r28, input('oldHomeToNewWorkKm'), input('newHomeToNewWorkKm')]);
