@@ -29,8 +29,6 @@ const SK428_PRINTED = words(`
   79 63640 82`);
 const SK479_PRINTED = words('59800 61268');
 
-// Sums that stay blank until one of their lines is built.
-const BLANK_SO_FAR = ['T1 14700', 'T1 25700'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
@@ -42,7 +40,7 @@ const WORKED_OUT = [
   'T1 31900', 'T1 32300', 'T1 45350', 'SK428 58520', 'SK428 58560', // tuition and student loan interest
   ...words(`10100 12100 15000 20600 20700 20800 21200 21900 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800
     34990 35000 40400 40600 41700 42000 42800 42900 43500 43700 44800 45000 48200 48400 48500`).map(line => `T1 ${line}`),
-  ...BLANK_SO_FAR,
+  'T1 11900', 'T1 11905', 'T1 14400', 'T1 14500', 'T1 14700', 'T1 25000', 'T1 25700', 'T1 42200', // T4E and T5007
   ...words('58040 58240 58300 58800 58840 61500 82').map(line => `SK428 ${line}`),
   'T1 45355', // multigenerational home renovation
   // One line for each item built after version 1.
@@ -97,7 +95,7 @@ describe('every printed line has an owner', () => {
         .map(({ form, line }) => `${form} ${line}`);
     }));
     expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);
-    expect(WORKED_OUT.filter(line => /\d{5}$/.test(line) && !used.has(line) && !BLANK_SO_FAR.includes(line))).toEqual([]);
+    expect(WORKED_OUT.filter(line => /\d{5}$/.test(line) && !used.has(line))).toEqual([]);
   });
   test('every question has its own code, wording and message', () => {
     const questions = Object.values(scope.QUESTIONS);

@@ -19,7 +19,7 @@ const QUESTION_NAMES = [
   'pensionIncome',
   'pensionSplitting',
   'universalChildCareBenefit',
-  'employmentInsuranceBenefits',
+  'benefitsOutsideSlips',
   'dividends', // narrowed to unsupported dividends; T5 and no-slip Canadian dividends have their own sections
   'dividendType',
   'familyDividendTransfers',
@@ -37,8 +37,6 @@ const QUESTION_NAMES = [
   'rrspWithdrawals',
   'scholarships',
   'otherIncome',
-  'workersCompensation',
-  'socialAssistance',
   'indianActExemptIncome',
   // Deductions
   'hbpOrLlpActivity',

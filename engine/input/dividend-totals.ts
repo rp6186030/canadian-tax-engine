@@ -55,20 +55,27 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const otherEmployment = input.otherEmploymentIncome;
   const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
     otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
-  if (tips.length === 0 && !income.some(entry => entry.amount > 0n)) return undefined;
+  if (tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length) return undefined;
 
-  // Check combined income before any form narrows its totals. Leave the existing
-  // dividend-only check in place when there is no supported line 10400 amount.
+  // Check combined income before any form narrows its totals.
   const otherIncome: Entry[] = [
     ...input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) })),
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
     ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
   ];
-  const repayment = input.rrspRepayments;
-  if (tips.length > 0 && repayment !== null) {
-    const shortfall = (required: number, designated: number) => required > designated ? BigInt(required) - BigInt(designated) : 0n;
-    otherIncome.push({ field: 'rrspRepayments', amount:
-      shortfall(repayment.hbpRequired, repayment.hbpDesignated) + shortfall(repayment.llpRequired, repayment.llpDesignated) });
+  // Box 37 is already inside 14. The T5007 amounts enter 15000 before they come off at 25000.
+  const benefits: Entry[] = [
+    ...input.t4eSlips.map((slip, i) => ({ field: `t4eSlips[${i}].box14`, amount: BigInt(slip.box14 ?? ZERO) })),
+    ...input.t5007Slips.flatMap((slip, i) => (['box10', 'box11'] as const).map(box => ({
+      field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
+    }))),
+  ];
+  // The check at 12900 cannot see later T5007 amounts. Tips are checked here with the shortfalls too.
+  const plans = input.rrspRepayments;
+  if (plans && (tips.length || input.t5007Slips.length)) {
+    const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
+    const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
+    otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...tips]);
+  return sumProblem([...otherIncome, ...income, ...tips, ...benefits]);
 }

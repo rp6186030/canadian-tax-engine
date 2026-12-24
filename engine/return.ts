@@ -55,6 +55,17 @@ type Step6Inputs = {
   readonly eiOverpayment: LineAmount | null; // T2204 line 15
 };
 
+// Line 43700 accepts every kind of Canadian slip. Check both sums before narrowing to cents.
+function checkCreditTotal(parts: readonly { amount: Cents; input?: string }[]): void {
+  let total = 0n;
+  for (const part of parts) {
+    total += BigInt(part.amount);
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new EntryError(part.input ?? 'input', 'The total tax deducted and credits are too large. Check the slips and payments.');
+    }
+  }
+}
+
 function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
 
@@ -67,6 +78,7 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
   const l43500 = addLines(t1, '43500', 'Total payable', [...payable, l42800]);
   const row149 = t1.money('149', 'Enter the amount from line 148 of the previous page.', l43500.amount, 'Line 43500', [l43500]);
 
+  checkCreditTotal(draft.fed('43700'));
   const credits = [...draft.askEach('T1', ['43700'])];
   if (from.cppOverpayment !== null) {
     credits.push(t1.money('44800', 'CPP or QPP overpayment', from.cppOverpayment.amount,
@@ -79,6 +91,7 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
   credits.push(...draft.askEach('T1', [
     '45200', '45300', '45350', '45355', '45400', '45600', '45700', '46900', '47555', '47556', '47600', '47900',
   ]));
+  checkCreditTotal(credits);
   const l48200 = employmentTotal(from.hasEmployment, t1, '48200', 'Total credits', credits);
 
   const row167 = t1.money('167', 'Refund or balance owing', subtract(row149.amount, l48200.amount),
