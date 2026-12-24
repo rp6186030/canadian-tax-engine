@@ -3,11 +3,16 @@ import { ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
+import { seniorBirthYear } from './seniors';
 
 export const OTHER_BOXES = [
   'Does this T4A show any other amount? Answer yes if you are unsure.',
   '- Enter only boxes 016, 018, 022, 024, 028, 042, 105 and 130.',
-  '- Answer yes for any other pension box with an amount, including past-service contributions in box 032. Include extra boxes such as 109, 115 or 133 even if the amount also appears in another box.',
+  '- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.',
+  '- Ignore boxes 111 and 115. Box 024 already includes them.',
+  '- Leave out box 135 here. Enter any eligible health plan premiums you paid in the medical expenses section. Count each expense only once.',
+  '- For past-service contributions in box 032, answer yes only if you want to deduct them on your 2025 return.',
+  '- Answer yes for amounts in boxes 102, 109, 110, 128, 133 or 194, even if another box includes them.',
   '- Ignore boxes 014, 036, 037, 116, 124 and 210.',
   '- Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.',
 ].join('\n');
@@ -30,7 +35,7 @@ export const AWARD_CONDITIONS = [
 export const BOX018_QUESTION = [
   'Was the lump sum in box 018 from a specified pension plan (SPP) or a money purchase registered pension plan (RPP)?',
   '- Choose yes if all of it was from those plans. Choose no if none of it was.',
-  '- Choose unsure if only part was from those plans or you do not know. Check with the payer.',
+  '- Choose unsure if only part was from those plans or you do not know. If you were 65 or older at the end of 2025, check with the payer.',
 ].join('\n');
 
 const plans = ['yes', 'no', 'unsure'] as const;
@@ -67,7 +72,7 @@ export const t4aSlips: Section<readonly Slip[]> = {
     }
     return slips;
   },
-  reasons: (slips, path) => slips.flatMap((slip, i) => {
+  reasons: (slips, path, person) => slips.flatMap((slip, i) => {
     const field = `${path}[${i}]`;
     const reasons = pensionBoxes.flatMap(box => (slip[box] ?? ZERO) < ZERO ? [reasonAt(`${field}.${box}`, {
       code: 'NEGATIVE_T4A_PENSION', cra: 'T4A, page 2',
@@ -77,7 +82,7 @@ export const t4aSlips: Section<readonly Slip[]> = {
       code: 'T4A_OTHER_BOXES', cra: 'T4A, page 2',
       message: 'This T4A has another amount that BrightTax cannot handle yet.',
     }));
-    if (slip.box018 && slip.box018Plan === 'unsure') reasons.push(reasonAt(`${field}.box018Plan`, {
+    if (person.birthYear <= seniorBirthYear && (slip.box018 ?? ZERO) > ZERO && slip.box018Plan === 'unsure') reasons.push(reasonAt(`${field}.box018Plan`, {
       code: 'T4A_LUMP_SUM_PLAN', cra: '5000-G, Retirement income summary table, footnote 1',
       message: 'Check with the payer. BrightTax needs to know whether the whole T4A box 018 amount came from a specified pension plan or a money purchase registered pension plan.',
     }));
