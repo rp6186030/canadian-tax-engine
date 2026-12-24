@@ -246,7 +246,7 @@ def t777(entry, pay, rpp, dues, out):
     return subtotal + claimed, expenses[1]
 
 
-def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, out, new_work_expenses=None):
+def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, legal, other_pay, out, new_work_expenses=None):
     entry = entry or {}
     rows = {row: money(entry, key) for row, key in {
         4: "transportationAndStorage", 5: "travel", 6: "travelAccommodation", 7: "travelMeals",
@@ -277,10 +277,19 @@ def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, out, new_work_expenses=No
         if new_work_expenses is not None:
             net_pay -= cpp_extra + new_work_expenses
         else:
-            lower = net_pay - cpp_extra - expenses
-            if pay < t4_pay and (lower < 0 or min(rows[26], net_pay) != min(rows[26], lower)):
+            # T1-M p. 6 and #103. Identify the costs that cannot be assigned
+            # from the public entries, independent of any known case facts.
+            net_pay -= cpp_extra + expenses
+            if pay < t4_pay:
+                unknown = cpp_extra + expenses
+            else:
+                unknown = expenses if other_pay else legal
+            if net_pay + unknown < 0:
+                raise Refusal("moving negative net income")
+            # Row 29 is constant throughout a non-trivial range exactly when
+            # the lower bound covers all net costs. Row 28 displays that bound.
+            if unknown and net_pay < rows[26]:
                 raise Refusal("moving deduction allocation")
-            net_pay = lower
     if net_pay < 0:
         raise Refusal("moving negative net income")
     claim = min(rows[26], net_pay)
@@ -559,6 +568,9 @@ def calculate(data, *, new_work_expenses=None):
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
     if any(slip.get("hasStoppingBoxes") for slip in t4e):
         raise Refusal("T4E stopping boxes")
+    # An amount-free T4E cannot supply chart row 0, benefits or withholding.
+    t4e = [slip for slip in t4e if money(slip, "box14", "box15", "box17", "box20",
+                                        "box22", "box23", "box33", "box37")]
     repay_slips = [slip for slip in t4e if slip.get("box7") == "30%"]
     if len(repay_slips) > 1:
         raise Refusal("multiple T4Es at 30%")
@@ -590,6 +602,15 @@ def calculate(data, *, new_work_expenses=None):
     t1[12000], t1[12010], t1[12100], t1[40425], sk_dividend = income_investments(data, t5, out)
     gross_gain, t1[12700] = schedule_3(data, t5, out)
     t1[20800], t1[12900] = net_rrsp(data, out)
+    # Slips in the #98 fixtures added after the original review. T4RSP p. 2
+    # and S7 Part E keep HBP and LLP withdrawals out of taxable withdrawals.
+    rsp = data.get("t4rspSlips") or []
+    t1[12900] += boxes(rsp, "box16", "box22", "box26", "box28")
+    t1[43700] += boxes(rsp, "box30")
+    if boxes(rsp, "box27", "box25"):
+        out.rows("S7", {24700: boxes(rsp, "box27"), 26300: boxes(rsp, "box25")}, "Part E")
+    # T4 retiring allowances and T4A p. 2 non-business other income.
+    t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028")
     t1[14700] = t1[14400] + t1[14500]
     t1[21] = sum(t1[row] for row in (10100, 10400, 11900, 12000, 12100, 12700, 12900, 13000, 13010))
     t1[28] = t1[21]
@@ -609,7 +630,7 @@ def calculate(data, *, new_work_expenses=None):
         t4, data.get("birthYear", 1990), data.get("birthMonth", 6), out)
     t1[22900], legal = t777(data.get("employmentExpenses"), pay, t1[20700], t1[21200], out)
     t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
-                    t1[22215], t1[22900], out, new_work_expenses)
+                    t1[22215], t1[22900], legal, t1[10400], out, new_work_expenses)
     t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21200, 21900, 22100, 22215, 22900))
     t1[23400] = t1[15000] - t1[23300]
     repayment_threshold, rate = LIMITS["ei_repayment"]

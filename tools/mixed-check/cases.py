@@ -338,7 +338,7 @@ def refusal_probes():
         yield label, {**deepcopy(base), field: value}, list(PARTS)
 
     negative = {**deepcopy(base), "employmentExpenses": employment(legalFees="10000.01")}
-    yield "moving negative net income", negative, list(PARTS)
+    yield "moving deduction allocation", negative, list(PARTS)
     vehicle = {**amounts(fuel=5000, maintenance=0, insurance=0, licence=0, other=0,
                          reimbursements=2501), "workKm": "500", "totalKm": "1000"}
     yield "vehicle reimbursements", {**deepcopy(base), "employmentExpenses": employment(vehicle=vehicle)}, list(PARTS)
@@ -400,17 +400,21 @@ def variants(inputs):
 
 def allocation_cases():
     """Facts about where a cost arose are unavailable in the public input."""
-    for label, fee, move_cost, interest, same_workplace in (
-        ("old workplace legal fee, minimum difference", 1, 993500, 8182502, False),
-        ("old workplace legal fee", 10000, 1000000, 3000000, False),
-        ("new workplace legal fee, control", 10000, 1000000, 3000000, True),
+    # S8 enhanced CPP is $65. T1-M row 29 is $9,935 for either old-job
+    # fee and $9,835 for the new-job fee. T4E row 4 rounds 30% of one
+    # cent to zero in the first case. T1 42000 + SK428 tax respectively:
+    # $10,770.70 + $7,098.81, $1,756.57 + $1,073.44, $1,771.07 + $1,083.94.
+    for label, fee, move_cost, interest, same_workplace, balance in (
+        ("old workplace legal fee, minimum difference", 1, 993500, 8182502, False, 1786951),
+        ("old workplace legal fee", 10000, 1000000, 3000000, False, 283001),
+        ("new workplace legal fee, control", 10000, 1000000, 3000000, True, 285501),
     ):
         inputs = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(1000000)],
                   "t4eSlips": [ei(30000, 30000, 0, "30%")],
                   "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=interest),
                   "movingExpenses": moving(1000000, move_cost),
                   "employmentExpenses": employment(legalFees=dollars(fee))}
-        yield label, inputs, ["moving", "EI", "employment"], fee if same_workplace else 0
+        yield label, inputs, ["moving", "EI", "employment"], fee if same_workplace else 0, balance
 
     inputs = {"birthYear": 1990, "birthMonth": 6,
               "t4Slips": [t4(100000, taxable_cpp=False, premiums=False),
@@ -418,7 +422,8 @@ def allocation_cases():
               "otherEmploymentIncome": confirmation(tips=10000, occasionalEarnings=0),
               "movingExpenses": moving(100000, 10000),
               "employmentExpenses": employment(officeSupplies="100.00")}
-    yield "split T4 pay, costs belong to the old workplace", inputs, ["moving", "tips", "employment"], 0
+    # T1 23400 = $2,100 - $100 move - $100 supplies, below both personal amounts.
+    yield "split T4 pay, costs belong to the old workplace", inputs, ["moving", "tips", "employment"], 0, 0
 
 
 def targeted_variants():

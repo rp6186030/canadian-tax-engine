@@ -42,9 +42,15 @@ REFUSALS = {
 
 def prepare(case, invariant_stride):
     kind, name, inputs, parts, *facts = case
+    # Compare the engine only with what can be inferred from the same entries.
+    # The allocation examples also have separate, known workplace facts.
+    if kind == "allocation":
+        allocated_expenses, expected_balance = facts
+        actual, _ = calculate(inputs, new_work_expenses=allocated_expenses)
+        if actual["T1", "", "167"] != expected_balance:
+            raise ValueError(f"Check the known workplace balance for {name}")
     try:
-        allocated_expenses = facts[0] if kind == "allocation" else None
-        ledger, refusal = calculate(inputs, new_work_expenses=allocated_expenses)
+        ledger, refusal = calculate(inputs)
     except Refusal as error:
         ledger, refusal = {}, str(error)
     expected = {"|".join(key): amount for key, amount in ledger.items()
