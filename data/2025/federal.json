@@ -2,6 +2,116 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "ageMaximum": {
+      "kind": "amount",
+      "description": "Maximum age amount",
+      "amount": "9028.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageThreshold": {
+      "kind": "amount",
+      "description": "Income threshold for the age amount",
+      "amount": "45522.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageReductionRate": {
+      "kind": "rate",
+      "description": "Age amount reduction rate",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, row 5",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageCutoff": {
+      "kind": "amount",
+      "description": "Net income at or above which the age amount is zero",
+      "amount": "105709.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, second bullet",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "seniorLatestBirthDate": {
+      "kind": "date",
+      "description": "Born in 1960 or earlier for the age amount",
+      "date": "1960-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 5, line 30100",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cppTurningSeventy": {
+      "kind": "date",
+      "description": "End of the birth year for turning 70 in 2025",
+      "date": "1955-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 3, Part 2, conditions f and g",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cppRetirementLatestBirthDate": {
+      "kind": "date",
+      "description": "End of the birth year for turning 60 in 2025",
+      "date": "1965-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 2, Part 1, CPP working beneficiary",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rrspLastContributionBirthYear": {
+      "kind": "date",
+      "description": "End of the birth year for turning 71 in 2025",
+      "date": "1954-12-31",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan/repay-funds-withdrawn-rrsp-s-under-home-buyers-plan.html",
+        "form": "CRA Home Buyers’ Plan",
+        "location": "The participant of the HBP reaches the age of 71",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "oasBase": {
+      "kind": "amount",
+      "description": "OAS benefits base amount and federal supplements deduction threshold",
+      "amount": "93454.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 2, line 23500 row 16 and page 3, line 25000 after row 9",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "oasRepaymentRate": {
+      "kind": "rate",
+      "description": "OAS repayment rate",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 2, line 23500 row 18",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "rentalLoanFeeRate": {
       "kind": "rate",
       "description": "Usual full-year deduction for qualifying loan fees in the rental expense question",
