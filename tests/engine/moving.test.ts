@@ -316,3 +316,26 @@ test.each([
   expect(check.part3[15]).toBe(dollars(regular));
   expect(check.part5[11]).toBe(0);
 });
+
+test('T1-M row 28 includes only the new workplace share of T777 line 17', () => {
+  // $2,000 pay less $50 pension, $25 dues and $300 of the $500 employment expenses.
+  // No enhanced CPP. $1,625 of a $2,000 move is allowed and $375 carries forward.
+  const other = { t4Slips: [slip({ box20: '50.00', box44: '25.00' })], employmentExpenses: {
+    legalFees: '0.00', lodging: '500.00', parking: '0.00', officeSupplies: '0.00', otherExpenses: '0.00',
+    vehicle: null, homeOffice: null, meetsConditions: true,
+  } };
+  const costs = { travel: '2000.00', newWorkIncome: '2000.00', newWorkDeductions: '375.00' };
+  const result = estimate(entries(move(costs), other));
+  const r28 = result.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
+  expect(r28?.basis).toContainEqual({ kind: 'line', ref: { form: 'T777', line: '17' } });
+  expect(r28?.value).toEqual(money('1625.00'));
+  expect(value(result, '21900')).toEqual(money('1625.00'));
+  expect(value(result, '30', 'T1-M')).toEqual(money('375.00'));
+  expect(value(result, '22900')).toEqual(money('500.00'));
+  expect(value(result, '23300')).toEqual(money('2200.00'));
+  expect(run({ ...costs, newWorkDeductions: '575.00' }, other).status).toBe('estimate');
+  expect(run({ ...costs, newWorkDeductions: '575.01' }, other)).toEqual({
+    status: 'invalid', problems: [{ field: 'movingExpenses.newWorkDeductions',
+      message: 'New workplace deductions cannot exceed lines 20700, 21200 and 22900 combined.' }],
+  });
+});
