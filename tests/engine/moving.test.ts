@@ -314,7 +314,7 @@ test('T1-M pages 1–3 and 5, the full confirmations including what to do when u
     '- I excluded rental cleaning or repairs required by the landlord, replacement personal items, mail forwarding and appliance transformers or adaptors.',
     '- For a mobile home I included at most the estimated cost of moving the personal items carried inside separately.',
     '- I entered every reimbursement or allowance for these costs that was left out of my income.',
-    '- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered the new workplace share of lines 20700, 21200 and 22900 (T777 line 17). BrightTax handles line 22215.',
+    '- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered only the new workplace share of lines 20700 and 21200 as deductions. BrightTax handles lines 22215 and 22900.',
   ]);
 });
 
@@ -372,25 +372,58 @@ test.each([
   expect(check.part5[11]).toBe(0);
 });
 
-test('T1-M row 28 includes only the new workplace share of T777 line 17', () => {
-  // $2,000 pay less $50 pension, $25 dues and $300 of the $500 employment expenses.
-  // No enhanced CPP. $1,625 of a $2,000 move is allowed and $375 carries forward.
-  const other = { t4Slips: [slip({ box20: '50.00', box44: '25.00' })], employmentExpenses: {
-    legalFees: '0.00', lodging: '500.00', parking: '0.00', officeSupplies: '0.00', otherExpenses: '0.00',
-    vehicle: null, homeOffice: null, meetsConditions: true,
-  } };
-  const costs = { travel: '2000.00', newWorkIncome: '2000.00', newWorkDeductions: '375.00' };
-  const result = estimate(entries(move(costs), other));
+const withExpenses = {
+  ...pensionableWithTips,
+  employmentExpenses: { legalFees: '0.00', lodging: '500.00', parking: '0.00', officeSupplies: '0.00',
+    otherExpenses: '0.00', vehicle: null, homeOffice: null, meetsConditions: true },
+};
+test.each([
+  ['4000.00', '4000.00', '3495.00', '3495.00', '505.00',
+    '$4,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. All T4 pay is from the new workplace'],
+  ['3000.00', '2495.00', '2495.00', '2495.00', '0.00',
+    '$3,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. The claim is the same with none or all of lines 22215 and 22900, so all is used'],
+  ['0.00', '4000.00', '0.00', '0.00', '4000.00',
+    '$0.00 minus $0.00 minus $0.00 from line 22215 minus $0.00 from line 22900. There was no pay from the new workplace, so none of lines 22215 and 22900 applies'],
+] as const)('T1-M with %s of $4,000 T4 pay at the new workplace', (newWorkIncome, travel, net, allowed, carry, working) => {
+  // T1-M p6 excludes $2,000 tips. With all T4 pay, row 28 = 4,000 - 5 enhanced CPP - 500 T777.
+  // With $3,000, row 28 ranges from $2,495 to $3,000. Both allow $2,495 on row 29.
+  // With no pay, neither deduction applies. Row 30 = costs less the allowed move.
+  const result = estimate(entries(move({ newWorkIncome, travel }), withExpenses));
   const r28 = result.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
   expect(r28?.basis).toContainEqual({ kind: 'line', ref: { form: 'T777', line: '17' } });
-  expect(r28?.value).toEqual(money('1625.00'));
-  expect(value(result, '21900')).toEqual(money('1625.00'));
-  expect(value(result, '30', 'T1-M')).toEqual(money('375.00'));
+  expect(r28?.basis).not.toContainEqual({ kind: 'line', ref: { form: 'T1', line: '10400' } });
+  expect(r28?.working).toBe(working);
+  expect(r28?.value).toEqual(money(net));
+  expect(value(result, '21900')).toEqual(money(allowed));
+  expect(value(result, '30', 'T1-M')).toEqual(money(carry));
   expect(value(result, '22900')).toEqual(money('500.00'));
-  expect(value(result, '23300')).toEqual(money('2200.00'));
-  expect(run({ ...costs, newWorkDeductions: '575.00' }, other).status).toBe('estimate');
-  expect(run({ ...costs, newWorkDeductions: '575.01' }, other)).toEqual({
+  expect(result.result.lines.filter(l => l.ref.form === 'T777' && l.ref.line === '17')).toHaveLength(1);
+});
+test('T1-M refuses the first cent that depends on the combined share or a negative limit', () => {
+  // $3,000 less both deductions leaves $2,495. Either deduction alone would allow $2,495.01.
+  // $504.99 less both could be negative, so even a zero net move cannot resolve the split.
+  for (const [newWorkIncome, travel] of [['3000.00', '2495.01'], ['504.99', '0.00']]) {
+    expect(run({ newWorkIncome, travel }, withExpenses)).toEqual({
+      status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION', field: 'movingExpenses', cra: 'T1-M line 28',
+        message: 'The claim depends on the new workplace share of lines 22215 and 22900. BrightTax cannot determine that share.' }],
+    });
+  }
+  // Employment expenses alone can change the claim with zero CPP. $3,000 - $500 = $2,500.
+  expect(run({ newWorkIncome: '3000.00', travel: '2500.01' }, { employmentExpenses: withExpenses.employmentExpenses }))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION' }] });
+  // No sum of the two deductions fits in safe cents, and full pay cannot cover them.
+  expect(run({ newWorkIncome: '4000.00' }, { ...withExpenses, employmentExpenses: {
+    ...withExpenses.employmentExpenses, lodging: '90071992547409.91',
+  } })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_NEGATIVE_INCOME' })] });
+});
+test('the entered deduction covers only pension and dues, even with T777', () => {
+  // T1-M p6 row 28 = $50,000 - ($50 + $25) - $0 - $500. A cent above $75 is invalid.
+  const other = { t4Slips: [slip({ box20: '50.00', box44: '25.00' })], employmentExpenses: withExpenses.employmentExpenses };
+  const result = estimate(entries(move({ travel: '50000.00', newWorkDeductions: '75.00' }), other));
+  expect(value(result, '21900')).toEqual(money('49425.00'));
+  expect(value(result, '23300')).toEqual(money('50000.00'));
+  expect(run({ newWorkDeductions: '75.01' }, other)).toEqual({
     status: 'invalid', problems: [{ field: 'movingExpenses.newWorkDeductions',
-      message: 'New workplace deductions cannot exceed lines 20700, 21200 and 22900 combined.' }],
+      message: 'New workplace deductions cannot exceed lines 20700 and 21200 combined. BrightTax handles lines 22215 and 22900.' }],
   });
 });
