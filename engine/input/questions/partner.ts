@@ -9,8 +9,8 @@ export const PARTNER_SCOPE = {
   },
   partnerApart: {
     code: 'PARTNER_APART', cra: 'Schedule 5 page 2, note 1', lines: [],
-    ask: 'If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer yes if you are unsure.',
-    message: 'BrightTax covers couples only if they lived together on December 31, 2025.',
+    ask: 'If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer no if you were apart only for work or care. Answer yes if you are unsure.',
+    message: 'Living apart at year-end needs a separate review unless it was only for work or care.',
   },
   partnerNonResident: {
     code: 'PARTNER_NON_RESIDENT', cra: 'Schedule 5 page 2, note 1', lines: [],
@@ -19,12 +19,12 @@ export const PARTNER_SCOPE = {
   },
   partnerInfirmity: {
     code: 'PARTNER_INFIRMITY', cra: 'Schedule 5 pages 1 and 2, line 51090', lines: [],
-    ask: 'Did your spouse or common-law partner have a mental or physical infirmity in 2025? Leave out temporary illnesses and injuries. Answer yes if you are unsure.',
-    message: 'A partner with an infirmity needs a check of the Canada caregiver amount on lines 30300 and 30425.',
+    ask: 'At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.',
+    message: 'A partner who depends on you because of an infirmity needs a check of the Canada caregiver amount on lines 30300 and 30425.',
   },
   partnerTransfers: {
     code: 'PARTNER_TRANSFERS', cra: 'Schedule 2 and Schedule SK(S2)', lines: ['T1 32600', 'SK428 58640'],
-    ask: 'Do you want to claim unused amounts transferred from your spouse or common-law partner on line 32600 or Saskatchewan line 58640? Answer yes if you are unsure.',
+    ask: 'Do you want to claim unused amounts transferred from your spouse or common-law partner on line 32600 or Saskatchewan line 58640? Answer no if you are unsure. The checklist will remind you to check these transfers.',
     message: 'Transfers from a spouse or common-law partner require their tax and credit details. This estimate cannot include them.',
   },
   partnerMedicalAdjustments: {
@@ -71,11 +71,12 @@ export const PARTNER_SCOPE = {
     code: 'PARTNER_INVESTMENTS', cra: '5000-G, transfers and loans of property and line 12000', lines: [],
     ask: [
       'Does any of this apply to your investments? Answer yes if you are unsure.',
-      '- A T5 slip covers a joint investment, even if box 23 is blank.',
+      '- A joint T5 shows amounts other than Canadian interest in box 13, or you cannot work out your share of the interest. Check even if box 23 is blank.',
       '- Either of you may have to report income, losses or capital gains from money or property lent or transferred between you. Include replacement property and transfers through a trust.',
       '- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.',
+      'For a joint T5 with only Canadian interest, enter only your share in box 13. Generally, use the share each person contributed. Answer no if none of the statements apply.',
     ].join('\n'),
-    message: 'BrightTax cannot split a joint T5, allocate investment income or losses between partners, or move dividends to the other return.',
+    message: 'BrightTax cannot work out your share of a joint T5, allocate investment income or losses between partners, or move dividends to the other return.',
   },
   partnerReceipts: {
     code: 'PARTNER_RECEIPTS', cra: 'Schedule 9, 5000-D1 line 41000 and 5008-PC political contributions', lines: [],

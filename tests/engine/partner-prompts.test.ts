@@ -7,8 +7,8 @@ import { checkInput } from '../../engine/input/check-input';
 test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and who can claim', () => {
   expect(PARTNER_QUESTIONS).toEqual({
     maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
-    statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no for a marriage, starting a common-law relationship or a temporary separation followed by reconciliation by December 31. Answer yes if you are unsure.',
-    hasDependants: 'Did you have any dependants other than your spouse or common-law partner? Include dependent children. Answer yes if you are unsure.',
+    statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
+    hasDependants: 'Did you have any dependants other than your spouse or common-law partner? Include dependent children. Answer no for a child who lives with the other parent and for whom you are claiming nothing. Answer yes if you are unsure.',
     netIncome: [
       'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
       'Use the whole year even if you married, became common-law or got back together during the year.',
@@ -23,12 +23,12 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
     ].join('\n'),
   });
   expect(QUESTIONS.bankruptcy.ask).toBe('Were you bankrupt at any time in 2025? Answer yes if you are unsure.');
-  expect(QUESTIONS.partnerApart.ask).toBe('If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer yes if you are unsure.');
+  expect(QUESTIONS.partnerApart.ask).toBe('If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer no if you were apart only for work or care. Answer yes if you are unsure.');
   expect(QUESTIONS.partnerNonResident.ask).toBe('Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure.');
-  expect(QUESTIONS.partnerInfirmity.ask).toBe('Did your spouse or common-law partner have a mental or physical infirmity in 2025? Leave out temporary illnesses and injuries. Answer yes if you are unsure.');
-  expect(QUESTIONS.partnerTransfers.ask).toBe('Do you want to claim unused amounts transferred from your spouse or common-law partner on line 32600 or Saskatchewan line 58640? Answer yes if you are unsure.');
+  expect(QUESTIONS.partnerInfirmity.ask).toBe('At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.');
+  expect(QUESTIONS.partnerTransfers.ask).toBe('Do you want to claim unused amounts transferred from your spouse or common-law partner on line 32600 or Saskatchewan line 58640? Answer no if you are unsure. The checklist will remind you to check these transfers.');
   expect(QUESTIONS.supportReceived.ask).toBe('Did you receive or repay child or spousal support in 2025? Answer yes if you are unsure.');
-  expect(QUESTIONS.supportPaid.ask).toBe('Did you pay child or spousal support in 2025, even if you are not deducting it? Answer yes if you are unsure.');
+  expect(QUESTIONS.supportPaid.ask).toBe('Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.');
 });
 
 test('T1 row 107 differs from row 111. D1 column 2 needs both repayments and both income amounts', () => {
@@ -48,9 +48,10 @@ test('T5007 page 2, T5 box 23, 5000-G property transfers, line 30300 dividend ch
   ]);
   expect(QUESTIONS.partnerInvestments.ask.split('\n')).toEqual([
     'Does any of this apply to your investments? Answer yes if you are unsure.',
-    '- A T5 slip covers a joint investment, even if box 23 is blank.',
+    '- A joint T5 shows amounts other than Canadian interest in box 13, or you cannot work out your share of the interest. Check even if box 23 is blank.',
     '- Either of you may have to report income, losses or capital gains from money or property lent or transferred between you. Include replacement property and transfers through a trust.',
     '- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.',
+    'For a joint T5 with only Canadian interest, enter only your share in box 13. Generally, use the share each person contributed. Answer no if none of the statements apply.',
   ]);
 });
 

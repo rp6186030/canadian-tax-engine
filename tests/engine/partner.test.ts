@@ -249,13 +249,51 @@ test('Schedule 7 allows the partner’s plan after the contributor’s age limit
   blocked({ rrsp, questions: { ...questions, partnerPlanContributions: true } }, 'PARTNER_PLAN_CONTRIBUTIONS');
 });
 
-test('payments before living together and box 10 are still allowed, joint T5 slips require allocation', () => {
+test('payments before living together and box 10 are still allowed', () => {
   const slip = { box10: '2500.00', box11: '100.00', box11NeedsReview: false };
   const { result } = estimate({ t5007Slips: [slip] });
   expect(moneyAt(result, t1('14500'))).toBe(10000);
   expect(moneyAt(result, t1('25000'))).toBe(260000);
   blocked({ t5007Slips: [{ ...slip, box11NeedsReview: true }] }, 'T5007_BOX11_REVIEW');
-  blocked({ t5Slips: [{ box13: '1.00', box23: '2', hasOtherBoxesOrCodes: false }] }, 'T5_JOINT_ACCOUNT');
+});
+
+test('divorced in 2019, no deduction for child support and no claim for the child living with the other parent', () => {
+  const answer = estimate({ maritalStatus: 'divorced', partner: null, hasDependants: false,
+    questions: { ...questions, supportPaid: false } });
+  expect(answer.result.lines.some(({ ref }) => ['21999', '22000'].includes(ref.line))).toBe(false);
+});
+
+test('separated since 2023, divorce final in 2025 uses the divorced box and no second medical column', () => {
+  const { result } = estimate({ ...medical('0.00'), maritalStatus: 'divorced', statusChangedIn2025: false, partner: null });
+  // D1 page 9: 25% of (7000 - 300) capped at 1504, no reduction at 10000.
+  expect(moneyAt(result, t1('45200'))).toBe(150400);
+  expect(result.lines.some(({ ref }) => ref.part === d1('', true).part)).toBe(false);
+});
+
+test('retired couple, arthritis without dependency, unsure about transfers and pension splitting', () => {
+  const { result, checklist } = estimate({ birthYear: 1950, questions: { ...questions,
+    partnerInfirmity: false, partnerTransfers: false, pensionSplitting: false, partnerApart: false } });
+  // S5 row 1 less zero. No caregiver addition.
+  expect(moneyAt(result, t1('30300'))).toBe(1612900);
+  expect(checklist.map(item => item.code)).toEqual(expect.arrayContaining(['PARTNER_TRANSFERS_OMITTED', 'PENSION_SPLIT_OMITTED']));
+});
+
+test('joint T5 interest uses the entered share, including when box 23 is blank', () => {
+  // CRA 12100: 30% contributed, $200 interest. Enter 60 on D1 row 2 only once.
+  const slip = { box13: '60.00', box23: '2', hasOtherBoxesOrCodes: false };
+  for (const box23 of ['2', null]) {
+    const { result, checklist } = estimate({ t5Slips: [{ ...slip, box23, box18: '0.00', box10: '0.00' }] });
+    expect(moneyAt(result, t1('12100'))).toBe(6000);
+    expect(moneyAt(result, t1('15000'))).toBe(6000);
+    if (box23) expect(checklist).toContainEqual(expect.objectContaining({ field: 't5Slips[0].box13',
+      message: 'Check that box 13 includes only your share of the joint interest, generally based on how much you contributed.' }));
+  }
+  for (const extra of [{ box14: '0.01' }, { box30: '0.01' }, { box18: '0.01' },
+    { box10: '1.00', box11: '1.15', box12: '0.10' }, { box24: '1.00', box25: '1.38', box26: '0.20' }]) {
+    blocked({ t5Slips: [{ ...slip, ...extra }] }, 'T5_JOINT_ACCOUNT');
+  }
+  blocked({ t5Slips: [{ ...slip, box16: '0.01' }] }, 'T5_FOREIGN_INCOME');
+  blocked({ t5Slips: [{ ...slip, box23: null }], questions: { ...questions, partnerInvestments: true } }, 'PARTNER_INVESTMENTS');
 });
 
 test('shared home claims use the amounts remaining after the partner’s claim', () => {

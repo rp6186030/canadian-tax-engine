@@ -309,7 +309,7 @@ Ignore box 37. The slip says to leave this annuity purchase out of income and de
 - Box 26 says yes or box 32 is filled in. Never enter a SIN or account number.
 - You may have to report income from a spouse’s or common-law partner’s RRIF, or they may have to report yours.
 - Box 22 shows a deduction in brackets.`);
-  expect(QUESTIONS.pensionSplitting.ask).toBe('Are you splitting pension income with a spouse or common-law partner on Form T1032? Answer yes if you are unsure.');
+  expect(QUESTIONS.pensionSplitting.ask).toBe('Do you want to split pension income with a spouse or common-law partner on Form T1032? Answer no if you are unsure. The checklist will remind you to check this choice.');
   expect(QUESTIONS.rdspIncome.ask).toBe('Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?');
 });
 

@@ -5,7 +5,7 @@
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf (checked 2026-12-22).
 // Box 15 is foreign income, which is not covered. Joint accounts, report only your share:
 // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
-// (checked 2026-12-22).
+// (checked 2026-12-24).
 // Dividend boxes: CRA T5 slip information for individuals and 5000-D1 E (25), pages 1 and 8,
 // checked 2026-12-23. The box amounts are copied, never recomputed; links: docs/dividends-2025.md.
 import { ZERO, type Cents } from '../../money';
@@ -44,7 +44,7 @@ export const T5_CANCELLED_REASON: Reason = {
 };
 export const T5_JOINT_REASON: Reason = {
   code: 'T5_JOINT_ACCOUNT', cra: 'T5 box 23; T1 line 12100',
-  message: 'Box 23 says this is a joint account. You report only your share, which is not covered yet for a slip.',
+  message: 'For a joint T5, BrightTax covers only your share of Canadian interest in box 13.',
 };
 export const T5_NOT_INDIVIDUAL_REASON: Reason = {
   code: 'T5_NOT_AN_INDIVIDUAL', cra: 'T5 box 23',
@@ -136,8 +136,10 @@ function reasonsFor(slip: T5Slip, path: string): UnsupportedReason[] {
     if (slip[box] !== ZERO) add(box, OUT_OF_SCOPE_T5_BOXES[box]);
   }
   if (slip.box21 === 'C') add('box21', T5_CANCELLED_REASON);
-  if (slip.box23 === '2') add('box23', T5_JOINT_REASON);
-  else if (slip.box23 !== null && slip.box23 !== '1') add('box23', T5_NOT_INDIVIDUAL_REASON);
+  if (slip.box23 === '2') {
+    // Box 13 is Canadian interest. Boxes 14 and 30 also reach 12100 but are different kinds of income.
+    if (slip.box14 || slip.box30 || slip.box18 || DIVIDEND_BOXES.some(box => slip[box])) add('box23', T5_JOINT_REASON);
+  } else if (slip.box23 !== null && slip.box23 !== '1') add('box23', T5_NOT_INDIVIDUAL_REASON);
   if (slip.box27) add('box27', T5_FOREIGN_CURRENCY_REASON);
   if (slip.hasOtherBoxesOrCodes) add('hasOtherBoxesOrCodes', T5_OTHER_BOX_REASON);
   return found;
@@ -145,6 +147,10 @@ function reasonsFor(slip: T5Slip, path: string): UnsupportedReason[] {
 
 function warningsFor(slip: T5Slip, path: string): Warning[] {
   const found: Warning[] = [];
+  if (slip.box23 === '2' && slip.box13) found.push({
+    code: 'JOINT_INTEREST_SHARE', field: join(path, 'box13'),
+    message: 'Check that box 13 includes only your share of the joint interest, generally based on how much you contributed.',
+  });
   if (slip.box21 === 'A') {
     found.push({
       code: 'T5_AMENDED', field: join(path, 'box21'),

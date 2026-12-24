@@ -283,3 +283,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked eight 2025 Saskatchewan returns through the refund or balance owing. Checked SK428 rows 11, 12 and 58120, both medical supplement columns, and the T691 rows that show zero minimum tax due in every case.
 - Tested: A separate exact-arithmetic script matched 796 amounts, one CPP month count, the basic personal amount ratio and the T691 summary. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator still needs to compare the fixtures with the engine when the implementation is ready.
+
+### 2026-12-24 13:56 - #113 - Codex gpt-6.3-astra - builder
+- Did: Fixed the four review questions, clarified time apart for work or care, and allowed the filer’s own share of Canadian interest on a joint T5. Other joint slip amounts still stop the estimate.
+- Tested: npm ci and npm test passed both type checks and all 3,312 tests. The five examples from review now get estimates.
+- Left or unclear: Stopped before integrating #104 and #116 as requested. Next fetch and merge origin/main, preserve both sets of changes, test partner credits and the medical supplement with business profit and loss, and check pay to a partner and joint ownership.
