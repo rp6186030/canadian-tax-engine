@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { awardAmounts } from '../federal/scholarships';
 import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
@@ -52,7 +53,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   const ownProblem = sumProblem(income) ?? sumProblem(credits);
   if (ownProblem !== undefined) return ownProblem;
-  if (!income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length) return undefined;
+  if (!income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // All other currently supported sources of total income. Check them together with dividends
   // before Schedule 8 or any form narrows its totals; keep the dividend field for a new overflow.
@@ -68,12 +69,18 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
       field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
     }))),
   ];
-  // The check at 12900 cannot see later T5007 amounts.
+  const students: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box042', 'box130'] as const).map(box => ({
+    field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
+  })));
+  if (input.t4aSlips.some(slip => slip.box105)) {
+    students.push({ field: 't4aSlips', amount: BigInt(awardAmounts(input, file).taxable) });
+  }
+  // The check at 12900 cannot see later T4A or T5007 amounts.
   const plans = input.rrspRepayments;
-  if (plans && input.t5007Slips.length) {
+  if (plans && (input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...benefits]);
+  return sumProblem([...otherIncome, ...income, ...benefits, ...students]);
 }

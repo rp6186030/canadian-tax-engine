@@ -1,0 +1,113 @@
+// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md.
+import { ZERO, type Cents } from '../../money';
+import type { Reader } from '../reader';
+import { reasonAt, type Section } from '../section';
+import type { TaxInput } from '../types';
+
+export const OTHER_BOXES = [
+  'Does this T4A show any other amount? Answer yes if you are unsure.',
+  '- Enter only boxes 022, 042, 105 and 130.',
+  '- Ignore boxes 014, 036, 037, 116, 124 and 210.',
+  '- Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.',
+].join('\n');
+
+export const AWARD_CONDITIONS = [
+  'Answer yes only if all these statements are true. Answer no if you are unsure.',
+  '- Each box 105 amount is a scholarship, fellowship or bursary.',
+  '- None was for employment or business. None was a research grant, an arts project grant or a prize.',
+  '- I included only awards meant to support my enrolment in the full-time and part-time amounts.',
+  '- For each program I included, I was a qualifying student in that program in 2024, 2025 or 2026.',
+  '- I excluded postdoctoral fellowships from both program amounts.',
+  '- My part-time costs cover only tuition paid to the designated school and materials essential to that program that normally last only for the program.',
+  '- I did not use those costs for an exemption in an earlier year.',
+].join('\n');
+
+const boxes = ['box022', 'box042', 'box105', 'box130'] as const;
+type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & { readonly hasOtherBoxes: boolean };
+type Split = {
+  readonly fullTimeExempt: Cents;
+  readonly partTimeAwards: Cents;
+  readonly partTimeCosts: Cents;
+  readonly meetsConditions: boolean;
+};
+
+export const t4aSlips: Section<readonly Slip[]> = {
+  none: [],
+  read(reader, raw, path) {
+    if (!Array.isArray(raw)) return reader.fail(path, 'Enter a list of T4A slips. Use an empty list if you have none.');
+    const slips: Slip[] = [];
+    for (let i = 0; i < raw.length; i++) {
+      const field = `${path}[${i}]`;
+      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, [...boxes, 'hasOtherBoxes']);
+      if (!obj) continue;
+      const hasOtherBoxes = reader.boolean(obj, 'hasOtherBoxes', field);
+      const box022 = reader.optionalMoney(obj, 'box022', field);
+      const box042 = reader.optionalMoney(obj, 'box042', field);
+      const box105 = reader.optionalMoney(obj, 'box105', field);
+      const box130 = reader.optionalMoney(obj, 'box130', field);
+      if (hasOtherBoxes !== undefined && box022 !== undefined && box042 !== undefined && box105 !== undefined && box130 !== undefined) {
+        slips.push({ hasOtherBoxes, box022, box042, box105, box130 });
+      }
+    }
+    return slips;
+  },
+  reasons: (slips, path) => slips.flatMap((slip, i) => slip.hasOtherBoxes ? [reasonAt(`${path}[${i}].hasOtherBoxes`, {
+    code: 'T4A_OTHER_BOXES', cra: 'T4A, page 2',
+    message: 'This T4A has another amount that BrightTax cannot handle yet.',
+  })] : []),
+  warnings: () => [],
+  feeds: (slips, path) => slips.flatMap((slip, i) => (['box022', 'box042', 'box130'] as const).flatMap(box => {
+    const amount = slip[box];
+    const line = box === 'box022' ? '43700' : '13000';
+    return amount === null ? [] : [{ line, amount, input: `${path}[${i}].${box}` }];
+  })),
+};
+
+export const scholarships: Section<Split | null> = {
+  none: null,
+  read(reader, raw, path) {
+    if (raw === null) return null;
+    const obj = reader.object(raw, path, ['fullTimeExempt', 'partTimeAwards', 'partTimeCosts', 'meetsConditions']);
+    if (!obj) return undefined;
+    const fullTimeExempt = reader.requiredMoney(obj, 'fullTimeExempt', path);
+    const partTimeAwards = reader.requiredMoney(obj, 'partTimeAwards', path);
+    const partTimeCosts = reader.requiredMoney(obj, 'partTimeCosts', path);
+    const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
+    if (fullTimeExempt === undefined || partTimeAwards === undefined || partTimeCosts === undefined || meetsConditions === undefined) return undefined;
+    return { fullTimeExempt, partTimeAwards, partTimeCosts, meetsConditions };
+  },
+  reasons: () => [],
+  warnings: () => [],
+  feeds: () => [],
+};
+
+export function checkAwards(reader: Reader, { t4aSlips, scholarships }: TaxInput): void {
+  let total = 0n;
+  for (const [i, slip] of t4aSlips.entries()) {
+    total += BigInt(slip.box105 ?? ZERO);
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+      return reader.fail(`t4aSlips[${i}].box105`, 'The total of the box 105 amounts is too large. Check the slips.');
+    }
+  }
+  if (scholarships && BigInt(scholarships.fullTimeExempt) + BigInt(scholarships.partTimeAwards) > total) {
+    reader.fail('scholarships', 'The full-time and part-time awards together cannot exceed the total of all T4A boxes 105.');
+  }
+}
+
+export function awardReasons(input: TaxInput) {
+  const split = input.scholarships;
+  if (!split) return [];
+  if (split.partTimeAwards && (input.disabilityAmount || input.tuition?.disabilityOrImpairment || input.canadaWorkersBenefit?.claimDisabilitySupplement)) {
+    return [reasonAt('scholarships.partTimeAwards', {
+      code: 'PART_TIME_DISABILITY', cra: 'CRA Folio S1-F2-C3, paragraph 3.95',
+      message: 'The part-time cost limit does not apply if you qualify for the disability tax credit or an impairment prevents full-time study. BrightTax cannot handle this exception yet.',
+    })];
+  }
+  if (!split.meetsConditions && (split.partTimeCosts || input.t4aSlips.some(slip => slip.box105))) {
+    return [reasonAt('scholarships.meetsConditions', {
+      code: 'AWARD_CONDITIONS', cra: 'T1 line 13010',
+      message: 'BrightTax cannot work out the scholarship exemption unless you confirm the award conditions.',
+    })];
+  }
+  return [];
+}

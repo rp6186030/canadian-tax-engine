@@ -2,6 +2,7 @@
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf
 export const FED_LINES = {
   '10100': 'Employment income (box 14 of all T4 slips)',
+  '13000': 'Other income (specify):',
   '14400': "Workers' compensation benefits (box 10 of the T5007 slip)",
   '14500': 'Social assistance payments',
   '20600': 'Pension adjustment (box 52 of all T4 slips and box 034 of all T4A slips)',

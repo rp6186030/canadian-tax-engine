@@ -1,6 +1,7 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
 import { checkRrspRepayments } from './sections/rrspRepayments';
+import { checkAwards, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
@@ -78,6 +79,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   if (age >= UNSUPPORTED_FROM_AGE) add('birthYear', AGE_REASON);
 
   found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
+  found.push(...awardReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
@@ -114,6 +116,7 @@ export function checkInput(raw: unknown): InputCheck {
   const input = readInput(reader, raw);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkAwards(reader, input);
   if (input === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }

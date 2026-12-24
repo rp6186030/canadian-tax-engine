@@ -31,6 +31,7 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 13000', 'T1 13010', // student and apprentice T4As
   'T1 22100', // investment expense worksheet
   // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).
   'T1 20805', // Schedule 15, FHSA deduction
