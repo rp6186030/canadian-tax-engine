@@ -66,12 +66,6 @@ export const DEDUCTION_QUESTIONS = {
     ask: 'Do you want to claim a business investment loss?',
     message: 'Business investment losses are not covered yet.',
   },
-  movingExpenses: {
-    code: 'MOVING_EXPENSES', cra: 'T1 line 21900; Form T1-M',
-    lines: ['T1 21900'],
-    ask: 'Do you want to claim moving expenses?',
-    message: 'Moving expenses are not covered yet.',
-  },
   supportPaid: {
     code: 'SUPPORT_PAID', cra: 'T1 lines 21999 and 22000',
     lines: ['T1 21999', 'T1 22000'],

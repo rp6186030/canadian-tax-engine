@@ -124,7 +124,8 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row51 = amount('21200');
   const row52 = amount('21400');
   const row53 = add(row51, row52);
-  const row63 = add(row53, amount('21500'), amount('21900'), amount('22200'), hasEmployment ? must('22215') : amount('22215'), amount('22300'),
+  const row56 = amount('21900'); // T1-M line 29, T691 E (25) page 4, checked 2026-12-23
+  const row63 = add(row53, amount('21500'), row56, amount('22200'), hasEmployment ? must('22215') : amount('22215'), amount('22300'),
     amount('23100'), amount('24400'), amount('25500'));
   // The three-field claim restricts row 1 to counsel fees and row 2 to borrowing interest.
   // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
@@ -176,6 +177,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
     owed: net11 > ZERO,
     part1: { 1: row1, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
       27: row27, 51: row51, 52: row52, 53: row53, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80, 81: row81,
+    part1: { 1: row1, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
