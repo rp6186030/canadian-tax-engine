@@ -118,6 +118,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added sole-owner rental income and expenses on T776 and T1 lines 12599 and 12600. Added the CCA reminder and checks for losses, minimum tax and oversized totals.
 - Tested: Both type checks and 2,886 tests passed, including 58 rental and rate tests. Checked 90,300 combinations of net rent and carrying charges against the T691 upper bound with integer arithmetic.
 - Left or unclear: Only the expected coverage check failed. Independent returns and review are pending. The whole loss is used to screen for minimum tax because line 9270 can also include interest. This can stop a return that would pass with exact charges.
+
 ### 2026-12-23 21:49 - #99 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked seven Saskatchewan rental returns from the 2025 CRA forms and showed the T691 rows that rule out minimum tax in each case.
 - Tested: A separate exact-arithmetic check matched 722 amounts and all 70 T691 values. npm ci, both type checks and all 29 format tests passed.
@@ -154,3 +155,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged #98 and kept the rental, RRSP and retiring allowance checks. Explained where to enter eligible disability-related changes and uncollectible rent, including a write-off larger than the year’s rent.
 - Tested: Both type checks and all 3,043 tests passed. The two review examples matched to the cent. Tested the complete questions, mixed income and oversized totals.
 - Left or unclear: Both deductions use the existing Other expenses field. The guide gives a general rule for line 9270. A second review and the Opus check are pending.
+
+### 2026-12-24 12:52 - #99 - Claude Opus 5.6 - reviewer
+- Did: Checked the removal of the split income line from the rental question, its test text and the scope sentence in the rental notes. Approved c44447f.
+- Tested: Type checks and all 3,043 tests passed. The change touches no calculation.
+- Left or unclear: Nothing blocking. Two optional wording ideas remain in the review of 2108b14.
