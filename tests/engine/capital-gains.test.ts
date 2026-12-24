@@ -317,16 +317,17 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- For foreign amounts, use the exchange rate on the sale date for proceeds. Convert each purchase cost at the rate on the purchase date. Convert each selling expense at the rate on the date you incurred it.',
       '- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.',
       '- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.',
-      '- Only if you sold at a loss, check for a superficial loss. Both conditions below must be met.',
+      '- You included no superficial loss. This applies only to a sale at a loss. A loss is superficial only if both of these happened:',
       '  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.',
       '  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.',
-      '- If both apply, check the exceptions in Guide T4037. Do not include a superficial loss.',
+      '- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.',
       '- Enter each disposition once. Enter capital gains dividends only in T5 box 18.',
     ].join('\n'));
   });
   test('Schedule 3 exclusions including lines 16100, 17600, 17800, 19200 and 19890, and SK428 line 61499', () => {
     expect(QUESTIONS.capitalGains.ask).toBe([
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
+      '- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP.',
       '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
       '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',

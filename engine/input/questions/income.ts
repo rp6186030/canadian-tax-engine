@@ -178,6 +178,7 @@ export const INCOME_QUESTIONS = {
     lines: ['SK428 61499'],
     ask: [
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
+      '- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP.',
       '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
       '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',

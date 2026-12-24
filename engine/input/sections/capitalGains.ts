@@ -22,10 +22,10 @@ export const CAPITAL_GAINS_QUESTION = [
   '- For foreign amounts, use the exchange rate on the sale date for proceeds. Convert each purchase cost at the rate on the purchase date. Convert each selling expense at the rate on the date you incurred it.',
   '- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.',
   '- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.',
-  '- Only if you sold at a loss, check for a superficial loss. Both conditions below must be met.',
+  '- You included no superficial loss. This applies only to a sale at a loss. A loss is superficial only if both of these happened:',
   '  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.',
   '  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.',
-  '- If both apply, check the exceptions in Guide T4037. Do not include a superficial loss.',
+  '- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.',
   '- Enter each disposition once. Enter capital gains dividends only in T5 box 18.',
 ].join('\n');
 
