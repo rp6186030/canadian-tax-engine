@@ -51,7 +51,6 @@ const QUESTION_NAMES = [
   'childCare',
   'disabilitySupports',
   'businessInvestmentLoss',
-  'movingExpenses',
   'supportPaid',
   'explorationExpenses',
   'employmentExpenses',

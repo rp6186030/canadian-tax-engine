@@ -1,4 +1,5 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
+import { movingExpenses } from './movingExpenses';
 import { medicalExpenses } from './medicalExpenses';
 import type { Feed, Section } from '../section';
 import { dividendsWithoutSlip } from './dividends';
@@ -31,7 +32,7 @@ export const SECTIONS = {
   rrspRepayments, t4Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions,
   volunteer, fhsa, tuition, studentLoanInterest, educatorSupplies, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
-  multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
+  multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses, movingExpenses,
   otherEmploymentIncome,
 } as const;
 export type SectionId = keyof typeof SECTIONS;

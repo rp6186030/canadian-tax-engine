@@ -2,6 +2,17 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "movingVacantHomeMaximum": {
+      "kind": "amount",
+      "description": "Maximum cost to maintain the vacant old home",
+      "amount": "5000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf",
+        "form": "T1-M E (25)",
+        "location": "Page 5, Part 4, line 14",
+        "dateChecked": "2026-12-23"
+      }
+    },
     "cppMonthlyProrationTable": {
       "kind": "monthTable",
       "description": "2025 CPP monthly proration table for Schedule 8 Part 2 lines B, C, D, and E. Rows 1 to 12 are copied verbatim from Schedule 8 page 3. The CRA prints no row 0; row 0 is set to 0.00 in every column by Raj's project decision (DECISIONS.md) so that the rate-file format has rows 0 to 12, and is not a CRA-printed figure.",

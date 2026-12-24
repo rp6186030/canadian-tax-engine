@@ -17,6 +17,7 @@ import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } 
 import { instalmentsPaid } from './federal/instalments';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
+import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
 import { tipsIncome } from './federal/tips';
 import { federalPoliticalCredit } from './federal/political';
@@ -36,6 +37,7 @@ export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => Adde
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 10400': tipsIncome,
+  'T1 21900': movingDeduction,
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,
