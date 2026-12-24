@@ -22,6 +22,7 @@ import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
+import { rentalNet } from './federal/rental';
 import { tipsIncome } from './federal/tips';
 import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
@@ -49,6 +50,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 20805': fhsaDeduction,
   'T1 13010': scholarshipIncome,
   'T1 12900': hbpLlpIncome,
+  'T1 12600': rentalNet,
   'T1 12700': taxableCapitalGains,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,

@@ -31,7 +31,7 @@ const QUESTION_NAMES = [
   'familyTransferInterest',
   'limitedPartnership',
   'rdspIncome',
-  'rentalIncome',
+  'rentalExceptions',
   'capitalGains',
   'capitalGainsSplitIncome',
   'supportReceived',

@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { rentalAmount } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
 import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
@@ -56,7 +57,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const otherEmployment = input.otherEmploymentIncome;
   const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
     otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
-  if (tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  const rental = input.rentalIncome;
+  if (!rental && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Check combined income before any form narrows its totals.
   const otherIncome: Entry[] = [
@@ -79,10 +81,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   // The check at 12900 cannot see later T4A or T5007 amounts. Tips are checked here with the shortfalls too.
   const plans = input.rrspRepayments;
-  if (plans && (tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (rental || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...tips, ...benefits, ...students]);
+  // 12599 is informational. Only signed 12600 reaches 15000. Check before
+  // adding T5007 payments, which have their own positive total on 14700.
+  const rent = rental ? [{ field: 'rentalIncome', amount: BigInt(rentalAmount(rental)) }] : [];
+  return sumProblem(benefits) ?? sumProblem([...otherIncome, ...income, ...tips, ...rent, ...benefits, ...students]);
 }
