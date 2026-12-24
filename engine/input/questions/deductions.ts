@@ -14,8 +14,8 @@ export const DEDUCTION_QUESTIONS = {
   hbpOrLlpActivity: {
     code: 'HBP_OR_LLP', cra: 'Schedule 7 lines 24600 and 24620; T1 line 12900',
     lines: [],
-    ask: 'For 2025, does any of this apply to your Home Buyers\' Plan or Lifelong Learning Plan? Answer yes if any item applies or you are unsure.\n- You withdrew money under either plan in 2025.\n- Your participation ended or was cancelled. Do not count simply paying off the remaining balance.\n- You took over a deceased participant’s balance.\nOrdinary repayments are entered separately.',
-    message: 'HBP and LLP withdrawals, ended or cancelled participation, and taking over a deceased participant’s balance need rules that are not covered yet.',
+    ask: 'For 2025, does any of this apply to your Home Buyers\' Plan or Lifelong Learning Plan? Answer yes if any item applies or you are unsure.\n- You made a 2025 withdrawal under either plan that you have not entered on a T4RSP.\n- Your participation ended or was cancelled. Do not count simply paying off the remaining balance.\n- You took over a deceased participant’s balance.\nOrdinary repayments are entered separately.',
+    message: 'Unreported HBP or LLP withdrawals, ended or cancelled participation, and taking over a deceased participant’s balance need rules that are not covered yet.',
   },
   hbpLlpRepaymentDetails: {
     code: 'HBP_LLP_REPAYMENT_DETAILS', cra: 'Schedule 7 Part B, lines 24600 and 24620', lines: [],
@@ -25,8 +25,14 @@ export const DEDUCTION_QUESTIONS = {
   rrspTransfer: {
     code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',
     lines: [],
-    ask: 'Did you transfer any income, such as a retiring allowance or pension payment, to an RRSP, PRPP or SPP?',
-    message: 'Transfers to an RRSP, PRPP or SPP are not covered yet.',
+    ask: [
+      'Did you make any of these transfers? Answer yes if you are unsure.',
+      'Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.',
+      '- You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.',
+      '- You moved money from T4 box 66 to your RRSP, PRPP or SPP and want to deduct it on top of your normal RRSP limit.',
+      '- You moved any part of a retiring allowance to a registered pension plan.',
+    ].join('\n'),
+    message: 'BrightTax cannot calculate these transfers. Ordinary RRSP contributions within your limit are covered, even if the money came from severance.',
   },
   employerPrpp: {
     code: 'EMPLOYER_PRPP', cra: 'T1 line 20810; Schedule 7 line 12',

@@ -22,8 +22,9 @@ It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
 - CPP and EI overpayments, and tax paid by instalments
 
 Each item has its own limits. The [README](README.md) lists what is covered today.
+- Added on December 23, 2026: moving expenses, EI, workers' compensation and social assistance, tips, capital gains on shares, funds, bonds and crypto, student T4A slips, and employment expenses of a salaried employee. The README table gives the limits of each
 
-**Not covered yet:** Quebec, other provinces, self-employment, rentals, capital gains, pensions, EI benefits, workers' compensation, social assistance, moving, child care and employment expenses, spouses, dependants, and people 65 or older. Step 5 adds these. If a person's situation needs one of them, the tool must say so clearly instead of showing a number that looks final.
+**Not covered yet:** Quebec, other provinces, self-employment, rentals, sales of real estate, pensions, RRSP withdrawals, child care, commission employees, spouses, dependants, and people 65 or older. Step 5 adds these. If a person's situation needs one of them, the tool must say so clearly instead of showing a number that looks final.
 
 **Never:** electronic filing.
 

@@ -28,7 +28,7 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
 | T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment and pensions |
 | [Canadian rental income and losses for a sole owner](docs/rental-2025.md), with current expenses and the personal share removed | Co-ownership, partnerships, short-term rentals, capital cost allowance, sales, changes of use, and losses that may need a carryover or minimum tax calculation |
-| [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and other reportable T4A boxes |
+| [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and other reportable T4A boxes except covered box 028 income |
 | [Capital gains and losses](docs/capital-gains-2025.md) on publicly traded shares, mutual fund units, ordinary bonds and crypto-assets, plus T5 box 18 | Treasury bills, stripped bonds, real estate, private shares, business trading, superficial losses, other years’ losses and returns owing minimum tax |
 | Tips, gratuities and occasional earnings from Canadian employment outside T4 box 14 | Missing regular pay, other types of line 10400 income, and optional CPP contributions |
 | [EI benefits and the income-based repayment, workers' compensation and social assistance](docs/ei-social-benefits-2025.md) | Multiple T4Es at 30%, EI overpayments already repaid, and social assistance that needs a check on who reports it |
@@ -37,7 +37,8 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | [Moving expenses](docs/moving-2025.md) for one move within Canada to work as an employee in 2025 | Multiple moves, school or business moves, earlier moves or carry-ins, and claims that depend on splitting enhanced CPP or employment expenses between workplaces |
 | Investment expenses, such as counsel fees and interest on money borrowed to invest | Policy loans, financing costs, and life insurance used as loan collateral |
 | First home savings account (FHSA): opening one, your own contributions, and the deduction | FHSA withdrawals, transfers and contributions above your room |
-| Home Buyers' Plan and Lifelong Learning Plan repayments | Withdrawals under either plan in 2025, and repayments made from January 1 to March 3, 2025 |
+| [RRSP income, T4 retiring allowances and T4A box 028 other income](docs/rrsp-income-2025.md), including ordinary RRSP contributions from severance within your limit | Spousal RRSPs, box 66 transfers deducted on top of your RRSP limit, retiring allowance transfers to a registered pension plan, unused contribution deductions and self-employment income |
+| Home Buyers' Plan and Lifelong Learning Plan repayments and eligible T4RSP withdrawals | LLP withdrawals for a spouse, cancelled participation and repayments made from January 1 to March 3, 2025 |
 | Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Attendant care and care home costs, and amounts for family members |
 | Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
 | Donations, political contributions, and your own medical expenses | Foreign tax credits and investment tax credits |

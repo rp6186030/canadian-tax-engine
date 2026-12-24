@@ -122,7 +122,30 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked seven Saskatchewan rental returns from the 2025 CRA forms and showed the T691 rows that rule out minimum tax in each case.
 - Tested: A separate exact-arithmetic check matched 722 amounts and all 70 T691 values. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator still needs to compare these returns with the engine.
+
+### 2026-12-23 21:50 - #98 - Codex GPT-6.3 Astra - builder
+- Did: Added taxable RRSP withdrawals, Schedule 7 Part E, T4 retiring allowances and T4A box 028 other income. Added filing reminders and checks for transfers, self-employment and other unsupported amounts.
+- Tested: Type checks and all 2,897 tests passed. Checked the plan limits, repayment shortfalls, tax withheld, benefits, donations, refunds, large totals and a one-cent minimum tax bill.
+- Review fixes: Merged #94. Clarified ordinary RRSP contributions from severance and kept T4A amounts out of tips. Added the LLP total limit to the question, corrected-slip guidance and reminders for a withdrawal and required repayment under the same plan.
+- Retested: Both type checks and 2,974 tests passed. Compared all 293 returns with the merged version before the wording changes. All 43,633 result lines, outcomes and refusal reasons matched.
+- Left or unclear: A second review is pending. The person filing checks prior LLP withdrawals and answers the Schedule 7 address question.
+
+### 2026-12-23 21:52 - #98 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan returns for RRSP withdrawals, retiring allowances and T4A other income from the 2025 CRA forms. The README shows why none owes minimum tax.
+- Tested: A separate calculation in integer cents matched all 909 entries and checked the minimum tax results. npm ci, the typecheck and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the returns with the engine and arrange review.
+
 ### 2026-12-23 21:55 - #94 - Claude Opus 5.6 - reviewer
 - Did: checked T777, line 22900, the questions, the moving rule and Form T691 against the 2025 CRA forms and Guide T4044, first at 0b431e5 and again at b884171. The first check asked for five changes: telework, tips in the home office limit, the moving share of line 22900, shorter question groups and the GST/HST rebate question. All five are done. Approved at b884171.
 - Tested: a separate calculator agreed with the engine on 3,060 returns in the first check and 2,950 in the second, including refusals. The second set mixed in gains, student awards, tips and moves, with minimum tax checked one cent either side. Returns without this entry match main. All 31 deliberate breaks were caught. Type checks and 2,894 tests passed.
 - Left or unclear: nothing blocking. Upkeep of the work space alone stays refused. A person with both vehicle and parking costs sees two statements twice.
+
+### 2026-12-23 22:10 - Session - Opus 5.6 - coordinator
+- Did: merged six parts (#56, #87, #88, #90, #93, #94), each built by one agent, checked against returns worked by hand by a second, and approved by a third.
+- Tested: every merge passed all tests on GitHub. A mixed check of the six parts together is running on Codex, in the workspace codex-mixed-check.
+- Left or unclear: RRSP withdrawals (#98) and rental income (#99) are built and pushed but not merged. Each waits for its review. The latest comment on each issue says what comes next. The engine report (PR #37) does not cover tonight's parts yet.
+
+### 2026-12-23 22:08 - #98 - Opus 5.6 - reviewer
+- Did: checked RRSP withdrawals, retiring allowances and T4A box 028 twice against the 2025 CRA forms and guides with my own Python calculator. At e8e8624 I asked for two wording changes: the transfer question refused ordinary RRSP contributions made with severance money, and a T4A box 028 honorarium could be counted twice as tips. Both are fixed. Approved 5079378.
+- Tested: 4,994 returns agreed in each check, including 43 refused for minimum tax and bills of one cent. Each time, 1,500 returns without this entry were identical to main, all-zero entries gave the same amounts, and another 1,500 matched equal entries on main. All 19 deliberate breaks were caught in the first check. Type checks and 2,974 tests passed at 5079378.
+- Left or unclear: nothing blocking. Form T691 rows are not printed, so only owed or not owed was compared. Employment expenses were not mixed into these returns. BrightTax cannot see Lifelong Learning Plan withdrawals from earlier years, so the person confirms that limit.

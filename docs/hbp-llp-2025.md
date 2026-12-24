@@ -29,8 +29,7 @@ fixed entry contract does not collect balances.
 
 T1 12900 sums each plan's required amount minus its designation, floored separately at zero.
 One plan's overpayment cannot cover the other's shortfall. A missing RRSP contribution section
-does not remove this income. T4RSP slips remain unsupported even though the printed 12900 label
-mentions them. The existing Step 2 total requests 12900, so no total-row changes are needed.
+does not remove this income. Add [taxable T4RSP amounts](rrsp-income-2025.md) on the same line. The existing Step 2 total requests 12900, so no total-row changes are needed.
 
 ## Contribution dates and refusal
 
@@ -42,10 +41,10 @@ silently placing it in unused contributions or changing the existing RRSP fields
 designations use only Part A rows 2/3. Older unused amounts remain deductible but cannot fund
 a supported designation. A yes to the details question yields reasons and no number.
 
-Still refused: 2025 plan withdrawals; ended/cancelled participation (ordinary payoff alone
+Still refused: 2025 withdrawals missing from entered slips; ended/cancelled participation (ordinary payoff alone
 is not a refusal); taking over a deceased participant's balance; ineligible designations;
-unconfirmed required amounts or balances; employer PRPP contributions; transfers; T4RSP
-income; and the existing negative deduction-limit/manual-review case. Zero entries with
+unconfirmed required amounts or balances; employer PRPP contributions; transfers; unsupported T4RSP
+amounts; and the existing negative deduction-limit/manual-review case. Zero entries with
 false scope answers are harmless. Cross-section validation rejects amounts beyond available
 contributions, excess chosen deductions, and totals beyond safe integer cents without echoing
 typed values. These machine limits are not CRA monetary limits.

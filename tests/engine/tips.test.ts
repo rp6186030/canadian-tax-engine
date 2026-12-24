@@ -272,7 +272,7 @@ describe('invalid or unsupported tips and other employment income', () => {
     expect(answer).toEqual({
       status: 'unsupported', reasons: [{
         field: 'otherEmploymentIncome.meetsConditions', code: 'TIPS_CONDITIONS_NOT_MET', cra: 'T1 line 10400; Form CPT20',
-        message: 'These tips or occasional earnings need a check. Confirm when you received them, whether you earned them as an employee in Canada, whether they are already on a T4, and whether you want to pay CPP on them.',
+        message: 'These tips or occasional earnings need a check. Confirm when you received them, whether you earned them as an employee in Canada, whether they are already on a T4 or T4A, and whether you want to pay CPP on them.',
       }],
     });
     expect(JSON.stringify(answer)).not.toContain('723.12');
@@ -296,6 +296,7 @@ describe('invalid or unsupported tips and other employment income', () => {
       '- You received the amounts in 2025, even if you did the work earlier.',
       '- You earned them as an employee, not through self-employment.',
       '- The amounts are outside box 14 of all your T4 slips.',
+      '- The amounts are not on a T4A you entered.',
       '- You earned them in Canada.',
       '- None of the amount is pay for emergency volunteer work.',
       '- You do not want to pay CPP on these amounts using Form CPT20.',
