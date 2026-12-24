@@ -19,16 +19,15 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   const sum = costs.reduce((n, key) => n + BigInt(key === 'vacantHomeCosts' ? vacant : move[key]), 0n);
   if (sum > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError('movingExpenses', 'The moving costs total more than this calculator can handle. Check the costs.');
 
-  const part2 = worksheet(taxYear, 'T1-M', 'Part 2', lines);
+  const form = worksheet(taxYear, 'T1-M', undefined, lines);
   const old = move.oldHomeToNewWorkKm;
   const current = move.newHomeToNewWorkKm;
-  const r1 = part2.count('1', 'Distance in kilometres between your old home and your new work location or educational institution',
+  const r1 = form.count('1', 'Distance in kilometres between your old home and your new work location or educational institution',
     old, `${km(old)} in tenths of a kilometre`, [input('oldHomeToNewWorkKm')]);
-  const r2 = part2.count('2', 'Distance in kilometres between your new home and your new work location or educational institution',
+  const r2 = form.count('2', 'Distance in kilometres between your new home and your new work location or educational institution',
     current, `${km(current)} in tenths of a kilometre`, [input('newHomeToNewWorkKm')]);
-  part2.count('3', 'Line 1 minus line 2', old - current, `${km(old)} minus ${km(current)} = ${km(old - current)} in tenths of a kilometre`, [r1, r2]);
+  form.count('3', 'Line 1 minus line 2', old - current, `${km(old)} minus ${km(current)} = ${km(old - current)} in tenths of a kilometre`, [r1, r2]);
 
-  const form = worksheet(taxYear, 'T1-M', 'Part 4', lines);
   const entered = (line: string, label: string, key: typeof costs[number] | 'reimbursementNotInIncome') =>
     form.money(line, label, move[key], 'Amount entered', [input(key)]);
   const r4 = entered('4', 'Transportation and storage costs for household items', 'transportationAndStorage');

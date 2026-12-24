@@ -81,7 +81,7 @@ test('T1-M pages 4–6, full printed rows, workings and sources', () => {
     otherSellingCosts: '19.00', buyingLegalFees: '21.00', transferTaxes: '22.00', soldOldHomeBecauseOfMove: true,
     reimbursementNotInIncome: '25.00', newWorkDeductions: '150.00',
   }), { t4Slips: [slip({ box20: '100.00', box44: '50.00' })] }));
-  const ref = (n: number) => ({ form: 'T1-M', part: n < 4 ? 'Part 2' : 'Part 4', line: String(n) });
+  const ref = (n: number) => ({ form: 'T1-M', line: String(n) });
   const source = (n: number) => ({ kind: 'line', ref: ref(n) });
   const field = (name: string) => ({ kind: 'input', name: 'movingExpenses.' + name });
   const rate = (id: string) => ({ kind: 'rate', year: 2025, jurisdiction: 'federal', id });
@@ -196,7 +196,7 @@ test('split pay, last unchanged claim and first uncertain cent', () => {
   const result = estimate(entries(move({ newWorkIncome: '1465.00' }), pensionable));
   const line = result.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
   expect(line?.working).toBe('$1,465.00 minus $0.00 minus $465.00 from line 22215. The claim is the same with none or all of line 22215, so all is used');
-  expect(line?.basis.at(-1)).toEqual({ kind: 'line', ref: { form: 'T1-M', part: 'Part 4', line: '27' } });
+  expect(line?.basis.at(-1)).toEqual({ kind: 'line', ref: { form: 'T1-M', line: '27' } });
   expect(value(result, '21900')).toEqual(money('1000.00'));
   expect(run({ newWorkIncome: '1465.00', travel: '1000.01' }, pensionable)).toEqual({
     status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_CPP_ALLOCATION' })],
