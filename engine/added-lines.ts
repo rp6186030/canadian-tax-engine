@@ -8,6 +8,7 @@ import { multigenerationalCredit } from './federal/multigenerational';
 import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit } from './federal/tuition';
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
+import { taxableCapitalGains } from './federal/capital-gains';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
 import { federalDonations } from './federal/donations';
 import { federalDisabilityAmount } from './federal/disability';
@@ -48,6 +49,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 20805': fhsaDeduction,
   'T1 13010': scholarshipIncome,
   'T1 12900': hbpLlpIncome,
+  'T1 12700': taxableCapitalGains,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,
   'SK428 58769': skMedicalExpenses,

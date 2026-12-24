@@ -33,6 +33,7 @@ const QUESTION_NAMES = [
   'rdspIncome',
   'rentalIncome',
   'capitalGains',
+  'capitalGainsSplitIncome',
   'supportReceived',
   'rrspWithdrawals',
   'scholarships',

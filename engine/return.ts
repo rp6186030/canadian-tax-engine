@@ -150,6 +150,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     eiOverpayment: ei.overpayment,
   }, draft);
   draft.finish();
+  const capitalResult = draft.lines.find(({ ref }) => ref.form === 'Schedule 3' && ref.line === '19900')?.value;
 
   return {
     status: 'estimate',
@@ -164,6 +165,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null
         : federalRates(rateFiles.federal, taxYear).amount('scholarshipBasicExemption').amount,
+      hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
       owes: outcome.kind === 'balanceOwing',
