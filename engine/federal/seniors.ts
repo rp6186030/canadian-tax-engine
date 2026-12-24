@@ -1,4 +1,5 @@
 // 5000-R (25) pp. 3–5, 5000-D1 (25) pp. 2–3. See docs/seniors-2025.md.
+import { t4esWithAmounts } from '../input/sections/eiSocialBenefits';
 import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import { add, floorAtZero, minCents, subtract, ZERO } from '../money';
@@ -48,8 +49,8 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
     if (!eiRequired) return payment(ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold]);
     if (repayment) return payment(repayment.amount, 'T4E repayment chart, line 4', [repayment]);
     const rate = rates.rate('eiRepaymentRate');
-    return payment(ZERO, `No T4E shows ${rate.rate.text} in box 7, so zero`,
-      [...input.t4eSlips.map((_, i) => ({ input: `t4eSlips[${i}].box7` })), rate]);
+    return payment(ZERO, `No T4E with amounts shows ${rate.rate.text} in box 7, so zero`,
+      [...t4esWithAmounts(input.t4eSlips).map(({ index }) => ({ input: `t4eSlips[${index}].box7` })), rate]);
   }
 
   const base = rates.amount('oasBase');

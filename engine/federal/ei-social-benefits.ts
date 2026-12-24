@@ -27,21 +27,8 @@ export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmou
 export function eiChart(input: SupportedTaxInput, rates: Rates, draft: Draft, before: LineAmount): LineAmount | null {
   const rate = rates.rate('eiRepaymentRate');
   const threshold = rates.amount('eiRepaymentThreshold');
-  const i = input.t4eSlips.findIndex(slip => slip.box7 === rate.rate.text);
-  const slip = input.t4eSlips[i];
-  if (!slip) return null;
-  const before = draft.get('T1', '23400');
-  const label = 'Social benefits repayment';
-  if (before.amount <= threshold.amount) {
-    return t1.money('23500', label, ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold]);
-  }
-  const slips = t4esWithAmounts(input.t4eSlips);
-  const repayment = slips.find(({ slip }) => slip.box7 === rate.rate.text);
-  if (!repayment) {
-    return t1.money('23500', label, ZERO, `No T4E with amounts shows ${rate.rate.text} in box 7, so zero`,
-      [...slips.map(({ index }) => ({ input: `t4eSlips[${index}].box7` })), rate]);
-  }
-
+  const repayment = t4esWithAmounts(input.t4eSlips).find(({ slip }) => slip.box7 === rate.rate.text);
+  if (!repayment) return null;
   const chart = worksheet(draft.taxYear, 'T4E', 'Repayment chart', draft.lines);
   const { slip, index } = repayment;
   const path = `t4eSlips[${index}]`;

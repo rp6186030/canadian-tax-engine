@@ -72,7 +72,7 @@
     },
     {
       "form": "S8",
-      "line": "50339",
+      "line": "1",
       "amount": "0.00",
       "working": "Printed T4 box 26, limited to 81200.00.",
       "part": "Part 3"
@@ -121,7 +121,7 @@
     },
     {
       "form": "S8",
-      "line": "50340",
+      "line": "8",
       "amount": "0.00",
       "working": "T4 box 16, actual base and first additional CPP.",
       "part": "Part 3"
@@ -212,7 +212,7 @@
     },
     {
       "form": "S8",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "T4 box 16A, actual second additional CPP.",
       "part": "Part 3"

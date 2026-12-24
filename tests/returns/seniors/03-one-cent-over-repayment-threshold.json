@@ -646,12 +646,6 @@
     },
     {
       "form": "T1",
-      "line": "42200",
-      "amount": "0.00",
-      "working": "Copy line 23500 as calculated by row 21 of the repayment worksheet."
-    },
-    {
-      "form": "T1",
       "line": "42800",
       "amount": "8353.00",
       "working": "Copy SK428 row 82."

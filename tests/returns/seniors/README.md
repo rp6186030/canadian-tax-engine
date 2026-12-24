@@ -44,3 +44,5 @@ Checked December 24, 2026 against the saved CRA PDF pages marked `(25)` and the 
 - [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), pages 1–3, and [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf), page 1.
 - [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), Part 1, pages 1–5.
 - [T4A(OAS) box instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-oas-statement-old-security.html) and [T4A(P) box instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html).
+
+Coordinator note (2026-12-24): Schedule 8 Part 3 rows 50339, 50340 and 50341 were renamed to their printed row numbers 1, 8 and 21, as in the other folders, and the zero row T1 42200 was removed from return 03. No amount changed.
