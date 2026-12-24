@@ -48,24 +48,30 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   if (net.amount >= limit.amount) return { reason: 'Adjusted family net income is at or above the supplement limit, so no supplement', sources };
   const pay = employmentLine(hasEmployment(input), draft.find('T1', '10100'), '10100', line => line);
   const other = draft.find('T1', '10400');
-  if (pay === null && other === null) return { reason: 'There are no T4 slips and no supported earned income, so no supplement', sources: [...sources, { input: 't4Slips' }] };
+  const business = input.selfEmployment ? draft.get('T1', '27') : null;
+  const profit = floorAtZero(business?.amount ?? ZERO);
+  if (pay === null && other === null && !business) return { reason: 'There are no T4 slips and no supported earned income, so no supplement', sources: [...sources, { input: 't4Slips' }] };
   const deductions = ['20700', '21200', '22900', '23100'].flatMap(line => {
     const value = draft.find('T1', line); return value === null ? [] : [value];
   });
-  // Line 10400 contains only tips and occasional earnings. Other income on that line and
-  // self-employment are refused. A T4 may contain wage-loss replacement plan payments.
+  // 5000-D1 p9 floors employment separately and excludes business losses.
   const deducted = add(...deductions.map(line => line.amount));
   const minimum = rates.amount('medicalSupplementEarnedMinimum');
-  // If 10400 alone qualifies after all deductions, leave out the entire T4 amount when
-  // the wage-loss portion cannot be separated; this still proves the minimum is met.
-  const payMayBeExcluded = input.medicalExpenses?.wageLossPlanIncome && other !== null
-    && subtract(other.amount, deducted) >= minimum.amount;
+  // Can we prove eligibility even without any T4 pay?
+  const payMayBeExcluded = input.medicalExpenses?.wageLossPlanIncome
+    && add(floorAtZero(subtract(other?.amount ?? ZERO, deducted)), profit) >= minimum.amount;
   const employment = [payMayBeExcluded ? null : pay, other].filter(line => line !== null);
-  const earned = floorAtZero(subtract(add(...employment.map(line => line.amount)), deducted));
+  const earned = add(floorAtZero(subtract(add(...employment.map(line => line.amount)), deducted)), profit);
+  if (business) sources.push(business);
   sources.push(...employment, ...deductions, minimum, { input: 'medicalExpenses.wageLossPlanIncome' });
-  if (earned < minimum.amount) return { reason: 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement', sources };
+  if (earned < minimum.amount) {
+    const reason = business
+      ? 'Net employment income plus self-employment profits, excluding losses, is below the earned-income minimum, so no supplement'
+      : 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement';
+    return { reason, sources };
+  }
   return { reason: null, sources, wageLossMayAffect: input.medicalExpenses?.wageLossPlanIncome === true && pay !== null && !payMayBeExcluded,
-    working: `Earned income: ${employment.map(line => show(line.amount)).join(' + ')} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
+    working: `Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
 }
 
 // Called after the federal credits, before an estimate is returned. A yes cannot affect a claim

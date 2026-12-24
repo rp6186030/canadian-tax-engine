@@ -4,10 +4,23 @@ import type { Question } from '../reason';
 
 export const INCOME_QUESTIONS = {
   selfEmployment: {
-    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; Schedule 8 Parts 4 and 5',
-    lines: ['T1 13499', 'T1 13500', 'T1 13699', 'T1 13700', 'T1 13899', 'T1 13900', 'T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 22200', 'T1 31000', 'T1 31217', 'T1 42100', 'T1 42120', 'SK428 58280', 'SK428 58305'],
-    ask: 'Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.\n- Was any amount in T4A box 028 for work or services you provided on your own account? If so, answer yes.',
-    message: 'Self-employment income is not covered yet.',
+    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; Schedules 8 and 13; T691',
+    lines: ['T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
+    ask: [
+      'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.',
+      '- You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.',
+      '- You left out business income or costs you want to claim on Form T2125.',
+      '- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.',
+      '- You deducted a reserve last year.',
+      '- You used the GST/HST quick method or a tax shelter.',
+      '- Your business claimed carrying charges on certified film property covered by Form T691.',
+      '- You want to claim motor vehicle costs or capital cost allowance (CCA).',
+      '- You sold business capital property, changed its use, flipped a property or ran a short-term rental.',
+      '- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business. Customers or online sales elsewhere do not count by themselves.',
+      '- You had an agreement for optional EI special benefits in 2025 (Schedule 13).',
+      '- Any T4A box 028 was for work or services you provided on your own account.',
+    ].join('\n'),
+    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125. The self-employment exceptions listed in this question need a separate calculation.',
   },
   employmentIncomeNotOnT4: {
     // CRA line 10400 (tips and occasional earnings), checked 2026-12-23. Also refuse a

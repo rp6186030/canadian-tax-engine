@@ -360,9 +360,11 @@ test('the complete CPT30 instructions use the delivery month, including for a re
   expect(CPP_ELECTION_QUESTION).toBe(`Did you receive a CPP retirement pension all year? Check T4A(P) box 23. If you are unsure, answer yes to the question about missing CPP details.
 - Choose none if you had no election to stop CPP contributions.
 - Choose electedBefore2025 if an earlier election stayed in effect.
-- Choose electedIn2025 if you elected to stop in 2025.
-- Choose revokedIn2025 if you withdrew an earlier election in 2025.
-- For either change in 2025, enter the month you gave Form CPT30 to your employer. Otherwise leave the month blank.
+- If you started a job after electing on self-employment income alone, you needed Form CPT30 to keep that election in effect.
+- Choose electedIn2025 if you used Form CPT30 to stop in 2025.
+- Choose revokedIn2025 if you used Form CPT30 to withdraw an earlier election in 2025.
+- For a change on Form CPT30, enter the month you gave it to your employer. Otherwise leave the month blank.
+- For a change on Schedule 8 line 50372 or 50374, leave the election entry blank and answer yes to the question about missing CPP details.
 - If you are unsure about the election or month, answer yes to the question about missing CPP details.`);
 });
 
@@ -431,9 +433,12 @@ describe('slip validation and scope', () => {
 - You received a child benefit in T4A(P) box 17 or a death benefit in box 18.
 - You received a payment for an earlier year.
 - You have a CPP benefit, repayment or tax deduction you could not enter, including a missing slip.`);
-    expect(QUESTIONS.cppPensionStarted.ask).toBe('Did you have pay in 2025 and start a CPP or QPP retirement pension in 2025? Include a January start. Answer yes if you had pay and are unsure when the pension started.');
-    expect(QUESTIONS.cppDisabilityPension.ask).toBe('Did you have pay in 2025 and receive a CPP or QPP disability pension in any month of 2025? Answer yes if you had pay and are unsure.');
-    expect(QUESTIONS.cpt30ElectionOrRevocation.ask).toBe('Are any CPP election details missing for your pay in 2025? Include an earlier election still in effect or a decision to stop or restart contributions in 2025. Answer no if there was no election or you entered all the details. Answer yes if you are unsure.');
+    expect(QUESTIONS.cppPensionStarted.ask).toBe('Did you have employment or self-employment income in 2025 and start a CPP or QPP retirement pension in 2025? Include a January start. Answer yes if you had either kind of income and are unsure when the pension started.');
+    expect(QUESTIONS.cppDisabilityPension.ask).toBe('Did you have employment or self-employment income in 2025 and receive a CPP or QPP disability pension in any month of 2025? Answer yes if you had either kind of income and are unsure.');
+    expect(QUESTIONS.cpt30ElectionOrRevocation.ask).toBe(`Are any CPP election details missing for your employment or self-employment in 2025? Answer yes if you are unsure.
+- Include an earlier election still in effect or a decision to stop or restart contributions in 2025.
+- Answer yes if you need a month on Schedule 8 line 50372 or 50374, even if you also gave your employer Form CPT30.
+- Answer no if there was no election or you entered all the details and both lines are blank.`);
     expect(QUESTIONS.otherDeductions.ask).toBe('Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.');
   });
 });

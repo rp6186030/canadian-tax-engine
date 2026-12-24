@@ -1,4 +1,4 @@
-import { parseDollars, ZERO, type Cents } from './money';
+import { cents, parseDollars, ZERO, type Cents } from './money';
 import { parseRate, type GrossUpRate, type Rate } from './rate';
 
 export type Jurisdiction = 'federal' | 'saskatchewan';
@@ -13,6 +13,7 @@ export type RateValue = Common & (
   | { readonly kind: 'amount'; readonly amount: Cents }
   | { readonly kind: 'rate'; readonly rate: Rate }
   | { readonly kind: 'grossUpRate'; readonly grossUpRate: GrossUpRate }
+  | { readonly kind: 'multiplier'; readonly multiplier: { readonly text: string; readonly numerator: Cents; readonly denominator: Cents } }
   | { readonly kind: 'date'; readonly date: string }
   | { readonly kind: 'brackets'; readonly brackets: readonly Bracket[] }
   | {
@@ -47,6 +48,7 @@ const KIND_KEYS: Readonly<Record<RateValue['kind'], readonly string[]>> = {
   amount: ['kind', 'description', 'source', 'amount'],
   rate: ['kind', 'description', 'source', 'rate'],
   grossUpRate: ['kind', 'description', 'source', 'grossUpRate'],
+  multiplier: ['kind', 'description', 'source', 'multiplier'],
   date: ['kind', 'description', 'source', 'date'],
   brackets: ['kind', 'description', 'source', 'brackets'],
   monthTable: ['kind', 'description', 'source', 'columns', 'rows'],
@@ -496,6 +498,19 @@ function parseRateValue(value: unknown, path: string, errors: string[]): RateVal
         : undefined;
       if (description === undefined || source === undefined || grossUpRate === undefined) return undefined;
       return { kind: 'grossUpRate', description, source, grossUpRate };
+    }
+    case 'multiplier': {
+      const text = value['multiplier'];
+      const valid = typeof text === 'string' && /^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$/.test(text);
+      const numerator = valid ? Number(text.replace('.', '')) : 0;
+      const denominator = valid ? 10 ** (text.split('.')[1]?.length ?? 0) : 0;
+      if (!valid || numerator <= 0 || !Number.isSafeInteger(numerator) || !Number.isSafeInteger(denominator)) {
+        errors.push(`${path}.multiplier: expected a positive decimal string with safe integer components`);
+        return undefined;
+      }
+      if (description === undefined || source === undefined) return undefined;
+      return { kind: 'multiplier', description, source,
+        multiplier: { text, numerator: cents(numerator), denominator: cents(denominator) } };
     }
     case 'date': {
       const date = Object.hasOwn(value, 'date')

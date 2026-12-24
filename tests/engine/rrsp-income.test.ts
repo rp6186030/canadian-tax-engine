@@ -187,8 +187,18 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 27 has an amount, my withdrawal met the Home Buyers’ Plan conditions.
 - If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.
 - If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
-  expect(QUESTIONS.selfEmployment.ask).toBe(`Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.
-- Was any amount in T4A box 028 for work or services you provided on your own account? If so, answer yes.`);
+  expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
+- You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.
+- You left out business income or costs you want to claim on Form T2125.
+- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.
+- You deducted a reserve last year.
+- You used the GST/HST quick method or a tax shelter.
+- Your business claimed carrying charges on certified film property covered by Form T691.
+- You want to claim motor vehicle costs or capital cost allowance (CCA).
+- You sold business capital property, changed its use, flipped a property or ran a short-term rental.
+- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business. Customers or online sales elsewhere do not count by themselves.
+- You had an agreement for optional EI special benefits in 2025 (Schedule 13).
+- Any T4A box 028 was for work or services you provided on your own account.`);
   expect(QUESTIONS.rrspTransfer.ask).toBe(`Do any of these transfers apply to your 2025 return? Answer yes if you are unsure.
 Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.
 - You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.
