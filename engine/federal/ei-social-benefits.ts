@@ -5,6 +5,7 @@ import { t4esWithAmounts } from '../input/sections/eiSocialBenefits';
 import type { SupportedTaxInput } from '../input/types';
 import { add, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
+import { UnsupportedError } from '../unsupported-error';
 import { show, worksheet, type LineAmount, type Rates } from './worksheet';
 
 export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmount | null => {
@@ -27,8 +28,15 @@ export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmou
 export function eiChart(input: SupportedTaxInput, rates: Rates, draft: Draft, before: LineAmount): LineAmount | null {
   const rate = rates.rate('eiRepaymentRate');
   const threshold = rates.amount('eiRepaymentThreshold');
-  const repayment = t4esWithAmounts(input.t4eSlips).find(({ slip }) => slip.box7 === rate.rate.text);
-  if (!repayment) return null;
+  // Only above the threshold. Count even slips with withholding alone before
+  // deciding whether line 11900 needs a chart.
+  const repayments = t4esWithAmounts(input.t4eSlips).filter(({ slip }) => slip.box7 === rate.rate.text);
+  if (repayments.length > 1) throw new UnsupportedError({
+    code: 'T4E_MULTIPLE_REPAYMENTS', field: 't4eSlips', cra: 'T4E repayment chart, lines 0 to 4',
+    message: 'More than one T4E shows the repayment rate. BrightTax cannot combine those charts using one income threshold yet.',
+  });
+  const [repayment] = repayments;
+  if (!repayment || !draft.find('T1', '11900')) return null;
   const chart = worksheet(draft.taxYear, 'T4E', 'Repayment chart', draft.lines);
   const { slip, index } = repayment;
   const path = `t4eSlips[${index}]`;

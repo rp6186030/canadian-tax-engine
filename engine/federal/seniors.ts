@@ -35,7 +35,7 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
   const pension = draft.find('T1', '11300');
   const supplements = draft.find('T1', '14600');
   const ei = draft.find('T1', '11900');
-  if (!pension && !supplements && !ei) return null;
+  if (!pension && !supplements && !ei && !input.t4eSlips.length) return null;
   const t = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   const rates = federalRates(files.federal, draft.taxYear);
   const before = draft.get('T1', '23400');
@@ -43,8 +43,11 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
   const label = 'Social benefits repayment';
   const payment = (amount: LineAmount['amount'], working: string, sources: Source[]) =>
     t.money('23500', label, amount, working, sources);
-  const eiRequired = ei && before.amount > threshold.amount;
-  const repayment = eiRequired ? eiChart(input, rates, draft, before) : null;
+  const aboveEiThreshold = before.amount > threshold.amount;
+  const eiRequired = ei && aboveEiThreshold;
+  const repayment = aboveEiThreshold && input.t4eSlips.length
+    ? eiChart(input, rates, draft, before) : null;
+  if (!pension && !supplements && !ei) return null;
   if (!pension && !supplements) {
     if (!eiRequired) return payment(ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold]);
     if (repayment) return payment(repayment.amount, 'T4E repayment chart, line 4', [repayment]);
