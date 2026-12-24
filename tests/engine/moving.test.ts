@@ -72,6 +72,43 @@ test('tips from the former workplace enter total income alongside a new-workplac
   expect(value(answer, '23600')).toEqual(money('400.00'));
   expect(answer.outcome).toEqual({ kind: 'zero' });
 });
+const pensionableWithTips = {
+  t4Slips: [slip({ box14: '4000.00', box26: '4000.00', box16: '29.75', box22: null })],
+  otherEmploymentIncome: { tips: '2000.00', occasionalEarnings: '0.00', meetsConditions: true },
+};
+test('all T4 pay from the new workplace uses all enhanced CPP even with tips', () => {
+  // Schedule 8: ($4,000 - $3,500) × 5.95% = $29.75, including $5.00 enhanced CPP.
+  // T1-M rows 27–30: $5,000 of costs, $4,000 - $5 = $3,995 eligible income,
+  // $3,995 allowed on T1 line 21900 and $1,005 carried forward.
+  const answer = estimate(entries(move({ newWorkIncome: '4000.00', travel: '5000.00' }), pensionableWithTips));
+  expect(value(answer, '10400')).toEqual(money('2000.00'));
+  expect(value(answer, '22215')).toEqual(money('5.00'));
+  expect(value(answer, '28', 'T1-M')).toEqual(money('3995.00'));
+  expect(value(answer, '21900')).toEqual(money('3995.00'));
+  expect(value(answer, '30', 'T1-M')).toEqual(money('1005.00'));
+});
+test('split T4 pay with tips is refused only when allocating enhanced CPP could change the claim', () => {
+  // T1-M row 28: $3,000 of new-workplace T4 pay less $0.00 to $5.00 enhanced CPP
+  // gives a range of $2,995 to $3,000. At $2,995 both endpoints allow the same
+  // amount on row 29. At $2,995.01 the allocation can change the deduction.
+  const answer = estimate(entries(move({ newWorkIncome: '3000.00', travel: '2995.00' }), pensionableWithTips));
+  expect(value(answer, '28', 'T1-M')).toEqual(money('2995.00'));
+  expect(value(answer, '21900')).toEqual(money('2995.00'));
+  expect(value(answer, '30', 'T1-M')).toEqual(money('0.00'));
+  expect(run({ newWorkIncome: '3000.00', travel: '2995.01' }, pensionableWithTips)).toEqual({
+    status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_CPP_ALLOCATION' })],
+  });
+});
+test('new-workplace income cannot include tips even when total employment income covers it', () => {
+  // T1-M row 28 starts from the $4,000 on the T4. T1 total employment income
+  // is $6,000, but the unslipped $2,000 is outside the moving limit.
+  expect(run({ newWorkIncome: '6000.00', travel: '7000.00' }, pensionableWithTips)).toEqual({
+    status: 'invalid', problems: [{
+      field: 'movingExpenses.newWorkIncome',
+      message: 'New workplace pay cannot exceed T4 pay on line 10100. Enter only T4 pay from the new workplace. Leave out pay without a slip, including tips and occasional earnings on line 10400.',
+    }],
+  });
+});
 test('T1 page 4 and Step 6, including the printed deduction order', () => {
   // 50,000 x 14.5% - 17,600 x 14.5% = 4,698. SK 50,000 x 10.5% - 2,046.56 = 3,203.44.
   // Less 7,800 withheld gives 101.44 owing. Moving saves 1,000 x (14.5% + 10.5%) = 250.
@@ -135,7 +172,7 @@ test('T1-M pages 4–6, full printed rows, workings and sources', () => {
     cost(25, 'Enter any reimbursement or allowance that is not included in your income and that you received for moving expenses included in the amount on line 24.', 'reimbursementNotInIncome'),
     row(26, 'Net moving expenses', '5154.00', '$5,179.00 minus $25.00, not below zero', source(24), source(25)),
     row(27, 'Amount from line 26 of the previous page', '5154.00', 'Line 26', source(26)),
-    row(28, 'Net eligible income', '49850.00', '$50,000.00 minus $150.00 minus $0.00 from line 22215. All employment income is from the new workplace',
+    row(28, 'Net eligible income', '49850.00', '$50,000.00 minus $150.00 minus $0.00 from line 22215. All T4 pay is from the new workplace',
       field('newWorkIncome'), field('newWorkDeductions'),
       ...['10100', '20700', '21200'].map(line => ({ kind: 'line', ref: { form: 'T1', line } })),
       { kind: 'line', ref: { form: 'S8', part: 'Part 3b', line: '48' } }, rate('cppMaxEnhancedDeduction')),
@@ -277,7 +314,7 @@ test('T1-M pages 1–3 and 5, the full confirmations including what to do when u
     '- I excluded rental cleaning or repairs required by the landlord, replacement personal items, mail forwarding and appliance transformers or adaptors.',
     '- For a mobile home I included at most the estimated cost of moving the personal items carried inside separately.',
     '- I entered every reimbursement or allowance for these costs that was left out of my income.',
-    '- For this move I entered the new workplace share of T4 or T4A income from lines 10100 and 10400. I entered the related deductions from lines 20700 and 21200. BrightTax handles line 22215.',
+    '- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered the related deductions from lines 20700 and 21200. BrightTax handles line 22215.',
   ]);
 });
 
