@@ -140,3 +140,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked RRSP withdrawals, retiring allowances and T4A box 028 twice against the 2025 CRA forms and guides with my own Python calculator. At e8e8624 I asked for two wording changes: the transfer question refused ordinary RRSP contributions made with severance money, and a T4A box 028 honorarium could be counted twice as tips. Both are fixed. Approved 5079378.
 - Tested: 4,994 returns agreed in each check, including 43 refused for minimum tax and bills of one cent. Each time, 1,500 returns without this entry were identical to main, all-zero entries gave the same amounts, and another 1,500 matched equal entries on main. All 19 deliberate breaks were caught in the first check. Type checks and 2,974 tests passed at 5079378.
 - Left or unclear: nothing blocking. Form T691 rows are not printed, so only owed or not owed was compared. Employment expenses were not mixed into these returns. BrightTax cannot see Lifelong Learning Plan withdrawals from earlier years, so the person confirms that limit.
+
+### 2026-12-24 12:55 - #105 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked eight Saskatchewan returns from the 2025 CRA forms through the refund or balance owing. Included both uses of OAS box 20 in the full repayment case and showed why all eight returns owe no minimum tax.
+- Tested: A separate exact calculation matched 918 amounts, three CPP month counts and the T691 table. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the returns with the engine and arrange review.
