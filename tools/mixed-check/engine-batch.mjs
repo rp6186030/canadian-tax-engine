@@ -69,6 +69,13 @@ try {
       .map(key => [key, base.rows[key] ?? null, variant.rows[key] ?? null]);
   }
 
+  const zeroEquivalent = new Set(['empty parts', 'all-zero parts', 'zero 30% T4E', 'zero disposition']);
+  const isBlankOrZero = value => value === null || value === 0;
+  const requiredAmounts = new Set([
+    'T1||12599', 'T1||12600', 'T1||12900', 'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
+  ]);
+  const newWorksheet = key => key.startsWith('T776|') || key.startsWith('S7|Part E|');
+
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
     const { input, expected, counts, variants } = JSON.parse(line);
     const result = safeRun(input);
@@ -87,22 +94,39 @@ try {
           }
         } else {
           onlyEngine.push([key, amount]);
-        }
-      }
-      for (const key of ['T1||167', 'T1||48400', 'T1||48500']) {
-        if (Object.hasOwn(expected, key) && !Object.hasOwn(result.rows, key)) {
-          differences.push([key, expected[key], null]);
+          if (amount !== 0 && newWorksheet(key)) differences.push([key, null, amount]);
         }
       }
       for (const [key, amount] of Object.entries(expected)) {
-        if (!Object.hasOwn(result.rows, key) && amount !== 0) onlyOracle.push([key, amount]);
+        if (Object.hasOwn(result.rows, key)) continue;
+        if (amount !== 0) onlyOracle.push([key, amount]);
+        if (key === 'T1||167' || (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
+          differences.push([key, amount, null]);
+        }
+      }
+      for (const key of ['T1||48400', 'T1||48500']) {
+        if (!Object.hasOwn(expected, key) && (result.rows[key] ?? 0) !== 0) {
+          differences.push([key, 0, result.rows[key]]);
+        }
       }
     }
-    const checks = Object.fromEntries(Object.entries(variants).map(
-      ([name, variant]) => [name, changes(result, safeRun(variant))],
-    ));
+    const checks = {};
+    const zeroRows = {};
+    for (const [name, variant] of Object.entries(variants)) {
+      const differences = changes(result, safeRun(variant));
+      checks[name] = [];
+      for (const change of differences) {
+        if (zeroEquivalent.has(name) && change.length === 3 &&
+            isBlankOrZero(change[1]) && isBlankOrZero(change[2])) {
+          zeroRows[name] ??= [];
+          zeroRows[name].push(change[0]);
+        } else {
+          checks[name].push(change);
+        }
+      }
+    }
     process.stdout.write(`${JSON.stringify({
-      status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks,
+      status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows,
     })}\n`);
   }
 } finally {

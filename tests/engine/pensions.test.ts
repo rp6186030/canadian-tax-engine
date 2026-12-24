@@ -284,6 +284,7 @@ test('questions cover the guide exceptions, slip instructions and all three work
 - Choose yes if all of it was from those plans. Choose no if none of it was.
 - Choose unsure if only part was from those plans or you do not know. Check with the payer.`);
   expect(QUESTIONS.pensionIncome.ask).toBe(`Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.
+Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.
 - You received a foreign pension, income from a U.S. individual retirement account (IRA) or a payment from a retirement compensation arrangement (T4A-RCA).
 - You transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).
 - You received a payment because someone other than your spouse or common-law partner died.

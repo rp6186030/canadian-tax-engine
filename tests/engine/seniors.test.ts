@@ -61,7 +61,7 @@ describe('5000-D1 page 4 and 5008-D page 1', () => {
     check(result, sk428('58220'), '2028.00', 'Senior supplementary amount (if you were born in 1960 or earlier)',
       'Born in 1960 or earlier, so claim $2,028.00', ...ageSources, skRate('seniorSupplement'));
     expect(checklist).toContainEqual({ code: 'GIS_RENEWAL', cra: '5000-G, Who has to file a return', field: null,
-      message: 'File your 2025 return on time to begin or continue receiving the Guaranteed Income Supplement (GIS).' });
+      message: 'File a 2025 return if you want to begin or continue receiving the Guaranteed Income Supplement (GIS).' });
   });
   test('born in January 1961 has none of these lines or reminders', () => {
     const { result, checklist } = estimate({ birthYear: 1961, birthMonth: 1 });

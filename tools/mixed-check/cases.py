@@ -3,10 +3,10 @@
 from copy import deepcopy
 from random import Random
 
-from oracle import LIMITS, boxes, calculate, cents, money, times
+from oracle import LIMITS, RENTAL_EXPENSES, RRSP_BOXES, boxes, calculate, cents, money, times
 
-PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment")
-SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips")
+PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental")
+SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
               "sellingLegalFees", "advertising", "otherSellingCosts", "buyingLegalFees", "transferTaxes",
@@ -54,8 +54,20 @@ def t5007(compensation=0, assistance=0):
     return {**amounts(box10=compensation, box11=assistance), "box11NeedsReview": False}
 
 
-def t4a(award=0, resp=0, grant=0, withholding=0):
-    return {**amounts(box105=award, box042=resp, box130=grant, box022=withholding), "hasOtherBoxes": False}
+def t4a(award=0, resp=0, grant=0, withholding=0, other=0):
+    return {**amounts(box105=award, box042=resp, box130=grant, box022=withholding, box028=other),
+            "hasOtherBoxes": False}
+
+
+def t4rsp(meets_conditions=True, **values):
+    return {**dict.fromkeys(RRSP_BOXES, "0.00"), **amounts(**values),
+            "hasOtherAmounts": False, "meetsConditions": meets_conditions}
+
+
+def rental(rents=0, other_income=0, personal=0, meets_conditions=True, **expenses):
+    return {**amounts(grossRents=rents, otherIncome=other_income, personalPortion=personal),
+            "expenses": {**dict.fromkeys(RENTAL_EXPENSES, "0.00"), **amounts(**expenses)},
+            "meetsConditions": meets_conditions}
 
 
 def dividends(eligible, other, interest=0, gain=0):
@@ -83,7 +95,7 @@ def tuition(fees, old_fed, old_sk, training, part=0, full=0, disability=False):
 
 
 def sampled_return(random, index):
-    parts = set(random.sample(PARTS, random.randrange(3, 8)))
+    parts = set(random.sample(PARTS, random.randint(3, len(PARTS))))
     income_target = random.choice((115000, 199999, 200000, 300000, 439000, 800000, 1200000, 2685500,
         3329400, 3774200, 4336000, 5346300, 5737500, 6337400, 6570000, 7130000, 8120000, 8212500,
         11475000, 15275000, 17788200, 25341400, 60000000, 100000000))
@@ -215,6 +227,39 @@ def sampled_return(random, index):
         inputs["educatorSupplies"] = confirmation(expenses=random.randrange(160001))
     if index % 13 == 0:
         inputs["skFertility"] = confirmation(expenses=random.randrange(2500001))
+    if "RRSP income" in parts:
+        # A severance-only T4 still carries boxes 66 and 67. Use a separate
+        # slip when there is no employment pay, including RRSP-only years.
+        if t4s or index % 2:
+            if not t4s:
+                t4s.append(t4(0))
+            t4s[0].update(amounts(box66=random.randrange(100001), box67=random.randrange(400001)))
+        inputs.setdefault("t4aSlips", []).append(t4a(other=random.randint(1, 130001)))
+        hbp_limit, llp_limit = LIMITS["rrsp_withdrawal_limits"]
+        hbp = random.choice((0, 0, hbp_limit, random.randrange(hbp_limit)))
+        llp = random.choice((0, 0, llp_limit, random.randrange(llp_limit)))
+        # A current-year plan withdrawal and previously required repayment
+        # are exercised separately for each plan.
+        if inputs.get("rrspRepayments"):
+            if hbp:
+                inputs["rrspRepayments"].update(amounts(hbpRequired=0, hbpDesignated=0))
+            if llp:
+                inputs["rrspRepayments"].update(amounts(llpRequired=0, llpDesignated=0))
+        withdrawal = random.randrange(330001)
+        inputs["t4rspSlips"] = [t4rsp(box16=random.randrange(100001), box22=withdrawal,
+                                    box25=llp // 2, box27=hbp, box30=withdrawal // 10),
+                               t4rsp(box25=llp - llp // 2, box26=random.randrange(20001),
+                                     box28=random.randrange(40001), box30=random.randrange(3001))]
+    if "rental" in parts:
+        gross = random.randint(1, 650001)
+        other = random.randrange(25001)
+        expenses = {name: random.randrange(18001) for name in RENTAL_EXPENSES if index % 3 or name == "other"}
+        personal = random.randrange(sum(expenses.values()) // 4 + 1)
+        if index % 3 != 1:
+            # Exercise both absorbed losses and losses that leave too little
+            # income, with larger losses more often on low-pay profiles.
+            expenses["repairs"] = expenses.get("repairs", 0) + gross + other + random.randrange(800001)
+        inputs["rentalIncome"] = rental(gross, other, personal, **expenses)
     inputs["politicalContributions"] = amounts(federal=random.randrange(130001), saskatchewan=random.randrange(130001))
     inputs["taxInstalments"] = dollars(random.randrange(190001))
     return inputs, sorted(parts, key=PARTS.index)
@@ -233,11 +278,39 @@ def edge_seed(pay=1000000):
                                  ecologicalFeb2014To2015=0)}
 
 
+def mixed_edge_seed(pay=1000000):
+    inputs = edge_seed(pay)
+    inputs["t4Slips"][0].update(amounts(box66=71, box67=29))
+    inputs["t4rspSlips"] = [t4rsp(box22=901, box27=6000000, box30=90)]
+    inputs["t4aSlips"] = [t4a(other=99)]
+    inputs["rentalIncome"] = rental(9000, other_income=200, interestAndBankCharges=10300)
+    # The $11 rental loss offsets $11 of taxable RRSP and other income.
+    return inputs
+
+
+def minimum_tax_seed(profile):
+    pay = 60000000 + 1000000 * profile
+    inputs = mixed_edge_seed(pay)
+    inputs["t4Slips"][0].update(t4(pay))
+    inputs["t4aSlips"].append(t4a(120000 + profile, grant=100000))
+    # For these loss profiles the whole loss consists of qualifying charges.
+    # The personal share applies to repairs, leaving the interest deductible.
+    inputs["rentalIncome"] = rental(2500000, other_income=100000, personal=100000,
+                                  repairs=1600000, insurance=150000, interestAndBankCharges=2400000)
+    inputs["movingExpenses"] = moving(pay, 500000 + 30001 * profile)
+    inputs["capitalGains"] = {"meetsConditions": True, "dispositions": [
+        {"type": "shares", **amounts(proceeds=5413211 + profile, adjustedCostBase=120001, outlaysAndExpenses=321)}]}
+    inputs["employmentExpenses"] = employment(legalFees=dollars(profile * 100003))
+    return inputs
+
+
 def targeted():
-    basic_parts = ["EI", "T5007", "tips"]
+    basic_parts = ["EI", "T5007", "tips", "RRSP income", "rental"]
     for label, target, row in (
-        ("CWB phase-out", 2685500, "23600"), ("CWB cut-off", 3774200, "23600"),
-        ("medical income threshold", 3329400, "23600"), ("medical income cut-off", 6337400, "23600"),
+        ("CWB phase-out", 2685500, "23600"), ("CWB rounds to zero", 3774164, "23600"),
+        ("CWB cut-off", 3774200, "23600"),
+        ("medical income threshold", 3329400, "23600"), ("medical supplement rounds to zero", 6337390, "23600"),
+        ("medical income cut-off", 6337400, "23600"),
         ("EI repayment threshold", 8212500, "23400"), ("EI repayment limited by box 15", 8212700, "23400"),
         ("basic personal reduction starts", 17788200, "23600"), ("basic personal minimum", 25341400, "23600"),
         *((f"{form} tax bracket", threshold, "26000") for form, brackets in (
@@ -247,7 +320,7 @@ def targeted():
         for delta in (-2, -1, 0, 1, 2):
             # Vary interest after selecting the target. All listed taxable-income
             # bracket targets lie on a range where a whole cent is attainable.
-            inputs = edge_seed(min(target // 2, 4000000))
+            inputs = mixed_edge_seed(min(target // 2, 4000000))
             for _ in range(10):
                 ledger, _ = calculate(inputs)
                 difference = target + delta - ledger["T1", "", row]
@@ -261,40 +334,62 @@ def targeted():
 
     for threshold in (115000, 200000, 300000, 439000, 6570000, 7130000, 8120000):
         for delta in (-1, 0, 1):
-            inputs = edge_seed(threshold + delta - 3)
-            inputs["t4Slips"] = [t4(threshold + delta - 3, withholding=100000)]
+            inputs = mixed_edge_seed(threshold + delta - 3)
+            inputs["t4Slips"][0].update(t4(threshold + delta - 3, withholding=100000))
             if threshold == 439000:
                 inputs["employmentExpenses"] = employment(officeSupplies="1.00")
-                inputs["t4Slips"] = [t4(threshold + delta + 97)]
+                inputs["t4Slips"][0].update(t4(threshold + delta + 97))
             yield f"earnings/payroll cap {threshold + delta}", inputs, basic_parts + (
                 ["employment"] if threshold == 439000 else [])
 
     for delta in (-1, 0, 1):
-        inputs = edge_seed()
+        inputs = mixed_edge_seed()
         ledger, _ = calculate(inputs)
         limit = times(ledger["T1", "", "23600"], 75)
         inputs["donations"]["charities"] = dollars(limit + delta)
         yield f"donation limit {delta:+d} cent", inputs, basic_parts
 
-        inputs = edge_seed()
+        inputs = mixed_edge_seed()
         inputs["movingExpenses"] = moving(1000000, 1000000 + delta, 0)
         yield f"moving limit {delta:+d} cent", inputs, ["moving", *basic_parts]
 
-        inputs = edge_seed()
+        inputs = mixed_edge_seed()
         inputs["employmentExpenses"] = employment(homeOffice={
             **amounts(utilities=0, maintenance=0, other=100001 + delta, relatedIncome=100001, relatedDeductions=0),
             "employmentUsePercent": "100.00",
         })
         yield f"home office limit {delta:+d} cent", inputs, [*basic_parts, "employment"]
 
-    for profile in range(12):
-        inputs = edge_seed(60000000 + 1000000 * profile)
-        inputs["t4Slips"] = [t4(60000000 + 1000000 * profile)]
-        inputs["t4aSlips"] = [t4a(120000 + profile, grant=100000)]
-        inputs["movingExpenses"] = moving(60000000 + 1000000 * profile, 500000 + 30001 * profile)
-        inputs["capitalGains"] = {"meetsConditions": True, "dispositions": [
-            {"type": "shares", **amounts(proceeds=5413211 + profile, adjustedCostBase=120001, outlaysAndExpenses=321)}]}
-        inputs["employmentExpenses"] = employment(legalFees=dollars(profile * 100003))
+        for field, limit in zip(("box27", "box25"), LIMITS["rrsp_withdrawal_limits"]):
+            inputs = mixed_edge_seed()
+            inputs["t4rspSlips"] = [t4rsp(box22=901, **{field: limit // 2}),
+                                    t4rsp(**{field: limit - limit // 2 + delta})]
+            yield f"{field} withdrawal limit {delta:+d} cent", inputs, basic_parts
+
+        for assistance in (0, 91):
+            # T1A D-E-C is the T4RSP income less the rental loss. T5007
+            # raises T1 15000 but supplies no income against this loss.
+            inputs = {"birthYear": 1990, "birthMonth": 6,
+                      "t4rspSlips": [t4rsp(box22=100)], "t5007Slips": [t5007(0, assistance)],
+                      "rentalIncome": rental(other_income=100, insurance=200 + delta)}
+            yield f"rental loss {delta:+d} cent with T5007 {assistance}", inputs, ["T5007", "RRSP income", "rental"]
+
+        # A $0.01 smaller deduction distinguishes the last allowed cent from
+        # a loss after deductions while keeping T1 total income positive.
+        inputs = {"birthYear": 1990, "birthMonth": 6,
+                  "t4rspSlips": [t4rsp(box22=100)], "rentalIncome": rental(other_income=100, insurance=199),
+                  "rrsp": amounts(unusedContributions=0, contributionsMar4ToDec31of2025=1 + delta,
+                                  contributionsJan1ToMar2of2026=0, deductionLimit=10)}
+        yield f"rental loss after deduction {delta:+d} cent", inputs, ["RRSP income", "rental"]
+
+    for profile in range(14):
+        inputs = minimum_tax_seed(profile)
+        profile_parts = list(PARTS)
+        if profile == 12:
+            inputs["rentalIncome"] = rental(1200000, insurance=1040000)
+        if profile == 13:
+            del inputs["rentalIncome"]
+            profile_parts.remove("rental")
         low, high = 0, 55000000 + 1000000 * profile
         while high - low > 1:
             middle = (low + high) // 2
@@ -308,7 +403,17 @@ def targeted():
                 low = middle
         for amount in range(high - 12, high + 8):
             inputs["employmentExpenses"]["otherExpenses"] = dollars(amount)
-            yield f"minimum tax profile {profile}, expense {dollars(amount)}", deepcopy(inputs), list(PARTS)
+            yield f"minimum tax profile {profile}, expense {dollars(amount)}", deepcopy(inputs), profile_parts
+
+
+def rental_carrying_case():
+    inputs = minimum_tax_seed(2)
+    inputs["rentalIncome"] = rental(1200000, repairs=1200001)
+    inputs["employmentExpenses"]["otherExpenses"] = "365609.51"
+    # No CCA or carrying charges: T691 Part 1 row 7 is zero, and minimum
+    # and regular tax are both $61,357.76. The full-loss scenario adds one
+    # cent to row 7 and raises minimum tax by one cent at this rounding point.
+    return "one-cent rental loss with no carrying charges", inputs, list(PARTS)
 
 
 def refusal_probes():
@@ -321,9 +426,12 @@ def refusal_probes():
         "meetsConditions": True}
     changes = [
         ("T4E stopping boxes", "t4eSlips", [ei(200, 200, 0, "30%", hasStoppingBoxes=True)]),
-        ("multiple T4Es at 30%", "t4eSlips", [ei(200, 200, 0, "30%"), ei(500, 500, 0, "30%")]),
         ("T5007 reporting", "t5007Slips", [{**t5007(73, 27), "box11NeedsReview": True}]),
         ("T4A stopping boxes", "t4aSlips", [{**t4a(100000), "hasOtherBoxes": True}]),
+        ("T4RSP stopping boxes", "t4rspSlips", [{**t4rsp(), "hasOtherAmounts": True}]),
+        ("T4RSP conditions", "t4rspSlips", [t4rsp(False, box22=1)]),
+        ("rental conditions", "rentalIncome", rental(1, meets_conditions=False)),
+        ("rental personal portion", "rentalIncome", rental(1, personal=2, insurance=1)),
         ("moving conditions", "movingExpenses", moving(1000000, 100, meetsConditions=False)),
         ("moving distance", "movingExpenses", moving(1000000, 100, oldHomeToNewWorkKm="52.6")),
         ("moving purchase costs", "movingExpenses", moving(1000000, 100, buyingLegalFees="100.00")),
@@ -336,6 +444,15 @@ def refusal_probes():
     ]
     for label, field, value in changes:
         yield label, {**deepcopy(base), field: value}, list(PARTS)
+    person = {"birthYear": 1990, "birthMonth": 6}
+    # The smallest two positive slips leave T1 23400 at $0.02. The T4E
+    # chart is inactive at that income. The project still refuses these slips.
+    yield "multiple T4Es at 30%", {**person, "t4eSlips": [ei(1, 1, 0, "30%"),
+                                                          ei(1, 1, 0, "30%")]}, ["EI"]
+    yield "T4A self-employment", {**person, "t4aSlips": [t4a(other=1)],
+                                 "questions": {"selfEmployment": True}}, ["RRSP income"]
+    yield "retiring allowance transfer", {**person, "t4Slips": [{**t4(0), "box66": "0.01"}],
+                                         "questions": {"rrspTransfer": True}}, ["RRSP income"]
 
     negative = {**deepcopy(base), "employmentExpenses": employment(legalFees="10000.01")}
     yield "moving deduction allocation", negative, list(PARTS)
@@ -358,7 +475,8 @@ def variants(inputs):
     result = {"slip order": reordered} if any(len(inputs.get(key, [])) > 1 for key in SLIP_KEYS) else {}
     empty = deepcopy(inputs)
     zero = deepcopy(inputs)
-    for key, blank in (("t4eSlips", ei(rate=None)), ("t5007Slips", t5007()), ("t4aSlips", t4a())):
+    for key, blank in (("t4eSlips", ei(rate=None)), ("t5007Slips", t5007()), ("t4aSlips", t4a()),
+                       ("t4rspSlips", t4rsp(False))):
         if not empty.get(key):
             empty[key] = []
         zero.setdefault(key, []).append(blank)
@@ -367,6 +485,7 @@ def variants(inputs):
         ("otherEmploymentIncome", {"tips": "0.00", "occasionalEarnings": "0.00", "meetsConditions": False}),
         ("capitalGains", {"dispositions": [], "meetsConditions": False}),
         ("employmentExpenses", employment(meetsConditions=False)),
+        ("rentalIncome", rental(meets_conditions=False)),
     ):
         if not inputs.get(key):
             empty[key] = None
@@ -436,3 +555,8 @@ def targeted_variants():
             {"type": "shares", **amounts(proceeds=0, adjustedCostBase=0, outlaysAndExpenses=0)},
         ]},
     }}
+    base = mixed_edge_seed()
+    base["t4rspSlips"][0]["box25"] = "10000.00"
+    yield "split RRSP slips at both plan limits", base, {
+        "split slips": variants(base)["split slips"],
+    }
