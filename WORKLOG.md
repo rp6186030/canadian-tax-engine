@@ -300,3 +300,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: merged main through 7e12a95. Kept the pension questions and slip checks alongside the business questions, T4A boxes 020 and 048 and the checks on income before a business loss.
 - Tested: one T4A with pension income and fees, negative commissions and fees, CPP at 62 and 72, a business loss beside a RRIF and four totals that a loss could hide. Both type checks and all 3,398 tests passed.
 - Left or unclear: no open questions. The merged branch is ready for independent review.
+
+### 2026-12-24 13:21 - #104 - Opus 5.6 - reviewer
+- Did: checked self-employment income and its CPP at e1f5c67 with my own calculator, written from the 2025 CRA forms before opening the engine code. Compared each question with Guide T4002 (2025).
+- Tested: 6,700 random returns and 1,852 boundary cases gave no wrong amounts. Minimum tax changes at the right cent. 2,400 returns without self-employment kept the same amounts as main. All 16 deliberate breaks were caught and 3,181 tests passed.
+- Left or unclear: changes requested. Four lines in the self-employment question can wrongly refuse people: customers outside Saskatchewan, split income, a business that stopped during 2025, and rented or leased property. No calculation needs to change.
+
+### 2026-12-24 13:35 - #104 - Opus 5.6 - reviewer
+- Did: re-checked the wording fixes, the join with #105 and CPP on business profits for people of every age at ffef71d. Extended my own calculator for the months, OAS and CPP benefits.
+- Tested: 7,785 returns were run and every estimate matched, including every birth month for turning 70 and OAS repayment at the exact cent. 2,700 returns without a business kept the same amounts and refusals as main. All 10 deliberate breaks were caught and 3,285 tests passed.
+- Left or unclear: changes requested for one refusal. Someone with a CPP disability pension, no T4 pay and a profit of $3,500 or less owes no CPP whatever the months, so they should get an estimate.
+
+### 2026-12-24 13:47 - #104 - Opus 5.6 - reviewer
+- Did: final look at 82fca9d. Checked the small-profit fix, the two messages and the join with private pensions (#107). Approved.
+- Tested: 2,360 new returns mixing a business with pensions, RRIFs, OAS and CPP matched my own calculator, as did 7,785 earlier cases run again. 3,600 returns without a business kept the same amounts and refusals as main. 3,398 tests passed.
+- Left or unclear: nothing blocks. Optional for later: a disability pension with T4 pay and a zero in box 26 is still refused, as on main.
