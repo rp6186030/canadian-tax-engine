@@ -190,14 +190,14 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
   expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
 - You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.
 - You left out business income or costs you want to claim on Form T2125.
-- Your year ended on a date other than December 31, 2025, or you deducted a reserve last year.
+- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.
+- You deducted a reserve last year.
 - You used the GST/HST quick method or a tax shelter.
-- Your business claimed carrying charges on rental or leasing property or certified film property covered by Form T691.
+- Your business claimed carrying charges on certified film property covered by Form T691.
 - You want to claim motor vehicle costs or capital cost allowance (CCA).
 - You sold business capital property, changed its use, flipped a property or ran a short-term rental.
-- You earned business income outside Saskatchewan, including outside Canada.
+- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business. Customers or online sales elsewhere do not count by themselves.
 - You had an agreement for optional EI special benefits in 2025 (Schedule 13).
-- Your business income may be split income (Form T1206).
 - Any T4A box 028 was for work or services you provided on your own account.`);
   expect(QUESTIONS.pensionIncome.ask).toBe(`Did you get a T4RIF slip or receive pension, annuity or RRIF income? Answer yes if you are unsure.
 - Include T4A box 016 pensions and box 018 lump sums.
