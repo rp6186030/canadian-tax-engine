@@ -162,7 +162,8 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Did you receive any of these awards? Answer yes if you are unsure.',
       '- A scholarship, fellowship or bursary missing from T4A box 105.',
-      '- A prize, research grant, artist’s project grant or award for employment or business.',
+      '- A prize, research grant, artist’s project grant or box 105 award for employment or business.',
+      '- A postdoctoral fellowship in box 105. BrightTax would apply a scholarship exemption to it.',
       '- An elementary or secondary school award.',
       '- A part-time award if you qualified for the disability tax credit or could not enrol full time because of an impairment.',
     ].join('\n'),
