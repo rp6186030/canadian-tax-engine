@@ -18,6 +18,7 @@ import { instalmentsPaid } from './federal/instalments';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { annualDues } from './federal/other-dues';
+import { tipsIncome } from './federal/tips';
 import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
@@ -34,6 +35,7 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 10400': tipsIncome,
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,

@@ -169,11 +169,16 @@ describe('no T4 slips', () => {
 
 describe('missing slips and unsafe entries', () => {
   test('the whole question uses the year pay was received, including earlier work and excluding 2026 pay', () => {
-    expect(QUESTIONS.employmentIncomeNotOnT4.ask).toBe('In 2025, did you receive any pay for work that is not on a T4 you have entered here? Count pay you received in 2025, even if you did the work in an earlier year. Do not count pay you received in 2026. Include tips, cash payments, and pay for which your T4 has not arrived. Answer yes if you are unsure.');
+    expect(QUESTIONS.employmentIncomeNotOnT4.ask.split('\n')).toEqual([
+      'Did you receive regular pay in 2025 that is missing from the T4 slips you entered? Answer yes if you are unsure.',
+      '- Include ordinary wages paid in cash and pay for which a T4 has not arrived.',
+      '- Include pay received in 2025 for work you did earlier.',
+      '- Leave out pay you received in 2026 and tips or occasional earnings that belong in the other employment income section.',
+    ]);
     for (const t4Slips of [[], [slip]]) {
       expect(calculateReturn(entries({ t4Slips, questions: { ...questions, employmentIncomeNotOnT4: true } }), rates)).toEqual({
         status: 'unsupported', reasons: [{ code: 'EMPLOYMENT_INCOME_NOT_ON_T4', field: 'questions.employmentIncomeNotOnT4',
-          cra: 'T1 line 10400', message: 'Employment income that is not on a T4 is not covered yet.' }],
+          cra: 'T1 lines 10100 and 10400', message: 'Regular employment pay missing from the T4 slips you entered is not covered yet.' }],
       });
     }
   });

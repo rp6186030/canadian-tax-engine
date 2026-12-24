@@ -16,10 +16,42 @@ export const INCOME_QUESTIONS = {
     // was performed (December 2024 work paid in January 2025 belongs to 2025). Checked 2026-12-23.
     // https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html
     // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html
-    code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 line 10400',
-    lines: ['T1 10130', 'T1 10400'],
-    ask: 'In 2025, did you receive any pay for work that is not on a T4 you have entered here? Count pay you received in 2025, even if you did the work in an earlier year. Do not count pay you received in 2026. Include tips, cash payments, and pay for which your T4 has not arrived. Answer yes if you are unsure.',
-    message: 'Employment income that is not on a T4 is not covered yet.',
+    code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100 and 10400',
+    lines: [],
+    ask: [
+      'Did you receive regular pay in 2025 that is missing from the T4 slips you entered? Answer yes if you are unsure.',
+      '- Include ordinary wages paid in cash and pay for which a T4 has not arrived.',
+      '- Include pay received in 2025 for work you did earlier.',
+      '- Leave out pay you received in 2026 and tips or occasional earnings that belong in the other employment income section.',
+    ].join('\n'),
+    message: 'Regular employment pay missing from the T4 slips you entered is not covered yet.',
+  },
+  wageLossReplacement: {
+    code: 'WAGE_LOSS_REPLACEMENT', cra: 'T1 lines 10130 and 10400',
+    lines: ['T1 10130'],
+    ask: [
+      'Do you have wage-loss replacement amounts to report? Answer yes if either applies or you are unsure.',
+      '- You received taxable payments from a wage-loss replacement plan in 2025 outside your entered T4 slips.',
+      '- You have contributions to report against wage-loss replacement payments included in T4 box 14.',
+    ].join('\n'),
+    message: 'Wage-loss replacement payments outside your entered T4 slips and wage-loss replacement contributions are not covered yet.',
+  },
+  otherLine10400Income: {
+    code: 'OTHER_LINE_10400_INCOME', cra: 'T1 line 10400',
+    lines: [],
+    ask: [
+      'Did you receive any of these in 2025? Answer yes if any apply or you are unsure.',
+      '- Did you receive a research grant to report after eligible expenses?',
+      '- Did you receive a clergy housing allowance or an amount for eligible utilities?',
+      '- Did you receive foreign employment income?',
+      '- Did you receive a GST/HST or QST rebate for previously deducted employment expenses or union dues?',
+      '- Did you receive royalties for a work or an invention?',
+      '- Did you receive payments from a supplementary unemployment benefit plan?',
+      '- Did you receive taxable group term life insurance, medical premium benefits or other taxable premiums to report separately from T4 pay?',
+      '- Did you receive Wage Earner Protection Program payments?',
+      '- Did you receive a bankruptcy settlement, taxable veterans’ benefits or employee profit-sharing plan income to report on line 10400?',
+    ].join('\n'),
+    message: 'These other sources of employment income need rules that BrightTax does not cover yet.',
   },
   oldAgeSecurity: {
     code: 'OLD_AGE_SECURITY', cra: 'T1 lines 11300 and 14600',

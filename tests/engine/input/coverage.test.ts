@@ -33,6 +33,7 @@ const SK479_PRINTED = words('59800 61268');
 const BLANK_SO_FAR = ['T1 14700', 'T1 25700'];
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
   // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).
   'T1 20805', // Schedule 15, FHSA deduction

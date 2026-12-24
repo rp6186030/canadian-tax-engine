@@ -52,14 +52,23 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   const ownProblem = sumProblem(income) ?? sumProblem(credits);
   if (ownProblem !== undefined) return ownProblem;
-  if (!income.some(entry => entry.amount > 0n)) return undefined;
+  const otherEmployment = input.otherEmploymentIncome;
+  const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
+    otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
+  if (tips.length === 0 && !income.some(entry => entry.amount > 0n)) return undefined;
 
-  // All other currently supported sources of total income. Check them together with dividends
-  // before Schedule 8 or any form narrows its totals; keep the dividend field for a new overflow.
+  // Check combined income before any form narrows its totals. Leave the existing
+  // dividend-only check in place when there is no supported line 10400 amount.
   const otherIncome: Entry[] = [
     ...input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) })),
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
     ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
   ];
-  return sumProblem([...otherIncome, ...income]);
+  const repayment = input.rrspRepayments;
+  if (tips.length > 0 && repayment !== null) {
+    const shortfall = (required: number, designated: number) => required > designated ? BigInt(required) - BigInt(designated) : 0n;
+    otherIncome.push({ field: 'rrspRepayments', amount:
+      shortfall(repayment.hbpRequired, repayment.hbpDesignated) + shortfall(repayment.llpRequired, repayment.llpDesignated) });
+  }
+  return sumProblem([...otherIncome, ...income, ...tips]);
 }
