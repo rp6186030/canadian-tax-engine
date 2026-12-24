@@ -878,3 +878,61 @@ test('missing CPT30 details come first and separate stop or restart months have 
   expect(run(business('4500.00'), retiredOwner)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'SELF_CPP_ELECTION',
     message: 'Confirm whether a CPP election applies to your self-employment income. Choose none if you made no election. ' + help }] });
 });
+
+test.each([
+  [1963, 12, 11900, 4950, 6950, 8100],
+  [1953, 0, 0, 0, 0, 20000],
+])('one T4A with a pension and business fees, born in %i', (birthYear, months, due, credit, deduction, refund) => {
+  // 5000-G: box 016 goes to 11500 at either age. Box 048 is already in sales.
+  // D1 and SK428 cap the $2,500 pension at $2,000 and $1,000. CPP benefits do not qualify.
+  // S8 Part 4 at 62: (4500 - 3500) × (9.9% + 2%) = 119, split 49.50 and 69.50.
+  // At 72 there are no CPP months. No income tax either way, so refund $200 less CPP.
+  const a = estimate(business('4500.00'), { birthYear, t4aP: retirement,
+    t4aSlips: [slip({ box016: '2500.00', box048: '4500.00', box022: '200.00' })] });
+  expect(['11400', '11500', '21', '13499', '13500', '15000'].map(k => a.amount(k)))
+    .toEqual([100000, 250000, 350000, 450000, 450000, 800000]);
+  expect([a.amount('31400'), a.amount('58360', 'SK428')]).toEqual([200000, 100000]);
+  expect(monthsOnA(a)).toEqual({ kind: 'count', count: months });
+  expect(['42100', '31000', '22200', '23600', '43700'].map(k => a.amount(k)))
+    .toEqual([due, credit, deduction, 800000 - deduction, 20000]);
+  expect(a.outcome).toEqual({ kind: 'refund', amount: refund });
+});
+
+test.each(['box020', 'box048'])('a pension on the same T4A still requires unsigned %s', box => {
+  const answer = run(null, { t4aSlips: [slip({ box016: '2500.00', [box]: '-0.01' })] });
+  expect(answer).toMatchObject({ status: 'invalid', problems: [{ field: 't4aSlips[0].' + box }] });
+});
+
+test.each([1963, 1953])('a business loss offsets RRIF income, born in %i', birthYear => {
+  // T4RIF box 16 goes to 13000 at 62 and to 11500 at 72. Only the latter earns
+  // the pension amounts. T1 rows 21 + 27 = $1,200 - $250. Refund all of box 28.
+  const a = estimate(business(z, { office: '250.00' }), { birthYear,
+    t4rifSlips: [{ box16: '1200.00', box22: null, box28: '50.00' }] });
+  if (birthYear === 1953) {
+    expect([a.amount('11500'), a.amount('31400'), a.amount('58360', 'SK428')]).toEqual([120000, 120000, 100000]);
+    a.absent('13000');
+  } else {
+    expect(a.amount('13000')).toBe(120000);
+    a.absent('11500');
+    a.absent('31400');
+    a.absent('58360', 'SK428');
+  }
+  expect(['21', '27', '15000', '43700'].map(k => a.amount(k))).toEqual([120000, -25000, 95000, 5000]);
+  expect(a.outcome).toEqual({ kind: 'refund', amount: 5000 });
+});
+
+const rrif = (box16: string) => ({ box16, box22: null, box28: null });
+test.each([
+  // A cent above safe cents on 11500, 13000, D1 line 31400 row 8 or T1 row 21.
+  // Row 27 would bring each back within range. Schedule 3 includes half the two-cent gain.
+  ['t4rifSlips[0].box16', { birthYear: 1953, t4aSlips: [slip({ box016: max })], t4rifSlips: [rrif('0.01')] }],
+  ['t4rifSlips[0].box16', { birthYear: 1963, t4aSlips: [slip({ box028: '0.01' })], t4rifSlips: [rrif(max)] }],
+  ['t4rspSlips[0].box16', { birthYear: 1953, t4aSlips: [slip({ box016: max })],
+    t4rspSlips: [{ box16: '0.01', hasOtherAmounts: false, meetsConditions: true }] }],
+  ['t4rifSlips[0].box16', { birthYear: 1963, t4rifSlips: [rrif(max)],
+    capitalGains: { meetsConditions: true, dispositions: [{ type: 'shares', proceeds: '1.02', adjustedCostBase: '1.00', outlaysAndExpenses: z }] } }],
+] as const)('a business loss cannot hide an oversized pension total at %s, case %#', (field, changes) => {
+  const answer = run(business(z, { office: '0.01' }), changes);
+  expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field })] });
+  expect(JSON.stringify(answer)).not.toContain(max);
+});

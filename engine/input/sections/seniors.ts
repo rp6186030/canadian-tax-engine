@@ -148,12 +148,6 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
     && (firstYear || (cppElection && !cppElection.receivedRetirementPensionAllYear))) {
     reasons.push(reasonAt(firstYear ? 't4aP.box14' : 'cppElection.receivedRetirementPensionAllYear', STARTED_PENSION));
   }
-  if (birthYear <= seniorBirthYear) input.t4rspSlips.forEach((slip, i) => {
-    if (slip.box16) reasons.push(reasonAt(`t4rspSlips[${i}].box16`, {
-      code: 'SENIOR_ANNUITY', cra: '5000-D1 line 31400, row 7',
-      message: 'At age 65 or older, a T4RSP box 16 annuity can qualify for the pension income amount. BrightTax cannot calculate that credit yet.',
-    }));
-  });
   if (birthYear <= turningSeventyOne) {
     if (rrsp?.contributionsJan1ToMar2of2026 || (birthYear < turningSeventyOne && rrsp?.contributionsMar4ToDec31of2025)) {
       reasons.push(reasonAt('rrsp', {

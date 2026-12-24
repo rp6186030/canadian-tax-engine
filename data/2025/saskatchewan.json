@@ -2,6 +2,17 @@
   "year": 2025,
   "jurisdiction": "saskatchewan",
   "values": {
+    "pensionIncomeMaximum": {
+      "kind": "amount",
+      "description": "Maximum pension income amount on line 58360",
+      "amount": "1000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 2, line 58360, row 33",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "ageMaximum": {
       "kind": "amount",
       "description": "Maximum age amount",

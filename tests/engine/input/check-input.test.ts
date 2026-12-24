@@ -17,6 +17,7 @@ const QUESTION_NAMES = [
   'oldAgeSecurity',
   'cppBenefits',
   'pensionIncome',
+  'rrifExceptions',
   'pensionSplitting',
   'universalChildCareBenefit',
   'benefitsOutsideSlips',

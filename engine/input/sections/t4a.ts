@@ -1,12 +1,18 @@
-// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md.
+// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md and docs/pensions-2025.md.
 import { ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
+import { seniorBirthYear } from './seniors';
 
 export const OTHER_BOXES = [
   'Does this T4A show any other amount? Answer yes if you are unsure.',
-  '- Enter only boxes 020, 022, 028, 042, 048, 105 and 130.',
+  '- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105 and 130.',
+  '- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.',
+  '- Ignore boxes 111 and 115. Box 024 already includes them.',
+  '- Leave out box 135 here. Enter any eligible health plan premiums you paid in the medical expenses section. Count each expense only once.',
+  '- For past-service contributions in box 032, answer yes only if you want to deduct them on your 2025 return.',
+  '- Answer yes for amounts in boxes 102, 109, 110, 128, 133 or 194, even if another box includes them.',
   '- Ignore boxes 014, 036, 037, 116, 124 and 210.',
   '- Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.',
 ].join('\n');
@@ -26,8 +32,19 @@ export const AWARD_CONDITIONS = [
   '- If I entered part-time costs, I did not use them for an exemption in an earlier year.',
 ].join('\n');
 
-const boxes = ['box020', 'box022', 'box028', 'box042', 'box048', 'box105', 'box130'] as const;
-type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & { readonly hasOtherBoxes: boolean };
+export const BOX018_QUESTION = [
+  'Was the lump sum in box 018 from a specified pension plan (SPP) or a money purchase registered pension plan (RPP)?',
+  '- Choose yes if all of it was from those plans. Choose no if none of it was.',
+  '- Choose unsure if only part was from those plans or you do not know. If you were 65 or older at the end of 2025, check with the payer.',
+].join('\n');
+
+const plans = ['yes', 'no', 'unsure'] as const;
+const pensionBoxes = ['box016', 'box018', 'box024'] as const;
+const boxes = [...pensionBoxes, 'box020', 'box022', 'box028', 'box042', 'box048', 'box105', 'box130'] as const;
+type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & {
+  readonly hasOtherBoxes: boolean;
+  readonly box018Plan: typeof plans[number] | null;
+};
 type Split = {
   readonly fullTimeExempt: Cents;
   readonly partTimeAwards: Cents;
@@ -42,26 +59,35 @@ export const t4aSlips: Section<readonly Slip[]> = {
     const slips: Slip[] = [];
     for (let i = 0; i < raw.length; i++) {
       const field = `${path}[${i}]`;
-      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, [...boxes, 'hasOtherBoxes']);
+      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, [...boxes, 'hasOtherBoxes', 'box018Plan']);
       if (!obj) continue;
-      const hasOtherBoxes = reader.boolean(obj, 'hasOtherBoxes', field);
-      const box020 = reader.optionalMoney(obj, 'box020', field);
-      const box048 = reader.optionalMoney(obj, 'box048', field);
-      const box022 = reader.optionalMoney(obj, 'box022', field);
-      const box028 = reader.optionalMoney(obj, 'box028', field);
-      const box042 = reader.optionalMoney(obj, 'box042', field);
-      const box105 = reader.optionalMoney(obj, 'box105', field);
-      const box130 = reader.optionalMoney(obj, 'box130', field);
-      if (hasOtherBoxes !== undefined && box020 !== undefined && box048 !== undefined && box022 !== undefined && box028 !== undefined && box042 !== undefined && box105 !== undefined && box130 !== undefined) {
-        slips.push({ hasOtherBoxes, box020, box048, box022, box028, box042, box105, box130 });
-      }
+      const amounts = Object.fromEntries(boxes.map(box => {
+        const signed = pensionBoxes.some(key => key === box);
+        const value = reader.get(obj, box) === undefined ? null : reader.money(obj, box, field, signed);
+        return [box, value ?? null];
+      })) as Record<typeof boxes[number], Cents | null>;
+      const box018Plan = (amounts.box018 ?? ZERO) > ZERO || reader.get(obj, 'box018Plan') != null
+        ? reader.choice(obj, 'box018Plan', field, plans) ?? null : null;
+      slips.push({ ...amounts, box018Plan, hasOtherBoxes: reader.boolean(obj, 'hasOtherBoxes', field) ?? false });
     }
     return slips;
   },
-  reasons: (slips, path) => slips.flatMap((slip, i) => slip.hasOtherBoxes ? [reasonAt(`${path}[${i}].hasOtherBoxes`, {
-    code: 'T4A_OTHER_BOXES', cra: 'T4A, page 2',
-    message: 'This T4A has another amount that BrightTax cannot handle yet.',
-  })] : []),
+  reasons: (slips, path, person) => slips.flatMap((slip, i) => {
+    const field = `${path}[${i}]`;
+    const reasons = pensionBoxes.flatMap(box => (slip[box] ?? ZERO) < ZERO ? [reasonAt(`${field}.${box}`, {
+      code: 'NEGATIVE_T4A_PENSION', cra: 'T4A, page 2',
+      message: 'BrightTax cannot handle negative pension, lump-sum or annuity amounts on a T4A.',
+    })] : []);
+    if (slip.hasOtherBoxes) reasons.push(reasonAt(`${field}.hasOtherBoxes`, {
+      code: 'T4A_OTHER_BOXES', cra: 'T4A, page 2',
+      message: 'This T4A has another amount that BrightTax cannot handle yet.',
+    }));
+    if (person.birthYear <= seniorBirthYear && (slip.box018 ?? ZERO) > ZERO && slip.box018Plan === 'unsure') reasons.push(reasonAt(`${field}.box018Plan`, {
+      code: 'T4A_LUMP_SUM_PLAN', cra: '5000-G, Retirement income summary table, footnote 1',
+      message: 'Check with the payer. BrightTax needs to know whether the whole T4A box 018 amount came from a specified pension plan or a money purchase registered pension plan.',
+    }));
+    return reasons;
+  }),
   warnings: () => [],
   feeds: (slips, path) => slips.flatMap((slip, i) => (['box022', 'box028', 'box042', 'box130'] as const).flatMap(box => {
     const amount = slip[box];

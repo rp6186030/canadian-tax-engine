@@ -33,6 +33,17 @@ export const MOVING_QUESTION = [
 ].join('\n');
 
 export const MOVING_SALE_QUESTION = 'Did you sell your old home because of this move? If unsure, answer no.';
+// T1-M (25) page 6. Ask only about amounts the person actually has.
+export function movingWorkQuestion(hasClaim: boolean, hasExpenses: boolean, hasTips: boolean) {
+  if (!hasClaim || (!hasExpenses && !hasTips)) return null;
+  return [
+    'How much of each amount was for your new workplace?',
+    ...(hasExpenses ? ['- Employment expenses claimed on line 22900, including legal and accounting fees'] : []),
+    ...(hasTips ? ['- Tips outside your T4 slips on line 10400'] : []),
+    'Enter zero for none. Leave an amount blank if you are unsure.',
+  ].join('\n');
+}
+
 export const costs = [
   'transportationAndStorage', 'travel', 'travelAccommodation', 'travelMeals', 'temporaryAccommodation',
   'temporaryMeals', 'leaseCancellation', 'incidentalCosts', 'vacantHomeCosts', 'realEstateCommission',
@@ -41,6 +52,7 @@ export const costs = [
 const amounts = [...costs, 'reimbursementNotInIncome', 'newWorkIncome', 'newWorkDeductions'] as const;
 type Amounts = Record<typeof amounts[number], Cents>;
 export type Move = Amounts & {
+  newWorkExpenses: Cents | null; newWorkTips: Cents | null;
   oldHomeToNewWorkKm: number; newHomeToNewWorkKm: number; // integer tenths
   soldOldHomeBecauseOfMove: boolean; meetsConditions: boolean;
 };
@@ -58,8 +70,11 @@ export const movingExpenses: Section<Move | null> = {
   none: null,
   read(reader, raw, path) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, [...amounts, 'oldHomeToNewWorkKm', 'newHomeToNewWorkKm', 'soldOldHomeBecauseOfMove', 'meetsConditions']);
+    const obj = reader.object(raw, path, [...amounts, 'newWorkExpenses', 'newWorkTips', 'oldHomeToNewWorkKm', 'newHomeToNewWorkKm', 'soldOldHomeBecauseOfMove', 'meetsConditions']);
     if (!obj) return undefined;
+    const newWorkExpenses = reader.optionalMoney(obj, 'newWorkExpenses', path);
+    const newWorkTips = reader.optionalMoney(obj, 'newWorkTips', path);
+    if (newWorkExpenses === undefined || newWorkTips === undefined) return undefined;
     const oldHomeToNewWorkKm = tenths(reader, obj, 'oldHomeToNewWorkKm', path);
     const newHomeToNewWorkKm = tenths(reader, obj, 'newHomeToNewWorkKm', path);
     const soldOldHomeBecauseOfMove = reader.boolean(obj, 'soldOldHomeBecauseOfMove', path);
@@ -71,8 +86,11 @@ export const movingExpenses: Section<Move | null> = {
     }
     if (Object.keys(values).length !== amounts.length || oldHomeToNewWorkKm === undefined || newHomeToNewWorkKm === undefined ||
         soldOldHomeBecauseOfMove === undefined || meetsConditions === undefined) return undefined;
-    if (amounts.every(key => values[key] === 0)) return null;
-    return { ...values as Amounts, oldHomeToNewWorkKm, newHomeToNewWorkKm, soldOldHomeBecauseOfMove, meetsConditions };
+    if (amounts.every(key => values[key] === 0)) {
+      if (newWorkExpenses || newWorkTips) return reader.fail(path, 'Enter workplace amounts only for a moving claim.');
+      return null;
+    }
+    return { ...values as Amounts, newWorkExpenses, newWorkTips, oldHomeToNewWorkKm, newHomeToNewWorkKm, soldOldHomeBecauseOfMove, meetsConditions };
   },
   reasons(move, path, person) {
     if (!move || person.taxYear !== 2025) return [];
@@ -91,6 +109,9 @@ export const movingExpenses: Section<Move | null> = {
     }));
     return reasons;
   },
-  warnings: () => [],
+  warnings: (move, field) => move && (move.newWorkExpenses !== null || move.newWorkTips !== null) ? [{
+    code: 'MOVING_UNUSED_COSTS', field,
+    message: 'Check line 30 of Form T1-M. If any moving expenses are left, keep a record to claim them against eligible employment income at the new workplace in a later year.',
+  }] : [],
   feeds: () => [],
 };

@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
-import { MOVING_QUESTION, MOVING_SALE_QUESTION } from '../../engine/input/sections/movingExpenses';
+import { MOVING_QUESTION, MOVING_SALE_QUESTION, movingWorkQuestion } from '../../engine/input/sections/movingExpenses';
 // Expected amounts are worked from the 2025 forms, never from engine output or return fixtures.
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
@@ -503,4 +503,207 @@ test('new-job home office costs are certain even when collection fees are not', 
   expect(value(safe, '21900')).toEqual(money('9335.00'));
   expect(run({ newWorkIncome: '10000.00', travel: '9335.01' }, both))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION' }] });
+});
+
+test('ask only about applicable amounts when there is a moving claim', () => {
+  const question = 'How much of each amount was for your new workplace?';
+  const costs = '- Employment expenses claimed on line 22900, including legal and accounting fees';
+  const tips = '- Tips outside your T4 slips on line 10400';
+  const help = 'Enter zero for none. Leave an amount blank if you are unsure.';
+  expect(movingWorkQuestion(false, true, true)).toBeNull();
+  expect(movingWorkQuestion(true, false, false)).toBeNull();
+  expect(movingWorkQuestion(true, true, false)).toBe([question, costs, help].join('\n'));
+  expect(movingWorkQuestion(true, false, true)).toBe([question, tips, help].join('\n'));
+  expect(movingWorkQuestion(true, true, true)).toBe([question, costs, tips, help].join('\n'));
+});
+
+test('one workplace with tips and expenses, T1-M page 6', () => {
+  // S8 enhanced CPP = 1% of ($4,000 - $3,500). T777 row 5 = $500.
+  // T1-M excludes $2,000 off-slip tips. $4,000 - $5 - $500 = $3,495.
+  // $5,000 - $3,495 = $1,505 left. T1 income after deductions is $2,000.
+  const answer = estimate(entries(move({ newWorkIncome: '4000.00', travel: '5000.00',
+    newWorkTips: '2000.00', newWorkExpenses: '500.00' }), withExpenses));
+  const field = (name: string) => ({ kind: 'input', name });
+  expect(answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28')).toEqual({
+    ref: { form: 'T1-M', line: '28' }, label: 'Net eligible income', value: money('3495.00'),
+    working: 'New workplace tips of $2,000.00 are outside T4 slips and excluded here. $4,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. Only the entered share of line 22900 applies to the new workplace',
+    basis: [field('movingExpenses.newWorkIncome'), field('movingExpenses.newWorkDeductions'),
+      ...['10100', '20700', '21200'].map(line => ({ kind: 'line', ref: { form: 'T1', line } })),
+      { kind: 'line', ref: { form: 'T777', line: '17' } },
+      field('movingExpenses.newWorkExpenses'), field('movingExpenses.newWorkTips'), field('otherEmploymentIncome.tips'),
+      { kind: 'line', ref: { form: 'S8', part: 'Part 3b', line: '48' } },
+      { kind: 'rate', year: 2025, jurisdiction: 'federal', id: 'cppMaxEnhancedDeduction' }],
+  });
+  expect(value(answer, '21900')).toEqual(money('3495.00'));
+  expect(value(answer, '30', 'T1-M')).toEqual(money('1505.00'));
+  expect(value(answer, '23400')).toEqual(money('2000.00'));
+  expect(value(answer, '10400')).toEqual(money('2000.00'));
+});
+
+test.each([
+  // T1 42000 + SK428 = $10,770.70 + $7,098.81 for the penny examples.
+  // The mixed-check fees worked above. T1 23400 less the T4E repayment gives
+  // $82,125.01 for either penny case. Only the latter adds a cent on 42200.
+  ['0.01', '0.00', '9935.00', '81825.02', '9935.00', '0.00', '82125.01', '0.00', '17869.51'],
+  ['0.01', '0.01', '9935.00', '81825.02', '9934.99', '0.01', '82125.02', '0.01', '17869.52'],
+  ['100.00', '0.00', '10000.00', '30000.00', '9935.00', '65.00', '30200.00', '0.00', '2830.01'],
+  ['100.00', '100.00', '10000.00', '30000.00', '9835.00', '165.00', '30300.00', '0.00', '2855.01'],
+])('collection fee %s with %s for the new job', (legalFees, newWorkExpenses, travel, noSlip, net, carry, income, repayment, balance) => {
+  const answer = estimate(entries(move({ newWorkIncome: '10000.00', newWorkExpenses, travel }), {
+    ...newJob, otherInterest: { noSlip, creditedNotReceived: '0.00', onTaxRefund: '0.00' },
+    employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', legalFees },
+  }));
+  expect(value(answer, '22900')).toEqual(money(legalFees));
+  expect(value(answer, '28', 'T1-M')).toEqual(money(net));
+  expect(value(answer, '21900')).toEqual(money(net));
+  expect(value(answer, '30', 'T1-M')).toEqual(money(carry));
+  expect(value(answer, '23400')).toEqual(money(income));
+  expect(value(answer, '23500')).toEqual(money(repayment));
+  expect(value(answer, '42200')).toEqual(repayment === '0.00' ? undefined : money(repayment));
+  expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: dollars(balance) });
+});
+
+test.each([false, true])('old-job supplies with pay split = %s', split => {
+  // T777 row 7 deducts $100 even when no wages came from that job.
+  // Both totals are below the CPP exemption. T1-M row 28 = $1,000 - $0.
+  // Split: $2,100 including tips less $100 claimed and $100 supplies = $1,900.
+  // Otherwise $1,000 claimed and $100 left.
+  const job = slip({ box14: '1000.00', box22: null });
+  const answer = estimate(entries(move({ newWorkIncome: '1000.00', travel: split ? '100.00' : '1100.00', newWorkExpenses: '0.00' }), {
+    t4Slips: split ? [job, job] : [job],
+    otherEmploymentIncome: split ? { tips: '100.00', occasionalEarnings: '0.00', meetsConditions: true } : null,
+    employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', officeSupplies: '100.00' },
+  }));
+  expect(value(answer, '28', 'T1-M')).toEqual(money('1000.00'));
+  expect(value(answer, '22900')).toEqual(money('100.00'));
+  if (split) expect(value(answer, '23400')).toEqual(money('1900.00'));
+  expect(value(answer, '21900')).toEqual(money(split ? '100.00' : '1000.00'));
+  expect(value(answer, '30', 'T1-M')).toEqual(money(split ? '0.00' : '100.00'));
+  expect(answer.outcome).toEqual({ kind: 'zero' });
+});
+
+test('zero, blank and partial workplace answers have distinct meanings', () => {
+  expect(estimate(entries({ ...empty, newWorkExpenses: '0.00', newWorkTips: '0.00' }))).toEqual(estimate());
+  const job = { newWorkIncome: '4000.00', travel: '5000.00' };
+  expect(run({ ...job, newWorkExpenses: null, newWorkTips: null }, withExpenses)).toEqual(run(job, withExpenses));
+  expect(run({ ...job, newWorkTips: '2000.00' }, withExpenses)).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION' }],
+  });
+  // $4,000 less $5 CPP and $125.01 of the $500 leaves $3,869.99,
+  // regardless of where the $2,000 of off-slip tips came from.
+  for (const newWorkTips of [null, '0.00', '1999.99']) {
+    const answer = estimate(entries(move({ ...job, newWorkExpenses: '125.01', newWorkTips }), withExpenses));
+    expect(value(answer, '28', 'T1-M')).toEqual(money('3869.99'));
+    expect(value(answer, '30', 'T1-M')).toEqual(money('1130.01'));
+    expect(answer.checklist).toContainEqual({
+      code: 'MOVING_UNUSED_COSTS', field: 'movingExpenses', cra: null,
+      message: 'Check line 30 of Form T1-M. If any moving expenses are left, keep a record to claim them against eligible employment income at the new workplace in a later year.',
+    });
+  }
+});
+
+test('split pay leaves only enhanced CPP uncertain', () => {
+  // Row 28 = $3,000 - $500 - ($0 to $5). Claim certain through $2,495.
+  const job = { newWorkIncome: '3000.00', newWorkExpenses: '500.00', newWorkTips: '0.00' };
+  const answer = estimate(entries(move({ ...job, travel: '2495.00' }), withExpenses));
+  expect(answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28')).toMatchObject({
+    label: 'Net eligible income (lower bound)', value: money('2495.00'),
+    working: 'New workplace tips of $0.00 are outside T4 slips and excluded here. Lower bound = $3,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. Net eligible income ranges from $2,495.00 to $2,500.00. The claim is the same either way.',
+  });
+  expect(run({ ...job, travel: '2495.01' }, withExpenses)).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'MOVING_CPP_ALLOCATION' }],
+  });
+  expect(run({ ...job, newWorkIncome: '499.99' }, withExpenses)).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'MOVING_NEGATIVE_INCOME' }],
+  });
+});
+
+test.each(['newWorkTips', 'newWorkExpenses'])('reject invalid %s without repeating it', field => {
+  for (const bad of ['private-text', '-0.01', '90071992547409.92', 876543, false, '']) {
+    const answer = run({ newWorkIncome: '4000.00', [field]: bad }, withExpenses);
+    expect(answer).toMatchObject({ status: 'invalid', problems: [{ field: 'movingExpenses.' + field }] });
+    if (bad) expect(JSON.stringify(answer)).not.toContain(String(bad));
+  }
+  expect(run({ [field]: '0.01' })).toMatchObject({ status: 'invalid', problems: [{ field: 'movingExpenses.' + field }] });
+  expect(calculateReturn(entries({ ...empty, [field]: '0.01' }), files)).toEqual({
+    status: 'invalid', problems: [{ field: 'movingExpenses', message: 'Enter workplace amounts only for a moving claim.' }],
+  });
+});
+
+test('check each share against its own total, excluding occasional earnings', () => {
+  const other = { ...withExpenses, otherEmploymentIncome: { ...withExpenses.otherEmploymentIncome, occasionalEarnings: '100.00' } };
+  expect(run({ newWorkIncome: '4000.00', newWorkTips: '2000.01' }, other)).toEqual({
+    status: 'invalid', problems: [{ field: 'movingExpenses.newWorkTips', message: 'New workplace tips cannot exceed the tips entered outside your T4 slips.' }],
+  });
+  expect(run({ newWorkIncome: '4000.00', newWorkExpenses: '500.01' }, other)).toEqual({
+    status: 'invalid', problems: [{ field: 'movingExpenses.newWorkExpenses', message: 'New workplace expenses cannot exceed the employment expenses claimed on line 22900.' }],
+  });
+});
+
+test('minimum tax still stops a move with an exact workplace answer', () => {
+  // Same $1m taxable starting point and $593,751.17 move as above.
+  // An extra $100 of pay offsets a $100 former-job fee. T691 rows 69 and
+  // 71 cancel, leaving minimum $106,514.04 versus regular $106,514.03.
+  expect(run({ newWorkIncome: '1000100.00', travel: '593751.17', newWorkExpenses: '0.00' }, {
+    t4Slips: [slip({ box14: '1000100.00' })],
+    employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', legalFees: '100.00' },
+  })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+});
+
+test('tips alone at the new location provide no slip pay for row 28', () => {
+  // All $2,000 goes on 10400. With no new T4 pay the $1,000 move carries forward.
+  const answer = estimate(entries(move({ newWorkIncome: '0.00', newWorkTips: '2000.00' }), pensionableWithTips));
+  expect(answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28')).toMatchObject({
+    label: 'Net eligible income', value: money('0.00'),
+    working: 'New workplace tips of $2,000.00 are outside T4 slips and excluded here. $0.00 minus $0.00 minus $0.00 from line 22215. There was no T4 pay from the new workplace, so none of line 22215 applies',
+  });
+  expect(value(answer, '30', 'T1-M')).toEqual(money('1000.00'));
+});
+
+const decemberJob = {
+  t4Slips: [slip({ box14: '40000.00', box26: '40000.00', box16: '2171.75', box24: '40000.00', box18: '656.00', box22: null })],
+  employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', parking: '50.00' },
+};
+
+test.each([
+  [null, null], ['0.00', null], ['50.00', null], ['50.00', '100.00'],
+] as const)('first new-job cheque in January, expense share %s and tips %s', (newWorkExpenses, newWorkTips) => {
+  // T1-M p. 6: no new T4 pay, so no claim and all $2,000 carries forward.
+  // T777 rows 6 and 17 still deduct $50. S8 enhanced CPP = $365 on old pay.
+  // Taxable $39,585. Federal and SK credits use base CPP $1,806.75 and EI $656.
+  // Another $100 of off-slip tips adds $14.50 federal and $10.50 SK tax.
+  const answer = estimate(entries(move({ newWorkIncome: '0.00', travel: '2000.00', newWorkExpenses, newWorkTips }), {
+    ...decemberJob, otherEmploymentIncome: newWorkTips ? { tips: newWorkTips, occasionalEarnings: '0.00', meetsConditions: true } : null,
+  }));
+  const row = answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
+  expect(row?.value).toEqual(money('0.00'));
+  expect(value(answer, '29', 'T1-M')).toEqual(money('0.00'));
+  expect(value(answer, '30', 'T1-M')).toEqual(money('2000.00'));
+  expect(value(answer, '21900')).toEqual(money('0.00'));
+  expect(value(answer, '22900')).toEqual(money('50.00'));
+  expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: dollars(newWorkTips ? '4707.02' : '4682.02') });
+  if (newWorkExpenses !== null) {
+    expect(row?.basis).toContainEqual({ kind: 'input', name: 'movingExpenses.newWorkExpenses' });
+    expect(row?.working).toBe((newWorkTips ? 'New workplace tips of $100.00 are outside T4 slips and excluded here. ' : '') +
+      '$0.00 minus $0.00 minus $0.00 from line 22215 minus $0.00 from line 22900. ' +
+      'With no T4 pay from the new workplace, the moving claim is zero. The full employment expense deduction stays on line 22900');
+  }
+});
+
+test('a stated zero share is a source even when the claim would be the same either way', () => {
+  // $1,000 of new pay, no CPP. Zero of $50 parking belongs here. Row 28
+  // is exactly $1,000, even though $100 of costs would fit either way.
+  const job = slip({ box14: '1000.00', box22: null });
+  const answer = estimate(entries(move({ newWorkIncome: '1000.00', travel: '100.00', newWorkExpenses: '0.00' }),
+    { ...decemberJob, t4Slips: [job, job] }));
+  const row = answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
+  expect(row?.basis).toContainEqual({ kind: 'input', name: 'movingExpenses.newWorkExpenses' });
+  expect(row?.working).toBe('$1,000.00 minus $0.00 minus $0.00 from line 22215 minus $0.00 from line 22900. Only the entered share of line 22900 applies to the new workplace');
+});
+
+test('even one cent of T4 pay keeps the negative income refusal', () => {
+  // $0.01 of new pay less $50 of stated parking is negative even before CPP.
+  expect(run({ newWorkIncome: '0.01', newWorkExpenses: '50.00' }, decemberJob)).toEqual({
+    status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_NEGATIVE_INCOME' })],
+  });
 });
