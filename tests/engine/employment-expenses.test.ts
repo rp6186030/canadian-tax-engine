@@ -94,7 +94,7 @@ test('T777 pages 1–3, T1 row 50 and T691 rows 69–80 with every supported exp
     sum(47, 'Add lines 42 to 46.', '14400.00', '$2,300.00 + $100.00 + $12,000.00', 42, 43, 46),
     row(48, 'Total employment-use amount (see example below)', '417.60', '$14,400.00 times 2.9%', source(47), field('homeOffice.employmentUsePercent')),
     row(50, 'Line 48 plus line 49', '417.60', 'Line 48. No amount carried forward', source(48)),
-    row(51, 'Enter your employment income.', '500.00', 'Income for this job from line 10100', field('homeOffice.relatedIncome'), source(10100, 'T1')),
+    row(51, 'Enter your employment income.', '500.00', 'Income for this job from lines 10100 and 10400', field('homeOffice.relatedIncome'), source(10100, 'T1')),
     row(52, 'Enter any amounts from line 15 of page 1 and lines 20700 and 21200 of your return that relate to your employment income.',
       '166.03', '$66.03 plus $100.00 from lines 20700 and 21200 for this job', source(15), field('homeOffice.relatedDeductions'),
       source(20700, 'T1'), source(21200, 'T1')),
@@ -320,4 +320,51 @@ test('no T4 leaves employment lines blank and no income available for the home o
   expect(line(result, 22900, 'T1')?.value).toEqual(money('1.00'));
   expect(line(result, 23400, 'T1')?.value).toEqual(money('-1.00'));
   expect(line(result, 23600, 'T1')?.value).toEqual(money(zero));
+});
+
+test.each([['3000.00', zero], ['2000.00', '1000.00'], [zero, '3000.00']] as const)(
+  'T777 row 51 includes same-job tips %s and occasional earnings %s', (tips, occasionalEarnings) => {
+    // T777 p3: $8,000 + $3,000 = $11,000 available for 30% of $30,000 = $9,000.
+    // Net $11,000 + $30,000 interest - $9,000 = $32,000. Federal (32,000 - 17,600) x 14.5%
+    // = $2,088. SK $3,360 - $2,046.56 = $1,313.44. Nothing withheld.
+    const other = {
+      t4Slips: [slip({ box14: '8000.00', box22: null })],
+      otherEmploymentIncome: { tips, occasionalEarnings, meetsConditions: true },
+      otherInterest: { creditedNotReceived: zero, onTaxRefund: zero, noSlip: '30000.00' },
+    };
+    const office = { ...home, other: '30000.00', employmentUsePercent: '30', relatedIncome: '11000.00' };
+    const result = estimate({ homeOffice: office }, other);
+    expect(line(result, 51)).toEqual({
+      ref: ref(51), label: 'Enter your employment income.', value: money('11000.00'),
+      working: 'Income for this job from lines 10100 and 10400',
+      basis: [field('homeOffice.relatedIncome'), source(10100, 'T1'), source(10400, 'T1')],
+    });
+    expect(line(result, 54)?.value).toEqual(money('9000.00'));
+    expect(result.outcome).toEqual({ kind: 'balanceOwing', amount: dollars('3401.44') });
+    expect(run({ ...empty, homeOffice: { ...office, relatedIncome: '11000.01' } }, other)).toEqual({
+      status: 'invalid', problems: [{ field: 'employmentExpenses.homeOffice.relatedIncome',
+        message: 'Income for this job cannot exceed lines 10100 and 10400 combined.' }],
+    });
+  });
+
+test('T777 uses only the share entered for this job, even with line 10400 alone', () => {
+  // Of $3,000 in tips, $1,000 relates to this job. Row 54 caps $1,200 at $1,000.
+  const result = estimate({ homeOffice: { ...home, other: '12000.00', employmentUsePercent: '10', relatedIncome: '1000.00' } },
+    { t4Slips: [], otherEmploymentIncome: { tips: '3000.00', occasionalEarnings: zero, meetsConditions: true } });
+  expect(line(result, 51)?.basis).toEqual([field('homeOffice.relatedIncome'), source(10400, 'T1')]);
+  expect(line(result, 54)?.value).toEqual(money('1000.00'));
+  expect(line(result, 55)?.value).toEqual(money('200.00'));
+});
+
+test('the checklist shows only positive row 55 costs and explains the same-employer limit', () => {
+  // $1,000 x 10% less $99.99 available leaves one cent. At $100 the carryforward is zero.
+  const office = { ...home, other: '1000.00', employmentUsePercent: '10' };
+  const notes = (changes: Fields) => estimate(changes).checklist.filter(item => item.code === 'HOME_OFFICE_CARRYFORWARD');
+  expect(notes({ homeOffice: { ...office, relatedIncome: '99.99' } })).toEqual([{
+    code: 'HOME_OFFICE_CARRYFORWARD', cra: 'T777 line 55', field: 'employmentExpenses.homeOffice',
+    message: 'Keep a record of $0.01 in unused home office expenses. You can deduct them in a later year only against income from the same employer, without creating or increasing a loss.',
+  }]);
+  expect(notes({ homeOffice: { ...office, relatedIncome: '100.00' } })).toEqual([]);
+  expect(notes({ lodging: '100.00' })).toEqual([]);
+  expect(notes({})).toEqual([]);
 });

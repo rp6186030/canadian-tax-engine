@@ -4,7 +4,7 @@ import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import type { EmploymentExpenses } from '../input/sections/employmentExpenses';
-import { add, cents, floorAtZero, minCents, multiplyDivide, subtract, ZERO } from '../money';
+import { add, cents, floorAtZero, minCents, multiplyDivide, subtract } from '../money';
 import { applyRate } from '../rate';
 import { UnsupportedError } from '../unsupported-error';
 import { addLines, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
@@ -49,10 +49,10 @@ function vehicleExpenses(form: Worksheet, vehicle: NonNullable<EmploymentExpense
 
 function homeExpenses(form: Worksheet, home: NonNullable<EmploymentExpenses['homeOffice']>, r15: LineAmount, draft: Draft) {
   const { relatedIncome, relatedDeductions, employmentUsePercent } = home;
-  const pay = draft.find('T1', '10100');
+  const pay = [draft.find('T1', '10100'), draft.find('T1', '10400')].filter(line => line !== null);
   const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200')].filter(line => line !== null);
-  if (relatedIncome > (pay?.amount ?? ZERO)) {
-    throw new EntryError(input('homeOffice.relatedIncome').input, 'Income for this job cannot exceed line 10100.');
+  if (BigInt(relatedIncome) > total(pay)) {
+    throw new EntryError(input('homeOffice.relatedIncome').input, 'Income for this job cannot exceed lines 10100 and 10400 combined.');
   }
   if (BigInt(relatedDeductions) > total(deductions)) {
     throw new EntryError(input('homeOffice.relatedDeductions').input, 'Deductions for this job cannot exceed lines 20700 and 21200 combined.');
@@ -70,8 +70,8 @@ function homeExpenses(form: Worksheet, home: NonNullable<EmploymentExpenses['hom
   const r48 = form.money('48', 'Total employment-use amount (see example below)', applyRate(r47.amount, employmentUsePercent),
     `${show(r47.amount)} times ${employmentUsePercent.text}`, [r47, input('homeOffice.employmentUsePercent')]);
   const r50 = form.money('50', 'Line 48 plus line 49', r48.amount, 'Line 48. No amount carried forward', [r48]);
-  const r51 = form.money('51', 'Enter your employment income.', relatedIncome, 'Income for this job from line 10100',
-    [input('homeOffice.relatedIncome'), ...(pay ? [pay] : [])]);
+  const r51 = form.money('51', 'Enter your employment income.', relatedIncome, 'Income for this job from lines 10100 and 10400',
+    [input('homeOffice.relatedIncome'), ...pay]);
   const r52 = form.money('52', 'Enter any amounts from line 15 of page 1 and lines 20700 and 21200 of your return that relate to your employment income.',
     add(r15.amount, relatedDeductions), `${show(r15.amount)} plus ${show(relatedDeductions)} from lines 20700 and 21200 for this job`,
     [r15, input('homeOffice.relatedDeductions'), ...deductions]);
