@@ -154,3 +154,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged #98 and kept the rental, RRSP and retiring allowance checks. Explained where to enter eligible disability-related changes and uncollectible rent, including a write-off larger than the year’s rent.
 - Tested: Both type checks and all 3,043 tests passed. The two review examples matched to the cent. Tested the complete questions, mixed income and oversized totals.
 - Left or unclear: Both deductions use the existing Other expenses field. The guide gives a general rule for line 9270. A second review and the Opus check are pending.
+
+### 2026-12-24 13:10 - #104 - Codex GPT-6.3 Astra - builder
+- Did: Added one sole owner’s business, professional or commission income, home costs and CPP with or without a T4. Checked T4A boxes 020 and 048 against sales. Documented the 2025 forms and limits.
+- Tested: Both type checks and 3,165 tests passed. Checked losses, partial years, CPP overpayments, benefits, oversized totals and the final refund or bill. A cent of minimum tax stopped the estimate.
+- Left or unclear: Only the coverage test awaits the ten new lines in independent returns. Review is pending. As agreed in #104, a loss stays on the T1 and employment CPP uses Part 3 alone because Part 5 has no printed floor for the loss.
