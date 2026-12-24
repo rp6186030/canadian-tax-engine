@@ -154,3 +154,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged #98 and kept the rental, RRSP and retiring allowance checks. Explained where to enter eligible disability-related changes and uncollectible rent, including a write-off larger than the year’s rent.
 - Tested: Both type checks and all 3,043 tests passed. The two review examples matched to the cent. Tested the complete questions, mixed income and oversized totals.
 - Left or unclear: Both deductions use the existing Other expenses field. The guide gives a general rule for line 9270. A second review and the Opus check are pending.
+
+### 2026-12-24 13:06 - #105 - Codex GPT-6.3 Astra - builder
+- Did: Added OAS, CPP benefits, employee elections and federal and Saskatchewan age credits. Combined EI and OAS repayments and limited line 23200 to the OAS recovery.
+- Tested: Both type checks and 3,118 tests passed. All 500 under-65 estimates matched the starting commit. Another 972 large-input cases ran without a crash. Checked repayment limits, CPP months, minimum tax and final balances.
+- Left or unclear: The one expected coverage test needs independent returns for eight lines. Review is pending. High-income supplement deductions and uncertain CPP proration stop the estimate.
