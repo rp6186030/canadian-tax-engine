@@ -2,6 +2,28 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "personalUsePropertyFloor": {
+      "kind": "amount",
+      "description": "Minimum proceeds and adjusted cost base for ordinary personal-use property in the Schedule 3 screening question",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 2, Personal-use property (line 9)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1000.00"
+    },
+    "foreignCurrencyReportingThreshold": {
+      "kind": "amount",
+      "description": "Annual net gain or loss threshold for foreign currency itself in the Schedule 3 screening question",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 2, Foreign currencies",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "200.00"
+    },
     "foreignPropertyReportingThreshold": {
       "kind": "amount",
       "description": "Total cost of specified foreign property above which the 2025 T1 asks for Form T1135",

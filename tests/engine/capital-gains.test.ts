@@ -298,12 +298,15 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.',
       '- You held it as an investment. You did not trade it as a business or buy it for quick resale.',
       '- You owned it alone and held it outside a registered account.',
-      '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length.',
-      '- You entered the proceeds, adjusted cost base and selling expenses in Canadian dollars. Report interest separately.',
+      '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length. This generally means you were unrelated and each acted in your own interest.',
+      '- Enter all amounts in Canadian dollars. Report interest separately. Answer no for Treasury bills (T-bills) or stripped bonds.',
+      '- For foreign amounts, use the exchange rate on the sale date for proceeds. Convert each purchase cost at the rate on the purchase date. Convert each selling expense at the rate on the date you incurred it.',
       '- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.',
       '- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.',
-      '- You included no superficial loss. Check purchases and rights to buy the same or identical property by you or an affiliated person.',
-      '- Check from 30 calendar days before the sale through 30 calendar days after it. Did either of you still own the property or have a right to buy it 30 calendar days after the sale? If so, check the superficial loss rules in Guide T4037.',
+      '- Only if you sold at a loss, check for a superficial loss. Both conditions below must be met.',
+      '  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.',
+      '  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.',
+      '- If both apply, check the exceptions in Guide T4037. Do not include a superficial loss.',
       '- Enter each disposition once. Enter capital gains dividends only in T5 box 18.',
     ].join('\n'));
   });
@@ -311,27 +314,30 @@ describe('complete questions, including the direction for uncertainty', () => {
     expect(QUESTIONS.capitalGains.ask).toBe([
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
       '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
-      '- You disposed of personal-use property or listed personal property.',
+      '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. To check for a gain, subtract selling expenses and the greater of your adjusted cost base or $1,000 from the sale price.',
+      '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',
       '- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares.',
-      '- You dealt in options, employee stock options, short sales or foreign currency itself.',
+      '- You dealt in options, employee stock options or short sales.',
+      '- Your net gain or net loss on foreign currency itself was more than CAN$200 for the year.',
+      '- You sold a Treasury bill (T-bill) or a stripped bond, or one matured.',
       '- You had a foreclosure, a conditional sale repossession, a reserve, a deferral or a business investment loss.',
-      '- You donated securities or transferred property to or from a family member.',
+      '- You donated securities.',
+      '- You gave or sold an investment to a family member, or sold one you received from a family member.',
       '- You had gains or losses on a T3, T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a loss from another year.',
       '- You disposed of a partnership interest or had treaty-exempt gains or gains from a graduated rate estate.',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
-      '- You have a disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, bonds, crypto-assets and T5 box 18 amounts are covered.',
+      '- You have another disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets and T5 box 18 amounts are covered.',
     ].join('\n'));
   });
   test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {
     expect(QUESTIONS.capitalGainsSplitIncome.ask).toBe([
-      'Could any gain be subject to tax on split income under Form T1206? Answer yes if you are unsure.',
-      '- Were you under 18 at the end of 2025? Check shares sold directly or indirectly to someone you did not deal with at arm’s length. Include sales through a trust. If dividends on the shares would be split income, the gain may count as a dividend.',
-      '- At any age, check gains on shares, partnership or trust interests and debt where income from the property would be split income.',
-      '- The share rule excludes classes listed on a designated stock exchange and shares of mutual fund corporations. The trust rule excludes mutual fund trusts.',
-      '- Excluded debts include publicly listed or traded debt, certain government debt and bank or credit union deposits.',
-      '- For property other than shares, did you have split income this year or earlier? Did any of the property’s value just before the sale come from shares covered by the rule?',
-      '- Check the exclusions on page 2 of Form T1206.',
+      'Did you have a gain on shares not listed on a designated stock exchange, a partnership or trust interest, or debt such as a private loan?',
+      '- Answer no if you had no gains or your gains were only on shares listed on a designated stock exchange, mutual funds, publicly traded bonds or crypto-assets.',
+      '- Leave out mutual funds, publicly listed or traded debt, government debt with fully exempt interest, and bank or credit union deposits.',
+      '- If you were 18 or older at the end of 2025, count only gains that came directly or indirectly from a business a relative owns or is involved in.',
+      '- If you were under 18 at the end of 2025, count these gains even if no relative was involved. Include shares sold directly or indirectly to someone you did not deal with at arm’s length, including through a trust.',
+      '- Answer yes if any such gain remains or you are unsure.',
     ].join('\n'));
   });
 });
