@@ -20,3 +20,14 @@ test('T4E repayment chart starts above $82,125 and takes 30% of line 3', () => {
     source: { ...source, location: 'Page 1, Repayment chart, box 7 condition and line 4' },
   });
 });
+
+test('the CRA also accepts zero in the T4E repayment rate field', () => {
+  expect(values['eiNoRepaymentRate']).toMatchObject({
+    kind: 'rate', rate: { text: '0%', numerator: 0n, denominator: 100n },
+    source: {
+      url: 'https://www.canada.ca/content/dam/cra-arc/itavp/covidt4eq-en.pdf',
+      form: 'CRA Employment and other benefits (February 2025)',
+      location: 'Page 3, T4E, Repayment rate field', dateChecked: '2026-12-23',
+    },
+  });
+});

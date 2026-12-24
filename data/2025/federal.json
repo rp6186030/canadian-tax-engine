@@ -165,6 +165,17 @@
       },
       "amount": "82125.00"
     },
+    "eiNoRepaymentRate": {
+      "kind": "rate",
+      "description": "Zero repayment rate option for T4E box 7",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/itavp/covidt4eq-en.pdf",
+        "form": "CRA Employment and other benefits (February 2025)",
+        "location": "Page 3, T4E, Repayment rate field",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "0%"
+    },
     "eiRepaymentRate": {
       "kind": "rate",
       "description": "T4E box 7 rate that triggers the chart and applies to the lesser amount",

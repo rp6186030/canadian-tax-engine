@@ -14,7 +14,7 @@ describe('a draft return', () => {
     const draft = createDraft(2025, [feed('43700', 1000, 'a[0].box22'), feed('21200', 5, 'a[0].box44'), feed('43700', 25, 'b[0].box022')]);
     expect(draft.ask('T1', '43700')?.amount).toBe(1025);
     expect(draft.lines).toEqual([{
-      ref: { form: 'T1', line: '43700' }, label: 'Total income tax deducted', value: { kind: 'money', amount: 1025 },
+      ref: { form: 'T1', line: '43700' }, label: 'Total income tax deducted (amounts from all Canadian slips)', value: { kind: 'money', amount: 1025 },
       working: 'Sum of slips: $10.00 + $0.25', basis: [{ kind: 'input', name: 'a[0].box22' }, { kind: 'input', name: 'b[0].box022' }],
     }]);
   });

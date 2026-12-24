@@ -111,5 +111,5 @@ function noRepayment(draft: Draft, t1: Worksheet): LineAmount {
   const benefits = ['11300', '11900', '14600'].filter(line => draft.find('T1', line) !== null);
   if (benefits.length > 0) throw new Error(`T1 line 23500 must be worked out when line ${benefits.join(', ')} is not blank.`);
   return t1.money('23500', 'Social benefits repayment', ZERO, 'No EI benefits, OAS pension or federal supplements, so zero',
-    [{ input: 'questions.oldAgeSecurity' }, { input: 'questions.employmentInsuranceBenefits' }]);
+    [{ input: 'questions.oldAgeSecurity' }, { input: 't4eSlips' }]);
 }
