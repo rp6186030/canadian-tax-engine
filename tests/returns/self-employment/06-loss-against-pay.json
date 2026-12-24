@@ -64,112 +64,96 @@
   "lines": [
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8000",
       "amount": "1000.00",
       "working": "Adjusted sales or fees from the entry, after sales taxes, returns, allowances and discounts."
     },
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8299",
       "amount": "1000.00",
       "working": "Line 8000 plus amount 3O, if entered."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "3P",
       "amount": "1000.00",
       "working": "Gross business income from Part 3C line 8299."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8320",
       "amount": "100.00",
       "working": "Net purchases from the cost-of-goods-sold entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "3V",
       "amount": "100.00",
       "working": "Add amounts 3Q to 3U."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8518",
       "amount": "100.00",
       "working": "Amount 3V minus closing inventory on line 8500."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8519",
       "amount": "900.00",
       "working": "Amount 3P minus line 8518. A blank cost of goods sold contributes zero."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "4A",
       "amount": "900.00",
       "working": "Copy line 8519 for the business or line 8299 for the professional or commission activity."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8521",
       "amount": "1200.00",
       "working": "Copy the advertising expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8910",
       "amount": "2200.00",
       "working": "Copy the rent expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9368",
       "amount": "3400.00",
       "working": "Add the entered line amounts from 4B to 4V."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9369",
       "amount": "-2500.00",
       "working": "Amount 4A minus expenses on line 9368."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5A",
       "amount": "-2500.00",
       "working": "The sole owner takes all of the amount from line 9369."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5C",
       "amount": "-2500.00",
       "working": "Amount 5A plus zero for the blank partnership credit and rebate."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5D",
       "amount": "-2500.00",
       "working": "Amount 5C minus zero for the blank partnership deduction."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "9946",
       "amount": "-2500.00",
       "working": "Amount 5D minus 9945, if a home-office amount is entered."
@@ -212,7 +196,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "29500.00",
       "working": "Part 3 row 1 takes T4 box 26, capped at 81,200.00 per slip."
     },
@@ -261,7 +245,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "1547.00",
       "working": "Part 3 row 8 takes T4 box 16."
     },
@@ -352,7 +336,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Part 3 row 21 takes T4 box 16A."
     },
@@ -376,174 +360,6 @@
       "line": "24",
       "amount": "0.00",
       "working": "Add rows 20 and 23."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "1",
-      "amount": "-2500.00",
-      "working": "T1 row 27 plus zero for limited-partnership income. All 12 months apply."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "4",
-      "amount": "-2500.00",
-      "working": "Row 1 plus zero for the blank CPT20 rows 2 and 3."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "5",
-      "amount": "1547.00",
-      "working": "Copy actual contributions from Part 3 row 8 (50340)."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "6",
-      "amount": "0.00",
-      "working": "Part 3 row 20 if positive, otherwise zero."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "7",
-      "amount": "1547.00",
-      "working": "Row 5 minus row 6."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "9",
-      "amount": "0.00",
-      "working": "The Part 3 row 20 and 23 conditions for a transfer do not apply."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "10",
-      "amount": "1547.00",
-      "working": "Add rows 7 and 9."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "11",
-      "amount": "0.00",
-      "working": "Part 3 row 21 (50341), actual second additional contributions."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "12",
-      "amount": "0.00",
-      "working": "Part 3 row 23 if positive, otherwise zero."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "13",
-      "amount": "0.00",
-      "working": "Row 11 minus row 12."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "15",
-      "amount": "0.00",
-      "working": "The Part 3 row 20 and 23 conditions for a transfer do not apply."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "16",
-      "amount": "0.00",
-      "working": "Add rows 13 and 15."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "17",
-      "amount": "71300.00",
-      "working": "Copy Part 2 row B."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "18",
-      "amount": "3500.00",
-      "working": "Copy Part 2 row E."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "19",
-      "amount": "67800.00",
-      "working": "Row 17 minus row 18, floored at zero and capped at 67,800.00."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "20",
-      "amount": "26000.00",
-      "working": "Multiply row 10 by the printed 16.80672, then round to cents."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "21",
-      "amount": "41800.00",
-      "working": "Row 19 minus row 20, floored at zero."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "22",
-      "amount": "-2500.00",
-      "working": "The lesser of rows 4 and 21."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "29",
-      "amount": "0.00",
-      "working": "Part 3 row 1 (50339) is at least row 18. Skip rows 23 to 28 and enter zero."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "30",
-      "amount": "0.00",
-      "working": "Row 22 minus row 29, floored at zero."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "31",
-      "amount": "-2500.00",
-      "working": "Copy row 4, net self-employment earnings."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "32",
-      "amount": "29500.00",
-      "working": "Copy Part 3 row 2, capped employment pensionable earnings."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "33",
-      "amount": "27000.00",
-      "working": "Add rows 31 and 32."
-    },
-    {
-      "form": "S8",
-      "part": "Part 5",
-      "line": "42",
-      "amount": "0.00",
-      "working": "Row 33 does not exceed row 17. Skip rows 34 to 41 and enter zero."
     },
     {
       "form": "S8",
@@ -680,7 +496,7 @@
     },
     {
       "form": "Schedule 6",
-      "line": "38108",
+      "line": "5",
       "amount": "29500.00",
       "working": "Schedule 6 row 5 is the sum of rows 1 to 4. Exclude a sole-business loss under footnote (2)."
     },
@@ -704,7 +520,7 @@
     },
     {
       "form": "Schedule 6",
-      "line": "38110",
+      "line": "12",
       "amount": "26740.00",
       "working": "Schedule 6 row 12 is row 10 minus row 11, floored at zero. Row 11 is blank."
     },

@@ -49,175 +49,150 @@
   "lines": [
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8000",
       "amount": "1200.01",
       "working": "Adjusted sales or fees from the entry, after sales taxes, returns, allowances and discounts."
     },
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8299",
       "amount": "1200.01",
       "working": "Line 8000 plus amount 3O, if entered."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "4A",
       "amount": "1200.01",
       "working": "Copy line 8519 for the business or line 8299 for the professional or commission activity."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8810",
       "amount": "380.32",
       "working": "Copy the office expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9368",
       "amount": "380.32",
       "working": "Add the entered line amounts from 4B to 4V."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9369",
       "amount": "819.69",
       "working": "Amount 4A minus expenses on line 9368."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5A",
       "amount": "819.69",
       "working": "The sole owner takes all of the amount from line 9369."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5C",
       "amount": "819.69",
       "working": "Amount 5A plus zero for the blank partnership credit and rebate."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5D",
       "amount": "819.69",
       "working": "Amount 5C minus zero for the blank partnership deduction."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "9945",
       "amount": "819.69",
       "working": "Allowable business-use-of-home amount 7P."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "9946",
       "amount": "0.00",
       "working": "Amount 5D minus 9945, if a home-office amount is entered."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7A",
       "amount": "1800.25",
       "working": "Copy heat from the home-office entry."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7B",
       "amount": "900.50",
       "working": "Copy electricity from the home-office entry."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7C",
       "amount": "1300.25",
       "working": "Copy insurance from the home-office entry."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7D",
       "amount": "1100.00",
       "working": "Copy maintenance from the home-office entry."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7E",
       "amount": "4000.00",
       "working": "Copy mortgageInterest from the home-office entry."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7F",
       "amount": "2900.00",
       "working": "Copy propertyTaxes from the home-office entry."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7H",
       "amount": "12001.00",
       "working": "Add the entered home costs from 7A through 7G."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7I",
       "amount": "10800.90",
       "working": "Personal-use portion from the home-office entry, equal to 90% of 7H."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7J",
       "amount": "1200.10",
       "working": "Amount 7H minus the personal-use portion on 7I."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7L",
       "amount": "150.37",
       "working": "Qualifying costs carried forward from the preceding year."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7M",
       "amount": "1350.47",
       "working": "Amount 7J plus 7L. No CCA is claimed on 7K."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7N",
       "amount": "819.69",
       "working": "Part 5 amount 5D, floored at zero."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7O",
       "amount": "530.78",
       "working": "Amount 7M minus 7N, floored at zero. Carry this amount forward."
     },
     {
       "form": "T2125",
-      "part": "Part 7",
       "line": "7P",
       "amount": "819.69",
       "working": "The lesser of the available home-office costs on 7M and income on 7N."

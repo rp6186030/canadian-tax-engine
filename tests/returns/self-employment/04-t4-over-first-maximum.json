@@ -50,70 +50,60 @@
   "lines": [
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8000",
       "amount": "240.00",
       "working": "Adjusted sales or fees from the entry, after sales taxes, returns, allowances and discounts."
     },
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8299",
       "amount": "240.00",
       "working": "Line 8000 plus amount 3O, if entered."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "4A",
       "amount": "240.00",
       "working": "Copy line 8519 for the business or line 8299 for the professional or commission activity."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8811",
       "amount": "40.00",
       "working": "Copy the supplies expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9368",
       "amount": "40.00",
       "working": "Add the entered line amounts from 4B to 4V."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9369",
       "amount": "200.00",
       "working": "Amount 4A minus expenses on line 9368."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5A",
       "amount": "200.00",
       "working": "The sole owner takes all of the amount from line 9369."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5C",
       "amount": "200.00",
       "working": "Amount 5A plus zero for the blank partnership credit and rebate."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5D",
       "amount": "200.00",
       "working": "Amount 5C minus zero for the blank partnership deduction."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "9946",
       "amount": "200.00",
       "working": "Amount 5D minus 9945, if a home-office amount is entered."
@@ -156,7 +146,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "75000.00",
       "working": "Part 3 row 1 takes T4 box 26, capped at 81,200.00 per slip."
     },
@@ -205,7 +195,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "4020.00",
       "working": "Part 3 row 8 takes T4 box 16."
     },
@@ -296,7 +286,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "180.00",
       "working": "Part 3 row 21 takes T4 box 16A."
     },

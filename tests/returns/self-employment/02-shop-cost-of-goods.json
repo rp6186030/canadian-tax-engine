@@ -46,182 +46,156 @@
   "lines": [
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8000",
       "amount": "312134.10",
       "working": "Adjusted sales or fees from the entry, after sales taxes, returns, allowances and discounts."
     },
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8299",
       "amount": "312134.10",
       "working": "Line 8000 plus amount 3O, if entered."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "3P",
       "amount": "312134.10",
       "working": "Gross business income from Part 3C line 8299."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8300",
       "amount": "18000.00",
       "working": "Opening inventory from the cost-of-goods-sold entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8320",
       "amount": "93000.00",
       "working": "Net purchases from the cost-of-goods-sold entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8340",
       "amount": "6000.00",
       "working": "Direct wages from the cost-of-goods-sold entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8360",
       "amount": "2500.00",
       "working": "Subcontracts from the cost-of-goods-sold entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8450",
       "amount": "900.00",
       "working": "Other direct costs from the cost-of-goods-sold entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "3V",
       "amount": "120400.00",
       "working": "Add amounts 3Q to 3U."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8500",
       "amount": "20500.00",
       "working": "Closing inventory from the cost-of-goods-sold entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8518",
       "amount": "99900.00",
       "working": "Amount 3V minus closing inventory on line 8500."
     },
     {
       "form": "T2125",
-      "part": "Part 3D",
       "line": "8519",
       "amount": "212234.10",
       "working": "Amount 3P minus line 8518. A blank cost of goods sold contributes zero."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "4A",
       "amount": "212234.10",
       "working": "Copy line 8519 for the business or line 8299 for the professional or commission activity."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8521",
       "amount": "2100.10",
       "working": "Copy the advertising expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8690",
       "amount": "921.12",
       "working": "Copy the insurance expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8910",
       "amount": "18700.00",
       "working": "Copy the rent expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8960",
       "amount": "1350.00",
       "working": "Copy the repairs expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9060",
       "amount": "5500.00",
       "working": "Copy the salaries expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9220",
       "amount": "1820.00",
       "working": "Copy the utilities expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9275",
       "amount": "1208.83",
       "working": "Copy the delivery expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9368",
       "amount": "31600.05",
       "working": "Add the entered line amounts from 4B to 4V."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9369",
       "amount": "180634.05",
       "working": "Amount 4A minus expenses on line 9368."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5A",
       "amount": "180634.05",
       "working": "The sole owner takes all of the amount from line 9369."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5C",
       "amount": "180634.05",
       "working": "Amount 5A plus zero for the blank partnership credit and rebate."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5D",
       "amount": "180634.05",
       "working": "Amount 5C minus zero for the blank partnership deduction."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "9946",
       "amount": "180634.05",
       "working": "Amount 5D minus 9945, if a home-office amount is entered."

@@ -67,9 +67,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const business = input.selfEmployment;
-  if (!business && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
   const t4es = t4esWithAmounts(input.t4eSlips);
-  if (!rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  if (!business && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Check combined income before any form narrows its totals.
   const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
@@ -131,8 +130,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // Preserve row 21 before the signed row 27. Only T5007 income comes after row 28.
     const net = BigInt(businessForm(business, file).result.amount);
     const self = { field: 'selfEmployment', amount: net };
-    const t4e = benefits.slice(0, input.t4eSlips.length);
-    const late = benefits.slice(input.t4eSlips.length);
+    const isT4e = (entry: Entry) => entry.field.startsWith('t4eSlips[');
+    const t4e = benefits.filter(isT4e);
+    const late = benefits.filter(entry => !isT4e(entry));
     const cpp = input.t4Slips.flatMap((slip, i) => (['box16', 'box16A'] as const).map(box => ({
       field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]),
     })));

@@ -77,3 +77,5 @@ A separate Python script recalculated the 1,271 money entries and eight
 month counts using integer cents and exact fractions. It also checked the
 T691 table. The typecheck and 29 format tests passed. Comparison with the
 engine and independent review remain pending.
+
+Coordinator note (2026-12-24): T2125 rows no longer name their part, and Schedule 8 and Schedule 6 rows use their printed row numbers, as in the other folders. Return 06 no longer lists Schedule 8 Part 5: issue #104 decided that a business loss skips that part. No amount that remains was changed, and the balance is the same.

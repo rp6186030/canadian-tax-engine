@@ -39,98 +39,84 @@
   "lines": [
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8000",
       "amount": "49000.03",
       "working": "Adjusted sales or fees from the entry, after sales taxes, returns, allowances and discounts."
     },
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8230",
       "amount": "100.09",
       "working": "Other operating income from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "3O",
       "amount": "100.09",
       "working": "Line 8230 plus zero for prior reserves on line 8290."
     },
     {
       "form": "T2125",
-      "part": "Part 3C",
       "line": "8299",
       "amount": "49100.12",
       "working": "Line 8000 plus amount 3O, if entered."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "4A",
       "amount": "49100.12",
       "working": "Copy line 8519 for the business or line 8299 for the professional or commission activity."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8523",
       "amount": "75.51",
       "working": "Reasonable, ordinary meals of 151.01 times 50%, per Guide T4002."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8690",
       "amount": "575.28",
       "working": "Copy the insurance expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "8811",
       "amount": "280.42",
       "working": "Copy the supplies expense from the entry."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9368",
       "amount": "931.21",
       "working": "Add the entered line amounts from 4B to 4V."
     },
     {
       "form": "T2125",
-      "part": "Part 4",
       "line": "9369",
       "amount": "48168.91",
       "working": "Amount 4A minus expenses on line 9368."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5A",
       "amount": "48168.91",
       "working": "The sole owner takes all of the amount from line 9369."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5C",
       "amount": "48168.91",
       "working": "Amount 5A plus zero for the blank partnership credit and rebate."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "5D",
       "amount": "48168.91",
       "working": "Amount 5C minus zero for the blank partnership deduction."
     },
     {
       "form": "T2125",
-      "part": "Part 5",
       "line": "9946",
       "amount": "48168.91",
       "working": "Amount 5D minus 9945, if a home-office amount is entered."
