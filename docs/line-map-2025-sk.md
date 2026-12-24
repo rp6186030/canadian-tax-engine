@@ -452,7 +452,7 @@ Use `Line 26000` (row `70`) to select the column:
 | row `84` / `85` | Add lines 77 to 83 | `Line 30000` (rows 78–83 are `$0.00` in v1; see Scope Question #1 on Age amount `30100`) | `30000` | Exact cents |
 | `30800` (row `86`) | Base CPP contributions through employment income | `Schedule 8 Part 3a Line 25` or `Part 3b Line 36` | Stage 1 | Cap `$3,356.10` |
 | `31200` (row `88`) | Employment insurance premiums through employment | `Form T2204 Line 16` | Stage 2 | Cap `$1,077.48` |
-| `31260` (row `92`) | Canada employment amount | `min($1,471.00, Line 10100 + Line 10400)` (`10400 = $0.00` in v1) | `10100` | Cap `$1,471.00` |
+| `31260` (row `92`) | Canada employment amount | `min($1,471.00, Line 10100 + Line 10400)` | `10100`, supported `10400` | Cap `$1,471.00` |
 | row `96` | Add lines 86 to 95 | `30800 + 31200 + 31260` | `30800`, `31200`, `31260` | Exact cents |
 | row `98` / `101` / `106` | Subtotals | `row 85 + row 96` (other lines `$0.00` in v1) | row `85`, row `96` | Exact cents |
 | `33500` (row `113`) | `Line 106 plus line 112` *(editorial label: Total base credit amount — not printed on form)* | `30000 + 30800 + 31200 + 31260` | row `106` | Exact cents |

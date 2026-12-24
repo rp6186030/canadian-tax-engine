@@ -1,0 +1,700 @@
+{
+  "description": "Refundable medical expense supplement: T4 pay alone is under the 4390.00 income test and tips take it over. Invented single Saskatchewan resident all year, no dependants; no CPT20 election. Employment is CPP- and EI-exempt (printed zero boxes 24 and 26). No Canada workers benefit claim.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "3000.00",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "150.00",
+        "box24": "0.00",
+        "box26": "0.00",
+        "box44": "200.00"
+      }
+    ],
+    "rrsp": null,
+    "otherEmploymentIncome": {
+      "tips": "2400.00",
+      "occasionalEarnings": "0.00",
+      "meetsConditions": true
+    },
+    "medicalExpenses": {
+      "expenses": "4000.00",
+      "meetsConditions": true,
+      "wageLossPlanIncome": false,
+      "attendantOrFacilityCare": false
+    }
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "3000.00",
+      "working": "T4 box 14."
+    },
+    {
+      "form": "T1",
+      "line": "10400",
+      "amount": "2400.00",
+      "working": "Tips 2400.00 + occasional earnings 0.00, not on a T4."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "5400.00",
+      "working": "Add lines 1 to 20: 10100 plus 10400."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "5400.00",
+      "working": "Row 21; no self-employment."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "5400.00",
+      "working": "Row 28; no row 32."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "5400.00",
+      "working": "Copy 15000."
+    },
+    {
+      "form": "T1",
+      "line": "21200",
+      "amount": "200.00",
+      "working": "T4 box 44."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "200.00",
+      "working": "Add lines 35 to 52: 200.00."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "5200.00",
+      "working": "5400.00 - 200.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI benefits, OAS or federal supplements: the form says to enter 0."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "5200.00",
+      "working": "Row 54 less 23500."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "5200.00",
+      "working": "Copy 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "5200.00",
+      "working": "Row 57; no rows 58 to 67."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "5200.00",
+      "working": "T1 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed amount of the column used."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "5200.00",
+      "working": "5200.00 - 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "754.00",
+      "working": "5200.00 x 14.500%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed amount of the column used."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "754.00",
+      "working": "754.00 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income is not more than 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add lines 77 to 83: basic amount only."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Lesser of 1471.00 and lines 10100 plus 10400 (3000.00 + 2400.00)."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "1471.00",
+      "working": "Add lines 86 to 95: 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "17600.00",
+      "working": "16129.00 + 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "17600.00",
+      "working": "Row 98; no disability amounts."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "17600.00",
+      "working": "Row 101; no rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33099",
+      "amount": "4000.00",
+      "working": "Own eligible medical expenses after reimbursement."
+    },
+    {
+      "form": "T1",
+      "line": "108",
+      "amount": "156.00",
+      "working": "5200.00 x 3%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "109",
+      "amount": "156.00",
+      "working": "Lesser of 2834.00 and 156.00."
+    },
+    {
+      "form": "T1",
+      "line": "110",
+      "amount": "3844.00",
+      "working": "4000.00 - 156.00, floor zero."
+    },
+    {
+      "form": "T1",
+      "line": "33200",
+      "amount": "3844.00",
+      "working": "Row 110; no other dependants."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21444.00",
+      "working": "Row 106 17600.00 + row 112 3844.00."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3109.38",
+      "working": "21444.00 x 14.5%, half up."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3109.38",
+      "working": "T1 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3109.38",
+      "working": "Row 1; no Schedule 9 amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "3109.38 - 8319.38, floor zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "0.00 x 3.45%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3109.38",
+      "working": "3109.38 + 0.00; no donations."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "754.00",
+      "working": "Row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "754.00",
+      "working": "Row 119; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3109.38",
+      "working": "T1 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3109.38",
+      "working": "Row 122; no rows 123 or 124."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "0.00",
+      "working": "754.00 - 3109.38, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "0.00",
+      "working": "754.00 - 3109.38, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "0.00",
+      "working": "754.00 - 3109.38, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "0.00",
+      "working": "754.00 - 3109.38, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "0.00",
+      "working": "754.00 - 3109.38, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "754.00 - 3109.38, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "0.00",
+      "working": "754.00 - 3109.38, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "5200.00",
+      "working": "T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "5200.00",
+      "working": "Row 1."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed amount of the column used."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "5200.00",
+      "working": "5200.00 - 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "546.00",
+      "working": "5200.00 x 10.500%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed amount of the column used."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "546.00",
+      "working": "546.00 + 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Basic amount only."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Row 21; no row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Row 32; no rows 33 or 34."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Row 35; no disability amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Row 38; no rows 39 to 41."
+    },
+    {
+      "form": "SK428",
+      "line": "58689",
+      "amount": "4000.00",
+      "working": "T1 33099."
+    },
+    {
+      "form": "SK428",
+      "line": "44",
+      "amount": "5200.00",
+      "working": "T1 23600."
+    },
+    {
+      "form": "SK428",
+      "line": "46",
+      "amount": "156.00",
+      "working": "5200.00 x 3%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "47",
+      "amount": "156.00",
+      "working": "Lesser of 2681.00 and 156.00."
+    },
+    {
+      "form": "SK428",
+      "line": "48",
+      "amount": "3844.00",
+      "working": "4000.00 - 156.00, floor zero."
+    },
+    {
+      "form": "SK428",
+      "line": "58769",
+      "amount": "3844.00",
+      "working": "Row 48; no other dependants."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "23335.00",
+      "working": "19491.00 + 3844.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2450.18",
+      "working": "23335.00 x 10.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2450.18",
+      "working": "Row 53; no donations."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "546.00",
+      "working": "Row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "546.00",
+      "working": "Row 58; no row 59."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "546.00",
+      "working": "Row 60; no row 61."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2450.18",
+      "working": "Row 57."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2450.18",
+      "working": "Row 63; no rows 64 or 65."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "0.00",
+      "working": "546.00 - 2450.18, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "0.00",
+      "working": "546.00 - 2450.18, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "0.00",
+      "working": "546.00 - 2450.18, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "0.00",
+      "working": "546.00 - 2450.18, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "0.00",
+      "working": "546.00 - 2450.18, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "0.00",
+      "working": "546.00 - 2450.18, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "0.00",
+      "working": "546.00 - 2450.18, floor zero; nothing added or subtracted afterwards."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "0.00",
+      "working": "T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "0.00",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "0.00",
+      "working": "0.00 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "0.00",
+      "working": "Row 148."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "1",
+      "amount": "5200.00",
+      "working": "T1 23600."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "3",
+      "amount": "5200.00",
+      "working": "Row 1; no row 2. Income test: 10100 plus 10400 less deductions is 5200.00, at least 4390.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "5",
+      "amount": "5200.00",
+      "working": "Row 3; no row 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "6",
+      "amount": "5200.00",
+      "working": "Column 1 only: single."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "7",
+      "amount": "33294.00",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "8",
+      "amount": "0.00",
+      "working": "5200.00 - 33294.00, floor zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "10",
+      "amount": "3844.00",
+      "working": "T1 33200."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "11",
+      "amount": "3844.00",
+      "working": "Row 10; no row 9."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "13",
+      "amount": "961.00",
+      "working": "3844.00 x 25%, half up."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "14",
+      "amount": "961.00",
+      "working": "Lesser of 961.00 and 1504.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "15",
+      "amount": "0.00",
+      "working": "0.00 x 5%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 45200 worksheet",
+      "line": "16",
+      "amount": "961.00",
+      "working": "961.00 - 0.00, floor zero."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "150.00",
+      "working": "T4 box 22."
+    },
+    {
+      "form": "T1",
+      "line": "45200",
+      "amount": "961.00",
+      "working": "Line 45200 worksheet row 16."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "1111.00",
+      "working": "Add lines 150 to 165: 150.00 + 961.00."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-1111.00",
+      "working": "0.00 - 1111.00."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "1111.00",
+      "working": "Row 167 is negative: refund."
+    }
+  ]
+}

@@ -34,10 +34,10 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   // Rows 2, 3 and 4 stay blank: scholarships, self-employment and tax-exempt income stay blocked.
   // T4 box 87 also stays blocked: its inclusion on both rows 4 and 8 is an optional choice.
   const employed = hasEmployment(input);
-  const other = draft.find('T1', '10400');
-  const l1 = employmentLine(employed, draft.find('T1', '10100'), '10100', employment =>
-    addLines(s6, '1', 'Employment income and other employment income from line 10100 and line 10400 of the return',
-      [employment, ...(other === null ? [] : [other])]));
+  const pay = employmentLine(employed, draft.find('T1', '10100'), '10100', source => source);
+  const employment = [pay, draft.find('T1', '10400')].filter(line => line !== null);
+  const l1 = employment.length === 0 ? null :
+    addLines(s6, '1', 'Employment income and other employment income from line 10100 and line 10400 of the return', employment);
   // Schedule 6 page 2 explicitly requires row 5 even when working income is zero.
   const l5 = employmentTotal(employed, s6, '5', 'Working income', [l1]);
   const l6 = addLines(s6, '6', 'Family working income', [l5]);
