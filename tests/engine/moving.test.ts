@@ -85,17 +85,12 @@ test('T1-M pages 4–6, full printed rows, workings and sources', () => {
   const source = (n: number) => ({ kind: 'line', ref: ref(n) });
   const field = (name: string) => ({ kind: 'input', name: 'movingExpenses.' + name });
   const rate = (id: string) => ({ kind: 'rate', year: 2025, jurisdiction: 'federal', id });
-  const row = (n: number, label: string, v: string | number, working: string, ...basis: unknown[]) =>
-    ({ ref: ref(n), label, value: typeof v === 'string' ? money(v) : { kind: 'count', count: v }, working, basis });
+  const row = (n: number, label: string, v: string, working: string, ...basis: unknown[]) =>
+    ({ ref: ref(n), label, value: money(v), working, basis });
   const cost = (n: number, label: string, key: string) => row(n, label, n + '.00', 'Amount entered', field(key));
   const sum = (n: number, label: string, v: string, working: string, ...parts: number[]) =>
     row(n, label, v, working + '. Any other line in this total is blank', ...parts.map(source));
   expect(answer.result.lines.filter(l => l.ref.form === 'T1-M' || l.ref.line === '21900')).toEqual([
-    row(1, 'Distance in kilometres between your old home and your new work location or educational institution', 501,
-      '50.1 km in tenths of a kilometre', field('oldHomeToNewWorkKm')),
-    row(2, 'Distance in kilometres between your new home and your new work location or educational institution', 101,
-      '10.1 km in tenths of a kilometre', field('newHomeToNewWorkKm')),
-    row(3, 'Line 1 minus line 2', 400, '50.1 km minus 10.1 km = 40.0 km in tenths of a kilometre', source(1), source(2)),
     cost(4, 'Transportation and storage costs for household items', 'transportationAndStorage'),
     cost(5, 'Travel expenses', 'travel'),
     cost(6, 'Accommodation expenses', 'travelAccommodation'),
@@ -125,7 +120,8 @@ test('T1-M pages 4–6, full printed rows, workings and sources', () => {
       field('newWorkIncome'), field('newWorkDeductions'),
       ...['10100', '20700', '21200'].map(line => ({ kind: 'line', ref: { form: 'T1', line } })),
       { kind: 'line', ref: { form: 'S8', part: 'Part 3b', line: '48' } }, rate('cppMaxEnhancedDeduction')),
-    row(29, 'Allowable moving expenses', '5154.00', 'Lesser of $5,154.00 and $49,850.00', source(27), source(28)),
+    row(29, 'Allowable moving expenses', '5154.00', 'Lines 1 to 3: 50.1 km minus 10.1 km = 40.0 km. Lesser of $5,154.00 and $49,850.00',
+      source(27), source(28), field('oldHomeToNewWorkKm'), field('newHomeToNewWorkKm')),
     row(30, 'Your unused moving expenses available to carry forward to a future year', '0.00',
       '$5,154.00 minus $49,850.00, not below zero', source(27), source(28)),
     { ref: { form: 'T1', line: '21900' }, label: 'Moving expenses (complete Form T1-M)', value: money('5154.00'),
@@ -177,12 +173,33 @@ test('row 28 zero carries all costs, negative is refused', () => {
   expect(run({ newWorkIncome: '0.99', newWorkDeductions: '1.00' }, other)).toEqual({
     status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_NEGATIVE_INCOME' })],
   });
-  const noPay = estimate(entries(move({ newWorkIncome: '0.00' }), { t4Slips: [] }));
-  expect(value(noPay, '30', 'T1-M')).toEqual(money('1000.00'));
 });
 // Schedule 8: (50,000 - 3,500) x 5.95% = 2,766.75. Enhanced = 46,500 x 1% = 465.
 // Full income leaves 49,535. Rows 29 and 30 split costs at that exact amount.
 const pensionable = { t4Slips: [slip({ box26: '50000.00', box16: '2766.75' })] };
+test.each([pensionable, { t4Slips: [] }])('no new workplace pay carries all costs with %j', other => {
+  // T1-M line 28 excludes all old-job CPP. Line 29 = min(3,000, 0), line 30 = 3,000 - 0.
+  const result = estimate(entries(move({ newWorkIncome: '0.00', travel: '3000.00' }), other));
+  if (other.t4Slips.length) expect(value(result, '22215')).toEqual(money('465.00'));
+  for (const line of ['28', '29']) expect(value(result, line, 'T1-M')).toEqual(money('0.00'));
+  expect(value(result, '21900')).toEqual(money('0.00'));
+  expect(value(result, '30', 'T1-M')).toEqual(money('3000.00'));
+  const line = result.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
+  expect(line?.working).toBe('$0.00 minus $0.00 minus $0.00 from line 22215. There was no pay from the new workplace, so none of line 22215 applies');
+});
+test('no new pay with a deduction still gives negative eligible income', () => {
+  const other = { t4Slips: [slip({ box44: '0.01' })] };
+  expect(run({ newWorkIncome: '0.00', newWorkDeductions: '0.01' }, other)).toEqual({
+    status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_NEGATIVE_INCOME' })],
+  });
+});
+test.each(['1.00', '465.99'])('split pay %s less dues is non-negative but below full CPP', newWorkIncome => {
+  // $1 dues leave $0 or $464.99 before the uncertain share of $465 CPP.
+  const other = { ...pensionable, otherDues: { amount: '1.00', meetsConditions: true } };
+  expect(run({ newWorkIncome, newWorkDeductions: '1.00' }, other)).toEqual({
+    status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_CPP_ALLOCATION' })],
+  });
+});
 test.each([['49534.99', '49534.99', '0.00'], ['49535.00', '49535.00', '0.00'], ['49535.01', '49535.00', '0.01']])(
   'full new workplace pay, costs %s', (travel, allowed, unused) => {
     const result = estimate(entries(move({ travel }), pensionable));
@@ -233,6 +250,7 @@ test('T1-M pages 1–3 and 5, the full confirmations including what to do when u
     '- Incidental costs cover address changes on legal documents, replacement driving licences or non-commercial vehicle permits, and utility connections or disconnections. I excluded insurance from these incidental costs.',
     '- Vacant home costs cover only interest, property taxes, insurance, heating and utilities after I moved while I made reasonable efforts to sell.',
     '- During that time the old home was not rented. Neither I nor anyone who lived with me just before the move occupied it.',
+    '- I included any penalty for paying off the mortgage on my old home early in other selling costs.',
     '- Selling costs relate to the sale of my old home. I excluded costs from delaying the sale for investment or a better market.',
     '- Buying costs include only legal or notarial fees and title registration or transfer taxes. I excluded GST/HST from those taxes.',
     '- I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.',

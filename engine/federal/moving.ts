@@ -22,12 +22,6 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   const form = worksheet(taxYear, 'T1-M', undefined, lines);
   const old = move.oldHomeToNewWorkKm;
   const current = move.newHomeToNewWorkKm;
-  const r1 = form.count('1', 'Distance in kilometres between your old home and your new work location or educational institution',
-    old, `${km(old)} in tenths of a kilometre`, [input('oldHomeToNewWorkKm')]);
-  const r2 = form.count('2', 'Distance in kilometres between your new home and your new work location or educational institution',
-    current, `${km(current)} in tenths of a kilometre`, [input('newHomeToNewWorkKm')]);
-  form.count('3', 'Line 1 minus line 2', old - current, `${km(old)} minus ${km(current)} = ${km(old - current)} in tenths of a kilometre`, [r1, r2]);
-
   const entered = (line: string, label: string, key: typeof costs[number] | 'reimbursementNotInIncome') =>
     form.money(line, label, move[key], 'Amount entered', [input(key)]);
   const r4 = entered('4', 'Transportation and storage costs for household items', 'transportationAndStorage');
@@ -67,32 +61,34 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   const { newWorkIncome: income, newWorkDeductions: expenses } = move;
   if (BigInt(income) > total(pay)) throw new EntryError(input('newWorkIncome').input, 'New workplace income cannot exceed lines 10100 and 10400 combined.');
   if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined.');
-  const cpp = pay[0] ? draft.get('T1', '22215').amount : ZERO;
+  const cpp = income > ZERO && pay[0] ? draft.get('T1', '22215').amount : ZERO;
   const beforeCpp = subtract(income, expenses);
-  const split = BigInt(income) !== total(pay);
-  if (beforeCpp < cpp) throw new UnsupportedError({
+  const split = income > ZERO && BigInt(income) !== total(pay);
+  if (beforeCpp < ZERO || (!split && beforeCpp < cpp)) throw new UnsupportedError({
     code: 'MOVING_NEGATIVE_INCOME', field: 'movingExpenses', cra: 'T1-M line 28',
-    message: 'Net eligible income would be negative after deducting the full enhanced CPP amount. Check the new workplace amounts with the CRA.',
+    message: 'Net eligible income would be negative. Check the new workplace amounts with the CRA.',
   });
   const net = subtract(beforeCpp, cpp);
-  if (split && minCents(r27.amount, net) !== minCents(r27.amount, beforeCpp)) throw new UnsupportedError({
+  if (split && (net < ZERO || minCents(r27.amount, net) !== minCents(r27.amount, beforeCpp))) throw new UnsupportedError({
     code: 'MOVING_CPP_ALLOCATION', field: 'movingExpenses', cra: 'T1-M line 28',
     message: 'The claim depends on how much of line 22215 relates to the new workplace. BrightTax cannot determine that share.',
   });
   // Line 22215 prints later. Cite its earlier Schedule 8 source and limit directly.
   const sources: Source[] = [input('newWorkIncome'), input('newWorkDeductions'),
     ...[...pay, ...deductions].filter((line): line is LineAmount => line !== null)];
-  const cppLine = lines.find(line => line.ref.form === 'T1' && line.ref.line === '22215');
+  const cppLine = income === ZERO ? undefined : lines.find(line => line.ref.form === 'T1' && line.ref.line === '22215');
   for (const basis of cppLine?.basis ?? []) {
     if (basis.kind === 'line') sources.push({ ref: basis.ref });
     if (basis.kind === 'rate') sources.push({ rateId: basis.id, jurisdiction: basis.jurisdiction });
   }
   if (split) sources.push(r27);
-  const why = split ? 'The claim is the same with none or all of line 22215, so all is used' : 'All employment income is from the new workplace';
+  const why = income === ZERO ? 'There was no pay from the new workplace, so none of line 22215 applies'
+    : split ? 'The claim is the same with none or all of line 22215, so all is used' : 'All employment income is from the new workplace';
   const r28 = form.money('28', 'Net eligible income', net,
     `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215. ${why}`, sources);
   const r29 = form.money('29', 'Allowable moving expenses', minCents(r27.amount, net),
-    `Lesser of ${show(r27.amount)} and ${show(net)}`, [r27, r28]);
+    `Lines 1 to 3: ${km(old)} minus ${km(current)} = ${km(old - current)}. Lesser of ${show(r27.amount)} and ${show(net)}`,
+    [r27, r28, input('oldHomeToNewWorkKm'), input('newHomeToNewWorkKm')]);
   form.money('30', 'Your unused moving expenses available to carry forward to a future year', floorAtZero(subtract(r27.amount, net)),
     `${show(r27.amount)} minus ${show(net)}, not below zero`, [r27, r28]);
   return worksheet(taxYear, 'T1', undefined, lines).money('21900', 'Moving expenses (complete Form T1-M)', r29.amount, 'Form T1-M line 29', [r29]);

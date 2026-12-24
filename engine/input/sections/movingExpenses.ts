@@ -20,6 +20,7 @@ export const MOVING_QUESTION = [
   '- Incidental costs cover address changes on legal documents, replacement driving licences or non-commercial vehicle permits, and utility connections or disconnections. I excluded insurance from these incidental costs.',
   '- Vacant home costs cover only interest, property taxes, insurance, heating and utilities after I moved while I made reasonable efforts to sell.',
   '- During that time the old home was not rented. Neither I nor anyone who lived with me just before the move occupied it.',
+  '- I included any penalty for paying off the mortgage on my old home early in other selling costs.',
   '- Selling costs relate to the sale of my old home. I excluded costs from delaying the sale for investment or a better market.',
   '- Buying costs include only legal or notarial fees and title registration or transfer taxes. I excluded GST/HST from those taxes.',
   '- I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.',
