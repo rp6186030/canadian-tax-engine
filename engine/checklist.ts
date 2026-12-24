@@ -1,4 +1,5 @@
 // What to check or add before relying on the estimate. Nothing here changes a number.
+import { hasRrspAmount } from './input/sections/t4rsp';
 import type { SupportedTaxInput, Warning } from './input/types';
 import { formatDollars, ZERO, type Cents } from './money';
 
@@ -45,7 +46,9 @@ export function buildChecklist({
   if (input.rrsp === null) {
     items.push({
       code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',
-      message: 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.',
+      message: input.t4rspSlips.some(hasRrspAmount)
+        ? 'No RRSP contributions are entered. Add any contributions from March 4, 2025, to March 2, 2026, or unused contributions from earlier years.'
+        : 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.',
     });
   }
   if (rrspCarryforward !== null && rrspCarryforward > ZERO) {

@@ -24,6 +24,8 @@ type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & {
   readonly meetsConditions: boolean;
 };
 
+export const hasRrspAmount = (slip: Slip) => boxes.some(box => box !== 'box30' && slip[box]);
+
 export const t4rspSlips: Section<readonly Slip[]> = {
   none: [],
   read(reader, raw, path) {
@@ -55,10 +57,16 @@ export const t4rspSlips: Section<readonly Slip[]> = {
   }),
   warnings(slips, path) {
     const i = slips.findIndex(slip => slip.box27);
-    return i < 0 ? [] : [{
+    const notes = i < 0 ? [] : [{
       code: 'HBP_ADDRESS', field: `${path}[${i}].box27`,
       message: 'When you file, answer line 25900 on Schedule 7 yourself. Tick this box if the address on page 1 of your return is the same as the address of the home you purchased under the HBP.',
     }];
+    const j = slips.findIndex(slip => slip.box22);
+    if (j >= 0) notes.push({
+      code: 'RRSP_UNUSED_REFUND', field: `${path}[${j}].box22`,
+      message: 'If box 22 includes a refund of contributions you did not deduct, check Form T746. You may be able to claim a deduction on line 23200. This estimate includes no such deduction.',
+    });
+    return notes;
   },
   feeds: (slips, path) => slips.flatMap(({ box30 }, i) => box30 === null ? [] : [
     { line: '43700' as const, amount: box30, input: `${path}[${i}].box30` },
