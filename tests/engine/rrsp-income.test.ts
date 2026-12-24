@@ -185,15 +185,18 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 16 has an amount, the annuity was unrelated to the death of a spouse or common-law partner.
 - If box 22 has an amount, I am not claiming a deduction on line 23200 for a refund of unused contributions from that amount.
 - If box 27 has an amount, my withdrawal met the Home Buyers’ Plan conditions.
-- If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.`);
+- If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.
+- If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
   expect(QUESTIONS.selfEmployment.ask).toBe(`Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.
 - Was any amount in T4A box 028 for work or services you provided on your own account? If so, answer yes.`);
   expect(QUESTIONS.pensionIncome.ask).toBe(`Did you get a T4RIF slip or receive pension, annuity or RRIF income? Answer yes if you are unsure.
 - Include T4A box 016 pensions and box 018 lump sums.
 - Leave out annuity payments entered in T4RSP box 16 or 22.`);
-  expect(QUESTIONS.rrspTransfer.ask).toBe(`Did you make either of these transfers? Answer yes if you are unsure.
-- You transferred income, such as a pension payment, to an RRSP, PRPP or SPP.
-- You moved all or part of a retiring allowance to an RRSP or pension plan.`);
+  expect(QUESTIONS.rrspTransfer.ask).toBe(`Did you make any of these transfers? Answer yes if you are unsure.
+Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.
+- You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.
+- You moved money from T4 box 66 to your RRSP, PRPP or SPP and want to deduct it on top of your normal RRSP limit.
+- You moved any part of a retiring allowance to a registered pension plan.`);
 });
 
 test('Schedule 6, line 45200 and Schedule 9 use net income but keep working income separate', () => {
@@ -250,5 +253,53 @@ test('T691 Part 5 row 11 of one cent refuses the return', () => {
   expect(run(minimumCase('341302.86'))).toEqual({ status: 'unsupported', reasons: [{
     code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
     message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
+  }] });
+});
+
+test('T4040 Chart 8 allows an ordinary contribution from box 67 within RRSP room', () => {
+  // T1 10100 + 13000 = 50,000 + 30,000. No CPP or EI earnings in this example.
+  // Schedule 7 p.1: deduct the full 10,000 within 18,000 of room on 20800. No 24640.
+  // T1 pp.5–7: 8,319.38 + (70,000 - 57,375) x 20.5% - (16,129 + 1,471) x 14.5% = 8,355.51.
+  // SK428: 5,613.62 + (70,000 - 53,463) x 12.5% - 19,491 x 10.5% = 5,634.19 after rounding each product.
+  // T1 p.8: 15,000 withheld - 8,355.51 - 5,634.19 = 1,010.30 refund.
+  const { result, outcome } = estimate({
+    t4Slips: [t4({ box14: '50000.00', box67: '30000.00', box22: '15000.00' })],
+    rrsp: { unusedContributions: '0.00', contributionsMar4ToDec31of2025: '10000.00',
+      contributionsJan1ToMar2of2026: '0.00', deductionLimit: '18000.00', amountToDeduct: null },
+    questions: { ...questions, rrspTransfer: false },
+  });
+  for (const [line, cents] of [['13000', 3000000], ['20800', 1000000], ['26000', 7000000],
+    ['42000', 835551], ['42800', 563419]] as const) expect(moneyAt(result, t1(line))).toBe(cents);
+  expect(result.lines.some(row => row.ref.line === '24640')).toBe(false);
+  expect(outcome).toEqual({ kind: 'refund', amount: 101030 });
+});
+
+test('T4A box 028 honorarium belongs in one place only', () => {
+  // CRA line 13000 excludes amounts already on 10400. The entered slip accounts for all $500.
+  const slips = { t4aSlips: [t4a('500.00')] };
+  const { result } = estimate(slips);
+  expect(moneyAt(result, t1('15000'))).toBe(50000);
+  expect(moneyAt(result, t1('13000'))).toBe(50000);
+  expect(result.lines.map(r => r.ref)).not.toContainEqual(t1('10400'));
+  expect(run({ ...slips, otherEmploymentIncome: { tips: '0.00', occasionalEarnings: '500.00', meetsConditions: false } }))
+    .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'TIPS_CONDITIONS_NOT_MET' })] });
+});
+
+test.each([
+  ['box27', 'hbpRequired', 'HBP', '60000.01', 'Check your HBP withdrawal and required repayment. To participate again in 2025, your HBP balance had to be zero on January 1, 2025.'],
+  ['box25', 'llpRequired', 'LLP', '10000.01', 'Check your LLP withdrawal and required repayment. You cannot make another withdrawal for the same period of participation once repayments are due.'],
+] as const)('%s only reminds about a required repayment of the same plan', (box, field, plan, over, message) => {
+  // Schedule 7 Parts B and E. A $1 withdrawal is excluded. The two shortfalls remain $50 + $25.
+  const t4rspSlips = [slip({ [box]: '1.00' })];
+  const answer = estimate({ t4rspSlips, rrspRepayments: repayment });
+  const code = `${plan}_WITHDRAWAL_AND_REPAYMENT`;
+  expect(answer.checklist.filter(item => item.code.endsWith('_WITHDRAWAL_AND_REPAYMENT'))).toEqual([
+    { code, cra: 'Schedule 7 Parts B and E', field: `rrspRepayments.${field}`, message },
+  ]);
+  expect(moneyAt(answer.result, t1('12900'))).toBe(7500);
+  expect(answer.outcome).toEqual(estimate({ rrspRepayments: repayment }).outcome);
+  expect(estimate({ t4rspSlips, rrspRepayments: { ...repayment, [field]: '0.00' } }).checklist.map(i => i.code)).not.toContain(code);
+  expect(run({ t4rspSlips: [slip({ [box]: over })] })).toEqual({ status: 'invalid', problems: [{
+    field: `t4rspSlips[0].${box}`, message: `The ${plan} withdrawals exceed the limit. The issuer should report the excess in box 22. Ask the issuer if you need a corrected T4RSP.`,
   }] });
 });

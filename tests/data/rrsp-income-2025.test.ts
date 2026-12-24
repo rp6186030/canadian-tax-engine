@@ -19,3 +19,13 @@ test('CRA HBP limit after April 16, 2024 and LLP calendar-year limit', () => {
     },
   });
 });
+
+test('T4079 page 8 gives the total limit shown in the LLP question', () => {
+  expect(federal.values['llpTotalWithdrawalLimit']).toMatchObject({
+    kind: 'amount', amount: '20000.00',
+    source: {
+      url: 'https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4079/t4079-25e.pdf',
+      form: 'T4079(E) Rev. 25', location: 'Page 8, Box 25, LLP withdrawal', dateChecked: '2026-12-23',
+    },
+  });
+});

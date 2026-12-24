@@ -25,8 +25,14 @@ export const DEDUCTION_QUESTIONS = {
   rrspTransfer: {
     code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',
     lines: [],
-    ask: 'Did you make either of these transfers? Answer yes if you are unsure.\n- You transferred income, such as a pension payment, to an RRSP, PRPP or SPP.\n- You moved all or part of a retiring allowance to an RRSP or pension plan.',
-    message: 'BrightTax cannot calculate transfers to an RRSP, PRPP or SPP or a retiring allowance moved to a pension plan.',
+    ask: [
+      'Did you make any of these transfers? Answer yes if you are unsure.',
+      'Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.',
+      '- You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.',
+      '- You moved money from T4 box 66 to your RRSP, PRPP or SPP and want to deduct it on top of your normal RRSP limit.',
+      '- You moved any part of a retiring allowance to a registered pension plan.',
+    ].join('\n'),
+    message: 'BrightTax cannot calculate these transfers. Ordinary RRSP contributions within your limit are covered, even if the money came from severance.',
   },
   employerPrpp: {
     code: 'EMPLOYER_PRPP', cra: 'T1 line 20810; Schedule 7 line 12',

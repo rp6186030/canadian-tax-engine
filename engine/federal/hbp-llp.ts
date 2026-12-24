@@ -21,7 +21,7 @@ function partE(input: SupportedTaxInput, files: RateFiles, draft: Draft) {
     let total = ZERO;
     for (const { amount, input: field } of amounts) {
       if (amount > subtract(limit.amount, total)) {
-        throw new EntryError(field, `The ${plan} withdrawals exceed the limit. Check all your slips and the taxable excess before continuing.`);
+        throw new EntryError(field, `The ${plan} withdrawals exceed the limit. The issuer should report the excess in box 22. Ask the issuer if you need a corrected T4RSP.`);
       }
       total = add(total, amount);
     }

@@ -44,6 +44,18 @@ export function buildChecklist({
       message: `Only the basic ${formatDollars(scholarshipBasic)} exemption was used for your box 105 awards. If an award supported your studies as a qualifying student in 2024, 2025 or 2026, more of it may be exempt. Enter any full-time and part-time award amounts.`,
     });
   }
+  if (input.rrspRepayments?.hbpRequired && input.t4rspSlips.some(s => s.box27)) {
+    items.push({
+      code: 'HBP_WITHDRAWAL_AND_REPAYMENT', cra: 'Schedule 7 Parts B and E', field: 'rrspRepayments.hbpRequired',
+      message: 'Check your HBP withdrawal and required repayment. To participate again in 2025, your HBP balance had to be zero on January 1, 2025.',
+    });
+  }
+  if (input.rrspRepayments?.llpRequired && input.t4rspSlips.some(s => s.box25)) {
+    items.push({
+      code: 'LLP_WITHDRAWAL_AND_REPAYMENT', cra: 'Schedule 7 Parts B and E', field: 'rrspRepayments.llpRequired',
+      message: 'Check your LLP withdrawal and required repayment. You cannot make another withdrawal for the same period of participation once repayments are due.',
+    });
+  }
   if (input.rrsp === null) {
     items.push({
       code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',

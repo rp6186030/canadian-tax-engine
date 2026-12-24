@@ -1,5 +1,6 @@
 // T4RSP (25) pp. 1–2, Schedule 7 Part E and 5000-D1 line 31400. See docs/rrsp-income-2025.md.
-import type { Cents } from '../../money';
+import federal from '../../../data/2025/federal.json';
+import { formatDollars, parseDollars, type Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
 
 export const OTHER_AMOUNTS = [
@@ -9,12 +10,16 @@ export const OTHER_AMOUNTS = [
   '- Yes in box 24 or anything in box 36. Never enter a SIN or account number.',
 ].join('\n');
 
+// T4079(E) Rev. 25, p. 8. Earlier years are confirmed by the person, never inferred.
+const annual = formatDollars(parseDollars(federal.values.llpAnnualWithdrawalLimit.amount));
+const total = formatDollars(parseDollars(federal.values.llpTotalWithdrawalLimit.amount));
 export const WITHDRAWAL_CONDITIONS = [
   'Answer yes if all the statements for boxes with amounts apply to you. Answer no if you are unsure.',
   '- If box 16 has an amount, the annuity was unrelated to the death of a spouse or common-law partner.',
   '- If box 22 has an amount, I am not claiming a deduction on line 23200 for a refund of unused contributions from that amount.',
   '- If box 27 has an amount, my withdrawal met the Home Buyers’ Plan conditions.',
   '- If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.',
+  `- If box 25 has an amount, my LLP withdrawals across all slips were no more than ${annual} in any year and ${total} in total for this participation period. Leave out taxable amounts already in box 22.`,
 ].join('\n');
 
 export const INCOME_BOXES = ['box16', 'box22', 'box26', 'box28'] as const;

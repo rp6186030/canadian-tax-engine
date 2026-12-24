@@ -13,6 +13,17 @@
         "dateChecked": "2026-12-23"
       }
     },
+    "llpTotalWithdrawalLimit": {
+      "kind": "amount",
+      "description": "Total LLP limit for one participation period, shown in the question only",
+      "amount": "20000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4079/t4079-25e.pdf",
+        "form": "T4079(E) Rev. 25",
+        "location": "Page 8, Box 25, LLP withdrawal",
+        "dateChecked": "2026-12-23"
+      }
+    },
     "llpAnnualWithdrawalLimit": {
       "kind": "amount",
       "description": "Maximum Lifelong Learning Plan withdrawal in a calendar year",

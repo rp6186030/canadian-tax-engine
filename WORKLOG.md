@@ -117,7 +117,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 ### 2026-12-23 21:50 - #98 - Codex GPT-6.3 Astra - builder
 - Did: Added taxable RRSP withdrawals, Schedule 7 Part E, T4 retiring allowances and T4A box 028 other income. Added filing reminders and checks for transfers, self-employment and other unsupported amounts.
 - Tested: Type checks and all 2,897 tests passed. Checked the plan limits, repayment shortfalls, tax withheld, benefits, donations, refunds, large totals and a one-cent minimum tax bill.
-- Left or unclear: Independent returns and review are pending. Existing returns already cover the T1 line numbers. The person filing answers the address question on Schedule 7.
+- Review fixes: Merged #94. Clarified ordinary RRSP contributions from severance and kept T4A amounts out of tips. Added the LLP total limit to the question, corrected-slip guidance and reminders for a withdrawal and required repayment under the same plan.
+- Retested: Both type checks and 2,974 tests passed. Compared all 293 returns with the merged version before the wording changes. All 43,633 result lines, outcomes and refusal reasons matched.
+- Left or unclear: A second review is pending. The person filing checks prior LLP withdrawals and answers the Schedule 7 address question.
+
 ### 2026-12-23 21:52 - #98 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked seven Saskatchewan returns for RRSP withdrawals, retiring allowances and T4A other income from the 2025 CRA forms. The README shows why none owes minimum tax.
 - Tested: A separate calculation in integer cents matched all 909 entries and checked the minimum tax results. npm ci, the typecheck and all 29 format tests passed.

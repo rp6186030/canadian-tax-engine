@@ -36,7 +36,7 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | [Moving expenses](docs/moving-2025.md) for one move within Canada to work as an employee in 2025 | Multiple moves, school or business moves, earlier moves or carry-ins, and claims that depend on splitting enhanced CPP or employment expenses between workplaces |
 | Investment expenses, such as counsel fees and interest on money borrowed to invest | Policy loans, financing costs, and life insurance used as loan collateral |
 | First home savings account (FHSA): opening one, your own contributions, and the deduction | FHSA withdrawals, transfers and contributions above your room |
-| [RRSP income, T4 retiring allowances and T4A box 028 other income](docs/rrsp-income-2025.md) | Spousal RRSPs, retiring allowance transfers, unused contribution deductions and self-employment income |
+| [RRSP income, T4 retiring allowances and T4A box 028 other income](docs/rrsp-income-2025.md), including ordinary RRSP contributions from severance within your limit | Spousal RRSPs, box 66 transfers deducted on top of your RRSP limit, retiring allowance transfers to a registered pension plan, unused contribution deductions and self-employment income |
 | Home Buyers' Plan and Lifelong Learning Plan repayments and eligible T4RSP withdrawals | LLP withdrawals for a spouse, cancelled participation and repayments made from January 1 to March 3, 2025 |
 | Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Attendant care and care home costs, and amounts for family members |
 | Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
