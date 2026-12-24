@@ -1,10 +1,12 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { rentalAmount } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
 import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
+import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { INCOME_BOXES } from './sections/t4rsp';
 import { INTEREST_BOXES } from './sections/t5';
 import type { Problem, SupportedTaxInput } from './types';
@@ -57,15 +59,17 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const otherEmployment = input.otherEmploymentIncome;
   const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
     otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
+  const rental = input.rentalIncome;
   const withdrawals = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
     ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
-  if (!withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  if (!rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Check combined income before any form narrows its totals.
+  const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
   const otherIncome: Entry[] = [
-    ...input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) })),
+    ...wages,
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
     ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
   ];
@@ -79,15 +83,42 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const t4aIncome: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
     field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
   })));
+  // A rental loss can hide overflow in 13000 or Schedule 6 line 5.
+  if (rental) {
+    const otherProblem = sumProblem([...allowances, ...t4aIncome]);
+    if (otherProblem) return otherProblem;
+  }
   if (input.t4aSlips.some(slip => slip.box105)) {
-    t4aIncome.push({ field: 't4aSlips', amount: BigInt(awardAmounts(input, file).taxable) });
+    const award = { field: 't4aSlips', amount: BigInt(awardAmounts(input, file).taxable) };
+    if (rental && claimsCwb(input.canadaWorkersBenefit)) {
+      const problem = sumProblem([...wages, ...tips, award]);
+      if (problem) return problem;
+    }
+    t4aIncome.push(award);
   }
   // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
-  if (plans && (withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  const rrspIncome: Entry[] = [];
+  if (plans && (rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
-    otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
+    rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...tips, ...benefits, ...withdrawals, ...allowances, ...t4aIncome]);
+  // 12599 is informational. Only signed 12600 reaches 15000.
+  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips];
+  if (rental) {
+    // A loss must not hide an oversized withdrawal total or benefit subtotal.
+    const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
+    if (problem) return problem;
+    combined.push({ field: 'rentalIncome', amount: BigInt(rentalAmount(rental)) });
+    // The guard at 12700 cannot see later allowances, T4A or T5007 entries. Include
+    // Schedule 3 E (25) rows 21–26 in this combined range check too.
+    if (allowances.length || input.t4aSlips.length || input.t5007Slips.length) {
+      const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
+        sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
+      const net = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
+      if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
+    }
+  }
+  return sumProblem([...combined, ...benefits, ...withdrawals, ...allowances, ...t4aIncome]);
 }

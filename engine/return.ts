@@ -135,7 +135,12 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
-  if (checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment).owed) {
+  const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment);
+  if (minimum.owed) {
+    if (minimum.part1[7]) return { status: 'unsupported', reasons: [reasonAt('rentalIncome', {
+      code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 line 67830; T1 line 41700',
+      message: 'Alternative minimum tax may apply. BrightTax checked the full rental loss because the exact carrying charges are unknown. Check Form T691 before relying on an estimate.',
+    })] };
     return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
   }
   const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);

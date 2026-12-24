@@ -167,11 +167,20 @@ export const INCOME_QUESTIONS = {
     ask: 'Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?',
     message: 'Registered disability savings plan income is not covered yet.',
   },
-  rentalIncome: {
-    code: 'RENTAL_INCOME', cra: 'T1 lines 12599 and 12600; Form T776',
-    lines: ['T1 12599', 'T1 12600'],
-    ask: 'Did you have rental income?',
-    message: 'Rental income is not covered yet.',
+  rentalExceptions: {
+    code: 'RENTAL_EXCEPTIONS', cra: 'Forms T776 and T691; Guide T4036',
+    lines: [],
+    ask: [
+      'Did any of these apply to your rentals in 2025? Answer yes if you are unsure.',
+      '- You had a co-owner or rented through a partnership or trust.',
+      '- You rented property outside Canada or used a tax shelter.',
+      '- You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.',
+      '- You sold rental property, changed its use or had a recapture of CCA or a terminal loss.',
+      '- You want to claim capital cost allowance (CCA) or motor vehicle expenses.',
+      '- You rented part of your home and have yet to split shared costs between rental and personal use.',
+      '- You had to account for GST/HST on your rental operations.',
+    ].join('\n'),
+    message: 'BrightTax cannot cover these rental situations yet. Check the rental questions and Guide T4036 before using an estimate.',
   },
   capitalGains: {
     code: 'CAPITAL_GAINS', cra: 'Schedule 3; T1 line 12700; SK428 line 61499',

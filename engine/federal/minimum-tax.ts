@@ -44,7 +44,7 @@ export const T691_T1_LINES = {
   // through ordinary tax and credits. Neither 43700 nor Schedule 6 enters T691.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
-  '12600': 'stops', // rows 5 and 6
+  '12600': 'used', // rows 5–7. Row 8 note 4 does not apply to sole owners. Gross 12599 is not named.
   '12200': 'stops', '14100': 'stops', // row 8, footnote 4
   '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   '23200': 'stops', // row 2 and Part 9
@@ -116,6 +116,22 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   // --- Part 1 ---
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
+  // T691 E (25) p1 notes 2–3. No CCA or dispositions. For signed rent N
+  // and qualifying charges C, row 7 = max(0, C - max(0, N + C))
+  // = min(C, max(0, -N)). T4036 also lists interest under 9270 (phone
+  // equipment, vacant land). Neither 8710 nor the combined personal share
+  // identifies C. Use the whole loss as the upper bound (#99). Rows 5/6
+  // below are a pair giving this bound, not amounts to file. Bank fees and
+  // personal use can only reduce the true adjustment. Nothing downstream
+  // decreases with row 7, and regular tax is independent of it.
+  const rental = amount('12600');
+  const row5 = floorAtZero(subtract(ZERO, rental));
+  const row6 = floorAtZero(add(rental, row5));
+  const row7 = floorAtZero(subtract(row5, row6));
+  if (BigInt(row1) + BigInt(row7) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('rentalIncome', 'The rental loss and other income make the minimum tax total too large. Check the entries.');
+  }
+  const row12 = add(row1, row7); // rows 4 and 11 blank
   // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
   // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
   const row21 = amount('12700');
@@ -127,10 +143,10 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // Row 15 explicitly sends a loss to zero on row 23. With row 19 zero there
   // is no other way for row 20 to be negative. Never round the other half again.
   const row23 = row15 < ZERO ? ZERO : row22;
-  if (BigInt(row1) + BigInt(row23) > BigInt(Number.MAX_SAFE_INTEGER)) {
+  if (BigInt(row12) + BigInt(row23) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('input', 'Capital gains and other income make the minimum tax total too large. Check the entries.');
   }
-  const row27 = add(row1, row23); // rows 14 and 26 are blank
+  const row27 = add(row12, row23); // rows 14 and 26 are blank
   const row51 = amount('21200');
   const row52 = amount('21400');
   const row53 = add(row51, row52);
@@ -190,7 +206,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   return {
     owed: net11 > ZERO,
-    part1: { 1: row1, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
+    part1: { 1: row1, 5: row5, 6: row6, 7: row7, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
       27: row27, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68,
       69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,

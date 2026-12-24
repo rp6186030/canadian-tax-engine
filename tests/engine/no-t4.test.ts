@@ -199,7 +199,7 @@ describe('missing slips and unsafe entries', () => {
     expect(result.status).toBe('invalid');
     expect(JSON.stringify(result)).not.toContain('private-value-8675309');
   });
-  test.each(['selfEmployment', 'rentalIncome', 'cppBenefits', 'oldAgeSecurity', 'pensionIncome'])('%s remains blocked without a T4', question => {
+  test.each(['selfEmployment', 'rentalExceptions', 'cppBenefits', 'oldAgeSecurity', 'pensionIncome'])('%s remains blocked without a T4', question => {
     const answer = calculateReturn(entries({ questions: { ...questions, [question]: true } }), rates);
     expect(answer.status).toBe('unsupported');
     expect(answer).not.toHaveProperty('result');
