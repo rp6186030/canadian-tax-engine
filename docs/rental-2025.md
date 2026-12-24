@@ -1,0 +1,27 @@
+# Rental income for a sole owner, 2025
+
+Checked 2026-12-23. The owner enters one set of totals for all Canadian rentals, without addresses. Use `null` for no rentals. An all-zero entry also leaves the return unchanged.
+
+## What the owner confirms
+
+[Guide T4036(E) Rev. 25](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) is the source for the questions.
+
+- Chapters 1 and 2 cover basic services, earning a profit, cost sharing, accrual and the cash exception. Cash requires almost no receivables, no outstanding expenses at year-end and almost the same result as accrual. Count rent in kind at fair market value on 8230.
+- Chapter 3 covers current and capital costs, partial use, losses and the individual expense categories. Enter full expenses, then the personal share once. Confirm only the groups used. For travel, line 9200 also requires the conditions under 9281. Vehicle claims themselves are outside this estimate.
+- Line 8710 gives the usual **20%** annual share for qualifying loan fees over five years. This rate appears in the question only. Enter the allowable 2025 amount after any short-period or early repayment adjustments. Chapter 4 allows a zero CCA claim and prohibits using CCA to create or increase a loss.
+
+Issue #99 limits coverage to sole owners without a business, short-term rentals (residential rentals offered or rented for fewer than 90 consecutive days), co-owners, partnerships, trusts, tax shelters, foreign rentals, sales, changes of use, recapture, terminal losses, CCA claims, unsplit home expenses, GST/HST rental operations or possible [split income](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) (T1206 p. 1). These are scope limits. An uncertain answer also stops the estimate.
+
+## Where the amounts go
+
+[Form T776](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) pp. 1–2 gives 8299 = 8141 + 8230, including other income despite the guide’s shorter description. Amount 1 is A less 9949, with 9366 blank. Line 9369 is 8299 less amount 1. A sole owner keeps the whole result through the subtotals, amount 6 and 9946. Co-owner and partnership entries stay blank.
+
+[T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) pp. 3–6 shows 8299 on 12599. Only 9946 on 12600 enters row 21 and 15000. A loss can offset income. Stop for negative 15000 or a potential carryover. In [T1A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) Part 2 a rental loss makes C positive. With no farming or fishing, L is positive exactly when D − E − C is negative. For covered returns this is 23400 − 23500 − 25000 before floors. The T5007 income in 14700 also enters C via 25000.
+
+Net rent affects the [T4E repayment chart](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf), [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) row 7, the [federal worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) pp. 2–3 and 9, [Schedule 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf) amount A and [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf). It adds no working income for the workers benefit or earned income for 45200. The combined income range check includes the [Schedule 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) p. 4 inclusion rate of 50% for gains combined with later slips.
+
+## Minimum tax
+
+[Form T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) p. 1 names 12600. Gross 12599 has no effect. Row 8 note 4 concerns partnerships. With no CCA or dispositions, for net rent N and qualifying carrying charges C, rows 5–7 give 67830 = min(C, max(0, −N)). Line 8710 mixes interest and fees. T4036 also discusses interest under 9270 for vacant land and phone equipment. The combined personal portion cannot identify C.
+
+Under #99 the screen uses the whole loss as an upper bound, zero for a profit. Rows 5 and 6 represent that scenario only. The bound flows through rows 12, 13, 27 and 82 to adjusted taxable income. A smaller adjustment cannot increase minimum tax. Net rent also changes row 1, income-based credits in rows 98–99 and regular tax in Parts 2–3. If Part 5 row 11 is positive at the bound, the estimate stops even if exact charges might clear the return. The screen does not calculate a payable amount for line 41700.

@@ -103,3 +103,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked student and apprentice T4As twice against the 2025 CRA forms and the scholarship folio with a separate Python calculator. Asked for three changes on commit 8375e6a, then approved commit 12e3fec with tips joined in.
 - Tested: 3,218 returns agreed in the first check and 3,464 in the second, including 70 refused for minimum tax. In each check, 700 returns kept the same amounts as main without this entry or with all-zero slips. 24 of 25 deliberate breaks were caught. Type checks and 2,788 tests passed.
 - Left or unclear: nothing blocking. No test covers a very large HBP or LLP shortfall together with a T4A, but the engine handles it correctly. The CRA web pages for students now show 2026, so the 2025 folio was used.
+
+### 2026-12-23 21:54 - #99 - Codex GPT-6.3 Astra - builder
+- Did: Added sole-owner rental income and expenses on T776 and T1 lines 12599 and 12600. Added the CCA reminder and checks for losses, minimum tax and oversized totals.
+- Tested: Both type checks and 2,886 tests passed, including 58 rental and rate tests. Checked 90,300 combinations of net rent and carrying charges against the T691 upper bound with integer arithmetic.
+- Left or unclear: Only the expected coverage check failed. Independent returns and review are pending. The whole loss is used to screen for minimum tax because line 9270 can also include interest. This can stop a return that would pass with exact charges.

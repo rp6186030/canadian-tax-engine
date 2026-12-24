@@ -335,12 +335,14 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
 - I am the sole owner of each rental property. All are in Canada.
 - I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.
 - I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.
-- I do not run a rental business or offer extra services such as cleaning, security or meals.
+- I do not run a rental business or offer tenants extra services such as cleaning, security or meals.
 - I combined all my rentals for 2025. I used one of these methods.
 - Accrual counts income when earned and expenses when incurred.
 - Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.
 - Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.
-- I included money payments in gross rents according to my method. I used line 8230 for other rental income, including rent in goods or services.`;
+- I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.
+- I included any rent recovered in 2025 after an earlier write-off.
+- If I deducted unpaid rent, I used accrual and have proof it became uncollectible in 2025. It was already in income and still owed at year-end.`;
   const otherIncome = `
 - I used fair market value for any goods, services or crop shares received as rent.
 - I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.`;
@@ -350,8 +352,9 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
 - After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.
 - Current expenses usually recur or restore the property. I excluded capital costs such as buying a separate appliance or improving the property beyond its original condition.
 - I excluded land transfer taxes, penalties on tax assessments and the value of my own work.
-- I applied the rules in Guide T4036 for any prepaid costs, construction or renovation costs and vacant land.
-- I limited any eligible construction soft costs to rent earned from that building. I did not use vacant land interest or property taxes to create or increase a loss on that land.
+- I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.
+- For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.
+- I did not use vacant land interest or property taxes to create or increase a loss on that land.
 - I am not claiming a loss caused by charging someone I know less than I would charge another tenant.`;
   const personal = '\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.';
   const groups = {
