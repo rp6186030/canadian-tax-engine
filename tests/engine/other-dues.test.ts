@@ -128,7 +128,7 @@ describe('entry and scope checks never echo a typed value', () => {
     }] });
     expect(JSON.stringify(result)).not.toContain(dues);
   });
-  test('GST/HST rebate and employment income without a T4 stay blocked', () => {
+  test('out-of-scope GST/HST rebates and employment pay missing from T4s stay blocked', () => {
     for (const [question, code] of [['gstHstRebate', 'GST_HST_REBATE'], ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4']]) {
       const raw = entries();
       const result = calculateReturn({ ...raw, questions: { ...raw.questions, [question!]: true } }, files);

@@ -46,7 +46,7 @@ export const INCOME_QUESTIONS = {
       '- Did you receive a research grant to report after eligible expenses?',
       '- Did you receive a clergy housing allowance or an amount for eligible utilities that is not on a T4 you entered?',
       '- Did you receive foreign employment income?',
-      '- Did you receive a GST/HST or QST rebate for previously deducted employment expenses or union dues?',
+      '- Did you receive a GST/HST or QST rebate for previously deducted employment expenses or dues? Include rebates for professional dues and capital cost allowance.',
       '- Did you receive royalties for a work or an invention?',
       '- Did you receive payments from a supplementary unemployment benefit plan?',
       '- Did you receive taxable group term life insurance, medical premium benefits or other taxable premiums to report separately from T4 pay?',

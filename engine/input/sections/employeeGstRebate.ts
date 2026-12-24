@@ -1,5 +1,6 @@
 // GST370 E (25), Chart 1 and Part B. T4044 Rev. 25, chapter 11.
 // Sources and question checks in docs/employee-gst-2025.md, checked 2026-12-24.
+import federal from '../../../data/2025/federal.json';
 import type { Cents } from '../../money';
 import { join } from '../reader';
 import { reasonAt, type Section } from '../section';
@@ -7,11 +8,12 @@ import { reasonAt, type Section } from '../section';
 const fields = ['expensesGst5', 'expensesHst13', 'expensesHst14', 'expensesHst15'] as const;
 type Claim = Readonly<Record<typeof fields[number], Cents> & { meetsConditions: boolean }>;
 
+const { employeeGst3A, employeeGst3B, employeeGst3C, employeeGst3D } = federal.values;
 export const EMPLOYEE_GST_AMOUNTS = [
   'How much of your 2025 deductions on lines 22900 and 21200 qualifies for the employee GST/HST rebate?',
   '- Enter the expenses including tax, not just the tax. Enter zero for each unused rate.',
   '- Use Form GST370, Chart 1. Subtract ineligible costs in column 2 from the costs in column 1.',
-  '- Enter the totals for 3A (5% GST), 3B (13% HST), 3C (14% HST) and 3D (15% HST). Count each expense once.',
+  `- Enter the totals for 3A (${employeeGst3A.rate} GST), 3B (${employeeGst3B.rate} HST), 3C (${employeeGst3C.rate} HST) and 3D (${employeeGst3D.rate} HST). Count each expense once.`,
   '- If you deducted only dues, skip the charts. Enter eligible dues by rate directly from your receipts.',
 ].join('\n');
 

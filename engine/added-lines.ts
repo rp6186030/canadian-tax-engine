@@ -15,6 +15,7 @@ import { dividendIncome, federalDividendCredit } from './federal/dividends';
 import { federalDonations } from './federal/donations';
 import { federalDisabilityAmount } from './federal/disability';
 import { advancedWorkersBenefit, workersBenefit } from './federal/workers-benefit';
+import { employeeRebate } from './federal/employee-gst';
 import { educatorSupplyCredit } from './federal/educator';
 import { fhsaDeduction } from './federal/fhsa';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
@@ -83,6 +84,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 31285': homeAccessibilityExpenses,
   'T1 31300': adoptionExpenses,
   'T1 31600': federalDisabilityAmount,
+  'T1 45700': employeeRebate,
   'T1 46900': educatorSupplyCredit,
   'T1 47600': instalmentsPaid,
   'T1 47900': skFertilityCredit,

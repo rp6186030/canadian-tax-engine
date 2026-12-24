@@ -88,6 +88,17 @@ export function buildChecklist({
       message: `Keep a record of ${formatDollars(homeOfficeCarryforward)} in unused home office expenses. You can deduct them in a later year only against income from the same employer, without creating or increasing a loss.`,
     });
   }
+  if (input.employeeGstRebate) {
+    items.push({
+      code: 'EMPLOYEE_GST_REBATE', cra: 'T1 lines 45700 and 10400, Form GST370', field: 'employeeGstRebate',
+      message: 'Check for missed eligible expenses before you send Form GST370 with your return. You can apply only once for 2025. Keep your receipts. When you receive the rebate, include it in your income for the year you received it. Report it on line 10400.',
+    });
+  } else if (input.employmentExpenses || input.otherDues?.amount || input.t4Slips.some(slip => slip.box44 > ZERO)) {
+    items.push({
+      code: 'CHECK_EMPLOYEE_GST', cra: 'T1 line 45700, Form GST370', field: 'employeeGstRebate',
+      message: 'No employee GST/HST rebate is included. If you paid GST or HST on deductible employment expenses or professional dues, check Form GST370. You may get more back. Trade-union dues do not qualify.',
+    });
+  }
   if (hasNetCapitalLoss) {
     items.push({
       code: 'NET_CAPITAL_LOSS', cra: 'Schedule 3 line 19900', field: null,
