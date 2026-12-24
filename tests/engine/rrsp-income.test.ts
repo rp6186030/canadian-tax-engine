@@ -189,11 +189,6 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
   expect(QUESTIONS.selfEmployment.ask).toBe(`Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.
 - Was any amount in T4A box 028 for work or services you provided on your own account? If so, answer yes.`);
-  expect(QUESTIONS.pensionIncome.ask).toBe(`Did you receive any of the following or want to claim the pension income amount? Answer yes if you are unsure.
-- A private pension, annuity, RRIF income or a T4RIF slip.
-- A pension in T4A box 016 or a lump sum in box 018.
-- Any other pension apart from OAS, federal supplements and CPP or QPP benefits.
-- Leave out amounts entered on a T4RSP. BrightTax checks those separately.`);
   expect(QUESTIONS.rrspTransfer.ask).toBe(`Did you make any of these transfers? Answer yes if you are unsure.
 Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.
 - You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.

@@ -18,6 +18,9 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // Pensions (#107): 11500, 12900 and 13000 reach row 1 through taxable income.
+  // 31400 reaches row 98 via 33800 and Part 2 row 2 via 35000. Neither withholding
+  // nor SK428 58360 enters T691. See docs/pensions-2025.md.
   // Tips (#87): T691 E (25) names neither 10400 nor 31260. Income reaches Part 1
   // row 1 via 23400/23600/26000. Changed tax and federal credits reach Part 1 row 98
   // and Part 2 rows 1-2 via 33800, 40400 and 35000. See docs/tips-2025.md.
