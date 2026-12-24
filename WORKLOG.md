@@ -21,3 +21,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: found the CRA's 2025 T4E and T5007 slips, which unblocks EI benefits. Saved most of the other 2025 slips and forms that later items need. Opened tasks for tips and for moving expenses. Started this log.
 - Tested: the T4E and T5007 were opened and both print "(25)". The other saved forms still need that check when they are used.
 - Left or unclear: Form T929 for 2025 was not found.
+
+### 2026-12-23 20:59 - #56 - Codex GPT-6.3 Astra - builder
+- Did: added T4E and T5007 slips, the EI repayment and the deduction for workers' compensation and social assistance. Tax withheld on T4E slips now counts with or without a T4.
+- Tested: checked the 2025 forms, repayment limits, rounding, invalid slips, large totals, minimum tax, refunds and balances. Type checks and 2,588 tests passed.
+- Left or unclear: one coverage test awaits the separate hand-worked returns. Independent review is still needed. T4E code 35 has no printed explanation, so it stops the estimate.

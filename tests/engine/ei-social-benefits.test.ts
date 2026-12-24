@@ -100,8 +100,14 @@ describe('T4E chart and T1 Steps 2 to 6', () => {
     // Rows 11 and 15 = 98,800. Row 17 = 98,800 - 93,454 = 5,346. Row 18 = 15% x 5,346.
     // Row 19 = lesser of 0 and 801.90. Row 20 = row 7. Row 21 = 0 + 1,200.
     const { result } = estimate(combined);
-    const d1 = Math.min(0, 80_190) + 120_000;
-    for (const line of ['23500', '42200']) expect(moneyAt(result, t1(line))).toBe(d1);
+    const d1row7 = moneyAt(result, chart('4'));
+    const adjusted = moneyAt(result, t1('23400')) - d1row7;
+    const excess = Math.max(0, adjusted - 9_345_400);
+    const d1row18 = Number((BigInt(excess) * 15n + 50n) / 100n);
+    expect(d1row18).toBe(80_190);
+    const d1row21 = Math.min(0, d1row18) + d1row7;
+    expect(d1row21).toBe(120_000);
+    for (const line of ['23500', '42200']) expect(moneyAt(result, t1(line))).toBe(d1row21);
     // D1 p3 applies only with 14600. Neither worksheet is printed in this case.
     expect(result.lines.filter(r => r.ref.form === '5000-D1' && /23500|25000/.test(r.ref.part ?? ''))).toEqual([]);
   });
@@ -129,6 +135,18 @@ describe('T4E chart and T1 Steps 2 to 6', () => {
     check(result, t1('43700'), '33.00', withholding, 'Sum of slips: $10.00 + $15.00 + $8.00',
       input('t4Slips[0].box22'), input('t4eSlips[0].box22'), input('t4eSlips[0].box23'));
     expect(outcome).toEqual({ kind: 'refund', amount: 3300 });
+  });
+
+  test('T691 keeps a negative result after the T5007 deduction', () => {
+    // 100 in box 11 less 150 of dues gives -50 on 23400. Both 23600 and 26000
+    // floor at zero, but T691 row 1 uses -50 - 100 = -150 before the dues add-back.
+    const { result } = estimate({ t5007Slips: [benefits({ box11: '100.00' })], otherDues: { amount: '150.00', meetsConditions: true } });
+    expect(moneyAt(result, t1('23400'))).toBe(-5000);
+    expect(moneyAt(result, t1('23600'))).toBe(0);
+    expect(moneyAt(result, t1('26000'))).toBe(0);
+    const draft = createDraft(2025);
+    draft.lines.push(...result.lines);
+    expect(checkMinimumTax(draft, files.federal, false).part1[1]).toBe(-15000);
   });
 
   test('T691 still refuses a return owing minimum tax', () => {
