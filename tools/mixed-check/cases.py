@@ -3,9 +3,9 @@
 from copy import deepcopy
 from random import Random
 
-from oracle import LIMITS, RENTAL_EXPENSES, RRSP_BOXES, boxes, calculate, cents, money, times
+from oracle import LIMITS, RENTAL_EXPENSES, RRSP_BOXES, Ledger, boxes, calculate, cents, cpp_months, money, t777, times
 
-PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental")
+PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -22,8 +22,8 @@ def amounts(**values):
     return {key: dollars(value) for key, value in values.items()}
 
 
-def t4(pay, taxable_cpp=True, premiums=True, withholding=0, rpp=0, dues=0, gifts=0):
-    pensionable = pay if taxable_cpp else 0
+def t4(pay, taxable_cpp=True, premiums=True, withholding=0, rpp=0, dues=0, gifts=0, cpp_month_count=12):
+    pensionable = times(pay, cpp_month_count, 12) if taxable_cpp else 0
     insured = pay if premiums else 0
     contribution = times(max(0, min(7130000, pensionable) - 350000), 595, 10000)
     second = times(max(0, min(8120000, pensionable) - 7130000), 4)
@@ -57,6 +57,20 @@ def t5007(compensation=0, assistance=0):
 def t4a(award=0, resp=0, grant=0, withholding=0, other=0):
     return {**amounts(box105=award, box042=resp, box130=grant, box022=withholding, box028=other),
             "hasOtherBoxes": False}
+
+
+def oas(pension=0, recovered=0, supplement=0, withheld=0):
+    return amounts(box18=pension, box20=recovered, box21=supplement, box22=withheld)
+
+
+def cpp(retirement=0, survivor=0, disability=0, post_retirement=0, withheld=0):
+    total = retirement + survivor + disability + post_retirement
+    return amounts(box14=retirement, box15=survivor, box16=disability, box18=0,
+                   box19=post_retirement, box20=total, box22=withheld)
+
+
+def cpp_election(status="none", month=None, all_year=True):
+    return {"receivedRetirementPensionAllYear": all_year, "status": status, "month": month}
 
 
 def t4rsp(meets_conditions=True, **values):
@@ -95,13 +109,48 @@ def tuition(fees, old_fed, old_sk, training, part=0, full=0, disability=False):
 
 
 def sampled_return(random, index):
-    parts = set(random.sample(PARTS, random.randint(3, len(PARTS))))
+    if index % 25 == 1:
+        return sampled_senior_edge(random)
+    if index % 250 == 2:
+        return sampled_minimum_tax(random)
+    # Interleave the full age range with more frequent ages around the CPP
+    # election, OAS and training-credit boundaries.
+    age = 17 + index // 3 % 74 if index % 3 == 0 else random.choice(
+        (17, 18, 24, 25, 35, 59, 60, 64, 65, 65, 66, 67, 68, 69, 70, 71, 72, 90))
+    birth_year, birth_month = 2025 - age, random.randint(1, 12)
+    available = PARTS if age > 65 or age == 65 and birth_month < 12 else PARTS[:-1]
+    parts = set(random.sample(available, random.randint(3, len(available))))
     income_target = random.choice((115000, 199999, 200000, 300000, 439000, 800000, 1200000, 2685500,
-        3329400, 3774200, 4336000, 5346300, 5737500, 6337400, 6570000, 7130000, 8120000, 8212500,
-        11475000, 15275000, 17788200, 25341400, 60000000, 100000000))
+        3329400, 3774200, 4306600, 4336000, 4552200, 5346300, 5737500, 6337400, 6570000,
+        7130000, 8120000, 8163300, 8212500, 9345400, 10570900, 11475000, 15275000, 17788200,
+        25341400, 60000000, 100000000))
     pay = max(1, income_target + random.choice((-1, 0, 1, random.randrange(-50000, 50001))))
     if index % 11 == 0 and "employment" not in parts and "moving" not in parts:
         pay = 0
+    inputs = {"birthYear": birth_year, "birthMonth": birth_month}
+    pension = (age > 60 or age == 60 and birth_month < 12) and index % 4 != 0
+    election = {}
+    if pension:
+        inputs["t4aP"] = cpp(retirement=random.randint(1, 1650000), withheld=random.randrange(170001))
+        if pay and 65 <= age <= 70:
+            statuses = ["none", "electedIn2025"]
+            if age > 65:
+                statuses += ["electedBefore2025", "revokedIn2025"]
+            status = random.choice(statuses)
+            last = birth_month - 1 if age == 70 else 12
+            if last == 0:
+                status = "none"
+            month = random.randint(birth_month if age == 65 else 1, last) if status.endswith("In2025") else None
+            inputs["cppElection"] = election = cpp_election(status, month)
+    months = cpp_months(birth_year, birth_month, election)
+    if "OAS" in parts:
+        pension_amount = random.randint(1, 900000)
+        if age == 65:
+            pension_amount = max(1, times(pension_amount, 12 - birth_month, 12))
+        inputs["t4aOas"] = oas(pension_amount,
+                               recovered=random.randrange(pension_amount + 1) if index % 5 == 0 else 0,
+                               supplement=random.randrange(500001) if index % 7 == 0 else 0,
+                               withheld=random.randrange(130001))
     first_pay = pay if index % 3 == 0 else pay * random.randint(30, 70) // 100
     if pay >= 7130000 and index % 4 == 0:
         first_pay = max(7130000, first_pay)
@@ -109,16 +158,17 @@ def sampled_return(random, index):
     t4s = []
     for employment_income in (first_pay, pay - first_pay):
         if employment_income:
-            t4s.append(t4(employment_income, taxable_cpp=index % 17 != 0,
+            t4s.append(t4(employment_income, taxable_cpp=index % 17 != 0, cpp_month_count=months,
                           premiums=index % 23 != 0, withholding=times(employment_income, random.randrange(35)),
                           rpp=random.randrange(employment_income // 33 + 1),
                           dues=random.randrange(employment_income // 67 + 1),
                           gifts=random.randrange(employment_income // 133 + 1)))
     rpp_dues = boxes(t4s, "box20", "box44")
-    inputs = {"birthYear": 1990, "birthMonth": 6, "t4Slips": t4s}
-    disability = index % 7 == 0
-    inputs["canadaWorkersBenefit"] = worker(random.randrange(120001), random.randrange(44001), disability,
-                                            basic=index % 13 != 0)
+    inputs["t4Slips"] = t4s
+    disability = age >= 18 and index % 7 == 0
+    if age >= 19:
+        inputs["canadaWorkersBenefit"] = worker(random.randrange(120001), random.randrange(44001), disability,
+                                                basic=index % 13 != 0)
     if disability:
         inputs["disabilityAmount"] = {"meetsConditions": True}
     tips = occasional = 0
@@ -132,6 +182,8 @@ def sampled_return(random, index):
                                  random.choice(("30%", "30%", "0%", None)), maternity)]
         if index % 3 == 0:
             inputs["t4eSlips"].append(ei(120035, 0, 8321, "0%", 120035))
+        if index % 29 == 0:
+            inputs["t4eSlips"].extend((ei(2, 2, rate="30%"), ei(1, 1, rate="30%")))
     if "T5007" in parts:
         inputs["t5007Slips"] = [t5007(random.randrange(30001), random.randint(1, 190001)),
                                t5007(random.randrange(37101), 0)]
@@ -153,10 +205,13 @@ def sampled_return(random, index):
              adjustedCostBase=random.randrange(gain_size), outlaysAndExpenses=random.randrange(101))}
             for kind in random.sample(("shares", "bonds", "crypto"), random.randrange(1, 4))]}
     issued_gain = random.randrange(100001) if "gains" in parts else 0
-    inputs["t5Slips"] = [dividends(random.randrange(250001), random.randrange(130001),
-                                    interest=random.randrange(40001), gain=issued_gain),
-                         dividends(random.randrange(40001), random.randrange(13001))]
-    inputs["dividendsWithoutSlip"] = amounts(eligible=random.randrange(14901), other=random.randrange(16401))
+    if age >= 18:
+        inputs["t5Slips"] = [dividends(random.randrange(250001), random.randrange(130001),
+                                        interest=random.randrange(40001), gain=issued_gain),
+                             dividends(random.randrange(40001), random.randrange(13001))]
+        inputs["dividendsWithoutSlip"] = amounts(eligible=random.randrange(14901), other=random.randrange(16401))
+    else:
+        inputs["t5Slips"] = [dividends(0, 0, interest=random.randrange(40001), gain=issued_gain)]
     inputs["otherInterest"] = amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=random.randrange(38001))
 
     pay_with_tips = pay + tips + occasional
@@ -181,6 +236,15 @@ def sampled_return(random, index):
         inputs["movingExpenses"] = moving(new_pay, cost, min(new_pay // 20, rpp_dues),
             **amounts(vacantHomeCosts=random.choice((0, 499999, 500000, 500001, 837001)),
                       reimbursementNotInIncome=random.randrange(cost // 3 + 1)))
+        if "employment" in parts and index % 3:
+            # Derive the limit from T777, including any home-office cap.
+            job_costs, _ = t777(inputs["employmentExpenses"], pay_with_tips, boxes(t4s, "box20"),
+                                 boxes(t4s, "box44"), Ledger())
+            if job_costs:
+                inputs["movingExpenses"]["newWorkExpenses"] = dollars(
+                    random.choice((0, job_costs, random.randint(0, job_costs))))
+        if tips and index % 4:
+            inputs["movingExpenses"]["newWorkTips"] = dollars(random.choice((0, tips, random.randint(0, tips))))
     if index % 3 != 0:
         unused, contributions, next_year = (random.randrange(min(310001, pay // 16) + 1) for _ in range(3))
         inputs["rrsp"] = {**amounts(unusedContributions=unused, contributionsMar4ToDec31of2025=contributions,
@@ -188,9 +252,13 @@ def sampled_return(random, index):
                            "amountToDeduct": None}
         hbp = random.randrange(contributions + 1)
         llp = random.randrange(next_year + 1)
-        inputs["rrspRepayments"] = amounts(hbpRequired=hbp + random.randrange(85001), hbpDesignated=hbp,
-                                           llpRequired=llp + random.randrange(15001), llpDesignated=llp)
-    if index % 5 < 2:
+        if age < 71:
+            inputs["rrspRepayments"] = amounts(hbpRequired=hbp + random.randrange(85001), hbpDesignated=hbp,
+                                               llpRequired=llp + random.randrange(15001), llpDesignated=llp)
+        else:
+            inputs["rrsp"].update(amounts(contributionsMar4ToDec31of2025=0,
+                                          contributionsJan1ToMar2of2026=0))
+    if 18 <= age <= 70 and index % 5 < 2:
         inputs["fhsa"] = {"openedFirstIn2025": True, "statement": None, "amountToDeduct": None,
                           **amounts(contributions2025=min(800000, random.randrange(pay // 9 + 1)))}
     inputs["otherDues"] = confirmation(amount=random.randrange(33001))
@@ -199,7 +267,8 @@ def sampled_return(random, index):
                                                      interestExpenses=random.randrange(90001), otherExpenses=0)
     if index % 4 != 0:
         inputs["tuition"] = tuition(50001 + random.randrange(900000), random.randrange(300001),
-                                    random.randrange(200001), random.choice((0, 25000)), part=index % 4,
+                                    random.randrange(200001), random.choice((0, 25000)) if 26 <= age <= 65 else 0,
+                                    part=index % 4,
                                     disability=disability)
     inputs["studentLoanInterest"] = dollars(random.randrange(90001))
     if index % 3 != 1:
@@ -212,10 +281,11 @@ def sampled_return(random, index):
     if index % 5 == 0:
         inputs.update(homeBuyers={**amounts(federal=1000000, saskatchewan=1500000),
                                    "meetsFederalConditions": True, "meetsSaskatchewanConditions": True},
-                      homeAccessibility=confirmation(expenses=random.randrange(2800001), claimedByOthers=0),
                       skHomeRenovation={**confirmation(expenses=random.randrange(670001), claimedByOthers=0),
-                                        "allFamilyMembers65OrOlder": False})
-    if index % 9 == 0:
+                                        "allFamilyMembers65OrOlder": age >= 65})
+        if age >= 65 or disability:
+            inputs["homeAccessibility"] = confirmation(expenses=random.randrange(2800001), claimedByOthers=0)
+    if (age >= 65 or disability) and index % 9 == 0:
         inputs["multigenerationalRenovations"] = [
             confirmation(expenses=random.randrange(5300001), reimbursed=0, claimedByOthers=0)]
     if index % 16 == 0:
@@ -236,8 +306,8 @@ def sampled_return(random, index):
             t4s[0].update(amounts(box66=random.randrange(100001), box67=random.randrange(400001)))
         inputs.setdefault("t4aSlips", []).append(t4a(other=random.randint(1, 130001)))
         hbp_limit, llp_limit = LIMITS["rrsp_withdrawal_limits"]
-        hbp = random.choice((0, 0, hbp_limit, random.randrange(hbp_limit)))
-        llp = random.choice((0, 0, llp_limit, random.randrange(llp_limit)))
+        hbp = random.choice((0, 0, hbp_limit, random.randrange(hbp_limit))) if age < 71 else 0
+        llp = random.choice((0, 0, llp_limit, random.randrange(llp_limit))) if age < 71 else 0
         # A current-year plan withdrawal and previously required repayment
         # are exercised separately for each plan.
         if inputs.get("rrspRepayments"):
@@ -246,7 +316,7 @@ def sampled_return(random, index):
             if llp:
                 inputs["rrspRepayments"].update(amounts(llpRequired=0, llpDesignated=0))
         withdrawal = random.randrange(330001)
-        inputs["t4rspSlips"] = [t4rsp(box16=random.randrange(100001), box22=withdrawal,
+        inputs["t4rspSlips"] = [t4rsp(box16=random.randrange(100001) if age < 65 else 0, box22=withdrawal,
                                     box25=llp // 2, box27=hbp, box30=withdrawal // 10),
                                t4rsp(box25=llp - llp // 2, box26=random.randrange(20001),
                                      box28=random.randrange(40001), box30=random.randrange(3001))]
@@ -304,7 +374,167 @@ def minimum_tax_seed(profile):
     return inputs
 
 
+def aim_with_interest(inputs, target, row, form="T1", part=""):
+    """Adjust a free interest amount against a form row before sending the case."""
+    for _ in range(15):
+        ledger, _ = calculate(inputs)
+        difference = target - ledger[form, part, row]
+        if not difference:
+            return
+        interest = money(inputs["otherInterest"], "noSlip") + difference
+        if interest < 0:
+            break
+        inputs["otherInterest"]["noSlip"] = dollars(interest)
+    raise ValueError(f"Unreachable {form} {part} row {row} at {dollars(target)}")
+
+
+SENIOR_EDGES = (
+    ("EI threshold", LIMITS["ei_repayment"][0], "23400"),
+    ("OAS before EI", LIMITS["oas_repayment"][0], "23400"),
+    ("federal age phase-out starts", LIMITS["federal_age"][1], "23600"),
+    ("federal age phase-out ends", LIMITS["federal_age"][2], "23600"),
+    ("SK age phase-out starts", LIMITS["sk_age"][1], "23600"),
+    ("SK age phase-out ends", LIMITS["sk_age"][2], "23600"),
+)
+
+
+def sampled_senior_edge(random):
+    # Randomize the inputs before solving for interest. The remaining
+    # income, credits and benefit mix still vary at the same threshold.
+    pay = random.randrange(700000, 1700001)
+    age = random.randrange(65, 91)
+    month = random.randrange(1, 12 if age == 65 else 13)
+    inputs = edge_seed(pay)
+    inputs.update(birthYear=2025 - age, birthMonth=month,
+                  t4aOas=oas(random.randint(1, 850000), recovered=random.randrange(20000)),
+                  t4eSlips=[ei(random.randrange(30000, 300001), 30000, rate="30%")],
+                  t5007Slips=[t5007(random.randrange(1, 90001), random.randrange(1, 90001))],
+                  otherEmploymentIncome=confirmation(tips=random.randrange(1, 120001), occasionalEarnings=0))
+    if random.randrange(2):
+        inputs["t4aP"] = cpp(retirement=random.randrange(1, 1300001))
+        if age <= 70:
+            inputs["cppElection"] = cpp_election()
+    inputs["donations"]["charities"] = dollars(random.randrange(1, 1200001))
+    inputs["medicalExpenses"]["expenses"] = dollars(random.randrange(300000, 1200001))
+    offset = random.randint(-4, 4)
+    selected = random.randrange(len(SENIOR_EDGES) + 1)
+    if selected == len(SENIOR_EDGES):
+        inputs["otherInterest"]["noSlip"] = "100000.00"
+        aim_with_interest(inputs, LIMITS["oas_repayment"][0] + offset, "15", "5000-D1", "Line 23500 worksheet")
+    else:
+        _, threshold, row = SENIOR_EDGES[selected]
+        if threshold == LIMITS["sk_age"][1]:
+            # At the lowest age cutoff a large stack of benefits can leave
+            # no room for interest. Begin with correspondingly less pay.
+            ledger, _ = calculate(inputs)
+            excess = max(0, ledger["T1", "", row] - threshold - offset)
+            if excess:
+                inputs["t4Slips"] = [t4(pay - excess, taxable_cpp=False, premiums=False)]
+        aim_with_interest(inputs, threshold + offset, row)
+    return inputs, ["EI", "T5007", "tips", "OAS"]
+
+
+def senior_boundaries():
+    oas_parts = ["EI", "T5007", "tips", "OAS"]
+    for label, threshold, row in SENIOR_EDGES:
+        for birth_month in (1, 6, 12):
+            if label == "OAS before EI" and birth_month == 12:
+                continue
+            for offset in (-4, -1, 0, 1, 4):
+                inputs = edge_seed(min(threshold // 3, 1500000))
+                inputs.update(birthYear=1960, birthMonth=birth_month,
+                              t4aOas=oas(620000, 16001) if birth_month < 12 else None,
+                              t4aP=cpp(retirement=550001), cppElection=cpp_election())
+                inputs["t4eSlips"] = [ei(100001, 100001, rate="30%")]
+                aim_with_interest(inputs, threshold + offset, row)
+                yield f"{label} {offset:+d} cents, birthday month {birth_month}", inputs, (
+                    oas_parts if birth_month < 12 else oas_parts[:-1])
+    for offset in (-4, -1, 0, 1, 4):
+        inputs = edge_seed()
+        inputs.update(birthYear=1958, t4aOas=oas(820000, 12500),
+                      t4aP=cpp(retirement=642501), cppElection=cpp_election())
+        inputs["t4eSlips"] = [ei(100000, 100000, rate="30%")]
+        inputs["otherInterest"]["noSlip"] = "80000.00"
+        aim_with_interest(inputs, LIMITS["oas_repayment"][0] + offset, "15", "5000-D1",
+                          "Line 23500 worksheet")
+        yield f"OAS after EI {offset:+d} cents", inputs, oas_parts
+
+    for age, birthday in ((64, 6), (65, 1), (65, 12), (66, 6), (69, 6),
+                          *((70, month) for month in range(1, 13)), (71, 6)):
+        statuses = [("none", None)]
+        if 65 <= age <= 70:
+            first = birthday if age == 65 else 1
+            last = birthday if age == 70 else 12
+            statuses += [("electedIn2025", month) for month in range(first, last + 1)]
+        if 66 <= age <= 70:
+            statuses += [("electedBefore2025", None)]
+            last = birthday if age == 70 else 12
+            statuses += [("revokedIn2025", month) for month in range(1, last + 1)]
+        for status, month in statuses:
+            inputs = edge_seed()
+            entry = cpp_election(status, month) if 65 <= age <= 70 else None
+            inputs.update(birthYear=2025 - age, birthMonth=birthday, cppElection=entry,
+                          t4aP=cpp(retirement=806733))
+            # Part 3 reaches both caps whenever at least one month applies.
+            months = cpp_months(2025 - age, birthday, entry or {})
+            inputs["t4Slips"] = [t4(8300000, cpp_month_count=months)]
+            # Keep GIS below the 25000 limit after adding the pensions.
+            inputs["t4aOas"] = oas(130000, supplement=2000) if age >= 65 and (age > 65 or birthday < 12) else None
+            yield f"CPP age {age} birthday {birthday} election {status} {month}", inputs, (
+                oas_parts if inputs["t4aOas"] else oas_parts[:-1])
+
+    # Minimal slips with OAS and a deduction place line 23400 on either side
+    # of the limit, independent of total income on line 15000.
+    for label, second_slip in (("two regular", ei(1, 1, rate="30%")),
+                                ("second only withholding", ei(withholding=1, rate="30%")),
+                                ("second all-zero", ei(rate="30%")),
+                                ("second at zero percent", ei(1, 1))):
+        for offset in (-1, 0, 1, 2, 20):
+            inputs = {"birthYear": 1957, "birthMonth": 5, "t4aOas": oas(1, recovered=1),
+                      "t4eSlips": [ei(1, 1, rate="30%"), second_slip],
+                      "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0,
+                                               noSlip=LIMITS["ei_repayment"][0] + offset
+                                               - 1 - money(second_slip, "box14"))}
+            yield f"T4E at $82,125 {offset:+d} cents, {label}", inputs, ["EI", "OAS"]
+
+    # CRA line 25000 uses income before the EI adjustment. At $93,454.01
+    # the public estimator defers, even when EI takes row 15 below the limit.
+    for offset in (-1, 0, 1):
+        inputs = {"birthYear": 1957, "birthMonth": 5, "t4aOas": oas(supplement=1),
+                  "t4eSlips": [ei(100, 100, rate="30%")],
+                  "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0,
+                                           noSlip=LIMITS["oas_repayment"][0] + offset - 101)}
+        yield f"GIS before EI at $93,454 {offset:+d} cents", inputs, ["EI", "OAS"]
+
+    # One cent of OAS or CPP can absorb a one-cent rental loss. A recovery
+    # on 23200 removes one cent of income available at T1A Part 2 amount F.
+    person = {"birthYear": 1957, "birthMonth": 5, "rentalIncome": rental(insurance=1)}
+    yield "one-cent loss absorbed by OAS", {**person, "t4aOas": oas(1)}, ["rental", "OAS"]
+    yield "one-cent loss absorbed by CPP", {**person, "t4aP": cpp(1)}, ["rental"]
+    yield "one-cent OAS recovery leaves a loss", {
+        **person, "t4aOas": oas(1, recovered=1), "t5007Slips": [t5007(1)]}, ["rental", "OAS", "T5007"]
+
+
+def workplace_boundaries():
+    for share in (None, "0.00", "0.01", "1.00"):
+        for pay in (0, 1, 100, 200):
+            inputs = {"birthYear": 1990, "birthMonth": 6,
+                      "t4Slips": [t4(200, taxable_cpp=False, premiums=False)],
+                      "otherEmploymentIncome": confirmation(tips=1, occasionalEarnings=99),
+                      "employmentExpenses": employment(legalFees="1.00"),
+                      "movingExpenses": moving(pay, 100, newWorkExpenses=share, newWorkTips="0.01")}
+            yield f"moving pay {pay} cents and expense share {share}", inputs, ["moving", "tips", "employment"]
+    for expenses, tips in (("1.01", "0.01"), ("1.00", "0.02")):
+        inputs = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(200)],
+                  "otherEmploymentIncome": confirmation(tips=1, occasionalEarnings=99),
+                  "employmentExpenses": employment(legalFees="1.00"),
+                  "movingExpenses": moving(200, 100, newWorkExpenses=expenses, newWorkTips=tips)}
+        yield f"moving answers expenses {expenses} tips {tips}", inputs, ["moving", "tips", "employment"]
+
+
 def targeted():
+    yield from senior_boundaries()
+    yield from workplace_boundaries()
     basic_parts = ["EI", "T5007", "tips", "RRSP income", "rental"]
     for label, target, row in (
         ("CWB phase-out", 2685500, "23600"), ("CWB rounds to zero", 3774164, "23600"),
@@ -382,28 +612,59 @@ def targeted():
                                   contributionsJan1ToMar2of2026=0, deductionLimit=10)}
         yield f"rental loss after deduction {delta:+d} cent", inputs, ["RRSP income", "rental"]
 
-    for profile in range(14):
-        inputs = minimum_tax_seed(profile)
-        profile_parts = list(PARTS)
-        if profile == 12:
-            inputs["rentalIncome"] = rental(1200000, insurance=1040000)
-        if profile == 13:
-            del inputs["rentalIncome"]
-            profile_parts.remove("rental")
-        low, high = 0, 55000000 + 1000000 * profile
-        while high - low > 1:
-            middle = (low + high) // 2
-            inputs["employmentExpenses"]["otherExpenses"] = dollars(middle)
-            rows, _ = calculate(inputs)
-            # Signed difference before the last floor. This search only picks a
-            # neighbourhood, since rounding can move a later cent back to zero.
-            if rows["T691", "Part 5", "1"] > rows["T691", "Part 5", "4"]:
-                high = middle
-            else:
-                low = middle
-        for amount in range(high - 12, high + 8):
+    for profile in range(18):
+        inputs, profile_parts = minimum_tax_profile(profile)
+        for amount in minimum_tax_sweep(inputs, profile):
             inputs["employmentExpenses"]["otherExpenses"] = dollars(amount)
             yield f"minimum tax profile {profile}, expense {dollars(amount)}", deepcopy(inputs), profile_parts
+
+
+def minimum_tax_profile(profile):
+    inputs = minimum_tax_seed(profile)
+    parts = list(PARTS[:-1])
+    if profile == 12:
+        inputs["rentalIncome"] = rental(1200000, insurance=1040000)
+    if profile == 13:
+        del inputs["rentalIncome"]
+        parts.remove("rental")
+    if profile >= 14:
+        parts.append("OAS")
+        inputs.update(birthYear=1958, t4aOas=oas(810000, recovered=profile * 10000),
+                      t4aP=cpp(retirement=806733), cppElection=cpp_election())
+    return inputs, parts
+
+
+def minimum_tax_delta(inputs):
+    rows, _ = calculate(inputs)
+    return rows["T691", "Part 5", "1"] - rows["T691", "Part 5", "4"]
+
+
+def minimum_tax_sweep(inputs, profile):
+    low, high = 0, 55000000 + 1000000 * profile
+    while high - low > 1:
+        middle = (low + high) // 2
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(middle)
+        # Rounding can move a later cent back to zero. Search a range.
+        if minimum_tax_delta(inputs) > 0:
+            high = middle
+        else:
+            low = middle
+    return range(high - 12, high + 8)
+
+
+def sampled_minimum_tax(random):
+    profile = random.randrange(18)
+    inputs, parts = minimum_tax_profile(profile)
+    inputs["donations"]["charities"] = dollars(random.randrange(1, 120001))
+    inputs["t4Slips"][0]["box22"] = dollars(random.randrange(1200000))
+    desired = random.choice((-1, 0, 1))
+    sweep = list(minimum_tax_sweep(inputs, profile))
+    random.shuffle(sweep)
+    for amount in sweep:
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(amount)
+        if minimum_tax_delta(inputs) == desired:
+            return inputs, parts
+    raise ValueError(f"Minimum tax profile {profile} did not reach {desired:+d} cents")
 
 
 def rental_carrying_case():
@@ -446,9 +707,20 @@ def refusal_probes():
         yield label, {**deepcopy(base), field: value}, list(PARTS)
     person = {"birthYear": 1990, "birthMonth": 6}
     # The smallest two positive slips leave T1 23400 at $0.02. The T4E
-    # chart is inactive at that income. The project still refuses these slips.
-    yield "multiple T4Es at 30%", {**person, "t4eSlips": [ei(1, 1, 0, "30%"),
-                                                          ei(1, 1, 0, "30%")]}, ["EI"]
+    # chart is inactive and both slips can be reported.
+    yield "two one-cent T4Es at 30%", {**person, "t4eSlips": [ei(1, 1, 0, "30%"),
+                                                            ei(1, 1, 0, "30%")]}, ["EI"]
+    senior = {"birthYear": 1958, "birthMonth": 6}
+    yield "negative OAS pension", {**senior, "t4aOas": oas(-1)}, ["OAS"]
+    yield "negative GIS is zero", {**senior, "t4aOas": oas(1, supplement=-1)}, ["OAS"]
+    yield "CPP death benefit", {**senior, "t4aP": {**cpp(), **amounts(box18=1, box20=1)}}, []
+    yield "CPP disability with pay", {**senior, "t4aP": cpp(disability=1), "t4Slips": [t4(1)]}, []
+    yield "CPP pension start with pay", {**senior, "t4aP": cpp(retirement=1),
+                                         "t4Slips": [t4(1000000)],
+                                         "cppElection": cpp_election(all_year=False)}, []
+    yield "CPP pension start without pensionable earnings", {
+        **senior, "t4aP": cpp(retirement=1), "t4Slips": [t4(1000000, taxable_cpp=False)],
+        "cppElection": cpp_election(all_year=False)}, []
     yield "T4A self-employment", {**person, "t4aSlips": [t4a(other=1)],
                                  "questions": {"selfEmployment": True}}, ["RRSP income"]
     yield "retiring allowance transfer", {**person, "t4Slips": [{**t4(0), "box66": "0.01"}],
@@ -486,6 +758,8 @@ def variants(inputs):
         ("capitalGains", {"dispositions": [], "meetsConditions": False}),
         ("employmentExpenses", employment(meetsConditions=False)),
         ("rentalIncome", rental(meets_conditions=False)),
+        ("t4aOas", oas()),
+        ("t4aP", cpp()),
     ):
         if not inputs.get(key):
             empty[key] = None
@@ -534,6 +808,10 @@ def allocation_cases():
                   "movingExpenses": moving(1000000, move_cost),
                   "employmentExpenses": employment(legalFees=dollars(fee))}
         yield label, inputs, ["moving", "EI", "employment"], fee if same_workplace else 0, balance
+        yield f"{label}, share supplied", {
+            **inputs, "movingExpenses": {**inputs["movingExpenses"],
+                                         "newWorkExpenses": dollars(fee if same_workplace else 0)},
+        }, ["moving", "EI", "employment"], fee if same_workplace else 0, balance
 
     inputs = {"birthYear": 1990, "birthMonth": 6,
               "t4Slips": [t4(100000, taxable_cpp=False, premiums=False),
@@ -543,12 +821,31 @@ def allocation_cases():
               "employmentExpenses": employment(officeSupplies="100.00")}
     # T1 23400 = $2,100 - $100 move - $100 supplies, below both personal amounts.
     yield "split T4 pay, costs belong to the old workplace", inputs, ["moving", "tips", "employment"], 0, 0
+    yield "split T4 pay, old workplace costs declared", {
+        **inputs, "movingExpenses": {**inputs["movingExpenses"], **amounts(newWorkExpenses=0, newWorkTips=10000)},
+    }, ["moving", "tips", "employment"], 0, 0
 
 
 def targeted_variants():
     base = edge_seed()
     yield "zero T4E with a repayment code", base, {
         "zero 30% T4E": {**deepcopy(base), "t4eSlips": [*base["t4eSlips"], ei(rate="30%")]},
+    }
+    senior = {**deepcopy(base), "birthYear": 1957, "t4aOas": oas(500000),
+              "t4aP": cpp(retirement=550000), "cppElection": cpp_election()}
+    yield "split a low-income 30% T4E with OAS", senior, {
+        "split slips": {**senior, "t4eSlips": [ei(100, 100, rate="30%"), ei(100, 100, rate="30%")]},
+    }
+    # With no EI or OAS income there is no worksheet. Explicit zero boxes
+    # cannot create an applicable 5000-D1 worksheet (23500, page 2).
+    high_interest = {"birthYear": 1957, "birthMonth": 5,
+                     "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=9345401)}
+    yield "zero OAS slip, income one cent over OAS limit", high_interest, {
+        "all-zero parts": {**high_interest, "t4aOas": oas()},
+    }
+    two_slips = {**high_interest, "t4eSlips": [ei(1, 1, rate="30%"), ei(2, 2, rate="30%")]}
+    yield "reverse two 30% slips above the limit", two_slips, {
+        "slip order": {**two_slips, "t4eSlips": list(reversed(two_slips["t4eSlips"]))},
     }
     yield "zero disposition", base, {"zero disposition": {
         **deepcopy(base), "capitalGains": {"meetsConditions": True, "dispositions": [

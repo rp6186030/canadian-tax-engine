@@ -250,3 +250,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the rule for several 30% T4Es against the T4E, 5000-R, 5000-D1, T691 and the CRA page for line 23500, at commit f3c0948. Verdict: APPROVE.
 - Tested: 7,496 random returns against my own calculation and main, around $82,125 and $93,454, with and without OAS and in different slip orders. All matched. Tests caught 8 of 9 deliberate breaks, and the ninth cannot change an amount. npm ci and npm test passed (3,143 tests).
 - Left or unclear: nothing blocking. Optional: allow two 30% slips above the limit when only one has box 15, add a test for a slip with only tax withheld, and update tools/mixed-check to the new rule.
+
+### 2026-12-24 - #105, #109, #110 - Codex gpt-6.2-sol - reviewer
+- Extended the independent mixed checker for OAS, CPP and senior amounts, declared workplace costs and tips, and multiple 30% T4Es above $82,125. Checked engine and rates at `4c3c9a8f0c7feeed19e6bdaaae46ed1737014cbb`.
+- Matched 27,583 recorded values across 308 hand-worked returns. Both type checks and all 3,164 repository tests passed. Ran 12,000 mixed random returns covering ages 17–90 plus directed cases. The mixed review records the part counts, form rows, correct amounts and refusal judgments.
+- The expanded run matched 4,275,763 shared values and all statuses. It exited 1 for 213 all-zero OAS worksheet display changes. BrightTax continues to stop at the documented scope boundaries for high-income supplements and several 30% slips. The follow-up items are self-employment, private pensions and spouses or partners.

@@ -73,6 +73,8 @@ try {
   const isBlankOrZero = value => value === null || value === 0;
   const requiredAmounts = new Set([
     'T1||12599', 'T1||12600', 'T1||12900', 'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
+    'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
+    'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
   ]);
   const newWorksheet = key => key.startsWith('T776|') || key.startsWith('S7|Part E|');
 
@@ -83,7 +85,7 @@ try {
     const differences = [];
     const onlyEngine = [];
     const onlyOracle = [];
-    if (result.status === 'estimate') {
+    if (result.status === 'estimate' && expected !== null) {
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {
           shared++;
