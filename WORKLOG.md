@@ -202,6 +202,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 6,000 returns agreed, including 387 refused. 3,421 returns with no move and no empty T4E had the same amounts and results as main. An empty T4E changed nothing in 1,083 returns. All 8 deliberate breaks were caught. Type checks and 2,981 tests passed. The mixed check found no amount or status differences.
 - Left or unclear: nothing blocking. BrightTax cannot tell which job tips and legal fees belong to, so it refuses some moves it could work out if it asked. The mixed check still exits 1 for blank versus zero rows, to be fixed later.
 
+### 2026-12-24 13:00 - #109 - Codex GPT-6.3 Astra - builder
+- Did: Added optional amounts for expenses and tips at the new workplace. T1-M line 28 subtracts the stated expenses and leaves out tips earned outside T4 slips. Blank answers keep the earlier checks.
+- Tested: Both type checks and all 3,065 tests passed. Covered the three issue examples, all four mixed-check cases, a one-cent EI repayment, invalid answers and a one-cent minimum tax refusal.
+- Left or unclear: Independent review remains. Split T4 pay can still leave the enhanced CPP share unknown.
+
+### 2026-12-24 13:26 - #109 - Codex GPT-6.3 Astra - builder
+- Did: Fixed the December move when the new job first pays in January. All net moving costs carry forward and parking stays on line 22900. Named legal and accounting fees in the question.
+- Tested: The review example gives $4,682.02 owing and $2,000.00 carried forward. Checked blank and zero shares, tips and the refusal with one cent of pay. A deliberate change that ignored a stated zero failed the new source test. Restored the code and passed both type checks and all 3,071 tests.
+- Left or unclear: The fix needs independent review.
+
 ### 2026-12-24 12:55 - #105 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked eight Saskatchewan returns from the 2025 CRA forms through the refund or balance owing. Included both uses of OAS box 20 in the full repayment case and showed why all eight returns owe no minimum tax.
 - Tested: A separate exact calculation matched 918 amounts, three CPP month counts and the T691 table. npm ci, both type checks and all 29 format tests passed.
@@ -220,3 +230,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the two wording fixes and the birth year 1950 row at commit efa998e. Verdict: APPROVE.
 - Tested: read every change since 4ea7746 outside tools/ and the log, confirmed tools/ matches main, and ran the 1950 example. npm ci and npm test passed (3,134 tests).
 - Left or unclear: nothing blocking. Optional: change "no" to "yes" for 58080 and 58220 in docs/saskatchewan-coverage-2025.md, and check box 20 against box 18.
+
+### 2026-12-24 13:23 - #109 - Opus 5.6 - reviewer
+- Did: checked the new workplace question against Form T1-M, Form T777 and CRA pages, using my own Python version of the T1-M rows. Asked for one change to e520aa9.
+- Tested: 4,000 random returns agreed on amounts and refusals. 9,000 returns without the new answers matched main exactly. Type checks and 3,065 tests passed. Tests caught 8 of 9 deliberate breaks, and the missed one changes only wording and sources. The mixed check found no amount or status differences.
+- Left or unclear: someone with new-job costs but no 2025 pay from that job is refused if they enter those costs. They should get a $0 claim with all moving costs carried forward, as on main. That needs fixing and a test. The mixed check stops at the rental examples on main too, so I skipped those in a temporary copy.
+
+### 2026-12-24 13:31 - #109 - Opus 5.6 - reviewer
+- Did: re-checked the fix for a new job that paid nothing in 2025. Approved cede694.
+- Tested: the example gives a $0 claim, $2,000 carried forward and $4,682.02 owing. Negative income with some new pay is still refused. 4,000 random returns agreed with my corrected calculator. In 5,000 returns, only those with no new-workplace pay and a stated expense share changed. Without the new answers, all 5,000 matched main. Type checks and 3,071 tests passed.
+- Left or unclear: nothing blocking. The mixed check still stops at the rental examples, on main too.
