@@ -34,34 +34,33 @@ export function rentalNet(input: SupportedTaxInput): LineCalculation {
   return draft => {
     const entry = input.rentalIncome;
     if (!entry) return null;
-    const income = worksheet(draft.taxYear, 'T776', 'Part 3', draft.lines);
-    const costs = worksheet(draft.taxYear, 'T776', 'Part 4', draft.lines);
-    const rents = income.money('8141', 'Total of all your gross rents in the year you receive them', entry.grossRents,
+    const form = worksheet(draft.taxYear, 'T776', undefined, draft.lines);
+    const rents = form.money('8141', 'Total of all your gross rents in the year you receive them', entry.grossRents,
       'Gross rents for all units', [{ input: 'rentalIncome.grossRents' }]);
-    const other = income.money('8230', 'Other income (for example, premiums and leases, sharecropping)', entry.otherIncome,
+    const other = form.money('8230', 'Other income (for example, premiums and leases, sharecropping)', entry.otherIncome,
       'Other rental income for all properties', [{ input: 'rentalIncome.otherIncome' }]);
-    const gross = addLines(income, '8299', 'Total gross rental income', [rents, other]);
+    const gross = addLines(form, '8299', 'Total gross rental income', [rents, other]);
     const parts = expenseKeys.flatMap(key => {
       const [line, label] = expenses[key];
       const amount = entry.expenses[key];
-      return amount === ZERO ? [] : [costs.money(line, label, amount,
+      return amount === ZERO ? [] : [form.money(line, label, amount,
         'Total before personal use', [{ input: 'rentalIncome.expenses.' + key }])];
     });
-    const total = parts.length ? addLines(costs, 'A', 'Total expenses', parts)
-      : costs.money('A', 'Total expenses', ZERO, 'No rental expenses entered', [{ input: 'rentalIncome.expenses' }]);
-    const personal = costs.money('9949', 'Total for personal portion', entry.personalPortion,
+    const total = parts.length ? addLines(form, 'A', 'Total expenses', parts)
+      : form.money('A', 'Total expenses', ZERO, 'No rental expenses entered', [{ input: 'rentalIncome.expenses' }]);
+    const personal = form.money('9949', 'Total for personal portion', entry.personalPortion,
       'Personal share of total expenses', [{ input: 'rentalIncome.personalPortion' }]);
-    const deductible = costs.money('1', 'Deductible expenses', subtract(total.amount, personal.amount),
+    const deductible = form.money('1', 'Deductible expenses', subtract(total.amount, personal.amount),
       `${show(total.amount)} minus ${show(personal.amount)}. Line 9366 is blank`, [total, personal]);
-    const net = costs.money('9369', 'Net income (loss) before adjustments', subtract(gross.amount, deductible.amount),
+    const net = form.money('9369', 'Net income (loss) before adjustments', subtract(gross.amount, deductible.amount),
       `${show(gross.amount)} minus ${show(deductible.amount)}`, [gross, deductible]);
-    const share = costs.money('3', 'Subtotal', net.amount, 'Sole owner. Use all of line 9369. Amount 2 and line 9945 are blank',
+    const share = form.money('3', 'Subtotal', net.amount, 'Sole owner. Use all of line 9369. Amount 2 and line 9945 are blank',
       [net, { input: 'rentalIncome.meetsConditions' }]);
-    const afterRecapture = costs.money('4', 'Subtotal', share.amount, 'Amount 3. Line 9947 is blank', [share]);
-    const afterLoss = costs.money('5', 'Subtotal', afterRecapture.amount, 'Amount 4. Line 9948 is blank', [afterRecapture]);
-    const amount6 = costs.money('6', 'Net income (loss)', afterLoss.amount, 'Amount 5. No capital cost allowance claimed on line 9936',
+    const afterRecapture = form.money('4', 'Subtotal', share.amount, 'Amount 3. Line 9947 is blank', [share]);
+    const afterLoss = form.money('5', 'Subtotal', afterRecapture.amount, 'Amount 4. Line 9948 is blank', [afterRecapture]);
+    const amount6 = form.money('6', 'Net income (loss)', afterLoss.amount, 'Amount 5. No capital cost allowance claimed on line 9936',
       [afterLoss, { input: 'questions.rentalExceptions' }]);
-    const result = costs.money('9946', 'Your net income (loss)', amount6.amount, 'Amount 6 for a sole owner', [amount6]);
+    const result = form.money('9946', 'Your net income (loss)', amount6.amount, 'Amount 6 for a sole owner', [amount6]);
     const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
     t1.money('12599', 'Rental income (complete Form T776) Gross', gross.amount, 'Form T776, line 8299', [gross]);
     return t1.money('12600', 'Rental income (complete Form T776) Net', result.amount, 'Form T776, line 9946', [result]);

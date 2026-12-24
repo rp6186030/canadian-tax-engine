@@ -173,6 +173,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
       hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
+      homeOfficeCarryforward: input.employmentExpenses?.homeOffice ? draft.get('T777', '55').amount : null,
       owes: outcome.kind === 'balanceOwing',
     }),
   };

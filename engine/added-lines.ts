@@ -20,6 +20,7 @@ import { instalmentsPaid } from './federal/instalments';
 import { scholarshipIncome } from './federal/scholarships';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
+import { employmentDeduction } from './federal/employment-expenses';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
 import { rentalNet } from './federal/rental';
@@ -45,6 +46,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 23500': eiRepayment,
   'T1 25000': otherPaymentsDeduction,
   'T1 21900': movingDeduction,
+  'T1 22900': employmentDeduction,
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,

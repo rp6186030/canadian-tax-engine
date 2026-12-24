@@ -41,7 +41,7 @@ function minimum(answer: ReturnType<typeof estimate>) {
   draft.lines.push(...answer.result.lines);
   return checkMinimumTax(draft, files.federal, false);
 }
-const t776 = (line: string) => ({ form: 'T776' as const, part: ['8141', '8230', '8299'].includes(line) ? 'Part 3' : 'Part 4', line });
+const t776 = (line: string) => ({ form: 'T776' as const, line });
 const from = (line: string): Basis => ({ kind: 'line', ref: t776(line) });
 const input = (key: string): Basis => ({ kind: 'input', name: 'rentalIncome.' + key });
 const costRows = [
