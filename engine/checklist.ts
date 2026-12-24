@@ -91,7 +91,7 @@ export function buildChecklist({
   if (input.employeeGstRebate) {
     items.push({
       code: 'EMPLOYEE_GST_REBATE', cra: 'T1 lines 45700 and 10400, Form GST370', field: 'employeeGstRebate',
-      message: 'Check for missed eligible expenses before you send Form GST370 with your return. You can apply only once for 2025. Keep your receipts. When you receive the rebate, include it in your income for the year you received it. Report it on line 10400.',
+      message: 'Missing eligible expenses could reduce your rebate. Check them before you send Form GST370 with your return. You can apply only once for 2025. Keep your receipts. When you receive the rebate, include it in your income for the year you received it. Report it on line 10400.',
     });
   } else if (input.employmentExpenses || input.otherDues?.amount || input.t4Slips.some(slip => slip.box44 > ZERO)) {
     items.push({
