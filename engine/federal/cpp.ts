@@ -1,6 +1,7 @@
 // Schedule 8 (5000-S8 E (25)), Parts 2, 3, 3a and 3b: CPP on employment income.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf
 // Lines the form tells you to skip are left out of the result.
+import { part4, part5 } from './self-cpp';
 import { hasEmployment } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
@@ -37,10 +38,11 @@ const lesser = (a: LineAmount, b: LineAmount): string => `Lesser of ${show(a.amo
 const minus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} minus ${show(b.amount)}`;
 const plus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} plus ${show(b.amount)}`;
 
-export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
+export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAmount): CppResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
-  if (!hasEmployment(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
+  if (input.selfEmployment && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
+  if (!net && !hasEmployment(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
   const lines: ResultLine[] = [];
 
   // --- Part 2 ---
@@ -59,9 +61,12 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
     : `Monthly proration table, row ${months}`;
   const fromTable: readonly Source[] = [lineA, row];
   const lineB = p2.money('B', 'Maximum pensionable earnings', maxEarnings, rowWhy, fromTable);
-  p2.money('C', 'Maximum amount subject to second additional contributions', maxSecond, rowWhy, fromTable);
+  const lineC = p2.money('C', 'Maximum amount subject to second additional contributions', maxSecond, rowWhy, fromTable);
   const lineD = p2.money('D', 'Additional maximum pensionable earnings', additionalMax, rowWhy, fromTable);
   const lineE = p2.money('E', 'Maximum basic exemption', exemption, rowWhy, fromTable);
+
+  const limits = { months, lineA, lineB, lineC, lineD, lineE };
+  if (net && !hasEmployment(input)) return part4(lines, rateFile, limits, net);
 
   // --- Part 3 ---
   const p3 = worksheet(input.taxYear, 'S8', 'Part 3', lines);
@@ -125,6 +130,10 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
   const l23 = difference('23', 'Line 21 minus line 22', l21, l22);
   const l24 = total('24', 'Line 20 plus line 23', l20, l23);
 
+  if (net) {
+    const mixed = part5(lines, rateFile, limits, net, { l1, l2, l8, l9, l10, l11, l12, l16, l19, l20, l21, l22, l23, l24 });
+    if (mixed) return mixed;
+  }
   if (l24.amount > 0) {
     // --- Part 3a ---
     const p3a = worksheet(input.taxYear, 'S8', 'Part 3a', lines);

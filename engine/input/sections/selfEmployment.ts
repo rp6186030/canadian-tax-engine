@@ -108,6 +108,10 @@ function amounts<K extends string>(reader: Reader, raw: unknown, field: string, 
   return values;
 }
 
+function deadline(date: string) {
+  return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+}
+
 export const selfEmployment: Section<Business | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
@@ -140,6 +144,8 @@ export const selfEmployment: Section<Business | null> = {
   })] : [],
   warnings: (entry, field) => entry ? [{ field, code: 'BUSINESS_COSTS_OMITTED',
     message: 'This estimate leaves out capital cost allowance (CCA) and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.',
+  }, { field, code: 'BUSINESS_DEADLINES',
+    message: `File your 2025 return by ${deadline(federal.values.businessFilingDate.date)}. Pay any balance by ${deadline(federal.values.businessPaymentDate.date)}.`,
   }] : [],
   feeds: () => [],
 };

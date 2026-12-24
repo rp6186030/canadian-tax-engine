@@ -187,8 +187,17 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 27 has an amount, my withdrawal met the Home Buyers’ Plan conditions.
 - If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.
 - If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
-  expect(QUESTIONS.selfEmployment.ask).toBe(`Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.
-- Was any amount in T4A box 028 for work or services you provided on your own account? If so, answer yes.`);
+  expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
+- You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.
+- You have self-employment income or expenses missing from your Form T2125 entries.
+- Your year ended on a date other than December 31, 2025, or you deducted a reserve last year.
+- You used the GST/HST quick method or a tax shelter.
+- You want to claim motor vehicle costs or capital cost allowance (CCA).
+- You sold business capital property, changed its use, flipped a property or ran a short-term rental.
+- You earned business income outside Saskatchewan, including outside Canada.
+- You signed up for optional EI special benefits (Schedule 13).
+- Your business income may be split income (Form T1206).
+- Any T4A box 028 was for work or services you provided on your own account.`);
   expect(QUESTIONS.pensionIncome.ask).toBe(`Did you get a T4RIF slip or receive pension, annuity or RRIF income? Answer yes if you are unsure.
 - Include T4A box 016 pensions and box 018 lump sums.
 - Leave out annuity payments entered in T4RSP box 16 or 22.`);

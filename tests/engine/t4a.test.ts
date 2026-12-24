@@ -180,7 +180,7 @@ test.each<[string, Fields]>([
 
 test('page 2 exceptions, unsupported awards and the program conditions in full', () => {
   expect(OTHER_BOXES).toBe(`Does this T4A show any other amount? Answer yes if you are unsure.
-- Enter only boxes 022, 028, 042, 105 and 130.
+- Enter only boxes 020, 022, 028, 042, 048, 105 and 130.
 - Ignore boxes 014, 036, 037, 116, 124 and 210.
 - Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.`);
   expect(AWARD_CONDITIONS).toBe(`Answer yes only if all statements that apply to you are true. Answer no if you are unsure.

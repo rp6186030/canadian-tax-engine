@@ -7,7 +7,7 @@ import { buildChecklist, type ChecklistItem } from './checklist';
 import { createDraft, type Draft } from './draft';
 import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
-import { calculateCpp } from './federal/cpp';
+import { calculateCpp, type CppResult } from './federal/cpp';
 import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi } from './federal/ei';
 import { employmentTotal, hasEmployment } from './federal/employment';
@@ -128,10 +128,15 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   if (dividendProblem !== undefined) return { status: 'invalid', problems: [dividendProblem] };
 
   const draft = createDraft(taxYear, feedsOf(input), addedLinesFor(input, rateFiles));
-  const cpp = calculateCpp(check, rateFiles.federal);
   const ei = calculateEi(check, rateFiles.federal);
-  draft.lines.push(...cpp.lines, ...ei.lines);
-  const income = calculateIncome(input, cpp.enhancedDeduction, rateFiles.federal, draft);
+  let cpp: CppResult | undefined;
+  const contributionsFor = (net?: LineAmount) => {
+    cpp = calculateCpp(check, rateFiles.federal, net);
+    draft.lines.push(...cpp.lines, ...ei.lines);
+    return cpp.enhancedDeduction;
+  };
+  const income = calculateIncome(input, input.selfEmployment ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  if (!cpp) throw new Error('Schedule 8 contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
@@ -173,6 +178,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
       hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
+      businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount : ZERO,
       homeOfficeCarryforward: input.employmentExpenses?.homeOffice ? draft.get('T777', '55').amount : null,
       owes: outcome.kind === 'balanceOwing',
     }),

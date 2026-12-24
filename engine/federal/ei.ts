@@ -1,5 +1,5 @@
 // Form T2204 (T2204 E (25)): EI overpayment and the credit for EI premiums, residents of
-// other than Quebec with no self-employment earnings.
+// other than Quebec without a Schedule 13 agreement.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf
 import { hasEmployment } from './employment';
 import type { InputCheck } from '../input/types';
@@ -25,11 +25,11 @@ export function calculateEi(check: InputCheck, rateFile: RateFile): EiResult {
 
   const threshold = rates.amount('eiInsurableEarningsThreshold');
   const insurable = add(...slips.map(slip => slip.box24 ?? slip.box14));
-  const tooLow = insurable < threshold.amount; // footnote (1)
+  const tooLow = insurable < threshold.amount && !input.selfEmployment; // footnote (1)
   const l1 = form.money('1', 'Total EI insurable earnings', tooLow ? ZERO : insurable,
     `Sum of slips: ${slips.map(slip => show(slip.box24 ?? slip.box14) + (slip.box24 === null ? ' (box 24 blank, box 14 used)' : '')).join(' + ')}${tooLow ? `. Less than ${show(threshold.amount)}, so zero (footnote 1)` : ''}`,
     [...slips.map((slip, index) => ({ input: `t4Slips[${index}].${slip.box24 === null ? 'box14' : 'box24'}` })), threshold]);
-  const none = 'None: self-employment is not covered';
+  const none = 'No agreement for EI special benefits under Schedule 13';
   const l2 = form.money('2', 'Self-employment and other earnings eligible for EI special benefits', ZERO, none, [{ input: 'questions.selfEmployment' }]);
   const maxEarnings = rates.amount('eiMaxInsurableEarnings');
   const l3 = form.money('3', 'Line 1 plus line 2', minCents(add(l1.amount, l2.amount), maxEarnings.amount),

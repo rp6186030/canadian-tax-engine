@@ -5,9 +5,21 @@ import type { Question } from '../reason';
 export const INCOME_QUESTIONS = {
   selfEmployment: {
     code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; Schedule 8 Parts 4 and 5',
-    lines: ['T1 13499', 'T1 13500', 'T1 13699', 'T1 13700', 'T1 13899', 'T1 13900', 'T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 22200', 'T1 31000', 'T1 31217', 'T1 42100', 'T1 42120', 'SK428 58280', 'SK428 58305'],
-    ask: 'Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.\n- Was any amount in T4A box 028 for work or services you provided on your own account? If so, answer yes.',
-    message: 'Self-employment income is not covered yet.',
+    lines: ['T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
+    ask: [
+      'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.',
+      '- You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.',
+      '- You have self-employment income or expenses missing from your Form T2125 entries.',
+      '- Your year ended on a date other than December 31, 2025, or you deducted a reserve last year.',
+      '- You used the GST/HST quick method or a tax shelter.',
+      '- You want to claim motor vehicle costs or capital cost allowance (CCA).',
+      '- You sold business capital property, changed its use, flipped a property or ran a short-term rental.',
+      '- You earned business income outside Saskatchewan, including outside Canada.',
+      '- You signed up for optional EI special benefits (Schedule 13).',
+      '- Your business income may be split income (Form T1206).',
+      '- Any T4A box 028 was for work or services you provided on your own account.',
+    ].join('\n'),
+    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125. The self-employment exceptions listed in this question need a separate calculation.',
   },
   employmentIncomeNotOnT4: {
     // CRA line 10400 (tips and occasional earnings), checked 2026-12-23. Also refuse a

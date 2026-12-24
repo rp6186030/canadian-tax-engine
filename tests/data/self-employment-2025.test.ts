@@ -8,13 +8,13 @@ const cpp = (location: string) => ({
 });
 
 test('Schedule 8 E (25), pages 7 to 11, both parts use the printed limits', () => {
-  for (const [name, location, rate, amount] of [
-    ['Base', 'Part 4 line 10 and Part 5 line 43', '9.9%', 671220],
-    ['First', 'Part 4 line 11 and Part 5 line 44', '2%', 135600],
-    ['Second', 'Part 4 line 12 and Part 5 line 45', '8%', 79200],
+  for (const [rateId, maxId, location, rate, amount] of [
+    ['cppSelfBaseRate', 'cppSelfBaseMaximum', 'Part 4 line 10 and Part 5 line 43', '9.9%', 671220],
+    ['cppSelfFirstRate', 'cppSelfFirstMaximum', 'Part 4 line 11 and Part 5 line 44', '2%', 135600],
+    ['cppSelfSecondRate', 'cppSelfSecondMaximum', 'Part 4 line 12 and Part 5 line 45', '8%', 79200],
   ] as const) {
-    expect(values['cppSelf' + name + 'Rate']).toMatchObject({ kind: 'rate', rate: { text: rate }, source: cpp(location) });
-    expect(values['cppSelf' + name + 'Maximum']).toMatchObject({ kind: 'amount', amount, source: cpp(location) });
+    expect(values[rateId]).toMatchObject({ kind: 'rate', rate: { text: rate }, source: cpp(location) });
+    expect(values[maxId]).toMatchObject({ kind: 'amount', amount, source: cpp(location) });
   }
   expect(values['cppSelfHalf']).toMatchObject({ rate: { text: '50%' }, source: cpp('Part 4 line 15 and Part 5 lines 50, 70, 71 and 84') });
   expect(values['cppSecondAdditionalRate']).toMatchObject({ rate: { text: '4%' } }); // divisor, Part 5 line 35
