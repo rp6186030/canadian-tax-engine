@@ -256,7 +256,7 @@ describe('cent boundaries, blank boxes and zero entries', () => {
       otherInterest: interest('90000.00'),
     });
     expect(chartRows(result)).toEqual([]);
-    check(result, t1('23500'), '0.00', repayment, 'No T4E shows 30% in box 7, so zero',
+    check(result, t1('23500'), '0.00', repayment, 'No T4E with amounts shows 30% in box 7, so zero',
       input('t4eSlips[0].box7'), input('t4eSlips[1].box7'), rate('eiRepaymentRate'));
   });
 

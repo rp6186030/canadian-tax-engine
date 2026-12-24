@@ -41,7 +41,7 @@ export const eiRepayment = (input: SupportedTaxInput, files: RateFiles) => (draf
   const slips = t4esWithAmounts(input.t4eSlips);
   const repayment = slips.find(({ slip }) => slip.box7 === rate.rate.text);
   if (!repayment) {
-    return t1.money('23500', label, ZERO, `No T4E shows ${rate.rate.text} in box 7, so zero`,
+    return t1.money('23500', label, ZERO, `No T4E with amounts shows ${rate.rate.text} in box 7, so zero`,
       [...slips.map(({ index }) => ({ input: `t4eSlips[${index}].box7` })), rate]);
   }
 

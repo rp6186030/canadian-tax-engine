@@ -70,40 +70,53 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   const employment = income > ZERO && expenses22900 ? expenses22900.amount : ZERO;
   const before = subtract(income, expenses);
   const split = income > ZERO && income !== t4Income;
-  // Compare before subtracting both amounts. Even their sum may exceed safe cents.
+  // T1-M p. 6 uses only deductions for this workplace. Under #103, even with
+  // all T4 pay here, fees can relate to a former job and other work can have costs.
+  const otherPay = employment > ZERO && !split ? draft.find('T1', '10400') : null;
+  const fees = employment > ZERO && !split && !otherPay?.amount ? draft.get('T777', '1') : null;
+  const certain = fees ? subtract(employment, fees.amount) : ZERO;
+  const uncertain = subtract(employment, certain);
+  // Check before subtracting so two large deductions cannot overflow safe cents.
   const afterCpp = before < ZERO ? ZERO : subtract(before, cpp);
-  const insufficient = afterCpp < employment;
-  if (before < ZERO || (!split && insufficient)) throw new UnsupportedError({
+  if (before < ZERO || (!split && afterCpp < certain)) throw new UnsupportedError({
     code: 'MOVING_NEGATIVE_INCOME', field: 'movingExpenses', cra: 'T1-M line 28',
     message: 'Net eligible income would be negative. Check the new workplace amounts with the CRA.',
   });
-  // For split pay, compare the row 29 claim with all and none of both deductions.
-  const net = insufficient ? ZERO : subtract(afterCpp, employment);
-  if (split && (insufficient || minCents(r27.amount, net) !== minCents(r27.amount, before))) throw new UnsupportedError({
-    code: employment ? 'MOVING_EXPENSE_ALLOCATION' : 'MOVING_CPP_ALLOCATION', field: 'movingExpenses', cra: 'T1-M line 28',
-    message: employment
-      ? 'The claim depends on the new workplace share of lines 22215 and 22900. BrightTax cannot determine that share.'
-      : 'The claim depends on how much of line 22215 relates to the new workplace. BrightTax cannot determine that share.',
-  });
+  const high = split ? before : subtract(afterCpp, certain);
+  const low = afterCpp < employment ? ZERO : subtract(afterCpp, employment);
+  const claim = minCents(r27.amount, low);
+  if (afterCpp < employment || claim !== minCents(r27.amount, high)) {
+    const shares = split && cpp > ZERO ? 'lines 22215 and 22900' : 'line 22900';
+    throw new UnsupportedError({
+      code: uncertain ? 'MOVING_EXPENSE_ALLOCATION' : 'MOVING_CPP_ALLOCATION', field: 'movingExpenses', cra: 'T1-M line 28',
+      message: uncertain
+        ? `The claim depends on the new workplace share of ${shares}. BrightTax cannot determine that share.`
+        : 'The claim depends on how much of line 22215 relates to the new workplace. BrightTax cannot determine that share.',
+    });
+  }
   // Line 22215 prints later. Cite its earlier Schedule 8 source and limit directly.
   const sources: Source[] = [input('newWorkIncome'), input('newWorkDeductions'),
-    ...[pay, ...deductions, expenses22900].filter((line): line is LineAmount => line !== null)];
+    ...[pay, ...deductions, expenses22900, otherPay, fees].filter((line): line is LineAmount => line !== null)];
   const cppLine = income === ZERO ? undefined : lines.find(line => line.ref.form === 'T1' && line.ref.line === '22215');
   for (const basis of cppLine?.basis ?? []) {
     if (basis.kind === 'line') sources.push({ ref: basis.ref });
     if (basis.kind === 'rate') sources.push({ rateId: basis.id, jurisdiction: basis.jurisdiction });
   }
-  if (split) sources.push(r27);
+  const range = low !== high;
+  if (range) sources.push(r27);
   const automatic = expenses22900 ? 'lines 22215 and 22900' : 'line 22215';
   const why = income === ZERO ? `There was no pay from the new workplace, so none of ${automatic} applies`
-    : split ? `The claim is the same with none or all of ${automatic}, so all is used` : 'All T4 pay is from the new workplace';
+    : split ? 'No enhanced CPP or employment expenses apply' : 'All T4 pay is from the new workplace';
   const employmentStep = expenses22900 ? ` minus ${show(employment)} from line 22900` : '';
-  const r28 = form.money('28', 'Net eligible income', net,
-    `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215${employmentStep}. ${why}`, sources);
-  const r29 = form.money('29', 'Allowable moving expenses', minCents(r27.amount, net),
-    `Lines 1 to 3: ${km(old)} minus ${km(current)} = ${km(old - current)}. Lesser of ${show(r27.amount)} and ${show(net)}`,
+  const calculation = `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215${employmentStep}`;
+  const r28 = form.money('28', range ? 'Net eligible income (lower bound)' : 'Net eligible income', low,
+    range ? `Lower bound = ${calculation}. Net eligible income ranges from ${show(low)} to ${show(high)}. The claim is the same either way.`
+      : `${calculation}. ${why}`, sources);
+  const incomeLimit = range ? `at least ${show(low)}` : show(low);
+  const r29 = form.money('29', 'Allowable moving expenses', claim,
+    `Lines 1 to 3: ${km(old)} minus ${km(current)} = ${km(old - current)}. Lesser of ${show(r27.amount)} and ${incomeLimit}`,
     [r27, r28, input('oldHomeToNewWorkKm'), input('newHomeToNewWorkKm')]);
-  form.money('30', 'Your unused moving expenses available to carry forward to a future year', floorAtZero(subtract(r27.amount, net)),
-    `${show(r27.amount)} minus ${show(net)}, not below zero`, [r27, r28]);
+  form.money('30', 'Your unused moving expenses available to carry forward to a future year', floorAtZero(subtract(r27.amount, low)),
+    `${show(r27.amount)} minus ${incomeLimit}, not below zero`, [r27, r28]);
   return worksheet(taxYear, 'T1', undefined, lines).money('21900', 'Moving expenses (complete Form T1-M)', r29.amount, 'Form T1-M line 29', [r29]);
 };

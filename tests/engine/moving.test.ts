@@ -268,7 +268,7 @@ test('split pay, last unchanged claim and first uncertain cent', () => {
   // 1,465 - 465 = 1,000. Both endpoints allow 1,000, only one allows 1,000.01.
   const result = estimate(entries(move({ newWorkIncome: '1465.00' }), pensionable));
   const line = result.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
-  expect(line?.working).toBe('$1,465.00 minus $0.00 minus $465.00 from line 22215. The claim is the same with none or all of line 22215, so all is used');
+  expect(line?.working).toBe('Lower bound = $1,465.00 minus $0.00 minus $465.00 from line 22215. Net eligible income ranges from $1,000.00 to $1,465.00. The claim is the same either way.');
   expect(line?.basis.at(-1)).toEqual({ kind: 'line', ref: { form: 'T1-M', line: '27' } });
   expect(value(result, '21900')).toEqual(money('1000.00'));
   expect(run({ newWorkIncome: '1465.00', travel: '1000.01' }, pensionable)).toEqual({
@@ -378,20 +378,23 @@ const withExpenses = {
     otherExpenses: '0.00', vehicle: null, homeOffice: null, meetsConditions: true },
 };
 test.each([
-  ['4000.00', '4000.00', '3495.00', '3495.00', '505.00',
-    '$4,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. All T4 pay is from the new workplace'],
+  ['4000.00', '3495.00', '3495.00', '3495.00', '0.00',
+    'Lower bound = $4,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. Net eligible income ranges from $3,495.00 to $3,995.00. The claim is the same either way.'],
   ['3000.00', '2495.00', '2495.00', '2495.00', '0.00',
-    '$3,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. The claim is the same with none or all of lines 22215 and 22900, so all is used'],
+    'Lower bound = $3,000.00 minus $0.00 minus $5.00 from line 22215 minus $500.00 from line 22900. Net eligible income ranges from $2,495.00 to $3,000.00. The claim is the same either way.'],
   ['0.00', '4000.00', '0.00', '0.00', '4000.00',
     '$0.00 minus $0.00 minus $0.00 from line 22215 minus $0.00 from line 22900. There was no pay from the new workplace, so none of lines 22215 and 22900 applies'],
 ] as const)('T1-M with %s of $4,000 T4 pay at the new workplace', (newWorkIncome, travel, net, allowed, carry, working) => {
-  // T1-M p6 excludes $2,000 tips. With all T4 pay, row 28 = 4,000 - 5 enhanced CPP - 500 T777.
+  // T1-M p6 excludes $2,000 tips. With all T4 pay, take off $5 CPP and $0 to $500 T777.
+  // Row 28 spans $3,495 to $3,995, so row 29 allows $3,495 at both ends.
   // With $3,000, row 28 ranges from $2,495 to $3,000. Both allow $2,495 on row 29.
   // With no pay, neither deduction applies. Row 30 = costs less the allowed move.
   const result = estimate(entries(move({ newWorkIncome, travel }), withExpenses));
   const r28 = result.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
   expect(r28?.basis).toContainEqual({ kind: 'line', ref: { form: 'T777', line: '17' } });
-  expect(r28?.basis).not.toContainEqual({ kind: 'line', ref: { form: 'T1', line: '10400' } });
+  if (newWorkIncome === '4000.00') {
+    expect(r28?.basis).toContainEqual({ kind: 'line', ref: { form: 'T1', line: '10400' } });
+  }
   expect(r28?.working).toBe(working);
   expect(r28?.value).toEqual(money(net));
   expect(value(result, '21900')).toEqual(money(allowed));
@@ -411,8 +414,16 @@ test('T1-M refuses the first cent that depends on the combined share or a negati
   // Employment expenses alone can change the claim with zero CPP. $3,000 - $500 = $2,500.
   expect(run({ newWorkIncome: '3000.00', travel: '2500.01' }, { employmentExpenses: withExpenses.employmentExpenses }))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION' }] });
+  // With tips, $4,000 - $5 CPP less $0 to $500 of expenses allows $3,495
+  // to $3,995. The next cent and the former $4,000 test both need the share.
+  for (const travel of ['3495.01', '4000.00']) {
+    expect(run({ newWorkIncome: '4000.00', travel }, withExpenses)).toEqual({
+      status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION', field: 'movingExpenses', cra: 'T1-M line 28',
+        message: 'The claim depends on the new workplace share of line 22900. BrightTax cannot determine that share.' }],
+    });
+  }
   // No sum of the two deductions fits in safe cents, and full pay cannot cover them.
-  expect(run({ newWorkIncome: '4000.00' }, { ...withExpenses, employmentExpenses: {
+  expect(run({ newWorkIncome: '4000.00' }, { t4Slips: withExpenses.t4Slips, employmentExpenses: {
     ...withExpenses.employmentExpenses, lodging: '90071992547409.91',
   } })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MOVING_NEGATIVE_INCOME' })] });
 });
@@ -426,4 +437,69 @@ test('the entered deduction covers only pension and dues, even with T777', () =>
     status: 'invalid', problems: [{ field: 'movingExpenses.newWorkDeductions',
       message: 'New workplace deductions cannot exceed lines 20700 and 21200 combined. BrightTax handles lines 22215 and 22900.' }],
   });
+});
+
+const newJob = {
+  t4Slips: [slip({ box14: '10000.00', box26: '10000.00', box16: '386.75', box18: '164.00', box24: '10000.00', box22: null })],
+  t4eSlips: [{ box7: '30%', box14: '300.00', box15: '300.00', hasStoppingBoxes: false }],
+};
+test.each([['0.01', '9935.00', '81825.02'], ['100.00', '10000.00', '30000.00']] as const)(
+  'the workplace for a $%s collection fee changes the claim', (legalFees, travel, noSlip) => {
+    // S8 p. 4 gives ($10,000 - $3,500) × 1% = $65 enhanced CPP. T777 rows 1 and 17
+    // deduct the fee on 22900 either way. T1-M p. 6 takes it off only for the new job.
+    // A former job gives $9,935 on rows 28 and 29 in both cases. For the new job:
+    // $0.01 fee gives $9,934.99. T1 23400 changes from $82,125.01 to $82,125.02,
+    // so T4E row 4 changes from 30% × $0.01 rounded to zero to $0.01.
+    // $100 fee gives $9,835. Row 30 changes from $65 to $165. T1 taxable income
+    // rises from $30,200 to $30,300. Federal and SK428 tax rise by $14.50 and
+    // $10.50, from $1,756.57 + $1,073.44 = $2,830.01 to $2,855.01.
+    // The same entry describes both jobs, so #103 requires a refusal in each case.
+    expect(run({ newWorkIncome: '10000.00', travel }, {
+      ...newJob, otherInterest: { noSlip, creditedNotReceived: '0.00', onTaxRefund: '0.00' },
+      employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', legalFees },
+    })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION' }] });
+  });
+
+test('the split-pay example labels the lower bound even when the claim is certain', () => {
+  // T1-M p. 6 excludes $100 tips. T777 row 7 supplies of $100 may reduce
+  // $1,000 new pay to $900. Row 29 allows $100 throughout. Row 30 is zero.
+  // T1 23400 = $2,100 - $100 - $100 = $1,900, below both personal amounts.
+  const job = slip({ box14: '1000.00', box22: null });
+  const result = estimate(entries(move({ newWorkIncome: '1000.00', travel: '100.00' }), {
+    t4Slips: [job, job], otherEmploymentIncome: { tips: '100.00', occasionalEarnings: '0.00', meetsConditions: true },
+    employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', officeSupplies: '100.00' },
+  }));
+  expect(result.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28')).toMatchObject({
+    label: 'Net eligible income (lower bound)', value: money('900.00'),
+    working: 'Lower bound = $1,000.00 minus $0.00 minus $0.00 from line 22215 minus $100.00 from line 22900. Net eligible income ranges from $900.00 to $1,000.00. The claim is the same either way.',
+  });
+  expect(value(result, '29', 'T1-M')).toEqual(money('100.00'));
+  expect(value(result, '30', 'T1-M')).toEqual(money('0.00'));
+  expect(value(result, '23400')).toEqual(money('1900.00'));
+  expect(result.outcome).toEqual({ kind: 'zero' });
+});
+
+test('new-job home office costs are certain even when collection fees are not', () => {
+  // T777 rows 48 and 54 allow 20% of $2,500 = $500, below the $10,000 job income.
+  // T1-M rows 28–30 give $10,000 - $65 CPP - $500 = $9,435, so $565 carries forward.
+  const other = { t4Slips: newJob.t4Slips, employmentExpenses: { ...withExpenses.employmentExpenses,
+    lodging: '0.00', homeOffice: { utilities: '2500.00', maintenance: '0.00', other: '0.00',
+      employmentUsePercent: '20', relatedIncome: '10000.00', relatedDeductions: '0.00' } } };
+  const result = estimate(entries(move({ newWorkIncome: '10000.00', travel: '10000.00' }), other));
+  expect(value(result, '22900')).toEqual(money('500.00'));
+  expect(value(result, '28', 'T1-M')).toEqual(money('9435.00'));
+  expect(value(result, '21900')).toEqual(money('9435.00'));
+  expect(value(result, '30', 'T1-M')).toEqual(money('565.00'));
+
+  // With $100 more on T777 row 1, row 17 is $600 but only $500 is certain.
+  // Row 28 spans $9,335 to $9,435. $9,335 is safe and one cent more is not.
+  const both = { ...other, employmentExpenses: { ...other.employmentExpenses, legalFees: '100.00' } };
+  const safe = estimate(entries(move({ newWorkIncome: '10000.00', travel: '9335.00' }), both));
+  expect(value(safe, '22900')).toEqual(money('600.00'));
+  const row = safe.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28');
+  expect(row?.basis).toContainEqual({ kind: 'line', ref: { form: 'T777', line: '1' } });
+  expect(row?.working).toContain('Net eligible income ranges from $9,335.00 to $9,435.00.');
+  expect(value(safe, '21900')).toEqual(money('9335.00'));
+  expect(run({ newWorkIncome: '10000.00', travel: '9335.01' }, both))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_EXPENSE_ALLOCATION' }] });
 });
