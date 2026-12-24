@@ -1,0 +1,799 @@
+"""Independent, 2025 Saskatchewan form arithmetic. Monetary arguments are cents."""
+
+from fractions import Fraction
+from pathlib import Path
+import json
+
+ROOT = Path(__file__).resolve().parents[2]
+LIMITS = json.loads(Path(__file__).with_name("2025-sk.json").read_text())
+
+
+def cents(value):
+    """Parse decimal dollars without a binary floating-point conversion."""
+    return int(Fraction(str(value or 0)) * 100)
+
+
+def rounded(value):
+    value = Fraction(value)
+    quotient, remainder = divmod(abs(value.numerator), value.denominator)
+    return (1 if value >= 0 else -1) * (quotient + (2 * remainder >= value.denominator))
+
+
+def times(amount, numerator, denominator=100):
+    return rounded(Fraction(amount * numerator, denominator))
+
+
+def positive(value):
+    return max(0, value)
+
+
+def money(entry, *fields):
+    return sum(cents((entry or {}).get(field)) for field in fields)
+
+
+def boxes(slips, *fields):
+    return sum(money(slip, *fields) for slip in slips)
+
+
+class Refusal(ValueError):
+    pass
+
+
+class Ledger(dict):
+    def rows(self, form, entries, part=""):
+        self.update(((form, part, str(row)), value) for row, value in entries.items())
+
+    def worksheet(self, field, entries, form="5000-D1"):
+        self.rows(form, entries, f"Line {field} worksheet")
+
+
+def payroll(t4, year, month, out):
+    if not t4:
+        return 0, 0, 0, 0, 0
+    cpp_form = "S8"
+    maximum, second, exemption, base_rate, first_rate, second_rate, split = LIMITS["cpp"]
+    months = 12 - month if year == 2007 else 12 if year < 2007 else 0
+    limit, band, cap, exempt = (times(amount, months, 12) for amount in
+                                 (maximum, second, maximum + second, exemption))
+    out.rows(cpp_form, dict(A=months, B=limit, C=band, D=cap, E=exempt), "Part 2")
+    earnings = sum(min(maximum + second, cents(slip.get("box26") if slip.get("box26") is not None
+                                               else slip["box14"])) for slip in t4)
+    capped = min(earnings, cap)
+    cpp2_earnings = positive(capped - limit)
+    first_earnings = capped - cpp2_earnings
+    contributory = positive(first_earnings - exempt)
+    paid = boxes(t4, "box16")
+    paid_base = times(paid, split, 1000000)
+    paid_first = paid - paid_base
+    required_base = times(contributory, base_rate, 10000)
+    required_first = times(contributory, first_rate, 10000)
+    required_second = times(cpp2_earnings, second_rate, 10000)
+    paid_second = boxes(t4, "box16A")
+    excess_base = paid_base - required_base
+    excess_first = paid_first - required_first
+    excess_second = paid_second - required_second
+    excess_first_band = excess_base + excess_first
+    total_excess = excess_first_band + excess_second
+    out.rows(cpp_form, dict(enumerate([
+        earnings, capped, limit, cpp2_earnings, first_earnings, exempt, contributory,
+        paid, paid_base, paid_first, required_base, required_first, required_base + required_first,
+        paid_base, required_base, excess_base, paid_first, required_first, excess_first,
+        excess_first_band, paid_second, required_second, excess_second, total_excess], 1)), "Part 3")
+    base = required_base
+    enhanced = required_first + required_second
+    if total_excess > 0:
+        out.rows(cpp_form, {25: base, 26: required_first, 27: required_second,
+                            28: enhanced, 29: total_excess}, "Part 3a")
+    else:
+        base = min(paid_base, required_base)
+        first = min(paid_first, required_first)
+        second_paid = min(paid_second, required_second)
+        rows = {30: base, 37: first, 44: second_paid}
+        to_base = 0
+        if excess_base < 0:
+            from_first = min(positive(excess_first), -excess_base)
+            to_base = min(positive(excess_second), -excess_base - from_first)
+            rows.update({31: -excess_base, 32: from_first, 33: -excess_base - from_first,
+                         34: base + from_first, 35: to_base})
+            base += from_first + to_base
+        if excess_first < 0:
+            from_base = min(positive(excess_base), -excess_first)
+            from_second = min(positive(excess_second - to_base), -excess_first - from_base)
+            rows.update({38: -excess_first, 39: from_base, 40: -excess_first - from_base,
+                         41: first + from_base, 42: from_second})
+            first += from_base + from_second
+        if excess_second < 0:
+            transfer = min(positive(excess_first_band), -excess_second)
+            rows.update({45: -excess_second, 46: transfer})
+            second_paid += transfer
+        enhanced = first + second_paid
+        rows.update({36: base, 43: first, 47: second_paid, 48: enhanced})
+        out.rows(cpp_form, rows, "Part 3b")
+    ei_earnings = sum(cents(slip.get("box24") if slip.get("box24") is not None else slip["box14"])
+                      for slip in t4)
+    insured_max, ei_rate, qc_rate, low_income, transfer_minimum = LIMITS["ei"]
+    eligible_ei = 0 if ei_earnings < low_income else ei_earnings
+    capped_ei = min(insured_max, eligible_ei)
+    premiums = boxes(t4, "box18")
+    required_ei = times(capped_ei, ei_rate, 10000)
+    special_ei = positive(premiums - positive(capped_ei - low_income))
+    usual_ei = positive(premiums - required_ei)
+    excess_ei = max(special_ei, usual_ei)
+    refund_ei = excess_ei if excess_ei > transfer_minimum else 0
+    credit_ei = min(positive(capped_ei - low_income), premiums, required_ei)
+    out.rows("T2204", {1: eligible_ei, 2: 0, 3: capped_ei, 4: premiums, 5: 0, 6: premiums,
+                       7: positive(capped_ei - low_income), 8: special_ei, 9: premiums,
+                       10: required_ei, 11: times(capped_ei, qc_rate, 10000), 12: required_ei,
+                       13: usual_ei, 14: excess_ei, 15: min(premiums, excess_ei), 16: credit_ei})
+    return base, enhanced, positive(total_excess), credit_ei, refund_ei
+
+
+def income_investments(data, t5, out):
+    no_slip = data.get("dividendsWithoutSlip")
+    issued_other = boxes(t5, "box11")
+    issued_eligible = boxes(t5, "box25")
+    actual_eligible, actual_other = (money(no_slip, kind) for kind in ("eligible", "other"))
+    gross_eligible = times(actual_eligible, 138)
+    gross_other = times(actual_other, 115)
+    other = issued_other + gross_other
+    dividends = issued_eligible + gross_eligible + other
+    issued_credit = boxes(t5, "box12", "box26")
+    other_credit = times(gross_other, 90301, 1000000)
+    eligible_credit = times(gross_eligible, 150198, 1000000)
+    fed_credit = issued_credit + other_credit + eligible_credit
+    sk_eligible = times(dividends - other, 11)
+    sk_other = times(other, 2519, 100000)
+    sk_credit = sk_eligible + sk_other
+    if dividends or no_slip is not None or t5:
+        out.rows("5000-D1", {3: issued_other, 5: issued_other, 8: issued_other + issued_eligible,
+                             10: issued_other + issued_eligible, 11: actual_eligible,
+                             13: gross_eligible, 14: actual_other, 16: gross_other,
+                             17: gross_eligible + gross_other},
+                 "Lines 12000 and 12010 worksheet")
+        out.worksheet("40425", {3: issued_credit, 5: issued_credit, "A": gross_other + gross_eligible,
+                                "B": gross_other, "C": gross_eligible, 6: other_credit,
+                                7: eligible_credit, 8: other_credit + eligible_credit, 9: fed_credit})
+        out.worksheet("61520", {"A": dividends, "B": other, "C": dividends - other,
+                                1: sk_other, 2: sk_eligible, 3: sk_credit}, "5008-D")
+    interest_data = data.get("otherInterest")
+    slip_interest = boxes(t5, "box13", "box14", "box30")
+    credited, refund, direct = (money(interest_data, field) for field in
+                                ("creditedNotReceived", "onTaxRefund", "noSlip"))
+    interest = slip_interest + credited + refund + direct
+    if interest:
+        out.worksheet("12100", {2: slip_interest, 4: credited, 5: refund, 7: direct,
+                                 9: interest, 11: interest})
+    return dividends, other, interest, fed_credit, sk_credit
+
+
+def schedule_3(data, t5, out):
+    entry = data.get("capitalGains") or {}
+    dispositions = entry.get("dispositions", [])
+    if dispositions and not entry.get("meetsConditions"):
+        raise Refusal("capital gains conditions")
+    amounts = {}
+    subtotal = 0
+    for category, gross_field, net_field in (("shares", "13199", "13200"),
+                                             ("bonds", "15199", "15300"),
+                                             ("crypto", "15200", "15301")):
+        group = [item for item in dispositions if item["type"] == category]
+        if group:
+            gross = boxes(group, "proceeds")
+            net = gross - boxes(group, "adjustedCostBase", "outlaysAndExpenses")
+            amounts.update({gross_field: gross, net_field: net})
+            subtotal += net
+    distributed = boxes(t5, "box18")
+    total = subtotal + distributed
+    taxable = times(total, LIMITS["capital_inclusion"])
+    if dispositions or distributed:
+        amounts.update({11: subtotal, 12: subtotal, 14: subtotal, "17400": distributed,
+                        17: total, "19100": total, 22: total, "19700": total,
+                        24: taxable, "19900": taxable})
+        out.rows("Schedule 3", amounts)
+    return total, positive(taxable)
+
+
+def t777(entry, pay, rpp, dues, out):
+    entry = entry or {}
+    vehicle = entry.get("vehicle") or {}
+    home = entry.get("homeOffice") or {}
+    expenses = {row: money(entry, key) for row, key in
+                {1: "legalFees", 5: "lodging", 6: "parking", 7: "officeSupplies",
+                 8: "otherExpenses"}.items()}
+    rows = expenses.copy()
+    operating = {row: money(vehicle, key) for row, key in
+                 {21: "fuel", 22: "maintenance", 23: "insurance", 24: "licence", 28: "other"}.items()}
+    cost = sum(operating.values())
+    vehicle_repaid = money(vehicle, "reimbursements")
+    occupancy = {42: money(home, "utilities"), 43: money(home, "maintenance"), 46: money(home, "other")}
+    home_cost = sum(occupancy.values())
+    if not (sum(expenses.values()) or cost or vehicle_repaid or home_cost):
+        return 0, 0
+    if not entry.get("meetsConditions"):
+        raise Refusal("employment expenses conditions")
+    if cost or vehicle_repaid:
+        work, total = (int(vehicle.get(field) or 0) for field in ("workKm", "totalKm"))
+        if not 0 < total or not 0 <= work <= total:
+            raise Refusal("vehicle kilometres")
+        allocated = times(cost, work, total)
+        allowed = allocated - vehicle_repaid
+        if allowed < 0:
+            raise Refusal("vehicle reimbursements")
+        rows.update(operating)
+        rows.update({18: work, 19: total, 20: Fraction(work, total), 29: cost, 30: allocated, 31: vehicle_repaid, 32: allowed})
+        expenses[3] = allowed
+        rows[3] = allowed
+    subtotal = sum(expenses.values())
+    claimed = 0
+    if home_cost:
+        earnings = money(home, "relatedIncome")
+        deductions = money(home, "relatedDeductions")
+        if earnings > pay:
+            raise Refusal("home office income")
+        if deductions > rpp + dues:
+            raise Refusal("home office deductions")
+        use = money(home, "employmentUsePercent")
+        if not 0 <= use <= 10000:
+            raise Refusal("home office use percentage")
+        allocated = times(home_cost, use, 10000)
+        eligible = positive(earnings - subtotal - deductions)
+        claimed = min(allocated, eligible)
+        rows.update(occupancy)
+        rows.update({47: home_cost, 48: allocated, 50: allocated, 51: earnings,
+                     52: subtotal + deductions, 53: eligible, 54: claimed, 55: allocated - claimed})
+    rows.update({15: subtotal, 16: claimed, 17: subtotal + claimed})
+    out.rows("T777", rows)
+    return subtotal + claimed, expenses[1]
+
+
+def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, out, new_work_expenses=None):
+    entry = entry or {}
+    rows = {row: money(entry, key) for row, key in {
+        4: "transportationAndStorage", 5: "travel", 6: "travelAccommodation", 7: "travelMeals",
+        9: "temporaryAccommodation", 10: "temporaryMeals", 12: "leaseCancellation",
+        13: "incidentalCosts", 14: "vacantHomeCosts", 16: "realEstateCommission",
+        17: "sellingLegalFees", 18: "advertising", 19: "otherSellingCosts",
+        21: "buyingLegalFees", 22: "transferTaxes", 25: "reimbursementNotInIncome"}.items()}
+    if not any(rows.values()):
+        return 0
+    if not entry.get("meetsConditions"):
+        raise Refusal("moving conditions")
+    distance = Fraction(str(entry["oldHomeToNewWorkKm"])) - Fraction(str(entry["newHomeToNewWorkKm"]))
+    if distance < 40:
+        raise Refusal("moving distance")
+    if (rows[21] or rows[22]) and not entry.get("soldOldHomeBecauseOfMove"):
+        raise Refusal("moving purchase costs")
+    rows[14] = min(rows[14], LIMITS["moving_vacant_home"])
+    for row, start in ((8, 5), (11, 9), (15, 12), (20, 16), (23, 21)):
+        rows[row] = sum(rows[number] for number in range(start, row))
+    rows[24] = sum(rows[row] for row in (4, 8, 11, 15, 20, 23))
+    rows[26] = positive(rows[24] - rows[25])
+    pay = money(entry, "newWorkIncome")
+    deductions = money(entry, "newWorkDeductions")
+    if pay > t4_pay or deductions > rpp + dues:
+        raise Refusal("moving income or deductions")
+    net_pay = pay - deductions
+    if pay:
+        if new_work_expenses is not None:
+            net_pay -= cpp_extra + new_work_expenses
+        else:
+            lower = net_pay - cpp_extra - expenses
+            if pay < t4_pay and (lower < 0 or min(rows[26], net_pay) != min(rows[26], lower)):
+                raise Refusal("moving deduction allocation")
+            net_pay = lower
+    if net_pay < 0:
+        raise Refusal("moving negative net income")
+    claim = min(rows[26], net_pay)
+    rows.update({27: rows[26], 28: net_pay, 29: claim, 30: rows[26] - claim})
+    out.rows("T1-M", rows)
+    return claim
+
+
+def net_rrsp(data, out):
+    entry = data.get("rrsp") or {}
+    repayment = data.get("rrspRepayments") or {}
+    unused, current, next_year, limit = (money(entry, key) for key in (
+        "unusedContributions", "contributionsMar4ToDec31of2025", "contributionsJan1ToMar2of2026",
+        "deductionLimit"))
+    required_hbp, hbp, required_llp, llp = (money(repayment, key) for key in (
+        "hbpRequired", "hbpDesignated", "llpRequired", "llpDesignated"))
+    total = unused + current + next_year
+    available = total - hbp - llp
+    cap = min(available, limit)
+    deduction = cents(entry["amountToDeduct"]) if entry.get("amountToDeduct") is not None else cap
+    if deduction > cap or available < 0:
+        raise Refusal("RRSP deduction or repayment")
+    if total != deduction or hbp or llp:
+        for part, rows in {
+            "A": {1: unused, 2: current, 3: next_year, 4: current + next_year, 5: total},
+            "B": {6: total, "24600": hbp, "24620": llp, 9: hbp + llp, 10: available},
+            "C": {11: limit, 12: 0, 13: limit, 14: available, 15: 0, 16: available, 17: cap,
+                  18: deduction, 19: deduction, 20: deduction},
+            "D": {21: available, 22: deduction, 23: available - deduction},
+        }.items():
+            out.rows("S7", rows, f"Part {part}")
+    return deduction, positive(required_hbp - hbp) + positive(required_llp - llp)
+
+
+def fhsa_deduction(data, out):
+    entry = data.get("fhsa")
+    if not entry:
+        return 0
+    contributions = money(entry, "contributions2025")
+    statement = entry.get("statement") or {}
+    carry, lifetime, unused, prior_limits, variable_b = (money(statement, key) for key in
+                                ("carryforward2025", "deductionsPriorYears", "unusedContributions",
+                                 "annualLimitsPriorYears", "variableB2024"))
+    annual_initial, lifetime_limit = LIMITS["fhsa"]
+    annual = min(contributions + variable_b, annual_initial + carry)
+    cumulative_room = annual + prior_limits - lifetime
+    lifetime_room = lifetime_limit - lifetime
+    limit = min(contributions + unused, cumulative_room, lifetime_room)
+    claim = cents(entry["amountToDeduct"]) if entry.get("amountToDeduct") is not None else limit
+    if contributions > annual_initial + carry or claim > limit:
+        raise Refusal("FHSA room or deduction")
+    out.rows("Schedule 15", {3: contributions, 4: variable_b, 5: contributions + variable_b, 9: 0, 10: 0, 11: 0, 12: 0,
+                             13: contributions + variable_b, 14: annual_initial, 15: carry, 16: annual_initial + carry,
+                             17: 0, 19: 0, 20: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0,
+                             28: 0, 29: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: annual_initial + carry,
+                             38: 0, 39: annual_initial + carry, 40: annual, "68935": contributions,
+                             **{field: 0 for field in ("68940", "68945", "68950", "68955")}}, "Step 2")
+    out.rows("Schedule 15", {41: annual, 42: prior_limits, 43: annual + prior_limits, 44: lifetime,
+                             45: cumulative_room, 46: lifetime_limit, 47: lifetime,
+                             48: lifetime_limit - lifetime, 49: 0, 50: lifetime_limit - lifetime,
+                             51: min(cumulative_room, lifetime_room),
+                             52: unused, 53: contributions, 54: unused + contributions, 55: 0,
+                             56: unused + contributions, 57: claim, 58: unused + contributions - claim},
+             "Step 3")
+    return claim
+
+
+def brackets(taxable, out, form, start, table):
+    floor, rate, base = next(row for row in reversed(table) if taxable > row[0] or row[0] == 0)
+    excess = taxable - floor
+    slice_tax = times(excess, rate, 1000)
+    tax = base + slice_tax
+    amounts = [taxable, floor, excess, None, slice_tax, base, tax]
+    out.rows(form, {row: amount for row, amount in enumerate(amounts, start) if amount is not None})
+    return tax
+
+
+def basic_personal(net, out):
+    minimum, extra, start, end = LIMITS["bpa"]
+    ratio = Fraction(positive(min(net, end) - start), end - start)
+    reduction = rounded(extra * ratio)
+    bpa = minimum + extra - reduction
+    if start < net < end:
+        out.worksheet("30000", {1: minimum, 2: extra, 3: net, 4: start, 5: net - start,
+                               6: end - start, 7: ratio, 8: extra, 9: reduction,
+                               10: extra - reduction, 11: bpa})
+    return bpa
+
+
+def schedule_11(entry, taxable, fed_tax, fed_before, sk_tax, sk_before, out):
+    if not entry:
+        return 0, 0, 0
+    canadian, foreign, old_fed, old_sk, training_limit, training, transfer = (
+        money(entry, field) for field in ("canadianFees", "foreignFees", "unusedFederal",
+        "unusedSaskatchewan", "trainingCreditLimit", "trainingCreditClaimed", "transferredOut"))
+    half = times(canadian, 50)
+    if training > min(training_limit, half):
+        raise Refusal("training credit limit")
+    after_training = canadian - training
+    current = after_training + foreign
+    fed_basis = taxable if taxable <= LIMITS["federal_brackets"][1][0] else times(fed_tax, 1000, 145)
+    fed_room = positive(fed_basis - fed_before)
+    old_used = min(old_fed, fed_room)
+    current_room = fed_room - old_used
+    current_used = min(current, current_room)
+    used = old_used + current_used
+    carrying = old_fed + current - used
+    transfer_cap = min(current, 500000)
+    available = positive(transfer_cap - current_used)
+    if transfer > available:
+        raise Refusal("tuition transfer limit")
+    sk_basis = taxable if taxable <= LIMITS["sk_brackets"][1][0] else times(sk_tax, 1000, 105)
+    sk_room = positive(sk_basis - sk_before)
+    sk_used = min(old_sk, sk_room)
+    out.rows("Schedule 11", {"32000": canadian, 2: half, 3: training_limit, 4: min(training_limit, half),
+                             5: training, 6: after_training, "32001": foreign, 8: current, 9: old_fed,
+                             10: old_fed + current, 11: fed_basis, 12: fed_before, 13: fed_room,
+                             14: old_used, 15: current_room, 16: current_used, 17: used,
+                             "32005": int(bool(entry.get("disabilityOrImpairment"))),
+                             "32010": entry.get("monthsPartTime", 0),
+                             "32020": entry.get("monthsFullTime", 0),
+                             18: old_fed + current, 19: used, 20: carrying, 21: transfer_cap,
+                             22: current_used, 23: available, "32700": transfer, 25: carrying - transfer})
+    if entry:
+        out.rows("Schedule SK(S11)", {1: old_sk, 2: sk_basis, 3: sk_before, 4: sk_room, 5: sk_used,
+                                       6: old_sk, 7: sk_used, 8: old_sk - sk_used})
+    return used, sk_used, training
+
+
+def schedule_9(entry, payroll_gifts, net, taxable, out):
+    entry = entry or {}
+    charity = money(entry, "charities") + payroll_gifts
+    government, universities, foreign, special, old_eco = (money(entry, key) for key in
+        ("governments", "foreignUniversities", "unitedNationsAndForeignCharities",
+         "ecologicalAndCultural", "ecologicalFeb2014To2015"))
+    submitted = charity + government + universities + foreign
+    if not (submitted or special):
+        return 0, 0, 0, 0
+    limit = times(net, 75)
+    regular = min(limit, submitted)
+    claimed = regular + special
+    first = min(claimed, 20000)
+    excess = claimed - first
+    at_high_rate = min(positive(excess - old_eco), positive(taxable - LIMITS["bpa"][3]))
+    at_middle_rate = excess - at_high_rate
+    high_credit, middle_credit, first_credit = (times(at_high_rate, 33), times(at_middle_rate, 29),
+                                                times(first, 145, 1000))
+    federal = high_credit + middle_credit + first_credit
+    out.rows("Schedule 9", {1: charity, "32900": government, "33300": universities, "33400": foreign,
+                            5: submitted, "A": net, 6: limit, "33700": 0, "33900": 0, "D": 0,
+                            7: 0, 8: limit, 9: limit, "34000": regular, "34200": special,
+                            12: claimed, 13: first, 14: excess, "34210": old_eco,
+                            16: positive(excess - old_eco), 17: taxable, 18: LIMITS["bpa"][3],
+                            19: positive(taxable - LIMITS["bpa"][3]), "E": excess, "F": at_high_rate,
+                            "G": at_middle_rate, "H": first, 20: high_credit, 21: middle_credit,
+                            22: first_credit, 23: federal})
+    return federal, first_credit, times(first, 105, 1000), times(excess, 145, 1000)
+
+
+def political(amount, out, federal):
+    if amount >= 127500 if federal else amount > 127500:
+        return 65000
+    if amount > 75000:
+        threshold, rate, base = 75000, 3333, 47500
+    elif amount > 40000:
+        threshold, rate, base = 40000, 5000, 30000
+    else:
+        threshold, rate, base = 0, 7500, 0
+    increment = times(amount - threshold, rate, 10000)
+    if amount:
+        out.worksheet("41000" if federal else "73", {1: amount, 2: threshold,
+                      3: amount - threshold, 5: increment, 6: base, 7: increment + base},
+                      "5000-D1" if federal else "5008-D")
+    return increment + base
+
+
+def schedule_6(data, pay, scholarship, net, out):
+    entry = data.get("canadaWorkersBenefit")
+    if not entry:
+        return 0, 0
+    basic = entry.get("claimBasic")
+    disability = entry.get("claimDisabilitySupplement")
+    advanced_basic, advanced_disability = (money(entry, field) for field in
+                                           ("advancedBasic", "advancedDisability"))
+    if (basic or disability) and not entry.get("meetsConditions"):
+        raise Refusal("workers benefit conditions")
+    working = pay + scholarship
+    main_base, main_max, main_threshold, dtc_base, dtc_max, dtc_threshold = LIMITS["cwb"]
+    rows = {}
+    full_time = (data.get("tuition") or {}).get("monthsFullTime", 0)
+    if full_time >= 8 and (basic or disability):
+        raise Refusal("workers benefit full-time student")
+    basic_credit = disability_credit = 0
+    if basic or disability:
+        rows.update({1: pay, 2: scholarship, 5: working, 6: working, 7: net, 10: net,
+                     12: positive(net), 13: positive(net), 15: positive(net)})
+    if basic and working > main_base and net <= 3774200:
+        phase_in = times(working - main_base, 27)
+        phase_out = times(positive(net - main_threshold), 15)
+        basic_credit = positive(min(phase_in, main_max) - phase_out)
+        rows.update({16: working, 17: main_base, 18: working - main_base, 20: phase_in, 21: main_max,
+                     22: min(phase_in, main_max), 23: positive(net), 24: main_threshold,
+                     25: positive(net - main_threshold), 27: phase_out, 28: basic_credit})
+    if disability and working > dtc_base and net <= 4336000:
+        phase_in = times(working - dtc_base, 27)
+        phase_out = times(positive(net - dtc_threshold), 15)
+        disability_credit = positive(min(phase_in, dtc_max) - phase_out)
+        rows.update({29: working, 30: dtc_base, 31: working - dtc_base, 33: phase_in,
+                     34: min(phase_in, dtc_max), 35: positive(net), 36: dtc_threshold,
+                     37: positive(net - dtc_threshold), 39: phase_out, 40: disability_credit,
+                     41: basic_credit, 42: basic_credit + disability_credit})
+    advanced = min(basic_credit + disability_credit, advanced_basic + advanced_disability)
+    if advanced_basic or advanced_disability:
+        rows.update({43: basic_credit + disability_credit, "38120": advanced_basic,
+                     "38122": advanced_disability, 46: advanced_basic,
+                     48: advanced_basic + advanced_disability, 49: advanced})
+    rows[49] = advanced
+    out.rows("Schedule 6", rows)
+    return basic_credit + disability_credit, advanced
+
+
+def minimum_tax(unfloored_taxable, gross_gain, taxable_gain, dues, moving, enhanced_cpp,
+                investment, employment, legal, dividends, other_dividends, credit_33800,
+                donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out):
+    # T691 Part 1 starts from signed T1 income and restores one half of row 78.
+    gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
+    after_gains = unfloored_taxable + gain_adjustment
+    interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
+    ordinary_deductions = dues + moving + enhanced_cpp
+    property_expenses = interest + counsel
+    employment_addback = employment - legal
+    half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
+    before_dividends = after_gains + half_addback
+    other_adjustment = times(other_dividends, 130435, 1000000)
+    eligible_adjustment = times(dividends - other_dividends, 275362, 1000000)
+    total_dividends = other_adjustment + eligible_adjustment
+    adjusted_income = positive(before_dividends - total_dividends)
+    exemption, rate = LIMITS["amt"]
+    over = positive(adjusted_income - exemption)
+    gross_minimum = times(over, rate, 1000)
+    half_credits = times(credit_33800, 50)
+    donation_reduction = times(donation_credit, 80)
+    minimum = positive(gross_minimum - half_credits - donation_reduction)
+    normal_basic = fed_gross - fed_credits - fed_dividend_credit
+    normal_net = positive(positive(normal_basic) - fed_political)
+    difference = positive(minimum - normal_net)
+    out.rows("T691", dict.fromkeys((2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 16, 17, 18, 19,
+            24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 41, 42, 43, 45, 46, 47, 48,
+            49, 50, 52, 55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            91, 100, 101), 0), "Part 1")
+    out.rows("T691", {1: unfloored_taxable, 12: unfloored_taxable, 13: unfloored_taxable,
+                       15: gross_gain, 20: gross_gain, 21: taxable_gain, 22: abs(gross_gain - taxable_gain),
+                       23: gain_adjustment, 27: after_gains, 33: after_gains, 34: after_gains,
+                       44: after_gains, 51: dues, 53: dues, 54: dues, 56: moving, 58: enhanced_cpp,
+                       63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
+                       69: employment, 71: legal, 76: legal, 77: employment_addback,
+                       78: ordinary_deductions + property_expenses + employment_addback,
+                       80: half_addback, 81: after_gains, 82: before_dividends, 83: before_dividends,
+                       84: other_adjustment, 85: eligible_adjustment, 86: total_dividends,
+                       88: total_dividends, 92: total_dividends, 93: adjusted_income, 94: exemption,
+                       95: over, 97: gross_minimum, 98: half_credits, 99: donation_reduction,
+                       102: half_credits + donation_reduction, 103: minimum}, "Part 1")
+    out.rows("T691", {1: fed_gross, 2: fed_credits, 3: fed_dividend_credit,
+                       4: fed_credits + fed_dividend_credit, 5: normal_basic, 6: 0, 7: normal_basic}, "Part 2")
+    out.rows("T691", {1: normal_basic, 4: 0, 5: 0, 6: normal_basic, 7: 0, 8: 0, 9: 0,
+                       10: positive(normal_basic), 11: fed_political, 12: 0, 13: 0,
+                       14: fed_political, 15: normal_net}, "Part 3")
+    out.rows("T691", {1: minimum, 2: 0, 3: minimum, 4: normal_net, 5: 0, 6: normal_net,
+                       7: difference, 8: 0, 9: 0, 10: 0, 11: difference}, "Part 5")
+    return difference
+
+
+def calculate(data, *, new_work_expenses=None):
+    out = Ledger()
+    t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
+                              ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
+    if any(slip.get("hasStoppingBoxes") for slip in t4e):
+        raise Refusal("T4E stopping boxes")
+    repay_slips = [slip for slip in t4e if slip.get("box7") == "30%"]
+    if len(repay_slips) > 1:
+        raise Refusal("multiple T4Es at 30%")
+    if any(slip.get("box11NeedsReview") for slip in t5007):
+        raise Refusal("T5007 reporting")
+    if any(slip.get("hasOtherBoxes") for slip in t4a):
+        raise Refusal("T4A stopping boxes")
+
+    t1 = {10100: boxes(t4, "box14"), 11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
+          14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
+          13000: boxes(t4a, "box042", "box130"),
+          43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
+    tip_entry = data.get("otherEmploymentIncome")
+    t1[10400] = money(tip_entry, "tips", "occasionalEarnings")
+    if t1[10400] and not tip_entry.get("meetsConditions"):
+        raise Refusal("tips conditions")
+    pay = t1[10100] + t1[10400]
+    awards = boxes(t4a, "box105")
+    scholarship_entry = data.get("scholarships")
+    full, part, costs = (money(scholarship_entry, field) for field in
+                          ("fullTimeExempt", "partTimeAwards", "partTimeCosts"))
+    if full + part > awards:
+        raise Refusal("scholarship allocation")
+    if part and ((data.get("disabilityAmount") or {}).get("meetsConditions")
+                 or (data.get("tuition") or {}).get("disabilityOrImpairment")
+                 or (data.get("canadaWorkersBenefit") or {}).get("claimDisabilitySupplement")):
+        raise Refusal("part-time disability exception")
+    t1[13010] = positive(awards - full - min(part, costs) - LIMITS["scholarship_basic"])
+    t1[12000], t1[12010], t1[12100], t1[40425], sk_dividend = income_investments(data, t5, out)
+    gross_gain, t1[12700] = schedule_3(data, t5, out)
+    t1[20800], t1[12900] = net_rrsp(data, out)
+    t1[14700] = t1[14400] + t1[14500]
+    t1[21] = sum(t1[row] for row in (10100, 10400, 11900, 12000, 12100, 12700, 12900, 13000, 13010))
+    t1[28] = t1[21]
+    t1[34] = t1[15000] = t1[21] + t1[14700]
+
+    t1[20600] = boxes(t4, "box52")
+    t1[20700] = boxes(t4, "box20")
+    t1[21200] = boxes(t4, "box44") + money(data.get("otherDues"), "amount")
+    t1[20805] = fhsa_deduction(data, out)
+    investment = data.get("investmentExpenses")
+    t1[22100] = money(investment, "carryingCharges", "interestExpenses", "otherExpenses")
+    if t1[22100]:
+        out.worksheet("22100", {1: money(investment, "carryingCharges"),
+                               2: money(investment, "interestExpenses"),
+                               3: money(investment, "otherExpenses"), 4: t1[22100]})
+    t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = payroll(
+        t4, data.get("birthYear", 1990), data.get("birthMonth", 6), out)
+    t1[22900], legal = t777(data.get("employmentExpenses"), pay, t1[20700], t1[21200], out)
+    t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
+                    t1[22215], t1[22900], out, new_work_expenses)
+    t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21200, 21900, 22100, 22215, 22900))
+    t1[23400] = t1[15000] - t1[23300]
+    repayment_threshold, rate = LIMITS["ei_repayment"]
+    t1[23500] = 0
+    if repay_slips and t1[23400] > repayment_threshold:
+        regular = money(repay_slips[0], "box15")
+        excess = t1[23400] - repayment_threshold
+        repay_base = min(regular, excess)
+        t1[23500] = times(repay_base, rate)
+        out.rows("T4E", {0: regular, 1: t1[23400], 2: excess, 3: repay_base, 4: t1[23500]},
+                 "Repayment chart")
+    t1[42200] = t1[23500]
+    signed_net = t1[23400] - t1[23500]
+    t1[57] = t1[23600] = positive(signed_net)
+    t1[25000] = t1[25700] = t1[14700]
+    t1[26000] = positive(t1[23600] - t1[25700])
+    net, taxable = t1[23600], t1[26000]
+    t1[76] = t1[119] = t1[40400] = brackets(taxable, out, "T1", 70, LIMITS["federal_brackets"])
+    sk_gross = brackets(taxable, out, "SK428", 2, LIMITS["sk_brackets"])
+    t1[30000] = t1[84] = t1[85] = basic_personal(net, out)
+    t1[31260] = min(pay, LIMITS["employment_amount"])
+    dis = (data.get("disabilityAmount") or {}).get("meetsConditions")
+    t1[31600], sk_dis = LIMITS["disability"] if dis else (0, 0)
+    volunteers = (data.get("volunteer") or {}).get("claim")
+    firefighter, rescue, sk_volunteer, supplies_limit = LIMITS["disability_volunteer_supplies"]
+    t1[31220] = firefighter if volunteers == "firefighter" else 0
+    t1[31240] = rescue if volunteers == "searchAndRescue" else 0
+    buyers = data.get("homeBuyers")
+    fed_buyer_max, sk_buyer_max = LIMITS["home_buyers"]
+    t1[31270] = min(money(buyers, "federal"), fed_buyer_max)
+    sk_buyer = min(money(buyers, "saskatchewan"), sk_buyer_max)
+    accessibility = data.get("homeAccessibility")
+    access_expense, access_other = (money(accessibility, field) for field in ("expenses", "claimedByOthers"))
+    t1[31285] = positive(min(access_expense, 2000000) - access_other)
+    if access_expense:
+        out.worksheet("31285", {1: access_expense, 2: min(access_expense, 2000000),
+                               3: access_other, 4: t1[31285]})
+    t1[31300] = sum(positive(min(money(item, "expenses") - money(item, "reimbursed"), 1958000)
+                            - money(item, "claimedByOtherParent")) for item in (data.get("adoptions") or []))
+    t1[31900] = money(data, "studentLoanInterest")
+    t1[96] = sum(t1[row] for row in (30800, 31200, 31220, 31240, 31260, 31270, 31285, 31300))
+    t1[98] = t1[85] + t1[96]
+    t1[101] = t1[98] + t1[31600]
+
+    renovation = data.get("skHomeRenovation")
+    sk_expense = money(renovation, "expenses")
+    sk_shared = money(renovation, "claimedByOthers")
+    sk_reno_base = min(sk_expense, 500000)
+    sk_reno = positive(sk_reno_base - 100000 - sk_shared)
+    if sk_expense:
+        out.rows("Schedule SK(S12)", {1: sk_reno_base, 2: 100000, 3: sk_reno_base - 100000,
+                                      4: sk_shared, 5: sk_reno})
+    sk = {1: taxable, 8: sk_gross, "58040": LIMITS["sk_bpa"], "58240": t1[30800],
+          "58300": t1[31200], "58315": sk_volunteer if volunteers == "firefighter" else 0,
+          "58316": sk_volunteer if volunteers == "searchAndRescue" else 0,
+          "58317": sk_volunteer if volunteers == "medicalFirstResponder" else 0,
+          "58340": sk_reno, "58357": sk_buyer, "58440": sk_dis, "58520": t1[31900]}
+    sk[20] = sk[21] = sk["58040"]
+    sk[31] = sum(sk[str(row)] for row in (58240, 58300, 58315, 58316, 58317, 58340, 58357))
+    sk[32] = sk[35] = sk[21] + sk[31]
+    sk[38] = sk[35] + sk_dis
+    t1[32300], sk["58560"], t1[45350] = schedule_11(data.get("tuition"), taxable,
+                                                   t1[76], t1[101], sk_gross, sk[38], out)
+    t1[106] = t1[101] + t1[31900] + t1[32300]
+    sk[42] = sk[38] + sk["58520"] + sk["58560"]
+    medical = data.get("medicalExpenses") or {}
+    t1[33099] = sk["58689"] = money(medical, "expenses")
+    fed_med_cap, sk_med_cap, earned_minimum, med_income_limit, phase_start, med_max = LIMITS["medical"]
+    t1[108] = sk[46] = times(net, 3)
+    t1[109], sk[47] = min(fed_med_cap, t1[108]), min(sk_med_cap, sk[46])
+    t1[110] = t1[33200] = positive(t1[33099] - t1[109])
+    sk[44] = net
+    sk[48] = sk["58769"] = positive(sk["58689"] - sk[47])
+    t1[33500] = t1[106] + t1[33200]
+    t1[33800] = times(t1[33500], 145, 1000)
+    t1[34900], donation_first, sk[54], sk[55] = schedule_9(data.get("donations"), boxes(t4, "box46"),
+                                                            net, taxable, out)
+    top_up_basis = t1[33800] + donation_first
+    first_bracket_tax = LIMITS["federal_brackets"][1][2]
+    top_up_excess = positive(top_up_basis - first_bracket_tax)
+    t1[34990] = times(top_up_excess, 345, 10000)
+    if top_up_basis:
+        out.worksheet("34990", {1: t1[33800], 2: donation_first, 3: top_up_basis,
+                               4: first_bracket_tax, 5: top_up_excess, 7: t1[34990]})
+    t1[122] = t1[35000] = t1[33800] + t1[34900] + t1[34990]
+    sk["58969"] = sk[54] + sk[55]
+    sk["58800"] = sk[42] + sk["58769"]
+    sk["58840"] = times(sk["58800"], 105, 1000)
+    sk[63] = sk["61500"] = sk["58840"] + sk[54] + sk[55]
+    sk[58] = sk[60] = sk[62] = sk_gross
+    sk["61520"] = sk_dividend
+    sk[66] = sk["61500"] + sk_dividend
+    sk[67] = sk[69] = sk[71] = positive(sk_gross - sk[66])
+    sk["63554"] = money(data.get("politicalContributions"), "saskatchewan")
+    sk[73] = political(sk["63554"], out, False)
+    sk[74] = sk[78] = sk[80] = sk[82] = positive(sk[71] - sk[73])
+    out.rows("SK428", sk)
+    t1[42800] = sk[82]
+    t1[125] = t1[35000] + t1[40425]
+    t1[128] = t1[130] = t1[132] = t1[40600] = t1[42900] = positive(t1[40400] - t1[125])
+    t1[40900] = money(data.get("politicalContributions"), "federal")
+    t1[41600] = t1[41000] = political(t1[40900], out, True)
+    t1[41700] = positive(t1[40600] - t1[41000])
+    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], signed_net, out)
+    t1[143] = t1[42000] = t1[41700] + t1[41500]
+    t1[149] = t1[43500] = t1[42000] + t1[42200] + t1[42800]
+    earned = pay - t1[20700] - t1[21200] - t1[22900]
+    t1[45200] = 0
+    if medical.get("wageLossPlanIncome") and t1[33200] and earned >= earned_minimum and net < med_income_limit:
+        raise Refusal("medical wage-loss income")
+    if t1[33200] and earned >= earned_minimum and net < med_income_limit and data["birthYear"] <= 2007:
+        phase_income = positive(net - phase_start)
+        preliminary = times(t1[33200], 25)
+        capped = min(preliminary, med_max)
+        phase_out = times(phase_income, 5)
+        t1[45200] = positive(capped - phase_out)
+        out.worksheet("45200", {1: signed_net, 3: signed_net, 5: net, 6: net, 7: phase_start,
+                                8: phase_income, 10: t1[33200], 11: t1[33200], 13: preliminary,
+                                14: capped, 15: phase_out, 16: t1[45200]})
+    renovation_total = 0
+    for index, claim in enumerate(data.get("multigenerationalRenovations") or [], 1):
+        expenses, reimbursed, other = (money(claim, field) for field in ("expenses", "reimbursed", "claimedByOthers"))
+        allowable = min(expenses - reimbursed, 5000000)
+        remaining = 5000000 - other
+        amount = min(allowable, remaining)
+        if amount:
+            out.rows("Schedule 12", {1: expenses, 2: reimbursed, 3: allowable, 4: 5000000,
+                                      5: other, 6: remaining, 7: amount}, f"Renovation {index}")
+        renovation_total += amount
+    t1[45355] = times(renovation_total, 145, 1000)
+    if renovation_total:
+        out.rows("Schedule 12", {"45354": renovation_total, 10: t1[45355]})
+    t1[46800] = min(supplies_limit, money(data.get("educatorSupplies"), "expenses"))
+    t1[46900] = times(t1[46800], 25)
+    fertility = money(data.get("skFertility"), "expenses")
+    t1[47900] = min(1000000, times(fertility, 50))
+    if fertility:
+        out.rows("SK479", {"61268": fertility, 9: t1[47900], 10: t1[47900]})
+    t1[47600] = money(data, "taxInstalments")
+    t1[48200] = sum(t1[row] for row in (43700, 44800, 45000, 45200, 45300, 45350, 45355,
+                                        46900, 47600, 47900))
+    t1[167] = t1[43500] - t1[48200]
+    if t1[167] < 0:
+        t1[48400] = -t1[167]
+    if t1[167] > 0:
+        t1[48500] = t1[167]
+    out.rows("T1", t1)
+    amt = minimum_tax(signed_net - t1[25700], gross_gain, t1[12700], t1[21200], t1[21900],
+                      t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
+                      t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out)
+    return out, "minimum tax owed" if amt else None
+
+
+def check_fixtures():
+    compared = 0
+    unimplemented = set()
+    differences = []
+    fixture_paths = sorted((ROOT / "tests" / "returns").rglob("*.json"))
+    for path in fixture_paths:
+        fixture = json.loads(path.read_text())
+        rows, refusal = calculate(fixture["input"])
+        label = str(path.relative_to(ROOT / "tests" / "returns"))
+        expected_refusal = "minimum tax owed" if fixture.get("expect") == "MINIMUM_TAX_OWED" else None
+        if refusal != expected_refusal:
+            differences.append((label, "refusal", expected_refusal, refusal))
+        for line in fixture["lines"]:
+            key = (line["form"], line.get("part", ""), line["line"])
+            if key not in rows:
+                unimplemented.add(key)
+                continue
+            expected = (cents(line["amount"]) if "amount" in line else
+                        line["count"] if "count" in line else
+                        Fraction(*map(cents, line["ratio"].split("/"))))
+            compared += 1
+            if rows[key] != expected:
+                differences.append((label, key, expected, rows[key]))
+    return len(fixture_paths), compared, unimplemented, differences
+
+
+if __name__ == "__main__":
+    fixtures, compared, unimplemented, differences = check_fixtures()
+    print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
+    for difference in differences:
+        print(*difference)
+    if unimplemented:
+        print("Fixture-only rows:", ", ".join("/".join(filter(None, row)) for row in sorted(unimplemented)))
+    raise SystemExit(bool(differences))
