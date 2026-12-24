@@ -24,7 +24,7 @@ const expenseQuestions = {
   management: ['Management fees are for managing the property, collecting rent or finding tenants.'],
   repairs: [
     'Repairs cover labour and materials for minor repairs or maintenance.',
-    'I excluded improvements and work needed to make a newly bought building suitable to rent.',
+    'In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.',
   ],
   salaries: ['Wages and benefits are for rental employees and can include eligible employer contributions.'],
   propertyTaxes: ['Property taxes cover the time the property was available for rent.'],
@@ -35,7 +35,7 @@ const expenseQuestions = {
   ],
   utilities: ['My rental agreement makes me responsible for the utilities I included.'],
   other: [
-    'Other expenses qualify under line 9270 of Guide T4036. I left out costs entered elsewhere.',
+    'I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.',
     'For landscaping I used the amount paid in 2025. For condo fees I used only current costs.',
     'I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.',
   ],
@@ -63,7 +63,12 @@ export function rentalConditionsQuestion(entry: Omit<Rental, 'meetsConditions'>)
     'Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.',
     'I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.',
     'I included any rent recovered in 2025 after an earlier write-off.',
-    'If I deducted unpaid rent, I used accrual and have proof it became uncollectible in 2025. It was already in income and still owed at year-end.',
+    'If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.',
+    'I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.',
+    'For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.',
+    'I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.',
+    'I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.',
+    'If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.',
   ];
   if (entry.otherIncome > ZERO) statements.push(
     'I used fair market value for any goods, services or crop shares received as rent.',
@@ -72,7 +77,7 @@ export function rentalConditionsQuestion(entry: Omit<Rental, 'meetsConditions'>)
   if (costs.length) statements.push(
     'I entered full expenses before personal use. I counted each cost once and entered any personal share separately.',
     'After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.',
-    'Current expenses usually recur or restore the property. I excluded capital costs such as buying a separate appliance or improving the property beyond its original condition.',
+    'Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.',
     'I excluded land transfer taxes, penalties on tax assessments and the value of my own work.',
     'I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.',
     'For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.',

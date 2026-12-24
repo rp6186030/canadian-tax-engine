@@ -122,6 +122,45 @@ describe('Form T776 and T1 row 13', () => {
   });
 });
 
+describe('deductions without a separate T776 expense line', () => {
+  // T4036 ch. 3: elect to deduct a ramp paid for in 2025. Gross 12,000
+  // less 3,000 gives net 9,000. With 50,000 interest, taxable = 59,000.
+  // Federal 8,319.38 + 1,625 × 20.5% - 2,338.71 = 6,313.80.
+  // SK 5,613.62 + 5,537 × 12.5% - 2,046.56 = 4,259.19.
+  // T4036 ch. 2: 6,000 earned less 12,000 of prior rent written off
+  // leaves a 6,000 loss. Federal 44,000 × 14.5% - 2,338.71 = 4,041.29.
+  // SK 44,000 × 10.5% - 2,046.56 = 2,573.44.
+  test.each([
+    ['wheelchair ramp', '12000.00', '3000.00', '9000.00', '59000.00', '10572.99'],
+    ['uncollectible rent', '6000.00', '12000.00', '-6000.00', '44000.00', '6614.73'],
+  ])('%s is deducted once and gross rents stay intact', (_, gross, other, net, taxable, balance) => {
+    const answer = estimate(rental(gross, { other }), interest('50000.00'));
+    expect(answer.amount('9270', 'T776')).toBe(dollars(other));
+    expect(answer.amount('12599')).toBe(dollars(gross));
+    expect(answer.amount('12600')).toBe(dollars(net));
+    expect(answer.amount('26000')).toBe(dollars(taxable));
+    expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: dollars(balance) });
+  });
+});
+
+const withdrawal = (box22: string) => ({ t4rspSlips: [{ box22, hasOtherAmounts: false, meetsConditions: true }] });
+const retiring = (box67: string) => ({ t4Slips: [{
+  box10: 'SK', box14: zero, box16: null, box16A: null, box18: null, box20: null, box22: null,
+  box24: zero, box26: zero, box28: { cppQpp: false, ei: false, ppip: false },
+  box44: null, box52: null, box55: null, box67, hasOtherBoxesOrCodes: false,
+}] });
+
+test('net rent, a T4RSP withdrawal and a retiring allowance each enter total income once', () => {
+  // T776 12,000 - 3,000 = 9,000. T1 row 21 adds T4RSP box 22 and T4 box 67.
+  // Tax at 30,000 is 4,350 - 2,338.71 federal plus 3,150 - 2,046.56 SK.
+  const answer = estimate(rental('12000.00', { other: '3000.00' }), { ...withdrawal('15000.00'), ...retiring('6000.00') });
+  expect(answer.amount('12600')).toBe(900000);
+  expect(answer.amount('12900')).toBe(1500000);
+  expect(answer.amount('13000')).toBe(600000);
+  expect(answer.amount('15000')).toBe(3000000);
+  expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
+});
+
 describe('T1A Part 2 and T691 Part 1', () => {
   const lossReason = { status: 'unsupported', reasons: [{
     code: 'RENTAL_LOSS_CARRY', field: 'rentalIncome', cra: 'T1 lines 15000, 23600 and 25000; Form T1A Part 2',
@@ -276,6 +315,20 @@ describe('entries, limits and privacy', () => {
       ...interest(maximum), t4aSlips: [{ box042: '0.01', hasOtherBoxes: false }],
     });
   });
+  test('net rent, RRSP withdrawals and retiring allowances share the safe-cent limit', () => {
+    // Rent of .02 less .01 insurance leaves a cent. With a cent
+    // on 13000, 12900 can be at most the maximum minus two cents.
+    const rent = rental('0.02', { insurance: '0.01' });
+    invalid(rent, 't4rspSlips[0].box22', withdrawal(maximum));
+    invalid(rent, 't4Slips[0].box67', retiring(maximum));
+    invalid(rent, 't4Slips[0].box67', { ...withdrawal('90071992547409.90'), ...retiring('0.01') });
+    expect(estimate(rent, { ...withdrawal('90071992547409.89'), ...retiring('0.01') }).amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
+    // A cent of loss cannot absorb overflow in either individual T1 line.
+    const loss = rental(zero, { insurance: '0.01' });
+    invalid(loss, 't4rspSlips[0].box22', { ...withdrawal(maximum),
+      rrspRepayments: { hbpRequired: '0.01', hbpDesignated: zero, llpRequired: zero, llpDesignated: zero } });
+    invalid(loss, 't4aSlips[0].box028', { ...retiring(maximum), t4aSlips: [{ box028: '0.01', hasOtherBoxes: false }] });
+  });
   test('a loss cannot mask a slip subtotal or Schedule 6 working income above safe cents', () => {
     // A cent over the maximum still overflows 13000 or 14700 before the
     // one-cent rental loss would bring the combined total back in range.
@@ -342,7 +395,12 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
 - Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.
 - I reported rent in money under gross rents. I used line 8230 for other rental income, including rent in goods or services.
 - I included any rent recovered in 2025 after an earlier write-off.
-- If I deducted unpaid rent, I used accrual and have proof it became uncollectible in 2025. It was already in income and still owed at year-end.`;
+- If I claimed uncollectible rent, I used accrual. I included the rent in income for 2025 or an earlier year, or it was deemed included.
+- I have proof that any rent I wrote off became uncollectible in 2025 and was still owed at year-end.
+- For any write-off involving a tenant I did not deal with at arm’s length, I verified the facts supporting the amount.
+- I entered any eligible write-off once in Other expenses (line 9270), even if it exceeded the year’s rent. I did not reduce gross rents.
+- I can deduct eligible disability-related changes, such as a wheelchair ramp, in the year I paid for them.
+- If I chose this deduction, I entered the eligible amount paid in 2025 in Other expenses (line 9270). I left it out of the building’s capital cost.`;
   const otherIncome = `
 - I used fair market value for any goods, services or crop shares received as rent.
 - I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.`;
@@ -350,7 +408,7 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
   const general = `
 - I entered full expenses before personal use. I counted each cost once and entered any personal share separately.
 - After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.
-- Current expenses usually recur or restore the property. I excluded capital costs such as buying a separate appliance or improving the property beyond its original condition.
+- Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.
 - I excluded land transfer taxes, penalties on tax assessments and the value of my own work.
 - I applied the timing rules in Guide T4036 to any prepaid expenses. I did not deduct them twice.
 - For any construction or renovation, I followed Guide T4036. I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.
@@ -371,14 +429,14 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
 - I excluded legal fees for buying the property.`,
     management: 'Management fees are for managing the property, collecting rent or finding tenants.',
     repairs: `Repairs cover labour and materials for minor repairs or maintenance.
-- I excluded improvements and work needed to make a newly bought building suitable to rent.`,
+- In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.`,
     salaries: 'Wages and benefits are for rental employees and can include eligible employer contributions.',
     propertyTaxes: 'Property taxes cover the time the property was available for rent.',
     travel: `Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.
 - If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.
 - If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.`,
     utilities: 'My rental agreement makes me responsible for the utilities I included.',
-    other: `Other expenses qualify under line 9270 of Guide T4036. I left out costs entered elsewhere.
+    other: `I used Other expenses for eligible deductions with no separate expense line on Form T776. I left out amounts entered elsewhere.
 - For landscaping I used the amount paid in 2025. For condo fees I used only current costs.
 - I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.`,
   };
