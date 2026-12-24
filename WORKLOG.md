@@ -103,3 +103,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked student and apprentice T4As twice against the 2025 CRA forms and the scholarship folio with a separate Python calculator. Asked for three changes on commit 8375e6a, then approved commit 12e3fec with tips joined in.
 - Tested: 3,218 returns agreed in the first check and 3,464 in the second, including 70 refused for minimum tax. In each check, 700 returns kept the same amounts as main without this entry or with all-zero slips. 24 of 25 deliberate breaks were caught. Type checks and 2,788 tests passed.
 - Left or unclear: nothing blocking. No test covers a very large HBP or LLP shortfall together with a T4A, but the engine handles it correctly. The CRA web pages for students now show 2026, so the 2025 folio was used.
+
+### 2026-12-23 21:52 - #98 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan returns for RRSP withdrawals, retiring allowances and T4A other income from the 2025 CRA forms. The README shows why none owes minimum tax.
+- Tested: A separate calculation in integer cents matched all 909 entries and checked the minimum tax results. npm ci, the typecheck and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the returns with the engine and arrange review.
