@@ -67,11 +67,12 @@ export function calculateFederalCredits(
   const ei = employmentLine(employed, from.eiPremiums, '31200', source => carry('31200', 'Employment insurance premiums through employment', source));
   const afterEi = ask('31217', '31220', '31240');
   const cap = rates.amount('canadaEmploymentAmountMax');
-  const employment = [from.employmentIncome, from.otherEmploymentIncome ?? null].filter(line => line !== null); // lines 1 and 2
+  const pay = employmentLine(employed, from.employmentIncome, '10100', source => source);
+  const employment = [pay, from.otherEmploymentIncome ?? null].filter(line => line !== null); // lines 1 and 2
   const employmentTotal = add(...employment.map(line => line.amount));
-  const employmentAmount = employmentLine(employed, from.employmentIncome, '10100', () =>
+  const employmentAmount = employment.length === 0 ? null :
     t.money('31260', 'Canada employment amount', minCents(employmentTotal, cap.amount),
-      `Lesser of ${employment.map(line => show(line.amount)).join(' + ')} and ${show(cap.amount)}`, [...employment, cap]));
+      `Lesser of ${employment.map(line => show(line.amount)).join(' + ')} and ${show(cap.amount)}`, [...employment, cap]);
   const l96 = employmentTotalRow(employed, t, '96', 'Add lines 86 to 95.', [cpp, ...afterCpp, ei, ...afterEi, employmentAmount, ...ask('31270', '31285', '31300')]);
   const l98 = addLines(t, '98', 'Add lines 85, 96, and 97.', [l85, l96, ...ask('31400')]);
   const l101 = addLines(t, '101', 'Add lines 98 to 100.', [l98, ...ask('31600', '31800')]);

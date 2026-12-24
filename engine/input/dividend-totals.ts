@@ -52,10 +52,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   const ownProblem = sumProblem(income) ?? sumProblem(credits);
   if (ownProblem !== undefined) return ownProblem;
-  if (!income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length) return undefined;
+  const otherEmployment = input.otherEmploymentIncome;
+  const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
+    otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
+  if (tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length) return undefined;
 
-  // All other currently supported sources of total income. Check them together with dividends
-  // before Schedule 8 or any form narrows its totals; keep the dividend field for a new overflow.
+  // Check combined income before any form narrows its totals.
   const otherIncome: Entry[] = [
     ...input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) })),
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
@@ -68,12 +70,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
       field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
     }))),
   ];
-  // The check at 12900 cannot see later T5007 amounts.
+  // The check at 12900 cannot see later T5007 amounts. Tips are checked here with the shortfalls too.
   const plans = input.rrspRepayments;
-  if (plans && input.t5007Slips.length) {
+  if (plans && (tips.length || input.t5007Slips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...benefits]);
+  return sumProblem([...otherIncome, ...income, ...tips, ...benefits]);
 }
