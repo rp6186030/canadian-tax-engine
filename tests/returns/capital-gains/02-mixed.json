@@ -444,12 +444,6 @@
       "working": "From T1 42000 = 4772.43."
     },
     {
-      "form": "T1",
-      "line": "42200",
-      "amount": "0.00",
-      "working": "Carry the zero repayment from 23500."
-    },
-    {
       "form": "SK428",
       "line": "1",
       "amount": "53635.00",

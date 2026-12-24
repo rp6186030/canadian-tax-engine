@@ -176,8 +176,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   return {
     owed: net11 > ZERO,
     part1: { 1: row1, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
-      27: row27, 51: row51, 52: row52, 53: row53, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80, 81: row81,
-    part1: { 1: row1, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80,
+      27: row27, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },

@@ -28,8 +28,6 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
 | T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals, pensions, EI benefits and social assistance |
 | [Capital gains and losses](docs/capital-gains-2025.md) on publicly traded shares, mutual fund units, bonds and crypto-assets, plus T5 box 18 | Real estate, private shares, business trading, superficial losses, other years’ losses and returns owing minimum tax |
-| RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Moving, child care, employment expenses and other deductions |
-| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals, capital gains, pensions, EI benefits and social assistance |
 | RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Child care, employment expenses and other deductions |
 | [Moving expenses](docs/moving-2025.md) for one move within Canada to work as an employee in 2025 | Multiple moves, school or business moves, earlier moves or carry-ins, and claims that depend on splitting enhanced CPP |
 | Investment expenses, such as counsel fees and interest on money borrowed to invest | Policy loans, financing costs, and life insurance used as loan collateral |
