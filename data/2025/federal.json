@@ -2,6 +2,17 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "homeOfficeWorkThreshold": {
+      "kind": "rate",
+      "description": "Work at home must exceed this share of working time for the four-week test. The exclusive-use meetings test is an alternative.",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2200/t2200-25e.pdf",
+        "form": "T2200 E (25)",
+        "location": "Page 2, Part C, question 4",
+        "dateChecked": "2026-12-23"
+      }
+    },
     "movingVacantHomeMaximum": {
       "kind": "amount",
       "description": "Maximum cost to maintain the vacant old home",
