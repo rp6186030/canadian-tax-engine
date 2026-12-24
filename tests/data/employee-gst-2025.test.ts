@@ -6,12 +6,12 @@ import { parseRateFile } from '../../engine/rate-file';
 
 const file = parseRateFile(federal);
 test.each([
-  ['3A', 1, 4, '5%', 5n, 105n],
-  ['3B', 2, 9, '13%', 13n, 113n],
-  ['3C', 2, 10, '14%', 14n, 114n],
-  ['3D', 2, 11, '15%', 15n, 115n],
-] as const)('GST370 column %s matches the printed rate and fraction', (col, page, line, text, numerator, divisor) => {
-  const value = file.values['employeeGst' + col];
+  ['employeeGst3A', '3A', 1, 4, '5%', 5n, 105n],
+  ['employeeGst3B', '3B', 2, 9, '13%', 13n, 113n],
+  ['employeeGst3C', '3C', 2, 10, '14%', 14n, 114n],
+  ['employeeGst3D', '3D', 2, 11, '15%', 15n, 115n],
+] as const)('GST370 column %s matches the printed rate and fraction', (id, col, page, line, text, numerator, divisor) => {
+  const value = file.values[id];
   expect(value).toMatchObject({
     kind: 'rate', rate: { text, numerator },
     description: `Employee rebate, tax included in column ${col} expenses (${numerator}/${divisor})`,
