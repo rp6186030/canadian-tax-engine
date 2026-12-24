@@ -74,6 +74,18 @@ describe('Schedule 3, pages 3 and 4', () => {
     for (const line of ['12000', '12010', '12100', '40425']) expect(row(lines, line)).toBeUndefined();
   });
 
+  test('row 24 reads the supplied rate once after netting dispositions and box 18', () => {
+    // Deliberately altered test data: (3 cents - 2 cents + 5 cents) x 25% = 1.5 cents, rounded to 2.
+    const changed = structuredClone(federal);
+    changed.values.capitalGainsInclusionRate.rate = '25%';
+    const answer = calculateReturn(entries(claim(sale('0.03'), sale('0.00', '0.02')), { t5Slips: [t5('0.05')] }),
+      { ...files, federal: parseRateFile(changed) });
+    if (answer.status !== 'estimate') throw new Error(answer.status);
+    expect(row(answer.result.lines, '24', 'Schedule 3')).toEqual(schedule('24', 'Line 22 multiplied by the percentage from line 23',
+      '0.02', '$0.06 times 25%', from('22'), rate));
+    expect(row(answer.result.lines, '12700')?.value).toEqual(money('0.02'));
+  });
+
   test('T5 alone, alongside interest and ordinary dividends, uses box 18 exactly once', () => {
     // $115 taxable dividend + $3 interest + ($6.01 x 50%) = $121.01.
     const { lines } = estimate(null, { t5Slips: [t5('6.01', { box10: '100.00', box11: '115.00', box12: '10.38', box13: '3.00' })] }).result;

@@ -21,3 +21,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: found the CRA's 2025 T4E and T5007 slips, which unblocks EI benefits. Saved most of the other 2025 slips and forms that later items need. Opened tasks for tips and for moving expenses. Started this log.
 - Tested: the T4E and T5007 were opened and both print "(25)". The other saved forms still need that check when they are used.
 - Left or unclear: Form T929 for 2025 was not found.
+
+### 2026-12-23 21:10 - #90 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 3 for shares, mutual fund units, bonds, crypto-assets and T5 box 18. Positive taxable gains reach T1 line 12700. Net losses stay on Schedule 3. Updated the minimum tax check.
+- Tested: Checked the 2025 forms, each new line, rounding, refusals, large totals, credits, refunds and a one-cent minimum tax bill. Type checks and 2,568 tests passed.
+- Left or unclear: One coverage test awaits the independent return for line 12700. A separate review is still needed.
