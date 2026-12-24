@@ -4,8 +4,7 @@ import type { Draft } from '../draft';
 import type { SupportedTaxInput } from '../input/types';
 import { add, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
-import type { RateFiles } from '../rate-file';
-import { federalRates, show, worksheet, type LineAmount } from './worksheet';
+import { show, worksheet, type LineAmount, type Rates } from './worksheet';
 
 export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmount | null => {
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
@@ -23,26 +22,12 @@ export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmou
   return total('box14', '11900', 'Employment insurance (EI) and other benefits (box 14 of the T4E slip)');
 };
 
-export const eiRepayment = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
-  // Leave the existing guard in income.ts in charge if an OAS line ever opens.
-  const benefits = draft.find('T1', '11900');
-  if (!benefits || draft.find('T1', '11300') || draft.find('T1', '14600')) return null;
-  const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
-  const rates = federalRates(files.federal, draft.taxYear);
+export function eiChart(input: SupportedTaxInput, rates: Rates, draft: Draft, before: LineAmount): LineAmount | null {
   const rate = rates.rate('eiRepaymentRate');
   const threshold = rates.amount('eiRepaymentThreshold');
-  const before = draft.get('T1', '23400');
-  const label = 'Social benefits repayment';
-  if (before.amount <= threshold.amount) {
-    return t1.money('23500', label, ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold]);
-  }
   const i = input.t4eSlips.findIndex(slip => slip.box7 === rate.rate.text);
   const slip = input.t4eSlips[i];
-  if (!slip) {
-    return t1.money('23500', label, ZERO, `No T4E shows ${rate.rate.text} in box 7, so zero`,
-      [...input.t4eSlips.map((_, index) => ({ input: `t4eSlips[${index}].box7` })), rate]);
-  }
-
+  if (!slip) return null;
   const chart = worksheet(draft.taxYear, 'T4E', 'Repayment chart', draft.lines);
   const path = `t4eSlips[${i}]`;
   const row0 = chart.money('0', 'Enter the amount from box 15 minus any amount from box 30 (if negative, enter "0").',
@@ -54,16 +39,6 @@ export const eiRepayment = (input: SupportedTaxInput, files: RateFiles) => (draf
     subtract(row1.amount, threshold.amount), `${show(row1.amount)} minus ${show(threshold.amount)}`, [row1, threshold]);
   const row3 = chart.money('3', 'Enter the amount from line 0 or 2, whichever is less.', minCents(row0.amount, row2.amount),
     `Lesser of ${show(row0.amount)} and ${show(row2.amount)}`, [row0, row2]);
-  const row4 = chart.money('4', `Multiply the amount on line 3 by ${rate.rate.text}.`, applyRate(row3.amount, rate.rate),
+  return chart.money('4', `Multiply the amount on line 3 by ${rate.rate.text}.`, applyRate(row3.amount, rate.rate),
     `${show(row3.amount)} times ${rate.rate.text}`, [row3, { input: `${path}.box7` }, rate]);
-  return t1.money('23500', label, row4.amount, 'T4E repayment chart, line 4', [row4]);
-};
-
-export const otherPaymentsDeduction = () => (draft: Draft): LineAmount | null => {
-  // 14700 is a printed total. It exists only when a component is present.
-  if (draft.find('T1', '14600') || !(draft.find('T1', '14400') || draft.find('T1', '14500'))) return null;
-  const payments = draft.get('T1', '14700');
-  return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25000',
-    'Other payments deduction (enter the amount from line 14700 if you did not enter an amount on line 14600; otherwise, use Federal Worksheet)',
-    payments.amount, 'Line 14700. Line 14600 is blank', [payments]);
-};
+}

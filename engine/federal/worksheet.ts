@@ -20,16 +20,10 @@ export type Rates = {
   readonly monthRow: (id: string, columns: readonly string[], month: number) => RateSource & { readonly amounts: readonly Cents[] };
 };
 
-// Contribution forms are the same at 65 or older; only the age credits are missing from the full
-// return. Every other unsupported reason stops here, so a new reason is refused by default.
-const REASON_ALLOWED = 'AGE_65_OR_OLDER';
-
 export function inputForContributions(check: InputCheck): TaxInput {
   if (check.status === 'invalid') throw new Error('Cannot calculate: the entry is invalid.');
   if (check.status === 'supported') return check.input;
-  const blocked = check.reasons.filter(reason => reason.code !== REASON_ALLOWED).map(reason => reason.code);
-  if (blocked.length > 0) throw new Error(`Cannot calculate: not supported (${blocked.join(', ')}).`);
-  return check.unsupportedInput;
+  throw new Error(`Cannot calculate: not supported (${check.reasons.map(reason => reason.code).join(', ')}).`);
 }
 
 export function federalRates(file: RateFile, taxYear: number): Rates {

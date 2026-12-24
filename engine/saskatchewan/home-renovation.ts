@@ -3,22 +3,20 @@
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf
 // Footnote (1): the $6,000 maximum applies only if you and all eligible family members were 65 or
-// older at the end of the year. People 65 or older are still blocked in scope.ts, so that maximum
-// is not reachable through calculateReturn yet, but is checked here against birthYear and tested.
+// older at the end of the year.
+import { seniorBirthYear } from '../input/sections/seniors';
 import type { Draft } from '../draft';
 import { ratesFor, show, worksheet, type LineAmount } from '../federal/worksheet';
 import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFiles } from '../rate-file';
 
-const SENIOR_AGE = 65;
-
 export const skHomeRenovationExpenses = (input: SupportedTaxInput, rateFiles: RateFiles) => (draft: Draft): LineAmount | null => {
   const claim = input.skHomeRenovation;
   if (claim === null || claim.expenses === ZERO) return null;
 
   const rates = ratesFor('saskatchewan', rateFiles.saskatchewan, draft.taxYear);
-  const senior = claim.allFamilyMembers65OrOlder && input.taxYear - input.birthYear >= SENIOR_AGE;
+  const senior = claim.allFamilyMembers65OrOlder && input.birthYear <= seniorBirthYear;
   const maximum = rates.amount(senior ? 'homeRenovationSeniorExpensesMax' : 'homeRenovationExpensesMax');
   const base = rates.amount('homeRenovationBaseAmount');
 

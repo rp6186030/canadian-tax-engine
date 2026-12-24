@@ -146,12 +146,10 @@ describe('no T4 slips', () => {
     }
   });
 
-  test.each([1960, 1955, 1954])('age credits still refuse born %i; no CPP months are needed', birthYear => {
+  test.each([1960, 1955, 1954])('age credits apply to people born in %i; no CPP months are needed', birthYear => {
     for (const birthMonth of [1, 12]) {
       const check = checkInput(entries({ birthYear, birthMonth }));
-      expect(calculateReturn(entries({ birthYear, birthMonth }), rates)).toEqual({
-        status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER' })],
-      });
+      expect(estimate({ birthYear, birthMonth }).outcome).toEqual({ kind: 'zero' });
       expect(calculateCpp(check, rates.federal).lines).toEqual([]);
       expect(calculateEi(check, rates.federal).lines).toEqual([]);
     }

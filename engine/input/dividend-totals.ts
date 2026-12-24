@@ -64,17 +64,24 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
-  if (!rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  const pensions: Entry[] = [
+    { field: 't4aOas.box18', amount: BigInt(input.t4aOas?.box18 ?? ZERO) },
+    { field: 't4aP.box20', amount: BigInt(input.t4aP?.box20 ?? ZERO) },
+  ];
+  const supplement = input.t4aOas?.box21 ?? ZERO;
+  const hasBenefits = supplement > ZERO || pensions.some(entry => entry.amount > 0n);
+  if (!hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Check combined income before any form narrows its totals.
   const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
   const otherIncome: Entry[] = [
-    ...wages,
+    ...wages, ...pensions,
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
     ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
   ];
   // Box 37 is already inside 14. The T5007 amounts enter 15000 before they come off at 25000.
   const benefits: Entry[] = [
+    { field: 't4aOas.box21', amount: BigInt(supplement > ZERO ? supplement : ZERO) },
     ...input.t4eSlips.map((slip, i) => ({ field: `t4eSlips[${i}].box14`, amount: BigInt(slip.box14 ?? ZERO) })),
     ...input.t5007Slips.flatMap((slip, i) => (['box10', 'box11'] as const).map(box => ({
       field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
@@ -99,7 +106,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
   const rrspIncome: Entry[] = [];
-  if (plans && (rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (hasBenefits || rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
@@ -110,10 +117,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
     if (problem) return problem;
+    const beforeLoss = sumProblem([...otherIncome, ...income, ...tips]);
+    if (beforeLoss) return beforeLoss;
     combined.push({ field: 'rentalIncome', amount: BigInt(rentalAmount(rental)) });
     // The guard at 12700 cannot see later allowances, T4A or T5007 entries. Include
     // Schedule 3 E (25) rows 21–26 in this combined range check too.
-    if (allowances.length || input.t4aSlips.length || input.t5007Slips.length) {
+    if (hasBenefits || allowances.length || input.t4aSlips.length || input.t5007Slips.length) {
       const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
         sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
       const net = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);

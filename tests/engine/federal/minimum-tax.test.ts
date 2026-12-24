@@ -135,8 +135,13 @@ describe('the list of T1 lines that Form T691 names', () => {
       expect(() => check({ [line]: '0.00' })).toThrow(`T1 line ${line}`);
     });
 
+  test.each(['0.00', '1.00'])('line 23200 without an OAS box 20 source stops even at %s', amount => {
+    expect(() => check({ '23200': amount })).toThrow('T1 line 23200 outside T4A(OAS) box 20');
+  });
+
+  // Line 23200 is restricted to a recovery already taken off at 23400, with no add-back.
   // Lines 23600 and 26000 are rebuilt by row 1 without their floors, so they are not read.
-  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23600' && line !== '26000').map(([line]) => line))(
+  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23200' && line !== '23600' && line !== '26000').map(([line]) => line))(
     'line %s is used', line => {
       const lines = { '23400': '300000.00', '40400': '9000.00' };
       expect(check({ ...lines, [line]: '1234.00' })).not.toEqual(check(lines));

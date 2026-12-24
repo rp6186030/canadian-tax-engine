@@ -1,0 +1,154 @@
+// 2025 T4A(OAS), T4A(P) and Schedule 8 pp. 2–3. Sources and scope in docs/seniors-2025.md.
+import federal from '../../../data/2025/federal.json';
+import { ZERO, type Cents } from '../../money';
+import type { Reader } from '../reader';
+import { reasonAt, type Section } from '../section';
+import type { TaxInput, UnsupportedReason } from '../types';
+
+const year = ({ date }: { date: string }) => Number(date.slice(0, 4));
+export const seniorBirthYear = year(federal.values.seniorLatestBirthDate);
+export const turningSeventy = year(federal.values.cppTurningSeventy);
+const retirementBirthYear = year(federal.values.cppRetirementLatestBirthDate);
+export const lastContributionYear = year(federal.values.rrspLastContributionBirthYear);
+
+const oas = ['box18', 'box20', 'box21', 'box22'] as const;
+const cpp = ['box14', 'box15', 'box16', 'box18', 'box19', 'box20', 'box22'] as const;
+type Slip<K extends string> = Readonly<Record<K, Cents | null>>;
+
+function readSlip<K extends string>(keys: readonly K[], signed: readonly K[] = []) {
+  return (reader: Reader, raw: unknown, path: string): Slip<K> | null | undefined => {
+    if (raw === null) return null;
+    const obj = reader.object(raw, path, keys);
+    if (!obj) return undefined;
+    return Object.fromEntries(keys.map(key => [key, reader.money(obj, key, path, signed.includes(key)) ?? null])) as Slip<K>;
+  };
+}
+
+export const t4aOas: Section<Slip<typeof oas[number]> | null> = {
+  none: null,
+  read: readSlip(oas, ['box18', 'box21']),
+  reasons: (slip, path) => (slip?.box18 ?? ZERO) < ZERO ? [reasonAt(path + '.box18', {
+    code: 'NEGATIVE_OAS', cra: 'T1 line 11300',
+    message: 'BrightTax cannot handle a negative taxable pension in T4A(OAS) box 18. Check the slip with Service Canada.',
+  })] : [],
+  warnings: () => [],
+  feeds: slip => !slip ? [] : [
+    ...(slip.box18 === null ? [] : [{ line: '11300' as const, amount: slip.box18, input: 't4aOas.box18' }]),
+    ...(slip.box20 === null ? [] : [{ line: '23200' as const, amount: slip.box20, input: 't4aOas.box20' }]),
+    ...(slip.box22 === null ? [] : [{ line: '43700' as const, amount: slip.box22, input: 't4aOas.box22' }]),
+  ],
+};
+
+export const t4aP: Section<Slip<typeof cpp[number]> | null> = {
+  none: null,
+  read: readSlip(cpp),
+  reasons: (slip, path) => slip?.box18 ? [reasonAt(path + '.box18', {
+    code: 'CPP_DEATH', cra: 'T4A(P) box 18',
+    message: 'A CPP death benefit needs an estate or beneficiary review. BrightTax cannot decide who reports it.',
+  })] : [],
+  warnings: () => [],
+  feeds: slip => !slip || slip.box22 === null ? [] : [{ line: '43700', amount: slip.box22, input: 't4aP.box22' }],
+};
+
+const choices = ['none', 'electedBefore2025', 'electedIn2025', 'revokedIn2025'] as const;
+type Election = {
+  readonly status: typeof choices[number];
+  readonly receivedRetirementPensionAllYear: boolean;
+  readonly month: number | null;
+};
+
+export const CPP_ELECTION_QUESTION = [
+  'Did you receive a CPP retirement pension all year? Check T4A(P) box 23. Answer no if you are unsure.',
+  '- Choose none if you had no election to stop CPP contributions.',
+  '- Choose electedBefore2025 if an earlier election stayed in effect.',
+  '- Choose electedIn2025 if you elected to stop in 2025.',
+  '- Choose revokedIn2025 if you withdrew an earlier election in 2025.',
+  '- For either change in 2025, enter the month you gave Form CPT30 to your employer. Otherwise leave the month blank.',
+  '- If you are unsure about the election or month, answer yes to the question about missing CPP details.',
+].join('\n');
+
+export const cppElection: Section<Election | null> = {
+  none: null,
+  read(reader, raw, path) {
+    if (raw === null) return null;
+    const obj = reader.object(raw, path, ['status', 'month', 'receivedRetirementPensionAllYear']);
+    if (!obj) return undefined;
+    const status = reader.choice(obj, 'status', path, choices);
+    const receivedRetirementPensionAllYear = reader.boolean(obj, 'receivedRetirementPensionAllYear', path);
+    const change = status === 'electedIn2025' || status === 'revokedIn2025';
+    const month = change ? reader.integer(obj, 'month', 1, 12, 'Enter the month from 1 to 12.', path) : null;
+    if (!change && reader.get(obj, 'month') !== null) reader.fail(path + '.month', 'Use a blank month unless you changed your election in 2025.');
+    if (!status || receivedRetirementPensionAllYear === undefined || month === undefined) return undefined;
+    return { status, receivedRetirementPensionAllYear, month };
+  },
+  reasons: () => [], warnings: () => [], feeds: () => [],
+};
+
+export const hasPay = (input: TaxInput) => input.t4Slips.some(s => s.box14 || s.box26);
+export function checkPensions(reader: Reader, input: TaxInput): void {
+  if (input.taxYear !== 2025) return;
+  const { birthYear, birthMonth, cppElection: election, t4aP: p, t4aOas: o, questions: q } = input;
+  if ((o?.box18 ?? ZERO) > ZERO && birthYear > seniorBirthYear) {
+    reader.fail('t4aOas.box18', 'An OAS pension cannot start before age 65. Check the birth year and box 18.');
+  }
+  if (p?.box14 && birthYear > retirementBirthYear) {
+    reader.fail('t4aP.box14', 'A CPP retirement pension cannot start before age 60. Check the birth year and box 14.');
+  }
+  // Box 20 can include recoveries and arrears. Do not reconstruct it by adding detail boxes.
+  if (p && p.box20 === null && (p.box14 || p.box15 || p.box16 || p.box19)) {
+    reader.fail('t4aP.box20', 'Enter the taxable CPP benefits from box 20. Check the slip if it is blank.');
+  }
+  const needsElection = p?.box14 && hasPay(input) && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
+  if (!election) {
+    if (needsElection && !q.cppPensionStarted && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !p?.box16) {
+      reader.fail('cppElection', 'Enter the CPP retirement and election details. Choose none if you made no election.');
+    }
+    return;
+  }
+  if (!needsElection) reader.fail('cppElection', 'Only enter CPP election details with pay, a CPP retirement pension and time aged 65 to 69 in 2025.');
+  if (birthYear === seniorBirthYear && (election.status === 'electedBefore2025' || election.status === 'revokedIn2025')) {
+    reader.fail('cppElection.status', 'You could not have made an earlier election before turning 65.');
+  }
+  if (election.month && ((birthYear === seniorBirthYear && election.month < birthMonth)
+    || (birthYear === turningSeventy && election.month > birthMonth))) {
+    reader.fail('cppElection.month', 'Check the month. You must have been at least 65 and under 70 when you gave your employer Form CPT30.');
+  }
+}
+
+export function pensionReasons(input: TaxInput): UnsupportedReason[] {
+  const { birthYear, t4aP, rrsp, fhsa, cppElection } = input;
+  const reasons: UnsupportedReason[] = [];
+  if (hasPay(input) && t4aP?.box16 && !input.questions.cppDisabilityPension) reasons.push(reasonAt('t4aP.box16', {
+    code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
+    message: 'A CPP disability pension with pay can change the months used for CPP contributions. BrightTax cannot calculate those months yet.',
+  }));
+  if (cppElection && !cppElection.receivedRetirementPensionAllYear && !input.questions.cppPensionStarted) {
+    reasons.push(reasonAt('cppElection.receivedRetirementPensionAllYear', STARTED_PENSION));
+  }
+  if (birthYear <= seniorBirthYear) input.t4rspSlips.forEach((slip, i) => {
+    if (slip.box16) reasons.push(reasonAt(`t4rspSlips[${i}].box16`, {
+      code: 'SENIOR_ANNUITY', cra: '5000-D1 line 31400, row 7',
+      message: 'At age 65 or older, a T4RSP box 16 annuity can qualify for the pension income amount. BrightTax cannot calculate that credit yet.',
+    }));
+  });
+  if (birthYear <= lastContributionYear) {
+    if (rrsp?.contributionsJan1ToMar2of2026 || (birthYear < lastContributionYear && rrsp?.contributionsMar4ToDec31of2025)) {
+      reasons.push(reasonAt('rrsp', {
+        code: 'RRSP_AFTER_71', cra: 'Schedule 7 lines 2 and 3',
+        message: 'You cannot contribute to your own RRSP, PRPP or SPP after the year you turn 71. Check the contribution dates.',
+      }));
+    }
+    if (fhsa && (fhsa.openedFirstIn2025 || fhsa.contributions2025 || fhsa.amountToDeduct || Object.values(fhsa.statement ?? {}).some(Boolean))) {
+      reasons.push(reasonAt('fhsa', {
+        code: 'FHSA_END', cra: 'Schedule 15',
+        message: 'Your FHSA participation period ends no later than the year you turn 71. BrightTax cannot handle a period that ended in 2025 or earlier.',
+      }));
+    }
+  }
+  return reasons;
+}
+
+export const STARTED_PENSION = {
+  code: 'CPP_PENSION_STARTED', cra: 'Schedule 8 Part 2, note below the table',
+  message: 'The CRA may prorate your basic CPP exemption when you start a retirement pension. BrightTax cannot determine the exemption for your pay.',
+};

@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkPensions, pensionReasons, hasPay } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
 import { checkAwards, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
@@ -7,7 +8,7 @@ import { t4MedicalWarnings } from './t4-medical';
 import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
-  AGE_REASON, DEPENDANTS_REASON, MARITAL_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON, UNSUPPORTED_FROM_AGE,
+  DEPENDANTS_REASON, MARITAL_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON,
   type QuestionId,
 } from './scope';
 import { reasonAt, type Section } from './section';
@@ -70,13 +71,10 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     add('taxYear', TAX_YEAR_REASON);
     return found;
   }
-  // Age at the end of the tax year.
-  const age = input.taxYear - input.birthYear;
-
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
   if (input.maritalStatus !== 'single') add('maritalStatus', MARITAL_REASON);
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
-  if (age >= UNSUPPORTED_FROM_AGE) add('birthYear', AGE_REASON);
+  found.push(...pensionReasons(input));
 
   found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
   found.push(...awardReasons(input));
@@ -86,6 +84,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     add('canadaWorkersBenefit', CWB_EXEMPT_ALLOWANCE_REASON);
   }
   for (const id of QUESTION_IDS) {
+    if ((id === 'cppPensionStarted' || id === 'cppDisabilityPension') && !hasPay(input)) continue;
     if (input.questions[id]) add(`questions.${id}`, QUESTIONS[id]);
   }
   return found;
@@ -116,6 +115,7 @@ export function checkInput(raw: unknown): InputCheck {
   const input = readInput(reader, raw);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkAwards(reader, input);
   if (input === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
