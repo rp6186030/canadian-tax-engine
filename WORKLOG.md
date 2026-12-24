@@ -25,7 +25,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 ### 2026-12-23 21:10 - #90 - Codex GPT-6.3 Astra - builder
 - Did: Added Schedule 3 for shares, mutual fund units, bonds, crypto-assets and T5 box 18. Positive taxable gains reach T1 line 12700. Net losses stay on Schedule 3. Updated the minimum tax check.
 - Tested: Checked the 2025 forms, each new line, rounding, refusals, large totals, credits, refunds and a one-cent minimum tax bill. Type checks and 2,568 tests passed.
-- Left or unclear: One coverage test awaits the independent return for line 12700. A separate review is still needed.
+- Review fixes: Clarified personal sales, family transfers, foreign currency, split income, T-bills, stripped bonds and superficial losses. Added examples for foreign property and a checklist note for net losses.
+- Retested: Both type checks and all 2,760 tests passed. All 272 returns matched the previous results, apart from one new net loss reminder.
+- Left or unclear: The updated questions and checklist need a second review. The calculations are unchanged.
+
 ### 2026-12-23 21:02 - #90 - Codex GPT-6.3 Astra - hand-worked returns
 - Did: worked eight Saskatchewan returns from the 2025 CRA forms. Showed why none owes minimum tax.
 - Tested: a separate calculation checked all 816 amounts and the exact ratio. npm ci, the typecheck and all 29 format tests passed.
