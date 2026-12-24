@@ -220,7 +220,21 @@ test('box 22 conflict starts at 65 and only for a positive amount', () => {
   expect(result.lines.filter(l => ['11500', '31400', '58360'].includes(l.ref.line))).toEqual([]);
 });
 
-test.each([1960, 1961])('unknown lump sum plan for birth year %i gives no estimate', birthYear => {
+test('before 65 an unknown plan gives the same full return as either known plan', () => {
+  // 5000-G footnote 1. All $725 goes to 13000 without a pension amount.
+  const lump = (box018Plan: string) => ({ birthYear: 1961, birthMonth: 1,
+    t4aSlips: [t4a({ box018: '725.00', box018Plan, box022: '50.00' })] });
+  const unsure = estimate(lump('unsure'));
+  for (const plan of ['yes', 'no']) expect(unsure).toEqual(estimate(lump(plan)));
+  expect(moneyAt(unsure.result, t1('13000'))).toBe(72500);
+  expect(unsure.result.lines.filter(l => ['11500', '31400', '58360'].includes(l.ref.line))).toEqual([]);
+  expect(unsure.outcome).toEqual({ kind: 'refund', amount: 5000 });
+  expect(run({ ...lump('unsure'), pensionFromSpouseDeath: true })).toEqual({
+    status: 'unsupported', reasons: [expect.objectContaining({ code: 'PENSION_SPOUSE_DEATH' })],
+  });
+});
+
+test.each([1960, 1953])('unknown lump sum plan for birth year %i gives no estimate', birthYear => {
   expect(run({ birthYear, t4aSlips: [t4a({ box018: '725.00', box018Plan: 'unsure' })] })).toEqual({
     status: 'unsupported', reasons: [{ field: 't4aSlips[0].box018Plan', code: 'T4A_LUMP_SUM_PLAN',
       cra: '5000-G, Retirement income summary table, footnote 1',
@@ -235,7 +249,6 @@ test.each<[string, Fields]>([
   ['PENSION_INCOME', { questions: { ...questions, pensionIncome: true } }],
   ['PENSION_SPLITTING', { questions: { ...questions, pensionSplitting: true } }],
   ['RDSP_INCOME', { questions: { ...questions, rdspIncome: true } }],
-  ...['box16', 'box22', 'box28'].map((box): [string, Fields] => ['NEGATIVE_T4RIF', { t4rifSlips: [rif({ [box]: '-745.67' })] }]),
   ...['box016', 'box018', 'box024'].map((box): [string, Fields] => ['NEGATIVE_T4A_PENSION', { t4aSlips: [t4a({ [box]: '-745.67' })] }]),
 ])('%s refuses with no number or personal details', (code, fields) => {
   const answer = run({ t4rifSlips: [rif({ box16: '745.67' })], ...fields });
@@ -282,20 +295,55 @@ test('questions cover the guide exceptions, slip instructions and all three work
   expect(SPOUSE_DEATH_QUESTION).toBe('Did you receive any pension, lump sum, RRIF payment or annuity on a T4A, T4RIF or T4RSP because your spouse or common-law partner died? Answer yes if you are unsure.');
   expect(BOX018_QUESTION).toBe(`Was the lump sum in box 018 from a specified pension plan (SPP) or a money purchase registered pension plan (RPP)?
 - Choose yes if all of it was from those plans. Choose no if none of it was.
-- Choose unsure if only part was from those plans or you do not know. Check with the payer.`);
+- Choose unsure if only part was from those plans or you do not know. If you were 65 or older at the end of 2025, check with the payer.`);
   expect(QUESTIONS.pensionIncome.ask).toBe(`Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.
 Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.
 - You received a foreign pension, income from a U.S. individual retirement account (IRA) or a payment from a retirement compensation arrangement (T4A-RCA).
-- You transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).
+- For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).
 - You received a payment because someone other than your spouse or common-law partner died.
-- You made past-service pension contributions.
+- You want to deduct past-service pension contributions on your 2025 return.
 - You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.`);
   expect(QUESTIONS.rrifExceptions.ask).toBe(`Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.
 Ignore box 37. The slip says to leave this annuity purchase out of income and deductions.
-- There is an amount in box 18, 20, 24, 35 or 36, or a date in box 30.
+- There is an amount in box 18, 20, 35 or 36, or a date in box 30.
 - Box 26 says yes or box 32 is filled in. Never enter a SIN or account number.
 - You may have to report income from a spouse’s or common-law partner’s RRIF, or they may have to report yours.
 - Box 22 shows a deduction in brackets.`);
   expect(QUESTIONS.pensionSplitting.ask).toBe('Are you splitting pension income with a spouse or common-law partner on Form T1032? Answer yes if you are unsure.');
   expect(QUESTIONS.rdspIncome.ask).toBe('Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?');
+});
+
+test.each([
+  ['box16', 'BrightTax cannot handle a negative amount in T4RIF box 16. Check the slip with the issuer.'],
+  ['box22', 'A deduction in T4RIF box 22 needs a separate calculation on line 23200.'],
+  ['box28', 'BrightTax cannot handle a negative amount in T4RIF box 28. Check the slip with the issuer.'],
+])('negative T4RIF %s names only the relevant box', (box, message) => {
+  expect(run({ t4rifSlips: [rif({}), rif({ [box]: '-745.67' })] })).toEqual({ status: 'unsupported',
+    reasons: [{ code: 'NEGATIVE_T4RIF', cra: 'T4RIF, page 2', field: `t4rifSlips[1].${box}`, message }] });
+});
+
+test('a withdrawal above the RRIF minimum counts once and gives a single conditional T746 reminder', () => {
+  // T4RIF p.2. The $400 excess in box 24 is already in the first $1,400.
+  // Add $100 from a second fund. No deduction unless separately established.
+  const blank = [rif({}), rif({ box16: '0.00', box28: '1.00' })];
+  const code = 'RRIF_UNUSED_REFUND';
+  expect(estimate({ t4rifSlips: blank }).checklist.some(note => note.code === code)).toBe(false);
+  const { result, checklist } = estimate({ t4rifSlips: [...blank, rif({ box16: '1400.00' }), rif({ box16: '100.00' })] });
+  for (const id of ['11500', '15000', '23600', '31400']) expect(moneyAt(result, t1(id))).toBe(150000);
+  expect(result.lines.map(l => l.ref)).not.toContainEqual(t1('23200'));
+  expect(checklist.filter(note => note.code === code)).toEqual([{ code, field: 't4rifSlips[2].box16', cra: null,
+    message: 'Box 16 already includes T4RIF box 24. If box 24 includes a refund of RRSP contributions you could not deduct, check Form T746. You may be able to claim a deduction on line 23200. This estimate includes no such deduction.' }]);
+});
+
+test('the six included T4A boxes stay inside their totals and eligible box 135 premiums go to medical expenses once', () => {
+  // T4A p.2. A box 108 amount is already in 018. A box 115 amount is already in 024.
+  // At 65 the non-qualifying lump sum goes to 13000 and the annuity to 11500.
+  // T1 p.6 rows 107–112. Eligible premiums of $500 less 3% of $10,000 leave $200.
+  const { result } = estimate({ t4aSlips: [t4a({ box018: '4000.00', box018Plan: 'no', box024: '6000.00' })],
+    medicalExpenses: { ...benefits.medicalExpenses, expenses: '500.00' } });
+  expect(moneyAt(result, t1('13000'))).toBe(400000);
+  expect(moneyAt(result, t1('11500'))).toBe(600000);
+  expect(moneyAt(result, t1('15000'))).toBe(1000000);
+  expect(moneyAt(result, t1('33099'))).toBe(50000);
+  expect(moneyAt(result, t1('33200'))).toBe(20000);
 });

@@ -202,6 +202,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 6,000 returns agreed, including 387 refused. 3,421 returns with no move and no empty T4E had the same amounts and results as main. An empty T4E changed nothing in 1,083 returns. All 8 deliberate breaks were caught. Type checks and 2,981 tests passed. The mixed check found no amount or status differences.
 - Left or unclear: nothing blocking. BrightTax cannot tell which job tips and legal fees belong to, so it refuses some moves it could work out if it asked. The mixed check still exits 1 for blank versus zero rows, to be fixed later.
 
+### 2026-12-24 13:00 - #109 - Codex GPT-6.3 Astra - builder
+- Did: Added optional amounts for expenses and tips at the new workplace. T1-M line 28 subtracts the stated expenses and leaves out tips earned outside T4 slips. Blank answers keep the earlier checks.
+- Tested: Both type checks and all 3,065 tests passed. Covered the three issue examples, all four mixed-check cases, a one-cent EI repayment, invalid answers and a one-cent minimum tax refusal.
+- Left or unclear: Independent review remains. Split T4 pay can still leave the enhanced CPP share unknown.
+
+### 2026-12-24 13:26 - #109 - Codex GPT-6.3 Astra - builder
+- Did: Fixed the December move when the new job first pays in January. All net moving costs carry forward and parking stays on line 22900. Named legal and accounting fees in the question.
+- Tested: The review example gives $4,682.02 owing and $2,000.00 carried forward. Checked blank and zero shares, tips and the refusal with one cent of pay. A deliberate change that ignored a stated zero failed the new source test. Restored the code and passed both type checks and all 3,071 tests.
+- Left or unclear: The fix needs independent review.
+
 ### 2026-12-24 12:55 - #105 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked eight Saskatchewan returns from the 2025 CRA forms through the refund or balance owing. Included both uses of OAS box 20 in the full repayment case and showed why all eight returns owe no minimum tax.
 - Tested: A separate exact calculation matched 918 amounts, three CPP month counts and the T691 table. npm ci, both type checks and all 29 format tests passed.
@@ -211,6 +221,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added private pensions, RRIF payments, lump sums and annuities. Worked out the federal and Saskatchewan pension income amounts.
 - Tested: Both type checks and 3,189 tests passed. Checked the limits, OAS repayment, age amounts, workers benefit, medical supplement, withholding, oversized totals and a one-cent minimum tax refusal.
 - Left or unclear: One coverage test awaits the independent returns for 11500, 31400 and 58360. Review is pending. The CRA gives different lines for positive T4RIF box 22 at age 65 or older, so BrightTax stops there.
+
 ### 2026-12-24 13:15 - #105 - Opus 5.6 - reviewer
 - Did: independent review of commit 4ea7746 with a separate Python calculator written from the 2025 CRA forms before opening the engine code. Verdict: REQUEST CHANGES for two wording fixes. No calculation problem found.
 - Tested: 10,134 mixed and boundary returns. All 8,488 estimates matched through T1 row 167, and the refusals were as expected.
@@ -224,6 +235,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the two wording fixes and the birth year 1950 row at commit efa998e. Verdict: APPROVE.
 - Tested: read every change since 4ea7746 outside tools/ and the log, confirmed tools/ matches main, and ran the 1950 example. npm ci and npm test passed (3,134 tests).
 - Left or unclear: nothing blocking. Optional: change "no" to "yes" for 58080 and 58220 in docs/saskatchewan-coverage-2025.md, and check box 20 against box 18.
+
 ### 2026-12-24 13:02 - #107 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked seven Saskatchewan pension returns from the 2025 CRA forms. They cover pension and annuity income, RRIF reporting by age, the federal and Saskatchewan pension amounts, and OAS repayment. The README shows why none owes minimum tax.
 - Tested: A separate calculation in integer cents matched all 638 fixture amounts, the seven settlements and 35 T691 table values. npm ci, both type checks and all 29 format tests passed.
@@ -233,3 +245,37 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added marital status, the federal and Saskatchewan partner amounts and the partner’s income for the medical supplement. Checked shared claims and documented when the estimate stops.
 - Tested: All 62 partner tests passed. Minimum tax one cent above regular tax stopped the estimate. Both type checks and 3,267 tests passed after npm ci.
 - Left or unclear: Only the hand-worked coverage test failed. Lines 30300 and 58120 await the separate returns and independent review.
+### 2026-12-24 13:33 - #107 - Codex gpt-6.3-astra - builder
+- Did: Checked the 2025 slips and fixed the pension questions after review. Explained the amounts already counted, where to enter eligible health premiums and when to check Form T746. Limited the questions to relevant 2025 transfers and deductions. Fixed the negative RRIF messages.
+- Tested: Both type checks and all 3,200 tests passed. Before age 65, all three answers about the box 018 plan gave the same full return. Checked the age cutoff, medical expenses, duplicate amounts, reminders and refusal wording.
+- Left or unclear: The changes need a second look. The existing CRA conflict for positive T4RIF box 22 at 65 or older remains.
+
+### 2026-12-24 13:24 - #110 - Codex GPT-6.3 Astra - builder
+- Did: moved the check for several 30% T4Es to line 23500. They now give zero repayment through $82,125 on line 23400. Updated the README and EI notes.
+- Tested: npm ci and npm test passed (3,143 tests). Checked both slip orders at the limit and one cent either side with and without OAS, empty slips, overflow, a refund and a minimum tax refusal.
+- Left or unclear: independent review remains. Above the limit, BrightTax still stops because each slip has its own repayment chart.
+
+### 2026-12-24 13:23 - #109 - Opus 5.6 - reviewer
+- Did: checked the new workplace question against Form T1-M, Form T777 and CRA pages, using my own Python version of the T1-M rows. Asked for one change to e520aa9.
+- Tested: 4,000 random returns agreed on amounts and refusals. 9,000 returns without the new answers matched main exactly. Type checks and 3,065 tests passed. Tests caught 8 of 9 deliberate breaks, and the missed one changes only wording and sources. The mixed check found no amount or status differences.
+- Left or unclear: someone with new-job costs but no 2025 pay from that job is refused if they enter those costs. They should get a $0 claim with all moving costs carried forward, as on main. That needs fixing and a test. The mixed check stops at the rental examples on main too, so I skipped those in a temporary copy.
+
+### 2026-12-24 13:31 - #109 - Opus 5.6 - reviewer
+- Did: re-checked the fix for a new job that paid nothing in 2025. Approved cede694.
+- Tested: the example gives a $0 claim, $2,000 carried forward and $4,682.02 owing. Negative income with some new pay is still refused. 4,000 random returns agreed with my corrected calculator. In 5,000 returns, only those with no new-workplace pay and a stated expense share changed. Without the new answers, all 5,000 matched main. Type checks and 3,071 tests passed.
+- Left or unclear: nothing blocking. The mixed check still stops at the rental examples, on main too.
+
+### 2026-12-24 13:31 - #110 - Opus 5.6 - reviewer
+- Did: checked the rule for several 30% T4Es against the T4E, 5000-R, 5000-D1, T691 and the CRA page for line 23500, at commit f3c0948. Verdict: APPROVE.
+- Tested: 7,496 random returns against my own calculation and main, around $82,125 and $93,454, with and without OAS and in different slip orders. All matched. Tests caught 8 of 9 deliberate breaks, and the ninth cannot change an amount. npm ci and npm test passed (3,143 tests).
+- Left or unclear: nothing blocking. Optional: allow two 30% slips above the limit when only one has box 15, add a test for a slip with only tax withheld, and update tools/mixed-check to the new rule.
+
+### 2026-12-24 13:31 - #107 - Opus 5.6 - reviewer
+- Did: checked private pensions, RRIFs, annuities and both pension income amounts at a435937 against the 2025 CRA forms, slips and guide. Asked for changes.
+- Tested: my own calculator matched 1,489 random and 1,919 boundary returns to the cent, including one cent either side of minimum tax. 1,308 returns without these slips equal origin/main. All 3,197 tests pass and caught all 13 deliberate breaks.
+- Left or unclear: no wrong number was found. Four questions turn away people the engine can calculate: T4RIF box 24, T4A boxes already counted in 018 or 024, an unsure box 018 plan before 65, and past-service contributions with no year. CPP and EI contributions beside a pension were not retested.
+
+### 2026-12-24 13:36 - #107 - Opus 5.6 - reviewer
+- Did: checked the pension question fixes at ec9894d against the 2025 T4A and T4RIF slips. Approved.
+- Tested: my own calculator matched 1,761 returns to the cent, including 800 random ones with CPP and EI earnings beside a pension. Amounts did not change from the version reviewed before. All 3,200 tests pass.
+- Left or unclear: the transfer question could say "for your 2025 return", because transfers up to March 2, 2026 can count. High-income federal supplements were not retested. The tests need another run after joining the latest main.

@@ -38,7 +38,9 @@ export const t4rifSlips: Section<readonly Slip[]> = {
   reasons: (slips, path, person) => slips.flatMap((slip, i) => {
     const reasons = boxes.flatMap(box => (slip[box] ?? ZERO) < ZERO ? [reasonAt(`${path}[${i}].${box}`, {
       code: 'NEGATIVE_T4RIF', cra: 'T4RIF, page 2',
-      message: 'BrightTax cannot handle a negative T4RIF amount. A deduction in box 22 needs a separate calculation on line 23200.',
+      message: box === 'box22'
+        ? 'A deduction in T4RIF box 22 needs a separate calculation on line 23200.'
+        : `BrightTax cannot handle a negative amount in T4RIF box ${box.slice(3)}. Check the slip with the issuer.`,
     })] : []);
     if (person.birthYear <= seniorBirthYear && (slip.box22 ?? ZERO) > ZERO) {
       reasons.push(reasonAt(`${path}[${i}].box22`, {
@@ -48,7 +50,14 @@ export const t4rifSlips: Section<readonly Slip[]> = {
     }
     return reasons;
   }),
-  warnings: () => [],
+  warnings(slips, path) {
+    // Box 24 is part of 16 and is never entered separately. Ask once across slips.
+    const i = slips.findIndex(slip => slip.box16);
+    return i < 0 ? [] : [{
+      code: 'RRIF_UNUSED_REFUND', field: `${path}[${i}].box16`,
+      message: 'Box 16 already includes T4RIF box 24. If box 24 includes a refund of RRSP contributions you could not deduct, check Form T746. You may be able to claim a deduction on line 23200. This estimate includes no such deduction.',
+    }];
+  },
   feeds: (slips, path) => slips.flatMap(({ box28 }, i) => box28 === null ? [] : [
     { line: '43700' as const, amount: box28, input: `${path}[${i}].box28` },
   ]),

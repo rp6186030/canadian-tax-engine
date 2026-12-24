@@ -26,7 +26,7 @@ export const DEDUCTION_QUESTIONS = {
     code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',
     lines: [],
     ask: [
-      'Did you make any of these transfers? Answer yes if you are unsure.',
+      'Do any of these transfers apply to your 2025 return? Answer yes if you are unsure.',
       'Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.',
       '- You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.',
       '- You moved money from T4 box 66 to your RRSP, PRPP or SPP and want to deduct it on top of your normal RRSP limit.',

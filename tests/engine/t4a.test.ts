@@ -181,7 +181,11 @@ test.each<[string, Fields]>([
 test('page 2 exceptions, unsupported awards and the program conditions in full', () => {
   expect(OTHER_BOXES).toBe(`Does this T4A show any other amount? Answer yes if you are unsure.
 - Enter only boxes 016, 018, 022, 024, 028, 042, 105 and 130.
-- Answer yes for any other pension box with an amount, including past-service contributions in box 032. Include extra boxes such as 109, 115 or 133 even if the amount also appears in another box.
+- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.
+- Ignore boxes 111 and 115. Box 024 already includes them.
+- Leave out box 135 here. Enter any eligible health plan premiums you paid in the medical expenses section. Count each expense only once.
+- For past-service contributions in box 032, answer yes only if you want to deduct them on your 2025 return.
+- Answer yes for amounts in boxes 102, 109, 110, 128, 133 or 194, even if another box includes them.
 - Ignore boxes 014, 036, 037, 116, 124 and 210.
 - Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.`);
   expect(AWARD_CONDITIONS).toBe(`Answer yes only if all statements that apply to you are true. Answer no if you are unsure.
