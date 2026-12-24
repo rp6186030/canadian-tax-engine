@@ -118,3 +118,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked T777, line 22900, the questions, the moving rule and Form T691 against the 2025 CRA forms and Guide T4044, first at 0b431e5 and again at b884171. The first check asked for five changes: telework, tips in the home office limit, the moving share of line 22900, shorter question groups and the GST/HST rebate question. All five are done. Approved at b884171.
 - Tested: a separate calculator agreed with the engine on 3,060 returns in the first check and 2,950 in the second, including refusals. The second set mixed in gains, student awards, tips and moves, with minimum tax checked one cent either side. Returns without this entry match main. All 31 deliberate breaks were caught. Type checks and 2,894 tests passed.
 - Left or unclear: nothing blocking. Upkeep of the work space alone stays refused. A person with both vehicle and parking costs sees two statements twice.
+
+### 2026-12-23 22:10 - Session - Opus 5.6 - coordinator
+- Did: merged six parts (#56, #87, #88, #90, #93, #94), each built by one agent, checked against returns worked by hand by a second, and approved by a third.
+- Tested: every merge passed all tests on GitHub. A mixed check of the six parts together is running on Codex, in the workspace codex-mixed-check.
+- Left or unclear: RRSP withdrawals (#98) and rental income (#99) are built and pushed but not merged. Each waits for its review. The latest comment on each issue says what comes next. The engine report (PR #37) does not cover tonight's parts yet.
