@@ -68,6 +68,7 @@ test('Schedule 7 lines 2, 3, 7 and 8, age of the plan holder and T4RSP boxes 24 
   expect(QUESTIONS.partnerPlanContributions.ask.split('\n')).toEqual([
     'Does any of this apply to your Schedule 7 contributions? Answer yes if you are unsure.',
     '- You included contributions your spouse or common-law partner made to your plan.',
+    '- You included unused contributions made after March 3, 2025, that were refunded to you or your partner in 2025.',
     '- You included contributions to your own RRSP, PRPP or SPP after the end of the year you turned 71.',
     '- You contributed to your partner’s RRSP or SPP after the end of the year they turned 71.',
     '- You used contributions to your partner’s plan for your HBP or LLP repayment.',

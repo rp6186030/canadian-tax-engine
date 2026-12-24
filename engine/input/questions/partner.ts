@@ -50,12 +50,13 @@ export const PARTNER_SCOPE = {
     ask: [
       'Does any of this apply to your Schedule 7 contributions? Answer yes if you are unsure.',
       '- You included contributions your spouse or common-law partner made to your plan.',
+      '- You included unused contributions made after March 3, 2025, that were refunded to you or your partner in 2025.',
       '- You included contributions to your own RRSP, PRPP or SPP after the end of the year you turned 71.',
       '- You contributed to your partner’s RRSP or SPP after the end of the year they turned 71.',
       '- You used contributions to your partner’s plan for your HBP or LLP repayment.',
       'Answer no if none of the statements apply. You can include eligible contributions to your partner’s RRSP or SPP even after your own age limit.',
     ].join('\n'),
-    message: 'Check who contributed, whose plan it was and the age limit for that plan. Only your own plans qualify for HBP or LLP repayments.',
+    message: 'Check who contributed, whose plan it was and the age limit for that plan. Leave out refunded contributions. Only your own plans qualify for HBP or LLP repayments.',
   },
   spousalPlanIncome: {
     code: 'SPOUSAL_PLAN_INCOME', cra: 'Form T2205 and T4RSP box 24', lines: [],
