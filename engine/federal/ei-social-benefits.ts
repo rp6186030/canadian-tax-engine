@@ -1,6 +1,7 @@
 // T4E and T5007 (25), 5000-R E (25) pages 3–5 and 5000-D1 E (25) pages 2–3.
 // Checked 2026-12-23. See docs/ei-social-benefits-2025.md for the direct transfers.
 import type { Draft } from '../draft';
+import { t4esWithAmounts } from '../input/sections/eiSocialBenefits';
 import type { SupportedTaxInput } from '../input/types';
 import { add, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
@@ -9,16 +10,17 @@ import { federalRates, show, worksheet, type LineAmount } from './worksheet';
 
 export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmount | null => {
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
+  const slips = t4esWithAmounts(input.t4eSlips);
   const total = (box: 'box14' | 'box37', line: string, label: string) => {
-    const entries = input.t4eSlips.flatMap((slip, i) => {
+    const entries = slips.flatMap(({ slip, index }) => {
       const amount = slip[box];
-      return amount === null ? [] : [{ input: `t4eSlips[${i}].${box}`, amount }];
+      return amount === null ? [] : [{ input: `t4eSlips[${index}].${box}`, amount }];
     });
     if (entries.length === 0) return null;
     return t1.money(line, label, add(...entries.map(entry => entry.amount)),
       `Sum of slips: ${entries.map(entry => show(entry.amount)).join(' + ')}`, entries);
   };
-  if (input.t4eSlips.every(slip => slip.box14 === null)) return null;
+  if (slips.every(({ slip }) => slip.box14 === null)) return null;
   total('box37', '11905', 'EI maternity and parental benefits, and provincial parental insurance plan (PPIP) benefits');
   return total('box14', '11900', 'Employment insurance (EI) and other benefits (box 14 of the T4E slip)');
 };
@@ -36,15 +38,16 @@ export const eiRepayment = (input: SupportedTaxInput, files: RateFiles) => (draf
   if (before.amount <= threshold.amount) {
     return t1.money('23500', label, ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold]);
   }
-  const i = input.t4eSlips.findIndex(slip => slip.box7 === rate.rate.text);
-  const slip = input.t4eSlips[i];
-  if (!slip) {
-    return t1.money('23500', label, ZERO, `No T4E shows ${rate.rate.text} in box 7, so zero`,
-      [...input.t4eSlips.map((_, index) => ({ input: `t4eSlips[${index}].box7` })), rate]);
+  const slips = t4esWithAmounts(input.t4eSlips);
+  const repayment = slips.find(({ slip }) => slip.box7 === rate.rate.text);
+  if (!repayment) {
+    return t1.money('23500', label, ZERO, `No T4E with amounts shows ${rate.rate.text} in box 7, so zero`,
+      [...slips.map(({ index }) => ({ input: `t4eSlips[${index}].box7` })), rate]);
   }
 
   const chart = worksheet(draft.taxYear, 'T4E', 'Repayment chart', draft.lines);
-  const path = `t4eSlips[${i}]`;
+  const { slip, index } = repayment;
+  const path = `t4eSlips[${index}]`;
   const row0 = chart.money('0', 'Enter the amount from box 15 minus any amount from box 30 (if negative, enter "0").',
     slip.box15 ?? ZERO, 'Box 15, with box 30 blank', [{ input: `${path}.box15` }, { input: `${path}.hasStoppingBoxes` }]);
   const row1 = chart.money('1', 'Total of amounts on lines 21300 and 23400 plus the amount of RDSP included on line 23200 of your return, minus the amounts on lines 11700 and 12500',

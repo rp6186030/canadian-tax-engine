@@ -365,11 +365,10 @@ describe('entries, limits and privacy', () => {
 - You sold rental property, changed its use or had a recapture of CCA or a terminal loss.
 - You want to claim capital cost allowance (CCA) or motor vehicle expenses.
 - You rented part of your home and have yet to split shared costs between rental and personal use.
-- You had to account for GST/HST on your rental operations.
-- Your rental income may be split income under Form T1206.`);
+- You had to account for GST/HST on your rental operations.`);
     for (const rent of [null, rental(), rental('8675309.00')]) {
       expect(run(rent, { questions: { ...questions, rentalExceptions: true } })).toEqual({ status: 'unsupported', reasons: [{
-        code: 'RENTAL_EXCEPTIONS', field: 'questions.rentalExceptions', cra: 'Forms T776, T691 and T1206; Guide T4036',
+        code: 'RENTAL_EXCEPTIONS', field: 'questions.rentalExceptions', cra: 'Forms T776 and T691; Guide T4036',
         message: 'BrightTax cannot cover these rental situations yet. Check the rental questions and Guide T4036 before using an estimate.',
       }] });
     }

@@ -7,6 +7,7 @@ import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
+import { t4esWithAmounts } from './sections/eiSocialBenefits';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { INCOME_BOXES } from './sections/t4rsp';
 import { INTEREST_BOXES } from './sections/t5';
@@ -67,6 +68,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const business = input.selfEmployment;
   if (!business && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  const t4es = t4esWithAmounts(input.t4eSlips);
+  if (!rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Check combined income before any form narrows its totals.
   const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
@@ -77,7 +80,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   ];
   // Box 37 is already inside 14. The T5007 amounts enter 15000 before they come off at 25000.
   const benefits: Entry[] = [
-    ...input.t4eSlips.map((slip, i) => ({ field: `t4eSlips[${i}].box14`, amount: BigInt(slip.box14 ?? ZERO) })),
+    ...t4es.map(({ slip, index }) => ({ field: `t4eSlips[${index}].box14`, amount: BigInt(slip.box14 ?? ZERO) })),
     ...input.t5007Slips.flatMap((slip, i) => (['box10', 'box11'] as const).map(box => ({
       field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
     }))),

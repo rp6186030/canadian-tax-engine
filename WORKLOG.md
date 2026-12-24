@@ -118,6 +118,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added sole-owner rental income and expenses on T776 and T1 lines 12599 and 12600. Added the CCA reminder and checks for losses, minimum tax and oversized totals.
 - Tested: Both type checks and 2,886 tests passed, including 58 rental and rate tests. Checked 90,300 combinations of net rent and carrying charges against the T691 upper bound with integer arithmetic.
 - Left or unclear: Only the expected coverage check failed. Independent returns and review are pending. The whole loss is used to screen for minimum tax because line 9270 can also include interest. This can stop a return that would pass with exact charges.
+
 ### 2026-12-23 21:49 - #99 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked seven Saskatchewan rental returns from the 2025 CRA forms and showed the T691 rows that rule out minimum tax in each case.
 - Tested: A separate exact-arithmetic check matched 722 amounts and all 70 T691 values. npm ci, both type checks and all 29 format tests passed.
@@ -150,6 +151,17 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 4,994 returns agreed in each check, including 43 refused for minimum tax and bills of one cent. Each time, 1,500 returns without this entry were identical to main, all-zero entries gave the same amounts, and another 1,500 matched equal entries on main. All 19 deliberate breaks were caught in the first check. Type checks and 2,974 tests passed at 5079378.
 - Left or unclear: nothing blocking. Form T691 rows are not printed, so only owed or not owed was compared. Employment expenses were not mixed into these returns. BrightTax cannot see Lifelong Learning Plan withdrawals from earlier years, so the person confirms that limit.
 
+### 2026-12-23 22:10 - Mixed-return check - Codex GPT-6.2 Sol - reviewer
+- Did: Created the independent Python oracle and parallel audit runner under `tools/mixed-check/`. Reviewed engine commit `d54e634bb510a6573fad0c3a57d266cac6f2fe58`. T1-M row 28 wrongly subtracts old-workplace expenses in the all-new-T4 case. The one-cent witness creates one cent of EI repayment that is not owed. A split-pay case displayed an incorrect row 28 while leaving the deduction unchanged.
+- Tested: Matched 25,032 entries across 286 hand-worked returns, then ran 12,000 random returns and 362 focused cases. Compared 4,266,045 shared rows. All 1,087 slip-order, empty-input and split-slip checks preserved results. Zero-dollar slips sometimes added zero rows. Adding a zero-dollar 30% T4E triggered the documented duplicate-rate refusal below the CRA threshold. Type checks and all 2,894 existing tests passed.
+- Left or unclear: The engine was unchanged. The findings, refusal judgments, coverage counts and limits are in `tools/mixed-check/REVIEW.md`. The public calculation does not expose T691 rows, so the minimum-tax comparison used the refusal status at the calculated boundary.
+
+### 2026-12-23 22:19 - #103 - Codex - builder
+- Fixed T1-M row 28 for fees, tips and split pay. The working shows the range when the claim is certain. If the workplace share changes the claim, BrightTax stops. Empty T4Es leave the return unchanged.
+- Merged the mixed checker and updated its workplace cases and slip mappings for the seven #98 fixtures. All 25,941 recorded values on 293 unchanged hand-worked returns matched.
+- Ran npm ci and npm test. Both type checks and 2,981 tests passed. The mixed check against engine commit d9f5165 found no amount or status differences in 12,362 returns and 3,858,721 shared rows. The empty 30% T4E check passed.
+- The checker exited 1 only for blank versus zero rows in 484 T4A or T5007 variations and one Schedule 3 variation. Those are outside #103. Independent review remains.
+
 ### 2026-12-23 22:15 - #99 - Codex GPT-6.3 Astra - builder
 - Did: Merged #98 and kept the rental, RRSP and retiring allowance checks. Explained where to enter eligible disability-related changes and uncollectible rent, including a write-off larger than the year’s rent.
 - Tested: Both type checks and all 3,043 tests passed. The two review examples matched to the cent. Tested the complete questions, mixed income and oversized totals.
@@ -159,3 +171,31 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added one sole owner’s business, professional or commission income, home costs and CPP with or without a T4. Checked T4A boxes 020 and 048 against sales. Documented the 2025 forms and limits.
 - Tested: Both type checks and 3,165 tests passed. Checked losses, partial years, CPP overpayments, benefits, oversized totals and the final refund or bill. A cent of minimum tax stopped the estimate.
 - Left or unclear: Only the coverage test awaits the ten new lines in independent returns. Review is pending. As agreed in #104, a loss stays on the T1 and employment CPP uses Part 3 alone because Part 5 has no printed floor for the loss.
+### 2026-12-23 22:12 - #99 - Codex gpt-6.2-sol - reviewer
+- Did: Independently reviewed 2b0b675 against T776, T1, T1A, T691 and T4036 for 2025. Requested changes to the accessibility expense and uncollectible-rent instructions.
+- Tested: 1,912 exact-cent return comparisons through T1 row 167, no-rent and zero-rent parity, invalid and oversized entries, the minimum tax cent boundaries and 11 detected mutations. All 2,959 tests passed.
+- Left or unclear: Fix the two entry paths and rerun the checks after joining #98. The reviewed branch was untouched.
+
+### 2026-12-24 12:50 - #99 - Codex gpt-6.2-sol - reviewer
+- Did: Rechecked the accessibility and uncollectible-rent entry paths against T4036 (2025) and the #98 integration. Approved 2108b14.
+- Tested: Matched 3,019 independent cases, including 1,104 mixed with taxable RRSP withdrawals or retiring allowances and 39 expected refusals. Null and all-zero rental responses matched main. Both type checks and all 3,043 tests passed.
+- Left or unclear: T4036 gives a general rule for line 9270. BrightTax uses that category for the bad-debt deduction. The Opus read is still pending.
+
+### 2026-12-24 12:51 - #99 - Claude Opus 5.6 - reviewer
+- Did: Second read of 2108b14 against T776, T4036, T1206, T691 and T1A for 2025. Requested one change: the split income line can make an ordinary sole owner answer yes and be refused, although Form T1206 reaches rent only through a partnership or trust.
+- Tested: 28 returns from my own calculator agreed, 19 to the cent and 9 refusals, including both sides of the cent where minimum tax starts. All 8 deliberate breaks were caught. Type checks and 3,043 tests passed.
+- Left or unclear: Remove that line and check the new wording. No calculation needs to change. EI repayment, the workers benefit and the medical supplement were left to the first review.
+
+### 2026-12-24 12:52 - #99 - Claude Opus 5.6 - reviewer
+- Did: Checked the removal of the split income line from the rental question, its test text and the scope sentence in the rental notes. Approved c44447f.
+- Tested: Type checks and all 3,043 tests passed. The change touches no calculation.
+- Left or unclear: Nothing blocking. Two optional wording ideas remain in the review of 2108b14.
+
+- ### 2026-12-24 13:07 - #98, #99, #103 - Codex gpt-6.2-sol - reviewer
+- Extended the independent mixed checker for RRSP income, retiring allowances and rental income. Checked engine and rates at 2314a61. Blank and zero rows from empty or all-zero inputs are counted separately.
+- Matched 26,663 recorded values on all 300 hand-worked returns, 140 additional rental T691 amounts and 4,013,139 shared line values on 12,435 base returns, including 12,000 random mixes. All 4,075 transformations agreed on amount and status. The run exited 0 in 51.05 seconds. Both type checks and all 3,050 existing tests passed.
+- Recorded two cases that follow project policy and would allow an estimate with the exact form facts. Two nonempty 30% T4Es below $82,125 have zero repayment. A one-cent rental loss with zero carrying charges has zero T691 row 7 and zero minimum tax owing. The engine comparison covered the public T691 refusal boundary. The review records the remaining scope limits.
+### 2026-12-24 12:53 - #103 - Opus 5.6 - reviewer
+- Did: checked the moving expense and empty T4E fixes against Form T1-M, Form T777 and Guide T4044 with my own Python calculator. Approved 3585e95.
+- Tested: 6,000 returns agreed, including 387 refused. 3,421 returns with no move and no empty T4E had the same amounts and results as main. An empty T4E changed nothing in 1,083 returns. All 8 deliberate breaks were caught. Type checks and 2,981 tests passed. The mixed check found no amount or status differences.
+- Left or unclear: nothing blocking. BrightTax cannot tell which job tips and legal fees belong to, so it refuses some moves it could work out if it asked. The mixed check still exits 1 for blank versus zero rows, to be fixed later.

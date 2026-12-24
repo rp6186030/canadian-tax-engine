@@ -1,0 +1,252 @@
+#!/usr/bin/env python3
+"""Run reproducible mixed 2025 returns through the Python oracle and BrightTax."""
+
+import argparse
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from fractions import Fraction
+from itertools import combinations
+import json
+from pathlib import Path
+from random import Random
+import subprocess
+import sys
+from time import monotonic
+
+sys.dont_write_bytecode = True
+
+from cases import (allocation_cases, refusal_probes, rental_carrying_case, sampled_return,
+                   targeted, targeted_variants, variants)
+from oracle import LIMITS, ROOT, Refusal, boxes, calculate, check_fixtures, money
+
+
+BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
+REFUSALS = {
+    "minimum tax owed": {"MINIMUM_TAX_OWED"},
+    "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
+    "moving deduction allocation": {"MOVING_CPP_ALLOCATION", "MOVING_EXPENSE_ALLOCATION"},
+    "T4E stopping boxes": {"T4E_STOPPING_BOXES"},
+    "multiple T4Es at 30%": {"T4E_MULTIPLE_REPAYMENTS"},
+    "T5007 reporting": {"T5007_BOX11_REVIEW"},
+    "T4A stopping boxes": {"T4A_OTHER_BOXES"},
+    "T4RSP stopping boxes": {"T4RSP_OTHER_AMOUNTS"},
+    "T4RSP conditions": {"T4RSP_CONDITIONS"},
+    "T4A self-employment": {"SELF_EMPLOYMENT"},
+    "retiring allowance transfer": {"RRSP_TRANSFER"},
+    "rental conditions": {"RENTAL_CONDITIONS"},
+    "rental negative total income": {"RENTAL_LOSS_CARRY"},
+    "rental non-capital loss": {"RENTAL_LOSS_CARRY"},
+    "moving conditions": {"MOVING_CONDITIONS"},
+    "moving distance": {"MOVING_DISTANCE"},
+    "moving purchase costs": {"MOVING_PURCHASE"},
+    "moving negative net income": {"MOVING_NEGATIVE_INCOME"},
+    "vehicle reimbursements": {"NEGATIVE_VEHICLE_EXPENSES"},
+    "workers benefit full-time student": {"CWB_STUDY_CONFLICT"},
+    "part-time disability exception": {"PART_TIME_DISABILITY"},
+    "tips conditions": {"TIPS_CONDITIONS_NOT_MET"},
+    "employment expenses conditions": {"EMPLOYMENT_EXPENSE_CONDITIONS"},
+    "capital gains conditions": {"CAPITAL_GAINS_CONDITIONS_NOT_MET"},
+}
+
+
+def prepare(case, invariant_stride):
+    kind, name, inputs, parts, *facts = case
+    # Compare the engine only with what can be inferred from the same entries.
+    # The allocation examples also have separate, known workplace facts.
+    if kind == "allocation":
+        allocated_expenses, expected_balance = facts
+        actual, _ = calculate(inputs, new_work_expenses=allocated_expenses)
+        if actual["T1", "", "167"] != expected_balance:
+            raise ValueError(f"Check the known workplace balance for {name}")
+    try:
+        ledger, refusal = calculate(inputs)
+    except Refusal as error:
+        ledger, refusal = {}, str(error)
+    expected = {"|".join(key): amount for key, amount in ledger.items()
+                if key[0] != "T691" and not isinstance(amount, Fraction)}
+    rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
+    amt_part = "T691", "Part 5"
+    if kind == "rental bound":
+        exact, exact_refusal = calculate(inputs, rental_carrying=0)
+        if (refusal != "rental minimum tax" or exact_refusal is not None
+                or ledger[(*amt_part, "11")] != 1 or exact[(*amt_part, "11")] != 0
+                or exact["T1", "", "167"] != 9381414):
+            raise ValueError(f"Check the exact and upper-bound results for {name}")
+    check_properties = (invariant_stride and kind == "random" and name % invariant_stride == 0
+                        and refusal is None)
+    transformed = variants(inputs) if check_properties else {}
+    if kind == "property":
+        transformed = facts[0]
+    if ledger:
+        amt = ledger[(*amt_part, "1")] - ledger[(*amt_part, "4")]
+        repayment = inputs.get("rrspRepayments")
+        shortfall = any(money(repayment, f"{plan}Required") > money(repayment, f"{plan}Designated")
+                        for plan in ("hbp", "llp"))
+        withdrawals = boxes(inputs.get("t4rspSlips", []), "box16", "box22", "box26", "box28")
+        threshold_signals = {
+            "minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            "EI repayment chart": ("T4E", "Repayment chart", "4") in ledger,
+            "EI repayment positive": ledger["T1", "", "23500"] > 0,
+            "EI repayment within two cents of $82,125": abs(ledger["T1", "", "23400"] - LIMITS["ei_repayment"][0]) <= 2
+                and any(slip.get("box7") == "30%" for slip in inputs.get("t4eSlips", [])),
+            "rental loss with nonnegative income after deductions": rental_loss,
+            "RRSP shortfall with taxable withdrawal": bool(withdrawals and shortfall),
+            "basic personal reduced": ledger["T1", "", "30000"] < 1612900,
+            "donation limit reached": ledger.get(("Schedule 9", "", "5"), 0) > ledger.get(("Schedule 9", "", "9"), 0),
+            "medical supplement positive": ledger["T1", "", "45200"] > 0,
+            "medical supplement maximum": ledger["T1", "", "45200"] == 150400,
+            "CWB positive": ledger["T1", "", "45300"] > 0,
+            "moving costs carry forward": ledger.get(("T1-M", "", "30"), 0) > 0,
+            "home office costs carry forward": ledger.get(("T777", "", "55"), 0) > 0,
+            "CPP first band maximum": ledger.get(("S8", "Part 3", "7")) == 6780000,
+            "CPP second band maximum": ledger.get(("S8", "Part 3", "4")) == 990000,
+            "EI earnings maximum": ledger.get(("T2204", "", "3")) == 6570000,
+            "federal bracket " + str(ledger["T1", "", "71"] // 100): True,
+            "SK bracket " + str(ledger["SK428", "", "3"] // 100): True,
+        }
+    else:
+        amt, threshold_signals = None, {}
+    metadata = {"kind": kind, "name": name, "input": inputs, "parts": parts, "refusal": refusal,
+                "amt_delta": amt, "thresholds": [key for key, active in threshold_signals.items() if active]}
+    if kind == "allocation":
+        metadata["new_work_expenses"] = allocated_expenses
+    counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
+              "Schedule 11||32010", "Schedule 11||32020")
+    return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed}
+
+
+def run_batch(cases, invariant_stride):
+    prepared = [prepare(case, invariant_stride) for case in cases]
+    stream = "".join(json.dumps(payload, separators=(",", ":")) + "\n" for _, payload in prepared)
+    response = subprocess.run(["node", str(BATCH_RUNNER)], input=stream, capture_output=True, text=True,
+                              cwd=ROOT)
+    if response.returncode:
+        raise RuntimeError(f"Node engine batch failed with exit {response.returncode}. {response.stderr}")
+    results = response.stdout.splitlines()
+    if len(results) != len(prepared):
+        raise RuntimeError(f"Expected {len(prepared)} results, got {len(results)}. {response.stderr}")
+    return [(metadata, json.loads(result)) for (metadata, _), result in zip(prepared, results)]
+
+
+INVALID_FIELDS = {
+    "moving income or deductions": {"movingExpenses.newWorkIncome", "movingExpenses.newWorkDeductions"},
+    "scholarship allocation": {"scholarships"},
+    "home office income": {"employmentExpenses.homeOffice.relatedIncome"},
+    "home office deductions": {"employmentExpenses.homeOffice.relatedDeductions"},
+    "rental personal portion": {"rentalIncome.personalPortion"},
+    "HBP withdrawal limit": {"t4rspSlips[1].box27"},
+    "LLP withdrawal limit": {"t4rspSlips[1].box25"},
+}
+
+
+def match_refusal(oracle, answer):
+    if oracle is None:
+        return answer["status"] == "estimate"
+    if oracle in REFUSALS:
+        return answer["status"] == "unsupported" and bool(
+            REFUSALS[oracle] & {reason.get("code") for reason in answer.get("reasons", ())})
+    if oracle in INVALID_FIELDS:
+        return answer["status"] == "invalid" and bool(
+            INVALID_FIELDS[oracle] & {reason.get("field") for reason in answer.get("reasons", ())})
+    return False
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--count", type=int, default=12000, help="number of random returns")
+    parser.add_argument("--seed", type=int, default=20251223)
+    parser.add_argument("--engine-ref", default="origin/main", help="revision whose engine is under review")
+    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--batch-size", type=int, default=750)
+    parser.add_argument("--report", type=Path, help="write summary and reproducible discrepancy inputs to JSON")
+    parser.add_argument("--invariant-stride", type=int, default=10,
+                        help="check slip and empty-part properties every N random returns (0 skips them)")
+    args = parser.parse_args()
+    if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0:
+        parser.error("Count and invariant stride must be non-negative. Workers and batch size must be positive.")
+    start = monotonic()
+    revision = subprocess.check_output(["git", "rev-parse", args.engine_ref], cwd=ROOT, text=True).strip()
+    subprocess.run(["git", "diff", "--exit-code", revision, "--", "engine", "data"], cwd=ROOT, check=True)
+    fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures()
+    print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
+          flush=True)
+    if fixture_only or fixture_diffs:
+        for difference in fixture_diffs:
+            print(*difference)
+        print("Unimplemented fixture rows:", sorted(fixture_only))
+        return 2
+
+    rng = Random(args.seed)
+    cases = [("random", index, *sampled_return(rng, index)) for index in range(args.count)]
+    cases.extend(("targeted", *case) for case in targeted())
+    cases.extend(("probe", *case) for case in refusal_probes())
+    cases.extend(("allocation", *case) for case in allocation_cases())
+    cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
+    cases.append(("rental bound", *rental_carrying_case()))
+    batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
+    counts, parts, pairs, thresholds = Counter(), Counter(), Counter(), Counter()
+    refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
+    zero_cases, zero_rows = Counter(), Counter()
+    engine_only, oracle_only, mismatched_rows = Counter(), Counter(), Counter()
+    discrepancy_cases, coverage_examples = [], {}
+    compared = 0
+    with ThreadPoolExecutor(max_workers=args.workers) as workers:
+        results = workers.map(run_batch, batches, [args.invariant_stride] * len(batches))
+        for batch in results:
+            for case, answer in batch:
+                kind = case["kind"]
+                counts[f"{kind} cases"] += 1
+                counts[f"{kind} {answer['status']}"] += 1
+                counts["shared rows"] += answer["shared"]
+                if kind == "random":
+                    parts.update(case["parts"])
+                    pairs.update(" + ".join(pair) for pair in combinations(case["parts"], 2))
+                thresholds.update(case["thresholds"])
+                for name in case["thresholds"]:
+                    if name not in coverage_examples:
+                        coverage_examples[name] = case["name"]
+                for reason in answer.get("reasons", ()):
+                    code = reason.get("code") or reason["message"]
+                    refusals[code] += 1
+                    refusal_judgments[f"{case['refusal']} -> {code}"] += 1
+                mismatch = not match_refusal(case["refusal"], answer)
+                counts["status discrepancies"] += mismatch
+                counts["numeric discrepancies"] += bool(answer["differences"])
+                counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
+                mismatched_rows.update(row for row, _, _ in answer["differences"])
+                engine_only.update(row for row, amount in answer["onlyEngine"] if amount)
+                oracle_only.update(row for row, _ in answer["onlyOracle"])
+                checks.update(answer["checks"].keys())
+                zero_cases.update(answer["zeroRows"].keys())
+                for rows in answer["zeroRows"].values():
+                    zero_rows.update(rows)
+                for name, changes in answer["checks"].items():
+                    if changes:
+                        check_failures[name] += 1
+                if mismatch or answer["differences"] or any(answer["checks"].values()):
+                    # Preserve input and differences but drop rows that are merely not displayed.
+                    actual = {key: value for key, value in answer.items()
+                              if key not in ("onlyEngine", "onlyOracle")}
+                    discrepancy_cases.append({**case, "actual": actual})
+                if kind == "targeted" and case["name"].startswith("minimum tax profile"):
+                    counts[f"AMT delta {case['amt_delta']} cents"] += 1
+            compared += len(batch)
+            print(f"Compared {compared}/{len(cases)} base returns", flush=True)
+
+    report = {"revision": revision, "seed": args.seed, "counts": dict(sorted(counts.items())),
+              "fixtures": {"returns": fixture_count, "values": fixture_rows},
+              "parts": dict(parts), "pairs": dict(pairs), "thresholds": dict(thresholds),
+              "coverage_examples": coverage_examples, "refusals": dict(refusals),
+              "refusal_judgments": dict(refusal_judgments), "invariants": dict(checks),
+              "blank_zero_cases": dict(zero_cases), "blank_zero_rows": dict(zero_rows),
+              "invariant_failures": dict(check_failures), "mismatched_rows": dict(mismatched_rows),
+              "nonzero_engine_only": dict(engine_only), "nonzero_oracle_only": dict(oracle_only),
+              "invariant_stride": args.invariant_stride, "elapsed_seconds": round(monotonic() - start, 2)}
+    print(json.dumps(report, indent=2, sort_keys=True))
+    if args.report:
+        args.report.write_text(json.dumps({**report, "discrepancies": discrepancy_cases}, indent=2) + "\n")
+    return bool(discrepancy_cases)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
