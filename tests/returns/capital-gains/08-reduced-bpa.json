@@ -1,0 +1,722 @@
+{
+  "description": "A listed share gain reduces the basic personal amount. Regular federal tax exceeds the minimum amount.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "150000.00",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "39000.00",
+        "box24": "65700.00",
+        "box26": "81200.00"
+      }
+    ],
+    "rrsp": null,
+    "capitalGains": {
+      "dispositions": [
+        {
+          "type": "shares",
+          "proceeds": "160100.00",
+          "adjustedCostBase": "60100.00",
+          "outlaysAndExpenses": "100.00"
+        }
+      ],
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "Schedule 3",
+      "line": "13199",
+      "amount": "160100.00",
+      "working": "Shares proceeds: 160100.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13200",
+      "amount": "99900.00",
+      "working": "(160100.00 − 60100.00 − 100.00) = 99900.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "99900.00",
+      "working": "Add 13200 (99900.00)."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "99900.00",
+      "working": "From Schedule 3 row 11 = 99900.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "99900.00",
+      "working": "From Schedule 3 12 = 99900.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "99900.00",
+      "working": "Rows 14 to 16: 99900.00 from dispositions plus 0.00 from slips."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "99900.00",
+      "working": "From Schedule 3 row 17 = 99900.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "99900.00",
+      "working": "From Schedule 3 19100 = 99900.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "99900.00",
+      "working": "From Schedule 3 19700 = 99900.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "49950.00",
+      "working": "Row 22 × row 23: 99900.00 × 50% = 49950."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "49950.00",
+      "working": "Row 24 with no partnership addition. Transfer to T1 12700."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "150000.00",
+      "working": "One Saskatchewan T4, box 14."
+    },
+    {
+      "form": "T1",
+      "line": "12700",
+      "amount": "49950.00",
+      "working": "Positive Schedule 3 line 19900."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "199950.00",
+      "working": "Add the filled income lines: 150000.00 + 49950.00."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "199950.00",
+      "working": "From T1 row 21 = 199950.00."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "199950.00",
+      "working": "From T1 28 = 199950.00."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "199950.00",
+      "working": "From T1 15000 = 199950.00."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "1074.00",
+      "working": "S8 Part 3b row 48: 67800.00 × 1% plus 9900.00 × 4%."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "1074.00",
+      "working": "Enhanced CPP 1074.00 plus RRSP 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "198876.00",
+      "working": "Row 34 less deductions: 199950.00 − 1074.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI benefits, OAS or federal supplements. Enter zero."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "198876.00",
+      "working": "From T1 23400 = 198876.00."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "198876.00",
+      "working": "From T1 23600 = 198876.00."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "198876.00",
+      "working": "From T1 57 = 198876.00."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "198876.00",
+      "working": "From T1 26000 = 198876.00."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "177882.00",
+      "working": "Printed bracket threshold."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "20994.00",
+      "working": "198876.00 − 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "6088.26",
+      "working": "20994.00 × 29%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "36495.57",
+      "working": "Printed tax at the threshold."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "42583.83",
+      "working": "6088.26 + 36495.57."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "part": "Line 30000 worksheet",
+      "amount": "14538.00",
+      "working": "Base amount."
+    },
+    {
+      "form": "5000-D1",
+      "line": "2",
+      "part": "Line 30000 worksheet",
+      "amount": "1591.00",
+      "working": "Supplement."
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "part": "Line 30000 worksheet",
+      "amount": "198876.00",
+      "working": "T1 23600."
+    },
+    {
+      "form": "5000-D1",
+      "line": "4",
+      "part": "Line 30000 worksheet",
+      "amount": "177882.00",
+      "working": "Threshold."
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "part": "Line 30000 worksheet",
+      "amount": "20994.00",
+      "working": "198876.00 − 177882.00."
+    },
+    {
+      "form": "5000-D1",
+      "line": "6",
+      "part": "Line 30000 worksheet",
+      "amount": "75532.00",
+      "working": "Printed divisor."
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "part": "Line 30000 worksheet",
+      "ratio": "20994.00/75532.00",
+      "working": "Row 5 divided by row 6, kept exact."
+    },
+    {
+      "form": "5000-D1",
+      "line": "8",
+      "part": "Line 30000 worksheet",
+      "amount": "1591.00",
+      "working": "Repeat the supplement."
+    },
+    {
+      "form": "5000-D1",
+      "line": "9",
+      "part": "Line 30000 worksheet",
+      "amount": "442.22",
+      "working": "Exact row 7 fraction × 1591.00."
+    },
+    {
+      "form": "5000-D1",
+      "line": "10",
+      "part": "Line 30000 worksheet",
+      "amount": "1148.78",
+      "working": "1591.00 − 442.22."
+    },
+    {
+      "form": "5000-D1",
+      "line": "11",
+      "part": "Line 30000 worksheet",
+      "amount": "15686.78",
+      "working": "14538.00 + 1148.78."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "15686.78",
+      "working": "Federal Worksheet row 11."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "15686.78",
+      "working": "From T1 30000 = 15686.78."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "15686.78",
+      "working": "From T1 84 = 15686.78."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "3356.10",
+      "working": "S8 Part 3b row 36: 67800.00 × 4.95%."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "1077.48",
+      "working": "T4 box 18 matches 65700.00 × 1.64%, within the 1077.48 cap."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Employment income exceeds the 1471.00 maximum."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "5904.58",
+      "working": "3356.10 + 1077.48 + 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "21591.36",
+      "working": "Row 85 15686.78 plus employment credits 5904.58."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "21591.36",
+      "working": "From T1 row 98 = 21591.36."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "21591.36",
+      "working": "From T1 101 = 21591.36."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21591.36",
+      "working": "From T1 106 = 21591.36."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3130.75",
+      "working": "21591.36 × 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "part": "Line 34990 worksheet",
+      "amount": "3130.75",
+      "working": "From T1 33800 = 3130.75."
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "part": "Line 34990 worksheet",
+      "amount": "3130.75",
+      "working": "From 5000-D1 1 = 3130.75."
+    },
+    {
+      "form": "5000-D1",
+      "line": "4",
+      "part": "Line 34990 worksheet",
+      "amount": "8319.38",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "part": "Line 34990 worksheet",
+      "amount": "0.00",
+      "working": "3130.75 − 8319.38, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "part": "Line 34990 worksheet",
+      "amount": "0.00",
+      "working": "0.00 × 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Federal Worksheet line 34990, row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3130.75",
+      "working": "From T1 33800 = 3130.75."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "42583.83",
+      "working": "From T1 row 76 = 42583.83."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "42583.83",
+      "working": "From T1 119 = 42583.83."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3130.75",
+      "working": "From T1 35000 = 3130.75."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3130.75",
+      "working": "From T1 122 = 3130.75."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "39453.08",
+      "working": "42583.83 − 3130.75."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "39453.08",
+      "working": "From T1 42900 = 39453.08."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "39453.08",
+      "working": "From T1 128 = 39453.08."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "39453.08",
+      "working": "From T1 130 = 39453.08."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "39453.08",
+      "working": "From T1 132 = 39453.08."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "39453.08",
+      "working": "From T1 40600 = 39453.08."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "39453.08",
+      "working": "From T1 41700 = 39453.08."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "39453.08",
+      "working": "From T1 42000 = 39453.08."
+    },
+    {
+      "form": "T1",
+      "line": "42200",
+      "amount": "0.00",
+      "working": "Carry the zero repayment from 23500."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "198876.00",
+      "working": "From T1 26000 = 198876.00."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "198876.00",
+      "working": "From SK428 1 = 198876.00."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "152750.00",
+      "working": "Printed bracket threshold."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "46126.00",
+      "working": "198876.00 − 152750.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "6688.27",
+      "working": "46126.00 × 14.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "18024.49",
+      "working": "Printed tax at the threshold."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "24712.76",
+      "working": "6688.27 + 18024.49."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "From SK428 58040 = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "From SK428 20 = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "3356.10",
+      "working": "T1 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "1077.48",
+      "working": "T1 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "4433.58",
+      "working": "3356.10 + 1077.48."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "23924.58",
+      "working": "19491.00 plus 4433.58 in CPP and EI credits."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "23924.58",
+      "working": "From SK428 row 32 = 23924.58."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "23924.58",
+      "working": "From SK428 35 = 23924.58."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "23924.58",
+      "working": "From SK428 38 = 23924.58."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "23924.58",
+      "working": "From SK428 42 = 23924.58."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2512.08",
+      "working": "23924.58 × 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2512.08",
+      "working": "From SK428 58840 = 2512.08."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "24712.76",
+      "working": "From SK428 row 8 = 24712.76."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "24712.76",
+      "working": "From SK428 58 = 24712.76."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "24712.76",
+      "working": "From SK428 60 = 24712.76."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2512.08",
+      "working": "From SK428 61500 = 2512.08."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2512.08",
+      "working": "From SK428 63 = 2512.08."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "22200.68",
+      "working": "24712.76 − 2512.08."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "22200.68",
+      "working": "From SK428 row 67 = 22200.68."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "22200.68",
+      "working": "From SK428 69 = 22200.68."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "22200.68",
+      "working": "From SK428 71 = 22200.68."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "22200.68",
+      "working": "From SK428 74 = 22200.68."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "22200.68",
+      "working": "From SK428 78 = 22200.68."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "22200.68",
+      "working": "From SK428 80 = 22200.68."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "22200.68",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "61653.76",
+      "working": "39453.08 federal plus 22200.68 Saskatchewan."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "61653.76",
+      "working": "From T1 43500 = 61653.76."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "39000.00",
+      "working": "T4 box 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "39000.00",
+      "working": "From T1 43700 = 39000.00."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "22653.76",
+      "working": "61653.76 payable less 39000.00 credits."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "22653.76",
+      "working": "Positive row 167."
+    }
+  ]
+}

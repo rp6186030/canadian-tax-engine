@@ -21,3 +21,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: found the CRA's 2025 T4E and T5007 slips, which unblocks EI benefits. Saved most of the other 2025 slips and forms that later items need. Opened tasks for tips and for moving expenses. Started this log.
 - Tested: the T4E and T5007 were opened and both print "(25)". The other saved forms still need that check when they are used.
 - Left or unclear: Form T929 for 2025 was not found.
+
+### 2026-12-23 21:02 - #90 - Codex GPT-6.3 Astra - hand-worked returns
+- Did: worked eight Saskatchewan returns from the 2025 CRA forms. Showed why none owes minimum tax.
+- Tested: a separate calculation checked all 816 amounts and the exact ratio. npm ci, the typecheck and all 29 format tests passed.
+- Left or unclear: the coordinator still needs to compare these returns with the engine. GitHub showed no comments on #90, so I used the issue body.
