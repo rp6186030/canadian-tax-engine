@@ -4,7 +4,6 @@ from fractions import Fraction
 from pathlib import Path
 import json
 
-FORMS = ("T1", "SK428")
 ROOT = Path(__file__).resolve().parents[2]
 LIMITS = json.loads(Path(__file__).with_name("2025-sk.json").read_text())
 
@@ -247,7 +246,7 @@ def t777(entry, pay, rpp, dues, out):
     return subtotal + claimed, expenses[1]
 
 
-def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, out):
+def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, out, new_work_expenses=None):
     entry = entry or {}
     rows = {row: money(entry, key) for row, key in {
         4: "transportationAndStorage", 5: "travel", 6: "travelAccommodation", 7: "travelMeals",
@@ -275,10 +274,13 @@ def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, out):
         raise Refusal("moving income or deductions")
     net_pay = pay - deductions
     if pay:
-        lower = net_pay - cpp_extra - expenses
-        if pay < t4_pay and min(rows[26], positive(net_pay)) != min(rows[26], positive(lower)):
-            raise Refusal("moving deduction allocation")
-        net_pay = lower
+        if new_work_expenses is not None:
+            net_pay -= cpp_extra + new_work_expenses
+        else:
+            lower = net_pay - cpp_extra - expenses
+            if pay < t4_pay and (lower < 0 or min(rows[26], net_pay) != min(rows[26], lower)):
+                raise Refusal("moving deduction allocation")
+            net_pay = lower
     if net_pay < 0:
         raise Refusal("moving negative net income")
     claim = min(rows[26], net_pay)
@@ -397,6 +399,7 @@ def schedule_11(entry, taxable, fed_tax, fed_before, sk_tax, sk_before, out):
                              5: training, 6: after_training, "32001": foreign, 8: current, 9: old_fed,
                              10: old_fed + current, 11: fed_basis, 12: fed_before, 13: fed_room,
                              14: old_used, 15: current_room, 16: current_used, 17: used,
+                             "32005": int(bool(entry.get("disabilityOrImpairment"))),
                              "32010": entry.get("monthsPartTime", 0),
                              "32020": entry.get("monthsFullTime", 0),
                              18: old_fed + current, 19: used, 20: carrying, 21: transfer_cap,
@@ -470,8 +473,6 @@ def schedule_6(data, pay, scholarship, net, out):
     full_time = (data.get("tuition") or {}).get("monthsFullTime", 0)
     if full_time >= 8 and (basic or disability):
         raise Refusal("workers benefit full-time student")
-    if disability and not (data.get("disabilityAmount") or {}).get("meetsConditions"):
-        raise Refusal("workers benefit disability")
     basic_credit = disability_credit = 0
     if basic or disability:
         rows.update({1: pay, 2: scholarship, 5: working, 6: working, 7: net, 10: net,
@@ -552,7 +553,7 @@ def minimum_tax(unfloored_taxable, gross_gain, taxable_gain, dues, moving, enhan
     return difference
 
 
-def calculate(data):
+def calculate(data, *, new_work_expenses=None):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -579,8 +580,12 @@ def calculate(data):
     scholarship_entry = data.get("scholarships")
     full, part, costs = (money(scholarship_entry, field) for field in
                           ("fullTimeExempt", "partTimeAwards", "partTimeCosts"))
-    if full + part > awards or (costs and not scholarship_entry.get("meetsConditions")):
+    if full + part > awards:
         raise Refusal("scholarship allocation")
+    if part and ((data.get("disabilityAmount") or {}).get("meetsConditions")
+                 or (data.get("tuition") or {}).get("disabilityOrImpairment")
+                 or (data.get("canadaWorkersBenefit") or {}).get("claimDisabilitySupplement")):
+        raise Refusal("part-time disability exception")
     t1[13010] = positive(awards - full - min(part, costs) - LIMITS["scholarship_basic"])
     t1[12000], t1[12010], t1[12100], t1[40425], sk_dividend = income_investments(data, t5, out)
     gross_gain, t1[12700] = schedule_3(data, t5, out)
@@ -604,7 +609,7 @@ def calculate(data):
         t4, data.get("birthYear", 1990), data.get("birthMonth", 6), out)
     t1[22900], legal = t777(data.get("employmentExpenses"), pay, t1[20700], t1[21200], out)
     t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
-                    t1[22215], t1[22900], out)
+                    t1[22215], t1[22900], out, new_work_expenses)
     t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21200, 21900, 22100, 22215, 22900))
     t1[23400] = t1[15000] - t1[23300]
     repayment_threshold, rate = LIMITS["ei_repayment"]
