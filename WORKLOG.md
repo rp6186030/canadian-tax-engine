@@ -21,3 +21,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: found the CRA's 2025 T4E and T5007 slips, which unblocks EI benefits. Saved most of the other 2025 slips and forms that later items need. Opened tasks for tips and for moving expenses. Started this log.
 - Tested: the T4E and T5007 were opened and both print "(25)". The other saved forms still need that check when they are used.
 - Left or unclear: Form T929 for 2025 was not found.
+
+### 2026-12-23 20:52 - #87 - Sonnet 5.6 - hand-worked returns
+- Did: added 6 hand-worked returns with tips in `tests/returns/tips/`, worked from the 2025 CRA forms. I did not look at the builder's work or the engine's answers.
+- Tested: a second script matched all 648 amounts. The typecheck and the return format test pass. The new returns have not been run against the engine.
+- Left or unclear: someone still has to run these against the engine. The format test does not look inside the new folder.
