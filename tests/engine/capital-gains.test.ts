@@ -6,6 +6,7 @@ import { createDraft } from '../../engine/draft';
 import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
+import { CAPITAL_GAINS_QUESTION } from '../../engine/input/sections/capitalGains';
 import { parseDollars as dollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn } from '../../engine/return';
@@ -186,5 +187,139 @@ describe('income effects', () => {
     // 177,882 + (75,532 / 2) = 215,648. Half of the $1,591 supplement remains.
     const { lines } = estimate(claim(sale('75532.00')), { t5Slips: [t5(null, { box13: '177882.00' })] }).result;
     expect(row(lines, '30000')?.value).toEqual(money('15333.50'));
+  });
+});
+
+describe('entries and refusals', () => {
+  test('none, an empty list and a zero placeholder with no confirmation do nothing', () => {
+    const empty = estimate(null);
+    for (const value of [claim(), { dispositions: [], meetsConditions: false }, { dispositions: [sale()], meetsConditions: false }]) {
+      expect(estimate(value)).toEqual(empty);
+    }
+    for (const box18 of [undefined, null]) expect(estimate(null, { t5Slips: [t5(box18)] })).toEqual(empty);
+    expect(row(estimate(claim(sale())).result.lines, '13200', 'Schedule 3')?.value).toEqual(money('0.00'));
+    expect(row(estimate(null, { t5Slips: [t5('0.00')] }).result.lines, '17400', 'Schedule 3')?.value).toEqual(money('0.00'));
+  });
+
+  test('each nonzero column needs confirmation, including a break-even disposition', () => {
+    for (const d of [sale('0.01'), sale('0.00', '0.01'), sale('0.00', '0.00', '0.01'), sale('1.00', '1.00')]) {
+      expect(run({ dispositions: [d], meetsConditions: false })).toEqual({ status: 'unsupported', reasons: [{
+        field: 'capitalGains.meetsConditions', code: 'CAPITAL_GAINS_CONDITIONS_NOT_MET', cra: 'Schedule 3, Part 3',
+        message: 'Check the disposition conditions and adjusted cost base with the CRA. An estimate needs all applicable conditions to be confirmed.',
+      }] });
+    }
+  });
+
+  const secret = 'private-test-only';
+  const bad = (value: unknown, field: string, changes = {}) => {
+    const answer = run(value, changes);
+    expect(answer).toEqual({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ field })]) });
+    expect(JSON.stringify(answer)).not.toContain(secret);
+  };
+  test('missing, sparse, unrecognized and malformed entries do not leak values or field names', () => {
+    bad(undefined, 'capitalGains');
+    bad([], 'capitalGains');
+    bad({ ...claim(), [secret]: true }, 'capitalGains');
+    bad({ dispositions: [] }, 'capitalGains.meetsConditions');
+    bad({ ...claim(), meetsConditions: secret }, 'capitalGains.meetsConditions');
+    bad({ meetsConditions: true }, 'capitalGains.dispositions');
+    bad({ ...claim(), dispositions: secret }, 'capitalGains.dispositions');
+    bad({ ...claim(), dispositions: Array(1) }, 'capitalGains.dispositions[0]');
+    bad(claim(null), 'capitalGains.dispositions[0]');
+    bad(claim({ ...sale(), [secret]: secret }), 'capitalGains.dispositions[0]');
+    bad(claim({ ...sale(), type: secret }), 'capitalGains.dispositions[0].type');
+    bad(claim({ ...sale(), type: undefined }), 'capitalGains.dispositions[0].type');
+    for (const key of ['proceeds', 'adjustedCostBase', 'outlaysAndExpenses']) {
+      for (const amount of [undefined, null, secret, 0, '-0.01', '1.001', '90071992547409.92']) {
+        bad(claim(sale(), { ...sale(), [key]: amount }), 'capitalGains.dispositions[1].' + key);
+      }
+    }
+    for (const amount of [secret, '-0.01', 1, '90071992547409.92']) bad(null, 't5Slips[0].box18', { t5Slips: [t5(amount)] });
+  });
+
+  test.each([
+    ['capitalGains', 'CAPITAL_GAINS'], ['capitalGainsSplitIncome', 'CAPITAL_GAINS_SPLIT_INCOME'],
+    ['foreignPropertyReporting', 'FOREIGN_PROPERTY'], ['splitIncome', 'SPLIT_INCOME'],
+    ['lossesOfOtherYears', 'LOSSES_OF_OTHER_YEARS'],
+  ])('%s stops even when a sale or T5 was entered', (id, code) => {
+    for (const birthYear of [2008, 2007]) {
+      expect(run(claim(sale('1.00')), { birthYear, questions: { ...questions, [id]: true }, t5Slips: [t5('1.00')] }))
+        .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code, field: 'questions.' + id })] });
+      // T1206 pages 1 and 6 do not turn an ordinary arm’s-length listed share sale into a dividend.
+      expect(estimate(claim(sale('1.00')), { birthYear }).outcome).toEqual({ kind: 'zero' });
+    }
+  });
+
+  test('box 18 keeps the slip checks', () => {
+    for (const changes of [{ box21: 'C' }, { box23: '2' }, { box27: secret }, { hasOtherBoxesOrCodes: true }]) {
+      const answer = run(null, { t5Slips: [t5('1.00', changes)] });
+      expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ message: expect.any(String) })] });
+      expect(JSON.stringify(answer)).not.toContain(secret);
+    }
+  });
+
+  test('oversized totals give a field error at the first unsafe amount', () => {
+    // One cent beyond the safe whole-cent range, at each aggregation point.
+    const max = '90071992547409.91';
+    bad(claim(sale('0.00', max, '0.01')), 'capitalGains.dispositions[0]');
+    bad(claim(sale(max, max), sale('0.01')), 'capitalGains.dispositions');
+    bad(claim(sale('0.00', max), sale('0.00', '0.01')), 'capitalGains.dispositions');
+    bad(claim(sale(max), sale('0.01', '0.00', '0.00', 'bonds')), 'capitalGains.dispositions');
+    bad(null, 't5Slips', { t5Slips: [t5(max), t5('0.01')] });
+    bad(claim(sale(max)), 't5Slips', { t5Slips: [t5('0.01')] });
+    bad(claim(sale('0.01')), 'capitalGains.dispositions', { t5Slips: [t5(null, { box13: max })] });
+    // Taxable half fits T1, but T691 adds the remainder and exceeds the range by one cent.
+    bad(null, 'input', { t5Slips: [t5(max, { box13: '0.01' })] });
+    // A $0.01 add-back to the exact limit on row 81 overflows row 82.
+    bad(null, 'input', { t5Slips: [t5(max, { box13: '0.01' })], investmentExpenses: {
+      carryingCharges: '0.01', interestExpenses: '0.00', otherExpenses: '0.00', meetsConditions: true,
+    } });
+    // The largest individual loss cancels exactly with the largest box 18.
+    expect(estimate(claim(sale('0.00', max)), { t5Slips: [t5(max)] }).outcome).toEqual({ kind: 'zero' });
+  });
+});
+
+describe('complete questions, including the direction for uncertainty', () => {
+  test('T4037 identical properties and superficial loss, T5008 boxes 20/21 and the supported investment scope', () => {
+    expect(CAPITAL_GAINS_QUESTION).toBe([
+      'Do all your dispositions meet these conditions? Answer no if you are unsure.',
+      '- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.',
+      '- You held it as an investment. You did not trade it as a business or buy it for quick resale.',
+      '- You owned it alone and held it outside a registered account.',
+      '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length.',
+      '- You entered the proceeds, adjusted cost base and selling expenses in Canadian dollars. Report interest separately.',
+      '- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.',
+      '- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.',
+      '- You included no superficial loss. Check purchases and rights to buy the same or identical property by you or an affiliated person.',
+      '- Check from 30 calendar days before the sale through 30 calendar days after it. Did either of you still own the property or have a right to buy it 30 calendar days after the sale? If so, check the superficial loss rules in Guide T4037.',
+      '- Enter each disposition once. Enter capital gains dividends only in T5 box 18.',
+    ].join('\n'));
+  });
+  test('Schedule 3 exclusions including lines 16100, 17600, 17800, 19200 and 19890, and SK428 line 61499', () => {
+    expect(QUESTIONS.capitalGains.ask).toBe([
+      'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
+      '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
+      '- You disposed of personal-use property or listed personal property.',
+      '- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares.',
+      '- You dealt in options, employee stock options, short sales or foreign currency itself.',
+      '- You had a foreclosure, a conditional sale repossession, a reserve, a deferral or a business investment loss.',
+      '- You donated securities or transferred property to or from a family member.',
+      '- You had gains or losses on a T3, T5013 or T4PS slip or a negative amount in T5008 box 21.',
+      '- You want to claim a loss from another year.',
+      '- You disposed of a partnership interest or had treaty-exempt gains or gains from a graduated rate estate.',
+      '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
+      '- You have a disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, bonds, crypto-assets and T5 box 18 amounts are covered.',
+    ].join('\n'));
+  });
+  test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {
+    expect(QUESTIONS.capitalGainsSplitIncome.ask).toBe([
+      'Could any gain be subject to tax on split income under Form T1206? Answer yes if you are unsure.',
+      '- Were you under 18 at the end of 2025? Check shares sold directly or indirectly to someone you did not deal with at arm’s length. Include sales through a trust. If dividends on the shares would be split income, the gain may count as a dividend.',
+      '- At any age, check gains on shares, partnership or trust interests and debt where income from the property would be split income.',
+      '- The share rule excludes classes listed on a designated stock exchange and shares of mutual fund corporations. The trust rule excludes mutual fund trusts.',
+      '- Excluded debts include publicly listed or traded debt, certain government debt and bank or credit union deposits.',
+      '- For property other than shares, did you have split income this year or earlier? Did any of the property’s value just before the sale come from shares covered by the rule?',
+      '- Check the exclusions on page 2 of Form T1206.',
+    ].join('\n'));
   });
 });

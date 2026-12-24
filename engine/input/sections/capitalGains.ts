@@ -19,9 +19,10 @@ export const CAPITAL_GAINS_QUESTION = [
   '- You owned it alone and held it outside a registered account.',
   '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length.',
   '- You entered the proceeds, adjusted cost base and selling expenses in Canadian dollars. Report interest separately.',
-  '- You checked the adjusted cost base against your records. Box 20 on a T5008 may need adjusting.',
-  '- You followed the CRA rules for identical properties. Recalculate the average cost after each purchase.',
-  '- You included no superficial loss. Check whether you or an affiliated person acquired or had a right to buy the same or identical property from 30 calendar days before through 30 calendar days after the sale, and still owned it or had a right to buy it 30 calendar days after the sale.',
+  '- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.',
+  '- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.',
+  '- You included no superficial loss. Check purchases and rights to buy the same or identical property by you or an affiliated person.',
+  '- Check from 30 calendar days before the sale through 30 calendar days after it. Did either of you still own the property or have a right to buy it 30 calendar days after the sale? If so, check the superficial loss rules in Guide T4037.',
   '- Enter each disposition once. Enter capital gains dividends only in T5 box 18.',
 ].join('\n');
 
