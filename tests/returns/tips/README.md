@@ -10,6 +10,7 @@ Sources checked December 23, 2026: saved 2025 T1 (5000-R) pages 3-8, Schedule 6,
 - Schedule 8 rows use the printed row numbers, as in the existing returns (row 1 is also coded 50339 on the form).
 - A return with no T4 has no Schedule 8 or T2204: there is no box 26, 16, 24 or 18, and no election to pay CPP on this income.
 - Returns 03 to 05 use CPP- and EI-exempt pay with printed zero boxes, as in original return 15. Returns 01 and 06 have real contributions, and tips are not added to Schedule 8 row 1 or T2204 row 1.
+- Returns 03 to 05 do not list Schedule 8, T2204 or the CPP and EI lines they feed (T1 22215, 30800 and 31200; SK428 58240, 58300 and 31), or T1 23300 in 03 and 04. These are left blank for exempt pay, as the `medical` and `workers-benefit` folders do for Schedule 8 and T2204. Returns 01 and 06 cover those rows.
 - Returns 03 and 05 claim no Canada workers benefit, because the input has no claim.
 - Return 06 deducts all contributions within the limit, so Schedule 7 is not completed.
 - Net income in every return is far below the T691 exemption of 177,882.00, so no minimum tax is owed.
