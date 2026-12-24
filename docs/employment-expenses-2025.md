@@ -20,7 +20,7 @@ Row 48 uses the entered percentage, with up to two decimals. The page 3 example 
 
 Row 51 takes income from that job only, up to lines 10100 and 10400 combined. Include tips and occasional earnings from that job. Row 52 adds row 15 to that job’s share of lines 20700 and 21200. Row 53 floors remaining pay at zero. Row 54 limits the claim. A positive row 55 adds a checklist note about future income from the same employer and the rule against creating or increasing a loss.
 
-Issue #94 excludes commissions, advertising, meals and entertainment, capital cost allowance, vehicle interest and leasing, tools, labour mobility, musical instruments, artists, TL2, multiple vehicles or work spaces and earlier home expenses. T4 box 77, other repayments, profit-sharing and forfeitures need separate rules. T4044 chapter 11 covers the GST/HST rebate on deductible expenses and dues and the four-year application period. Requesting the rebate on line 45700 requires GST370 and stops the estimate. Answer no if you have no such deductions or choose to leave it out. A rebate received in 2025 is a separate line 10400 question.
+Issue #94 excludes commissions, advertising, meals and entertainment, capital cost allowance, vehicle interest and leasing, tools, labour mobility, musical instruments, artists, TL2, multiple vehicles or work spaces and earlier home expenses. T4 box 77, other repayments, profit-sharing and forfeitures need separate rules. See [Form GST370](employee-gst-2025.md) for a 2025 employee rebate on line 45700. The separate question about rebates received in 2025 still stops the estimate.
 
 ## Other forms
 
