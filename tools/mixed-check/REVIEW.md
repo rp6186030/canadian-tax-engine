@@ -1,5 +1,140 @@
 # Independent mixed-return review
 
+## December 24, 2026 · nine parts after #98, #99 and #103
+
+Engine and rate files checked at `2314a61d2bef344b1bbe2c6b8a599deebb082ea6`,
+the join of main with the #103 fix. The new oracle and generated cases were
+written from the 2025 CRA forms and run before opening the engine calculation
+code. All **26,663** recorded amounts, counts and ratios on **300 hand-worked
+returns** matched, including all seven rental returns. A separate comparison
+with known carrying charges also matched the **140** T691 amounts in the rental
+fixtures' notes. Both type checks and all **3,050** existing tests passed.
+
+The seeded run (`20251223`, eight parallel batches at a time) compared **12,435
+base returns** and **4,013,139 shared line values** in **51.05 seconds**. It exited **0** with zero
+checked amount, status or invariant differences.
+Changing only the expected T1 row 167 by one cent in a separate runner check
+produced one discrepancy and exit 1.
+
+| Cases | Estimates | Unsupported | Invalid |
+| --- | ---: | ---: | ---: |
+| 12,000 random mixes | 10,027 | 1,973 | 0 |
+| 405 directed boundaries | 290 | 113 | 2 |
+| 22 refusal probes | 0 | 19 | 3 |
+| 4 known workplace cases | 1 | 3 | 0 |
+| 3 directed transformation cases | 3 | 0 | 0 |
+| 1 known carrying-charge case | 0 | 1 | 0 |
+| **Total** | **10,321** | **2,109** | **5** |
+
+### Random part and pair counts
+
+Each random return has at least three parts. The last two columns count
+co-occurrence with #98 and #99.
+
+| Part | Returns | With #98 | With #99 |
+| --- | ---: | ---: | ---: |
+| Moving | 8,067 | 5,718 | 5,685 |
+| EI | 7,997 | 5,672 | 5,638 |
+| T5007 | 8,034 | 5,699 | 5,654 |
+| Tips | 7,875 | 5,606 | 5,608 |
+| Capital gains | 8,010 | 5,678 | 5,682 |
+| Student T4A | 8,068 | 5,690 | 5,704 |
+| Employment expenses | 8,045 | 5,708 | 5,676 |
+| RRSP withdrawals and retiring allowances (#98) | 8,010 | — | 5,661 |
+| Rental income (#99) | 7,989 | 5,661 | — |
+
+Across cases that reached the calculations, 5,021 had a rental loss absorbed
+by other income after deductions. There were 3,182 taxable RRSP withdrawals
+with an HBP or LLP shortfall, 1,428 EI repayment charts, 1,427 positive EI
+repayments and 5 cases within two cents of $82,125. There were 2,919 positive
+workers benefits, 975 cases over the donation limit and 3,273 positive medical
+supplements, 940 at the $1,504 maximum. Moving costs carried forward in 2,033
+cases and home office costs in 1,148. Every federal and Saskatchewan bracket
+was used. CPP reached the first and second earnings caps in 4,192 and 3,769
+cases, and EI reached its earnings cap in 4,708. The directed minimum-tax
+sweeps included 61 cases one cent below regular federal tax, 60 at equality,
+and 60 one cent above. The sweeps included rental losses with enough eligible
+interest to reach the full add-back, a rental profit, and a return without rent.
+
+### Slip and worksheet checks
+
+The 1,018 slip-order, 1,018 empty-part, 1,018 all-zero-part and 1,019 split-slip
+checks preserved amounts and status. The directed split includes two slips
+whose sum is exactly $60,000 on Schedule 7 line 24700 and $10,000 on line 26300.
+The directed zero-dollar 30% T4E retained the estimate. Blank and zero differed
+in 442 all-zero-part checks and one zero-disposition check. There were 2,008
+affected rows across T1 13000, 14400, 14500, 14700, 25000, 25700, 43700 and
+Schedule 3. The right monetary contribution in each case is $0.00.
+
+The engine prints T776 amounts 3–5 as carry-throughs of 9369 for a sole owner.
+The hand-worked returns carry that figure through to amount 6 directly. With
+$0.01 of rent and no expenses, the carried amount, 9946 and T1 12600 are all
+$0.01. The CRA directs co-owners to use amount 2 and line 9945. The oracle compares
+the displayed sole-owner carry-throughs. [T776 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [T4036, Chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
+The report also lists optional worksheet rows present only in the oracle.
+T2204 row 11 is the Quebec premium calculation and should be blank in this
+scope. Schedule 11 rows 2 and 21–23 apply only when claiming the training
+credit or transferring tuition, respectively. Schedule 15 Steps 2–3 can be
+skipped on the zero-contribution returns in this run. With no medical expenses
+the public result also leaves the federal medical calculation on T1 rows
+108–109 and the Saskatchewan calculation on SK428 rows 44, 46 and 47 blank.
+The medical claim in these cases is $0.00. The initial oracle also filled
+Schedule 6 Step 2 at exactly $37,742 of net income. The form stops at equality
+and the correct basic CWB is $0.00. The oracle now leaves those rows blank.
+[T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf) · [Schedule 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) · [Schedule 15](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf) · [Schedule 6, page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+
+### Refusals and exact form results
+
+**One conservative rental minimum-tax refusal.** With $12,000.00 of rent and
+$12,000.01 of qualifying repairs, T776 9946 and T1 12600 are −$0.01. In the
+directed case `one-cent rental loss with no carrying charges`, there is no
+CCA or carrying charge, so T691 Part 1 row 7 is **$0.00**. Minimum and regular
+federal tax are both **$61,357.76**, Part 5 row 11 is **$0.00** and the balance
+from the regular calculation is **$93,814.14**. The project uses the full loss
+for row 7, which here makes Part 5 row 11 **$0.01**. The engine correctly
+follows the issue #99 policy to stop with “may apply”. The known form facts
+would allow the estimate. The other 93 rental minimum-tax refusals and all 17
+ordinary minimum-tax refusals had a positive Part 5 row 11 with the specified
+charges. [T691 Part 1 row 7 and Part 5 row 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [Issue #99](https://github.com/rp6186030/canadian-tax-engine/issues/99)
+
+**One T4E over-refusal.** Two nonempty 30% T4Es, each with $0.01 in boxes 14 and
+15, give T1 23400 of **$0.02** with no other entries. The repayment chart starts
+above $82,125. T1 23500, 42200 and the balance are
+**$0.00**. The refusal follows the documented multiple-slip gate. A second
+slip with zero amounts leaves the estimate available. [T4E repayment chart](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf)
+
+| Remaining reason | Returns | Judgment |
+| --- | ---: | --- |
+| Moving expense or CPP allocation | 1,902 | Correct given the available entries (1,766 expense, 136 CPP). T1-M rows 28–29 can change with the workplace allocation, or a possible amount on row 28 is negative. The two former-job fee witnesses still have exact balances of $17,869.51 and $2,830.01 when the workplace fact is supplied independently. The same public input as the $2,830.01 case gives $2,855.01 if the fee belongs to the new workplace. |
+| Rental loss and negative total income | 34 | Correct scope stop. With $1.00 of T4RSP income, $1.00 of gross rental income and $2.01 of insurance, T776 9946 is −$1.01 and T1 15000 is −$0.01. |
+| Rental loss and positive T1A non-capital loss | 44 | Correct scope stop. Add $0.91 of T5007 assistance to the preceding inputs. T1 15000 becomes $0.90 and 25000 becomes $0.91, leaving $0.01 on T1A Part 2 amount L. A separate case with $1.00 of T4RSP income, a $0.99 rental loss and a $0.02 RRSP deduction also leaves $0.01 on amount L. |
+| HBP or LLP withdrawal above the limit | 2 | Correct slip rejection. The two-slip Schedule 7 Part E totals were $60,000.01 at line 24700 and $10,000.01 at line 26300. The issuer reports excess in T4RSP box 22. |
+| Rental personal portion | 1 | Correct input rejection. T776 line 9949 was $0.02 against $0.01 on amount A. |
+| T4RSP stopping box or unconfirmed conditions, T4A box 028 self-employment, retiring allowance transfer, rental conditions | 5 | Correct project scope stops. The probes leave the T4RSP p. 2 treatment, T4A self-employment lines, Schedule 7 transfer treatment or T776 eligibility outside the confirmed coverage. |
+| Other flagged slips or unconfirmed conditions | 6 | Correct scope stops, one each for T4E, T5007 and T4A slip flags and the moving, tips and employment expense confirmations. |
+| Moving distance, purchase and excess new-workplace pay | 3 | Correct. T1-M row 3 was 39.9 km. A purchase expense lacked a sale because of the move. New-workplace T4 pay exceeded T1 10100 by $0.01 in the pay probe. |
+| Unconfirmed capital-gains eligibility and over-allocated scholarships | 2 | Correct. The Schedule 3 facts were unconfirmed. The allocation exceeded T4A box 105 by $0.01 in the scholarship probe. |
+| Vehicle reimbursements, full-time study and part-time disability exception | 3 | Correct. T777 reimbursements exceeded the allocable amount by $0.01. Eight full-time study months and no eligible dependant exclude CWB. The special part-time disability scholarship calculation lies outside the supported scope. |
+
+The first run's status flags came from missing required fields in 11 synthetic
+directed inputs and the runner's mapping for two withdrawal-limit field errors,
+75 rental-loss stops and 93 rental minimum-tax stops. The final run supplies
+the fields and verifies the public codes or fields for those expected results.
+
+### Limits of this check
+
+The engine comparison checks the public T691 refusal boundary. The independent
+calculator also checks the intermediate rows
+from known carrying charges. Workplace attribution, exact carrying charges,
+prior-year HBP and LLP facts, and the T4RSP address or spouse checkboxes require
+facts beyond these entries. Validation and overflow branches, slip boxes and
+unsupported tax situations were sampled. Checklist wording and sources were
+outside the comparison. The runtime report lists coverage and reproducible discrepancies.
+[Runner README](README.md)
+
+## December 23, 2026 · original seven-part review
+
 Engine reviewed at `d54e634bb510a6573fad0c3a57d266cac6f2fe58` on December 23, 2026.
 The random seed was `20251223`. The checked-out engine and rate files matched
 that revision exactly.

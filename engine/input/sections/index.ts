@@ -1,4 +1,5 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
+import { cppElection, t4aOas, t4aP } from './seniors';
 import { employmentExpenses } from './employmentExpenses';
 import { movingExpenses } from './movingExpenses';
 import { medicalExpenses } from './medicalExpenses';
@@ -35,6 +36,7 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
+  t4aOas, t4aP, cppElection,
   rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips, t5007Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip,
   politicalContributions, volunteer, fhsa, tuition, studentLoanInterest, educatorSupplies,
   taxInstalments, homeBuyers, homeAccessibility, adoptions, skHomeRenovation, skFertility,
