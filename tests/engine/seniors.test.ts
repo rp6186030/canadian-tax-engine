@@ -357,3 +357,137 @@ test('the complete CPT30 instructions use the delivery month, including for a re
 - For either change in 2025, enter the month you gave Form CPT30 to your employer. Otherwise leave the month blank.
 - If you are unsure about the election or month, answer yes to the question about missing CPP details.`);
 });
+
+describe('slip validation and scope', () => {
+  test('null slips and blank boxes leave the same lines blank, explicit zeros are harmless', () => {
+    expect(estimate({ t4aP: cpp(), t4aOas: oas() })).toEqual(estimate());
+    const zero = (slip: Fields) => Object.fromEntries(Object.keys(slip).map(key => [key, '0.00']));
+    const { outcome, result } = estimate({ t4aP: zero(cpp()), t4aOas: zero(oas()) });
+    expect(outcome).toEqual({ kind: 'zero' });
+    for (const id of ['11300', '11400', '11410', '14600', '23200', '23500', '25000', '43700']) {
+      expect(moneyAt(result, t1(id))).toBe(0);
+    }
+  });
+  test('unknown fields, omitted boxes, wrong types and secrets stay out of messages', () => {
+    for (const section of ['t4aOas', 't4aP', 'cppElection']) {
+      invalid({ [section]: undefined }, section);
+      invalid({ [section]: 'PrivateText' }, section);
+      invalid({ [section]: { PrivateText: 'PrivateText' } }, section);
+    }
+    for (const [name, slip] of [['t4aP', cpp()], ['t4aOas', oas()]] as const) {
+      for (const key of Object.keys(slip)) {
+        for (const value of [undefined, 'PrivateText', 1, '0.001', '90071992547409.92', ...(name === 't4aOas' && ['box18', 'box21'].includes(key) ? [] : ['-0.01'])]) {
+          invalid({ [name]: { ...slip, [key]: value } }, name + '.' + key);
+        }
+      }
+    }
+    invalid({ t4aP: cpp({ box17: 'PrivateText' }) }, 't4aP.box17');
+    invalid({ t4aOas: oas({ box23: 'PrivateText' }) }, 't4aOas.box23');
+    invalid({ t4aP: cpp({ box16: '1.00' }) }, 't4aP.box20');
+    invalid({ birthYear: 1966, t4aP: cpp({ box14: '1.00', box20: '1.00' }) }, 't4aP.box14');
+    invalid({ birthYear: 1961, t4aOas: oas({ box18: '1.00' }) }, 't4aOas.box18');
+  });
+  test('a recovery can change CPP box 20, so do not force the gross components to match', () => {
+    const { result } = estimate({ t4aP: cpp({ box14: '5000.00', box20: '4900.00' }) });
+    expect(moneyAt(result, t1('11400'))).toBe(490000);
+  });
+  test('no number for an estate decision, negative OAS pension, spouse or senior annuity', () => {
+    blocked({ t4aP: cpp({ box18: '500.00', box20: '500.00' }) }, 'CPP_DEATH');
+    blocked({ t4aOas: oas({ box18: '-0.01' }) }, 'NEGATIVE_OAS');
+    blocked({ maritalStatus: 'married' }, 'NOT_SINGLE');
+    const annuity = { t4rspSlips: [{ box16: '500.00', hasOtherAmounts: false, meetsConditions: true }] };
+    blocked({ ...annuity, birthYear: 1960, birthMonth: 12 }, 'SENIOR_ANNUITY');
+    expect(moneyAt(estimate({ ...annuity, birthYear: 1961 }).result, t1('12900'))).toBe(50000);
+  });
+  test('step 2, 3 and 6 totals are checked before converting to cents', () => {
+    const max = '90071992547409.91';
+    invalid({ t4aOas: oas({ box18: max }), t4aP: cpp({ box14: '0.01', box20: '0.01' }) }, 't4aP.box20');
+    invalid({ t4aOas: oas({ box21: '0.01', box18: max }) }, 't4aOas.box21');
+    invalid({ t4aOas: oas({ box21: max }), t5Slips: [{ box18: '0.02', hasOtherBoxesOrCodes: false }] }, 't4aOas.box21');
+    invalid({ t4aOas: oas({ box22: max }), t4aP: cpp({ box22: '0.01' }) }, 't4aP.box22');
+    invalid({ t4aOas: oas({ box20: max }), t4Slips: [wages()] }, 'input');
+    invalid({ t4aOas: oas({ box18: max }), rrspRepayments: { hbpRequired: '0.01', hbpDesignated: '0.00',
+      llpRequired: '0.00', llpDesignated: '0.00' } }, 'rrspRepayments');
+  });
+  test('each positive answer keeps out-of-scope amounts out of the return', () => {
+    for (const [key, code] of Object.entries({ cppBenefits: 'CPP_BENEFITS', oldAgeSecurity: 'OLD_AGE_SECURITY',
+      cpt30ElectionOrRevocation: 'CPT30_ELECTION', otherDeductions: 'OTHER_DEDUCTIONS', pensionIncome: 'PENSION_INCOME',
+      pensionSplitting: 'PENSION_SPLITTING' })) {
+      blocked({ t4Slips: [wages()], questions: { ...questions, [key]: true } }, code);
+    }
+  });
+  test('complete slip and deduction questions, with an explicit answer when uncertain', () => {
+    expect(QUESTIONS.oldAgeSecurity.ask).toBe(`Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.
+- You have benefits or repayments missing from the T4A(OAS) you entered.
+- Your T4A(OAS) shows Quebec income tax in box 23.
+- You received a payment for an earlier year.`);
+    expect(QUESTIONS.cppBenefits.ask).toBe(`Does any of this apply to your Canada Pension Plan (CPP) or Quebec Pension Plan (QPP) benefits? Answer yes if you are unsure.
+- You received QPP benefits.
+- You received a child benefit in T4A(P) box 17 or a death benefit in box 18.
+- You received a payment for an earlier year.
+- You have benefits or repayments missing from the T4A(P) you entered.`);
+    expect(QUESTIONS.cppPensionStarted.ask).toBe('Did you have pay in 2025 and start a CPP or QPP retirement pension in 2025? Include a January start. Answer yes if you had pay and are unsure when the pension started.');
+    expect(QUESTIONS.cppDisabilityPension.ask).toBe('Did you have pay in 2025 and receive a CPP or QPP disability pension in any month of 2025? Answer yes if you had pay and are unsure.');
+    expect(QUESTIONS.cpt30ElectionOrRevocation.ask).toBe('Are any CPP election details missing for your pay in 2025? Include an earlier election still in effect or a decision to stop or restart contributions in 2025. Answer no if there was no election or you entered all the details. Answer yes if you are unsure.');
+    expect(QUESTIONS.otherDeductions.ask).toBe('Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.');
+  });
+});
+
+describe('other forms', () => {
+  const rrsp = (changes: Fields = {}) => ({
+    unusedContributions: '0.00', contributionsMar4ToDec31of2025: '0.00', contributionsJan1ToMar2of2026: '0.00',
+    deductionLimit: '1000.00', amountToDeduct: null, ...changes,
+  });
+  const repayments = { hbpRequired: '100.00', hbpDesignated: '0.00', llpRequired: '0.00', llpDesignated: '0.00' };
+  test('RRSP and HBP at age 71 and later', () => {
+    // Designate 100 of 300 in the last contribution year. Afterwards include the 100
+    // minimum on line 12900 and allow 200 of previously unused contributions at 20800.
+    const last = rrsp({ contributionsMar4ToDec31of2025: '300.00' });
+    const { result } = estimate({ birthYear: 1954, rrsp: last, rrspRepayments: { ...repayments, hbpDesignated: '100.00' } });
+    expect(moneyAt(result, t1('20800'))).toBe(20000);
+    const after = estimate({ birthYear: 1953, rrsp: rrsp({ unusedContributions: '200.00' }), rrspRepayments: repayments });
+    expect(moneyAt(after.result, t1('20800'))).toBe(20000);
+    expect(moneyAt(after.result, t1('12900'))).toBe(10000);
+    blocked({ birthYear: 1953, rrsp: last }, 'RRSP_AFTER_71');
+    const next = rrsp({ contributionsJan1ToMar2of2026: '1.00' });
+    blocked({ birthYear: 1954, rrsp: next }, 'RRSP_AFTER_71');
+    expect(moneyAt(estimate({ birthYear: 1955, rrsp: next }).result, t1('20800'))).toBe(100);
+    const fhsa = { openedFirstIn2025: true, contributions2025: '0.00', amountToDeduct: null, statement: null };
+    blocked({ birthYear: 1954, fhsa }, 'FHSA_END');
+    expect(estimate({ birthYear: 1955, fhsa }).status).toBe('estimate');
+    for (const [birthYear, message] of [
+      [1954, 'Check for unused contributions and contributions from March 4 to December 31, 2025. You cannot contribute to your own RRSP after the year you turn 71.'],
+      [1953, 'Check for unused contributions from earlier years. You may still be able to deduct them within your RRSP deduction limit.'],
+    ] as const) expect(estimate({ birthYear }).checklist).toContainEqual({ code: 'NO_RRSP', field: 'rrsp', cra: 'Schedule 7; T1 line 20800', message });
+  });
+  test('Schedule 6 and line 45200 count benefits in net income only', () => {
+    // 5,000 pay + 9,000 OAS + 6,100 CPP - 100 recovered = 20,000. CWB = 27% of 2,000.
+    // Medical expenses 1,600 less 3% of 20,000 = 1,000. D1 p.9 gives 25% of 1,000.
+    const medicalExpenses = { expenses: '1600.00', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false };
+    const base = { birthYear: 1953, t4aOas: oas({ box18: '9000.00', box20: '100.00' }),
+      t4aP: cpp({ box14: '6100.00', box20: '6100.00' }), medicalExpenses };
+    const { result } = estimate({ ...base, t4Slips: [wages('5000.00', { box16: null })],
+      canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true, advancedBasic: '0.00', advancedDisability: '0.00' } });
+    expect(moneyAt(result, { form: 'Schedule 6', line: '5' })).toBe(500000);
+    expect(moneyAt(result, { form: 'Schedule 6', line: '15' })).toBe(2000000);
+    expect(moneyAt(result, t1('45300'))).toBe(54000);
+    expect(moneyAt(result, t1('45200'))).toBe(25000);
+    expect(moneyAt(estimate(base).result, t1('45200'))).toBe(0);
+    blocked({ ...base, medicalExpenses: { ...medicalExpenses, attendantOrFacilityCare: true } }, 'MEDICAL_ATTENDANT_OR_FACILITY_CARE');
+  });
+  test('at 65 the claimant can qualify for both renovations on separate costs without the disability credit', () => {
+    // D1 line 31285 row 4 takes 500. Schedule 12 gives 14.5% of a separate 1,000.
+    const { result } = estimate({ birthYear: 1960, birthMonth: 12,
+      homeAccessibility: { expenses: '500.00', claimedByOthers: '0.00', meetsConditions: true },
+      multigenerationalRenovations: [{ expenses: '1000.00', reimbursed: '0.00', claimedByOthers: '0.00', meetsConditions: true }] });
+    expect(moneyAt(result, t1('31285'))).toBe(50000);
+    expect(moneyAt(result, t1('45355'))).toBe(14500);
+  });
+  test('T691 still refuses a senior with a large capital gain, even with OAS recovery', () => {
+    // 500,000 gain, taxable half 250,000. OAS 9,000 - 500 recovered is fully repaid.
+    // Part 1 row 93 = 500,000. 20.5% of 322,118 before row 98 exceeds even
+    // regular gross tax of 36,495.57 + 29% x 72,118 by more than the credit adjustment.
+    blocked({ t4aOas: oas({ box18: '9000.00', box20: '500.00' }),
+      t5Slips: [{ box18: '500000.00', hasOtherBoxesOrCodes: false }] }, 'MINIMUM_TAX_OWED');
+  });
+});
