@@ -57,3 +57,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: added salaried employee expenses on T777 and line 22900. Updated moving expenses and excluded accounting and legal fees from the minimum tax add-back.
 - Tested: checked the 2025 forms and questions, vehicle and home limits, invalid entries, large totals, benefits, donations, moving costs, refunds and minimum tax to the cent. Both type checks and 2,686 tests passed.
 - Left or unclear: one coverage test awaits the independent return for line 22900. Independent review is still needed.
+### 2026-12-23 21:19 - #94 - Codex GPT-6.3 Astra - hand-worked returns
+- Did: worked seven Saskatchewan returns from T777 through the refund or balance owing. The README shows why none owes minimum tax.
+- Tested: a separate script checked all 723 rows and the T691 table using exact fractions. npm ci, the typecheck and all 29 format tests passed. The format test covers the original folder only.
+- Left or unclear: independent review and comparison with the engine are still pending. GitHub showed no comments on #94, so I used the issue body and the assignment.
