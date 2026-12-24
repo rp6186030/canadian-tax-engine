@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkPartner, partnerReasons } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
 import { checkAwards, awardReasons } from './sections/t4a';
@@ -8,7 +9,7 @@ import { t4MedicalWarnings } from './t4-medical';
 import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
-  DEPENDANTS_REASON, MARITAL_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON,
+  DEPENDANTS_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON,
   type QuestionId,
 } from './scope';
 import { reasonAt, type Section } from './section';
@@ -72,7 +73,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  if (input.maritalStatus !== 'single') add('maritalStatus', MARITAL_REASON);
+  found.push(...partnerReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input));
 
@@ -115,6 +116,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);

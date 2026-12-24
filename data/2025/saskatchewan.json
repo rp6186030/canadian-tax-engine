@@ -2,6 +2,28 @@
   "year": 2025,
   "jurisdiction": "saskatchewan",
   "values": {
+    "partnerBase": {
+      "kind": "amount",
+      "description": "Base amount for the spouse or common-law partner amount",
+      "amount": "21440.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58120, row 11",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerMaximum": {
+      "kind": "amount",
+      "description": "Maximum for the spouse or common-law partner amount",
+      "amount": "19491.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58120, row 13",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "pensionIncomeMaximum": {
       "kind": "amount",
       "description": "Maximum pension income amount on line 58360",

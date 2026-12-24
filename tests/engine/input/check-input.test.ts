@@ -91,6 +91,15 @@ const QUESTION_NAMES = [
   'cpt30ElectionOrRevocation',
   'cpt20Election',
   'diedIn2025',
+  'bankruptcy',
+  'partnerApart',
+  'partnerNonResident',
+  'partnerInfirmity',
+  'partnerTransfers',
+  'partnerSocialAssistance',
+  'spousalPlanIncome',
+  'partnerInvestments',
+  'partnerReceipts',
 ];
 
 function slip(changes: Loose = {}): Loose {
@@ -199,7 +208,7 @@ describe('supported entries', () => {
 describe('required fields', () => {
   test.each([
     'taxYear', 'birthYear', 'birthMonth', 'maritalStatus', 'hasDependants',
-    'residentOfSaskatchewanAllYear', 't4Slips', 'rrsp', 't5Slips', 'otherInterest', 'questions',
+    'residentOfSaskatchewanAllYear', 'partner', 'statusChangedIn2025', 't4Slips', 'rrsp', 't5Slips', 'otherInterest', 'questions',
   ])('%s', key => {
     const raw = entry();
     delete raw[key];
@@ -364,11 +373,7 @@ describe('privacy', () => {
 describe('unsupported entries', () => {
   test.each([
     [{ residentOfSaskatchewanAllYear: false }, 'NOT_SASKATCHEWAN_ALL_YEAR', 'residentOfSaskatchewanAllYear'],
-    [{ maritalStatus: 'married' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'commonLaw' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'widowed' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'divorced' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'separated' }, 'NOT_SINGLE', 'maritalStatus'],
+    [{ maritalStatus: 'widowed', statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED', 'statusChangedIn2025'],
     [{ hasDependants: true }, 'DEPENDANTS', 'hasDependants'],
   ])('%j', (changes, code, field) => {
     expect(reasons(entry(changes))).toEqual([[code, field]]);

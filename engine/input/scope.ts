@@ -4,6 +4,7 @@ import { DEDUCTION_QUESTIONS } from './questions/deductions';
 import { FEDERAL_CREDIT_QUESTIONS } from './questions/federal-credits';
 import { INCOME_QUESTIONS } from './questions/income';
 import { SASKATCHEWAN_QUESTIONS } from './questions/saskatchewan';
+import { PARTNER_SCOPE } from './questions/partner';
 import { SITUATION_QUESTIONS } from './questions/situation';
 import type { Reason } from './reason';
 
@@ -16,6 +17,7 @@ export const QUESTIONS = {
   ...FEDERAL_CREDIT_QUESTIONS,
   ...SASKATCHEWAN_QUESTIONS,
   ...SITUATION_QUESTIONS,
+  ...PARTNER_SCOPE,
 } as const;
 export type QuestionId = keyof typeof QUESTIONS;
 
@@ -27,11 +29,6 @@ export const RESIDENCY_REASON: Reason = {
   code: 'NOT_SASKATCHEWAN_ALL_YEAR', cra: 'T1 page 1; SK428',
   lines: ['T1 44000'],
   message: 'Only people who lived in Saskatchewan for all of 2025 are covered.',
-};
-export const MARITAL_REASON: Reason = {
-  code: 'NOT_SINGLE', cra: 'T1 page 1; Schedule 5',
-  lines: ['T1 30300', 'T1 32600', 'SK428 58120', 'SK428 58640'],
-  message: 'Only the marital status "single" is covered.',
 };
 export const DEPENDANTS_REASON: Reason = {
   code: 'DEPENDANTS', cra: 'Schedule 5; T1 lines 30400 to 30500',
