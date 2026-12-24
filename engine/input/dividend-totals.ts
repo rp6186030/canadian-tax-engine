@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { pensionAmounts } from '../federal/pensions';
 import { rentalAmount } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
 import { federalRates } from '../federal/worksheet';
@@ -65,12 +66,15 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const { eligible, other, annuities } = pensionAmounts(input, file);
+  const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
   const pensions: Entry[] = [
+    ...eligible.map(entry),
     { field: 't4aOas.box18', amount: BigInt(input.t4aOas?.box18 ?? ZERO) },
     { field: 't4aP.box20', amount: BigInt(input.t4aP?.box20 ?? ZERO) },
   ];
   const supplement = input.t4aOas?.box21 ?? ZERO;
-  const hasBenefits = supplement > ZERO || pensions.some(entry => entry.amount > 0n);
+  const hasBenefits = supplement > ZERO || other.length > 0 || pensions.some(entry => entry.amount > 0n);
   const t4es = t4esWithAmounts(input.t4eSlips);
   if (!hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
@@ -92,9 +96,10 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const t4aIncome: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
     field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
   })));
-  // A rental loss can hide overflow in 13000 or Schedule 6 line 5.
+  t4aIncome.push(...other.map(entry));
+  // A rental loss can hide overflow in 13000, D1 line 31400 row 8 or Schedule 6 line 5.
   if (rental) {
-    const otherProblem = sumProblem([...allowances, ...t4aIncome]);
+    const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem([...eligible, ...annuities].map(entry));
     if (otherProblem) return otherProblem;
   }
   if (input.t4aSlips.some(slip => slip.box105)) {
@@ -125,8 +130,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     combined.push({ field: 'rentalIncome', amount: BigInt(rentalAmount(rental)) });
   }
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
-  // rows 21–26 for a supplement or the existing mixed rental cases.
-  if (supplement > ZERO || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  // rows 21–26 for a supplement, pension income added at 13000 or mixed rental cases.
+  if (supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const net = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
