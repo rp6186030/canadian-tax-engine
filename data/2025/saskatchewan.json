@@ -2,6 +2,61 @@
   "year": 2025,
   "jurisdiction": "saskatchewan",
   "values": {
+    "ageMaximum": {
+      "kind": "amount",
+      "description": "Maximum age amount",
+      "amount": "5785.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageThreshold": {
+      "kind": "amount",
+      "description": "Income threshold for the age amount",
+      "amount": "43066.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageReductionRate": {
+      "kind": "rate",
+      "description": "Age amount reduction rate",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, row 5",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageCutoff": {
+      "kind": "amount",
+      "description": "Net income at or above which the age amount is zero",
+      "amount": "81633.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, second bullet",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "seniorSupplement": {
+      "kind": "amount",
+      "description": "Senior supplementary amount",
+      "amount": "2028.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58220",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "taxBrackets": {
       "kind": "brackets",
       "description": "Form SK428 Part A, lines 2 to 8: 2025 Saskatchewan tax brackets and printed cumulative constants",

@@ -1,6 +1,7 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Situations that change the return as a whole.
 import type { Question } from '../reason';
+import { STARTED_PENSION } from '../sections/seniors';
 import { TUITION_PREVIOUS_PROVINCE_REASON } from '../sections/tuition';
 
 export const SITUATION_QUESTIONS = {
@@ -25,17 +26,26 @@ export const SITUATION_QUESTIONS = {
     ].join('\n'),
     message: 'Foreign property reporting is not covered yet.',
   },
+  cppPensionStarted: {
+    ...STARTED_PENSION, lines: [],
+    ask: 'Did you have employment or self-employment income in 2025 and start a CPP or QPP retirement pension in 2025? Include a January start. Answer yes if you had either kind of income and are unsure when the pension started.',
+  },
   cppDisabilityPension: {
     code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
     lines: [],
-    ask: 'Did you receive a CPP or QPP disability pension in any month of 2025?',
+    ask: 'Did you have employment or self-employment income in 2025 and receive a CPP or QPP disability pension in any month of 2025? Answer yes if you had either kind of income and are unsure.',
     message: 'A CPP or QPP disability pension changes your CPP months, which is not covered yet.',
   },
   cpt30ElectionOrRevocation: {
-    code: 'CPT30_ELECTION', cra: 'Schedule 8 Part 2, conditions (c), (d) and (e); Form CPT30',
+    code: 'CPT30_ELECTION', cra: 'Schedule 8 Part 1, lines 50372 and 50374, and Part 2 conditions (c) to (e); Form CPT30',
     lines: [],
-    ask: 'Did you elect to stop CPP contributions or revoke that election in 2025, or is an earlier election still in effect?',
-    message: 'Elections to stop or restart CPP contributions are not covered yet.',
+    ask: [
+      'Are any CPP election details missing for your employment or self-employment in 2025? Answer yes if you are unsure.',
+      '- Include an earlier election still in effect or a decision to stop or restart contributions in 2025.',
+      '- Answer yes if you need a month on Schedule 8 line 50372 or 50374, even if you also gave your employer Form CPT30.',
+      '- Answer no if there was no election or you entered all the details and both lines are blank.',
+    ].join('\n'),
+    message: 'BrightTax cannot use a separate self-employment election or revocation month on Schedule 8 line 50372 or 50374. For a CPT30 change, check the month you gave the form to your employer.',
   },
   cpt20Election: {
     code: 'CPT20_ELECTION', cra: 'Schedule 8 lines 50373 and 50399; Form CPT20',

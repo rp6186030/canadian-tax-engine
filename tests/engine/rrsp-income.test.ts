@@ -199,9 +199,12 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business. Customers or online sales elsewhere do not count by themselves.
 - You had an agreement for optional EI special benefits in 2025 (Schedule 13).
 - Any T4A box 028 was for work or services you provided on your own account.`);
-  expect(QUESTIONS.pensionIncome.ask).toBe(`Did you get a T4RIF slip or receive pension, annuity or RRIF income? Answer yes if you are unsure.
-- Include T4A box 016 pensions and box 018 lump sums.
-- Leave out annuity payments entered in T4RSP box 16 or 22.`);
+  expect(QUESTIONS.pensionIncome.ask).toBe(`Did you receive any of the following? Answer yes if you are unsure.
+- A private pension, annuity, RRIF income or a T4RIF slip.
+- A pension in T4A box 016 or a lump sum in box 018.
+- Any other pension apart from OAS, federal supplements and CPP or QPP benefits.
+- Leave out amounts entered on a T4RSP. BrightTax checks those separately.
+- Answer no if your only pensions are OAS, federal supplements and CPP benefits.`);
   expect(QUESTIONS.rrspTransfer.ask).toBe(`Did you make any of these transfers? Answer yes if you are unsure.
 Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.
 - You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.

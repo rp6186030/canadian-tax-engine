@@ -85,8 +85,7 @@ const NEW_LINES: readonly (readonly [FormId, string])[] = [
 const written = (result: Result): string[] =>
   NEW_LINES.filter(([form, line]) => find(result, form, line) !== undefined).map(([form, line]) => `${form} ${line}`);
 
-// Runs skHomeRenovationExpenses directly through Draft so the 65+ footnote (1) path can be tested
-// even though people 65 or older are still blocked in scope.ts.
+// Check the senior limit separately from the rest of the return.
 function runHomeRenovationDirect(
   birthYear: number,
   skHomeRenovation: { expenses: string; claimedByOthers: string; allFamilyMembers65OrOlder: boolean },
@@ -154,12 +153,10 @@ describe('Saskatchewan home renovation expenses (Schedule SK(S12) and SK428 line
     expect(money(result, 'SK428', '58340')).toBe('$4,000.00');
   });
 
-  // Footnote (1) senior path (born 1960 or earlier, 65+ at end of 2025): blocked in calculateReturn
-  // by AGE_65_OR_OLDER, tested directly via skHomeRenovationExpenses.
-  describe('footnote (1) senior maximum ($6,000) tested directly', () => {
-    test('people 65 or older are still blocked in calculateReturn', () => {
-      expect(calculateReturn(entries(reno('6000.00', { allFamilyMembers65OrOlder: true }), {}, { birthYear: 1960 }), rateFiles))
-        .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER', field: 'birthYear' })] });
+  describe('footnote (1) senior maximum ($6,000)', () => {
+    test('claim the senior maximum on a full return', () => {
+      const { result } = estimate(reno('6000.00', { allFamilyMembers65OrOlder: true }), {}, { birthYear: 1960 });
+      expect(money(result, 'SK428', '58340')).toBe('$5,000.00');
     });
 
     // Born 1960 (65 at end of 2025) and allFamilyMembers65OrOlder: true -> max $6,000.00.

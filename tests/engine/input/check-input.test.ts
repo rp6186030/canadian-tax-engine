@@ -85,6 +85,7 @@ const QUESTION_NAMES = [
   'livedOutsideSaskatchewanAtEndOf2024',
   'tuitionEligibilityUncertain',
   'foreignPropertyReporting',
+  'cppPensionStarted',
   'cppDisabilityPension',
   'cpt30ElectionOrRevocation',
   'cpt20Election',
@@ -368,7 +369,6 @@ describe('unsupported entries', () => {
     [{ maritalStatus: 'divorced' }, 'NOT_SINGLE', 'maritalStatus'],
     [{ maritalStatus: 'separated' }, 'NOT_SINGLE', 'maritalStatus'],
     [{ hasDependants: true }, 'DEPENDANTS', 'hasDependants'],
-    [{ birthYear: 1960 }, 'AGE_65_OR_OLDER', 'birthYear'],
   ])('%j', (changes, code, field) => {
     expect(reasons(entry(changes))).toEqual([[code, field]]);
   });
@@ -423,7 +423,7 @@ describe('unsupported entries', () => {
   test('lists every reason, and still carries the parsed entry', () => {
     const raw = entry({ hasDependants: true, birthYear: 1950, t4Slips: [slip(), slip({ box10: 'QC', box17: '5.00' })] });
     expect(reasons(raw)).toEqual([
-      ['DEPENDANTS', 'hasDependants'], ['AGE_65_OR_OLDER', 'birthYear'],
+      ['DEPENDANTS', 'hasDependants'],
       ['QUEBEC_EMPLOYMENT', 't4Slips[1].box10'], ['QUEBEC_QPP', 't4Slips[1].box17'],
     ]);
     const result = checkInput(raw);
@@ -464,15 +464,13 @@ describe('another tax year', () => {
 
 describe('ages, from year and month of birth', () => {
   test('65 at the end of 2025 starts with 1960', () => {
-    expect(reasons(entry({ birthYear: 1960, birthMonth: 12 }))).toEqual([['AGE_65_OR_OLDER', 'birthYear']]);
+    supported(entry({ birthYear: 1960, birthMonth: 12 }));
     supported(entry({ birthYear: 1961, birthMonth: 1 }));
   });
 
   // Schedule 8 Part 2 (f) and (g) need the month, so it must survive for the calculation.
   test.each([[1954, 12], [1955, 1], [1955, 12], [1956, 1]])('around 70: born %i-%i', (birthYear, birthMonth) => {
-    const result = checkInput(entry({ birthYear, birthMonth }));
-    if (result.status !== 'unsupported') throw new Error('expected unsupported');
-    expect(result.unsupportedInput).toMatchObject({ birthYear, birthMonth });
+    expect(supported(entry({ birthYear, birthMonth })).input).toMatchObject({ birthYear, birthMonth });
   });
 
   test('under 18 all year with box 16 or 16A (DECISIONS.md)', () => {

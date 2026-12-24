@@ -167,10 +167,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and all 3,043 tests passed. The two review examples matched to the cent. Tested the complete questions, mixed income and oversized totals.
 - Left or unclear: Both deductions use the existing Other expenses field. The guide gives a general rule for line 9270. A second review and the Opus check are pending.
 
+### 2026-12-24 13:06 - #105 - Codex GPT-6.3 Astra - builder
+- Did: Added OAS, CPP benefits, employee elections and federal and Saskatchewan age credits. Combined EI and OAS repayments and limited line 23200 to the OAS recovery.
+- Tested: Both type checks and 3,118 tests passed. All 500 under-65 estimates matched the starting commit. Another 972 large-input cases ran without a crash. Checked repayment limits, CPP months, minimum tax and final balances.
+- Left or unclear: The one expected coverage test needs independent returns for eight lines. Review is pending. High-income supplement deductions and uncertain CPP proration stop the estimate.
+
 ### 2026-12-24 13:10 - #104 - Codex GPT-6.3 Astra - builder
 - Did: Added one sole owner’s business, professional or commission income, home costs and CPP with or without a T4. Checked T4A boxes 020 and 048 against sales. Documented the 2025 forms and limits.
 - Tested: Both type checks and 3,165 tests passed. Checked losses, partial years, CPP overpayments, benefits, oversized totals and the final refund or bill. A cent of minimum tax stopped the estimate.
 - Left or unclear: Only the coverage test awaits the ten new lines in independent returns. Review is pending. As agreed in #104, a loss stays on the T1 and employment CPP uses Part 3 alone because Part 5 has no printed floor for the loss.
+
 ### 2026-12-23 22:12 - #99 - Codex gpt-6.2-sol - reviewer
 - Did: Independently reviewed 2b0b675 against T776, T1, T1A, T691 and T4036 for 2025. Requested changes to the accessibility expense and uncollectible-rent instructions.
 - Tested: 1,912 exact-cent return comparisons through T1 row 167, no-rent and zero-rent parity, invalid and oversized entries, the minimum tax cent boundaries and 11 detected mutations. All 2,959 tests passed.
@@ -195,12 +201,37 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Extended the independent mixed checker for RRSP income, retiring allowances and rental income. Checked engine and rates at 2314a61. Blank and zero rows from empty or all-zero inputs are counted separately.
 - Matched 26,663 recorded values on all 300 hand-worked returns, 140 additional rental T691 amounts and 4,013,139 shared line values on 12,435 base returns, including 12,000 random mixes. All 4,075 transformations agreed on amount and status. The run exited 0 in 51.05 seconds. Both type checks and all 3,050 existing tests passed.
 - Recorded two cases that follow project policy and would allow an estimate with the exact form facts. Two nonempty 30% T4Es below $82,125 have zero repayment. A one-cent rental loss with zero carrying charges has zero T691 row 7 and zero minimum tax owing. The engine comparison covered the public T691 refusal boundary. The review records the remaining scope limits.
+
 ### 2026-12-24 12:53 - #103 - Opus 5.6 - reviewer
 - Did: checked the moving expense and empty T4E fixes against Form T1-M, Form T777 and Guide T4044 with my own Python calculator. Approved 3585e95.
 - Tested: 6,000 returns agreed, including 387 refused. 3,421 returns with no move and no empty T4E had the same amounts and results as main. An empty T4E changed nothing in 1,083 returns. All 8 deliberate breaks were caught. Type checks and 2,981 tests passed. The mixed check found no amount or status differences.
 - Left or unclear: nothing blocking. BrightTax cannot tell which job tips and legal fees belong to, so it refuses some moves it could work out if it asked. The mixed check still exits 1 for blank versus zero rows, to be fixed later.
 
+### 2026-12-24 12:55 - #105 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked eight Saskatchewan returns from the 2025 CRA forms through the refund or balance owing. Included both uses of OAS box 20 in the full repayment case and showed why all eight returns owe no minimum tax.
+- Tested: A separate exact calculation matched 918 amounts, three CPP month counts and the T691 table. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the returns with the engine and arrange review.
+
+### 2026-12-24 13:15 - #105 - Opus 5.6 - reviewer
+- Did: independent review of commit 4ea7746 with a separate Python calculator written from the 2025 CRA forms before opening the engine code. Verdict: REQUEST CHANGES for two wording fixes. No calculation problem found.
+- Tested: 10,134 mixed and boundary returns. All 8,488 estimates matched through T1 row 167, and the refusals were as expected.
+- Tested: 2,707 returns under 65 were identical to origin/main without the entry, and had the same results with an all-zero entry.
+- Tested: minimum tax one cent either side in four cases, 16 empty T4E mixes, wrong and oversized entries, every new rate and every changed question.
+- Tested: npm ci and npm test passed (3,134 tests), and tests caught all 12 deliberate breaks.
+- Left or unclear: must fix the pension income question, which can turn away someone with only OAS and CPP, and the GIS reminder, which says "on time" where its CRA page does not.
+- Left or unclear: optional, update the birth year 1950 row in docs/how-to-check-the-engine.md and check box 20 against box 18.
+
+### 2026-12-24 13:20 - #105 - Opus 5.6 - reviewer
+- Did: re-checked the two wording fixes and the birth year 1950 row at commit efa998e. Verdict: APPROVE.
+- Tested: read every change since 4ea7746 outside tools/ and the log, confirmed tools/ matches main, and ran the 1950 example. npm ci and npm test passed (3,134 tests).
+- Left or unclear: nothing blocking. Optional: change "no" to "yes" for 58080 and 58220 in docs/saskatchewan-coverage-2025.md, and check box 20 against box 18.
+
 ### 2026-12-24 12:59 - #104 - Codex gpt-6.2-sol - hand-worked returns
 - Did: worked eight Saskatchewan self-employment returns from the 2025 CRA forms through the refund or balance owing. The README shows why none owes minimum tax.
 - Tested: a second calculation in integer cents and exact fractions matched 1,271 money entries, eight month counts and the T691 table. npm ci, the typecheck and all 29 format tests passed.
 - Left or unclear: comparison with the engine and independent review remain pending.
+
+### 2026-12-24 13:31 - #104 - Codex GPT-6.3 Astra - builder
+- Did: Fixed the four business questions from review and merged #105. Applied CPP months to business profits and checked OAS repayment after the CPP deduction.
+- Tested: Both type checks and all 3,285 tests passed. Covered ages 62, 66, 70 and 72, CPP elections, pension starts, disability, the OAS threshold and oversized benefit totals.
+- Left or unclear: The month entry is for CPT30 only. Separate stop or restart months on Schedule 8 lines 50372 and 50374 need their own entry, so the estimate stops. The combined changes await review.

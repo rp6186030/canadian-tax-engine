@@ -675,3 +675,109 @@ test.each([['0.99', 0], ['1.00', 0], ['1.01', 100000]] as const)('T2204 footnote
   expect(a.amount('1', 'T2204')).toBe(expected);
   expect(a.amount('45000')).toBe(1640);
 });
+
+const retirement = { box14: '1000.00', box15: null, box16: null, box18: null, box19: null, box20: '1000.00', box22: null };
+const election = (status: string, month: number | null = null) => ({ status, month, receivedRetirementPensionAllYear: true });
+const retiredOwner = { birthYear: 1959, t4aP: retirement };
+const oas = (box18: string, box21: string | null = null) => ({ box18, box20: null, box21, box22: null });
+const monthsOnA = (a: ReturnType<typeof estimate>) =>
+  a.result.lines.find(r => r.ref.form === 'S8' && r.ref.part === 'Part 2' && r.ref.line === 'A')?.value;
+
+test.each([
+  [{ birthYear: 1953 }, 0, 0, 0, 0],
+  [{ birthYear: 1953, t4aP: retirement }, 0, 0, 0, 0],
+  [{ birthYear: 1959 }, 12, 11900, 4950, 6950],
+  [{ ...retiredOwner, cppElection: election('none') }, 12, 11900, 4950, 6950],
+  [{ ...retiredOwner, cppElection: election('electedBefore2025') }, 0, 0, 0, 0],
+  [{ birthYear: 1963, t4aP: retirement }, 12, 11900, 4950, 6950],
+  [{ birthYear: 1955, birthMonth: 6 }, 6, 5950, 2475, 3475],
+  [{ birthYear: 1955, birthMonth: 6, t4aP: retirement, cppElection: election('none') }, 6, 5950, 2475, 3475],
+] as const)('Schedule 8 Part 2 conditions d, f and g with business income %#', (details, months, due, credit, deduction) => {
+  // Part 4 note 1: 4500 × A/12. Full-year 4500 - 3500 = 1000 gives 99 + 20.
+  // Through June 2250 - 1750 = 500 gives 49.50 + 10. Half the base is the credit.
+  // A continuing election or age 70 all year gives zero. The full profit stays on the T1.
+  const a = estimate(business('4500.00'), details);
+  expect(monthsOnA(a)).toEqual({ kind: 'count', count: months });
+  expect([a.amount('27'), a.cpp('1', 'Part 4'), a.amount('42100'), a.amount('31000'), a.amount('22200')])
+    .toEqual([450000, 37500 * months, due, credit, deduction]);
+  if ('t4aP' in details) expect(a.amount('11400')).toBe(100000);
+  expect(a.outcome).toEqual(due ? { kind: 'balanceOwing', amount: due } : { kind: 'zero' });
+});
+
+test.each([
+  [1959, 1, 'electedIn2025', 6], [1959, 1, 'revokedIn2025', 6], [1955, 7, 'revokedIn2025', 1],
+] as const)('Part 5 CPT30 only, born %i month %i, %s in month %i', (birthYear, birthMonth, status, month) => {
+  // c: Jan–Jun. e: Jul–Dec. e + f: Feb–Jul. Each has six months.
+  // Part 3 pay of 1750 uses all of E. Part 5 note 2 gives 2000 × 6/12 = 1000.
+  // Rows 43 and 44 give 99 and 20. No T4 surplus. No income tax at these amounts.
+  const a = estimate(business('2000.00'), { birthYear, birthMonth, t4aP: retirement,
+    t4Slips: [t4('1750.00', z)], cppElection: election(status, month) });
+  expect(monthsOnA(a)).toEqual({ kind: 'count', count: 6 });
+  expect([a.cpp('1'), a.cpp('30'), a.amount('42100'), a.amount('22200'), a.amount('31000')])
+    .toEqual([100000, 100000, 11900, 6950, 4950]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 11900 });
+});
+
+test('age 72 with employment and business returns all T4 CPP via Part 3a', () => {
+  // Part 2(g) makes B to E zero. Part 5 rows 30 and 42 are zero. Box 16 is all excess.
+  const a = estimate(business('4500.00'), { birthYear: 1953, t4Slips: [t4('4500.00', '59.50')] });
+  expect([a.cpp('1'), a.cpp('30'), a.cpp('42'), a.amount('44800')]).toEqual([0, 0, 0, 5950]);
+  a.absent('42100');
+  expect(a.outcome).toEqual({ kind: 'refund', amount: 5950 });
+});
+
+test('no assumed election, disability months, retirement start exemption or separate Part 1 month', () => {
+  const start = { ...questions, cppPensionStarted: true };
+  const separate = { ...questions, cpt30ElectionOrRevocation: true };
+  for (const [detail, code] of [
+    [retiredOwner, 'SELF_CPP_ELECTION'],
+    [{ ...retiredOwner, cppElection: election('electedIn2025', 6) }, 'SELF_CPP_MONTH'],
+    [{ ...retiredOwner, cppElection: election('revokedIn2025', 6) }, 'SELF_CPP_MONTH'],
+    [{ ...retiredOwner, questions: separate }, 'CPT30_ELECTION'],
+    [{ ...retiredOwner, t4Slips: [t4('1750.00', z)], cppElection: election('electedIn2025', 6), questions: separate }, 'CPT30_ELECTION'],
+    [{ ...retiredOwner, questions: start }, 'CPP_PENSION_STARTED'],
+    [{ ...retiredOwner, cppElection: { ...election('none'), receivedRetirementPensionAllYear: false } }, 'CPP_PENSION_STARTED'],
+    [{ birthYear: 1965, t4aP: retirement }, 'CPP_PENSION_STARTED'],
+    [{ birthYear: 1963, t4aP: retirement, questions: start, t4Slips: [t4('1.00', z, z, { box26: z })] }, 'CPP_PENSION_STARTED'],
+    [{ birthYear: 1963, t4aP: { ...retirement, box14: null, box16: '1000.00' } }, 'CPP_QPP_DISABILITY'],
+    [{ questions: { ...questions, cppDisabilityPension: true } }, 'CPP_QPP_DISABILITY'],
+  ] as const) {
+    const answer = run(business('4500.00'), detail);
+    expect(answer).toMatchObject({ status: 'unsupported', reasons: [{ code }] });
+    expect(answer).not.toHaveProperty('outcome');
+  }
+  // No positive pensionable profit. The 50 loss reduces the pension to 950.
+  expect(estimate(business(z, { office: '50.00' }), retiredOwner).amount('15000')).toBe(95000);
+  expect(estimate(business('4500.00'), { birthYear: 1953, t4aP: retirement, questions: start }).amount('42100')).toBe(0);
+});
+
+test.each([
+  ['88958.09', 9345399, 0], ['88958.10', 9345400, 0], ['88958.11', 9345401, 0],
+  ['88958.13', 9345403, 0], ['88958.14', 9345404, 1], ['89958.10', 9445400, 15000],
+] as const)('business profit %s and OAS recovery at D1 line 23500 row 16', (sales, before, recovery) => {
+  // S8 Part 4 row 17 = 3356.10 + 1356 + 792. Add 10000 OAS, deduct 5504.10.
+  // D1 rows 17–21: 15% above 93454. Four cents over gives a cent, 1000 over gives 150.
+  const a = estimate(business(sales), { birthYear: 1959, t4aOas: oas('10000.00') });
+  expect([a.amount('22200'), a.amount('23400'), a.amount('23500'), a.amount('23600')])
+    .toEqual([550410, before, recovery, before - recovery]);
+  if (recovery) expect(a.amount('42200')).toBe(recovery); else a.absent('42200');
+});
+
+test('OAS box 21 follows row 28, while pension boxes and EI precede the business loss', () => {
+  const owner = { birthYear: 1953 };
+  const loss = business(z, { office: '0.01' });
+  const small = estimate(loss, { ...owner, t4aOas: oas('100.00', '1.00'), t4aP: retirement });
+  // 100 + 1000 - .01 then add 1 on 14700, deducted at 25000.
+  expect(['21', '28', '14700', '15000', '25000'].map(k => small.amount(k))).toEqual([110000,109999,100,110099,100]);
+  const one = '0.01';
+  for (const extra of [
+    { t4aOas: oas(max, one) }, // D1 row 3 overflows even though total income fits.
+    { ...interest(max), t4aOas: oas(one) }, { ...interest(max), t4aP: retirement },
+    { ...interest(max), t4eSlips: [{ box7: '0%', box14: one, box15: one, hasStoppingBoxes: false }] },
+    { t4aOas: oas(z, max), t5007Slips: [{ box10: one, box11NeedsReview: false }] },
+  ]) expect(run(loss, { ...owner, ...extra }).status).toBe('invalid');
+  // A cent of supplements after a cent of loss fits 15000. D1 then requires CRA advice.
+  expect(run(loss, { ...owner, ...interest(max), t4aOas: oas(z, one) })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'SUPPLEMENT_DEDUCTION' }],
+  });
+});

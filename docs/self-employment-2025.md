@@ -13,7 +13,7 @@ Use one [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2
 
 Issue #104 excludes partnerships, additional businesses, farming, fishing, previous reserves, quick method GST/HST, tax shelters, sales or changes of use of capital property, flips, short-term rentals, optional EI and claims for vehicle costs or CCA. The checklist flags potential savings from omitted costs. Missing amounts or uncertain conditions stop the estimate.
 
-A business that stopped in 2025 may have a short year. An ongoing business with a different year-end or a 2024 Form T1139 needs separate checks (T4002 Chapter 1). The federal credits question already covers Form T1206.
+A business that stopped in 2025 may have a short year. Separate checks apply if an ongoing business has a different year-end or if the owner filed Form T1139 for 2024 (T4002 Chapter 1). The federal credits question already covers Form T1206.
 
 [Form T2203 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2203/t2203-25e.pdf) applies where business income can be allocated to a permanent establishment outside Saskatchewan, including outside Canada. Customers or online orders elsewhere alone do not establish one. The [CRA’s examples of fixed places of business](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/corporations/provincial-territorial-corporation-tax/permanent-establishment.html) illustrate the term. That page addresses corporations. The test here comes from T2203. Both checked 2026-12-24.
 
@@ -22,6 +22,10 @@ A business that stopped in 2025 may have a short year. An ongoing business with 
 [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) Parts 4 and 5 prorate net earnings by months on A divided by 12 (notes 1 and 2). Use the Part 2 table for that month count. For 12 months B–E are $71,300, $9,900, $81,200 and $3,500. Part 4 rows 10–12 and Part 5 rows 43–45 use 9.9%, 2% and 8%, capped at $6,712.20, $1,356 and $792. Part 4 row 15 and Part 5 rows 50, 70, 71 and 84 take 50%.
 
 With employment, Part 5 uses ×16.80672 on row 20, ÷4% on 35, ×2 on 48 and 83.1933% on 75. Round at each money row. At $4,034.10, row 20 gives $67,799.99, leaving one cent on row 21. Part 5 prints no floor on rows 4, 41 or 42. Our reading of page 1, Part 4 row 3 and the note on page 9 is to use Part 3 alone for zero or negative net earnings with employment. A loss cannot create a CPP refund.
+
+[Retirement pensions and CPP elections](seniors-2025.md#cpp-contributions) can change line A. Count through the month of turning 70. Someone aged 70 or older all year gets a full estimate with zero CPP on business profits. With a retirement pension and time aged 65–69, confirm the election status even without a T4. A CPT30 delivery month applies to both kinds of earnings when lines 50372 and 50374 are blank. A separate month on either line stops the estimate.
+
+Business profits and CPP deductions enter 23400 before the [OAS repayment test](seniors-2025.md#repayments-and-credits). The pension and CPP benefits enter T1 row 21. Net federal supplements enter 14700 after the signed business amount on row 27.
 
 CPP changes deductions 22200/22215, credits 31000/30800 and [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) 58280/58240, payable 42100 and overpayment 44800. CPP can be due without income tax.
 

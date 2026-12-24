@@ -49,7 +49,9 @@ export const T691_T1_LINES = {
   '12600': 'used', // rows 5–7. Row 8 note 4 does not apply to sole owners. Gross 12599 is not named.
   '12200': 'stops', '14100': 'stops', // row 8, footnote 4
   '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
-  '23200': 'stops', // row 2 and Part 9
+  // OAS and CPP enter row 1 via 23400, 23500 and 25700. The age credit reaches
+  // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
+  '23200': 'used', // Part 1 row 2 and Part 9 row 1: only the OAS recovery is excluded
   '22400': 'stops', // Part 9, row 14
   '25600': 'stops', // row 17
   '12700': 'used', // row 21, paired with Schedule 3 line 19700 on row 15
@@ -105,6 +107,15 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
   const stops = Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'stops' && written(line) !== undefined);
+  const recovery = written('23200');
+  if (recovery) {
+    const [source] = recovery.basis;
+    const feeds = draft.fed('23200');
+    if (recovery.basis.length !== 1 || source?.kind !== 'input' || source.name !== 't4aOas.box20'
+      || feeds.length !== 1 || feeds[0]?.input !== source.name || feeds[0].amount !== draft.get('T1', '23200').amount) {
+      throw new Error('Form T691: the minimum tax check does not yet handle T1 line 23200 outside T4A(OAS) box 20.');
+    }
+  }
   if (stops.length > 0) {
     throw new Error(`Form T691: the minimum tax check does not yet handle T1 line ${stops.map(([line]) => line).join(', ')}.`);
   }

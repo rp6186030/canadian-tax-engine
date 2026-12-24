@@ -296,7 +296,7 @@ describe('wrong entries and returns with no numbers', () => {
   });
 
   test('a return that is not covered still shows no number', () => {
-    const answer = calculateReturn(entries(gave('100.00', '100.00'), {}, { birthYear: 1950 }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER' })] });
+    const answer = calculateReturn(entries(gave('100.00', '100.00'), {}, { birthYear: 1960, hasDependants: true }), rateFiles);
+    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'DEPENDANTS' })] });
   });
 });

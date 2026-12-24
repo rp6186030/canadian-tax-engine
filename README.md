@@ -25,8 +25,9 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | --- | --- |
 | Tax year 2025 | Other years |
 | Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
-| Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
-| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Pensions |
+| Single, no dependants, including people 65 or older | Couples and dependants |
+| [OAS, federal supplements, CPP benefits, CPP elections with known months and federal and Saskatchewan age credits](docs/seniors-2025.md) | QPP, child and death benefits, prior-year payments, high-income supplement deductions, disability pensions with earnings, pension starts that may change the CPP exemption and separate election months on Schedule 8 lines 50372 or 50374 |
+| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Private pensions, RRIFs, pension splitting, the pension income amount and annuities outside the covered T4RSP cases |
 | [One sole owner’s business, professional or commission income and CPP](docs/self-employment-2025.md), including T4A boxes 020 and 048 already in sales, inventory and home expenses | Partnerships, multiple businesses, farming, fishing, vehicle or CCA claims, optional EI and losses that may carry over |
 | [Canadian rental income and losses for a sole owner](docs/rental-2025.md), with current expenses and the personal share removed | Co-ownership, partnerships, short-term rentals, capital cost allowance, sales, changes of use, and losses that may need a carryover or minimum tax calculation |
 | [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and other reportable T4A boxes except covered amounts in boxes 020, 028 and 048 |
