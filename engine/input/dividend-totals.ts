@@ -52,7 +52,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   const ownProblem = sumProblem(income) ?? sumProblem(credits);
   if (ownProblem !== undefined) return ownProblem;
-  if (!income.some(entry => entry.amount > 0n)) return undefined;
+  if (!income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length) return undefined;
 
   // All other currently supported sources of total income. Check them together with dividends
   // before Schedule 8 or any form narrows its totals; keep the dividend field for a new overflow.
@@ -61,5 +61,19 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
     ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
   ];
-  return sumProblem([...otherIncome, ...income]);
+  // Box 37 is already inside 14. The T5007 amounts enter 15000 before they come off at 25000.
+  const benefits: Entry[] = [
+    ...input.t4eSlips.map((slip, i) => ({ field: `t4eSlips[${i}].box14`, amount: BigInt(slip.box14 ?? ZERO) })),
+    ...input.t5007Slips.flatMap((slip, i) => (['box10', 'box11'] as const).map(box => ({
+      field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
+    }))),
+  ];
+  // The check at 12900 cannot see later T5007 amounts.
+  const plans = input.rrspRepayments;
+  if (plans && input.t5007Slips.length) {
+    const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
+    const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
+    otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
+  }
+  return sumProblem([...otherIncome, ...income, ...benefits]);
 }
