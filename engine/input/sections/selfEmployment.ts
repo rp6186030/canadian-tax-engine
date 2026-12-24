@@ -20,7 +20,7 @@ const expenseChecks = {
   insurance: ['I included only deductible business premiums. I checked any life insurance used as loan collateral.'],
   interestAndBankCharges: [
     'I included only deductible business interest and bank charges. I left out loan principal, personal borrowing and capitalized interest.',
-    'I spread rate reduction fees and early repayment charges over the remaining original term.',
+    'I spread any rate reduction fees and early repayment charges over the remaining original term.',
     'I checked the limits and timing for any loan fees, policy loans and vacant land under Guide T4002, line 8710.',
   ],
   taxesLicencesMemberships: ['I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.'],
@@ -32,7 +32,7 @@ const expenseChecks = {
   repairs: ['I included labour and materials for minor repairs and maintenance. I left out improvements and my own labour.'],
   salaries: ['I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.'],
   propertyTaxes: ['Property taxes were for business property outside my home.'],
-  travel: ['I travelled to earn business income. I put meals and entertainment on line 8523 only.'],
+  travel: ['I travelled to earn business income. I left meals and entertainment out of travel costs.'],
   utilities: ['I used these utilities for the business. I excluded the basic home phone charge and personal calls.'],
   fuel: ['I used this fuel for the business. I left out motor vehicle fuel.'],
   delivery: ['Delivery, freight and express costs were for the business and are outside the cost of goods sold.'],
@@ -64,26 +64,26 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
   if (entry.kind === 'professional') statements.push('I accounted for work in progress under Guide T4002, Chapter 2.');
   if (slips.some(s => s.box020)) statements.push('I already included the full amount of every T4A box 020 in sales before GST/HST.');
   if (slips.some(s => s.box048)) statements.push('I already included the full amount of every T4A box 048 in sales before GST/HST.');
-  if (entry.otherIncome) statements.push('I included other business income on line 8230 only once.');
+  if (entry.otherIncome) statements.push('I used line 8230 for other business income, including any bad debts recovered. I first applied any assistance against related costs as Guide T4002 requires.');
   const goods = entry.goodsSold;
   const home = entry.homeOffice;
   const costs = costKeys.filter(key => entry.expenses[key]);
-  if (goods || costs.length || home) statements.push(
+  if ((goods && Object.values(goods).some(Boolean)) || costs.length || home) statements.push(
     'I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.',
     'I excluded capital costs and any GST/HST remitted or claimed as an input tax credit.',
-    'I entered only the business share outside Part 7. I kept home workspace costs in Part 7.',
+    'I entered only the business share outside Part 7. I kept any home workspace costs in Part 7.',
   );
   if (goods?.openingInventory || goods?.closingInventory) statements.push(
-    'I counted raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.',
+    'I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.',
     'Opening inventory matches last year’s closing inventory or is zero in my first year.',
   );
-  if (goods?.purchases) statements.push('I deducted returns, allowances, discounts and goods taken for personal use from purchases.');
+  if (goods?.purchases) statements.push('I removed any returns, allowances, discounts and goods taken for personal use from purchases.');
   if (goods?.directWages) statements.push('Direct wages cover employees making the goods. I excluded my pay and withdrawals.');
   if (goods?.subcontracts) statements.push('Subcontracts cover outside help with the goods I sell.');
   if (goods?.otherCosts) statements.push('Other costs relate directly to the goods I sell.');
   statements.push(...costs.flatMap(key => expenseChecks[key]));
   if (home) {
-    statements.push('My workspace is my main place of business, or I use it only to earn business income and meet clients, customers or patients there regularly and on an ongoing basis.');
+    statements.push('My workspace is my main place of business. If it is not, I use it exclusively to earn business income and regularly meet clients, customers or patients there on an ongoing basis.');
     if (homeKeys.some(k => k !== 'carriedForward' && home[k])) statements.push(
       'I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.',
       'For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.',
