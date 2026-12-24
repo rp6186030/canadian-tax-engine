@@ -399,13 +399,10 @@ describe('slip validation and scope', () => {
     const { result } = estimate({ t4aP: cpp({ box14: '5000.00', box20: '4900.00' }) });
     expect(moneyAt(result, t1('11400'))).toBe(490000);
   });
-  test('no number for an estate decision, negative OAS pension, spouse or senior annuity', () => {
+  test('no number for an estate decision, negative OAS pension or spouse', () => {
     blocked({ t4aP: cpp({ box18: '500.00', box20: '500.00' }) }, 'CPP_DEATH');
     blocked({ t4aOas: oas({ box18: '-0.01' }) }, 'NEGATIVE_OAS');
     blocked({ maritalStatus: 'married' }, 'NOT_SINGLE');
-    const annuity = { t4rspSlips: [{ box16: '500.00', hasOtherAmounts: false, meetsConditions: true }] };
-    blocked({ ...annuity, birthYear: 1960, birthMonth: 12 }, 'SENIOR_ANNUITY');
-    expect(moneyAt(estimate({ ...annuity, birthYear: 1961 }).result, t1('12900'))).toBe(50000);
   });
   test('step 2, 3 and 6 totals are checked before converting to cents', () => {
     const max = '90071992547409.91';

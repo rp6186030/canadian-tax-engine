@@ -1,0 +1,502 @@
+{
+  "description": "A 63-year-old draws income from their own RRIF. It goes to other income and both pension income amount lines are blank.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1962,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "t4rifSlips": [
+      {
+        "box16": "31200.20",
+        "box22": "0.00",
+        "box28": "3700.30"
+      }
+    ],
+    "pensionFromSpouseDeath": false,
+    "t4aOas": null,
+    "t4aP": null,
+    "cppElection": null
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "13000",
+      "amount": "31200.20",
+      "working": "Copy the taxable T4RIF box 16 amount. An own-plan RRIF payment at age 63 falls outside the pension income amount."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "31200.20",
+      "working": "Sum the income reported on 13000."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "31200.20",
+      "working": "Row 21 plus any net self-employment income. Row 27 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "31200.20",
+      "working": "Row 28 plus any compensation, social assistance or supplements. Row 32 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "31200.20",
+      "working": "Copy 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "31200.20",
+      "working": "Copy row 34 after deductions. There are no deductions on rows 35 to 52."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero. There are no EI benefits, OAS or federal supplements."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "31200.20",
+      "working": "Subtract 23500 from 23400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "31200.20",
+      "working": "Copy 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "31200.20",
+      "working": "Copy row 57. No taxable-income deductions on rows 58 to 67."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "31200.20",
+      "working": "Copy 26000 to the applicable federal column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit in the selected federal column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "31200.20",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "4524.03",
+      "working": "Multiply row 72 by 14.5% from row 73."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed base tax in the selected federal column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "4524.03",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Use the printed maximum because 23600 is at most 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Sum rows 77 to 83. Include 30000."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Add row 85 and any amount on 31400. Row 96 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Copy row 98. No disability amounts on rows 99 or 100."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Copy row 101. No amounts on rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Row 106 plus any allowable medical expenses. None claimed."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "Multiply 33500 by 14.5% from row 114."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "Copy T1 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Row 1 plus any Schedule 9 row 22 amount. No donations or gifts."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 minus row 4, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45% from row 6. Carry to T1 34990."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy Federal Worksheet for line 34990, row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Add 33800 and 34990. No amount on 34900."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "4524.03",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "4524.03",
+      "working": "Row 119 plus any tax on split income. None applies."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Copy 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.71",
+      "working": "Sum rows 122 to 124. Only row 122 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "2185.32",
+      "working": "Subtract row 125 from 40400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "2185.32",
+      "working": "42900 plus any federal surtax. None applies."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "2185.32",
+      "working": "Row 128 less any federal foreign tax credit. None applies."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "2185.32",
+      "working": "Row 130 plus any recapture of an investment tax credit. None applies."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "2185.32",
+      "working": "Row 132 less any federal logging tax credit. None applies."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "2185.32",
+      "working": "40600 less any credits on 41600, floored at zero. 41600 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "2185.32",
+      "working": "Sum rows 139 to 141. Only 41700 is filled."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "31200.20",
+      "working": "Copy T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "31200.20",
+      "working": "Copy row 1 to the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed lower limit in the selected Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "31200.20",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "3276.02",
+      "working": "Multiply row 4 by 10.5% from row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed base tax in the selected Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "3276.02",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Use the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Sum the applicable personal amounts. Include 58040."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Row 21 plus any amount on row 31. Row 31 is blank."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Sum rows 32 to 34. Include row 32 and any pension income amount."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Copy row 35. No disability amounts on rows 36 or 37."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Copy row 38. No amounts on rows 39 to 41."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 plus any medical claim on 58769. None claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Multiply 58800 by 10.5% from row 52."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "58840 plus any donation credit. None claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "3276.02",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "3276.02",
+      "working": "Row 58 less any farm and small business capital gains credit. None applies."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "3276.02",
+      "working": "Row 60 plus any tax on split income. None applies."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Copy 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Sum rows 63 to 65. Only row 63 is filled."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1229.46",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1229.46",
+      "working": "Row 67 plus any Saskatchewan additional minimum tax. None applies."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "1229.46",
+      "working": "Row 69 less any provincial foreign tax credit, floored at zero. None applies."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "1229.46",
+      "working": "Row 71 less any political contribution credit, floored at zero. None claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "1229.46",
+      "working": "Row 74 less any labour-sponsored venture capital credit, floored at zero. None claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "1229.46",
+      "working": "Row 78 less any mineral exploration credit, floored at zero. None claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "1229.46",
+      "working": "Row 80 less any graduate tuition credit, floored at zero. Carry to T1 42800."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "2185.32",
+      "working": "Copy 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "1229.46",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "3414.78",
+      "working": "Add 42000 and 42800."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "3414.78",
+      "working": "Copy 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "3700.30",
+      "working": "Add the income tax deducted on T4RIF box 28 (3700.30)."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "3700.30",
+      "working": "Sum rows 150 to 165. Only 43700 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-285.52",
+      "working": "Subtract total credits on 48200 from row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "285.52",
+      "working": "Enter the refund as the positive magnitude of row 167."
+    }
+  ]
+}
