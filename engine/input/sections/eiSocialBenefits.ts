@@ -70,19 +70,10 @@ export const t4eSlips: Section<readonly T4E[]> = {
     if (box7 === undefined || hasStoppingBoxes === undefined) return undefined;
     return { box7, ...boxes, hasStoppingBoxes };
   }),
-  reasons: (slips, path) => {
-    const reasons = slips.flatMap((slip, i) => slip.hasStoppingBoxes ? [reasonAt(`${path}[${i}].hasStoppingBoxes`, {
-      code: 'T4E_STOPPING_BOXES', cra: 'T4E, page 2',
-      message: 'This T4E has a box or code that BrightTax cannot handle yet. Check the slip before calculating your return.',
-    })] : []);
-    if (t4esWithAmounts(slips).filter(({ slip }) => slip.box7 === rate).length > 1) {
-      reasons.push(reasonAt(path, {
-        code: 'T4E_MULTIPLE_REPAYMENTS', cra: 'T4E repayment chart, lines 0 to 4',
-        message: 'More than one T4E shows the repayment rate. BrightTax cannot combine those charts using one income threshold yet.',
-      }));
-    }
-    return reasons;
-  },
+  reasons: (slips, path) => slips.flatMap((slip, i) => slip.hasStoppingBoxes ? [reasonAt(`${path}[${i}].hasStoppingBoxes`, {
+    code: 'T4E_STOPPING_BOXES', cra: 'T4E, page 2',
+    message: 'This T4E has a box or code that BrightTax cannot handle yet. Check the slip before calculating your return.',
+  })] : []),
   warnings: () => [],
   // Outside Quebec both taxes go on the federal return. Box 14 and its detail belong to 11900.
   feeds: (slips, path) => t4esWithAmounts(slips).flatMap(({ slip, index }) => (['box22', 'box23'] as const).flatMap(box => {

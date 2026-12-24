@@ -208,11 +208,76 @@ describe('T4E and T5007 questions and reasons', () => {
       });
     }
   });
+});
 
-  test('two slips at 30% would reuse the same threshold, even if one box 15 is blank', () => {
-    expect(run({ t4eSlips: [ei({ box14: '100.00', box15: '100.00' }), ei({ box14: '200.00' })] })).toEqual({
-      status: 'unsupported', reasons: [{ field: 't4eSlips', code: 'T4E_MULTIPLE_REPAYMENTS', cra: 'T4E repayment chart, lines 0 to 4',
-        message: 'More than one T4E shows the repayment rate. BrightTax cannot combine those charts using one income threshold yet.' }],
+describe('several 30% T4Es at line 23400', () => {
+  const first = ei({ box14: '100.00', box15: '100.00', box22: '10.00' });
+  const second = ei({ box14: '200.00', box15: '200.00', box22: '15.00' });
+  const refused = {
+    status: 'unsupported', reasons: [{ field: 't4eSlips', code: 'T4E_MULTIPLE_REPAYMENTS', cra: 'T4E repayment chart, lines 0 to 4',
+      message: 'More than one T4E shows the repayment rate. BrightTax cannot combine those charts using one income threshold yet.' }],
+  };
+
+  // T1 p4 and 5000-D1 p2. $300 EI plus interest and any OAS. Neither chart
+  // applies through $82,125. One cent more requires the per-slip chart even
+  // though 30% of one cent would round to zero. OAS starts above $93,454.
+  test.each([
+    [false, '81824.99', '82124.99'], [false, '81825.00', '82125.00'], [false, '81825.01', '82125.01'],
+    [true, '80824.99', '82124.99'], [true, '80825.00', '82125.00'], [true, '80825.01', '82125.01'],
+  ] as const)('OAS %s, interest %s, line 23400 %s', (oas, interestAmount, income) => {
+    const pension = oas ? { birthYear: 1958, t4aOas: { box18: '1000.00', box20: null, box21: null, box22: null } } : {};
+    for (const t4eSlips of [[first, second], [second, first]]) {
+      const entries = { ...pension, otherInterest: interest(interestAmount), t4eSlips };
+      if (income === '82125.01') {
+        expect(run(entries)).toEqual(refused);
+        continue;
+      }
+      const { result } = estimate(entries);
+      expect(moneyAt(result, t1('23400'))).toBe(dollars(income));
+      expect(chartRows(result)).toEqual([]);
+      expect(result.lines.some(r => r.ref.line === '42200' || r.ref.part === 'Line 23500 worksheet')).toBe(false);
+      if (oas) check(result, t1('23500'), '0.00', repayment,
+        'Line 23400 does not exceed any applicable repayment threshold, so zero',
+        source('23400'), source('11300'), input('t4aOas.box21'), rate('oasBase'), source('11900'), rate('eiRepaymentThreshold'));
+      else check(result, t1('23500'), '0.00', repayment, 'Line 23400 is at or below $82,125.00, so zero',
+        source('23400'), rate('eiRepaymentThreshold'));
+    }
+  });
+
+  test('blank box 15 or withholding alone still counts above the threshold', () => {
+    const taxOnly = ei({ box22: '1.00' });
+    for (const t4eSlips of [[first, ei({ box14: '200.00' })], [taxOnly, taxOnly]]) {
+      expect(run({ otherInterest: interest('90000.00'), t4eSlips })).toEqual(refused);
+    }
+  });
+
+  test('both slips contribute to income and the refund', () => {
+    // T1 11900 = 100 + 200, below both basic amounts. Step 6 refunds all $10 + $15.
+    const { result, outcome } = estimate({ t4eSlips: [first, second] });
+    expect(moneyAt(result, t1('11900'))).toBe(dollars('300.00'));
+    expect(moneyAt(result, t1('43700'))).toBe(dollars('25.00'));
+    expect(outcome).toEqual({ kind: 'refund', amount: dollars('25.00') });
+  });
+
+  test('an empty second slip cannot trigger a second chart with OAS', () => {
+    // $81,125 + $1,000 OAS + $100 EI = $82,225. T4E row 4 = 30% of $100.
+    // D1 row 19 is zero, so row 21 carries only the $30 EI repayment.
+    const entries = { birthYear: 1958, t4aOas: { box18: '1000.00', box20: null, box21: null, box22: null },
+      otherInterest: interest('81125.00') };
+    const single = estimate({ ...entries, t4eSlips: [first] });
+    expect(moneyAt(single.result, t1('23500'))).toBe(dollars('30.00'));
+    for (const empty of [ei(), ei({ box14: '0.00', box15: '0.00' })]) {
+      expect(run({ ...entries, t4eSlips: [first, empty] })).toEqual(single);
+    }
+  });
+
+  test('deductions take income below the EI threshold but minimum tax still stops the return', () => {
+    // 579,700 + 300 - 500,000 dues = 80,000 on 23400 and 26000. T691 Part 1
+    // adds back half the dues. 20.5% of (330,000 - 177,882) exceeds even
+    // regular tax before credits (8,319.38 + 20.5% of 22,625), so Part 5 line 11 > 0.
+    expect(run({ t4eSlips: [first, second], otherInterest: interest('579700.00'),
+      otherDues: { amount: '500000.00', meetsConditions: true } })).toEqual({
+      status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })],
     });
   });
 });
@@ -410,6 +475,7 @@ describe('invalid entries stop with a field and no copy of the entry', () => {
   // of income, a later HBP shortfall and Step 6 credits, not just a single box.
   const max = '90071992547409.91';
   test('large slip and combined totals are field errors', () => {
+    invalid({ t4eSlips: [ei({ box14: max }), ei({ box14: '0.01' })] }, 't4eSlips[1].box14');
     invalid({ t4eSlips: [ei({ box14: max }), ei({ box7: null, box14: '0.01' })] }, 't4eSlips[1].box14');
     invalid({ t5007Slips: [benefits({ box10: max }), benefits({ box10: '0.01' })] }, 't5007Slips[1].box10');
     invalid({ t5007Slips: [benefits({ box10: max, box11: '0.01' })] }, 't5007Slips[0].box11');
