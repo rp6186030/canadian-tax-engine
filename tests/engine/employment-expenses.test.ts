@@ -308,3 +308,16 @@ test.each([
   expect(check.part3[15]).toBe(dollars(regular));
   expect(check.part5[11]).toBe(0);
 });
+
+test('no T4 leaves employment lines blank and no income available for the home office', () => {
+  // Row 53 floors 0 - 1 to zero. All $5 of home costs at 100% carry forward.
+  // Collection fees can precede payment of wages. Only that dollar reaches line 22900.
+  const result = estimate({ legalFees: '1.00', homeOffice: { ...home, other: '5.00', employmentUsePercent: '100' } }, { t4Slips: [] });
+  expect(line(result, 51)?.basis).toEqual([field('homeOffice.relatedIncome')]);
+  expect(line(result, 52)?.basis).toEqual([source(15), field('homeOffice.relatedDeductions')]);
+  expect(line(result, 54)?.value).toEqual(money(zero));
+  expect(line(result, 55)?.value).toEqual(money('5.00'));
+  expect(line(result, 22900, 'T1')?.value).toEqual(money('1.00'));
+  expect(line(result, 23400, 'T1')?.value).toEqual(money('-1.00'));
+  expect(line(result, 23600, 'T1')?.value).toEqual(money(zero));
+});

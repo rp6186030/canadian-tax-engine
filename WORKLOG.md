@@ -52,3 +52,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked EI benefits, workers' compensation, social assistance and the EI repayment against the 2025 CRA forms with a separate Python calculator. Approved commit 170e8dd.
 - Tested: 3,529 returns agreed, including 102 refused for minimum tax. 3,480 returns kept the same amounts as main without these slips or with all-zero slips. All 17 deliberate breaks were caught. Type checks and 2,597 tests passed.
 - Left or unclear: nothing blocking. Two T4Es at 30% are refused even at low income, as decided. FHSA and some other claims were not in the separate calculator, because this item does not change them.
+
+### 2026-12-23 21:25 - #94 - Codex GPT-6.3 Astra - builder
+- Did: added salaried employee expenses on T777 and line 22900. Updated moving expenses and excluded accounting and legal fees from the minimum tax add-back.
+- Tested: checked the 2025 forms and questions, vehicle and home limits, invalid entries, large totals, benefits, donations, moving costs, refunds and minimum tax to the cent. Both type checks and 2,686 tests passed.
+- Left or unclear: one coverage test awaits the independent return for line 22900. Independent review is still needed.
