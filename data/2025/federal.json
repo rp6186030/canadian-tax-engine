@@ -2,6 +2,50 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "employeeGst3A": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3A expenses (5/105)",
+      "rate": "5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3A and page 1, Part B line 4",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "employeeGst3B": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3B expenses (13/113)",
+      "rate": "13%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3B and page 2, Part B line 9",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "employeeGst3C": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3C expenses (14/114)",
+      "rate": "14%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3C and page 2, Part B line 10",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "employeeGst3D": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3D expenses (15/115)",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3D and page 2, Part B line 11",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "ageMaximum": {
       "kind": "amount",
       "description": "Maximum age amount",
