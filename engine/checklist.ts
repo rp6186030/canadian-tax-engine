@@ -14,10 +14,11 @@ type ChecklistInputs = {
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
+  readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
   readonly owes: boolean;
 };
 
-export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, owes }: ChecklistInputs): readonly ChecklistItem[] {
+export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, scholarshipBasic, owes }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
   input.t4Slips.forEach((slip, index) => {
@@ -32,6 +33,12 @@ export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rr
     code: 'ALL_T4_SLIPS', cra: 'T1 line 10100', field: 't4Slips',
     message: 'Check that you entered a T4 from every employer you had in 2025.',
   });
+  if (scholarshipBasic !== null && !input.scholarships?.fullTimeExempt && !input.scholarships?.partTimeAwards) {
+    items.push({
+      code: 'SCHOLARSHIP_EXEMPTION', cra: 'T1 line 13010', field: 'scholarships',
+      message: `Only the basic ${formatDollars(scholarshipBasic)} exemption was used for your box 105 awards. If an award supported your studies as a qualifying student in 2024, 2025 or 2026, more of it may be exempt. Enter any full-time and part-time award amounts.`,
+    });
+  }
   if (input.rrsp === null) {
     items.push({
       code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',

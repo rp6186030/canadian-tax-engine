@@ -12,17 +12,18 @@ export const OTHER_BOXES = [
 ].join('\n');
 
 export const AWARD_CONDITIONS = [
-  'Answer yes only if all these statements are true. Answer no if you are unsure.',
+  'Answer yes only if all statements that apply to you are true. Answer no if you are unsure.',
+  'If you have a T2202, check box 24 for part-time months and box 25 for full-time months.',
   '- Each box 105 amount is a scholarship, fellowship or bursary.',
   '- None was for employment or business. None was a research grant, an arts project grant or a prize.',
-  '- My full-time and part-time amounts include only support for my enrolment in a qualifying program.',
-  '- I checked the award terms, the length of the program and the period the award covers.',
-  '- For each full-time amount I was a full-time qualifying student in that program in 2024, 2025 or 2026.',
-  '- For each part-time amount I was a part-time qualifying student in that program in 2024, 2025 or 2026.',
+  '- If I entered award amounts for a program, I included only support for my enrolment in a qualifying program.',
+  '- If I entered award amounts for a program, I checked the award terms, the program length and the period of support.',
+  '- If I entered a full-time amount, I was a full-time qualifying student in that program in 2024, 2025 or 2026.',
+  '- If I entered a part-time amount, I was a part-time qualifying student in that program in 2024, 2025 or 2026.',
   '- I did not claim a scholarship exemption for a postdoctoral fellowship.',
-  '- I counted only tuition paid to the designated school and materials essential to that part-time program.',
-  '- Those materials normally last only for the program.',
-  '- I did not use those costs for an exemption in an earlier year.',
+  '- If I entered part-time costs, I counted only tuition paid to the designated school and materials essential to the program.',
+  '- If I entered costs for materials, those materials normally last only for the program.',
+  '- If I entered part-time costs, I did not use them for an exemption in an earlier year.',
 ].join('\n');
 
 const boxes = ['box022', 'box042', 'box105', 'box130'] as const;

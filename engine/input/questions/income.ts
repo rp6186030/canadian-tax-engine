@@ -198,10 +198,10 @@ export const INCOME_QUESTIONS = {
       '- A scholarship, fellowship or bursary missing from T4A box 105.',
       '- A prize, research grant, artist’s project grant or box 105 award for employment or business.',
       '- A postdoctoral fellowship in box 105. BrightTax would apply a scholarship exemption to it.',
-      '- An elementary or secondary school award.',
+      '- An award for attending elementary or secondary school. Do not count an award from your high school for college or university.',
       '- A part-time award if you qualified for the disability tax credit or could not enrol full time because of an impairment.',
     ].join('\n'),
-    message: 'BrightTax cannot handle these awards yet. An elementary or secondary school award may not be taxable. The part-time cost limit may not apply if you qualify for the disability tax credit or an impairment prevents full-time study.',
+    message: 'BrightTax cannot handle these awards yet. An award for attending elementary or secondary school may not be taxable. The part-time cost limit may not apply if you qualify for the disability tax credit or an impairment prevents full-time study.',
   },
   otherIncome: {
     code: 'OTHER_INCOME', cra: 'T1 line 13000', lines: [],

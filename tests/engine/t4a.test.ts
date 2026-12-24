@@ -12,10 +12,10 @@ import { calculateReturn } from '../../engine/return';
 type Fields = Record<string, unknown>;
 const files = { federal: parseRateFile(federal), saskatchewan: parseRateFile(sk) };
 const questions = Object.fromEntries(Object.keys(QUESTIONS).map(key => [key, false]));
-const run = (changes: Fields) => calculateReturn({
+const run = (changes: Fields, rates = files) => calculateReturn({
   ...NO_ENTRIES, taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single',
   hasDependants: false, residentOfSaskatchewanAllYear: true, questions, ...changes,
-}, files);
+}, rates);
 function estimate(changes: Fields) {
   const answer = run(changes);
   if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
@@ -183,24 +183,25 @@ test('page 2 exceptions, unsupported awards and the program conditions in full',
 - Enter only boxes 022, 042, 105 and 130.
 - Ignore boxes 014, 036, 037, 116, 124 and 210.
 - Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.`);
-  expect(AWARD_CONDITIONS).toBe(`Answer yes only if all these statements are true. Answer no if you are unsure.
+  expect(AWARD_CONDITIONS).toBe(`Answer yes only if all statements that apply to you are true. Answer no if you are unsure.
+If you have a T2202, check box 24 for part-time months and box 25 for full-time months.
 - Each box 105 amount is a scholarship, fellowship or bursary.
 - None was for employment or business. None was a research grant, an arts project grant or a prize.
-- My full-time and part-time amounts include only support for my enrolment in a qualifying program.
-- I checked the award terms, the length of the program and the period the award covers.
-- For each full-time amount I was a full-time qualifying student in that program in 2024, 2025 or 2026.
-- For each part-time amount I was a part-time qualifying student in that program in 2024, 2025 or 2026.
+- If I entered award amounts for a program, I included only support for my enrolment in a qualifying program.
+- If I entered award amounts for a program, I checked the award terms, the program length and the period of support.
+- If I entered a full-time amount, I was a full-time qualifying student in that program in 2024, 2025 or 2026.
+- If I entered a part-time amount, I was a part-time qualifying student in that program in 2024, 2025 or 2026.
 - I did not claim a scholarship exemption for a postdoctoral fellowship.
-- I counted only tuition paid to the designated school and materials essential to that part-time program.
-- Those materials normally last only for the program.
-- I did not use those costs for an exemption in an earlier year.`);
+- If I entered part-time costs, I counted only tuition paid to the designated school and materials essential to the program.
+- If I entered costs for materials, those materials normally last only for the program.
+- If I entered part-time costs, I did not use them for an exemption in an earlier year.`);
   expect(QUESTIONS.scholarships.ask).toBe(`Did you receive any of these awards? Answer yes if you are unsure.
 - A scholarship, fellowship or bursary missing from T4A box 105.
 - A prize, research grant, artist’s project grant or box 105 award for employment or business.
 - A postdoctoral fellowship in box 105. BrightTax would apply a scholarship exemption to it.
-- An elementary or secondary school award.
+- An award for attending elementary or secondary school. Do not count an award from your high school for college or university.
 - A part-time award if you qualified for the disability tax credit or could not enrol full time because of an impairment.`);
-  expect(QUESTIONS.scholarships.message).toBe('BrightTax cannot handle these awards yet. An elementary or secondary school award may not be taxable. The part-time cost limit may not apply if you qualify for the disability tax credit or an impairment prevents full-time study.');
+  expect(QUESTIONS.scholarships.message).toBe('BrightTax cannot handle these awards yet. An award for attending elementary or secondary school may not be taxable. The part-time cost limit may not apply if you qualify for the disability tax credit or an impairment prevents full-time study.');
   expect(QUESTIONS.otherIncome.ask).toBe(`Did you have any other income that you have not entered here? Answer yes if you are unsure.
 - Include RESP accumulated income payments (T4A box 040), retiring allowances and death benefits.
 - Include any other income or slip that these questions do not cover.`);
@@ -229,4 +230,54 @@ test('a full-time exemption alone does not establish more than 13 weeks in 2025'
   expect(moneyAt(estimate({ ...claim, canadaWorkersBenefit: cwb }).result, t1('45300'))).toBe(27000);
   expect(run({ ...claim, canadaWorkersBenefit: { ...cwb, meetsConditions: false } }))
     .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'CWB_CONDITIONS_NOT_MET' })] });
+});
+
+const reminder = {
+  code: 'SCHOLARSHIP_EXEMPTION', cra: 'T1 line 13010', field: 'scholarships',
+  message: 'Only the basic $500.00 exemption was used for your box 105 awards. If an award supported your studies as a qualifying student in 2024, 2025 or 2026, more of it may be exempt. Enter any full-time and part-time award amounts.',
+};
+for (const scholarships of [null, split()]) {
+  test.each([['199.99', false], ['200.00', false], ['200.01', true]] as const)(
+    `basic exemption reminder with ${scholarships ? 'zero amounts' : 'no split'} and $300 plus %s`, (box105, above) => {
+      // Folio 3.101: $300 plus the second slip leaves nothing taxable until the total exceeds $500.
+      const { result, checklist } = estimate({ scholarships, t4aSlips: [slip({ box105: '300.00' }), slip({ box105 })] });
+      expect(checklist.filter(item => item.code === reminder.code)).toEqual(above ? [reminder] : []);
+      expect(moneyAt(result, t1('15000'))).toBe(above ? 1 : 0);
+    });
+}
+test.each([split({ fullTimeExempt: '0.01' }), split({ partTimeAwards: '0.01' })])(
+  'a program amount suppresses the reminder even with taxable awards', scholarships => {
+    const { checklist, result } = estimate({ scholarships, t4aSlips: awards });
+    expect(moneyAt(result, t1('13010'))).toBeGreaterThan(0);
+    expect(checklist.map(item => item.code)).not.toContain(reminder.code);
+  });
+test('the reminder follows the supplied rate file', () => {
+  // Synthetic rate to catch a hard-coded threshold or message.
+  const changed = structuredClone(federal);
+  changed.values.scholarshipBasicExemption.amount = '600.00';
+  const rates = { ...files, federal: parseRateFile(changed) };
+  for (const box105 of ['600.00', '600.01']) {
+    const answer = run({ t4aSlips: [slip({ box105 })] }, rates);
+    if (answer.status !== 'estimate') throw new Error('Expected estimate');
+    expect(answer.checklist.filter(item => item.code === reminder.code)).toEqual(box105 === '600.00' ? []
+      : [{ ...reminder, message: reminder.message.replace('$500.00', '$600.00') }]);
+  }
+});
+
+const tips = { tips: '1500.00', occasionalEarnings: '0.00', meetsConditions: true };
+test('tips and taxable awards both count towards the workers benefit without a T4', () => {
+  // Schedule 6 rows 1 and 2: 1,500 + (3,000 - 500) = 4,000.
+  // Row 20: 27% of (4,000 - 3,000) = 270. No tax or benefit reduction at this income.
+  const { result, outcome } = estimate({ otherEmploymentIncome: tips, t4aSlips: [slip({ box105: '3000.00' })], canadaWorkersBenefit: cwb });
+  expect(moneyAt(result, t1('15000'))).toBe(400000);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '1' })).toBe(150000);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '2' })).toBe(250000);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '5' })).toBe(400000);
+  expect(moneyAt(result, t1('45300'))).toBe(27000);
+  expect(outcome).toEqual({ kind: 'refund', amount: 27000 });
+});
+test('tips plus the taxable award exceed the safe total by one cent', () => {
+  // Box 105 at MAX_SAFE_INTEGER cents less $500, plus $500.01 of tips.
+  expect(run({ otherEmploymentIncome: { ...tips, tips: '500.01' }, t4aSlips: [slip({ box105: maximum })] }))
+    .toEqual({ status: 'invalid', problems: [{ field: 't4aSlips', message: 'These amounts make a total too large to calculate safely. Check the entries.' }] });
 });
