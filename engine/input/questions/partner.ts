@@ -34,7 +34,7 @@ export const PARTNER_SCOPE = {
       '- Universal child care benefit income or repayments on line 11700 or 21300.',
       '- Registered disability savings plan income on line 12500 or a repayment included on line 23200.',
     ].join('\n'),
-    message: 'The medical expense supplement needs your partner’s income and repayments from these plans. Their net income alone is insufficient.',
+    message: 'To calculate the medical expense supplement, BrightTax needs your partner’s benefit or savings plan amounts as well as their net income.',
   },
   partnerSocialAssistance: {
     code: 'PARTNER_SOCIAL_ASSISTANCE', cra: 'T5007 box 11 and T1 line 14500', lines: [],
@@ -53,7 +53,7 @@ export const PARTNER_SCOPE = {
       '- You included contributions to your own RRSP, PRPP or SPP after the end of the year you turned 71.',
       '- You contributed to your partner’s RRSP or SPP after the end of the year they turned 71.',
       '- You used contributions to your partner’s plan for your HBP or LLP repayment.',
-      'You may include eligible contributions you made to your partner’s RRSP or SPP even after your own age limit.',
+      'Answer no if none of the statements apply. You can include eligible contributions to your partner’s RRSP or SPP even after your own age limit.',
     ].join('\n'),
     message: 'Check who contributed, whose plan it was and the age limit for that plan. Only your own plans qualify for HBP or LLP repayments.',
   },
@@ -69,11 +69,12 @@ export const PARTNER_SCOPE = {
   partnerInvestments: {
     code: 'PARTNER_INVESTMENTS', cra: '5000-G, transfers and loans of property and line 12000', lines: [],
     ask: [
-      'Does either statement apply? Answer yes if you are unsure.',
+      'Does any of this apply to your investments? Answer yes if you are unsure.',
+      '- A T5 slip covers a joint investment, even if box 23 is blank.',
       '- Either of you may have to report income, losses or capital gains from money or property lent or transferred between you. Include replacement property and transfers through a trust.',
       '- You want to report your partner’s taxable Canadian dividends, or they want to report yours, to increase the spouse or common-law partner amount.',
     ].join('\n'),
-    message: 'BrightTax cannot allocate income, gains or losses between partners or move dividends to the other return.',
+    message: 'BrightTax cannot split a joint T5, allocate investment income or losses between partners, or move dividends to the other return.',
   },
   partnerReceipts: {
     code: 'PARTNER_RECEIPTS', cra: 'Schedule 9, 5000-D1 line 41000 and 5008-PC political contributions', lines: [],

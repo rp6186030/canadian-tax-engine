@@ -35,7 +35,7 @@ export const statusChangedIn2025: Section<boolean> = {
   warnings: () => [], feeds: () => [],
 };
 
-// Validation has no supplied rate file. Above the larger of the two limits neither claim can pay.
+// Validation has no supplied rate file. At or above the higher limit both claims are zero.
 const limit = parseDollars(sk.values.partnerBase.amount);
 export const partner: Section<Partner | null> = {
   none: null,
@@ -60,7 +60,7 @@ export const partner: Section<Partner | null> = {
       message: 'You left out the spouse or common-law partner amount. Check lines 30300 and 58120. If you qualify, you may pay less tax.',
     }] : []),
     { field, code: 'PARTNER_TRANSFERS_OMITTED',
-      message: 'Check Schedule 2 and Schedule SK(S2). You may be able to claim unused amounts your spouse or common-law partner does not need to reduce their tax to zero. This estimate leaves them out.' },
+      message: 'Check Schedule 2 and Schedule SK(S2). If your spouse or common-law partner can reduce their tax to zero without using all their credits, you may be able to claim some unused amounts. This estimate leaves them out.' },
     { field, code: 'PENSION_SPLIT_OMITTED',
       message: 'You and your spouse or common-law partner may be able to jointly elect to split eligible pension income on Form T1032. This estimate leaves that choice out.' },
     { field, code: 'PARTNER_DIVIDENDS_OMITTED',

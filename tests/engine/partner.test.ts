@@ -151,3 +151,156 @@ test('T691 Part 5 line 11 on both sides of zero and at equality', () => {
   blocked(gain('324978.18'), 'MINIMUM_TAX_OWED');
   expect(estimate({ ...gain('324978.18'), partner: partner('0.00', false) }).status).toBe('estimate');
 });
+
+const medical = (netIncome: string, expenses = '7000.00', wageLossPlanIncome = false) => ({
+  partner: partner(netIncome, false, false),
+  t4Slips: [{ box10: 'SK', box14: '10000.00', box16: null, box16A: null, box18: null, box20: null, box22: null,
+    box24: '0.00', box26: '0.00', box28: { cppQpp: false, ei: false, ppip: false },
+    box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }],
+  medicalExpenses: { expenses, meetsConditions: true, wageLossPlanIncome, attendantOrFacilityCare: false },
+});
+const d1 = (line: string, second = false) => ({ form: '5000-D1', line, part: 'Line 45200 worksheet' + (second ? ', column 2' : '') });
+const adjustments = source('questions.partnerMedicalAdjustments');
+const supplementLabel = 'Refundable medical expense supplement (use Federal Worksheet)';
+const ageTests = [source('birthYear'), source('residentOfSaskatchewanAllYear'), rate('medicalSupplementBornBy'),
+  prior(t1('33200')), prior(t1('23600')), rate('medicalSupplementNetLimit'), prior(net), adjustments];
+const payTests = [prior(t1('10100')), prior(t1('20700')), prior(t1('21200')), rate('medicalSupplementEarnedMinimum'),
+  source('medicalExpenses.wageLossPlanIncome')];
+
+test('5000-D1 page 9 uses both columns even when neither partner credit is requested', () => {
+  // 7000 - 3% of own 10000 = 6700 on both forms. 25% = 1675, capped at 1504.
+  // Adjusted family net = 40000. Less 33294 leaves 6706. 5% = 335.30. Refund 1168.70.
+  const { result, outcome } = estimate(medical('30000.00'));
+  expect(moneyAt(result, t1('33200'))).toBe(670000);
+  expect(moneyAt(result, province('58769'))).toBe(670000);
+  expect(result.lines.filter(({ ref }) => ref.part === d1('', true).part || (ref.part === d1('').part && ref.line === '6')
+    || ref.line === '45200')).toEqual([
+    money(d1('1', true), 'Net income amount from line 23600 of the return (or the amount you would have entered if the instructions on line 23600 said "if negative, show in brackets")',
+      3000000, 'Partner’s net income from T1 page 1', prior(net)),
+    money(d1('3', true), 'Line 1 plus line 2', 3000000, 'Line 1. Any other line in this total is blank', prior(d1('1', true))),
+    money(d1('5', true), 'Line 3 minus line 4 (if negative, enter "0")', 3000000, 'Line 3, not below zero. Line 4 is blank', prior(d1('3', true)), adjustments),
+    money(d1('6'), 'Adjusted family net income', 4000000, '$10,000.00 + $30,000.00. Any other line in this total is blank', prior(d1('5')), prior(d1('5', true))),
+    money(t1('45200'), supplementLabel, 116870, '5000-D1, Line 45200 worksheet, line 16. Earned income: $10,000.00 minus $0.00 for lines 20700, 21200, 22900 and 23100, not below zero, is $10,000.00; at least $4,390.00. Age and full-year residence tests met',
+      prior(d1('16')), ...ageTests, ...payTests),
+  ]);
+  expect(outcome).toEqual({ kind: 'refund', amount: 116870 });
+});
+
+// At 5%, the first half-cent is 10 cents above 33294. At 63374 the chart no longer applies.
+test.each([
+  ['0.00', 150400], ['23293.99', 150400], ['23294.00', 150400], ['23294.01', 150400],
+  ['23294.09', 150400], ['23294.10', 150399], ['53373.89', 1], ['53373.90', 0],
+  ['53373.99', 0], ['53374.00', 0], ['53374.01', 0],
+] as const)('medical reduction at partner income %s', (income, amount) => {
+  const { result } = estimate(medical(income));
+  expect(moneyAt(result, t1('45200'))).toBe(amount);
+  if (income === '0.00') expect(result.lines).toContainEqual(money(d1('5', true), 'Line 3 minus line 4 (if negative, enter "0")', 0,
+    'Partner’s line 23600 is zero. With no adjustments, zero or a loss gives zero on line 5', prior(net), adjustments));
+  if (income >= '53374.00') expect(result.lines).toContainEqual(money(t1('45200'), supplementLabel, 0,
+    'Adjusted family net income is at or above the supplement limit, so no supplement', ...ageTests));
+});
+
+test('unknown adjustments and wage-loss pay stop only a possible supplement', () => {
+  const adjusted = { questions: { ...questions, partnerMedicalAdjustments: true } };
+  blocked({ ...medical('70000.00'), ...adjusted }, 'PARTNER_MEDICAL_ADJUSTMENTS');
+  expect(estimate(adjusted).outcome).toEqual({ kind: 'zero' });
+  // One cent above the medical floor gives 0.25 cents before reduction, rounded to zero.
+  const tiny = estimate({ ...medical('0.00', '300.01'), ...adjusted });
+  expect(tiny.result.lines).toContainEqual(money(t1('45200'), supplementLabel, 0,
+    'Even a zero partner share of adjusted family net income gives no supplement', ...ageTests, ...payTests,
+    rate('medicalSupplementRate'), rate('medicalSupplementMaximum'), rate('medicalSupplementThreshold'), rate('medicalSupplementReductionRate')));
+  blocked(medical('53373.89', '7000.00', true), 'MEDICAL_WAGE_LOSS_PLAN');
+  expect(estimate(medical('53373.90', '7000.00', true)).outcome).toEqual({ kind: 'zero' });
+  expect(estimate({ ...adjusted, medicalExpenses: { expenses: '0.00', meetsConditions: false,
+    wageLossPlanIncome: false, attendantOrFacilityCare: false } }).outcome).toEqual({ kind: 'zero' });
+  expect(run(medical('90071992537409.92'))).toEqual({ status: 'invalid', problems: [
+    { field: 'partner.netIncome', message: 'The combined net income is too large. Check both returns.' },
+  ] });
+  expect(estimate(medical('90071992537409.91')).outcome).toEqual({ kind: 'zero' });
+});
+
+test('a partner does not prevent RC210 reporting without a benefit claim', () => {
+  const cwb = { claimBasic: false, claimDisabilitySupplement: false, meetsConditions: false, advancedBasic: '500.00', advancedDisability: '100.00' };
+  for (const key of ['claimBasic', 'claimDisabilitySupplement']) {
+    blocked({ canadaWorkersBenefit: { ...cwb, [key]: true, meetsConditions: true } }, 'PARTNER_CWB');
+  }
+  // S6 Step 4, 43 = 0 so 49 = min(0, advances) = 0 regardless of box 10 allocation.
+  const { result } = estimate({ canadaWorkersBenefit: cwb });
+  expect(moneyAt(result, t1('41500'))).toBe(0);
+  expect(result.lines).toContainEqual(money({ form: 'Schedule 6', line: '49' }, 'Advanced Canada workers benefit', 0,
+    'Line 43 is zero. Neither partner’s advances can change the lesser amount', prior({ form: 'Schedule 6', line: '43' }), source('maritalStatus')));
+  expect(result.lines.some(({ ref }) => ['45300', '38120', '38121'].includes(ref.line))).toBe(false);
+  const claim = { ...cwb, claimBasic: true, meetsConditions: true };
+  const single = { maritalStatus: 'single', partner: null, canadaWorkersBenefit: claim, t4Slips: medical('0.00').t4Slips };
+  for (const maritalStatus of ['divorced', 'separated', 'widowed']) {
+    expect(estimate({ ...single, maritalStatus }).outcome).toEqual(estimate(single).outcome);
+  }
+});
+
+test('Schedule 7 allows the partner’s plan after the contributor’s age limit, but never for repayments', () => {
+  const rrsp = { unusedContributions: '0.00', contributionsMar4ToDec31of2025: '200.00', contributionsJan1ToMar2of2026: '100.00',
+    deductionLimit: '300.00', amountToDeduct: null };
+  const repayments = { hbpRequired: '200.00', hbpDesignated: '200.00', llpRequired: '0.00', llpDesignated: '0.00' };
+  // Born 1954: own $200 by December, $100 to partner after December. Born 1953: both must be to partner.
+  expect(moneyAt(estimate({ birthYear: 1954, rrsp, rrspRepayments: repayments }).result, t1('20800'))).toBe(10000);
+  expect(moneyAt(estimate({ birthYear: 1953, rrsp }).result, t1('20800'))).toBe(30000);
+  blocked({ birthYear: 1953, rrsp, rrspRepayments: repayments }, 'RRSP_AFTER_71');
+  blocked({ birthYear: 1954, rrsp, rrspRepayments: { ...repayments, llpDesignated: '0.01' } }, 'RRSP_AFTER_71');
+  blocked({ rrsp, questions: { ...questions, partnerPlanContributions: true } }, 'PARTNER_PLAN_CONTRIBUTIONS');
+});
+
+test('payments before living together and box 10 are still allowed, joint T5 slips require allocation', () => {
+  const slip = { box10: '2500.00', box11: '100.00', box11NeedsReview: false };
+  const { result } = estimate({ t5007Slips: [slip] });
+  expect(moneyAt(result, t1('14500'))).toBe(10000);
+  expect(moneyAt(result, t1('25000'))).toBe(260000);
+  blocked({ t5007Slips: [{ ...slip, box11NeedsReview: true }] }, 'T5007_BOX11_REVIEW');
+  blocked({ t5Slips: [{ box13: '1.00', box23: '2', hasOtherBoxesOrCodes: false }] }, 'T5_JOINT_ACCOUNT');
+});
+
+test('shared home claims use the amounts remaining after the partner’s claim', () => {
+  // D1 31285: min(25000,20000) - 5000. SK(S12): min(7000,5000) - 1000 - 900.
+  const claims = { homeBuyers: { federal: '5000.00', saskatchewan: '7500.00', meetsFederalConditions: true, meetsSaskatchewanConditions: true },
+    homeAccessibility: { expenses: '25000.00', claimedByOthers: '5000.00', meetsConditions: true },
+    skHomeRenovation: { expenses: '7000.00', claimedByOthers: '900.00', allFamilyMembers65OrOlder: false, meetsConditions: true } };
+  const { result } = estimate({ ...claims, birthYear: 1960 });
+  expect(moneyAt(result, t1('31270'))).toBe(500000);
+  expect(moneyAt(result, province('58357'))).toBe(750000);
+  expect(moneyAt(result, t1('31285'))).toBe(1500000);
+  expect(moneyAt(result, province('58340'))).toBe(310000);
+  expect(moneyAt(estimate({ birthYear: 1960, skHomeRenovation: { ...claims.skHomeRenovation, allFamilyMembers65OrOlder: true } }).result,
+    province('58340'))).toBe(410000);
+});
+
+test('status and partner details must agree and every entry is required', () => {
+  const secret = 'PrivateMarker';
+  function invalid(changes: Fields, field: string) {
+    const answer = run(changes);
+    expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field })] });
+    expect(JSON.stringify(answer)).not.toContain(secret);
+  }
+  for (const maritalStatus of ['married', 'commonLaw']) invalid({ maritalStatus, partner: null }, 'partner');
+  for (const maritalStatus of ['single', 'widowed', 'divorced', 'separated']) invalid({ maritalStatus }, 'partner');
+  for (const value of [undefined, null, secret, 1]) invalid({ statusChangedIn2025: value }, 'statusChangedIn2025');
+  for (const value of [undefined, secret, [], { ...partner(), [secret]: secret }, { ...partner(), sin: secret },
+    { ...partner(), name: secret }]) invalid({ partner: value }, 'partner');
+  for (const key of ['netIncome', 'claimPartnerAmount', 'meetsConditions']) {
+    for (const value of [undefined, null, 0, secret]) invalid({ partner: { ...partner(), [key]: value } }, 'partner.' + key);
+  }
+  for (const value of ['', '-0.01', '0', '0.001', '90071992547409.92']) invalid({ partner: partner(value) }, 'partner.netIncome');
+  blocked({ hasDependants: true }, 'DEPENDANTS');
+  const refusal = run({ partner: partner('12345.67', true, false) });
+  expect(JSON.stringify(refusal)).not.toContain('12345.67');
+});
+
+test.each([
+  ['partnerApart', 'PARTNER_APART'], ['partnerNonResident', 'PARTNER_NON_RESIDENT'],
+  ['partnerInfirmity', 'PARTNER_INFIRMITY'], ['bankruptcy', 'BANKRUPTCY'],
+  ['supportReceived', 'SUPPORT_RECEIVED'], ['supportPaid', 'SUPPORT_PAID'],
+  ['partnerTransfers', 'PARTNER_TRANSFERS'], ['pensionSplitting', 'PENSION_SPLITTING'],
+  ['partnerSocialAssistance', 'PARTNER_SOCIAL_ASSISTANCE'], ['spousalPlanIncome', 'SPOUSAL_PLAN_INCOME'],
+  ['partnerInvestments', 'PARTNER_INVESTMENTS'], ['partnerReceipts', 'PARTNER_RECEIPTS'],
+  ['medicalExpensesForOthers', 'MEDICAL_EXPENSES_FOR_OTHERS'], ['fhsaActivity', 'FHSA_ACTIVITY'],
+] as const)('%s is a named refusal even without a partner credit', (key, code) => {
+  blocked({ partner: partner('0.00', false, false), questions: { ...questions, [key]: true } }, code);
+});
