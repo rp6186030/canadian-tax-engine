@@ -10,13 +10,14 @@ type Loose = Record<string, unknown>;
 // One name on each line, so that items built side by side rarely touch the same line.
 const QUESTION_NAMES = [
   // Income
-  'selfEmployment',
+  'selfEmployment', // narrowed to cases outside a single T2125 and optional EI
   'employmentIncomeNotOnT4',
   'wageLossReplacement',
   'otherLine10400Income',
   'oldAgeSecurity',
   'cppBenefits',
   'pensionIncome',
+  'rrifExceptions',
   'pensionSplitting',
   'universalChildCareBenefit',
   'benefitsOutsideSlips',
@@ -73,7 +74,7 @@ const QUESTION_NAMES = [
   'excessRrspContributions',
   'specialTaxes',
   'partXii2Credit',
-  'gstHstRebate',
+  'gstHstRebate', // narrowed to claims outside the employee GST370 section
   'journalismLabour',
   'farmersFuelCharge',
   'otherFederalCredits',

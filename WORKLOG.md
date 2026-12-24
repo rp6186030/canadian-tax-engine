@@ -172,6 +172,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and 3,118 tests passed. All 500 under-65 estimates matched the starting commit. Another 972 large-input cases ran without a crash. Checked repayment limits, CPP months, minimum tax and final balances.
 - Left or unclear: The one expected coverage test needs independent returns for eight lines. Review is pending. High-income supplement deductions and uncertain CPP proration stop the estimate.
 
+### 2026-12-24 13:10 - #104 - Codex GPT-6.3 Astra - builder
+- Did: Added one sole owner’s business, professional or commission income, home costs and CPP with or without a T4. Checked T4A boxes 020 and 048 against sales. Documented the 2025 forms and limits.
+- Tested: Both type checks and 3,165 tests passed. Checked losses, partial years, CPP overpayments, benefits, oversized totals and the final refund or bill. A cent of minimum tax stopped the estimate.
+- Left or unclear: Only the coverage test awaits the ten new lines in independent returns. Review is pending. As agreed in #104, a loss stays on the T1 and employment CPP uses Part 3 alone because Part 5 has no printed floor for the loss.
+
 ### 2026-12-23 22:12 - #99 - Codex gpt-6.2-sol - reviewer
 - Did: Independently reviewed 2b0b675 against T776, T1, T1A, T691 and T4036 for 2025. Requested changes to the accessibility expense and uncollectible-rent instructions.
 - Tested: 1,912 exact-cent return comparisons through T1 row 167, no-rent and zero-rent parity, invalid and oversized entries, the minimum tax cent boundaries and 11 detected mutations. All 2,959 tests passed.
@@ -217,6 +222,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: A separate exact calculation matched 918 amounts, three CPP month counts and the T691 table. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator still needs to compare the returns with the engine and arrange review.
 
+### 2026-12-24 13:18 - #107 - Codex gpt-6.3-astra - builder
+- Did: Added private pensions, RRIF payments, lump sums and annuities. Worked out the federal and Saskatchewan pension income amounts.
+- Tested: Both type checks and 3,189 tests passed. Checked the limits, OAS repayment, age amounts, workers benefit, medical supplement, withholding, oversized totals and a one-cent minimum tax refusal.
+- Left or unclear: One coverage test awaits the independent returns for 11500, 31400 and 58360. Review is pending. The CRA gives different lines for positive T4RIF box 22 at age 65 or older, so BrightTax stops there.
+
 ### 2026-12-24 13:15 - #105 - Opus 5.6 - reviewer
 - Did: independent review of commit 4ea7746 with a separate Python calculator written from the 2025 CRA forms before opening the engine code. Verdict: REQUEST CHANGES for two wording fixes. No calculation problem found.
 - Tested: 10,134 mixed and boundary returns. All 8,488 estimates matched through T1 row 167, and the refusals were as expected.
@@ -230,6 +240,31 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the two wording fixes and the birth year 1950 row at commit efa998e. Verdict: APPROVE.
 - Tested: read every change since 4ea7746 outside tools/ and the log, confirmed tools/ matches main, and ran the 1950 example. npm ci and npm test passed (3,134 tests).
 - Left or unclear: nothing blocking. Optional: change "no" to "yes" for 58080 and 58220 in docs/saskatchewan-coverage-2025.md, and check box 20 against box 18.
+
+### 2026-12-24 12:59 - #104 - Codex gpt-6.2-sol - hand-worked returns
+- Did: worked eight Saskatchewan self-employment returns from the 2025 CRA forms through the refund or balance owing. The README shows why none owes minimum tax.
+- Tested: a second calculation in integer cents and exact fractions matched 1,271 money entries, eight month counts and the T691 table. npm ci, the typecheck and all 29 format tests passed.
+- Left or unclear: comparison with the engine and independent review remain pending.
+
+### 2026-12-24 13:31 - #104 - Codex GPT-6.3 Astra - builder
+- Did: Fixed the four business questions from review and merged #105. Applied CPP months to business profits and checked OAS repayment after the CPP deduction.
+- Tested: Both type checks and all 3,285 tests passed. Covered ages 62, 66, 70 and 72, CPP elections, pension starts, disability, the OAS threshold and oversized benefit totals.
+- Left or unclear: The month entry is for CPT30 only. Separate stop or restart months on Schedule 8 lines 50372 and 50374 need their own entry, so the estimate stops. The combined changes await review.
+
+### 2026-12-24 13:40 - #104 - Codex GPT-6.3 Astra - builder
+- Did: Allowed profits up to $3,500 with no T4 pay when disability months or election status are missing. Explained why CPP is zero without printing an unknown month count. Clarified where to get help with a separate election month.
+- Tested: Both type checks and all 3,292 tests passed. Checked every count from zero to 12, the $2,000 disability example, $3,500 and $3,500.01, T4s with and without pay and a retirement pension starting in 2025.
+- Left or unclear: A new retirement pension can change the exemption separately, so that refusal stays. The next merge with main is pending.
+
+### 2026-12-24 13:02 - #107 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan pension returns from the 2025 CRA forms. They cover pension and annuity income, RRIF reporting by age, the federal and Saskatchewan pension amounts, and OAS repayment. The README shows why none owes minimum tax.
+- Tested: A separate calculation in integer cents matched all 638 fixture amounts, the seven settlements and 35 T691 table values. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison and review are pending. The fixtures leave T4A box 018 at zero under the issue correction.
+
+### 2026-12-24 13:33 - #107 - Codex gpt-6.3-astra - builder
+- Did: Checked the 2025 slips and fixed the pension questions after review. Explained the amounts already counted, where to enter eligible health premiums and when to check Form T746. Limited the questions to relevant 2025 transfers and deductions. Fixed the negative RRIF messages.
+- Tested: Both type checks and all 3,200 tests passed. Before age 65, all three answers about the box 018 plan gave the same full return. Checked the age cutoff, medical expenses, duplicate amounts, reminders and refusal wording.
+- Left or unclear: The changes need a second look. The existing CRA conflict for positive T4RIF box 22 at 65 or older remains.
 
 ### 2026-12-24 13:24 - #110 - Codex GPT-6.3 Astra - builder
 - Did: moved the check for several 30% T4Es to line 23500. They now give zero repayment through $82,125 on line 23400. Updated the README and EI notes.
@@ -255,3 +290,47 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Extended the independent mixed checker for OAS, CPP and senior amounts, declared workplace costs and tips, and multiple 30% T4Es above $82,125. Checked engine and rates at `4c3c9a8f0c7feeed19e6bdaaae46ed1737014cbb`.
 - Matched 27,583 recorded values across 308 hand-worked returns. Both type checks and all 3,164 repository tests passed. Ran 12,000 mixed random returns covering ages 17–90 plus directed cases. The mixed review records the part counts, form rows, correct amounts and refusal judgments.
 - The expanded run matched 4,275,763 shared values and all statuses. It exited 1 for 213 all-zero OAS worksheet display changes. BrightTax continues to stop at the documented scope boundaries for high-income supplements and several 30% slips. The follow-up items are self-employment, private pensions and spouses or partners.
+### 2026-12-24 13:44 - #116 - Codex GPT-6.3 Astra - builder
+- Did: Added Form GST370 for employees and line 45700. Checked tax paid on expenses and professional dues against the actual deductions. Added filing and income reminders.
+- Tested: Both type checks and 3,182 tests passed. Checked all four fractions, rounding, limits, refusals, refunds and balances. A one-cent minimum tax bill still stops the estimate.
+- Left or unclear: Only the coverage test for line 45700 failed. The separate hand-worked returns and independent review are still due.
+
+### 2026-12-24 13:31 - #107 - Opus 5.6 - reviewer
+- Did: checked private pensions, RRIFs, annuities and both pension income amounts at a435937 against the 2025 CRA forms, slips and guide. Asked for changes.
+- Tested: my own calculator matched 1,489 random and 1,919 boundary returns to the cent, including one cent either side of minimum tax. 1,308 returns without these slips equal origin/main. All 3,197 tests pass and caught all 13 deliberate breaks.
+- Left or unclear: no wrong number was found. Four questions turn away people the engine can calculate: T4RIF box 24, T4A boxes already counted in 018 or 024, an unsure box 018 plan before 65, and past-service contributions with no year. CPP and EI contributions beside a pension were not retested.
+
+### 2026-12-24 13:36 - #107 - Opus 5.6 - reviewer
+- Did: checked the pension question fixes at ec9894d against the 2025 T4A and T4RIF slips. Approved.
+- Tested: my own calculator matched 1,761 returns to the cent, including 800 random ones with CPP and EI earnings beside a pension. Amounts did not change from the version reviewed before. All 3,200 tests pass.
+- Left or unclear: the transfer question could say "for your 2025 return", because transfers up to March 2, 2026 can count. High-income federal supplements were not retested. The tests need another run after joining the latest main.
+
+### 2026-12-24 13:42 - #116 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked five employee GST/HST rebate returns from the 2025 CRA forms through the refund or balance owing. Used taxable professional dues in the dues case and documented the minimum tax calculation for every return.
+- Tested: A separate exact calculation matched 518 return amounts and the T691 table. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison is pending.
+
+### 2026-12-24 13:43 - #104 - Codex GPT-6.3 Astra - builder
+- Did: merged main through 7e12a95. Kept the pension questions and slip checks alongside the business questions, T4A boxes 020 and 048 and the checks on income before a business loss.
+- Tested: one T4A with pension income and fees, negative commissions and fees, CPP at 62 and 72, a business loss beside a RRIF and four totals that a loss could hide. Both type checks and all 3,398 tests passed.
+- Left or unclear: no open questions. The merged branch is ready for independent review.
+
+### 2026-12-24 13:21 - #104 - Opus 5.6 - reviewer
+- Did: checked self-employment income and its CPP at e1f5c67 with my own calculator, written from the 2025 CRA forms before opening the engine code. Compared each question with Guide T4002 (2025).
+- Tested: 6,700 random returns and 1,852 boundary cases gave no wrong amounts. Minimum tax changes at the right cent. 2,400 returns without self-employment kept the same amounts as main. All 16 deliberate breaks were caught and 3,181 tests passed.
+- Left or unclear: changes requested. Four lines in the self-employment question can wrongly refuse people: customers outside Saskatchewan, split income, a business that stopped during 2025, and rented or leased property. No calculation needs to change.
+
+### 2026-12-24 13:35 - #104 - Opus 5.6 - reviewer
+- Did: re-checked the wording fixes, the join with #105 and CPP on business profits for people of every age at ffef71d. Extended my own calculator for the months, OAS and CPP benefits.
+- Tested: 7,785 returns were run and every estimate matched, including every birth month for turning 70 and OAS repayment at the exact cent. 2,700 returns without a business kept the same amounts and refusals as main. All 10 deliberate breaks were caught and 3,285 tests passed.
+- Left or unclear: changes requested for one refusal. Someone with a CPP disability pension, no T4 pay and a profit of $3,500 or less owes no CPP whatever the months, so they should get an estimate.
+
+### 2026-12-24 13:47 - #104 - Opus 5.6 - reviewer
+- Did: final look at 82fca9d. Checked the small-profit fix, the two messages and the join with private pensions (#107). Approved.
+- Tested: 2,360 new returns mixing a business with pensions, RRIFs, OAS and CPP matched my own calculator, as did 7,785 earlier cases run again. 3,600 returns without a business kept the same amounts and refusals as main. 3,398 tests passed.
+- Left or unclear: nothing blocks. Optional for later: a disability pension with T4 pay and a zero in box 26 is still refused, as on main.
+
+### 2026-12-24 13:52 - #116 - Opus 5.6 - reviewer
+- Did: checked the employee GST/HST rebate at 520d0b6 against the 2025 CRA forms, Guide T4044 and CRA pages. Approved.
+- Tested: my own calculator matched 936 returns to the cent, 520 of them random, including one cent either side of minimum tax. Without the entry, all amounts equal origin/main. All 3,254 tests pass and caught all 9 deliberate breaks.
+- Left or unclear: nothing blocking. Returns with expenses or dues now get one extra reminder about the rebate. Costs tied to a taxed allowance are refused because the employer must sign Part C. My first run used a folder belonging to the #113 review and overwrote some of its files. I told the coordinator and repeated every #116 check in a new private folder.

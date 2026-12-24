@@ -1,5 +1,6 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { pensionCredit, pensionIncome, skPensionCredit } from './federal/pensions';
 import { federalAge, skAge, skSenior } from './federal/age';
 import { cppBenefits, supplements, socialRepayment, otherPaymentsDeduction } from './federal/seniors';
 import { eiBenefits } from './federal/ei-social-benefits';
@@ -15,6 +16,7 @@ import { dividendIncome, federalDividendCredit } from './federal/dividends';
 import { federalDonations } from './federal/donations';
 import { federalDisabilityAmount } from './federal/disability';
 import { advancedWorkersBenefit, workersBenefit } from './federal/workers-benefit';
+import { employeeRebate } from './federal/employee-gst';
 import { educatorSupplyCredit } from './federal/educator';
 import { fhsaDeduction } from './federal/fhsa';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
@@ -25,6 +27,8 @@ import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { employmentDeduction } from './federal/employment-expenses';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
+import { businessNet } from './federal/self-employment';
+import { selfCpp, skSelfCpp } from './federal/self-cpp';
 import { rentalNet } from './federal/rental';
 import { tipsIncome } from './federal/tips';
 import { federalPoliticalCredit } from './federal/political';
@@ -43,6 +47,10 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 11500': pensionIncome('11500'),
+  'T1 13000': pensionIncome('13000'),
+  'T1 31400': pensionCredit,
+  'SK428 58360': skPensionCredit,
   'T1 30100': federalAge,
   'SK428 58080': skAge,
   'SK428 58220': skSenior,
@@ -60,6 +68,13 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 13010': scholarshipIncome,
   'T1 12900': hbpLlpIncome,
   'T1 12600': rentalNet,
+  'T1 13500': businessNet('business'),
+  'T1 13700': businessNet('professional'),
+  'T1 13900': businessNet('commission'),
+  'T1 22200': selfCpp('22200'),
+  'T1 31000': selfCpp('31000'),
+  'T1 42100': selfCpp('42100'),
+  'SK428 58280': skSelfCpp,
   'T1 12700': taxableCapitalGains,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,
@@ -83,6 +98,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 31285': homeAccessibilityExpenses,
   'T1 31300': adoptionExpenses,
   'T1 31600': federalDisabilityAmount,
+  'T1 45700': employeeRebate,
   'T1 46900': educatorSupplyCredit,
   'T1 47600': instalmentsPaid,
   'T1 47900': skFertilityCredit,

@@ -18,6 +18,11 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // T2125 (#104): 13500/13700/13900 enter row 1 via taxable income. 22200/22215
+  // enter rows 57/58. 30800/31000 feed 33800 and 35000. See docs/self-employment-2025.md.
+  // Pensions (#107): 11500, 12900 and 13000 reach row 1 through taxable income.
+  // 31400 reaches row 98 via 33800 and Part 2 row 2 via 35000. Neither withholding
+  // nor SK428 58360 enters T691. See docs/pensions-2025.md.
   // Tips (#87): T691 E (25) names neither 10400 nor 31260. Income reaches Part 1
   // row 1 via 23400/23600/26000. Changed tax and federal credits reach Part 1 row 98
   // and Part 2 rows 1-2 via 33800, 40400 and 35000. See docs/tips-2025.md.
@@ -162,7 +167,9 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row52 = amount('21400');
   const row53 = add(row51, row52);
   const row56 = amount('21900'); // T1-M line 29, T691 E (25) page 4, checked 2026-12-23
-  const row63 = add(row53, amount('21500'), row56, amount('22200'), hasEmployment ? must('22215') : amount('22215'), amount('22300'),
+  const row57 = amount('22200');
+  const row58 = hasEmployment ? must('22215') : amount('22215');
+  const row63 = add(row53, amount('21500'), row56, row57, row58, amount('22300'),
     amount('23100'), amount('24400'), amount('25500'));
   // The three-field claim restricts row 1 to counsel fees and row 2 to borrowing interest.
   // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
@@ -218,7 +225,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   return {
     owed: net11 > ZERO,
     part1: { 1: row1, 5: row5, 6: row6, 7: row7, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
-      27: row27, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68,
+      27: row27, 51: row51, 52: row52, 53: row53, 56: row56, 57: row57, 58: row58, 63: row63, 68: row68,
       69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },

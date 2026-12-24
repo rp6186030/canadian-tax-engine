@@ -16,6 +16,7 @@ type ChecklistInputs = {
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
+  readonly businessCarryforward?: Cents; // T2125 amount 7O
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
@@ -23,7 +24,7 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
@@ -82,10 +83,25 @@ export function buildChecklist({
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
     });
   }
+  if (businessCarryforward) items.push({
+    code: 'BUSINESS_HOME_CARRYFORWARD', cra: 'T2125 amount 7O', field: 'selfEmployment.homeOffice',
+    message: `Keep a record of ${formatDollars(businessCarryforward)} in unused business-use-of-home expenses. You can carry them forward for this business if your workspace still qualifies.`,
+  });
   if (homeOfficeCarryforward !== null && homeOfficeCarryforward > ZERO) {
     items.push({
       code: 'HOME_OFFICE_CARRYFORWARD', cra: 'T777 line 55', field: 'employmentExpenses.homeOffice',
       message: `Keep a record of ${formatDollars(homeOfficeCarryforward)} in unused home office expenses. You can deduct them in a later year only against income from the same employer, without creating or increasing a loss.`,
+    });
+  }
+  if (input.employeeGstRebate) {
+    items.push({
+      code: 'EMPLOYEE_GST_REBATE', cra: 'T1 lines 45700 and 10400, Form GST370', field: 'employeeGstRebate',
+      message: 'Missing eligible expenses could reduce your rebate. Check them before you send Form GST370 with your return. You can apply only once for 2025. Keep your receipts. When you receive the rebate, include it in your income for the year you received it. Report it on line 10400.',
+    });
+  } else if (input.employmentExpenses || input.otherDues?.amount || input.t4Slips.some(slip => slip.box44 > ZERO)) {
+    items.push({
+      code: 'CHECK_EMPLOYEE_GST', cra: 'T1 line 45700, Form GST370', field: 'employeeGstRebate',
+      message: 'No employee GST/HST rebate is included. If you paid GST or HST on deductible employment expenses or professional dues, check Form GST370. You may get more back. Trade-union dues do not qualify.',
     });
   }
   if (hasNetCapitalLoss) {
