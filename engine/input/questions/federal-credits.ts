@@ -89,9 +89,16 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   },
   gstHstRebate: {
     code: 'GST_HST_REBATE', cra: 'T1 line 45700; Form GST370',
-    lines: ['T1 45700'],
-    ask: 'Do you want to claim the employee and partner GST/HST rebate on line 45700 (Form GST370)? You may get back GST/HST paid on employment expenses or dues you deduct. BrightTax cannot calculate this rebate yet. Answer no if you have no such deductions or want to leave the rebate out of this estimate. You can apply for up to four years after the end of the year the expenses relate to.',
-    message: 'The employee and partner GST/HST rebate is not covered yet.',
+    lines: [],
+    ask: [
+      'Does your GST/HST rebate claim include any of these? Answer yes if unsure. Answer no if you have no claim.',
+      '- A claim as a partner in a partnership.',
+      '- A claim for an earlier year.',
+      '- Capital cost allowance on a vehicle, musical instrument or aircraft (GST370 Chart 2, lines 2 and 6 of Part B).',
+      '- Property or services brought into a province with HST for which you paid some or all of the provincial part separately (Chart 3).',
+      '- An expense for which you received an unreasonable allowance that your employer must report in Part C.',
+    ].join('\n'),
+    message: 'BrightTax cannot estimate a partner or earlier-year rebate, capital cost allowance, separately paid provincial HST or an unreasonable allowance requiring Part C. Check Form GST370 with the CRA.',
   },
   journalismLabour: {
     code: 'JOURNALISM_LABOUR', cra: 'T1 line 47555',

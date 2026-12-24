@@ -74,7 +74,7 @@ const QUESTION_NAMES = [
   'excessRrspContributions',
   'specialTaxes',
   'partXii2Credit',
-  'gstHstRebate',
+  'gstHstRebate', // narrowed to claims outside the employee GST370 section
   'journalismLabour',
   'farmersFuelCharge',
   'otherFederalCredits',

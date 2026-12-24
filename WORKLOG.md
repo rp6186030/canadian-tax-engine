@@ -286,6 +286,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 7,496 random returns against my own calculation and main, around $82,125 and $93,454, with and without OAS and in different slip orders. All matched. Tests caught 8 of 9 deliberate breaks, and the ninth cannot change an amount. npm ci and npm test passed (3,143 tests).
 - Left or unclear: nothing blocking. Optional: allow two 30% slips above the limit when only one has box 15, add a test for a slip with only tax withheld, and update tools/mixed-check to the new rule.
 
+### 2026-12-24 13:44 - #116 - Codex GPT-6.3 Astra - builder
+- Did: Added Form GST370 for employees and line 45700. Checked tax paid on expenses and professional dues against the actual deductions. Added filing and income reminders.
+- Tested: Both type checks and 3,182 tests passed. Checked all four fractions, rounding, limits, refusals, refunds and balances. A one-cent minimum tax bill still stops the estimate.
+- Left or unclear: Only the coverage test for line 45700 failed. The separate hand-worked returns and independent review are still due.
+
 ### 2026-12-24 13:31 - #107 - Opus 5.6 - reviewer
 - Did: checked private pensions, RRIFs, annuities and both pension income amounts at a435937 against the 2025 CRA forms, slips and guide. Asked for changes.
 - Tested: my own calculator matched 1,489 random and 1,919 boundary returns to the cent, including one cent either side of minimum tax. 1,308 returns without these slips equal origin/main. All 3,197 tests pass and caught all 13 deliberate breaks.
@@ -295,6 +300,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the pension question fixes at ec9894d against the 2025 T4A and T4RIF slips. Approved.
 - Tested: my own calculator matched 1,761 returns to the cent, including 800 random ones with CPP and EI earnings beside a pension. Amounts did not change from the version reviewed before. All 3,200 tests pass.
 - Left or unclear: the transfer question could say "for your 2025 return", because transfers up to March 2, 2026 can count. High-income federal supplements were not retested. The tests need another run after joining the latest main.
+
+### 2026-12-24 13:42 - #116 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked five employee GST/HST rebate returns from the 2025 CRA forms through the refund or balance owing. Used taxable professional dues in the dues case and documented the minimum tax calculation for every return.
+- Tested: A separate exact calculation matched 518 return amounts and the T691 table. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison is pending.
 
 ### 2026-12-24 13:43 - #104 - Codex GPT-6.3 Astra - builder
 - Did: merged main through 7e12a95. Kept the pension questions and slip checks alongside the business questions, T4A boxes 020 and 048 and the checks on income before a business loss.
@@ -315,3 +325,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: final look at 82fca9d. Checked the small-profit fix, the two messages and the join with private pensions (#107). Approved.
 - Tested: 2,360 new returns mixing a business with pensions, RRIFs, OAS and CPP matched my own calculator, as did 7,785 earlier cases run again. 3,600 returns without a business kept the same amounts and refusals as main. 3,398 tests passed.
 - Left or unclear: nothing blocks. Optional for later: a disability pension with T4 pay and a zero in box 26 is still refused, as on main.
+
+### 2026-12-24 13:52 - #116 - Opus 5.6 - reviewer
+- Did: checked the employee GST/HST rebate at 520d0b6 against the 2025 CRA forms, Guide T4044 and CRA pages. Approved.
+- Tested: my own calculator matched 936 returns to the cent, 520 of them random, including one cent either side of minimum tax. Without the entry, all amounts equal origin/main. All 3,254 tests pass and caught all 9 deliberate breaks.
+- Left or unclear: nothing blocking. Returns with expenses or dues now get one extra reminder about the rebate. Costs tied to a taxed allowance are refused because the employer must sign Part C. My first run used a folder belonging to the #113 review and overwrote some of its files. I told the coordinator and repeated every #116 check in a new private folder.
