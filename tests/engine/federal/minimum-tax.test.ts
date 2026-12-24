@@ -211,3 +211,21 @@ describe('whole returns', () => {
     expect(withDues('1000000.00', '1100000.00')).toEqual(refused);
   });
 });
+
+test('T691 Part 1 row 2 and Part 9 row 1 exclude OAS recovery alone and no other 23200 source', () => {
+  // The recovery of 100 is already deducted on line 23400. No film or resource costs.
+  function withRecovery(field: string, amount: string, extra = false) {
+    const draft = createDraft(2025, [{ line: '23200', input: field, amount: $('100.00') },
+      ...(extra ? [{ line: '23200' as const, input: 'unrelated', amount: $('0.00') }] : [])]);
+    const t1 = worksheet(2025, 'T1', undefined, draft.lines);
+    t1.money('23200', 'Other deductions (specify):', $(amount), 'Recovery', [{ input: 't4aOas.box20' }]);
+    for (const line of ['23400', '23500', '33800', '35000', '40400']) {
+      t1.money(line, 'Invented', $(line === '23400' ? '299900.00' : '0.00'), 'Invented', [{ input: 'test' }]);
+    }
+    return checkMinimumTax(draft, federal, false);
+  }
+  expect(withRecovery('t4aOas.box20', '100.00').part1).toMatchObject({ 1: 29990000, 12: 29990000, 27: 29990000, 93: 29990000 });
+  expect(() => withRecovery('unrelated', '100.00')).toThrow('T1 line 23200');
+  expect(() => withRecovery('t4aOas.box20', '100.01')).toThrow('T1 line 23200');
+  expect(() => withRecovery('t4aOas.box20', '100.00', true)).toThrow('T1 line 23200');
+});

@@ -499,3 +499,27 @@ describe('other forms', () => {
       t5Slips: [{ box18: '500000.00', hasOtherBoxesOrCodes: false }] }, 'MINIMUM_TAX_OWED');
   });
 });
+
+test('T4E chart threshold when OAS is also present, including a slip with no repayment rate', () => {
+  // 1,000 OAS plus 4,000 EI. At 82,125 enter zero, two cents over gives 0.6 cents of EI.
+  for (const [noSlip, due, chartNeeded] of [['77124.99', 0, false], ['77125.00', 0, false], ['77125.01', 0, true], ['77125.02', 1, true]] as const) {
+    const { result } = estimate({ t4aOas: oas({ box18: '1000.00' }), t4eSlips: [ei], otherInterest: interest(noSlip) });
+    expect(moneyAt(result, t1('23500'))).toBe(due);
+    expect(result.lines.some(item => item.ref.part === w('1').part)).toBe(chartNeeded);
+    if (!chartNeeded) check(result, t1('23500'), '0.00', 'Social benefits repayment',
+      'Line 23400 does not exceed any applicable repayment threshold, so zero', source('23400'), source('11300'),
+      input('t4aOas.box21'), rate('oasBase'), source('11900'), rate('eiRepaymentThreshold'));
+  }
+  // 95,000 - 93,454 = 1,546. 15% gives 231.90 without an EI repayment.
+  const { result } = estimate({ t4aOas: oas({ box18: '1000.00' }), t4eSlips: [{ ...ei, box7: '0%' }], otherInterest: interest('90000.00') });
+  expect(moneyAt(result, t1('23500'))).toBe(23190);
+});
+
+test('Schedule 9 still limits gifts to 75% of net income with federal supplements', () => {
+  // 1,000 CPP + 500 supplements = 1,500 net. The 500 deduction only affects taxable income.
+  const { result, checklist } = estimate({ t4aP: cpp({ box14: '1000.00', box20: '1000.00' }), t4aOas: oas({ box21: '500.00' }),
+    donations: { charities: '2000.00', governments: '0.00', foreignUniversities: '0.00',
+      unitedNationsAndForeignCharities: '0.00', ecologicalAndCultural: '0.00', ecologicalFeb2014To2015: '0.00' } });
+  expect(moneyAt(result, { form: 'Schedule 9', line: '34000' })).toBe(112500);
+  expect(checklist.some(item => item.message.includes('may waste the credit'))).toBe(true);
+});
