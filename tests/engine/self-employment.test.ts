@@ -344,6 +344,8 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
   const costs = `
 - I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.
 - I excluded capital costs and any GST/HST remitted or claimed as an input tax credit.
+- I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.
+- I excluded personal use, donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.
 - I entered only the business share outside Part 7. I kept any home workspace costs in Part 7.`;
   const checks = [
     'I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.',
@@ -359,11 +361,11 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
     'I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.',
     'Office costs are small items such as stamps. I left out furniture and equipment.',
     'I used the supplies to provide goods or services.',
-    'I used outside professional services for the business. I left out capital purchases and tax objections or appeals.',
+    'I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.',
     'Management and administration costs were for running the business.',
     'Rent was for property used in the business outside my home.',
-    'I included labour and materials for minor repairs and maintenance. I left out improvements and my own labour.',
-    'I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.',
+    'I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.',
+    'I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- For any wages paid to my child, I checked the work was necessary, the pay was reasonable and I kept proof of payment.',
     'Property taxes were for business property outside my home.',
     'I travelled to earn business income. I left meals and entertainment out of travel costs.',
     'I used these utilities for the business. I excluded the basic home phone charge and personal calls.',

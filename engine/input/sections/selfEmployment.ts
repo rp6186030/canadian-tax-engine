@@ -26,11 +26,13 @@ const expenseChecks = {
   taxesLicencesMemberships: ['I included only eligible business taxes, licences, dues and subscriptions. I excluded clubs mainly for dining, recreation or sports.'],
   office: ['Office costs are small items such as stamps. I left out furniture and equipment.'],
   supplies: ['I used the supplies to provide goods or services.'],
-  professionalFees: ['I used outside professional services for the business. I left out capital purchases and tax objections or appeals.'],
+  professionalFees: ['I used outside professional services for the business. I left out capital purchases and objections or appeals about income tax, CPP, QPP or EI.'],
   management: ['Management and administration costs were for running the business.'],
   rent: ['Rent was for property used in the business outside my home.'],
-  repairs: ['I included labour and materials for minor repairs and maintenance. I left out improvements and my own labour.'],
-  salaries: ['I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.'],
+  repairs: ['I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.',
+    'For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.'],
+  salaries: ['I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.',
+    'For any wages paid to my child, I checked the work was necessary, the pay was reasonable and I kept proof of payment.'],
   propertyTaxes: ['Property taxes were for business property outside my home.'],
   travel: ['I travelled to earn business income. I left meals and entertainment out of travel costs.'],
   utilities: ['I used these utilities for the business. I excluded the basic home phone charge and personal calls.'],
@@ -71,6 +73,8 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
   if ((goods && Object.values(goods).some(Boolean)) || costs.length || home) statements.push(
     'I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.',
     'I excluded capital costs and any GST/HST remitted or claimed as an input tax credit.',
+    'I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.',
+    'I excluded personal use, donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.',
     'I entered only the business share outside Part 7. I kept any home workspace costs in Part 7.',
   );
   if (goods?.openingInventory || goods?.closingInventory) statements.push(
