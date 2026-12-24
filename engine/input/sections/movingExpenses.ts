@@ -108,6 +108,9 @@ export const movingExpenses: Section<Move | null> = {
     }));
     return reasons;
   },
-  warnings: () => [],
+  warnings: (move, field) => move && (move.newWorkExpenses !== null || move.newWorkTips !== null) ? [{
+    code: 'MOVING_UNUSED_COSTS', field,
+    message: 'Check line 30 of Form T1-M. If any moving expenses are left, keep a record to claim them against eligible employment income at the new workplace in a later year.',
+  }] : [],
   feeds: () => [],
 };

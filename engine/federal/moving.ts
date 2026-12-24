@@ -74,16 +74,16 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
     'New workplace expenses cannot exceed the employment expenses claimed on line 22900.');
   if (newWorkTips !== null && newWorkTips > tips) throw new EntryError(input('newWorkTips').input,
     'New workplace tips cannot exceed the tips entered outside your T4 slips.');
-  const known = newWorkExpenses !== null && allExpenses > ZERO;
+  const expensesKnown = newWorkExpenses !== null && allExpenses > ZERO;
   const tipsKnown = newWorkTips !== null && tips > ZERO;
   const employment = newWorkExpenses ?? (income > ZERO ? allExpenses : ZERO);
   const before = subtract(income, expenses);
   const split = income > ZERO && income !== t4Income;
   // T1-M p. 6 uses only deductions for this workplace. Under #103, even with
   // all T4 pay here, fees can relate to a former job and other work can have costs.
-  const otherPay = !known && employment > ZERO && !split ? draft.find('T1', '10400') : null;
-  const fees = !known && employment > ZERO && !split && !otherPay?.amount ? draft.get('T777', '1') : null;
-  const certain = known ? employment : fees ? subtract(employment, fees.amount) : ZERO;
+  const otherPay = !expensesKnown && employment > ZERO && !split ? draft.find('T1', '10400') : null;
+  const fees = !expensesKnown && employment > ZERO && !split && !otherPay?.amount ? draft.get('T777', '1') : null;
+  const certain = expensesKnown ? employment : fees ? subtract(employment, fees.amount) : ZERO;
   const uncertain = subtract(employment, certain);
   // Check before subtracting so two large deductions cannot overflow safe cents.
   const afterCpp = before < ZERO ? ZERO : subtract(before, cpp);
@@ -106,7 +106,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   // Line 22215 prints later. Cite its earlier Schedule 8 source and limit directly.
   const sources: Source[] = [input('newWorkIncome'), input('newWorkDeductions'),
     ...[pay, ...deductions, expenses22900, otherPay, fees].filter((line): line is LineAmount => line !== null)];
-  if (known) sources.push(input('newWorkExpenses'));
+  if (expensesKnown) sources.push(input('newWorkExpenses'));
   if (tipsKnown) sources.push(input('newWorkTips'), { input: 'otherEmploymentIncome.tips' });
   const cppLine = income === ZERO ? undefined : lines.find(line => line.ref.form === 'T1' && line.ref.line === '22215');
   for (const basis of cppLine?.basis ?? []) {
@@ -116,8 +116,8 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   const range = low !== high;
   if (range) sources.push(r27);
   const automatic = expenses22900 ? 'lines 22215 and 22900' : 'line 22215';
-  const why = known ? 'Only the entered share of line 22900 applies to the new workplace'
-    : income === ZERO ? `There was no pay from the new workplace, so none of ${automatic} applies`
+  const why = expensesKnown ? 'Only the entered share of line 22900 applies to the new workplace'
+    : income === ZERO ? `There was no ${tipsKnown ? 'T4 ' : ''}pay from the new workplace, so none of ${automatic} applies`
     : split ? 'No enhanced CPP or employment expenses apply' : 'All T4 pay is from the new workplace';
   const employmentStep = expenses22900 ? ` minus ${show(employment)} from line 22900` : '';
   const calculation = `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215${employmentStep}`;
