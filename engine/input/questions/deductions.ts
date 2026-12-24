@@ -88,7 +88,7 @@ export const DEDUCTION_QUESTIONS = {
       '- Capital cost allowance, vehicle interest or leasing, or more than one vehicle.',
       '- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.',
       '- Musical instruments or artists’ employment expenses.',
-      '- More than one home office or unused home office expenses from an earlier year.',
+      '- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.',
       '- Workers’ compensation repaid to your employer (T4 box 77).',
       '- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.',
       '- Any other employment expense outside the salaried employee question.',

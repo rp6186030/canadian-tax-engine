@@ -77,9 +77,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Left or unclear: nothing blocking. Two T4Es at 30% are refused even at low income, as decided. FHSA and some other claims were not in the separate calculator, because this item does not change them.
 
 ### 2026-12-23 21:25 - #94 - Codex GPT-6.3 Astra - builder
-- Did: added salaried employee expenses on T777 and line 22900. Updated moving expenses and excluded accounting and legal fees from the minimum tax add-back.
-- Tested: checked the 2025 forms and questions, vehicle and home limits, invalid entries, large totals, benefits, donations, moving costs, refunds and minimum tax to the cent. Both type checks and 2,686 tests passed.
-- Left or unclear: one coverage test awaits the independent return for line 22900. Independent review is still needed.
+- Did: added T777 and line 22900. After review, grouped the questions by cost, clarified telework and the GST/HST rebate, counted same-job tips and occasional earnings, and added a reminder for unused home costs. Moving expenses now account for lines 22215 and 22900 automatically.
+- Tested: checked the 2025 forms, full questions, home and vehicle limits, all three moving cases, refunds and minimum tax to the cent. Both type checks and all 2,894 tests passed. No hand-worked returns changed.
+- Left or unclear: the changes need another independent review. Upkeep of the work space alone is still outside scope.
+
 ### 2026-12-23 21:19 - #94 - Codex GPT-6.3 Astra - hand-worked returns
 - Did: worked seven Saskatchewan returns from T777 through the refund or balance owing. The README shows why none owes minimum tax.
 - Tested: a separate script checked all 723 rows and the T691 table using exact fractions. npm ci, the typecheck and all 29 format tests passed. The format test covers the original folder only.
