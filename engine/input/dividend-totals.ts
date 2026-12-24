@@ -76,18 +76,18 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
       field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
     }))),
   ];
-  const students: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
+  const t4aIncome: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
     field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
   })));
   if (input.t4aSlips.some(slip => slip.box105)) {
-    students.push({ field: 't4aSlips', amount: BigInt(awardAmounts(input, file).taxable) });
+    t4aIncome.push({ field: 't4aSlips', amount: BigInt(awardAmounts(input, file).taxable) });
   }
-  // The check at 12900 cannot see later T4A or T5007 amounts. Tips are checked here with the shortfalls too.
+  // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
   if (plans && (withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...tips, ...benefits, ...withdrawals, ...allowances, ...students]);
+  return sumProblem([...otherIncome, ...income, ...tips, ...benefits, ...withdrawals, ...allowances, ...t4aIncome]);
 }

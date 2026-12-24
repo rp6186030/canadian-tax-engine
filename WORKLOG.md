@@ -103,3 +103,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked student and apprentice T4As twice against the 2025 CRA forms and the scholarship folio with a separate Python calculator. Asked for three changes on commit 8375e6a, then approved commit 12e3fec with tips joined in.
 - Tested: 3,218 returns agreed in the first check and 3,464 in the second, including 70 refused for minimum tax. In each check, 700 returns kept the same amounts as main without this entry or with all-zero slips. 24 of 25 deliberate breaks were caught. Type checks and 2,788 tests passed.
 - Left or unclear: nothing blocking. No test covers a very large HBP or LLP shortfall together with a T4A, but the engine handles it correctly. The CRA web pages for students now show 2026, so the 2025 folio was used.
+
+### 2026-12-23 21:50 - #98 - Codex GPT-6.3 Astra - builder
+- Did: Added taxable RRSP withdrawals, Schedule 7 Part E, T4 retiring allowances and T4A box 028 other income. Added filing reminders and checks for transfers, self-employment and other unsupported amounts.
+- Tested: Type checks and all 2,897 tests passed. Checked the plan limits, repayment shortfalls, tax withheld, benefits, donations, refunds, large totals and a one-cent minimum tax bill.
+- Left or unclear: Independent returns and review are pending. Existing returns already cover the T1 line numbers. The person filing answers the address question on Schedule 7.

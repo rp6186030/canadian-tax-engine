@@ -25,7 +25,7 @@ export const DEDUCTION_QUESTIONS = {
   rrspTransfer: {
     code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',
     lines: [],
-    ask: 'Did you transfer income to an RRSP, PRPP or SPP? Answer yes if you are unsure.\n- Include transfers of pension payments.\n- Include any part of a retiring allowance moved to an RRSP or pension plan.',
+    ask: 'Did you make either of these transfers? Answer yes if you are unsure.\n- You transferred income, such as a pension payment, to an RRSP, PRPP or SPP.\n- You moved all or part of a retiring allowance to an RRSP or pension plan.',
     message: 'BrightTax cannot calculate transfers to an RRSP, PRPP or SPP or a retiring allowance moved to a pension plan.',
   },
   employerPrpp: {

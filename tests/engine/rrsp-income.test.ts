@@ -187,13 +187,13 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 27 has an amount, my withdrawal met the Home Buyers’ Plan conditions.
 - If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.`);
   expect(QUESTIONS.selfEmployment.ask).toBe(`Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.
-- Include any amount in T4A box 028 for work or services you provided on your own account.`);
-  expect(QUESTIONS.pensionIncome.ask).toBe(`Did you get a T4RIF slip or receive pension, lump-sum pension, annuity or RRIF income? Answer yes if you are unsure.
+- Was any amount in T4A box 028 for work or services you provided on your own account? If so, answer yes.`);
+  expect(QUESTIONS.pensionIncome.ask).toBe(`Did you get a T4RIF slip or receive pension, annuity or RRIF income? Answer yes if you are unsure.
 - Include T4A box 016 pensions and box 018 lump sums.
-- Leave out annuities entered in T4RSP box 16.`);
-  expect(QUESTIONS.rrspTransfer.ask).toBe(`Did you transfer income to an RRSP, PRPP or SPP? Answer yes if you are unsure.
-- Include transfers of pension payments.
-- Include any part of a retiring allowance moved to an RRSP or pension plan.`);
+- Leave out annuity payments entered in T4RSP box 16 or 22.`);
+  expect(QUESTIONS.rrspTransfer.ask).toBe(`Did you make either of these transfers? Answer yes if you are unsure.
+- You transferred income, such as a pension payment, to an RRSP, PRPP or SPP.
+- You moved all or part of a retiring allowance to an RRSP or pension plan.`);
 });
 
 test('Schedule 6, line 45200 and Schedule 9 use net income but keep working income separate', () => {
