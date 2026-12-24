@@ -249,3 +249,111 @@ describe('5000-R pp. 3–5, 7–8 and 5000-D1 pp. 2–3', () => {
     expect(moneyAt(result, t1('25000'))).toBe(5000);
   });
 });
+
+const wages = (box14 = '12000.00', changes: Fields = {}) => ({
+  box10: 'SK', box14, box16: '505.75', box16A: null, box18: null, box20: null, box22: null, box24: '0.00', box26: null,
+  box28: { cppQpp: false, ei: true, ppip: false }, box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false, ...changes,
+});
+const retired = { t4Slips: [wages()], t4aP: cpp({ box14: '1000.00', box20: '1000.00' }) };
+const election = (status = 'none', month: number | null = null, receivedRetirementPensionAllYear = true) =>
+  ({ status, month, receivedRetirementPensionAllYear });
+const part2 = (line: string): LineRef => ({ form: 'S8', part: 'Part 2', line });
+
+describe('Schedule 8 pp. 2–3, employment only', () => {
+  // c includes the election month, d gives 0, e excludes the revocation month.
+  // f ends contributions after the birthday month, even when combined with e.
+  test.each([
+    [1960, 1, 'electedIn2025', 1, 1, 'Condition c): months up to and including the election month'],
+    [1960, 6, 'electedIn2025', 6, 6, 'Condition c): months up to and including the election month'],
+    [1960, 12, 'electedIn2025', 12, 12, 'Condition c): months up to and including the election month'],
+    [1959, 12, 'electedBefore2025', null, 0, 'Condition d): the earlier election stayed in effect'],
+    [1959, 1, 'revokedIn2025', 1, 11, 'Condition e): months after the revocation month'],
+    [1959, 1, 'revokedIn2025', 12, 0, 'Condition e): months after the revocation month'],
+    [1955, 7, 'revokedIn2025', 1, 6, 'Conditions e) and f): months after revocation through the month of turning 70'],
+    [1955, 7, 'revokedIn2025', 7, 0, 'Conditions e) and f): months after revocation through the month of turning 70'],
+    [1955, 6, 'electedIn2025', 4, 4, 'Condition c): months up to and including the election month'],
+    [1955, 1, 'none', null, 1, 'Condition f): months up to and including the month of turning 70'],
+    [1955, 12, 'none', null, 12, 'Condition f): months up to and including the month of turning 70'],
+    [1960, 6, 'none', null, 12, 'No condition applies'],
+  ] as const)('born %i month %i, %s month %s', (birthYear, birthMonth, status, month, count, working) => {
+    const { result } = estimate({ ...retired, birthYear, birthMonth, cppElection: election(status, month) });
+    expect(getLine(result, part2('A'))).toEqual({
+      ref: part2('A'), label: 'Number of months that CPP applied in 2025', working, value: { kind: 'count', count },
+      basis: ['birthYear', 'birthMonth', 't4aP.box14', 'cppElection.receivedRetirementPensionAllYear',
+        'cppElection.status', 'cppElection.month', 'questions.cppPensionStarted'].map(input),
+    });
+    if (count === 6 || count === 0) {
+      const why = count ? 'Monthly proration table, row 6'
+        : 'Zero months. The CRA prints no row for zero months; the election leaves no contributory months, so the zero-month table amounts are used';
+      for (const [line, label, value] of [
+        ['B', 'Maximum pensionable earnings', '35650.00'], ['C', 'Maximum amount subject to second additional contributions', '4950.00'],
+        ['D', 'Additional maximum pensionable earnings', '40600.00'], ['E', 'Maximum basic exemption', '1750.00'],
+      ] as const) check(result, part2(line), count ? value : '0.00', label, why, from(part2('A')), rate('cppMonthlyProrationTable'));
+    }
+  });
+  test('no applicable months refunds all CPP, no election leaves the full-year amount', () => {
+    // 5.95% of (12,000 - 3,500) = 505.75. With no months all of box 16 goes to 44800.
+    // T1 30800 / 22215 are then zero. The ordinary annual split is 420.75 / 85.00.
+    const full = estimate({ ...retired, cppElection: election() });
+    expect(full.outcome).toEqual({ kind: 'zero' });
+    expect(moneyAt(full.result, t1('30800'))).toBe(42075);
+    expect(moneyAt(full.result, t1('22215'))).toBe(8500);
+    for (const detail of [{ cppElection: election('electedBefore2025') }, { birthYear: 1954 }]) {
+      const { result, outcome } = estimate({ ...retired, ...detail });
+      expect(moneyAt(result, t1('30800'))).toBe(0);
+      expect(moneyAt(result, t1('22215'))).toBe(0);
+      expect(moneyAt(result, t1('44800'))).toBe(50575);
+      expect(outcome).toEqual({ kind: 'refund', amount: 50575 });
+    }
+  });
+  test('ages 60 and 64 still use all 12 months without an election or start in the year', () => {
+    for (const birthYear of [1961, 1965]) {
+      const { result } = estimate({ ...retired, birthYear, birthMonth: 1, ...(birthYear === 1965 ? { t4aP: null } : {}) });
+      expect(getLine(result, part2('A')).value).toEqual({ kind: 'count', count: 12 });
+    }
+  });
+  test('a pension started in January is still a start, even with 12 months in box 23', () => {
+    for (const birthYear of [1965, 1961, 1960, 1955]) {
+      blocked({ ...retired, birthYear, questions: { ...questions, cppPensionStarted: true } }, 'CPP_PENSION_STARTED');
+    }
+    blocked({ ...retired, cppElection: election('none', null, false) }, 'CPP_PENSION_STARTED');
+    blocked({ ...retired, cppElection: election(), questions: { ...questions, cppPensionStarted: true } }, 'CPP_PENSION_STARTED');
+  });
+  test('disability with pay is refused even if the question was missed', () => {
+    blocked({ birthYear: 1980, t4Slips: [wages()], t4aP: cpp({ box16: '500.00', box20: '500.00' }) }, 'CPP_QPP_DISABILITY');
+    blocked({ t4Slips: [wages()], questions: { ...questions, cppDisabilityPension: true } }, 'CPP_QPP_DISABILITY');
+  });
+  test.each([[], [wages('0.00', { box16: null })]].map(t4Slips => ({ t4Slips })))('no pay cannot change CPP', ({ t4Slips }) => {
+    expect(estimate({ ...retired, t4Slips, questions: { ...questions, cppPensionStarted: true } }).outcome).toEqual({ kind: 'zero' });
+    expect(estimate({ t4Slips, birthYear: 1980, t4aP: cpp({ box16: '10.00', box20: '10.00' }),
+      questions: { ...questions, cppDisabilityPension: true } }).outcome).toEqual({ kind: 'zero' });
+  });
+  test('election must fit both age and slip and month must fit the status', () => {
+    invalid(retired, 'cppElection');
+    for (const fields of [{ t4aP: null }, { t4Slips: [] }, { birthYear: 1954 }, { birthYear: 1961 },
+      { t4aP: cpp({ box15: '1000.00', box20: '1000.00' }) }]) {
+      invalid({ ...retired, ...fields, cppElection: election() }, 'cppElection');
+    }
+    for (const [birthYear, status, month] of [
+      [1960, 'electedIn2025', 5], [1955, 'revokedIn2025', 7], [1955, 'electedIn2025', 7],
+      [1958, 'electedIn2025', null], [1958, 'revokedIn2025', 0], [1958, 'revokedIn2025', 13],
+      [1958, 'electedIn2025', 3.5], [1958, 'electedBefore2025', 5], [1958, 'none', 1],
+    ] as const) invalid({ ...retired, birthYear, cppElection: election(status, month) }, 'cppElection.month');
+    for (const e of [election('electedBefore2025'), election('revokedIn2025', 6), election('PrivateText')]) {
+      invalid({ ...retired, birthYear: 1960, cppElection: e }, 'cppElection.status');
+    }
+    for (const key of ['status', 'month', 'receivedRetirementPensionAllYear']) {
+      invalid({ ...retired, cppElection: { ...election(), [key]: undefined } }, 'cppElection.' + key);
+    }
+  });
+});
+
+test('the complete CPT30 instructions use the delivery month, including for a revocation', () => {
+  expect(CPP_ELECTION_QUESTION).toBe(`Did you receive a CPP retirement pension all year? Check T4A(P) box 23. Answer no if you are unsure.
+- Choose none if you had no election to stop CPP contributions.
+- Choose electedBefore2025 if an earlier election stayed in effect.
+- Choose electedIn2025 if you elected to stop in 2025.
+- Choose revokedIn2025 if you withdrew an earlier election in 2025.
+- For either change in 2025, enter the month you gave Form CPT30 to your employer. Otherwise leave the month blank.
+- If you are unsure about the election or month, answer yes to the question about missing CPP details.`);
+});
