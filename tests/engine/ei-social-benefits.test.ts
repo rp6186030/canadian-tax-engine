@@ -280,13 +280,58 @@ describe('cent boundaries, blank boxes and zero entries', () => {
     }
   });
 
-  test('explicit zeros and false answers do not block a return', () => {
+  test.each(['0%', '30%'])('a T4E at %s without amounts has no effect', box7 => {
+    // T4E pp. 1–2. No benefits, withholding or regular EI means no entries
+    // on 11900, 11905 or 43700 and no repayment chart of its own (#103).
+    const real = ei({ box14: '200.00', box15: '150.00', box22: '12.00' });
+    const high = { otherInterest: interest('83000.00') };
+    for (const blank of [ei({ box7 }), ei({ box7, box14: null, box15: null, box22: null }),
+      ei({ box7, box14: '0.00', box15: '0.00', box17: '0.00', box20: '0.00',
+        box22: '0.00', box23: '0.00', box33: '0.00', box37: '0.00' })]) {
+      for (const slips of [[], [real], [{ ...real, box7: '0%' }]]) {
+        expect(estimate({ ...high, t4eSlips: [...slips, blank] })).toEqual(estimate({ ...high, t4eSlips: slips }));
+      }
+      // $83,200 - $82,125 = $1,075. Only slip 2 contributes, so chart
+      // row 4 = 30% × min($150, $1,075) = $45. Box 22 supplies $12.
+      const { result } = estimate({ ...high, t4eSlips: [blank, real] });
+      for (const line of ['23500', '42200']) expect(moneyAt(result, t1(line))).toBe(dollars('45.00'));
+      expect(moneyAt(result, t1('43700'))).toBe(dollars('12.00'));
+      expect(chartRows(result)[0]?.basis).toContainEqual(input('t4eSlips[1].box15'));
+      expect(result.lines.find(line => line.ref.line === '43700')?.basis).toEqual([input('t4eSlips[1].box22')]);
+    }
+  });
+
+  test('the mixed check refund survives an empty second 30% T4E', () => {
+    // T1 23400 = $10,000 pay + $0.03 tips + $2 EI + $1 T5007 = $10,003.03.
+    // Below $82,125, T4E p. 1 gives no chart. T1 23500 is zero and 42200 blank.
+    // Both basic personal amounts cover taxable income. S6 caps CWB at $1,633.
+    // D1 p. 9 caps 25% of ($8,400.10 - $300.09) at $1,504. T1 p. 8
+    // refunds $1,633 + $1,504 less $140.13 advanced CWB = $2,996.87.
+    const { result, outcome } = estimate({
+      t4Slips: [{ ...t4('0.00'), box14: '10000.00' }],
+      otherEmploymentIncome: { tips: '0.03', occasionalEarnings: '0.00', meetsConditions: true },
+      t4eSlips: [ei({ box14: '2.00', box15: '2.00' }), ei({ box14: '0.00', box15: '0.00' })],
+      t5007Slips: [benefits({ box10: '0.73', box11: '0.27' })],
+      medicalExpenses: { expenses: '8400.10', wageLossPlanIncome: false, attendantOrFacilityCare: false, meetsConditions: true },
+      canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, advancedBasic: '140.13',
+        advancedDisability: '0.00', meetsConditions: true },
+    });
+    expect(moneyAt(result, t1('23400'))).toBe(dollars('10003.03'));
+    expect(chartRows(result)).toEqual([]);
+    expect(moneyAt(result, t1('23500'))).toBe(0);
+    expect(result.lines.some(line => line.ref.line === '42200')).toBe(false);
+    expect(outcome).toEqual({ kind: 'refund', amount: dollars('2996.87') });
+  });
+
+  test('an empty T4E leaves benefit and withholding rows blank alongside a zero T5007', () => {
     const { result, outcome } = estimate({
       t4eSlips: [ei({ box7: '0%', box14: '0.00', box15: '0.00', box17: '0.00', box20: '0.00', box22: '0.00', box23: '0.00', box33: '0.00', box37: '0.00' })],
       t5007Slips: [benefits({ box10: '0.00', box11: '0.00' })],
     });
     expect(outcome).toEqual({ kind: 'zero' });
-    for (const line of ['11900', '11905', '14400', '14500', '14700', '23500', '25000', '25700', '43700']) {
+    // T5007 boxes 10 and 11 still sum to zero on 14700 and transfer to 25000.
+    expect(result.lines.filter(r => ['11900', '11905', '43700'].includes(r.ref.line))).toEqual([]);
+    for (const line of ['14400', '14500', '14700', '23500', '25000', '25700']) {
       expect(moneyAt(result, t1(line))).toBe(0);
     }
   });

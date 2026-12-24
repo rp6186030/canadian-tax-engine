@@ -25,6 +25,12 @@ type T4E = Readonly<Record<typeof amounts[number], Cents | null>> & {
   readonly box7: string | null;
   readonly hasStoppingBoxes: boolean;
 };
+// Box 7 alone has no effect. Keep original indices for sources and validation messages.
+export function t4esWithAmounts(slips: readonly T4E[]) {
+  return slips.flatMap((slip, index) =>
+    amounts.some(box => (slip[box] ?? ZERO) > ZERO) ? [{ slip, index }] : []);
+}
+
 type T5007 = {
   readonly box10: Cents | null;
   readonly box11: Cents | null;
@@ -69,7 +75,7 @@ export const t4eSlips: Section<readonly T4E[]> = {
       code: 'T4E_STOPPING_BOXES', cra: 'T4E, page 2',
       message: 'This T4E has a box or code that BrightTax cannot handle yet. Check the slip before calculating your return.',
     })] : []);
-    if (slips.filter(slip => slip.box7 === rate).length > 1) {
+    if (t4esWithAmounts(slips).filter(({ slip }) => slip.box7 === rate).length > 1) {
       reasons.push(reasonAt(path, {
         code: 'T4E_MULTIPLE_REPAYMENTS', cra: 'T4E repayment chart, lines 0 to 4',
         message: 'More than one T4E shows the repayment rate. BrightTax cannot combine those charts using one income threshold yet.',
@@ -79,9 +85,9 @@ export const t4eSlips: Section<readonly T4E[]> = {
   },
   warnings: () => [],
   // Outside Quebec both taxes go on the federal return. Box 14 and its detail belong to 11900.
-  feeds: (slips, path) => slips.flatMap((slip, i) => (['box22', 'box23'] as const).flatMap(box => {
+  feeds: (slips, path) => t4esWithAmounts(slips).flatMap(({ slip, index }) => (['box22', 'box23'] as const).flatMap(box => {
     const amount = slip[box];
-    return amount === null ? [] : [{ line: '43700' as const, input: `${path}[${i}].${box}`, amount }];
+    return amount === null ? [] : [{ line: '43700' as const, input: `${path}[${index}].${box}`, amount }];
   })),
 };
 
