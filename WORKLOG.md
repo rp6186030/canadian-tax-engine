@@ -279,3 +279,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the pension question fixes at ec9894d against the 2025 T4A and T4RIF slips. Approved.
 - Tested: my own calculator matched 1,761 returns to the cent, including 800 random ones with CPP and EI earnings beside a pension. Amounts did not change from the version reviewed before. All 3,200 tests pass.
 - Left or unclear: the transfer question could say "for your 2025 return", because transfers up to March 2, 2026 can count. High-income federal supplements were not retested. The tests need another run after joining the latest main.
+### 2026-12-24 13:30 - #113 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked eight 2025 Saskatchewan returns through the refund or balance owing. Checked SK428 rows 11, 12 and 58120, both medical supplement columns, and the T691 rows that show zero minimum tax due in every case.
+- Tested: A separate exact-arithmetic script matched 796 amounts, one CPP month count, the basic personal amount ratio and the T691 summary. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the fixtures with the engine when the implementation is ready.
