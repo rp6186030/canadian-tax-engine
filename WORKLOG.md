@@ -52,3 +52,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked EI benefits, workers' compensation, social assistance and the EI repayment against the 2025 CRA forms with a separate Python calculator. Approved commit 170e8dd.
 - Tested: 3,529 returns agreed, including 102 refused for minimum tax. 3,480 returns kept the same amounts as main without these slips or with all-zero slips. All 17 deliberate breaks were caught. Type checks and 2,597 tests passed.
 - Left or unclear: nothing blocking. Two T4Es at 30% are refused even at low income, as decided. FHSA and some other claims were not in the separate calculator, because this item does not change them.
+
+### 2026-12-23 21:22 - #93 - Codex GPT-6.3 Astra - builder
+- Did: Added student and apprentice T4As, one scholarship exemption across slips, withholding and Schedule 6 row 2.
+- Tested: Mixed awards, limits, unsupported cases, large totals, tuition, training credit, basic personal amount, refunds, balances and minimum tax. Type checks and 2,693 tests passed.
+- Left or unclear: The one expected coverage test needs independent returns for lines 13000 and 13010. Independent review remains.
