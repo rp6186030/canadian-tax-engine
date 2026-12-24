@@ -25,8 +25,8 @@ function rows(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, pa
   const sheet = worksheet(file.year, 'S8', part, lines);
   const rates = federalRates(file, file.year);
   const { money } = sheet;
-  const copy = (line: string, a: LineAmount, label = `Amount from line ${a.ref.line}`, why = '') =>
-    money(line, label, a.amount, `${a.ref.part} line ${a.ref.line}${why}`, [a]);
+  const copy = (line: string, a: LineAmount, label = `Amount from line ${a.ref.line}`) =>
+    money(line, label, a.amount, `${a.ref.part} line ${a.ref.line}`, [a]);
   const plus = (line: string, a: LineAmount, b: LineAmount, label = `Line ${a.ref.line} plus line ${b.ref.line}`) =>
     money(line, label, add(a.amount, b.amount), `${show(a.amount)} plus ${show(b.amount)}`, [a, b]);
   const minus = (line: string, a: LineAmount, b: LineAmount, floor = false, label = `Line ${a.ref.line} minus line ${b.ref.line}`) => {

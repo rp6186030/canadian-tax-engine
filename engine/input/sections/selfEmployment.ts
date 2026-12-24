@@ -83,7 +83,7 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
   if (goods?.otherCosts) statements.push('Other costs relate directly to the goods I sell.');
   statements.push(...costs.flatMap(key => expenseChecks[key]));
   if (home) {
-    statements.push('My workspace is my main place of business. If it is not, I use it exclusively to earn business income and regularly meet clients, customers or patients there on an ongoing basis.');
+    statements.push('Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.');
     if (homeKeys.some(k => k !== 'carriedForward' && home[k])) statements.push(
       'I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.',
       'For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.',

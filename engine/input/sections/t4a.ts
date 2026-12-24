@@ -88,9 +88,16 @@ export const scholarships: Section<Split | null> = {
   feeds: () => [],
 };
 
-export function checkAwards(reader: Reader, { t4aSlips, scholarships }: TaxInput): void {
+export function checkT4aTotals(reader: Reader, { t4aSlips, scholarships }: TaxInput): void {
   let total = 0n;
+  const fees = { box020: 0n, box048: 0n };
   for (const [i, slip] of t4aSlips.entries()) {
+    for (const box of ['box020', 'box048'] as const) {
+      fees[box] += BigInt(slip[box] ?? ZERO);
+      if (fees[box] > BigInt(Number.MAX_SAFE_INTEGER)) {
+        return reader.fail(`t4aSlips[${i}].${box}`, 'These T4A amounts total too much to calculate safely. Check the slips.');
+      }
+    }
     total += BigInt(slip.box105 ?? ZERO);
     if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
       return reader.fail(`t4aSlips[${i}].box105`, 'The total of the box 105 amounts is too large. Check the slips.');

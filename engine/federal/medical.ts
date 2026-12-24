@@ -63,9 +63,13 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   const employment = [payMayBeExcluded ? null : pay, other].filter(line => line !== null);
   const earned = add(floorAtZero(subtract(add(...employment.map(line => line.amount)), deducted)), profit);
   if (business) sources.push(business);
-  if (business && earned < minimum.amount) return { reason: 'Net employment income plus self-employment profits, excluding losses, is below the earned-income minimum, so no supplement', sources: [...sources, ...employment, ...deductions, minimum, { input: 'medicalExpenses.wageLossPlanIncome' }] };
   sources.push(...employment, ...deductions, minimum, { input: 'medicalExpenses.wageLossPlanIncome' });
-  if (earned < minimum.amount) return { reason: 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement', sources };
+  if (earned < minimum.amount) {
+    const reason = business
+      ? 'Net employment income plus self-employment profits, excluding losses, is below the earned-income minimum, so no supplement'
+      : 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement';
+    return { reason, sources };
+  }
   return { reason: null, sources, wageLossMayAffect: input.medicalExpenses?.wageLossPlanIncome === true && pay !== null && !payMayBeExcluded,
     working: `Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
 }

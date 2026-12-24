@@ -16,7 +16,7 @@ export type EiResult = {
   readonly overpayment: LineAmount | null;
 };
 
-export function calculateEi(check: InputCheck, rateFile: RateFile): EiResult {
+export function calculateEi(check: InputCheck, rateFile: RateFile, net?: LineAmount): EiResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
   if (!hasEmployment(input)) return { lines: [], premiumCredit: null, overpayment: null };
@@ -25,10 +25,10 @@ export function calculateEi(check: InputCheck, rateFile: RateFile): EiResult {
 
   const threshold = rates.amount('eiInsurableEarningsThreshold');
   const insurable = add(...slips.map(slip => slip.box24 ?? slip.box14));
-  const tooLow = insurable < threshold.amount && !input.selfEmployment; // footnote (1)
+  const tooLow = insurable < threshold.amount && (net?.amount ?? ZERO) <= ZERO; // footnote (1)
   const l1 = form.money('1', 'Total EI insurable earnings', tooLow ? ZERO : insurable,
     `Sum of slips: ${slips.map(slip => show(slip.box24 ?? slip.box14) + (slip.box24 === null ? ' (box 24 blank, box 14 used)' : '')).join(' + ')}${tooLow ? `. Less than ${show(threshold.amount)}, so zero (footnote 1)` : ''}`,
-    [...slips.map((slip, index) => ({ input: `t4Slips[${index}].${slip.box24 === null ? 'box14' : 'box24'}` })), threshold]);
+    [...slips.map((slip, index) => ({ input: `t4Slips[${index}].${slip.box24 === null ? 'box14' : 'box24'}` })), threshold, ...(net ? [net] : [])]);
   const none = 'No agreement for EI special benefits under Schedule 13';
   const l2 = form.money('2', 'Self-employment and other earnings eligible for EI special benefits', ZERO, none, [{ input: 'questions.selfEmployment' }]);
   const maxEarnings = rates.amount('eiMaxInsurableEarnings');

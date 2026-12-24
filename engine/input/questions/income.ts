@@ -4,18 +4,19 @@ import type { Question } from '../reason';
 
 export const INCOME_QUESTIONS = {
   selfEmployment: {
-    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; Schedule 8 Parts 4 and 5',
+    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; Schedules 8 and 13; T691',
     lines: ['T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
     ask: [
       'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.',
       '- You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.',
-      '- You have self-employment income or expenses missing from your Form T2125 entries.',
+      '- You left out business income or costs you want to claim on Form T2125.',
       '- Your year ended on a date other than December 31, 2025, or you deducted a reserve last year.',
       '- You used the GST/HST quick method or a tax shelter.',
+      '- Your business claimed carrying charges on rental or leasing property or certified film property covered by Form T691.',
       '- You want to claim motor vehicle costs or capital cost allowance (CCA).',
       '- You sold business capital property, changed its use, flipped a property or ran a short-term rental.',
       '- You earned business income outside Saskatchewan, including outside Canada.',
-      '- You signed up for optional EI special benefits (Schedule 13).',
+      '- You had an agreement for optional EI special benefits in 2025 (Schedule 13).',
       '- Your business income may be split income (Form T1206).',
       '- Any T4A box 028 was for work or services you provided on your own account.',
     ].join('\n'),

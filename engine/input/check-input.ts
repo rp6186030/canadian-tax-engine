@@ -2,7 +2,7 @@
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
 import { checkRrspRepayments } from './sections/rrspRepayments';
 import { businessSlipReasons } from './sections/selfEmployment';
-import { checkAwards, awardReasons } from './sections/t4a';
+import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
@@ -117,7 +117,7 @@ export function checkInput(raw: unknown): InputCheck {
   const input = readInput(reader, raw);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
-  if (input !== undefined && reader.problems.length === 0) checkAwards(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkT4aTotals(reader, input);
   if (input === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }

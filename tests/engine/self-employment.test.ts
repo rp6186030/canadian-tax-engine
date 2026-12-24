@@ -372,7 +372,7 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
     'I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.',
   ];
   Object.keys(expenses).forEach((key, i) => expect(ask(business('1.00', { [key]: '1.00' }))).toBe(basic + costs + '\n- ' + checks[i]));
-  const workspace = '\n- My workspace is my main place of business. If it is not, I use it exclusively to earn business income and regularly meet clients, customers or patients there on an ongoing basis.';
+  const workspace = '\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.';
   const carry = '\n- I brought forward only unused eligible home costs from this business for 2024.';
   expect(ask(business('1.00', {}, { homeOffice: { ...home, carriedForward: '1.00' } }))).toBe(basic + costs + workspace + carry);
   expect(ask(full, { box048: '1.00' })).toBe(basic + fees + `
@@ -661,4 +661,15 @@ test('footnotes 1 and 2 prorate actual earnings before applying the monthly tabl
   expect([alone.cpp('1', 'Part 4'), alone.amount('42100'), mixed.cpp('1'), mixed.cpp('30'), mixed.amount('42100')])
     .toEqual([125001, 0, 125001, 50001, 5950]);
   expect(mixed.amount('27')).toBe(250001);
+});
+
+test.each(['box020', 'box048'])('catches oversized totals for %s before the sales check', box => {
+  const answer = run(business(max), { t4aSlips: [slip({ [box]: max }), slip({ [box]: '0.01' })] });
+  expect(answer).toMatchObject({ status: 'invalid', problems: [{ field: 't4aSlips[1].' + box }] });
+});
+test.each([['0.99', 0], ['1.00', 0], ['1.01', 100000]] as const)('T2204 footnote 1 uses actual earnings with sales of %s', (sales, expected) => {
+  // The $1 cost leaves a loss, zero or one cent. Without positive earnings the small T4 goes to zero.
+  const a = estimate(business(sales, { rent: '1.00' }), { t4Slips: [t4('1000.00', z, z, { box24: '1000.00', box18: '16.40' })] });
+  expect(a.amount('1', 'T2204')).toBe(expected);
+  expect(a.amount('45000')).toBe(1640);
 });

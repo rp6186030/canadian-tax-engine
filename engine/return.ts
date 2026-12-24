@@ -9,7 +9,7 @@ import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
 import { calculateCpp, type CppResult } from './federal/cpp';
 import { medicalSupplementReasons } from './federal/medical';
-import { calculateEi } from './federal/ei';
+import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasEmployment } from './federal/employment';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
@@ -128,15 +128,16 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   if (dividendProblem !== undefined) return { status: 'invalid', problems: [dividendProblem] };
 
   const draft = createDraft(taxYear, feedsOf(input), addedLinesFor(input, rateFiles));
-  const ei = calculateEi(check, rateFiles.federal);
+  let ei: EiResult | undefined;
   let cpp: CppResult | undefined;
   const contributionsFor = (net?: LineAmount) => {
     cpp = calculateCpp(check, rateFiles.federal, net);
+    ei = calculateEi(check, rateFiles.federal, net);
     draft.lines.push(...cpp.lines, ...ei.lines);
     return cpp.enhancedDeduction;
   };
   const income = calculateIncome(input, input.selfEmployment ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
-  if (!cpp) throw new Error('Schedule 8 contributions were not checked.');
+  if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);

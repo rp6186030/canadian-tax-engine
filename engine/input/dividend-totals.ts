@@ -128,13 +128,14 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // Preserve row 21 before the signed row 27. Only T5007 income comes after row 28.
     const net = BigInt(businessForm(business, file).result.amount);
     const self = { field: 'selfEmployment', amount: net };
-    const t4e = benefits.filter(b => b.field.startsWith('t4eSlips'));
-    const late = benefits.slice(t4e.length);
+    const t4e = benefits.slice(0, input.t4eSlips.length);
+    const late = benefits.slice(input.t4eSlips.length);
     const cpp = input.t4Slips.flatMap((slip, i) => (['box16', 'box16A'] as const).map(box => ({
       field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]),
     })));
     // A rental loss can mask an oversized earned-income test, including Schedule 6 row 5.
-    const working = [...wages, ...tips, ...net > 0n ? [self] : []];
+    const working = [...wages, ...tips];
+    if (net > 0n) working.push(self);
     if (claimsCwb(input.canadaWorkersBenefit)) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
     return sumProblem(cpp) ?? sumProblem(working) ?? sumProblem(late)
       ?? sumProblem([...combined, ...t4e, ...withdrawals, ...allowances, ...t4aIncome, self, ...late]);
