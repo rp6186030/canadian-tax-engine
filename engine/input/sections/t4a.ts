@@ -1,4 +1,4 @@
-// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md.
+// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md and docs/pensions-2025.md.
 import { ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
@@ -7,6 +7,7 @@ import type { TaxInput } from '../types';
 export const OTHER_BOXES = [
   'Does this T4A show any other amount? Answer yes if you are unsure.',
   '- Enter only boxes 016, 018, 022, 024, 028, 042, 105 and 130.',
+  '- Answer yes for any other pension box with an amount, including past-service contributions in box 032. Count an extra box even if its amount is also in box 016, 018 or 024.',
   '- Ignore boxes 014, 036, 037, 116, 124 and 210.',
   '- Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.',
 ].join('\n');
@@ -55,9 +56,11 @@ export const t4aSlips: Section<readonly Slip[]> = {
       const field = `${path}[${i}]`;
       const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, [...boxes, 'hasOtherBoxes', 'box018Plan']);
       if (!obj) continue;
-      const amounts = Object.fromEntries(boxes.map(box => [box, (pensionBoxes.some(key => key === box)
-        && reader.get(obj, box) !== undefined ? reader.money(obj, box, field, true)
-        : reader.optionalMoney(obj, box, field)) ?? null])) as Record<typeof boxes[number], Cents | null>;
+      const amounts = Object.fromEntries(boxes.map(box => {
+        const signed = pensionBoxes.some(key => key === box);
+        const value = reader.get(obj, box) === undefined ? null : reader.money(obj, box, field, signed);
+        return [box, value ?? null];
+      })) as Record<typeof boxes[number], Cents | null>;
       const box018Plan = (amounts.box018 ?? ZERO) > ZERO || reader.get(obj, 'box018Plan') != null
         ? reader.choice(obj, 'box018Plan', field, plans) ?? null : null;
       slips.push({ ...amounts, box018Plan, hasOtherBoxes: reader.boolean(obj, 'hasOtherBoxes', field) ?? false });
