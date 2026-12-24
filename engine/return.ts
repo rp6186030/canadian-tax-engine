@@ -7,10 +7,10 @@ import { buildChecklist, type ChecklistItem } from './checklist';
 import { createDraft, type Draft } from './draft';
 import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
-import { calculateCpp } from './federal/cpp';
+import { calculateCpp, type CppResult } from './federal/cpp';
 import { writePartnerDetails } from './federal/partner';
 import { medicalSupplementReasons } from './federal/medical';
-import { calculateEi } from './federal/ei';
+import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasEmployment } from './federal/employment';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
@@ -130,10 +130,16 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
 
   const draft = createDraft(taxYear, feedsOf(input), addedLinesFor(input, rateFiles));
   writePartnerDetails(input, draft);
-  const cpp = calculateCpp(check, rateFiles.federal);
-  const ei = calculateEi(check, rateFiles.federal);
-  draft.lines.push(...cpp.lines, ...ei.lines);
-  const income = calculateIncome(input, cpp.enhancedDeduction, rateFiles.federal, draft);
+  let ei: EiResult | undefined;
+  let cpp: CppResult | undefined;
+  const contributionsFor = (net?: LineAmount) => {
+    cpp = calculateCpp(check, rateFiles.federal, net);
+    ei = calculateEi(check, rateFiles.federal, net);
+    draft.lines.push(...cpp.lines, ...ei.lines);
+    return cpp.enhancedDeduction;
+  };
+  const income = calculateIncome(input, input.selfEmployment ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
@@ -175,6 +181,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
       hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
+      businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount : ZERO,
       homeOfficeCarryforward: input.employmentExpenses?.homeOffice ? draft.get('T777', '55').amount : null,
       owes: outcome.kind === 'balanceOwing',
     }),

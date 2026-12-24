@@ -57,13 +57,17 @@ type Election = {
   readonly month: number | null;
 };
 
+export const SELF_CPP_MONTH_HELP = 'BrightTax cannot use a separate self-employment election or revocation month on Schedule 8 line 50372 or 50374. Complete Schedule 8 by hand or ask the CRA for help.';
+
 export const CPP_ELECTION_QUESTION = [
   'Did you receive a CPP retirement pension all year? Check T4A(P) box 23. If you are unsure, answer yes to the question about missing CPP details.',
   '- Choose none if you had no election to stop CPP contributions.',
   '- Choose electedBefore2025 if an earlier election stayed in effect.',
-  '- Choose electedIn2025 if you elected to stop in 2025.',
-  '- Choose revokedIn2025 if you withdrew an earlier election in 2025.',
-  '- For either change in 2025, enter the month you gave Form CPT30 to your employer. Otherwise leave the month blank.',
+  '- If you started a job after electing on self-employment income alone, you needed Form CPT30 to keep that election in effect.',
+  '- Choose electedIn2025 if you used Form CPT30 to stop in 2025.',
+  '- Choose revokedIn2025 if you used Form CPT30 to withdraw an earlier election in 2025.',
+  '- For a change on Form CPT30, enter the month you gave it to your employer. Otherwise leave the month blank.',
+  '- For a change on Schedule 8 line 50372 or 50374, leave the election entry blank and answer yes to the question about missing CPP details.',
   '- If you are unsure about the election or month, answer yes to the question about missing CPP details.',
 ].join('\n');
 
@@ -104,15 +108,18 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
   if (p && p.box20 === null && (p.box14 || p.box15 || p.box16 || p.box19)) {
     reader.fail('t4aP.box20', 'Enter the taxable CPP benefits from box 20. Check the slip if it is blank.');
   }
-  const needsElection = p?.box14 && hasPay(input) && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
+  const eligible = p?.box14 && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
   if (!election) {
-    if (needsElection && !(q.cppPensionStarted && exemptionMatters(input))
+    // With only a business, wait for T1 row 27. A loss does not need election details.
+    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment))
       && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !q.cppDisabilityPension && !p?.box16) {
       reader.fail('cppElection', 'Enter the CPP retirement and election details. Choose none if you made no election.');
     }
     return;
   }
-  if (!needsElection) reader.fail('cppElection', 'Only enter CPP election details with pay, a CPP retirement pension and time aged 65 to 69 in 2025.');
+  if (!eligible || (!hasPay(input) && !input.selfEmployment)) {
+    reader.fail('cppElection', 'Only enter CPP election details with employment or self-employment income, a CPP retirement pension and time aged 65 to 69 in 2025.');
+  }
   if (birthYear === seniorBirthYear && (election.status === 'electedBefore2025' || election.status === 'revokedIn2025')) {
     reader.fail('cppElection.status', 'You could not have made an earlier election before turning 65.');
   }
@@ -125,6 +132,12 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
 export function pensionReasons(input: TaxInput): UnsupportedReason[] {
   const { birthYear, t4aP, rrsp, fhsa, cppElection } = input;
   const reasons: UnsupportedReason[] = [];
+  if (input.selfEmployment && !hasPay(input) && cppElection?.month && !input.questions.cpt30ElectionOrRevocation) {
+    reasons.push(reasonAt('cppElection.month', {
+      code: 'SELF_CPP_MONTH', cra: 'Schedule 8 Part 1, lines 50372 and 50374',
+      message: 'The month field is for Form CPT30 given to an employer. ' + SELF_CPP_MONTH_HELP,
+    }));
+  }
   if (hasPay(input) && t4aP?.box16 && !input.questions.cppDisabilityPension) reasons.push(reasonAt('t4aP.box16', {
     code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
     message: 'A CPP disability pension with pay can change the months used for CPP contributions. BrightTax cannot calculate those months yet.',
@@ -159,7 +172,39 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
   return reasons;
 }
 
+// Part 4 note 1 prorates profit and the basic exemption together. A new
+// retirement pension is different: CRA may adjust the exemption separately.
+export function selfCppReason(input: TaxInput, net: Cents, exemption: Cents): UnsupportedReason | { unknownMonths: string } | undefined {
+  const { birthYear, t4aP, questions, cppElection } = input;
+  if (birthYear < turningSeventy) return; // Part 2(g) fixes the count at zero.
+  const pay = hasPay(input);
+  if (net <= ZERO && pay) return; // Only Part 3 applies, checked at entry.
+  if (net > ZERO) {
+    if (questions.cppPensionStarted) return reasonAt('questions.cppPensionStarted', STARTED_PENSION);
+    if (birthYear === retirementBirthYear && t4aP?.box14) return reasonAt('t4aP.box14', STARTED_PENSION);
+    if (cppElection && !cppElection.receivedRetirementPensionAllYear) {
+      return reasonAt('cppElection.receivedRetirementPensionAllYear', STARTED_PENSION);
+    }
+  }
+  const monthsCannotMatter = !pay && net <= exemption;
+  if (t4aP?.box16 || questions.cppDisabilityPension) {
+    const field = t4aP?.box16 ? 't4aP.box16' : 'questions.cppDisabilityPension';
+    if (monthsCannotMatter) return { unknownMonths: field };
+    return reasonAt(field, {
+      code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
+      message: 'BrightTax needs the months without a disability pension to calculate CPP on self-employment income.',
+    });
+  }
+  if (birthYear <= seniorBirthYear && t4aP?.box14 && !cppElection) {
+    if (monthsCannotMatter) return { unknownMonths: 'cppElection' };
+    return reasonAt('cppElection', {
+      code: 'SELF_CPP_ELECTION', cra: 'Schedule 8 Parts 1 and 2',
+      message: 'Confirm whether a CPP election applies to your self-employment income. Choose none if you made no election. ' + SELF_CPP_MONTH_HELP,
+    });
+  }
+}
+
 export const STARTED_PENSION = {
   code: 'CPP_PENSION_STARTED', cra: 'Schedule 8 Part 2, note below the table',
-  message: 'The CRA may prorate your basic CPP exemption when you start a retirement pension. BrightTax cannot determine the exemption for your pay.',
+  message: 'The CRA may prorate your basic CPP exemption when you start a retirement pension. BrightTax cannot determine the exemption for your employment or self-employment income.',
 };

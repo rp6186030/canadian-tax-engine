@@ -3,7 +3,8 @@
 import { checkPartner, partnerReasons } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
-import { checkAwards, awardReasons } from './sections/t4a';
+import { businessSlipReasons } from './sections/selfEmployment';
+import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
@@ -79,7 +80,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 
   found.push(...eachSection(input, (section, value, id) =>
     id === 'canadaWorkersBenefit' && input.partner ? [] : section.reasons(value, id, input)));
-  found.push(...awardReasons(input));
+  found.push(...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
@@ -122,7 +123,7 @@ export function checkInput(raw: unknown): InputCheck {
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);
-  if (input !== undefined && reader.problems.length === 0) checkAwards(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkT4aTotals(reader, input);
   if (input === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }

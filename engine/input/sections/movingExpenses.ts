@@ -9,6 +9,7 @@ export const MOVING_QUESTION = [
   '- I moved once within Canada to work as an employee at a new location. My new home is where I normally live.',
   '- I lived in Saskatchewan throughout 2025. I moved and started that work in 2025.',
   '- I am claiming only an employee move. I excluded moves for school or self-employment and unused expenses from earlier years.',
+  '- I moved for my T4 job only. I did not earn self-employment income at the new work location.',
   '- I measured both distances to the new workplace by the shortest public route.',
   '- I paid these eligible costs in 2025 for my move, my household or our belongings. Nobody else is claiming the same costs.',
   '- Transportation and storage costs cover household items, including boats and trailers.',
@@ -96,7 +97,7 @@ export const movingExpenses: Section<Move | null> = {
     const reasons = [];
     if (!move.meetsConditions) reasons.push(reasonAt(join(path, 'meetsConditions'), {
       code: 'MOVING_CONDITIONS', cra: 'T1-M pages 1 to 3',
-      message: 'Check all moving conditions. BrightTax cannot cover more than one move, school, self-employment, moves to or from Canada, an earlier move, unused expenses from an earlier year, or simplified vehicle or meal costs you have not calculated using CRA rates.',
+      message: 'Check all moving conditions. BrightTax cannot cover more than one move, school, self-employment (including both a job and business at the new location), moves to or from Canada, an earlier move, unused expenses from an earlier year, or simplified vehicle or meal costs you have not calculated using CRA rates.',
     }));
     if (move.oldHomeToNewWorkKm - move.newHomeToNewWorkKm < minimumCloserKm * 10) reasons.push(reasonAt(path, {
       code: 'MOVING_DISTANCE', cra: 'T1-M line 3',

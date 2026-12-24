@@ -46,6 +46,11 @@ REFUSALS = {
     "tips conditions": {"TIPS_CONDITIONS_NOT_MET"},
     "employment expenses conditions": {"EMPLOYMENT_EXPENSE_CONDITIONS"},
     "capital gains conditions": {"CAPITAL_GAINS_CONDITIONS_NOT_MET"},
+    "negative OAS pension": {"NEGATIVE_OAS"},
+    "CPP disability with pay": {"CPP_QPP_DISABILITY"},
+    "CPP retirement start": {"CPP_PENSION_STARTED"},
+    "CPP death benefit": {"CPP_DEATH"},
+    "high-income federal supplements": {"SUPPLEMENT_DEDUCTION"},
 }
 
 
@@ -62,8 +67,8 @@ def prepare(case, invariant_stride):
         ledger, refusal = calculate(inputs)
     except Refusal as error:
         ledger, refusal = {}, str(error)
-    expected = {"|".join(key): amount for key, amount in ledger.items()
-                if key[0] != "T691" and not isinstance(amount, Fraction)}
+    expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
+                                     if key[0] != "T691" and not isinstance(amount, Fraction)}
     rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
     amt_part = "T691", "Part 5"
     if kind == "rental bound":
@@ -83,10 +88,40 @@ def prepare(case, invariant_stride):
         shortfall = any(money(repayment, f"{plan}Required") > money(repayment, f"{plan}Designated")
                         for plan in ("hbp", "llp"))
         withdrawals = boxes(inputs.get("t4rspSlips", []), "box16", "box22", "box26", "box28")
+        ei_chart = ledger.get(("T4E", "Repayment chart", "4"), 0)
+        oas_chart = ledger.get(("5000-D1", "Line 23500 worksheet", "19"), 0)
+        net, before = (ledger["T1", "", key] for key in ("23600", "23400"))
+        active_oas = bool(money(inputs.get("t4aOas"), "box18") or ledger["T1", "", "14600"])
+        federal_age = LIMITS["federal_age"]
+        sk_age = LIMITS["sk_age"]
+        age = 2025 - inputs["birthYear"]
+        months = ledger.get(("S8", "Part 2", "A"))
+        senior = age >= 65
         threshold_signals = {
             "minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
             "EI repayment chart": ("T4E", "Repayment chart", "4") in ledger,
-            "EI repayment positive": ledger["T1", "", "23500"] > 0,
+            "EI repayment positive": ei_chart > 0,
+            "OAS repayment positive": oas_chart > 0,
+            "both EI and OAS repayments positive": ei_chart > 0 and oas_chart > 0,
+            "OAS repayment limited by benefits": oas_chart > 0 and oas_chart ==
+                ledger.get(("5000-D1", "Line 23500 worksheet", "5")),
+            "OAS recovery on 23200": ledger["T1", "", "23200"] > 0,
+            "GIS deducted": ledger["T1", "", "14600"] > 0 and ledger["T1", "", "25000"] > 0,
+            "OAS within four cents of $93,454 before EI": active_oas and abs(before - LIMITS["oas_repayment"][0]) <= 4,
+            "OAS within four cents of $93,454 after EI": active_oas and abs(before - ei_chart - LIMITS["oas_repayment"][0]) <= 4,
+            "federal age amount full": senior and ledger["T1", "", "30100"] == federal_age[0],
+            "federal age amount partial": senior and 0 < ledger["T1", "", "30100"] < federal_age[0],
+            "federal age amount zero": senior and ledger["T1", "", "30100"] == 0,
+            "SK age amount full": senior and ledger["SK428", "", "58080"] == sk_age[0],
+            "SK age amount partial": senior and 0 < ledger["SK428", "", "58080"] < sk_age[0],
+            "SK age amount zero": senior and ledger["SK428", "", "58080"] == 0,
+            **{f"{name} age {bound}, within four cents": senior and abs(net - limits[index]) <= 4
+               for name, limits in (("federal", federal_age), ("SK", sk_age))
+               for bound, index in (("phase-out start", 1), ("cut-off", 2))},
+            "explicit moving expenses share": inputs.get("movingExpenses", {}).get("newWorkExpenses") is not None
+                if inputs.get("movingExpenses") else False,
+            "explicit moving tips share": inputs.get("movingExpenses", {}).get("newWorkTips") is not None
+                if inputs.get("movingExpenses") else False,
             "EI repayment within two cents of $82,125": abs(ledger["T1", "", "23400"] - LIMITS["ei_repayment"][0]) <= 2
                 and any(slip.get("box7") == "30%" for slip in inputs.get("t4eSlips", [])),
             "rental loss with nonnegative income after deductions": rental_loss,
@@ -98,12 +133,16 @@ def prepare(case, invariant_stride):
             "CWB positive": ledger["T1", "", "45300"] > 0,
             "moving costs carry forward": ledger.get(("T1-M", "", "30"), 0) > 0,
             "home office costs carry forward": ledger.get(("T777", "", "55"), 0) > 0,
-            "CPP first band maximum": ledger.get(("S8", "Part 3", "7")) == 6780000,
-            "CPP second band maximum": ledger.get(("S8", "Part 3", "4")) == 990000,
+            "CPP first band maximum": bool(months) and ledger.get(("S8", "Part 3", "5")) == ledger["S8", "Part 2", "B"],
+            "CPP second band maximum": bool(months) and ledger.get(("S8", "Part 3", "4")) == ledger["S8", "Part 2", "C"],
             "EI earnings maximum": ledger.get(("T2204", "", "3")) == 6570000,
             "federal bracket " + str(ledger["T1", "", "71"] // 100): True,
             "SK bracket " + str(ledger["SK428", "", "3"] // 100): True,
         }
+        if months is not None and 65 <= age <= 70:
+            threshold_signals[f"CPP months {months}, age 65–70"] = True
+            if money(inputs.get("t4aP"), "box14"):
+                threshold_signals[f"CPP months {months} with retirement pension, age 65–70"] = True
     else:
         amt, threshold_signals = None, {}
     metadata = {"kind": kind, "name": name, "input": inputs, "parts": parts, "refusal": refusal,
@@ -130,6 +169,8 @@ def run_batch(cases, invariant_stride):
 
 INVALID_FIELDS = {
     "moving income or deductions": {"movingExpenses.newWorkIncome", "movingExpenses.newWorkDeductions"},
+    "moving workplace expenses": {"movingExpenses.newWorkExpenses"},
+    "moving workplace tips": {"movingExpenses.newWorkTips"},
     "scholarship allocation": {"scholarships"},
     "home office income": {"employmentExpenses.homeOffice.relatedIncome"},
     "home office deductions": {"employmentExpenses.homeOffice.relatedDeductions"},
@@ -184,7 +225,7 @@ def main():
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
     cases.append(("rental bound", *rental_carrying_case()))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
-    counts, parts, pairs, thresholds = Counter(), Counter(), Counter(), Counter()
+    counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
     refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
     zero_cases, zero_rows = Counter(), Counter()
     engine_only, oracle_only, mismatched_rows = Counter(), Counter(), Counter()
@@ -201,6 +242,7 @@ def main():
                 if kind == "random":
                     parts.update(case["parts"])
                     pairs.update(" + ".join(pair) for pair in combinations(case["parts"], 2))
+                    ages[2025 - case["input"]["birthYear"]] += 1
                 thresholds.update(case["thresholds"])
                 for name in case["thresholds"]:
                     if name not in coverage_examples:
@@ -230,12 +272,14 @@ def main():
                     discrepancy_cases.append({**case, "actual": actual})
                 if kind == "targeted" and case["name"].startswith("minimum tax profile"):
                     counts[f"AMT delta {case['amt_delta']} cents"] += 1
+                if kind == "random" and "minimum tax within one cent" in case["thresholds"]:
+                    counts[f"random AMT delta {case['amt_delta']} cents"] += 1
             compared += len(batch)
             print(f"Compared {compared}/{len(cases)} base returns", flush=True)
 
     report = {"revision": revision, "seed": args.seed, "counts": dict(sorted(counts.items())),
               "fixtures": {"returns": fixture_count, "values": fixture_rows},
-              "parts": dict(parts), "pairs": dict(pairs), "thresholds": dict(thresholds),
+              "parts": dict(parts), "pairs": dict(pairs), "random_ages": dict(ages), "thresholds": dict(thresholds),
               "coverage_examples": coverage_examples, "refusals": dict(refusals),
               "refusal_judgments": dict(refusal_judgments), "invariants": dict(checks),
               "blank_zero_cases": dict(zero_cases), "blank_zero_rows": dict(zero_rows),

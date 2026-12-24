@@ -24,9 +24,13 @@ People born through December 1960 qualify. Both age amounts use line 23600. Betw
 
 ## CPP contributions
 
-[CPP can start at 60 and OAS at 65](https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/when-start.html). Enter `cppElection` only for an employee with pay and CPP retirement benefits who was 65–69 at some point in 2025. [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), pages 2–4, uses the month CPT30 went to the employer. Count through that month for an election, zero for a continuing election, or months after revocation. Otherwise count 12 months. Stop after the month of turning 70. Use the printed monthly table and the project's all-zero row for zero months.
+[CPP can start at 60 and OAS at 65](https://www.canada.ca/en/services/benefits/publicpensions/old-age-security/when-start.html). Enter `cppElection` with CPP retirement benefits and either pay or a business profit if you were 65–69 at some point in 2025. With only self-employment earnings, confirm `none` or `electedBefore2025` if the profit exceeds the annual CPP exemption. [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), pages 2–4, uses the month CPT30 went to the employer. Count through that month for an election, zero for a continuing election, or months after revocation. Otherwise count 12 months. Stop after the month of turning 70. Use the printed monthly table and the project's all-zero row for zero months.
 
-Disability pensions with pay need condition (b). A 2025 retirement start, including January, may change the basic exemption. BrightTax stops when proration could matter. With no pensionable earnings or age 70 all year it cannot affect Part 3 line 7.
+With both types of earnings, a CPT30 change applies to both from the following month. Parts 4 and 5, notes 1 and 2, prorate the business profit using the same month count. If an earlier election covered only self-employment, starting a job requires CPT30 to keep that election in effect.
+
+Part 1 lines 50372 and 50374 use a separate month for self-employment. Count only months before 50372 or include the month on 50374 when contributions resume. BrightTax only has the CPT30 delivery month. If you need either line, leave the election entry blank and answer yes to the question about missing CPP details. This also applies to a change before you started a job. Complete Schedule 8 by hand or ask the CRA for help.
+
+For a disability pension, condition (b) uses the months without disability benefits. With no T4 pay, [profits up to $3,500](self-employment-2025.md#cpp-and-other-forms) give zero CPP even if the disability months or election status are unknown. The estimate omits the unknown month count. A 2025 retirement start, including January, may change the exemption separately. BrightTax still stops for a positive profit in that case. A pension start cannot change contributions for someone 70 or older all year.
 
 ## Other forms checked
 

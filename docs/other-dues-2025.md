@@ -4,7 +4,7 @@ Issue #80 adds `otherDues: { amount: "100.00", meetsConditions: true }`, or `nul
 The amount is the eligible total paid in 2025 outside all entered T4 box 44 amounts, including
 GST/HST already on the receipts. A missing section, amount or yes/no answer is invalid. Zero
 with either answer behaves exactly like no claim. A positive amount with a false answer is
-unsupported, with a reason and no estimate. The GST/HST rebate (45700) remains blocked.
+unsupported, with a reason and no estimate. See the [employee GST/HST rebate](employee-gst-2025.md) for professional dues with tax shown on the receipt. Trade-union dues are exempt.
 
 ## Sources checked 2026-12-23
 

@@ -7,6 +7,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
+import { checkBusinessLoss } from './self-employment';
 import { checkRentalLoss } from './rental';
 import { calculateRrsp } from './rrsp';
 import { checkDeductionTotal } from './deduction-total';
@@ -25,9 +26,9 @@ export type IncomeResult = {
   readonly rrspCarryforward: LineAmount | null; // Schedule 7 Part D line 23
 };
 
-// enhancedCpp is Schedule 8 line 28 or line 48.
+// A sole owner's employment deduction must wait for Schedule 8 Part 5 after row 27.
 export function calculateIncome(
-  input: SupportedTaxInput, enhancedCpp: LineAmount | null, rateFile: RateFile,
+  input: SupportedTaxInput, enhancedCpp: LineAmount | null | ((net: LineAmount) => LineAmount | null), rateFile: RateFile,
   draft: Draft = createDraft(input.taxYear, feedsOf(input)),
 ): IncomeResult {
   const rates = federalRates(rateFile, input.taxYear);
@@ -56,6 +57,9 @@ export function calculateIncome(
   // Refuse before subtracting deductions from an already negative total.
   const rental = draft.find('T1', '12600')?.amount ?? ZERO;
   checkRentalLoss(rental, l15000.amount);
+  const business = row27[0]?.amount ?? ZERO;
+  checkBusinessLoss(business, l15000.amount);
+  const employmentCpp = typeof enhancedCpp === 'function' ? enhancedCpp(draft.get('T1', '27')) : enhancedCpp;
 
   // --- Step 3: net income ---
   const row34 = t1.money('34', 'Enter the amount from line 33 of the previous page.', l15000.amount, 'Line 15000', [l15000]);
@@ -67,7 +71,7 @@ export function calculateIncome(
   // T1-M line 28 needs 22215 early. Restore printed order before totalling.
   const cppIndex = lines.length;
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
-  const l22215 = employmentLine(employed, enhancedCpp, '22215', source =>
+  const l22215 = employmentLine(employed, employmentCpp, '22215', source =>
     t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
       minCents(source.amount, cppMax.amount),
       `${show(source.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [source, cppMax]));
@@ -102,6 +106,7 @@ export function calculateIncome(
   }
 
   checkRentalLoss(rental, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
+  checkBusinessLoss(business, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
   return {
     lines,
     employmentIncome: l10100,

@@ -1,5 +1,177 @@
 # Independent mixed-return review
 
+## December 24, 2026 · ten parts after #105, #109 and #110
+
+Reviewed the engine and rates at `4c3c9a8f0c7feeed19e6bdaaae46ed1737014cbb`.
+The calculator matched all **27,583** amounts, counts and ratios on **308**
+hand-worked returns. The new arithmetic and directed cases were written from
+the 2025 CRA forms and compared before reading the engine calculation code.
+Both type checks and all **3,164** repository tests passed.
+
+The mixed run used seed `20251223`, eight workers and 750-return batches. It
+checked **12,911 base returns** in **60.54 seconds**, with **4,310,582** shared
+row comparisons in the first complete run. The expanded run added 480
+randomized senior boundary cases and 48 randomized minimum tax boundary
+cases within the same 12,911 base returns. It checked **4,275,763** shared
+values in **116.78 seconds** under concurrent host load. The expanded run
+matched all base amounts and refusal statuses. The checker exited **1**
+because **213** all-zero transformations changed the displayed worksheet.
+An additional run with seed `423` checked 500 random returns and the same
+911 directed and control returns. It matched 346,694 shared values and all
+statuses, with ten more instances of the same display change.
+
+| Cases | Estimates | Unsupported | Invalid |
+| --- | ---: | ---: | ---: |
+| Random mixes | 10,760 | 1,240 | 0 |
+| Directed boundaries | 708 | 156 | 4 |
+| Refusal probes and controls | 3 | 22 | 3 |
+| Known workplace allocations | 5 | 3 | 0 |
+| Directed transformation bases | 5 | 1 | 0 |
+| Rental carrying-charge bound | 0 | 1 | 0 |
+| **Total** | **11,481** | **1,423** | **7** |
+
+### Random coverage
+
+Each of the 12,000 random returns used at least three parts. All 74 ages
+from 17 to 90 appeared, with 50 to 994 returns per age.
+
+| Part | Returns | With OAS |
+| --- | ---: | ---: |
+| Moving | 7,678 | 2,582 |
+| EI | 8,095 | 3,028 |
+| T5007 | 8,186 | 3,048 |
+| Tips | 8,182 | 3,060 |
+| Capital gains | 7,598 | 2,568 |
+| Student T4A | 7,628 | 2,510 |
+| Employment expenses | 7,619 | 2,553 |
+| RRSP withdrawals and retiring allowances | 7,688 | 2,575 |
+| Rental | 7,665 | 2,543 |
+| OAS | 4,125 | — |
+
+Across the completed oracle ledgers, there were 2,068 EI repayment charts,
+2,048 positive EI repayments, 1,010 positive OAS repayments and 445 with both.
+The OAS ceiling bound 725 cases. Box 20 reduced line 23400 in 1,334 cases, and
+575 deducted federal supplements at 25000. There were 63 completed ledgers
+within two cents of $82,125, 92 within four cents of $93,454 before EI, and
+73 within four cents after EI. The directed cases crossed $82,125 with
+several 30% slips and line 23400 reduced by a deduction, and crossed $93,454
+with and without EI reducing worksheet row 15 below the base.
+
+Federal age amounts were full, partial and zero in 2,124, 2,712 and 1,275
+senior ledgers. Saskatchewan counts were 1,928, 1,666 and 2,517. There were
+79 and 83 cases within four cents of the federal phase-out start and end,
+and 71 and 91 cases for the Saskatchewan endpoints. Schedule 8
+covered every count from zero through twelve months at ages 65–70, both in
+the full group and in the CPP retirement pension subset. The pension counts
+from zero to twelve months were 487, 160, 119, 116, 101, 118, 119, 106, 124,
+118, 113, 137 and 953.
+
+There were 2,420 positive workers benefits, 889 donation claims above the
+limit and 2,999 positive medical supplements, 690 at $1,504. All five federal
+and all three Saskatchewan brackets were reached. The first CPP band, second
+CPP band and EI earnings reached their applicable maximums 3,471, 3,224 and
+5,042 times. The directed minimum tax sweeps reached one cent below regular federal tax
+81 times, equality 74 times and one cent above 80 times. Of those, 20, 14 and
+20 included OAS, respectively. The random cases reached those minimum tax
+points 19, 13 and 16 times. Cases with stated new-workplace expense and
+tip shares reached completed oracle ledgers 3,097 and 3,432 times, respectively.
+
+### Display and order differences
+
+- All 1,089 order, 1,088 empty-part and 1,090 equivalent split checks passed.
+  The directed cases included reversing two nonempty 30% T4Es above the limit
+  and splitting a 30% T4E below the limit with OAS. The single all-zero 30%
+  T4E and zero-proceeds disposition checks also passed. The checker accepted
+  7,712 blank-versus-zero row changes across 984 all-zero returns and one zero
+  disposition. The correct monetary contribution of every such row is $0.00.
+- Adding an all-zero T4A(OAS) changed 1,491 nonzero worksheet row occurrences
+  across 213 of the 1,089 all-zero-part checks. In 78, there was no EI income
+  either and the worksheet should be blank. The smallest OAS-only threshold
+  example is $93,454.01 of interest and $0.00 on the OAS slip. The engine
+  displays $93,454.01 on worksheet rows 6, 11 and 15, $93,454.00 on row 16,
+  and $0.01 on row 17. These entries should be omitted because neither
+  worksheet trigger applies. Row 19 and T1 23500 contribute $0.00, T1 42200 is
+  blank and the balance is unchanged. The engine treats records for zero
+  benefit lines as an instruction to calculate the worksheet. [Federal Worksheet, line 23500](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- The other 135 worksheet changes had positive EI income and line 23400
+  above the EI threshold. The Federal Worksheet calls for the calculation
+  under its EI trigger and the
+  T4E instructions also allow transferring the slip result directly when no
+  OAS is payable. With $82,125.00 of interest and $0.01 of EI at 30%, adding
+  a zero OAS slip makes the engine display $82,125.01 on rows 6, 11 and 15,
+  and $93,454.00 on row 16. The correct EI chart row 4 and T1 23500 are $0.00,
+  with $17,478.35 owing either way. In 64 of the 135 cases, one or more of
+  rows 7, 10, 20 and 21 additionally showed the positive EI repayment already
+  included in the estimate. This is a difference in the displayed calculation
+  path. [T4E chart](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf) · [CRA line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html)
+- The initial comparison incorrectly predicted rental loss carryovers in 42
+  cases. The oracle's T1A calculation omitted 11300 and 11400 from other income
+  and omitted the OAS recovery on 23200 from amount E. A one-cent rental
+  loss and one cent of taxable OAS or CPP give $0.01 at both C and F, and
+  $0.00 at G. The engine correctly gave an estimate. If a one-cent OAS
+  recovery absorbs the pension income, E is $0.01 and G can be $0.01. The
+  directed case also supplies one cent of workers' compensation, which
+  enters both income and loss columns through 14700 and 25000. The engine
+  correctly refuses that carryover. The initial run also exposed generator
+  omissions for required slip fields and under-18 dividend and disability
+  scope. The generator now exercises age 17 with eligible entries and the
+  oracle screens the Schedule 8 exemption for a retirement start at age 60.
+  [T1A, Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+### Refusal judgments
+
+| Engine outcome | Count | Judgment |
+| --- | ---: | --- |
+| Several nonempty T4Es at 30% | 88 | Correct under #110 above $82,125 on line 23400. The chart is inactive at and below the limit. The scope rule also stops known answers, as described below. |
+| Federal supplements deduction | 141 | Correct scope stop. The additional CRA line 25000 chart can calculate a deduction above the threshold. |
+| CPP pension started | 300 | Correct scope stop under the Schedule 8 Part 2 note where the CRA may prorate the exemption. The directed case with explicit zero pensionable earnings gets an estimate. |
+| CPP disability with pay, CPP death benefit, negative OAS pension | 1 each | Correct scope stops for, respectively, Schedule 8 Part 2 condition (b), T4A(P) box 18 reporting, and a negative taxable OAS slip requiring review. |
+| Moving expense and CPP allocation | 324 and 332 | Correct scope stops where T1-M row 29 changes across possible row 28 amounts or row 28 could be negative. Supplying the right expense share resolves all four known workplace cases. |
+| Negative moving income | 8 | Correct scope stop. Even the best supported allocation leaves T1-M row 28 below $0.00 in these cases. |
+| T691 minimum tax owed, rental minimum tax bound | 20 and 139 | Correct under scope. T691 Part 5 row 11 is positive using the applicable calculation or the rental carrying-charge upper bound. A directed rental loss of $0.01 involves no carrying charges, so the real row 7 add-back is $0.00 and Part 5 row 11 is $0.00. The conservative upper bound makes row 11 $0.01 and stops an otherwise calculable estimate. |
+| Rental loss carryover | 51 | Correct scope stop. Total income is negative in 21 cases and T1A Part 2 indicates a potential loss to carry in 30. |
+| T4E, T5007, T4A and T4RSP flags | 5 | Correct scope stops for unsupported boxes, a T5007 reporting decision, or unconfirmed T4RSP conditions. |
+| Other scope stops | 11 | Correct for the cases flagged for rental conditions, the moving conditions, distance and purchase costs, tips, T777 conditions and vehicle reimbursements, gains, business income, a retiring allowance transfer and the part-time scholarship disability exception. |
+| Invalid inputs | 7 | Correct for excess new-job pay, expenses and tips, excessive personal rental expenses, scholarship allocation, and HBP and LLP withdrawal limits. |
+| CWB full-time study conflict | 1 | Correct scope stop for eight full-time months and no eligible dependant. Schedule 6 uses the 13-week test. |
+
+The high-income supplements control puts $0.01 on 14600 and $93,454.01 on
+23400. EI repayment of $0.30 brings worksheet 23500 row 15 to $93,453.71.
+Line 25000 uses its own worksheet row 9 of $93,454.01, so BrightTax correctly
+applies the agreed scope stop. CRA's second chart gives **$0.01 on 25000**
+in this case. [CRA line 25000 calculation chart, rows 1–10](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25000-other-payments-deduction.html)
+
+With two $0.01 regular benefits at 30% and $82,125.01 on 23400, chart row
+4 rounds to **$0.00** for either slip. BrightTax still refuses by policy.
+In the withholding-only example, line 23400 is $82,125.02, one slip has
+$0.02 in box 15 and the second has only $0.01 of withholding, both at 30%.
+The second slip has no box 15 amount to repay. The first chart row 4 and
+T1 23500 and 42200 should each be **$0.01**, T1 43700 is **$0.01** and the
+balance is **$17,478.35**. The current refusal is broader than the CRA
+condition. The control with the withholding-only slip at 0% gave those
+amounts. The checker applies the agreed scope for multiple 30% slips.
+[CRA line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html) · [T4E chart](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf)
+
+The four workplace answers restored the exact T1-M rows 28–30 and balances
+for the known facts. For a one-cent old-workplace legal fee with $10,000.00
+of new-workplace pay and $65.00 of enhanced CPP, supplying zero on the new
+workplace expense field gives $9,935.00 on both rows 28 and 29. The EI chart
+then rounds its one-cent excess to zero and the correct balance is $17,869.51.
+With no new-workplace T4 pay, rows 28 and 29 are $0.00 and $1.00 of
+eligible costs carries forward in the directed cases. Row 28 uses only pay
+from slips under the printed instruction. The CRA folio
+describes the statutory limit more broadly as employment income at the new
+location. The run follows the printed form and documented project scope.
+[T1-M, page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf) · [CRA Moving Expenses folio](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c4-moving-expenses.html)
+
+Exact pension proration for recent starters or disability-with-pay and CPP
+allocation between workplaces depend on facts outside these entries. Coverage
+is limited to the sampled slip shapes and calculations. Wording and reminders
+were outside the review. For rental AMT the checker uses the project's upper
+bound where exact qualifying carrying charges are unavailable. The public
+entry point exposes the AMT decision without the individual T691 amounts.
+Self-employment, private pensions and partner calculations are upcoming.
+
 ## December 24, 2026 · nine parts after #98, #99 and #103
 
 Engine and rate files checked at `2314a61d2bef344b1bbe2c6b8a599deebb082ea6`,

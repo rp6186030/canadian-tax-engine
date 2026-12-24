@@ -1,6 +1,7 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
 import { partner, statusChangedIn2025 } from './partner';
 import { cppElection, t4aOas, t4aP } from './seniors';
+import { employeeGstRebate } from './employeeGstRebate';
 import { employmentExpenses } from './employmentExpenses';
 import { movingExpenses } from './movingExpenses';
 import { medicalExpenses } from './medicalExpenses';
@@ -20,6 +21,7 @@ import { investmentExpenses } from './investmentExpenses';
 import { otherDues } from './otherDues';
 import { otherEmploymentIncome } from './otherEmploymentIncome';
 import { politicalContributions } from './politicalContributions';
+import { selfEmployment } from './selfEmployment';
 import { rentalIncome } from './rentalIncome';
 import { rrspRepayments } from './rrspRepayments';
 import { rrsp } from './rrsp';
@@ -39,12 +41,13 @@ import { volunteer } from './volunteer';
 
 export const SECTIONS = {
   partner, statusChangedIn2025,
-  t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,
-  rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips, t5007Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip,
-  politicalContributions, volunteer, fhsa, tuition, studentLoanInterest, educatorSupplies,
-  taxInstalments, homeBuyers, homeAccessibility, adoptions, skHomeRenovation, skFertility,
-  disabilityAmount, donations, multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses,
-  otherDues, investmentExpenses, movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains,
+  t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath, selfEmployment, rentalIncome,
+  rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips, t5007Slips, rrsp, t5Slips,
+  otherInterest, dividendsWithoutSlip, politicalContributions, volunteer, fhsa, tuition,
+  studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
+  homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
+  multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
+  movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };
