@@ -7,6 +7,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
+import { checkRentalLoss } from './rental';
 import { calculateRrsp } from './rrsp';
 import { checkDeductionTotal } from './deduction-total';
 import { employmentLine, employmentTotal, hasEmployment } from './employment';
@@ -52,6 +53,10 @@ export function calculateIncome(
   const l14700 = benefits.length === 0 ? [] : [addLines(t1, '14700', 'Add lines 29 to 31 (see line 25000 in Step 4).', benefits)];
   const l15000 = addLines(t1, '15000', 'Total income', [row28, ...l14700]);
 
+  // Refuse before subtracting deductions from an already negative total.
+  const rental = draft.find('T1', '12600')?.amount ?? ZERO;
+  checkRentalLoss(rental, l15000.amount);
+
   // --- Step 3: net income ---
   const row34 = t1.money('34', 'Enter the amount from line 33 of the previous page.', l15000.amount, 'Line 15000', [l15000]);
   draft.ask('T1', '20600'); // for information: not deducted
@@ -96,6 +101,7 @@ export function calculateIncome(
       `${show(row57.amount)} minus ${show(l25700.amount)}, not below zero`, [row57, l25700]);
   }
 
+  checkRentalLoss(rental, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
   return {
     lines,
     employmentIncome: l10100,

@@ -2,6 +2,17 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "rentalLoanFeeRate": {
+      "kind": "rate",
+      "description": "Usual full-year deduction for qualifying loan fees in the rental expense question",
+      "rate": "20%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036(E) Rev. 25",
+        "location": "Chapter 3, line 8710, loan fees",
+        "dateChecked": "2026-12-23"
+      }
+    },
     "hbpWithdrawalLimit": {
       "kind": "amount",
       "description": "Maximum withdrawal under the Home Buyers’ Plan",

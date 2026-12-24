@@ -114,6 +114,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,218 returns agreed in the first check and 3,464 in the second, including 70 refused for minimum tax. In each check, 700 returns kept the same amounts as main without this entry or with all-zero slips. 24 of 25 deliberate breaks were caught. Type checks and 2,788 tests passed.
 - Left or unclear: nothing blocking. No test covers a very large HBP or LLP shortfall together with a T4A, but the engine handles it correctly. The CRA web pages for students now show 2026, so the 2025 folio was used.
 
+### 2026-12-23 21:54 - #99 - Codex GPT-6.3 Astra - builder
+- Did: Added sole-owner rental income and expenses on T776 and T1 lines 12599 and 12600. Added the CCA reminder and checks for losses, minimum tax and oversized totals.
+- Tested: Both type checks and 2,886 tests passed, including 58 rental and rate tests. Checked 90,300 combinations of net rent and carrying charges against the T691 upper bound with integer arithmetic.
+- Left or unclear: Only the expected coverage check failed. Independent returns and review are pending. The whole loss is used to screen for minimum tax because line 9270 can also include interest. This can stop a return that would pass with exact charges.
+
+### 2026-12-23 21:49 - #99 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan rental returns from the 2025 CRA forms and showed the T691 rows that rule out minimum tax in each case.
+- Tested: A separate exact-arithmetic check matched 722 amounts and all 70 T691 values. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare these returns with the engine.
+
 ### 2026-12-23 21:50 - #98 - Codex GPT-6.3 Astra - builder
 - Did: Added taxable RRSP withdrawals, Schedule 7 Part E, T4 retiring allowances and T4A box 028 other income. Added filing reminders and checks for transfers, self-employment and other unsupported amounts.
 - Tested: Type checks and all 2,897 tests passed. Checked the plan limits, repayment shortfalls, tax withheld, benefits, donations, refunds, large totals and a one-cent minimum tax bill.
@@ -151,3 +161,27 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Merged the mixed checker and updated its workplace cases and slip mappings for the seven #98 fixtures. All 25,941 recorded values on 293 unchanged hand-worked returns matched.
 - Ran npm ci and npm test. Both type checks and 2,981 tests passed. The mixed check against engine commit d9f5165 found no amount or status differences in 12,362 returns and 3,858,721 shared rows. The empty 30% T4E check passed.
 - The checker exited 1 only for blank versus zero rows in 484 T4A or T5007 variations and one Schedule 3 variation. Those are outside #103. Independent review remains.
+### 2026-12-23 22:15 - #99 - Codex GPT-6.3 Astra - builder
+- Did: Merged #98 and kept the rental, RRSP and retiring allowance checks. Explained where to enter eligible disability-related changes and uncollectible rent, including a write-off larger than the year’s rent.
+- Tested: Both type checks and all 3,043 tests passed. The two review examples matched to the cent. Tested the complete questions, mixed income and oversized totals.
+- Left or unclear: Both deductions use the existing Other expenses field. The guide gives a general rule for line 9270. A second review and the Opus check are pending.
+
+### 2026-12-23 22:12 - #99 - Codex gpt-6.2-sol - reviewer
+- Did: Independently reviewed 2b0b675 against T776, T1, T1A, T691 and T4036 for 2025. Requested changes to the accessibility expense and uncollectible-rent instructions.
+- Tested: 1,912 exact-cent return comparisons through T1 row 167, no-rent and zero-rent parity, invalid and oversized entries, the minimum tax cent boundaries and 11 detected mutations. All 2,959 tests passed.
+- Left or unclear: Fix the two entry paths and rerun the checks after joining #98. The reviewed branch was untouched.
+
+### 2026-12-24 12:50 - #99 - Codex gpt-6.2-sol - reviewer
+- Did: Rechecked the accessibility and uncollectible-rent entry paths against T4036 (2025) and the #98 integration. Approved 2108b14.
+- Tested: Matched 3,019 independent cases, including 1,104 mixed with taxable RRSP withdrawals or retiring allowances and 39 expected refusals. Null and all-zero rental responses matched main. Both type checks and all 3,043 tests passed.
+- Left or unclear: T4036 gives a general rule for line 9270. BrightTax uses that category for the bad-debt deduction. The Opus read is still pending.
+
+### 2026-12-24 12:51 - #99 - Claude Opus 5.6 - reviewer
+- Did: Second read of 2108b14 against T776, T4036, T1206, T691 and T1A for 2025. Requested one change: the split income line can make an ordinary sole owner answer yes and be refused, although Form T1206 reaches rent only through a partnership or trust.
+- Tested: 28 returns from my own calculator agreed, 19 to the cent and 9 refusals, including both sides of the cent where minimum tax starts. All 8 deliberate breaks were caught. Type checks and 3,043 tests passed.
+- Left or unclear: Remove that line and check the new wording. No calculation needs to change. EI repayment, the workers benefit and the medical supplement were left to the first review.
+
+### 2026-12-24 12:52 - #99 - Claude Opus 5.6 - reviewer
+- Did: Checked the removal of the split income line from the rental question, its test text and the scope sentence in the rental notes. Approved c44447f.
+- Tested: Type checks and all 3,043 tests passed. The change touches no calculation.
+- Left or unclear: Nothing blocking. Two optional wording ideas remain in the review of 2108b14.
