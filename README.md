@@ -25,8 +25,9 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | --- | --- |
 | Tax year 2025 | Other years |
 | Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
-| Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
-| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment and pensions |
+| Single, no dependants, including people 65 or older | Couples and dependants |
+| [OAS, federal supplements, CPP benefits, employee CPP elections and federal and Saskatchewan age credits](docs/seniors-2025.md) | QPP, child and death benefits, prior-year payments, high-income supplement deductions, disability pensions with pay and pension starts that may change the CPP exemption |
+| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, private pensions, RRIFs, pension splitting, the pension income amount and annuities outside the covered T4RSP cases |
 | [Canadian rental income and losses for a sole owner](docs/rental-2025.md), with current expenses and the personal share removed | Co-ownership, partnerships, short-term rentals, capital cost allowance, sales, changes of use, and losses that may need a carryover or minimum tax calculation |
 | [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and other reportable T4A boxes except covered box 028 income |
 | [Capital gains and losses](docs/capital-gains-2025.md) on publicly traded shares, mutual fund units, ordinary bonds and crypto-assets, plus T5 box 18 | Treasury bills, stripped bonds, real estate, private shares, business trading, superficial losses, other years’ losses and returns owing minimum tax |

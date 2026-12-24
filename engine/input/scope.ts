@@ -9,15 +9,6 @@ import type { Reason } from './reason';
 
 export type { Reason } from './reason';
 
-// --- Map 8.1 #1: age 65+ credits are not covered (working default) ---
-// Line 30100 is for people born in 1960 or earlier (65 or older at the end of 2025).
-export const UNSUPPORTED_FROM_AGE = 65;
-export const AGE_REASON: Reason = {
-  code: 'AGE_65_OR_OLDER', cra: 'T1 line 30100; SK428 lines 58080 and 58220',
-  lines: ['T1 30100', 'SK428 58080', 'SK428 58220'],
-  message: 'The age credits for people 65 or older are not covered yet, so the return would be incomplete.',
-};
-
 // Every question must be answered. Yes means unsupported.
 export const QUESTIONS = {
   ...INCOME_QUESTIONS,

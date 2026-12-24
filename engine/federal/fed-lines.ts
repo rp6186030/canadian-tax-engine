@@ -2,6 +2,8 @@
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf
 export const FED_LINES = {
   '10100': 'Employment income (box 14 of all T4 slips)',
+  '11300': 'Old age security (OAS) pension (box 18 of the T4A(OAS) slip)',
+  '23200': 'Other deductions (specify):',
   '13000': 'Other income (specify):',
   '14400': "Workers' compensation benefits (box 10 of the T5007 slip)",
   '14500': 'Social assistance payments',

@@ -131,8 +131,8 @@ describe('the whole return', () => {
   test('entries that are wrong or not covered give reasons and no numbers', () => {
     const invalid = calculateReturn(entries([slip({ box14: 'abc' })]), { federal, saskatchewan });
     expect(invalid).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field: 't4Slips[0].box14' })] });
-    const unsupported = calculateReturn(entries([slip()], { birthYear: 1960 }), { federal, saskatchewan });
-    expect(unsupported).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER' })] });
+    const unsupported = calculateReturn(entries([slip()], { birthYear: 1960, hasDependants: true }), { federal, saskatchewan });
+    expect(unsupported).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'DEPENDANTS' })] });
   });
 
   test('swapped rate files are refused', () => {

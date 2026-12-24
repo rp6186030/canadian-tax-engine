@@ -133,8 +133,8 @@ export const DEDUCTION_QUESTIONS = {
   },
   otherDeductions: {
     code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',
-    lines: ['T1 23200', 'T1 25600'],
-    ask: 'Do you want to claim any other deduction that these questions do not name?',
+    lines: ['T1 25600'],
+    ask: 'Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.',
     message: 'That deduction is not covered yet.',
   },
 } as const satisfies Readonly<Record<string, Question>>;
