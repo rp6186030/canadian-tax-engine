@@ -108,3 +108,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added sole-owner rental income and expenses on T776 and T1 lines 12599 and 12600. Added the CCA reminder and checks for losses, minimum tax and oversized totals.
 - Tested: Both type checks and 2,886 tests passed, including 58 rental and rate tests. Checked 90,300 combinations of net rent and carrying charges against the T691 upper bound with integer arithmetic.
 - Left or unclear: Only the expected coverage check failed. Independent returns and review are pending. The whole loss is used to screen for minimum tax because line 9270 can also include interest. This can stop a return that would pass with exact charges.
+### 2026-12-23 21:49 - #99 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan rental returns from the 2025 CRA forms and showed the T691 rows that rule out minimum tax in each case.
+- Tested: A separate exact-arithmetic check matched 722 amounts and all 70 T691 values. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare these returns with the engine.
