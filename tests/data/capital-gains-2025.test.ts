@@ -28,10 +28,9 @@ test('T1 line 26600 asks about more than the threshold at any time, including be
   });
   if (limit?.kind !== 'amount') throw new Error('Missing T1135 threshold');
   expect(QUESTIONS.foreignPropertyReporting.ask).toBe([
-    `Did you own or hold specified foreign property with a total cost of more than CAN${formatDollars(limit.amount).slice(0, -3)} at any time in 2025?`,
+    `Did you own or hold specified foreign property with a total cost of more than CAN${formatDollars(limit.amount).slice(0, -3)} at any time in 2025? Answer yes if you are unsure whether you need Form T1135.`,
     '- Examples include money in foreign bank accounts and shares of non-resident companies in a non-registered account.',
     '- Count all such property held at the same time, including property you later sold.',
-    '- Answer yes if you are unsure whether you need Form T1135.',
   ].join('\n'));
 });
 

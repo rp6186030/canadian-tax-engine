@@ -179,7 +179,7 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
       '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
-      '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. To check for a gain, subtract selling expenses and the greater of your adjusted cost base or $1,000 from the sale price.',
+      '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',
       '- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares.',
       '- You dealt in options, employee stock options or short sales.',
@@ -199,11 +199,12 @@ export const INCOME_QUESTIONS = {
   capitalGainsSplitIncome: {
     code: 'CAPITAL_GAINS_SPLIT_INCOME', cra: 'Form T1206, pages 1, 2 and 6', lines: [],
     ask: [
-      'Did you have a gain on shares not listed on a designated stock exchange, a partnership or trust interest, or debt such as a private loan?',
-      '- Answer no if you had no gains or your gains were only on shares listed on a designated stock exchange, mutual funds, publicly traded bonds or crypto-assets.',
+      'Did you have a gain on shares not listed on a designated stock exchange, a partnership or trust interest, or debt such as a private loan? Answer no if you had no gains.',
+      '- Answer no if your only gains were on shares listed on a designated stock exchange, mutual funds, publicly traded bonds or crypto-assets.',
       '- Leave out mutual funds, publicly listed or traded debt, government debt with fully exempt interest, and bank or credit union deposits.',
       '- If you were 18 or older at the end of 2025, count only gains that came directly or indirectly from a business a relative owns or is involved in.',
-      '- If you were under 18 at the end of 2025, count these gains even if no relative was involved. Include shares sold directly or indirectly to someone you did not deal with at arm’s length, including through a trust.',
+      '- If you were under 18 at the end of 2025, answer no if neither parent was a Canadian tax resident at any time in 2025.',
+      '- Other minors should count these gains even without a family business. Include shares sold directly or indirectly to someone you did not deal with at arm’s length, including through a trust.',
       '- Answer yes if any such gain remains or you are unsure.',
     ].join('\n'),
     message: 'A gain that may be split income needs Form T1206 checked before an estimate can be shown.',

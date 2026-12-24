@@ -14,10 +14,13 @@ type ChecklistInputs = {
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
+  readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
   readonly owes: boolean;
 };
 
-export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, owes }: ChecklistInputs): readonly ChecklistItem[] {
+export function buildChecklist({
+  input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, hasNetCapitalLoss, owes,
+}: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
   input.t4Slips.forEach((slip, index) => {
@@ -42,6 +45,12 @@ export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rr
     items.push({
       code: 'RRSP_CARRYFORWARD', cra: 'Schedule 7 line 23', field: null,
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
+    });
+  }
+  if (hasNetCapitalLoss) {
+    items.push({
+      code: 'NET_CAPITAL_LOSS', cra: 'Schedule 3 line 19900', field: null,
+      message: 'You can carry the net capital loss on Schedule 3 line 19900 forward indefinitely against future taxable capital gains.',
     });
   }
   if (netIncomeBeforeAdjustments < ZERO) {

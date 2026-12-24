@@ -94,6 +94,20 @@ describe('Schedule 3, pages 3 and 4', () => {
     expect(row(lines, '40425')?.value).toEqual(money('10.38'));
   });
 
+  test('the checklist points to a loss only when the final Schedule 3 line is negative', () => {
+    // Schedule 3 page 4: 3 cents lost less 2 cents from T5 box 18 leaves a 1-cent
+    // loss before inclusion, or a 1-cent net loss after rounding. A third cent cancels it.
+    const loss = claim(sale('0.00', '0.03'));
+    const notes = (claim: unknown, changes = {}) => estimate(claim, changes).checklist.filter(item => item.code === 'NET_CAPITAL_LOSS');
+    expect(notes(loss, { t5Slips: [t5('0.02')] })).toEqual([{
+      code: 'NET_CAPITAL_LOSS', cra: 'Schedule 3 line 19900', field: null,
+      message: 'You can carry the net capital loss on Schedule 3 line 19900 forward indefinitely against future taxable capital gains.',
+    }]);
+    expect(notes(loss, { t5Slips: [t5('0.03')] })).toEqual([]);
+    expect(notes(loss, { t5Slips: [t5('0.04')] })).toEqual([]);
+    expect(notes(null)).toEqual([]);
+  });
+
   test('negative and zero line 19900 leave 12700 blank without reducing other income', () => {
     // Loss $1.01 x 50% rounds to -$0.51. A $1.01 box 18 cancels the loss before inclusion.
     const loss = claim(sale('0.00', '1.00', '0.01'));
@@ -314,7 +328,7 @@ describe('complete questions, including the direction for uncertainty', () => {
     expect(QUESTIONS.capitalGains.ask).toBe([
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
       '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
-      '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. To check for a gain, subtract selling expenses and the greater of your adjusted cost base or $1,000 from the sale price.',
+      '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',
       '- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares.',
       '- You dealt in options, employee stock options or short sales.',
@@ -332,11 +346,12 @@ describe('complete questions, including the direction for uncertainty', () => {
   });
   test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {
     expect(QUESTIONS.capitalGainsSplitIncome.ask).toBe([
-      'Did you have a gain on shares not listed on a designated stock exchange, a partnership or trust interest, or debt such as a private loan?',
-      '- Answer no if you had no gains or your gains were only on shares listed on a designated stock exchange, mutual funds, publicly traded bonds or crypto-assets.',
+      'Did you have a gain on shares not listed on a designated stock exchange, a partnership or trust interest, or debt such as a private loan? Answer no if you had no gains.',
+      '- Answer no if your only gains were on shares listed on a designated stock exchange, mutual funds, publicly traded bonds or crypto-assets.',
       '- Leave out mutual funds, publicly listed or traded debt, government debt with fully exempt interest, and bank or credit union deposits.',
       '- If you were 18 or older at the end of 2025, count only gains that came directly or indirectly from a business a relative owns or is involved in.',
-      '- If you were under 18 at the end of 2025, count these gains even if no relative was involved. Include shares sold directly or indirectly to someone you did not deal with at arm’s length, including through a trust.',
+      '- If you were under 18 at the end of 2025, answer no if neither parent was a Canadian tax resident at any time in 2025.',
+      '- Other minors should count these gains even without a family business. Include shares sold directly or indirectly to someone you did not deal with at arm’s length, including through a trust.',
       '- Answer yes if any such gain remains or you are unsure.',
     ].join('\n'));
   });
