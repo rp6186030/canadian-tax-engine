@@ -187,6 +187,39 @@
       },
       "amount": "1074.00"
     },
+    "eiRepaymentThreshold": {
+      "kind": "amount",
+      "description": "Income threshold for the EI benefits repayment on T1 line 23500",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf",
+        "form": "T4E (25)",
+        "location": "Page 1, Repayment chart, opening condition and line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "82125.00"
+    },
+    "eiNoRepaymentRate": {
+      "kind": "rate",
+      "description": "Zero repayment rate option for T4E box 7",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/itavp/covidt4eq-en.pdf",
+        "form": "CRA Employment and other benefits (February 2025)",
+        "location": "Page 3, T4E, Repayment rate field",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "0%"
+    },
+    "eiRepaymentRate": {
+      "kind": "rate",
+      "description": "T4E box 7 rate that triggers the chart and applies to the lesser amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf",
+        "form": "T4E (25)",
+        "location": "Page 1, Repayment chart, box 7 condition and line 4",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "30%"
+    },
     "eiInsurableEarningsThreshold": {
       "kind": "amount",
       "description": "Minimum EI insurable earnings threshold used for the line 1 footnote (1) cliff and line 7 subtraction (Form T2204, line 7 and footnote 1)",

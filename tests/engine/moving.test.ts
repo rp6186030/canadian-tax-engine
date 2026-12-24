@@ -30,9 +30,10 @@ function estimate(raw = entries()) {
   if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
   return answer;
 }
-test('preserves every line in order for the no-move return at 880da66', () => {
+// Line names, amounts and order. Labels may be reworded by later items.
+test('preserves every line and amount in order for the no-move return at 880da66', () => {
   const lines = estimate(entries(null, { otherDues: { amount: '1000.00', meetsConditions: true } })).result.lines;
-  expect(createHash('sha256').update(JSON.stringify(lines)).digest('hex')).toBe('7685f0ce51d7163564029777b9554f22326dd660d7f18ee3df73f4a51b454fe8');
+  expect(createHash('sha256').update(JSON.stringify(lines.map(({ ref, value }) => ({ ref, value })))).digest('hex')).toBe('3fe99d03f020bd481a48bcb2db5a95be4f8e51989561415cb8b1a61aa370e187');
 });
 
 const empty = {

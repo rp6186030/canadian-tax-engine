@@ -32,6 +32,9 @@ export const T691_T1_LINES = {
   // MHRTC (45355) is a Step 6 refundable credit. T691 E (25) names neither it nor
   // Schedule 12 / 45354, and uses none of its changed totals (48200, 48400, 48500).
   // No T691 row or used/stops entry is appropriate; see docs/multigenerational-2025.md.
+  // T4E/T5007: 11900 and 14400/14500 via 14700 reach 23400. Row 1 already deducts
+  // 23500 and 25000 (via 25700). 11905 is information only. 42200 and 43700 follow tax.
+  // T691 E (25) names none separately. See docs/ei-social-benefits-2025.md.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'stops', // rows 5 and 6

@@ -59,7 +59,7 @@ describe('T1 Step 6', () => {
     expect(lines.find(line => line.ref.line === '42800')!.basis).toEqual([{ kind: 'line', ref: { form: 'SK428', line: '82' } }]);
     expect(Object.fromEntries(lines.map(line => [line.ref.line, line.label]))).toEqual({
       143: 'Amount from line 42000', 42800: 'Provincial or territorial tax', 43500: 'Total payable', 149: 'Enter the amount from line 148 of the previous page.',
-      43700: 'Total income tax deducted', 48200: 'Total credits', 167: 'Refund or balance owing', 48500: 'Balance owing',
+      43700: 'Total income tax deducted (amounts from all Canadian slips)', 48200: 'Total credits', 167: 'Refund or balance owing', 48500: 'Balance owing',
     });
   });
 

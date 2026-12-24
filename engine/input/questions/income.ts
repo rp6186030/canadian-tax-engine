@@ -23,7 +23,7 @@ export const INCOME_QUESTIONS = {
   },
   oldAgeSecurity: {
     code: 'OLD_AGE_SECURITY', cra: 'T1 lines 11300 and 14600',
-    lines: ['T1 11300', 'T1 14600', 'T1 25000'],
+    lines: ['T1 11300', 'T1 14600'],
     ask: 'Did you receive Old Age Security, the Guaranteed Income Supplement or an Allowance (a T4A(OAS) slip)?',
     message: 'Old Age Security and federal supplements are not covered yet.',
   },
@@ -51,11 +51,17 @@ export const INCOME_QUESTIONS = {
     ask: 'Did you receive or repay the universal child care benefit (an RC62 slip)?',
     message: 'The universal child care benefit is not covered yet.',
   },
-  employmentInsuranceBenefits: {
-    code: 'EI_BENEFITS', cra: 'T1 lines 11900, 11905 and 23500',
-    lines: ['T1 11900', 'T1 11905', 'T1 42200'],
-    ask: 'Did you receive employment insurance or other benefits (a T4E slip), or provincial parental insurance benefits?',
-    message: 'Employment insurance and parental insurance benefits are not covered yet.',
+  benefitsOutsideSlips: {
+    code: 'BENEFITS_OUTSIDE_SLIPS', cra: 'T1 lines 11900, 11905, 14400, 14500 and 23200',
+    lines: [],
+    ask: [
+      'Did you receive or repay any of these benefits in 2025 that are missing from the T4E and T5007 slips you entered? Answer yes if you are unsure.',
+      '- Employment insurance or other T4E benefits, including maternity and parental benefits.',
+      '- Provincial parental insurance benefits.',
+      "- Workers' compensation benefits.",
+      '- Social assistance payments or provincial or territorial supplements.',
+    ].join('\n'),
+    message: 'Benefits or repayments outside the entered T4E and T5007 slips are not covered yet.',
   },
   // 5000-D1 E (25) page 1; T1206 E (25) pages 1-2; CRA line 12000 page, checked 2026-12-23.
   // See docs/dividends-2025.md for source links and the conservative split-income restriction.
@@ -188,18 +194,6 @@ export const INCOME_QUESTIONS = {
     lines: ['T1 13000'],
     ask: 'Did you have any other income that these questions do not name, such as a retiring allowance, a death benefit or a slip you are not asked to enter?',
     message: 'That other income is not covered yet.',
-  },
-  workersCompensation: {
-    code: 'WORKERS_COMPENSATION', cra: 'T1 lines 14400 and 25000',
-    lines: ['T1 14400'],
-    ask: 'Did you receive workers\' compensation benefits (box 10 of a T5007 slip)?',
-    message: 'Workers\' compensation benefits are not covered yet.',
-  },
-  socialAssistance: {
-    code: 'SOCIAL_ASSISTANCE', cra: 'T1 lines 14500 and 25000',
-    lines: ['T1 14500'],
-    ask: 'Did you receive social assistance payments (such as box 11 of a T5007 slip)?',
-    message: 'Social assistance payments are not covered yet.',
   },
   indianActExemptIncome: {
     code: 'INDIAN_ACT_EXEMPT_INCOME', cra: 'Form T90',
