@@ -52,3 +52,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked EI benefits, workers' compensation, social assistance and the EI repayment against the 2025 CRA forms with a separate Python calculator. Approved commit 170e8dd.
 - Tested: 3,529 returns agreed, including 102 refused for minimum tax. 3,480 returns kept the same amounts as main without these slips or with all-zero slips. All 17 deliberate breaks were caught. Type checks and 2,597 tests passed.
 - Left or unclear: nothing blocking. Two T4Es at 30% are refused even at low income, as decided. FHSA and some other claims were not in the separate calculator, because this item does not change them.
+
+### 2026-12-23 21:19 - #94 - Codex GPT-6.3 Astra - hand-worked returns
+- Did: worked seven Saskatchewan returns from T777 through the refund or balance owing. The README shows why none owes minimum tax.
+- Tested: a separate script checked all 723 rows and the T691 table using exact fractions. npm ci, the typecheck and all 29 format tests passed. The format test covers the original folder only.
+- Left or unclear: independent review and comparison with the engine are still pending. GitHub showed no comments on #94, so I used the issue body and the assignment.
