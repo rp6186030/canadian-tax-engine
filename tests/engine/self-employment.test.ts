@@ -230,7 +230,8 @@ test.each(['81200.00', '90000.00'])('Part 5 at or above T4 maximum %s retains pr
 });
 test('a business loss returns to Part 3a including all the overpayment', () => {
   const a = estimate(business(z, { badDebts: '50.00' }), { t4Slips: [t4('4500.00', '60.00')] });
-  expect([a.cpp('4'), a.cpp('22'), a.cpp('30'), a.cpp('42'), a.amount('44800')]).toEqual([-5000, -5000, 0, 0, 50]);
+  expect(a.amount('44800')).toBe(50);
+  expect(a.result.lines.some(r => r.ref.part === 'Part 5' && r.ref.form === 'S8')).toBe(false);
   a.absent('43', 'S8', 'Part 5');
   expect(a.outcome).toEqual({ kind: 'refund', amount: 50 });
 });
@@ -631,4 +632,33 @@ test('Part 5 remaining ledger branches, low T4, CPP2, shortages and overpayment'
     ['87', 0, 'Line 85 minus line 86', '$0.00 minus $40.50, not below zero', '85 86'],
   ], true);
   ledger(over, 'T1', undefined, [['44800', 4050, 'CPP or QPP overpayment', 'Schedule 8, Part 5, line 50', 'P5/50']], true);
+});
+
+test.each([['4500.00', '59.50', z, 4950, 1000], ['72300.00', '4034.10', '40.00', 335610, 71800]] as const)(
+  'a loss or zero does not trigger Part 5 or a spurious refund with T4 pay %s', (pay, paid, secondPaid, base, extra) => {
+    // S8 p1 and p9 reading in #104. A -50 on row 41 above B would wrongly refund 2.
+    // With a cent of profit, 4034.10 × 16.80672 still leaves one cent of room, which rounds to zero CPP.
+    const t4Slips = [t4(pay, paid, secondPaid)];
+    for (const [sales, net] of [[z, -5000], ['50.00', 0], ['50.01', 1]] as const) {
+      const a = estimate(business(sales, { supplies: '50.00' }), { t4Slips });
+      expect(a.amount('27')).toBe(net);
+      expect(a.amount('15000')).toBe(dollars(pay) + net);
+      expect(a.result.lines.some(r => r.ref.form === 'S8' && r.ref.part === 'Part 5')).toBe(net > 0);
+      if (net > 0) expect([a.cpp('30'), a.cpp('42'), a.cpp('49')]).toEqual([1, 0, 0]);
+      else expect(a.cpp('36', 'Part 3b')).toBe(base);
+      expect([a.amount('30800'), a.amount('22215')]).toEqual([base, extra]);
+      a.absent('42100');
+      a.absent('44800');
+    }
+  });
+
+test('footnotes 1 and 2 prorate actual earnings before applying the monthly table', () => {
+  // June birthday, 2500.01 × 6/12 = 1250.005 -> 1250.01. Alone below 1750.
+  // With 1000 of pay, 750 remains exempt. 500.01 × 9.9% and 2% round to 49.50 and 10.
+  const birthday = { birthYear: 2007, birthMonth: 6 };
+  const alone = estimate(business('2500.01'), birthday);
+  const mixed = estimate(business('2500.01'), { ...birthday, t4Slips: [t4('1000.00', z)] });
+  expect([alone.cpp('1', 'Part 4'), alone.amount('42100'), mixed.cpp('1'), mixed.cpp('30'), mixed.amount('42100')])
+    .toEqual([125001, 0, 125001, 50001, 5950]);
+  expect(mixed.amount('27')).toBe(250001);
 });

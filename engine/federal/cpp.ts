@@ -130,7 +130,8 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAm
   const l23 = difference('23', 'Line 21 minus line 22', l21, l22);
   const l24 = total('24', 'Line 20 plus line 23', l20, l23);
 
-  if (net) {
+  // A loss cannot create negative CPP2 in Part 5. See the reading of pages 1 and 9 in #104.
+  if (net && net.amount > ZERO) {
     const mixed = part5(lines, rateFile, limits, net, { l1, l2, l8, l9, l10, l11, l12, l16, l19, l20, l21, l22, l23, l24 });
     if (mixed) return mixed;
   }

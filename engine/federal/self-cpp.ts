@@ -225,6 +225,7 @@ export const selfCpp = (line: keyof typeof targets) => (input: SupportedTaxInput
   if (!input.selfEmployment) return null;
   const [label, alone, mixed] = targets[line];
   const employed = hasEmployment(input);
+  if (employed && draft.get('T1', '27').amount <= ZERO) return null;
   if (employed && !draft.get('S8', '30', 'Part 5').amount && !draft.get('S8', '42', 'Part 5').amount) return null;
   const from = draft.get('S8', employed ? mixed : alone, employed ? 'Part 5' : 'Part 4');
   if (line === '42100' && employed && from.amount <= ZERO) return null;
