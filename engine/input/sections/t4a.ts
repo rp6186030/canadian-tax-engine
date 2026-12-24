@@ -7,7 +7,7 @@ import { seniorBirthYear } from './seniors';
 
 export const OTHER_BOXES = [
   'Does this T4A show any other amount? Answer yes if you are unsure.',
-  '- Enter only boxes 016, 018, 022, 024, 028, 042, 105 and 130.',
+  '- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105 and 130.',
   '- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.',
   '- Ignore boxes 111 and 115. Box 024 already includes them.',
   '- Leave out box 135 here. Enter any eligible health plan premiums you paid in the medical expenses section. Count each expense only once.',
@@ -40,7 +40,7 @@ export const BOX018_QUESTION = [
 
 const plans = ['yes', 'no', 'unsure'] as const;
 const pensionBoxes = ['box016', 'box018', 'box024'] as const;
-const boxes = [...pensionBoxes, 'box022', 'box028', 'box042', 'box105', 'box130'] as const;
+const boxes = [...pensionBoxes, 'box020', 'box022', 'box028', 'box042', 'box048', 'box105', 'box130'] as const;
 type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & {
   readonly hasOtherBoxes: boolean;
   readonly box018Plan: typeof plans[number] | null;
@@ -114,9 +114,16 @@ export const scholarships: Section<Split | null> = {
   feeds: () => [],
 };
 
-export function checkAwards(reader: Reader, { t4aSlips, scholarships }: TaxInput): void {
+export function checkT4aTotals(reader: Reader, { t4aSlips, scholarships }: TaxInput): void {
   let total = 0n;
+  const fees = { box020: 0n, box048: 0n };
   for (const [i, slip] of t4aSlips.entries()) {
+    for (const box of ['box020', 'box048'] as const) {
+      fees[box] += BigInt(slip[box] ?? ZERO);
+      if (fees[box] > BigInt(Number.MAX_SAFE_INTEGER)) {
+        return reader.fail(`t4aSlips[${i}].${box}`, 'These T4A amounts total too much to calculate safely. Check the slips.');
+      }
+    }
     total += BigInt(slip.box105 ?? ZERO);
     if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
       return reader.fail(`t4aSlips[${i}].box105`, 'The total of the box 105 amounts is too large. Check the slips.');

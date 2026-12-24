@@ -275,6 +275,138 @@
         { "months": 12, "amounts": ["71300.00", "9900.00", "81200.00", "3500.00"] }
       ]
     },
+    "cppSelfBaseRate": {
+      "kind": "rate",
+      "description": "Required self-employed base CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 10 and Part 5 line 43",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "9.9%"
+    },
+    "cppSelfBaseMaximum": {
+      "kind": "amount",
+      "description": "Maximum self-employed base CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 10 and Part 5 line 43",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "6712.20"
+    },
+    "cppSelfFirstRate": {
+      "kind": "rate",
+      "description": "Required self-employed first additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 11 and Part 5 line 44",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "2%"
+    },
+    "cppSelfFirstMaximum": {
+      "kind": "amount",
+      "description": "Maximum self-employed first additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 11 and Part 5 line 44",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "1356.00"
+    },
+    "cppSelfSecondRate": {
+      "kind": "rate",
+      "description": "Required self-employed second additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 12 and Part 5 line 45",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "8%"
+    },
+    "cppSelfSecondMaximum": {
+      "kind": "amount",
+      "description": "Maximum self-employed second additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 12 and Part 5 line 45",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "792.00"
+    },
+    "cppSelfHalf": {
+      "kind": "rate",
+      "description": "Half of a contribution or overpayment",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 15 and Part 5 lines 50, 70, 71 and 84",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "50%"
+    },
+    "cppEarningsFactor": {
+      "kind": "multiplier",
+      "description": "Convert CPP contributions to earnings",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 5 line 20",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "16.80672"
+    },
+    "cppOverpaymentFactor": {
+      "kind": "multiplier",
+      "description": "Offset employment overpayment against CPP payable",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 5 line 48",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "2"
+    },
+    "businessMealsRate": {
+      "kind": "rate",
+      "description": "Ordinary meals and entertainment limit",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, line 8523",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "50%"
+    },
+    "businessFilingDate": {
+      "kind": "date",
+      "description": "Filing deadline except for tax shelter businesses",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 1, important dates for 2025 returns",
+        "dateChecked": "2026-12-24"
+      },
+      "date": "2026-06-15"
+    },
+    "businessPaymentDate": {
+      "kind": "date",
+      "description": "Balance owing for 2025",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 1, important dates for 2025 returns",
+        "dateChecked": "2026-12-24"
+      },
+      "date": "2026-04-30"
+    },
     "cppBasicExemption": {
       "kind": "amount",
       "description": "Maximum CPP basic exemption for 2025 (Schedule 8 Part 2, line E)",
