@@ -34,10 +34,10 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   // Rows 3 and 4 stay blank: self-employment and tax-exempt income stay blocked.
   // T4 box 87 also stays blocked: its inclusion on both rows 4 and 8 is an optional choice.
   const employed = hasEmployment(input);
-  const other = draft.find('T1', '10400');
-  const l1 = employmentLine(employed, draft.find('T1', '10100'), '10100', employment =>
-    addLines(s6, '1', 'Employment income and other employment income from line 10100 and line 10400 of the return',
-      [employment, ...(other === null ? [] : [other])]));
+  const pay = employmentLine(employed, draft.find('T1', '10100'), '10100', source => source);
+  const employment = [pay, draft.find('T1', '10400')].filter(line => line !== null);
+  const l1 = employment.length === 0 ? null :
+    addLines(s6, '1', 'Employment income and other employment income from line 10100 and line 10400 of the return', employment);
   const awards = draft.find('T1', '13010');
   const l2 = awards === null ? null : copy('2',
     "Taxable scholarships, fellowships, bursaries, and artists' project grants from line 13010 of the return", awards);

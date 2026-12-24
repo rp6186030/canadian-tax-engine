@@ -56,14 +56,17 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
     `${show(r24.amount)} minus ${show(r25.amount)}, not below zero`, [r24, r25]);
   const r27 = form.money('27', 'Amount from line 26 of the previous page', r26.amount, 'Line 26', [r26]);
 
-  const pay = [draft.find('T1', '10100'), draft.find('T1', '10400')];
+  // T1-M row 28 uses slip income. The supported amounts on line 10400 are without a slip.
+  const pay = draft.find('T1', '10100');
+  const t4Income = pay?.amount ?? ZERO;
   const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200')];
   const { newWorkIncome: income, newWorkDeductions: expenses } = move;
-  if (BigInt(income) > total(pay)) throw new EntryError(input('newWorkIncome').input, 'New workplace income cannot exceed lines 10100 and 10400 combined.');
+  if (income > t4Income) throw new EntryError(input('newWorkIncome').input,
+    'New workplace pay cannot exceed T4 pay on line 10100. Enter only T4 pay from the new workplace. Leave out pay without a slip, including tips and occasional earnings on line 10400.');
   if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined.');
-  const cpp = income > ZERO && pay[0] ? draft.get('T1', '22215').amount : ZERO;
+  const cpp = income > ZERO && pay !== null ? draft.get('T1', '22215').amount : ZERO;
   const beforeCpp = subtract(income, expenses);
-  const split = income > ZERO && BigInt(income) !== total(pay);
+  const split = income > ZERO && income !== t4Income;
   if (beforeCpp < ZERO || (!split && beforeCpp < cpp)) throw new UnsupportedError({
     code: 'MOVING_NEGATIVE_INCOME', field: 'movingExpenses', cra: 'T1-M line 28',
     message: 'Net eligible income would be negative. Check the new workplace amounts with the CRA.',
@@ -75,7 +78,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   });
   // Line 22215 prints later. Cite its earlier Schedule 8 source and limit directly.
   const sources: Source[] = [input('newWorkIncome'), input('newWorkDeductions'),
-    ...[...pay, ...deductions].filter((line): line is LineAmount => line !== null)];
+    ...[pay, ...deductions].filter((line): line is LineAmount => line !== null)];
   const cppLine = income === ZERO ? undefined : lines.find(line => line.ref.form === 'T1' && line.ref.line === '22215');
   for (const basis of cppLine?.basis ?? []) {
     if (basis.kind === 'line') sources.push({ ref: basis.ref });
@@ -83,7 +86,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   }
   if (split) sources.push(r27);
   const why = income === ZERO ? 'There was no pay from the new workplace, so none of line 22215 applies'
-    : split ? 'The claim is the same with none or all of line 22215, so all is used' : 'All employment income is from the new workplace';
+    : split ? 'The claim is the same with none or all of line 22215, so all is used' : 'All T4 pay is from the new workplace';
   const r28 = form.money('28', 'Net eligible income', net,
     `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215. ${why}`, sources);
   const r29 = form.money('29', 'Allowable moving expenses', minCents(r27.amount, net),

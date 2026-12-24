@@ -28,6 +28,7 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
 | T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals, capital gains and pensions |
 | [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and other reportable T4A boxes |
+| Tips, gratuities and occasional earnings from Canadian employment outside T4 box 14 | Missing regular pay, other types of line 10400 income, and optional CPP contributions |
 | [EI benefits and the income-based repayment, workers' compensation and social assistance](docs/ei-social-benefits-2025.md) | Multiple T4Es at 30%, EI overpayments already repaid, and social assistance that needs a check on who reports it |
 | RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Child care, employment expenses and other deductions |
 | [Moving expenses](docs/moving-2025.md) for one move within Canada to work as an employee in 2025 | Multiple moves, school or business moves, earlier moves or carry-ins, and claims that depend on splitting enhanced CPP |
