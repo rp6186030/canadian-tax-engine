@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { awardAmounts } from '../federal/scholarships';
 import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
@@ -55,7 +56,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const otherEmployment = input.otherEmploymentIncome;
   const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
     otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
-  if (tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length) return undefined;
+  if (tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Check combined income before any form narrows its totals.
   const otherIncome: Entry[] = [
@@ -70,12 +71,18 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
       field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
     }))),
   ];
-  // The check at 12900 cannot see later T5007 amounts. Tips are checked here with the shortfalls too.
+  const students: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box042', 'box130'] as const).map(box => ({
+    field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
+  })));
+  if (input.t4aSlips.some(slip => slip.box105)) {
+    students.push({ field: 't4aSlips', amount: BigInt(awardAmounts(input, file).taxable) });
+  }
+  // The check at 12900 cannot see later T4A or T5007 amounts. Tips are checked here with the shortfalls too.
   const plans = input.rrspRepayments;
-  if (plans && (tips.length || input.t5007Slips.length)) {
+  if (plans && (tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...tips, ...benefits]);
+  return sumProblem([...otherIncome, ...income, ...tips, ...benefits, ...students]);
 }

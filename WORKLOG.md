@@ -76,6 +76,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,529 returns agreed, including 102 refused for minimum tax. 3,480 returns kept the same amounts as main without these slips or with all-zero slips. All 17 deliberate breaks were caught. Type checks and 2,597 tests passed.
 - Left or unclear: nothing blocking. Two T4Es at 30% are refused even at low income, as decided. FHSA and some other claims were not in the separate calculator, because this item does not change them.
 
+### 2026-12-23 21:22 - #93 - Codex GPT-6.3 Astra - builder
+- Did: Added student and apprentice T4As, withholding and Schedule 6 row 2. After review, added a reminder when only the basic exemption applies because no program amounts were entered. Clarified the school and part-time questions and pointed to the T2202 months.
+- Tested: Mixed awards, exemption boundaries, refusals, tuition, training credit, basic personal amount, refunds, balances and minimum tax. Checked tips with awards for the workers benefit and oversized income. Type checks and all 2,788 tests passed, including the independent returns.
+- Left or unclear: Review of the fixes remains.
+
+### 2026-12-23 21:20 - #93 - Codex GPT-6.3 Astra - hand-worked returns
+- Did: worked seven student and apprentice returns from the 2025 CRA forms, including mixed awards and a bursary that qualifies for the Canada workers benefit. None owes minimum tax.
+- Tested: a separate calculation in cents matched all 609 amounts and the enrolment count. npm ci, the typecheck and all 29 format tests passed.
+- Left or unclear: the coordinator still needs to compare the returns with the engine and arrange review.
+
 ### 2026-12-23 21:24 - #87 - Opus 5.6 - reviewer
 - Did: Reviewed tips and occasional earnings three times. At 62b68b3 I requested changes: emergency volunteer pay without a T4 was no longer refused by name. At a10f385 I requested changes: the moving claim counted tips as new workplace pay, so it refused some valid claims and allowed some that were too large. Both are fixed. Approved 5fb8cee.
 - Tested: npm test passed each time (2,607, 2,716, then 2,719 tests). Expected answers came from my own calculator, written from the CRA forms.
@@ -88,3 +98,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked capital gains, losses and T5 box 18 against the 2025 CRA forms and Guide T4037 with my own Python calculator. Asked for five wording changes at faceca8 and two at 19ae278 (superficial losses and registered accounts). Approved b36bad8, which changes only that wording and its test.
 - Tested: 4,169 returns agreed in each of the first two checks, the second time with tips, EI and moving expenses mixed in, and one cent either side of owing minimum tax. All 15 deliberate breaks were caught in the first check. For b36bad8 I read the difference and ran the tests: all 2,760 passed.
 - Left or unclear: Form T691 rows are not printed, so they were checked by reading the code and by where the minimum tax refusal starts. Gains with workers' compensation or social assistance above about $90 trillion stop with a raw error instead of a message.
+
+### 2026-12-23 21:37 - #93 - Opus 5.6 - reviewer
+- Did: checked student and apprentice T4As twice against the 2025 CRA forms and the scholarship folio with a separate Python calculator. Asked for three changes on commit 8375e6a, then approved commit 12e3fec with tips joined in.
+- Tested: 3,218 returns agreed in the first check and 3,464 in the second, including 70 refused for minimum tax. In each check, 700 returns kept the same amounts as main without this entry or with all-zero slips. 24 of 25 deliberate breaks were caught. Type checks and 2,788 tests passed.
+- Left or unclear: nothing blocking. No test covers a very large HBP or LLP shortfall together with a T4A, but the engine handles it correctly. The CRA web pages for students now show 2026, so the 2025 folio was used.

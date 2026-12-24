@@ -27,6 +27,7 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
 | T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals and pensions |
+| [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and other reportable T4A boxes |
 | [Capital gains and losses](docs/capital-gains-2025.md) on publicly traded shares, mutual fund units, ordinary bonds and crypto-assets, plus T5 box 18 | Treasury bills, stripped bonds, real estate, private shares, business trading, superficial losses, other years’ losses and returns owing minimum tax |
 | Tips, gratuities and occasional earnings from Canadian employment outside T4 box 14 | Missing regular pay, other types of line 10400 income, and optional CPP contributions |
 | [EI benefits and the income-based repayment, workers' compensation and social assistance](docs/ei-social-benefits-2025.md) | Multiple T4Es at 30%, EI overpayments already repaid, and social assistance that needs a check on who reports it |

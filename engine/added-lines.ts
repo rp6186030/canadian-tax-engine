@@ -17,6 +17,7 @@ import { educatorSupplyCredit } from './federal/educator';
 import { fhsaDeduction } from './federal/fhsa';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
+import { scholarshipIncome } from './federal/scholarships';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { movingDeduction } from './federal/moving';
@@ -46,6 +47,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,
+  'T1 13010': scholarshipIncome,
   'T1 12900': hbpLlpIncome,
   'T1 12700': taxableCapitalGains,
   'T1 33200': federalMedicalExpenses,

@@ -68,7 +68,7 @@ const SECURITY_OPTIONS: Reason = {
   message: 'Security options deductions are not covered yet.',
 };
 const RETIRING_ALLOWANCE: Reason = {
-  code: 'RETIRING_ALLOWANCE', cra: 'T1 line 13000', lines: ['T1 13000'],
+  code: 'RETIRING_ALLOWANCE', cra: 'T1 line 13000',
   message: 'Retiring allowances are not covered yet.',
 };
 const INDIAN_ACT: Reason = {

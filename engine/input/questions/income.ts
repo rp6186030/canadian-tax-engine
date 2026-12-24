@@ -223,15 +223,24 @@ export const INCOME_QUESTIONS = {
     message: 'T4RSP slips and RRSP income other than the entered HBP or LLP repayment shortfalls are not covered yet.',
   },
   scholarships: {
-    code: 'SCHOLARSHIPS', cra: 'T1 line 13010',
-    lines: ['T1 13010'],
-    ask: 'Did you receive scholarships, fellowships, bursaries or artists\' project grants?',
-    message: 'Scholarships, fellowships, bursaries and grants are not covered yet.',
+    code: 'SCHOLARSHIPS', cra: 'T1 line 13010', lines: [],
+    ask: [
+      'Did you receive any of these awards? Answer yes if you are unsure.',
+      '- A scholarship, fellowship or bursary missing from T4A box 105.',
+      '- A prize, research grant, artist’s project grant or box 105 award for employment or business.',
+      '- A postdoctoral fellowship in box 105. BrightTax would apply a scholarship exemption to it.',
+      '- An award for attending elementary or secondary school. Do not count an award from your high school for college or university.',
+      '- A part-time award if you qualified for the disability tax credit or could not enrol full time because of an impairment.',
+    ].join('\n'),
+    message: 'BrightTax cannot handle these awards yet. An award for attending elementary or secondary school may not be taxable. The part-time cost limit may not apply if you qualify for the disability tax credit or an impairment prevents full-time study.',
   },
   otherIncome: {
-    code: 'OTHER_INCOME', cra: 'T1 line 13000',
-    lines: ['T1 13000'],
-    ask: 'Did you have any other income that these questions do not name, such as a retiring allowance, a death benefit or a slip you are not asked to enter?',
+    code: 'OTHER_INCOME', cra: 'T1 line 13000', lines: [],
+    ask: [
+      'Did you have any other income that you have not entered here? Answer yes if you are unsure.',
+      '- Include RESP accumulated income payments (T4A box 040), retiring allowances and death benefits.',
+      '- Include any other income or slip that these questions do not cover.',
+    ].join('\n'),
     message: 'That other income is not covered yet.',
   },
   indianActExemptIncome: {
