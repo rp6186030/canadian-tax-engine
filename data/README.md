@@ -6,7 +6,7 @@ Every tax year and jurisdiction has its own JSON file at:
 data/<year>/<jurisdiction>.json
 ```
 
-Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in `data/` except this `README.md` (regular macOS `.DS_Store` files are ignored; symbolic links and other non-regular entries are always rejected, including symlinked `README.md` or `.DS_Store`).
+Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in `data/` except this `README.md` and `2025/moving.ts`, which holds the sourced distance and day counts for T1-M (regular macOS `.DS_Store` files are ignored; symbolic links and other non-regular entries are always rejected, including symlinked `README.md` or `.DS_Store`).
 
 ## Rules for every value
 

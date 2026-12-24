@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { createDraft } from '../../engine/draft';
+import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
+import { MOVING_QUESTION, MOVING_SALE_QUESTION } from '../../engine/input/sections/movingExpenses';
 // Expected amounts are worked from the 2025 forms, never from engine output or return fixtures.
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
@@ -26,7 +30,6 @@ function estimate(raw = entries()) {
   if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
   return answer;
 }
-import { createHash } from 'node:crypto';
 test('preserves every line in order for the no-move return at 880da66', () => {
   const lines = estimate(entries(null, { otherDues: { amount: '1000.00', meetsConditions: true } })).result.lines;
   expect(createHash('sha256').update(JSON.stringify(lines)).digest('hex')).toBe('7685f0ce51d7163564029777b9554f22326dd660d7f18ee3df73f4a51b454fe8');
@@ -210,4 +213,87 @@ test('one cent over the safe total stops at the claim or at line 23300', () => {
   expect(run({ travel: '0.01' }, { otherDues: { amount: max, meetsConditions: true } })).toEqual({
     status: 'invalid', problems: [expect.objectContaining({ field: 'input', message: expect.stringContaining('23300') })],
   });
+});
+
+test('T1-M pages 1–3 and 5, the full confirmations including what to do when unsure', () => {
+  expect(MOVING_SALE_QUESTION).toBe('Did you sell your old home because of this move? If unsure, answer no.');
+  expect(MOVING_QUESTION.split('\n')).toEqual([
+    'Does every applicable statement fit your claim? If you are unsure, answer no and check with the CRA.',
+    '- I moved once within Canada to work as an employee at a new location. My new home is where I normally live.',
+    '- I lived in Saskatchewan throughout 2025. I moved and started that work in 2025.',
+    '- I am claiming only an employee move. I excluded moves for school or self-employment and unused expenses from earlier years.',
+    '- I measured both distances to the new workplace by the shortest public route.',
+    '- I paid these eligible costs in 2025 for my move, my household or our belongings.',
+    '- Transportation and storage costs cover household items, including boats and trailers.',
+    '- Travel costs cover the trip from the old home to the new one.',
+    `- Temporary lodging and meals near either home cover at most 15 days in total.`,
+    '- For each meal or vehicle expense I kept records and receipts for actual costs or calculated the simplified amount using CRA rates for 2025.',
+    '- For simplified vehicle costs I used the moving kilometres and the rate where the trip began.',
+    '- Lease costs cover cancellation only. I excluded rent paid before cancellation.',
+    '- Incidental costs cover address changes on legal documents, replacement driving licences or non-commercial vehicle permits, and utility connections or disconnections. I excluded insurance from these incidental costs.',
+    '- Vacant home costs cover only interest, property taxes, insurance, heating and utilities after I moved while I made reasonable efforts to sell.',
+    '- During that time the old home was not rented. Neither I nor anyone who lived with me just before the move occupied it.',
+    '- Selling costs relate to the sale of my old home. I excluded costs from delaying the sale for investment or a better market.',
+    '- Buying costs include only legal or notarial fees and title registration or transfer taxes. I excluded GST/HST from those taxes.',
+    '- I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.',
+    '- I excluded advance house-hunting trips, job-hunting travel and the value of items movers refused.',
+    '- I excluded rental cleaning or repairs required by the landlord, replacement personal items, mail forwarding and appliance transformers or adaptors.',
+    '- For a mobile home I included at most the estimated cost of moving the personal items carried inside separately.',
+    '- I entered every reimbursement or allowance for these costs that was left out of my income.',
+    '- For this move I entered the new workplace share of T4 or T4A income from lines 10100 and 10400. I entered the related deductions from lines 20700 and 21200. BrightTax handles line 22215.',
+  ]);
+});
+
+test('Schedule 6 keeps working income and changes adjusted net income', () => {
+  // 30,000 - 1,000 = 29,000. CWB = 1,633 - (29,000 - 26,855) x 15% = 1,311.25.
+  // Federal 4,350 - 2,552 plus SK 3,150 - 2,046.56 less 250 tax savings and CWB.
+  const result = estimate(entries(move({ newWorkIncome: '30000.00' }), {
+    t4Slips: [slip({ box14: '30000.00', box22: null })], canadaWorkersBenefit: {
+      claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true, advancedBasic: '0.00', advancedDisability: '0.00',
+    },
+  }));
+  expect(value(result, '5', 'Schedule 6')).toEqual(money('30000.00'));
+  expect(value(result, '15', 'Schedule 6')).toEqual(money('29000.00'));
+  expect(value(result, '45300')).toEqual(money('1311.25'));
+  expect(result.outcome).toEqual({ kind: 'balanceOwing', amount: dollars('1340.19') });
+});
+test('medical thresholds and the refundable supplement use the reduced net income', () => {
+  // T1 and SK428: 5,000 - 49,000 x 3% = 3,530. D1: 25% x 3,530 - 5% x (49,000 - 33,294).
+  // Refund 148.56 + 3,530 x 25% combined tax savings + 97.20.
+  const result = estimate(entries(move(), { medicalExpenses: {
+    expenses: '5000.00', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false,
+  } }));
+  expect(value(result, '33200')).toEqual(money('3530.00'));
+  expect(value(result, '58769', 'SK428')).toEqual(money('3530.00'));
+  expect(value(result, '45200')).toEqual(money('97.20'));
+  expect(result.outcome).toEqual({ kind: 'refund', amount: dollars('1128.26') });
+});
+test('Schedule 9 limits ordinary gifts to 75% of the reduced net income', () => {
+  // 49,000 x 75% = 36,750, below 37,000 in box 46.
+  const result = estimate(entries(move(), { t4Slips: [slip({ box46: '37000.00' })] }));
+  for (const line of ['6', '9', '34000']) expect(value(result, line, 'Schedule 9')).toEqual(money('36750.00'));
+});
+test.each([
+  ['593751.13', '106514.05', '106514.04'],
+  ['593751.16', '106514.04', '106514.04'],
+  ['593751.17', '106514.03', '106514.04'],
+  ['593751.18', '106514.03', '106514.03'],
+] as const)('T691 row 56 at the one-cent minimum tax boundary, expenses %s', (travel, regular, minimum) => {
+  // Pay 1m less moving gives taxable income T. T1 tax = 58,399.85 + (T - 253,414) x 33%
+  // less (14,538 + 1,471) x 14.5% = 2,321.31 credit. T691 adds back half the move.
+  // At .16 and .17, row 82 = 703,124.42. (703,124.42 - 177,882) x 20.5% - 1,160.66
+  // gives 106,514.04. At .18 row 82 falls one cent, restoring equality after rounding.
+  const answer = run({ travel, newWorkIncome: '1000000.00' }, { t4Slips: [slip({ box14: '1000000.00' })] });
+  if (dollars(regular) < dollars(minimum)) {
+    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    return;
+  }
+  if (answer.status !== 'estimate') throw new Error('Expected a supported return');
+  const draft = createDraft(2025);
+  draft.lines.push(...answer.result.lines);
+  const check = checkMinimumTax(draft, files.federal);
+  expect(T691_T1_LINES['21900']).toBe('used');
+  expect(check.part1).toMatchObject({ 56: dollars(travel), 63: dollars(travel), 78: dollars(travel), 103: dollars(minimum) });
+  expect(check.part3[15]).toBe(dollars(regular));
+  expect(check.part5[11]).toBe(0);
 });
