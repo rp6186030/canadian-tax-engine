@@ -222,7 +222,7 @@ test('unconfirmed positive claims and excluded situations stop even without a su
     { homeOffice: { ...home, other: '0.01' } }]) {
     expect(run({ ...empty, ...amounts, meetsConditions: false })).toEqual({ status: 'unsupported', reasons: [{
       code: 'EMPLOYMENT_EXPENSE_CONDITIONS', field: 'employmentExpenses.meetsConditions', cra: 'T1 line 22900, Guide T4044',
-      message: 'Check the employment expense conditions with the CRA. BrightTax needs confirmation for each expense and a single applicable share for home costs.',
+      message: 'BrightTax needs confirmation of the conditions shown for your expenses. If unsure, check with the CRA.',
     }] });
   }
   for (const [key, code] of [['employmentExpenses', 'EMPLOYMENT_EXPENSES'], ['gstHstRebate', 'GST_HST_REBATE']] as const) {

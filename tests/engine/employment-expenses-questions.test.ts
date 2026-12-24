@@ -1,44 +1,105 @@
 import { expect, test } from 'vitest';
+import { Reader } from '../../engine/input/reader';
 import { QUESTIONS } from '../../engine/input/scope';
-import { EMPLOYMENT_EXPENSES_QUESTION } from '../../engine/input/sections/employmentExpenses';
+import {
+  EMPLOYMENT_EXPENSES_QUESTION, employmentExpenseGroups, employmentExpenses,
+} from '../../engine/input/sections/employmentExpenses';
 
-test('the full 2025 salaried employee confirmation, including exceptions and uncertainty', () => {
-  expect(EMPLOYMENT_EXPENSES_QUESTION.split('\n')).toEqual([
-    'Can you confirm every statement that applies to your claim? If unsure, answer no and check with the CRA.',
-    // T4044 chapters 1 and 3, CRA line 22900 under Accounting and legal fees, T2200 C1 and D.
-    '- These are salaried employee expenses paid in 2025 to earn employment income. I included sales taxes and kept my records and receipts. I claimed each cost once.',
-    '- I paid legal fees to collect salary, wages or other amounts reportable as employment income, or to establish my right to collect them. I subtracted any awards or reimbursements for the fees.',
-    '- I included accounting fees here only if I confirmed they qualify under Guide T4044. These fees and legal fees do not need Form T2200.',
-    '- For costs other than these fees, my employment contract required me to pay. I kept a completed and signed Form T2200 from each employer concerned.',
-    '- I paid my own costs except where payment for me is allowed below. I excluded any part my employer repaid or will repay. Any allowance for costs I claim is in my income.',
-    '- If I am a shareholder, I can show I incurred these costs as an employee and had to pay them for my job.',
-    '- As a shareholder, I can show similar costs for comparable work here or at a similar business by employees who are neither shareholders nor related to one.',
-    // T4044 chapters 3 and 9, T777 rows 3, 5, 6, 8 and 18–32.
-    '- For lodging, other travel fares, vehicle costs or parking, I normally had to work away from my employer’s premises or in different places.',
-    '- Lodging is for work travel. I put work fares such as air, train or bus tickets in other expenses. I received no tax-free travel allowance for these costs.',
-    '- For vehicle costs or parking, I had to pay my own vehicle costs. I did not turn down reimbursement or a reasonable allowance.',
-    '- I received no tax-free vehicle allowance, or I can show my work costs exceeded it and voluntarily included it in income.',
-    '- I kept a trip log and recorded total and work kilometres for 2025. I excluded commuting from all work travel.',
-    '- I entered the full reasonable costs of fuel or electricity, maintenance and repairs, insurance, licence and registration, and other eligible running costs. I excluded the vehicle purchase.',
-    '- In vehicle reimbursements I entered all vehicle rebates, allowances and reimbursements outside income. I did not subtract them twice.',
-    '- I entered work parking separately. I excluded parking at my employer’s office and traffic fines.',
-    // T4044 chapter 3, Supplies and Other expenses. T2200 C3 and C5.
-    '- I had to provide my office supplies. I used them directly and only for work, such as postage, stationery or ink. I excluded clothing and equipment.',
-    '- In other expenses I included work long-distance calls and the work share of a reasonably priced basic cell plan. I split the plan reasonably and can prove the work minutes or data and their cost.',
-    '- I excluded basic landline charges, cell connection and licence fees, and equipment purchases, leases and interest.',
-    '- I included required outside office rent in other expenses. Any assistant or substitute I had to pay was my employee. I included only their salary and my share of CPP or QPP, EI and PPIP for that help.',
-    '- For supplies, outside office rent or help paid for me, the payment was included in my income.',
-    // T2200 C4, T4044 chapters 3 and 8, T777 page 3 example and rows 51–52.
-    '- For home expenses my employer required me to work at home. Our agreement could be written or verbal. The costs relate directly to my work.',
-    '- I worked at home more than 50% of my working time for at least four consecutive weeks, or I used the space only for employment and regularly and continually met people there in person for work.',
-    '- For the qualifying period I entered electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.',
-    '- I included eligible maintenance such as cleaning or minor repairs. I excluded work on unrelated rooms. Home office other expenses include rent for the home I live in.',
-    '- I excluded mortgage payments and interest, property taxes, home insurance, improvements, furniture, electronics, Internet setup and modem or router rental.',
-    '- I divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.',
-    '- For common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.',
-    '- I entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. If maintenance or another cost needs a different share, I must answer no.',
-    '- I entered only this job’s income from line 10100 and its deductions from lines 20700 and 21200. All my T777 line 15 costs relate to this job. BrightTax adds them itself.',
+const zero = '0.00';
+const vehicle = { workKm: '1', totalKm: '2', fuel: zero, maintenance: zero, insurance: zero,
+  licence: zero, other: zero, reimbursements: zero };
+const homeOffice = { utilities: zero, maintenance: zero, other: zero, relatedIncome: '500.00',
+  relatedDeductions: zero, employmentUsePercent: '10' };
+function shown(costs: Record<string, unknown>) {
+  const reader = new Reader();
+  const claim = employmentExpenses.read(reader, {
+    legalFees: zero, lodging: zero, parking: zero, officeSupplies: zero, otherExpenses: zero,
+    vehicle, homeOffice, meetsConditions: false, ...costs,
+  }, 'employmentExpenses', false);
+  expect(reader.problems).toEqual([]);
+  if (claim === undefined) throw new Error('Invalid test entry');
+  return employmentExpenseGroups(claim).map(({ title, statements }) => [title, ...statements]);
+}
+
+// T4044 chapter 1, T2200 C1 and D. A requirement to pay can be implied.
+const everyone = ['Everyone',
+  'These are salaried employee expenses paid in 2025 to earn employment income. I included sales taxes, kept records and receipts, and claimed each cost once.',
+  'Only if you own shares in the employer — I can show I incurred these costs as an employee and had to pay them for my job.',
+  'Only if you own shares in the employer — I can show comparable costs for similar work here or at a similar business. Those employees do not own shares and are unrelated to shareholders.',
+];
+const contract = ['Contract and T2200',
+  'For costs other than legal and accounting fees, my employment contract, written or understood, required me to pay. I kept a completed and signed Form T2200 from each employer concerned.',
+  'I paid my own costs except where payment for me is allowed below. Apart from vehicle repayments and allowances entered separately, I excluded costs my employer repaid or will repay and included allowances in income.',
+];
+const travel = ['Work travel',
+  'I normally had to work away from my employer’s premises or in different places. I excluded commuting.',
+];
+const driver = [
+  'I had to pay my own vehicle costs. I did not turn down reimbursement or a reasonable allowance.',
+  'I received no tax-free vehicle allowance, or I can show my work costs exceeded it and I voluntarily included it in income.',
+];
+
+test('one confirmation for the visible groups, none for zero costs even with income and distances', () => {
+  expect(EMPLOYMENT_EXPENSES_QUESTION).toBe('Can you confirm each statement that applies to your expenses? If you cannot confirm one or are unsure, answer no and check with the CRA.');
+  expect(shown({})).toEqual([]);
+  expect(employmentExpenseGroups(null)).toEqual([]);
+});
+
+test('legal fees alone have no T2200 requirement under CRA line 22900', () => {
+  expect(shown({ legalFees: '0.01' })).toEqual([everyone, ['Legal or accounting fees',
+    'If I included legal fees, I paid them to collect salary, wages or other reportable employment income, or to establish my right to collect it. I subtracted any awards or reimbursements for the fees.',
+    'If I included accounting fees, I confirmed they qualify under Guide T4044. Legal and accounting fees do not require Form T2200.',
+  ]]);
+});
+
+test('vehicle alone includes T4044 chapters 3 and 9 and separates T777 row 31', () => {
+  expect(shown({ vehicle: { ...vehicle, fuel: '2.00', reimbursements: '0.01' } })).toEqual([
+    everyone, contract, travel, ['Vehicle', ...driver,
+      'I kept a trip log and recorded total and work kilometres for 2025.',
+      'I entered full, reasonable costs for fuel or electricity, maintenance and repairs, insurance, licence and registration, and other eligible running costs. I excluded the vehicle purchase.',
+      'I entered all vehicle rebates, allowances and reimbursements outside income in vehicle reimbursements. I did not subtract them from my costs first.',
+    ],
   ]);
+});
+
+test('home alone includes formal telework, T2200 C4, T4044 chapters 3 and 8 and T777 rows 48–52', () => {
+  expect(shown({ homeOffice: { ...homeOffice, other: '0.01' } })).toEqual([
+    everyone, contract, ['Home office eligibility',
+      'My employer required me to work at home, in writing or verbally, or I chose to under a formal telework arrangement with my employer. My costs relate directly to my work.',
+      'I worked at home more than 50% of my working time for at least four consecutive weeks, or I used the space only for employment and regularly and continually met people there in person for work.',
+    ],
+    ['Home office amounts',
+      'For the qualifying periods I included electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.',
+      'For maintenance I counted only eligible costs such as cleaning or minor repairs. I excluded work on unrelated rooms. Any rent is for the home I live in.',
+      'I excluded mortgage payments and interest, property taxes, home insurance, improvements, furniture, electronics, Internet setup and modem or router rental.',
+      'I divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.',
+      'For common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.',
+      'I entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. Answer no for upkeep of the work space alone or if any cost needs a different share.',
+      'I entered only this job’s income from lines 10100 and 10400, including related tips and occasional earnings. I entered its deductions from lines 20700 and 21200. All my T777 line 15 costs relate to this job. BrightTax adds them itself.',
+    ],
+  ]);
+});
+
+test('T4044 chapter 3 puts parking outside the vehicle chart and fares outside lodging', () => {
+  const parking = ['Parking', ...driver, 'I entered work parking separately. I excluded parking at my employer’s office and traffic fines.'];
+  const lodging = ['Lodging', 'I paid for lodging on work trips and received no tax-free travel allowance for it.'];
+  expect(shown({ parking: '0.01' })).toEqual([everyone, contract, travel, parking]);
+  expect(shown({ lodging: '0.01' })).toEqual([everyone, contract, travel, lodging]);
+  expect(shown({ parking: '0.01', lodging: '0.01' })).toEqual([everyone, contract, travel, lodging, parking]);
+});
+
+test('T4044 chapter 3 and T2200 C3 and C5 distinguish supplies from other expenses', () => {
+  expect(shown({ officeSupplies: '0.01' })).toEqual([everyone, contract, ['Office supplies',
+    'I had to provide supplies such as postage, stationery or ink. I used them directly and only for work. I excluded clothing and equipment.',
+    'If someone paid for supplies for me, the payment was included in my income.',
+  ]]);
+  expect(shown({ otherExpenses: '0.01' })).toEqual([everyone, contract, ['Other expenses',
+    'If I included calls or a cell plan, I claimed only work long-distance calls and a reasonable work share of a reasonably priced basic cell plan. I can prove the work minutes or data and their cost.',
+    'If I included phone expenses, I excluded basic landline charges, cell connection and licence fees, and equipment purchases, leases and interest.',
+    'If I included outside office rent, I had to rent the office for work. Any rent paid for me was included in my income.',
+    'If I included paid help, I had to pay an assistant or substitute who was my employee. I included only their salary and my share of CPP or QPP, EI and PPIP. Any salary paid for me was included in my income.',
+    'If I included work fares such as air, train or bus tickets, I normally had to work away from my employer’s premises or in different places. I excluded commuting and received no tax-free travel allowance for these fares.',
+  ]]);
 });
 
 test('T777 omissions and T691 rows 70 and 72–75 remain covered even without a claim entry', () => {
@@ -55,6 +116,6 @@ test('T777 omissions and T691 rows 70 and 72–75 remain covered even without a 
     '- Any other employment expense outside the salaried employee question.',
   ]);
   expect(QUESTIONS.employmentExpenses.message).toBe('BrightTax cannot cover these employment expenses. Check the claim with the CRA before using an estimate.');
-  expect(QUESTIONS.gstHstRebate.ask).toBe('Do you want to claim the employee and partner GST/HST rebate on line 45700 (Form GST370)? BrightTax cannot calculate it yet. Answer yes if unsure.');
+  expect(QUESTIONS.gstHstRebate.ask).toBe('Do you want to claim the employee and partner GST/HST rebate on line 45700 (Form GST370)? You may get back GST/HST paid on employment expenses or dues you deduct. BrightTax cannot calculate this rebate yet. Answer no if you have no such deductions or want to leave the rebate out of this estimate. You can apply for up to four years after the end of the year the expenses relate to.');
   expect(QUESTIONS.gstHstRebate.message).toBe('The employee and partner GST/HST rebate is not covered yet.');
 });
