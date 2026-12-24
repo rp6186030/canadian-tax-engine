@@ -57,3 +57,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added student and apprentice T4As, one scholarship exemption across slips, withholding and Schedule 6 row 2.
 - Tested: Mixed awards, limits, unsupported cases, large totals, tuition, training credit, basic personal amount, refunds, balances and minimum tax. Type checks and 2,693 tests passed.
 - Left or unclear: The one expected coverage test needs independent returns for lines 13000 and 13010. Independent review remains.
+### 2026-12-23 21:20 - #93 - Codex GPT-6.3 Astra - hand-worked returns
+- Did: worked seven student and apprentice returns from the 2025 CRA forms, including mixed awards and a bursary that qualifies for the Canada workers benefit. None owes minimum tax.
+- Tested: a separate calculation in cents matched all 609 amounts and the enrolment count. npm ci, the typecheck and all 29 format tests passed.
+- Left or unclear: the coordinator still needs to compare the returns with the engine and arrange review.
