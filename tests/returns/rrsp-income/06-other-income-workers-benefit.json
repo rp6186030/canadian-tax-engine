@@ -71,7 +71,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "8000.00",
       "working": "T4 box 26, up to 81200.00 per slip."
     },
@@ -120,7 +120,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "267.75",
       "working": "T4 box 16, actual base and first additional contributions."
     },
@@ -211,7 +211,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "T4 box 16A, actual second additional contributions."
     },
@@ -862,7 +862,7 @@
     },
     {
       "form": "Schedule 6",
-      "line": "38108",
+      "line": "5",
       "amount": "8000.00",
       "working": "Sum rows 1 to 4, column 1. Only row 1 is entered."
     },
@@ -886,7 +886,7 @@
     },
     {
       "form": "Schedule 6",
-      "line": "38110",
+      "line": "12",
       "amount": "28955.10",
       "working": "Row 10 minus any amount on row 11, floor at zero."
     },

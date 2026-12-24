@@ -60,3 +60,5 @@ entries and the T691 results using integer cents and exact fractional rates. It
 also checked the line sets and fixture shape. The repository format test, which
 covers its existing fixture sets, passed along with npm ci and the typecheck.
 The engine comparison and reviewer approval remain separate steps.
+
+Line names follow the other folders: Schedule 8 Part 3 rows 1, 8 and 21, Schedule 7 Part A row 4, and Schedule 6 rows 5 and 12 use the printed row number. The coordinator renamed them after the engine comparison. No amount changed.
