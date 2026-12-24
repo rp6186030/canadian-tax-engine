@@ -55,10 +55,9 @@ item and no engine output was used. These are preparer checks, not independent a
 
 ## CRA sources checked 2026-12-23
 
-Saved 2025 copies, each printing "(25)": Form T1-M (pages 1 to 6), T1 5000-R (pages 3 to 8),
-SK428, Schedules 6 and 9, Schedule 8 (pages 4 and 5), Form T2204, Federal Worksheet 5000-D1
-(page 7, and the text of the interest worksheet) and Form T691 (pages 4 and 5, and the text
-of pages 1 to 3).
+Saved 2025 copies, with these PDF pages looked at, each printing "(25)": Form T1-M (1 to 6),
+T1 5000-R (1 to 8), SK428 (1 to 3), Schedule 6 (1 to 5), Schedule 9 (1 and 2), Form T2204 (1),
+Schedule 8 (3 to 6), Federal Worksheet 5000-D1 (1 and 7) and Form T691 (1 to 5).
 
 - [Form T1-M](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t1-m.html)
 - [Line 21900](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21900-moving-expenses.html)
