@@ -160,3 +160,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the removal of the split income line from the rental question, its test text and the scope sentence in the rental notes. Approved c44447f.
 - Tested: Type checks and all 3,043 tests passed. The change touches no calculation.
 - Left or unclear: Nothing blocking. Two optional wording ideas remain in the review of 2108b14.
+
+### 2026-12-24 13:02 - #107 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan pension returns from the 2025 CRA forms. They cover pension and annuity income, RRIF reporting by age, the federal and Saskatchewan pension amounts, and OAS repayment. The README shows why none owes minimum tax.
+- Tested: A separate calculation in integer cents matched all 638 fixture amounts, the seven settlements and 35 T691 table values. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison and review are pending. The fixtures leave T4A box 018 at zero under the issue correction.
