@@ -279,8 +279,9 @@ describe('Schedule 8 pp. 2–3, employment only', () => {
     const { result } = estimate({ ...retired, birthYear, birthMonth, cppElection: election(status, month) });
     expect(getLine(result, part2('A'))).toEqual({
       ref: part2('A'), label: 'Number of months that CPP applied in 2025', working, value: { kind: 'count', count },
-      basis: ['birthYear', 'birthMonth', 't4aP.box14', 'cppElection.receivedRetirementPensionAllYear',
-        'cppElection.status', 'cppElection.month', 'questions.cppPensionStarted'].map(input),
+      basis: [input('birthYear'), input('birthMonth'), input('t4aP.box14'), input('cppElection.receivedRetirementPensionAllYear'),
+        input('cppElection.status'), input('cppElection.month'), input('questions.cppPensionStarted'),
+        rate('seniorLatestBirthDate'), rate('cppTurningSeventy')],
     });
     if (count === 6 || count === 0) {
       const why = count ? 'Monthly proration table, row 6'
@@ -319,6 +320,13 @@ describe('Schedule 8 pp. 2–3, employment only', () => {
     blocked({ ...retired, cppElection: election('none', null, false) }, 'CPP_PENSION_STARTED');
     blocked({ ...retired, cppElection: election(), questions: { ...questions, cppPensionStarted: true } }, 'CPP_PENSION_STARTED');
   });
+  test('age 60 proves a retirement start, but an explicit zero in box 26 makes any proration immaterial', () => {
+    blocked({ ...retired, birthYear: 1965 }, 'CPP_PENSION_STARTED');
+    const noEarnings = { ...retired, t4Slips: [wages('5000.00', { box26: '0.00', box16: null })],
+      questions: { ...questions, cppPensionStarted: true } };
+    expect(estimate({ ...noEarnings, birthYear: 1965 }).outcome).toEqual({ kind: 'zero' });
+    expect(estimate({ ...noEarnings, cppElection: election('none', null, false) }).outcome).toEqual({ kind: 'zero' });
+  });
   test('disability with pay is refused even if the question was missed', () => {
     blocked({ birthYear: 1980, t4Slips: [wages()], t4aP: cpp({ box16: '500.00', box20: '500.00' }) }, 'CPP_QPP_DISABILITY');
     blocked({ t4Slips: [wages()], questions: { ...questions, cppDisabilityPension: true } }, 'CPP_QPP_DISABILITY');
@@ -349,7 +357,7 @@ describe('Schedule 8 pp. 2–3, employment only', () => {
 });
 
 test('the complete CPT30 instructions use the delivery month, including for a revocation', () => {
-  expect(CPP_ELECTION_QUESTION).toBe(`Did you receive a CPP retirement pension all year? Check T4A(P) box 23. Answer no if you are unsure.
+  expect(CPP_ELECTION_QUESTION).toBe(`Did you receive a CPP retirement pension all year? Check T4A(P) box 23. If you are unsure, answer yes to the question about missing CPP details.
 - Choose none if you had no election to stop CPP contributions.
 - Choose electedBefore2025 if an earlier election stayed in effect.
 - Choose electedIn2025 if you elected to stop in 2025.
@@ -418,14 +426,14 @@ describe('slip validation and scope', () => {
   });
   test('complete slip and deduction questions, with an explicit answer when uncertain', () => {
     expect(QUESTIONS.oldAgeSecurity.ask).toBe(`Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.
-- You have benefits or repayments missing from the T4A(OAS) you entered.
+- You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.
 - Your T4A(OAS) shows Quebec income tax in box 23.
 - You received a payment for an earlier year.`);
     expect(QUESTIONS.cppBenefits.ask).toBe(`Does any of this apply to your Canada Pension Plan (CPP) or Quebec Pension Plan (QPP) benefits? Answer yes if you are unsure.
 - You received QPP benefits.
 - You received a child benefit in T4A(P) box 17 or a death benefit in box 18.
 - You received a payment for an earlier year.
-- You have benefits or repayments missing from the T4A(P) you entered.`);
+- You have a CPP benefit, repayment or tax deduction you could not enter, including a missing slip.`);
     expect(QUESTIONS.cppPensionStarted.ask).toBe('Did you have pay in 2025 and start a CPP or QPP retirement pension in 2025? Include a January start. Answer yes if you had pay and are unsure when the pension started.');
     expect(QUESTIONS.cppDisabilityPension.ask).toBe('Did you have pay in 2025 and receive a CPP or QPP disability pension in any month of 2025? Answer yes if you had pay and are unsure.');
     expect(QUESTIONS.cpt30ElectionOrRevocation.ask).toBe('Are any CPP election details missing for your pay in 2025? Include an earlier election still in effect or a decision to stop or restart contributions in 2025. Answer no if there was no election or you entered all the details. Answer yes if you are unsure.');

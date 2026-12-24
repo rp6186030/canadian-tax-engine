@@ -60,7 +60,8 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
   const { months, why } = contributionMonths(input);
   const sources: Source[] = [{ input: 'birthYear' }, { input: 'birthMonth' }];
   if (input.cppElection) sources.push({ input: 't4aP.box14' }, { input: 'cppElection.receivedRetirementPensionAllYear' },
-    { input: 'cppElection.status' }, { input: 'cppElection.month' }, { input: 'questions.cppPensionStarted' });
+    { input: 'cppElection.status' }, { input: 'cppElection.month' }, { input: 'questions.cppPensionStarted' },
+    { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }, { rateId: 'cppTurningSeventy', jurisdiction: 'federal' });
   const lineA = p2.count('A', 'Number of months that CPP applied in 2025', months, why, sources);
   const row = rates.monthRow('cppMonthlyProrationTable', [
     'maxPensionableEarnings', 'maxSecondAdditionalEarnings', 'additionalMaxPensionableEarnings', 'maxBasicExemption',

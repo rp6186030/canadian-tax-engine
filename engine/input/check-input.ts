@@ -1,6 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
-import { checkPensions, pensionReasons, hasPay } from './sections/seniors';
+import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
 import { checkAwards, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
@@ -84,8 +84,10 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     add('canadaWorkersBenefit', CWB_EXEMPT_ALLOWANCE_REASON);
   }
   for (const id of QUESTION_IDS) {
-    if ((id === 'cppPensionStarted' || id === 'cppDisabilityPension') && !hasPay(input)) continue;
-    if (input.questions[id]) add(`questions.${id}`, QUESTIONS[id]);
+    if (!input.questions[id]) continue;
+    if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
+    if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
+    add(`questions.${id}`, QUESTIONS[id]);
   }
   return found;
 }

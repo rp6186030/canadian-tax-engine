@@ -1,5 +1,5 @@
 // What to check or add before relying on the estimate. Nothing here changes a number.
-import { seniorBirthYear, lastContributionYear } from './input/sections/seniors';
+import { seniorBirthYear, turningSeventyOne } from './input/sections/seniors';
 import { hasRrspAmount } from './input/sections/t4rsp';
 import type { SupportedTaxInput, Warning } from './input/types';
 import { formatDollars, ZERO, type Cents } from './money';
@@ -61,10 +61,10 @@ export function buildChecklist({
     code: 'GIS_RENEWAL', cra: '5000-G, Who has to file a return', field: null,
     message: 'File your 2025 return on time to begin or continue receiving the Guaranteed Income Supplement (GIS).',
   });
-  if (input.rrsp === null && input.birthYear <= lastContributionYear) {
+  if (input.rrsp === null && input.birthYear <= turningSeventyOne) {
     items.push({
       code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',
-      message: input.birthYear === lastContributionYear
+      message: input.birthYear === turningSeventyOne
         ? 'Check for unused contributions and contributions from March 4 to December 31, 2025. You cannot contribute to your own RRSP after the year you turn 71.'
         : 'Check for unused contributions from earlier years. You may still be able to deduct them within your RRSP deduction limit.',
     });

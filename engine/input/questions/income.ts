@@ -59,7 +59,7 @@ export const INCOME_QUESTIONS = {
     code: 'OLD_AGE_SECURITY', cra: 'T1 lines 11300, 14600 and 43700', lines: [],
     ask: [
       'Does any of this apply to your Old Age Security (OAS) pension, Guaranteed Income Supplement or Allowance? Answer yes if you are unsure.',
-      '- You have benefits or repayments missing from the T4A(OAS) you entered.',
+      '- You have an OAS benefit, supplement, repayment or tax deduction you could not enter, including a missing slip.',
       '- Your T4A(OAS) shows Quebec income tax in box 23.',
       '- You received a payment for an earlier year.',
     ].join('\n'),
@@ -72,7 +72,7 @@ export const INCOME_QUESTIONS = {
       '- You received QPP benefits.',
       '- You received a child benefit in T4A(P) box 17 or a death benefit in box 18.',
       '- You received a payment for an earlier year.',
-      '- You have benefits or repayments missing from the T4A(P) you entered.',
+      '- You have a CPP benefit, repayment or tax deduction you could not enter, including a missing slip.',
     ].join('\n'),
     message: 'QPP benefits, child or death benefits, payments for earlier years and missing CPP details are not covered.',
   },

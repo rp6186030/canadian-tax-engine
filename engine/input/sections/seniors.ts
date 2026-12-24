@@ -9,7 +9,7 @@ const year = ({ date }: { date: string }) => Number(date.slice(0, 4));
 export const seniorBirthYear = year(federal.values.seniorLatestBirthDate);
 export const turningSeventy = year(federal.values.cppTurningSeventy);
 const retirementBirthYear = year(federal.values.cppRetirementLatestBirthDate);
-export const lastContributionYear = year(federal.values.rrspLastContributionBirthYear);
+export const turningSeventyOne = year(federal.values.rrspLastContributionBirthYear);
 
 const oas = ['box18', 'box20', 'box21', 'box22'] as const;
 const cpp = ['box14', 'box15', 'box16', 'box18', 'box19', 'box20', 'box22'] as const;
@@ -58,7 +58,7 @@ type Election = {
 };
 
 export const CPP_ELECTION_QUESTION = [
-  'Did you receive a CPP retirement pension all year? Check T4A(P) box 23. Answer no if you are unsure.',
+  'Did you receive a CPP retirement pension all year? Check T4A(P) box 23. If you are unsure, answer yes to the question about missing CPP details.',
   '- Choose none if you had no election to stop CPP contributions.',
   '- Choose electedBefore2025 if an earlier election stayed in effect.',
   '- Choose electedIn2025 if you elected to stop in 2025.',
@@ -85,6 +85,12 @@ export const cppElection: Section<Election | null> = {
 };
 
 export const hasPay = (input: TaxInput) => input.t4Slips.some(s => s.box14 || s.box26);
+
+// Schedule 8 Part 3 lines 1–7: an explicit zero in box 26 overrides pay in box 14.
+// With no pensionable earnings, or zero months under (g), prorating E cannot affect line 7.
+export const exemptionMatters = (input: TaxInput) => input.birthYear >= turningSeventy
+  && input.t4Slips.some(slip => (slip.box26 ?? slip.box14) > ZERO);
+
 export function checkPensions(reader: Reader, input: TaxInput): void {
   if (input.taxYear !== 2025) return;
   const { birthYear, birthMonth, cppElection: election, t4aP: p, t4aOas: o, questions: q } = input;
@@ -100,7 +106,8 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
   }
   const needsElection = p?.box14 && hasPay(input) && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
   if (!election) {
-    if (needsElection && !q.cppPensionStarted && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !p?.box16) {
+    if (needsElection && !(q.cppPensionStarted && exemptionMatters(input))
+      && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !q.cppDisabilityPension && !p?.box16) {
       reader.fail('cppElection', 'Enter the CPP retirement and election details. Choose none if you made no election.');
     }
     return;
@@ -122,8 +129,11 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
     code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
     message: 'A CPP disability pension with pay can change the months used for CPP contributions. BrightTax cannot calculate those months yet.',
   }));
-  if (cppElection && !cppElection.receivedRetirementPensionAllYear && !input.questions.cppPensionStarted) {
-    reasons.push(reasonAt('cppElection.receivedRetirementPensionAllYear', STARTED_PENSION));
+  // A retirement benefit in the first eligible year proves a start even if the question was missed.
+  const firstYear = birthYear === retirementBirthYear && !!t4aP?.box14;
+  if (exemptionMatters(input) && !input.questions.cppPensionStarted
+    && (firstYear || (cppElection && !cppElection.receivedRetirementPensionAllYear))) {
+    reasons.push(reasonAt(firstYear ? 't4aP.box14' : 'cppElection.receivedRetirementPensionAllYear', STARTED_PENSION));
   }
   if (birthYear <= seniorBirthYear) input.t4rspSlips.forEach((slip, i) => {
     if (slip.box16) reasons.push(reasonAt(`t4rspSlips[${i}].box16`, {
@@ -131,8 +141,8 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
       message: 'At age 65 or older, a T4RSP box 16 annuity can qualify for the pension income amount. BrightTax cannot calculate that credit yet.',
     }));
   });
-  if (birthYear <= lastContributionYear) {
-    if (rrsp?.contributionsJan1ToMar2of2026 || (birthYear < lastContributionYear && rrsp?.contributionsMar4ToDec31of2025)) {
+  if (birthYear <= turningSeventyOne) {
+    if (rrsp?.contributionsJan1ToMar2of2026 || (birthYear < turningSeventyOne && rrsp?.contributionsMar4ToDec31of2025)) {
       reasons.push(reasonAt('rrsp', {
         code: 'RRSP_AFTER_71', cra: 'Schedule 7 lines 2 and 3',
         message: 'You cannot contribute to your own RRSP, PRPP or SPP after the year you turn 71. Check the contribution dates.',
