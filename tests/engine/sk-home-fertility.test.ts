@@ -471,7 +471,7 @@ describe('blocked cases and condition questions', () => {
     expect(SK_HOME_RENOVATION_CONDITIONS_QUESTION).toBe([
       'Answer yes only if all of this is true for the expenses you entered.',
       'At the time of the renovations, you owned, alone or jointly with another person, an eligible dwelling (a house, cottage, condominium unit, or a housing unit or share in a co-operative housing corporation) that was your principal residence in Saskatchewan.',
-      'You or an eligible family member paid or incurred the expenses between October 1, 2024 and December 31, 2025, and no third party paid them directly.',
+      'You or an eligible family member paid or incurred the expenses between October 1, 2024 and December 31, 2025, and no third party paid them directly. You entered the family’s total eligible expenses before the limit and the part of line 3 claimed by other eligible family members, including your partner. If unsure, answer no.',
       'The expenses were for improvements of an enduring nature that are integral to your principal residence or the land needed to use and enjoy it.',
       'For a condominium or co-operative housing corporation, the expenses are only for your unit or your share of common areas.',
       'If you earn business or rental income from part of the property, the expenses include only renovations to personal-use areas and the personal-use share of renovations to the property as a whole.',
