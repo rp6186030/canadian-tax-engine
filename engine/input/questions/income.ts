@@ -6,7 +6,7 @@ export const INCOME_QUESTIONS = {
   selfEmployment: {
     code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; Schedule 8 Parts 4 and 5',
     lines: ['T1 13499', 'T1 13500', 'T1 13699', 'T1 13700', 'T1 13899', 'T1 13900', 'T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 22200', 'T1 31000', 'T1 31217', 'T1 42100', 'T1 42120', 'SK428 58280', 'SK428 58305'],
-    ask: 'Did you have any self-employment, business, commission, farming or fishing income?',
+    ask: 'Did you have any self-employment, business, commission, farming or fishing income? Answer yes if you are unsure.\n- Include any amount in T4A box 028 for work or services you provided on your own account.',
     message: 'Self-employment income is not covered yet.',
   },
   employmentIncomeNotOnT4: {
@@ -70,8 +70,8 @@ export const INCOME_QUESTIONS = {
   pensionIncome: {
     code: 'PENSION_INCOME', cra: 'T1 lines 11500 and 31400',
     lines: ['T1 11500', 'T1 31400', 'SK428 58360'],
-    ask: 'Did you receive any other pension, annuity or RRIF income (such as on a T4A or T4RIF slip)?',
-    message: 'Pension, annuity and RRIF income is not covered yet.',
+    ask: 'Did you get a T4RIF slip or receive pension, lump-sum pension, annuity or RRIF income? Answer yes if you are unsure.\n- Include T4A box 016 pensions and box 018 lump sums.\n- Leave out annuities entered in T4RSP box 16.',
+    message: 'BrightTax cannot handle T4RIF slips, pensions, lump sums or annuities outside T4RSP box 16.',
   },
   pensionSplitting: {
     code: 'PENSION_SPLITTING', cra: 'T1 lines 11600 and 21000; Form T1032',
@@ -219,8 +219,8 @@ export const INCOME_QUESTIONS = {
   rrspWithdrawals: {
     code: 'RRSP_INCOME', cra: 'T1 line 12900',
     lines: [],
-    ask: 'Did you get a T4RSP slip or any income from an RRSP? Do not count an HBP or LLP repayment shortfall entered in the repayment section. Answer yes if you are unsure.',
-    message: 'T4RSP slips and RRSP income other than the entered HBP or LLP repayment shortfalls are not covered yet.',
+    ask: 'Did you have any RRSP income or T4RSP slip you have not entered here? Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.',
+    message: 'BrightTax cannot include RRSP income or slips missing from your entries.',
   },
   scholarships: {
     code: 'SCHOLARSHIPS', cra: 'T1 line 13010', lines: [],
@@ -238,7 +238,8 @@ export const INCOME_QUESTIONS = {
     code: 'OTHER_INCOME', cra: 'T1 line 13000', lines: [],
     ask: [
       'Did you have any other income that you have not entered here? Answer yes if you are unsure.',
-      '- Include RESP accumulated income payments (T4A box 040), retiring allowances and death benefits.',
+      '- Include RESP accumulated income payments (T4A box 040) and death benefits.',
+      '- Leave out retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028.',
       '- Include any other income or slip that these questions do not cover.',
     ].join('\n'),
     message: 'That other income is not covered yet.',

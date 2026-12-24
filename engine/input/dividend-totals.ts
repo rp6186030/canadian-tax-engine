@@ -5,6 +5,7 @@ import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
+import { INCOME_BOXES } from './sections/t4rsp';
 import { INTEREST_BOXES } from './sections/t5';
 import type { Problem, SupportedTaxInput } from './types';
 
@@ -56,7 +57,11 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const otherEmployment = input.otherEmploymentIncome;
   const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
     otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
-  if (tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  const withdrawals = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
+    ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
+    ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  if (!withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !input.t4eSlips.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Check combined income before any form narrows its totals.
   const otherIncome: Entry[] = [
@@ -71,7 +76,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
       field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
     }))),
   ];
-  const students: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box042', 'box130'] as const).map(box => ({
+  const students: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
     field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
   })));
   if (input.t4aSlips.some(slip => slip.box105)) {
@@ -79,10 +84,10 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   // The check at 12900 cannot see later T4A or T5007 amounts. Tips are checked here with the shortfalls too.
   const plans = input.rrspRepayments;
-  if (plans && (tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     otherIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
-  return sumProblem([...otherIncome, ...income, ...tips, ...benefits, ...students]);
+  return sumProblem([...otherIncome, ...income, ...tips, ...benefits, ...withdrawals, ...allowances, ...students]);
 }

@@ -31,13 +31,13 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
-  'T1 13000', 'T1 13010', // student and apprentice T4As
+  'T1 13000', 'T1 13010', // T4As and retiring allowances
   'T1 12700', // Schedule 3, including T5 box 18
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
   // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).
   'T1 20805', // Schedule 15, FHSA deduction
-  'T1 12900', // HBP and LLP repayment shortfalls only
+  'T1 12900', // T4RSP income and HBP and LLP repayment shortfalls
   'T1 33099', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58769', // medical expenses
   'T1 31900', 'T1 32300', 'T1 45350', 'SK428 58520', 'SK428 58560', // tuition and student loan interest
   ...words(`10100 12100 15000 20600 20700 20800 21200 21900 22215 23300 23400 23500 23600 26000 30000 30800 31200 31260 33500 33800

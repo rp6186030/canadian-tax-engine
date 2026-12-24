@@ -272,7 +272,7 @@ test('scope questions give the complete conditions and a clear answer when unsur
   ].join('\n'));
   expect(QUESTIONS.hbpOrLlpActivity.ask).toBe([
     "For 2025, does any of this apply to your Home Buyers' Plan or Lifelong Learning Plan? Answer yes if any item applies or you are unsure.",
-    '- You withdrew money under either plan in 2025.',
+    '- You made a 2025 withdrawal under either plan that you have not entered on a T4RSP.',
     '- Your participation ended or was cancelled. Do not count simply paying off the remaining balance.',
     '- You took over a deceased participant’s balance.',
     'Ordinary repayments are entered separately.',
@@ -284,7 +284,7 @@ test('scope questions give the complete conditions and a clear answer when unsur
     '- Any designated contribution fails a condition in the repayment instructions, or exceeds the plan’s remaining balance.',
     'Answer no if you have no required or designated repayment.',
   ].join('\n'));
-  expect(QUESTIONS.rrspWithdrawals.ask).toBe('Did you get a T4RSP slip or any income from an RRSP? Do not count an HBP or LLP repayment shortfall entered in the repayment section. Answer yes if you are unsure.');
+  expect(QUESTIONS.rrspWithdrawals.ask).toBe('Did you have any RRSP income or T4RSP slip you have not entered here? Leave out HBP and LLP repayment shortfalls entered separately. Answer yes if you are unsure.');
 });
 
 describe('contributions before a withdrawal across year-end', () => {

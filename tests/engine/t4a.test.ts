@@ -180,7 +180,7 @@ test.each<[string, Fields]>([
 
 test('page 2 exceptions, unsupported awards and the program conditions in full', () => {
   expect(OTHER_BOXES).toBe(`Does this T4A show any other amount? Answer yes if you are unsure.
-- Enter only boxes 022, 042, 105 and 130.
+- Enter only boxes 022, 028, 042, 105 and 130.
 - Ignore boxes 014, 036, 037, 116, 124 and 210.
 - Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.`);
   expect(AWARD_CONDITIONS).toBe(`Answer yes only if all statements that apply to you are true. Answer no if you are unsure.
@@ -203,7 +203,8 @@ If you have a T2202, check box 24 for part-time months and box 25 for full-time 
 - A part-time award if you qualified for the disability tax credit or could not enrol full time because of an impairment.`);
   expect(QUESTIONS.scholarships.message).toBe('BrightTax cannot handle these awards yet. An award for attending elementary or secondary school may not be taxable. The part-time cost limit may not apply if you qualify for the disability tax credit or an impairment prevents full-time study.');
   expect(QUESTIONS.otherIncome.ask).toBe(`Did you have any other income that you have not entered here? Answer yes if you are unsure.
-- Include RESP accumulated income payments (T4A box 040), retiring allowances and death benefits.
+- Include RESP accumulated income payments (T4A box 040) and death benefits.
+- Leave out retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028.
 - Include any other income or slip that these questions do not cover.`);
 });
 

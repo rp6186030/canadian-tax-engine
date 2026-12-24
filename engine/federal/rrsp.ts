@@ -16,7 +16,7 @@ export type RrspResult = {
 export function calculateRrsp(input: SupportedTaxInput): RrspResult {
   const rrsp = input.rrsp;
   if (rrsp === null) {
-    return { lines: [], deduction: { amount: ZERO, working: 'No RRSP amounts were entered', sources: [{ input: 'rrsp' }] }, carryforward: null };
+    return { lines: [], deduction: { amount: ZERO, working: input.t4rspSlips.some(slip => slip.box25 || slip.box27) ? 'No RRSP contributions were entered' : 'No RRSP amounts were entered', sources: [{ input: 'rrsp' }] }, carryforward: null };
   }
 
   const unused = rrsp.unusedContributions;
@@ -38,7 +38,7 @@ export function calculateRrsp(input: SupportedTaxInput): RrspResult {
       lines: [],
       deduction: {
         amount: total,
-        working: `${show(unused)} unused plus ${show(first)} plus ${show(second)}, all deducted within the limit of ${show(rrsp.deductionLimit)}, so Schedule 7 is not completed`,
+        working: `${show(unused)} unused plus ${show(first)} plus ${show(second)}, all deducted within the limit of ${show(rrsp.deductionLimit)}, so ${input.t4rspSlips.some(slip => slip.box25 || slip.box27) ? 'only Part E of Schedule 7 is completed' : 'Schedule 7 is not completed'}`,
         sources: ['unusedContributions', 'contributionsMar4ToDec31of2025', 'contributionsJan1ToMar2of2026', 'deductionLimit']
           .map(name => ({ input: `rrsp.${name}` })),
       },
