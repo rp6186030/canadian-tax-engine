@@ -62,12 +62,12 @@ export const INCOME_QUESTIONS = {
   dividends: {
     code: 'DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
     lines: [],
-    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive foreign dividends or capital gains dividends? Answer yes if either applies.',
-    message: 'These dividends need rules that are not covered yet. Only eligible and other than eligible dividends from taxable Canadian corporations, on a T5 or without a slip, are covered.',
+    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive foreign dividends or capital gains dividends outside T5 box 18? Answer yes if either applies or you are unsure.',
+    message: 'These dividends need rules that are not covered yet. Enter capital gains dividends from T5 box 18 on the slip.',
   },
   dividendType: {
     code: 'DIVIDEND_TYPE', cra: 'T1 lines 12000, 12010 and 40425', lines: [],
-    ask: 'Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
+    ask: 'Leave out T5 box 18 for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
     message: 'The dividend type or the corporation needs to be checked before these dividends can be calculated. Ask the payer.',
   },
   familyDividendTransfers: {
@@ -96,7 +96,7 @@ export const INCOME_QUESTIONS = {
   otherInvestmentIncome: {
     code: 'OTHER_INVESTMENT_INCOME', cra: '5000-D1 Line 12100 worksheet, rows 1, 3, 6, 8 and 10',
     lines: [],
-    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest and Canadian dividends you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
+    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest, Canadian dividends and Schedule 3 amounts you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply or you are unsure.',
     message: 'That investment income is not covered yet.',
   },
   // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
@@ -135,9 +135,30 @@ export const INCOME_QUESTIONS = {
   },
   capitalGains: {
     code: 'CAPITAL_GAINS', cra: 'Schedule 3; T1 line 12700',
-    lines: ['T1 12700', 'SK428 61499'],
-    ask: 'In 2025, did you sell or dispose of property, such as shares, funds, crypto-assets, land or your home, or have a capital gain or loss on a slip?',
-    message: 'Dispositions of property and capital gains or losses are not covered yet.',
+    lines: ['SK428 61499'],
+    ask: [
+      'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
+      '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
+      '- You disposed of personal-use property, listed personal property, qualified small business corporation shares, qualified farm or fishing property or private company shares.',
+      '- You dealt in options, employee stock options, short sales or foreign currency itself.',
+      '- You had a foreclosure, a conditional sale repossession, a reserve, a deferral or a business investment loss.',
+      '- You donated securities or transferred property to or from a family member.',
+      '- You had gains or losses on a T3, T5013 or T4PS slip, a negative amount in T5008 box 21 or a loss from another year to claim.',
+      '- You had a partnership interest disposition, treaty-exempt gains or gains from a graduated rate estate.',
+      '- You have any other disposition, gain or loss to report outside the publicly traded shares, mutual fund units, bonds, crypto-assets and T5 box 18 amounts you entered here.',
+    ].join('\n'),
+    message: 'These dispositions, gains or losses need calculations outside the supported Schedule 3 entries.',
+  },
+  capitalGainsSplitIncome: {
+    code: 'CAPITAL_GAINS_SPLIT_INCOME', cra: 'Form T1206, pages 1, 2 and 6', lines: [],
+    ask: [
+      'Could any gain be subject to tax on split income under Form T1206? Answer yes if you are unsure.',
+      '- If you were under 18 at the end of 2025, include gains on certain shares sold directly or indirectly to someone you did not deal with at arm’s length. Include sales through a trust.',
+      '- At any age, check gains on shares, partnership or trust interests and debt where income from the property would be split income.',
+      '- The share rule excludes classes listed on a designated stock exchange and shares of mutual fund corporations. The trust rule excludes mutual fund trusts.',
+      '- Excluded debts include publicly listed or traded debt, certain government debt and bank or credit union deposits.',
+    ].join('\n'),
+    message: 'A gain that may be split income needs Form T1206 checked before an estimate can be shown.',
   },
   supportReceived: {
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800',

@@ -18,7 +18,7 @@ export const SITUATION_QUESTIONS = {
   foreignPropertyReporting: {
     code: 'FOREIGN_PROPERTY', cra: 'T1 line 26600; Form T1135',
     lines: [],
-    ask: 'Did you own specified foreign property that you must report on Form T1135?',
+    ask: 'Did you own or hold specified foreign property whose total cost exceeded CAN$100,000 at any time in 2025? Include property sold during the year. Answer yes if you are unsure whether you need Form T1135.',
     message: 'Foreign property reporting is not covered yet.',
   },
   cppDisabilityPension: {
