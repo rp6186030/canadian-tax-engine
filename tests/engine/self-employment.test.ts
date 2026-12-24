@@ -388,3 +388,247 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
 - I left mortgage principal out of mortgage interest.
 - Other home costs, such as rent, relate to the workspace.` + carry);
 });
+
+// Compare full rows, including order and the form and part of each source. Each tuple holds
+// the printed line, expected cents, label, full working and the expected sources in order.
+type Row = [string, number, string, string, string];
+function ledger(a: ReturnType<typeof estimate>, form: FormId, part: string | undefined, rows: Row[], subset = false) {
+  const actual = a.result.lines.filter(r => r.ref.form === form && r.ref.part === part && (!subset || rows.some(([k]) => k === r.ref.line)));
+  const ref = (line: string) => part ? { form, part, line } : { form, line };
+  expect(actual).toEqual(rows.map(([line, amount, label, working, keys]) => ({
+    ref: ref(line), label, value: { kind: 'money', amount }, working,
+    basis: keys.split(' ').map(key => {
+      if (key.startsWith('@')) return { kind: 'input', name: key.slice(1) };
+      if (key.startsWith('%')) return { kind: 'rate', year: 2025, jurisdiction: 'federal', id: key.slice(1) };
+      const [other, id] = key.split('/');
+      if (!id) return { kind: 'line', ref: ref(key) };
+      return { kind: 'line', ref: other?.startsWith('P') ? { form: 'S8', part: 'Part ' + other.slice(1), line: id } : { form: other, line: id } };
+    }),
+  })));
+}
+test('T2125 pages 2 to 4, complete ledger for all costs', () => {
+  // Sales 4500 + 100. 5 × 2 - 2 goods. 18 × 1 + half a meal. Home 7 × 3 - 3 + 3.
+  const line = (id: string, amount: number, label: string, field: string): Row =>
+    [id, amount, label, 'Entered on Form T2125', '@selfEmployment.' + field];
+  const sum = (amounts: string) => amounts + '. Any other line in this total is blank';
+  const cost = (id: string, label: string, key: string) => line(id, 100, label, 'expenses.' + key);
+  const house = (id: string, label: string, key: string) => line(id, 300, label, 'homeOffice.' + key);
+  ledger(estimate(full), 'T2125', undefined, [
+    line('8000', 450000, 'Adjusted gross sales (amount 3G) or adjusted professional fees (amount 3N)', 'sales'),
+    line('8230', 10000, 'Other income (specify):', 'otherIncome'),
+    ['3O', 10000, 'Subtotal', 'Line 8230. Line 8290 is blank', '8230'],
+    ['8299', 460000, 'Gross business or professional income', sum('$4,500.00 + $100.00'), '8000 3O'],
+    ['3P', 460000, 'Gross business income (line 8299 of Part 3C)', 'Line 8299', '8299'],
+    line('8300', 200, 'Opening inventory (include raw materials, goods in process, and finished goods)', 'goodsSold.openingInventory'),
+    line('8320', 200, 'Purchases during the year (net of returns, allowances, and discounts)', 'goodsSold.purchases'),
+    line('8340', 200, 'Direct wage costs', 'goodsSold.directWages'),
+    line('8360', 200, 'Subcontracts', 'goodsSold.subcontracts'),
+    line('8450', 200, 'Other costs', 'goodsSold.otherCosts'),
+    ['3V', 1000, 'Subtotal', sum(Array(5).fill('$2.00').join(' + ')), '8300 8320 8340 8360 8450'],
+    line('8500', 200, 'Closing inventory (include raw materials, goods in process, and finished goods)', 'goodsSold.closingInventory'),
+    ['8518', 800, 'Cost of goods sold', '$10.00 minus $2.00', '3V 8500'],
+    ['8519', 459200, 'Gross profit (or loss)', '$4,600.00 minus $8.00', '3P 8518'],
+    ['4A', 459200, 'Gross business or professional income (line 8299 of Part 3C) or Gross profit (line 8519 of Part 3D)', 'Line 8519', '8519'],
+    cost('8521', 'Advertising', 'advertising'),
+    ['8523', 50, 'Meals and entertainment', '$1.00 times 50%', '@selfEmployment.expenses.meals %businessMealsRate @selfEmployment.meetsConditions'],
+    cost('8590', 'Bad debts', 'badDebts'), cost('8690', 'Insurance', 'insurance'),
+    cost('8710', 'Interest and bank charges', 'interestAndBankCharges'),
+    cost('8760', 'Business taxes, licences, and memberships', 'taxesLicencesMemberships'),
+    cost('8810', 'Office expenses', 'office'), cost('8811', 'Office stationery and supplies', 'supplies'),
+    cost('8860', 'Professional fees (includes legal and accounting fees)', 'professionalFees'),
+    cost('8871', 'Management and administration fees', 'management'), cost('8910', 'Rent', 'rent'),
+    cost('8960', 'Repairs and maintenance', 'repairs'),
+    cost('9060', "Salaries, wages, and benefits (including employer's contributions)", 'salaries'),
+    cost('9180', 'Property taxes', 'propertyTaxes'), cost('9200', 'Travel expenses', 'travel'), cost('9220', 'Utilities', 'utilities'),
+    cost('9224', 'Fuel costs (except for motor vehicles)', 'fuel'), cost('9275', 'Delivery, freight, and express', 'delivery'),
+    cost('9270', 'Other expenses (specify):', 'other'),
+    ['9368', 1850, 'Total expenses', sum(['$1.00', '$0.50', ...Array(17).fill('$1.00')].join(' + ')),
+      '8521 8523 8590 8690 8710 8760 8810 8811 8860 8871 8910 8960 9060 9180 9200 9220 9224 9275 9270'],
+    ['9369', 457350, 'Net income (loss) before adjustments', '$4,592.00 minus $18.50', '4A 9368'],
+    ['5A', 457350, 'Your share of line 9369 or the amount from your T5013 slip, Statement of Partnership Income',
+      'Sole owner. Use all of line 9369', '9369 @selfEmployment.meetsConditions'],
+    ['5C', 457350, 'Total', 'Amount 5A. Amount 5B and line 9974 are blank', '5A'],
+    ['5D', 457350, 'Net income (loss) after adjustments', 'Amount 5C. Line 9943 is blank', '5C'],
+    house('7A', 'Heat', 'heat'), house('7B', 'Electricity', 'electricity'), house('7C', 'Insurance', 'insurance'),
+    house('7D', 'Maintenance', 'maintenance'), house('7E', 'Mortgage interest', 'mortgageInterest'),
+    house('7F', 'Property taxes', 'propertyTaxes'), house('7G', 'Other expenses (specify):', 'other'),
+    ['7H', 2100, 'Subtotal', sum(Array(7).fill('$3.00').join(' + ')), '7A 7B 7C 7D 7E 7F 7G'],
+    house('7I', 'Personal-use part of the business-use-of-home expenses', 'personalPart'),
+    ['7J', 1800, 'Subtotal', '$21.00 minus $3.00', '7H 7I'], house('7L', 'Amount carried forward from previous year', 'carriedForward'),
+    ['7M', 2100, 'Subtotal', sum('$18.00 + $3.00'), '7J 7L'],
+    ['7N', 457350, 'Net income (loss) after adjustments (amount 5D) (if negative, enter "0")', 'Amount 5D, not below zero', '5D'],
+    ['7O', 0, 'Business-use-of-home expenses available to carry forward', '$21.00 minus $4,573.50, not below zero', '7M 7N'],
+    ['7P', 2100, 'Allowable claim', 'Lesser of $21.00 and $4,573.50', '7M 7N'],
+    ['9945', 2100, 'Business-use-of-home expenses (amount 7P)', 'Amount 7P', '7P'],
+    ['9946', 455250, 'Your net income (loss)', '$4,573.50 minus $21.00', '5D 9945'],
+  ]);
+});
+const suffix = ' (complete Schedule 8 or Form RC381, whichever applies)';
+const bill = 'CPP contributions payable on self-employment income and other earnings';
+const deduction = 'Deduction for CPP or QPP contributions on self-employment income and other earnings';
+const credit = 'Base CPP or QPP contributions on self-employment income and other earnings';
+const start = (amount: number): Row => ['1', amount, 'Pensionable net self-employment earnings', 'T1 line 27 times 12/12. Line 12200 is blank', 'T1/27 P2/A'];
+const req = (line: string, n: number, which: string, working: string, source: string, key: string): Row =>
+  [line, n, 'Required ' + which + ' contributions on CPP pensionable earnings', working, source + ' %cppSelf' + key + 'Rate %cppSelf' + key + 'Maximum'];
+test('Part 4 full ledger and T1 lines for all three kinds, SK428 row 23', () => {
+  // On 4500, the excess over 3500 is 1000, all subject to base and first additional CPP.
+  const a = estimate(business('4500.00'));
+  ledger(a, 'T2125', undefined, [
+    ['8299', 450000, 'Gross business or professional income', 'Line 8000. Any other line in this total is blank', '8000'],
+    ['4A', 450000, 'Gross business or professional income (line 8299 of Part 3C) or Gross profit (line 8519 of Part 3D)', 'Line 8299', '8299'],
+    ['9368', 0, 'Total expenses', 'No costs entered for this total', '@selfEmployment.expenses'],
+    ['9946', 450000, 'Your net income (loss)', 'Amount 5D. Line 9945 is blank', '5D'],
+  ], true);
+  ledger(a, 'S8', 'Part 4', [
+    start(450000),
+    ['3', 450000, 'CPP pensionable earnings', 'Line 1, not below zero. Line 2 is blank', '1 @questions.cpt20Election'],
+    ['4', 450000, 'Line 4', 'Lesser of $81,200.00 and $4,500.00', 'P2/D 3'],
+    ['5', 7130000, 'Amount from line B of Part 2', 'Part 2 line B', 'P2/B'],
+    ['6', 0, 'Earnings subject to second additional contributions', '$4,500.00 minus $71,300.00, not below zero', '4 5'],
+    ['7', 450000, 'Line 4 minus line 6', '$4,500.00 minus $0.00, not below zero', '4 6'],
+    ['8', 350000, 'Amount from line E of Part 2', 'Part 2 line E', 'P2/E'],
+    ['9', 100000, 'Earnings subject to base and first additional contributions', '$4,500.00 minus $3,500.00, not below zero', '7 8'],
+    req('10', 9900, 'base', '$1,000.00 times 9.9%, maximum $6,712.20', '9', 'Base'),
+    req('11', 2000, 'first additional', '$1,000.00 times 2%, maximum $1,356.00', '9', 'First'),
+    req('12', 0, 'second additional', '$0.00 times 8%, maximum $792.00', '6', 'Second'),
+    ['13', 2000, 'Line 11 plus line 12', '$20.00 plus $0.00', '11 12'],
+    ['14', 11900, bill, '$99.00 plus $20.00', '10 13'],
+    ['15', 4950, 'Base CPP contributions on self-employment income and other earnings', '$99.00 times 50%', '10 %cppSelfHalf'],
+    ['16', 2000, 'Amount from line 13', 'Part 4 line 13', '13'],
+    ['17', 6950, 'Deduction for CPP contributions on self-employment income and other earnings', '$49.50 plus $20.00', '15 16'],
+  ]);
+  for (const [kind, name, gross, net] of [['business','Business','13499','13500'], ['professional','Professional','13699','13700'],
+    ['commission','Commission','13899','13900']] as const) {
+    const b = estimate(business('4500.00', {}, { kind }));
+    ledger(b, 'T1', undefined, [
+      [gross, 450000, name + ' income Gross', 'Form T2125, line 8299', 'T2125/8299'],
+      [net, 450000, name + ' income Net', 'Form T2125, line 9946', 'T2125/9946'],
+      ['27', 450000, 'Net self-employment income', 'Line ' + net + '. Any other line in this total is blank', net],
+      ['22200', 6950, deduction + suffix, 'Schedule 8, Part 4, line 17', 'P4/17'],
+      ['31000', 4950, credit, 'Schedule 8, Part 4, line 15', 'P4/15'],
+      ['42100', 11900, bill + suffix, 'Schedule 8, Part 4, line 14', 'P4/14'],
+    ], true);
+    ledger(b, 'SK428', undefined, [['58280', 4950, 'CPP or QPP contributions: Amount from line 31000 of your return', 'T1 line 31000', 'T1/31000']], true);
+  }
+});
+
+const second = 'Self-employment income and other earnings subject to second additional contributions';
+const from = (id: string, n: number, src: string, p = '5', label = 'Amount from line ' + src): Row =>
+  [id, n, label, 'Part ' + p + ' line ' + src, 'P' + p + '/' + src];
+const short = (id: string, n: number, work: string, sources: string): Row => [id, n, 'Line ' + id, work, sources];
+const through = 'Base CPP contributions through employment income';
+const enhanced = 'Deduction for CPP enhanced contributions on employment income';
+test('Part 5 with both employment shortfalls, reallocation, positive bill and every deduction row', () => {
+  // T4 actual 48.67 + 9.83 + 1.50, required 49.50 + 10.00 + 0.00. 50 cents of surplus remain.
+  // 1000 × 11.9% less 1.00 gives 118 payable. Half base 49.50 plus 20 enhanced less 50 cents.
+  const a = estimate(business('1000.00'), { t4Slips: [t4('4500.00', '58.50', '1.50')] });
+  ledger(a, 'S8', 'Part 5', [
+    start(100000),
+    ['4', 100000, 'Add lines 1 to 3.', 'Line 1. Lines 2 and 3 are blank', '1 @questions.cpt20Election'],
+    from('5', 5850, '8', '3', 'Total actual base and first additional contributions from line 8 of Part 3'),
+    short('6', 0, 'Part 3 line 20, not below zero', 'P3/20'),
+    ['7', 5850, 'Line 5 minus line 6', '$58.50 minus $0.00', '5 6'],
+    short('8', 100, 'Part 3 line 20 as a positive amount', 'P3/20'),
+    short('9', 100, 'Lesser of $1.50 and $1.00', 'P3/23 8'),
+    ['10', 5950, 'Line 7 plus line 9', '$58.50 plus $1.00', '7 9'],
+    from('11', 150, '21', '3', 'Total actual second additional contributions from line 21 of Part 3'),
+    short('12', 150, 'Part 3 line 23, not below zero', 'P3/23'),
+    ['13', 0, 'Line 11 minus line 12', '$1.50 minus $1.50', '11 12'],
+    short('15', 0, 'No Part 3 line 23 shortfall paired with a line 20 surplus', 'P3/20 P3/23'),
+    ['16', 0, 'Line 13 plus line 15', '$0.00 plus $0.00', '13 15'],
+    from('17', 7130000, 'B', '2', 'Amount from line B of Part 2'),
+    from('18', 350000, 'E', '2', 'Amount from line E of Part 2'),
+    ['19', 6780000, 'Line 17 minus line 18', '$71,300.00 minus $3,500.00, not below zero', '17 18'],
+    ['20', 100000, 'Amount from line 10', '$59.50 times 16.80672', '10 %cppEarningsFactor'],
+    ['21', 6680000, 'Line 19 minus line 20', '$67,800.00 minus $1,000.00, not below zero', '19 20'],
+    short('22', 100000, 'Lesser of $1,000.00 and $66,800.00', '4 21'),
+    short('29', 0, 'Part 3 line 1 is at least line 18', 'P3/1 18'),
+    ['30', 100000, 'Self-employment income and other earnings subject to base and first additional contributions', '$1,000.00 minus $0.00, not below zero', '22 29'],
+    from('31', 100000, '4'), from('32', 450000, '2', '3', 'Amount from line 2 of Part 3'),
+    ['33', 550000, 'Line 31 plus line 32', '$1,000.00 plus $4,500.00', '31 32'],
+    ['42', 0, second, 'Line 33 does not exceed line 17', '33 17'],
+    req('43', 9900, 'base', '$1,000.00 times 9.9%, maximum $6,712.20', '30', 'Base'),
+    req('44', 2000, 'first additional', '$1,000.00 times 2%, maximum $1,356.00', '30', 'First'),
+    req('45', 0, 'second additional', '$0.00 times 8%, maximum $792.00', '42', 'Second'),
+    ['46', 2000, 'Line 44 plus line 45', '$20.00 plus $0.00', '44 45'],
+    ['47', 11900, 'Line 43 plus line 46', '$99.00 plus $20.00', '43 46'],
+    ['48', 100, 'Amount from line 24 of Part 3 (if positive)', '$0.50 times 2', 'P3/24 %cppOverpaymentFactor'],
+    ['49', 11800, bill, '$119.00 minus $1.00', '47 48'],
+    short('51', 4867, 'Part 3 line 9 because Part 3 line 16 is negative', 'P3/9 P3/16'),
+    short('52', 83, 'Part 3 line 16 as a positive amount', 'P3/16'),
+    short('53', 0, 'Lesser of -$0.17 and $0.83, not below zero', 'P3/19 52'),
+    ['54', 83, 'Line 52 minus line 53', '$0.83 minus $0.00', '52 53'],
+    ['55', 4867, 'Line 51 plus line 53', '$48.67 plus $0.00', '51 53'],
+    short('56', 83, 'Lesser of $1.50 and $0.83, not below zero', 'P3/23 54'),
+    ['57', 4950, through, '$48.67 plus $0.83', '55 56'],
+    short('58', 983, 'Part 3 line 10 because Part 3 line 19 is negative', 'P3/10 P3/19'),
+    short('59', 17, 'Part 3 line 19 as a positive amount', 'P3/19'),
+    short('60', 0, 'Lesser of -$0.83 and $0.17, not below zero', 'P3/16 59'),
+    ['61', 17, 'Line 59 minus line 60', '$0.17 minus $0.00', '59 60'],
+    ['62', 983, 'Line 58 plus line 60', '$9.83 plus $0.00', '58 60'],
+    short('63', 17, 'Lesser of $0.17 and $0.67 remaining from Part 3 line 23, not below zero', '61 P3/23 56'),
+    ['64', 1000, 'Line 62 plus line 63', '$9.83 plus $0.17', '62 63'],
+    short('65', 0, 'Part 3 line 22 because Part 3 line 23 is positive or zero', 'P3/22 P3/23'),
+    short('68', 0, 'Part 3 line 22 because Part 3 line 23 is positive or zero', 'P3/22 P3/23'),
+    ['69', 1000, enhanced, '$10.00 plus $0.00', '64 68'],
+    ['70', 4950, 'Base CPP contributions through self-employment income and other earnings', '$99.00 times 50%', '43 %cppSelfHalf'],
+    ['71', 1000, 'Amount from line 44', '$20.00 times 50%', '44 %cppSelfHalf'],
+    ['72', 5950, 'Line 70 plus line 71', '$49.50 plus $10.00', '70 71'],
+    short('73', 50, 'Part 3 line 24, not below zero', 'P3/24'),
+    ['74', 5900, 'Line 72 minus line 73', '$59.50 minus $0.50', '72 73'],
+    ['A', 50, 'Amount A', 'Lesser of $59.50 and $0.50', '72 73'],
+    short('75', 42, '$0.50 times 83.1933%', 'A %cppBaseContributionSplitRate'),
+    from('76', 42, '75'), ['77', 8, 'Amount A minus line 76', '$0.50 minus $0.42', 'A 76'],
+    from('78', 4950, '70'), from('79', 42, '75'), ['80', 4908, 'Line 78 minus line 79', '$49.50 minus $0.42', '78 79'],
+    from('81', 1000, '71'), from('82', 8, '77'), ['83', 992, 'Line 81 minus line 82', '$10.00 minus $0.08', '81 82'],
+    ['84', 0, 'Amount from line 45', '$0.00 times 50%', '45 %cppSelfHalf'], from('85', 0, '84'),
+    ['87', 0, 'Line 85 minus line 86', 'Line 85 because line 74 is positive or zero', '85 74'],
+    ['88', 6900, 'Deduction for CPP enhanced contributions on self-employment income and other earnings',
+      '$49.08 + $10.00 + $9.92 + $0.00 + $0.00. Any other line in this total is blank', '80 81 83 84 87'],
+  ]);
+  ledger(a, 'T1', undefined, [
+    ['22200', 6900, deduction + suffix, 'Schedule 8, Part 5, line 88', 'P5/88'],
+    ['31000', 4950, credit, 'Schedule 8, Part 5, line 70', 'P5/70'],
+    ['42100', 11800, bill + suffix, 'Schedule 8, Part 5, line 49', 'P5/49'],
+  ], true);
+});
+test('Part 5 remaining ledger branches, low T4, CPP2, shortages and overpayment', () => {
+  // T4 uses 1000 of the exemption. 71000 exceeds 67800 by more than the remaining 2500.
+  const low = estimate(business('71000.00'), { t4Slips: [t4('1000.00', z)] });
+  ledger(low, 'S8', 'Part 5', [
+    short('9', 0, 'No Part 3 line 20 shortfall paired with a line 23 surplus', 'P3/20 P3/23'),
+    from('23', 350000, '18'), from('24', 100000, '1', '3', 'Amount from line 1 of Part 3'),
+    ['25', 250000, 'Line 23 minus line 24', '$3,500.00 minus $1,000.00, not below zero', '23 24'],
+    from('26', 7100000, '4'), from('27', 6780000, '19'),
+    ['28', 320000, 'Line 26 minus line 27', '$71,000.00 minus $67,800.00, not below zero', '26 27'],
+    ['29', 0, 'Line 25 minus line 28', '$2,500.00 minus $3,200.00, not below zero', '25 28'],
+    from('34', 990000, 'C', '2', 'Amount from line C of Part 2'),
+    ['35', 0, 'Amount from line 16', '$0.00 divided by 4%', '16 %cppSecondAdditionalRate'],
+    ['36', 990000, 'Line 34 minus line 35', '$9,900.00 minus $0.00', '34 35'],
+    from('37', 7100000, '4'), from('38', 250000, '25', '5', 'Amount from line 25 (if any)'),
+    ['39', 6850000, 'Line 37 minus line 38', '$71,000.00 minus $2,500.00', '37 38'],
+    from('40', 6780000, '30'), ['41', 70000, 'Line 39 minus line 40', '$68,500.00 minus $67,800.00', '39 40'],
+    ['42', 70000, second, 'Lesser of $9,900.00 and $700.00', '36 41'],
+    short('51', 0, 'Part 3 line 11 because Part 3 line 16 is positive or zero', 'P3/11 P3/16'),
+    ['57', 0, through, 'Part 3 line 11 because Part 3 line 16 is positive or zero', 'P3/11 P3/16'],
+    short('58', 0, 'Part 3 line 12 because Part 3 line 19 is positive or zero', 'P3/12 P3/19'),
+    short('64', 0, 'Part 3 line 12 because Part 3 line 19 is positive or zero', 'P3/12 P3/19'),
+  ], true);
+  const high = estimate(business('1000.00'), { t4Slips: [t4('72300.00', '4039.10', '30.00')] });
+  ledger(high, 'S8', 'Part 5', [
+    short('14', 1000, 'Part 3 line 23 as a positive amount', 'P3/23'),
+    short('15', 500, 'Lesser of $5.00 and $10.00', 'P3/20 14'),
+    ['38', 0, 'Amount from line 25 (if any)', 'Line 25 is blank', 'P3/1 18'],
+    short('65', 3000, 'Part 3 line 21 because Part 3 line 23 is negative', 'P3/21 P3/23'),
+    short('66', 1000, 'Part 3 line 23 as a positive amount', 'P3/23'),
+    short('67', 500, 'Lesser of $5.00 and $10.00, not below zero', 'P3/20 66'),
+    ['68', 3500, 'Line 65 plus line 67', '$30.00 plus $5.00', '65 67'],
+  ], true);
+  const over = estimate(business('1000.00'), { t4Slips: [t4('4500.00', '159.50')] });
+  ledger(over, 'S8', 'Part 5', [
+    ['50', 4050, 'CPP overpayment', '$81.00 times 50%', '49 %cppSelfHalf'],
+    short('86', 4050, 'Part 5 line 74 as a positive amount', '74'),
+    ['87', 0, 'Line 85 minus line 86', '$0.00 minus $40.50, not below zero', '85 86'],
+  ], true);
+  ledger(over, 'T1', undefined, [['44800', 4050, 'CPP or QPP overpayment', 'Schedule 8, Part 5, line 50', 'P5/50']], true);
+});
