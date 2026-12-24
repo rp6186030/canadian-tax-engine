@@ -220,3 +220,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the two wording fixes and the birth year 1950 row at commit efa998e. Verdict: APPROVE.
 - Tested: read every change since 4ea7746 outside tools/ and the log, confirmed tools/ matches main, and ran the 1950 example. npm ci and npm test passed (3,134 tests).
 - Left or unclear: nothing blocking. Optional: change "no" to "yes" for 58080 and 58220 in docs/saskatchewan-coverage-2025.md, and check box 20 against box 18.
+
+### 2026-12-24 13:24 - #110 - Codex GPT-6.3 Astra - builder
+- Did: moved the check for several 30% T4Es to line 23500. They now give zero repayment through $82,125 on line 23400. Updated the README and EI notes.
+- Tested: npm ci and npm test passed (3,143 tests). Checked both slip orders at the limit and one cent either side with and without OAS, empty slips, overflow, a refund and a minimum tax refusal.
+- Left or unclear: independent review remains. Above the limit, BrightTax still stops because each slip has its own repayment chart.
