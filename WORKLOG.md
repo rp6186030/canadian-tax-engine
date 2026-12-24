@@ -228,3 +228,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked seven Saskatchewan pension returns from the 2025 CRA forms. They cover pension and annuity income, RRIF reporting by age, the federal and Saskatchewan pension amounts, and OAS repayment. The README shows why none owes minimum tax.
 - Tested: A separate calculation in integer cents matched all 638 fixture amounts, the seven settlements and 35 T691 table values. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Engine comparison and review are pending. The fixtures leave T4A box 018 at zero under the issue correction.
+
+### 2026-12-24 13:40 - #113 - Codex gpt-6.3-astra - builder
+- Did: Added marital status, the federal and Saskatchewan partner amounts and the partner’s income for the medical supplement. Checked shared claims and documented when the estimate stops.
+- Tested: All 62 partner tests passed. Minimum tax one cent above regular tax stopped the estimate. Both type checks and 3,267 tests passed after npm ci.
+- Left or unclear: Only the hand-worked coverage test failed. Lines 30300 and 58120 await the separate returns and independent review.

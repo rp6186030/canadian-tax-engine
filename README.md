@@ -25,26 +25,26 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | --- | --- |
 | Tax year 2025 | Other years |
 | Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
-| Single, no dependants, including people 65 or older | Couples and dependants |
+| [One person with or without a spouse or common-law partner](docs/partner-2025.md), including seniors and people separated, divorced or widowed before 2025 | Dependants, support payments, bankruptcy, separation, divorce or widowhood in 2025, couples living apart at year-end and partners with an infirmity or non-resident status |
 | [OAS, federal supplements, CPP benefits, employee CPP elections and federal and Saskatchewan age credits](docs/seniors-2025.md) | QPP, child and death benefits, prior-year payments, high-income supplement deductions, disability pensions with pay and pension starts that may change the CPP exemption |
-| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment |
+| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, joint T5 slips, attribution and reporting a partner’s dividends |
 | [Private pensions, qualifying lump sums, RRIFs, annuities and both pension income amounts](docs/pensions-2025.md) | Pension splitting, transfers of taxable payments, death payments, foreign pensions, extra pension boxes, spousal RRIFs and positive T4RIF box 22 at age 65 or older |
 | [Canadian rental income and losses for a sole owner](docs/rental-2025.md), with current expenses and the personal share removed | Co-ownership, partnerships, short-term rentals, capital cost allowance, sales, changes of use, and losses that may need a carryover or minimum tax calculation |
 | [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and reportable T4A boxes outside the student, pension and other income sections |
 | [Capital gains and losses](docs/capital-gains-2025.md) on publicly traded shares, mutual fund units, ordinary bonds and crypto-assets, plus T5 box 18 | Treasury bills, stripped bonds, real estate, private shares, business trading, superficial losses, other years’ losses and returns owing minimum tax |
 | Tips, gratuities and occasional earnings from Canadian employment outside T4 box 14 | Missing regular pay, other types of line 10400 income, and optional CPP contributions |
 | [EI benefits and the income-based repayment, workers' compensation and social assistance](docs/ei-social-benefits-2025.md) | More than one non-empty T4E at 30%, EI overpayments already repaid, and social assistance that needs a check on who reports it |
-| RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Child care and other deductions |
+| RRSP contributions including eligible contributions to a partner’s RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Child care and other deductions |
 | [Salaried employment expenses](docs/employment-expenses-2025.md) on T777, including one vehicle and one home office under a qualifying telework agreement. Tips from that job count toward the home office limit. | Commission claims, meals, tools, vehicle interest or leasing, depreciation, upkeep of the work space alone, earlier home office expenses and the GST/HST rebate |
 | [Moving expenses](docs/moving-2025.md) for one move within Canada to work as an employee in 2025 | Multiple moves, school or business moves, earlier moves or carry-ins, and claims that depend on splitting enhanced CPP or employment expenses between workplaces |
 | Investment expenses, such as counsel fees and interest on money borrowed to invest | Policy loans, financing costs, and life insurance used as loan collateral |
 | First home savings account (FHSA): opening one, your own contributions, and the deduction | FHSA withdrawals, transfers and contributions above your room |
-| [RRSP income, T4 retiring allowances and T4A box 028 other income](docs/rrsp-income-2025.md), including ordinary RRSP contributions from severance within your limit | Spousal RRSPs, box 66 transfers deducted on top of your RRSP limit, retiring allowance transfers to a registered pension plan, unused contribution deductions and self-employment income |
+| [RRSP income, T4 retiring allowances and T4A box 028 other income](docs/rrsp-income-2025.md), including ordinary RRSP contributions from severance within your limit | Spousal RRSP withdrawals, box 66 transfers deducted on top of your RRSP limit, retiring allowance transfers to a registered pension plan, unused contribution deductions and self-employment income |
 | Home Buyers' Plan and Lifelong Learning Plan repayments and eligible T4RSP withdrawals | LLP withdrawals for a spouse, cancelled participation and repayments made from January 1 to March 3, 2025 |
-| Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Attendant care and care home costs, and amounts for family members |
+| Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Attendant care and care home costs, caregiver amounts and transfers from a partner |
 | Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
-| Donations, political contributions, and your own medical expenses | Foreign tax credits and investment tax credits |
-| Disability amount for yourself if you are 18 or older, and the Canada workers benefit | Disability amounts transferred from someone else |
+| Donations, political contributions, medical expenses for you and your partner, and the refundable medical expense supplement | Foreign tax credits and investment tax credits |
+| Disability amount for yourself if you are 18 or older, and the Canada workers benefit for people without a partner | Disability amounts transferred from someone else and Canada workers benefit claims with a partner |
 | Home buyers', home accessibility, multigenerational renovation and adoption credits | |
 | Volunteer firefighter and search and rescue amounts, educator supplies, and tax instalments | |
 | Saskatchewan home renovation and fertility credits, and volunteer amounts, including for medical first responders | Other Saskatchewan credits, such as the graduate tuition credit |
