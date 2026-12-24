@@ -7,7 +7,7 @@ import type { TaxInput } from '../types';
 export const OTHER_BOXES = [
   'Does this T4A show any other amount? Answer yes if you are unsure.',
   '- Enter only boxes 016, 018, 022, 024, 028, 042, 105 and 130.',
-  '- Answer yes for any other pension box with an amount, including past-service contributions in box 032. Count an extra box even if its amount is also in box 016, 018 or 024.',
+  '- Answer yes for any other pension box with an amount, including past-service contributions in box 032. Include extra boxes such as 109, 115 or 133 even if the amount also appears in another box.',
   '- Ignore boxes 014, 036, 037, 116, 124 and 210.',
   '- Skip boxes 012, 013, 015 and 061. Never enter a SIN or account number.',
 ].join('\n');

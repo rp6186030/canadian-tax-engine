@@ -130,7 +130,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     combined.push({ field: 'rentalIncome', amount: BigInt(rentalAmount(rental)) });
   }
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
-  // rows 21–26 for a supplement or the existing mixed rental cases.
+  // rows 21–26 for a supplement, pension income added at 13000 or mixed rental cases.
   if (supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
