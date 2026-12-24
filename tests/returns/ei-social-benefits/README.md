@@ -2,7 +2,7 @@
 
 Eight invented returns for issue #56, all `compare: listed`, with a working for every listed line, down to T1 row 167 and the refund or balance owing. They were worked from the 2025 CRA forms by an agent that is not building this item, without opening the builder's branch, the engine code for this item or any engine output, and the engine was not run on them. This is preparer checking, **not independent reviewer approval**.
 
-Everyone is born in June 1990, single, without dependants, and a Saskatchewan resident all year. Each has one T4 with CPP, EI premiums and tax withheld, so there is no CPP or EI overpayment. No T4E has any of boxes 18, 21, 24, 26, 27, 30 or 36.
+Everyone is born in June 1990, single, without dependants, and a Saskatchewan resident all year. Each has one T4 with CPP and EI premiums, and all but return 07 also have tax withheld on the T4. There is no CPP or EI overpayment. No T4E has any of boxes 18, 21, 24, 26, 27, 30 or 36.
 
 | Return | What it checks | T1 23500 | T1 row 167 |
 | --- | --- | ---: | --- |
