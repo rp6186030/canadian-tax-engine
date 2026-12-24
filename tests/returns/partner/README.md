@@ -28,7 +28,7 @@ at rows 11, 12 and 58120.
 
 Return 05 uses the filer's own $44,585.00 net income for both medical expense
 floors. For the supplement, the `Line 45200 worksheet` part includes the filer's
-column and the combined rows. The `Line 45200 worksheet, Column 2` part carries
+column and the combined rows. The `Line 45200 worksheet, column 2` part carries
 the partner's $10,000.00 through rows 1, 3 and 5. Adjusted family net income is
 $54,585.00. The medical claim yields $1,290.61 at 25%. The reduction of $1,064.55
 leaves $226.06. The partner has no working income, so the Schedule 6 secondary
@@ -95,3 +95,5 @@ marks. A separate exact-arithmetic check recomputed the entries from the inputs.
 - [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), pages 3–6, and [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf), page 1.
 - [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), pages 1–3, [Worksheet SK428, 5008-D](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf), page 1, and [Saskatchewan tax information for 2025](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html).
 - [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), Parts 1–3 and 5.
+
+After comparison with the engine, only names changed: Schedule 5 rows carry the printed section "Line 30300", the partner column is written "column 2", and three Schedule 8 rows use their printed row numbers. No amount changed.

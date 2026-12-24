@@ -146,24 +146,28 @@
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "1",
       "amount": "16129.00",
       "working": "Filer’s basic personal amount from T1 line 30000 = 16129.00."
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "3",
       "amount": "16129.00",
       "working": "Row 1 with no caregiver amount on line 51090 = 16129.00."
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "4",
       "amount": "12000.00",
       "working": "Schedule 5 page 2 footnote (1) uses the full year. 8000.00 before marriage plus 4000.00 after marriage = 12000.00."
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "5",
       "amount": "4129.00",
       "working": "16129.00 minus 12000.00, floored at zero = 4129.00."

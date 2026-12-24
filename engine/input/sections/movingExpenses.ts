@@ -32,7 +32,6 @@ export const MOVING_QUESTION = [
 ].join('\n');
 
 export const MOVING_SALE_QUESTION = 'Did you or your spouse or common-law partner sell your old home because of this move? If unsure, answer no.';
-export const MOVING_SALE_QUESTION = 'Did you sell your old home because of this move? If unsure, answer no.';
 // T1-M (25) page 6. Ask only about amounts the person actually has.
 export function movingWorkQuestion(hasClaim: boolean, hasExpenses: boolean, hasTips: boolean) {
   if (!hasClaim || (!hasExpenses && !hasTips)) return null;

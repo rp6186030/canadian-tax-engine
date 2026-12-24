@@ -223,24 +223,28 @@
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "1",
       "amount": "15452.47",
       "working": "Filer’s basic personal amount from T1 line 30000 = 15452.47."
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "3",
       "amount": "15452.47",
       "working": "Row 1 with no caregiver amount on line 51090 = 15452.47."
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "4",
       "amount": "15000.00",
       "working": "Partner’s whole-year T1 line 23600, as reported on the filer’s T1 page 1 = 15000.00."
     },
     {
       "form": "Schedule 5",
+      "part": "Line 30300",
       "line": "5",
       "amount": "452.47",
       "working": "15452.47 minus 15000.00, floored at zero = 452.47."
