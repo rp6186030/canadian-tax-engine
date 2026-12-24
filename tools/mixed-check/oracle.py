@@ -324,6 +324,64 @@ def net_rrsp(data, out):
     return deduction, positive(required_hbp - hbp) + positive(required_llp - llp)
 
 
+RRSP_BOXES = ("box16", "box22", "box25", "box26", "box27", "box28", "box30")
+RENTAL_EXPENSES = {
+    "advertising": 8521, "insurance": 8690, "interestAndBankCharges": 8710,
+    "office": 8810, "professionalFees": 8860, "management": 8871, "repairs": 8960,
+    "salaries": 9060, "propertyTaxes": 9180, "travel": 9200, "utilities": 9220, "other": 9270,
+}
+
+
+def rrsp_withdrawals(slips, out):
+    if any(slip.get("hasOtherAmounts") for slip in slips):
+        raise Refusal("T4RSP stopping boxes")
+    if any(money(slip, *RRSP_BOXES[:-1]) and not slip.get("meetsConditions") for slip in slips):
+        raise Refusal("T4RSP conditions")
+    # T4RSP p. 2 and Schedule 7 Part E rows 24 and 26.
+    hbp, llp = (boxes(slips, field) for field in ("box27", "box25"))
+    hbp_limit, llp_limit = LIMITS["rrsp_withdrawal_limits"]
+    if hbp > hbp_limit:
+        raise Refusal("HBP withdrawal limit")
+    if llp > llp_limit:
+        raise Refusal("LLP withdrawal limit")
+    if hbp or llp:
+        out.rows("S7", {24700: hbp, 26300: llp}, "Part E")
+    return boxes(slips, "box16", "box22", "box26", "box28"), boxes(slips, "box30")
+
+
+def t776(entry, out):
+    rents, other, personal = (money(entry, field) for field in
+                              ("grossRents", "otherIncome", "personalPortion"))
+    expenses = {line: money((entry or {}).get("expenses"), name)
+                for name, line in RENTAL_EXPENSES.items()}
+    total = sum(expenses.values())
+    if personal > total:
+        raise Refusal("rental personal portion")
+    if not any((rents, other, total)):
+        return 0, 0
+    if not entry.get("meetsConditions"):
+        raise Refusal("rental conditions")
+    # T776 Parts 3–4. A sole owner uses the full 9369 through the subtotals,
+    # with co-owner amounts and recapture, terminal loss and CCA left blank.
+    gross, deductible = rents + other, total - personal
+    net = gross - deductible
+    out.rows("T776", {8141: rents, 8230: other, 8299: gross, **expenses, "A": total,
+                      9949: personal, 1: deductible, 9369: net, 3: net, 4: net, 5: net, 6: net, 9946: net})
+    return gross, net
+
+
+def noncapital_loss(t1):
+    # T1A Part 2 puts each source on the income or loss side, then adds
+    # the distinct deductions at E. Line 14700 income and line 25000 cancel.
+    sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
+               t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
+               t1[11900] + t1[12900] + t1[13000] + t1[13010])
+    income = sum(map(positive, sources))
+    losses = sum(positive(-source) for source in sources) + t1[25000]
+    deductions = sum(t1[line] for line in (20800, 20805, 21900, 22215, 23500))
+    return positive(losses - positive(income - deductions))
+
+
 def fhsa_deduction(data, out):
     entry = data.get("fhsa")
     if not entry:
@@ -478,6 +536,9 @@ def schedule_6(data, pay, scholarship, net, out):
         raise Refusal("workers benefit conditions")
     working = pay + scholarship
     main_base, main_max, main_threshold, dtc_base, dtc_max, dtc_threshold = LIMITS["cwb"]
+    # Schedule 6 p. 3 skips the benefit calculation once net income equals
+    # the printed cut-off. The previous cent can already round to zero.
+    basic_cutoff, disability_cutoff = LIMITS["cwb_income_cutoffs"]
     rows = {}
     full_time = (data.get("tuition") or {}).get("monthsFullTime", 0)
     if full_time >= 8 and (basic or disability):
@@ -486,14 +547,14 @@ def schedule_6(data, pay, scholarship, net, out):
     if basic or disability:
         rows.update({1: pay, 2: scholarship, 5: working, 6: working, 7: net, 10: net,
                      12: positive(net), 13: positive(net), 15: positive(net)})
-    if basic and working > main_base and net <= 3774200:
+    if basic and working > main_base and net < basic_cutoff:
         phase_in = times(working - main_base, 27)
         phase_out = times(positive(net - main_threshold), 15)
         basic_credit = positive(min(phase_in, main_max) - phase_out)
         rows.update({16: working, 17: main_base, 18: working - main_base, 20: phase_in, 21: main_max,
                      22: min(phase_in, main_max), 23: positive(net), 24: main_threshold,
                      25: positive(net - main_threshold), 27: phase_out, 28: basic_credit})
-    if disability and working > dtc_base and net <= 4336000:
+    if disability and working > dtc_base and net < disability_cutoff:
         phase_in = times(working - dtc_base, 27)
         phase_out = times(positive(net - dtc_threshold), 15)
         disability_credit = positive(min(phase_in, dtc_max) - phase_out)
@@ -511,12 +572,19 @@ def schedule_6(data, pay, scholarship, net, out):
     return basic_credit + disability_credit, advanced
 
 
-def minimum_tax(unfloored_taxable, gross_gain, taxable_gain, dues, moving, enhanced_cpp,
+def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out):
-    # T691 Part 1 starts from signed T1 income and restores one half of row 78.
+    # Rows 5–7 and note 3: C - max(0, net rent + C), floored at zero.
+    # The entry does not identify C. Row 7 is at most the loss, attained
+    # when C equals the loss. Exact carrying charges can be supplied as a fact.
+    charges = positive(-net_rent) if rental_carrying is None else rental_carrying
+    before_charges = positive(net_rent + charges)
+    rent_adjustment = positive(charges - before_charges)
+    after_property = unfloored_taxable + rent_adjustment
+    # Part 1 then restores the taxable-gain difference and one half of row 78.
     gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
-    after_gains = unfloored_taxable + gain_adjustment
+    after_gains = after_property + gain_adjustment
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
     ordinary_deductions = dues + moving + enhanced_cpp
     property_expenses = interest + counsel
@@ -536,11 +604,12 @@ def minimum_tax(unfloored_taxable, gross_gain, taxable_gain, dues, moving, enhan
     normal_basic = fed_gross - fed_credits - fed_dividend_credit
     normal_net = positive(positive(normal_basic) - fed_political)
     difference = positive(minimum - normal_net)
-    out.rows("T691", dict.fromkeys((2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 14, 16, 17, 18, 19,
+    out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
             24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 41, 42, 43, 45, 46, 47, 48,
             49, 50, 52, 55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
-    out.rows("T691", {1: unfloored_taxable, 12: unfloored_taxable, 13: unfloored_taxable,
+    out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
+                       12: after_property, 13: after_property,
                        15: gross_gain, 20: gross_gain, 21: taxable_gain, 22: abs(gross_gain - taxable_gain),
                        23: gain_adjustment, 27: after_gains, 33: after_gains, 34: after_gains,
                        44: after_gains, 51: dues, 53: dues, 54: dues, 56: moving, 58: enhanced_cpp,
@@ -562,7 +631,7 @@ def minimum_tax(unfloored_taxable, gross_gain, taxable_gain, dues, moving, enhan
     return difference
 
 
-def calculate(data, *, new_work_expenses=None):
+def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -578,6 +647,11 @@ def calculate(data, *, new_work_expenses=None):
         raise Refusal("T5007 reporting")
     if any(slip.get("hasOtherBoxes") for slip in t4a):
         raise Refusal("T4A stopping boxes")
+    questions = data.get("questions") or {}
+    if questions.get("selfEmployment") and boxes(t4a, "box028"):
+        raise Refusal("T4A self-employment")
+    if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
+        raise Refusal("retiring allowance transfer")
 
     t1 = {10100: boxes(t4, "box14"), 11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
@@ -602,19 +676,18 @@ def calculate(data, *, new_work_expenses=None):
     t1[12000], t1[12010], t1[12100], t1[40425], sk_dividend = income_investments(data, t5, out)
     gross_gain, t1[12700] = schedule_3(data, t5, out)
     t1[20800], t1[12900] = net_rrsp(data, out)
-    # Slips in the #98 fixtures added after the original review. T4RSP p. 2
-    # and S7 Part E keep HBP and LLP withdrawals out of taxable withdrawals.
-    rsp = data.get("t4rspSlips") or []
-    t1[12900] += boxes(rsp, "box16", "box22", "box26", "box28")
-    t1[43700] += boxes(rsp, "box30")
-    if boxes(rsp, "box27", "box25"):
-        out.rows("S7", {24700: boxes(rsp, "box27"), 26300: boxes(rsp, "box25")}, "Part E")
+    withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
+    t1[12900] += withdrawals
+    t1[43700] += rsp_withholding
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028")
+    t1[12599], t1[12600] = t776(data.get("rentalIncome"), out)
     t1[14700] = t1[14400] + t1[14500]
-    t1[21] = sum(t1[row] for row in (10100, 10400, 11900, 12000, 12100, 12700, 12900, 13000, 13010))
+    t1[21] = sum(t1[row] for row in (10100, 10400, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
     t1[28] = t1[21]
     t1[34] = t1[15000] = t1[21] + t1[14700]
+    if t1[12600] < 0 and t1[15000] < 0:
+        raise Refusal("rental negative total income")
 
     t1[20600] = boxes(t4, "box52")
     t1[20700] = boxes(t4, "box20")
@@ -646,6 +719,8 @@ def calculate(data, *, new_work_expenses=None):
     signed_net = t1[23400] - t1[23500]
     t1[57] = t1[23600] = positive(signed_net)
     t1[25000] = t1[25700] = t1[14700]
+    if t1[12600] < 0 and noncapital_loss(t1):
+        raise Refusal("rental non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
     net, taxable = t1[23600], t1[26000]
     t1[76] = t1[119] = t1[40400] = brackets(taxable, out, "T1", 70, LIMITS["federal_brackets"])
@@ -778,10 +853,13 @@ def calculate(data, *, new_work_expenses=None):
     if t1[167] > 0:
         t1[48500] = t1[167]
     out.rows("T1", t1)
-    amt = minimum_tax(signed_net - t1[25700], gross_gain, t1[12700], t1[21200], t1[21900],
+    amt = minimum_tax(signed_net - t1[25700], t1[12600], rental_carrying, gross_gain,
+                      t1[12700], t1[21200], t1[21900],
                       t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
                       t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out)
-    return out, "minimum tax owed" if amt else None
+    if not amt:
+        return out, None
+    return out, "rental minimum tax" if t1[12600] < 0 else "minimum tax owed"
 
 
 def check_fixtures():
@@ -817,4 +895,4 @@ if __name__ == "__main__":
         print(*difference)
     if unimplemented:
         print("Fixture-only rows:", ", ".join("/".join(filter(None, row)) for row in sorted(unimplemented)))
-    raise SystemExit(bool(differences))
+    raise SystemExit(bool(unimplemented or differences))

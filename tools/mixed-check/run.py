@@ -15,18 +15,27 @@ from time import monotonic
 
 sys.dont_write_bytecode = True
 
-from cases import allocation_cases, refusal_probes, sampled_return, targeted, targeted_variants, variants
-from oracle import ROOT, Refusal, calculate, check_fixtures
+from cases import (allocation_cases, refusal_probes, rental_carrying_case, sampled_return,
+                   targeted, targeted_variants, variants)
+from oracle import LIMITS, ROOT, Refusal, boxes, calculate, check_fixtures, money
 
 
 BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
 REFUSALS = {
     "minimum tax owed": {"MINIMUM_TAX_OWED"},
+    "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
     "moving deduction allocation": {"MOVING_CPP_ALLOCATION", "MOVING_EXPENSE_ALLOCATION"},
     "T4E stopping boxes": {"T4E_STOPPING_BOXES"},
     "multiple T4Es at 30%": {"T4E_MULTIPLE_REPAYMENTS"},
     "T5007 reporting": {"T5007_BOX11_REVIEW"},
     "T4A stopping boxes": {"T4A_OTHER_BOXES"},
+    "T4RSP stopping boxes": {"T4RSP_OTHER_AMOUNTS"},
+    "T4RSP conditions": {"T4RSP_CONDITIONS"},
+    "T4A self-employment": {"SELF_EMPLOYMENT"},
+    "retiring allowance transfer": {"RRSP_TRANSFER"},
+    "rental conditions": {"RENTAL_CONDITIONS"},
+    "rental negative total income": {"RENTAL_LOSS_CARRY"},
+    "rental non-capital loss": {"RENTAL_LOSS_CARRY"},
     "moving conditions": {"MOVING_CONDITIONS"},
     "moving distance": {"MOVING_DISTANCE"},
     "moving purchase costs": {"MOVING_PURCHASE"},
@@ -55,18 +64,33 @@ def prepare(case, invariant_stride):
         ledger, refusal = {}, str(error)
     expected = {"|".join(key): amount for key, amount in ledger.items()
                 if key[0] != "T691" and not isinstance(amount, Fraction)}
+    rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
+    amt_part = "T691", "Part 5"
+    if kind == "rental bound":
+        exact, exact_refusal = calculate(inputs, rental_carrying=0)
+        if (refusal != "rental minimum tax" or exact_refusal is not None
+                or ledger[(*amt_part, "11")] != 1 or exact[(*amt_part, "11")] != 0
+                or exact["T1", "", "167"] != 9381414):
+            raise ValueError(f"Check the exact and upper-bound results for {name}")
     check_properties = (invariant_stride and kind == "random" and name % invariant_stride == 0
                         and refusal is None)
     transformed = variants(inputs) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
     if ledger:
-        amt_part = "T691", "Part 5"
         amt = ledger[(*amt_part, "1")] - ledger[(*amt_part, "4")]
+        repayment = inputs.get("rrspRepayments")
+        shortfall = any(money(repayment, f"{plan}Required") > money(repayment, f"{plan}Designated")
+                        for plan in ("hbp", "llp"))
+        withdrawals = boxes(inputs.get("t4rspSlips", []), "box16", "box22", "box26", "box28")
         threshold_signals = {
             "minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
             "EI repayment chart": ("T4E", "Repayment chart", "4") in ledger,
             "EI repayment positive": ledger["T1", "", "23500"] > 0,
+            "EI repayment within two cents of $82,125": abs(ledger["T1", "", "23400"] - LIMITS["ei_repayment"][0]) <= 2
+                and any(slip.get("box7") == "30%" for slip in inputs.get("t4eSlips", [])),
+            "rental loss with nonnegative income after deductions": rental_loss,
+            "RRSP shortfall with taxable withdrawal": bool(withdrawals and shortfall),
             "basic personal reduced": ledger["T1", "", "30000"] < 1612900,
             "donation limit reached": ledger.get(("Schedule 9", "", "5"), 0) > ledger.get(("Schedule 9", "", "9"), 0),
             "medical supplement positive": ledger["T1", "", "45200"] > 0,
@@ -109,6 +133,9 @@ INVALID_FIELDS = {
     "scholarship allocation": {"scholarships"},
     "home office income": {"employmentExpenses.homeOffice.relatedIncome"},
     "home office deductions": {"employmentExpenses.homeOffice.relatedDeductions"},
+    "rental personal portion": {"rentalIncome.personalPortion"},
+    "HBP withdrawal limit": {"t4rspSlips[1].box27"},
+    "LLP withdrawal limit": {"t4rspSlips[1].box25"},
 }
 
 
@@ -155,11 +182,14 @@ def main():
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
+    cases.append(("rental bound", *rental_carrying_case()))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, thresholds = Counter(), Counter(), Counter(), Counter()
     refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
+    zero_cases, zero_rows = Counter(), Counter()
     engine_only, oracle_only, mismatched_rows = Counter(), Counter(), Counter()
     discrepancy_cases, coverage_examples = [], {}
+    compared = 0
     with ThreadPoolExecutor(max_workers=args.workers) as workers:
         results = workers.map(run_batch, batches, [args.invariant_stride] * len(batches))
         for batch in results:
@@ -187,12 +217,12 @@ def main():
                 engine_only.update(row for row, amount in answer["onlyEngine"] if amount)
                 oracle_only.update(row for row, _ in answer["onlyOracle"])
                 checks.update(answer["checks"].keys())
+                zero_cases.update(answer["zeroRows"].keys())
+                for rows in answer["zeroRows"].values():
+                    zero_rows.update(rows)
                 for name, changes in answer["checks"].items():
                     if changes:
                         check_failures[name] += 1
-                        if all(len(item) == 3 and item[1] in (0, None) and item[2] in (0, None)
-                               for item in changes):
-                            counts[f"{name}: zero rows only"] += 1
                 if mismatch or answer["differences"] or any(answer["checks"].values()):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()
@@ -200,13 +230,15 @@ def main():
                     discrepancy_cases.append({**case, "actual": actual})
                 if kind == "targeted" and case["name"].startswith("minimum tax profile"):
                     counts[f"AMT delta {case['amt_delta']} cents"] += 1
-            print(f"Compared {sum(counts[name] for name in ('random cases', 'targeted cases', 'probe cases', 'allocation cases', 'property cases'))}"
-                  f"/{len(cases)} base returns", flush=True)
+            compared += len(batch)
+            print(f"Compared {compared}/{len(cases)} base returns", flush=True)
 
     report = {"revision": revision, "seed": args.seed, "counts": dict(sorted(counts.items())),
+              "fixtures": {"returns": fixture_count, "values": fixture_rows},
               "parts": dict(parts), "pairs": dict(pairs), "thresholds": dict(thresholds),
               "coverage_examples": coverage_examples, "refusals": dict(refusals),
               "refusal_judgments": dict(refusal_judgments), "invariants": dict(checks),
+              "blank_zero_cases": dict(zero_cases), "blank_zero_rows": dict(zero_rows),
               "invariant_failures": dict(check_failures), "mismatched_rows": dict(mismatched_rows),
               "nonzero_engine_only": dict(engine_only), "nonzero_oracle_only": dict(oracle_only),
               "invariant_stride": args.invariant_stride, "elapsed_seconds": round(monotonic() - start, 2)}

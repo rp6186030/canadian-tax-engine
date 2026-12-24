@@ -185,3 +185,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the removal of the split income line from the rental question, its test text and the scope sentence in the rental notes. Approved c44447f.
 - Tested: Type checks and all 3,043 tests passed. The change touches no calculation.
 - Left or unclear: Nothing blocking. Two optional wording ideas remain in the review of 2108b14.
+
+- ### 2026-12-24 13:07 - #98, #99, #103 - Codex gpt-6.2-sol - reviewer
+- Extended the independent mixed checker for RRSP income, retiring allowances and rental income. Checked engine and rates at 2314a61. Blank and zero rows from empty or all-zero inputs are counted separately.
+- Matched 26,663 recorded values on all 300 hand-worked returns, 140 additional rental T691 amounts and 4,013,139 shared line values on 12,435 base returns, including 12,000 random mixes. All 4,075 transformations agreed on amount and status. The run exited 0 in 51.05 seconds. Both type checks and all 3,050 existing tests passed.
+- Recorded two cases that follow project policy and would allow an estimate with the exact form facts. Two nonempty 30% T4Es below $82,125 have zero repayment. A one-cent rental loss with zero carrying charges has zero T691 row 7 and zero minimum tax owing. The engine comparison covered the public T691 refusal boundary. The review records the remaining scope limits.
