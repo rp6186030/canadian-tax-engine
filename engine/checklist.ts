@@ -15,13 +15,14 @@ type ChecklistInputs = {
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
+  readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
   readonly owes: boolean;
 };
 
 export function buildChecklist({
-  input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
@@ -55,6 +56,12 @@ export function buildChecklist({
     items.push({
       code: 'RRSP_CARRYFORWARD', cra: 'Schedule 7 line 23', field: null,
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
+    });
+  }
+  if (homeOfficeCarryforward !== null && homeOfficeCarryforward > ZERO) {
+    items.push({
+      code: 'HOME_OFFICE_CARRYFORWARD', cra: 'T777 line 55', field: 'employmentExpenses.homeOffice',
+      message: `Keep a record of ${formatDollars(homeOfficeCarryforward)} in unused home office expenses. You can deduct them in a later year only against income from the same employer, without creating or increasing a loss.`,
     });
   }
   if (hasNetCapitalLoss) {

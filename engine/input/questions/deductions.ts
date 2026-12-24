@@ -80,9 +80,20 @@ export const DEDUCTION_QUESTIONS = {
   },
   employmentExpenses: {
     code: 'EMPLOYMENT_EXPENSES', cra: 'T1 line 22900; Form T777',
-    lines: ['T1 22900'],
-    ask: 'Do you want to claim employment expenses, such as home office, vehicle or tools?',
-    message: 'Employment expenses are not covered yet.',
+    lines: [],
+    ask: [
+      'Does your employment expense claim involve any of these? Answer yes if unsure.',
+      '- Commission employees or transport employees using Form TL2.',
+      '- Advertising or promotion, meals, beverages or entertainment.',
+      '- Capital cost allowance, vehicle interest or leasing, or more than one vehicle.',
+      '- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.',
+      '- Musical instruments or artists’ employment expenses.',
+      '- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.',
+      '- Workers’ compensation repaid to your employer (T4 box 77).',
+      '- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.',
+      '- Any other employment expense outside the salaried employee question.',
+    ].join('\n'),
+    message: 'BrightTax cannot cover these employment expenses. Check the claim with the CRA before using an estimate.',
   },
   clergyResidence: {
     code: 'CLERGY_RESIDENCE', cra: 'T1 line 23100; Form T1223',

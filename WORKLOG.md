@@ -76,6 +76,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,529 returns agreed, including 102 refused for minimum tax. 3,480 returns kept the same amounts as main without these slips or with all-zero slips. All 17 deliberate breaks were caught. Type checks and 2,597 tests passed.
 - Left or unclear: nothing blocking. Two T4Es at 30% are refused even at low income, as decided. FHSA and some other claims were not in the separate calculator, because this item does not change them.
 
+### 2026-12-23 21:25 - #94 - Codex GPT-6.3 Astra - builder
+- Did: added T777 and line 22900. After review, grouped the questions by cost, clarified telework and the GST/HST rebate, counted same-job tips and occasional earnings, and added a reminder for unused home costs. Moving expenses now account for lines 22215 and 22900 automatically.
+- Tested: checked the 2025 forms, full questions, home and vehicle limits, all three moving cases, refunds and minimum tax to the cent. Both type checks and all 2,894 tests passed. No hand-worked returns changed.
+- Left or unclear: the changes need another independent review. Upkeep of the work space alone is still outside scope.
+
+### 2026-12-23 21:19 - #94 - Codex GPT-6.3 Astra - hand-worked returns
+- Did: worked seven Saskatchewan returns from T777 through the refund or balance owing. The README shows why none owes minimum tax.
+- Tested: a separate script checked all 723 rows and the T691 table using exact fractions. npm ci, the typecheck and all 29 format tests passed. The format test covers the original folder only.
+- Left or unclear: independent review and comparison with the engine are still pending. GitHub showed no comments on #94, so I used the issue body and the assignment.
+
 ### 2026-12-23 21:22 - #93 - Codex GPT-6.3 Astra - builder
 - Did: Added student and apprentice T4As, withholding and Schedule 6 row 2. After review, added a reminder when only the basic exemption applies because no program amounts were entered. Clarified the school and part-time questions and pointed to the T2202 months.
 - Tested: Mixed awards, exemption boundaries, refusals, tuition, training credit, basic personal amount, refunds, balances and minimum tax. Checked tips with awards for the workers benefit and oversized income. Type checks and all 2,788 tests passed, including the independent returns.
@@ -112,3 +122,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked seven Saskatchewan returns for RRSP withdrawals, retiring allowances and T4A other income from the 2025 CRA forms. The README shows why none owes minimum tax.
 - Tested: A separate calculation in integer cents matched all 909 entries and checked the minimum tax results. npm ci, the typecheck and all 29 format tests passed.
 - Left or unclear: The coordinator still needs to compare the returns with the engine and arrange review.
+
+### 2026-12-23 21:55 - #94 - Claude Opus 5.6 - reviewer
+- Did: checked T777, line 22900, the questions, the moving rule and Form T691 against the 2025 CRA forms and Guide T4044, first at 0b431e5 and again at b884171. The first check asked for five changes: telework, tips in the home office limit, the moving share of line 22900, shorter question groups and the GST/HST rebate question. All five are done. Approved at b884171.
+- Tested: a separate calculator agreed with the engine on 3,060 returns in the first check and 2,950 in the second, including refusals. The second set mixed in gains, student awards, tips and moves, with minimum tax checked one cent either side. Returns without this entry match main. All 31 deliberate breaks were caught. Type checks and 2,894 tests passed.
+- Left or unclear: nothing blocking. Upkeep of the work space alone stays refused. A person with both vehicle and parking costs sees two statements twice.
+
+### 2026-12-23 22:10 - Session - Opus 5.6 - coordinator
+- Did: merged six parts (#56, #87, #88, #90, #93, #94), each built by one agent, checked against returns worked by hand by a second, and approved by a third.
+- Tested: every merge passed all tests on GitHub. A mixed check of the six parts together is running on Codex, in the workspace codex-mixed-check.
+- Left or unclear: RRSP withdrawals (#98) and rental income (#99) are built and pushed but not merged. Each waits for its review. The latest comment on each issue says what comes next. The engine report (PR #37) does not cover tonight's parts yet.

@@ -1,0 +1,801 @@
+{
+  "description": "05-combined — Legal fees to collect salary, overnight lodging, client parking, supplies, calls, driving and home office. All RPP contributions and dues relate to this job.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "82000.00",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "15000.00",
+        "box24": "0.00",
+        "box26": "0.00",
+        "box20": "2400.00",
+        "box44": "480.00",
+        "box52": "4800.00"
+      }
+    ],
+    "rrsp": null,
+    "employmentExpenses": {
+      "legalFees": "350.00",
+      "lodging": "436.00",
+      "parking": "110.00",
+      "officeSupplies": "150.00",
+      "otherExpenses": "95.00",
+      "vehicle": {
+        "workKm": "5700",
+        "totalKm": "15000",
+        "fuel": "1820.33",
+        "maintenance": "470.12",
+        "insurance": "1190.00",
+        "licence": "95.00",
+        "other": "41.67",
+        "reimbursements": "150.00"
+      },
+      "homeOffice": {
+        "utilities": "2400.00",
+        "maintenance": "120.50",
+        "other": "14400.00",
+        "relatedIncome": "82000.00",
+        "relatedDeductions": "2880.00",
+        "employmentUsePercent": "10.00"
+      },
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T777",
+      "line": "1",
+      "amount": "350.00",
+      "working": "Legal fees to collect pay."
+    },
+    {
+      "form": "T777",
+      "line": "3",
+      "amount": "1224.51",
+      "working": "From row 32."
+    },
+    {
+      "form": "T777",
+      "line": "5",
+      "amount": "436.00",
+      "working": "Lodging on work travel."
+    },
+    {
+      "form": "T777",
+      "line": "6",
+      "amount": "110.00",
+      "working": "Client parking."
+    },
+    {
+      "form": "T777",
+      "line": "7",
+      "amount": "150.00",
+      "working": "Supplies used for work."
+    },
+    {
+      "form": "T777",
+      "line": "8",
+      "amount": "95.00",
+      "working": "Work calls."
+    },
+    {
+      "form": "T777",
+      "line": "15",
+      "amount": "2365.51",
+      "working": "Add rows 1–14 with entries, 350.00 + 1224.51 + 436.00 + 110.00 + 150.00 + 95.00."
+    },
+    {
+      "form": "T777",
+      "line": "16",
+      "amount": "1692.05",
+      "working": "From row 54."
+    },
+    {
+      "form": "T777",
+      "line": "17",
+      "amount": "4057.56",
+      "working": "Rows 15 and 16 combined, 2365.51 + 1692.05."
+    },
+    {
+      "form": "T777",
+      "line": "18",
+      "count": 5700,
+      "working": "Employment kilometres from the log."
+    },
+    {
+      "form": "T777",
+      "line": "19",
+      "count": 15000,
+      "working": "Total kilometres from the log."
+    },
+    {
+      "form": "T777",
+      "line": "20",
+      "ratio": "5700/15000",
+      "working": "Divide row 18 by row 19 without rounding."
+    },
+    {
+      "form": "T777",
+      "line": "21",
+      "amount": "1820.33",
+      "working": "Fuel paid in 2025."
+    },
+    {
+      "form": "T777",
+      "line": "22",
+      "amount": "470.12",
+      "working": "Repairs paid in 2025."
+    },
+    {
+      "form": "T777",
+      "line": "23",
+      "amount": "1190.00",
+      "working": "Insurance paid in 2025."
+    },
+    {
+      "form": "T777",
+      "line": "24",
+      "amount": "95.00",
+      "working": "Registration paid in 2025."
+    },
+    {
+      "form": "T777",
+      "line": "28",
+      "amount": "41.67",
+      "working": "Other vehicle costs paid in 2025."
+    },
+    {
+      "form": "T777",
+      "line": "29",
+      "amount": "3617.12",
+      "working": "1820.33 + 470.12 + 1190.00 + 95.00 + 41.67."
+    },
+    {
+      "form": "T777",
+      "line": "30",
+      "amount": "1374.51",
+      "working": "3617.12 × 5700/15000, rounded once."
+    },
+    {
+      "form": "T777",
+      "line": "31",
+      "amount": "150.00",
+      "working": "Reimbursement excluded from income."
+    },
+    {
+      "form": "T777",
+      "line": "32",
+      "amount": "1224.51",
+      "working": "1374.51 − 150.00."
+    },
+    {
+      "form": "T777",
+      "line": "42",
+      "amount": "2400.00",
+      "working": "Utilities for the home."
+    },
+    {
+      "form": "T777",
+      "line": "43",
+      "amount": "120.50",
+      "working": "Maintenance for the home."
+    },
+    {
+      "form": "T777",
+      "line": "46",
+      "amount": "14400.00",
+      "working": "Rent for the home."
+    },
+    {
+      "form": "T777",
+      "line": "47",
+      "amount": "16920.50",
+      "working": "2400.00 + 120.50 + 14400.00."
+    },
+    {
+      "form": "T777",
+      "line": "48",
+      "amount": "1692.05",
+      "working": "16920.50 × 10.00%."
+    },
+    {
+      "form": "T777",
+      "line": "50",
+      "amount": "1692.05",
+      "working": "Row 48 with no prior carryforward."
+    },
+    {
+      "form": "T777",
+      "line": "51",
+      "amount": "82000.00",
+      "working": "Pay from the job requiring the office."
+    },
+    {
+      "form": "T777",
+      "line": "52",
+      "amount": "5245.51",
+      "working": "Row 15 (2365.51) + related RPP (2400.00) + dues (480.00)."
+    },
+    {
+      "form": "T777",
+      "line": "53",
+      "amount": "76754.49",
+      "working": "Greater of zero and 82000.00 − 5245.51."
+    },
+    {
+      "form": "T777",
+      "line": "54",
+      "amount": "1692.05",
+      "working": "Lesser of 1692.05 and 76754.49."
+    },
+    {
+      "form": "T777",
+      "line": "55",
+      "amount": "0.00",
+      "working": "Greater of zero and 1692.05 − 76754.49 for future years."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "82000.00",
+      "working": "Sum of T4 boxes 14."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "82000.00",
+      "working": "Carry 10100 as the only income."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "82000.00",
+      "working": "Carry 21."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "82000.00",
+      "working": "Carry 28."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "82000.00",
+      "working": "Carry 15000."
+    },
+    {
+      "form": "T1",
+      "line": "20600",
+      "amount": "4800.00",
+      "working": "T4 box 52, information only."
+    },
+    {
+      "form": "T1",
+      "line": "20700",
+      "amount": "2400.00",
+      "working": "RPP contributions from box 20."
+    },
+    {
+      "form": "T1",
+      "line": "21200",
+      "amount": "480.00",
+      "working": "Dues from box 44."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "0.00",
+      "working": "No enhanced contributions on exempt earnings."
+    },
+    {
+      "form": "T1",
+      "line": "22900",
+      "amount": "4057.56",
+      "working": "T777 row 17."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "6937.56",
+      "working": "Sum of deductions, 2400.00 + 480.00 + 4057.56."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "75062.44",
+      "working": "82000.00 − 6937.56."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No benefits subject to repayment."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "75062.44",
+      "working": "23400 less zero repayment."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "75062.44",
+      "working": "Carry 23600 with no further deductions."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "75062.44",
+      "working": "Carry 57."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "75062.44",
+      "working": "Carry 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Federal bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "17687.44",
+      "working": "75062.44 − 57375.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "3625.93",
+      "working": "17687.44 × 20.5%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Printed federal bracket base."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "11945.31",
+      "working": "3625.93 + 8319.38."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income at or below 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Carry 30000 alone."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry 84."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "0.00",
+      "working": "Exempt employment, no base CPP."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "0.00",
+      "working": "Exempt employment, no EI premiums."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Employment income exceeds the 1471.00 maximum."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "1471.00",
+      "working": "Zero CPP and EI plus 1471.00 from 31260."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "17600.00",
+      "working": "16129.00 + 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "17600.00",
+      "working": "Carry 98."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "17600.00",
+      "working": "Carry 101."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "17600.00",
+      "working": "17600.00 + 0.00 allowable medical expenses."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2552.00",
+      "working": "17600.00 × 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "2552.00",
+      "working": "From T1 33800.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "2552.00",
+      "working": "Row 1 with no gifts.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "2552.00 is below 8319.38, so enter zero.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "0.00",
+      "working": "0.00 × 3.45%.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "5000-D1 row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2552.00",
+      "working": "33800 plus zero top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "11945.31",
+      "working": "Carry 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "11945.31",
+      "working": "Carry 119."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2552.00",
+      "working": "Carry 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2552.00",
+      "working": "Carry 122."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "9393.31",
+      "working": "Greater of zero and 11945.31 − 2552.00."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "9393.31",
+      "working": "Carry 42900."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "9393.31",
+      "working": "Carry 128."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "9393.31",
+      "working": "Carry 130."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "9393.31",
+      "working": "Carry 132."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "9393.31",
+      "working": "Carry 40600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "9393.31",
+      "working": "Carry 41700."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "9393.31",
+      "working": "Carry 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "75062.44",
+      "working": "Carry T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "75062.44",
+      "working": "Carry 1."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "SK bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "21599.44",
+      "working": "75062.44 − 53463.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "2699.93",
+      "working": "21599.44 × 12.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Printed SK bracket base."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "8313.55",
+      "working": "2699.93 + 5613.62."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Carry 58040 alone."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "0.00",
+      "working": "No base CPP on exempt earnings."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "0.00",
+      "working": "No EI premiums on exempt earnings."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "0.00",
+      "working": "Rows 22 and 24 both equal zero."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "19491.00 + 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Carry 32."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Carry 35."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Carry 38."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "19491.00 + 0.00 allowable medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "19491.00 × 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "58840 alone."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "8313.55",
+      "working": "Carry 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "8313.55",
+      "working": "Carry 58."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "8313.55",
+      "working": "Carry 60."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Carry 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Carry 63."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "6266.99",
+      "working": "Greater of zero and 8313.55 − 2046.56."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "6266.99",
+      "working": "Carry 67."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "6266.99",
+      "working": "Carry 69."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "6266.99",
+      "working": "Carry 71."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "6266.99",
+      "working": "Carry 74."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "6266.99",
+      "working": "Carry 78."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "6266.99",
+      "working": "Carry 80."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "6266.99",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "15660.30",
+      "working": "9393.31 + 6266.99 with no repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "15660.30",
+      "working": "From 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "15000.00",
+      "working": "Sum of T4 boxes 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "15000.00",
+      "working": "43700 alone."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "660.30",
+      "working": "15660.30 − 15000.00."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "660.30",
+      "working": "Positive row 167."
+    }
+  ]
+}

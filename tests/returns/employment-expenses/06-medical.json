@@ -1,0 +1,662 @@
+{
+  "description": "06-medical — Own eligible medical bills. Work supplies bring earned income one cent below the supplement minimum.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "4800.00",
+        "box16": "0.00",
+        "box16A": "0.00",
+        "box18": "0.00",
+        "box22": "125.00",
+        "box24": "0.00",
+        "box26": "0.00"
+      }
+    ],
+    "rrsp": null,
+    "employmentExpenses": {
+      "legalFees": "0.00",
+      "lodging": "0.00",
+      "parking": "0.00",
+      "officeSupplies": "410.01",
+      "otherExpenses": "0.00",
+      "vehicle": null,
+      "homeOffice": null,
+      "meetsConditions": true
+    },
+    "medicalExpenses": {
+      "expenses": "1800.00",
+      "meetsConditions": true,
+      "wageLossPlanIncome": false,
+      "attendantOrFacilityCare": false
+    }
+  },
+  "lines": [
+    {
+      "form": "T777",
+      "line": "7",
+      "amount": "410.01",
+      "working": "Supplies used for work."
+    },
+    {
+      "form": "T777",
+      "line": "15",
+      "amount": "410.01",
+      "working": "Add rows 1–14 with entries, 410.01."
+    },
+    {
+      "form": "T777",
+      "line": "17",
+      "amount": "410.01",
+      "working": "Rows 15 and 16 combined, 410.01 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "4800.00",
+      "working": "Sum of T4 boxes 14."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "4800.00",
+      "working": "Carry 10100 as the only income."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "4800.00",
+      "working": "Carry 21."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "4800.00",
+      "working": "Carry 28."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "4800.00",
+      "working": "Carry 15000."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "0.00",
+      "working": "No enhanced contributions on exempt earnings."
+    },
+    {
+      "form": "T1",
+      "line": "22900",
+      "amount": "410.01",
+      "working": "T777 row 17."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "410.01",
+      "working": "Sum of deductions, 410.01."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "4389.99",
+      "working": "4800.00 − 410.01."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No benefits subject to repayment."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "4389.99",
+      "working": "23400 less zero repayment."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "4389.99",
+      "working": "Carry 23600 with no further deductions."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "4389.99",
+      "working": "Carry 57."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "4389.99",
+      "working": "Carry 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Federal bracket floor."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "4389.99",
+      "working": "4389.99 − 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "636.55",
+      "working": "4389.99 × 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed federal bracket base."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "636.55",
+      "working": "636.55 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income at or below 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Carry 30000 alone."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry 84."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "0.00",
+      "working": "Exempt employment, no base CPP."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "0.00",
+      "working": "Exempt employment, no EI premiums."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Employment income exceeds the 1471.00 maximum."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "1471.00",
+      "working": "Zero CPP and EI plus 1471.00 from 31260."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "17600.00",
+      "working": "16129.00 + 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "17600.00",
+      "working": "Carry 98."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "17600.00",
+      "working": "Carry 101."
+    },
+    {
+      "form": "T1",
+      "line": "33099",
+      "amount": "1800.00",
+      "working": "Eligible unreimbursed bills."
+    },
+    {
+      "form": "T1",
+      "line": "108",
+      "amount": "131.70",
+      "working": "4389.99 × 3%."
+    },
+    {
+      "form": "T1",
+      "line": "109",
+      "amount": "131.70",
+      "working": "Lesser of row 108 and 2834.00."
+    },
+    {
+      "form": "T1",
+      "line": "110",
+      "amount": "1668.30",
+      "working": "1800.00 − 131.70."
+    },
+    {
+      "form": "T1",
+      "line": "33200",
+      "amount": "1668.30",
+      "working": "Row 110 alone."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "19268.30",
+      "working": "17600.00 + 1668.30 allowable medical expenses."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2793.90",
+      "working": "19268.30 × 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "2793.90",
+      "working": "From T1 33800.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "2793.90",
+      "working": "Row 1 with no gifts.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "2793.90 is below 8319.38, so enter zero.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "7",
+      "amount": "0.00",
+      "working": "0.00 × 3.45%.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "5000-D1 row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2793.90",
+      "working": "33800 plus zero top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "636.55",
+      "working": "Carry 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "636.55",
+      "working": "Carry 119."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2793.90",
+      "working": "Carry 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2793.90",
+      "working": "Carry 122."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "0.00",
+      "working": "Greater of zero and 636.55 − 2793.90."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "0.00",
+      "working": "Carry 42900."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "0.00",
+      "working": "Carry 128."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "0.00",
+      "working": "Carry 130."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "0.00",
+      "working": "Carry 132."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "Carry 40600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "0.00",
+      "working": "Carry 41700."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "0.00",
+      "working": "Carry 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "4389.99",
+      "working": "Carry T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "4389.99",
+      "working": "Carry 1."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "SK bracket floor."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "4389.99",
+      "working": "4389.99 − 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "460.95",
+      "working": "4389.99 × 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed SK bracket base."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "460.95",
+      "working": "460.95 + 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Carry 58040 alone."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "0.00",
+      "working": "No base CPP on exempt earnings."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "0.00",
+      "working": "No EI premiums on exempt earnings."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "0.00",
+      "working": "Rows 22 and 24 both equal zero."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "19491.00 + 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Carry 32."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Carry 35."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Carry 38."
+    },
+    {
+      "form": "SK428",
+      "line": "58689",
+      "amount": "1800.00",
+      "working": "From T1 33099."
+    },
+    {
+      "form": "SK428",
+      "line": "44",
+      "amount": "4389.99",
+      "working": "From T1 23600."
+    },
+    {
+      "form": "SK428",
+      "line": "46",
+      "amount": "131.70",
+      "working": "4389.99 × 3%."
+    },
+    {
+      "form": "SK428",
+      "line": "47",
+      "amount": "131.70",
+      "working": "Lesser of row 46 and 2681.00."
+    },
+    {
+      "form": "SK428",
+      "line": "48",
+      "amount": "1668.30",
+      "working": "1800.00 − 131.70."
+    },
+    {
+      "form": "SK428",
+      "line": "58769",
+      "amount": "1668.30",
+      "working": "Row 48 alone."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "21159.30",
+      "working": "19491.00 + 1668.30 allowable medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2221.73",
+      "working": "21159.30 × 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2221.73",
+      "working": "58840 alone."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "460.95",
+      "working": "Carry 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "460.95",
+      "working": "Carry 58."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "460.95",
+      "working": "Carry 60."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2221.73",
+      "working": "Carry 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2221.73",
+      "working": "Carry 63."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "0.00",
+      "working": "Greater of zero and 460.95 − 2221.73."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "0.00",
+      "working": "Carry 67."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Carry 69."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "0.00",
+      "working": "Carry 71."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "0.00",
+      "working": "Carry 74."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "0.00",
+      "working": "Carry 78."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "0.00",
+      "working": "Carry 80."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "0.00",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "0.00",
+      "working": "0.00 + 0.00 with no repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "0.00",
+      "working": "From 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "125.00",
+      "working": "Sum of T4 boxes 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "125.00",
+      "working": "43700 alone because earned income of 4800.00 − 410.01 = 4389.99 falls below 4390.00 for 45200."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-125.00",
+      "working": "0.00 − 125.00."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "125.00",
+      "working": "Magnitude of negative row 167."
+    }
+  ]
+}
