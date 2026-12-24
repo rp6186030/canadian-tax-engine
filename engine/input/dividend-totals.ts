@@ -117,17 +117,18 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
     if (problem) return problem;
-    const beforeLoss = sumProblem([...otherIncome, ...income, ...tips]);
-    if (beforeLoss) return beforeLoss;
+    // D1 line 23500 row 3 also adds the OAS pension and supplement before any recovery.
+    const oas = BigInt(input.t4aOas?.box18 ?? ZERO) + BigInt(supplement);
+    if (oas > LIMIT) return tooLarge('t4aOas.box21');
     combined.push({ field: 'rentalIncome', amount: BigInt(rentalAmount(rental)) });
-    // The guard at 12700 cannot see later allowances, T4A or T5007 entries. Include
-    // Schedule 3 E (25) rows 21–26 in this combined range check too.
-    if (hasBenefits || allowances.length || input.t4aSlips.length || input.t5007Slips.length) {
-      const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
-        sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
-      const net = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
-      if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
-    }
+  }
+  // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
+  // rows 21–26 for a supplement or the existing mixed rental cases.
+  if (supplement > ZERO || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+    const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
+      sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
+    const net = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
+    if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
   }
   return sumProblem([...combined, ...benefits, ...withdrawals, ...allowances, ...t4aIncome]);
 }

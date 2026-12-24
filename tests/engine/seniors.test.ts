@@ -1,0 +1,251 @@
+// Form checks for #105. All amounts are invented. Workings below follow the E (25) forms.
+import { describe, expect, test } from 'vitest';
+import federal from '../../data/2025/federal.json';
+import sk from '../../data/2025/saskatchewan.json';
+import { QUESTIONS } from '../../engine/input/scope';
+import { NO_ENTRIES } from '../../engine/input/sections';
+import { CPP_ELECTION_QUESTION } from '../../engine/input/sections/seniors';
+import { parseDollars as dollars } from '../../engine/money';
+import { parseRateFile } from '../../engine/rate-file';
+import { getLine, moneyAt, type Basis, type LineRef, type Result } from '../../engine/result';
+import { calculateReturn } from '../../engine/return';
+
+type Fields = Record<string, unknown>;
+const files = { federal: parseRateFile(federal), saskatchewan: parseRateFile(sk) };
+const questions = Object.fromEntries(Object.keys(QUESTIONS).map(key => [key, false]));
+const run = (changes: Fields = {}) => calculateReturn({
+  ...NO_ENTRIES, taxYear: 2025, birthYear: 1958, birthMonth: 6, maritalStatus: 'single',
+  hasDependants: false, residentOfSaskatchewanAllYear: true, questions, ...changes,
+}, files);
+function estimate(changes: Fields = {}) {
+  const answer = run(changes);
+  if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
+  return answer;
+}
+const oas = (changes: Fields = {}) => ({ box18: null, box20: null, box21: null, box22: null, ...changes });
+const cpp = (changes: Fields = {}) => ({ box14: null, box15: null, box16: null, box18: null, box19: null, box20: null, box22: null, ...changes });
+const interest = (noSlip: string) => ({ creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip });
+const t1 = (line: string): LineRef => ({ form: 'T1', line });
+const sk428 = (line: string): LineRef => ({ form: 'SK428', line });
+const chart = (id: string) => (line: string): LineRef => ({
+  form: id === '58080' ? '5008-D' : '5000-D1', part: `Line ${id} worksheet`, line,
+});
+const input = (name: string): Basis => ({ kind: 'input', name });
+const rate = (id: string, jurisdiction: 'federal' | 'saskatchewan' = 'federal'): Basis => ({ kind: 'rate', year: 2025, jurisdiction, id });
+const from = (ref: LineRef): Basis => ({ kind: 'line', ref });
+const source = (line: string) => from(t1(line));
+function check(result: Result, ref: LineRef, amount: string, label: string, working: string, ...basis: Basis[]) {
+  expect(getLine(result, ref)).toEqual({ ref, label, value: { kind: 'money', amount: dollars(amount) }, working, basis });
+}
+function blocked(changes: Fields, code: string) {
+  const answer = run(changes);
+  expect(answer).toEqual({ status: 'unsupported', reasons: expect.arrayContaining([expect.objectContaining({ code })]) });
+}
+function invalid(changes: Fields, field: string) {
+  const answer = run(changes);
+  expect(answer).toEqual({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ field })]) });
+  expect(JSON.stringify(answer)).not.toContain('PrivateText');
+}
+const ageSources = [input('birthYear'), rate('seniorLatestBirthDate')];
+const fedAge = 'Age amount (if you were born in 1960 or earlier) (use Federal Worksheet) (maximum $9,028)';
+const skAge = 'Age amount (if you were born in 1960 or earlier) (use Worksheet SK428) (maximum $5,785)';
+const skRate = (id: string) => rate(id, 'saskatchewan');
+
+describe('5000-D1 page 4 and 5008-D page 1', () => {
+  test.each([1, 6, 12])('turning 65 in month %i qualifies for the full annual amounts', birthMonth => {
+    const { result, checklist } = estimate({ birthYear: 1960, birthMonth });
+    check(result, t1('30100'), '9028.00', fedAge, 'Line 23600 is at or below $45,522.00, so claim $9,028.00',
+      ...ageSources, source('23600'), rate('ageThreshold'), rate('ageMaximum'));
+    check(result, sk428('58080'), '5785.00', skAge, 'Line 23600 is at or below $43,066.00, so claim $5,785.00',
+      ...ageSources, source('23600'), skRate('ageThreshold'), skRate('ageMaximum'));
+    check(result, sk428('58220'), '2028.00', 'Senior supplementary amount (if you were born in 1960 or earlier)',
+      'Born in 1960 or earlier, so claim $2,028.00', ...ageSources, skRate('seniorSupplement'));
+    expect(checklist).toContainEqual({ code: 'GIS_RENEWAL', cra: '5000-G, Who has to file a return', field: null,
+      message: 'File your 2025 return on time to begin or continue receiving the Guaranteed Income Supplement (GIS).' });
+  });
+  test('born in January 1961 has none of these lines or reminders', () => {
+    const { result, checklist } = estimate({ birthYear: 1961, birthMonth: 1 });
+    expect(result.lines.filter(r => ['30100', '58080', '58220'].includes(r.ref.line))).toEqual([]);
+    expect(checklist.some(item => item.code === 'GIS_RENEWAL')).toBe(false);
+  });
+  // Each worksheet takes off 15% of the excess, rounded half up. 10 cents over
+  // gives a 2-cent reduction. At 60 cents in each last dollar only one cent remains.
+  test.each([
+    ['43065.99', '9028.00', '5785.00'], ['43066.00', '9028.00', '5785.00'], ['43066.01', '9028.00', '5785.00'],
+    ['45521.99', '9028.00', '5416.60'], ['45522.00', '9028.00', '5416.60'], ['45522.01', '9028.00', '5416.60'],
+    ['45522.10', '9027.98', '5416.58'], ['81632.60', '3611.41', '0.01'], ['81632.99', '3611.35', '0.00'],
+    ['81633.00', '3611.35', '0.00'], ['81633.01', '3611.35', '0.00'], ['105708.60', '0.01', '0.00'],
+    ['105708.99', '0.00', '0.00'], ['105709.00', '0.00', '0.00'], ['105709.01', '0.00', '0.00'],
+  ])('net income %s', (net, f, s) => {
+    const { result } = estimate({ otherInterest: interest(net) });
+    expect(moneyAt(result, t1('30100'))).toBe(dollars(f));
+    expect(moneyAt(result, sk428('58080'))).toBe(dollars(s));
+    expect(moneyAt(result, sk428('58220'))).toBe(202800);
+    for (const [line, lo, hi] of [['30100', 4552200, 10570900], ['58080', 4306600, 8163300]] as const) {
+      expect(result.lines.some(r => r.ref.part === `Line ${line} worksheet`)).toBe(dollars(net) > lo && dollars(net) < hi);
+    }
+  });
+  test('printed upper limits skip the worksheets', () => {
+    const { result } = estimate({ otherInterest: interest('105709.00') });
+    check(result, t1('30100'), '0.00', fedAge, 'Line 23600 is at or above $105,709.00, so zero',
+      ...ageSources, source('23600'), rate('ageCutoff'), rate('ageMaximum'));
+    check(result, sk428('58080'), '0.00', skAge, 'Line 23600 is at or above $81,633.00, so zero',
+      ...ageSources, source('23600'), skRate('ageCutoff'), skRate('ageMaximum'));
+  });
+  // 50,000 x 14.5% less 14.5% of (16,129 + 8,356.30) = 3,699.63.
+  // SK 5,250 less 10.5% of (19,491 + 4,744.90 + 2,028) = 2,492.29.
+  test('every intermediate row, rate source and balance at $50,000', () => {
+    const { result, outcome } = estimate({ otherInterest: interest('50000.00') });
+    for (const [line, r, max, lower, excess, reduction, amount, region, form] of [
+      ['30100', rate, '9028.00', '45522.00', '4478.00', '671.70', '8356.30', 'return', 'Federal Worksheet'],
+      ['58080', skRate, '5785.00', '43066.00', '6934.00', '1040.10', '4744.90', 'Form SK428', 'Worksheet SK428'],
+    ] as const) {
+      const ref = chart(line);
+      const row = (n: string) => from(ref(n));
+      const fed = line === '30100';
+      check(result, ref('1'), max, 'Maximum amount', 'Printed maximum', r('ageMaximum'));
+      check(result, ref('2'), '50000.00', 'Amount from line 23600 of your return', 'T1 line 23600', source('23600'));
+      check(result, ref('3'), lower, 'Income threshold', 'Printed threshold', r('ageThreshold'));
+      check(result, ref('4'), excess, 'Line 2 minus line 3 (if negative, enter "0")',
+        fed ? '$50,000.00 minus $45,522.00, not below zero' : '$50,000.00 minus $43,066.00, not below zero', row('2'), row('3'));
+      check(result, ref('6'), reduction, 'Line 4 multiplied by the percentage from line 5',
+        fed ? '$4,478.00 times 15%' : '$6,934.00 times 15%', row('4'), r('ageReductionRate'));
+      check(result, ref('7'), amount, `Line 1 minus line 6 (if negative, enter "0") Enter this amount on line ${line} of your ${region}.`,
+        fed ? '$9,028.00 minus $671.70, not below zero' : '$5,785.00 minus $1,040.10, not below zero', row('1'), row('6'));
+      check(result, fed ? t1(line) : sk428(line), amount, fed ? fedAge : skAge, `${form} for line ${line}, line 7`,
+        ...ageSources, row('7'), r('ageCutoff'));
+    }
+    expect(outcome).toEqual({ kind: 'balanceOwing', amount: 619192 });
+  });
+});
+
+const supplementLabel = 'Net federal supplements paid (box 21 of the T4A(OAS) slip)';
+const deductionLabel = 'Other payments deduction (enter the amount from line 14700 if you did not enter an amount on line 14600; otherwise, use Federal Worksheet)';
+const uccb = input('questions.universalChildCareBenefit');
+const rdsp = input('questions.rdspIncome');
+const other = input('questions.otherDeductions');
+const ei = { box7: '30%', box14: '4000.00', box15: '4000.00', hasStoppingBoxes: false };
+const w = chart('23500');
+const row = (n: string) => from(w(n));
+
+describe('5000-R pp. 3–5, 7–8 and 5000-D1 pp. 2–3', () => {
+  // 9,000 OAS + 5,000 CPP (4,800 retirement + 200 post-retirement) + 6,000 supplements
+  // + 100 social assistance = 20,100. 25000 removes 6,100. Both taxes zero, refund both boxes 22.
+  test('low-income supplements, tax withheld and CPP detail counted once', () => {
+    const { result, outcome } = estimate({
+      t4aOas: oas({ box18: '9000.00', box21: '6000.00', box22: '200.00' }),
+      t4aP: cpp({ box14: '4800.00', box19: '200.00', box20: '5000.00', box22: '300.00' }),
+      t5007Slips: [{ box11: '100.00', box11NeedsReview: false }],
+    });
+    check(result, t1('11300'), '9000.00', 'Old age security (OAS) pension (box 18 of the T4A(OAS) slip)',
+      'Sum of slips: $9,000.00', input('t4aOas.box18'));
+    check(result, t1('11400'), '5000.00', 'CPP or QPP benefits (box 20 of the T4A(P) slip)',
+      'T4A(P) box 20 includes the individual benefits', input('t4aP.box20'));
+    check(result, t1('14600'), '6000.00', supplementLabel, 'T4A(OAS) box 21', input('t4aOas.box21'));
+    check(result, t1('23500'), '0.00', 'Social benefits repayment', 'Line 23400 does not exceed any applicable repayment threshold, so zero',
+      source('23400'), source('11300'), source('14600'), rate('oasBase'));
+    const d = chart('25000');
+    check(result, d('1'), '20100.00', 'Amount from line 23400 of your return (if negative, enter "0")',
+      'T1 line 23400, not below zero', source('23400'));
+    check(result, d('4'), '0.00', 'Line 2 plus line 3', 'No UCCB or RDSP income', uccb, rdsp);
+    check(result, d('5'), '20100.00', 'Line 1 minus line 4', 'Line 1 minus line 4', from(d('1')), from(d('4')));
+    check(result, d('8'), '0.00', 'Line 6 plus line 7', 'No UCCB or RDSP repayment', uccb, other);
+    check(result, d('9'), '20100.00', 'Line 5 plus line 8', 'Line 5 plus line 8', from(d('5')), from(d('8')));
+    check(result, t1('25000'), '6100.00', deductionLabel, 'Line 14700 because worksheet line 9 is at or below $93,454.00',
+      source('14700'), from(d('9')), rate('oasBase'));
+    expect(moneyAt(result, t1('26000'))).toBe(1400000);
+    check(result, t1('43700'), '500.00', 'Total income tax deducted (amounts from all Canadian slips)',
+      'Sum of slips: $200.00 + $300.00', input('t4aOas.box22'), input('t4aP.box22'));
+    expect(outcome).toEqual({ kind: 'refund', amount: 50000 });
+  });
+  test('disability and survivor benefits on a T4A(P) without pay', () => {
+    const { result } = estimate({ birthYear: 1980, t4aP: cpp({ box15: '500.00', box16: '900.00', box20: '1400.00' }) });
+    check(result, t1('11410'), '900.00', 'Disability benefits included on line 11400 (box 16 of the T4A(P) slip)',
+      'T4A(P) box 16, already in box 20', input('t4aP.box16'));
+    expect(moneyAt(result, t1('15000'))).toBe(140000);
+  });
+  test('negative net supplements enter zero even at high income and never reduce other income', () => {
+    const { result } = estimate({ t4aOas: oas({ box21: '-100.00' }), otherInterest: interest('100000.00') });
+    check(result, t1('14600'), '0.00', supplementLabel, 'T4A(OAS) box 21 is negative, so enter zero', input('t4aOas.box21'));
+    check(result, t1('25000'), '0.00', deductionLabel, 'Line 14700. Line 14600 is zero', source('14700'), source('14600'));
+    expect(moneyAt(result, t1('26000'))).toBe(10000000);
+    check(result, w('1'), '0.00', 'Old age security (OAS) pension from line 11300 of your return', 'Line 11300 is blank', input('t4aOas.box18'));
+    check(result, w('2'), '0.00', 'Net federal supplements paid from line 14600 of your return', 'T1 line 14600', source('14600'));
+    check(result, w('4'), '0.00', 'Overpayment of OAS benefits recovered (box 20 of your T4A(OAS) slip)', 'Box 20 is blank', input('t4aOas.box20'));
+    check(result, w('7'), '0.00', 'EI benefits repayment from line 4 of the repayment chart on your T4E slip, if any',
+      'No EI repayment applies', input('t4eSlips'), source('23400'), rate('eiRepaymentThreshold'), rate('eiRepaymentRate'));
+  });
+  // 9,800 + 4,000 + 88,000 = 101,800. Deduct 800 once to reach 101,000.
+  // EI = 30% x 4,000. OAS = lesser of 9,800 - 800 and 15% x (101,000 - 1,200 - 93,454).
+  // Net 98,848.10 gives federal age 1,029.08. T1 76 less 14.5% of 17,158.08 = 14,333.45.
+  // SK row 8 less 10.5% of 21,519 = 9,027.26. Add the 2,151.90 repayment only once.
+  test('both repayments, OAS recovery, every applicable D1 row and final balance', () => {
+    const { result, outcome } = estimate({ t4aOas: oas({ box18: '9800.00', box20: '800.00' }),
+      otherInterest: interest('88000.00'), t4eSlips: [ei] });
+    check(result, t1('23200'), '800.00', 'Other deductions (specify):', 'Sum of slips: $800.00', input('t4aOas.box20'));
+    expect(moneyAt(result, t1('23400'))).toBe(10100000);
+    check(result, w('1'), '9800.00', 'Old age security (OAS) pension from line 11300 of your return', 'T1 line 11300', source('11300'));
+    check(result, w('2'), '0.00', 'Net federal supplements paid from line 14600 of your return', 'Line 14600 is blank', input('t4aOas.box21'));
+    check(result, w('3'), '9800.00', 'Line 1 plus line 2', '$9,800.00 plus $0.00', row('1'), row('2'));
+    check(result, w('4'), '800.00', 'Overpayment of OAS benefits recovered (box 20 of your T4A(OAS) slip)', 'T4A(OAS) box 20', input('t4aOas.box20'));
+    check(result, w('5'), '9000.00', 'Line 3 minus line 4 (if negative, enter "0")', '$9,800.00 minus $800.00, not below zero', row('3'), row('4'));
+    check(result, w('6'), '101000.00', 'Net income before adjustments from line 23400 of your return', 'T1 line 23400', source('23400'));
+    check(result, w('7'), '1200.00', 'EI benefits repayment from line 4 of the repayment chart on your T4E slip, if any',
+      'T4E repayment chart, line 4', from({ form: 'T4E', part: 'Repayment chart', line: '4' }));
+    check(result, w('10'), '1200.00', 'Add lines 7 to 9.', 'Line 7. Lines 8 and 9 are blank', row('7'), uccb, rdsp);
+    check(result, w('11'), '99800.00', 'Line 6 minus line 10', '$101,000.00 minus $1,200.00', row('6'), row('10'));
+    check(result, w('14'), '0.00', 'Line 12 plus line 13', 'No UCCB or RDSP repayment', uccb, other);
+    check(result, w('15'), '99800.00', 'Adjusted net income', 'Line 11 plus line 14', row('11'), row('14'));
+    check(result, w('16'), '93454.00', 'OAS benefits base amount', 'Printed base amount', rate('oasBase'));
+    check(result, w('17'), '6346.00', 'Line 15 minus line 16 (if negative, enter "0")', '$99,800.00 minus $93,454.00, not below zero', row('15'), row('16'));
+    check(result, w('18'), '951.90', 'Amount from line 17', '$6,346.00 times 15%', row('17'), rate('oasRepaymentRate'));
+    check(result, w('19'), '951.90', 'Enter whichever is less: amount from line 5 or line 18.', 'Lesser of $9,000.00 and $951.90', row('5'), row('18'));
+    check(result, w('20'), '1200.00', 'Amount from line 7, if any', 'Line 7', row('7'));
+    check(result, w('21'), '2151.90', 'Line 19 plus line 20. Enter this amount on line 23500 and line 42200 of your return.',
+      '$951.90 plus $1,200.00', row('19'), row('20'));
+    check(result, t1('23500'), '2151.90', 'Social benefits repayment', 'Federal Worksheet for line 23500, line 21', row('21'));
+    check(result, t1('42200'), '2151.90', 'Social benefits repayment (amount from line 23500)', 'Line 23500', source('23500'));
+    expect(moneyAt(result, t1('23600'))).toBe(9884810);
+    expect(moneyAt(result, t1('30100'))).toBe(102908);
+    expect(outcome).toEqual({ kind: 'balanceOwing', amount: 2551261 });
+  });
+  // Add $1,000 OAS. 15% of one cent rounds to zero, four cents gives one, ten cents gives two.
+  test.each([['92453.99', 0, false], ['92454.00', 0, false], ['92454.01', 0, true],
+    ['92454.04', 1, true], ['92454.10', 2, true], ['110000.00', 100000, true]] as const)(
+    'repayment with interest %s', (noSlip, amount, worksheet) => {
+      const { result } = estimate({ t4aOas: oas({ box18: '1000.00' }), otherInterest: interest(noSlip) });
+      expect(moneyAt(result, t1('23500'))).toBe(amount);
+      expect(result.lines.some(r => r.ref.part === w('1').part)).toBe(worksheet);
+      expect(result.lines.some(r => r.ref.line === '42200')).toBe(amount > 0);
+    });
+  // Just below, at and above the 15% x $10 = $1.50 cap after OAS recovery.
+  test.each([['1.49', 149], ['1.50', 150], ['1.51', 150], ['0.00', 0]] as const)('net OAS %s', (net, amount) => {
+    const { result } = estimate({ t4aOas: oas({ box18: net, box20: '0.00' }), otherInterest: interest(
+      ({ '1.49': '93462.51', '1.50': '93462.50', '1.51': '93462.49', '0.00': '93464.00' })[net]) });
+    expect(moneyAt(result, t1('23500'))).toBe(amount);
+  });
+  test('the recovery also limits the repayment even when income is very high', () => {
+    // 15% of the excess exceeds $1,000. Limit = 1,000 - 300. Negative differences floor at zero.
+    for (const [box20, amount] of [['300.00', 70000], ['1000.00', 0], ['1000.01', 0]] as const) {
+      const { result } = estimate({ t4aOas: oas({ box18: '1000.00', box20 }), otherInterest: interest('110000.00') });
+      expect(moneyAt(result, t1('23500'))).toBe(amount);
+    }
+  });
+  test('EI opens the chart below the OAS base, including when box 21 is the only OAS amount', () => {
+    // 89,000 + 4,000 + 454 = 93,454. EI 1,200 leaves no OAS repayment. 25000 still uses 23400.
+    const base = { t4eSlips: [ei], t4aOas: oas({ box21: '454.00' }) };
+    for (const noSlip of ['88999.99', '89000.00']) {
+      const { result } = estimate({ ...base, otherInterest: interest(noSlip) });
+      expect(moneyAt(result, w('3'))).toBe(45400);
+      expect(moneyAt(result, w('17'))).toBe(0);
+      expect(moneyAt(result, t1('23500'))).toBe(120000);
+      expect(moneyAt(result, t1('25000'))).toBe(45400);
+    }
+    blocked({ ...base, otherInterest: interest('89000.01') }, 'SUPPLEMENT_DEDUCTION');
+  });
+  test('negative 23400 floors at D1 line 25000 row 1', () => {
+    const { result } = estimate({ t4aOas: oas({ box20: '100.00', box21: '50.00' }) });
+    expect(moneyAt(result, chart('25000')('1'))).toBe(0);
+    expect(moneyAt(result, t1('25000'))).toBe(5000);
+  });
+});
