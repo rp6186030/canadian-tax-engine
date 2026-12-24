@@ -28,7 +28,8 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
 | T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Self-employment, rentals, capital gains and pensions |
 | [EI benefits and the income-based repayment, workers' compensation and social assistance](docs/ei-social-benefits-2025.md) | Multiple T4Es at 30%, EI overpayments already repaid, and social assistance that needs a check on who reports it |
-| RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Moving, child care, employment expenses and other deductions |
+| RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Child care, employment expenses and other deductions |
+| [Moving expenses](docs/moving-2025.md) for one move within Canada to work as an employee in 2025 | Multiple moves, school or business moves, earlier moves or carry-ins, and claims that depend on splitting enhanced CPP |
 | Investment expenses, such as counsel fees and interest on money borrowed to invest | Policy loans, financing costs, and life insurance used as loan collateral |
 | First home savings account (FHSA): opening one, your own contributions, and the deduction | FHSA withdrawals, transfers and contributions above your room |
 | Home Buyers' Plan and Lifelong Learning Plan repayments | Withdrawals under either plan in 2025, and repayments made from January 1 to March 3, 2025 |

@@ -5,6 +5,7 @@
 import { addedLinesFor } from './added-lines';
 import { buildChecklist, type ChecklistItem } from './checklist';
 import { createDraft, type Draft } from './draft';
+import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
 import { calculateCpp } from './federal/cpp';
 import { medicalSupplementReasons } from './federal/medical';
@@ -111,6 +112,7 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   try {
     return calculateCheckedReturn(entries, rateFiles);
   } catch (error) {
+    if (error instanceof UnsupportedError) return { status: 'unsupported', reasons: [error.reason] };
     if (!(error instanceof EntryError)) throw error;
     return { status: 'invalid', problems: [{ field: error.field, message: error.message }] };
   }
