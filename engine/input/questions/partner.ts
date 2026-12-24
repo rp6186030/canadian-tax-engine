@@ -27,6 +27,15 @@ export const PARTNER_SCOPE = {
     ask: 'Do you want to claim unused amounts transferred from your spouse or common-law partner on line 32600 or Saskatchewan line 58640? Answer yes if you are unsure.',
     message: 'Transfers from a spouse or common-law partner require their tax and credit details. This estimate cannot include them.',
   },
+  partnerMedicalAdjustments: {
+    code: 'PARTNER_MEDICAL_ADJUSTMENTS', cra: '5000-D1 line 45200, column 2, rows 2 and 4', lines: [],
+    ask: [
+      'Did your partner have either of these amounts in 2025? Answer yes if you are unsure. Answer no if you had no partner.',
+      '- Universal child care benefit income or repayments on line 11700 or 21300.',
+      '- Registered disability savings plan income on line 12500 or a repayment included on line 23200.',
+    ].join('\n'),
+    message: 'The medical expense supplement needs your partner’s income and repayments from these plans. Their net income alone is insufficient.',
+  },
   partnerSocialAssistance: {
     code: 'PARTNER_SOCIAL_ASSISTANCE', cra: 'T5007 box 11 and T1 line 14500', lines: [],
     ask: [
@@ -41,7 +50,7 @@ export const PARTNER_SCOPE = {
     ask: [
       'Could a withdrawal from a spousal or common-law partner RRSP, RRIF or SPP require either of you to report the other’s income on Form T2205? Answer yes if you are unsure.',
       '- Check withdrawals from either person’s plan, even if you received no slip.',
-      '- Contributions alone do not count. Include your contributions to your partner’s RRSP or SPP on Schedule 7. Exclude their contributions to your plan.',
+      '- Contributions alone do not count. On Schedule 7 include eligible contributions you made to your partner’s RRSP or SPP. Exclude their contributions to your plan.',
     ].join('\n'),
     message: 'Spousal plan income may have to be divided using Form T2205. BrightTax cannot allocate it.',
   },
@@ -61,7 +70,7 @@ export const PARTNER_SCOPE = {
       '- Both returns include the same part of a donation or political contribution. Count your T4 box 46 gifts here because BrightTax includes them automatically.',
       '- You want to leave any of your T4 box 46 gifts for your partner to claim.',
       '- You included your partner’s receipts in your Saskatchewan political contributions. Only use your own provincial receipts.',
-      '- For federal political contributions, you may include eligible amounts either of you gave in 2025. Answer no if that is all you did and nothing was counted twice.',
+      'For federal political contributions, you may include eligible amounts either of you gave in 2025. Answer no if none of the statements above apply.',
     ].join('\n'),
     message: 'Check for duplicate gifts, payroll donations claimed by your partner and Saskatchewan political receipts that are not yours.',
   },

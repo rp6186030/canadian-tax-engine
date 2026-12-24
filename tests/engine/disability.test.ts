@@ -203,7 +203,7 @@ describe('blocked cases and questions', () => {
   });
 
   test.each([
-    ['married', { maritalStatus: 'married' }, 'NOT_SINGLE'],
+    ['newly widowed', { maritalStatus: 'widowed', statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED'],
     ['dependants', { hasDependants: true }, 'DEPENDANTS'],
     ['not Saskatchewan all year', { residentOfSaskatchewanAllYear: false }, 'NOT_SASKATCHEWAN_ALL_YEAR'],
     ['died in 2025', { questions: baseQuestions({ diedIn2025: true }) }, 'DEATH_IN_YEAR'],

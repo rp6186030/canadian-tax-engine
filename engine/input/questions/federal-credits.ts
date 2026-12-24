@@ -20,14 +20,14 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   medicalExpensesForOthers: {
     code: 'MEDICAL_EXPENSES_FOR_OTHERS', cra: 'T1 line 33199; SK428 line 58729',
     lines: ['T1 33199', 'SK428 58729'],
-    ask: 'Do you want to claim medical expenses for anyone other than yourself? Answer yes if you are unsure.',
-    message: 'Medical expenses for other people are not covered yet. No estimate is shown.',
+    ask: 'Do you want to claim medical expenses for anyone other than yourself, your spouse or common-law partner, or dependent children of either of you under 18 at the end of 2025? Answer yes if you are unsure.',
+    message: 'Medical expenses for other dependants on line 33199 are not covered yet. No estimate is shown.',
   },
   donations: {
     code: 'DONATIONS', cra: 'T1 line 34900; Schedule 9; SK428 line 58969',
     lines: [], // The supported claim is built; these conditions still stop the return.
-    ask: `Before answering, check who received your gifts:\n${DONATION_RECIPIENTS_QUESTION}\n\nEcological and cultural carryforwards:\n${ECOLOGICAL_AND_CULTURAL_QUESTION}\n\nEntry instructions:\n${DONATIONS_QUESTION}\n\nStop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Do you want to claim gifts to charities in the United States, share a claim with a spouse or partner, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.`,
-    message: 'A 2025 gift of capital or depreciable property is not covered yet: its disposition can change other tax calculations. Gifts to United States charities, shared claims, and gifts that do not meet the stated eligibility conditions are also not covered. No estimate is shown.',
+    ask: `Before answering, check who received your gifts:\n${DONATION_RECIPIENTS_QUESTION}\n\nEcological and cultural carryforwards:\n${ECOLOGICAL_AND_CULTURAL_QUESTION}\n\nEntry instructions:\n${DONATIONS_QUESTION}\n\nStop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Are you claiming such a 2025 gift from your partner? Do you want to claim gifts to charities in the United States, claim any amount already claimed by someone else, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.`,
+    message: 'A 2025 gift of capital or depreciable property is not covered yet: its disposition can change other tax calculations. Gifts to United States charities, duplicate claims, and gifts that do not meet the stated eligibility conditions are also not covered. No estimate is shown.',
   },
   splitIncome: {
     code: 'SPLIT_INCOME', cra: 'T1 line 40424; Form T1206; SK428 line 61510',
@@ -71,7 +71,7 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   excessRrspContributions: {
     code: 'EXCESS_RRSP_CONTRIBUTIONS', cra: 'Form T1-OVP',
     lines: [],
-    ask: 'Did you put more into your RRSP, PRPP or SPP than you were allowed, so that you may have to file Form T1-OVP and pay a tax on the extra?',
+    ask: 'Did you contribute more than allowed to your RRSP, PRPP or SPP or to your partner’s RRSP or SPP, so that you may need Form T1-OVP? Answer yes if you are unsure.',
     message: 'The tax on extra RRSP, PRPP or SPP contributions is paid on a separate form, which is not covered.',
   },
   // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-41800-special-taxes.html

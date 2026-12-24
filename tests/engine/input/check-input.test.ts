@@ -96,6 +96,7 @@ const QUESTION_NAMES = [
   'partnerNonResident',
   'partnerInfirmity',
   'partnerTransfers',
+  'partnerMedicalAdjustments',
   'partnerSocialAssistance',
   'spousalPlanIncome',
   'partnerInvestments',

@@ -77,7 +77,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
+  found.push(...eachSection(input, (section, value, id) =>
+    id === 'canadaWorkersBenefit' && input.partner ? [] : section.reasons(value, id, input)));
   found.push(...awardReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
@@ -86,6 +87,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   }
   for (const id of QUESTION_IDS) {
     if (!input.questions[id]) continue;
+    if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
     add(`questions.${id}`, QUESTIONS[id]);

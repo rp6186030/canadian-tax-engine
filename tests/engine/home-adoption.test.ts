@@ -181,22 +181,22 @@ describe('home buyers amounts (T1 31270 and SK428 58357)', () => {
     ].join(' '));
     expect(HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION).toBe([
       'Answer yes only if all of this is true.',
-      'You acquired a qualifying home in Canada in 2025 (an existing home or a home under construction, such as a house, townhouse, mobile home, condo, apartment, or a co-operative housing share that gives you ownership and an equity interest, not only a right to tenancy).',
-      'The home is registered in your name under the applicable land registration system.',
-      'You did not live in another home inside or outside Canada that you owned in 2025 or in any of the four preceding years (2021 to 2024).',
+      'You or your spouse or common-law partner acquired a qualifying home in Canada in 2025 (an existing home or a home under construction, such as a house, townhouse, mobile home, condo, apartment, or a co-operative housing share that gives you ownership and an equity interest, not only a right to tenancy).',
+      'The home is registered in your name or your spouse’s or common-law partner’s name under the applicable land registration system.',
+      'You did not live in another home inside or outside Canada that you or your spouse or common-law partner owned in 2025 or in any of the four preceding years (2021 to 2024).',
       'You do not have to meet this four-year rule if either you are eligible for the disability tax credit for 2025, or you acquired the home for the benefit of a related person who is eligible for the disability tax credit for 2025.',
       'In either disability case, the purchase must be made to allow the person with the disability to live in a home that is more accessible or better suited to their needs.',
       'You intend that you, or the related person with a disability, will occupy the home as a principal place of residence no later than one year after it is acquired.',
-      'If more than one eligible person is splitting the claim for the same home, the total of all amounts claimed for that home is no more than $10,000.',
+      'Only eligible people may split the claim. If you are unsure, answer no. If you split the claim, the total of all amounts claimed for that home is no more than $10,000.',
     ].join(' '));
     expect(HOME_BUYERS_SK_CONDITIONS_QUESTION).toBe([
       'Answer yes only if all of this is true.',
       'You meet the rules for the federal home buyers\' amount (line 31270).',
-      'The qualifying home is located in Saskatchewan and is registered in your name with the Land Titles Registry.',
+      'The qualifying home is located in Saskatchewan and is registered in your name or your spouse’s or common-law partner’s name with the Land Titles Registry.',
       'You did not previously own another home during 2025 or in any of the previous four years (2021 to 2024).',
       'You occupy the home within one year of purchase.',
       'You did not receive a loan through the Graduate Retention Program First Home Plan.',
-      'If more than one eligible person is splitting the claim for the same home, the total of all amounts claimed for that home is no more than $15,000.',
+      'Only eligible people may split the claim. If you are unsure, answer no. If you split the claim, the total of all amounts claimed for that home is no more than $15,000.',
     ].join(' '));
   });
 });

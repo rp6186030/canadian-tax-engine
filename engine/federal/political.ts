@@ -35,7 +35,8 @@ export const federalPoliticalCredit = (input: SupportedTaxInput, rateFiles: Rate
   const rates = federalRates(rateFiles.federal, draft.taxYear);
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   const total = t1.money('40900', 'Total federal political contributions (attach receipts)', amount,
-    'Eligible amount on your official receipts', [{ input: 'politicalContributions.federal' }]);
+    input.partner ? 'Eligible amount on federal receipts from either of you' : 'Eligible amount on your official receipts',
+    [{ input: 'politicalContributions.federal' }, ...(input.partner ? [{ input: 'maritalStatus' }] : [])]);
   const label = 'Federal political contribution tax credit (use Federal Worksheet)';
   const maximumAt = rates.amount('politicalCreditMaximumAt');
 

@@ -437,14 +437,14 @@ describe('blocked cases and condition questions', () => {
     }
   });
 
-  test('dependants (active families benefit), married, and non-SK residents remain blocked', () => {
+  test('dependants (active families benefit), newly divorced, and non-SK residents remain blocked', () => {
     expect(calculateReturn(entries(fertility('5000.00'), {}, { hasDependants: true }), rateFiles)).toEqual({
       status: 'unsupported',
       reasons: [expect.objectContaining({ code: 'DEPENDANTS', field: 'hasDependants' })],
     });
-    expect(calculateReturn(entries(reno('5000.00'), {}, { maritalStatus: 'married' }), rateFiles)).toEqual({
+    expect(calculateReturn(entries(reno('5000.00'), {}, { maritalStatus: 'divorced', statusChangedIn2025: true }), rateFiles)).toEqual({
       status: 'unsupported',
-      reasons: [expect.objectContaining({ code: 'NOT_SINGLE', field: 'maritalStatus' })],
+      reasons: [expect.objectContaining({ code: 'PARTNER_STATUS_CHANGED', field: 'statusChangedIn2025' })],
     });
     expect(calculateReturn(entries(fertility('5000.00'), {}, { residentOfSaskatchewanAllYear: false }), rateFiles)).toEqual({
       status: 'unsupported',
