@@ -150,6 +150,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     eiOverpayment: ei.overpayment,
   }, draft);
   draft.finish();
+  const capitalResult = draft.lines.find(({ ref }) => ref.form === 'Schedule 3' && ref.line === '19900')?.value;
 
   return {
     status: 'estimate',
@@ -161,6 +162,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     checklist: buildChecklist({
       input,
       warnings: check.warnings,
+      hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
       owes: outcome.kind === 'balanceOwing',

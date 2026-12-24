@@ -3,6 +3,7 @@
 // Minimum tax itself is not calculated, so nothing here is written on the return. Part 4 (special
 // foreign tax credit) is not worked out: foreign tax stops the check.
 import type { Draft } from '../draft';
+import { EntryError } from '../entry-error';
 import type { Reason } from '../input/reason';
 import { add, floorAtZero, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -45,7 +46,7 @@ export const T691_T1_LINES = {
   '23200': 'stops', // row 2 and Part 9
   '22400': 'stops', // Part 9, row 14
   '25600': 'stops', // row 17
-  '12700': 'stops', // row 21
+  '12700': 'used', // row 21, paired with Schedule 3 line 19700 on row 15
   '24900': 'stops', // rows 28 to 38
   '25100': 'stops', '25200': 'stops', '25300': 'stops', // rows 39 to 50
   // 21200 includes receipts outside T4 box 44 (#80), with the same row 51 add-back.
@@ -111,6 +112,21 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   // --- Part 1 ---
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
+  // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
+  // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
+  const row21 = amount('12700');
+  const hasSchedule = draft.lines.some(({ ref }) => ref.form === 'Schedule 3');
+  const row15 = hasSchedule || row21 !== ZERO ? draft.get('Schedule 3', '19700').amount : ZERO;
+  const row20 = row15;
+  const difference = subtract(row20, row21);
+  const row22 = difference < ZERO ? subtract(ZERO, difference) : difference; // no brackets
+  // Row 15 explicitly sends a loss to zero on row 23. With row 19 zero there
+  // is no other way for row 20 to be negative. Never round the other half again.
+  const row23 = row15 < ZERO ? ZERO : row22;
+  if (BigInt(row1) + BigInt(row23) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('input', 'Capital gains and other income make the minimum tax total too large. Check the entries.');
+  }
+  const row27 = add(row1, row23); // rows 14 and 26 are blank
   const row51 = amount('21200');
   const row52 = amount('21400');
   const row53 = add(row51, row52);
@@ -127,7 +143,11 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row77 = amount('22900'); // rows 70 to 75 are zero
   const row78 = add(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);
-  const row82 = add(row80, row1); // rows 13 to 44 add nothing to row 1
+  const row81 = row27; // rows 32, 38 and 43 are blank
+  if (BigInt(row80) + BigInt(row81) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('input', 'The minimum tax total is too large. Check the income and deductions.');
+  }
+  const row82 = add(row80, row81);
   // T691 E (25), pages 5-6, checked 2026-12-23: subtract the printed percentages of taxable dividends, not actual
   // dividends or a recomputed gross-up. Rows 87 and 91 stay zero (their lines still stop).
   const row84 = applyRate(amount('12010'), rates.rate('minimumTaxOtherDividendRate').rate);
@@ -161,7 +181,8 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   return {
     owed: net11 > ZERO,
-    part1: { 1: row1, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80,
+    part1: { 1: row1, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
+      27: row27, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
