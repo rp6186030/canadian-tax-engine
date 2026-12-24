@@ -16,7 +16,15 @@ Page 6 limits row 29 to the lesser of net costs and eligible income. Row 30 show
 
 For row 28, enter only T4 pay from the new workplace included on line 10100. Leave out tips and occasional earnings without a slip on line 10400. The form also allows eligible T4A pay, which BrightTax does not support. Enter only the new workplace share of lines 20700 and 21200 in `newWorkDeductions`. Lines 23100 and 23200 remain blocked.
 
-T1-M page 6 subtracts only deductions related to the new workplace. BrightTax uses Schedule 8 for enhanced CPP (22215) and [T777](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) row 17 for employment expenses (22900). The following allocation rules are project decisions from [issue #103](https://github.com/rp6186030/canadian-tax-engine/issues/103), updating [issue #94](https://github.com/rp6186030/canadian-tax-engine/issues/94).
+T1-M page 6 subtracts only deductions related to the new workplace. BrightTax uses Schedule 8 for enhanced CPP (22215) and [T777](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) row 17 for employment expenses (22900). For [issue #109](https://github.com/rp6186030/canadian-tax-engine/issues/109), I checked T1-M page 6, T777 page 1 and T691 page 4 again on 2026-12-24.
+
+Ask only for a move with employment expenses or off-slip tips. Show only the amounts the person has. Enter zero for none and omit or leave an answer null if unsure.
+
+- `movingExpenses.newWorkExpenses` is the part of line 22900 for the new workplace. Subtract just that amount on row 28, even if the former job paid nothing in 2025. Keep the full deduction on line 22900.
+- `movingExpenses.newWorkTips` is the part of off-slip tips for the new workplace. Check it against tips alone, excluding occasional earnings. Show it in the working but leave it out of row 28 because it is outside the slips. Line 10400 already includes the full amount.
+- A known expense share settles the expense deduction even if the tip share is unknown. Split T4 pay can still leave enhanced CPP uncertain. The checklist points to row 30 for costs to carry forward.
+
+When the expense share is unknown, the following allocation rules are project decisions from [issue #103](https://github.com/rp6186030/canadian-tax-engine/issues/103), updating [issue #94](https://github.com/rp6186030/canadian-tax-engine/issues/94).
 
 - With no new workplace pay, neither deduction applies. With no related deductions entered, row 29 is zero and all net costs carry forward.
 - With all T4 pay from the new workplace, subtract all of 22215. If there is no income on 10400, also subtract the part of 22900 outside T777 row 1. Accounting and legal fees on row 1 may relate to another workplace, even one that paid no wages this year. See [T4044, chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html). With income on 10400, the workplace share of all of 22900 is uncertain.
@@ -24,4 +32,6 @@ T1-M page 6 subtracts only deductions related to the new workplace. BrightTax us
 
 BrightTax compares row 29 with none and all of the uncertain amounts deducted. It stops if row 28 could be negative or the claim differs. Otherwise, when row 28 has a range, its label identifies the lower bound and the working shows both limits. Rows 29 and 30 are exact.
 
-T1-M row 29 enters T1 line 21900 and total 23300. T691 names 21900 on row 56, included in rows 63 and 78 before the 50% add-back on row 80. The net income change reaches row 1 via 23400, 23600 and 26000. Credit changes flow through 33800 and 34900 to rows 98 and 99. Part 2 reads 40400 and 35000. Part 5 still stops the estimate when minimum tax is owed.
+T1-M row 29 enters T1 line 21900 and total 23300. T691 uses the entire 22900 on row 69 and removes T777 row 1 fees through rows 71, 76 and 77. It uses 22215 on row 58. It names 21900 on row 56, included in rows 63 and 78 before the 50% add-back on row 80. The net income change reaches row 1 via 23400, 23600 and 26000. Credit changes flow through 33800 and 34900 to rows 98 and 99. Part 2 reads 40400 and 35000. Part 5 still stops the estimate when minimum tax is owed.
+
+The regression examples also use [Schedule 8, page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) row 12 (1% enhanced CPP) and the [T4E repayment chart](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf) rows 2–4 ($82,125 threshold and 30% repayment), checked 2026-12-24. No rates changed.

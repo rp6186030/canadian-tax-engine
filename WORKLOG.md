@@ -191,3 +191,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the moving expense and empty T4E fixes against Form T1-M, Form T777 and Guide T4044 with my own Python calculator. Approved 3585e95.
 - Tested: 6,000 returns agreed, including 387 refused. 3,421 returns with no move and no empty T4E had the same amounts and results as main. An empty T4E changed nothing in 1,083 returns. All 8 deliberate breaks were caught. Type checks and 2,981 tests passed. The mixed check found no amount or status differences.
 - Left or unclear: nothing blocking. BrightTax cannot tell which job tips and legal fees belong to, so it refuses some moves it could work out if it asked. The mixed check still exits 1 for blank versus zero rows, to be fixed later.
+
+### 2026-12-24 13:00 - #109 - Codex GPT-6.3 Astra - builder
+- Did: Added optional amounts for expenses and tips at the new workplace. T1-M line 28 subtracts the stated expenses and leaves out tips earned outside T4 slips. Blank answers keep the earlier checks.
+- Tested: Both type checks and all 3,065 tests passed. Covered the three issue examples, all four mixed-check cases, a one-cent EI repayment, invalid answers and a one-cent minimum tax refusal.
+- Left or unclear: Independent review remains. Split T4 pay can still leave the enhanced CPP share unknown.

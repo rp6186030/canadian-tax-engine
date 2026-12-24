@@ -540,6 +540,7 @@ test('one workplace with tips and expenses, T1-M page 6', () => {
 });
 
 test.each([
+  // T1 42000 + SK428 = $10,770.70 + $7,098.81 for the penny examples.
   // The mixed-check fees worked above. T1 23400 less the T4E repayment gives
   // $82,125.01 for either penny case. Only the latter adds a cent on 42200.
   ['0.01', '0.00', '9935.00', '81825.02', '9935.00', '0.00', '82125.01', '0.00', '17869.51'],
@@ -564,14 +565,17 @@ test.each([
 test.each([false, true])('old-job supplies with pay split = %s', split => {
   // T777 row 7 deducts $100 even when no wages came from that job.
   // Both totals are below the CPP exemption. T1-M row 28 = $1,000 - $0.
-  // Split: $100 claimed. Otherwise $1,000 claimed and $100 left.
+  // Split: $2,100 including tips less $100 claimed and $100 supplies = $1,900.
+  // Otherwise $1,000 claimed and $100 left.
   const job = slip({ box14: '1000.00', box22: null });
   const answer = estimate(entries(move({ newWorkIncome: '1000.00', travel: split ? '100.00' : '1100.00', newWorkExpenses: '0.00' }), {
     t4Slips: split ? [job, job] : [job],
+    otherEmploymentIncome: split ? { tips: '100.00', occasionalEarnings: '0.00', meetsConditions: true } : null,
     employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', officeSupplies: '100.00' },
   }));
   expect(value(answer, '28', 'T1-M')).toEqual(money('1000.00'));
   expect(value(answer, '22900')).toEqual(money('100.00'));
+  if (split) expect(value(answer, '23400')).toEqual(money('1900.00'));
   expect(value(answer, '21900')).toEqual(money(split ? '100.00' : '1000.00'));
   expect(value(answer, '30', 'T1-M')).toEqual(money(split ? '0.00' : '100.00'));
   expect(answer.outcome).toEqual({ kind: 'zero' });
@@ -643,4 +647,14 @@ test('minimum tax still stops a move with an exact workplace answer', () => {
     t4Slips: [slip({ box14: '1000100.00' })],
     employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', legalFees: '100.00' },
   })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+});
+
+test('tips alone at the new location provide no slip pay for row 28', () => {
+  // All $2,000 goes on 10400. With no new T4 pay the $1,000 move carries forward.
+  const answer = estimate(entries(move({ newWorkIncome: '0.00', newWorkTips: '2000.00' }), pensionableWithTips));
+  expect(answer.result.lines.find(l => l.ref.form === 'T1-M' && l.ref.line === '28')).toMatchObject({
+    label: 'Net eligible income', value: money('0.00'),
+    working: 'New workplace tips of $2,000.00 are outside T4 slips and excluded here. $0.00 minus $0.00 minus $0.00 from line 22215. There was no T4 pay from the new workplace, so none of line 22215 applies',
+  });
+  expect(value(answer, '30', 'T1-M')).toEqual(money('1000.00'));
 });
