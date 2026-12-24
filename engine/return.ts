@@ -14,7 +14,7 @@ import { employmentTotal, hasEmployment } from './federal/employment';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { calculateFederalTax } from './federal/tax';
-import { addLines, show, worksheet, type LineAmount } from './federal/worksheet';
+import { addLines, federalRates, show, worksheet, type LineAmount } from './federal/worksheet';
 import { checkInput } from './input/check-input';
 import { checkDividendTotals } from './input/dividend-totals';
 import { reasonAt } from './input/section';
@@ -150,6 +150,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     eiOverpayment: ei.overpayment,
   }, draft);
   draft.finish();
+  const capitalResult = draft.lines.find(({ ref }) => ref.form === 'Schedule 3' && ref.line === '19900')?.value;
 
   return {
     status: 'estimate',
@@ -161,6 +162,10 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     checklist: buildChecklist({
       input,
       warnings: check.warnings,
+      // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
+      scholarshipBasic: draft.find('T1', '13010') === null ? null
+        : federalRates(rateFiles.federal, taxYear).amount('scholarshipBasicExemption').amount,
+      hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
       owes: outcome.kind === 'balanceOwing',

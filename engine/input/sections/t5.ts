@@ -30,7 +30,6 @@ export const OUT_OF_SCOPE_T5_BOXES = {
   box15: FOREIGN,
   box16: FOREIGN,
   box17: { code: 'T5_ROYALTIES', cra: 'T1 lines 10400, 12100 and 13500', message: 'Royalties are not covered yet.' },
-  box18: { code: 'T5_CAPITAL_GAINS_DIVIDENDS', cra: 'Schedule 3; T1 line 12700', message: 'Capital gains dividends are not covered yet.' },
   box19: { code: 'T5_ACCRUED_ANNUITY', cra: 'T5 box 19; T1 lines 11500 and 12100', message: 'Accrued income from annuities and life insurance policies in box 19 is not covered yet.' },
 } as const satisfies Readonly<Record<string, Reason>>;
 export type OutOfScopeT5Box = keyof typeof OUT_OF_SCOPE_T5_BOXES;
@@ -62,6 +61,7 @@ const REPORT_CODES = ['O', 'A', 'C'] as const; // original, amended, cancelled
 const RECIPIENT_TYPES = ['1', '2', '3', '4', '5'] as const;
 
 export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox | DividendBox, Cents | null>> & {
+  readonly box18: Cents | null; // T5 (25), page 2, Schedule 3 line 17400
   readonly box21: (typeof REPORT_CODES)[number] | null;
   readonly box23: (typeof RECIPIENT_TYPES)[number] | null;
   readonly box27: boolean; // something is in the box
@@ -72,7 +72,7 @@ export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_T5_BOXES) as OutOfScopeT5Box[];
 // These identify a person or account, so they are never taken.
 const PRIVATE_BOXES = ['box22', 'box28', 'box29'];
-const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
+const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box18', 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
 
 function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefined {
   const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
@@ -120,6 +120,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
     ...Object.fromEntries(OUT_BOX_IDS.map(box => [box, amount(box) ?? ZERO])) as Record<OutOfScopeT5Box, Cents>,
     box13: amount('box13'),
     box14: amount('box14'),
+    box18: amount('box18'),
     box30: amount('box30'),
     box21: given('box21') ? reader.choice(obj, 'box21', path, REPORT_CODES) ?? null : null,
     box23: given('box23') ? reader.choice(obj, 'box23', path, RECIPIENT_TYPES) ?? null : null,
@@ -171,5 +172,5 @@ export const t5Slips: Section<readonly T5Slip[]> = {
     ...dividendAgeReasons(DIVIDEND_BOXES.some(box => (slip[box] ?? ZERO) > ZERO), at(path, index), person),
   ]),
   warnings: (slips, path) => slips.flatMap((slip, index) => warningsFor(slip, at(path, index))),
-  feeds: () => [], // the line 12100 worksheet works out the line
+  feeds: () => [], // the dividend and interest worksheets and Schedule 3 read the boxes
 };
