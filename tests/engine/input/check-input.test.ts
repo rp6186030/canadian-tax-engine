@@ -49,7 +49,7 @@ const QUESTION_NAMES = [
   'businessInvestmentLoss',
   'supportPaid',
   'explorationExpenses',
-  'employmentExpenses',
+  'employmentExpenses', // narrowed to cases outside the salaried T777 section
   'clergyResidence',
   'securityOptions',
   'lossesOfOtherYears',

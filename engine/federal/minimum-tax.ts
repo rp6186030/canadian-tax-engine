@@ -50,7 +50,7 @@ export const T691_T1_LINES = {
   '21200': 'used', '21400': 'used', // rows 51 and 52
   '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59
   '23100': 'used', '24400': 'used', '25500': 'used', // rows 60 to 62
-  '22900': 'used', // row 69, all of it
+  '22900': 'used', // row 69, less T777 line 1 at row 71
   '12000': 'used', '12010': 'used', // rows 84 and 85
   '25400': 'stops', '25395': 'stops', // rows 87 to 91
   // Medical: 33099/33200 change row 98 through 33800 and Part 2 row 2 through
@@ -121,7 +121,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row68 = hasExpenseWorksheet
     ? add(draft.get('5000-D1', '1', 'Line 22100 worksheet').amount, draft.get('5000-D1', '2', 'Line 22100 worksheet').amount)
     : amount('22100');
-  const row77 = amount('22900'); // rows 70 to 75 are zero
+  // T691 E (25) p4, checked 2026-12-23. No commission expenses (70), repayments,
+  // EPSP or forfeitures (72–75) in the salaried claim. Exclude legal and accounting fees.
+  const row69 = amount('22900');
+  const row71 = draft.lines.some(({ ref }) => ref.form === 'T777') ? draft.get('T777', '1').amount : ZERO;
+  const row76 = row71;
+  const row77 = subtract(row69, row76);
   const row78 = add(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);
   const row82 = add(row80, row1); // rows 13 to 44 add nothing to row 1
@@ -158,7 +163,8 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   return {
     owed: net11 > ZERO,
-    part1: { 1: row1, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68, 77: row77, 78: row78, 80: row80,
+    part1: { 1: row1, 51: row51, 52: row52, 53: row53, 56: row56, 63: row63, 68: row68,
+      69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },

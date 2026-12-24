@@ -4,13 +4,14 @@ import { EntryError } from '../entry-error';
 import { costs } from '../input/sections/movingExpenses';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import { UnsupportedError } from '../unsupported-error';
+import { employmentExpenseTotal } from './employment-expenses';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
 
 const input = (key: string) => ({ input: 'movingExpenses.' + key });
 const km = (n: number) => `${Math.trunc(n / 10)}.${n % 10} km`;
 const total = (lines: readonly (LineAmount | null)[]) => lines.reduce((sum, line) => sum + BigInt(line?.amount ?? 0), 0n);
 
-export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => draft => {
+export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExpenses }, files) => draft => {
   if (!move) return null;
   const { taxYear, lines } = draft;
   const limit = federalRates(files.federal, taxYear).amount('movingVacantHomeMaximum');
@@ -19,6 +20,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   const sum = costs.reduce((n, key) => n + BigInt(key === 'vacantHomeCosts' ? vacant : move[key]), 0n);
   if (sum > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError('movingExpenses', 'The moving costs total more than this calculator can handle. Check the costs.');
 
+  const expenses22900 = employmentExpenses ? employmentExpenseTotal(employmentExpenses, draft) : null;
   const form = worksheet(taxYear, 'T1-M', undefined, lines);
   const old = move.oldHomeToNewWorkKm;
   const current = move.newHomeToNewWorkKm;
@@ -57,10 +59,10 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move }, files) => d
   const r27 = form.money('27', 'Amount from line 26 of the previous page', r26.amount, 'Line 26', [r26]);
 
   const pay = [draft.find('T1', '10100'), draft.find('T1', '10400')];
-  const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200')];
+  const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200'), expenses22900];
   const { newWorkIncome: income, newWorkDeductions: expenses } = move;
   if (BigInt(income) > total(pay)) throw new EntryError(input('newWorkIncome').input, 'New workplace income cannot exceed lines 10100 and 10400 combined.');
-  if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined.');
+  if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700, 21200 and 22900 combined.');
   const cpp = income > ZERO && pay[0] ? draft.get('T1', '22215').amount : ZERO;
   const beforeCpp = subtract(income, expenses);
   const split = income > ZERO && BigInt(income) !== total(pay);

@@ -90,7 +90,7 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   gstHstRebate: {
     code: 'GST_HST_REBATE', cra: 'T1 line 45700; Form GST370',
     lines: ['T1 45700'],
-    ask: 'Do you want to claim the employee and partner GST/HST rebate?',
+    ask: 'Do you want to claim the employee and partner GST/HST rebate on line 45700 (Form GST370)? BrightTax cannot calculate it yet. Answer yes if unsure.',
     message: 'The employee and partner GST/HST rebate is not covered yet.',
   },
   journalismLabour: {
