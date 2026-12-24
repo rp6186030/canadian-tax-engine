@@ -16,15 +16,17 @@ export const INCOME_QUESTIONS = {
     // was performed (December 2024 work paid in January 2025 belongs to 2025). Checked 2026-12-23.
     // https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4120/employers-guide-filing-t4-slip-summary.html
     // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html
-    code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100 and 10400',
+    // CRA line 10100, "Emergency services volunteers", checked 2026-12-23.
+    code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100, 10105 and 10400',
     lines: [],
     ask: [
-      'Did you receive regular pay in 2025 that is missing from the T4 slips you entered? Answer yes if you are unsure.',
+      'Did you receive regular pay or emergency volunteer pay in 2025 that is missing from the T4 slips you entered? Answer yes if you are unsure.',
       '- Include ordinary wages paid in cash and pay for which a T4 has not arrived.',
+      '- Include pay for work as a volunteer ambulance technician, volunteer firefighter, search and rescue volunteer or other emergency worker if it is not on a T4 you entered.',
       '- Include pay received in 2025 for work you did earlier.',
       '- Leave out pay you received in 2026 and tips or occasional earnings that belong in the other employment income section.',
     ].join('\n'),
-    message: 'Regular employment pay missing from the T4 slips you entered is not covered yet.',
+    message: 'Regular employment pay or emergency volunteer pay missing from the T4 slips you entered is not covered yet.',
   },
   wageLossReplacement: {
     code: 'WAGE_LOSS_REPLACEMENT', cra: 'T1 lines 10130 and 10400',
@@ -42,7 +44,7 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Did you receive any of these in 2025? Answer yes if any apply or you are unsure.',
       '- Did you receive a research grant to report after eligible expenses?',
-      '- Did you receive a clergy housing allowance or an amount for eligible utilities?',
+      '- Did you receive a clergy housing allowance or an amount for eligible utilities that is not on a T4 you entered?',
       '- Did you receive foreign employment income?',
       '- Did you receive a GST/HST or QST rebate for previously deducted employment expenses or union dues?',
       '- Did you receive royalties for a work or an invention?',

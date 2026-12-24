@@ -11,10 +11,12 @@ type OtherEmploymentIncome = {
 
 export const TIPS_CONDITIONS_QUESTION = [
   'Do all these statements apply to the amounts you entered? Answer no if any do not apply or you are unsure.',
+  'Occasional earnings are payments such as a bonus or honorarium from employment that are not shown on a T4.',
   '- You received the amounts in 2025, even if you did the work earlier.',
   '- You earned them as an employee, not through self-employment.',
   '- The amounts are outside box 14 of all your T4 slips.',
   '- You earned them in Canada.',
+  '- None of the amount is pay for emergency volunteer work.',
   '- You do not want to pay CPP on these amounts using Form CPT20.',
 ].join('\n');
 

@@ -191,10 +191,54 @@ describe('Federal Worksheet line 45200', () => {
     expect(row(answer, '45200')?.basis).not.toContainEqual(from('10100'));
     expect(answer.outcome).toEqual({ kind: 'refund', amount: dollars('209.58') });
   });
+
+  test('dues can put tips just above the earned-income minimum back below it', () => {
+    // 5000-D1 page 9: $4,390.01 less $0.02 of line 21200 dues leaves $4,389.99.
+    // Counting the $1,000 of T4 pay would clear $4,390 and produce a positive
+    // supplement: $1,000 medical less $161.70 (3% of $5,389.99), times 25% = $209.58.
+    const answer = calculateReturn(entries(claim('4390.01'), {
+      t4Slips: [pay('1000.00', { box44: '0.02' })],
+      medicalExpenses: { ...medical, wageLossPlanIncome: true },
+    }), files);
+    expect(answer).toEqual({ status: 'unsupported', reasons: [
+      expect.objectContaining({ code: 'MEDICAL_WAGE_LOSS_PLAN', field: 'medicalExpenses.wageLossPlanIncome' }),
+    ] });
+  });
 });
 
 describe('invalid or unsupported tips and other employment income', () => {
   const secret = 'private-value-8675309';
+
+  test('missing emergency volunteer pay blocks the return even without a volunteer credit claim', () => {
+    const missingPay = { questions: { ...questions, employmentIncomeNotOnT4: true } };
+    for (const t4Slips of [[], [pay('45000.00')]]) {
+      expect(calculateReturn(entries(claim('0.00', '500.00'), { ...missingPay, t4Slips }), files)).toEqual({
+        status: 'unsupported', reasons: [{
+          field: 'questions.employmentIncomeNotOnT4', code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100, 10105 and 10400',
+          message: 'Regular employment pay or emergency volunteer pay missing from the T4 slips you entered is not covered yet.',
+        }],
+      });
+    }
+  });
+
+  test('a volunteer with taxable pay already in box 14, or with no pay, can still receive an estimate', () => {
+    const volunteer = { claim: 'firefighter', had200EligibleHours: true, receivedExemptPay: false };
+    for (const t4Slips of [[], [pay('500.00')]]) {
+      // Either amount is below both basic personal amounts. No refundable credit is claimed.
+      const answer = estimate(entries(null, { volunteer, t4Slips }));
+      expect(row(answer, '10400')).toBeUndefined();
+      expect(answer.outcome).toEqual({ kind: 'zero' });
+    }
+  });
+
+  test('clergy housing on an entered T4 preserves the existing box 14 estimate', () => {
+    // Existing T4 handling takes the full $50,000 of box 14 once, including the housing.
+    const box14Only = estimate(entries(null, { t4Slips: [pay('50000.00')] }));
+    const withBox30 = estimate(entries(null, { t4Slips: [pay('50000.00', { box30: '5000.00' })] }));
+    expect(withBox30).toEqual(box14Only);
+    expect(row(withBox30, '15000')?.value).toEqual(money('50000.00'));
+    expect(row(withBox30, '10400')).toBeUndefined();
+  });
 
   test.each([
     [undefined, 'otherEmploymentIncome'], [secret, 'otherEmploymentIncome'], [[], 'otherEmploymentIncome'],
@@ -235,7 +279,7 @@ describe('invalid or unsupported tips and other employment income', () => {
   });
 
   test.each([
-    ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4', 'T1 lines 10100 and 10400', 'Regular employment pay missing from the T4 slips you entered is not covered yet.'],
+    ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4', 'T1 lines 10100, 10105 and 10400', 'Regular employment pay or emergency volunteer pay missing from the T4 slips you entered is not covered yet.'],
     ['wageLossReplacement', 'WAGE_LOSS_REPLACEMENT', 'T1 lines 10130 and 10400', 'Wage-loss replacement payments outside your entered T4 slips and wage-loss replacement contributions are not covered yet.'],
     ['otherLine10400Income', 'OTHER_LINE_10400_INCOME', 'T1 line 10400', 'These other sources of employment income need rules that BrightTax does not cover yet.'],
     ['cpt20Election', 'CPT20_ELECTION', 'Schedule 8 lines 50373 and 50399; Form CPT20', 'Paying additional CPP contributions is not covered yet.'],
@@ -248,10 +292,12 @@ describe('invalid or unsupported tips and other employment income', () => {
   test('the full condition question and block questions match their source comparison in docs/tips-2025.md', () => {
     expect(TIPS_CONDITIONS_QUESTION.split('\n')).toEqual([
       'Do all these statements apply to the amounts you entered? Answer no if any do not apply or you are unsure.',
+      'Occasional earnings are payments such as a bonus or honorarium from employment that are not shown on a T4.',
       '- You received the amounts in 2025, even if you did the work earlier.',
       '- You earned them as an employee, not through self-employment.',
       '- The amounts are outside box 14 of all your T4 slips.',
       '- You earned them in Canada.',
+      '- None of the amount is pay for emergency volunteer work.',
       '- You do not want to pay CPP on these amounts using Form CPT20.',
     ]);
     expect(QUESTIONS.wageLossReplacement.ask.split('\n')).toEqual([
@@ -262,7 +308,7 @@ describe('invalid or unsupported tips and other employment income', () => {
     expect(QUESTIONS.otherLine10400Income.ask.split('\n')).toEqual([
       'Did you receive any of these in 2025? Answer yes if any apply or you are unsure.',
       '- Did you receive a research grant to report after eligible expenses?',
-      '- Did you receive a clergy housing allowance or an amount for eligible utilities?',
+      '- Did you receive a clergy housing allowance or an amount for eligible utilities that is not on a T4 you entered?',
       '- Did you receive foreign employment income?',
       '- Did you receive a GST/HST or QST rebate for previously deducted employment expenses or union dues?',
       '- Did you receive royalties for a work or an invention?',

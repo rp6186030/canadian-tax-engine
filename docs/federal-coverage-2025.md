@@ -65,7 +65,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `10105` | Tax-exempt income for emergency services volunteers | `5000-R` p. 3 | T4 box `87` | no | Informational sub-line (not added into row `21`). Blocked in `scope.ts` (`EMERGENCY_VOLUNTEER`). Interacts with `31220` / `31240`. |
 | `10120` | Commissions included on line 10100 | `5000-R` p. 3 | T4 box `42` | no | Informational sub-line (already in `10100`). Blocked in `scope.ts` (`COMMISSIONS`). |
 | `10130` | Wage-loss replacement contributions | `5000-R` p. 3 | — (employer/plan records; slip boxes Not confirmed) | no | Informational sub-line used to reduce taxable wage-loss replacement plan benefits included in `10100`. |
-| `10400` (row `2`) | Other employment income | `5000-R` p. 3 | T4A (specific boxes Not confirmed), foreign employment, tips, research grants | no | Blocked in `scope.ts` (`EMPLOYMENT_INCOME_NOT_ON_T4`). Feeds `31260` (Canada employment amount), `45200`, and Schedule 13 line `6` (`54780`). |
+| `10400` (row `2`) | Other employment income | `5000-R` p. 3 | Eligible tips and occasional earnings outside an entered T4 | partly | [Tips and occasional earnings](tips-2025.md) feed `31260`, `45200` and Schedule 6 row `1`. Other sources of line `10400` income remain outside this item's scope. |
 | `11300` (row `3`) | Old age security (OAS) pension | `5000-R` p. 3 | T4A(OAS) box `18` | no | Blocked in `scope.ts` (`OTHER_INCOME`). Feeds OAS recovery tax calculation on `5000-D1` line `23500`. |
 | `11400` (row `4`) | CPP or QPP benefits | `5000-R` p. 3 | T4A(P) box `20` | no | Blocked in `scope.ts` (`OTHER_INCOME`). Quebec residents also receive QPP benefits on T4A(P) / RL-2. |
 | `11410` | Disability benefits included on line 11400 | `5000-R` p. 3 | T4A(P) box `16` | no | Informational sub-line (already in `11400`). Receiving CPP/QPP disability affects Schedule 8 Part 2 months (`scope.ts`: `CPP_QPP_DISABILITY`). |
@@ -202,7 +202,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `31217` (row `89`) | Employment insurance premiums on self-employment and other eligible earnings | Schedule 13 (`5000-S13`) | — | no | Blocked in `scope.ts` (`SELF_EMPLOYMENT`). Feeds provincial Form 428. |
 | `31220` (row `90`) | Volunteer firefighters' amount (VFA) | `5000-R` p. 6 | T4 box `87` (interacts with `10105`) | no | Blocked in `scope.ts` (`EMERGENCY_VOLUNTEER`, `OTHER_FEDERAL_CREDITS`). |
 | `31240` (row `91`) | Search and rescue volunteers' amount (SRVA) | `5000-R` p. 6 | T4 box `87` (interacts with `10105`) | no | Blocked in `scope.ts` (`EMERGENCY_VOLUNTEER`, `OTHER_FEDERAL_CREDITS`). |
-| `31260` (row `92`) | Canada employment amount | `5000-R` p. 6 | Derived from `10100` + `10400` | partly | Calculated in `engine/federal/credits.ts` using `10100` only (`10400` out of scope). |
+| `31260` (row `92`) | Canada employment amount | `5000-R` p. 6 | Derived from `10100` + `10400` | partly | Calculated in `engine/federal/credits.ts` from the sum of `10100` and supported `10400` amounts, subject to the printed cap. |
 | `31270` (row `93`) | Home buyers' amount | `5000-R` p. 6 | — (home purchase records) | no | Blocked in `scope.ts` (`OTHER_FEDERAL_CREDITS`). Some provinces have parallel credits (e.g. SK428). |
 | `31285` (row `94`) | Home accessibility expenses | `5000-D1` p. 4 | — (receipts / invoices) | no | Blocked in `scope.ts`. |
 | `31300` (row `95`) | Adoption expenses | `5000-R` p. 6 | — (receipts) | no | Blocked in `scope.ts`. |

@@ -53,6 +53,24 @@ function value(answer: ReturnType<typeof estimate>, line: string, form = 'T1') {
 test('a zero claim with false answers is the same as none', () => {
   expect(estimate(entries(empty))).toEqual(estimate());
 });
+test('tips from the former workplace enter total income alongside a new-workplace moving claim', () => {
+  // T1-M E (25) p. 6: row 28 uses eligible pay from the new work location.
+  // $600 of T4 pay less zero deductions gives $600; the $400 of old-job tips
+  // belong on T1 10400. Row 27 is $1,000, so row 29 and T1 21900 are $600,
+  // and row 30 carries $400 forward. T1 15000 is $1,000 and 23600 is $400.
+  const answer = estimate(entries(move({ newWorkIncome: '600.00' }), {
+    t4Slips: [slip({ box14: '600.00', box22: null })],
+    otherEmploymentIncome: { tips: '400.00', occasionalEarnings: '0.00', meetsConditions: true },
+  }));
+  expect(value(answer, '10400')).toEqual(money('400.00'));
+  expect(value(answer, '15000')).toEqual(money('1000.00'));
+  expect(value(answer, '28', 'T1-M')).toEqual(money('600.00'));
+  expect(value(answer, '29', 'T1-M')).toEqual(money('600.00'));
+  expect(value(answer, '30', 'T1-M')).toEqual(money('400.00'));
+  expect(value(answer, '21900')).toEqual(money('600.00'));
+  expect(value(answer, '23600')).toEqual(money('400.00'));
+  expect(answer.outcome).toEqual({ kind: 'zero' });
+});
 test('T1 page 4 and Step 6, including the printed deduction order', () => {
   // 50,000 x 14.5% - 17,600 x 14.5% = 4,698. SK 50,000 x 10.5% - 2,046.56 = 3,203.44.
   // Less 7,800 withheld gives 101.44 owing. Moving saves 1,000 x (14.5% + 10.5%) = 250.
