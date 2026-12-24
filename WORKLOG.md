@@ -33,6 +33,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: worked eight Saskatchewan returns from the 2025 CRA forms. Showed why none owes minimum tax.
 - Tested: a separate calculation checked all 816 amounts and the exact ratio. npm ci, the typecheck and all 29 format tests passed.
 - Left or unclear: the coordinator still needs to compare these returns with the engine. GitHub showed no comments on #90, so I used the issue body.
+
 ### 2026-12-23 20:56 - #87 - Codex gpt-6.2-sol - builder
 - Did: added tips and occasional earnings to line 10400 and used them for the employment amount, Canada workers benefit and refundable medical supplement. Kept the questions for missing regular pay and other unsupported income.
 - Tested: checked the printed 2025 forms, tested both one-cent cutoffs, safe totals, and the refund or balance. Compared 18 returns with line 10400 blank against the previous engine and confirmed that a tips-only return can still be refused for minimum tax.
@@ -82,3 +83,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
   Second check, with main 55471dc merged in: 3,000 returns with tips, 3,000 with tips plus EI or workers' compensation slips, 1,500 with moving costs and no tips, and the boundary cases matched. 183 of 3,000 with tips and moving costs were wrongly refused. 4,400 returns without tips matched main, and 2,000 tips and exempt T4 pairs matched. The joined total check accepts the largest safe total and rejects one cent more. All 6 deliberate breaks were caught, including the one missed before. Volunteer pay is refused by name, and clergy housing on an entered T4 gives the same answer as main.
   Third check: 6,000 returns with tips and moving costs matched, including those 183. The second check's other random returns still match. 6,000 returns without tips, 2,306 with moving claims, matched main apart from the reworded message and note. The new tests fail on the old code.
 - Left or unclear: Nothing blocks. The engine does not print Form T691 row amounts, so only its owed or not owed result was compared. As on main, some entries of about $90 trillion stop with an error instead of a clear message.
+
+### 2026-12-23 21:40 - #90 - Opus 5.6 - reviewer
+- Did: checked capital gains, losses and T5 box 18 against the 2025 CRA forms and Guide T4037 with my own Python calculator. Asked for five wording changes at faceca8 and two at 19ae278 (superficial losses and registered accounts). Approved b36bad8, which changes only that wording and its test.
+- Tested: 4,169 returns agreed in each of the first two checks, the second time with tips, EI and moving expenses mixed in, and one cent either side of owing minimum tax. All 15 deliberate breaks were caught in the first check. For b36bad8 I read the difference and ran the tests: all 2,760 passed.
+- Left or unclear: Form T691 rows are not printed, so they were checked by reading the code and by where the minimum tax refusal starts. Gains with workers' compensation or social assistance above about $90 trillion stop with a raw error instead of a message.
