@@ -15,6 +15,7 @@ import { homeBuyers } from './homeBuyers';
 import { otherInterest } from './other-interest';
 import { investmentExpenses } from './investmentExpenses';
 import { otherDues } from './otherDues';
+import { otherEmploymentIncome } from './otherEmploymentIncome';
 import { politicalContributions } from './politicalContributions';
 import { rrspRepayments } from './rrspRepayments';
 import { rrsp } from './rrsp';
@@ -30,10 +31,11 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
-  rrspRepayments, t4Slips, t4eSlips, t5007Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions,
-  volunteer, fhsa, tuition, studentLoanInterest, educatorSupplies, taxInstalments, homeBuyers,
-  homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
-  multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses, movingExpenses, employmentExpenses,
+  rrspRepayments, t4Slips, t4eSlips, t5007Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip,
+  politicalContributions, volunteer, fhsa, tuition, studentLoanInterest, educatorSupplies,
+  taxInstalments, homeBuyers, homeAccessibility, adoptions, skHomeRenovation, skFertility,
+  disabilityAmount, donations, multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses,
+  otherDues, investmentExpenses, movingExpenses, otherEmploymentIncome, employmentExpenses,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };

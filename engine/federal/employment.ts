@@ -1,5 +1,5 @@
-// Issue 67: only an empty T4 list permits missing employment lines. Income without a T4
-// and self-employment are still refused by the input questions.
+// Issue 67: only an empty T4 list permits missing T4 employment lines. Supported amounts
+// on line 10400 are handled separately from T4 slips and payroll contributions.
 import type { TaxInput } from '../input/types';
 import { ZERO } from '../money';
 import { addLines, type LineAmount, type Worksheet } from './worksheet';

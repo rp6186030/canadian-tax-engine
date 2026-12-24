@@ -12,6 +12,8 @@ const QUESTION_NAMES = [
   // Income
   'selfEmployment',
   'employmentIncomeNotOnT4',
+  'wageLossReplacement',
+  'otherLine10400Income',
   'oldAgeSecurity',
   'cppBenefits',
   'pensionIncome',
