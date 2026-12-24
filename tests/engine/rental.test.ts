@@ -276,6 +276,27 @@ describe('entries, limits and privacy', () => {
       ...interest(maximum), t4aSlips: [{ box042: '0.01', hasOtherBoxes: false }],
     });
   });
+  test('a loss cannot mask a slip subtotal or Schedule 6 working income above safe cents', () => {
+    // A cent over the maximum still overflows 13000 or 14700 before the
+    // one-cent rental loss would bring the combined total back in range.
+    const loss = rental(zero, { repairs: '0.01' });
+    invalid(loss, 't4aSlips[0].box130', { t4aSlips: [{ box042: maximum, box130: '0.01', hasOtherBoxes: false }] });
+    invalid(loss, 't5007Slips[0].box11', { t5007Slips: [{ box10: maximum, box11: '0.01', box11NeedsReview: false }] });
+    // Schedule 6 adds the taxable cent of the award to employment before rent.
+    invalid(loss, 't4aSlips', {
+      ...tips(maximum), t4aSlips: [{ box105: '500.01', hasOtherBoxes: false }],
+      otherDues: { amount: '1.00', meetsConditions: true },
+      canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true, advancedBasic: zero, advancedDisability: zero },
+    });
+  });
+  test('rental, capital gain and later benefits must fit together', () => {
+    // 12600 = .01. Schedule 3 line 19900 = .02 × 50% = .01. T5007
+    // leaves only a cent of room, so line 15000 would be one cent too large.
+    invalid(rental('0.01'), 't5007Slips[0].box10', {
+      capitalGains: { meetsConditions: true, dispositions: [{ type: 'shares', proceeds: '1.02', adjustedCostBase: '1.00', outlaysAndExpenses: zero }] },
+      t5007Slips: [{ box10: '90071992547409.90', box11NeedsReview: false }],
+    });
+  });
   test.each([rental('8675309.00'), rental(zero, {}, zero, '8675309.00'), rental(zero, { utilities: '8675309.00' }),
     rental('1.00', { other: '1.00' })])('unconfirmed conditions stop every nonempty claim even at break-even', entry => {
     expect(run({ ...entry, meetsConditions: false })).toEqual({ status: 'unsupported', reasons: [{
