@@ -195,3 +195,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the moving expense and empty T4E fixes against Form T1-M, Form T777 and Guide T4044 with my own Python calculator. Approved 3585e95.
 - Tested: 6,000 returns agreed, including 387 refused. 3,421 returns with no move and no empty T4E had the same amounts and results as main. An empty T4E changed nothing in 1,083 returns. All 8 deliberate breaks were caught. Type checks and 2,981 tests passed. The mixed check found no amount or status differences.
 - Left or unclear: nothing blocking. BrightTax cannot tell which job tips and legal fees belong to, so it refuses some moves it could work out if it asked. The mixed check still exits 1 for blank versus zero rows, to be fixed later.
+### 2026-12-24 12:55 - #105 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked eight Saskatchewan returns from the 2025 CRA forms through the refund or balance owing. Included both uses of OAS box 20 in the full repayment case and showed why all eight returns owe no minimum tax.
+- Tested: A separate exact calculation matched 918 amounts, three CPP month counts and the T691 table. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the returns with the engine and arrange review.
