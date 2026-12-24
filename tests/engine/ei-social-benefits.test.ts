@@ -283,3 +283,89 @@ describe('cent boundaries, blank boxes and zero entries', () => {
     expect(outcome).toEqual({ kind: 'zero' });
   });
 });
+
+describe('invalid entries stop with a field and no copy of the entry', () => {
+  const secret = 'private-value-998877';
+  const invalid = (changes: Fields, field: string) => {
+    const answer = run(changes);
+    expect(answer).toEqual({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ field })]) });
+    expect(JSON.stringify(answer)).not.toContain(secret);
+  };
+  test.each(['t4eSlips', 't5007Slips'])('%s must be an explicit dense list with no personal data', key => {
+    for (const value of [undefined, null, false, {}, secret]) invalid({ [key]: value }, key);
+    for (const value of [new Array(1), [null], [secret], [[]], [undefined]]) invalid({ [key]: value }, `${key}[0]`);
+    const slip = key === 't4eSlips' ? ei() : benefits();
+    for (const name of ['box12', 'accountNumber', 'businessNumber', 'sin', 'name', secret]) {
+      invalid({ [key]: [{ ...slip, [name]: secret }] }, `${key}[0]${name === 'box12' ? '.box12' : ''}`);
+    }
+  });
+
+  test('box 7 requires printed rate text or an explicit blank', () => {
+    for (const box7 of [undefined, 30, 0, '30', '0', '31%', ' 30%', '30%\n', '', false, secret]) {
+      invalid({ t4eSlips: [ei({ box7 })] }, 't4eSlips[0].box7');
+    }
+  });
+  test('both questions require yes or no', () => {
+    for (const value of [undefined, null, 0, 'false', secret]) {
+      invalid({ t4eSlips: [ei({ hasStoppingBoxes: value })] }, 't4eSlips[0].hasStoppingBoxes');
+      invalid({ t5007Slips: [benefits({ box11NeedsReview: value })] }, 't5007Slips[0].box11NeedsReview');
+    }
+  });
+  test.each(['box14', 'box15', 'box17', 'box20', 'box22', 'box23', 'box33', 'box37', 'box10', 'box11'])(
+    'rejects invalid money in %s', box => {
+      for (const value of [secret, -1, false, '1', '0.0', '0.001', '-0.01', '1,000.00', '90071992547409.92']) {
+        if (box === 'box10' || box === 'box11') invalid({ t5007Slips: [benefits({ [box]: value })] }, `t5007Slips[0].${box}`);
+        else invalid({ t4eSlips: [ei({ [box]: value })] }, `t4eSlips[0].${box}`);
+      }
+    });
+  test.each(['box15', 'box17', 'box33', 'box37'])('%s is part of box 14', box => {
+    for (const box14 of [null, '0.00', '1.00']) {
+      invalid({ t4eSlips: [ei({ box14, [box]: '1.01' })] }, `t4eSlips[0].${box}`);
+    }
+    // Equality and one cent under are possible. Do not reject overlapping amounts.
+    for (const value of ['0.99', '1.00']) {
+      expect(estimate({ t4eSlips: [ei({ box14: '1.00', [box]: value })] }).outcome).toEqual({ kind: 'zero' });
+    }
+  });
+  test('only explicit box 14 inclusions are compared, and each is checked separately', () => {
+    // T4E p2: box 20 refers to 17 or 33. Neither 20 nor tax withheld enters the box 14 check.
+    const { result, outcome } = estimate({ t4eSlips: [ei({
+      box14: '1.00', box17: '1.00', box20: '2.00', box33: '1.00', box22: '3.00', box23: '4.00',
+    })] });
+    expect(moneyAt(result, t1('15000'))).toBe(100);
+    expect(outcome).toEqual({ kind: 'refund', amount: 700 });
+  });
+
+  test('no extra box is silently consumed', () => {
+    for (const number of [18, 21, 24, 26, 27, 30, 35, 36, 99]) {
+      invalid({ t4eSlips: [ei({ [`box${number}`]: secret })] }, `t4eSlips[0].box${number}`);
+    }
+    invalid({ t5007Slips: [benefits({ box13: secret })] }, 't5007Slips[0].box13');
+  });
+
+  // One cent above MAX_SAFE_INTEGER cannot be held in cents. Include other kinds
+  // of income, a later HBP shortfall and Step 6 credits, not just a single box.
+  const max = '90071992547409.91';
+  test('large slip and combined totals are field errors', () => {
+    invalid({ t4eSlips: [ei({ box14: max }), ei({ box7: null, box14: '0.01' })] }, 't4eSlips[1].box14');
+    invalid({ t5007Slips: [benefits({ box10: max }), benefits({ box10: '0.01' })] }, 't5007Slips[1].box10');
+    invalid({ t5007Slips: [benefits({ box10: max, box11: '0.01' })] }, 't5007Slips[0].box11');
+    invalid({ t4eSlips: [ei({ box14: max })], t5007Slips: [benefits({ box11: '0.01' })] }, 't5007Slips[0].box11');
+    invalid({ t4eSlips: [ei({ box14: max })], otherInterest: interest('0.01') }, 't4eSlips[0].box14');
+    invalid({ t4eSlips: [ei({ box14: max })], t4Slips: [t4('0.00')] }, 't4eSlips[0].box14');
+    invalid({ t5007Slips: [benefits({ box11: max })], rrspRepayments: {
+      hbpRequired: '0.01', hbpDesignated: '0.00', llpRequired: '0.00', llpDesignated: '0.00',
+    } }, 't5007Slips[0].box11');
+    invalid({ t4eSlips: [ei({ box22: max, box23: '0.01' })] }, 't4eSlips[0].box23');
+    invalid({ t4eSlips: [ei({ box22: max })], t4Slips: [t4('0.01')] }, 't4eSlips[0].box22');
+    invalid({ t4eSlips: [ei({ box23: max })], taxInstalments: '0.01' }, 'input');
+  });
+  test('a total at the exact safe-cent limit still works', () => {
+    // One cent below MAX plus one cent. T5007 cancels in full, so all tax withheld is refunded.
+    const almost = '90071992547409.90';
+    const { result, outcome } = estimate({ t4eSlips: [ei({ box22: almost, box23: '0.01' })],
+      t5007Slips: [benefits({ box10: almost, box11: '0.01' })] });
+    for (const line of ['14700', '25000', '43700', '48200']) expect(moneyAt(result, t1(line))).toBe(Number.MAX_SAFE_INTEGER);
+    expect(outcome).toEqual({ kind: 'refund', amount: Number.MAX_SAFE_INTEGER });
+  });
+});
