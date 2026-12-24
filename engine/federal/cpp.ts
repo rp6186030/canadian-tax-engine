@@ -1,7 +1,7 @@
 // Schedule 8 (5000-S8 E (25)), Parts 2, 3, 3a and 3b: CPP on employment income.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf
 // Lines the form tells you to skip are left out of the result.
-import { part4, part5 } from './self-cpp';
+import { cppWithoutMonths, part4, part5 } from './self-cpp';
 import { UnsupportedError } from '../unsupported-error';
 import { selfCppReason, turningSeventy } from '../input/sections/seniors';
 import { hasEmployment } from './employment';
@@ -56,8 +56,10 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAm
   const rates = federalRates(rateFile, input.taxYear);
   if (input.selfEmployment && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
   if (!net && !hasEmployment(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
-  if (net && net.amount > ZERO) {
-    const reason = selfCppReason(input);
+  if (net) {
+    const exemption = rates.amount('cppBasicExemption');
+    const reason = selfCppReason(input, net.amount, exemption.amount);
+    if (reason && 'unknownMonths' in reason) return cppWithoutMonths(input, net, exemption, reason.unknownMonths);
     if (reason) throw new UnsupportedError(reason);
   }
   const lines: ResultLine[] = [];

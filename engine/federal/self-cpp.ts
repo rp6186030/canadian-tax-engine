@@ -2,14 +2,14 @@
 // Keep the printed conversion factors exact until the dollar-and-cent row.
 import type { LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
-import type { SupportedTaxInput } from '../input/types';
+import type { SupportedTaxInput, TaxInput } from '../input/types';
 import { add, cents, floorAtZero, minCents, multiplyDivide, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import type { CppResult } from './cpp';
 import { hasEmployment } from './employment';
-import { addLines, federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
+import { addLines, federalRates, show, worksheet, type LineAmount, type Rates, type Source } from './worksheet';
 
 type Part2 = {
   months: number; lineA: Source; lineB: LineAmount; lineC: LineAmount; lineD: LineAmount; lineE: LineAmount;
@@ -18,8 +18,42 @@ type Part3 = Record<'l1' | 'l2' | 'l8' | 'l9' | 'l10' | 'l11' | 'l12' | 'l16' | 
 const payable = 'CPP contributions payable on self-employment income and other earnings';
 const base = 'Base CPP contributions on self-employment income and other earnings';
 const deduction = 'Deduction for CPP contributions on self-employment income and other earnings';
+const subjectToBase = 'Self-employment income and other earnings subject to base and first additional contributions';
+const subjectToSecond = 'Self-employment income and other earnings subject to second additional contributions';
 const less = (a: LineAmount, b: LineAmount) => `Lesser of ${show(a.amount)} and ${show(b.amount)}`;
 const neg = (v: LineAmount) => subtract(ZERO, v.amount);
+
+// Part 2 A–E and prorated earnings cannot be printed without a month count.
+// Keep only the results that are the same for every row of the monthly table.
+export function cppWithoutMonths(input: TaxInput, net: LineAmount, exemption: ReturnType<Rates['amount']>, missing: string): CppResult {
+  const lines: ResultLine[] = [];
+  const why = 'CPP months are unknown and do not change the result. There is no T4 pay. '
+    + 'Net self-employment income does not exceed the annual basic exemption of ' + show(exemption.amount)
+    + '. Prorating both by the same months leaves no earnings subject to CPP.';
+  const sources = [net, exemption, { input: 't4Slips' }, { input: missing }, { input: 'questions.cppPensionStarted' }];
+  if (!hasEmployment(input)) {
+    const form = worksheet(input.taxYear, 'S8', 'Part 4', lines);
+    const due = form.money('14', payable, ZERO, why, sources);
+    form.money('15', base, ZERO, 'No base contribution is payable', [due]);
+    form.money('17', deduction, ZERO, 'No base or additional contributions are payable', [due]);
+    return { lines, baseContributions: null, enhancedDeduction: null, overpayment: null };
+  }
+
+  // A zero-pay slip still requires employment lines. Page 9 sends us back
+  // to Part 3. With no pensionable T4 earnings all CPP deducted is excess.
+  if (net.amount > ZERO) {
+    const form = worksheet(input.taxYear, 'S8', 'Part 5', lines);
+    form.money('30', subjectToBase, ZERO, why, sources);
+    form.money('42', subjectToSecond, ZERO, why, sources);
+  }
+  const paid = add(...input.t4Slips.flatMap(s => [s.box16, s.box16A]));
+  const form = worksheet(input.taxYear, 'S8', paid ? 'Part 3a' : 'Part 3b', lines);
+  const baseContributions = form.money(paid ? '25' : '36', 'Base CPP contributions through employment income', ZERO, why, sources);
+  const enhancedDeduction = form.money(paid ? '28' : '48', 'Deduction for CPP enhanced contributions on employment income', ZERO, why, sources);
+  const overpayment = paid ? form.money('29', 'CPP overpayment', paid, 'No T4 pay. All CPP in boxes 16 and 16A is excess.',
+    input.t4Slips.flatMap((_, i) => [{ input: 't4Slips[' + i + '].box16' }, { input: 't4Slips[' + i + '].box16A' }])) : null;
+  return { lines, baseContributions, enhancedDeduction, overpayment };
+}
 
 function rows(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, part: 'Part 4' | 'Part 5') {
   const sheet = worksheet(file.year, 'S8', part, lines);
@@ -124,14 +158,13 @@ export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAm
     const l28 = minus('28', l26, l27, true);
     l29 = minus('29', l25, l28, true);
   } else l29 = money('29', 'Line 29', ZERO, 'Part 3 line 1 is at least line 18', [t.l1, l18]);
-  const l30 = minus('30', l22, l29, true, 'Self-employment income and other earnings subject to base and first additional contributions');
+  const l30 = minus('30', l22, l29, true, subjectToBase);
   const l31 = copy('31', l4);
   const l32 = copy('32', t.l2, 'Amount from line 2 of Part 3');
   if (BigInt(l31.amount) + BigInt(l32.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('selfEmployment.sales', 'The combined earnings on Schedule 8 are too large. Check sales and T4 earnings.');
   }
   const l33 = plus('33', l31, l32);
-  const second = 'Self-employment income and other earnings subject to second additional contributions';
   let l42: LineAmount;
   if (l33.amount > l17.amount) {
     const l34 = copy('34', p.lineC, 'Amount from line C of Part 2');
@@ -145,8 +178,8 @@ export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAm
     const l39 = minus('39', l37, l38);
     const l40 = copy('40', l30);
     const l41 = minus('41', l39, l40);
-    l42 = lesser('42', l36, l41, second);
-  } else l42 = money('42', second, ZERO, 'Line 33 does not exceed line 17', [l33, l17]);
+    l42 = lesser('42', l36, l41, subjectToSecond);
+  } else l42 = money('42', subjectToSecond, ZERO, 'Line 33 does not exceed line 17', [l33, l17]);
   // Page 9 directs the reader back to Part 3 before any credit or deduction is calculated.
   if (!l30.amount && !l42.amount) return null;
 

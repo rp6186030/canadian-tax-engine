@@ -235,3 +235,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Fixed the four business questions from review and merged #105. Applied CPP months to business profits and checked OAS repayment after the CPP deduction.
 - Tested: Both type checks and all 3,285 tests passed. Covered ages 62, 66, 70 and 72, CPP elections, pension starts, disability, the OAS threshold and oversized benefit totals.
 - Left or unclear: The month entry is for CPT30 only. Separate stop or restart months on Schedule 8 lines 50372 and 50374 need their own entry, so the estimate stops. The combined changes await review.
+
+### 2026-12-24 13:40 - #104 - Codex GPT-6.3 Astra - builder
+- Did: Allowed profits up to $3,500 with no T4 pay when disability months or election status are missing. Explained why CPP is zero without printing an unknown month count. Clarified where to get help with a separate election month.
+- Tested: Both type checks and all 3,292 tests passed. Checked every count from zero to 12, the $2,000 disability example, $3,500 and $3,500.01, T4s with and without pay and a retirement pension starting in 2025.
+- Left or unclear: A new retirement pension can change the exemption separately, so that refusal stays. The next merge with main is pending.

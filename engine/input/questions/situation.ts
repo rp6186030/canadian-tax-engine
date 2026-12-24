@@ -1,7 +1,7 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Situations that change the return as a whole.
 import type { Question } from '../reason';
-import { STARTED_PENSION } from '../sections/seniors';
+import { SELF_CPP_MONTH_HELP, STARTED_PENSION } from '../sections/seniors';
 import { TUITION_PREVIOUS_PROVINCE_REASON } from '../sections/tuition';
 
 export const SITUATION_QUESTIONS = {
@@ -45,7 +45,7 @@ export const SITUATION_QUESTIONS = {
       '- Answer yes if you need a month on Schedule 8 line 50372 or 50374, even if you also gave your employer Form CPT30.',
       '- Answer no if there was no election or you entered all the details and both lines are blank.',
     ].join('\n'),
-    message: 'BrightTax cannot use a separate self-employment election or revocation month on Schedule 8 line 50372 or 50374. For a CPT30 change, check the month you gave the form to your employer.',
+    message: 'Check the missing CPP election details. For a CPT30 change, check the month you gave the form to your employer. ' + SELF_CPP_MONTH_HELP,
   },
   cpt20Election: {
     code: 'CPT20_ELECTION', cra: 'Schedule 8 lines 50373 and 50399; Form CPT20',

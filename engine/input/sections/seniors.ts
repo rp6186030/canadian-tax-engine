@@ -57,6 +57,8 @@ type Election = {
   readonly month: number | null;
 };
 
+export const SELF_CPP_MONTH_HELP = 'BrightTax cannot use a separate self-employment election or revocation month on Schedule 8 line 50372 or 50374. Complete Schedule 8 by hand or ask the CRA for help.';
+
 export const CPP_ELECTION_QUESTION = [
   'Did you receive a CPP retirement pension all year? Check T4A(P) box 23. If you are unsure, answer yes to the question about missing CPP details.',
   '- Choose none if you had no election to stop CPP contributions.',
@@ -133,7 +135,7 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
   if (input.selfEmployment && !hasPay(input) && cppElection?.month && !input.questions.cpt30ElectionOrRevocation) {
     reasons.push(reasonAt('cppElection.month', {
       code: 'SELF_CPP_MONTH', cra: 'Schedule 8 Part 1, lines 50372 and 50374',
-      message: 'The month field is for Form CPT30 given to an employer. BrightTax cannot use a self-employment election or revocation month on Schedule 8 line 50372 or 50374.',
+      message: 'The month field is for Form CPT30 given to an employer. ' + SELF_CPP_MONTH_HELP,
     }));
   }
   if (hasPay(input) && t4aP?.box16 && !input.questions.cppDisabilityPension) reasons.push(reasonAt('t4aP.box16', {
@@ -169,26 +171,34 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
   return reasons;
 }
 
-// Called only for a profit on T1 row 27. With no T4 pensionable pay, these
-// conditions can first matter in Parts 4 or 5, including a T4 with zero in box 26.
-export function selfCppReason(input: TaxInput): UnsupportedReason | undefined {
+// Part 4 note 1 prorates profit and the basic exemption together. A new
+// retirement pension is different: CRA may adjust the exemption separately.
+export function selfCppReason(input: TaxInput, net: Cents, exemption: Cents): UnsupportedReason | { unknownMonths: string } | undefined {
   const { birthYear, t4aP, questions, cppElection } = input;
   if (birthYear < turningSeventy) return; // Part 2(g) fixes the count at zero.
+  const pay = hasPay(input);
+  if (net <= ZERO && pay) return; // Only Part 3 applies, checked at entry.
+  if (net > ZERO) {
+    if (questions.cppPensionStarted) return reasonAt('questions.cppPensionStarted', STARTED_PENSION);
+    if (birthYear === retirementBirthYear && t4aP?.box14) return reasonAt('t4aP.box14', STARTED_PENSION);
+    if (cppElection && !cppElection.receivedRetirementPensionAllYear) {
+      return reasonAt('cppElection.receivedRetirementPensionAllYear', STARTED_PENSION);
+    }
+  }
+  const monthsCannotMatter = !pay && net <= exemption;
   if (t4aP?.box16 || questions.cppDisabilityPension) {
-    return reasonAt(t4aP?.box16 ? 't4aP.box16' : 'questions.cppDisabilityPension', {
+    const field = t4aP?.box16 ? 't4aP.box16' : 'questions.cppDisabilityPension';
+    if (monthsCannotMatter) return { unknownMonths: field };
+    return reasonAt(field, {
       code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
       message: 'BrightTax needs the months without a disability pension to calculate CPP on self-employment income.',
     });
   }
-  if (questions.cppPensionStarted) return reasonAt('questions.cppPensionStarted', STARTED_PENSION);
-  if (birthYear === retirementBirthYear && t4aP?.box14) return reasonAt('t4aP.box14', STARTED_PENSION);
-  if (cppElection && !cppElection.receivedRetirementPensionAllYear) {
-    return reasonAt('cppElection.receivedRetirementPensionAllYear', STARTED_PENSION);
-  }
   if (birthYear <= seniorBirthYear && t4aP?.box14 && !cppElection) {
+    if (monthsCannotMatter) return { unknownMonths: 'cppElection' };
     return reasonAt('cppElection', {
       code: 'SELF_CPP_ELECTION', cra: 'Schedule 8 Parts 1 and 2',
-      message: 'Confirm whether a CPP election applies to your self-employment income. Choose none if you made no election. BrightTax cannot cover a separate month on line 50372 or 50374.',
+      message: 'Confirm whether a CPP election applies to your self-employment income. Choose none if you made no election. ' + SELF_CPP_MONTH_HELP,
     });
   }
 }

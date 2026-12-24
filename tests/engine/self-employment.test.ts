@@ -781,3 +781,100 @@ test('OAS box 21 follows row 28, while pension boxes and EI precede the business
     status: 'unsupported', reasons: [{ code: 'SUPPLEMENT_DEDUCTION' }],
   });
 });
+
+const disability = { birthYear: 1963, t4aP: { ...retirement, box14: null, box16: '1000.00' } };
+const unknownWhy = 'CPP months are unknown and do not change the result. There is no T4 pay. '
+  + 'Net self-employment income does not exceed the annual basic exemption of $3,500.00. '
+  + 'Prorating both by the same months leaves no earnings subject to CPP.';
+
+test('Schedule 8 Part 4 note 1: a profit up to the annual exemption gives zero for every month count', () => {
+  // Independently use Part 2(g) then (f) to produce 0–12 known months. Printed E in cents.
+  const exemptions = [0, 29167, 58333, 87500, 116667, 145833, 175000, 204167, 233333, 262500, 291667, 320833, 350000];
+  for (const [months, exemption] of exemptions.entries()) {
+    const person = { birthYear: months ? 1955 : 1954, birthMonth: months || 1 };
+    for (const sales of ['2000.00', '3499.99', '3500.00']) {
+      // Row 1 = profit × months / 12 to cents. At 3500 this equals E, and below it
+      // rounding is monotone, so both earnings bases and the sum on row 14 are zero.
+      const a = estimate(business(sales), person);
+      expect(monthsOnA(a)).toEqual({ kind: 'count', count: months });
+      expect(a.cpp('8', 'Part 4')).toBe(exemption);
+      expect(a.cpp('1', 'Part 4')).toBe(Math.floor((dollars(sales) * months + 6) / 12));
+      expect(['6', '9', '14'].map(k => a.cpp(k, 'Part 4'))).toEqual([0, 0, 0]);
+    }
+    // At 3600 the prorated base is 300 per month less E. Round each contribution separately.
+    const base = 30000 * months - exemption;
+    const due = Math.floor((99 * base + 500) / 1000) + Math.floor((2 * base + 50) / 100);
+    expect(estimate(business('3600.00'), person).cpp('14', 'Part 4')).toBe(due);
+  }
+});
+
+test.each([
+  [disability, 't4aP.box16', 'CPP_QPP_DISABILITY'],
+  [{ questions: { ...questions, cppDisabilityPension: true } }, 'questions.cppDisabilityPension', 'CPP_QPP_DISABILITY'],
+  [retiredOwner, 'cppElection', 'SELF_CPP_ELECTION'],
+] as const)('unknown months for %s never appear as a known count', (detail, field, code) => {
+  for (const self of [business('2000.00'), business('3500.00'), business('4500.00', { office: '1000.00' })]) {
+    const a = estimate(self, detail);
+    expect(monthsOnA(a)).toBeUndefined();
+    expect(a.result.lines.filter(l => l.ref.form === 'S8')).toHaveLength(3);
+    ledger(a, 'S8', 'Part 4', [
+      ['14', 0, 'CPP contributions payable on self-employment income and other earnings', unknownWhy,
+        'T1/27 %cppBasicExemption @t4Slips @' + field + ' @questions.cppPensionStarted'],
+      ['15', 0, 'Base CPP contributions on self-employment income and other earnings', 'No base contribution is payable', '14'],
+      ['17', 0, 'Deduction for CPP contributions on self-employment income and other earnings', 'No base or additional contributions are payable', '14'],
+    ]);
+    expect(['22200', '31000', '42100'].map(k => a.amount(k))).toEqual([0, 0, 0]);
+    expect(a.outcome).toEqual({ kind: 'zero' });
+    if (field === 't4aP.box16') expect([a.amount('11400'), a.amount('11410')]).toEqual([100000, 100000]);
+  }
+  // Apply the annual exemption cutoff before rounding any contribution.
+  for (const sales of ['3500.01', '3600.00']) {
+    expect(run(business(sales), detail)).toMatchObject({ status: 'unsupported', reasons: [{ field, code }] });
+  }
+});
+
+test('a T4 using the exemption still needs months, a T4 with no pay does not', () => {
+  const self = business('2000.00');
+  const pay = { t4Slips: [t4('3500.00', z)] };
+  expect(run(self, { ...disability, ...pay })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPP_QPP_DISABILITY' }] });
+  expect(run(self, { ...retiredOwner, ...pay })).toMatchObject({ status: 'invalid', problems: [{ field: 'cppElection' }] });
+  for (const paid of [z, '5.00']) {
+    // Part 5 rows 30/42 = zero. Part 3 has no earnings. Any deduction is all excess.
+    const a = estimate(self, { ...disability, t4Slips: [t4(z, paid)] });
+    expect(monthsOnA(a)).toBeUndefined();
+    expect([a.cpp('30'), a.cpp('42'), a.amount('22215'), a.amount('30800')]).toEqual([0, 0, 0, 0]);
+    const sources = 'T1/27 %cppBasicExemption @t4Slips @t4aP.box16 @questions.cppPensionStarted';
+    ledger(a, 'S8', 'Part 5', [
+      ['30', 0, 'Self-employment income and other earnings subject to base and first additional contributions', unknownWhy, sources],
+      ['42', 0, 'Self-employment income and other earnings subject to second additional contributions', unknownWhy, sources],
+    ]);
+    const employment: Row[] = [
+      [paid === z ? '36' : '25', 0, 'Base CPP contributions through employment income', unknownWhy, sources],
+      [paid === z ? '48' : '28', 0, 'Deduction for CPP enhanced contributions on employment income', unknownWhy, sources],
+    ];
+    if (paid !== z) employment.push(['29', 500, 'CPP overpayment', 'No T4 pay. All CPP in boxes 16 and 16A is excess.',
+      '@t4Slips[0].box16 @t4Slips[0].box16A']);
+    ledger(a, 'S8', paid === z ? 'Part 3b' : 'Part 3a', employment);
+    expect(a.outcome).toEqual(paid === z ? { kind: 'zero' } : { kind: 'refund', amount: 500 });
+  }
+});
+
+test('the 2025 pension start note still matters below the exemption, even alongside a disability pension', () => {
+  for (const detail of [
+    { ...disability, questions: { ...questions, cppPensionStarted: true } },
+    { ...retiredOwner, questions: { ...questions, cppPensionStarted: true } },
+    { ...retiredOwner, cppElection: { ...election('none'), receivedRetirementPensionAllYear: false } },
+    { birthYear: 1965, t4aP: retirement },
+  ]) expect(run(business('2000.00'), detail)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPP_PENSION_STARTED' }] });
+});
+
+test('missing CPT30 details come first and separate stop or restart months have a next step', () => {
+  const help = 'BrightTax cannot use a separate self-employment election or revocation month on Schedule 8 line 50372 or 50374. Complete Schedule 8 by hand or ask the CRA for help.';
+  const employee = { t4Slips: [t4('3500.00', z)], questions: { ...questions, cpt30ElectionOrRevocation: true } };
+  expect(run(null, employee)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CPT30_ELECTION',
+    message: 'Check the missing CPP election details. For a CPT30 change, check the month you gave the form to your employer. ' + help }] });
+  expect(run(business('4500.00'), { ...retiredOwner, cppElection: election('electedIn2025', 6) }))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'SELF_CPP_MONTH', message: 'The month field is for Form CPT30 given to an employer. ' + help }] });
+  expect(run(business('4500.00'), retiredOwner)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'SELF_CPP_ELECTION',
+    message: 'Confirm whether a CPP election applies to your self-employment income. Choose none if you made no election. ' + help }] });
+});
