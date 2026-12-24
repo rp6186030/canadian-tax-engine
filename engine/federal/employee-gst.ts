@@ -21,8 +21,10 @@ export const employeeRebate: AddedLine = (input, files) => draft => {
   // first use of these costs and round down, so only an impossible claim fails.
   const car = input.employmentExpenses?.vehicle;
   if (car) {
-    const excluded = BigInt(add(car.insurance, car.licence)) * BigInt(car.workKm) / BigInt(car.totalKm);
-    if (BigInt(total) > limit - excluded + BigInt(car.reimbursements)) {
+    const excluded = car.fuel || car.maintenance || car.other
+      ? BigInt(add(car.insurance, car.licence)) * BigInt(car.workKm) / BigInt(car.totalKm) - BigInt(car.reimbursements)
+      : BigInt(draft.get('T777', '32').amount);
+    if (BigInt(total) > limit - excluded) {
       throw new EntryError('employeeGstRebate', 'Leave out vehicle insurance, licence and registration costs. They do not qualify on GST370 Chart 1.');
     }
   }

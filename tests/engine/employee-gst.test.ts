@@ -185,6 +185,12 @@ test('Chart 1 black cells cannot support a claim, including a mixed vehicle reim
     message: 'Leave out vehicle insurance, licence and registration costs. They do not qualify on GST370 Chart 1.' }] };
   expect(run(gst('105.01'), car)).toEqual(problem);
   expect(run(gst('0.01'), { employmentExpenses: expenses({ vehicle: { ...vehicle, fuel: zero } }) })).toEqual(problem);
+  // Half a cent of insurance rounds to one cent on T777, still wholly ineligible.
+  const insurance = { ...vehicle, fuel: zero, insurance: '0.01', licence: zero, reimbursements: zero };
+  expect(run(gst('0.01'), { employmentExpenses: expenses({ vehicle: insurance }) })).toEqual(problem);
+  // With other expenses, do not round the insurance share up and deny a possible cent of fuel.
+  const fractional = { ...insurance, fuel: '0.21' };
+  expect(value(estimate(gst('0.11'), { employmentExpenses: expenses({ vehicle: fractional }) }), '45700')).toEqual(money('0.01'));
 });
 
 test('largest representable expense, aggregate overflow and Step 6 overflow', () => {
