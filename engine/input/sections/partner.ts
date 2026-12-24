@@ -8,7 +8,7 @@ import { claimsCwb } from './canadaWorkersBenefit';
 
 export const PARTNER_QUESTIONS = {
   maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
-  statusChangedIn2025: 'Did you become separated, divorced or widowed in 2025? Answer yes if you are unsure. Marriage or starting a common-law relationship alone does not count.',
+  statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no for a marriage, starting a common-law relationship or a temporary separation followed by reconciliation by December 31. Answer yes if you are unsure.',
   hasDependants: 'Did you have any dependants other than your spouse or common-law partner? Include dependent children. Answer yes if you are unsure.',
   netIncome: [
     'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',

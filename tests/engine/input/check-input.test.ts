@@ -98,6 +98,7 @@ const QUESTION_NAMES = [
   'partnerTransfers',
   'partnerMedicalAdjustments',
   'partnerSocialAssistance',
+  'partnerPlanContributions',
   'spousalPlanIncome',
   'partnerInvestments',
   'partnerReceipts',

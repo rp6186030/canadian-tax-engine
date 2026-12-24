@@ -45,12 +45,24 @@ export const PARTNER_SCOPE = {
     ].join('\n'),
     message: 'The partner with higher net income reports the payments. If incomes are equal, the person named on the slip reports them. BrightTax cannot compare both incomes before adjustments.',
   },
+  partnerPlanContributions: {
+    code: 'PARTNER_PLAN_CONTRIBUTIONS', cra: 'Schedule 7, Parts A and B', lines: [],
+    ask: [
+      'Does any of this apply to your Schedule 7 contributions? Answer yes if you are unsure.',
+      '- You included contributions your spouse or common-law partner made to your plan.',
+      '- You included contributions to your own RRSP, PRPP or SPP after the end of the year you turned 71.',
+      '- You contributed to your partner’s RRSP or SPP after the end of the year they turned 71.',
+      '- You used contributions to your partner’s plan for your HBP or LLP repayment.',
+      'You may include eligible contributions you made to your partner’s RRSP or SPP even after your own age limit.',
+    ].join('\n'),
+    message: 'Check who contributed, whose plan it was and the age limit for that plan. Only your own plans qualify for HBP or LLP repayments.',
+  },
   spousalPlanIncome: {
     code: 'SPOUSAL_PLAN_INCOME', cra: 'Form T2205 and T4RSP box 24', lines: [],
     ask: [
       'Could a withdrawal from a spousal or common-law partner RRSP, RRIF or SPP require either of you to report the other’s income on Form T2205? Answer yes if you are unsure.',
       '- Check withdrawals from either person’s plan, even if you received no slip.',
-      '- Contributions alone do not count. On Schedule 7 include eligible contributions you made to your partner’s RRSP or SPP. Exclude their contributions to your plan.',
+      '- Contributions alone do not count.',
     ].join('\n'),
     message: 'Spousal plan income may have to be divided using Form T2205. BrightTax cannot allocate it.',
   },

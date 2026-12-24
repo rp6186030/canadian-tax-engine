@@ -136,7 +136,14 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
     reasons.push(reasonAt(firstYear ? 't4aP.box14' : 'cppElection.receivedRetirementPensionAllYear', STARTED_PENSION));
   }
   if (birthYear <= turningSeventyOne) {
-    if (rrsp?.contributionsJan1ToMar2of2026 || (birthYear < turningSeventyOne && rrsp?.contributionsMar4ToDec31of2025)) {
+    // Schedule 7 Part A includes contributions to a partner’s RRSP or SPP.
+    // Check the plan holder’s age in partnerPlanContributions. Only own
+    // contributions can be designated in Part B, regardless of marital status.
+    const afterLimit = rrsp?.contributionsJan1ToMar2of2026 || (birthYear < turningSeventyOne && rrsp?.contributionsMar4ToDec31of2025);
+    const own = birthYear === turningSeventyOne ? rrsp?.contributionsMar4ToDec31of2025 ?? ZERO : ZERO;
+    const repayments = input.rrspRepayments;
+    const designated = BigInt(repayments?.hbpDesignated ?? ZERO) + BigInt(repayments?.llpDesignated ?? ZERO);
+    if (afterLimit && (!input.partner || designated > BigInt(own))) {
       reasons.push(reasonAt('rrsp', {
         code: 'RRSP_AFTER_71', cra: 'Schedule 7 lines 2 and 3',
         message: 'You cannot contribute to your own RRSP, PRPP or SPP after the year you turn 71. Check the contribution dates.',
