@@ -63,7 +63,7 @@ The box "Internal use 56070" is printed at the top of Part B. It has no row numb
 | Line | Printed name | Form | Slips or receipts | Needed to calculate | Covered today | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 (58040) | Basic personal amount | SK428 | None | None | yes | |
-| 10 (58080) | Age amount (born 1960 or earlier) | SK428, Worksheet | None named | 23600 | no | Covered since #105. |
+| 10 (58080) | Age amount (born 1960 or earlier) | SK428, Worksheet | None named | 23600 | yes | Covered since #105. |
 | 11 | Base amount (spouse or common-law partner) | SK428 | None | None | no | |
 | 12 | Spouse's or common-law partner's net income from line 23600 of their return | SK428 | Partner's return | Partner's 23600 | no | |
 | 13 (58120) | Spouse or common-law partner amount (line 11 minus line 12) | SK428 | None named | 30300 rules; partner's 23600 | no | PC: same conditions as line 30300. |
@@ -72,7 +72,7 @@ The box "Internal use 56070" is printed at the top of Part B. It has no row numb
 | 16 (58160) | Amount for an eligible dependant (line 14 minus line 15) | SK428 | None named | 30400 rules; dependant's 23600 | no | |
 | 17 (58200) | Amount for infirm dependants age 18 or older | SK428, Worksheet | Medical practitioner's statement, or approved T2201 | Dependant's 23600; via row 16 | no | Needs line 58160 first. PC: cannot be claimed for a dependant with a 58400 claim. PC pairs it with federal line 30425. |
 | 18 (58209, 58210) | Amount for dependent children born in 2007 or later; number of children | SK428 and its child chart | None named | Own and partner's 26000 (who claims first); via rows 13 and 16 (child must not be claimed there) | no | PC: with a spouse, the one with the lower taxable income claims first; the other may claim the unused part on SK(S2). |
-| 19 (58220) | Senior supplementary amount (born 1960 or earlier) | SK428 | None | None | no | Not income-tested (PC). Covered since #105. |
+| 19 (58220) | Senior supplementary amount (born 1960 or earlier) | SK428 | None | None | yes | Not income-tested (PC). Covered since #105. |
 | 20 | Add lines 9, 10, 13, and 16 to 19 | SK428 | None | Via lines 9 to 19 | partly | |
 | 21 | Amount from line 20 of the previous page | SK428 | None | Via line 20 | partly | |
 | 22 (58240) | CPP or QPP contributions: amount from line 30800 | SK428 | T4 box 16 (through Schedule 8) | 30800 | yes | |
