@@ -20,7 +20,9 @@ def rounded(value):
 
 
 def times(amount, numerator, denominator=100):
-    return rounded(Fraction(amount * numerator, denominator))
+    product = amount * numerator
+    quotient, remainder = divmod(abs(product), denominator)
+    return (1 if product >= 0 else -1) * (quotient + (2 * remainder >= denominator))
 
 
 def positive(value):
@@ -47,12 +49,28 @@ class Ledger(dict):
         self.rows(form, entries, f"Line {field} worksheet")
 
 
-def payroll(t4, year, month, out):
+def cpp_months(year, month, election):
+    """Schedule 8 Part 2 A. Intersect the eligible and elected months."""
+    if year < 1955 or year > 2007:
+        return 0
+    first = month + 1 if year == 2007 else 1
+    last = month if year == 1955 else 12
+    status = election.get("status")
+    if status == "electedBefore2025":
+        return 0
+    if status == "electedIn2025":
+        last = min(last, election["month"])
+    if status == "revokedIn2025":
+        first = max(first, election["month"] + 1)
+    return positive(last - first + 1)
+
+
+def payroll(t4, months, out):
     if not t4:
         return 0, 0, 0, 0, 0
     cpp_form = "S8"
     maximum, second, exemption, base_rate, first_rate, second_rate, split = LIMITS["cpp"]
-    months = 12 - month if year == 2007 else 12 if year < 2007 else 0
+    # The twelve nearest-cent fractions reproduce Schedule 8's printed table.
     limit, band, cap, exempt = (times(amount, months, 12) for amount in
                                  (maximum, second, maximum + second, exemption))
     out.rows(cpp_form, dict(A=months, B=limit, C=band, D=cap, E=exempt), "Part 2")
@@ -246,7 +264,8 @@ def t777(entry, pay, rpp, dues, out):
     return subtotal + claimed, expenses[1]
 
 
-def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, legal, other_pay, out, new_work_expenses=None):
+def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, legal, other_pay, tips, out,
+        new_work_expenses=None):
     entry = entry or {}
     rows = {row: money(entry, key) for row, key in {
         4: "transportationAndStorage", 5: "travel", 6: "travelAccommodation", 7: "travelMeals",
@@ -272,24 +291,28 @@ def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, legal, other_pay, out, ne
     deductions = money(entry, "newWorkDeductions")
     if pay > t4_pay or deductions > rpp + dues:
         raise Refusal("moving income or deductions")
+    if money(entry, "newWorkExpenses") > expenses:
+        raise Refusal("moving workplace expenses")
+    if money(entry, "newWorkTips") > tips:
+        raise Refusal("moving workplace tips")
     net_pay = pay - deductions
     if pay:
+        # The optional witness supplies an exact expense share. Any CPP
+        # allocation on split wages still follows the public facts.
         if new_work_expenses is not None:
-            net_pay -= cpp_extra + new_work_expenses
+            expense_low = expense_high = new_work_expenses
+        elif entry.get("newWorkExpenses") is not None:
+            expense_low = expense_high = money(entry, "newWorkExpenses")
         else:
-            # T1-M p. 6 and #103. Identify the costs that cannot be assigned
-            # from the public entries, independent of any known case facts.
-            net_pay -= cpp_extra + expenses
-            if pay < t4_pay:
-                unknown = cpp_extra + expenses
-            else:
-                unknown = expenses if other_pay else legal
-            if net_pay + unknown < 0:
-                raise Refusal("moving negative net income")
-            # Row 29 is constant throughout a non-trivial range exactly when
-            # the lower bound covers all net costs. Row 28 displays that bound.
-            if unknown and net_pay < rows[26]:
-                raise Refusal("moving deduction allocation")
+            expense_high = expenses
+            expense_low = expenses - legal if pay == t4_pay and not other_pay else 0
+        cpp_low = cpp_extra if pay == t4_pay else 0
+        upper = net_pay - cpp_low - expense_low
+        net_pay -= cpp_extra + expense_high
+        if upper < 0:
+            raise Refusal("moving negative net income")
+        if net_pay != upper and (net_pay < 0 or min(net_pay, rows[26]) != min(upper, rows[26])):
+            raise Refusal("moving deduction allocation")
     if net_pay < 0:
         raise Refusal("moving negative net income")
     claim = min(rows[26], net_pay)
@@ -375,10 +398,10 @@ def noncapital_loss(t1):
     # the distinct deductions at E. Line 14700 income and line 25000 cancel.
     sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
-               t1[11900] + t1[12900] + t1[13000] + t1[13010])
+               sum(t1[line] for line in (11300, 11400, 11900, 12900, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = sum(positive(-source) for source in sources) + t1[25000]
-    deductions = sum(t1[line] for line in (20800, 20805, 21900, 22215, 23500))
+    deductions = sum(t1[line] for line in (20800, 20805, 21900, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
 
@@ -631,6 +654,84 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     return difference
 
 
+def public_pension_lines(data, t1):
+    """T4A(OAS) and T4A(P), CRA lines 11300, 11400, 11410 and 14600."""
+    oas, cpp = data.get("t4aOas"), data.get("t4aP")
+    if money(oas, "box18") < 0:
+        raise Refusal("negative OAS pension")
+    if money(cpp, "box18"):
+        raise Refusal("CPP death benefit")
+    t1.update({
+        11300: money(oas, "box18"),
+        11400: money(cpp, "box20"),
+        11410: money(cpp, "box16"),
+        14600: positive(money(oas, "box21")),
+        23200: money(oas, "box20"),
+    })
+    t1[43700] += money(oas, "box22") + money(cpp, "box22")
+
+
+def social_benefits_repayment(t1, t4e, out):
+    """T4E repayment chart, then Federal Worksheet line 23500."""
+    ei_threshold, ei_rate = LIMITS["ei_repayment"]
+    oas_threshold, oas_rate = LIMITS["oas_repayment"]
+    adjusted = t1[23400]
+    ei_repayment = 0
+    if adjusted > ei_threshold:
+        repayment_slips = [slip for slip in t4e if slip.get("box7") == "30%"]
+        if len(repayment_slips) > 1:
+            raise Refusal("multiple T4Es at 30%")
+        if repayment_slips and t1[11900]:
+            regular = money(repayment_slips[0], "box15")
+            excess = adjusted - ei_threshold
+            base = min(regular, excess)
+            ei_repayment = times(base, ei_rate)
+            out.rows("T4E", {0: regular, 1: adjusted, 2: excess, 3: base, 4: ei_repayment},
+                     "Repayment chart")
+
+    oas, supplement, recovered = (t1[line] for line in (11300, 14600, 23200))
+    if not ((t1[11900] and adjusted > ei_threshold) or
+            ((oas or supplement) and adjusted > oas_threshold)):
+        return 0
+    # Only the RDSP portion of 23200 belongs on row 13. OAS recovery is
+    # already deducted in 23400 and separately reduces the row 5 ceiling.
+    ceiling = positive(oas + supplement - recovered)
+    net_of_ei = adjusted - ei_repayment
+    excess = positive(net_of_ei - oas_threshold)
+    tentative = times(excess, oas_rate)
+    repayment = min(ceiling, tentative)
+    out.worksheet("23500", {1: oas, 2: supplement, 3: oas + supplement, 4: recovered, 5: ceiling,
+                            6: adjusted, 7: ei_repayment, 8: 0, 9: 0, 10: ei_repayment,
+                            11: net_of_ei, 12: 0, 13: 0, 14: 0, 15: net_of_ei,
+                            16: oas_threshold, 17: excess, 18: tentative, 19: repayment,
+                            20: ei_repayment, 21: repayment + ei_repayment})
+    return repayment + ei_repayment
+
+
+def other_payments_deduction(t1, out):
+    if t1[14600]:
+        adjusted = positive(t1[23400])
+        out.worksheet("25000", dict.fromkeys(range(1, 10), 0) | {1: adjusted, 5: adjusted, 9: adjusted})
+        if adjusted > LIMITS["oas_repayment"][0]:
+            # BrightTax defers the additional CRA line 25000 chart.
+            raise Refusal("high-income federal supplements")
+    return t1[14700]
+
+
+def age_amount(net, limits, field, form, out):
+    maximum, full_through, zero_from, rate = limits
+    if net <= full_through:
+        return maximum
+    if net >= zero_from:
+        return 0
+    excess = net - full_through
+    reduction = times(excess, rate)
+    amount = positive(maximum - reduction)
+    out.worksheet(field, {1: maximum, 2: net, 3: full_through, 4: excess,
+                          6: reduction, 7: amount}, form)
+    return amount
+
+
 def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
@@ -640,9 +741,6 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     # An amount-free T4E cannot supply chart row 0, benefits or withholding.
     t4e = [slip for slip in t4e if money(slip, "box14", "box15", "box17", "box20",
                                         "box22", "box23", "box33", "box37")]
-    repay_slips = [slip for slip in t4e if slip.get("box7") == "30%"]
-    if len(repay_slips) > 1:
-        raise Refusal("multiple T4Es at 30%")
     if any(slip.get("box11NeedsReview") for slip in t5007):
         raise Refusal("T5007 reporting")
     if any(slip.get("hasOtherBoxes") for slip in t4a):
@@ -657,6 +755,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
           13000: boxes(t4a, "box042", "box130"),
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
+    public_pension_lines(data, t1)
+    birth_year, birth_month = data.get("birthYear", 1990), data.get("birthMonth", 6)
+    senior = birth_year <= 1960
+    election = data.get("cppElection") or {}
+    months = cpp_months(birth_year, birth_month, election)
     tip_entry = data.get("otherEmploymentIncome")
     t1[10400] = money(tip_entry, "tips", "occasionalEarnings")
     if t1[10400] and not tip_entry.get("meetsConditions"):
@@ -682,8 +785,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028")
     t1[12599], t1[12600] = t776(data.get("rentalIncome"), out)
-    t1[14700] = t1[14400] + t1[14500]
-    t1[21] = sum(t1[row] for row in (10100, 10400, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
+    t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
+    t1[21] = sum(t1[row] for row in (
+        10100, 10400, 11300, 11400, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
     t1[28] = t1[21]
     t1[34] = t1[15000] = t1[21] + t1[14700]
     if t1[12600] < 0 and t1[15000] < 0:
@@ -699,33 +803,36 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
         out.worksheet("22100", {1: money(investment, "carryingCharges"),
                                2: money(investment, "interestExpenses"),
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
-    t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = payroll(
-        t4, data.get("birthYear", 1990), data.get("birthMonth", 6), out)
+    pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
+                          for slip in t4)
+    if (t1[10100] or pensionable_pay) and t1[11410]:
+        raise Refusal("CPP disability with pay")
+    pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
+                       or election.get("receivedRetirementPensionAllYear") is False
+                       or questions.get("cppPensionStarted"))
+    if birth_year >= 1955 and pensionable_pay and pension_started:
+        raise Refusal("CPP retirement start")
+    t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = payroll(t4, months, out)
     t1[22900], legal = t777(data.get("employmentExpenses"), pay, t1[20700], t1[21200], out)
     t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
-                    t1[22215], t1[22900], legal, t1[10400], out, new_work_expenses)
-    t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21200, 21900, 22100, 22215, 22900))
+                    t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
+                    out, new_work_expenses)
+    t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21200, 21900, 22100, 22215, 22900, 23200))
     t1[23400] = t1[15000] - t1[23300]
-    repayment_threshold, rate = LIMITS["ei_repayment"]
-    t1[23500] = 0
-    if repay_slips and t1[23400] > repayment_threshold:
-        regular = money(repay_slips[0], "box15")
-        excess = t1[23400] - repayment_threshold
-        repay_base = min(regular, excess)
-        t1[23500] = times(repay_base, rate)
-        out.rows("T4E", {0: regular, 1: t1[23400], 2: excess, 3: repay_base, 4: t1[23500]},
-                 "Repayment chart")
+    t1[23500] = social_benefits_repayment(t1, t4e, out)
     t1[42200] = t1[23500]
     signed_net = t1[23400] - t1[23500]
     t1[57] = t1[23600] = positive(signed_net)
-    t1[25000] = t1[25700] = t1[14700]
+    t1[25000] = t1[25700] = other_payments_deduction(t1, out)
     if t1[12600] < 0 and noncapital_loss(t1):
         raise Refusal("rental non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
     net, taxable = t1[23600], t1[26000]
     t1[76] = t1[119] = t1[40400] = brackets(taxable, out, "T1", 70, LIMITS["federal_brackets"])
     sk_gross = brackets(taxable, out, "SK428", 2, LIMITS["sk_brackets"])
-    t1[30000] = t1[84] = t1[85] = basic_personal(net, out)
+    t1[30000] = basic_personal(net, out)
+    t1[30100] = age_amount(net, LIMITS["federal_age"], "30100", "5000-D1", out) if senior else 0
+    t1[84] = t1[85] = t1[30000] + t1[30100]
     t1[31260] = min(pay, LIMITS["employment_amount"])
     dis = (data.get("disabilityAmount") or {}).get("meetsConditions")
     t1[31600], sk_dis = LIMITS["disability"] if dis else (0, 0)
@@ -753,7 +860,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     renovation = data.get("skHomeRenovation")
     sk_expense = money(renovation, "expenses")
     sk_shared = money(renovation, "claimedByOthers")
-    sk_reno_base = min(sk_expense, 500000)
+    senior_family = senior and bool((renovation or {}).get("allFamilyMembers65OrOlder"))
+    sk_reno_base = min(sk_expense, LIMITS["sk_renovation_caps"][senior_family])
     sk_reno = positive(sk_reno_base - 100000 - sk_shared)
     if sk_expense:
         out.rows("Schedule SK(S12)", {1: sk_reno_base, 2: 100000, 3: sk_reno_base - 100000,
@@ -763,7 +871,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
           "58316": sk_volunteer if volunteers == "searchAndRescue" else 0,
           "58317": sk_volunteer if volunteers == "medicalFirstResponder" else 0,
           "58340": sk_reno, "58357": sk_buyer, "58440": sk_dis, "58520": t1[31900]}
-    sk[20] = sk[21] = sk["58040"]
+    sk["58080"] = age_amount(net, LIMITS["sk_age"], "58080", "5008-D", out) if senior else 0
+    sk["58220"] = LIMITS["sk_senior_supplement"] if senior else 0
+    sk[20] = sk[21] = sk["58040"] + sk["58080"] + sk["58220"]
     sk[31] = sum(sk[str(row)] for row in (58240, 58300, 58315, 58316, 58317, 58340, 58357))
     sk[32] = sk[35] = sk[21] + sk[31]
     sk[38] = sk[35] + sk_dis
