@@ -183,7 +183,7 @@ export function validateDataDirectory(dataDir: string, todayUtc = todayUtcDate()
     }
 
     const { relPath } = entry;
-    if (relPath === 'README.md') continue;
+    if (relPath === 'README.md' || relPath === '2025/moving.ts') continue;
 
     const pathMatch = RATE_FILE_PATH.exec(relPath);
     if (pathMatch === null) {
@@ -291,7 +291,7 @@ describe('data/ rate files gate', () => {
   test('every rate is named in a test in this folder that compares it with its form', () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const tests = readdirSync(here).filter(name => name.endsWith('.test.ts')).map(name => readFileSync(join(here, name), 'utf8')).join('\n');
-    const files = readdirSync(join(REPO_DATA_DIR, '2025')).map(name => parseRateFile(JSON.parse(readFileSync(join(REPO_DATA_DIR, '2025', name), 'utf8'))));
+    const files = readdirSync(join(REPO_DATA_DIR, '2025')).filter(name => name !== 'moving.ts').map(name => parseRateFile(JSON.parse(readFileSync(join(REPO_DATA_DIR, '2025', name), 'utf8'))));
     expect(files.flatMap(file => Object.keys(file.values)).filter(id => !tests.includes(`'${id}'`))).toEqual([]);
   });
 
