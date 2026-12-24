@@ -58,20 +58,14 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
     `${show(r24.amount)} minus ${show(r25.amount)}, not below zero`, [r24, r25]);
   const r27 = form.money('27', 'Amount from line 26 of the previous page', r26.amount, 'Line 26', [r26]);
 
-  const pay = [draft.find('T1', '10100'), draft.find('T1', '10400')];
-  const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200'), expenses22900];
-  const { newWorkIncome: income, newWorkDeductions: expenses } = move;
-  if (BigInt(income) > total(pay)) throw new EntryError(input('newWorkIncome').input, 'New workplace income cannot exceed lines 10100 and 10400 combined.');
-  if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700, 21200 and 22900 combined.');
-  const cpp = income > ZERO && pay[0] ? draft.get('T1', '22215').amount : ZERO;
   // T1-M row 28 uses slip income. The supported amounts on line 10400 are without a slip.
   const pay = draft.find('T1', '10100');
   const t4Income = pay?.amount ?? ZERO;
-  const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200')];
+  const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200'), expenses22900];
   const { newWorkIncome: income, newWorkDeductions: expenses } = move;
   if (income > t4Income) throw new EntryError(input('newWorkIncome').input,
     'New workplace pay cannot exceed T4 pay on line 10100. Enter only T4 pay from the new workplace. Leave out pay without a slip, including tips and occasional earnings on line 10400.');
-  if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined.');
+  if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700, 21200 and 22900 combined.');
   const cpp = income > ZERO && pay !== null ? draft.get('T1', '22215').amount : ZERO;
   const beforeCpp = subtract(income, expenses);
   const split = income > ZERO && income !== t4Income;

@@ -314,8 +314,7 @@ test('T1-M pages 1–3 and 5, the full confirmations including what to do when u
     '- I excluded rental cleaning or repairs required by the landlord, replacement personal items, mail forwarding and appliance transformers or adaptors.',
     '- For a mobile home I included at most the estimated cost of moving the personal items carried inside separately.',
     '- I entered every reimbursement or allowance for these costs that was left out of my income.',
-    '- For this move I entered the new workplace share of T4 or T4A income from lines 10100 and 10400. I entered the new workplace share of lines 20700, 21200 and 22900 (T777 line 17). BrightTax handles line 22215.',
-    '- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered the related deductions from lines 20700 and 21200. BrightTax handles line 22215.',
+    '- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered the new workplace share of lines 20700, 21200 and 22900 (T777 line 17). BrightTax handles line 22215.',
   ]);
 });
 
