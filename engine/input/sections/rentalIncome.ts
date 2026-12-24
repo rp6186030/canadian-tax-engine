@@ -9,10 +9,10 @@ const expenseQuestions = {
   advertising: ['Advertising covers rental ads or fees for finding tenants.'],
   insurance: ['Insurance includes only the premiums for coverage in 2025.'],
   interestAndBankCharges: [
-    'I included only eligible rental interest and bank charges. I excluded loan principal and interest on money used personally.',
-    'Interest can include borrowing to buy or improve the rental and interest paid to tenants on deposits.',
-    'I spread lump-sum interest, rate reduction fees and early payoff penalties over the remaining original loan term.',
-    `For loan fees such as mortgage application and guarantee fees, I used the allowable share. Usually this is ${federal.values.rentalLoanFeeRate.rate} a year for five years, reduced for a short fiscal period.`,
+    'I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.',
+    'I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.',
+    'I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.',
+    `I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is ${federal.values.rentalLoanFeeRate.rate} a year for five years, reduced for a short fiscal period.`,
     'I checked the rules in Guide T4036 for any early repayment or fees deductible in full.',
     'I did not also claim rental interest on line 22100.',
   ],
@@ -30,8 +30,8 @@ const expenseQuestions = {
   propertyTaxes: ['Property taxes cover the time the property was available for rent.'],
   travel: [
     'Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.',
-    'For one property, it is in my area and I took tools and materials to do necessary repairs or maintenance myself. I excluded trips to collect rent.',
-    'For several properties, they are at two or more sites away from my home. Trips can also be to collect rent, supervise repairs or manage the properties.',
+    'If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.',
+    'If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.',
   ],
   utilities: ['My rental agreement makes me responsible for the utilities I included.'],
   other: [
@@ -54,28 +54,33 @@ export function rentalConditionsQuestion(entry: Omit<Rental, 'meetsConditions'>)
   const costs = expenseKeys.filter(key => entry.expenses[key] > ZERO);
   const statements = [
     'I am the sole owner of each rental property. All are in Canada.',
-    'I rent to earn a profit. I excluded household costs shared with family or roommates.',
-    'I provide only basic services such as heat, light, parking or laundry facilities. I do not run a rental business.',
+    'I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.',
+    'I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.',
+    'I do not run a rental business or offer extra services such as cleaning, security or meals.',
     'I combined all my rentals for 2025. I used one of these methods.',
     'Accrual counts income when earned and expenses when incurred.',
-    'Cash counts income when received and expenses when paid. I can use it only if almost nothing was owed to me and no expenses were outstanding at year-end, and the net result is almost the same as under accrual.',
-    'I included all money rent in gross rents and all other rental income on line 8230.',
-    'Other income includes the fair market value of goods, services or crop shares received as rent and any reportable lease payments such as a cancellation premium.',
+    'Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.',
+    'Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.',
+    'I included money payments in gross rents according to my method. I used line 8230 for other rental income, including rent in goods or services.',
   ];
+  if (entry.otherIncome > ZERO) statements.push(
+    'I used fair market value for any goods, services or crop shares received as rent.',
+    'I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.',
+  );
   if (costs.length) statements.push(
-    'I entered the full expense amounts before subtracting personal use. I counted each expense once.',
+    'I entered full expenses before personal use. I counted each cost once and entered any personal share separately.',
     'After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.',
     'Current expenses usually recur or restore the property. I excluded capital costs such as buying a separate appliance or improving the property beyond its original condition.',
     'I excluded land transfer taxes, penalties on tax assessments and the value of my own work.',
     'I applied the rules in Guide T4036 for any prepaid costs, construction or renovation costs and vacant land.',
-    'I did not use vacant land interest or property taxes to create or increase a loss on that land.',
-    'I excluded any loss caused by charging someone I know less rent than I would charge another tenant.',
+    'I limited any eligible construction soft costs to rent earned from that building. I did not use vacant land interest or property taxes to create or increase a loss on that land.',
+    'I am not claiming a loss caused by charging someone I know less than I would charge another tenant.',
     ...costs.flatMap(key => expenseQuestions[key]),
   );
   if (entry.personalPortion > ZERO) statements.push(
-    'I entered the total personal share separately. I split shared costs using a reasonable basis such as floor area, rooms or use of shared rooms.',
+    'I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.',
   );
-  return ['Do all the statements that apply to your rentals hold true? Answer no if you are unsure and check Guide T4036.',
+  return ['Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.',
     ...statements.map(text => '- ' + text)].join('\n');
 }
 

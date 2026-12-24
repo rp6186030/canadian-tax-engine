@@ -4,6 +4,8 @@ import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
+import { checkInput } from '../../engine/input/check-input';
+import { rentalConditionsQuestion } from '../../engine/input/sections/rentalIncome';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { parseDollars as dollars } from '../../engine/money';
@@ -224,5 +226,148 @@ describe('downstream forms', () => {
     expect(answer.amount('23600')).toBe(8212400 + dollars(gross) - repayment);
     if (repayment) expect(answer.amount('42200')).toBe(1);
     else expect(answer.result.lines.some(row => row.ref.line === '42200')).toBe(false);
+  });
+});
+
+describe('entries, limits and privacy', () => {
+  const maximum = '90071992547409.91'; // last safe whole cent, not a CRA cap
+  function invalid(rent: unknown, field: string, changes?: Changes) {
+    const answer = run(rent, changes);
+    expect(answer).toMatchObject({ status: 'invalid', problems: [{ field }] });
+    expect(answer).not.toHaveProperty('outcome');
+    expect(answer).not.toHaveProperty('result');
+    expect(JSON.stringify(answer)).not.toMatch(/private|8675309|90071992547409/);
+  }
+  test('missing is invalid, null and all-zero claims are identical', () => {
+    invalid(undefined, 'rentalIncome');
+    const { rentalIncome: absent, ...missing } = entries(null);
+    expect(absent).toBeNull();
+    expect(calculateReturn(missing, files)).toEqual({ status: 'invalid', problems: [{ field: 'rentalIncome', message: 'This is required.' }] });
+    const none = run(null);
+    expect(none.status).toBe('estimate');
+    for (const meetsConditions of [true, false]) expect(run({ ...rental(), meetsConditions })).toEqual(none);
+  });
+  test.each(['grossRents', 'otherIncome', 'personalPortion', ...Object.keys(empty)])('requires a valid nonnegative amount for %s', key => {
+    for (const value of [null, undefined, '', 'private-8675309', '-0.01', '0.001', 8675309, false, '90071992547409.92']) {
+      if (Object.hasOwn(empty, key)) invalid(rental(zero, { [key]: value }), 'rentalIncome.expenses.' + key);
+      else invalid({ ...rental(), [key]: value }, 'rentalIncome.' + key);
+    }
+  });
+  test('requires named fields, the complete expense group and a boolean', () => {
+    invalid([], 'rentalIncome');
+    invalid({ ...rental(), 'private-8675309': 1 }, 'rentalIncome');
+    invalid(rental('1.00', { 'private-8675309': true }), 'rentalIncome.expenses');
+    for (const expenses of [null, undefined, [], 'private-8675309']) invalid({ ...rental(), expenses }, 'rentalIncome.expenses');
+    for (const meetsConditions of [null, undefined, 'private-8675309', 8675309]) invalid({ ...rental(), meetsConditions }, 'rentalIncome.meetsConditions');
+    invalid(rental('1.00', { insurance: '1.00' }, '1.01'), 'rentalIncome.personalPortion');
+    invalid(rental(zero, {}, '0.01'), 'rentalIncome.personalPortion');
+  });
+  test('personal portion cannot hide overflow, and gross is never added to total income', () => {
+    invalid(rental(maximum, {}, zero, '0.01'), 'rentalIncome');
+    invalid(rental('1.00', { other: maximum, repairs: '0.01' }, maximum), 'rentalIncome.expenses');
+    invalid(rental('0.01'), 'rentalIncome', interest(maximum));
+    invalid(rental('0.01'), 't5007Slips[0].box10', { t5007Slips: [{ box10: maximum, box11NeedsReview: false }] });
+    // A plus a cent of other costs would overflow even before 9949. At A = max
+    // and gross = max they cancel. Add one cent elsewhere without overflowing.
+    expect(estimate(rental(maximum, { insurance: maximum }), interest('0.01')).amount('15000')).toBe(1);
+    expect(estimate(rental(maximum)).amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
+    // T1 15000 remains safe, but T691 row 12 adds the loss back.
+    invalid(rental(zero, { insurance: '0.01' }), 'rentalIncome', {
+      ...interest(maximum), t4aSlips: [{ box042: '0.01', hasOtherBoxes: false }],
+    });
+  });
+  test.each([rental('8675309.00'), rental(zero, {}, zero, '8675309.00'), rental(zero, { utilities: '8675309.00' }),
+    rental('1.00', { other: '1.00' })])('unconfirmed conditions stop every nonempty claim even at break-even', entry => {
+    expect(run({ ...entry, meetsConditions: false })).toEqual({ status: 'unsupported', reasons: [{
+      field: 'rentalIncome.meetsConditions', code: 'RENTAL_CONDITIONS', cra: 'Form T776; Guide T4036',
+      message: 'Check ownership, rental income and eligible expenses against Guide T4036. BrightTax needs the rental conditions confirmed before it can show an estimate.',
+    }] });
+  });
+  test('an excluded rental is refused even without an amount', () => {
+    expect(QUESTIONS.rentalExceptions.ask).toBe(`Did any of these apply to your rentals in 2025? Answer yes if you are unsure.
+- You had a co-owner or rented through a partnership or trust.
+- You rented property outside Canada or used a tax shelter.
+- You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.
+- You sold rental property, changed its use or had a recapture of CCA or a terminal loss.
+- You want to claim capital cost allowance (CCA) or motor vehicle expenses.
+- You rented part of your home and have yet to split shared costs between rental and personal use.
+- You had to account for GST/HST on your rental operations.
+- Your rental income may be split income under Form T1206.`);
+    for (const rent of [null, rental(), rental('8675309.00')]) {
+      expect(run(rent, { questions: { ...questions, rentalExceptions: true } })).toEqual({ status: 'unsupported', reasons: [{
+        code: 'RENTAL_EXCEPTIONS', field: 'questions.rentalExceptions', cra: 'Forms T776, T691 and T1206; Guide T4036',
+        message: 'BrightTax cannot cover these rental situations yet. Check the rental questions and Guide T4036 before using an estimate.',
+      }] });
+    }
+  });
+});
+
+describe('Guide T4036 conditions shown with the amounts entered', () => {
+  const question = (entry: unknown) => {
+    const checked = checkInput(entries(entry));
+    if (checked.status !== 'supported' || !checked.input.rentalIncome) throw new Error('Expected rental amounts');
+    return rentalConditionsQuestion(checked.input.rentalIncome);
+  };
+  // Chapters 1 and 2. The guide allows almost no receivables under cash,
+  // provided there are no outstanding expenses and the results barely differ.
+  const base = `Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.
+- I am the sole owner of each rental property. All are in Canada.
+- I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.
+- I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.
+- I do not run a rental business or offer extra services such as cleaning, security or meals.
+- I combined all my rentals for 2025. I used one of these methods.
+- Accrual counts income when earned and expenses when incurred.
+- Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.
+- Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.
+- I included money payments in gross rents according to my method. I used line 8230 for other rental income, including rent in goods or services.`;
+  const otherIncome = `
+- I used fair market value for any goods, services or crop shares received as rent.
+- I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.`;
+  // Chapter 3, current or capital, special situations, 9949 and renting below market value.
+  const general = `
+- I entered full expenses before personal use. I counted each cost once and entered any personal share separately.
+- After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.
+- Current expenses usually recur or restore the property. I excluded capital costs such as buying a separate appliance or improving the property beyond its original condition.
+- I excluded land transfer taxes, penalties on tax assessments and the value of my own work.
+- I applied the rules in Guide T4036 for any prepaid costs, construction or renovation costs and vacant land.
+- I limited any eligible construction soft costs to rent earned from that building. I did not use vacant land interest or property taxes to create or increase a loss on that land.
+- I am not claiming a loss caused by charging someone I know less than I would charge another tenant.`;
+  const personal = '\n- I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.';
+  const groups = {
+    advertising: 'Advertising covers rental ads or fees for finding tenants.',
+    insurance: 'Insurance includes only the premiums for coverage in 2025.',
+    interestAndBankCharges: `I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.
+- I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.
+- I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.
+- I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is 20% a year for five years, reduced for a short fiscal period.
+- I checked the rules in Guide T4036 for any early repayment or fees deductible in full.
+- I did not also claim rental interest on line 22100.`,
+    office: 'Office expenses are small supplies such as stationery. I excluded equipment and furniture.',
+    professionalFees: `Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.
+- I excluded legal fees for buying the property.`,
+    management: 'Management fees are for managing the property, collecting rent or finding tenants.',
+    repairs: `Repairs cover labour and materials for minor repairs or maintenance.
+- I excluded improvements and work needed to make a newly bought building suitable to rent.`,
+    salaries: 'Wages and benefits are for rental employees and can include eligible employer contributions.',
+    propertyTaxes: 'Property taxes cover the time the property was available for rent.',
+    travel: `Travel covers reasonable costs of getting to the property. I excluded meals, lodging and motor vehicle expenses.
+- If I have one rental property, it is in my area. I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.
+- If I have multiple properties, they are at two or more sites away from my home. In that case I can also count trips to collect rent, supervise repairs or manage them.`,
+    utilities: 'My rental agreement makes me responsible for the utilities I included.',
+    other: `Other expenses qualify under line 9270 of Guide T4036. I left out costs entered elsewhere.
+- For landscaping I used the amount paid in 2025. For condo fees I used only current costs.
+- I checked the allowable share of any lease cancellation or phone costs. I excluded the basic home phone rate and the cost of buying a phone.`,
+  };
+  test('income without expenses asks only about income', () => {
+    expect(question(rental('100.00'))).toBe(base);
+    expect(question(rental(zero, {}, zero, '1.00'))).toBe(base + otherIncome);
+  });
+  test.each(Object.entries(groups))('only the %s group when it is the only expense', (key, text) => {
+    expect(question(rental(zero, { [key]: '8675309.00' }))).toBe(base + general + '\n- ' + text);
+  });
+  test('mixed use adds the personal share check once after all applicable groups', () => {
+    const costs = Object.fromEntries(Object.keys(groups).map(key => [key, '1.00']));
+    expect(question(rental('100.00', costs, '0.01', '1.00'))).toBe(
+      base + otherIncome + general + '\n- ' + Object.values(groups).join('\n- ') + personal);
   });
 });
