@@ -76,7 +76,7 @@
     },
     {
       "form": "GST370",
-      "line": "64850",
+      "line": "3",
       "amount": "375.86",
       "working": "Row 3 carries row 1. There is no capital cost allowance on row 2.",
       "part": "Part B"
@@ -399,12 +399,6 @@
       "line": "143",
       "amount": "3855.44",
       "working": "Carry net federal tax from line 42000."
-    },
-    {
-      "form": "T1",
-      "line": "42200",
-      "amount": "0.00",
-      "working": "Carry the zero social benefits repayment calculated on line 23500."
     },
     {
       "form": "SK428",

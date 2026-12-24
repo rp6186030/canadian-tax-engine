@@ -90,7 +90,7 @@
     },
     {
       "form": "GST370",
-      "line": "64850",
+      "line": "3",
       "amount": "93.82",
       "working": "Row 3 carries row 1. There is no capital cost allowance on row 2.",
       "part": "Part B"
@@ -104,35 +104,35 @@
     },
     {
       "form": "GST370",
-      "line": "5",
+      "line": "5 3B",
       "amount": "508.49",
       "working": "Carry the total from Chart 1, column 3B.",
-      "part": "Part B, column 3B"
+      "part": "Part B"
     },
     {
       "form": "GST370",
-      "line": "5",
+      "line": "5 3D",
       "amount": "443.33",
       "working": "Carry the total from Chart 1, column 3D.",
-      "part": "Part B, column 3D"
+      "part": "Part B"
     },
     {
       "form": "GST370",
-      "line": "7",
+      "line": "7 3B",
       "amount": "508.49",
       "working": "Carry row 5, column 3B. Row 6 has no capital cost allowance.",
-      "part": "Part B, column 3B"
+      "part": "Part B"
     },
     {
       "form": "GST370",
-      "line": "7",
+      "line": "7 3D",
       "amount": "443.33",
       "working": "Carry row 5, column 3D. Row 6 has no capital cost allowance.",
-      "part": "Part B, column 3D"
+      "part": "Part B"
     },
     {
       "form": "GST370",
-      "line": "64857",
+      "line": "8",
       "amount": "951.82",
       "working": "Row 8 adds the filled columns of row 7: 508.49 + 443.33.",
       "part": "Part B"
@@ -469,12 +469,6 @@
       "line": "143",
       "amount": "4294.30",
       "working": "Carry net federal tax from line 42000."
-    },
-    {
-      "form": "T1",
-      "line": "42200",
-      "amount": "0.00",
-      "working": "Carry the zero social benefits repayment calculated on line 23500."
     },
     {
       "form": "SK428",

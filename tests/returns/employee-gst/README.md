@@ -74,4 +74,6 @@ Checked the saved CRA forms marked E (25) and the CRA guidance on 2026-12-24.
 
 A separate scratch calculation used exact fractions to check all listed amounts
 and the minimum tax table from the inputs. The calculations use the project's
-nearest-cent, half-up convention. An engine comparison is pending.
+nearest-cent, half-up convention.
+
+After comparison with the engine, only names changed: GST370 rows use their printed row numbers (3 and 8), rows 5 and 7 carry their column in the row name, and the zero T1 42200 row was left out like the other folders. No amount changed.

@@ -2,7 +2,6 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
-<<<<<<< HEAD
     "employeeGst3A": {
       "kind": "rate",
       "description": "Employee rebate, tax included in column 3A expenses (5/105)",
@@ -44,7 +43,9 @@
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
         "form": "GST370 E (25)",
         "location": "Page 4, Chart 1 column 3D and page 2, Part B line 11",
-=======
+        "dateChecked": "2026-12-24"
+      }
+    },
     "pensionIncomeMaximum": {
       "kind": "amount",
       "description": "Maximum pension income amount on line 31400",
@@ -53,7 +54,6 @@
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
         "form": "5000-D1 E (25)",
         "location": "Page 5, line 31400, after row 8",
->>>>>>> origin/main
         "dateChecked": "2026-12-24"
       }
     },
