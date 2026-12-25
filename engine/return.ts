@@ -222,7 +222,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       input,
       // T2042 note 3. Other income on 9600 alone does not indicate recapture.
       hasFarmRecapture: !!input.farmCca && draft.lines.some(({ ref, value }) =>
-        ref.form === 'T2042' && ref.part?.startsWith('Area A, Class ') && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
+        (ref.form === 'T2042' || ref.form === 'T1175') && ref.part?.startsWith('Area A, Class ') && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
       warnings: [...check.warnings, ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
@@ -234,7 +234,9 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       disabilitySupportsDeduction: draft.find('T1', '21500')?.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
       businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount
-        : input.farming && !input.farming.agriPrograms && input.farming.homeOffice ? draft.get('T2042', '7O').amount : ZERO,
+        : input.farming?.agriPrograms ? draft.lines.find(r => r.ref.form === 'T1163' && r.ref.line === '9934')
+          ? draft.get('T1163', '9934').amount : ZERO
+        : input.farming?.homeOffice ? draft.get('T2042', '7O').amount : ZERO,
       homeOfficeCarryforward: input.employmentExpenses?.homeOffice ? draft.get('T777', '55').amount : null,
       owes: outcome.kind === 'balanceOwing',
     }),

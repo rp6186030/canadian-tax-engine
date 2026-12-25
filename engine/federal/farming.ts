@@ -1,19 +1,21 @@
 // T2042 E (25), pp. 2–5, T4002 ch. 3, lines 9941 and 9942. See docs/farming-2025.md.
 import type { AddedLine } from '../added-lines';
-import { EntryError } from '../entry-error';
+import { agriForm } from './agri-programs';
+import { farmInventory } from './farm-inventory';
 import { farmExpenses, incomeRows, type Farm } from '../input/sections/farming';
 import type { SupportedTaxInput } from '../input/types';
-import { floorAtZero, minCents, subtract, ZERO } from '../money';
+import { ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import { farmNet14100 } from './farm-loss';
 import { farmAdjustment, farmAreas } from './farm-cca';
 import { equipment9936 } from './business-cca';
 import { motorVehicleExpenses } from './business-vehicle';
 import { businessRows } from './self-employment';
-import { show, worksheet, type LineAmount } from './worksheet';
+import { worksheet, type LineAmount } from './worksheet';
 
 export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput['businessVehicle'],
-  cca: SupportedTaxInput['businessCca'], farmCca: SupportedTaxInput['farmCca'], form = worksheet(file.year, 'T2042')) {
+  cca: SupportedTaxInput['businessCca'], farmCca: SupportedTaxInput['farmCca'], form = worksheet(file.year, entry.agriPrograms ? 'T1163' : 'T2042')) {
+  if (entry.agriPrograms) return agriForm(form, file, entry, vehicle, cca, farmCca);
   const { input, entered, total, minus, copy, netIncome } = businessRows(form);
   const areas = farmCca ? farmAreas(form, file, farmCca) : undefined;
   const amount = (group: 'income' | 'expenses', row: readonly [string, string]) => {
@@ -34,25 +36,7 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
   if (areas || cca || vehicle?.cca) deductions.push(equipment9936(form, file, cca, vehicle, areas));
   const expenses = total('9898', 'Total farm expenses', deductions, 'expenses');
   const net = minus('9899', 'Net income (loss) before inventory adjustments', before, expenses, 'expenses');
-  const stock = entry.inventory;
-  const loss = floorAtZero(subtract(ZERO, net.amount));
-  if (entry.method === 'cash' && loss && !stock) {
-    throw new EntryError('farming.inventory', 'Line 9899 shows a loss. Enter the purchased stock you still held at year-end and the value of all farm stock. Enter zero if none.');
-  }
-  const adjustments = [net];
-  if (stock && entry.method === 'cash') {
-    const mandatory = minCents(loss, stock.purchasedValue);
-    // T4002 line 9942 allows cash cost for specified animals even above market.
-    const limit = floorAtZero(subtract(stock.fairMarketValue, mandatory));
-    if (stock.optional > limit) throw new EntryError('farming.inventory.optional',
-      'The optional adjustment cannot exceed the market value of all farm stock less the mandatory adjustment. Enter a smaller amount or zero.');
-    if (stock.optional) adjustments.push(form.money('9941', 'Optional inventory adjustment included in the current year',
-      stock.optional, `Chosen amount, up to ${show(stock.fairMarketValue)} minus ${show(mandatory)} mandatory adjustment`,
-      [input('inventory.optional'), input('inventory.fairMarketValue'), net, input('inventory.purchasedValue'), input('method')]));
-    if (mandatory) adjustments.push(form.money('9942', 'Mandatory inventory adjustment included in the current year',
-      mandatory, `Lesser of the loss of ${show(loss)} and purchased inventory of ${show(stock.purchasedValue)}`,
-      [net, input('inventory.purchasedValue'), input('method')]));
-  }
+  const adjustments = [net, ...farmInventory(form, entry, net)];
   const adjusted = total('4C', 'Net income (loss) after inventory adjustments', adjustments, 'inventory');
   const share = form.money('5A', 'Your share of amount 4C or the amount from your T5013 slip, Statement of Partnership Income',
     adjusted.amount, 'Sole owner. Use all of amount 4C', [adjusted, input('meetsConditions')]);
@@ -65,7 +49,7 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
 }
 
 export const farmingNet: AddedLine = ({ farming, businessVehicle, businessCca, farmCca }, files) => draft => {
-  if (!farming || farming.agriPrograms) return null;
+  if (!farming || !('method' in farming)) return null;
   return farmForm(farming, files.federal, businessVehicle, businessCca, farmCca,
-    worksheet(draft.taxYear, 'T2042', undefined, draft.lines));
+    worksheet(draft.taxYear, farming.agriPrograms ? 'T1163' : 'T2042', undefined, draft.lines));
 };

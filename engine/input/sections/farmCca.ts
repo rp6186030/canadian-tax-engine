@@ -109,7 +109,7 @@ export const farmCca: Section<FarmCca | null> = {
 
 export function checkFarmCca(reader: Reader, { farmCca, farming, businessVehicle, businessCca }:
   Pick<TaxInput, 'farmCca' | 'farming' | 'businessVehicle' | 'businessCca'>) {
-  if (!farmCca || farming?.agriPrograms) return;
+  if (!farmCca || (farming && !('method' in farming))) return;
   if (!farming) reader.fail('farmCca', 'Enter your farm details before reporting farm equipment or sales.');
   const vehicle = businessVehicle?.cca;
   if ((vehicle && vehicle.days !== farmCca.days) || (businessCca && businessCca.days !== farmCca.days)) {

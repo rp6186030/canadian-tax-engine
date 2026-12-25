@@ -97,12 +97,13 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     ...statements.map(s => '- ' + s)].join('\n');
 }
 
-export function homeStatements(home: Business['homeOffice']) {
+export function homeStatements(home: Business['homeOffice'], farmShare = false) {
   const statements: string[] = [];
   if (home) {
     statements.push('Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.');
     if (homeKeys.some(k => k !== 'carriedForward' && home[k])) statements.push(
-      'I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.',
+      farmShare ? 'I entered only the farm share of home costs. I used a reasonable basis such as floor area and left out home depreciation.'
+        : 'I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.',
       'For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.',
     );
     if (home.mortgageInterest) statements.push('I left mortgage principal out of mortgage interest.');
@@ -135,7 +136,7 @@ export function readHome(reader: Reader, home: unknown, path: string, otherYear:
   return Object.values(homeOffice).some(Boolean) ? homeOffice : null;
 }
 
-function deadline(date: string) {
+export function deadline(date: string) {
   return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
 }
 
@@ -208,7 +209,14 @@ export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }
   for (const box of ['box020', 'box048'] as const) {
     const total = t4aSlips.reduce((sum, s) => sum + BigInt(s[box] ?? ZERO), 0n);
     if (!total) continue;
-    if (box === 'box048' && farming && !farming.agriPrograms) {
+    if (box === 'box048' && farming && 'method' in farming) {
+      if (farming.agriPrograms) {
+        if (total > BigInt(farming.income['9601'] ?? ZERO) + BigInt(farming.income['9611'] ?? ZERO)) reasons.push(reasonAt('t4aSlips', {
+          code: 'T4A_048_SALES', cra: 'T4A box 048 and T1163 lines 9601 and 9611',
+          message: 'Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work or 9611 for farm trucking. BrightTax cannot combine a farm with a separate business.',
+        }));
+        continue;
+      }
       if (total > BigInt(farming.income['9601'] ?? ZERO)) reasons.push(reasonAt('t4aSlips', {
         code: 'T4A_048_SALES', cra: 'T4A box 048 and T2042 line 9601',
         message: 'T4A box 048 is for work you did for others. If it was a side activity of this farm, such as custom work or hauling, include the full amount before GST/HST on line 9601. BrightTax cannot combine a farm with a separate business.',

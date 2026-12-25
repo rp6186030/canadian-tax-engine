@@ -42,7 +42,7 @@ const WORKED_OUT = [
   'T1 32600', 'SK428 58640', // Schedule 2 and Schedule SK(S2)
   'T1 30300', 'SK428 58120', // spouse or common-law partner
   'T1 13499', 'T1 13500', 'T1 13699', 'T1 13700', 'T1 13899', 'T1 13900', // T2125
-  'T1 14099', 'T1 14100', // T2042
+  'T1 14099', 'T1 14100', // T2042 or T1163
   'T1 22200', 'T1 31000', 'T1 42100', 'SK428 58280', // Schedule 8 Parts 4 and 5
   'T1 11600', 'T1 21000', // T1032
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities

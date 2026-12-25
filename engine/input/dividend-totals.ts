@@ -288,7 +288,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const farm = input.farming;
   // Reuse each complete calculation, including the vehicle and equipment charts.
   // Farm losses enter the total only to the extent deductible on 14100.
-  const statement = farm && !farm.agriPrograms ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
+  const statement = farm && 'method' in farm ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
     : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca).result : null;
   if (statement) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.

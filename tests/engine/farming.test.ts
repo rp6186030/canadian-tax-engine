@@ -58,11 +58,11 @@ test.each([
   expect(a).toMatchObject({ status: 'invalid', problems: [{ field: 'farming.' + field }] });
   expect(JSON.stringify(a)).not.toContain('invented-private');
 });
-test('programs come first, even if other farm answers are stale', () => {
-  for (const f of [{ agriPrograms: true }, { agriPrograms: true, income: 'invented-private' }]) {
-    const a = run(f);
+test('unsure about programs stops before the rest of the farm questions', () => {
+  {
+    const a = run({ agriPrograms: true });
     expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_PROGRAMS', field: 'farming.agriPrograms',
-      message: 'Saskatchewan individuals in either program generally need Form T1163 and Form T1164 for each additional farm. Use T1175 for depreciation and home expenses. Check Guide RC4060 or ask your program office which forms to use. If you only took money out of an old AgriInvest account, ask the CRA which form to use and where to report it.' }] });
+      message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.' }] });
     expect(a).not.toHaveProperty('outcome');
   }
   expect(run(farm('0.01', { meetsConditions: false }))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_CONDITIONS' }] });
@@ -328,12 +328,12 @@ test('no sales, optional stock only, no home or vehicle', () => {
 });
 
 test('RC4060, T4002 chapters 1–3 and T2042. Complete questions and line help', () => {
-  expect(farmProgramsQuestion).toBe(`Are you taking part in AgriStability or AgriInvest for 2025? Answer yes if you are unsure.
-- AgriStability is income protection. Answer yes if you are in it for 2025, whatever year you joined, or plan to be. Also answer yes if you received an interim payment or targeted advance for 2025.
-- AgriInvest is a savings account with matching government deposits. Answer yes if you applied or plan to apply for 2025.
-- Answer yes if you took money out of an AgriInvest account in 2025.
-- An older AgriInvest account does not count by itself. Answer no if you are not applying for 2025 and took nothing out in 2025.
-- Crop insurance on its own does not count.`);
+  expect(farmProgramsQuestion).toBe(`Are you taking part in AgriStability or AgriInvest for 2025 and producing an allowable commodity?
+- For AgriStability, count 2025 coverage, plans to participate and any interim payment or targeted advance for 2025.
+- For AgriInvest, count an application you made or plan to make for 2025.
+- An old account, a withdrawal or crop insurance alone does not count. Enter taxable Fund 2 withdrawals separately.
+- Did you produce an allowable commodity such as grain or cattle? Check Guide RC4060, chapter 3. If you produced none, use T2042 and answer no.
+- Answer yes only if both parts apply. If unsure, choose Unsure and check with your program office before entering amounts.`);
   expect(farmIncomeHelp).toBe(`Rent from land you rent out is rental income, not farm income, even if you are paid with a share of the crop.
 - Use 9470 for beekeeping income and other livestock and animal products with no separate line.
 - Use 9540 for other taxable program payments such as disaster aid or compensation for destroying livestock.`);

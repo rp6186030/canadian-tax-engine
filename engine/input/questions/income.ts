@@ -5,13 +5,13 @@ import type { Question } from '../reason';
 
 export const INCOME_QUESTIONS = {
   selfEmployment: {
-    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; T2042; Schedules 8 and 13; T691',
+    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; T2042; T1163; Schedules 8 and 13; T691',
     lines: ['T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
     ask: [
       'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.',
       '- You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.',
       '- You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.',
-      '- You left out income you must report or costs you want to claim on Form T2125 or T2042.',
+      '- You left out income you must report or costs you want to claim on Form T2125, T2042 or T1163.',
       '- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.',
       '- You deducted a reserve last year.',
       '- You used the GST/HST quick method or a tax shelter.',
@@ -29,7 +29,7 @@ export const INCOME_QUESTIONS = {
       '- You had an agreement for optional EI special benefits in 2025 (Schedule 13).',
       '- Any T4A box 028 was for work or services you provided on your own account.',
     ].join('\n'),
-    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125 or Form T2042. The self-employment exceptions listed in this question need a separate calculation.',
+    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125, T2042 or T1163. The self-employment exceptions listed in this question need a separate calculation.',
   },
   employmentIncomeNotOnT4: {
     // CRA line 10400 (tips and occasional earnings), checked 2026-12-23. Also refuse a

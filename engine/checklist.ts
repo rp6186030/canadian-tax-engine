@@ -162,13 +162,13 @@ export function buildChecklist({
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
     });
   }
-  if (input.farming && !input.farming.agriPrograms && input.farming.inventory &&
+  if (input.farming && 'method' in input.farming && input.farming.inventory &&
     (input.farming.inventory.optional || input.farming.inventory.purchasedValue)) items.push({
-    code: 'FARM_INVENTORY', cra: 'T2042 lines 9941 and 9942', field: 'farming.inventory',
+    code: 'FARM_INVENTORY', cra: input.farming.agriPrograms ? 'T1163 lines 9941 and 9942' : 'T2042 lines 9941 and 9942', field: 'farming.inventory',
     message: 'Keep your inventory records. Deduct any amounts included on lines 9942 and 9941 this year on lines 9937 and 9938 respectively in your next farm year.',
   });
   if (businessCarryforward) items.push({
-    code: 'BUSINESS_HOME_CARRYFORWARD', cra: input.farming ? 'T2042 amount 7O' : 'T2125 amount 7O',
+    code: 'BUSINESS_HOME_CARRYFORWARD', cra: input.farming?.agriPrograms ? 'T1163 line 9934' : input.farming ? 'T2042 amount 7O' : 'T2125 amount 7O',
     field: input.farming ? 'farming.homeOffice' : 'selfEmployment.homeOffice',
     message: `Keep a record of ${formatDollars(businessCarryforward)} in unused business-use-of-home expenses. You can carry them forward for this business if your workspace still qualifies.`,
   });
