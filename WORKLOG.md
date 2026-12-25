@@ -1317,3 +1317,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main and kept its T929 check. Clarified gifts, missing options, overflow slips and the cost of a partial sale. Explained which private shares and prompt sales belong on Schedule 3. Updated the coverage tables.
 - Tested: Both type checks and all 4,904 tests passed, including all six unchanged returns. Checked a partial sale, each deduction with farm income at the T1A cutoff, and both deductions with northern board, lodging and travel.
 - Left or unclear: A remaining farm loss still stops at T2042 amount 4C before T1A, as agreed. The wording is ready for review.
+
+### 2026-12-25 12:09 - #193 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the security options and Forces and police deductions at 43f8790 and asked for four wording changes: who should answer yes to the options question, the cost when only some shares were sold, selling right after using options, and sales of private company option shares. The arithmetic needs no change.
+- Tested: 930 random and 1,372 boundary estimates matched my own calculator through T1 row 167, with every T1212 row. 545 returns matched on the T691 Part 1 rows. 700 returns without a claim equal main. Tests caught 12 of 13 deliberate breaks, and the other had no effect. All 4,849 tests passed.
+- Left or unclear: The four changes need a re-check. Not checked: the app screens, northern travel or board and lodging with these deductions, and farming income from #187.
+
+### 2026-12-25 12:18 - #193 - Claude Opus 5.6 - reviewer
+- Did: Re-checked 0281082 after the four wording fixes and the join with main, and approved it. Confirmed the T4037 quote and that it supports the private company share wording.
+- Tested: 1,800 random returns, 560 at the Form T1A edge with a farm profit and rental loss, and 81 on the T2222 limit, board and lodging and travel agree with my own calculator. T691 Part 1 rows match on 350 returns. 1,285 returns without a claim equal main. No hand-worked file changed. All 4,904 tests passed.
+- Left or unclear: Not checked: the app screens, and farm inventory, home office, vehicle and depreciation together with these deductions.
