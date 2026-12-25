@@ -333,3 +333,25 @@ test('the instructions match both sides of the slip and Schedule 15 without aski
     unsure: 'If you are unsure about any required answer, answer yes to the FHSA activity question.',
   });
 });
+
+test('mixed income, the deduction and both slips’ tax reach the workers benefit and refund once', () => {
+  // T1 15000 = 20,000 + 9,000 + 1,000. Step 2 excludes 500 of the 1,500 contributed.
+  // 23600 = 29,000. T1 42000 = (29,000 − 16,129 − 1,471) × 14.5% = 1,653.
+  // SK428 = 3,045 − round(19,491 × 10.5%) = 998.44. Schedule 6 rows 5, 15 and 28:
+  // 20,000 working, 29,000 adjusted, 1,633 − (29,000 − 26,855) × 15% = 1,311.25.
+  // Refund = 2,100 + 900 + 1,311.25 − 1,653 − 998.44 = 1,659.81.
+  const t4Slips = [{ box10: 'SK', box14: '20000.00', box16: null, box16A: null, box18: null, box20: null,
+    box22: '2100.00', box24: zero, box26: zero, box28: { cppQpp: false, ei: false, ppip: false },
+    box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }];
+  const canadaWorkersBenefit = { claimBasic: true, claimDisabilitySupplement: false,
+    meetsConditions: true, advancedBasic: zero, advancedDisability: zero };
+  const value = claim([{ box20: '3000.00', box22: '9000.00', box28: '1000.00', box30: '900.00' }],
+    { ...current, firstQualifyingIn2024: false, contributionsAfterFirstQualifying: '500.00' },
+    { contributions2025: '1500.00', statement: statement({ annualLimitsPriorYears: '16000.00', deductionsPriorYears: '16000.00' }) });
+  const { result, outcome } = estimate(value, { t4Slips, canadaWorkersBenefit });
+  expect(['15000', '20805', '23600', '42000', '42800', '43700', '45300', '48200'].map(line => t1(result, line)))
+    .toEqual([3000000, 100000, 2900000, 165300, 99844, 300000, 131125, 431125]);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '5' })).toBe(2000000);
+  expect(moneyAt(result, { form: 'Schedule 6', line: '15' })).toBe(2900000);
+  expect(outcome).toEqual({ kind: 'refund', amount: 165981 });
+});
