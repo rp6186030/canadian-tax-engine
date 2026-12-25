@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkNorthern } from './sections/northernResidents';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
 import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
@@ -175,6 +176,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkNorthern(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);

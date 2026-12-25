@@ -1216,3 +1216,51 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan farm returns from the printed 2025 forms. Covered crop insurance, wages, both inventory adjustments, pickup and equipment costs, a home office, child care and the workers benefit. Carried every return through settlement.
 - Tested: A separate exact-arithmetic script matched all 895 amounts and nine counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 11:26 - #183 and #184 - Codex gpt-6.2-sol - reviewer
+- Did: Added the independent T4FHSA and T929 calculations and mixed the new parts with repayments, medical expenses, child care, couples, business losses, tuition and benefits. Added directed checks for the T691 row 55 boundary.
+- Tested: At ab5c2ca, both seeds compared 18,502 base returns. All 473 hand-worked returns and all 4,787 tests passed. Completed estimates, couples and invariants agreed. Both full seeds used five workers and took 117.47 and 112.22 seconds.
+- Left or unclear: Seeds 777221 and 777222 exited 1 with four and eight refusals from the same T929 row 5 pre-pass issue. The review records the correct form rows and the two T1206 referrals. Transport timing was close on repeat trials, and the full run remains above one minute.
+### 2026-12-25 11:28 - #189 - Claude Opus 5.6 - coordinator
+- Did: Fixed a wrong refusal for a student with federal supplements whose disability supports claim brings income to $93,454 or less. The temporary income for T929 row 5 now leaves out the deductions after line 23600.
+- Tested: The new test fails without the fix and checks $93,454.00 and $93,454.01. Both type checks and all 4,788 tests passed.
+- Left or unclear: The mixed checker needs to review it and rerun its two seeds.
+
+### 2026-12-25 11:38 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for FHSA withdrawals and disability supports (#183).
+- Tested: My own seed 777231 gave no differences on 473 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4788 tests passed.
+- Left or unclear: Nothing.
+### 2026-12-25 11:16 - #186 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T2222 and line 25500 for northern residency and travel. Used the T4 and T4A amounts once. Kept 25500 out of the loss carryback check.
+- Tested: Checked the printed 2025 forms, both zones, shared trips, questions, all worksheet rows, large totals, refunds and a one-cent minimum tax bill. Both type checks and 4,786 tests passed.
+- Left or unclear: Only the expected coverage test for 25500 failed. The independent hand-worked returns and review are pending.
+
+### 2026-12-25 11:12 - #186 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan northern residents returns through refund or balance owing. Showed both zones, the mine worker’s board and lodging and residency limit, standard and employer-funded travel, a child’s medical trip and the workers benefit.
+- Tested: Checked the printed 2025 forms. A separate exact calculation matched 730 monetary rows and the child count, and confirmed zero minimum tax on all six returns. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 11:18 - #186 - Codex GPT-6.3 Astra - builder
+- Did: Merged main with disability supports, then the six northern residents returns. Kept both rate sets, forms, income checks, minimum tax rows and work logs.
+- Tested: All six matched on the first run. Checked 730 money amounts, one child count and 48 minimum tax table entries. Both type checks and all 4,828 tests passed, including coverage.
+- Left or unclear: Independent review is pending. The hand-worked returns are unchanged.
+
+### 2026-12-25 11:32 - #186 - Codex GPT-6.3 Astra - builder
+- Did: Explained basic and additional days, special work sites, returning home between shifts and shared trip costs. Added help for no trips, a single trip and CRA meal and vehicle rates. Updated the guide and prompt tests.
+- Tested: Checked the saved 2025 form and three CRA pages. Both type checks and all 4,828 tests passed. Removing each of 24 statements or details separately broke the expected prompt test. Calculations and hand-worked files are unchanged.
+- Left or unclear: The reviewer needs to recheck the wording. People returning home between shifts should ask the CRA which days count before claiming.
+
+### 2026-12-25 11:30 - #186 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the northern residents deductions at 048b71b and asked for four wording changes: what basic and additional days are, who the board and lodging reduction applies to, days at home between shifts, and shared trip costs. The arithmetic needs no change.
+- Tested: 1,652 random and 199 boundary estimates matched my own calculator through T1 row 167, and on every T2222 row except one empty claim that prints none. 1,159 returns without a claim equal main apart from the reworded box 32 note and newly accepted box 116. The tests caught all 12 deliberate breakages and all 4,828 tests passed.
+- Left or unclear: The four changes need a re-check. No CRA page found on how to count days at home between shifts. This claim was not compared together with disability supports or FHSA withdrawals.
+
+### 2026-12-25 11:33 - #186 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the northern residents wording changes at 403333c and approved. Read the changed questions again as each person.
+- Tested: Only the questions, their test, the doc and the work log changed since 048b71b. No calculation, rate or hand-worked file changed. Both type checks and all 4,828 tests passed.
+- Left or unclear: No CRA page found on how to count days at home between shifts, so the question sends people to the CRA. This claim was not compared together with disability supports or FHSA withdrawals.
+
+### 2026-12-25 11:33 - #189 - Codex gpt-6.2-sol - reviewer
+- Did: Verified the T929 row 5 and filed line 25000 calculations on e4ad718 against the CRA forms.
+- Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
+- Left or unclear: Review complete.

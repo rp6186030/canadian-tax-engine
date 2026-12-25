@@ -1,6 +1,6 @@
 // T929 E (24), both pages. CRA's 2025 edition checked 2026-12-25.
 import type { addedLinesFor, AddedLine } from '../added-lines';
-import { createDraft } from '../draft';
+import { createDraft, type LineCalculation } from '../draft';
 import { feedsOf } from '../input/sections';
 import type { SupportedTaxInput } from '../input/types';
 import { add, cents, floorAtZero, minCents, subtract, ZERO } from '../money';
@@ -14,11 +14,21 @@ import { addLines, federalRates, show, worksheet, type LineAmount, type Source }
 
 const entry = (key: string) => ({ input: 'disabilitySupports.' + key });
 
+const STEP_4 = new Set(['24400', '24900', '25000', '25100', '25200', '25300', '25395', '25400', '25500', '25600']
+  .map(line => 'T1 ' + line));
+const payments: LineCalculation = draft => ['14400', '14500', '14600'].some(line => draft.find('T1', line) !== null)
+  ? worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25000', 'Other payments deduction',
+    draft.get('T1', '14700').amount, 'Line 14700', [draft.get('T1', '14700')])
+  : null;
+
 // Page 2 defines row 5 as line 23600 without 21500. Both child care and benefit
 // repayments can change. Nothing in the temporary draft reaches the real return.
 function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor: typeof addedLinesFor) {
   const input = { ...original, disabilitySupports: null };
-  const draft = createDraft(input.taxYear, feedsOf(input), linesFor(input, files));
+  // Row 5 stops at line 23600. A Step 4 deduction cannot change it, so its checks must not refuse
+  // the return here. Line 25000 only has to be present when 14700 is. The real return runs them all.
+  const added = Object.fromEntries(Object.entries(linesFor(input, files)).filter(([line]) => !STEP_4.has(line)));
+  const draft = createDraft(input.taxYear, feedsOf(input), { ...added, 'T1 25000': payments });
   writePartnerDetails(input, draft);
   const contributions = (net?: LineAmount) => {
     const cpp = calculateCpp({ status: 'supported', input, warnings: [] }, files.federal, net);

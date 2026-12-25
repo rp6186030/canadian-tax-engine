@@ -109,8 +109,12 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
         'You can carry unused net capital losses forward indefinitely against future taxable capital gains. Keep a separate balance for each year.');
       if (capitalRoom) note('CAPITAL_LOSS_ROOM',
         'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
-      // Only 25000 and 25300 count here. A 25200 claim alone cannot create a new T1A loss.
-      if (capital.claimed && subtract(total, ordinary?.claimed ?? ZERO) > net) note('CAPITAL_LOSS_EXCESS',
+      // T1A E (25) Part 2 excludes both 25200 and 25500 from B and E.
+      const withoutOrdinary = subtract(total, ordinary?.claimed ?? ZERO);
+      const northern = input.northernResidents?.qualifies ? moneyAt(result, { form: 'T1', line: '25500' }) : ZERO;
+      if (capital.claimed && withoutOrdinary > net && subtract(withoutOrdinary, northern) <= net) {
+        note('CAPITAL_LOSS_NORTHERN', 'With your northern residents deductions, part of your net capital loss claim gives no further reduction in taxable income. You could save that part for later.');
+      } else if (capital.claimed && subtract(withoutOrdinary, northern) > net) note('CAPITAL_LOSS_EXCESS',
         'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
         'T1 line 25300 and Form T1A Part 2');
     }

@@ -1,5 +1,166 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #189 student income and federal supplements
+
+Reviewed engine `e4ad718380c78fccb7b2018baabf85f6a758ec3b` against
+`ab5c2ca1f6d0c93caea93fbc000279ec51680e1b`. T929 row 5 takes T1
+line 23600 figured without line 21500. The temporary calculation
+still recomputes Step 3, including child care and EI and OAS
+repayments. T1 Step 4 starts from line 23600 at row 57 and deducts
+lines 58–67 to get taxable income on line 26000. Those deductions
+cannot change row 5. The temporary line 25000 carries line 14700
+for the loss check. The filed return still runs the full Step 4
+calculations and can give an applicable referral.
+[T929 E (24)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf) · [2025 T1, pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+
+The regression test starts with $94,000.00 before the claim.
+The $81.90 OAS repayment leaves $93,918.10 on T929 row 5.
+Row 6 is $87,000.00 and row 7 is $6,918.10, so the $1,000.00
+of eligible costs can be claimed on row 12. The filed return
+has $93,000.00 on line 23400, zero repayment and $1,000.00 on
+line 25000, leaving $92,000.00 on line 26000. At a $546.00 claim,
+the line 25000 worksheet row 9 is exactly $93,454.00. At a
+$545.99 claim, row 9 is $93,454.01 and the engine correctly refers
+the filer for the additional calculation.
+[2025 Federal Worksheet, pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+The new test reproduced the premature `SUPPLEMENT_DEDUCTION` on
+the parent and passed on the reviewed commit. Both type checks
+and all 4,788 tests passed. Both mixed seeds exited 0 with the
+checker unchanged. That covers the one-cent directed case, all
+ten affected random returns and both T1206 referrals recorded
+below. All 473 hand-worked returns agreed on 49,072 values.
+
+| Check | Seed 777221 | Seed 777222 |
+| --- | ---: | ---: |
+| Base returns | 18,502 | 18,502 |
+| Random returns | 12,000 | 12,000 |
+| Directed cases | 4,000 | 4,000 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared tax rows | 6,617,864 | 6,603,918 |
+| Benefit rows | 604,566 | 610,101 |
+| Discrepancies | 0 | 0 |
+| Elapsed with Node 26 and five workers | 111.75 s | 121.93 s |
+
+## December 25, 2026 · #183 FHSA withdrawals and #184 disability supports
+
+The oracle was worked from the saved 2025 forms and CRA pages
+checked December 25. The CRA form page lists T929 E (24). The
+oracle compared 49,072 amounts and counts in all 473 fixtures
+against the independently worked returns.
+[CRA T929 form page](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t929.html) · [CRA line 21500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21500-disability-supports-deduction.html)
+
+Engine and rates were pinned to
+`ab5c2ca1f6d0c93caea93fbc000279ec51680e1b`. Both seeds used five
+workers on Node 26.10.0. The public comparison matched all twelve
+new hand-worked returns. Both type checks and all 4,787 tests passed.
+
+- Schedule 15 row 2 removes contributions after the first
+  qualifying withdrawal. Rows 7 and 8 describe 2024 contributions.
+  Step 4 row 59 takes box 20. Boxes 22 and the holder's own 26
+  enter T1 12905. Positive box 28 enters 12906. Box 30 joins
+  the holder's other withholding on T1 43700 and therefore
+  belongs in T1032 rows 37 or 40 before its withholding transfer.
+  [Schedule 15 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf) · [T4FHSA (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4fhsa/t4fhsa-fill-25e.pdf) · [CRA line 12905](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12905.html) · [CRA line 12906](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12906.html)
+- T929 row 4 includes earnings, positive net business income
+  and taxable awards. A taxable FHSA withdrawal counts in
+  row 5 through net income. The student increment is the
+  least of net income over earned income, $375 per week and
+  $15,000. An unknown program amount can leave row 12 certain
+  when the known limit already covers the claim.
+  [T929 E (24)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf) · [CRA folio S1-F1-C3, paragraphs 3.13–3.18](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-1-health-medical/income-tax-folio-s1-f1-c3-disability-supports-deduction.html)
+- Line 21500 joins line 33200 in rows 9–11 of the supplement
+  worksheet. T691 takes the full amount on row 55, passes it
+  to rows 63 and 78, and applies the combined 50% add-back at
+  row 80. Directed cases check the minimum-tax decision one
+  cent below, at and above the threshold with $12,500.01
+  on row 55.
+  [5000-D1 (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### T929 row 5 can refuse a student receiving federal supplements
+
+This finding was fixed by [#189](#december-25-2026--189-student-income-and-federal-supplements).
+
+The engine refuses with `SUPPLEMENT_DEDUCTION` on a 70-year-old
+student with $7,200.00 of OAS, $100.00 of supplements, $86,154.01
+of interest, one school week and $0.01 of eligible support costs.
+T929 row 5 uses line 23600 without the claim, which is $93,454.01.
+The one-cent excess gives $0.00 of OAS repayment after rounding.
+Rows 10 and 11 are $375.00, and row 12 gives the $0.01 claim.
+
+On the filed return, line 23400 and the 5000-D1 line 25000
+worksheet row 9 are both $93,454.00, allowing the $100.00 deduction.
+The oracle gives a $21,430.34 balance owing. The engine's T929
+calculation attempts to work out line 25000 on the counterfactual
+return even though line 25000 is below the line 23600 required by
+T929. The checker keeps the form-based expectation.
+[T929 E (24), definition of net income](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf) · [5000-D1 (25), worksheet for line 25000](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+The random inputs below reach the same premature stop. The filed
+line 23400 in every case is at or below $93,454.00. For cases
+10906 and 6314, the filed figures below show the calculation before
+the separate T1206 referral.
+
+| Seed and case | 23400 without the claim | T929 row 5 | T929 row 12 | Filed 23400 | Filed 25000 | Expected result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 777221, 8379 | $107,775.63 | $105,627.39 | $16,000.05 | $91,775.58 | $5,904.82 | $16,663.84 refund |
+| 777221, 9674 | $93,964.58 | $93,887.99 | $10,000.01 | $83,964.57 | $1,021.52 | $15,399.79 refund |
+| 777221, 10906 | $108,861.18 | $105,737.07 | $16,000.05 | $92,861.13 | $3,779.76 | T1206 referral |
+| 777222, 4795 | $102,783.51 | $101,384.08 | $16,000.05 | $86,783.46 | $2,651.54 | $20,658.34 refund |
+| 777222, 5362 | $95,952.23 | $95,577.50 | $10,000.01 | $85,952.22 | $221.47 | $13,605.76 refund |
+| 777222, 6314 | $102,770.13 | $101,372.71 | $10,000.01 | $92,770.12 | $3,477.78 | T1206 referral |
+| 777222, 8939 | $94,306.33 | $94,178.48 | $1,600.00 | $92,706.33 | $6,092.55 | $15,663.24 refund |
+| 777222, 8995 | $96,706.69 | $95,987.47 | $16,000.05 | $80,706.64 | $1,180.72 | $13,599.32 refund |
+| 777222, 9107 | $95,243.99 | $94,975.49 | $16,000.05 | $79,243.94 | $3,291.24 | $4,944.19 refund |
+| 777222, 9562 | $97,292.61 | $95,300.98 | $10,000.01 | $87,292.60 | $2,451.43 | $5,709.12 refund |
+
+### Mixed coverage
+
+Both seeds exited 1 because of the T929 refusal described above.
+Seed 777222 also records two absent benefit estimates and five
+absent T3 cost-base reminders on the same refused inputs.
+There are no displayed amount differences, couple discrepancies
+or failed invariants.
+
+| Check | Seed 777221 | Seed 777222 |
+| --- | ---: | ---: |
+| Base returns | 18,502 | 18,502 |
+| Random returns | 12,000 | 12,000 |
+| Random FHSA withdrawal entries | 2,283 | 2,236 |
+| Random disability supports entries | 4,500 | 4,500 |
+| Directed cases | 4,000 | 4,000 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared tax rows | 6,616,742 | 6,600,313 |
+| Benefit rows | 604,566 | 610,101 |
+| Equivalent T4FHSA split checks | 22 | 20 |
+| FHSA withdrawals with T929 across calculated cases | 1,719 | 1,720 |
+| T929 student calculations | 3,926 | 3,890 |
+| T929 with an EI or OAS repayment | 919 | 837 |
+| T929 with child care | 521 | 518 |
+| T929 with medical expenses and a positive deduction | 3,759 | 3,726 |
+| T929 with a workers benefit | 636 | 604 |
+| T929 with a business loss | 1,244 | 1,230 |
+| T929 with tuition | 2,538 | 2,497 |
+| T929 with a partner | 2,718 | 2,706 |
+| T929 with benefits requested | 918 | 908 |
+| Return status or reason differences | 4 | 8 |
+| Wall time in seconds | 117.47 | 112.22 |
+
+### Runtime checks
+
+A transport sample used the same 320 base returns, 123 invariant
+variants and 64 benefit requests under all three configurations.
+The replies were byte-for-byte identical. On the repeat trials,
+the existing reader took 10.69 seconds, buffered input took 10.43
+seconds, and the larger Node young generation took 10.50 seconds.
+The first trial with the existing reader took 13.24 seconds,
+compared with 10.53 seconds for either variation. The variation
+between trials made a small transport change hard to justify.
+The optional 1,050-return batch trial ran longer than the complete
+750-return seed while the machine was under concurrent load. I
+stopped that trial and kept the existing batch size. The two
+complete seeds remain above the one-minute target.
+
 ## December 25, 2026 · #180 minimum-tax referral order
 
 Reviewed engine `040462898ec112df762c5cddab1e2ce363520952` against
