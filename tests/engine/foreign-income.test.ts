@@ -104,7 +104,7 @@ test('mixed slip and no-slip entries through every worksheet row and final refun
   expect(paid.outcome).toEqual({ kind: 'refund', amount: 11027 });
 });
 
-test('only countries paid tax enter the combined claim, including at $200', () => {
+test('only countries that charged tax enter the combined claim, including at $200', () => {
   // Schedule 8: (22,000 - 3,500) x 4.95% and 1% = 915.75 and 185. T2204: 22,000 x 1.64% = 360.80.
   // 26,000 - 185 = 25,815. Federal 14.5% less 14.5% of (16,129 + 1,471 + 915.75 + 360.80) = 1,006.08.
   // SK 10.5% less 10.5% of (19,491 + 915.75 + 360.80) = 529.99. The UK interest stays on 12100.
@@ -126,7 +126,7 @@ test('only countries paid tax enter the combined claim, including at $200', () =
   }
 });
 
-test.each(['USA', 'VARIOUS'])('treaty exemption on either kind of entry in a country paid tax (%s)', country => {
+test.each(['USA', 'VARIOUS'])('treaty exemption on either kind of entry in a country that charged tax (%s)', country => {
   // $40 dividends with $6 tax, plus $500 interest. Only non-exempt income enters 43300.
   const taxed = entry(zero, '6.00', country, '40.00');
   const taxedSlip = slip({ foreignCountry: country, box15: '40.00', box16: '6.00' });

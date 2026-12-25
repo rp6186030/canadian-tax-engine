@@ -811,3 +811,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered both foreign tax credits, the $200 cutoff for separate country calculations, foreign interest with no tax or slip, Canadian dividends with an RRSP deduction, and a married filer whose T5 tax is a cent over the limit. The README shows why none owes minimum tax.
 - Tested: A separate exact-arithmetic script checked 596 amounts, one ratio and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare these returns with the engine when #152 is ready.
+
+### 2026-12-24 22:23 - #152 - Codex GPT-6.3 Astra - builder
+- Did: Merged #148 and fixed all six review points. Only countries that charged tax count toward the credit. Split the questions and covered treaty exemptions, US share sales, joint interest without a T5 and converted slips.
+- Tested: Both type checks and all 4,315 tests passed, including the six hand-worked returns. The $22,000 pay example gives $38.97 federal and $20.53 Saskatchewan credits, leaving $1,476.57 owing. Tests caught removal of the country filter, treaty exemption and line 42900 limit.
+- Left or unclear: The forms and folio give no rule for sharing the 42900 limit among countries. Each T2036 still uses its own T2209 row 3. The docs explain when those amounts can add up to more than 40500.
