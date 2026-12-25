@@ -233,6 +233,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       childCareDeduction: draft.find('T1', '21400')?.amount,
+      childCareStudyApplied: !!input.childCare?.study && draft.lines.some(({ ref }) => ref.form === 'T778' && ref.line === '25'),
       disabilitySupportsDeduction: draft.find('T1', '21500')?.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
       businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount

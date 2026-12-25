@@ -19,6 +19,7 @@ type ChecklistInputs = {
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
   readonly disabilitySupportsDeduction?: Cents | undefined;
   readonly childCareDeduction?: Cents | undefined;
+  readonly childCareStudyApplied?: boolean;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
   readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
@@ -31,7 +32,7 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, hasFarmRecapture, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, hasFarmRecapture, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, childCareStudyApplied, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({
     code, message: code === 'FARM_CCA_BALANCES' && hasFarmRecapture
@@ -93,7 +94,10 @@ export function buildChecklist({
     const other = input.childCare.otherPerson;
     const higher = other && netIncomeBeforeAdjustments + childCareDeduction > other.netIncome;
     let message = 'The deduction is less than the costs entered. Check the child counts and earned income on Form T778. Check line 8 only if you entered someone with higher net income.';
-    if (higher && !other.situation.weeks && !other.situation.partTimeMonths) {
+    if (childCareStudyApplied) {
+      message = 'Part D of Form T778 leaves some child care costs unused. Check your school dates and the limits on lines 18 to 23.'
+        + (higher ? ' Check both forms. The other person may be able to claim some of the rest.' : '');
+    } else if (higher && !other.situation.weeks && !other.situation.partTimeMonths) {
       message = 'You have the higher net income and no qualifying weeks or months in Part C. Your deduction is zero. Did the person you entered live with you at some point in 2025 and again in the first 60 days of 2026? If yes, they may be able to claim. If no, remove them and check your costs.';
     } else if (!higher && other?.claimed && !childCareDeduction) {
       message = 'The claim on line 8 of Form T778 already uses your limit. Your deduction is zero. Check that the person you entered lived with you at some point in 2025 and again in the first 60 days of 2026.';

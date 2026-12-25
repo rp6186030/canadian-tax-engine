@@ -477,6 +477,8 @@ test.each([false, true])('T778 page 4 and T1 line 21400, Part C completed = %s',
   // T1 and SK428: 14.5% and 10.5% of 27,700 or 28,050. Credits 2,552 and 2,046.56.
   expect(answer.amount('15000')).toBe(3000000);
   expect(answer.amount('23300')).toBe(total);
+  expect(answer.note('CHILD_CARE_LIMIT')).toBe('Part D of Form T778 leaves some child care costs unused. Check your school dates and the limits on lines 18 to 23.'
+    + (shared ? ' Check both forms. The other person may be able to claim some of the rest.' : ''));
   expect(answer.amount('42000')).toBe(shared ? 151525 : 146450);
   expect(answer.amount('42800')).toBe(shared ? 89869 : 86194);
   expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: shared ? 241394 : 232644 });
@@ -555,4 +557,87 @@ test('row 22 uses line 6 even when higher than 13 and never cuts the original de
     if (room) blocked(claim, input, 'CHILD_CARE_PART_D');
     else expect(estimate(claim, input).amount('21400')).toBe(130000);
   }
+});
+
+test('Schedule 8 and T1 deductions precede line 21, T2222 uses the final net income', () => {
+  // S8 pages 3–6: (4,500 − 3,500) × 1% = 10 on 22215. Net before care is 4,490.
+  // T778: 3,000 + 325 = 3,325. T2222: 20% × 1,165 = 233, below 365 × 11.
+  const a = estimate({ ...care, study: periods(0, 1) }, { ...studying, otherEmploymentIncome: null,
+    t4Slips: [t4({ box14: '4500.00', box26: '4500.00', box16: '59.50' })],
+    northernResidents: { qualifies: true, daysA: 365, daysB: 0, additionalDaysA: 0, additionalDaysB: 0, travellers: [], board: null },
+  });
+  expect(a.amount('22215')).toBe(1000);
+  expect(a.row('21')).toBe(299333);
+  expect(a.ledger.find(l => l.ref.line === '21')?.basis).toContainEqual(prior({ form: 'S8', part: 'Part 3b', line: '48' }));
+  expect(a.amount('23600')).toBe(116500);
+  expect(a.amount('25500')).toBe(23300);
+});
+
+test('T929 runs once without supports, then T778 uses the actual 21500', () => {
+  // No earned income. Without 21500, care = 2/3 × 1,000 = 666.67, leaving 333.33.
+  // A covered 200 on 21500 leaves 800 before care. Two thirds = 533.33, leaving 266.67.
+  const a = estimate(schoolCare, { ...studying, otherEmploymentIncome: null, otherInterest: interest('1000.00'),
+    disabilitySupports: { paid: '200.00', reimbursed: z, schoolWeeks: 3, meetsConditions: true, otherEarnedIncome: false },
+  });
+  expect(moneyAt(a.result, { form: 'T929', line: '5' })).toBe(33333);
+  expect(a.amount('21500')).toBe(20000);
+  expect(a.ledger.find(l => l.ref.line === '21')?.basis).toContainEqual(prior({ form: 'T929', line: '12' }));
+  expect(a.row('21')).toBe(53333);
+  expect(a.amount('21400')).toBe(53333);
+  expect(a.amount('23600')).toBe(26667);
+});
+
+test('T4A study income counts once and EI is repaid only after Part D', () => {
+  // Folio S1-F2-C3 ¶3.90–91: 2,300 − 1,000 exempt − 500 basic = 800.
+  // Add 700 apprenticeship grant, exclude 3,000 RESP. Row 6 = 1,000. Total income 84,000.
+  // T4E: (83,000 − 82,125) × 30% = 262.50 before the additional 1,300 deduction.
+  const input = { ...studying, otherEmploymentIncome: null, otherInterest: interest('76500.00'),
+    t4aSlips: [{ box105: '2300.00', box130: '700.00', box042: '3000.00', hasOtherBoxes: false }],
+    scholarships: { ...award, fullTimeExempt: '1000.00' },
+    t4eSlips: [{ box7: '30%', box14: '3000.00', box15: '3000.00', hasStoppingBoxes: false }] };
+  expect(estimate(care, { ...input, questions }).amount('23500')).toBe(26250);
+  const a = estimate(schoolCare, input);
+  expect(a.amount('13010')).toBe(80000);
+  expect(a.row('6')).toBe(100000);
+  expect(a.row('21')).toBe(5600000);
+  expect(a.amount('23400')).toBe(8170000);
+  expect(a.amount('23500')).toBe(0);
+  // As on other returns below the T4E threshold (#110), 23500 is zero and 42200 stays blank.
+  expect(a.result.lines.map(l => l.ref)).not.toContainEqual(t('42200'));
+});
+
+test('Schedule 6, medical supplement and both benefit estimates use income after Part D', () => {
+  // 9,000 + 32,000 − 6,000 − 1,300 = 33,700. S6: 27% × 6,000 − 15% × (33,700 − 30,639).
+  // 5000-D1 p9: 25% × (3,000 − 3% × 33,700) − 5% × (33,700 − 33,294) = 476.95.
+  const a = estimate(schoolCare, { ...studying, otherEmploymentIncome: tips('9000.00'), otherInterest: interest('32000.00'),
+    canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, hasEligibleDependant: true, meetsConditions: true },
+    medicalExpenses: { expenses: '3000.00', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false },
+    benefits: { stable: true, ccb: 'yes', cgeb: 'yes', children: [2021, 2017].map(birthYear => ({
+      birthYear, birthMonth: 1, sharedCustody: false, ccb: true, cgeb: true, disabilityTaxCredit: 'none',
+    })) },
+  });
+  expect(moneyAt(a.result, { form: 'Schedule 6', line: '5' })).toBe(900000);
+  expect(moneyAt(a.result, { form: 'Schedule 6', line: '15' })).toBe(3370000);
+  expect(a.amount('45300')).toBe(116085);
+  expect(a.amount('33200')).toBe(198900);
+  expect(a.amount('45200')).toBe(47695);
+  if (a.benefits?.status !== 'estimate') throw new Error('Expected benefit estimates');
+  for (const [form, line] of [['CCB', '4'], ['CGEB', '5']] as const) {
+    expect(moneyAt(a.benefits.result, { form, part: '2026-07', line })).toBe(3370000);
+  }
+});
+
+test('T691 refuses the first cent owing with Part D on 21400', () => {
+  // S3: half the gain rounds to 167,708.77 in both cases. Add 1,500 and deduct 2,300.
+  // T1: 20,081.25 + 26% × (166,908.77 − 114,750) − 14.5% × (16,129 + 1,471) = 31,090.53.
+  // T691: (gain + 1,500 − 2,300 + 1,150 − 177,882) × 20.5% − 1,276 = 31,090.53 then 31,090.54.
+  const gain = (box18: string) => ({ ...studying, otherEmploymentIncome: tips('1500.00'), t5Slips: [{ box18, hasOtherBoxesOrCodes: false }] });
+  const draft = createDraft(2025);
+  draft.lines.push(...estimate(schoolCare, gain('335417.53')).result.lines);
+  const check = checkMinimumTax(draft, files.federal, false);
+  expect(check.part1).toMatchObject({ 1: 16690877, 52: 230000, 53: 230000, 63: 230000, 78: 230000, 80: 115000, 98: 127600, 103: 3109053 });
+  expect(check.part2).toMatchObject({ 1: 3364253, 2: 255200 });
+  expect(check.part3[15]).toBe(3109053);
+  expect(check.part5[11]).toBe(0);
+  blocked(schoolCare, gain('335417.54'), 'MINIMUM_TAX_OWED');
 });

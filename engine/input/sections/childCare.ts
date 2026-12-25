@@ -67,15 +67,15 @@ export const CHILD_CARE_QUESTIONS = {
   ].join('\n'),
   fullTimeWeeks: [
     'If you answered yes about studying, how many full-time weeks qualify for line 16 of Form T778?',
-    '- Use your school records for 2025. Count each week you attended school in a qualifying full-time program once.',
-    '- If you entered another person, count only weeks when both of you attended school in qualifying full-time programs.',
+    '- Use your 2025 school records. Count each week of full-time enrolment in a qualifying program once.',
+    '- If you entered another person, count only weeks when you were both enrolled full time in qualifying programs.',
     '- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.',
   ].join('\n'),
   months: [
     'How many other months in 2025 qualify for line 17 of Form T778?',
     '- Skip any month that includes even part of a week you counted on line 16.',
-    '- If you chose no other person, count months when you attended school in a qualifying part-time program.',
-    '- If you entered another person, count months when you both attended school in qualifying programs at the same time. Each of you could be full time or part time.',
+    '- If you chose no other person, count months when you were enrolled part time in a qualifying program.',
+    '- If you entered another person, count months when you were both enrolled in qualifying programs at the same time. Each of you could be full time or part time.',
     '- Count each month once. Enter zero if none. If unsure, leave both counts blank and check with the school or the CRA.',
   ].join('\n'),
   meetsConditions: [
