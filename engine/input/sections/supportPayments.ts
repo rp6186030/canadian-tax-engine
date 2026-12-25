@@ -24,8 +24,8 @@ export const SUPPORT_QUESTIONS = {
   ].join('\n'),
   earlierYears: [
     'Was child support still owing from earlier years? If no, skip this step. If unsure, check with the CRA.',
-    '- For each former partner, count all earlier support payments toward child support first, even payments called spousal support.',
-    '- Add only the earlier child support still uncovered after that calculation. Do not count an overdue amount again if those payments already covered it.',
+    '- Start with the earliest year for each former partner. Apply all that year’s payments to child support first, even payments called spousal support.',
+    '- Carry any unpaid child support into the next year and repeat. Add only what was still unpaid going into 2025. Do not add overdue amounts already covered this way.',
   ].join('\n'),
   ownSupportDue: 'You received less than the child support due. Was any support also due for you personally? Answer no if only child support was due. Answer yes if unsure.',
   retroactive: [
@@ -39,7 +39,7 @@ export const SUPPORT_QUESTIONS = {
     '- A court order or written agreement set the amount for the living costs of the recipient, their children or both. It set a regular schedule unless the court ordered a lump sum for a specific past period.',
     '- Payments went to the recipient or an agent enforcing collection. The recipient could decide how to use the money.',
     `- If there was child support, it was non-taxable. This generally applies to orders and agreements made on or after ${start}. For an older one, check for a change or election with the CRA.`,
-    '- For payments made before the order or agreement, include only those it expressly covers from that year or the year before.',
+    '- If you counted any payments made before the order or agreement, it expressly covers them. They were made in the year of the order or agreement or the year before.',
     '- If you included a lump sum, it caught up overdue regular payments or covered a past period specified by a court. No Form T1198 applies.',
     '- If a Quebec order or someone outside Canada was involved, you checked that the same tax rules apply.',
     '- If you paid several people, compare the total with the child support due for each person. Answer no if one total was below and another above. Do this separately for payments received.',

@@ -16,6 +16,6 @@ export function supportPayments(side: 'paid' | 'received'): AddedLine {
     return t1.money(received ? '12800' : '22000', label + (received ? ' Taxable amount' : ' Allowable deduction'),
       supportAmount(entry), `${show(total.amount)} minus ${show(entry.childSupport)} for child support, not below zero`,
       [total, { input: path + '.childSupport' }, { input: 'supportPayments.meetsConditions' },
-        ...received && entry.total < entry.childSupport ? [{ input: path + '.ownSupportDue' }] : []]);
+        ...(received && entry.total < entry.childSupport ? [{ input: path + '.ownSupportDue' }] : [])]);
   };
 }

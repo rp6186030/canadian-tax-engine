@@ -872,3 +872,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read and approved the new order of the split income and minimum tax reasons, the 25300 test and the docs sentence at 096c8d6.
 - Tested: Both type checks and all 4,352 tests passed. I did not repeat the builder's 1,000-return comparison with main.
 - Left or unclear: Nothing.
+
+### 2026-12-24 22:57 - #162 - Codex GPT-6.3 Astra - builder
+- Did: Added support received and paid on 12799, 12800, 21999 and 22000. Explained child support priority and earlier years. Stopped estimates when the CRA gives conflicting answers for a recipient.
+- Tested: Both type checks and 4,372 tests passed, including 21 support tests and the first cent of minimum tax. Against 4fa5f67, 1,000 returns without support matched in full and 1,000 with support matched the expected amounts and outcomes at the same net income.
+- Left or unclear: Only the coverage test awaits the four lines in the independent returns. Guide P102 was unavailable. Used the CRA support pages and folio. The separate review and joining the newer T3 work are still ahead.

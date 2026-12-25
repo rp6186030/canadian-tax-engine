@@ -97,6 +97,8 @@ test('Folio 3.18 example 1 counts earlier support toward child support first', (
   // Next year: 21,600 - 12,000 = 9,600. Do not add the same 3,000 again.
   expect(estimate(support(payment('13200.00', '9000.00'))).amount('22000')).toBe(420000);
   expect(estimate(support(payment('21600.00', '12000.00'))).amount('22000')).toBe(960000);
+  // Instead, if only 8,000 covered 9,000, carry 1,000 into the next year’s 12,000.
+  expect(estimate(support(payment('21600.00', '13000.00'))).amount('22000')).toBe(860000);
   // With 1,800 actually paid and 4,800 due, all 1,800 goes to child support.
   const { amount } = estimate(support(payment('1800.00', '4800.00')));
   expect(amount('21999')).toBe(180000);
@@ -214,6 +216,10 @@ test('the eligible dependant question is about required support for the child cl
     expect(amount('30400')).toBe(1612900);
     expect(amount('58160', 'SK428')).toBe(1949100);
   }
+  // SK428 row 18: one qualifying child × 7,704. A former partner and a new partner can coexist.
+  const remarried = { maritalStatus: 'married', partner: { netIncome: '30000.00', claimPartnerAmount: false,
+    meetsConditions: false }, dependentChildren: [{ netIncome: z, claim: 'childAmount' }] };
+  expect(estimate(support(null, child), remarried).amount('58210', 'SK428')).toBe(770400);
   blocked(support(child), 'CHILD_SUPPORT_PAYABLE', { ...eligible, questions: { ...questions, childSupportPayable: true } });
   blocked(support(child), 'PARTNER_STATUS_CHANGED', { statusChangedIn2025: true });
 });
@@ -284,8 +290,8 @@ test('the entry distinguishes payments, child support due, earlier years and the
   ].join('\n'));
   expect(SUPPORT_QUESTIONS.earlierYears).toBe([
     'Was child support still owing from earlier years? If no, skip this step. If unsure, check with the CRA.',
-    '- For each former partner, count all earlier support payments toward child support first, even payments called spousal support.',
-    '- Add only the earlier child support still uncovered after that calculation. Do not count an overdue amount again if those payments already covered it.',
+    '- Start with the earliest year for each former partner. Apply all that year’s payments to child support first, even payments called spousal support.',
+    '- Carry any unpaid child support into the next year and repeat. Add only what was still unpaid going into 2025. Do not add overdue amounts already covered this way.',
   ].join('\n'));
   expect(SUPPORT_QUESTIONS.ownSupportDue).toBe('You received less than the child support due. Was any support also due for you personally? Answer no if only child support was due. Answer yes if unsure.');
   expect(run(support(null, payment('1.00', '1.01')))).toEqual({ status: 'invalid', problems: [
@@ -301,7 +307,7 @@ test('the conditions follow the five CRA tests, then only relevant exceptions', 
     '- A court order or written agreement set the amount for the living costs of the recipient, their children or both. It set a regular schedule unless the court ordered a lump sum for a specific past period.',
     '- Payments went to the recipient or an agent enforcing collection. The recipient could decide how to use the money.',
     '- If there was child support, it was non-taxable. This generally applies to orders and agreements made on or after May 1, 1997. For an older one, check for a change or election with the CRA.',
-    '- For payments made before the order or agreement, include only those it expressly covers from that year or the year before.',
+    '- If you counted any payments made before the order or agreement, it expressly covers them. They were made in the year of the order or agreement or the year before.',
     '- If you included a lump sum, it caught up overdue regular payments or covered a past period specified by a court. No Form T1198 applies.',
     '- If a Quebec order or someone outside Canada was involved, you checked that the same tax rules apply.',
     '- If you paid several people, compare the total with the child support due for each person. Answer no if one total was below and another above. Do this separately for payments received.',
@@ -322,9 +328,9 @@ test('the remaining questions separate income that must be reported from optiona
   expect(QUESTIONS.supportReceived).toEqual({
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800', lines: [],
     ask: [
-      'Do any of these apply to support or reimbursements you received in 2025? Answer yes if unsure. Answer no if none apply.',
+      'Did any of these happen in 2025? Answer yes if unsure. Answer no if none apply.',
       '- You received taxable child support or left any taxable support out of the support section.',
-      '- You got a court-ordered refund of support you deducted this year or earlier.',
+      '- You received a court-ordered refund of support you deducted this year or earlier.',
       '- You received a retroactive support payment covered by Form T1198.',
       '- Support that may be taxable went to someone else for your benefit or had to be spent a certain way. Ignore payments through an agency collecting support for you.',
     ].join('\n'),

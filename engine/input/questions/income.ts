@@ -268,9 +268,9 @@ export const INCOME_QUESTIONS = {
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800',
     lines: [],
     ask: [
-      'Do any of these apply to support or reimbursements you received in 2025? Answer yes if unsure. Answer no if none apply.',
+      'Did any of these happen in 2025? Answer yes if unsure. Answer no if none apply.',
       '- You received taxable child support or left any taxable support out of the support section.',
-      '- You got a court-ordered refund of support you deducted this year or earlier.',
+      '- You received a court-ordered refund of support you deducted this year or earlier.',
       '- You received a retroactive support payment covered by Form T1198.',
       '- Support that may be taxable went to someone else for your benefit or had to be spent a certain way. Ignore payments through an agency collecting support for you.',
     ].join('\n'),
