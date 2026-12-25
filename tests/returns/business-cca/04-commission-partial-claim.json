@@ -323,7 +323,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "50000.00",
       "working": "Part 3 row 1 pensionable earnings from T4 box 26."
     },
@@ -372,7 +372,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "2766.75",
       "working": "Part 3 row 8 actual base and first additional CPP from T4 box 16."
     },
@@ -463,7 +463,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Part 3 row 21 actual CPP2 from T4 box 16A."
     },
