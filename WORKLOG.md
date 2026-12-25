@@ -1397,6 +1397,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for farm machinery (#197).
 - Tested: My own seed 777311 gave no differences on 497 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4941 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 12:56 - #204 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six Saskatchewan farm returns from the 2025 CRA forms through refund or balance owing. Covered main-source and restricted losses, a restricted loss carried forward from earlier years, farm depreciation and the family workers benefit. Documented the minimum tax calculation for each return.
 - Tested: A separate exact-arithmetic script matched 1,064 fixture amounts, seven counts and 109 minimum tax amounts. npm ci, both type checks and all 29 format tests passed.
@@ -1457,3 +1458,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged #209 and kept both work logs. Used the reviewer's exact wording in the farm question, guide and test. A farmer who usually lives on farming but spent most of 2025 working elsewhere is directed to Unsure.
 - Tested: Checked T4002 chapter 5 and archived IT-322R paragraphs 1 and 3. Both type checks and all 5,010 tests passed.
 - Left or unclear: Ready for re-check. No calculation changed.
+
+### 2026-12-25 13:16 - #204 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm losses and the Schedule 8 Part 5 change at e206321 and asked for two wording changes: the sentence that nudges people toward the full loss, and two notes that say restricted losses work only against farm income. The arithmetic needs no change.
+- Tested: 1,507 random and 724 boundary estimates matched my own calculator through T1 row 167. 9,464 returns showed no change outside Part 5 and no new stop. 2,897 outputs without a deducted farm loss equal main apart from Part 5 rows and reworded text. All six hand-worked returns matched. Tests caught 12 of 12 deliberate breaks. All 4,983 tests passed.
+- Left or unclear: The two changes need a re-check. After joining main, check a commission job (#200) beside a farm loss. Not checked: the Income Tax Act and the app screens.
+
+### 2026-12-25 13:28 - #204 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording, the join with main and commission expenses beside farm losses at d37b7f6. Asked for one sentence change: working mostly elsewhere in 2025 does not by itself rule out Main. The wrong sentence was my own suggestion.
+- Tested: 3,013 estimates with a commission job and 1,267 other farm estimates matched my own calculator. 5,467 returns without a farm equal main at f55e8b3, apart from the Schedule 8 Part 5 rows accepted earlier on 385 with self-employment. All 5,010 tests passed.
+- Left or unclear: The new sentence needs a re-check. Not checked: the app screens, T691 rows beside commission expenses, and T4 box 77, box 87 or wage-loss plans beside a farm loss.
+
+### 2026-12-25 13:29 - #204 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the two replaced texts and the join with main at fa4036b. Approved.
+- Tested: Both texts match my review exactly. No engine or data file changed in the join. All 5,010 tests passed.
+- Left or unclear: Not checked: the app screens, T691 rows beside commission expenses, T4 box 77, box 87 or wage-loss plans beside a farm loss, and moving expenses or the GST/HST rebate beside commission expenses.
