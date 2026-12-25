@@ -41,6 +41,7 @@
     "passengerAfter2023": 35000,
     "passenger2001To2023": 30000
   },
+  "equipment_cca": {"8": [20, 1, 2], "12": [100, 0, 1], "50": [55, 9, 11]},
   "child_care_period_rate": [25, 1000],
   "medical": [283400, 268100, 439000, 6337400, 3329400, 150400],
   "federal_tuition_transfer_cap": 500000,

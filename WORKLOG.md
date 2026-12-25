@@ -971,3 +971,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined main through fdab2b7. Applied all nine review changes and the optional items. Child-only entries skip the conditions. Separate questions still catch a shortfall hidden by another person’s payment. Earlier support already reported counts, and Form T1198 now gives reminders.
 - Tested: Both type checks and all 4,484 tests passed. In separate copies the tests caught a missing registration reminder for receipts alone and both missing RRSP overflow checks, with support and with T3 income. The support and equipment returns match their original files.
 - Left or unclear: Ready for review. As agreed, the CRA’s conflicting example still stops an estimate for a recipient owed personal support when child support fell short. No tax calculation changed.
+### 2026-12-24 23:27 - #159 - Codex - reviewer
+- Did: Added equipment CCA to the default independent oracle and mixed generator from the saved 2025 forms. Worked all three classes, short fiscal periods, chosen amounts, CCA class order and interactions with business profit, CPP, other income and credits.
+- Tested: Seeds 777151 and 777152 against fdab2b7 each passed 431 fixtures, 12,000 random returns, 3,320 directed cases and 1,200 couples. There were zero final discrepancies. npm test passed all 4,452 tests.
+- Left or unclear: The full runs took 116.59 and 156.52 seconds. The public comparison covers the minimum-tax decision, and the oracle works the T691 rows independently.
+
+### 2026-12-24 23:29 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for equipment depreciation (#159).
+- Tested: My own seed 777161 gave no differences on 431 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4452 tests passed.
+- Left or unclear: Nothing.
