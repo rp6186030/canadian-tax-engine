@@ -8,6 +8,7 @@ import { checkChildCare } from './sections/childCare';
 import { childReasons } from './sections/dependentChildren';
 import { splitReasons } from './sections/pensionSplit';
 import { checkPartnerTransfers } from './sections/partnerTransfers';
+import { checkBenefitAnswers } from './sections/benefits';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
@@ -58,6 +59,7 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   // Entries saved before #142 have neither key. A partial pair is still an error.
   const legacy = !Object.hasOwn(obj, 'otherDependants') && !Object.hasOwn(obj, 'otherDependantsConditions');
   const sections = SECTION_IDS.map(id => {
+    if (id === 'benefits' && !Object.hasOwn(obj, id)) return [id, null] as const;
     const value = legacy && (id === 'otherDependants' || id === 'otherDependantsConditions')
       ? SECTIONS[id].none : reader.get(obj, id);
     return [id, (SECTIONS[id] as Section<unknown>).read(reader, value, id, otherYear)] as const;
@@ -112,7 +114,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferChildren')) continue;
     if (id === 'otherPersonSplitIncome') continue; // Only positive claims count. Check after Step 6.
-    if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
+    if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 and separately for benefits.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
     if (id === 'cpt30ElectionOrRevocation' && input.selfEmployment && !hasPay(input)) continue;
@@ -159,6 +161,7 @@ export function checkInput(raw: unknown): InputCheck {
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkBenefitAnswers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);

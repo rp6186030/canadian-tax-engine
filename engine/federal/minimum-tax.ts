@@ -17,6 +17,7 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // #171: CCB, CDB and CGEB only read completed returns. No T691 row changes.
   // Support: 12800 and 22000 reach row 1 through 23400 and benefit repayments.
   // 12799 and 21999 are information only. No 22000 add-back on page 4.
   // T3 (#154): 12100 and 13000 via row 1, 19700 and 12700 via rows 15–23,

@@ -978,6 +978,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
 
+### 2026-12-24 23:38 - #171 - Codex GPT-6.3 Astra - builder
+- Did: added separate Canada child benefit, child disability benefit and Canada Groceries and Essentials Benefit estimates for July 2026 to June 2027. They leave the tax return unchanged.
+- Tested: all eight CRA child benefit examples, all 135 groceries chart amounts, birthdays, custody, thresholds, payment dates, wording, sources, refund, balance and minimum tax. Type checks and 4,510 tests passed.
+- Left or unclear: one coverage test awaits the independent benefit returns. Review is pending. The CRA pages do not explain mixed custody for the child benefit or the shared first-child groceries amount, so these estimates stop as agreed in #171.
+
 ### 2026-12-24 23:08 - #166 - Codex - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered a capped passenger car, a smaller claim on an older van, an electric car, both Chart C limits and a short year with vehicle and equipment CCA. The README shows why no minimum tax is owed.
 - Tested: A separate exact-arithmetic script matched all 920 amounts, 20 counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
@@ -992,7 +997,6 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main through fdab2b7. Applied all four review fixes and both optional changes. The estimate now checks the full loss before asking about rental, film or resource amounts. The checklist flags when a smaller claim might keep tax at zero.
 - Tested: Both type checks and all 4,483 tests passed. Checked ordinary pay, both sides of the minimum tax boundary and large totals. The new test caught the missing income check in a scratch copy. Only the approved answer in return 06 changed. No expected amounts changed.
 - Left or unclear: Ready for review. Fishing losses still need a CRA check because the archived bulletin and current guide describe different uses.
-
 
 ### 2026-12-24 23:24 - #162 - Codex GPT-6.3 Astra - builder
 - Did: Joined main through fdab2b7. Applied all nine review changes and the optional items. Child-only entries skip the conditions. Separate questions still catch a shortfall hidden by another person’s payment. Earlier support already reported counts, and Form T1198 now gives reminders.
@@ -1029,6 +1033,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
 - Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.
 
+### 2026-12-24 23:33 - #171 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns and the July 2026 to June 2027 federal benefits. Covered the CGEB phase-in and July lump sum, a child turning six, the CCB income thresholds, the child disability benefit and shared custody. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script checked 846 tax amounts, seven form counts, 1,880 benefit amounts, the eight CRA CCB examples and all 135 CGEB chart amounts. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration. The shared-custody case gives a CCB estimate only because the CRA guide leaves the first-child CGEB amount unspecified for shared custody.
+
 ### 2026-12-24 23:44 - #162 and #164 - Codex - reviewer
 - Did: Added default independent checks for support payments and prior non-capital losses from the saved 2025 forms. Worked T1 lines 12799, 12800, 21999, 22000 and 25200, and the two bounds on T691 row 41.
 - Tested: Seeds 777171 and 777172 against 091f4f0 each passed 443 fixtures, 12,000 random returns, 3,505 directed cases and 1,200 couples with zero final discrepancies. The runs took 108.17 and 100.10 seconds. npm test passed all 4,515 tests.
@@ -1053,6 +1062,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked vehicle CCA and lease costs at b0c21f9 and approved it. All three must-fix points and three optional ones are in.
 - Tested: 549 earlier returns run again with no wrong amounts. 310 returns without a claim are identical to main at 091f4f0. The realtor, own car and pickup cases give the right amounts. Both type checks and all 4,569 tests passed.
 - Left or unclear: GST claimed back on a lease stays outside until someone decides. App screens, the remote work site rules for pickups and the PST-18 link were not checked.
+
+### 2026-12-24 23:44 - #171 - Codex GPT-6.3 Astra - builder
+- Did: finished the main merge, kept both sets of rates and work logs, and moved the fixed CCB reduction to row 7. Row 20 shows full custody. Row 21 and Annual each apply the parent’s share once.
+- Tested: npm test passed both type checks and all 4,635 tests, including every row of the six unchanged benefit cases. For a shared child turning six in August at $45,000 family income, keeping half cents until the end gives $3,310.96. Dropping them each month would lose one cent.
+- Left or unclear: independent review is pending.
 
 ### 2026-12-24 23:18 - #169 - Codex gpt-6.3-astra - builder
 - Did: Added rental CCA for five classes on Form T776. Shared the equipment calculation with T2125, kept land separate and limited claims to combined net rent. The checklist shows each closing balance.
@@ -1089,6 +1103,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 428 rental replays, 300 vehicle and lease controls plus 40 with rental income, and 42 combined cases. All comparisons, both type checks and all 4,616 tests passed.
 - Left or unclear: App screens were outside this review.
 
+### 2026-12-25 00:12 - #171 - Codex GPT-6.3 Astra - builder
+- Did: Merged main and applied all six review changes. Each benefit now has its own questions and child list. Added checks for partner split income, disability approval and birthdays, plus filing guidance.
+- Tested: Both type checks and all 4,693 tests passed. Checked all six hand-worked files against d6be4fc. Only input.benefits changed. All 1,880 benefit rows match.
+- Left or unclear: The CRA pages do not settle the July lump payment when a later birthday changes the amount. We show the yearly estimate and refer to the CRA notice for dates and amounts. Re-review is pending.
+
 ### 2026-12-25 00:14 - #166 and #169 - Codex gpt-6.2-sol - reviewer
 - Did: Added independent 2025 checks for business vehicle CCA and leases, rental CCA and the rental minimum-tax adjustment. Added directed limits, both depreciation claims in the couples and one shared engine bundle per run.
 - Tested: At 6e0ddad, both seeds passed all 12,000 random returns, 3,680 directed cases and 1,200 couples each. The oracle matched 44,809 values in 455 fixtures. The engine fixture replay matched 43,521 public rows and all 11 expected refusals. Both type checks and all 4,616 tests passed.
@@ -1098,3 +1117,23 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for business vehicles, leases and rental depreciation (#166).
 - Tested: My own seed 777191 gave no differences on 455 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4616 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 00:23 - #171 - Codex GPT-6.3 Astra - builder
+- Did: Merged main. Ended the benefit questions on No or Unsure at the first step. Limited birthday checks to quarters the filer can receive and separated partner eligibility for groceries. Updated application and birth guidance and shortened the disability question.
+- Tested: Both type checks and all 4,698 tests passed. The three couple cases gained only the partner answer. All 1,880 hand-worked benefit rows and the approved checklist wording are unchanged.
+- Left or unclear: Re-review is pending. If the partner may be excluded, BrightTax leaves the groceries amount to the CRA and keeps any child benefit estimate.
+
+### 2026-12-24 23:58 - #171 - Codex gpt-6.2-sol - reviewer
+- Did: Reviewed the July 2026 to June 2027 benefit estimates at d6be4fc and requested changes. Gave specific examples and replacement wording for partner split income, separate benefit eligibility, under-19 claimants, partial disability approval and two payment timing cases.
+- Tested: Checked 51 CRA data entries, 4,442 independent households, all eight CCB examples, all 135 CGEB chart cells and all 1,880 hand-worked benefit rows. Tests caught 13 deliberate changes. All 4,635 branch tests and 4,682 trial-merge tests passed.
+- Left or unclear: Fix the six review points. The CRA sources did not settle the actual July payment after a later age-out or exact cent reconciliation. App screens were outside this review.
+
+### 2026-12-25 00:19 - #171 - Codex gpt-6.2-sol - reviewer
+- Did: Rechecked de52a64. The six original cases now behave as decided. Requested changes for a birthday refusal, the first scope answer, partner eligibility wording and the application and birth notes. Reported the exact checklist difference from main.
+- Tested: Compared 7,305 households and 461 fixture inputs, verified six unchanged fixture ledgers with all 1,880 benefit rows, ran all 4,693 tests and confirmed that six deliberate changes failed targeted tests.
+- Left or unclear: Fix the findings above and settle the omitted-key checklist wording. Actual CRA cash reconciliation and app screens were outside the recheck.
+
+### 2026-12-25 00:27 - #171 - Codex gpt-6.2-sol - reviewer
+- Did: Rechecked the four follow-up fixes at e11395f and approved the commit.
+- Tested: Replayed 7,305 households, checked the six benefit fixtures and ran all 4,698 tests. Compared tax outputs against main and confirmed the approved checklist wording difference.
+- Left or unclear: No open findings from this recheck. App screens and actual CRA disbursement were outside scope.

@@ -8,7 +8,7 @@ import { NO_ENTRIES } from '../../engine/input/sections/index';
 import { QUESTIONS } from '../../engine/input/scope';
 import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn } from '../../engine/return';
-import { lineKey, type FormId } from '../../engine/result';
+import { lineKey, type FormId, type Result } from '../../engine/result';
 
 type HandLine = { form: FormId; part?: string; line: string; amount?: string; count?: number; ratio?: string; working: string };
 type HandReturn = {
@@ -16,6 +16,7 @@ type HandReturn = {
   expect?: 'MINIMUM_TAX_OWED'; // no number; lines hold the T691 working, which is not compared
   input: { birthYear: number; birthMonth: number; t4Slips?: Record<string, string>[] } & Record<string, unknown>;
   lines: HandLine[];
+  benefitLines?: HandLine[]; // paid after filing, so the engine keeps them apart from the return
 };
 
 const read = (path: string): unknown => JSON.parse(readFileSync(resolve(process.cwd(), path), 'utf8'));
@@ -39,6 +40,15 @@ const entries = ({ t4Slips = [], ...input }: HandReturn['input']) => ({
 
 const toCents = (text: string): number => Number(text.replace('.', ''));
 
+const byKey = (lines: HandLine[]): Record<string, string> => Object.fromEntries(lines.flatMap(line => {
+  const key = lineKey(line.part === undefined ? { form: line.form, line: line.line } : { form: line.form, part: line.part, line: line.line });
+  // The one ratio (5000-D1 line 30000 worksheet, row 7) is not an amount. Row 9 uses it.
+  if (line.ratio !== undefined) return [];
+  return [[key, line.amount === undefined ? `count ${line.count}` : `${toCents(line.amount)} cents`] as const];
+}));
+const engineByKey = (result: Result): Record<string, string> => Object.fromEntries(result.lines.map(({ ref, value }) =>
+  [lineKey(ref), value.kind === 'money' ? `${value.amount} cents` : `count ${value.count}`]));
+
 describe('the engine matches the hand-worked returns', () => {
   const files = readdirSync(resolve(process.cwd(), 'tests/returns'), { recursive: true, encoding: 'utf8' })
     .filter(name => name.endsWith('.json')).sort();
@@ -53,14 +63,15 @@ describe('the engine matches the hand-worked returns', () => {
     }
     if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
 
-    const byEngine = Object.fromEntries(answer.result.lines.map(({ ref, value }) =>
-      [lineKey(ref), value.kind === 'money' ? `${value.amount} cents` : `count ${value.count}`]));
-    const byHand = Object.fromEntries(hand.lines.flatMap(line => {
-      const key = lineKey(line.part === undefined ? { form: line.form, line: line.line } : { form: line.form, part: line.part, line: line.line });
-      // The one ratio (5000-D1 line 30000 worksheet, row 7) is not an amount. Row 9 uses it.
-      if (line.ratio !== undefined) return [];
-      return [[key, line.amount === undefined ? `count ${line.count}` : `${toCents(line.amount)} cents`] as const];
-    }));
+    // Benefit rows are compared in full: neither side may have a row the other left out.
+    expect('benefits' in hand.input).toBe(hand.benefitLines !== undefined);
+    if (hand.benefitLines) {
+      if (answer.benefits?.status !== 'estimate') throw new Error(JSON.stringify(answer.benefits));
+      expect(engineByKey(answer.benefits.result)).toEqual(byKey(hand.benefitLines));
+    }
+
+    const byEngine = engineByKey(answer.result);
+    const byHand = byKey(hand.lines);
 
     // Every line both have must match exactly, and a count of months must not turn into money.
     const shared = Object.keys(byHand).filter(key => key in byEngine);
