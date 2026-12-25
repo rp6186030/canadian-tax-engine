@@ -2,7 +2,7 @@ import { createServer } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { groups, attached } from './catalog.mjs';
-import {sections,topics} from './scope.mjs';
+import { sections, topics } from './scope.mjs';
 import { snapshotExamples } from './fixtures.mjs';
 import { resolve } from 'node:path';
 process.chdir(resolve(import.meta.dirname, '../..'));
@@ -251,28 +251,77 @@ for (const [file, key, flag] of [
 ]) {
   slipStops[key] = modules[file][key].reasons([{ [flag]: true }], key, { birthYear: 1990 })[0].message;
 }
-const personal='livedOutsideSaskatchewanAtEndOf2024'
-assert.deepEqual([personal,...sections.flatMap(group=>group.ids)].sort(),Object.keys(checks).sort(),'Every question needs exactly one route')
+const personal = 'livedOutsideSaskatchewanAtEndOf2024';
+assert.deepEqual(
+  [personal, ...sections.flatMap((group) => group.ids)].sort(),
+  Object.keys(checks).sort(),
+  'Every question needs exactly one route',
+);
 // The compiler sorts mapped types by property name. Restore the printed row order.
-const order={
-  'selfEmployment.goodsSold':s.goodsKeys,'selfEmployment.homeOffice':s.homeKeys,
-  'selfEmployment.expenses':s.costKeys,'rentalIncome.expenses':r.expenseKeys,
-  rentalIncome:['grossRents','otherIncome','expenses','personalPortion','cca'],
-  donations:modules.donations.DONATION_FIELDS,
-  movingExpenses:['oldHomeToNewWorkKm','newHomeToNewWorkKm',...modules.movingExpenses.costs],
-  businessVehicle:['businessKm','totalKm','fuel','interest','insurance','licence','maintenance','lease','electricity','other','parking','supplementaryInsurance','cca'],
-  employmentExpenses:['legalFees','vehicle','lodging','parking','officeSupplies','otherExpenses','homeOffice'],
-  'employmentExpenses.vehicle':['workKm','totalKm','fuel','maintenance','insurance','licence','other','reimbursements'],
-  'employmentExpenses.homeOffice':['utilities','maintenance','other','employmentUsePercent','relatedIncome','relatedDeductions'],
-  pensionSplit:['role','monthsTogether','splitAmount','taxDeducted','pensionAmountFromSplit'],
-}
-for(const [path,keys] of Object.entries(order)){
- const type=path.split('.').reduce((schema,k)=>schema[k],fields)
- assert(keys.every(k=>k in type),path)
+const order = {
+  'selfEmployment.goodsSold': s.goodsKeys,
+  'selfEmployment.homeOffice': s.homeKeys,
+  'selfEmployment.expenses': s.costKeys,
+  'rentalIncome.expenses': r.expenseKeys,
+  rentalIncome: ['grossRents', 'otherIncome', 'expenses', 'personalPortion', 'cca'],
+  donations: modules.donations.DONATION_FIELDS,
+  movingExpenses: ['oldHomeToNewWorkKm', 'newHomeToNewWorkKm', ...modules.movingExpenses.costs],
+  businessVehicle: [
+    'businessKm',
+    'totalKm',
+    'fuel',
+    'interest',
+    'insurance',
+    'licence',
+    'maintenance',
+    'lease',
+    'electricity',
+    'other',
+    'parking',
+    'supplementaryInsurance',
+    'cca',
+  ],
+  employmentExpenses: [
+    'legalFees',
+    'vehicle',
+    'lodging',
+    'parking',
+    'officeSupplies',
+    'otherExpenses',
+    'homeOffice',
+  ],
+  'employmentExpenses.vehicle': [
+    'workKm',
+    'totalKm',
+    'fuel',
+    'maintenance',
+    'insurance',
+    'licence',
+    'other',
+    'reimbursements',
+  ],
+  'employmentExpenses.homeOffice': [
+    'utilities',
+    'maintenance',
+    'other',
+    'employmentUsePercent',
+    'relatedIncome',
+    'relatedDeductions',
+  ],
+  pensionSplit: ['role', 'monthsTogether', 'splitAmount', 'taxDeducted', 'pensionAmountFromSplit'],
+};
+for (const [path, keys] of Object.entries(order)) {
+  const type = path.split('.').reduce((schema, k) => schema[k], fields);
+  assert(
+    keys.every((k) => k in type),
+    path,
+  );
 }
 const data = {
   order,
-  sections, topics, minorFrom: 2025-modules.t4.ADULT_AGE+1,
+  sections,
+  topics,
+  minorFrom: 2025 - modules.t4.ADULT_AGE + 1,
   cppDeath,
   slipStops,
   benefitDates,
@@ -372,15 +421,40 @@ for (const [page, items] of Object.entries(prompts))
       key === 'SPOUSE_DEATH_QUESTION' ? 'T4A, T4RIF or T4RSP' : titles[page],
       key === 'SPOUSE_DEATH_QUESTION' ? 'First selected pension slip' : trigger(page, key),
     );
-row('questions.'+personal,titles.about,'Before the picker')
-const flags={always:'Everyone',work:'work income',investments:'investments',dividendIncome:'dividends',minor:'under 18',t5Dividends:'T5 dividends',t5Gain:'T5 box 18',foreignBoxes:'foreign investment boxes',eligibleChild:'eligible dependant claim for a child',childAmount:'Saskatchewan child claim',awardBox:'T4A box 105',payrollGift:'T4 box 46',partnerClaim:'partner claim',partnerCare:'partner caregiver claim'}
-for(const {title,when,ids} of sections){
- const label=when.split(' ').map(term=>term.split('+').map(id=>{
- const name=titles[id]||topics[id]||flags[id]
- assert(name,'Unknown trigger '+id)
- return name
- }).join(' and ')).join(' or ')
- for(const id of ids)row('questions.'+id,'Remaining questions · '+title,label)
+row('questions.' + personal, titles.about, 'Before the picker');
+const flags = {
+  childDisability: 'child disability claim',
+  workersChild: 'eligible dependant for the workers benefit',
+  always: 'Everyone',
+  work: 'work income',
+  investments: 'investments',
+  dividendIncome: 'dividends',
+  minor: 'under 18',
+  t5Dividends: 'T5 dividends',
+  t5Gain: 'T5 box 18',
+  foreignBoxes: 'foreign investment boxes',
+  eligibleChild: 'eligible dependant claim for a child',
+  childAmount: 'Saskatchewan child claim',
+  awardBox: 'T4A box 105',
+  payrollGift: 'T4 box 46',
+  partnerClaim: 'partner claim',
+  partnerCare: 'partner caregiver claim',
+};
+for (const { title, when, ids } of sections) {
+  const label = when
+    .split(' ')
+    .map((term) =>
+      term
+        .split('+')
+        .map((id) => {
+          const name = titles[id] || topics[id] || flags[id];
+          assert(name, 'Unknown trigger ' + id);
+          return name;
+        })
+        .join(' and '),
+    )
+    .join(' or ');
+  for (const id of ids) row('questions.' + id, 'Remaining questions · ' + title, label);
 }
 row('#183 FHSA withdrawals', 'Entry screen to follow', 'After #183 lands on main');
 row('#184 Disability supports', 'Entry screen to follow', 'After #184 lands on main');

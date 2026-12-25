@@ -6,11 +6,29 @@ The browser reads only the local snapshot. Changes demonstrate the screens and n
 
 See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The eight examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
 
-## Coverage
+## One T4
 
-From the repository root after npm ci, run `node ui/design/generate.mjs` to refresh the snapshot and map. Run `node --test ui/design/coverage.test.mjs` to test both against the current exports, input types and hand-worked returns. No return calculation runs during generation. The design test runs separately because the repository test script discovers only TypeScript tests under tests/.
+Choose **View samples → One T4 → Walk through**. Confirm your selection in the picker. The single adult in this example has one T4, no dependants, no other topics selected and no payroll gifts. **Remaining questions** shows **10 questions in five groups**.
 
-The table includes the registered sections, personal details, exported wording (including aliases), and all scope questions. Field labels without an exported prompt use the input type or slip box number. Open **Read and check each point** for longer lists. These checkmarks are reading aids. The answer is separate. Fixed walkthroughs use the example’s original conditions. Blank entries demonstrate available groups and may show instructions for several alternatives together. The preview demonstrates selected errors and refusals. It does not run the complete validation rules or update the example’s tax or benefit amounts.
+| Group | What the person checks | Engine questions |
+| --- | --- | --- |
+| Pay missing from slips | Regular or emergency volunteer pay missing from the T4 | `employmentIncomeNotOnT4` |
+| Other income | Income left out and income exempt under the Indian Act | `otherIncome`, `indianActExemptIncome` |
+| Other claims | Other deductions, federal credits or taxes and Saskatchewan credits | `otherDeductions`, `otherFederalCredits`, `saskatchewanCredits` |
+| Changes during the year | Bankruptcy and a return for someone who died | `bankruptcy`, `diedIn2025` |
+| Your employer | Employer contributions to a pooled plan and pension deductions outside box 20 | `employerPrpp`, `pensionContributionsNotInBox20` |
+
+The December 31, 2024 residence question appears earlier in **About you**. Each remaining question requires Yes or No. **None of these apply to me** sets every answer in that group to No. Unanswered groups stop Continue. The picker’s additional topics open checks for situations without their own entry screens. The table below lists the triggers for all 99 scope questions.
+
+## Coverage and verification
+
+Run `npm ci` and `npm test` at the repository root. [The design test](../../tests/design.test.ts) runs the same check as `node --test ui/design/coverage.test.mjs`. To update the snapshot and table run `node ui/design/generate.mjs`. You can also invoke either script by absolute path from another directory.
+
+During generation only, the engine runs once per example. A mismatch stops generation before either file is written. The line checks follow [the return tests](../../tests/returns/engine.test.ts), including their rules for listed lines, omitted zero amounts and hand-only worksheet ratios. The amounts and workings on screen come from the hand-worked files. The checklist and refusal reason come directly from the engine’s answer. The browser runs no tax calculations.
+
+The table includes sections, personal details, exported wording and aliases. The preview uses form labels and box numbers where the engine exports no question. Conditions appear before their answers. Checkmarks beside statements help you read them one at a time. They do not answer the question. Use the child buttons to check each child individually. An empty **More** group starts closed and opens automatically on a return visit if populated, including a printed zero.
+
+Fixed walkthroughs retain the example’s original conditions. Blank entries can show instructions for several alternatives together. The preview illustrates selected errors and refusals. Full validation and recalculation remain outside the design.
 
 <!-- coverage -->
 
@@ -421,9 +439,9 @@ The table includes the registered sections, personal details, exported wording (
 | `questions.disabilitySupports` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.benefitsOutsideSlips` | Remaining questions · Other benefit income | Other government payments or repayments or T4E · Employment insurance or T5007 · Workers’ compensation and social assistance |
 | `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property |
-| `questions.universalChildCareBenefit` | Remaining questions · Child payments | Dependent children or Other government payments or repayments |
-| `questions.childInfirmity` | Remaining questions · Child claims | Dependent children |
-| `questions.sharedCustodyDisagreement` | Remaining questions · Child claims | Dependent children |
+| `questions.universalChildCareBenefit` | Remaining questions · Child payments | Dependent children |
+| `questions.childInfirmity` | Remaining questions · Child disability and age | eligible dependant claim for a child or child disability claim |
+| `questions.sharedCustodyDisagreement` | Remaining questions · Child claims | Saskatchewan child claim or eligible dependant claim for a child or eligible dependant for the workers benefit |
 | `questions.childSupportPayable` | Remaining questions · Support for a child | eligible dependant claim for a child |
 | `questions.childAmountExceptions` | Remaining questions · Saskatchewan child amount | Saskatchewan child claim |
 | `questions.childCareOvernight` | Remaining questions · Child care | Child care expenses |

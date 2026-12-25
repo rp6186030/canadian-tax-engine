@@ -691,20 +691,61 @@ aside {
 }
 
 .conditions {
- margin: 10px 0;
- padding-left: 14px;
- border-left: 2px solid var(--line);
- font-size: 16px;
- line-height: 1.4;
+  margin: 10px 0;
+  padding-left: 14px;
+  border-left: 2px solid var(--line);
+  font-size: 16px;
+  line-height: 1.4;
 }
-.conditions .check {padding: 6px 0;}
-.scope-group {padding: 8px 0 22px;border-bottom: 1px solid var(--line);}
-.scope-group legend {font-weight: 600;}
-.scope-group h2 {margin-top: 16px;}
-.scope-group .outline {margin-top: 6px;}
-@media(max-width:600px) {
- .conditions {padding-left: 9px;}
- .conditions .check {gap: 9px;}
- .control .field {margin: 12px 0;}
- .input, select {margin-top: 5px;}
+.conditions .check {
+  padding: 6px 0;
+}
+.scope-group {
+  padding: 8px 0 22px;
+  border-bottom: 1px solid var(--line);
+}
+.scope-group legend {
+  font-weight: 600;
+}
+.scope-group h2 {
+  margin-top: 16px;
+}
+.scope-group .outline {
+  margin-top: 6px;
+}
+@media (max-width: 600px) {
+  .conditions {
+    padding-left: 9px;
+  }
+  .conditions .check {
+    gap: 9px;
+  }
+  .control .field {
+    margin: 12px 0;
+  }
+  .input,
+  select {
+    margin-top: 5px;
+  }
+}
+.child-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0 0;
+}
+.child-switch button {
+  border: 1px solid var(--green);
+  border-radius: 7px;
+  padding: 8px 14px;
+}
+.child-switch [aria-pressed='true'] {
+  color: white;
+  background: var(--green);
+}
+.scope-group .conditions p {
+  margin: 8px 0;
+}
+.scope-group .conditions {
+  color: var(--muted);
 }

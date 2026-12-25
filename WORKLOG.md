@@ -1161,3 +1161,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Refreshed the offline BrightTax screens, coverage table and screenshots. Eight hand-worked examples include separate benefits and a minimum-tax stop.
 - Tested: All 4,699 tests passed. The design test caught three removed rows. Walked through every sample and checked all picker screens offline in Chromium at 390 and 1280 px, including keyboard use, labels and overflow.
 - Left or unclear: Raj reviews the design. Edits do not recalculate examples. Full validation and engine integration wait for #12. FHSA withdrawals and disability supports follow #183 and #184.
+
+### 2026-12-25 10:49 - #30 - Codex GPT-6.3 Astra - builder
+- Did: Put conditions before answers, required a response for each visible question, and documented the ten remaining checks for one T4. Reordered inputs, clarified field labels and added child navigation. The generator now verifies sample amounts and copies the engine checklist or refusal.
+- Tested: All 4,700 tests passed, including the design check. It also passed from /tmp. One-cent changes to tax and benefit results were caught in memory. Reviewed all eight samples offline at 390 and 1280 px, including keyboard use and unanswered groups. Refreshed the screenshots.
+- Left or unclear: Raj reviews the design. Edits still leave sample results fixed. Full validation and live calculations await #12.

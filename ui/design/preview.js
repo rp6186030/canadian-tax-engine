@@ -435,16 +435,22 @@ const preview = {
     },
     {
       "title": "Child payments",
-      "when": "dependentChildren extraBenefits",
+      "when": "dependentChildren",
       "ids": [
         "universalChildCareBenefit"
       ]
     },
     {
-      "title": "Child claims",
-      "when": "dependentChildren",
+      "title": "Child disability and age",
+      "when": "eligibleChild childDisability",
       "ids": [
-        "childInfirmity",
+        "childInfirmity"
+      ]
+    },
+    {
+      "title": "Child claims",
+      "when": "childAmount eligibleChild workersChild",
+      "ids": [
         "sharedCustodyDisagreement"
       ]
     },

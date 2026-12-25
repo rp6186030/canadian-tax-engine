@@ -51,9 +51,10 @@ const labels = {
   26000: 'Taxable income',
   30000: 'Basic personal amount',
   42000: 'Federal tax',
+  42100: 'CPP contributions on self-employment',
   42800: 'Saskatchewan tax',
   43500: 'Total payable',
-  43700: 'Tax deducted from pay',
+  43700: 'Income tax deducted',
   44800: 'CPP overpayment',
   45000: 'EI overpayment',
   48200: 'Total credits',
@@ -87,6 +88,7 @@ let page = '0',
   values,
   selected,
   counts,
+  childrenShown,
   errors = {},
   stop = '',
   editing = false;
@@ -95,6 +97,7 @@ function reset(index) {
   values = {};
   selected = new Set();
   counts = {};
+  childrenShown = {};
   editing = false;
   function fill(path, value) {
     if (value == null) return;
@@ -142,6 +145,32 @@ const names = {
   amountToDeduct: 'Amount to deduct (optional)',
   openingUcc: 'Opening UCC',
   childAmount: 'Saskatchewan child amount',
+  goodsSold: 'Cost of goods sold',
+  homeOffice: 'Work space in your home',
+  grossRents: 'Total rent before expenses',
+  interestAndBankCharges: 'Interest and bank charges',
+  taxesLicencesMemberships: 'Business taxes, licences and memberships',
+  management: 'Management and administration fees',
+  office: 'Office expenses',
+  supplies: 'Office stationery and supplies',
+  meals: 'Meals and entertainment',
+  salaries: 'Salaries, wages and benefits',
+  repairs: 'Repairs and maintenance',
+  professionalFees: 'Legal, accounting and other professional fees',
+  delivery: 'Delivery and freight',
+  propertyTaxes: 'Property taxes',
+  badDebts: 'Bad debts',
+  sales: 'Sales, fees or commissions',
+  costBeforeTax: 'Purchase price before sales tax',
+  passenger: 'Passenger vehicle',
+  daysLeased: 'Total days leased',
+  listPrice: 'Manufacturer’s list price',
+  personalPart: 'Personal share of expenses',
+  carriedForward: 'Unused costs from last year',
+  10.1: '10.1',
+  businessKm: 'Business kilometres',
+  totalKm: 'Total kilometres',
+  workKm: 'Kilometres for work',
 };
 const pretty = (s) =>
   names[s] ||
@@ -162,8 +191,18 @@ function points(text) {
       line.length < 170 ? [line] : [...sentences.segment(line)].map((part) => part.segment.trim()),
     );
 }
-function guidance(path,items){
- return items.length?'<div class="conditions">'+items.map((s,i)=>tick('point.'+path+'.'+i,escapeText(s.replace(/^\s*-\s*/,'')))).join('')+'</div>':''
+function guidance(path, items) {
+  if (path.startsWith('scope.'))
+    return items.length
+      ? '<div class="conditions">' +
+          items.map((item) => '<p>' + escapeText(item.replace(/^\s*-\s*/, '')) + '</p>').join('') +
+          '</div>'
+      : '';
+  return items.length
+    ? '<div class="conditions">' +
+        items.map((s, i) => tick('point.' + path + '.' + i, escapeText(s.replace(/^\s*-\s*/, '')))).join('') +
+        '</div>'
+    : '';
 }
 function wording(path, text) {
   if (!text) return '';
@@ -177,21 +216,26 @@ function field(path, label, type, text = '') {
   const [lead, ...items] = points(text || label);
   const title = escapeText(lead);
   const help = guidance(path, items);
- const choice=type==='boolean'||Array.isArray(type)
- const extra=path==='employmentExpenses.meetsConditions'?prompts.employmentExpenses:null
- const conditions=extra?Object.entries(extra).filter(([key])=>key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.')).map(([key,pointsText])=>{
- used.add(pointsText)
- return '<h3>'+escapeText(key.split('.')[1])+'</h3>'+guidance(key,points(pointsText))
- }).join(''):'';
+  const choice = type === 'boolean' || Array.isArray(type);
+  const extra = path === 'employmentExpenses.meetsConditions' ? prompts.employmentExpenses : null;
+  const conditions = extra
+    ? Object.entries(extra)
+        .filter(([key]) => key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.'))
+        .map(([key, pointsText]) => {
+          used.add(pointsText);
+          return '<h3>' + escapeText(key.split('.')[1]) + '</h3>' + guidance(key, points(pointsText));
+        })
+        .join('')
+    : '';
   const control =
     type === 'boolean'
       ? `<fieldset><legend>${title}</legend>${help}${conditions}${['true', 'false'].map((a) => `<label class="choice"><input type="radio" ${attr.replace('id="' + path + '"', 'id="' + path + a + '"')} value="${a}" ${v === a ? 'checked' : ''}>${names[a]}</label>`).join('')}</fieldset>`
-      : `<div class="field"><label for="${path}"><b>${title}</b></label>${choice?help:''}${
+      : `<div class="field"><label for="${path}"><b>${title}</b></label>${choice ? help : ''}${
           Array.isArray(type)
             ? `<select ${attr}><option value="">Choose…</option>${type.map((x) => `<option value="${x}" ${String(x) === v ? 'selected' : ''}>${path === 'birthMonth' ? months[x - 1] : escapeText(pretty(x))}</option>`).join('')}</select>`
             : `<span class="input">${type === 'money' ? '$' : ''}<input ${attr} inputmode="${type === 'string' ? 'text' : type === 'number' ? 'numeric' : 'decimal'}" value="${escapeText(v)}">${type === 'percent' ? '%' : ''}</span>`
         }</div>`;
-  return `<div class="control">${control}${choice?'':help}${err ? `<span class="error" id="err-${path}">${err}</span>` : ''}</div>`;
+  return `<div class="control">${control}${!choice && help ? detail(type === 'money' ? 'How to find this amount' : 'Entry instructions', help) : ''}${err ? `<span class="error" id="err-${path}">${err}</span>` : ''}</div>`;
 }
 function about() {
   const ask = (k) => field(k, k, fields[k], prompts.about['PARTNER_QUESTIONS.' + k]);
@@ -213,7 +257,7 @@ function about() {
 }
 function picker() {
   return (
-    heading('Your slips and claims', 'Select only what applies to you. You can continue without a T4.') +
+    heading('Your slips and claims', 'Select what applies to you. You can continue without a T4.') +
     `<label class="field"><b>Find a slip or claim</b><input type="search" placeholder="Try T4, tuition or rent"></label><p role="status" id="picked"></p><div id="list">` +
     Object.entries(groups)
       .map(([group, items]) =>
@@ -223,13 +267,17 @@ function picker() {
             .filter(([id]) => couple() || !['partner', 'partnerTransfers', 'pensionSplit'].includes(id))
             .map(([id, title]) => `<div class="item">${tick(id, title, 'pick', selected.has(id))}</div>`)
             .join(''),
-          group === 'Work' || Object.keys(items).some((id) => selected.has(id)),
+          (group === 'Work' && selected.size === 0) || Object.keys(items).some((id) => selected.has(id)),
         ),
       )
       .join('') +
-    '</div><h2>Anything else?</h2><p>These topics add questions to check whether we can give an estimate.</p>'+
- Object.entries(topics).map(([key,title])=>tick(key,title,'topic')).join('')+
- '<div class="notice">'+tick('pickedAll','I’ve selected all my slips and situations, including any I’m unsure about.')+'</div>'
+    '</div><h2>Anything else?</h2><p>These topics add questions to check whether we can give an estimate.</p>' +
+    Object.entries(topics)
+      .map(([key, title]) => tick(key, title, 'topic'))
+      .join('') +
+    '<div class="notice">' +
+    tick('pickedAll', 'I’ve selected all my slips and situations, including any I’m unsure about.') +
+    '</div>'
   );
 }
 function updatePicker() {
@@ -339,6 +387,7 @@ const hasAmount = (v) => v && !/^0+(\.0+)?$/.test(v);
 function applicable(path) {
   const k = path.split('.').at(-1);
   if (excluded[page]?.includes(k)) return false;
+  if (path === 'partner.meetsConditions' && values['partner.claimPartnerAmount'] === 'false') return false;
   if (k === 'partner' && page === 'canadaWorkersBenefit' && !couple()) return false;
   if (page === 'pensionSplit' && values['pensionSplit.role']) {
     if (k === 'monthsTogether') return values['pensionSplit.role'] === 'transferring';
@@ -380,57 +429,63 @@ function applicable(path) {
   }
   return true;
 }
-const labelsByPath={
- 'businessVehicle.businessKm':'1 · Kilometres driven for business',
- 'businessVehicle.totalKm':'2 · Total kilometres driven',
- 'businessVehicle.fuel':'3 · Fuel and oil',
- 'businessVehicle.interest':'4 · Interest on your vehicle loan',
- 'businessVehicle.insurance':'5 · Insurance',
- 'businessVehicle.licence':'6 · Licence and registration',
- 'businessVehicle.maintenance':'7 · Maintenance and repairs',
- 'businessVehicle.lease':'8 · Passenger vehicle lease',
- 'businessVehicle.electricity':'9 · Electricity for a zero-emission vehicle',
- 'businessVehicle.other':'10 · Other running costs, such as roadside assistance',
- 'businessVehicle.parking':'14 · Business parking fees',
- 'businessVehicle.supplementaryInsurance':'15 · Extra insurance for business use',
- 'businessVehicle.cca':'Vehicle depreciation (CCA)',
- 'employmentExpenses.vehicle.other':'Other vehicle running costs',
- 'employmentExpenses.otherExpenses':'Other job expenses, such as work calls',
- 'employmentExpenses.homeOffice.other':'Other home office costs, such as rent',
- 'selfEmployment.homeOffice.other':'Other home office costs, such as rent',
- 'selfEmployment.goodsSold.otherCosts':'Other costs of making goods for sale',
- 'selfEmployment.expenses.other':'Other business expenses without a separate line',
- 'selfEmployment.expenses.fuel':'Fuel for equipment, excluding vehicles',
- 'selfEmployment.kind':'Type of income',
- 'selfEmployment.sales':'Sales, fees or commissions',
- 'selfEmployment.otherIncome':'Other business income, such as recovered debts',
- 'rentalIncome.otherIncome':'Other rental income, such as lease premiums',
- 'rentalIncome.personalPortion':'Personal share of the expenses above',
- 'rentalIncome.expenses.other':'Other rental expenses, such as uncollectible rent',
- 'dividendsWithoutSlip.other':'Canadian dividends other than eligible dividends',
- 'investmentExpenses.otherExpenses':'Other investment expenses without a separate line',
- 't4aOas.box18':'Box 18 · Taxable pension',
- 't4aOas.box20':'Box 20 · Overpayment recovered',
- 't4aOas.box21':'Box 21 · Net federal supplements',
- 't4aOas.box22':'Box 22 · Income tax deducted',
- 't4aSlips.box016':'Box 016 · Pension or superannuation',
- 't4aSlips.box018':'Box 018 · Lump-sum payments',
- 't4aSlips.box022':'Box 022 · Income tax deducted',
- 't4aSlips.box024':'Box 024 · Annuities',
- 't4rifSlips.box16':'Box 16 · Taxable amounts',
- 't4rifSlips.box22':'Box 22 · Other income or deductions',
- 't4rifSlips.box28':'Box 28 · Income tax deducted',
- 'rrsp.unusedContributions':'Unused contributions from earlier years',
- 'rrsp.deductionLimit':'2025 RRSP deduction limit',
-}
-const rare={
- t4Slips:[...info,'box28','box45','box46','box52','box66','box67','box85'],
- t4aSlips:['box020','box028','box042','box048','box105','box130'],
- t4aOas:['box20','box21'],
- 'selfEmployment.expenses':['badDebts','management','salaries','propertyTaxes','fuel','delivery','other'],
- donations:['foreignUniversities','unitedNationsAndForeignCharities','ecologicalAndCultural','ecologicalFeb2014To2015'],
-}
-const populated=path=>Object.entries(values).some(([key,v])=>(key===path||key.startsWith(path+'.'))&&v!=='')
+const labelsByPath = {
+  'businessVehicle.businessKm': '1 · Kilometres driven for business',
+  'businessVehicle.totalKm': '2 · Total kilometres driven',
+  'businessVehicle.fuel': '3 · Fuel and oil',
+  'businessVehicle.interest': '4 · Interest on your vehicle loan',
+  'businessVehicle.insurance': '5 · Insurance',
+  'businessVehicle.licence': '6 · Licence and registration',
+  'businessVehicle.maintenance': '7 · Maintenance and repairs',
+  'businessVehicle.lease': '8 · Passenger vehicle lease',
+  'businessVehicle.electricity': '9 · Electricity for a zero-emission vehicle',
+  'businessVehicle.other': '10 · Other running costs, such as roadside assistance',
+  'businessVehicle.parking': '14 · Business parking fees',
+  'businessVehicle.supplementaryInsurance': '15 · Extra insurance for business use',
+  'businessVehicle.cca': 'Vehicle depreciation (CCA)',
+  'employmentExpenses.vehicle.other': 'Other vehicle running costs',
+  'employmentExpenses.otherExpenses': 'Other job expenses, such as work calls',
+  'employmentExpenses.homeOffice.other': 'Other home office costs, such as rent',
+  'selfEmployment.homeOffice.other': 'Other home office costs, such as rent',
+  'selfEmployment.goodsSold.otherCosts': 'Other costs of making goods for sale',
+  'selfEmployment.expenses.other': 'Other business expenses without a separate line',
+  'selfEmployment.expenses.fuel': 'Fuel for equipment, excluding vehicles',
+  'selfEmployment.kind': 'Type of income',
+  'selfEmployment.sales': 'Sales, fees or commissions',
+  'selfEmployment.otherIncome': 'Other business income, such as recovered debts',
+  'rentalIncome.otherIncome': 'Other rental income, such as lease premiums',
+  'rentalIncome.personalPortion': 'Personal share of the expenses above',
+  'rentalIncome.expenses.other': 'Other rental expenses, such as uncollectible rent',
+  'dividendsWithoutSlip.other': 'Canadian dividends other than eligible dividends',
+  'investmentExpenses.otherExpenses': 'Other investment expenses without a separate line',
+  't4aOas.box18': 'Box 18 · Taxable pension',
+  't4aOas.box20': 'Box 20 · Overpayment recovered',
+  't4aOas.box21': 'Box 21 · Net federal supplements',
+  't4aOas.box22': 'Box 22 · Income tax deducted',
+  't4aSlips.box016': 'Box 016 · Pension or superannuation',
+  't4aSlips.box018': 'Box 018 · Lump-sum payments',
+  't4aSlips.box022': 'Box 022 · Income tax deducted',
+  't4aSlips.box024': 'Box 024 · Annuities',
+  't4rifSlips.box16': 'Box 16 · Taxable amounts',
+  't4rifSlips.box22': 'Box 22 · Other income or deductions',
+  't4rifSlips.box28': 'Box 28 · Income tax deducted',
+  'rrsp.unusedContributions': 'Unused contributions from earlier years',
+  'rrsp.deductionLimit': '2025 RRSP deduction limit',
+};
+const rare = {
+  t4Slips: [...info, 'box28', 'box45', 'box46', 'box52', 'box66', 'box67', 'box85'],
+  t4aSlips: ['box020', 'box028', 'box042', 'box048', 'box105', 'box130'],
+  t4aOas: ['box20', 'box21'],
+  'selfEmployment.expenses': ['badDebts', 'management', 'salaries', 'propertyTaxes', 'fuel', 'delivery', 'other'],
+  donations: [
+    'foreignUniversities',
+    'unitedNationsAndForeignCharities',
+    'ecologicalAndCultural',
+    'ecologicalFeb2014To2015',
+  ],
+};
+const populated = (path) =>
+  Object.entries(values).some(([key, v]) => (key === path || key.startsWith(path + '.')) && v !== '');
 const used = new Set();
 function renderFields(path, type) {
   if (!applicable(path)) return '';
@@ -440,9 +495,10 @@ function renderFields(path, type) {
   if (typeof type === 'string' || Array.isArray(type)) {
     if (k === 'claim' && page === 'dependentChildren' && couple())
       type = type.filter((x) => x !== 'eligibleDependant');
-    const plainPath=path.replace(/\.\d+(?=\.)/g,'')
-    const label =labelsByPath[plainPath]??(
-      page === 't4Slips' && k === 'box10'
+    const plainPath = path.replace(/\.\d+(?=\.)/g, '');
+    const label =
+      labelsByPath[plainPath] ??
+      (page === 't4Slips' && k === 'box10'
         ? 'Box 10 · Province of employment'
         : page === 't4Slips' && boxes[k]
           ? pretty(k) + ' · ' + boxes[k]
@@ -460,35 +516,57 @@ function renderFields(path, type) {
         : k === 'classes'
           ? 'class'
           : 'entry';
+    const child = noun === 'child' && n > 1;
+    const shown = childrenShown[path] ?? 0;
+    const selector = child
+      ? '<div class="child-switch" role="group" aria-label="Choose a child">' +
+        Array.from(
+          { length: n },
+          (_, i) =>
+            `<button type="button" data-go="child:${path}:${i}" aria-pressed="${i === shown}">Child ${i + 1}</button>`,
+        ).join('') +
+        '</div>'
+      : '';
+    const rows = Array.from({ length: n }, (_, i) => {
+      const body = renderFields(path + '.' + i, type.repeat);
+      return `<section ${child && i !== shown ? 'hidden' : ''}><div class="row"><h2>${pretty(noun)} ${i + 1}${child ? ' of ' + n : ''}</h2>${i === n - 1 && (i || k === 'children') ? btn('Remove', 'remove:' + path) : ''}</div>${body}</section>`;
+    }).join('');
     return (
       wording(path, prompt) +
-      Array.from(
-        { length: n },
-        (_, i) =>
-          `<section><div class="row"><h2>${pretty(noun)} ${i + 1}</h2>${i === n - 1 && (i || k === 'children') ? btn('Remove', 'remove:' + path) : ''}</div>${renderFields(path + '.' + i, type.repeat)}</section>`,
-      ).join('') +
+      selector +
+      rows +
+      (child && shown < n - 1 ? btn('Next child →', 'child:' + path + ':' + (shown + 1), 'outline') + ' ' : '') +
       btn('+ Add ' + noun, 'add:' + path, 'outline')
     );
   }
-  const plain=path.replace(/\.\d+$/,'')
-  const preferred=preview.order[plain]||[]
-  const keys=[...new Set([...preferred,...Object.keys(type)])]
-  const extra=(rare[plain]||[]).filter(key=>key in type)
-  const last=keys.filter(key=>key.startsWith('hasOther')||key==='meetsConditions')
-  const group=list=>list.map(key=>renderFields(path+'.'+key,type[key])).join('')
-  const simple=keys.filter(key=>!extra.includes(key)&&!last.includes(key))
-  const slipBoxes=list=>list.filter(key=>/^box\d+[A-Z]?$/.test(key)).sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
-  const layout=list=>{
-   const numbered=slipBoxes(list)
-   return (numbered.length?'<div class="grid">'+group(numbered)+'</div>':'')+group(list.filter(k=>!numbered.includes(k)))
-  }
-  const rows=layout(simple)+(extra.length?detail('More · '+(plain.startsWith('t4')?'boxes and codes':'other amounts'),layout(extra),extra.some(key=>populated(path+'.'+key))):'')+group(last)
+  const plain = path.replace(/\.\d+$/, '');
+  const preferred = preview.order[plain] || [];
+  const keys = [...new Set([...preferred, ...Object.keys(type)])];
+  const extra = (rare[plain] || []).filter((key) => key in type);
+  const last = keys.filter((key) => key.startsWith('hasOther') || key === 'meetsConditions');
+  const group = (list) => list.map((key) => renderFields(path + '.' + key, type[key])).join('');
+  const simple = keys.filter((key) => !extra.includes(key) && !last.includes(key));
+  const slipBoxes = (list) =>
+    list.filter((key) => /^box\d+[A-Z]?$/.test(key)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const layout = (list) => {
+    const numbered = slipBoxes(list);
+    return (
+      (numbered.length ? '<div class="grid">' + group(numbered) + '</div>' : '') +
+      group(list.filter((k) => !numbered.includes(k)))
+    );
+  };
+  const rows =
+    layout(simple) +
+    (extra.length
+      ? detail(
+          'More · ' + (plain.startsWith('t4') ? 'boxes and codes' : 'other amounts'),
+          layout(extra),
+          extra.some((key) => populated(path + '.' + key)),
+        )
+      : '') +
+    group(last);
   if (path === page || /^\d+$/.test(k)) return rows;
-  return detail(
-    labelsByPath[path]||pretty(k),
-    wording(path, prompt) + rows,
-    populated(path),
-  );
+  return detail(labelsByPath[path] || pretty(k), wording(path, prompt) + rows, populated(path));
 }
 function entry() {
   used.clear();
@@ -528,6 +606,8 @@ function entry() {
     )
       continue;
     if (page === 'dependentChildren' && key === 'CHILD_QUESTIONS.eligibleDependantConditions') continue;
+    if (page === 'partner' && key.endsWith('.meetsConditions') && values['partner.claimPartnerAmount'] === 'false')
+      continue;
     if (page === 'benefits' || (key.startsWith('CWB_PARTNER') && !couple())) continue;
     if (page === 'volunteer' && key.startsWith('VOLUNTEER_HOURS') && values['volunteer.claim']) continue;
     used.add(text);
@@ -547,31 +627,72 @@ function entry() {
   }
   return heading(titles[page]) + (help.length ? detail('Questions and instructions', help.join('')) : '') + body;
 }
-function visibleGroups(){
- const active=new Set([...selected,'always'])
- const any=(...keys)=>keys.some(k=>selected.has(k))
- for(const id of Object.keys(topics))if(values[id]==='true')active.add(id)
- const box=(section,...keys)=>selected.has(section)&&Object.entries(values).some(([path,v])=>path.startsWith(section+'.')&&keys.includes(path.split('.').at(-1))&&hasAmount(v))
- if(any('selfEmployment','t4Slips','otherEmploymentIncome'))active.add('work')
- if(any('t5Slips','t3Slips','dividendsWithoutSlip','foreignIncome','investmentExpenses','capitalGains','otherInterest')||active.has('extraSavings'))active.add('investments')
- if(Number(values.birthYear)>=preview.minorFrom)active.add('minor')
- if(box('t5Slips','box10','box11','box12','box24','box25','box26'))active.add('t5Dividends')
- if(box('t5Slips','box18'))active.add('t5Gain')
- if(box('t5Slips','box15','box16')||box('t3Slips','box25','box34','foreignCapitalGains'))active.add('foreignBoxes')
- if(active.has('t5Dividends')||any('dividendsWithoutSlip')||box('t3Slips','box23','box49'))active.add('dividendIncome')
- if(box('t4Slips','box46'))active.add('payrollGift')
- if(box('t4aSlips','box105'))active.add('awardBox')
- if(any('dependentChildren'))for(const [key,v] of Object.entries(values))if(/^dependentChildren\.\d+\.claim$/.test(key)){
- if(v==='eligibleDependant')active.add('eligibleChild')
- if(v==='childAmount')active.add('childAmount')
- }
- if(couple()&&values['partner.claimPartnerAmount']==='true')active.add('partnerClaim')
- if(couple()&&values['partner.caregiver']==='true')active.add('partnerCare')
- return sections.filter(({when})=>when.split(' ').some(term=>term.split('+').every(id=>active.has(id))))
+function visibleGroups() {
+  const active = new Set([...selected, 'always']);
+  const any = (...keys) => keys.some((k) => selected.has(k));
+  for (const id of Object.keys(topics)) if (values[id] === 'true') active.add(id);
+  const box = (section, ...keys) =>
+    selected.has(section) &&
+    Object.entries(values).some(
+      ([path, v]) => path.startsWith(section + '.') && keys.includes(path.split('.').at(-1)) && hasAmount(v),
+    );
+  if (any('selfEmployment', 't4Slips', 'otherEmploymentIncome')) active.add('work');
+  if (
+    any(
+      't5Slips',
+      't3Slips',
+      'dividendsWithoutSlip',
+      'foreignIncome',
+      'investmentExpenses',
+      'capitalGains',
+      'otherInterest',
+    ) ||
+    active.has('extraSavings')
+  )
+    active.add('investments');
+  if (Number(values.birthYear) >= preview.minorFrom) active.add('minor');
+  if (box('t5Slips', 'box10', 'box11', 'box12', 'box24', 'box25', 'box26')) active.add('t5Dividends');
+  if (box('t5Slips', 'box18')) active.add('t5Gain');
+  if (box('t5Slips', 'box15', 'box16') || box('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
+    active.add('foreignBoxes');
+  if (active.has('t5Dividends') || any('dividendsWithoutSlip') || box('t3Slips', 'box23', 'box49'))
+    active.add('dividendIncome');
+  if (box('t4Slips', 'box46')) active.add('payrollGift');
+  if (box('t4aSlips', 'box105')) active.add('awardBox');
+  if (
+    any('dependentChildren') &&
+    Object.entries(values).some(
+      ([key, v]) => /^dependentChildren\.\d+\.disability\./.test(key) && (v === 'true' || /^\d/.test(v)),
+    )
+  )
+    active.add('childDisability');
+  if (any('canadaWorkersBenefit') && values['canadaWorkersBenefit.hasEligibleDependant'] === 'true')
+    active.add('workersChild');
+  if (any('dependentChildren'))
+    for (const [key, v] of Object.entries(values))
+      if (/^dependentChildren\.\d+\.claim$/.test(key)) {
+        if (v === 'eligibleDependant') active.add('eligibleChild');
+        if (v === 'childAmount') active.add('childAmount');
+      }
+  if (couple() && values['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
+  if (couple() && values['partner.caregiver'] === 'true') active.add('partnerCare');
+  return sections.filter(({ when }) =>
+    when.split(' ').some((term) => term.split('+').every((id) => active.has(id))),
+  );
 }
-function scopePage(){
- return heading('Remaining questions','Answer each question or choose “None of these apply to me” for a whole group.')+
- visibleGroups().map(({title,ids})=>`<section class="scope-group"><h2>${title}</h2>${ids.map(id=>field('scope.'+id,'','boolean',checks[id].ask)).join('')}${ids.length>1?btn('None of these apply to me','none:'+ids[0],'outline'):''}</section>`).join('')
+function scopePage() {
+  return (
+    heading(
+      'Remaining questions',
+      'Answer each question or choose “None of these apply to me” for a whole group.',
+    ) +
+    visibleGroups()
+      .map(
+        ({ title, ids }) =>
+          `<section class="scope-group"><h2>${title}</h2>${ids.map((id) => field('scope.' + id, '', 'boolean', checks[id].ask)).join('')}${ids.length > 1 ? btn('None of these apply to me', 'none:' + ids[0], 'outline') : ''}</section>`,
+      )
+      .join('')
+  );
 }
 function review() {
   return (
@@ -584,25 +705,35 @@ function review() {
     route()
       .slice(0, -2)
       .map((id) => {
-        const rows = id==='scope'?visibleGroups().flatMap(({ids})=>ids.map(key=>['scope.'+key,values['scope.'+key]])):Object.entries(values).filter(
-          ([key, v]) =>
-            v !== '' &&
-            (id === 'about'
-              ? [
-                  'province',
-                  'birthMonth',
-                  'birthYear',
-                  'maritalStatus',
-                  'hasDependants',
-                  'statusChangedIn2025',
-                  lastYear,
-                  'residentOfSaskatchewanAllYear',
-                ].includes(key)
-              : key.startsWith(id + '.') || key === id),
-        );
+        const rows =
+          id === 'scope'
+            ? visibleGroups().flatMap(({ ids }) => ids.map((key) => ['scope.' + key, values['scope.' + key]]))
+            : Object.entries(values).filter(
+                ([key, v]) =>
+                  v !== '' &&
+                  (id === 'about'
+                    ? [
+                        'province',
+                        'birthMonth',
+                        'birthYear',
+                        'maritalStatus',
+                        'hasDependants',
+                        'statusChangedIn2025',
+                        lastYear,
+                        'residentOfSaskatchewanAllYear',
+                      ].includes(key)
+                    : key.startsWith(id + '.') || key === id),
+              );
         return `<section><div class="row"><h2>${steps[id]}</h2>${btn('Edit', 'edit:' + id)}</div>${
           id === 'pick'
-            ? [...selected].map(k=>titles[k]).concat(Object.keys(topics).filter(k=>values[k]==='true').map(k=>topics[k])).join(' · ')
+            ? [...selected]
+                .map((k) => titles[k])
+                .concat(
+                  Object.keys(topics)
+                    .filter((k) => values[k] === 'true')
+                    .map((k) => topics[k]),
+                )
+                .join(' · ')
             : rows.length
               ? detail(
                   'View entries',
@@ -669,7 +800,7 @@ function result() {
           : 'Estimated balance owing',
     ) +
     `<div class="total">${dollars(balance.replace('-', ''))}</div>${disclaimer}<h2>How it adds up</h2>` +
-    ['42000', '42800', '43500', '43700', '44800', '45000', '48200']
+    ['42000', '42100', '42800', '43500', '43700', '44800', '45000', '48200']
       .filter((id) => amount(id))
       .map((id) => row(labels[id] + ' · ' + id, dollars(amount(id))))
       .join('') +
@@ -680,9 +811,7 @@ function result() {
           .join('')}${detail('Benefit payments and workings', workings(benefitLines))}`
       : '') +
     '<h2>Checklist</h2>' +
-    checklist
-      .map(({message}, i) => tick('result.' + i, escapeText(message)))
-      .join('') +
+    checklist.map(({ message }, i) => tick('result.' + i, escapeText(message))).join('') +
     `<section class="screen print-options"><h2>Print your estimate</h2>${tick('full', 'Include full line-by-line workings')}${btn('Print', 'print', 'outline')}</section><div class="workings"><h2>Line by line</h2>${workings(lines)}</div>`
   );
 }
@@ -773,7 +902,8 @@ function validate() {
       }
     }
   }
-  if(page==='pick'&&values.pickedAll!=='true')errors.pickedAll='Confirm that you selected all your slips and situations.'
+  if (page === 'pick' && values.pickedAll !== 'true')
+    errors.pickedAll = 'Confirm that you selected all your slips and situations.';
   if (page === 'scope') {
     const deferred = [
       'foreignPropertyReporting',
@@ -784,11 +914,15 @@ function validate() {
       'cpt30ElectionOrRevocation',
       'cppDisabilityPension',
     ];
-    for(const {title,ids} of visibleGroups())for(const id of ids){
-      const key='scope.'+id
-      if(!values[key]){errors[key]='Answer the question under “'+title+'”.';break}
-      if(values[key]==='true'&&!deferred.includes(id))return checks[id].message
-    }
+    for (const { title, ids } of visibleGroups())
+      for (const id of ids) {
+        const key = 'scope.' + id;
+        if (!values[key]) {
+          errors[key] = 'Answer the question under “' + title + '”.';
+          break;
+        }
+        if (values[key] === 'true' && !deferred.includes(id)) return checks[id].message;
+      }
   }
   for (const input of app.querySelectorAll('input[inputmode=decimal]'))
     if (input.value && !/^-?\d+(\.\d{1,2})?$/.test(input.value))
@@ -822,7 +956,7 @@ let direct = false;
 document.addEventListener('click', (event) => {
   const action = event.target.closest('[data-go]')?.dataset.go;
   if (!action) return;
-  const [op, id] = action.split(':');
+  const [op, id, childIndex] = action.split(':');
   const path = route(),
     i = path.indexOf(page);
   if (op === 'focus') {
@@ -833,29 +967,38 @@ document.addEventListener('click', (event) => {
     }
     return;
   }
-  if(op==='none'){
-    const group=visibleGroups().find(g=>g.ids[0]===id)
-    for(const key of group.ids){
-      values['scope.'+key]='false'
-      document.getElementById('scope.'+key+'false').checked=true
+  if (op === 'none') {
+    const group = visibleGroups().find((g) => g.ids[0] === id);
+    for (const key of group.ids) {
+      values['scope.' + key] = 'false';
+      document.getElementById('scope.' + key + 'false').checked = true;
     }
-    const section=event.target.closest('section')
-    const next=section.nextElementSibling
-    ;(next.querySelector('input[type=radio],button[data-go=next]')||event.target).focus()
-    next.scrollIntoView({block:'start'})
-    return
+    const section = event.target.closest('section');
+    const next = section.nextElementSibling;
+    (next.querySelector('input[type=radio],button[data-go=next]') || event.target).focus();
+    next.scrollIntoView({ block: 'start' });
+    return;
   }
   if (op === 'print') {
     window.print();
     return;
   }
   if (op === 'edit') {
-    editing = id==='scope';
+    editing = id === 'scope';
     return go(id);
+  }
+  if (op === 'child') {
+    childrenShown[id] = Number(childIndex);
+    draw();
+    const active = app.querySelector('.child-switch [aria-pressed=true]');
+    active.focus();
+    active.scrollIntoView({ block: 'start' });
+    return;
   }
   if (op === 'add' || op === 'remove') {
     const n = counts[id] ?? (id.endsWith('.children') ? 0 : 1);
     counts[id] = n + (op === 'add' ? 1 : -1);
+    childrenShown[id] = Math.max(0, counts[id] - 1);
     if (op === 'remove')
       for (const key of Object.keys(values)) if (key.startsWith(id + '.' + (n - 1) + '.')) delete values[key];
     draw();
@@ -903,9 +1046,9 @@ document.addEventListener('click', (event) => {
 app.addEventListener('submit', (e) => e.preventDefault());
 app.addEventListener('input', ({ target: t }) => {
   if (t.type === 'search') return updatePicker();
-  if(['pick','topic'].includes(t.dataset.kind)){
-    delete values.pickedAll
-    document.getElementById('pickedAll').checked=false
+  if (['pick', 'topic'].includes(t.dataset.kind)) {
+    delete values.pickedAll;
+    document.getElementById('pickedAll').checked = false;
   }
   if (t.dataset.kind === 'pick') {
     t.checked ? selected.add(t.id) : selected.delete(t.id);
@@ -919,7 +1062,7 @@ app.addEventListener('change', ({ target: t }) => {
   if (
     t.name &&
     ((page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
-      /\.(stable|ccb|cgeb|cgebPartner|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(
+      /\.(stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(
         t.name,
       ))
   )
