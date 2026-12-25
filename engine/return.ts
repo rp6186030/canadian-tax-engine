@@ -8,6 +8,7 @@ import { createDraft, type Draft } from './draft';
 import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
 import { calculateCpp, type CppResult } from './federal/cpp';
+import { otherPersonSplitIncomeReason } from './federal/other-person-split-income';
 import { writePartnerDetails } from './federal/partner';
 import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi, type EiResult } from './federal/ei';
@@ -167,6 +168,8 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     eiOverpayment: ei.overpayment,
   }, draft);
   draft.finish();
+  const splitIncome = otherPersonSplitIncomeReason(input, draft);
+  if (splitIncome) return { status: 'unsupported', reasons: [splitIncome] };
   const capitalResult = draft.lines.find(({ ref }) => ref.form === 'Schedule 3' && ref.line === '19900')?.value;
 
   return {

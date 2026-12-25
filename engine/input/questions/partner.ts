@@ -19,18 +19,30 @@ export const PARTNER_SCOPE = {
   },
   partnerInfirmity: {
     code: 'PARTNER_INFIRMITY', cra: 'Schedule 5 pages 1 and 2, line 51090', lines: [],
-    ask: 'At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.',
-    message: 'A partner who depends on you because of an infirmity needs a check of the Canada caregiver amount on lines 30300 and 30425.',
+    ask: 'Are you trying to split a caregiver claim for your partner or claim it while someone else claims them on line 30400, 30425 or 30450? Answer no if you have no caregiver claim or neither applies. Answer yes if unsure.',
+    message: 'Only one person can claim this caregiver amount. Check Schedule 5 and agree who will claim before continuing.',
   },
   partnerTransferProvince: {
     code: 'PARTNER_TRANSFER_PROVINCE', cra: 'Schedule SK(S2), residence at year-end', lines: [],
     ask: 'For this transfer, was your partner a tax resident outside Saskatchewan on December 31, 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
     message: 'Special rules may apply if your partner was not a Saskatchewan resident at year-end. Check Schedule SK(S2) with the CRA before claiming a transfer.',
   },
-  partnerTransferSplitIncome: {
-    code: 'PARTNER_TRANSFER_SPLIT_INCOME', cra: 'Form T1206 page 5, Charts B and C', lines: [],
-    ask: 'For this transfer, did your partner complete or need to complete Form T1206 for tax on split income in 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
-    message: 'Your partner’s Form T1206 changes the income used on line 7 of both transfer schedules. BrightTax cannot include that adjustment.',
+  otherPersonSplitIncome: {
+    code: 'OTHER_PERSON_SPLIT_INCOME', cra: 'Form T1206 pages 4 and 5, Charts A, B and C', lines: [],
+    ask: [
+      'Is either statement below true for a claim you are making for 2025? Answer no if neither applies or you have none of these claims.',
+      '- For each person, skip claims that are zero using the income you entered. Answer yes if unsure about any remaining claim.',
+      '- Form T1206 covers tax on split income. Examples include taxable dividends or shareholder benefits on unlisted shares of a private company. Certain interest, taxable capital gains or profits can also count.',
+      '- Income from a partnership or trust can count if it comes from a related business or certain rentals. Leave out rent from property the person owns directly, interest on bank or credit union deposits and pension splitting.',
+      '1. The person deducted split income from Form T1206 on line 23200 of their return.',
+      '  - For the partner amount (30300 or 58120), check your partner.',
+      '  - For an eligible dependant (30400 or 58160), check that child or adult.',
+      '  - For a caregiver or infirm dependant amount (30425, 30450, 58200 or 58400), check the person you claim it for.',
+      '  - For the refundable medical expense supplement (45200), check only your partner. For the Canada workers benefit (45300), check only your eligible spouse or common-law partner on Schedule 6.',
+      '2. The person transferring an amount to you completed or needed to complete Form T1206.',
+      '  - For a disability transfer (31800 or 58480), check the child or adult transferring it. For a partner transfer (32600 or 58640), check your partner.',
+    ].join('\n'),
+    message: 'The CRA uses this person’s adjusted net income from line 6 of Form T1206 for this claim. BrightTax cannot estimate this claim using line 23600 alone.',
   },
   partnerTransferChildren: {
     code: 'PARTNER_TRANSFER_CHILDREN', cra: 'Schedule 2 row 2', lines: [],

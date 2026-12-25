@@ -38,7 +38,9 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
 }
 
 export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
-  // Neither credit is income. Check 32400 and D1 row 4 separately, after each row 3 floor.
+  // Schedule 5 lines 51090, 51100 and 30425 are bounded credits. The partner’s
+  // and dependant’s net incomes only reduce these claims and never enter 15000.
+  // Check 32400 and D1 row 4 separately, after each row 3 floor.
   let tuition = 0n;
   let medical = 0n;
   for (const [i, person] of input.otherDependants.entries()) {

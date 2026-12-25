@@ -31,6 +31,7 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 30425', // caregiver amount for a partner or adult eligible dependant
   'T1 40500', 'SK428 70', // T2209 and T2036
   'T1 30450', 'SK428 58200', 'SK428 58400', // adult dependants
   'T1 32400', 'T1 33199', 'SK428 58729', // other dependants

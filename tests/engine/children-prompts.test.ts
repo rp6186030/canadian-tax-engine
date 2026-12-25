@@ -20,9 +20,12 @@ test('the list includes both age boundaries, a no-claim choice and all of the ch
   ].join('\n'));
   expect(CHILD_QUESTIONS.claim).toBe([
     'Which amount do you want to claim for this child?',
-    '- Eligible dependant (lines 30400 and 58160). Choose at most one child. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.',
-    '- Saskatchewan child amount (line 58210). Check the conditions below. You cannot claim both amounts for the same child.',
+    '- Eligible dependant (lines 30400 and 58160). Choose only one person across both lists. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.',
+    '- Leave out the eligible dependant claim on this list if the child’s net income was $21,440 or more.',
+    '- Saskatchewan child amount (line 58210). Check the conditions below. You cannot claim both amounts on this list for the same child.',
     '- Neither. Choose this if your partner claims the child or if you are unsure. Check before filing.',
+    'For a child who depended on you because of an infirmity',
+    '- If this child turned 18 in 2025, keep them on the children list and leave their child disability section blank. Use adult care for their eligible dependant and caregiver claim. If anyone claims an amount for them on Saskatchewan line 58160 or 58120, choose neither on the children list. At net income of $21,440 or more, there is no amount on either of those lines. If nobody claims either amount, check whether you qualify for line 58210. A federal line 30425 claim alone does not prevent line 58210.',
   ].join('\n'));
 });
 
@@ -37,7 +40,7 @@ test('Schedule 5 requires simultaneous support, residence and partner conditions
     '- Nobody else in your household is claiming an eligible dependant. You are not splitting this claim.',
     '- If anyone else could claim this child, they agreed that you will claim. Answer the separate child support question even if you both pay support.',
   ].join('\n'));
-  expect(QUESTIONS.childInfirmity.ask).toBe('For any child who turned 18 in 2025, did you fill in the child disability section or claim them on line 30400 or 58160 when they depended on you because of an infirmity? Answer yes if unsure. Answer no if neither applies, including when you entered their care claims only under other dependants.');
+  expect(QUESTIONS.childInfirmity.ask).toBe('For a child who turned 18 in 2025, did you fill in the child disability section or choose eligible dependant on the children list when they depended on you because of an infirmity? Answer no if neither applies, including when you made those claims only under other dependants. Answer yes if unsure.');
   expect(QUESTIONS.childSupportPayable.ask).toBe('Did you have to pay child support in 2025 for the child you are claiming as an eligible dependant on line 30400 or 58160? Include non-deductible support. Answer yes if you are unsure. Answer no if you are making no such claim.');
   expect(QUESTIONS.sharedCustodyDisagreement.ask).toBe('Is it still undecided or disputed who will claim a child you selected? Include shared custody. If you are claiming the Canada workers benefit, also answer yes if it is still undecided or disputed who counts a child for that benefit, even if neither line 30400 nor line 58210 is claimed. Answer yes if you are unsure. Answer no if you are claiming none of these amounts, if there is nothing to decide, or if everyone agrees who will claim.');
 });

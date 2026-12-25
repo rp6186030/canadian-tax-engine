@@ -667,6 +667,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Joined main at `644ccb9` and enabled both checks by default. Added couples where one parent claims the caregiver amount and the other claims the federal and Saskatchewan disability transfers for the same child.
 - Seeds 777023, 777024 and 777025 matched every amount across 389 fixtures, 36,000 random returns, 8,196 directed returns and 3,600 couples. That includes 360 couples splitting the two claims for the same child. All slip checks and all 4,067 repository tests passed.
 - Each mixed run exits 1 for the same directed refusal. The other person's T778 row 8 deduction can cover a different child and then does not belong in Federal Worksheet 5000-D1 page 6 row 3 for the listed child. This remains reproducible on main.
+
 ### 2026-12-24 21:06 - #142 - Codex GPT-6.3 Astra - builder, review fixes
 - Did: Explained the claims for a healthy parent living with you, the medical threshold for someone who did not file and who counts as a parent or grandparent. Added the $33,094 worksheet base to the Saskatchewan data. No calculation changed.
 - Tested: Both type checks and all 4,105 tests passed. The six hand-worked returns are unchanged from 0b3a896. All 681 engine lines and the six outcomes matched before and after. Only the checklist reminder changed in those results.
@@ -701,6 +702,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Updated the mixed oracle using Federal Worksheet 5000-D1 page 6 row 3 and T778 row 8. The worksheet sum is tested against the filer's own claim, and the runner checks the reminder when the total falls short of both claims combined.
 - Verified nine directed cases, including one cent below and at the filer's claim with a positive other claim, the combined-claim boundary and the separate-child case that #145 fixed.
 - Seeds 777032 and 777033 on `f465db0` both exited 0. The runs matched 389 fixtures, 24,000 random returns, 5,468 directed returns and 2,400 couples with all statuses, reminders and slip checks agreeing. Both type checks and all 4,067 tests passed.
+
 ### 2026-12-24 21:04 - #144 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered the federal and Saskatchewan caregiver amounts, both adult disability transfers, tuition and medical expenses for the same dependant, and CPP for a self-employed filer. The README records the household facts and shows why each return owes no minimum tax.
 - Tested: A separate exact-arithmetic script matched all 614 monetary entries, six counts and six T691 proofs. npm ci, both type checks and all 29 format tests passed.
@@ -735,10 +737,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for business vehicles, children with a disability and other dependants (#136, #139, #142, #145).
 - Tested: My own seed 777061 gave no differences on 395 hand-worked returns, 12,000 random returns, 2,722 directed returns and 1,200 couples.
 - Left or unclear: The check does not know #144 yet, so the six adult dependant returns show as differences on main until that is added next.
+
 ### 2026-12-24 21:25 - #144 - Opus 5.6 (coordinator) - builder
 - Did: Applied the reviewer's two wording fixes, for a child under 18 in `hasDependants` and for a dependant who died in 2025. Also reworded "single", named lines 30400 and 58160 in the checklist and added a refusal test at $30,000.
 - Tested: Both type checks and all tests pass. No calculation changed.
 - Left or unclear: The reviewer checks these texts.
+
+### 2026-12-24 21:32 - #148 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 5 lines 51090, 51100 and 30425 and adult eligible dependants. Both Saskatchewan worksheets subtract 58160 only for the same adult. Merged the reviewed #144 wording at 485250a.
+- Tested: Income limits to the cent, reduced basic amount, questions, sources, transfers, oversized totals, refunds and balances. A cent of minimum tax stops both claims. Both type checks and 4,235 tests passed.
+- Left or unclear: Only the expected coverage test for 30425 failed. Independent returns and review are pending. The worksheet stays blank at the two income endpoints, where no additional amount is possible.
 
 ### 2026-12-24 21:24 - #144 - Opus 5.6 - reviewer
 - Did: reviewed adult dependants at 53967c2. The amounts are right. Asked for two wording changes: the first hasDependants bullet can stop a single parent of an infirm child under 18, and "18 or older at the end of 2025" can stop someone whose parent died in 2025.
@@ -750,6 +758,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,463 adult dependant returns and 104 entry checks differ only in reworded messages. 2,529 older returns are identical. npm test: 4,168 passed.
 - Left or unclear: the child disability section could also mention a child who died in 2025 before turning 18 (text from #139). App screens were not checked.
 
+### 2026-12-24 21:25 - #148 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered infirm spouses, a spouse amount reduced to zero, the provincial offsets for a healthy parent and an infirm brother, both adult child disability transfers, and the reduced federal basic personal amount.
+- Tested: A separate exact-arithmetic script matched all 668 fixture amounts, the month count, the basic personal amount ratio and 46 T691 values. All six owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the listed rows and amounts with the engine after integration.
+
+### 2026-12-24 21:33 - #148 - Opus 5.6 (coordinator) - builder
+- Did: Joined main and the six hand-worked returns. Three Schedule 8 row names in return 06 now match the engine's names. No amount changed.
+- Tested: All six hand returns match the engine to the cent. Both type checks and all 4,242 tests pass.
+- Left or unclear: An independent review comes next.
+
 ### 2026-12-24 21:41 - #144 - Codex - reviewer
 - Added the default adult-dependant check for Schedule 5 box 51120 and T1 line 30450, both Saskatchewan caregiver choices and adult disability transfers. Derived the rows from the saved 2025 forms.
 - Matched 38,008 values in 401 hand-worked returns. Seeds 777071 and 777072 on `d7ab7cd` both exited 0 after comparing 24,000 random returns, 5,640 directed returns and 2,400 couples. All amounts, statuses and invariants agreed.
@@ -759,6 +777,31 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for adult dependants (#144).
 - Tested: My own seed 777081 gave no differences on all 401 hand-worked returns, 12,000 random returns, the directed returns and 1,200 couples.
 - Left or unclear: #148 is not in the check yet.
+
+### 2026-12-24 21:55 - #148 - Codex GPT-6.3 Astra - builder
+- Did: Kept 58210 available when 58120 and 58160 are zero. Clarified family relationships, competing claims and a child’s death before age 18. Corrected the $8,624 source and combined the Form T1206 checks into one question for positive claims.
+- Tested: Both type checks and all 4,268 tests passed, including the six hand-worked returns. Checked each of the 14 affected lines at zero and one cent. The $22,000 child example gives a $15,708.36 balance with 58210.
+- Left or unclear: Ready for another review. Line 33199 alone still uses the dependant’s own medical threshold. SK479 remains a checklist item.
+
+### 2026-12-24 22:03 - #148 - Opus 5.6 (coordinator) - builder
+- Did: Used the reviewer's wording for the definition of a child, which now includes someone in the person's custody today. Said that BrightTax cannot estimate a disability transfer from a child who died in 2025.
+- Tested: Both type checks and all tests pass. No calculation changed.
+- Left or unclear: The reviewer checks these texts.
+
+### 2026-12-24 21:45 - #148 - Codex gpt-6.2-sol - reviewer
+- Did: Reviewed b69ba7926c845f7ffda7175a965dc7393579f353 independently against the 2025 forms and CRA folio. Requested changes for 58210 when 58160 is zero, Form T1206 income, the extended parent and child definitions, and the competing spouse-claim condition.
+- Tested: 1,040 randomized and 474 boundary returns, 854 provincial row 4 checks, six hand-worked fixtures, 2,779 older returns against main and 12 deliberate breaks. npm test passed all 4,242 tests.
+- Left or unclear: Four issues above need changes. The older-return comparison also found a changed Schedule 5 source reference. App screens and household facts were not checked.
+
+### 2026-12-24 22:02 - #148 - Opus 5.6 - reviewer
+- Did: Reviewed a1adac7 for the first time as Claude and requested one change. The adult eligible dependant question leaves out an infirm adult who came into the person's custody after turning 19. Income Tax Act paragraph 252(1)(b) and Schedule 5 include them.
+- Tested: 1,040 random and 759 boundary returns against my own calculator, 1,613 of them compared through T1 row 167 with no differences. Six hand-worked returns match. 3,569 older returns against main, with only messages and one source name changed. Five deliberate breaks caught, 15 wrong or conflicting entries checked, and npm test passed all 4,268 tests.
+- Left or unclear: The one must-fix, plus an optional sentence about a disability transfer from a child who died in 2025. App screens were not checked.
+
+### 2026-12-24 22:03 - #148 - Opus 5.6 - reviewer
+- Did: Checked a1adac7..0baa100 and approved it. The definition of a child, the sentence about a child who died in 2025 and the docs are right.
+- Tested: npm test passed all 4,268 tests. 1,799 random and boundary returns give results identical to a1adac7.
+- Left or unclear: Nothing from this review. App screens were not checked.
 
 ### 2026-12-24 22:01 - #152 - Codex GPT-6.3 Astra - builder
 - Did: Added foreign interest and dividends to 12100, both foreign tax credits, the T691 check and reminders for T1135 and unused tax. Recorded sources in docs/foreign-income-2025.md.

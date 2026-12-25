@@ -2,7 +2,7 @@
 
 Checked 2026-12-24 against the saved CRA forms marked (25), the 2025 guides and two CRA pages. Four web operations, two page opens and two searches within those pages.
 
-List each dependent child born in 2007 or later once, even if your partner claims them. Use the child’s whole-year line 23600 or what they would have reported. Never enter names, birth dates or SINs. Use `dependentChildren: []` for no children. Set `hasDependants` for other dependants, excluding a spouse or common-law partner.
+List each dependent child born in 2007 or later once, even if your partner claims them. Use the child’s whole-year line 23600 or what they would have reported. Include the child in the [Form T1206 check](infirm-adults-2025.md#split-income-on-another-return) for a positive eligible dependant amount or disability transfer. Never enter names, birth dates or SINs. Use `dependentChildren: []` for no children. Set `hasDependants` only for the other claims listed in that question or if unsure.
 
 ```json
 {
@@ -26,7 +26,11 @@ Only one partner claims 58210. If both qualify, the partner with lower **taxable
 
 ## Limits and checks
 
-BrightTax stops for an eligible dependant claim with a year-end partner, an infirm adult claimed as an eligible dependant, required support for the child claimed as an eligible dependant or disputed claims. For a child who turned 18, use [adult care](adult-dependants-2025.md) for caregiver amounts and disability transfers. The [Canada workers benefit](family-workers-benefit-2025.md) has its own eligible dependant test. Support exceptions for eligible dependants need separate review. See [child disability claims](child-disability-2025.md) for children under 18 at year-end. Still report RC210 payments. The checklist covers that benefit, child care on 21400, [SK479 line 59800](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf) and [filing for the Canada child benefit](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html).
+BrightTax stops for an eligible dependant claim with a year-end partner, required support for the child claimed as an eligible dependant or disputed claims. For a child who turned 18, use [adult care](adult-dependants-2025.md) for caregiver amounts and disability transfers.
+
+For a child who turned 18 and depended on you because of an infirmity, check the [adult eligible dependant conditions](infirm-adults-2025.md). If this child turned 18 in 2025, keep them on the children list and leave their child disability section blank. Use adult care for their eligible dependant and caregiver claim. If anyone claims an amount for them on Saskatchewan line 58160 or 58120, choose neither on the children list. At net income of $21,440 or more, there is no amount on either of those lines. If nobody claims either amount, check whether you qualify for line 58210. A federal line 30425 claim alone does not prevent line 58210.
+
+The [Canada workers benefit](family-workers-benefit-2025.md) has its own eligible dependant test. Support exceptions for eligible dependants need separate review. See [child disability claims](child-disability-2025.md) for children who were under 18 at year-end or died in 2025 before turning 18. Still report RC210 payments. The checklist covers that benefit, child care on 21400, [SK479 line 59800](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf) and [filing for the Canada child benefit](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html).
 
 [Medical expenses on 33099](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-33099-33199-eligible-medical-expenses-you-claim-on-your-tax-return.html) use age **at year-end**. A child who turned 18 can qualify for 58210 but their medical expenses belong on [33199](other-dependants-2025.md).
 

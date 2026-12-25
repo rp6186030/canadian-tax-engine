@@ -7,15 +7,15 @@ import { checkInput } from '../../engine/input/check-input';
 test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and who can claim', () => {
   expect(PARTNER_QUESTIONS).toEqual({
     maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
-    statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
+    statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer yes if your spouse or common-law partner died in 2025. Otherwise answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
     hasDependants: [
       'Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply.',
-      '- A caregiver amount for a spouse or common-law partner on line 51090 or 30425, or for an eligible dependant on line 51100 or 30425. These are for someone who depended on you because of a mental or physical infirmity and had net income below $28,798.',
-      '  - Leave this out for your or your partner’s child who was under 18 at the end of 2025 or died in 2025 before turning 18. Use the child disability section for their amount on line 30500. A child includes someone in your custody and control who depends entirely on you for support.',
-      '- An eligible dependant amount on line 30400 or 58160 for someone outside your dependent children list. This can be your parent or grandparent. It can also be your child, grandchild, brother or sister who was under 18 or had a mental or physical infirmity. You supported them and they lived with you in a home you maintained. At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other.',
-      '  - Leave this claim out if their net income was $21,440 or more, you are claiming a listed child as your eligible dependant, or someone else in your home is making this claim.',
+      '- An eligible dependant outside your dependent children list who was under 18 at year-end or died in 2025 before turning 18. This could be a grandchild, brother or sister, including someone who qualifies for line 51100.',
+      '  - Check this if their net income was below $21,440 and you supported them while they lived with you in a home you maintained.',
+      '  - At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other. Leave this out if you or someone in your household already claims another eligible dependant.',
+      '  - Leave this out for your or your partner’s child. Use the child disability section for their caregiver amount on line 30500. A child includes someone in your custody and control who depends entirely on you for support.',
       '- A split caregiver amount, infirm dependant amount or disability transfer. Leave out cases where each person claims a different amount in full.',
-      '- Any other dependant claim outside the choices here. Leave out the adult care claims, disability transfers, tuition transfers and medical expenses covered below.',
+      '- Any other dependant claim outside the choices here. Leave out the partner, child and adult claims covered here, including transfers and medical expenses.',
     ].join('\n'),
     netIncome: [
       'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
@@ -24,7 +24,20 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
       'If they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.',
       'Enter "0.00" for zero. If unsure, check their return or ask the CRA before continuing.',
     ].join('\n'),
-    claimPartnerAmount: 'Do you want to claim the spouse or common-law partner amount on lines 30300 and 58120 where eligible? If unsure, check the conditions before choosing.',
+    claimPartnerAmount: [
+      'Do you want to claim the spouse or common-law partner amount?',
+      '- Check lines 30300 and 58120 if their net income was below $21,440.',
+      '- If you qualify for the caregiver amount below, choose yes here too. It can apply below $28,798 even when both partner amounts are zero.',
+      '- If unsure, check the conditions before choosing.',
+    ].join('\n'),
+    caregiver: [
+      'Do you want to claim the Canada caregiver amount for your partner on Schedule 5?',
+      '- Their net income must be below $28,798. Choose yes to the partner amount too.',
+      '- Line 51090 increases line 30300 before subtracting their income. If their income was over $8,624, we also check line 30425.',
+      '- At some time in 2025 they depended on you solely because of a mental or physical infirmity. They needed your support for a considerable time. A temporary illness or injury does not count.',
+      '- Nobody else claims them on line 30400, 30425 or 30450. You cannot split this claim.',
+      '- Answer no if you have no claim. If unsure, check with the CRA before choosing.',
+    ].join('\n'),
     meetsConditions: [
       'Are both statements true? Answer no if you are unsure or are making no claim.',
       '- At some point in 2025 you supported your spouse or common-law partner by contributing to living expenses or other financial needs.',
@@ -35,7 +48,7 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
   expect(QUESTIONS.partnerApart.ask).toBe('If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship. Answer yes if you are unsure.');
   expect(QUESTIONS.partnerApart.message).toBe('BrightTax cannot give an estimate if you were living apart at year-end because of a relationship breakdown or are unsure. Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship.');
   expect(QUESTIONS.partnerNonResident.ask).toBe('Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure.');
-  expect(QUESTIONS.partnerInfirmity.ask).toBe('At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.');
+  expect(QUESTIONS.partnerInfirmity.ask).toBe('Are you trying to split a caregiver claim for your partner or claim it while someone else claims them on line 30400, 30425 or 30450? Answer no if you have no caregiver claim or neither applies. Answer yes if unsure.');
   expect(QUESTIONS.supportReceived.ask).toBe('Did you receive or repay spousal support or taxable child support in 2025? Answer no if you received or repaid only non-taxable child support. Child support under a court order or written agreement made after April 1997 is generally not taxable. Answer yes if you are unsure.');
   expect(QUESTIONS.supportPaid.ask).toBe('Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.');
 });

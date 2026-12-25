@@ -3,6 +3,7 @@ import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import { MARITAL_STATUSES, type SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract } from '../money';
+import { schedule5Base } from './infirm-adults';
 import { ratesFor, show, worksheet } from './worksheet';
 
 const page = 'Step 1 – Identification and other information';
@@ -22,14 +23,10 @@ export function writePartnerDetails(input: SupportedTaxInput, draft: Draft) {
 
 export const partnerNet = (draft: Draft) => draft.get('T1', 'Partner net income', page);
 const netLabel = "Your spouse's or common-law partner's net income from line 23600 of their return";
-export const federalPartner: AddedLine = input => draft => {
+export const federalPartner: AddedLine = (input, files) => draft => {
   if (!input.partner?.claimPartnerAmount) return null;
   const s = worksheet(draft.taxYear, 'Schedule 5', 'Line 30300', draft.lines);
-  const basic = draft.get('T1', '30000');
-  const one = s.money('1', 'Basic personal amount from line 30000 of your return', basic.amount, 'T1 line 30000', [basic]);
-  // Row 2 (51090) stays blank. The caregiver case stops at the infirmity question.
-  const three = s.money('3', 'Line 1 plus line 2', one.amount, 'Line 1. No Canada caregiver amount on line 2',
-    [one, { input: 'questions.partnerInfirmity' }]);
+  const three = schedule5Base(draft, s, files.federal, true, input.partner.caregiver, 'partner.caregiver');
   const income = partnerNet(draft);
   const four = s.money('4', netLabel + ' (1)', income.amount, 'Partner’s net income from T1 page 1', [income]);
   const five = s.money('5', 'Line 3 minus line 4 (if negative, enter "0") Enter this amount on line 30300 of your return.',

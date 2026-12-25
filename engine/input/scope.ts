@@ -34,6 +34,6 @@ export const RESIDENCY_REASON: Reason = {
 };
 export const DEPENDANTS_REASON: Reason = {
   code: 'DEPENDANTS', cra: 'Schedule 5; T1 lines 30400 to 30500',
-  lines: ['T1 30425'],
-  message: 'BrightTax cannot estimate this dependant claim. If you had no spouse or common-law partner and lived with an adult you support, check lines 30400 and 58160. BrightTax cannot work out an eligible dependant claim for an infirm adult or split a claim.',
+  lines: [],
+  message: 'BrightTax cannot split a claim or estimate this other dependant claim. Check Schedule 5 and the Saskatchewan guide before continuing.',
 };
