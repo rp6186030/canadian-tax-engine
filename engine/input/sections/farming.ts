@@ -140,30 +140,31 @@ export function farmingConditionsQuestion({ income, expenses, method, inventory,
   const statements = [
     'I ran one farm in Saskatchewan for profit as its only owner. I can show how I intended to make a profit. My farm year ended on December 31, 2025.',
     method === 'cash'
-      ? 'I counted income when received and costs when paid. I checked any prepaid costs and post-dated cheques. I included any 2024 amounts from 9942 and 9941 as expenses on 9937 and 9938 respectively.'
+      ? 'I counted income when received and costs when paid. I checked any prepaid costs and post-dated cheques. I put any 2024 amount from 9942 on 9937 and any 2024 amount from 9941 on 9938.'
       : 'I counted income when earned and expenses when incurred, even if paid later. I included changes in stock using a consistent method from Guide T4002.',
     'I did not switch accounting methods. I included all taxable farm income once, even small payments with no AGR-1 slip.',
     'I included the market value of any farm products I gave away or traded as required by Guide T4002. I kept rent received as a landlord separate, even when paid in crops.',
     'If I paid rent with a share of my crop, I included its market value in both income and rent or left it out of both.',
-    'I checked the year for any deferred grain tickets. No livestock sales or payments for destroyed animals were deferred into or out of 2025.',
-    'I left out loans on unsold crops. I kept sales taxes out of income and took any rebates or assistance off the related cost first.',
+    'I checked the year for any deferred grain tickets. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.',
+    'I left out any loans on unsold crops. I kept sales taxes out of income. I used any rebates or assistance to reduce related costs first and entered the rest on 9570.',
   ];
-  if (income['9542']) statements.push('Line 9542 covers government crop loss insurance only. I used 9540 for other taxable program payments, including disaster aid, except dairy subsidies on 9541.');
+  if (income['9542']) statements.push('I used 9542 only for government crop loss insurance.');
+  if (income['9540']) statements.push('I used 9540 for other taxable program payments such as disaster aid. I left out any dairy subsidies and government crop insurance from that line.');
   if (income['9601']) statements.push('Custom work and machine rentals on 9601 were incidental to my farm. I did not run a separate contracting or rental business.');
-  if (income['9604']) statements.push('On 9604 I included private insurance for saleable goods or items already expensed. For damage to depreciable property I included only payments spent in full on timely repairs. I reported any replacement proceeds separately.');
+  if (income['9604']) statements.push('I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property repaired promptly with the full payment. I received no proceeds for replacing depreciable property.');
   if (income['9605']) statements.push('I included only taxable farm patronage dividends on 9605. I checked any tax-deferred shares and left out dividends on personal purchases.');
   if (income['9600']) statements.push('Other income on 9600 is farm income with no separate line. I checked any timber, mineral or surface payments for capital amounts.');
-  if (inventory && (inventory.optional || inventory.purchasedValue)) statements.push('I checked the stock values in Guide T4002. I did not use special values for horses or designated cattle in the mandatory adjustment.');
+  if (inventory) statements.push('I checked the stock values in Guide T4002. If line 9899 is a loss, my purchased stock includes no horses or cattle designated as specified animals.');
   if (Object.keys(expenses).length || homeOffice) statements.push(
-    'I counted each reasonable cost once and removed GST/HST I claimed back. I excluded personal costs, capital purchases and improvements.',
-    'I separated farm machinery from road vehicles. I kept vehicle costs in the vehicle section and farmhouse costs in the home section.',
+    'I counted each reasonable cost once and removed GST/HST I claimed back. I excluded personal costs, capital purchases and improvements from farm expenses outside the home section.',
+    'I kept any farm machinery costs separate from road vehicle costs. I put any vehicle costs in the vehicle section and any farmhouse costs in the home section.',
   );
   const checks: Record<string, string> = {
     '9711': 'I bought the feed, straw or bedding I claimed. I left out anything I grew myself.',
-    '9795': 'I claimed repairs to farm buildings and fences only. I excluded my own labour.',
+    '9795': 'On 9795 I claimed only repairs and maintenance for farm buildings or fences. I left out my own labour.',
     '9796': 'I checked eligible land work and amounts paid under Guide T4002. I excluded rented-out land, paved roads and capital equipment such as well pumps.',
     '9797': 'I kept private insurance out of the crop and program premiums on 9797.',
-    '9803': 'I checked any insurance overpayment recapture against AGR-1 box 17.',
+    '9803': 'I entered only insurance program overpayments I had to repay. I checked box 17 if I received an AGR-1 slip.',
     '9804': 'I used 9804 for deductible farm premiums outside the machinery, crop program and vehicle lines.',
     '9805': 'I claimed only farm interest and bank charges. I checked any vacant land limit and excluded loan principal, personal borrowing and vehicle interest.',
     '9810': 'I excluded any land drainage loan payments from property taxes.',

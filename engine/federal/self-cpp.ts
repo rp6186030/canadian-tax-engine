@@ -123,7 +123,7 @@ export function part4(lines: ResultLine[], file: RateFile, p: Part2, net: LineAm
   return { lines, baseContributions: null, enhancedDeduction: null, overpayment: null };
 }
 
-export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, t: Part3): CppResult | null {
+export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, t: Part3, farm = false): CppResult | null {
   const { sheet, money, rates, copy, plus, minus, lesser, half, required, first } = rows(lines, file, p, net, 'Part 5');
   const positive = (line: string, a: LineAmount) => money(line, 'Line ' + line, floorAtZero(a.amount),
     `Part 3 line ${a.ref.line}, not below zero`, [a]);
@@ -176,7 +176,7 @@ export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAm
   const l31 = copy('31', l4);
   const l32 = copy('32', t.l2, 'Amount from line 2 of Part 3');
   if (BigInt(l31.amount) + BigInt(l32.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new EntryError('selfEmployment.sales', 'The combined earnings on Schedule 8 are too large. Check sales and T4 earnings.');
+    throw new EntryError(farm ? 'farming.income' : 'selfEmployment.sales', 'The combined earnings on Schedule 8 are too large. Check sales and T4 earnings.');
   }
   const l33 = plus('33', l31, l32);
   let l42: LineAmount;
@@ -269,7 +269,7 @@ const targets = {
   '42100': [payable + ' (complete Schedule 8 or Form RC381, whichever applies)', '14', '49'],
 } as const;
 export const selfCpp = (line: keyof typeof targets) => (input: SupportedTaxInput): LineCalculation => draft => {
-  if (!input.selfEmployment) return null;
+  if (!input.selfEmployment && !input.farming) return null;
   const [label, alone, mixed] = targets[line];
   const employed = hasEmploymentCpp(input);
   if (employed && draft.get('T1', '27').amount <= ZERO) return null;

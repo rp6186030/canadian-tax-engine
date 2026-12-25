@@ -87,7 +87,7 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
   feeds: () => [],
 };
 
-export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, 'meetsConditions'>): string {
+export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, 'meetsConditions'>, form: 'T2125' | 'T2042' = 'T2125'): string {
   const statements = [
     'I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.',
     'I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.',
@@ -124,9 +124,9 @@ export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, '
   }
   if (claim.parking) statements.push('I entered only business parking fees in full. I left out parking fines.');
   if (claim.supplementaryInsurance) statements.push('I entered the extra premium for business use in full and kept it out of regular insurance.');
-  if (claim.cca || claim.lease) statements.push(...vehicleStatements(claim.cca, claim.lease, claim.businessKm, claim.totalKm));
+  if (claim.cca || claim.lease) statements.push(...vehicleStatements(claim.cca, claim.lease, claim.businessKm, claim.totalKm, form));
   return [claim.cca || claim.lease
     ? 'Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, chapters 3 and 4. You can leave out the lease or depreciation claim and keep separate running costs.'
-    : 'Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.',
+    : `Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line ${form === 'T2042' ? '9819' : '9281'}.`,
     ...statements.map(s => '- ' + s)].join('\n');
 }

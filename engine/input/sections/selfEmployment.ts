@@ -174,18 +174,19 @@ export const selfEmployment: Section<Business | null> = {
 };
 
 // Vehicle costs or CCA can be the only expense, even in a year with no sales.
-export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle, businessCca }:
-  Pick<TaxInput, 'selfEmployment' | 'businessVehicle' | 'businessCca'>) {
+export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle, businessCca, farming }:
+  Pick<TaxInput, 'selfEmployment' | 'businessVehicle' | 'businessCca' | 'farming'>) {
   if (businessVehicle?.cca && businessCca && businessVehicle.cca.days !== businessCca.days) {
     reader.fail('businessVehicle.cca.days', 'Use the same fiscal period for vehicle and equipment depreciation.');
   }
-  if (businessCca && !entry) reader.fail('businessCca', 'Enter your business details before claiming equipment depreciation.');
-  if (businessVehicle && !entry) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
+  if (businessCca && !entry && !farming) reader.fail('businessCca', 'Enter your business details before claiming equipment depreciation.');
+  if (businessVehicle && !entry && !farming) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
   if (!entry || businessVehicle || businessCca || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
   return Object.values(entry.expenses).some(Boolean) || Object.values(entry.goodsSold ?? {}).some(Boolean) ? entry : null;
 }
 
 export function businessCostWarnings({ selfEmployment, businessVehicle, businessCca, rentalIncome }: TaxInput) {
+  if (!selfEmployment) return [];
   if (businessVehicle?.cca || businessVehicle?.lease) return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: 'Check for eligible costs you left out, including equipment depreciation. Claiming them may reduce your tax.',
   }];

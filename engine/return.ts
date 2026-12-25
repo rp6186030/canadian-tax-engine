@@ -154,7 +154,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     draft.lines.push(...cpp.lines, ...ei.lines);
     return cpp.enhancedDeduction;
   };
-  const income = calculateIncome(input, input.selfEmployment ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  const income = calculateIncome(input, input.selfEmployment || input.farming ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
   if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input),
@@ -220,7 +220,8 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       childCareDeduction: draft.find('T1', '21400')?.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
-      businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount : ZERO,
+      businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount
+        : input.farming && !input.farming.agriPrograms && input.farming.homeOffice ? draft.get('T2042', '7O').amount : ZERO,
       homeOfficeCarryforward: input.employmentExpenses?.homeOffice ? draft.get('T777', '55').amount : null,
       owes: outcome.kind === 'balanceOwing',
     }),

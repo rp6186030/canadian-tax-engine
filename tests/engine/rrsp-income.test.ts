@@ -188,9 +188,9 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.
 - If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
   expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
-- You had farming or fishing income or losses, or more than one business.
-- You had a partnership or co-owned the business, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.
-- You left out business income or costs you want to claim on Form T2125.
+- You had fishing income or losses, more than one farm, a farm and another business, or more than one other business.
+- You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.
+- You left out income or costs you want to claim on Form T2125 or T2042.
 - Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.
 - You deducted a reserve last year.
 - You used the GST/HST quick method or a tax shelter.
@@ -200,7 +200,7 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.
 - You want to claim costs for more than one business vehicle. Each needs a separate chart. You can leave out the extra claims.
 - You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.
-- You sold, traded in or gave away a business vehicle, equipment or other business property, received insurance or other money for it, or started using it personally instead. Answer yes even if you claim no CCA. You may have to add past CCA back to income (recapture). A change in kilometres alone does not count.
+- You sold, traded in or gave away a business vehicle, equipment, building, quota or other capital property, received proceeds for it, or started using it personally instead. Answer yes even if you claim no CCA. You may have to add past CCA back to income (recapture). Ordinary sales of crops or livestock, payments for repairs fully spent in time and changes in kilometres do not count.
 - You threw out or lost business property, or it was stolen or destroyed, you got nothing for it, its class still had a balance, and you own nothing else in that class. You may be able to deduct that balance (terminal loss). If you still own something else in the class, or the class had no balance, answer no.
 - In 2025 you started using something you already owned in the business, and it was worth more at that time than you paid for it. If it was worth the same or less, such as an older laptop or your own car, answer no and leave out CCA on it.
 - You flipped a property or ran a short-term rental.

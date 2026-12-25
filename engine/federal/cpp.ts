@@ -56,7 +56,7 @@ const plus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} plus $
 export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAmount): CppResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
-  if (input.selfEmployment && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
+  if ((input.selfEmployment || input.farming) && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
   if (!net && !hasEmploymentCpp(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
   if (net) {
     const reason = selfCppReason(input, net.amount);
@@ -166,7 +166,7 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAm
 
   // A loss cannot create negative CPP2 in Part 5. See the reading of pages 1 and 9 in #104.
   if (net && net.amount > ZERO) {
-    const mixed = part5(lines, rateFile, limits, net, { l1, l2, l8, l9, l10, l11, l12, l16, l19, l20, l21, l22, l23, l24 });
+    const mixed = part5(lines, rateFile, limits, net, { l1, l2, l8, l9, l10, l11, l12, l16, l19, l20, l21, l22, l23, l24 }, !!input.farming);
     if (mixed) return mixed;
   }
   if (l24.amount > 0) {

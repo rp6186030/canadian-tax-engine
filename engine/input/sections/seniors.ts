@@ -111,13 +111,13 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
   const eligible = p?.box14 && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
   if (!election) {
     // With only a business, wait for T1 row 27. A loss does not need election details.
-    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment))
+    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment || input.farming))
       && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !q.cppDisabilityPension && !p?.box16) {
       reader.fail('cppElection', 'Enter the CPP retirement and election details. Choose none if you made no election.');
     }
     return;
   }
-  if (!eligible || (!hasPay(input) && !input.selfEmployment)) {
+  if (!eligible || (!hasPay(input) && !input.selfEmployment && !input.farming)) {
     reader.fail('cppElection', 'Only enter CPP election details with employment or self-employment income, a CPP retirement pension and time aged 65 to 69 in 2025.');
   }
   if (birthYear === seniorBirthYear && (election.status === 'electedBefore2025' || election.status === 'revokedIn2025')) {

@@ -52,7 +52,7 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
     const before = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
     if (before >= BigInt(payments) && before < total) {
       const rental = draft.find('T1', '12600')?.amount ?? ZERO;
-      const business = input.selfEmployment ? draft.get('T1', '27').amount : ZERO;
+      const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
       if (rental < ZERO || business < ZERO) throw new UnsupportedError({
         code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
         message: 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',

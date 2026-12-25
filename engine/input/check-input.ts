@@ -12,6 +12,7 @@ import { checkBenefitAnswers } from './sections/benefits';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
+import { farmEntry } from './sections/farming';
 import { businessCostWarnings, businessEntry, businessSlipReasons } from './sections/selfEmployment';
 import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
@@ -78,6 +79,7 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   const values = Object.fromEntries(sections) as SectionValues;
   return {
     ...values, selfEmployment: businessEntry(reader, values),
+    farming: farmEntry(values.farming, !!(values.businessCca || values.businessVehicle)),
     taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, questions,
   };
@@ -92,6 +94,11 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
+  if (input.farming?.agriPrograms) return [...SECTIONS.farming.reasons(input.farming, 'farming', input)];
+  if (input.farming && input.selfEmployment) add('farming', {
+    code: 'MULTIPLE_BUSINESSES', cra: 'Forms T2042 and T2125',
+    message: 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
+  });
   found.push(...cwbPartnerReasons(input));
   found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
@@ -117,7 +124,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 and separately for benefits.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
-    if (id === 'cpt30ElectionOrRevocation' && input.selfEmployment && !hasPay(input)) continue;
+    if (id === 'cpt30ElectionOrRevocation' && (input.selfEmployment || input.farming) && !hasPay(input)) continue;
     if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
     add(`questions.${id}`, QUESTIONS[id]);
   }

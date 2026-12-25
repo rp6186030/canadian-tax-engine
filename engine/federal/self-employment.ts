@@ -8,7 +8,7 @@ import { applyRate } from '../rate';
 import type { RateFile, RateFiles } from '../rate-file';
 import { UnsupportedError } from '../unsupported-error';
 import { equipment9936 } from './business-cca';
-import { motorVehicle9281 } from './business-vehicle';
+import { motorVehicleExpenses } from './business-vehicle';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 const kinds = {
@@ -123,7 +123,7 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
     return [form.money(...expenses.meals, applyRate(amount, limit.rate), `${show(amount)} times ${limit.rate.text}`,
       [input('expenses.meals'), limit, input('meetsConditions')])];
   });
-  if (vehicle) costs.push(motorVehicle9281(form, file, vehicle));
+  if (vehicle) costs.push(motorVehicleExpenses(form, file, vehicle));
   if (cca || vehicle?.cca) costs.push(equipment9936(form, file, cca, vehicle));
   if (entry.expenses.other) costs.push(entered(expenses.other, entry.expenses.other, 'expenses.other'));
   const deductions = total('9368', 'Total expenses', costs, 'expenses');
