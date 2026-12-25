@@ -1,4 +1,4 @@
-// 5000-S6 E (25), pages 1 and 2; CRA CWB eligibility and RC210 pages. Checked 2026-12-23.
+// 5000-S6 E (25), pages 1 and 2; CRA CWB eligibility and RC210 pages. Checked 2026-12-24.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf
 import federal from '../../../data/2025/federal.json';
 import { add, ZERO, type Cents } from '../../money';
@@ -8,7 +8,15 @@ import { reasonAt, type Section } from '../section';
 import type { TuitionInput } from './tuition';
 import type { Warning } from '../types';
 
+type CwbPartner = {
+  readonly isEligibleSpouse: boolean;
+  readonly workingIncome: Cents;
+  readonly hasDisabilityTaxCredit: boolean;
+  readonly advancedBasic: Cents;
+};
+
 export type CanadaWorkersBenefitInput = {
+  readonly partner: CwbPartner | null;
   readonly claimBasic: boolean;
   readonly claimDisabilitySupplement: boolean;
   readonly meetsConditions: boolean;
@@ -22,13 +30,42 @@ export const CWB_CONDITIONS_QUESTION = [
   'Are all the following statements true? Answer no if you are unsure.',
   '- You were a resident of Canada throughout 2025.',
   '- You earned working income in 2025.',
-  '- You were at least 19 years old on December 31, 2025. BrightTax covers this claim only if you had no partner or dependants at year-end.',
+  '- On December 31, 2025, you were at least 19 years old or lived with your spouse or common-law partner.',
   '- You were not enrolled as a full-time student at a designated educational institution for a total of more than 13 weeks in 2025.',
   '- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
   '- You were not exempt from Canadian income tax for any period in 2025 as an officer or servant of another country residing in Canada, such as a diplomat.',
   '- You were not exempt from Canadian income tax for any period in 2025 as a family member living with such a person or as their employee.',
   '- If you are claiming the disability supplement, you were eligible for the disability tax credit for 2025 and the CRA has an approved Form T2201 for you that covers 2025.',
 ].join('\n');
+
+// Schedule 6 pages 1–2 and 4–5. A false eligibility answer selects column 1 only,
+// so uncertainty needs checking before answering, rather than a default of no.
+export const CWB_PARTNER_QUESTIONS = {
+  isEligibleSpouse: [
+    'Do all these statements apply to your spouse or common-law partner? If unsure, check with the CRA before answering.',
+    '- They were your cohabiting spouse or common-law partner on December 31, 2025.',
+    '- Count them as cohabiting unless you lived apart because of a relationship breakdown for at least 90 days in a row including December 31.',
+    '- They were a resident of Canada throughout 2025.',
+    '- They were not enrolled full-time at a designated educational institution for more than 13 weeks in total in 2025.',
+    '- They were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
+    '- They were never exempt from Canadian income tax in 2025 as an officer or servant of another country living in Canada, such as a diplomat.',
+    '- They were never exempt from Canadian income tax in 2025 as a family member living with such a person or as their employee.',
+  ].join('\n'),
+  workingIncome: [
+    'Enter your eligible partner’s working income from Schedule 6, line 5, column 2. Enter "0.00" if zero or they are not an eligible spouse.',
+    '- Add their employment income from lines 10100 and 10400 and taxable awards from line 13010.',
+    '- Add profits from lines 13500, 13700, 13900, 14100 and 14300. Leave out each business loss, even if another business on the same line made a profit.',
+    '- Leave out social assistance. If unsure, check their return and Schedule 6 before continuing.',
+  ].join('\n'),
+  hasDisabilityTaxCredit: 'Was your eligible partner eligible for the disability tax credit for themselves in 2025? Answer no if they are not an eligible spouse. If unsure, check with the CRA before continuing.',
+  advancedBasic: 'Enter the total from box 10 of all your partner’s 2025 RC210 slips, even if they are not an eligible spouse or neither of you claims the benefit. Leave it blank if none. They report their own box 11. If unsure, check their slips before continuing.',
+  claimBasic: [
+    'Are you claiming the basic Canada workers benefit? Only one of you can claim it. If unsure, check with your partner or the CRA before choosing.',
+    '- If only one of you qualifies for the disability tax credit, the CRA recommends that person claim both parts if eligible.',
+    '- If you both qualify for the disability tax credit, each must claim their own supplement on a separate Schedule 6. This estimate covers only your claim.',
+    '- Whoever claims the basic benefit reports both box 10 totals. If neither claims it, choose one person to report both.',
+  ].join('\n'),
+};
 
 export const CWB_ADVANCES_QUESTION =
   'Enter the totals from boxes 10 and 11 of all your RC210 slips for 2025, even if you are not claiming either part of the Canada workers benefit. Leave a box blank if you received no amount for it. If you are unsure, check your slips in CRA My Account before continuing.';
@@ -91,22 +128,39 @@ export function cwbStudyWarnings(cwb: CanadaWorkersBenefitInput | null, tuition:
   }] : [];
 }
 
+function readPartner(reader: Reader, raw: unknown, path: string): CwbPartner | null | undefined {
+  // Existing entries for a person without a partner omit this key.
+  if (raw === null || raw === undefined) return null;
+  const obj = reader.object(raw, path, ['isEligibleSpouse', 'workingIncome', 'hasDisabilityTaxCredit', 'advancedBasic']);
+  if (!obj) return undefined;
+  const isEligibleSpouse = reader.boolean(obj, 'isEligibleSpouse', path);
+  const workingIncome = reader.requiredMoney(obj, 'workingIncome', path);
+  const hasDisabilityTaxCredit = reader.boolean(obj, 'hasDisabilityTaxCredit', path);
+  const advancedBasic = reader.optionalMoney(obj, 'advancedBasic', path);
+  if (isEligibleSpouse === undefined || workingIncome === undefined || hasDisabilityTaxCredit === undefined
+    || advancedBasic === undefined) return undefined;
+  return { isEligibleSpouse, workingIncome, hasDisabilityTaxCredit, advancedBasic: advancedBasic ?? ZERO };
+}
+
 function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitInput | null | undefined {
   if (raw === null) return null;
   if (raw === undefined) return reader.fail(path, 'This is required. Say that there is none if you have no claim and no RC210 advance payments.');
-  const obj = reader.object(raw, path, ['claimBasic', 'claimDisabilitySupplement', 'meetsConditions', 'advancedBasic', 'advancedDisability']);
+  const obj = reader.object(raw, path, ['claimBasic', 'claimDisabilitySupplement', 'meetsConditions', 'advancedBasic', 'advancedDisability', 'partner']);
   if (obj === undefined) return undefined;
+  const partner = readPartner(reader, reader.get(obj, 'partner'), join(path, 'partner'));
   const claimBasic = reader.boolean(obj, 'claimBasic', path);
   const claimDisabilitySupplement = reader.boolean(obj, 'claimDisabilitySupplement', path);
   const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
   const advancedBasic = reader.optionalMoney(obj, 'advancedBasic', path);
   const advancedDisability = reader.optionalMoney(obj, 'advancedDisability', path);
-  if (claimBasic === undefined || claimDisabilitySupplement === undefined || meetsConditions === undefined
+  if (partner === undefined || claimBasic === undefined || claimDisabilitySupplement === undefined || meetsConditions === undefined
     || advancedBasic === undefined || advancedDisability === undefined) return undefined;
-  // Both boxes can individually fit while their printed total (row 48) cannot.
-  try { add(advancedBasic ?? ZERO, advancedDisability ?? ZERO); }
+  // Only the basic claimant combines both box 10 totals and their own box 11 here.
+  try {
+    if (!partner || claimBasic) add(advancedBasic ?? ZERO, partner?.advancedBasic ?? ZERO, advancedDisability ?? ZERO);
+  }
   catch { return reader.fail(path, 'The total RC210 advance payments are too large. Check the amounts in both boxes.'); }
-  return { claimBasic, claimDisabilitySupplement, meetsConditions, advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO };
+  return { partner, claimBasic, claimDisabilitySupplement, meetsConditions, advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO };
 }
 
 export const canadaWorkersBenefit: Section<CanadaWorkersBenefitInput | null> = {
