@@ -139,6 +139,60 @@ are met. RC210 still flows through rows 43–49. Mixed and paired returns
 check the family benefit after deducting child care.
 [T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
 
+### Business vehicles and child disability fixture checks
+
+The #136 business vehicle and #139 child disability checks run by default.
+Use `--no-business-vehicle` or `--no-child-disability` on an engine revision
+that predates the corresponding feature. The standalone oracle can also
+check only these fixture folders.
+
+```sh
+mixed_fixture_dir=$(mktemp -d)
+git archive origin/main tests/returns/business-vehicle tests/returns/child-disability | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --fixtures "$mixed_fixture_dir/tests/returns/business-vehicle"
+python3 tools/mixed-check/oracle.py --fixtures "$mixed_fixture_dir/tests/returns/child-disability"
+```
+
+T2125 Chart A uses the exact kilometre ratio on shared costs and adds
+business parking and supplementary insurance after allocation. Chart B
+sets the passenger vehicle interest expense for Chart A. Line 9281
+then feeds business profit, the home-office limit and Schedule 8. The
+federal and Saskatchewan child disability worksheets calculate each
+child's transfer separately. Those transfers affect the parent's
+tuition limits. The child caregiver amount can also enter Schedule 2,
+and the $11,000 child-care limit feeds T778 row 67960. The paired cases
+reconcile each child's share of the costs. They include the same parent
+taking both disability-related claims and parents splitting the
+caregiver amount and disability transfer for the same child.
+[T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T778](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+When every listed child has a disability transfer worksheet, the #145
+check requires their combined row 3 care costs to cover the filer's own
+line 21400. T778 row 8 carries the other person's full deduction and
+gives no amount per child. The checker compares the
+`CHILD_DISABILITY_CARE` reminder separately from the dollar amounts.
+From the filer's own claim up to one cent below both claims combined,
+the result is an estimate with the reminder. At or above the combined
+claims, the estimate has no reminder.
+[Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T778 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+### Other dependants
+
+The #142 check runs by default. It covers tuition transferred from a
+child or grandchild on T1 line 32400, other dependant medical expenses
+on T1 line 33199 and SK428 line 58729, and their effects on the medical
+supplement and minimum tax. Use `--no-other-dependants` on a revision
+before #142.
+
+The oracle checks the $5,000 tuition ceiling for each student before
+adding their designated amounts. It subtracts each dependant's own
+line 109 threshold, or Quebec line 113, from their expenses and floors
+each result at zero before adding them. The paired generator assigns
+each student or expense to one return. The worksheet, main return and
+provincial rows are compared with the public engine for every estimate.
+`--invariant-stride` samples only the slip and empty-part checks.
+[Schedule 11 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) · [Federal Worksheet (25), pages 7 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
@@ -208,9 +262,9 @@ the CRA pages below, checked on December 24, 2026.
 - Pension splitting and children, checked December 24, 2026 from the saved 2025 forms and Saskatchewan guide. [T1032](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf), [Schedule 5, pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf), [SK428 and 5008-PC](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan.html), [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
 
 The default run covers Saskatchewan residents with listed children or
-with no dependants. It uses the supplied claim confirmations. Child care,
-the active families benefit and the CWB claim with children are outside
-the estimate. The scope covers invented
+with no dependants, including child care and Canada workers benefit
+claims with children. It uses the supplied claim confirmations. The
+Saskatchewan active families benefit remains outside the estimate. The scope covers invented
 inputs, selected refusals and separate checks with known workplace allocation
 or rental carrying charges. T691 Part 1 row 7 is the lesser of deductible
 carrying charges and the rental loss. The project compares minimum tax at

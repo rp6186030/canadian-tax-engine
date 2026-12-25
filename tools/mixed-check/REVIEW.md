@@ -1,5 +1,239 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #142 other dependants
+
+The oracle was worked from the saved 2025 forms before running the public
+engine comparison. All 395 hand-worked returns matched 37,388 values,
+including 600 in the six #142 returns.
+
+- Schedule 11 page 2 rows 21–24 limit each student's designation to
+  $5,000 of current-year tuition less what they must use. Add the amounts
+  actually designated on line 32700 at T1 row 104 (32400). Return 02
+  adds $5,000.00 and $4,500.00 for two students. The recipient's own
+  tuition at row 103 is calculated first. T2202 page 2 note 2 excludes
+  Saskatchewan residents from the provincial designation.
+  [Schedule 11 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) · [T2202 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2202/t2202-fill-25e.pdf) · [T1 (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+- Federal Worksheet page 7 subtracts each dependant's line 109 threshold
+  from that person's costs and floors each column at zero before adding
+  row 4. Return 04 floors $600.00 less $600.01 to zero in the first
+  column, then carries the second column's $3,270.02 to T1 line 33199
+  and SK428 line 58729. The directed cases check the $2,834 threshold
+  cap and the one-cent boundaries in each column.
+  [Federal Worksheet (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+- T1 line 33200 carries both medical amounts to Federal Worksheet page 9
+  row 10. Return 05 has $0.00 of own costs and $4,600.03 from the dependant.
+  The $1,150.01 on row 13 and $416.05 reduction on row 15 produce $733.96
+  on row 16 (45200). The cases check when a wage-loss answer can affect
+  that result, including an entry with a zero own claim.
+  [Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- T691 Part 1 row 98 uses half of T1 line 33800, and Part 2 row 2 uses
+  line 35000. The directed cases exercise minimum tax at one cent below,
+  at and one cent above the regular federal tax with tuition, medical
+  expenses and both.
+  [T691 (25), pages 5–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+Both seeds ran sequentially against main
+`8d50f654b9878794271bb32c1c53320bf1e46d74` and exited 0. Each checked
+12,000 random returns, 2,775 directed returns and 1,200 couples. All
+amounts, statuses, reminders, slip invariants and paired results agreed.
+Both type checks and all 4,106 repository tests passed.
+
+| Seed | Random returns with other dependants | Random estimates | Random scope stops | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777051 | 5,144 | 10,517 | 1,483 | 5,928,853 | 67.61 |
+| 777052 | 5,144 | 10,473 | 1,527 | 5,908,392 | 78.22 |
+
+| Coverage | 777051 | 777052 |
+| --- | ---: | ---: |
+| Transferred tuition with own Schedule 11 tuition | 2,123 | 2,094 |
+| Transferred tuition with a positive Schedule 2 transfer | 969 | 1,008 |
+| Other dependant medical expenses with own medical expenses | 2,511 | 2,421 |
+| Other dependant medical expenses without own medical expenses | 861 | 871 |
+| Other dependant medical expenses with a positive supplement | 559 | 587 |
+| Other dependant claim with child care deduction | 1,077 | 1,064 |
+| Other dependant claim with child disability transfer | 1,424 | 1,400 |
+| Other dependant claim with donations credit | 4,277 | 4,254 |
+| Couples where both claim for different other dependants | 266 | 279 |
+
+## December 24, 2026 · #145 child disability care reminder
+
+Issue #145 and PR #146 fixed the refusal reproduced below. Federal
+Worksheet 5000-D1 page 6 row 3 includes care claimed by anyone for that
+child. When all listed children have worksheets, their combined row 3
+amounts must cover the filer's own T1 line 21400. T778 row 8 gives only
+the other person's total line 21400, so the engine cannot determine
+their share for these children from the form. Between the filer's
+deduction and both deductions combined, the estimate uses the supplied
+row 3 amounts and prompts the filer to check the other person's share.
+[Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T778 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+| Worksheet row 3 | Filer's line 21400 | T778 row 8 | Expected and observed result |
+| ---: | ---: | ---: | --- |
+| $99.99 | $100.00 | $200.00 | Invalid, no reminder |
+| $100.00 | $100.00 | $200.00 | Estimate with `CHILD_DISABILITY_CARE` |
+| $299.99 | $100.00 | $200.00 | Estimate with `CHILD_DISABILITY_CARE` |
+| $300.00 | $100.00 | $200.00 | Estimate, no reminder |
+| $300.01 | $100.00 | $200.00 | Estimate, no reminder |
+| $0.00 | $0.00 | $0.01 for another child | Estimate with `CHILD_DISABILITY_CARE` |
+
+With no other claim, $99.99 still gives an invalid entry against the
+filer's $100.00 deduction. Both $100.00 and $100.01 give an estimate
+without the reminder. The nine directed comparisons check the outcome
+and reminder separately from the amounts.
+
+Both seeds ran side by side against main
+`f465db020f6974644217d2fb6024d1286b538ca8` and exited 0. Each matched
+36,788 values in 389 fixtures and covered 12,000 random returns, 2,734
+directed returns and 1,200 couples. Each found three expected reminders.
+Amounts, statuses, reminders, slip invariants and paired returns all
+agreed. Both type checks and all 4,067 repository tests passed.
+
+| Seed | Random estimates | Random scope stops | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 777032 | 10,522 | 1,478 | 5,866,399 | 118.42 |
+| 777033 | 10,466 | 1,534 | 5,857,439 | 119.72 |
+
+## December 24, 2026 · business vehicles and child disability on main
+
+Both checks default to enabled at engine
+`644ccb9fd86f5da794b947c467a3d687d3180425`. The paired generator divides
+the actual child care deductions among the children and works each
+parent's credits independently. The new pairs include one parent
+claiming T1 line 30500 and the other claiming T1 line 31800 and SK428
+line 58480 for the same child. Schedule 5 page 6 limits the caregiver
+amount to one claim per child. The disability worksheets establish
+separate transfer eligibility and amounts. The paired calculation also
+reconciles the 30500 entry on the other parent's Schedule 2 row 35300.
+[Schedule 5 (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
+In one one-child pair, the parents deduct $2,475.00 and $1,424.99
+on line 21400. Their child's worksheet row 3 is $3,899.99. The first
+parent claims $15,616.01 federally and $27,349.01 in Saskatchewan. The
+second claims $2,687.00 on line 30500, which agrees with the first
+parent's Schedule 2 row 35300. The first parent's line 32600 is $0.00
+because the second parent uses the full amount.
+
+Each main seed matched all 36,788 values in 389 fixtures and exercised
+12,000 random returns, 2,732 directed returns and 1,200 couples. All
+compared amounts and slip invariants agreed. Each seed reconciled 120
+couples splitting the caregiver and disability claims for the same child.
+Each command exited 1 for the single known row 8 refusal described below.
+Both type checks and all 4,067 repository tests passed.
+
+| Seed | Random estimates | Random scope stops | Random vehicle entries | Random child disability entries | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777023 | 10,521 | 1,479 | 5,189 | 3,000 | 5,884,903 | 119.61 |
+| 777024 | 10,497 | 1,503 | 5,099 | 3,000 | 5,876,677 | 66.63 |
+| 777025 | 10,507 | 1,493 | 5,052 | 3,000 | 5,875,389 | 66.51 |
+
+## December 24, 2026 · vehicle costs on main and child care allocation
+
+Business vehicles (#136) run by default after main integrated them at
+`d96e679`. Child disability (#139) still requires `--child-disability`.
+The random generator calculates T778 before assigning care to individual
+disability worksheets. The paired generator allocates each person's
+line 21400 to the two children and reconciles the two worksheet row 3
+amounts against the two deductions.
+
+Main `d96e679c180bdfcbc9f9e429be4780f2cc260907` with seed `777022`
+matched all 36,077 values in 383 fixtures and 5,776,987 shared rows in
+12,000 random returns, 2,683 directed returns and 1,200 couples. All
+slip invariants and statuses agreed. The run took 71.59 seconds.
+Both type checks and all 4,010 repository tests passed.
+
+The pre-merge #139 engine `ddb1b5bb63f21aaec25211bea7fce87eee1a735e`
+with seed `777021` matched all 36,788 values in 389 fixtures, including
+the corrected return 06. The earlier 421 random status differences
+disappeared. All 12,000 random returns, 2,732 directed returns and
+1,200 couples covered 5,876,293 shared rows, with no amount, slip or
+couple differences. The run took 69.54 seconds and exited 1 for the one
+directed refusal below. All 4,064 repository tests passed on that engine.
+
+### What belongs on worksheet row 3
+
+Federal Worksheet 5000-D1 page 6 row 3 takes the child care and attendant
+care claimed by anyone **for that child**. Two one-cent boundary sweeps
+covered a $100.00 claim on the current return and then the same $100.00
+claim plus $200.00 on the other return for the same child. The #139
+engine refused $99.99 and $299.99 respectively. The first refusal was
+correct. Under #145 the second case gives an estimate with a reminder.
+[5000-D1 (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+T778 row 8 takes the higher earner's full T1 line 21400. It gives no
+allocation by child. The two parents of a child with an approved disability
+transfer share a household without being partners. Neither claims care
+for that child. The higher earner claims $0.01 under Part C for their
+other child, who is eligible only on their return. The lower earner
+pays $0.01 for their own child and includes it on T778 row 5. On that
+return, T778 row 8 is $0.01, line 21400 is $0.00 and worksheet
+row 3 is correctly $0.00. With no taxable income for the child, the
+form gives $16,052.00 on T1 line 31800 and $27,972.00 on SK428 line
+58480. The #139 engine stopped on `dependentChildren`, asking for
+the full line 21400 claims from both returns. That wrongly blocked the
+return because the higher earner's deduction covered a different child.
+Issue #145 fixed the refusal.
+The same refusal occurred with $300.00 of expenses for the lower earner's
+child and $200.00 on row 8 for the other child. T778 row 9 and the
+disability worksheet row 3 then both come to $100.00.
+[T778 (25), pages 1, 3 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [5008-D (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
+## December 24, 2026 · business vehicles and child disability
+
+The default-off comparison used engine
+`4f94e1c9b2acb37383076aef47ae9a39dbb36ef5` and seed `777012`. All
+377 hand-worked returns and their 35,237 values agreed. The comparison
+covered 12,000 random returns, 2,633 directed returns and 1,200 couples
+in 68.83 seconds. All 5,684,698 shared rows agreed, along with the
+estimate and refusal statuses, the slip invariants and both returns
+for each couple. Both type checks and all 3,957 repository tests passed.
+
+### Form and fixture checks
+
+- **#136** · The six returns at `e4b9b886fb84e4c277df7751b99e644e9c4fd01f`
+  agreed on all 840 values. T2125 Chart B caps loan interest before it
+  enters Chart A row 4. Chart A allocates shared costs by kilometres on row
+  13 and then adds parking and supplementary insurance on rows 14 and 15.
+  In the home-office fixture, Chart A row 16 and line 9281 are $1,206.05.
+  They reduce T2125 line 5D from $1,800.27 to $594.22, leaving $855.78 of
+  home-office costs to carry forward. Schedule 8 uses the resulting business
+  net income. The Schedule 8 Part 3 printed labels 50339, 50340 and 50341 in
+  the fixture branch correspond to rows 1, 8 and 21.
+  [T2125 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Schedule 8 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- **#139** · Five of the six returns at
+  `043ccaafe6eb1604659d0bb9e8c53cd21ca07b88` agreed on all 623 values.
+  The sixth, `06-partner-caregiver-transfer.json`, omits
+  `partnerTransfers.saskatchewan.dependentChildren`. Schedule SK(S2) row
+  59010 takes the supporting partner's SK428 line 58210. This fixture has
+  $0.00 on that row, and the existing child-transfer input check correctly
+  requires the zero explicitly. A separate copy with the zero supplied
+  agreed on all 711 values across the six returns. Schedule 2 row 35300
+  was $2,687.00, row 36100 was $1,371.00 and row 13 was $1,316.00.
+  [Schedule 2 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf) · [Schedule SK(S2) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+- The federal and Saskatchewan worksheets reduce each child's under-18
+  disability supplement by the applicable care costs before the transfer.
+  T1 lines 30500 and 31800 and SK428 line 58480 come before the tuition
+  calculation. T778 row 67960 counts children eligible for the $11,000
+  annual limit. The checks use the saved 2025 forms reviewed December 24.
+  [Federal Worksheet (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+### Coverage with both settings enabled
+
+An oracle-only run of seed `777012` generated 4,429 vehicle estimates and
+2,617 child-disability estimates. It reached 1,396 returns with both T2125
+line 9281 and T777 vehicle costs, 2,617 with both T1 line 31800 and T778
+row 67960, and 1,665 with line 31800 and a tuition entry. Of 1,200 pairs,
+240 exercised both settings on both returns. All 1,200 pairs reconciled.
+The draft pairs included 240 business losses, 240 home-office deductions
+and 420 positive T778 row 67960 entries. There were 50 directed vehicle
+cases and 42 directed disability cases. Eight in each group correctly
+stopped with positive minimum tax under T691 Part 5 row 11. One tuition
+boundary reduced current-year claims to $1,348.00 on T1 line 32300 and
+$0.00 on SK428 line 58560.
+
+The full engine comparison used the pre-integration revision above.
+Main later integrated #136 at `d96e679`. The default-off branch and
+the standalone fixture checks leave enabled engine comparisons pending.
+
 ## December 24, 2026 · child care and family CWB on main
 
 Reviewed engine `13612cd3bde2d0ee960698c75e8142dc88bcf392` with both

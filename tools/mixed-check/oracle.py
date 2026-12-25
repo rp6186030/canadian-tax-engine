@@ -46,6 +46,10 @@ class Refusal(ValueError):
 
 
 class Ledger(dict):
+    def __init__(self):
+        super().__init__()
+        self.child_disability_care_reminder = False
+
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
 
@@ -107,6 +111,9 @@ def payroll(t4, months, out, business=0):
         paid, paid_base, paid_first, required_base, required_first, required_base + required_first,
         paid_base, required_base, excess_base, paid_first, required_first, excess_first,
         excess_first_band, paid_second, required_second, excess_second, total_excess], 1)), "Part 3")
+    # Keep numbered rows for the later Schedule 8 formulae. The 2025 form
+    # also prints codes on these three slip totals.
+    out.rows(cpp_form, {"50339": earnings, "50340": paid, "50341": paid_second}, "Part 3")
     base = required_base
     enhanced = required_first + required_second
     if total_excess > 0:
@@ -613,7 +620,7 @@ def schedule_11(entry, taxable, fed_tax, fed_before, sk_tax, sk_before, out):
     current_used = min(current, current_room)
     used = old_used + current_used
     carrying = old_fed + current - used
-    transfer_cap = min(current, 500000)
+    transfer_cap = min(current, LIMITS["federal_tuition_transfer_cap"])
     available = positive(transfer_cap - current_used)
     if transfer > available:
         raise Refusal("tuition transfer limit")
@@ -959,13 +966,49 @@ BUSINESS_HOME_COSTS = ("heat", "electricity", "insurance", "maintenance", "mortg
 GST_FIELDS = ("expensesGst5", "expensesHst13", "expensesHst14", "expensesHst15")
 
 
-def t2125(entry, t1, out):
+def business_vehicle_cost(data, out, enabled):
+    entry = data.get("businessVehicle") or {}
+    operating = {row: money(entry, field) for row, field in (
+        (3, "fuel"), (5, "insurance"), (6, "licence"), (7, "maintenance"), (9, "electricity"), (10, "other"))}
+    interest = entry.get("interest")
+    paid = money(interest, "amount")
+    parking, insurance = (money(entry, name) for name in ("parking", "supplementaryInsurance"))
+    if not (paid or parking or insurance or any(operating.values())):
+        return 0
+    if not enabled:
+        raise Refusal("business vehicle unavailable")
+    if not data.get("selfEmployment"):
+        raise Refusal("business vehicle without business")
+    if not entry.get("meetsConditions"):
+        raise Refusal("business vehicle conditions")
+    business_km, total_km = (int(entry[field]) for field in ("businessKm", "totalKm"))
+    if not 0 <= business_km <= total_km or (not total_km and (paid or any(operating.values()))):
+        raise Refusal("business vehicle kilometres")
+    available = paid
+    if paid and interest["vehicle"] != "notPassenger":
+        month_limit = LIMITS["business_vehicle_monthly_interest"][interest["vehicle"]]
+        limit = times(month_limit, interest["days"], 30)
+        available = min(paid, limit)
+        out.rows("T2125", {f"Chart B {row}": amount for row, amount in ((17, paid), (18, limit), (19, available))})
+    operating[4] = available
+    shared = sum(operating.values())
+    allocated = times(shared, business_km, total_km) if total_km else 0
+    deduction = allocated + parking + insurance
+    chart = operating | {1: business_km, 2: total_km, 12: shared, 13: allocated,
+                         14: parking, 15: insurance, 16: deduction}
+    out.rows("T2125", {f"Chart A {row}": amount for row, amount in chart.items()})
+    return deduction
+
+
+def t2125(entry, t1, out, *, vehicle=0):
     for gross_line, net_line in BUSINESS_LINES.values():
         t1[gross_line] = t1[net_line] = 0
     if not entry:
         return 0
     sales, other = (money(entry, field) for field in ("sales", "otherIncome"))
     expenses = {line: money(entry.get("expenses"), field) for field, line in BUSINESS_EXPENSES.items()}
+    if vehicle:
+        expenses[9281] = vehicle
     inventory = {line: money(entry.get("goodsSold"), field) for field, line in BUSINESS_INVENTORY.items()}
     home = {f"7{letter}": money(entry.get("homeOffice"), field)
             for letter, field in zip("ABCDEFGIL", (*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"))}
@@ -1178,7 +1221,7 @@ def spouse_amounts(partner, bpa, out):
     return federal, {11: sk_base, 12: net, "58120": min(sk_cap, positive(sk_base - net))}
 
 
-def child_care_deduction(data, income, earned, out, *, enabled, part_d):
+def child_care_deduction(data, income, earned, out, *, enabled, part_d, child_disability=False):
     entry = data.get("childCare") or {}
     expenses = money(entry, "expenses")
     if not expenses:
@@ -1188,14 +1231,20 @@ def child_care_deduction(data, income, earned, out, *, enabled, part_d):
     if not entry.get("meetsConditions"):
         raise Refusal("child care conditions")
     younger, older = (entry[field] for field in ("childrenBorn2019OrLater", "childrenBorn2009To2018"))
-    if min(younger, older) < 0 or not 0 < younger + older <= len(data.get("dependentChildren") or []):
+    disabled = entry.get("childrenWithDisability", 0)
+    if disabled and not child_disability:
+        raise Refusal("child disability unavailable")
+    if min(younger, older, disabled) < 0 or not 0 < younger + older + disabled <= len(data.get("dependentChildren") or []):
         raise Refusal("child care child counts")
     young_limit, older_limit = LIMITS["child_care_annual"]
-    annual = younger * young_limit + older * older_limit
+    disability_limit = disabled * LIMITS["child_care_disability_annual"]
+    annual = younger * young_limit + older * older_limit + disability_limit
     earned_limit = times(earned, 2, 3)
     limit = min(annual, expenses, earned_limit)
     rows = {"67950": expenses, 1: younger * young_limit, 3: older * older_limit,
             4: annual, 5: expenses, 6: earned_limit, 7: limit}
+    if disabled:
+        rows["67960"] = disability_limit
     other = entry.get("otherPerson")
     other_net = money(other, "netIncome")
     other_claim = money(other, "claimed")
@@ -1261,7 +1310,87 @@ def children_amounts(data, bpa, out, enabled, family_cwb):
     return federal, sk
 
 
-def transferred_amounts(data, partner_net, out, enabled, children):
+def child_disability_credits(data, out, enabled):
+    count = federal = provincial = 0
+    for index, child in enumerate(data.get("dependentChildren") or [], 1):
+        dis = child.get("disability") or {}
+        caregiver, transfer = dis.get("caregiverAmount"), dis.get("transfer")
+        if not caregiver and transfer is None:
+            continue
+        if not enabled:
+            raise Refusal("child disability unavailable")
+        if not dis.get("meetsConditions"):
+            raise Refusal("child disability conditions")
+        count += bool(caregiver)
+        if transfer is None:
+            continue
+        care, taxable = (money(transfer, key) for key in ("careExpenses", "taxableIncome"))
+        part = f"Child {index}"
+        available = []
+        for form, base, (maximum, threshold), used in zip(
+            ("5000-D1", "5008-D"), LIMITS["disability"], LIMITS["child_disability_supplement"],
+            ("line98", "saskatchewanRow35"),
+        ):
+            excess = positive(care - threshold)
+            supplement = positive(maximum - excess)
+            credit = base + supplement
+            prior = money(transfer, used)
+            remaining = positive(credit + prior - taxable)
+            allowable = min(credit, remaining)
+            rows = {1: base, 2: maximum, 3: care, 4: threshold, 5: excess, 6: supplement}
+            if form == "5000-D1":
+                rows[7] = supplement
+                first = 8
+            else:
+                first = 7
+            rows.update(enumerate((credit, prior, credit + prior, taxable, remaining, allowable), first))
+            out.rows(form, rows, part)
+            available.append(allowable)
+        federal += available[0]
+        provincial += available[1]
+    return count, federal, provincial
+
+
+def check_child_disability_care(children, own_claim, out):
+    costs = [out.get(("5000-D1", f"Child {index}", "3")) for index in range(1, len(children) + 1)]
+    if not costs or None in costs:
+        return
+    total = sum(costs)
+    if total < own_claim:
+        raise Refusal("child disability care expenses below claims for the child")
+    # T778 row 8 carries the other return's whole deduction. Only the
+    # person entering the worksheet knows how much belongs to these children.
+    out.child_disability_care_reminder = total < own_claim + out.get(("T778", "", "8"), 0)
+
+
+def other_dependant_claims(data, out, enabled):
+    tuition = medical = 0
+    has_medical = False
+    for index, dependant in enumerate(data.get("otherDependants") or []):
+        transfer, expense, threshold = (money(dependant, field) for field in
+                                        ("tuitionTransferred", "medicalExpenses", "line109"))
+        if transfer > LIMITS["federal_tuition_transfer_cap"]:
+            raise Refusal(f"otherDependants[{index}].tuitionTransferred")
+        if threshold > LIMITS["medical"][0]:
+            raise Refusal(f"otherDependants[{index}].line109")
+        if transfer or expense:
+            if not enabled:
+                raise Refusal("other dependants unavailable")
+            if not data.get("otherDependantsConditions"):
+                raise Refusal("other dependant conditions")
+        tuition += transfer
+        if expense:
+            has_medical = True
+            allowable = positive(expense - threshold)
+            medical += allowable
+            out.rows("5000-D1", {1: expense, 2: threshold, 3: allowable},
+                     f"Line 33199 worksheet, dependant {index + 1}")
+    if has_medical:
+        out.worksheet("33199", {4: medical})
+    return tuition, medical
+
+
+def transferred_amounts(data, partner_net, out, enabled, children, *, child_disability=False):
     entry = data.get("partnerTransfers") or {}
     federal, sk = (entry.get(key) or {} for key in ("federal", "saskatchewan"))
     taxable = money(entry, "taxableIncome")
@@ -1292,6 +1421,13 @@ def transferred_amounts(data, partner_net, out, enabled, children):
         federal_form = tax_form == "Schedule 2"
         bracket_table = LIMITS[limit_set]
         eligible = {row: money(amounts, field) for row, field in keys.items()}
+        caregiver = money(amounts, "childCaregiver") if federal_form else 0
+        if caregiver:
+            if not child_disability:
+                raise Refusal("child disability unavailable")
+            if caregiver % LIMITS["child_caregiver"]:
+                raise Refusal("partner child caregiver amount")
+            eligible["35300"] = caregiver
         child_amount = money(amounts, "dependentChildren") if not federal_form else 0
         if child_amount and not children:
             raise Refusal("dependent children unavailable")
@@ -1316,7 +1452,7 @@ def transferred_amounts(data, partner_net, out, enabled, children):
                 10: money(amounts, "tuitionUsed")}
         # Schedule 11 rows 11–16 / SK(S11) rows 2–5 use the same bracket
         # threshold as the transfer schedules before subtracting prior credits.
-        prior_credits = used[8] + used[9] + child_amount + sum(
+        prior_credits = used[8] + used[9] + child_amount + caregiver + sum(
             money(amounts, key) for key in ("ageAmount", "pensionIncomeAmount", "disabilityAmount",
                                            "seniorSupplementary"))
         if used[10] > positive(basis - prior_credits):
@@ -1330,7 +1466,8 @@ def transferred_amounts(data, partner_net, out, enabled, children):
 
 
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
-              children=True, child_care=True, family_cwb=True, child_care_part_d=False):
+              children=True, child_care=True, family_cwb=True, child_care_part_d=False,
+              business_vehicle=False, child_disability=False, other_dependants=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1392,7 +1529,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         fees = boxes(t4a, field)
         if fees and (not entry or (entry["kind"] == "commission") != commission or fees > money(entry, "sales")):
             raise Refusal(f"T4A {field} sales")
-    business = t1[27] = t2125(entry, t1, out)
+    vehicle = business_vehicle_cost(data, out, business_vehicle)
+    business = t1[27] = t2125(entry, t1, out, vehicle=vehicle)
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
         10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
@@ -1477,7 +1615,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21000, 21200, 21900, 22100, 22200, 22215, 22900, 23200))
     care_earned = pay + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
     t1[21400] = child_care_deduction(data, t1[15000] - t1[23300], care_earned, out,
-                                     enabled=child_care, part_d=child_care_part_d)
+                                     enabled=child_care, part_d=child_care_part_d, child_disability=child_disability)
     t1[23300] += t1[21400]
     t1[23400] = t1[15000] - t1[23300]
     t1[23500] = social_benefits_repayment(t1, t4e, out)
@@ -1495,7 +1633,13 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[30100] = age_amount(net, LIMITS["federal_age"], "30100", "5000-D1", out) if senior else 0
     t1[30300], sk_spouse = spouse_amounts(data.get("partner"), t1[30000], out)
     t1[30400], sk_children = children_amounts(data, t1[30000], out, children, family_cwb)
-    t1[84] = t1[85] = t1[30000] + t1[30100] + t1[30300] + t1[30400]
+    count, t1[31800], sk_child_disability = child_disability_credits(data, out, child_disability)
+    if child_disability:
+        check_child_disability_care(data.get("dependentChildren") or [], t1[21400], out)
+    if count:
+        t1[30499] = count
+    t1[30500] = count * LIMITS["child_caregiver"]
+    t1[84] = t1[85] = t1[30000] + t1[30100] + t1[30300] + t1[30400] + t1[30500]
     t1[31260] = min(pay, LIMITS["employment_amount"])
     dis = (data.get("disabilityAmount") or {}).get("meetsConditions")
     t1[31600], sk_dis = LIMITS["disability"] if dis else (0, 0)
@@ -1518,7 +1662,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[31900] = money(data, "studentLoanInterest")
     t1[96] = sum(t1[row] for row in (30800, 31000, 31200, 31220, 31240, 31260, 31270, 31285, 31300))
     t1[98] = t1[85] + t1[96] + t1[31400]
-    t1[101] = t1[98] + t1[31600]
+    t1[101] = t1[98] + t1[31600] + t1[31800]
 
     renovation = data.get("skHomeRenovation")
     sk_expense = money(renovation, "expenses")
@@ -1533,7 +1677,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
           "58300": t1[31200], "58315": sk_volunteer if volunteers == "firefighter" else 0,
           "58316": sk_volunteer if volunteers == "searchAndRescue" else 0,
           "58317": sk_volunteer if volunteers == "medicalFirstResponder" else 0,
-          "58340": sk_reno, "58357": sk_buyer, "58440": sk_dis, "58520": t1[31900]}
+          "58340": sk_reno, "58357": sk_buyer, "58440": sk_dis, "58480": sk_child_disability, "58520": t1[31900]}
     sk["58080"] = age_amount(net, LIMITS["sk_age"], "58080", "5008-D", out) if senior else 0
     sk["58220"] = LIMITS["sk_senior_supplement"] if senior else 0
     sk.update(sk_spouse | sk_children)
@@ -1543,20 +1687,27 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     sk[31] = sum(sk[str(row)] for row in (58240, 58280, 58300, 58315, 58316, 58317, 58340, 58357))
     sk[32] = sk[21] + sk[31]
     sk[35] = sk[32] + sk["58360"]
-    sk[38] = sk[35] + sk_dis
+    sk[38] = sk[35] + sk_dis + sk_child_disability
     t1[32300], sk["58560"], t1[45350] = schedule_11(data.get("tuition"), taxable,
                                                    t1[76], t1[101], sk_gross, sk[38], out)
-    t1[32600], sk["58640"] = transferred_amounts(data, partner_net, out, partner_transfers, children)
-    t1[106] = t1[101] + t1[31900] + t1[32300] + t1[32600]
+    t1[32400], t1[33199] = other_dependant_claims(data, out, other_dependants)
+    t1[32600], sk["58640"] = transferred_amounts(
+        data, partner_net, out, partner_transfers, children, child_disability=child_disability)
+    t1[106] = sum(t1[row] for row in (101, 31900, 32300, 32400, 32600))
     sk[42] = sk[38] + sk["58520"] + sk["58560"] + sk["58640"]
     medical = data.get("medicalExpenses") or {}
-    t1[33099] = sk["58689"] = money(medical, "expenses")
+    family_expense = money(medical, "expenses")
+    if family_expense:
+        t1[33099] = sk["58689"] = family_expense
     fed_med_cap, sk_med_cap, earned_minimum, med_income_limit, phase_start, med_max = LIMITS["medical"]
     t1[108] = sk[46] = times(net, 3)
     t1[109], sk[47] = min(fed_med_cap, t1[108]), min(sk_med_cap, sk[46])
-    t1[110] = t1[33200] = positive(t1[33099] - t1[109])
+    t1[110] = positive(family_expense - t1[109])
+    t1[33200] = t1[110] + t1[33199]
     sk[44] = net
-    sk[48] = sk["58769"] = positive(sk["58689"] - sk[47])
+    sk[48] = positive(family_expense - sk[47])
+    sk["58729"] = t1[33199]
+    sk["58769"] = sk[48] + sk["58729"]
     t1[33500] = t1[106] + t1[33200]
     t1[33800] = times(t1[33500], 145, 1000)
     t1[34900], donation_first, sk[54], sk[55] = schedule_9(data.get("donations"), boxes(t4, "box46"),
@@ -1604,6 +1755,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
+        if (t1[45200] and t1[33199] and t1[10100] and "wageLossPlanIncome" not in medical
+                and positive(t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business) < earned_minimum):
+            raise Refusal("other dependant medical wage-loss entry")
         out.worksheet("45200", {1: signed_net, 3: signed_net, 5: net, 6: family_net, 7: phase_start,
                                 8: phase_income, 10: t1[33200], 11: t1[33200], 13: preliminary,
                                 14: capped, 15: phase_out, 16: t1[45200]})
@@ -1690,10 +1844,14 @@ if __name__ == "__main__":
     parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--child-care", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--business-vehicle", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--child-disability", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--other-dependants", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
-        child_care=args.child_care, family_cwb=args.family_cwb)
+        child_care=args.child_care, family_cwb=args.family_cwb, business_vehicle=args.business_vehicle,
+        child_disability=args.child_disability, other_dependants=args.other_dependants)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)
