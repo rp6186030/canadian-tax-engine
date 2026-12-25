@@ -764,3 +764,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added foreign interest and dividends to 12100, both foreign tax credits, the T691 check and reminders for T1135 and unused tax. Recorded sources in docs/foreign-income-2025.md.
 - Tested: Both type checks and 4,201 tests passed. Checked each worksheet row, the $200 and 15% limits, invalid entries and one cent either side of minimum tax. A separate Python calculation matched 750 invented returns.
 - Left or unclear: Only the expected 40500 coverage test failed. Independent returns and review are pending. The estimate leaves out optional foreign tax deductions on 23200.
+### 2026-12-24 21:55 - #152 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered both foreign tax credits, the $200 cutoff for separate country calculations, foreign interest with no tax or slip, Canadian dividends with an RRSP deduction, and a married filer whose T5 tax is a cent over the limit. The README shows why none owes minimum tax.
+- Tested: A separate exact-arithmetic script checked 596 amounts, one ratio and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare these returns with the engine when #152 is ready.
