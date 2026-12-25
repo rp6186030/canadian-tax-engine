@@ -7,10 +7,11 @@ import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
 
 // Schedule 5 page 4 and SK428 row 14. See docs/other-dependants-2025.md.
+const dollars = (amount: string) => formatDollars(parseDollars(amount)).replace(/\.00$/, '');
 const caregiverLimit = parseDollars(federal.values.infirmAdultBase.amount);
 const infirmBase = formatDollars(caregiverLimit).replace(/\.00$/, '');
-const partnerBase = formatDollars(parseDollars(sk.values.partnerBase.amount)).replace(/\.00$/, '');
-const eligibleBase = formatDollars(parseDollars(sk.values.eligibleDependantBase.amount)).replace(/\.00$/, '');
+const partnerBase = dollars(sk.values.partnerBase.amount);
+const eligibleBase = dollars(sk.values.eligibleDependantBase.amount);
 
 export const PARTNER_QUESTIONS = {
   maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
@@ -19,8 +20,8 @@ export const PARTNER_QUESTIONS = {
     'Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply.',
     '- An eligible dependant outside your dependent children list who was under 18 at year-end or died in 2025 before turning 18. This could be a grandchild, brother or sister, including someone who qualifies for line 51100.',
     `  - Check this if their net income was below ${eligibleBase} and you supported them while they lived with you in a home you maintained.`,
-    '  - Leave this out for your or your partner’s child. Use the child disability section for their caregiver amount on line 30500. A child includes someone in your custody and control who depends entirely on you for support.',
     '  - At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other. Leave this out if you or someone in your household already claims another eligible dependant.',
+    '  - Leave this out for your or your partner’s child. Use the child disability section for their caregiver amount on line 30500. A child includes someone in your custody and control who depends entirely on you for support.',
     '- A split caregiver amount, infirm dependant amount or disability transfer. Leave out cases where each person claims a different amount in full.',
     '- Any other dependant claim outside the choices here. Leave out the partner, child and adult claims covered here, including transfers and medical expenses.',
   ].join('\n'),
@@ -40,7 +41,7 @@ export const PARTNER_QUESTIONS = {
   caregiver: [
     'Do you want to claim the Canada caregiver amount for your partner on Schedule 5?',
     `- Their net income must be below ${infirmBase}. Choose yes to the partner amount too.`,
-    `- This adds to line 30300 before subtracting their income. If their income was over ${formatDollars(parseDollars(federal.values.infirmAdultThreshold.amount)).replace(/\.00$/, '')}, we also check line 30425.`,
+    `- Line 51090 increases line 30300 before subtracting their income. If their income was over ${dollars(federal.values.infirmAdultThreshold.amount)}, we also check line 30425.`,
     '- At some time in 2025 they depended on you solely because of a mental or physical infirmity. They needed your support for a considerable time. A temporary illness or injury does not count.',
     '- Nobody else claims them on line 30400, 30425 or 30450. You cannot split this claim.',
     '- Answer no if you have no claim. If unsure, check with the CRA before choosing.',

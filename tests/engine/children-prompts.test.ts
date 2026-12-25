@@ -21,6 +21,7 @@ test('the list includes both age boundaries, a no-claim choice and all of the ch
   expect(CHILD_QUESTIONS.claim).toBe([
     'Which amount do you want to claim for this child?',
     '- Eligible dependant (lines 30400 and 58160). Choose only one person across both lists. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.',
+    '- Leave out the eligible dependant claim on this list if the child’s net income was $21,440 or more.',
     '- If a child turned 18 in 2025 and depended on you because of an infirmity, use adult care under other dependants for the eligible dependant claim. Choose neither here if you make that claim there.',
     '- Saskatchewan child amount (line 58210). Check the conditions below. You cannot claim both amounts for the same child.',
     '- Neither. Choose this if your partner claims the child or if you are unsure. Check before filing.',

@@ -25,7 +25,7 @@ export const ADULT_CARE_QUESTIONS = {
     '- Choose one person across both lists. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.',
     `- Check lines 30400 and 58160 if their net income was below ${dollars(sk.values.eligibleDependantBase.amount)}. A parent or grandparent can qualify even if healthy.`,
     `- Check line 30425 if they depended on you because of an infirmity and their net income was below ${dollars(federal.values.infirmAdultBase.amount)}, even if both other amounts are zero.`,
-    `- The caregiver amount increases line 30400 before subtracting their income. Line 30425 can add more only above ${dollars(federal.values.infirmAdultThreshold.amount)}.`,
+    `- Line 51100 increases line 30400 before subtracting their income. Line 30425 can add more only above ${dollars(federal.values.infirmAdultThreshold.amount)}.`,
     '- Do not choose line 30450 for the same person. Check the Saskatchewan choices separately.',
   ].join('\n'),
   caregiver: [
@@ -35,28 +35,30 @@ export const ADULT_CARE_QUESTIONS = {
   ].join('\n'),
   eligibleDependantConditions: [
     'Are all these statements true for your adult eligible dependant? Answer no if unsure.',
-    '- At some point in 2025 you lived together in a home you maintained alone or with others. They were more than a visitor. Time away at school counts if they normally lived with you outside school.',
+    '- At some point in 2025 you lived together in a self-contained home you maintained alone or with others. They were more than a visitor. Time away at school counts if they normally lived with you outside school.',
     '- At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other.',
     '- At that time you supported them. They relied almost entirely on you, alone or with others who kept the home, for basic needs such as food, clothing and shelter.',
     '- They were resident in Canada then, unless they are your child. Your child must still have lived with you.',
     '- They are related to you by blood, marriage, common-law partnership or adoption. One of these applies.',
     '  - They are your parent or grandparent.',
-    '  - They are your child, grandchild, brother or sister and you answered yes to the infirmity question above.',
+    '  - They are your child, grandchild, brother or sister. At that time they depended on you because of an infirmity and you answered yes to the caregiver question.',
     '- You are not claiming a spouse or common-law partner amount. Nobody else is claiming an eligible dependant in your household.',
     '- Nobody else claims this person on line 30300, 30400, 30425, 30450, 58120 or 58160. You are not splitting the claim. Anyone else who could claim agrees you will claim.',
     '- If they turned 18 in 2025, nobody claims them on line 30500 or 58210. If they are on your children list, you chose neither there.',
-    '- You included any universal child care benefit lump sum you chose to report on their return in their net income.',
+    '- If you chose to report a universal child care benefit lump sum on their return, you included it in their net income.',
+    '- If you claim an amount on line 58160 for them, nobody else claims line 58400 for them.',
     '- You did not have to pay child support for them in 2025. BrightTax cannot check the exceptions, even if both parents had to pay.',
   ].join('\n'),
   federalCaregiver: [
     'Do you want to claim the Canada caregiver amount on line 30450?',
-    '- If you live with this person, check the eligible dependant conditions first. If you have a partner and cannot claim line 30400, you may still qualify for line 30450.',
+    '- If you lived with this person in 2025, check the eligible dependant conditions first. If you have a partner and cannot claim line 30400, you may still qualify for line 30450.',
     `- Their net income must be below ${dollars(federal.values.adultCaregiverBase.amount)}. If unsure, answer no and check Schedule 5 before filing.`,
   ].join('\n'),
   saskatchewanAmount: [
     'Which Saskatchewan amount do you want to claim for this person?',
     '- Choose the infirm dependant amount on line 58200, the caregiver amount on line 58400 or neither.',
     `- Their net income must be below ${dollars(sk.values.infirmDependantBase.amount)} for line 58200 or below ${dollars(sk.values.caregiverBase.amount)} for line 58400.`,
+    '- BrightTax subtracts any amount on line 58160 for this person from the Saskatchewan amount you choose here.',
     '- If you lived together, check line 58400. It may give you more. If unsure, choose neither and check the Saskatchewan guide before filing.',
   ].join('\n'),
   transfer: 'Do you want to claim their unused disability amount on lines 31800 and 58480? If no, skip the next three amounts. If unsure, check their 2025 return and CRA approval before continuing.',
@@ -182,6 +184,7 @@ export function checkEligibleAdults(reader: Reader, input: TaxInput) {
 }
 
 const eligibleLimit = parseDollars(sk.values.eligibleDependantBase.amount);
+const skCaregiverStart = subtract(eligibleLimit, parseDollars(sk.values.caregiverMaximum.amount));
 const infirmAdultLimit = parseDollars(federal.values.infirmAdultBase.amount);
 const federalLimit = parseDollars(federal.values.adultCaregiverBase.amount);
 const infirmLimit = parseDollars(sk.values.infirmDependantBase.amount);
@@ -220,7 +223,7 @@ export function careWarnings(care: AdultCare | null, path: string) {
   if (!care) return notes;
   const { netIncome, federalCaregiver, saskatchewanAmount } = care;
   if (care.eligibleDependant && saskatchewanAmount === 'none' && netIncome < caregiverLimit
-    && netIncome > subtract(eligibleLimit, parseDollars(sk.values.caregiverMaximum.amount))) notes.push({
+    && netIncome > skCaregiverStart) notes.push({
     field: path + '.saskatchewanAmount', code: 'ELIGIBLE_SK_CAREGIVER',
     message: 'Check line 58400 as well as line 58160. You may qualify even for a healthy parent or grandparent. If you qualify, the amount left after subtracting line 58160 could lower your tax.',
   });

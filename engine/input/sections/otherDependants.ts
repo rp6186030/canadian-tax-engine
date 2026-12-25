@@ -8,6 +8,7 @@ import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
 
 const thresholdLimit = parseDollars(federal.values.medicalIncomeMaximum.amount);
+const eligibleBase = formatDollars(parseDollars(sk.values.eligibleDependantBase.amount)).replace(/\.00$/, '');
 const caregiverBase = formatDollars(parseDollars(sk.values.caregiverBase.amount)).replace(/\.00$/, '');
 const medicalLimit = formatDollars(thresholdLimit).replace(/\.00$/, '');
 
@@ -15,7 +16,7 @@ export const OTHER_DEPENDANT_QUESTIONS = {
   care: ADULT_CARE_QUESTIONS,
   otherDependants: [
     'Are you claiming tuition from a child or grandchild on line 32400, medical expenses for another dependant on line 33199 or any adult dependant amounts?',
-    `- If you supported a parent or grandparent who lived with you, check the eligible dependant amount in adult care even if they were healthy. Their net income must be below ${formatDollars(parseDollars(sk.values.eligibleDependantBase.amount)).replace(/\.00$/, '')} unless they depended on you because of an infirmity.`,
+    `- If you supported a parent or grandparent who lived with you, check the eligible dependant amount in adult care even if they were healthy. Their net income must be below ${eligibleBase} unless they depended on you because of an infirmity.`,
     '- Check the adult care section for a relative aged 18 or older who depended on you because of a mental or physical infirmity.',
     `- Check both your family and your partner’s. A parent or grandparent born in ${seniorBirthYear} or earlier may qualify even if healthy. Check line 58400 if they lived with you in a home you kept and their net income was below ${caregiverBase}.`,
     '- List each person once, even if you make several claims for them. Leave the list empty if you have no claims.',
