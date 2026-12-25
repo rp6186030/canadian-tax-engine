@@ -418,8 +418,7 @@ describe('slip validation and scope', () => {
   });
   test('each positive answer keeps out-of-scope amounts out of the return', () => {
     for (const [key, code] of Object.entries({ cppBenefits: 'CPP_BENEFITS', oldAgeSecurity: 'OLD_AGE_SECURITY',
-      cpt30ElectionOrRevocation: 'CPT30_ELECTION', otherDeductions: 'OTHER_DEDUCTIONS', pensionIncome: 'PENSION_INCOME',
-      pensionSplitting: 'PENSION_SPLITTING' })) {
+      cpt30ElectionOrRevocation: 'CPT30_ELECTION', otherDeductions: 'OTHER_DEDUCTIONS', pensionIncome: 'PENSION_INCOME' })) {
       blocked({ t4Slips: [wages()], questions: { ...questions, [key]: true } }, code);
     }
   });

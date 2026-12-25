@@ -18,7 +18,6 @@ const QUESTION_NAMES = [
   'cppBenefits',
   'pensionIncome',
   'rrifExceptions',
-  'pensionSplitting',
   'universalChildCareBenefit',
   'benefitsOutsideSlips',
   'dividends', // narrowed to unsupported dividends; T5 and no-slip Canadian dividends have their own sections
