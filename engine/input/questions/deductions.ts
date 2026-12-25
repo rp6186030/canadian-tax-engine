@@ -61,7 +61,7 @@ export const DEDUCTION_QUESTIONS = {
   },
   childCareDisability: {
     code: 'CHILD_CARE_DISABILITY', cra: 'Form T778, Part B, lines 2 and 3', lines: [],
-    ask: 'Could anyone claim the disability amount for a child on your Form T778, or did any such child have a mental or physical infirmity? Answer no without a child care claim. Answer yes if unsure.',
+    ask: 'Could anyone claim the disability amount for a child on your Form T778, or did a child depend on you or your partner because of a mental or physical infirmity? Leave out minor or temporary illnesses and injuries. Answer no without a child care claim. Answer yes if unsure.',
     message: 'A child with a disability amount or infirmity needs a separate check of age and expense limits on Form T778.',
   },
   childCareAbroad: {
