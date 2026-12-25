@@ -63,7 +63,7 @@ export const businessCca: Section<BusinessCca | null> = {
   feeds: () => [],
 };
 
-export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCca, 'meetsConditions'>, form: 'T2125' | 'T2042' = 'T2125'): string {
+export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCca, 'meetsConditions'>, form: 'T2125' | 'T2042' | 'T1163' = 'T2125'): string {
   const statements = [
     'I own this equipment and use it in my business. I did not also claim its cost as another expense.',
     'I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.',
@@ -73,7 +73,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
       : 'My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.',
   ];
   if (classes.some(c => c.openingUcc)) statements.push(
-    `Each opening balance comes from column 19 of Area A on my 2024 Form ${form}. I still owned equipment in that class when my 2025 business year ended.`,
+    `Each opening balance comes from column 19 of Area A on my 2024 Form ${form === 'T1163' ? 'T2042 or T1175' : form}. I still owned equipment in that class when my 2025 business year ended.`,
     'I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.',
     'My business share of anything I also use personally has not changed.',
   );
@@ -83,7 +83,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
     'I took off any GST/HST I claimed back and any rebate or grant before working out the business share.',
   );
   const added = (number: Equipment['class']) => classes.some(c => c.class === number && c.additions);
-  if (form === 'T2042') statements.push('I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, Class 6 farm buildings, fences, dugouts or classes with sales that I entered. I left out quota.');
+  if (form !== 'T2125') statements.push('I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, Class 6 farm buildings, fences, dugouts or classes with sales that I entered. I left out quota.');
   if (added('8')) statements.push(
     `Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing ${tool} or more each, or other equipment that has no class of its own.`,
   );
@@ -93,6 +93,6 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   if (added('50')) statements.push(
     'Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.',
   );
-  return [`Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form ${form}, and the balance shown here for next year will not include it.`,
+  return [`Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form ${form === 'T1163' ? 'T1175' : form}, and the balance shown here for next year will not include it.`,
     ...statements.map(s => '- ' + s)].join('\n');
 }

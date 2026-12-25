@@ -1,4 +1,5 @@
 // T2042, T2125 and T776 E (25), Area A. No immediate expensing or pre-2025 purchases in column 3.
+import { farmDollars } from './farm-dollars';
 import { EntryError } from '../entry-error';
 import type { VehicleCca } from '../input/sections/vehicleCcaLease';
 import { vehicleAddition, vehicleProduct } from './vehicle-cca-lease';
@@ -21,7 +22,8 @@ export function ccaTotal(parts: readonly LineAmount[], field: string): Cents {
     if (field.startsWith('rentalIncome.')) {
       throw new EntryError(field, 'A total on Form T776 is too large. Check the rental property amounts.');
     }
-    if (parts[0]?.ref.form === 'T2042') throw new EntryError(field, 'A total on Form T2042 is too large. Check vehicle and equipment costs.');
+    const form = parts[0]?.ref.form;
+    if (form === 'T2042' || form === 'T1175') throw new EntryError(field, 'A total on Form ' + form + ' is too large. Check vehicle and equipment costs.');
     if (field.startsWith('businessVehicle.')) {
       throw new EntryError(field, 'A total on Form T2125 is too large. Check vehicle and equipment costs.');
     }
@@ -36,30 +38,35 @@ function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: Line
   const how = proceeds ? 'Column 12 minus column 16, not below zero,' : 'Column 12';
   const sources = proceeds ? [riip, proceeds] : [riip];
   const label = 'UCC adjustment for current-year additions of RIIPs and ZEVs acquired after 2024';
+  const agri = sheet.form === 'T1175';
+  const unit = agri ? 'whole dollars' : 'cents';
   if (factorId === 'businessCcaFactor50' || factorId === 'businessCcaFactor54') {
     const top = whole(file, factorId + 'Numerator');
     const bottom = whole(file, factorId + 'Denominator');
-    const amount = factorId === 'businessCcaFactor54'
+    const amount = agri ? farmDollars(net, factorId === 'businessCcaFactor54' ? 'businessVehicle.cca.cost' : 'farming',
+      BigInt(top.amount), BigInt(bottom.amount)) : factorId === 'businessCcaFactor54'
       ? vehicleProduct(riip.amount, top.amount, bottom.amount, 'businessVehicle.cca.cost', sheet.form)
       : multiplyDivide(net, top.amount, bottom.amount);
     return sheet.money('17', label, amount,
-      `${how} times ${top.amount}/${bottom.amount}, rounded to cents`, [...sources, top, bottom]);
+      `${how} times ${top.amount}/${bottom.amount}, rounded to ${unit}`, [...sources, top, bottom]);
   }
   const factor = federalRates(file, file.year).rate(factorId);
-  return sheet.money('17', label, applyRate(net, factor.rate),
-    `${how} times ${factor.rate.text}, rounded to cents`, [...sources, factor]);
+  return sheet.money('17', label, agri
+    ? farmDollars(net, 'farming', factor.rate.numerator, factor.rate.denominator) : applyRate(net, factor.rate),
+    `${how} times ${factor.rate.text}, rounded to ${unit}`, [...sources, factor]);
 }
 
 export function ccaOpening(sheet: Worksheet, file: RateFile, row: VehicleCca | { openingUcc: Cents; additions: Cents },
   field: string, costWorking: string) {
   const source = (key: string) => ({ input: field + '.' + key });
   const parts: LineAmount[] = [];
+  const printed = (value: Cents, key: string) => sheet.form === 'T1175' ? farmDollars(value, field + '.' + key) : value;
   if (row.openingUcc) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
-    row.openingUcc, 'Adjusted closing balance from 2024', [source('class'), source('openingUcc')]));
+    printed(row.openingUcc, 'openingUcc'), 'Adjusted closing balance from 2024', [source('class'), source('openingUcc')]));
   const label = 'Cost of additions in the year (see Areas B and C below)';
   const car = 'passenger' in row;
   const cost = car ? (row.cost ? vehicleAddition(sheet, federalRates(file, file.year), row, label) : null)
-    : row.additions ? sheet.money('3', label, row.additions, costWorking, [source('class'), source('additions')]) : null;
+    : row.additions ? sheet.money('3', label, printed(row.additions, 'additions'), costWorking, [source('class'), source('additions')]) : null;
   if (cost) parts.push(cost);
   return { parts, cost };
 }

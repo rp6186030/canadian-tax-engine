@@ -1,9 +1,10 @@
 // T2042 E (25) pp. 1–4. Codes are in print order, including the catch-all lines.
 import federal from '../../../data/2025/federal.json';
-import { formatDollars, parseDollars, type Cents } from '../../money';
+import { agriConditionsReason, agriConditionsQuestion, allowable, nonAllowable, otherIncome, programNote, totalA, totalC } from './agriPrograms';
+import { formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
-import { amounts, businessDeadlines, homeStatements, readHome, type Business, type BusinessSlips } from './selfEmployment';
+import { amounts, businessDeadlines, homeKeys, homeStatements, readHome, type Business, type BusinessSlips } from './selfEmployment';
 
 export const farmIncome = {
   crops: [
@@ -55,7 +56,7 @@ export const farmLossQuestion = [
 
 export type Farm = {
   readonly lossType?: typeof lossTypes[number] | null;
-  readonly agriPrograms: false;
+  readonly agriPrograms: boolean;
   readonly method: 'cash' | 'accrual';
   readonly income: Lines;
   readonly expenses: Lines;
@@ -65,12 +66,18 @@ export type Farm = {
 };
 type Entry = Farm | { readonly agriPrograms: true } | null;
 
-function readLines(reader: Reader, raw: unknown, path: string, rows: readonly (readonly [string, string])[]) {
-  const obj = reader.object(raw, path, rows.map(([code]) => code));
+function readLines(reader: Reader, raw: unknown, path: string, rows: readonly (readonly [string, string])[], agri = false, accrual = false) {
+  const keys = rows.map(([code]) => code);
+  if (agri && raw && typeof raw === 'object' && !Array.isArray(raw)
+    && Reflect.ownKeys(raw).some(k => typeof k !== 'string' || !keys.includes(k))) {
+    return reader.fail(path, 'Use the printed entry lines of T1163. Put commodity and program codes on your own list and enter only their totals on 9950 and 9960. Enter vehicle, depreciation and home costs separately.');
+  }
+  const obj = reader.object(raw, path, keys);
   if (!obj) return undefined;
   const result: Record<string, Cents> = {};
   for (const [code] of rows) {
-    const value = reader.optionalMoney(obj, code, path);
+    const value = accrual && (code === '9950' || code === '9960') && reader.get(obj, code) !== undefined
+      ? reader.money(obj, code, path, true) : reader.optionalMoney(obj, code, path);
     if (value === undefined) return undefined;
     if (value) result[code] = value;
   }
@@ -89,6 +96,12 @@ export const farmConditionsReason = reasonAt('farming.meetsConditions', {
   message: 'Check the farm income, expenses and inventory rules in Guide T4002. Ask the CRA about any special payments, deferrals or amounts you cannot confirm before estimating your tax.',
 });
 
+function readFarmShare(reader: Reader, home: unknown, path: string) {
+  const share = amounts(reader, home, join(path, 'homeOffice'), homeKeys.filter(key => key !== 'personalPart'));
+  if (!share) return undefined;
+  return Object.values(share).some(Boolean) ? { ...share, personalPart: ZERO } : null;
+}
+
 export const farming: Section<Entry> = {
   none: null,
   read(reader, raw, path, otherYear) {
@@ -97,16 +110,19 @@ export const farming: Section<Entry> = {
     if (!obj) return undefined;
     const agriPrograms = reader.boolean(obj, 'agriPrograms', path);
     if (agriPrograms === undefined) return undefined;
-    if (agriPrograms) return { agriPrograms };
+    if (agriPrograms && Reflect.ownKeys(obj).length === 1) return { agriPrograms };
     const choice = reader.get(obj, 'lossType');
     const lossType = choice == null ? null : reader.choice(obj, 'lossType', path, lossTypes);
     if (lossType === undefined) return undefined;
     const method = reader.choice(obj, 'method', path, ['cash', 'accrual']);
-    const income = readLines(reader, reader.get(obj, 'income'), join(path, 'income'), incomeRows);
-    const expenses = readLines(reader, reader.get(obj, 'expenses'), join(path, 'expenses'), farmExpenses);
+    const income = readLines(reader, reader.get(obj, 'income'), join(path, 'income'),
+      agriPrograms ? [totalA, ...otherIncome] : incomeRows, agriPrograms, method === 'accrual');
+    const expenses = readLines(reader, reader.get(obj, 'expenses'), join(path, 'expenses'),
+      agriPrograms ? [totalC, ...allowable, ...nonAllowable] : farmExpenses, agriPrograms, method === 'accrual');
     const stock = reader.get(obj, 'inventory');
     const inventory = stock === null ? null : amounts(reader, stock, join(path, 'inventory'), stockKeys);
-    const homeOffice = readHome(reader, reader.get(obj, 'homeOffice'), path, otherYear);
+    const home = reader.get(obj, 'homeOffice');
+    const homeOffice = agriPrograms && home !== null ? readFarmShare(reader, home, path) : readHome(reader, home, path, otherYear);
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     if (!method || !income || !expenses || inventory === undefined || homeOffice === undefined || meetsConditions === undefined) return undefined;
     if (!otherYear && method === 'accrual' && (expenses['9937'] || expenses['9938'] || (inventory && Object.values(inventory).some(Boolean)))) {
@@ -116,15 +132,15 @@ export const farming: Section<Entry> = {
   },
   reasons(entry, path) {
     if (!entry) return [];
-    if (entry.agriPrograms) return [reasonAt(join(path, 'agriPrograms'), {
+    if (!('method' in entry)) return [reasonAt(join(path, 'agriPrograms'), {
       code: 'FARM_PROGRAMS', cra: 'Guide RC4060, Before you start',
-      message: 'Saskatchewan individuals in either program generally need Form T1163 and Form T1164 for each additional farm. Use T1175 for depreciation and home expenses. Check Guide RC4060 or ask your program office which forms to use. If you only took money out of an old AgriInvest account, ask the CRA which form to use and where to report it.',
+      message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.',
     })];
     // A personal or uncertain loss needs its own explanation before the business checks.
     return entry.meetsConditions || entry.lossType === 'personal' || entry.lossType === 'unsure'
-      ? [] : [farmConditionsReason];
+      ? [] : [entry.agriPrograms ? agriConditionsReason : farmConditionsReason];
   },
-  warnings: (entry, field) => entry ? [businessDeadlines(field), {
+  warnings: (entry, field) => entry ? [businessDeadlines(field), ...(entry.agriPrograms ? [programNote] : []), {
     field, code: 'FARM_OMISSIONS',
     message: farmOmissions(false),
   }, {
@@ -135,17 +151,19 @@ export const farming: Section<Entry> = {
 };
 
 export function farmEntry(entry: Entry) {
-  if (!entry || entry.agriPrograms || entry.homeOffice || entry.inventory?.optional) return entry;
+  if (!entry || !('method' in entry) || entry.homeOffice || entry.inventory?.optional) return entry;
+  // Confirmed participants still have program forms to complete in a zero year.
+  if (entry.agriPrograms && entry.meetsConditions) return entry;
   return Object.keys(entry.income).length || Object.keys(entry.expenses).length ? entry : null;
 }
 
 export const farmProgramsQuestion = [
-  'Are you taking part in AgriStability or AgriInvest for 2025? Answer yes if you are unsure.',
-  '- AgriStability is income protection. Answer yes if you are in it for 2025, whatever year you joined, or plan to be. Also answer yes if you received an interim payment or targeted advance for 2025.',
-  '- AgriInvest is a savings account with matching government deposits. Answer yes if you applied or plan to apply for 2025.',
-  '- Answer yes if you took money out of an AgriInvest account in 2025.',
-  '- An older AgriInvest account does not count by itself. Answer no if you are not applying for 2025 and took nothing out in 2025.',
-  '- Crop insurance on its own does not count.',
+  'Are you taking part in AgriStability or AgriInvest for 2025 and producing an allowable commodity?',
+  '- For AgriStability, count 2025 coverage, plans to participate and any interim payment or targeted advance for 2025.',
+  '- For AgriInvest, count an application you made or plan to make for 2025.',
+  '- An old account, a withdrawal or crop insurance alone does not count. Enter taxable Fund 2 withdrawals separately.',
+  '- Did you produce an allowable commodity such as grain or cattle? Check Guide RC4060, chapter 3. For AgriInvest, supply-managed products alone do not count. If you produced no allowable commodity, use T2042 and answer no.',
+  '- Answer yes only if both parts apply. If unsure, choose Unsure and check with your program office before entering amounts.',
 ].join('\n');
 
 export const farmIncomeHelp = [
@@ -155,7 +173,7 @@ export const farmIncomeHelp = [
 ].join('\n');
 
 export const grainHelp = [
-  'Use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420.',
+  'On T2042, use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420. On T1163, use the commodity codes for Total A.',
   'Enter the full ticket amount before costs were taken off. Claim eligible costs separately.',
   'With accrual accounting, include all grain you sold in 2025, even if the ticket pays later. The points below are for the cash method.',
   '- A storage ticket is not a sale. Include an ordinary cash purchase ticket in the year you receive it.',
@@ -166,15 +184,16 @@ export const grainHelp = [
 ].join('\n');
 
 export const farmInventoryHelp = [
-  'With the cash method, fill this in if line 9899 is a loss or you choose to add inventory to income.',
+  'With the cash method, fill this in if line 9899 of T2042 or line 9969 of T1163 is a loss or you choose to add inventory to income.',
   '- For purchased stock, count feed, seed, fertilizer, fuel, cattle and other animals that you bought, paid for and still had at year-end, whatever year you bought them. Except for the animals in the last point, use the lower of what you paid and market value for each item or group. Add them up. Leave out seed already planted and fertilizer already applied. Enter zero if none.',
   '- For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.',
   '- Enter any optional amount to add to income, or zero. It cannot be more than the total market value less the mandatory amount. If the mandatory amount is the same or higher, enter zero.',
-  '- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 also allows a lower value using its charts. If you bought the animal from a relative, check the guide first.',
+  '- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 and Guide RC4060 also allow a lower value using their charts. If you bought the animal from a relative, check the guide first.',
 ].join('\n');
 
-export function farmingConditionsQuestion({ income, expenses, method, inventory, homeOffice }: Omit<Farm, 'meetsConditions'>,
-  slips: BusinessSlips) {
+export function farmingConditionsQuestion(entry: Omit<Farm, 'meetsConditions'>, slips: BusinessSlips) {
+  if (entry.agriPrograms) return agriConditionsQuestion(entry, slips);
+  const { income, expenses, method, inventory, homeOffice } = entry;
   const statements = [
     'I ran one farm in Saskatchewan for profit as its only owner. I can show how I intended to make a profit. My farm year ended on December 31, 2025.',
     method === 'cash'

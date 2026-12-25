@@ -43,7 +43,7 @@ const home = {
 } as const;
 
 export function businessRows(form: Worksheet) {
-  const farming = form.form === 'T2042';
+  const farming = form.form === 'T2042' || form.form === 'T1163' || form.form === 'T1175';
   const section = farming ? 'farming' : 'selfEmployment';
   function checked(value: bigint, field: string): Cents {
     if (value > BigInt(Number.MAX_SAFE_INTEGER) || value < BigInt(Number.MIN_SAFE_INTEGER)) {

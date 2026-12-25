@@ -190,7 +190,7 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
   expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
 - You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.
 - You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.
-- You left out income you must report or costs you want to claim on Form T2125 or T2042.
+- You left out income you must report or costs you want to claim on Form T2125, T2042 or T1163.
 - Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.
 - You deducted a reserve last year.
 - You used the GST/HST quick method or a tax shelter.

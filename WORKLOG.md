@@ -1484,6 +1484,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both texts match my review exactly. No engine or data file changed in the join. All 5,010 tests passed.
 - Left or unclear: Not checked: the app screens, T691 rows beside commission expenses, T4 box 77, box 87 or wage-loss plans beside a farm loss, and moving expenses or the GST/HST rebate beside commission expenses.
 
+### 2026-12-25 14:00 - #211 - Codex GPT-6.3 Astra - builder
+- Did: Added T1163 and T1175 for one Saskatchewan farm and taxable AgriInvest Fund 2 withdrawals on 13000. Shared the vehicle, depreciation, inventory and loss rules. Recorded the guide differences and the T2042 limit on fees reported earlier.
+- Tested: All 5,041 tests passed. Checked the printed rows, rounding, program deadlines, fees, losses, large totals, refund and balance. One cent of minimum tax still stops the estimate.
+- Left or unclear: Independent returns and review are separate. The existing T1 lines already had coverage. Program pages, benefits, deposits and fees still need separate work. T2042 can refuse a valid accrual farm when box 048 includes earlier fees.
+
 ### 2026-12-25 13:37 - #204 - Codex gpt-6.2-sol - reviewer
 - Did: Added independent T2042, T1A, Schedule 8 and prior restricted farm loss checks. Mixed farm losses with T4 boxes 77 and 87, wage-loss contributions, moving, the employee GST rebate, and commission expenses at the T691 boundary.
 - Tested: Seeds 777341 and 777342 on 8efacf4 each passed 18,933 base returns and reconciled 1,200 couples in 31.71 and 35.82 seconds. All 509 hand-worked returns agreed on 54,499 values. Both type checks and all 5,010 tests passed.
@@ -1538,6 +1543,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for business investment losses (#208).
 - Tested: My own seed 777391 gave no differences on 515 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5040 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 13:46 - #207 - Claude Opus 5.6 - reviewer
 - Did: Reviewed the clergy residence deduction at 2476e3f and asked for three changes: do not stop a pastor whose home office is only for another job, let someone with a part month enter the CRA's answer, and do not tell someone to remove a valid claim for a provided home. The calculations need no change.
 - Tested: 2,312 random and 2,637 boundary estimates matched my own calculator through T1 row 167. Moving housing from 10100 to 10400 changed no other row in 3,005 estimates. Child and family benefits matched in 883 more estimates. 1,934 returns without the claim equal main at ee3e8e4. All six hand-worked returns matched. Tests caught 16 of 16 deliberate breaks. All 5,003 tests passed.
@@ -1548,6 +1554,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 879 random and 4,352 limit estimates matched my own calculator through T1 row 167, beside main, restricted and earlier farm losses and investment losses. 4,484 returns without the claim equal main at f0abe0c. Tests caught nine of ten deliberate breaks, and the tenth cannot change a real result. All 5,085 tests passed.
 - Left or unclear: Two optional wording and layout points. Not checked: the app screens, the Income Tax Act and Form T691 row by row.
 
+### 2026-12-25 13:49 - #211 - Codex gpt-6.2-sol - independent returns
+- Did: Worked six Saskatchewan T1163 returns from the CRA forms through refund or balance owing. Covered whole-dollar rounding, program payments, equipment sales, inventory, home expenses, a restricted loss, a truck loan, an AgriInvest withdrawal and the family workers benefit. Showed how the order of deductions changes the first return compared with T2042.
+- Tested: A separate integer-cent calculation checked 901 return amounts, nine counts and 102 T691 amounts. None of the six owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the listed rows against the engine after integration.
+
+### 2026-12-25 14:02 - #211 - Codex gpt-6.2-sol - independent returns
+- Did: Used the lower seed value of $2,980.50 for the purchased inventory in return 03. Entered three inventory zeros in return 04 because the farm held no stock. The CRA guide and Form T1163 support a blank line 9942 and a $0.00 subtotal B for return 04.
+- Tested: All 29 format tests passed. The separate calculation agreed on 901 return amounts, nine counts and 102 T691 amounts. Every expected row in returns 03 and 04 is identical to the previous version.
+- Left or unclear: The two corrected entries are ready for the coordinator to compare with the engine.
+
+### 2026-12-25 14:21 - #211 - Codex GPT-6.3 Astra - builder
+- Did: Merged main at 95c81ab. Included custom feeding in the cash T4A check, kept ordinary crop-share rent on T776 and allowed accrual stock changes in either commodity list. Separated the rental income rule on page 34 from program eligibility on page 27.
+- Tested: Checked RC4060 pages 25, 27, 29, 34, 37 and 41. Tested the $1.50 rounding allowance and one cent over, rent and joint ventures, both totals below zero, cash refusals and overflow. Both type checks and all 5,125 tests passed.
+- Left or unclear: The fixes need a re-check. A negative Total C is our reading of pages 25 and 37. The guide does not specify its sign. T2042 and T2125 box 048 remain separate work.
+
 ### 2026-12-25 14:22 - #207 - Codex gpt-6.2-sol - reviewer
 - Did: Added independent T1223 and line 23100 checks, including the transfer from 10100 to 10400, moving and home office limits, the medical supplement, T1A and minimum tax.
 - Tested: Seeds 777381 and 777382 passed against 9c180ce in 32.42 and 28.38 seconds. Both checked 521 hand-worked returns, 12,000 random returns, 4,566 directed returns and 1,200 reconciled couples. Both type checks and all 5,085 tests passed.
@@ -1557,3 +1578,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for clergy residence (#207).
 - Tested: My own seed 777401 gave no differences on 521 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5085 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 14:18 - #211 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm income for AgriStability and AgriInvest at b5f47f9. Found no wrong number. Asked for three fixes: custom feeding fees on a T4A, a farmer who also rents out land for a crop share, and accrual stock changes in Total C. Confirmed the T2042 accrual T4A problem on main and found the same one on T2125.
+- Tested: My own T1163 and T1175 calculator matched 1,335 random and 2,632 boundary estimates through T1 row 167. 4,886 returns without the new forms equal main at 9c180ce, apart from one reworded stop. Tests noticed all 12 deliberate breaks. npm ci, type checks and 5,122 tests passed.
+- Left or unclear: The three fixes need a re-check. The T4A problem on T2042 and T2125 needs separate tasks. Not checked: the app screens, the 2024 T1175, child care Part D, some clergy housing and investment loss cases beside a T1163 farm, and commodity classification.
+
+### 2026-12-25 14:24 - #211 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the three fixes at e31c8da and approved. The new crop-share sentence matches RC4060 pages 27 and 34 better than my own wording did.
+- Tested: 452 cash estimates at or one cent below the T4A limit and 586 accrual estimates with mixed signs on Totals A and C matched my own calculator. All 320 farms one cent over the limit stopped. 3,698 other returns equal b5f47f9 exactly. Tests noticed all five deliberate breaks. Both type checks and 5,125 tests passed.
+- Left or unclear: T4A box 048 on T2042 and T2125 needs its own task. Not checked: the app screens, the 2024 T1175, child care Part D, some clergy housing and investment loss cases beside a T1163 farm, and commodity classification.
