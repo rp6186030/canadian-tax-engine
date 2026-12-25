@@ -10,7 +10,7 @@ test('T4002 chart and Chapter 4, farm class rates and freight truck limits', () 
   expect(values['farmCcaRate16']).toMatchObject({ kind: 'rate', rate: { text: '40%' }, source: {
     ...chapter, url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html', location: 'Rate by class, Class 16' } });
   expect(federal.values.farmCcaFreightDate).toMatchObject({ kind: 'date', date: '1991-12-06', source: chapter });
-  expect(values['farmCcaFreightKg']).toMatchObject({ kind: 'multiplier', multiplier: { numerator: 11788, denominator: 1 }, source: chapter });
+  expect(values['vehicleFreightRating']).toMatchObject({ kind: 'multiplier', multiplier: { numerator: 11788, denominator: 1 }, source: { ...chapter, dateChecked: '2026-12-24', location: 'Chapter 4, Class 16 (40%)' } });
   const v = federal.values;
   expect([v.rentalCcaRate6.rate, v.businessCcaRate8.rate, v.businessCcaRateVehicle.rate, v.businessCcaRate12.rate,
     v.businessCcaRate50.rate, v.businessCcaToolLimit.amount, v.businessCcaYearDays.multiplier])

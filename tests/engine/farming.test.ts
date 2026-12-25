@@ -443,7 +443,7 @@ test('T2042 pp. 3, 5, 7–8. Shared equipment and vehicle charts use the farm fo
   if (parsed.status !== 'supported' || !parsed.input.businessCca || !parsed.input.businessVehicle) throw new Error('Expected both claims');
   const { businessCca, businessVehicle } = parsed.input;
   const ccaText = businessCcaConditionsQuestion(businessCca, 'T2042');
-  expect(ccaText.split('\n')).toContain('- I checked the class for each farm purchase. I left out tractors, combines, buildings and quota. Owning them does not prevent me from claiming eligible equipment.');
+  expect(ccaText.split('\n')).toContain('- I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, grain storage buildings or classes with sales that I entered. I left out quota.');
   expect(ccaText.split('\n')).toContain('- Each opening balance comes from column 19 of Area A on my 2024 Form T2042. I still owned equipment in that class when my 2025 business year ended.');
   const carText = businessVehicleConditionsQuestion(businessVehicle, 'T2042');
   expect(carText.split('\n')).toContain('- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2042. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.');

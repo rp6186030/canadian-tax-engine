@@ -1124,17 +1124,6 @@
         "dateChecked": "2026-12-25"
       }
     },
-    "farmCcaFreightKg": {
-      "kind": "multiplier",
-      "description": "A freight truck must be rated above this weight in kilograms for Class 16",
-      "multiplier": "11788",
-      "source": {
-        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
-        "form": "T4002 (2025)",
-        "location": "Chapter 4, Class 16, freight trucks",
-        "dateChecked": "2026-12-25"
-      }
-    },
     "farmCcaFreightDate": {
       "kind": "date",
       "description": "A freight truck must be acquired after this date for Class 16",
