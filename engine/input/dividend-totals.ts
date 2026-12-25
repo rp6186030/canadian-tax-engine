@@ -10,6 +10,7 @@ import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { t4esWithAmounts } from './sections/eiSocialBenefits';
+import { planReduction } from './sections/wageLossReplacement';
 import { claimsVolunteerCredit } from './sections/volunteer';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { supportAmount } from './sections/supportPayments';
@@ -179,7 +180,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const due = input.deferredSecurityOptions?.benefitsNoLongerDeferred;
   const checkSlips = input.wageLossReplacement || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
-  const unused = input.wageLossReplacement?.unusedContributions;
+  const unused = planReduction(input.wageLossReplacement);
   if (!volunteerPay.length && !due && !checkSlips && !northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.

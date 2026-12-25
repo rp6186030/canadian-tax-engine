@@ -3,6 +3,13 @@ import federal from '../../data/2025/federal.json';
 
 test('T4 exemption per employer, T777 line 4 and travel meal conditions', () => {
   // Checked on the CRA line 10100 page, printed T777 E (25) and Guide T4044 chapters 2 and 3.
+  expect(federal.values['volunteerHours']).toMatchObject({
+    multiplier: '200', source: {
+      url: 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31220-volunteer-firefighters-amount-line-31240-search-rescue-volunteers-amount.html',
+      form: 'Lines 31220 and 31240 (canada.ca)',
+      location: 'How to determine your eligible hours', dateChecked: '2026-12-25',
+    },
+  });
   const volunteerExemptMaximum = federal.values['volunteerExemptMaximum'];
   const employeeMealsRate = federal.values['employeeMealsRate'];
   const employeeMealHours = federal.values['employeeMealHours'];

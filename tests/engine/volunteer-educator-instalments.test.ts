@@ -128,7 +128,24 @@ describe('volunteer amounts', () => {
     expect(medicalFirstResponder).toContain('at least 200 hours of eligible volunteer emergency medical first responder service');
     expect(medicalFirstResponder).toContain('provincial health authority');
     expect(medicalFirstResponder).toContain('cannot claim the volunteer firefighters');
-    expect(VOLUNTEER_EXEMPT_PAY_QUESTION).toContain('box 87');
+    expect(VOLUNTEER_EXEMPT_PAY_QUESTION).toBe(`Do any of your T4 slips show an amount in box 87? Answer no if you volunteered without pay. If unsure, check with your employer.
+- Enter box 87 once for each eligible employer, up to $1,000.00 each. If a slip shows only exempt pay, enter 0.00 in box 14.
+- To keep the exemption, leave the federal volunteer credit blank. This includes volunteers with too few hours.
+- If you claim the firefighter or search and rescue amount, all box 87 pay becomes taxable. Saskatchewan follows your federal choice.
+- The Saskatchewan emergency medical first responder amount can go with the exemption.`);
+    const conditions = (role: string) => `Can you confirm all of these statements? Answer no if unsure.
+- In 2025 you were ${role}.
+- You did at least 200 hours of eligible volunteer firefighting or search and rescue work in 2025. You may add firefighting hours and search and rescue hours together.
+- Count emergency calls and time on call, meetings held by the fire department or search and rescue organization, and required training for that work.
+- Leave out hours for an organization that also employed you for the same or similar duties.
+- If you counted search and rescue hours, check that your organization qualifies. Ask the organization if unsure.
+- An eligible search and rescue organization belongs to the Search and Rescue Volunteer Association of Canada, the Civil Air Search and Rescue Association or the Canadian Coast Guard Auxiliary. Recognition as a search and rescue organization by a provincial, municipal or public authority also qualifies.`;
+    expect(firefighter).toBe(conditions('a volunteer firefighter'));
+    expect(searchAndRescue).toBe(conditions('a search and rescue volunteer'));
+    expect(medicalFirstResponder).toBe(`Can you confirm all of these statements? Answer no if unsure.
+- You cannot claim the volunteer firefighters’ amount or the search and rescue volunteers’ amount.
+- In 2025 you did at least 200 hours of eligible volunteer emergency medical first responder service for the provincial health authority.
+- Count medical first responder and related emergency calls, time on call, meetings held by that authority and required training for that service.`);
   });
 });
 

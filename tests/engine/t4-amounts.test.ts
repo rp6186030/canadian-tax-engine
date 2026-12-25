@@ -6,6 +6,8 @@ import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { QUESTIONS } from '../../engine/input/scope';
+import { CWB_EXEMPT_QUESTION } from '../../engine/input/sections/canadaWorkersBenefit';
+import { WAGE_LOSS_QUESTION } from '../../engine/input/sections/wageLossReplacement';
 import { costs } from '../../engine/input/sections/movingExpenses';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt, type FormId } from '../../engine/result';
@@ -97,6 +99,7 @@ test('exemption per employer or one federal amount and the matching SK428 credit
     box(0, 87), box(1, 87), input('volunteer')));
   expect(a.amount('15000')).toBe(5000000);
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 10144 });
+  expect(a.checklist.filter(n => n.code === 'VOLUNTEER_CHOICE')).toHaveLength(1);
   expect(a.note('VOLUNTEER_CHOICE')?.message).toBe('If you qualify for a federal firefighter or search and rescue amount, compare it with the exemption. Claiming the amount makes all box 87 pay taxable. You may save more with the other choice.');
   invalid(t4({ box87: '1000.01' }), 't4Slips[0].box87');
   expect(estimate(t4({ box87: '999.99' })).amount('10105')).toBe(99999);
@@ -127,6 +130,7 @@ test.each([true, false])('Schedule 6 box 38105 choice %s affects both rows and n
   // Schedule 6 pp. 2–3: adding 1,000 to both 3,000 totals earns 27% of 1,000.
   const slips = t4({ box14: '3000.00', box87: '1000.00', box22: null });
   const a = estimate({ ...slips, ...cwb(yes) });
+  expect(a.note('CWB_EXEMPT_CHOICE')?.message).toBe('Compare both choices for exempt volunteer pay on Schedule 6. Including it changes both working income and adjusted net income, so either choice could give you a larger benefit.');
   expect(a.row('38105', 'Schedule 6')).toEqual({ ref: { form: 'Schedule 6', line: '38105' },
     value: { kind: 'count', count: yes ? 1 : 2 }, label: 'Are you choosing to include tax-exempt income to calculate the CWB? (1)',
     working: yes ? 'Yes, box 1' : 'No, box 2', basis: [input('canadaWorkersBenefit.includeExemptIncome')] });
@@ -160,7 +164,18 @@ test('10130 reports total contributions. Only the unused part reduces box 14', (
   const single = (unusedContributions: string) => ({ ...t4({ box14: '1500.00' }), ...plan({ payments: '1500.00', unusedContributions }) });
   expect(estimate(single('1500.00')).amount('10100')).toBe(0);
   expect(estimate(single('1499.99')).amount('10100')).toBe(1);
-  blocked(single('1500.01'), 'WAGE_LOSS_EXCESS');
+  expect(estimate(single('1500.00')).note('WAGE_LOSS_REMAINDER')).toBeUndefined();
+  expect(estimate(single('1500.01')).amount('10100')).toBe(0);
+  // IT-428 paragraph 25: in 1976, 100 - 140 stops at zero. In 1977,
+  // 1,000 - (40 left + 160 new) = 800. Use each as a separate 2025 example.
+  const first = estimate({ ...t4({ box14: '100.00' }), ...plan({ payments: '100.00', contributions: '1120.00', unusedContributions: '140.00' }) });
+  expect(first.row('10100')).toEqual(line('T1', '10100', 0, pay,
+    'Sum of slips: $100.00 minus unused wage-loss contributions of $100.00 ($40.00 left for this plan)',
+    box(0, 14), input('wageLossReplacement.unusedContributions'), input('wageLossReplacement.payments')));
+  expect(first.note('WAGE_LOSS_REMAINDER')?.message).toBe('Your unused contributions cover all of this year’s plan payments. Keep the remaining contributions shown in the calculation for future payments from this plan.');
+  expect(first.amount('10130')).toBe(112000);
+  const later = estimate({ ...t4({ box14: '1000.00' }), ...plan({ payments: '1000.00', contributions: '1280.00', unusedContributions: '200.00' }) });
+  expect(later.amount('10100')).toBe(80000);
   blocked({ ...t4({}), ...plan({ meetsConditions: false }) }, 'WAGE_LOSS_CONDITIONS');
   invalid({ ...t4({}), ...plan({ unusedContributions: '2000.01' }) }, 'wageLossReplacement.unusedContributions');
   invalid({ ...t4({}), ...plan({ payments: '50000.01' }) }, 'wageLossReplacement.payments');
@@ -172,10 +187,16 @@ test('D1 page 9 removes remaining plan income and box 77 from earned income', ()
   // supplement is 25% of (1,000 - 3% of 11,890) = 160.825, rounded to 160.83.
   const medicalExpenses = { expenses: '1000.00', meetsConditions: true, wageLossPlanIncome: true, attendantOrFacilityCare: false };
   const example = (box14: string) => ({ ...t4({ box14, box77: '10.00' }), ...plan(), medicalExpenses });
-  expect(estimate(example('13399.99')).amount('45200')).toBe(0);
+  const below = estimate(example('13399.99'));
+  expect(below.amount('45200')).toBe(0);
+  expect(below.row('45200')?.working).toContain('After excluding wage-loss payments, earned income is below the minimum, so no supplement');
   const a = estimate(example('13400.00'));
   expect(a.amount('45200')).toBe(16083);
   expect(a.row('45200')?.working).toContain('minus $7,500.00 of wage-loss payments still in line 10100');
+  // A 40 excess cannot reduce unrelated pay or increase earned income.
+  const excess = { ...t4({ box14: '4489.99' }), ...plan({ payments: '100.00', unusedContributions: '140.00' }), medicalExpenses };
+  expect(estimate(excess).amount('10100')).toBe(438999);
+  expect(estimate(excess).amount('45200')).toBe(0);
   invalid({ ...example('13400.00'), medicalExpenses: { ...medicalExpenses, wageLossPlanIncome: false } }, 'medicalExpenses.wageLossPlanIncome');
 });
 
@@ -336,4 +357,22 @@ test('one cent above the whole-cent range gives a field error, including totals 
     { advertising: max, parking: '0.01' }, { homeOffice: { ...home, insurance: max } }]) {
     invalid({ ...t4({ box42: '1.00' }), ...commission(claim) }, 'employmentExpenses');
   }
+});
+
+test('Schedule 6 page 2 and the CRA line 10130 instructions', () => {
+  expect(CWB_EXEMPT_QUESTION.split('\n')).toEqual([
+    'Do you want to include your exempt emergency volunteer pay when calculating the Canada workers benefit?',
+    '- Yes adds line 10105 to both working income and adjusted net income on Schedule 6. It stays tax-exempt.',
+    '- No leaves it out of both. If unsure, compare both choices before deciding.',
+  ]);
+  expect(WAGE_LOSS_QUESTION.split('\n')).toEqual([
+    'Can you confirm all of these statements? Answer no if unsure.',
+    '- My employer contributed to the plan. All my taxable wage-loss replacement payments came from this one plan.',
+    '- I entered the payments included in box 14 of my 2025 T4 slips, before subtracting contributions.',
+    '- I entered my total contributions to this plan from my employer’s or insurer’s records.',
+    '- For unused contributions, I entered only the part I have never used on an earlier return. I entered zero if none remain.',
+  ]);
+  const none = { expenses: z, wageLossPlanIncome: false, attendantOrFacilityCare: false, meetsConditions: false };
+  const claim = { ...t4({}), ...plan() };
+  expect(estimate({ ...claim, medicalExpenses: none }).outcome).toEqual(estimate(claim).outcome);
 });

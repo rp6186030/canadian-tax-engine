@@ -114,7 +114,7 @@ export const DEDUCTION_QUESTIONS = {
       '- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.',
       '- Musical instruments or artists’ employment expenses.',
       '- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.',
-      '- Repayments outside T4 box 77. Leave out workers’ compensation in that box.',
+      '- Workers’ compensation repaid to your employer that is missing from T4 box 77.',
       '- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.',
       '- Other costs outside the employment expense questions. Leave out amounts you are not claiming.',
     ].join('\n'),

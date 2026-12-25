@@ -2,6 +2,17 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "volunteerHours": {
+      "kind": "multiplier",
+      "description": "Minimum hours of eligible volunteer services",
+      "multiplier": "200",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31220-volunteer-firefighters-amount-line-31240-search-rescue-volunteers-amount.html",
+        "form": "Lines 31220 and 31240 (canada.ca)",
+        "location": "How to determine your eligible hours",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "volunteerExemptMaximum": {
       "kind": "amount",
       "description": "Maximum emergency volunteer exemption for each eligible employer",

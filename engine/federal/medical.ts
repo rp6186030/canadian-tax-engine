@@ -4,6 +4,7 @@ import { EntryError } from '../entry-error';
 import { QUESTIONS } from '../input/scope';
 import { otherMedical } from './other-dependants';
 import { partnerNet } from './partner';
+import { planReduction } from '../input/sections/wageLossReplacement';
 import { MEDICAL_REASONS } from '../input/sections/medicalExpenses';
 import { reasonAt } from '../input/section';
 import type { SupportedTaxInput } from '../input/types';
@@ -90,7 +91,7 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   const deferred = input.deferredSecurityOptions?.benefitsNoLongerDeferred
     ? draft.get('T1212', '65210') : null;
   const plan = input.wageLossReplacement;
-  const excluded = plan ? subtract(plan.payments, plan.unusedContributions) : ZERO;
+  const excluded = plan ? subtract(plan.payments, planReduction(plan)) : ZERO;
   if (plan) sources.push({ input: 'wageLossReplacement.payments' }, { input: 'wageLossReplacement.unusedContributions' });
   const uncertainPay = plan || (deferred && deferred.amount === pay?.amount) ? false
     : input.medicalExpenses?.wageLossPlanIncome ?? !!pay?.amount;
@@ -105,7 +106,7 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
     const reason = business
       ? 'Net employment income plus self-employment profits, excluding losses, is below the earned-income minimum, so no supplement'
       : 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement';
-    return { reason, sources };
+    return { reason: excluded ? 'After excluding wage-loss payments, earned income is below the minimum, so no supplement' : reason, sources };
   }
   const note = !input.medicalExpenses && payMayBeExcluded ? 'Even excluding all T4 pay, the earned-income test is met. ' : '';
   return { reason: null, sources, wageLossMayAffect: uncertainPay && pay !== null && !payMayBeExcluded,

@@ -42,7 +42,7 @@ export const INCOME_QUESTIONS = {
     code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100, 10105 and 10400',
     lines: [],
     ask: [
-      'Is any 2025 pay missing from your T4 entries, or was volunteer pay treated as exempt by mistake? Answer yes if unsure.',
+      'Is any regular pay or emergency volunteer pay from 2025 missing from your T4 entries, or was volunteer pay treated as exempt by mistake? Answer yes if unsure.',
       '- Include ordinary wages paid in cash and pay for which a T4 has not arrived.',
       '- Include pay for work as a volunteer ambulance technician, volunteer firefighter, search and rescue volunteer or other emergency worker if it is not on a T4 you entered.',
       '- Answer yes if a T4 shows box 87 and the same employer also paid you as an employee for the same or similar duties.',
@@ -55,9 +55,9 @@ export const INCOME_QUESTIONS = {
     code: 'WAGE_LOSS_REPLACEMENT', cra: 'T1 lines 10130 and 10400',
     lines: [],
     ask: [
-      'Do you have wage-loss replacement amounts to report? Answer yes if either applies or you are unsure.',
+      'Does either statement apply to your wage-loss replacement payments? Answer no if you had none. Answer yes if unsure.',
       '- You received taxable payments from a wage-loss replacement plan in 2025 outside your entered T4 slips.',
-      '- You received payments from more than one plan, or have unused contributions to subtract that you did not enter in the wage-loss section.',
+      '- You received payments from more than one plan, or you left out payments or contributions in the wage-loss section.',
     ].join('\n'),
     message: 'Check the wage-loss section. BrightTax covers one plan with payments included in box 14 of your T4 slips.',
   },

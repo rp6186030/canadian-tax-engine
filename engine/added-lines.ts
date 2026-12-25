@@ -23,7 +23,8 @@ import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskat
 import type { AddedLines } from './draft';
 import { taxableCapitalGains } from './federal/capital-gains';
 import { supportPayments } from './federal/support-payments';
-import { employmentIncome, exemptPay, planContributions, securityOptionsDeduction } from './federal/security-options';
+import { exemptPay, planContributions } from './federal/t4-amounts';
+import { employmentIncome, securityOptionsDeduction } from './federal/security-options';
 import { northernDeduction } from './federal/northern-residents';
 import { nonCapitalLosses, otherYearLosses } from './federal/other-year-losses';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';

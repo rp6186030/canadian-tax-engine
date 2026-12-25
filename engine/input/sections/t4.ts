@@ -246,10 +246,6 @@ function warningsFor(slip: T4Slip, path: string): Warning[] {
       message: 'Box 28 says EI exempt but box 24 is blank, so box 14 will be used. Check the slip or ask your employer for a corrected T4.',
     });
   }
-  if (slip.box87) found.push({
-    code: 'VOLUNTEER_CHOICE', field: path + '.box87',
-    message: 'If you qualify for a federal firefighter or search and rescue amount, compare it with the exemption. Claiming the amount makes all box 87 pay taxable. You may save more with the other choice.',
-  });
   for (const box of NORTHERN_BOXES) {
     if (slip[box] !== ZERO) {
       found.push({

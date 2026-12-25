@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { Reader } from '../../engine/input/reader';
 import { QUESTIONS } from '../../engine/input/scope';
 import {
-  EMPLOYMENT_EXPENSES_QUESTION, employmentExpenseGroups, employmentExpenses,
+  EMPLOYMENT_EXPENSES_QUESTION, EXPENSE_METHOD_QUESTION, employmentExpenseGroups, employmentExpenses,
 } from '../../engine/input/sections/employmentExpenses';
 
 const zero = '0.00';
@@ -102,7 +102,7 @@ test('T4044 chapter 3 and T2200 C3 and C5 distinguish supplies from other expens
   ]]);
 });
 
-test('T777 omissions and T691 rows 70 and 72–75 remain covered even without a claim entry', () => {
+test('T777 omissions and T691 rows 72–75 remain covered even without a claim entry', () => {
   expect(QUESTIONS.employmentExpenses.ask.split('\n')).toEqual([
     'Does your employment expense claim involve any of these? Answer yes if unsure.',
     '- Expenses for more than one commission job, or a mix of the commission and salaried methods.',
@@ -111,7 +111,7 @@ test('T777 omissions and T691 rows 70 and 72–75 remain covered even without a 
     '- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.',
     '- Musical instruments or artists’ employment expenses.',
     '- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.',
-    '- Repayments outside T4 box 77. Leave out workers’ compensation in that box.',
+    '- Workers’ compensation repaid to your employer that is missing from T4 box 77.',
     '- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.',
     '- Other costs outside the employment expense questions. Leave out amounts you are not claiming.',
   ]);
@@ -123,4 +123,36 @@ test('T777 omissions and T691 rows 70 and 72–75 remain covered even without a 
 - Property or services brought into a province with HST for which you paid some or all of the provincial part separately (Chart 3).
 - An expense for which you received an unreasonable allowance that your employer must report in Part C.`);
   expect(QUESTIONS.gstHstRebate.message).toBe('BrightTax cannot estimate a partner or earlier-year rebate, capital cost allowance, separately paid provincial HST or an unreasonable allowance requiring Part C. Check Form GST370 with the CRA.');
+});
+
+test('T4044 chapters 2 and 3 distinguish travel meals from client entertainment', () => {
+  expect(EXPENSE_METHOD_QUESTION.split('\n')).toEqual([
+    'Which method are you using for your employment expenses?',
+    '- Use the salaried method for a salaried job. You can also use it for a commission job if you meet the salaried conditions.',
+    '- The commission method allows more types of costs but limits your deduction to commissions. Compare both if your costs are higher.',
+    '- Use only one method. If unsure, check Guide T4044 before claiming.',
+  ]);
+  const meal = ['Travel meals',
+    'My employer required me to be away for at least 12 consecutive hours outside the municipality and any metropolitan area where I normally report for work.',
+    'I received no tax-free travel allowance for these costs. I left out meals included in a ticket price.',
+    'I entered the smaller of what I paid and a reasonable amount, before the reduction for meals.',
+  ];
+  expect(shown({ meals: '1.00' })).toEqual([everyone, contract, meal, travel]);
+  expect(shown({ method: 'commission', advertising: '1.00', meals: '1.00', entertainment: '1.00' })).toEqual([
+    ['Commission method',
+      'I sold goods or negotiated contracts for one employer. My commissions depended on the volume of sales or contracts.',
+      'All box 42 amounts I entered and all my claimed expenses relate to this job.',
+      'My contract required me to pay my own expenses. I normally had to work away from my employer’s place of business.',
+      'I kept a completed and signed T2200 from my employer.',
+      'I received no tax-free travel allowance. If I included a vehicle allowance in income voluntarily, I can show my work costs exceeded it.',
+      'If I claimed accounting fees, I paid a reasonable amount for help preparing and filing my return.',
+    ], everyone, contract,
+    ['Advertising and promotion',
+      'I included only promotion for this job, such as business cards, promotional gifts and ads. I put client meals and entertainment in the entertainment entry.',
+    ], meal,
+    ['Client entertainment',
+      'I paid to entertain clients for this job. I counted meals only once.',
+      'I entered the smaller of what I paid and a reasonable amount, before the reduction for entertainment.',
+    ], travel,
+  ]);
 });

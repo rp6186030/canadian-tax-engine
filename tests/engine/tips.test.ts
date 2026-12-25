@@ -302,9 +302,9 @@ describe('invalid or unsupported tips and other employment income', () => {
       '- You do not want to pay CPP on these amounts using Form CPT20.',
     ]);
     expect(QUESTIONS.wageLossReplacement.ask.split('\n')).toEqual([
-      'Do you have wage-loss replacement amounts to report? Answer yes if either applies or you are unsure.',
+      'Does either statement apply to your wage-loss replacement payments? Answer no if you had none. Answer yes if unsure.',
       '- You received taxable payments from a wage-loss replacement plan in 2025 outside your entered T4 slips.',
-      '- You received payments from more than one plan, or have unused contributions to subtract that you did not enter in the wage-loss section.',
+      '- You received payments from more than one plan, or you left out payments or contributions in the wage-loss section.',
     ]);
     expect(QUESTIONS.otherLine10400Income.ask.split('\n')).toEqual([
       'Did you receive any of these in 2025? Answer yes if any apply or you are unsure.',

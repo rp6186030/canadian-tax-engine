@@ -168,7 +168,7 @@ describe('no T4 slips', () => {
 describe('missing slips and unsafe entries', () => {
   test('the whole question uses the year pay was received, including earlier work and excluding 2026 pay', () => {
     expect(QUESTIONS.employmentIncomeNotOnT4.ask.split('\n')).toEqual([
-      'Is any 2025 pay missing from your T4 entries, or was volunteer pay treated as exempt by mistake? Answer yes if unsure.',
+      'Is any regular pay or emergency volunteer pay from 2025 missing from your T4 entries, or was volunteer pay treated as exempt by mistake? Answer yes if unsure.',
       '- Include ordinary wages paid in cash and pay for which a T4 has not arrived.',
       '- Include pay for work as a volunteer ambulance technician, volunteer firefighter, search and rescue volunteer or other emergency worker if it is not on a T4 you entered.',
       '- Answer yes if a T4 shows box 87 and the same employer also paid you as an employee for the same or similar duties.',
