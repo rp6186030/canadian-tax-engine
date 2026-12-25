@@ -5,7 +5,8 @@ from random import Random
 
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, calculate, cents, cpp_months,
-                    eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit, schedule_3, t777, times)
+                    cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit,
+                    schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
@@ -13,7 +14,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
-         "non-capital losses")
+         "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -485,7 +486,67 @@ def disability_claim(*, caregiver=True, costs=0, taxable=0, transfer=True, confi
 def vehicle_claim(business_km=9000, total_km=18000, *, interest=None, confirmed=True, **costs):
     fields = ("fuel", "insurance", "licence", "maintenance", "electricity", "other", "parking", "supplementaryInsurance")
     return {"businessKm": str(business_km), "totalKm": str(total_km), "interest": interest,
-            "meetsConditions": confirmed, **dict.fromkeys(fields, "0.00"), **amounts(**costs)}
+            "cca": None, "lease": None, "meetsConditions": confirmed,
+            **dict.fromkeys(fields, "0.00"), **amounts(**costs)}
+
+
+def vehicle_cca(number, *, price=0, cost=None, opening=0, days=365, passenger=True, claim=None):
+    if cost is None:
+        cost = times(price, 100 + sum(LIMITS["vehicle_sales_tax"]))
+    return {"class": number, "passenger": passenger, "days": days,
+            **amounts(costBeforeTax=price, cost=cost, openingUcc=opening),
+            "claim": None if claim is None else dollars(claim)}
+
+
+def vehicle_lease(charges, list_price, *, year=2025, days=365, earlier=0):
+    return {"year": year, "daysLeased": days, **amounts(charges=charges, listPrice=list_price, deductedBefore=earlier)}
+
+
+def rental_cca_entry(*classes, land=0, confirmed=True):
+    return {"classes": list(classes), "landAdditions": dollars(land), "meetsConditions": confirmed}
+
+
+def sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation, *, paired=False):
+    if vehicle_cca_lease and inputs.get("selfEmployment") and index % 7 != 6:
+        vehicle = inputs.setdefault("businessVehicle", vehicle_claim())
+        mode = index // 3 % 6
+        if mode >= 4:
+            vehicle["interest"] = None
+            year = 2025 - index % 5
+            vehicle["lease"] = vehicle_lease(
+                (6501 if paired else 1234001) + index % 10000,
+                (3650000, 6400000, 9700000)[index % 3],
+                year=year, days=(31, 150, 365)[index // 5 % 3], earlier=25001 if year < 2025 else 0)
+            parts.append("vehicle lease")
+        else:
+            number = ("10", "10.1", "54", "54")[mode]
+            passenger = mode != 3
+            days = (inputs.get("businessCca") or {}).get("days", (1, 214, 365)[index % 3])
+            price = 0 if paired or index % 3 == 0 else (2800000, 4600000, 6800000, 7100000)[mode]
+            opening = 0 if price else (10001 if paired else 320000) + index % 50000
+            claim = (None, 1, 0, None)[index // 7 % 4]
+            vehicle["cca"] = vehicle_cca(
+                number, price=price, opening=opening, days=days, passenger=passenger, claim=claim)
+            if interest := vehicle["interest"]:
+                interest["days"] = min(interest["days"], days)
+                if not passenger:
+                    interest["vehicle"] = "notPassenger"
+            parts.append("vehicle CCA")
+        if "business vehicle" not in parts:
+            parts.append("business vehicle")
+
+    rental_entry = inputs.get("rentalIncome")
+    if rental_depreciation and rental_entry and index % 5 != 4:
+        net = money(rental_entry, "grossRents", "otherIncome", "personalPortion") - sum(
+            money(rental_entry.get("expenses"), name) for name in RENTAL_EXPENSES)
+        numbers = tuple(LIMITS["rental_cca"])
+        number, other = numbers[index % 5], numbers[(index + 2) % 5]
+        claim = min(1301, max(net, 0)) if index % 3 == 1 else None
+        rental_entry["cca"] = rental_cca_entry(
+            cca_class(number, opening=260003, additions=10007, claim=claim),
+            cca_class(other, additions=23001, claim=0 if index % 3 == 2 else None),
+            land=170001 if index % 11 == 0 else 0)
+        parts.append("rental CCA")
 
 
 def care_claim(expenses, younger=1, older=0, other=None, confirmed=True, *, disabled=0):
@@ -519,7 +580,8 @@ def sample_child_parts(inputs, parts, index, child_care, family_cwb):
         parts.append("family CWB")
 
 
-def sample_pending_parts(inputs, parts, index, business_vehicle, child_disability):
+def sample_pending_parts(inputs, parts, index, business_vehicle, child_disability,
+                         vehicle_cca_lease, rental_depreciation):
     if business_vehicle and inputs.get("selfEmployment") and index % 3:
         job = (inputs.get("employmentExpenses") or {}).get("vehicle")
         if job:
@@ -532,6 +594,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
                 fuel=110005, insurance=65007, maintenance=21001,
                 interest={"amount": "1400.01", "days": 105, "vehicle": "passengerAfter2023"})
         parts.append("business vehicle")
+    sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation)
     if child_disability and inputs.get("dependentChildren") and index % 4 != 3:
         child = inputs["dependentChildren"][0]
         care = inputs.get("childCare")
@@ -540,7 +603,8 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
         if care:
             care.update(childrenBorn2019OrLater=0, childrenWithDisability=1)
             try:
-                rows, _ = calculate(inputs, business_vehicle=business_vehicle, child_disability=True)
+                rows, _ = calculate(inputs, business_vehicle=business_vehicle, child_disability=True,
+                                    vehicle_cca_lease=vehicle_cca_lease, rental_depreciation=rental_depreciation)
             except Refusal:
                 # If the earlier pass stops, keep the care entry consistent
                 # even when the engine checks it before that refusal.
@@ -557,7 +621,8 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
                    other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
-                   foreign_income=True, t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True):
+                   foreign_income=True, t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True,
+                   vehicle_cca_lease=True, rental_depreciation=True):
     inputs, parts = sampled_person(random, index)
     if sample_equipment_cca(inputs, index, business_cca):
         parts.append("equipment CCA")
@@ -578,7 +643,8 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
                           eligibleDependantConditions=True, canadaWorkersBenefit=None)
             parts.append("children")
         sample_child_parts(inputs, parts, index, child_care, family_cwb)
-        sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
+        sample_pending_parts(inputs, parts, index, business_vehicle, child_disability,
+                             vehicle_cca_lease, rental_depreciation)
         sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
         sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
         if infirm_adults and adult_dependants and index % 4 == 2:
@@ -634,7 +700,8 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             inputs["partnerTransfers"]["saskatchewan"]["dependentChildren"] = "0.00"
         parts.append("children")
     sample_child_parts(inputs, parts, index, child_care, family_cwb and couple_cwb)
-    sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
+    sample_pending_parts(inputs, parts, index, business_vehicle, child_disability,
+                         vehicle_cca_lease, rental_depreciation)
     sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
     sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
     if infirm_adults and index % 41 == 0:
@@ -1909,6 +1976,102 @@ def business_vehicle_boundaries():
         yield f"T2125 vehicle minimum tax at expense {expense}", deepcopy(inputs), [*prior_parts, *parts]
 
 
+def vehicle_cca_lease_boundaries():
+    for number, purchase_limit in LIMITS["vehicle_passenger_purchase_limits"].items():
+        for delta in (-1, 0, 1):
+            price = purchase_limit + delta
+            selected = "10" if number == "10.1" and delta <= 0 else number
+            for passenger in ((True, False) if selected == "54" else (True,)):
+                data = {"birthYear": 1980, "birthMonth": 6, "selfEmployment": business(5000000),
+                        "businessVehicle": vehicle_claim(9001, 15000) | {"cca": vehicle_cca(
+                            selected, price=price, passenger=passenger)}}
+                yield f"Vehicle CCA Class {selected} passenger {passenger} price {price}", data, ["vehicle CCA"]
+    for number in LIMITS["vehicle_cca"]:
+        for days in (1, 214, 364, 365):
+            opening = 4500001
+            ceiling = cca_columns(opening, 0, days, LIMITS["vehicle_cca"][number])[3]
+            for claim in (None, 0, 1, ceiling - 1, ceiling, ceiling + 1):
+                data = {"birthYear": 1980, "birthMonth": 6, "selfEmployment": business(4000000),
+                        "businessVehicle": vehicle_claim(8000, 17001) | {"cca": vehicle_cca(
+                            number, opening=opening, days=days, claim=claim)}}
+                yield f"Vehicle CCA {number} with {days} days and claim {claim}", data, ["vehicle CCA"]
+    tax_multiplier = 100 + sum(LIMITS["vehicle_sales_tax"])
+    for year in (2021, 2022, 2023, 2024, 2025):
+        floor, monthly, _ = LIMITS["vehicle_lease_limits"].get(str(year), LIMITS["vehicle_lease_limits"]["earlier"])
+        list_floor = times(floor, tax_multiplier)
+        elapsed_limit = times(monthly, tax_multiplier) * 6
+        for delta in (-1, 0, 1):
+            for earlier in ((0,) if year == 2025 else (0, elapsed_limit + delta)):
+                data = {"birthYear": 1980, "birthMonth": 6, "selfEmployment": business(2500000),
+                        "businessVehicle": vehicle_claim(9001, 17000) | {
+                            "lease": vehicle_lease(450000, list_floor + delta, year=year, days=180, earlier=earlier)}}
+                yield f"Vehicle lease {year}, list floor {delta:+d}, already deducted {earlier}", data, ["vehicle lease"]
+    for delta in (-1, 0, 1):
+        # 100% business use makes the change to T2125 line 9936 exactly
+        # the change to Schedule 8 pensionable business earnings.
+        data = {"birthYear": 1980, "birthMonth": 6, "selfEmployment": business(380000),
+                "businessVehicle": vehicle_claim(8000, 8000) | {"cca": vehicle_cca(
+                    "10", opening=110001, claim=30000 - delta)}}
+        yield f"Vehicle CCA with business income at CPP exemption {delta:+d}", data, ["vehicle CCA"]
+
+
+def rental_depreciation_boundaries(*, vehicle_cca_lease=True):
+    for number, rates in LIMITS["rental_cca"].items():
+        opening, additions = 20001, 30001
+        maximum = cca_columns(opening, additions, 365, rates)[3]
+        for delta in (-1, 0, 1):
+            for claim in (None, maximum):
+                data = {"birthYear": 1980, "birthMonth": 6, "t4Slips": [t4(2000000)],
+                        "rentalIncome": rental(maximum + delta) | {
+                            "cca": rental_cca_entry(cca_class(number, opening, additions, claim), land=130001)}}
+                yield f"Rental CCA {number}, net cap {delta:+d}, claim {claim}", data, ["rental CCA"]
+            data = {"birthYear": 1980, "birthMonth": 6, "rentalIncome": rental(60000) | {
+                "cca": rental_cca_entry(cca_class(number, opening, additions, maximum + delta))}}
+            yield f"Rental CCA {number}, class cap {delta:+d}", data, ["rental CCA"]
+    for net in (-1, 0, 1, 9999, 10000, 10001):
+        data = {"birthYear": 1980, "birthMonth": 6, "t4Slips": [t4(2000000)],
+                "rentalIncome": rental(100000 + net, insurance=100000) | {"cca": rental_cca_entry(
+                    cca_class("1", opening=900000), cca_class("1", opening=300000),
+                    cca_class("8", additions=145001, claim=max(0, min(net, 10000))))},
+                "canadaWorkersBenefit": worker()}
+        yield f"Rental CCA with net {net} and chosen claim after two automatic buildings", data, ["rental CCA"]
+    yield "Rental CCA with land addition only", {
+        "birthYear": 1980, "birthMonth": 6,
+        "rentalIncome": rental(450001) | {"cca": rental_cca_entry(land=1290001)}}, ["rental CCA"]
+
+    modes = [("rent only", False)]
+    if vehicle_cca_lease:
+        modes.extend((("vehicle CCA", False), ("vehicle lease", False), ("vehicle lease", True)))
+    for mode, uncertain_loss in modes:
+        data, parts = minimum_tax_profile(14)
+        data["rentalIncome"] = rental(520000, interestAndBankCharges=100000, repairs=120000) | {
+            "cca": rental_cca_entry(cca_class("8", opening=1000000, claim=152003))}
+        data["selfEmployment"] = business(290001, insurance=300000)
+        data["businessCca"] = cca_entry(cca_class("8", opening=130001, claim=1200))
+        data["supportPayments"] = support_entry(received=support_side(190001, 50000))
+        data["nonCapitalLosses"] = non_capital_loss(170000, 70001, rental_or_resource=uncertain_loss)
+        if mode == "vehicle CCA":
+            data["businessVehicle"] = vehicle_claim() | {"cca": vehicle_cca("54", opening=1500001, claim=22001)}
+        if mode == "vehicle lease":
+            data["businessVehicle"] = vehicle_claim() | {"lease": vehicle_lease(145003, 6300000)}
+        found = set()
+        for cost in minimum_tax_sweep(data, 14):
+            data["employmentExpenses"]["otherExpenses"] = dollars(cost)
+            delta = minimum_tax_delta(data)
+            if delta in (-1, 0, 1) and delta not in found:
+                found.add(delta)
+                exact, _ = calculate(data, rental_carrying=100000)
+                # $1,520.03 CCA plus $1,000 carrying charges, with
+                # $1,479.97 remaining on line 12600 after the CCA.
+                if tuple(exact["T691", "Part 1", row] for row in ("5", "6", "7")) != (252003, 400000, 0):
+                    raise ValueError("Check the exact carrying charges and CCA in T691 rows 5–7")
+                label = f"Minimum tax {delta:+d} cent, rental CCA and {mode}, uncertain 25200 {uncertain_loss}"
+                yield label, deepcopy(data), [
+                    *parts, "rental CCA", "equipment CCA", "non-capital losses", "support payments"]
+        if len(found) != 3:
+            raise ValueError(f"Missing a minimum-tax boundary for rental CCA and {mode}: {found}")
+
+
 def child_disability_boundaries():
     parts = ["children", "child disability"]
     base = {"birthYear": 1988, "birthMonth": 6, "t4Slips": [t4(6500000)], "eligibleDependantConditions": True}
@@ -2505,7 +2668,8 @@ def cwb_work(rows):
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
                            business_vehicle=False, child_disability=False, other_dependants=True,
                            adult_dependants=True, infirm_adults=True, net_capital_losses=True, foreign_income=True,
-                           t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True):
+                           t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True,
+                           vehicle_cca_lease=True, rental_depreciation=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -2546,7 +2710,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     child_count = max(profile % 3 + 1, disabled)
     features = {"business_vehicle": business_vehicle, "child_disability": child_disability,
                 "foreign_income": foreign_income, "t3_slips": t3_slips, "business_cca": business_cca,
-                "support_payments": support_payments, "non_capital_losses": non_capital_losses}
+                "support_payments": support_payments, "non_capital_losses": non_capital_losses,
+                "vehicle_cca_lease": vehicle_cca_lease, "rental_depreciation": rental_depreciation}
     for i, data in enumerate((giver, receiver)):
         year = data["birthYear"]
         pay = random.randrange(1, 1400001) if index % 3 == i else 0
@@ -2569,6 +2734,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["businessVehicle"] = vehicle_claim(8000, 18000, parking=16007, **costs)
             data["employmentExpenses"] = employment(vehicle={
                 "workKm": "4500", "totalKm": "18000", "reimbursements": "0.00", **amounts(**costs)})
+        if rental_depreciation and (index % 8 == i or index % 12 == 4):
+            data["rentalIncome"] = rental(320003, repairs=185001 + 33000 * i)
         if pay:
             data["t4Slips"] = [t4(pay, withholding=times(pay, 12), cpp_month_count=cpp_months(year, 6, {}))]
         if year <= 1960 and index % 4 == i:
@@ -2586,6 +2753,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_foreign_income(data, index * 2 + i, foreign_income)
         sample_t3(data, index * 2 + i, t3_slips, paired=True)
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
+        sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
         sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
@@ -2796,7 +2964,7 @@ def split_t5_dividends(slip, left, right):
 
 
 def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=True, business_cca=True,
-             support_payments=True, non_capital_losses=True):
+             support_payments=True, non_capital_losses=True, vehicle_cca_lease=True, rental_depreciation=True):
     reordered = deepcopy(inputs)
     for key in SLIP_KEYS:
         if key in reordered:
@@ -2841,7 +3009,8 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
         cca = inputs.get("businessCca")
         if not cca:
             empty["businessCca"] = None
-            zero["businessCca"] = cca_entry(cca_class("8", claim=0), confirmed=False)
+            vehicle = (inputs.get("businessVehicle") or {}).get("cca") or {}
+            zero["businessCca"] = cca_entry(cca_class("8", claim=0), days=vehicle.get("days", 365), confirmed=False)
         else:
             class_numbers = [row["class"] for row in cca["classes"]]
             unused = next((number for number in LIMITS["equipment_cca"] if number not in class_numbers), None)
@@ -2855,6 +3024,14 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     if non_capital_losses and not inputs.get("nonCapitalLosses"):
         empty["nonCapitalLosses"] = None
         zero["nonCapitalLosses"] = non_capital_loss(500000, 0, confirmed=False, rental_or_resource=True)
+    if vehicle_cca_lease and not any((inputs.get("businessVehicle") or {}).get(key) for key in ("cca", "lease")):
+        if inputs.get("businessVehicle"):
+            empty["businessVehicle"].update(cca=None, lease=None)
+            zero["businessVehicle"]["cca"] = vehicle_cca("10", claim=0)
+    if rental_depreciation and not (inputs.get("rentalIncome") or {}).get("cca"):
+        if empty.get("rentalIncome"):
+            empty["rentalIncome"]["cca"] = None
+        zero["rentalIncome"]["cca"] = rental_cca_entry(cca_class("8", claim=0), confirmed=False)
     result.update({"empty parts": empty, "all-zero parts": zero})
     split = deepcopy(inputs)
     election = inputs.get("pensionSplit") or {}

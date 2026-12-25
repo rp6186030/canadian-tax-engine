@@ -11,6 +11,7 @@ from pathlib import Path
 from random import Random
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from time import monotonic
 
 sys.dont_write_bytecode = True
@@ -21,8 +22,9 @@ from cases import (adult_dependant_boundaries, allocation_cases, business_vehicl
                    equipment_cca_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
                    other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
+                   rental_depreciation_boundaries,
                    sampled_return, split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
-                   targeted_variants, variants,
+                   targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
 
@@ -151,7 +153,9 @@ def prepare(case, invariant_stride, **features):
                            t3_slips=features.get("t3_slips", True),
                            business_cca=features.get("business_cca", True),
                            support_payments=features.get("support_payments", True),
-                           non_capital_losses=features.get("non_capital_losses", True)) if check_properties else {}
+                           non_capital_losses=features.get("non_capital_losses", True),
+                           vehicle_cca_lease=features.get("vehicle_cca_lease", True),
+                           rental_depreciation=features.get("rental_depreciation", True)) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
     if ledger:
@@ -290,7 +294,7 @@ def prepare(case, invariant_stride, **features):
                 "25200 minimum tax worst-case refusal": refusal == "non-capital loss minimum tax",
             })
         if cca := inputs.get("businessCca"):
-            claim = ledger.get(("T2125", "", "9936"), 0)
+            claim = sum(ledger.get(("T2125", f'Area A, Class {row["class"]}', "21"), 0) for row in cca["classes"])
             claimed_classes = {row["class"] for row in cca["classes"]
                                if ledger.get(("T2125", f'Area A, Class {row["class"]}', "21"), 0) > 0}
             threshold_signals.update({
@@ -313,6 +317,49 @@ def prepare(case, invariant_stride, **features):
                 "equipment CCA with minimum tax within one cent": claim > 0
                     and threshold_signals["minimum tax within one cent"],
                 "equipment CCA with T3": claim > 0 and bool(inputs.get("t3Slips")),
+            })
+        vehicle = inputs.get("businessVehicle") or {}
+        vehicle_cca = vehicle.get("cca")
+        lease = vehicle.get("lease")
+        rental_cca = (inputs.get("rentalIncome") or {}).get("cca")
+        rental_claim = ledger.get(("T776", "Area A", "ii"), 0)
+        vehicle_claim = ledger.get(("T2125", f"Area A, Class {(vehicle_cca or {}).get('class')}", "21"), 0)
+        lease_claim = ledger.get(("T2125", "Chart C", "28"), 0)
+        for feature_name, active in (("vehicle CCA", vehicle_claim), ("vehicle lease", lease_claim),
+                                     ("rental CCA", rental_claim)):
+            if active:
+                threshold_signals.update({
+                    f"positive {feature_name}": True,
+                    f"{feature_name} with equipment CCA": bool(inputs.get("businessCca")),
+                    f"{feature_name} with business loss": business < 0,
+                    f"{feature_name} with line 25200": ledger.get(("T1", "", "25200"), 0) > 0,
+                    f"{feature_name} with support": any(
+                        ledger.get(("T1", "", row), 0) > 0 for row in ("12800", "22000")),
+                    f"{feature_name} with partner": bool(partner),
+                    f"{feature_name} with workers benefit": ledger["T1", "", "45300"] > 0,
+                    f"{feature_name} with OAS repayment": oas_chart > 0,
+                    f"{feature_name} with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                })
+        if vehicle_cca:
+            threshold_signals[f"positive vehicle CCA Class {vehicle_cca['class']}"] = vehicle_claim > 0
+        if lease:
+            threshold_signals[f"positive vehicle lease started {lease['year']}"] = lease_claim > 0
+            for row in ("26", "27"):
+                threshold_signals[f"vehicle lease limited by Chart C row {row}"] = (
+                    lease_claim > 0 and lease_claim == ledger["T2125", "Chart C", row])
+        if rental_cca:
+            threshold_signals.update({
+                f"positive rental CCA Class {part.removeprefix('Area A, Class ').split(',')[0]}": True
+                for form, part, row in ledger
+                if form == "T776" and part.startswith("Area A, Class ") and row == "21"
+                and ledger[form, part, row] > 0
+            })
+            threshold_signals.update({
+                "positive vehicle and rental CCA": bool(vehicle_claim and rental_claim),
+                "positive vehicle lease and rental CCA": bool(lease_claim and rental_claim),
+                "rental CCA reaches net rental income": rental_claim > 0 and not ledger["T1", "", "12600"],
+                "rental CCA on T691 row 5 with zero row 7": rental_claim > 0
+                    and ledger["T691", "Part 1", "5"] >= rental_claim and not ledger["T691", "Part 1", "7"],
             })
         trusts = inputs.get("t3Slips") or []
         t3_tax = boxes(trusts, "box34")
@@ -475,15 +522,23 @@ def prepare(case, invariant_stride, **features):
         metadata["original_tax"] = facts[0]
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
               "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100",
-              "T2125||Chart A 1", "T2125||Chart A 2", "T1||30499", "Schedule 5|Line 30450|51120")
+              "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple"}
 
 
-def run_batch(cases, invariant_stride, features=None):
-    prepared = [prepare(case, invariant_stride, **(features or {})) for case in cases]
+def build_batch_runner(directory):
+    vite = ROOT / "node_modules" / "vite" / "bin" / "vite.js"
+    subprocess.run(["node", str(vite), "build", "--ssr", str(BATCH_RUNNER), "--outDir", directory,
+                    "--logLevel", "error"], cwd=ROOT, check=True)
+    bundle = Path(directory) / BATCH_RUNNER.with_suffix(".js").name
+    return bundle.rename(bundle.with_suffix(".mjs"))
+
+
+def run_batch(cases, invariant_stride, features, batch_runner):
+    prepared = [prepare(case, invariant_stride, **features) for case in cases]
     stream = "".join(json.dumps(payload, separators=(",", ":")) + "\n" for _, payload in prepared)
-    response = subprocess.run(["node", str(BATCH_RUNNER)], input=stream, capture_output=True, text=True,
+    response = subprocess.run(["node", str(batch_runner)], input=stream, capture_output=True, text=True,
                               cwd=ROOT)
     if response.returncode:
         raise RuntimeError(f"Node engine batch failed with exit {response.returncode}. {response.stderr}")
@@ -494,6 +549,10 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "vehicle claim exceeds maximum": {"businessVehicle.cca.claim"},
+    "vehicle earlier lease deductions exceed limit": {"businessVehicle.lease.deductedBefore"},
+    "rental CCA exceeds net rent": {"rentalIncome.cca.classes[0].claim"},
+    "rental CCA exceeds class maximum": {"rentalIncome.cca.classes[0].claim"},
     "non-capital loss exceeds balance": {"nonCapitalLosses.claimed"},
     "support shortfall answer missing": {"supportPayments.received.ownSupportDue"},
     "business CCA without business": {"businessCca"},
@@ -623,7 +682,7 @@ def main():
     parser.add_argument("--count", type=int, default=12000, help="number of random returns")
     parser.add_argument("--seed", type=int, default=20251223)
     parser.add_argument("--engine-ref", default="origin/main", help="revision whose engine is under review")
-    parser.add_argument("--workers", type=int, default=8)
+    parser.add_argument("--workers", type=int, default=5)
     parser.add_argument("--worker-mode", choices=("process", "thread"), default="process",
                         help="parallelize oracle preparation in processes or threads")
     parser.add_argument("--batch-size", type=int, default=750)
@@ -657,6 +716,10 @@ def main():
                         help="include #162 on a supporting engine revision")
     parser.add_argument("--non-capital-losses", action=argparse.BooleanOptionalAction, default=True,
                         help="include #164 on a supporting engine revision")
+    parser.add_argument("--vehicle-cca-lease", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #166 on a supporting engine revision")
+    parser.add_argument("--rental-depreciation", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #169 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -671,7 +734,8 @@ def main():
                 "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants,
                 "infirm_adults": args.infirm_adults, "net_capital_losses": args.net_capital_losses,
                 "foreign_income": args.foreign_income, "t3_slips": args.t3_slips, "business_cca": args.business_cca,
-                "support_payments": args.support_payments, "non_capital_losses": args.non_capital_losses}
+                "support_payments": args.support_payments, "non_capital_losses": args.non_capital_losses,
+                "vehicle_cca_lease": args.vehicle_cca_lease, "rental_depreciation": args.rental_depreciation}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -724,6 +788,11 @@ def main():
         cases.extend(("targeted", *case) for case in support_payment_boundaries())
     if args.non_capital_losses:
         cases.extend(("targeted", *case) for case in non_capital_loss_boundaries())
+    if args.vehicle_cca_lease:
+        cases.extend(("targeted", *case) for case in vehicle_cca_lease_boundaries())
+    if args.rental_depreciation:
+        cases.extend(("targeted", *case) for case in rental_depreciation_boundaries(
+            vehicle_cca_lease=args.vehicle_cca_lease))
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -748,6 +817,13 @@ def main():
                 parts.append("support payments")
             if inputs.get("nonCapitalLosses"):
                 parts.append("non-capital losses")
+            vehicle = inputs.get("businessVehicle") or {}
+            if vehicle.get("cca"):
+                parts.append("vehicle CCA")
+            if vehicle.get("lease"):
+                parts.append("vehicle lease")
+            if (inputs.get("rentalIncome") or {}).get("cca"):
+                parts.append("rental CCA")
             cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
@@ -760,8 +836,9 @@ def main():
     previous_half = None
     compared = 0
     executor = ProcessPoolExecutor if args.worker_mode == "process" else ThreadPoolExecutor
-    with executor(max_workers=args.workers) as workers:
-        results = workers.map(run_batch, batches, repeat(args.invariant_stride), repeat(features))
+    with TemporaryDirectory(prefix="brighttax-mixed-") as directory, executor(max_workers=args.workers) as workers:
+        batch_runner = build_batch_runner(directory)
+        results = workers.map(run_batch, batches, repeat(args.invariant_stride), repeat(features), repeat(batch_runner))
         for batch in results:
             for case, answer in batch:
                 kind = case["kind"]
@@ -816,6 +893,12 @@ def main():
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
+                            for feature_name in ("vehicle CCA", "vehicle lease", "rental CCA"):
+                                if any(f"positive {feature_name}" in half_case["thresholds"]
+                                       for half_case in (previous_half[0], half[0])):
+                                    pair_checks[f"couples with positive {feature_name}"] += 1
+                            if all(rows.get("T776||9936", 0) for rows in pair_rows):
+                                pair_checks["both partners claim their own rental CCA"] += 1
                             if all(rows.get("T1||25300", 0) for rows in pair_rows):
                                 pair_checks["both partners claim their own net capital losses"] += 1
                             if all(rows.get("T1||32400", 0) or rows.get("T1||33199", 0) for rows in pair_rows):
