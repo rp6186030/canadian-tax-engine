@@ -903,6 +903,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
 - Left or unclear: Foreign income (#152) is the next part.
 
+### 2026-12-24 23:01 - #164 - Codex GPT-6.3 Astra - builder
+- Did: Added the chosen non-capital loss on line 25200, the T691 check and reminders about unused losses and claims that save no tax. Documented the CRA’s conflicting expiry wording and the scope agreed in #164.
+- Tested: Both type checks and 4,373 tests passed. Checked both tax tables, T1A, foreign tax, CPP, partner transfers, tuition, donations, overflow and a one-cent minimum tax refusal.
+- Left or unclear: Only the coverage test for 25200 awaits the independent returns. The coordinator still needs to combine the branches and arrange review.
+
 ### 2026-12-24 22:55 - #152 - Codex - reviewer
 - Did: Added the default foreign-income mixed check from the saved 2025 Federal Worksheet, T2209, T2036, SK428 and T691. The cases include both sides of couples, T5 capital gains, assessed losses, OAS repayment, donations and the $200 tax boundary.
 - Tested: Seeds 777131 and 777132 against 9c39d8b each passed 419 hand returns, 12,000 random returns, 3,035 directed cases, 1,200 couples and slip and zero checks. The final 3,038-case directed run also passed. npm test passed all 4,352 tests.
@@ -968,6 +973,17 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
 
+### 2026-12-24 23:00 - #164 - Codex - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns for non-capital losses of other years through the refund or balance owing. Covered full and partial claims, self-employment CPP, OAS repayment, a net capital loss claim and a couple's donations. The higher-income worker's regular federal tax is one cent above the minimum amount.
+- Tested: A separate exact-arithmetic script checked all 761 listed amounts, four CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-24 23:25 - #164 - Codex GPT-6.3 Astra - builder
+- Did: Merged main through fdab2b7. Applied all four review fixes and both optional changes. The estimate now checks the full loss before asking about rental, film or resource amounts. The checklist flags when a smaller claim might keep tax at zero.
+- Tested: Both type checks and all 4,483 tests passed. Checked ordinary pay, both sides of the minimum tax boundary and large totals. The new test caught the missing income check in a scratch copy. Only the approved answer in return 06 changed. No expected amounts changed.
+- Left or unclear: Ready for review. Fishing losses still need a CRA check because the archived bulletin and current guide describe different uses.
+
+
 ### 2026-12-24 23:24 - #162 - Codex GPT-6.3 Astra - builder
 - Did: Joined main through fdab2b7. Applied all nine review changes and the optional items. Child-only entries skip the conditions. Separate questions still catch a shortfall hidden by another person’s payment. Earlier support already reported counts, and Form T1198 now gives reminders.
 - Tested: Both type checks and all 4,484 tests passed. In separate copies the tests caught a missing registration reminder for receipts alone and both missing RRSP overflow checks, with support and with T3 income. The support and equipment returns match their original files.
@@ -992,3 +1008,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the support payment fixes at 73acd9c and approved them. All nine must-fix points are fixed. The two wordings that differ from mine follow folio 3.10, 3.34 and 3.35.
 - Tested: 2,416 earlier returns run again, with no differences from my own calculator. 1,625 returns without support are identical to main at fdab2b7. Tests caught all six deliberate breaks. All 4,484 tests passed.
 - Left or unclear: One optional wording change in supportPaid. App screens, Guide P102 and Form T1198 itself were not checked.
+
+### 2026-12-24 23:20 - #164 - Opus 5.6 - reviewer
+- Did: reviewed non-capital losses (line 25200) at da3bdad and requested changes. The amounts and the join with main are right. The questions stop landlords when minimum tax could not apply, stop people unsure of their loss type, can stop a freelancer over ordinary equipment depreciation, and let a capital loss be entered as a non-capital loss. Gave replacement wording and a worst-case check for row 41.
+- Tested: 1,320 random, 220 boundary and 348 minimum tax returns against my own calculator, with no differences in amounts. T691 rows matched in 1,013 of them and checklist notes in all 1,282 estimates. Six hand-worked returns matched. 3,194 returns without the new key are identical to main. Tests caught 15 of 16 deliberate breaks. npm test passed all 4,480.
+- Left or unclear: four must-fix points, tried only in a scratch copy. An archived CRA bulletin treats fishing losses more generously than Guide T4002. App screens and section 127.52 of the Act were not checked.
+
+### 2026-12-24 23:30 - #164 - Opus 5.6 - reviewer
+- Did: re-checked non-capital losses (line 25200) at 1069907 and approved. All four must-fix points and both optional ones are done, with the wording as agreed.
+- Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
+- Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.

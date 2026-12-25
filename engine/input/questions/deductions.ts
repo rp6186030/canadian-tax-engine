@@ -140,13 +140,14 @@ export const DEDUCTION_QUESTIONS = {
   },
   lossesOfOtherYears: {
     code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
-    lines: ['T1 25200'],
+    lines: [],
     ask: [
-      'Do you want to claim a non-capital loss from an earlier year? Answer yes if you are unsure.',
-      '- Include farm losses and restricted farm losses.',
-      '- Answer no if you only want to claim net capital losses on line 25300.',
+      'Do you want to claim any of these losses from years before 2025? Answer no if unsure. The line 25200 section checks the type before any claim.',
+      '- A fishing loss or a restricted farm loss. A restricted farm loss is the part you could not deduct that year because farming was not your main source of income.',
+      '- A business investment loss on shares of a small business corporation or money it owed you. Look under Business investment loss on your earlier return.',
+      '- Answer no for any other loss. Business, rental, job and other farm losses go in the line 25200 section. Net capital losses go in the line 25300 section.',
     ].join('\n'),
-    message: 'Non-capital losses from earlier years, including farm losses and restricted farm losses, need a separate calculation.',
+    message: 'BrightTax does not cover these losses yet. Restricted farm losses can be used only against net farming income. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no.',
   },
   capitalGainsDeduction: {
     code: 'CAPITAL_GAINS_DEDUCTION', cra: 'T1 lines 25395 and 25400; Forms T2048 and T657',
