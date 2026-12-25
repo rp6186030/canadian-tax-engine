@@ -1269,3 +1269,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Applied all six review changes and merged main with #186 and #189. Checked the CRA rules for grain tickets and purchased animals. Updated the early farm help and the coverage notes. Used five CRA lookups.
 - Tested: Both type checks and all 4,880 tests passed. Checked T4A boxes 030 and 048, stock above market, the program stop, rental losses, T929 rows 4 and 5, the northern limit and minimum tax. All 544 files under tests/returns match their originals.
 - Left or unclear: The review needs a recheck. Withdrawals from an old AgriInvest account still need CRA guidance. Machinery is a heading on T2042, so the two printed labels stay unchanged.
+### 2026-12-25 11:56 - #186 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2222, line 25500 and T691 row 62 checks. Mixed northern claims with FHSA, disability supports, repayments, the workers benefit, couples, losses, tuition and benefits. Began generating later batches while earlier batches run.
+- Tested: Against 9b6af4b, seeds 777241 and 777242 both exited 0 with 18,553 base returns each. All 479 hand-worked returns agreed on 49,803 values, including all six northern returns. Both type checks and all 4,829 tests passed.
+- Left or unclear: Seed 777241 improved from 119.83 to 112.41 seconds with identical comparison results. Form-line key generation remains the main runtime cost. Residence dates and trip eligibility are confirmed inputs.
+
+### 2026-12-25 11:59 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for northern residents deductions (#186).
+- Tested: My own seed 777251 gave no differences on 479 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4829 tests passed.
+- Left or unclear: Nothing.

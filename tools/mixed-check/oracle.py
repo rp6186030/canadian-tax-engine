@@ -1110,11 +1110,105 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
     return basic_credit + disability_credit, advanced
 
 
+def northern_residents(entry, t4, t4a, net, out):
+    """T2222 (25), pages 7–8. The filer confirms dates, trip facts and allocations."""
+    if not entry or not entry.get("qualifies"):
+        return 0
+    limits = LIMITS["northern_residents"]
+    basic_days = [entry[key] for key in ("daysA", "daysB")]
+    extra_days = [entry[key] for key in ("additionalDaysA", "additionalDaysB")]
+    if sum(basic_days) > limits["days"] or any(extra > basic for basic, extra in zip(basic_days, extra_days)):
+        raise Refusal("northern residence days")
+    if any(extra_days) and not entry.get("additionalEligible"):
+        raise Refusal("northern additional residence conditions")
+    exempt_board = boxes(t4, "box31") + boxes(t4a, "box124")
+    board = entry.get("board")
+    board_a, board_b = (money(board, key) for key in ("zoneA", "zoneB"))
+    if exempt_board and any(basic_days) and board is None:
+        raise Refusal("northern board allocation missing")
+    if board_a + board_b > exempt_board:
+        raise Refusal("northern board allocation exceeds benefit")
+    if any(amount and not days for amount, days in zip((board_a, board_b), basic_days)):
+        raise Refusal("northern board without residency")
+
+    # An unused Chart B row does not describe a trip being claimed.
+    travellers = []
+    for traveller in entry.get("travellers") or []:
+        trips = [trip for trip in traveller["trips"] if money(trip, "amount", "expenses", "airfare")]
+        if trips:
+            travellers.append(traveller | {"trips": trips})
+        elif traveller["othersUsedBenefit"] or traveller["othersNonMedicalTrips"] or money(traveller, "othersStandard"):
+            raise Refusal("northern empty travel entry")
+    if not any(basic_days) and not travellers:
+        return 0
+    travel = dict(A=0, B=0)
+    benefit_claimed = 0
+    people = set()
+    if travellers and not entry.get("travelEligible"):
+        raise Refusal("northern travel conditions")
+    for number, traveller in enumerate(travellers, 1):
+        person = traveller["person"]
+        if person in people and person in ("you", "partner"):
+            raise Refusal("northern duplicate traveller")
+        people.add(person)
+        trips = traveller["trips"]
+        if sum(not trip["medical"] for trip in trips) + traveller["othersNonMedicalTrips"] > limits["other_trips"]:
+            raise Refusal("northern nonmedical trips")
+        if any(trip["medical"] for trip in trips) and not entry.get("noMedicalOverlap"):
+            raise Refusal("northern medical expense overlap")
+
+        allocated = boxes(trips, "amount")
+        other_standard = money(traveller, "othersStandard")
+        if traveller["method"] == "standard":
+            if (allocated or other_standard) and traveller["othersUsedBenefit"]:
+                raise Refusal("northern mixed travel methods")
+            if allocated + other_standard > limits["standard"]:
+                raise Refusal("northern standard amount limit")
+            own_standard = allocated
+        else:
+            if other_standard:
+                raise Refusal("northern mixed travel methods")
+            if not entry.get("benefitsEligible"):
+                raise Refusal("northern travel benefit conditions")
+            benefit_claimed += allocated
+            own_standard = 0
+        out.rows("T2222", {"B1": own_standard, "B2": other_standard, "C": own_standard + other_standard},
+                 f"Chart A - Individual {number}")
+        for trip_number, trip in enumerate(trips, 1):
+            zone = trip["zone"]
+            columns = {column: money(trip, field) for column, field in ((3, "amount"), (4, "expenses"), (5, "airfare"))}
+            allowed = min(columns.values())
+            travel[zone] += allowed
+            out.rows("T2222", columns | {zone: allowed}, f"Chart B - Individual {number} - Trip {trip_number}")
+    # Box 33 and box 116 describe medical amounts already included in
+    # box 32 and the travel part of 028. The trip confirmation covers where they go.
+    if benefit_claimed > boxes(t4, "box32") + boxes(t4a, "box028"):
+        raise Refusal("northern travel allocation exceeds benefit")
+    # Form T2222 Step 3 reads the two Chart B totals. An active
+    # residency-only claim carries a zero from each column.
+    out.rows("T2222", travel, "Chart B")
+
+    a_basic, b_basic = (days * limits[zone] for days, zone in zip(basic_days, "AB"))
+    a_extra, b_extra = (days * limits[zone] for days, zone in zip(extra_days, "AB"))
+    a_net = positive(a_basic + a_extra - board_a)
+    b_net = positive(b_basic + b_extra - board_b)
+    cap = times(positive(net), limits["residency_cap"])
+    residency = min(a_net + b_net, cap)
+    b_travel = times(travel["B"], limits["zone_b_travel"])
+    travel_deduction = travel["A"] + b_travel
+    deduction = residency + travel_deduction
+    out.rows("T2222", {1: a_basic, 2: a_extra, 67490: a_basic + a_extra, 67507: board_a, 5: a_net,
+                      6: b_basic, 7: b_extra, 67520: b_basic + b_extra, 67529: board_b, 10: b_net,
+                      11: a_net + b_net, 12: cap, 13: residency, 67540: travel["A"], 67560: travel["B"],
+                      15: b_travel, 16: travel_deduction, 17: residency, 18: travel_deduction, 19: deduction})
+    return deduction
+
+
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
                 child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
-                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0):
+                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
@@ -1131,7 +1225,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
     allowable_prior_loss = prior_loss - prior_loss_restriction
     losses_dues_and_care = allowable_prior_loss + dues + child_care
-    ordinary_deductions = losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp
+    ordinary_deductions = losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp + northern_deduction
     property_expenses = interest + counsel
     employment_addback = employment - legal
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
@@ -1161,7 +1255,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     difference = positive(net_minimum - normal_net)
     out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
             24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 42, 45, 46, 47,
-            57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            57, 59, 60, 61, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
     out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
                        12: after_property, 13: after_property,
@@ -1170,7 +1264,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                        41: prior_loss_restriction, 43: prior_loss_restriction, 44: after_restriction,
                        48: prior_loss, 49: prior_loss_restriction, 50: allowable_prior_loss,
                        51: dues, 52: child_care, 53: losses_dues_and_care, 54: losses_dues_and_care,
-                       55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp,
+                       55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp, 62: northern_deduction,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 71: legal, 76: legal, 77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
@@ -2217,7 +2311,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         t1[25300] = loss_claim
     if prior_loss:
         t1[25200] = prior_loss
-    t1[25700] = t1[25000] + loss_claim + prior_loss
+    northern = northern_residents(data.get("northernResidents"), t4, t4a, t1[23600], out)
+    if ("T2222", "", "19") in out:
+        t1[25500] = northern
+    t1[25700] = t1[25000] + loss_claim + prior_loss + northern
     if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
         raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -2426,7 +2523,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
-            rental_depreciation=rental_claim)
+            rental_depreciation=rental_claim, northern_deduction=northern)
 
     amt_reason = None
     if work_minimum_tax(out):

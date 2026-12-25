@@ -30,7 +30,9 @@ their own 2025 rates and amounts.
 
 The defaults are 12,000 random returns, seed 20251223 and five worker processes
 running 750-return batches side by side. Each worker prepares oracle rows and
-runs the same public comparison. Vite bundles the public entry point once
+runs the same public comparison. The runner generates later batches while
+workers compare earlier ones and collects results in order for the couple
+checks. Vite bundles the public entry point once
 in a temporary directory for all batches. Use `--worker-mode thread` to
 benchmark thread scheduling with the same checks. Some random cases vary interest to reach the
 age and social benefit thresholds, or job expenses to reach the minimum-tax
@@ -393,6 +395,27 @@ worksheet's row 9, and the effect of T691 row 55 on the minimum-tax
 decision. The cases also combine both new entries with benefits,
 business income and losses, and both returns of couples.
 [CRA T929 form page](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t929.html) · [5000-D1 (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Northern residents deductions
+
+The default run checks T2222, T1 line 25500 and the minimum-tax
+decision that uses T691 row 62. It checks the two zones, the cap
+based on line 23600, the board and lodging reduction, the shared
+travel limits and the least of the three amounts for each trip.
+Taxable travel paid through T4 box 32 or T4A box 028 enters income
+once. The cases check T4 boxes 31 and 33 and T4A boxes 116 and 124
+without including those information amounts again. All six
+northern residents fixtures run through both calculators.
+[T2222 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf) · [CRA line 25500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25500-northern-residents-deductions.html)
+
+Random and directed returns mix northern deductions with FHSA
+withdrawals, disability supports, repayments, the workers benefit,
+couples, losses, tuition and the separate benefit estimate. Directed
+cases place the residency cap and minimum-tax result within one
+cent of their limits. The checker also verifies the reminder for
+someone who does not yet qualify and that deferring the claim
+leaves every tax line unchanged.
+[T2222 (25), pages 1 and 7–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf) · [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
 ## Reviewing an engine revision separately
 
