@@ -1216,3 +1216,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Fixed a wrong refusal for a student with federal supplements whose disability supports claim brings income to $93,454 or less. The temporary income for T929 row 5 now leaves out the deductions after line 23600.
 - Tested: The new test fails without the fix and checks $93,454.00 and $93,454.01. Both type checks and all 4,788 tests passed.
 - Left or unclear: The mixed checker needs to review it and rerun its two seeds.
+
+### 2026-12-25 11:38 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for FHSA withdrawals and disability supports (#183).
+- Tested: My own seed 777231 gave no differences on 473 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4788 tests passed.
+- Left or unclear: Nothing.
