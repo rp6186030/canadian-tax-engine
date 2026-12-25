@@ -23,7 +23,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
-         "farm programs", "AgriInvest Fund 2")
+         "farm programs", "AgriInvest Fund 2", "child care study")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -885,6 +885,13 @@ def care_other_person(net, claimed=0, weeks=0, months=0):
     return {**amounts(netIncome=net, claimed=claimed), "situation": {"weeks": weeks, "partTimeMonths": months}}
 
 
+def care_study(inputs, counts, *, answer=True):
+    inputs.setdefault("questions", {})["childCareStudy"] = answer
+    inputs["childCare"]["study"] = (None if counts is None else
+                                     {"fullTimeWeeks": counts[0], "months": counts[1]})
+    return inputs
+
+
 def sample_child_parts(inputs, parts, index, child_care, family_cwb):
     if not inputs.get("dependentChildren"):
         return
@@ -896,6 +903,13 @@ def sample_child_parts(inputs, parts, index, child_care, family_cwb):
         expense = (1, 390001, 799999, 800001, 1300000, 1765000)[index // 3 % 6]
         inputs["childCare"] = care_claim(expense, older=older, other=support)
         parts.append("child care")
+        if index // 5 % 5 != 1:
+            if support:
+                count = (min(weeks, 12), months)
+            else:
+                count = ((17, 0), (0, 12), (53, 0), (8, 4), (0, 0))[index // 3 % 5]
+            care_study(inputs, None if index % 23 == 0 else count)
+            parts.append("child care study")
     if family_cwb and index % 5 < 3:
         entry = worker(advanced=7501) | {"hasEligibleDependant": index % 7 != 0}
         if other:
@@ -3263,6 +3277,101 @@ def child_boundaries():
         yield f"eligible dependant minimum tax at expenses {expense}", deepcopy(inputs), [*parts, "children"]
 
 
+def child_care_study_boundaries():
+    parts = ["children", "child care", "child care study"]
+
+    def parent(pay, expenses=850000, *, other=None, **changes):
+        return {"birthYear": 1990, "birthMonth": 6, "dependentChildren": [dependent_child(claim="none")],
+                "t4Slips": [t4(pay, taxable_cpp=False, premiums=False)],
+                "childCare": care_claim(expenses, other=other), **changes}
+
+    smallest_rows = (
+        ("67990", parent(900000), (2, 0)),
+        ("19", parent(1185000), (0, 4)),
+        ("20", parent(900000, 610000), (0, 4)),
+        ("21", parent(600000, employmentExpenses=employment(otherExpenses="5850.00")), (0, 4)),
+        ("22", parent(720000, other=care_other_person(449000, weeks=25)), (4, 0)),
+    )
+    for expected_minimum, inputs, counts in smallest_rows:
+        care_study(inputs, counts)
+        rows, _ = calculate(inputs)
+        amounts_by_row = {row: rows["T778", "", row] for row in ("67990", "19", "20", "21", "22")
+                          if ("T778", "", row) in rows}
+        assert all(amounts_by_row[expected_minimum] < value for row, value in amounts_by_row.items()
+                   if row != expected_minimum)
+        yield f"T778 Part D unique minimum row {expected_minimum}", inputs, parts
+
+    for delta in (-1, 0, 1):
+        for counts in (None, (0, 0), (4, 0)):
+            yield f"T778 rows 7 and 6, expense delta {delta:+d}, study {counts}", care_study(
+                parent(900000, 600000 + delta), counts), parts
+            yield f"T778 rows 7 and 6, annual delta {delta:+d}, study {counts}", care_study(
+                parent(1200000 + delta, 850000), counts), parts
+            yield f"T778 row 22 at the Part C limit, wages delta {delta:+d}, study {counts}", care_study(
+                parent(720000 + delta, other=care_other_person(449000, weeks=24)), counts), parts
+            yield f"T778 row 21 at zero, net income {delta:+d} cents, study {counts}", care_study(
+                parent(600000, employmentExpenses=employment(otherExpenses=dollars(600000 - delta))), counts), parts
+    for counts in ((53, 0), (54, 0), (0, 12), (0, 13), (49, 1), (50, 1), (53, 1),
+                   (1, 12), (48, 1), (6, 11), (7, 11)):
+        yield f"T778 study calendar {counts}", care_study(parent(500000), counts), parts
+    for other_net in (449000, 720000, 721000):
+        for weeks in (0, 16, 17):
+            yield f"T778 other net {other_net}, Part C weeks {weeks}, study 16 weeks", care_study(
+                parent(720000, other=care_other_person(other_net, weeks=weeks)), (16, 0)), parts
+
+    for full, part in ((0, 0), (0, 211001), (159999, 0)):
+        for answer, counts in ((False, None), (False, (2, 0)), (True, (0, 4))):
+            inputs = parent(600000, 940001, t4aSlips=[t4a(award=245001, grant=23003), t4a(resp=54001)],
+                            tuition=tuition(80003, 0, 0, 0, part=4),
+                            scholarships=confirmation(fullTimeExempt=full, partTimeAwards=part, partTimeCosts=80101 if part else 0))
+            inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
+            yield f"T778 with tuition and awards {full}/{part}, study {answer}/{counts}", care_study(
+                inputs, counts, answer=answer), [*parts, "tuition", "T4A", "benefits"]
+    for exempt in (0, 100001):
+        yield f"T778 reminder with box 105 and study allocation {exempt}", care_study(
+            parent(600000, t4aSlips=[t4a(award=200000)],
+                   scholarships=confirmation(fullTimeExempt=exempt, partTimeAwards=0, partTimeCosts=0)),
+            None, answer=False), [*parts, "T4A"]
+
+    # The partner earned $5,100 before care. Their own claim is zero
+    # because the higher earner's $5,000 claim exceeds their row 7.
+    partnered = care_study(parent(
+        720000, other=care_other_person(510000, weeks=25), maritalStatus="married", partner=partner(510000, claim=False),
+        canadaWorkersBenefit=worker() | {"partner": cwb_partner(510000), "hasEligibleDependant": True}), (4, 0))
+    partnered["benefits"] = benefit_request(partnered, [benefit_child(2020, 4)])
+    yield "T778 Part D with couple CWB and family benefits", partnered, [*parts, "partner", "couple CWB", "benefits"]
+
+    for threshold in (LIMITS["ei_repayment"][0], LIMITS["oas_repayment"][0]):
+        for delta in (-1, 0, 1):
+            inputs = care_study(parent(900000, birthYear=1958, t4eSlips=[ei(400000, 400000, rate="30%")],
+                                       t4aOas=oas(800000), otherInterest=amounts(noSlip=0, onTaxRefund=0,
+                                                                               creditedNotReceived=0)), (8, 0))
+            aim_with_interest(inputs, threshold + delta, "23400")
+            yield f"T778 Part D at repayment income {threshold + delta}", inputs, [*parts, "EI", "OAS"]
+
+    inputs = care_study(parent(900000), (8, 0))
+
+    def margin(gain):
+        inputs["capitalGains"] = share_sale(gain)
+        return minimum_tax_delta(inputs)
+
+    low, high = 0, 300000000
+    while high - low > 1:
+        pivot = (low + high) // 2
+        if margin(pivot) > 0:
+            high = pivot
+        else:
+            low = pivot
+    found = set()
+    for gain in range(high - 100, high + 40):
+        delta = margin(gain)
+        if abs(delta) <= 1 and delta not in found:
+            found.add(delta)
+            yield f"T778 Part D at minimum tax {delta:+d} cents", deepcopy(inputs), [*parts, "gains"]
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing T778 Part D minimum tax boundaries: {found}")
+
+
 def child_care_boundaries():
     parts = ["children", "child care"]
     base = {"birthYear": 1990, "birthMonth": 6, "dependentChildren": [dependent_child(claim="none")]}
@@ -4315,16 +4424,27 @@ def paired_child_care(people, initial_rows, count, index, disabled=0, **features
     if initial_net[0] == initial_net[1]:
         people[lower]["childCare"] = care_claim(
             costs, younger, older, care_other_person(initial_net[higher]), disabled=disabled)
+        if index % 3:
+            care_study(people[lower], (16, 0))
         return tuple(linked_rows(data, **features) for data in people)
 
-    weeks, months = ((0, 0), (9, 0), (0, 4), (10, 3))[index // 3 % 4]
+    weeks, months = ((0, 0), (9, 0), (0, 4), (10, 3), (38, 1), (49, 1))[index // 3 % 6]
     people[higher]["childCare"] = care_claim(
         costs, younger, older, care_other_person(initial_net[lower], weeks=weeks, months=months), disabled=disabled)
+    if index % 3:
+        care_study(people[higher], (min(weeks, 16), months))
     higher_rows = linked_rows(people[higher], **features)
     people[lower]["childCare"] = care_claim(
-        costs, younger, older, care_other_person(initial_net[higher], claimed=higher_rows["T1", "", "21400"]),
+        costs, younger, older, care_other_person(before_child_care(higher_rows), claimed=higher_rows["T1", "", "21400"]),
         disabled=disabled)
-    return tuple(linked_rows(data, **features) for data in people)
+    if index % 3 == 1:
+        care_study(people[lower], (min(weeks, 16), months))
+    lower_rows = linked_rows(people[lower], **features)
+    # A school supports claim can change the other person's comparison
+    # income. Use the worked return in the upper earner's Part C entry too.
+    people[higher]["childCare"]["otherPerson"]["netIncome"] = dollars(before_child_care(lower_rows))
+    higher_rows = linked_rows(people[higher], **features)
+    return (higher_rows, lower_rows) if higher == 0 else (lower_rows, higher_rows)
 
 
 def cwb_work(rows):
@@ -4367,7 +4487,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 "t4aSlips": [t4a(withholding=times(own, 8), **amounts(box016=own))],
                 "pensionSplit": split_receiving(amount, allocated_tax, receiver_pension)}
     status = "married" if index % 2 else "commonLaw"
-    with_children = children and index % 5 == 3
+    with_children = children and index % 5 in (1, 3)
     profile = index // 5
     split_caregiver = profile % 2 == 0
     disabled = 0

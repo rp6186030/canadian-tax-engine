@@ -20,7 +20,7 @@ from benefits import estimate_benefits
 from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries, allocation_cases, benefit_boundaries,
                    business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
-                   clergy_boundaries, couple_boundaries,
+                   child_care_study_boundaries, clergy_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    fhsa_support_boundaries,
@@ -163,6 +163,7 @@ REFUSALS = {
     "workers benefit with children": {"CWB_CHILDREN"},
     "child infirmity": {"CHILD_INFIRMITY"},
     "child support payable": {"CHILD_SUPPORT_PAYABLE"},
+    "child care Part D": {"CHILD_CARE_PART_D"},
     "disputed child claim": {"SHARED_CUSTODY_DISAGREEMENT"},
     "SK child claim exceptions": {"CHILD_AMOUNT_EXCEPTIONS"},
 }
@@ -568,6 +569,24 @@ def prepare(case, invariant_stride, **features):
                 ("benefits requested", inputs.get("benefits")),
                 ("minimum tax within one cent", abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0),
             )})
+        if ("T778", "", "25") in ledger:
+            care_extra = ledger["T778", "", "23"]
+            care_limits = {"18" if row == "67990" else row: ledger["T778", "", row]
+                           for row in ("67990", "19", "20", "21", "22") if ("T778", "", row) in ledger}
+            smallest = [row for row, amount in care_limits.items() if amount == care_extra]
+            if len(smallest) == 1:
+                threshold_signals[f"T778 Part D row {smallest[0]} alone limits"] = True
+            threshold_signals.update({f"T778 Part D with {name}": bool(active) for name, active in (
+                ("an additional deduction", care_extra), ("a partner", inputs["childCare"].get("otherPerson")),
+                ("a child with a disability", ledger.get(("T778", "", "67960"))),
+                ("a taxable scholarship", ledger["T1", "", "13010"]),
+                ("tuition", inputs.get("tuition")), ("disability supports", ledger["T1", "", "21500"]),
+                ("farm program income", ledger.get(("T1163", "", "9946"))),
+                ("clergy residence", ledger["T1", "", "23100"]), ("EI repayment", ei_chart),
+                ("OAS repayment", oas_chart), ("positive CWB", ledger["T1", "", "45300"]),
+                ("benefits requested", inputs.get("benefits")),
+                ("minimum tax within one cent", abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0),
+            )})
         if ("T1163", "", "9946") in ledger:
             def agri(row):
                 return ledger.get(("T1163", "", row), 0)
@@ -627,6 +646,11 @@ def prepare(case, invariant_stride, **features):
     metadata["agri_accrued_fees_reminder"] = bool(not refusal and farm.get("agriPrograms")
                                                  and farm.get("method") == "accrual"
                                                  and boxes(inputs.get("t4aSlips", ()), "box048"))
+    tuition_study = inputs.get("tuition") or {}
+    metadata["child_care_study_reminder"] = bool(
+        not refusal and money(inputs.get("childCare"), "expenses") and not (inputs.get("questions") or {}).get("childCareStudy")
+        and (tuition_study.get("monthsPartTime") or tuition_study.get("monthsFullTime")
+             or money(inputs.get("scholarships"), "fullTimeExempt", "partTimeAwards")))
     if not refusal and ledger:
         has_fhsa = bool(ledger["T1", "", "12905"] or ledger["T1", "", "12906"] or
                         ("Schedule 15", "Step 4", "68960") in ledger)
@@ -919,6 +943,10 @@ INVALID_FIELDS = {
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
+    "child care study without yes": {"childCare.study"},
+    "child care period limits": {"childCare.otherPerson.situation"},
+    "child care shared study weeks": {"childCare.study.fullTimeWeeks"},
+    "child care study period limits": {"childCare.study", "childCare.study.fullTimeWeeks", "childCare.study.months"},
     "multiple eligible dependants": {"dependentChildren[1].claim"},
     "partner child transfer entries": {"partnerTransfers.saskatchewan.dependentChildren"},
     "split exceeds election limit": {"pensionSplit.splitAmount"},
@@ -996,6 +1024,13 @@ def couple_differences(giver, receiver):
             own_before = max(0, recipient_rows["T1||23400"] + recipient_rows.get("T1||21400", 0))
             other_before = max(0, donor["T1||23400"] + donor.get("T1||21400", 0))
             reconcile("T778 other income before 21400 and 23500", money(other, "netIncome"), other_before)
+            if "T778||25" in recipient_rows:
+                reconcile("T778 Part D recipient has the higher income", True, own_before > other_before)
+                reconcile("T778 Part C claim carried to Part D", recipient_rows.get("T778||14"), recipient_rows.get("T778||24"))
+                reconcile("T778 Part C and Part D total", recipient_rows.get("T778||24", 0) + recipient_rows.get("T778||23", 0),
+                          recipient_rows["T1||21400"])
+            elif "T778||14" in recipient_rows:
+                reconcile("T778 Part C transferred to T1", recipient_rows["T778||14"], recipient_rows["T1||21400"])
             if own_before < other_before:
                 reconcile("T778 row 8 and higher earner's T1 21400", recipient_rows.get("T778||8", 0),
                           donor.get("T1||21400", 0))
@@ -1061,7 +1096,7 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in agri_boundaries())
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
-                      "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss"):
+                      "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1073,6 +1108,7 @@ def generated_cases(args, features):
         yield from (("targeted", *case) for case in child_boundaries())
     if args.child_care:
         yield from (("targeted", *case) for case in child_care_boundaries())
+        yield from (("targeted", *case) for case in child_care_study_boundaries())
     if args.family_cwb:
         yield from (("targeted", *case) for case in family_cwb_boundaries())
     if args.business_vehicle:
@@ -1127,6 +1163,8 @@ def generated_cases(args, features):
             parts = ["partner", f"pension split {role}"]
             if inputs.get("clergyResidence"):
                 parts.append("clergy residence")
+            if (inputs.get("questions") or {}).get("childCareStudy"):
+                parts.append("child care study")
             if inputs.get("otherDependants"):
                 parts.append("other dependants")
                 if any(entry.get("care") for entry in inputs["otherDependants"]):
@@ -1341,6 +1379,9 @@ def main():
                 accrued_fees_mismatch = case["agri_accrued_fees_reminder"] != answer["agriAccruedFeesReminder"]
                 counts["Agri accrued fees reminder discrepancies"] += accrued_fees_mismatch
                 counts["Agri accrued fees reminders"] += answer["agriAccruedFeesReminder"]
+                study_reminder_mismatch = case["child_care_study_reminder"] != answer["childCareStudyReminder"]
+                counts["child care study reminder discrepancies"] += study_reminder_mismatch
+                counts["child care study reminders"] += answer["childCareStudyReminder"]
                 counts["numeric discrepancies"] += bool(answer["differences"])
                 counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
                 split_role = (case["input"].get("pensionSplit") or {}).get("role")
@@ -1367,6 +1408,10 @@ def main():
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
+                            if any("T778||25" in rows for rows in pair_rows):
+                                pair_checks["couples compared with Part C and Part D"] += 1
+                                if any(rows.get("T778||23", 0) > 0 for rows in pair_rows):
+                                    pair_checks["couples with an additional Part D deduction"] += 1
                             agri_filers = sum("T1163||9946" in rows for rows in pair_rows)
                             if agri_filers:
                                 pair_checks["couples with at least one T1163"] += 1
@@ -1424,7 +1469,7 @@ def main():
                     if changes:
                         check_failures[name] += 1
                 if (mismatch or reminder_mismatch or t3_reminder_mismatch or disability_mismatch or northern_mismatch
-                        or step4_mismatch or accrued_fees_mismatch or answer["differences"]
+                        or step4_mismatch or accrued_fees_mismatch or study_reminder_mismatch or answer["differences"]
                         or benefit_check["differences"] or any(answer["checks"].values())):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()

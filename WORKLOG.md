@@ -1624,3 +1624,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked Form T778 Part D at 37d1d40 and approved it. Lower and equal earners are no longer refused, and the new reminder and shorter questions are right.
 - Tested: 1,409 random and 3,233 boundary estimates matched my own calculator through T1 row 167. 5,176 returns without Part D equal main at f6ebe00 apart from the reminder. All six hand-worked returns matched. Tests caught both deliberate breaks. All 5,159 tests passed.
 - Left or unclear: Nothing to fix. Not checked: the Income Tax Act and the app screens.
+
+### 2026-12-25 14:48 - #215 - Codex - reviewer
+- Did: Added independent T778 Part D calculations, study and calendar controls, and reconciliation of the higher claimant’s Part C and Part D amounts with the other return.
+- Tested: Seeds 777431 and 777432 passed against cb40559 in 29.64 and 35.17 seconds. Each checked 533 hand-worked returns, 12,000 random returns, 4,757 directed returns, 1,200 reconciled couples and 12 setup stops. Both type checks and all 5,159 tests passed.
+- Left or unclear: No differences remain. The comparison uses the entered school periods and checks the minimum-tax decision through line 21400.
