@@ -1452,3 +1452,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for the remaining T4 amounts (#200) (#200).
 - Tested: My own seed 777331 gave no differences on 503 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4965 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 13:29 - #204 - Codex GPT-6.3 Astra - builder
+- Did: Merged #209 and kept both work logs. Used the reviewer's exact wording in the farm question, guide and test. A farmer who usually lives on farming but spent most of 2025 working elsewhere is directed to Unsure.
+- Tested: Checked T4002 chapter 5 and archived IT-322R paragraphs 1 and 3. Both type checks and all 5,010 tests passed.
+- Left or unclear: Ready for re-check. No calculation changed.

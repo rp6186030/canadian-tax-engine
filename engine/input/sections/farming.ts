@@ -47,7 +47,7 @@ export const farmLossQuestion = [
   '- Restricted. I ran the farm to make a profit and can show that. Farming was not my main source of income.',
   '- Personal. I did not run the farm as a business. For example, the farm had no realistic chance of making a profit now or in the near future.',
   '- Unsure. I need help deciding which applies.',
-  'A bad year or a side job does not rule out Main. After a bad year, think about how you usually make your living. Do not choose Main if you spent most of your time and effort in 2025 on another job or business. If you usually live on another job but spend most of your time on the farm, choose Unsure. Review these points each year.',
+  'A bad year or a side job does not rule out Main. After a bad year, think about how you usually make your living. Do not choose Main if you usually live on another job or business and it took most of your time and effort in 2025. If farming is usually your living but other work took most of your time and effort in 2025, choose Unsure. If you usually live on another job but spend most of your time on the farm, choose Unsure. Review these points each year.',
   'Look at your own work and income.',
   'Think about farm income before and after expenses, money invested, cash flow, how much of the work you did, past and possible profit, and what you did to carry out your plans.',
   'If unsure, check Chapter 5 of Guide T4002 or ask the CRA. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html',
