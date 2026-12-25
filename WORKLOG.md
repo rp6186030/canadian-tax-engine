@@ -1513,3 +1513,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T1436, Schedule 3, T1 and T1A checks. Mixed the allowable and reclassified losses with farm losses, prior claims, T929, household calculations and the T691 decision.
 - Tested: Seeds 777361 and 777362 on f0abe0c each passed 18,999 base returns and reconciled 1,200 couples in 29.78 and 28.79 seconds. All 515 hand-worked returns agreed on 55,157 values. Both type checks and all 5,040 tests passed.
 - Left or unclear: No differences remain. In the combined refusal case documented in REVIEW.md, an excessive claim on 25200 and a current T1A carryover each require a stop. Applying an unused loss to another year remains outside the estimate.
+
+### 2026-12-25 14:09 - #208 - Codex gpt-6.2-sol - reviewer
+- Did: Compared refusals that occur while linking pension and child care returns and drew replacement couples for reconciliation.
+- Tested: Seeds 777361, 777362 and 777371 through 777376 passed against f0abe0c. Each reconciled 1,200 complete couples. Two additional pension recipients stopped for a T1A Part 2 carryover, and both reasons matched the engine. Both type checks and 5,040 tests passed.
+- Left or unclear: No discrepancies or unresolved setup stops in these runs.

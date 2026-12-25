@@ -5,7 +5,7 @@ import argparse
 from collections import Counter, deque
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from fractions import Fraction
-from itertools import combinations, islice
+from itertools import combinations, count, islice
 import json
 from pathlib import Path
 from random import Random
@@ -17,7 +17,8 @@ from time import monotonic
 sys.dont_write_bytecode = True
 
 from benefits import estimate_benefits
-from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
+from cases import (LinkedReturnStop, adult_dependant_boundaries, allocation_cases, benefit_boundaries,
+                   business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
                    couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
@@ -172,6 +173,8 @@ def prepare(case, invariant_stride, **features):
     except Refusal as error:
         ledger, refusal = {}, str(error)
         alternatives = error.alternatives
+    if kind == "couple setup stop" and refusal != facts[0]:
+        raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
     expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
                                      if key[0] != "T691" and not isinstance(amount, Fraction)}
     rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
@@ -1036,8 +1039,17 @@ def generated_cases(args, features):
     yield from (("allocation", *case) for case in allocation_cases())
     yield from (("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
     yield ("rental bound", *rental_carrying_case())
-    for index in range(args.couples):
-        give, receive, tax = paired_pension_returns(split_rng, index, **features)
+    prepared = 0
+    for index in count():
+        if prepared == args.couples:
+            break
+        try:
+            give, receive, tax = paired_pension_returns(split_rng, index, **features)
+        except LinkedReturnStop as stop:
+            role = stop.inputs["pensionSplit"]["role"]
+            yield ("couple setup stop", index, stop.inputs, ["partner", f"pension split {role}"], str(stop))
+            continue
+        prepared += 1
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
             if inputs.get("otherDependants"):
@@ -1252,6 +1264,9 @@ def main():
                 split_role = (case["input"].get("pensionSplit") or {}).get("role")
                 if split_role:
                     counts[f"{kind} {split_role} {answer['status']}"] += 1
+                if kind == "couple setup stop":
+                    pair_checks["couples redrawn after an oracle stop"] += 1
+                    pair_checks[f"setup stop: {case['refusal']}"] += 1
                 if kind == "couple":
                     half = (case, answer.pop("jointRows", None))
                     if split_role == "transferring":

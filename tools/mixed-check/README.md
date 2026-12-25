@@ -91,7 +91,10 @@ election. It reconciles 21000 with 11600, T1032 row 36 on both returns, and
 their combined 43700 to original withholding. It compares each person's
 entered partner information with the other's post-split lines, including the
 donor values on the credit transfer schedules and Schedule 6. Use `--couples`
-to set the number of two-return reconciliations.
+to set the number of linked couples. If either return stops during setup,
+the checker compares that refusal with the engine, counts the reason and
+draws a replacement couple. The report also counts any stops after the
+linked entries have been filled in.
 
 ### Children
 

@@ -3927,6 +3927,24 @@ def before_child_care(rows):
     return max(0, rows["T1", "", "23400"] + rows["T1", "", "21400"])
 
 
+class LinkedReturnStop(Exception):
+    """An intermediate return cannot supply amounts for its partner."""
+
+    def __init__(self, inputs, reason):
+        super().__init__(reason)
+        self.inputs = inputs
+
+
+def linked_rows(inputs, **features):
+    try:
+        rows, refusal = calculate(inputs, **features)
+    except Refusal as error:
+        raise LinkedReturnStop(inputs, str(error)) from None
+    if refusal:
+        raise LinkedReturnStop(inputs, refusal)
+    return rows
+
+
 def paired_child_care(people, initial_rows, count, index, disabled=0, **features):
     """Work the higher earner first so the lower earner gets their actual row 8."""
     initial_net = [before_child_care(rows) for rows in initial_rows]
@@ -3935,7 +3953,7 @@ def paired_child_care(people, initial_rows, count, index, disabled=0, **features
         # Interest changes the comparison income without changing T778 row 6.
         slip = people[lower]["t5Slips"][0]
         slip["box13"] = dollars(money(slip, "box13") + abs(initial_net[0] - initial_net[1]))
-        initial_net = [before_child_care(calculate(data, **features)[0]) for data in people]
+        initial_net = [before_child_care(linked_rows(data, **features)) for data in people]
 
     higher = max(range(2), key=initial_net.__getitem__)
     lower = 1 - higher
@@ -3945,16 +3963,16 @@ def paired_child_care(people, initial_rows, count, index, disabled=0, **features
     if initial_net[0] == initial_net[1]:
         people[lower]["childCare"] = care_claim(
             costs, younger, older, care_other_person(initial_net[higher]), disabled=disabled)
-        return tuple(calculate(data, **features)[0] for data in people)
+        return tuple(linked_rows(data, **features) for data in people)
 
     weeks, months = ((0, 0), (9, 0), (0, 4), (10, 3))[index // 3 % 4]
     people[higher]["childCare"] = care_claim(
         costs, younger, older, care_other_person(initial_net[lower], weeks=weeks, months=months), disabled=disabled)
-    higher_rows, _ = calculate(people[higher], **features)
+    higher_rows = linked_rows(people[higher], **features)
     people[lower]["childCare"] = care_claim(
         costs, younger, older, care_other_person(initial_net[higher], claimed=higher_rows["T1", "", "21400"]),
         disabled=disabled)
-    return tuple(calculate(data, **features)[0] for data in people)
+    return tuple(linked_rows(data, **features) for data in people)
 
 
 def cwb_work(rows):
@@ -4085,8 +4103,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                     data["medicalExpenses"] = medical_claim(350035) | {
                         "wageLossPlanIncome": bool(money(data.get("wageLossReplacement"), "payments"))}
                 assign_other_dependants(data, claims)
-    giver_rows, _ = calculate(giver, **features)
-    receiver_rows, _ = calculate(receiver, **features)
+    giver_rows = linked_rows(giver, **features)
+    receiver_rows = linked_rows(receiver, **features)
     if with_children and child_care:
         giver_rows, receiver_rows = paired_child_care(
             (giver, receiver), (giver_rows, receiver_rows), child_count, index, disabled, **features)
@@ -4117,8 +4135,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 people[1 - transfer_owner]["dependentChildren"][child]["disability"] = disability_claim(transfer=False)
     if index % 3 == 0 or with_children:
         # Claiming Schedule 5 leaves less room for the donor's own tuition.
-        giver_rows, _ = calculate(giver, **features)
-        receiver_rows, _ = calculate(receiver, **features)
+        giver_rows = linked_rows(giver, **features)
+        receiver_rows = linked_rows(receiver, **features)
     for data, own_rows, other_rows in ((giver, giver_rows, receiver_rows), (receiver, receiver_rows, giver_rows)):
         if partner_transfers:
             data["partnerTransfers"] = credits_from_partner(other_rows)

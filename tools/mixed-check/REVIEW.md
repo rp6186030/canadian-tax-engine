@@ -87,6 +87,36 @@ and reductions as inputs. It checks the carryover decision for an
 unused ABIL. A request to apply that balance to another year is
 outside the estimate.
 
+### Linked-return setup regression
+
+During preparation, each return supplies amounts that go on the other
+person's return. A stop at that stage now becomes a separate engine
+comparison. The checker verifies its reason and draws a replacement
+so it can still reconcile 1,200 complete couples. This applies to both
+initial ledgers and the recalculations for child care and credit claims.
+
+Seeds 777371 and 777373 each stopped once while preparing a pension
+recipient. The recipient had an allowable business investment loss
+that left an unused loss under T1A Part 2, amounts B through L. Both
+stops matched the engine's `BUSINESS_INVESTMENT_LOSS_CARRY` reason.
+[T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+Each rerun used five workers and exited 0 against `f0abe0c`.
+It checked all 515 hand-worked returns (55,157 values), 12,000 random
+returns, 4,453 directed returns and 1,200 reconciled couples.
+There were no status, amount, benefit or invariant differences.
+
+| Seed | Setup stops compared | Shared tax rows | Benefit rows | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 777371 | 1 | 6,938,926 | 570,851 | 28.76 |
+| 777372 | 0 | 6,966,110 | 576,026 | 29.40 |
+| 777373 | 1 | 6,959,014 | 578,525 | 30.00 |
+| 777374 | 0 | 6,974,135 | 580,512 | 29.33 |
+| 777375 | 0 | 6,997,149 | 570,441 | 29.07 |
+| 777376 | 0 | 6,964,644 | 579,613 | 29.33 |
+| 777361 | 0 | 6,954,013 | 576,858 | 37.08 |
+| 777362 | 0 | 6,978,476 | 578,429 | 39.58 |
+
 ## December 25, 2026 · #204 farm losses
 
 The oracle uses the saved T2042, Schedule 8 and T691, the 2025 T1A
