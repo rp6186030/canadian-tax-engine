@@ -76,6 +76,26 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const credits: Entry[] = input.t5Slips.flatMap((slip, index) => ['box12', 'box26'].map(box => ({
     field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box as 'box12' | 'box26'] ?? ZERO),
   })));
+  const trustIncome: Entry[] = [];
+  const trustGains: Entry[] = [];
+  const footnotes: Entry[] = [];
+  for (const [i, slip] of input.t3Slips.entries()) {
+    const entry = (box: 'box21' | 'box25' | 'box26' | 'box32' | 'box39' | 'box50' | 'box51' | 'foreignCapitalGains') =>
+      ({ field: `t3Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO) });
+    income.push(entry('box32'), entry('box50'));
+    credits.push(entry('box39'), entry('box51'));
+    trustIncome.push(entry('box26'));
+    trustGains.push(entry('box21'));
+    if (slip.foreignCapitalGains) {
+      // T4013 box 21: the footnote is already taxable. Allow a cent of issuer rounding (#154).
+      const rate = federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate;
+      const note = entry('foreignCapitalGains');
+      if (!slip.box21 || slip.foreignCapitalGains > slip.box21 || note.amount > product(BigInt(slip.box21), rate) + 1n) {
+        return { field: note.field, message: 'Check the taxable foreign amount in the footnote. It cannot exceed half of T3 box 21, allowing a cent for rounding.' };
+      }
+      footnotes.push(note);
+    }
+  }
   if (input.dividendsWithoutSlip !== null) {
     const rates = federalRates(file, input.taxYear);
     for (const [key, grossId, creditId] of [
@@ -124,8 +144,17 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const foreign = input.foreignIncome.flatMap((item, i) => (['interest', 'dividends'] as const).map(key => ({
     field: `foreignIncome[${i}].${key}`, amount: BigInt(item[key]),
   })));
+  input.t3Slips.forEach((slip, i) => {
+    if (slip.box25) foreign.push({ field: `t3Slips[${i}].box25`, amount: BigInt(slip.box25) });
+  });
+  // Sales losses can offset the gains on Schedule 3, but not the foreign footnotes on T2209.
+  const foreignProblem = sumProblem([...foreign, ...footnotes, ...input.t5Slips.map((slip, i) => ({
+    field: `t5Slips[${i}].box15`, amount: BigInt(slip.box15 ?? ZERO),
+  }))]);
+  if (foreignProblem) return foreignProblem;
+  const hasT3 = input.t3Slips.some(slip => slip.box21 || slip.box25 || slip.box26 || slip.box32 || slip.box50);
   const hasForeign = foreign.some(entry => entry.amount > 0n) || input.t5Slips.some(slip => slip.box15);
-  if (!hasForeign && !spouse && !business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  if (!hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -146,7 +175,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const t4aIncome: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
     field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
   })));
-  t4aIncome.push(...other.map(entry));
+  t4aIncome.push(...other.map(entry), ...trustIncome);
   // A rental loss can hide overflow in 13000, D1 line 31400 row 8 or Schedule 6 line 5.
   if (rental) {
     const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem([...eligible, ...annuities].map(entry));
@@ -163,7 +192,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
   const rrspIncome: Entry[] = [];
-  if (plans && (hasForeign || business || hasBenefits || rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (hasT3 || hasForeign || business || hasBenefits || rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
@@ -182,10 +211,11 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
-  if (hasForeign || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (hasT3 || hasForeign || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
-    const net = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
+    const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
+    const net = trustGains.reduce((sum, entry) => sum + entry.amount, withT5);
     if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
   }
   // Schedule 6 row 6 counts both working incomes, including taxable awards

@@ -25,8 +25,9 @@ const groups = [
 export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
   const entries = input.capitalGains?.meetsConditions ? input.capitalGains.dispositions : [];
   const boxes = input.t5Slips.flatMap(({ box18 }, i) => box18 === null ? [] : [{ input: `t5Slips[${i}].box18`, amount: box18 }]);
-  if (!entries.length && !boxes.length) return null;
-  const field = entries.length ? 'capitalGains.dispositions' : 't5Slips';
+  const trusts = input.t3Slips.flatMap(({ box21 }, i) => box21 === null ? [] : [{ input: `t3Slips[${i}].box21`, amount: box21 }]);
+  if (!entries.length && !boxes.length && !trusts.length) return null;
+  const field = entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
   const totals: LineAmount[] = [];
   for (const [type, proceedsLine, gainLine] of groups) {
@@ -51,7 +52,7 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const row11 = totals.length ? addLines(sheet, '11', totalLabel, totals)
     : sheet.money('11', totalLabel, ZERO, 'No dispositions entered, so zero', [{ input: 'capitalGains' }]);
 
-  // Rows 13, 16, 18, 20 and 25 stay blank. The scope questions refuse those cases.
+  // Rows 13, 18, 20 and 25 stay blank. The scope questions refuse those cases.
   const row12 = sheet.money('12', 'Amount from line 11 of the previous page', row11.amount, 'Line 11', [row11]);
   const row14 = sheet.money('14', 'Line 12 minus line 13', row12.amount, 'Line 12. Line 13 is blank', [row12]);
   const parts = [row14];
@@ -60,6 +61,12 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
     checked(BigInt(row14.amount) + BigInt(amount), 't5Slips');
     parts.push(sheet.money('17400', 'Capital gains or losses from your T5, T5013, and T4PS slips', amount,
       `T5 box 18 amounts: ${boxes.map(b => show(b.amount)).join(' + ')}`, boxes));
+  }
+  if (trusts.length) {
+    const amount = checked(trusts.reduce((sum, b) => sum + BigInt(b.amount), 0n), 't3Slips');
+    checked(parts.reduce((sum, row) => sum + BigInt(row.amount), BigInt(amount)), 't3Slips');
+    parts.push(sheet.money('17600', 'Capital gains or losses from your T3 slips', amount,
+      `T3 box 21 amounts: ${trusts.map(b => show(b.amount)).join(' + ')}`, trusts));
   }
   const row17 = addLines(sheet, '17', 'Add lines 14 to 16.', parts);
   const row19 = sheet.money('19100', 'Total gains or losses before reserves: line 17 minus line 18', row17.amount,

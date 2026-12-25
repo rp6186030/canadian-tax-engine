@@ -8,27 +8,44 @@ import { UnsupportedError } from '../unsupported-error';
 import { federalRates, show, worksheet, type LineAmount } from './worksheet';
 
 function properties(input: SupportedTaxInput) {
+  const trusts = input.t3Slips.flatMap((slip, i) => {
+    const path = `t3Slips[${i}]`;
+    const fields = (['box25', 'foreignCapitalGains'] as const).filter(key => slip[key]);
+    // T4013 Box 21: the footnote already gives the taxable portion. Never include it on 12100.
+    return fields.length && slip.foreignCountry ? [{
+      country: slip.foreignCountry, income: add(slip.box25 ?? ZERO, slip.foreignCapitalGains ?? ZERO),
+      tax: slip.box34 ?? ZERO, allocated: true, source: path + '.foreignCountry',
+      incomeFields: fields.map(key => path + '.' + key), taxField: path + '.box34',
+    }] : [];
+  });
   const slips = input.t5Slips.flatMap((slip, i) => {
     const path = `t5Slips[${i}]`;
     return slip.box15 && slip.foreignCountry ? [{
-      country: slip.foreignCountry, income: slip.box15, tax: slip.box16 ?? ZERO,
+      country: slip.foreignCountry, income: slip.box15, tax: slip.box16 ?? ZERO, allocated: false,
       source: path + '.foreignCountry', incomeFields: [path + '.box15'], taxField: path + '.box16',
     }] : [];
   });
   const other = input.foreignIncome.flatMap((entry, i) => {
     const path = `foreignIncome[${i}]`;
     return entry.interest || entry.dividends ? [{
-      country: entry.country, income: add(entry.interest, entry.dividends), tax: entry.taxPaid,
+      country: entry.country, income: add(entry.interest, entry.dividends), tax: entry.taxPaid, allocated: false,
       source: path + '.country', incomeFields: [path + '.interest', path + '.dividends'], taxField: path + '.taxPaid',
     }] : [];
   });
-  return [...slips, ...other];
+  return [...trusts, ...slips, ...other];
 }
 
 // T691 Part 4 row 2 needs the income that bore tax, before T2209's net income ceiling.
 export function foreignTotals(input: SupportedTaxInput) {
   const taxed = properties(input).filter(item => item.tax);
-  return { income: add(...taxed.map(item => item.income)), paid: add(...taxed.map(item => item.tax)) };
+  // At the 2025 inclusion rate the other half equals the taxable footnote, up to
+  // rounding. It cannot exceed the amount actually left in that slip's box 21.
+  const gains = input.t3Slips.flatMap(({ box21, foreignCapitalGains }) => box21 && foreignCapitalGains
+    ? [minCents(foreignCapitalGains, subtract(box21, foreignCapitalGains))] : []);
+  return {
+    income: add(...taxed.map(item => item.income)), paid: add(...taxed.map(item => item.tax)),
+    nonTaxableGains: add(...gains), hasDirectTax: taxed.some(item => !item.allocated),
+  };
 }
 
 // T2209 note 3. A non-positive signed 23600 stays non-positive after deductions.
@@ -78,10 +95,11 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
       const sheet = worksheet(draft.taxYear, 'T2209', part, draft.lines);
       const fields = group.flatMap(item => [item.source, ...item.incomeFields]).map(name => ({ input: name }));
       // Note 1 excludes the amount deductible under 20(11) even when it is not deducted.
-      const allowed = group.map(item => minCents(item.tax, applyRate(item.income, limit.rate)));
+      // IT-506 paragraph 11: neither deduction applies to the beneficiary's allocated box 34.
+      const allowed = group.map(item => item.allocated ? item.tax : minCents(item.tax, applyRate(item.income, limit.rate)));
       const tax = sheet.money('43100', 'Non-business income tax paid to a foreign country (1)', add(...allowed),
-        group.map(item => `Lesser of ${show(item.tax)} and ${limit.rate.text} of ${show(item.income)}`).join(' + '),
-        [...fields, ...group.map(item => ({ input: item.taxField })), limit, threshold]);
+        group.map(item => item.allocated ? `T3 box 34: ${show(item.tax)}` : `Lesser of ${show(item.tax)} and ${limit.rate.text} of ${show(item.income)}`).join(' + '),
+        [...fields, ...group.map(item => ({ input: item.taxField })), ...(group.some(item => !item.allocated) ? [limit] : []), threshold]);
       const gross = add(...group.map(item => item.income));
       const income = sheet.money('43300', 'Net foreign non-business income (2)', minCents(gross, net.amount),
         `Lesser of ${show(gross)} and net income after deductions, ${show(net.amount)}`, [...fields, ...net.sources]);

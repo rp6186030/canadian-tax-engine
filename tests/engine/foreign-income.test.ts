@@ -356,7 +356,7 @@ test('the largest safe income works and a cent more is an entry problem', () => 
 
 test('every condition and the direction of both answers', () => {
   expect(FOREIGN_INCOME_QUESTION).toBe([
-    'Do your foreign interest and dividends meet all the conditions that apply? Answer no if unsure. Skip this question if you have none.',
+    'Do your foreign interest and dividends on T5 slips or without a Canadian slip meet all the conditions that apply? Check T3 amounts in the T3 question instead. Answer no if unsure. Skip this question if you have none.',
     '- Include only your own taxable interest and dividends for 2025 outside registered plans. Answer no if any of this income was from a joint account, even if you know your share.',
     '- Enter the full income before foreign tax. Enter the foreign income tax separately, including tax withheld. Enter zero if none.',
     '- Use Canadian dollars. For foreign amounts, generally use the Bank of Canada rate on the day the income arose. Use the same rate for the tax. For payments at different times, you can use the annual average where allowed.',
@@ -366,13 +366,13 @@ test('every condition and the direction of both answers', () => {
     '- Separate taxed and untaxed income. Split investments with tax above 15% from those below it. When splitting a T5, enter its other boxes only once.',
     '- If you paid foreign tax, include only tax you owed for 2025 on that income. Exclude tax refunded or refundable to you. Answer no if anyone else received or can recover any of that tax. The tax must have gone to the source country or one of its regional or local governments.',
     '- Answer no if you claim any expense for this income, including interest on borrowed money or investment fees. Expenses only for Canadian income are fine.',
-    '- If you paid foreign tax, answer no if foreign capital gains or losses must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
+    '- If you paid foreign tax, answer no if foreign capital gains or losses outside the T3 footnotes must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
     '- If you paid foreign tax, check for interest or dividends that a treaty exempts in the source country. Answer no for such income from any country you paid tax to. If total foreign tax was $200 or less, also check countries where you paid no tax and answer no for such income there.',
-    '- BrightTax leaves out the optional deduction for foreign tax on line 23200. Check that deduction before filing.',
+    '- BrightTax leaves out the optional deduction for tax on these investments on line 23200. It does not apply to tax in T3 box 34. Check that deduction before filing.',
   ].join('\n'));
   expect(QUESTIONS.foreignIncomeTax.ask).toBe([
     'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
-    '- You paid foreign tax on Canadian income or on anything other than the foreign interest and dividends entered here.',
+    '- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here.',
     '- A tax treaty exempted your foreign income in Canada, or you paid more tax than a treaty allowed.',
     '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
   ].join('\n'));

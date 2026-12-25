@@ -12,7 +12,7 @@ type ForeignIncome = {
 };
 
 export const FOREIGN_INCOME_QUESTION = [
-  'Do your foreign interest and dividends meet all the conditions that apply? Answer no if unsure. Skip this question if you have none.',
+  'Do your foreign interest and dividends on T5 slips or without a Canadian slip meet all the conditions that apply? Check T3 amounts in the T3 question instead. Answer no if unsure. Skip this question if you have none.',
   '- Include only your own taxable interest and dividends for 2025 outside registered plans. Answer no if any of this income was from a joint account, even if you know your share.',
   '- Enter the full income before foreign tax. Enter the foreign income tax separately, including tax withheld. Enter zero if none.',
   '- Use Canadian dollars. For foreign amounts, generally use the Bank of Canada rate on the day the income arose. Use the same rate for the tax. For payments at different times, you can use the annual average where allowed.',
@@ -22,9 +22,9 @@ export const FOREIGN_INCOME_QUESTION = [
   '- Separate taxed and untaxed income. Split investments with tax above 15% from those below it. When splitting a T5, enter its other boxes only once.',
   '- If you paid foreign tax, include only tax you owed for 2025 on that income. Exclude tax refunded or refundable to you. Answer no if anyone else received or can recover any of that tax. The tax must have gone to the source country or one of its regional or local governments.',
   '- Answer no if you claim any expense for this income, including interest on borrowed money or investment fees. Expenses only for Canadian income are fine.',
-  '- If you paid foreign tax, answer no if foreign capital gains or losses must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
+  '- If you paid foreign tax, answer no if foreign capital gains or losses outside the T3 footnotes must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
   '- If you paid foreign tax, check for interest or dividends that a treaty exempts in the source country. Answer no for such income from any country you paid tax to. If total foreign tax was $200 or less, also check countries where you paid no tax and answer no for such income there.',
-  '- BrightTax leaves out the optional deduction for foreign tax on line 23200. Check that deduction before filing.',
+  '- BrightTax leaves out the optional deduction for tax on these investments on line 23200. It does not apply to tax in T3 box 34. Check that deduction before filing.',
 ].join('\n');
 
 export function readCountry(reader: Reader, value: unknown, field: string): string | undefined {
@@ -70,6 +70,7 @@ export function checkForeignIncome(reader: Reader, input: TaxInput): void {
     reader.fail('foreignIncomeConditions', 'Answer the foreign interest and dividends question, including for a T5.');
   }
   let total = 0n;
+  for (const slip of input.t3Slips) total += BigInt(slip.box34 ?? ZERO);
   for (const slip of input.t5Slips) total += BigInt(slip.box16 ?? ZERO);
   for (const entry of input.foreignIncome) total += BigInt(entry.taxPaid);
   if (total > BigInt(Number.MAX_SAFE_INTEGER)) reader.fail('foreignIncome', 'Total foreign tax is too large. Check the slips and other foreign tax paid.');
@@ -78,6 +79,6 @@ export function checkForeignIncome(reader: Reader, input: TaxInput): void {
 export function foreignReasons(input: TaxInput) {
   return hasForeignIncome(input) && input.foreignIncomeConditions === false ? [reasonAt('foreignIncomeConditions', {
     code: 'FOREIGN_INCOME_CONDITIONS', cra: 'T1 line 12100 and Form T2209',
-    message: 'Check the foreign income and tax conditions. Joint investments, expenses for foreign income and foreign gains or losses that affect the credit need a separate calculation.',
+    message: 'Check the foreign income and tax conditions. Joint investments, expenses for foreign income and foreign gains or losses outside the T3 footnotes that affect the credit need a separate calculation.',
   })] : [];
 }
