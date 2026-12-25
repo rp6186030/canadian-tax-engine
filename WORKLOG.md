@@ -536,3 +536,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the child care costs wording at a4f9d40 and approved it. Parents who share custody are now told to leave out the other parent's costs unless that parent is the person entered.
 - Tested: Both changed lines match CRA Folio S1-F3-C1 paragraphs 1.27 and 1.28. 777 returns and 78 entry checks are identical to 2ccdde5. npm test passes (3,859).
 - Left or unclear: Nothing open on the wording or the calculation.
+
+### 2026-12-24 - #136 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan business vehicle returns through the refund or balance owing. Covered running costs, both passenger vehicle interest limits, business parking and insurance, a loss against wages, a lower home-office limit, and truck interest on a married filer's return.
+- Tested: A separate exact-arithmetic script matched 822 money entries, 18 counts, and all six minimum tax calculations. npm ci, both type checks, and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the fixtures with the vehicle calculation after integration.
