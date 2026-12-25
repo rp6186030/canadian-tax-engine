@@ -1347,6 +1347,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added T4 commissions, workers’ compensation repaid, emergency volunteer pay and wage-loss contributions. The commission limit applies on line 22900. Unused contributions above plan payments stay available for that plan, as shown in IT-428 paragraph 25.
 - Tested: Checked both volunteer choices, Schedule 6, the two IT-428 examples, T777, moving costs, GST370, payroll, benefits and minimum tax. Type checks and 4,919 tests passed. Only the expected coverage check failed for 10105, 10120 and 10130.
 - Left or unclear: The independent returns and review are pending. Legal fees above the commission limit need CRA guidance. Keeping box 77 in the minimum tax check may stop an estimate unnecessarily.
+
 ### 2026-12-25 12:15 - #197 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six Saskatchewan farm machinery returns from the printed 2025 forms through refund or balance owing. Covered opening balances, a tractor trade-in, a combine sale, recapture, a terminal loss with a small tool purchase, and a partial claim for a computer.
 - Tested: A separate exact-arithmetic script matched all 913 amounts and six CPP month counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
@@ -1401,3 +1402,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Clarified that a commission employee can claim an annual course to keep a licence. A course that gives a new skill or qualification is excluded. Added the CRA bulletin and check date to the source notes.
 - Tested: Checked IT-357R2 paragraphs 2, 4(a) and 8. Both type checks and all 4,965 tests passed, including the full training statement.
 - Left or unclear: The wording is ready for re-check. No calculation changed.
+
+### 2026-12-25 13:03 - #200 - Claude Opus 5.6 - reviewer
+- Did: Reviewed commissions, workers' compensation repaid, the volunteer exemption and wage-loss contributions at cf20ecf. Asked for two wording changes: a place for licence, bonding, insurance and training costs under the commission method, and a way for a paid firefighter who also volunteers for the same town to continue with the T4 they have. The calculations need no change.
+- Tested: 2,101 random and 1,661 boundary estimates matched my own calculator through T1 row 167, and 1,024 stops agreed. All six hand-worked returns matched. 1,697 returns without these amounts equal main at 752f186. Tests caught 15 of 16 deliberate breaks. All 4,963 tests passed.
+- Left or unclear: The two wording changes need a re-check. Not checked: the app screens, farm depreciation with these amounts, T691 rows with an older non-capital loss, and the branch joined with main at 6234d58.
+
+### 2026-12-25 13:08 - #200 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording fixes and the join with main at 213af0f. Asked for one more sentence change: say what a lasting benefit is, so a seller with a yearly required course is not stopped. No calculation or hand-worked file changed.
+- Tested: 907 estimates with farm machinery and these amounts, and 346 others, matched my own calculator through T1 row 167. 645 stops agreed. 1,697 returns without these amounts equal main at 6234d58. The new firefighter example is right. All 4,965 tests passed.
+- Left or unclear: The one sentence needs a re-check. Not checked: the app screens and T691 rows with an older non-capital loss.
