@@ -76,7 +76,7 @@ function readLines(reader: Reader, raw: unknown, path: string, rows: readonly (r
   if (!obj) return undefined;
   const result: Record<string, Cents> = {};
   for (const [code] of rows) {
-    const value = accrual && code === '9950' && reader.get(obj, code) !== undefined
+    const value = accrual && (code === '9950' || code === '9960') && reader.get(obj, code) !== undefined
       ? reader.money(obj, code, path, true) : reader.optionalMoney(obj, code, path);
     if (value === undefined) return undefined;
     if (value) result[code] = value;
@@ -118,7 +118,7 @@ export const farming: Section<Entry> = {
     const income = readLines(reader, reader.get(obj, 'income'), join(path, 'income'),
       agriPrograms ? [totalA, ...otherIncome] : incomeRows, agriPrograms, method === 'accrual');
     const expenses = readLines(reader, reader.get(obj, 'expenses'), join(path, 'expenses'),
-      agriPrograms ? [totalC, ...allowable, ...nonAllowable] : farmExpenses, agriPrograms);
+      agriPrograms ? [totalC, ...allowable, ...nonAllowable] : farmExpenses, agriPrograms, method === 'accrual');
     const stock = reader.get(obj, 'inventory');
     const inventory = stock === null ? null : amounts(reader, stock, join(path, 'inventory'), stockKeys);
     const home = reader.get(obj, 'homeOffice');

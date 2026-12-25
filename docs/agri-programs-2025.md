@@ -17,11 +17,12 @@ Checked 2026-12-25 against [T1163 E (25)](https://www.canada.ca/content/dam/cra-
 }
 ```
 
-- Cover one Saskatchewan sole owner with a December 31 year-end. Tenants report only their crop share. Stop for landlords on crop shares, joint ventures, partnerships, corporations, other farms (T1164), other businesses or provinces, T1139, method changes and livestock deferrals. They need separate calculations.
+- Cover one Saskatchewan sole owner with a December 31 year-end. Tenants report only their crop share. Crop-share rent is rental income on T776 for tax purposes (page 34). A joint venture can affect program eligibility (page 27). Stop for joint ventures, partnerships, corporations, other farms (T1164), other businesses or provinces, T1139, method changes and livestock deferrals. They need separate calculations.
 - Round each item on your commodity and program lists (pages 100–106). Copy Total A to 9950 and Total C including post-sale costs on 575 to 9960. BrightTax rejects individual codes and cannot check the classification. The example gives $13,000 − $1,800 − $2,000 = $9,200.
 - Both expense groups count. Put AgriStability payments from AGR-1 box 14 on 9544 and repayments including negative box 14 on 9896 as positive costs. Box 15 needs separate review of debt or property cost. Check boxes 16–17 against your lists. Paid program fees go on 9807 (pages 34, 41 and 49).
 - **Fund 2** goes to [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf#page=3) 13000 in cents, even without a farm. Use positive box 18 or the taxable amount on the annual statement once. Include withdrawn government contributions and interest. Exclude [your own Fund 1 deposits](https://agriculture.canada.ca/en/programs/agriinvest/resources/agriinvest-program-handbook). A withdrawal alone does not select T1163. Use `agriInvest: null` for none. A negative box 18 requires the unsupported deduction on 23200. Do not net it against positive withdrawals.
-- Cash farms must include T4A box 048 in unrounded lines 9601, 9611, 9614 and 9600. Accrual farms confirm fees earned in 2025, exclude fees reported earlier and keep a letter giving the earlier amount and year (page 10). Include stock changes by commodity in Total A, which may then be negative.
+- Cash farms confirm that all T4A box 048 fees are included once. Custom feeding fees go in Total A (page 29). The fees cannot exceed 9950, 9601, 9611, 9614 and 9600 together, with $1.50 allowed for rounding in Total A. Include custom feeding costs in Total C (page 41).
+- Accrual farms confirm fees earned in 2025, exclude fees reported earlier and keep a letter giving the earlier amount and year (page 10). Include stock changes by commodity code in Total A or Total C (pages 25 and 37), counted once. Either total may then be negative. Allowing a negative Total C is our reading of those pages. The guide does not state its sign explicitly.
 
 ## Order and limits
 

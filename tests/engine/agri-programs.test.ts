@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import saskatchewan from '../../data/2025/saskatchewan.json';
+import { expenseKeys } from '../../engine/input/sections/rentalIncome';
 import { costKeys } from '../../engine/input/sections/selfEmployment';
 import { checkInput } from '../../engine/input/check-input';
 import { agriHelp } from '../../engine/input/sections/agriPrograms';
@@ -296,7 +297,7 @@ test('T1175 p. 1. Each farm share rounds before subtotal 9. No CCA, no personal 
   expect([b.amount('9', office), b.amount('9969', form), b.amount('9934', form), b.amount('14100')]).toEqual([0, 100, 100, 0]);
 });
 
-test('RC4060 pp. 25 and 56. Only accrual Total A may be negative. Round signed halves away from zero', () => {
+test('RC4060 pp. 25 and 56. Accrual Total A may be negative. Round signed halves away from zero', () => {
   for (const [value, amount] of [['-1.49', -100], ['-1.50', -200], ['-1.51', -200]] as const) {
     const a = estimate(farm(value, { method: 'accrual', lossType: 'main' }), interest('50.00'));
     expect([a.amount('14099'), a.amount('14100'), a.amount('15000')]).toEqual([amount, amount, 5000 + amount]);
@@ -346,6 +347,7 @@ test('Explain both program lists, all AGR-1 amounts and the adjustments the owne
   expect(agriHelp).toBe(`Use the 2025 lists on pages 100 to 106 of Guide RC4060. Check each code there. If unsure, ask your program office before continuing.
 - List each commodity sale and each payment with a program code at its full amount. Leave out resales and payments on 9540 or 9544. Include crop insurance, even without an AGR-1. Round each entry to the nearest dollar and copy Total A to 9950.
 - For Total C on 9960, include purchases such as seed, feed and livestock. Include costs after the point of sale on 575, such as freight and elevation after delivery. Count them only once. Round each entry before adding.
+- If you were paid to feed other people's livestock, include that income in Total A under code 243, 246 or 576, not on 9601. Include custom feeding costs in Total C.
 - Include listed program repayments in Total C under the program code. Check AGR-1 boxes 16 and 17 for insurance proceeds and repayments.
 - Use 9544 for business risk and disaster payments, including AgriStability in AGR-1 box 14, interim payments and targeted advances. Use 9540 for other subsidies with no program code. Put repayments for either line, including negative box 14 amounts, on 9896 as positive costs.
 - Leave AgriInvest withdrawals off this form. Enter Fund 2 separately. If box 15 has an amount, answer yes to the other income question and ask the CRA about the debt settlement.
@@ -356,20 +358,20 @@ test('Explain both program lists, all AGR-1 amounts and the adjustments the owne
 test('RC4060 chapter 3. Only ask about the entries present. A cash farm with all categories and an accrual farm with none', () => {
   const start = `Are these statements true for your farm? Answer no if any is false or you are unsure.
 - I ran one farm for profit in Saskatchewan only. I was its sole owner. My farm year ended on December 31, 2025.
-- I did not run it through a corporation, partnership or joint venture. I was not a landlord receiving a share of the crop.
+- I did not run it through a corporation, partnership or joint venture. If I rented out land for a share of the crop, the deal was not a joint venture under Guide RC4060, page 27, and I reported that share separately as rental income.
 - I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules. Any building claim is in Class 6 under farm depreciation.
 - I checked any codes and totals on my lists. I included taxable amounts once, even without a slip. I left out loans on unsold crops and sales taxes collected.`;
   const common = `- I used the same method for tax and the programs. If I farmed last year, I kept the same tax method.
 - I included the market value of any products I normally sell that I traded, gave away or paid as wages. If I farmed as a crop-share tenant, I counted only my share of income and expenses.
 - I did not defer any livestock sales or compensation for destroyed animals. I had none deferred from earlier years.`;
   expect(checked(farm('1.00', { method: 'accrual' })).question).toBe(`${start}
-- I counted income when earned and costs when incurred. I worked out the cost of goods sold separately. I listed any changes in opening and closing stock separately under the commodity codes in Total A.
+- I counted income when earned and costs when incurred. I worked out the cost of goods sold separately. I listed any changes in opening and closing stock separately under their commodity codes in Total A or Total C, and counted each only once.
 ${common}`);
   const homeOffice = { ...home, mortgageInterest: '1.00', other: '2.00', carriedForward: '1.00' };
   expect(checked({ ...all, homeOffice, inventory: stock() }, fees('1.00')).question).toBe(`${start}
 - I counted income when received and costs when paid. I checked any prepaid costs, post-dated cheques and deferred grain tickets. I put any previous 9942 on 9937 and previous 9941 on 9938.
 ${common}
-- I included all my T4A box 048 fees before GST/HST. I used 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals and 9600 for other farm work with no separate line.
+- I included all my T4A box 048 fees once, before GST/HST. I put any farm contract work on 9601, farm trucking on 9611, machine rentals on 9614, pay for feeding other people's livestock in Total A and other farm work with no separate line on 9600.
 - I kept payments with a program code and disaster or business risk payments off 9540.
 - I left crop insurance off 9544. I included any AgriStability advances only once.
 - My contract work was a side activity of this farm. I put any machine rentals on 9614.
@@ -627,7 +629,7 @@ test('Incidental custom work and trucking can share a T4A. Never add the slip a 
   const f = farm(z, { income: { 9601: '5.51', 9611: '4.52' } });
   expect(estimate(f, fees('10.03')).amount('15000')).toBe(1100);
   expect(estimate(f, fees('10.02')).amount('15000')).toBe(1100);
-  expect(blocked(f, 'T4A_048_SALES', fees('10.04'))?.message).toBe('Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals or 9600 for other farm work with no separate line. BrightTax cannot combine a farm with a separate business.');
+  expect(blocked(f, 'T4A_048_SALES', fees('10.04'))?.message).toBe("Include all T4A box 048 fees before GST/HST. Use 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals, Total A for feeding other people's livestock and 9600 for other farm work with no separate line. BrightTax cannot combine a farm with a separate business.");
 });
 
 test('Earlier restricted losses are still limited to positive 14100, never Fund 2, and reach T691 row 48', () => {
@@ -669,14 +671,14 @@ test('Overflow is a field error, even when an offsetting amount would hide it la
   invalid(f, 't5007Slips[0].box10', extra('17500.01'));
 });
 
-test('Cash box 048 compares all four T1163 categories before rounding. Machine rentals can be the only work', () => {
+test('With no Total A, cash box 048 compares the other four T1163 categories before rounding. Machine rentals can be the only work', () => {
   // Four $1.49 amounts cover 5.96 in fees although only $4 is printed.
   const f = farm(z, { income: { 9601: '1.49', 9611: '1.49', 9614: '1.49', 9600: '1.49' } });
   const slips = { t4aSlips: [...fees('2.98').t4aSlips, ...fees('2.98').t4aSlips] };
   const a = estimate(f, slips);
   expect(a.amount('14100')).toBe(400);
   expect(note(a, 'FARM_ACCRUED_FEES')).toBeUndefined();
-  expect(blocked(f, 'T4A_048_SALES', fees('5.97'))?.cra).toBe('T4A box 048 and T1163 lines 9601, 9611, 9614 and 9600');
+  expect(blocked(f, 'T4A_048_SALES', fees('5.97'))?.cra).toBe('T4A box 048 and T1163 lines 9950, 9601, 9611, 9614 and 9600');
   for (const line of ['9601', '9611', '9614', '9600']) {
     expect(estimate(farm(z, { income: { [line]: '1.49' } }), fees('1.49')).amount('14100')).toBe(100);
   }
@@ -728,4 +730,66 @@ test('T1163 Charts A and C. Lease amounts stay in cents until 9829, even for ear
     expect(lines(a)).toContainEqual({ ...row('Chart A 8', 'Leasing (use Chart C below)', maxCents, 'Chart C amount 28', []),
       basis: [area('Chart C', '28', form)] });
   }
+});
+
+test('RC4060 pp. 29 and 41. Cash fees for feeding livestock are already in Total A', () => {
+  // $70,000 of other sales and $20,000 of feeding fees less $10,000 of purchases.
+  const f = farm('90000.00', { expenses: { 9960: '10000.00' } });
+  const a = estimate(f, fees('20000.00'));
+  expect([a.amount('9950', form), a.amount('Total B', form), a.amount('14099'), a.amount('14100')])
+    .toEqual([9000000, 0, 9000000, 8000000]);
+  blocked(farm('10000.00'), 'T4A_048_SALES', fees('20000.00'));
+  // Total A alone cannot tell which sales were for feeding. The confirmation still matters.
+  blocked({ ...f, meetsConditions: false }, 'AGRI_CONDITIONS', fees('20000.00'));
+
+  // Add $10 and four unrounded $1.49 fees. The guard allows another 3 × $0.50
+  // for codes 243, 246 and 576. Only $10 + four printed dollars enters income.
+  const mixed = farm(z, { income: { 9950: '10.00', 9601: '1.49', 9611: '1.49', 9614: '1.49', 9600: '1.49' } });
+  for (const total of ['17.45', '17.46']) expect(estimate(mixed, fees(total)).amount('14100')).toBe(1400);
+  blocked(mixed, 'T4A_048_SALES', fees('17.47'));
+  // Zero or blank Total A gives no rounding allowance.
+  for (const amount of [z, null]) {
+    const other = farm(z, { income: { 9950: amount, 9614: '1.49' } });
+    expect(estimate(other, fees('1.49')).amount('14100')).toBe(100);
+    blocked(other, 'T4A_048_SALES', fees('1.50'));
+  }
+});
+
+test('RC4060 pp. 27 and 34. Ordinary crop-share rent stays on T776. A joint venture still stops', () => {
+  // $1,000 of crop-share rent plus $4,500 of grain. Only the grain attracts CPP:
+  // ($4,500 - $3,500) × 11.9% = $119.
+  const rent = { rentalIncome: { grossRents: '1000.00', otherIncome: z, personalPortion: z, meetsConditions: true,
+    expenses: Object.fromEntries(expenseKeys.map(key => [key, z])) } };
+  const f = farm('4500.00');
+  const a = estimate(f, rent);
+  expect([a.amount('8141', 'T776'), a.amount('12600'), a.amount('14099'), a.amount('14100'), a.amount('15000'), a.amount('42100')])
+    .toEqual([100000, 100000, 450000, 450000, 550000, 11900]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 11900 });
+  blocked({ ...f, meetsConditions: false }, 'AGRI_CONDITIONS', rent);
+  blocked(f, 'SELF_EMPLOYMENT', { ...rent, questions: { ...questions, selfEmployment: true } });
+});
+
+test('RC4060 pp. 25 and 37. An accrual stock increase can raise A or reduce C, once', () => {
+  // Sales $4,000, purchases $500, stock increase $1,000. Net $4,500 by either route.
+  const inA = estimate(farm('5000.00', { method: 'accrual', expenses: { 9960: '500.00' } }));
+  const inC = estimate(farm('4000.00', { method: 'accrual', expenses: { 9960: '-500.00' } }));
+  expect([inA.amount('14099'), inC.amount('14099'), inA.amount('14100'), inC.amount('14100')])
+    .toEqual([500000, 400000, 450000, 450000]);
+  expect(inC.outcome).toEqual(inA.outcome);
+  expect(lines(inC)).toContainEqual(entry('9960', 'Total C: Total of commodity purchases and repayment of program benefits',
+    -50000, 'expenses.9960'));
+  // A decline on one commodity and an increase on another can leave both totals negative.
+  // $-100 minus $-101 is $1. The $20,000 slip can all have been accrued earlier (p. 10).
+  const both = farm('-100.00', { method: 'accrual', expenses: { 9960: '-101.00' } });
+  const a = estimate(both, fees('20000.00'));
+  expect([a.amount('14099'), a.amount('9968', form), a.amount('14100')]).toEqual([-10000, -10100, 100]);
+  expect(note(a, 'FARM_ACCRUED_FEES')).toBeDefined();
+  for (const [amount, net] of [['-0.50', 1100], ['-0.49', 1000], [z, 1000], ['0.49', 1000], ['0.50', 900]] as const) {
+    // Subtract each whole-dollar Total C from $10 of sales.
+    expect(estimate(farm('10.00', { method: 'accrual', expenses: { 9960: amount } })).amount('14100')).toBe(net);
+  }
+  invalid(farm('10.00', { expenses: { 9960: '-0.01' } }), 'farming.expenses.9960');
+  invalid(farm('10.00', { method: 'accrual', expenses: { 9896: '-0.01' } }), 'farming.expenses.9896');
+  invalid(farm('-0.01'), 'farming.income.9950', fees('1.00'));
+  invalid(farm('1.00', { method: 'accrual', expenses: { 9960: '-90071992547409.00' } }), 'farming.expenses');
 });

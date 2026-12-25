@@ -1560,3 +1560,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Used the lower seed value of $2,980.50 for the purchased inventory in return 03. Entered three inventory zeros in return 04 because the farm held no stock. The CRA guide and Form T1163 support a blank line 9942 and a $0.00 subtotal B for return 04.
 - Tested: All 29 format tests passed. The separate calculation agreed on 901 return amounts, nine counts and 102 T691 amounts. Every expected row in returns 03 and 04 is identical to the previous version.
 - Left or unclear: The two corrected entries are ready for the coordinator to compare with the engine.
+
+### 2026-12-25 14:21 - #211 - Codex GPT-6.3 Astra - builder
+- Did: Merged main at 95c81ab. Included custom feeding in the cash T4A check, kept ordinary crop-share rent on T776 and allowed accrual stock changes in either commodity list. Separated the rental income rule on page 34 from program eligibility on page 27.
+- Tested: Checked RC4060 pages 25, 27, 29, 34, 37 and 41. Tested the $1.50 rounding allowance and one cent over, rent and joint ventures, both totals below zero, cash refusals and overflow. Both type checks and all 5,125 tests passed.
+- Left or unclear: The fixes need a re-check. A negative Total C is our reading of pages 25 and 37. The guide does not specify its sign. T2042 and T2125 box 048 remain separate work.

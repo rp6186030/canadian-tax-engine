@@ -213,10 +213,11 @@ export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }
       if (farming.agriPrograms) {
         // RC4060 p. 10. An accrual farm can have reported the entire slip in a prior year.
         if (farming.method === 'accrual') continue;
-        const received = ['9601', '9611', '9614', '9600'].reduce((sum, line) => sum + BigInt(farming.income[line] ?? ZERO), 0n);
+        // RC4060 p. 29. Custom feeding is in Total A. Codes 243, 246 and 576 can each round down by up to 50 cents.
+        const received = ['9950', '9601', '9611', '9614', '9600'].reduce((sum, line) => sum + BigInt(farming.income[line] ?? ZERO), farming.income['9950'] ? 150n : 0n);
         if (total > received) reasons.push(reasonAt('t4aSlips', {
-          code: 'T4A_048_SALES', cra: 'T4A box 048 and T1163 lines 9601, 9611, 9614 and 9600',
-          message: 'Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals or 9600 for other farm work with no separate line. BrightTax cannot combine a farm with a separate business.',
+          code: 'T4A_048_SALES', cra: 'T4A box 048 and T1163 lines 9950, 9601, 9611, 9614 and 9600',
+          message: "Include all T4A box 048 fees before GST/HST. Use 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals, Total A for feeding other people's livestock and 9600 for other farm work with no separate line. BrightTax cannot combine a farm with a separate business.",
         }));
         continue;
       }

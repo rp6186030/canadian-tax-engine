@@ -47,6 +47,7 @@ export const agriHelp = [
   'Use the 2025 lists on pages 100 to 106 of Guide RC4060. Check each code there. If unsure, ask your program office before continuing.',
   '- List each commodity sale and each payment with a program code at its full amount. Leave out resales and payments on 9540 or 9544. Include crop insurance, even without an AGR-1. Round each entry to the nearest dollar and copy Total A to 9950.',
   '- For Total C on 9960, include purchases such as seed, feed and livestock. Include costs after the point of sale on 575, such as freight and elevation after delivery. Count them only once. Round each entry before adding.',
+  "- If you were paid to feed other people's livestock, include that income in Total A under code 243, 246 or 576, not on 9601. Include custom feeding costs in Total C.",
   '- Include listed program repayments in Total C under the program code. Check AGR-1 boxes 16 and 17 for insurance proceeds and repayments.',
   '- Use 9544 for business risk and disaster payments, including AgriStability in AGR-1 box 14, interim payments and targeted advances. Use 9540 for other subsidies with no program code. Put repayments for either line, including negative box 14 amounts, on 9896 as positive costs.',
   '- Leave AgriInvest withdrawals off this form. Enter Fund 2 separately. If box 15 has an amount, answer yes to the other income question and ask the CRA about the debt settlement.',
@@ -58,18 +59,18 @@ export function agriConditionsQuestion({ income, expenses, method, inventory, ho
   slips: BusinessSlips) {
   const statements = [
     'I ran one farm for profit in Saskatchewan only. I was its sole owner. My farm year ended on December 31, 2025.',
-    'I did not run it through a corporation, partnership or joint venture. I was not a landlord receiving a share of the crop.',
+    'I did not run it through a corporation, partnership or joint venture. If I rented out land for a share of the crop, the deal was not a joint venture under Guide RC4060, page 27, and I reported that share separately as rental income.',
     'I am not claiming immediate expensing or depreciation on my home, quota or property under the old Part XVII rules. Any building claim is in Class 6 under farm depreciation.',
     'I checked any codes and totals on my lists. I included taxable amounts once, even without a slip. I left out loans on unsold crops and sales taxes collected.',
     method === 'cash'
       ? 'I counted income when received and costs when paid. I checked any prepaid costs, post-dated cheques and deferred grain tickets. I put any previous 9942 on 9937 and previous 9941 on 9938.'
-      : 'I counted income when earned and costs when incurred. I worked out the cost of goods sold separately. I listed any changes in opening and closing stock separately under the commodity codes in Total A.',
+      : 'I counted income when earned and costs when incurred. I worked out the cost of goods sold separately. I listed any changes in opening and closing stock separately under their commodity codes in Total A or Total C, and counted each only once.',
     'I used the same method for tax and the programs. If I farmed last year, I kept the same tax method.',
     'I included the market value of any products I normally sell that I traded, gave away or paid as wages. If I farmed as a crop-share tenant, I counted only my share of income and expenses.',
     'I did not defer any livestock sales or compensation for destroyed animals. I had none deferred from earlier years.',
   ];
   if (slips.some(s => s.box048)) statements.push(method === 'cash'
-    ? 'I included all my T4A box 048 fees before GST/HST. I used 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals and 9600 for other farm work with no separate line.'
+    ? "I included all my T4A box 048 fees once, before GST/HST. I put any farm contract work on 9601, farm trucking on 9611, machine rentals on 9614, pay for feeding other people's livestock in Total A and other farm work with no separate line on 9600."
     : 'My T4A box 048 fees were for this farm. I included all fees earned in 2025 before GST/HST, even if unpaid. I left out any fees I reported in an earlier year.');
   const incomeChecks: Record<string, string> = {
     '9540': 'I kept payments with a program code and disaster or business risk payments off 9540.',
