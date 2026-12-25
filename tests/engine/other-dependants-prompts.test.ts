@@ -4,8 +4,8 @@ import { OTHER_DEPENDANT_QUESTIONS as prompts } from '../../engine/input/section
 
 test('T1 rows 104, 107 and 111 separate partner transfers, tuition and medical expenses', () => {
   expect(prompts.otherDependants.split('\n')).toEqual([
-    'Are you claiming tuition from a child or grandchild on line 32400 or medical expenses for another dependant on line 33199?',
-    '- List each person once, even if you claim both amounts. Leave the list empty if you have no claims.',
+    'Are you claiming tuition from a child or grandchild on line 32400, medical expenses for another dependant on line 33199 or any adult dependant amounts?',
+    '- List each person once, even if you make several claims for them. Leave the list empty if you have no claims.',
     '- Include tuition from a child already on your dependent children list. Enter tuition from your spouse or common-law partner separately on Schedule 2.',
     '- For a dependent child of yours or your partner’s who was under 18 at the end of 2025, put medical expenses on line 33099 instead.',
     '- Enter 0.00 for amounts you are not claiming. If unsure, check the conditions below. Do not enter names or identification numbers.',
@@ -25,7 +25,7 @@ test('5000-D1 p7 asks for gross eligible spending and the dependant’s own thre
 
 test('Schedule 11, signed T2202, D1 and RC4065 apply only to the amounts entered', () => {
   expect(prompts.otherDependantsConditions.split('\n')).toEqual([
-    'Is every statement for the amounts you entered true? Skip any group you are not claiming. Answer no if unsure or if you have no claims.',
+    'Is every statement for your tuition and medical claims true? Skip any group you are not claiming. Answer no if unsure or if you have neither claim.',
     'For each tuition transfer on line 32400',
     '- You are a parent or grandparent of the student or of their spouse or common-law partner.',
     '- The student signed the transfer on their tuition certificate, such as Form T2202. You are the only person designated and the only one claiming the transfer.',

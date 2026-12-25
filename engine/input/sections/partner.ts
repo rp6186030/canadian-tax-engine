@@ -10,10 +10,10 @@ export const PARTNER_QUESTIONS = {
   statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
   hasDependants: [
     'Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply, even if you support an adult child or a parent.',
-    '- A caregiver or infirm dependant amount on line 30425, 30450, 58200 or 58400.',
-    '- An eligible dependant amount on line 30400 or 58160 for someone outside your dependent children list.',
-    '- A disability transfer from a dependant aged 18 or older at the end of 2025. Leave out transfers from your spouse or common-law partner.',
-    '- Any other dependant claim outside the choices here. Leave out the tuition transfers and medical expenses covered below.',
+    '- A caregiver amount for an infirm spouse or common-law partner on line 51090 or 30425, or for an eligible dependant on line 51100 or 30425.',
+    '- A claim on line 30400 or 58160 for anyone outside your dependent children list or for a child who turned 18 in 2025 and depended on you because of an infirmity.',
+    '- A split caregiver amount, infirm dependant amount or disability transfer. Leave out cases where each person claims a different amount in full.',
+    '- Any other dependant claim outside the choices here. Answer no for the adult caregiver, infirm dependant, disability, tuition and medical claims covered below if none of these exceptions applies.',
   ].join('\n'),
   netIncome: [
     'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
