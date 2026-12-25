@@ -26,7 +26,7 @@ Use `businessCca: null` to skip capital cost allowance (CCA). For a [sole owner]
 ## When property changes hands or use
 
 - If you started using a personal item in the business, compare its value then with what you paid. If it was worth the same or less, you can continue without CCA on it. A higher value can mean a capital gain and stops the estimate. See T4002 Chapter 4, “Changing from personal to business use”.
-- Answer yes for a sale, trade-in, gift, payment such as insurance proceeds, or a switch to personal use. Proceeds above the class balance can put earlier deductions back into income as recapture on 8230. BrightTax also stops if you increased just the personal share, even without a claim. T4002 discusses changing shares under “Personal use of property”.
+- Answer yes for a sale, trade-in, gift, payment such as insurance proceeds, or a switch to personal use. Proceeds above the class balance can put earlier deductions back into income as recapture on 8230. If the business share of something already in a class changed, leave out the claim for that class. T4002 gives another method for this under “Personal use of property”.
 - If you got nothing for a discarded, lost, stolen or destroyed item, check the class at year-end. A positive balance in an empty class can give a terminal loss on 9270 and stops the estimate. If you still own something in that class or there is no balance left, you can continue.
 
 ## How it works

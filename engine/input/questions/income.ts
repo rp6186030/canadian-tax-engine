@@ -21,7 +21,6 @@ export const INCOME_QUESTIONS = {
       '- You want to claim costs for more than one business vehicle. Each needs a separate chart. You can leave out the extra claims.',
       '- You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.',
       '- You sold, traded in or gave away business equipment or other business property, received insurance or other money for it, or started using it personally instead. Answer yes even if you claim no CCA. You may have to add past CCA back to income (recapture).',
-      '- You increased the personal share of an item you were already using for business. Answer yes even if you still use it partly for business and claim no CCA.',
       '- You threw out or lost business property, or it was stolen or destroyed, you got nothing for it, its class still had a balance, and you own nothing else in that class. You may be able to deduct that balance (terminal loss). If you still own something else in the class, or the class had no balance, answer no.',
       '- In 2025 you started using something you already owned in the business, and it was worth more at that time than you paid for it. If it was worth the same or less, such as an older laptop, answer no and leave out CCA on it.',
       '- You flipped a property or ran a short-term rental.',

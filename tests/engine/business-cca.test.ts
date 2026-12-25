@@ -269,12 +269,6 @@ test('a zero choice cannot hide an unconfirmed positive claim in a different cla
   }
 });
 
-test('raising personal use of a business item needs a check even without CCA', () => {
-  expect(QUESTIONS.selfEmployment.ask.split('\n')).toContain('- You increased the personal share of an item you were already using for business. Answer yes even if you still use it partly for business and claim no CCA.');
-  expect(run(null, { questions: { ...questions, selfEmployment: true } })).toEqual({ status: 'unsupported',
-    reasons: [expect.objectContaining({ code: 'SELF_EMPLOYMENT', field: 'questions.selfEmployment' })] });
-});
-
 test('unconfirmed positive claims and reported self-employment exceptions stop the estimate', () => {
   for (const claim of ['0.01', null]) {
     expect(run(cca([equipment('8', '1.00', z, claim)], 365, false))).toEqual({ status: 'unsupported', reasons: [{
