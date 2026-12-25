@@ -44,10 +44,10 @@ const lossTypes = ['main', 'restricted', 'personal', 'unsure'] as const;
 export const farmLossQuestion = [
   'Which describes your farm in 2025? Choose Unsure if you hesitate.',
   '- Main. I made my living from farming. Any other source of income was secondary.',
-  '- Restricted. I ran the farm to make a profit and can show that, but I made my living mainly outside the farm.',
+  '- Restricted. I ran the farm to make a profit and can show that. Farming was not my main source of income.',
   '- Personal. I did not run the farm as a business. For example, the farm had no realistic chance of making a profit now or in the near future.',
   '- Unsure. I need help deciding which applies.',
-  'A bad year or a job off the farm does not decide this. Review these points each year.',
+  'A bad year or an off-farm job alone does not decide this. A farmer with a job on the side can still choose Main. Review these points each year.',
   '- How much did the farm bring in before and after expenses?',
   '- How much did you invest in it?',
   '- How much cash came in and went out?',

@@ -10,7 +10,7 @@ export const RESTRICTED_FARM_LOSS_QUESTIONS = {
     'How much do you have in unused restricted farm losses from before 2025?',
     '- This is the part of a farm loss you could not deduct because farming was not your main source of income.',
     '- Use the balance the CRA shows after earlier claims, carrybacks and expired losses. Keep a record for each year.',
-    '- Leave out any amount you entered as an ordinary non-capital loss. If unsure, leave this blank and ask the CRA.',
+    '- Do not enter these losses in the ordinary non-capital loss section. If unsure, leave this blank and ask the CRA.',
   ].join('\n'),
   claimed: [
     'How much of your restricted farm losses do you want to deduct on line 25200?',

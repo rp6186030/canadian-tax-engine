@@ -34,7 +34,7 @@ Enter `inventory` for an optional adjustment or a cash loss on 9899, even with z
 - For `purchasedValue`, include paid stock still held from any year, including animals, feed and supplies. Use the lower of cost and market per item or group. For horses and designated registered cattle, cash cost is allowed even above market. Chapter 3, line 9942 also allows lower values from its charts. Check the special cost and acquisition year rules for related sellers. Line 9942 takes the lesser of the loss and purchased value.
 - Enter `fairMarketValue` for all stock held, including crops you grew. Line 9941 takes `optional` up to that value less 9942, with a zero limit if 9942 equals or exceeds market value. Reverse both adjustments next year.
 
-Add 9941 and 9942 to 9899 for 4C. A loss here stops because [Chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html) asks whether farming was the main income source. Zero is fine. For a sole owner 5C equals 4C. Limit home expenses to 5C on 7P, carry the excess on 7O and deduct 9945 to get 9946. Transfer 9659 and 9946 to [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) 14099 and 14100. Only net income enters row 27.
+Add 9941 and 9942 to 9899 for 4C. For a sole owner 5C equals 4C. Limit home expenses to positive income on 7P, carry the excess on 7O and deduct 9945 to get 9946. Keep the actual result on 9946. Transfer 9659 and the profit or [deductible loss](farm-loss-2025.md) to [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) 14099 and 14100. Only net income enters row 27.
 
 ## Shared calculations
 
@@ -48,6 +48,6 @@ Check for missed savings on [SK428](https://www.canada.ca/content/dam/cra-arc/fo
 
 ## Minimum tax
 
-[T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) Part 1 row 8 note 4 names 14100 for tax shelter partnership losses. Rows 8 and 11 are zero here. Gross income, 9819 and 9936 have no separate adjustment. Net profit reaches signed row 1 through 23400 less 23500 and 25700. A northern deduction on 25500 also enters row 62. The prior loss checks on 25200 remain in rows 41 and 48–50.
+[T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) Part 1 row 8 note 4 names 14100 for tax shelter partnership losses. Rows 8 and 11 are zero here. Gross income, 9819 and 9936 have no separate adjustment. Profit or a deductible loss reaches signed row 1 through 23400 less 23500 and 25700. A northern deduction on 25500 also enters row 62. The prior loss checks on 25200 remain in rows 41 and 48–50.
 
 Deductions 21400, 21500, 21900, 22200 and 22215 feed rows 52 and 55–58, then 63, 78 and 80. Credits on 33800 and 34900 reach 98 and 99. Part 2 uses 40400 and 35000. Changes to 40500 reach Parts 3–5. The farm test holds row 98 at $1,172.94. Row 97 at $1,172.95 leaves one cent due on Part 5 line 11 and stops the estimate.

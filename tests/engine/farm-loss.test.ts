@@ -45,10 +45,10 @@ const why = 'Your farm loss may leave a farm or non-capital loss to carry to ano
 test('T4002 considers the whole business each year and asks only when there is a loss', () => {
   expect(farmLossQuestion).toBe(`Which describes your farm in 2025? Choose Unsure if you hesitate.
 - Main. I made my living from farming. Any other source of income was secondary.
-- Restricted. I ran the farm to make a profit and can show that, but I made my living mainly outside the farm.
+- Restricted. I ran the farm to make a profit and can show that. Farming was not my main source of income.
 - Personal. I did not run the farm as a business. For example, the farm had no realistic chance of making a profit now or in the near future.
 - Unsure. I need help deciding which applies.
-A bad year or a job off the farm does not decide this. Review these points each year.
+A bad year or an off-farm job alone does not decide this. A farmer with a job on the side can still choose Main. Review these points each year.
 - How much did the farm bring in before and after expenses?
 - How much did you invest in it?
 - How much cash came in and went out?
@@ -105,7 +105,7 @@ test('T4002 cattle example, T1A Part 4 and the final balance', () => {
     value: { kind: 'money', amount: -585000 }, working: 'Deduct $2,500.00 plus 50% of ($9,200.00 minus $2,500.00).', basis });
   expect(a.row('P')).toEqual({ ref: { form: 'T1A', part: 'Part 4', line: 'P' },
     label: 'Restricted farm loss for the year available for carryback', value: { kind: 'money', amount: 335000 },
-    working: 'Loss on Form T2042, line 9946 of $9,200.00 minus the deductible amount of $5,850.00', basis });
+    working: 'Loss on Form T2042 line 9946 ($9,200.00) minus the deductible amount of $5,850.00', basis });
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
   // Full deduction leaves $26,650. Tax falls $3,350 × 25% = $837.50.
   const main = estimate({ ...f, lossType: 'main' }, { ...interest('35850.00'), taxInstalments: '3000.00' });
@@ -123,7 +123,7 @@ test.each([
   expect(a.row('14100')).toEqual({ ref: { form: 'T1', line: '14100' }, label: 'Farming income Net',
     value: { kind: 'money', amount }, working, basis });
   if (value === '32500.00') expect(a.row('P')).toMatchObject({ basis,
-    working: 'Loss on Form T2042, line 9946 of $32,500.00 minus the deductible amount of $17,500.00' });
+    working: 'Loss on Form T2042 line 9946 ($32,500.00) minus the deductible amount of $17,500.00' });
 });
 
 test('T2042 stock, depreciation and workspace are settled before the restriction', () => {
@@ -228,7 +228,7 @@ test('T4002 prior balances, oldest first and T691 note 9', () => {
     available: `How much do you have in unused restricted farm losses from before 2025?
 - This is the part of a farm loss you could not deduct because farming was not your main source of income.
 - Use the balance the CRA shows after earlier claims, carrybacks and expired losses. Keep a record for each year.
-- Leave out any amount you entered as an ordinary non-capital loss. If unsure, leave this blank and ask the CRA.`,
+- Do not enter these losses in the ordinary non-capital loss section. If unsure, leave this blank and ask the CRA.`,
     claimed: `How much of your restricted farm losses do you want to deduct on line 25200?
 - Use the oldest first. You can claim up to your unused balance or your net farming income on line 14100, whichever is less.
 - Enter 0.00 if you have no farm profit, want to save the losses or are unsure.`,
@@ -269,7 +269,7 @@ test('prior restricted losses stop at both the CRA balance and this year’s pos
   }] });
   for (const f of [null, profit('1.00'), { ...profit('1.00'), expenses: { 9811: '1.00' } }, loss('9200.00'), loss('1.00', 'main')]) {
     expect(run(f, { ...interest('6000.00'), ...earlier(claim('1.01')) })).toEqual({
-      status: 'invalid', problems: [{ field, message: 'Your claim exceeds your net farming income on line 14100. Enter a smaller amount or zero. Enter zero if you had no farm profit in 2025.' }],
+      status: 'invalid', problems: [{ field, message: 'Your restricted farm loss claim cannot exceed your net farming income on line 14100. Reduce the claim. Enter zero if you had no farm profit in 2025.' }],
     });
   }
   // Together at the safe cent limit or one cent over. T1A excludes 25200.
@@ -350,4 +350,26 @@ test('T691 adds back only the uncertain part of 25200 at row 41', () => {
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'NON_CAPITAL_LOSS_MINIMUM_TAX' }] });
   expect(run(f, { ...senior, ...earlier(claim('311895.81')) }))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+});
+
+test('line 15000 uses the restricted deduction even when the actual loss would hide an overflow', () => {
+  // $17,500.01 interest less the capped deduction leaves one cent before adding the maximum T5007 amount.
+  const income = (noSlip: string) => ({ ...interest(noSlip), t5007Slips: [{ box10: max, box11NeedsReview: false }] });
+  const f = loss('50000.00');
+  expect(estimate(f, income('17500.00')).amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
+  expect(run(f, income('17500.01'))).toEqual({ status: 'invalid', problems: [{
+    field: 't5007Slips[0].box10', message: 'These amounts make a total too large to calculate safely. Check the entries.',
+  }] });
+});
+
+test('T691 overflow on an earlier restricted loss identifies its own field', () => {
+  // The gain on T5 box 18 adds one cent to 12700, then T691 row 23 restores the other cent.
+  // Farm income of two cents and interest of MAX - 3 leave row 44 one cent over MAX at the full adjustment.
+  const pay = { t5Slips: [{ box13: '90071992547409.88', box18: '0.02', hasOtherBoxesOrCodes: false }] };
+  const prior = claim('0.02');
+  const a = estimate(profit('0.02'), { ...pay, ...earlier({ ...prior, rentalOrResource: false }) });
+  expect(checkMinimumTax(a.draft, rates, false).part1[82]).toBe(Number.MAX_SAFE_INTEGER);
+  expect(run(profit('0.02'), { ...pay, ...earlier(prior) })).toEqual({ status: 'invalid', problems: [{
+    field, message: 'The claim and other amounts make the minimum tax calculation too large. Check the entries.',
+  }] });
 });

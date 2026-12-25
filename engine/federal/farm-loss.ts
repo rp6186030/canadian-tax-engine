@@ -56,7 +56,7 @@ export function farmNet14100(t1: Worksheet, file: RateFile, farm: Farm, actual: 
   const remainder = subtract(loss, deduction);
   if (remainder) worksheet(file.year, 'T1A', 'Part 4', t1.lines).money('P',
     'Restricted farm loss for the year available for carryback', remainder,
-    `Loss on Form T2042, line 9946 of ${show(loss)} minus the deductible amount of ${show(deduction)}`, sources);
+    `Loss on Form T2042 line 9946 (${show(loss)}) minus the deductible amount of ${show(deduction)}`, sources);
   return t1.money('14100', label, subtract(ZERO, deduction), working, sources);
 }
 

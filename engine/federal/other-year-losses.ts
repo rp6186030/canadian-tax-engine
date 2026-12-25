@@ -1,5 +1,5 @@
 // T1 E (25) page 5, T4037 chapter 5 and T1A E (25) Part 2. Checked 2026-12-24.
-// See docs/other-year-losses-2025.md. Schedule 3 already applied the inclusion rate.
+// See docs/other-year-losses-2025.md and docs/farm-loss-2025.md. Schedule 3 already applied the inclusion rate.
 import type { ChecklistItem } from '../checklist';
 import type { LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
@@ -26,7 +26,7 @@ export function nonCapitalLosses(input: SupportedTaxInput): LineCalculation {
     if (!loss?.claimed && !farm?.claimed) return null;
     const profit = farm?.claimed ? draft.find('T1', '14100') : null;
     if (farm?.claimed && (!profit || farm.claimed > profit.amount)) {
-      throw new EntryError(farmField, 'Your claim exceeds your net farming income on line 14100. Enter a smaller amount or zero. Enter zero if you had no farm profit in 2025.');
+      throw new EntryError(farmField, 'Your restricted farm loss claim cannot exceed your net farming income on line 14100. Reduce the claim. Enter zero if you had no farm profit in 2025.');
     }
     const payments = beforeLossClaims(draft);
     const employment = payments > (draft.find('T1', '25000')?.amount ?? ZERO);
