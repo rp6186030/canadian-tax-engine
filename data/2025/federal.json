@@ -2,6 +2,127 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "northernDayA": {
+      "kind": "amount",
+      "description": "Zone A daily basic and additional amounts",
+      "amount": "11.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 7, lines 1 and 2",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernDayB": {
+      "kind": "amount",
+      "description": "Zone B daily basic and additional amounts",
+      "amount": "5.50",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 7, lines 6 and 7",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernIncomeLimit": {
+      "kind": "rate",
+      "description": "Maximum residency deduction as a share of net income",
+      "rate": "20%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 7, line 12",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernTravelB": {
+      "kind": "rate",
+      "description": "Zone B share of travel costs after the per-trip limit",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 8, line 15",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernStandard": {
+      "kind": "amount",
+      "description": "Annual standard amount per traveller across claimants",
+      "amount": "1200.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 8, Chart A row C",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernYearDays": {
+      "kind": "multiplier",
+      "description": "Calendar days in 2025, counted once across both zones",
+      "multiplier": "365",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 7, lines 1 and 6, days in 2025",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernOtherTrips": {
+      "kind": "multiplier",
+      "description": "Non-medical trips per traveller across claimants",
+      "multiplier": "2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 2, Number of trips you can claim",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernMonths": {
+      "kind": "multiplier",
+      "description": "Consecutive months of residence",
+      "multiplier": "6",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 1, Determine if you qualify",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernSiteKm": {
+      "kind": "multiplier",
+      "description": "Distance in kilometres at which the reduction no longer applies",
+      "multiplier": "30",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 1, Special work site",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernPopulation": {
+      "kind": "multiplier",
+      "description": "Minimum population of the centre near a special work site",
+      "multiplier": "40000",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 1, Special work site",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "northernChildAge": {
+      "kind": "multiplier",
+      "description": "Child must be younger than this age at the trip for the child category",
+      "multiplier": "18",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf",
+        "form": "T2222 E (25)",
+        "location": "Page 2, Determine who an eligible family member is",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "ccb202627Young": {
       "kind": "amount",
       "description": "Annual maximum under 6",
