@@ -638,3 +638,19 @@ input[type="search"] {
 .print-options button {
   margin-top: 6px;
 }
+.control, form, .layout > *, .row > *, .actions { min-width: 0; }
+.control details { margin: 0 0 16px; font-size: 16px; }
+.control summary { min-height: 42px; }
+.guidance { margin: 16px 0; }
+.guidance details { margin-top: 8px; }
+details details:not(.form, .form details) { padding-left: 12px; }
+form section.row { flex-wrap: wrap; gap: 12px; padding: 18px 0; }
+section.row > b { flex: 1 1 250px; }
+section.row .actions { gap: 16px; }
+.row h2 { flex: 1; }
+aside { overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+@media(max-width: 600px) {
+ section.row .actions { width: 100%; }
+ .row strong { max-width: 45%; }
+}

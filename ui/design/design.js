@@ -1,51 +1,5 @@
 "use strict";
 const app = document.querySelector("main");
-const PICK = 11,
-  CLAIMS = 12;
-function route() {
-  return [
-    [1, "About you"],
-    [PICK, "Your slips"],
-    ...(person.T4 ? [[2, "T4 slips"]] : []),
-    ...(person.RRSP ? [[3, "RRSP"]] : []),
-    [CLAIMS, "Deductions and credits"],
-    [4, "Remaining questions"],
-    [9, "Check entries"],
-    [10, "Estimate"],
-  ];
-}
-const groups = [
-  [
-    "Work and income",
-    "selfEmployment",
-    "employmentIncomeNotOnT4",
-    "otherIncome",
-    "indianActExemptIncome",
-  ],
-  [
-    "Savings and pensions",
-    "fhsaActivity",
-    "hbpOrLlpActivity",
-    "rrspTransfer",
-    "employerPrpp",
-  ],
-  ["Fees and deductions", "tuitionAmounts", "duesOutsideT4", "otherDeductions"],
-  [
-    "Credits and payments",
-    "advancedCwbPayments",
-    "otherFederalCredits",
-    "saskatchewanCredits",
-    "taxInstalments",
-  ],
-  [
-    "CPP and other details",
-    "cppDisabilityPension",
-    "cpt30ElectionOrRevocation",
-    "cpt20Election",
-    "foreignPropertyReporting",
-    "diedIn2025",
-  ],
-];
 const months =
   "January February March April May June July August September October November December".split(
     " ",
@@ -63,41 +17,6 @@ const boxes = {
   box52: "Pension adjustment",
   box55: "PPIP premiums",
 };
-const rrsp = {
-  unusedContributions: [
-    "Unused contributions",
-    "On your 2024 notice of assessment or reassessment, find unused contributions available to deduct for 2025 in the RRSP section.",
-  ],
-  contributionsMar4ToDec31of2025: [
-    "March 4 to December 31, 2025",
-    "Use the total on your RRSP receipts for these dates.",
-  ],
-  contributionsJan1ToMar2of2026: [
-    "January 1 to March 2, 2026",
-    "Use your receipts for the first 60 days of 2026.",
-  ],
-  deductionLimit: [
-    "2025 deduction limit",
-    "In the same RRSP section of your notice, find your 2025 deduction limit. Use the limit, not the room left to contribute.",
-  ],
-  amountToDeduct: [
-    "Amount to deduct (optional)",
-    "You choose this amount. Leave it blank to use the maximum.",
-  ],
-};
-const more = [
-  ...scope.INFO_BOXES,
-  ...Object.keys(scope.OUT_OF_SCOPE_BOXES),
-  "box52",
-  "box55",
-].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-let page = 0,
-  person = {},
-  slips = [{}],
-  slip = 0,
-  errors = {},
-  sample = 0,
-  reviewing = false;
 const escapeText = (value) =>
   String(value ?? "")
     .replaceAll("&", "&amp;")
@@ -109,169 +28,15 @@ const heading = (title, lead = "") =>
   `<h1 tabindex="-1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ""}`;
 const row = (label, value) =>
   `<div class="row"><span>${label}</span><strong>${value}</strong></div>`;
-const source = () => (page === 2 ? slips[slip] : person);
-const box = (key) => "Box " + key.slice(3);
-const error = (k) =>
-  errors[k] ? `<span class="error" id="err-${k}">! ${errors[k]}</span>` : "";
-const attrs = (k) =>
-  `id="${k}" name="${k}" ${errors[k] ? `aria-invalid="true" aria-describedby="err-${k}"` : ""}`;
-function field(k, label, options, hint = "") {
-  const v = source()[k] ?? "";
-  const control = options
-    ? `<select ${attrs(k)}><option value="">Choose…</option>${options.map((x) => `<option ${v === x ? "selected" : ""}>${x}</option>`).join("")}</select>`
-    : `<span class="input">${k === "year" ? "" : "$"}<input ${attrs(k)} inputmode="${k === "year" ? "numeric" : "decimal"}" value="${escapeText(v)}"></span>`;
-  return `<label class="field"><b>${label}</b>${hint ? `<small>${hint}</small>` : ""}${control}${error(k)}</label>`;
-}
-function ask(k, label) {
-  return `<fieldset><legend>${label}</legend>${["Yes", "No"].map((x) => `<label class="choice"><input type="radio" name="${k}" id="${k}${x}" value="${x}" ${source()[k] === x ? "checked" : ""} ${errors[k] ? `aria-describedby="err-${k}" aria-invalid="true"\u0020` : ""}>${x}</label>`).join("")}${error(k)}</fieldset>`;
-}
 function start() {
   return `<section class="hero"><div><div class="kicker">Personal tax estimate</div>
  ${heading("Will you get money back or owe?", "See a sample refund or balance owing, follow the math line by line and check what you might have missed.")}
- <div class="actions">${btn("Get started &nbsp; →", 1, "primary")}${btn("View sample result", "result0")}</div></div>
+ <div class="actions">${btn("Get started &nbsp; →", 1, "primary")}${btn("View samples", "samples")}</div></div>
  <img src="desk.svg" alt=""></section>
- <div class="intro"><section><h2>What works today?</h2><p>Estimates are available today for people who lived in Saskatchewan all year. Other provinces and territories will come later. For now, you must be single, under 65 and have no dependants. We cover T4 income and RRSP contributions.</p>
- <details><summary>What’s outside this estimate?</summary><p>Work in Quebec, other income, FHSA activity, tuition, medical costs, gifts to charity and most other credits and benefits are outside this version.</p></details></section>
- <section><h2>What to have ready</h2><ul><li>One T4 slip from each job in 2025</li><li>RRSP receipts, if you have any</li><li>Your 2024 notice of assessment for RRSP details</li></ul></section></div>
+ <div class="intro"><section><h2>What works today?</h2><p>Estimates are available today for people who lived in Saskatchewan all year. Other provinces and territories will come later. Choose the slips and claims you have, from employment and retirement to family benefits, business and rental income.</p>
+ <details><summary>What’s outside this estimate?</summary><p>The preview covers 2025 for people who also lived in Saskatchewan on December 31, 2024. Some situations need a separate review.</p></details></section>
+ <section><h2>What to have ready</h2><ul><li>Your 2025 slips and receipts</li><li>Your partner’s return, if applicable</li><li>Your 2024 notice of assessment for RRSP details</li></ul></section></div>
  <p class="notice"><b>Design preview.</b> Use made-up entries. This preview shows fixed examples only. It cannot calculate or file a return.</p>`;
-}
-function about() {
-  return (
-    heading(
-      "About you",
-      "First, check if this estimate covers your situation in 2025.",
-    ) +
-    `<div class="grid">${field("year", "Birth year")}${field("month", "Birth month", months)}</div>` +
-    field("status", "Marital status on December 31", [
-      "Single",
-      "Married",
-      "Common-law",
-      "Widowed",
-      "Divorced",
-      "Separated",
-    ]) +
-    ask("deps", "Did you have any dependants?") +
-    field(
-      "province",
-      "Where did you live on December 31, 2025?",
-      provinces,
-      "Only Saskatchewan is ready. Other provinces and territories are not ready yet.",
-    ) +
-    '<div id="region" role="alert"></div>' +
-    ask("sk", "Did you live there all year?")
-  );
-}
-function t4() {
-  const amount = (k) => field(k, `<em>${box(k)}</em> ${boxes[k] || ""}`);
-  return (
-    heading(
-      "T4 slip " + (slip + 1),
-      "Match each box to your slip. Leave empty boxes blank. For boxes 24 and 26, type 0 only if the slip shows zero.",
-    ) +
-    `<div class="actions">${slips.map((_, i) => btn("T4 " + (i + 1), "slip" + i, i === slip ? "primary" : "outline")).join("")}${slips.length > 1 ? btn("Remove this slip", "remove") : ""}</div>
- <div class="grid">${field("box10", "<em>Box 10</em> Province of employment", "AB BC MB NB NL NT NS NU ON PE QC SK YT US ZZ".split(" "))}${Object.keys(boxes).slice(0, 9).map(amount).join("")}</div>
- <details ${more.some((k) => errors[k]) ? "open" : ""}><summary>My slip shows other boxes</summary>
- <fieldset><legend>Box 28 · Exempt</legend>${["CPP/QPP", "EI", "PPIP"].map((k) => `<label class="choice"><input type="checkbox" name="${k}" ${source()[k] ? "checked" : ""}>${k}</label>`).join("")}</fieldset>
- <div class="grid">${field("box45", "Box 45 · Dental code", ["1", "2", "3", "4", "5"])}${more.map(amount).join("")}</div></details>` +
-    ask("other", scope.OTHER_BOX_QUESTION) +
-    btn("+ Add another T4", "add")
-  );
-}
-function savings() {
-  return (
-    heading(
-      "RRSP contributions",
-      "Use the totals from all your receipts for each period. Enter 0 if you have none for a period.",
-    ) +
-    Object.entries(rrsp)
-      .map(([k, [label, hint]]) => field(k, label, null, hint))
-      .join("")
-  );
-}
-function questions() {
-  const [title, ...ids] = groups[page - 4];
-  return (
-    `<div class="kicker">Group ${page - 3} of 5</div>` +
-    heading(title, "Answer each question for 2025.") +
-    ids.map((k) => ask(k, scope.QUESTIONS[k].ask)).join("")
-  );
-}
-function review() {
-  const section = (title, n, body) =>
-    `<section><div class="row"><h2>${title}</h2>${btn("Edit " + title, n)}</div>${body}</section>`;
-  return (
-    heading(
-      "Check your entries",
-      "Compare these entries with your slips before you view the sample.",
-    ) +
-    section(
-      "About you",
-      1,
-      row("Born", person.month + " " + person.year) +
-        row("Status", person.status) +
-        row("Dependants", person.deps) +
-        row("Province or territory", person.province) +
-        row("All year", person.sk),
-    ) +
-    section(
-      "Your slips",
-      PICK,
-      row("T4", slips.length) +
-        (person.RRSP ? row("RRSP", person.qtyRRSP || 1) : ""),
-    ) +
-    slips
-      .map((s, i) =>
-        section(
-          "T4 " + (i + 1),
-          "slip" + i,
-          [
-            ...new Set([
-              "box10",
-              ...Object.keys(boxes).slice(0, 9),
-              ...Object.keys(s),
-            ]),
-          ]
-            .filter((k) => s[k] || ["box24", "box26"].includes(k))
-            .map((k) =>
-              row(
-                k === "other"
-                  ? "Other unlisted boxes"
-                  : k.startsWith("box")
-                    ? box(k) + " " + (boxes[k] || "")
-                    : "Box 28 · " + k,
-                s[k] === true ? "Exempt" : escapeText(s[k]) || "Blank",
-              ),
-            )
-            .join(""),
-        ),
-      )
-      .join("") +
-    (person.RRSP
-      ? section(
-          "RRSP",
-          3,
-          Object.keys(rrsp)
-            .map((k) => row(rrsp[k][0], escapeText(person[k]) || "Maximum"))
-            .join(""),
-        )
-      : "") +
-    section(
-      "Deductions and credits",
-      CLAIMS,
-      claims
-        .filter(([k]) => person[k])
-        .map(([, title]) => title)
-        .join(", ") || "None selected",
-    ) +
-    "<h2>Questions</h2>" +
-    groups
-      .map(
-        ([title, ...ids], i) =>
-          `<details><summary>${title} · All no</summary>${ids.map((k) => row(scope.QUESTIONS[k].ask, person[k])).join("")}${btn("Edit " + title, i + 4)}</details>`,
-      )
-      .join("") +
-    '<p class="notice">The next screen shows a fixed example. Your entries do not change the numbers.</p>'
-  );
 }
 const forms = {
   T1: "Personal tax return",
@@ -301,386 +66,316 @@ const labels = {
   48500: "Balance owing",
 };
 const dollars = (s) => "$" + s.replace(/\B(?=(\d{3})+\.)/g, ",");
-function result() {
-  const { lines } = examples[sample];
-  const amount = (line, form = "T1") =>
-    dollars(lines.find((l) => l.form === form && l.line === line).amount);
-  const checks = [
-    sample === 2 && "No income tax is entered for this slip. Check box 22.",
-    "Check that you entered a T4 from every employer you had in 2025.",
-    sample === 0
-      ? amount("23", "S7") +
-        " of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year."
-      : "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.",
-    "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.",
-    "The GST/HST credit and the Saskatchewan low-income tax credit are not in this estimate. The CRA works them out after you file.",
-    sample === 1 && "The due date for a 2025 balance owing is April 30, 2026.",
-  ];
-  return `<div class="kicker">Fixed example · 2025</div>
- ${heading(["Estimated refund", "Estimated balance owing", "No refund or balance owing"][sample])}
- <div class="total">${dollars(lines.at(-1).amount)}</div>
- <p>This is an estimate, not a filed return. BrightTax is not certified by the CRA and cannot file. Check every amount before you file with certified software.</p>
- <div class="actions screen">${["Refund", "Owing", "Zero"].map((s, i) => (i === sample ? `<b>${s}</b>` : btn(s, "result" + i))).join("")}</div>
- <h2>How it adds up</h2>
- ${[
-   ["", "42000"],
-   ["+ ", "42800"],
-   ["= ", "43500"],
-   ["− ", "43700"],
-   ["− ", "44800"],
-   ["− ", "45000"],
- ]
-   .filter(([, id]) => lines.some((l) => l.form === "T1" && l.line === id))
-   .map(([sign, id]) => row(sign + labels[id] + " · " + id, amount(id)))
-   .join("")}
- <div class="answer">${row("= " + ["Refund", "Balance owing", "No amount due"][sample], amount("167").replace("$-", "−$"))}</div>
- ${sample === 0 ? "<p>The minus sign means you paid more than you owed. You get the difference back.</p>" : ""}
- <h2>Benefits and credits · Not included</h2><p>The Canada workers benefit, GST/HST credit and Saskatchewan low-income tax credit are outside this estimate.</p>
- <h2>Before you file</h2>${checks
-   .filter(Boolean)
-   .map((s) => `<label class="check"><input type="checkbox">${s}</label>`)
-   .join("")}
- <section class="screen print-options" aria-labelledby="print-title"><h2 id="print-title">Print your estimate</h2><p>The summary fits on one page.</p><label class="check"><input id="full" type="checkbox"> Include full line-by-line workings</label>${btn("Print summary", "print", "outline")}</section>
- <div class="workings"><h2>Line by line</h2><p class="screen">Open a form, then choose a line to see where it came from.</p>
- ${Object.entries(forms)
-   .map(([form, title]) => {
-     const list = lines.filter((l) => l.form === form);
-     return !list.length
-       ? ""
-       : `<details class="form"><summary>${form} · ${title}</summary>${list.map((l) => `<details><summary><span>${l.part ? l.part + " · " : ""}Line ${l.line} ${form === "T1" ? labels[l.line] || "" : ""}</span><strong>${l.amount ? dollars(l.amount) : l.count}</strong></summary><p>${escapeText(l.working)}</p></details>`).join("")}</details>`;
-   })
-   .join("")}</div>`;
+// Names from the CRA tax slips index. See README for sources.
+const provinces = [
+  "Alberta",
+  "British Columbia",
+  "Manitoba",
+  "New Brunswick",
+  "Newfoundland and Labrador",
+  "Northwest Territories",
+  "Nova Scotia",
+  "Nunavut",
+  "Ontario",
+  "Prince Edward Island",
+  "Quebec",
+  "Saskatchewan",
+  "Yukon",
+];
+
+const {titles,groups,fields,prompts,checks,examples,excluded,stops,info}=preview
+const entries=Object.keys(titles).slice(1)
+const lastYear='livedOutsideSaskatchewanAtEndOf2024'
+let page='0', sample, values, selected, counts, errors={}, stop='', editing=false
+function reset(index){
+ sample=examples[index]
+ values={};selected=new Set();counts={};editing=false
+ function fill(path,value){
+ if(value==null)return
+ if(Array.isArray(value))counts[path]=value.length
+ if(typeof value==='object')for(const [key,v] of Object.entries(value))fill(path?path+'.'+key:key,v)
+ else values[path]=String(value)
+ }
+ if(!sample)return
+ fill('',{province:'Saskatchewan',residentOfSaskatchewanAllYear:true,maritalStatus:'single',statusChangedIn2025:false,hasDependants:false,[lastYear]:false,...sample.input})
+ for(const id of entries)if(sample.input[id]&&counts[id]!==0)selected.add(id)
+ sample.input.t4Slips?.forEach((_,i)=>values['t4Slips.'+i+'.hasOtherBoxesOrCodes']='false')
 }
-function draw(stop, focus) {
-  const path = route(),
-    steps = path.map((x) => x[1]);
-  const current =
-    path.findIndex(([id]) => id === (page >= 4 && page <= 8 ? 4 : page)) + 1;
-  const back = page > 4 && page <= 8 ? page - 1 : (path[current - 2]?.[0] ?? 0);
-  const next =
-    page === 9
-      ? "View sample result"
-      : reviewing && page !== PICK
-        ? "Back to review"
-        : "Continue";
-  const summary = Object.keys(errors).length
-    ? `<div class="mistakes" tabindex="-1"><b>Check these entries</b>${Object.entries(
-        errors,
-      )
-        .map(([key, msg]) => btn(msg, "focus:" + key))
-        .join("")}</div>`
-    : "";
-  const body = stop
-    ? heading("This situation isn’t covered yet") +
-      `<h2>${stop[0]}</h2><p>${stop[1].message}</p><p>We can’t show an estimate because a missing part could make the amount wrong. Check your entry or use certified software that covers your situation.</p>${btn("Check my entry", page, "primary")}`
-    : (page === 0
-        ? start
-        : page === 1
-          ? about
-          : page === 2
-            ? t4
-            : page === 3
-              ? savings
-              : page === PICK
-                ? picker
-                : page === CLAIMS
-                  ? deductions
-                  : page <= 8
-                    ? questions
-                    : page === 9
-                      ? review
-                      : result)();
-  app.innerHTML =
-    page === 0
-      ? body
-      : `<div class="layout"><aside><div class="kicker">2025 estimate</div>${steps.map((s, i) => `<div class="step" ${current === i + 1 ? 'aria-current="step"' : ""}><span>${i + 1}</span>${s}</div>`).join("")}</aside>
- <form autocomplete="off" novalidate><div class="mobile">Step ${current} of ${steps.length} · ${steps[current - 1]}</div>${summary}${body}
- ${stop ? "" : `<div class="bottom screen">${reviewing && page !== 10 && page !== 9 && page !== PICK ? "<span></span>" : btn("← Back", page === 10 ? (reviewing ? 9 : 0) : back)}${page === 10 ? btn("Start again", "reset", "outline") : btn(next + " &nbsp; →", "next", "primary")}</div>`}</form></div>`;
-  if (!stop && page === 1) regionNotice();
-  document.title = app.querySelector("h1").textContent + " · BrightTax";
-  if (focus) {
-    document.getElementById(focus)?.focus();
-    return;
-  }
-  window.scrollTo(0, 0);
-  app.querySelector(".mistakes,h1").focus({ preventScroll: true });
+const couple=()=>['married','commonLaw'].includes(values.maritalStatus)
+const steps={...titles,pick:'Your slips and claims',scope:'Remaining questions',review:'Check entries',result:'Estimate',samples:'Fixed examples'}
+const route=()=>['about','pick',...entries.filter(id=>selected.has(id)),'scope','review','result']
+const names={true:'Yes',false:'No',commonLaw:'Common-law',cppQpp:'CPP/QPP',ei:'EI',ppip:'PPIP',cca:'Depreciation (CCA)',ccb:'Canada child benefit',cgeb:'Canada Groceries and Essentials Benefit',box10:'Box 10',contributionsMar4ToDec31of2025:'March 4 to December 31, 2025',contributionsJan1ToMar2of2026:'January 1 to March 2, 2026',amountToDeduct:'Amount to deduct (optional)',openingUcc:'Opening UCC',childAmount:'Saskatchewan child amount'}
+const pretty=s=>names[s]||String(s).replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()).replace(/\b(Cpp|Hbp|Llp|Rrsp|Ei|Gst|Hst|Km)\b/g,m=>m==='Km'?'km':m.toUpperCase())
+const detail=(label,body,open=false)=>`<details ${open?'open':''}><summary>${label}</summary>${body}</details>`
+const tick=(path,label,kind='answer',checked=values[path]==='true')=>`<label class="check"><input type="checkbox" data-kind="${kind}" id="${escapeText(path)}" ${checked?'checked':''}>${label}</label>`
+function wording(path,text){
+ if(!text)return ''
+ const [lead,...points]=text.split('\n')
+ return `<div class="guidance"><b>${escapeText(lead)}</b>${points.length?detail('Read and check each point',points.map((s,i)=>tick('point.'+path+'.'+i,escapeText(s.replace(/^\s*-\s*/,'')))).join('')):''}</div>`
 }
-function validate() {
-  const s = source();
-  const required = (k, label) => {
-    if (!s[k]) errors[k] = label;
-  };
-  const money = (k) => {
-    const v = s[k];
-    if (
-      (v && !/^-?\d+(\.\d{1,2})?$/.test(v)) ||
-      (v?.startsWith("-") && k !== "deductionLimit")
-    )
-      errors[k] =
-        (rrsp[k]?.[0] || box(k)) +
-        " — enter dollars with up to two decimal places, without commas or a dollar sign.";
-  };
-  if (page === 1) {
-    if (!/^[1-9]\d{3}$/.test(s.year) || s.year > 2025)
-      errors.year = "Enter a four-digit birth year no later than 2025.";
-    required("month", "Choose a birth month.");
-    required("status", "Choose your marital status.");
-    required("deps", "Answer the question about dependants.");
-    required("province", "Choose your province or territory.");
-    required("sk", "Answer the question about living there all year.");
-    if (s.province && s.province !== "Saskatchewan")
-      return [s.province + " · Not ready yet", scope.RESIDENCY_REASON];
-    if (!errors.year && s.year <= 1960) return ["Birth year", scope.AGE_REASON];
-    if (s.status && s.status !== "Single")
-      return ["Marital status · " + s.status, scope.MARITAL_REASON];
-    if (s.deps === "Yes") return ["Dependants · Yes", scope.DEPENDANTS_REASON];
-    if (s.sk === "No")
-      return ["Saskatchewan all year · No", scope.RESIDENCY_REASON];
-  } else if (page === PICK || page === CLAIMS) {
-    const items = page === PICK ? Object.values(catalog).flat() : claims;
-    for (const [id, title] of items) {
-      if (!person[id]) continue;
-      if (!ready.includes(id))
-        return [
-          title + " · Not ready yet",
-          {
-            message:
-              "No estimate can be shown. Leaving this out could give you the wrong amount.",
-          },
-        ];
-      if (page === PICK && !/^[1-9]\d{0,2}$/.test(person["qty" + id] ?? 1))
-        errors["qty" + id] = "Enter a count from 1 to 999 for " + id + ".";
-    }
-    if (page === PICK && !s.T4)
-      return [
-        "No T4 selected",
-        {
-          message:
-            "This version needs employment income from a T4 to show an estimate.",
-        },
-      ];
-  } else if (page === 2) {
-    required("box10", "Choose the province in box 10.");
-    required("other", "Answer the question about other boxes.");
-    [...new Set([...Object.keys(boxes), ...more])].forEach(money);
-    if (s.box10 === "QC") return ["Box 10 · QC", scope.QUEBEC_PROVINCE_REASON];
-    if (["US", "ZZ"].includes(s.box10))
-      return ["Box 10 · " + s.box10, scope.OUTSIDE_CANADA_REASON];
-    for (const [k, reason] of Object.entries({
-      ...scope.OUT_OF_SCOPE_BOXES,
-      box55: scope.BOX55_REASON,
-    })) {
-      if (!errors[k] && /[1-9]/.test(s[k])) return [box(k), reason];
-    }
-    for (const k of ["box16", "box16A"])
-      if (!errors[k] && /[1-9]/.test(s[k])) {
-        if (person.year > 2007) return [box(k), scope.UNDER_18_CPP_REASON];
-        if (person.year === "2007" && person.month === "December")
-          return [box(k), scope.TURNED_18_IN_DECEMBER_CPP_REASON];
-      }
-    if (s.other === "Yes")
-      return ["Other boxes or codes", scope.OTHER_BOX_REASON];
-  } else if (page === 3) {
-    if (s.RRSP) {
-      for (const k in rrsp) {
-        if (k !== "amountToDeduct")
-          required(k, "Enter an amount for " + rrsp[k][0] + ".");
-        money(k);
-      }
-      if (
-        !errors.deductionLimit &&
-        s.deductionLimit?.startsWith("-") &&
-        /[1-9]/.test(s.deductionLimit)
-      )
-        return ["2025 deduction limit", scope.NEGATIVE_LIMIT_REASON];
-    }
-  } else if (page <= 8) {
-    const ids = groups[page - 4].slice(1);
-    for (const [i, k] of ids.entries()) {
-      required(k, "Answer question " + (i + 1) + " in this group.");
-      if (s[k] === "Yes") return [scope.QUESTIONS[k].ask, scope.QUESTIONS[k]];
-    }
-  }
+function field(path,label,type,text=''){
+ const v=values[path]??'',err=errors[path]
+ const attr=`name="${path}" id="${path}" ${err?'aria-invalid="true" aria-describedby="err-'+path+'"':''}`
+ const title=escapeText(text?.split('\n')[0]||label)
+ const help=text?.includes('\n')?wording(path,text):''
+ const control=type==='boolean'?`<fieldset><legend>${title}</legend>${['true','false'].map(a=>`<label class="choice"><input type="radio" ${attr.replace('id="'+path+'"','id="'+path+a+'"')} value="${a}" ${v===a?'checked':''}>${names[a]}</label>`).join('')}</fieldset>`:
+ `<label class="field"><b>${title}</b>${Array.isArray(type)?`<select ${attr}><option value="">Choose…</option>${type.map(x=>`<option value="${x}" ${String(x)===v?'selected':''}>${path==='birthMonth'?months[x-1]:escapeText(pretty(x))}</option>`).join('')}</select>`:
+ `<span class="input">${type==='money'?'$':''}<input ${attr} inputmode="${type==='string'?'text':type==='number'?'numeric':'decimal'}" value="${escapeText(v)}">${type==='percent'?'%':''}</span>`}</label>`
+ return `<div class="control">${control}${help.slice(help.indexOf('<details'),help.lastIndexOf('</div>'))}${err?`<span class="error" id="err-${path}">${err}</span>`:''}</div>`
 }
-function regionNotice() {
-  const unavailable =
-    (person.province && person.province !== "Saskatchewan") ||
-    person.sk === "No";
-  document.getElementById("region").innerHTML = unavailable
-    ? '<p class="notice">Not ready yet. No estimate can be shown. Without full provincial or territorial tax, the amount could be wrong.</p>'
-    : "";
+function about(){
+ const ask=k=>field(k,k,fields[k],prompts.about['PARTNER_QUESTIONS.'+k])
+ return heading('About you','Start with your situation in 2025.')+
+ `<div class="grid">${field('birthYear','Birth year','number')}${field('birthMonth','Birth month',months.map((_,i)=>i+1))}</div>`+
+ field('province','Where did you live on December 31, 2025?',provinces)+
+ '<small>Only Saskatchewan is available today.</small>'+
+ field('residentOfSaskatchewanAllYear','Did you live there all year?','boolean')+
+ field(lastYear,'','boolean',checks[lastYear].ask)+ask('maritalStatus')+ask('statusChangedIn2025')+ask('hasDependants')
 }
-app.oninput = ({ target: t }) => {
-  if (t.id === "search") {
-    filterSlips(t.value);
-    return;
-  }
-  if (t.id === "full") {
-    app.querySelector('[data-go="print"]').textContent = t.checked
-      ? "Print full workings"
-      : "Print summary";
-    return;
-  }
-  if (!t.name) return;
-  if (
-    page === PICK &&
-    t.type === "checkbox" &&
-    !t.checked &&
-    errors["qty" + t.name]
-  ) {
-    delete errors["qty" + t.name];
-    app.querySelector('[data-go="focus:qty' + t.name + '"]')?.remove();
-    if (!Object.keys(errors).length) app.querySelector(".mistakes")?.remove();
-  }
-  source()[t.name] = t.type === "checkbox" ? t.checked : t.value;
-  if (errors[t.name]) {
-    delete errors[t.name];
-    document.getElementById("err-" + t.name)?.remove();
-    app.querySelector('[data-go="focus:' + t.name + '"]')?.remove();
-    app.querySelectorAll('[name="' + t.name + '"]').forEach((el) => {
-      el.removeAttribute("aria-invalid");
-      el.removeAttribute("aria-describedby");
-    });
-    if (!Object.keys(errors).length) app.querySelector(".mistakes")?.remove();
-  }
-  if (page === 1) regionNotice();
-  if (page >= 4 && page <= 8 && scope.QUESTIONS[t.name]) {
-    const group = t.closest("fieldset");
-    group.querySelector(".notice")?.remove();
-    if (t.value === "Yes")
-      group.insertAdjacentHTML(
-        "beforeend",
-        `<p class="notice" role="alert">Not ready yet. ${scope.QUESTIONS[t.name].message} We can’t show an estimate because leaving this out could make it wrong.</p>`,
-      );
-  }
-  if ((page === PICK || page === CLAIMS) && t.type === "checkbox") {
-    const item = t.closest(".item");
-    const data = (page === PICK ? Object.values(catalog).flat() : claims).find(
-      ([id]) => id === t.name,
-    );
-    item.outerHTML = option(data, page === PICK);
-    document.getElementById(t.name).focus({ preventScroll: true });
-    const list = route();
-    app.querySelector("aside").innerHTML =
-      '<div class="kicker">2025 estimate</div>' +
-      list
-        .map(
-          ([id, title], i) =>
-            `<div class="step" ${id === page ? 'aria-current="step"' : ""}><span>${i + 1}</span>${title}</div>`,
-        )
-        .join("");
-    app.querySelector(".mobile").textContent =
-      "Step " +
-      (list.findIndex(([id]) => id === page) + 1) +
-      " of " +
-      list.length +
-      " · " +
-      list.find(([id]) => id === page)[1];
-  }
-};
-app.onsubmit = (e) => {
-  e.preventDefault();
-  app.querySelector('[data-go="next"]')?.click();
-};
-app.onclick = (e) => {
-  const action = e.target.closest("button")?.dataset.go;
-  if (!action) return;
-  if (action.startsWith("focus:")) {
-    const target = app.querySelector('[name="' + action.slice(6) + '"]');
-    if (!target) return;
-    const details = target.closest("details");
-    if (details) details.open = true;
-    target.focus();
-    return;
-  }
-  if (action === "print") {
-    window.print();
-    return;
-  }
-  errors = {};
-  if (
-    action === "next" ||
-    action === "add" ||
-    (action.startsWith("slip") && page === 2)
-  ) {
-    let stop = validate();
-    if (
-      page === 2 &&
-      action === "next" &&
-      !stop &&
-      !Object.keys(errors).length
-    ) {
-      const active = slip;
-      for (let i = 0; i < slips.length; i++) {
-        slip = i;
-        stop = validate();
-        if (stop || Object.keys(errors).length) break;
-        slip = active;
-      }
-    }
-    if (stop) {
-      errors = {};
-      draw(stop);
-      return;
-    }
-    if (Object.keys(errors).length) {
-      draw();
-      return;
-    }
-  }
-  if (action === "remove") {
-    slips.splice(slip, 1);
-    person.qtyT4 = slips.length;
-    slip = 0;
-  } else if (action === "add") {
-    slip = slips.push({}) - 1;
-    person.qtyT4 = slips.length;
-  } else if (action.startsWith("slip")) {
-    page = 2;
-    slip = Number(action.slice(4));
-  } else if (action.startsWith("result")) {
-    page = 10;
-    sample = Number(action.slice(6));
-  } else if (action === "reset") {
-    location.reload();
-    return;
-  } else if (action === "next") {
-    if (page === 9) {
-      page = 10;
-      sample = 0;
-    } else if (page === PICK) {
-      reviewing = false;
-      slips = Array.from(
-        { length: Number(person.qtyT4 ?? 1) },
-        (_, i) => slips[i] || {},
-      );
-      slip = 0;
-      page = 2;
-    } else if (reviewing) page = 9;
-    else if (page >= 4 && page <= 8) page++;
-    else {
-      const path = route();
-      page = path[path.findIndex(([id]) => id === page) + 1][0];
-    }
-  } else page = Number(action);
-  if (page === 9) reviewing = true;
-  if (page === 0) {
-    reviewing = false;
-    slip = 0;
-  }
-  draw();
-};
-let closed = [];
-window.onbeforeprint = () => {
-  const full = document.getElementById("full")?.checked;
-  document.body.classList.toggle("full", !!full);
-  if (!full) return;
-  closed = [...app.querySelectorAll("details:not([open])")];
-  closed.forEach((d) => (d.open = true));
-};
-window.onafterprint = () => {
-  closed.forEach((d) => (d.open = false));
-  closed = [];
-  document.body.classList.remove("full");
-};
-draw();
+function picker(){
+ return heading('Your slips and claims','Select only what applies to you. You can continue without a T4.')+
+ `<label class="field"><b>Find a slip or claim</b><input type="search" placeholder="Try T4, tuition or rent"></label><p role="status" id="picked"></p><div id="list">`+
+ Object.entries(groups).map(([group,items])=>detail(group,Object.entries(items).filter(([id])=>couple()||!['partner','partnerTransfers','pensionSplit'].includes(id)).map(([id,title])=>`<div class="item">${tick(id,title,'pick',selected.has(id))}</div>`).join(''),group==='Work'||Object.keys(items).some(id=>selected.has(id)))).join('')+'</div>'
+}
+function updatePicker(){
+ const search=app.querySelector('[type=search]').value.toLowerCase()
+ for(const group of app.querySelectorAll('#list details')){
+ for(const item of group.querySelectorAll('.item')){
+ const id=item.querySelector('input').id
+ item.hidden=!(item.textContent+' '+id+' '+group.firstElementChild.textContent).toLowerCase().includes(search)
+ item.querySelector('input').disabled=id==='partner'||id==='selfEmployment'&&(selected.has('businessVehicle')||selected.has('businessCca'))||id==='t4aSlips'&&selected.has('scholarships')
+ item.querySelector('input').checked=selected.has(id)
+ }
+ group.hidden=!group.querySelector('.item:not([hidden])')
+ if(search&&!group.hidden)group.open=true
+ }
+ document.querySelector('#picked').textContent=app.querySelector('#list details:not([hidden])')?selected.size+' selected':'No matches. Try another search.'
+}
+const aliases={
+ hasOtherBoxesOrCodes:/OTHER_BOX_QUESTION$/,hasOtherAmounts:/OTHER_AMOUNTS$/,hasOtherBoxes:/OTHER_BOXES$/,hasStoppingBoxes:/STOPPING_BOXES_QUESTION$/,box11NeedsReview:/BOX11_QUESTION$/,box018Plan:/BOX018_QUESTION$/,treatyExempt:/TREATY_EXEMPT_QUESTION$/,meetsConditions:/(_CONDITIONS(_QUESTION)?|\.meetsConditions|^TIPS_CONDITIONS_QUESTION|^INVESTMENT_EXPENSES_QUESTION|^CAPITAL_GAINS_QUESTION|^MOVING_QUESTION|^EMPLOYMENT_EXPENSES_QUESTION|^supportConditionsQuestion)$/,meetsFederalConditions:/FEDERAL_CONDITIONS_QUESTION/,meetsSaskatchewanConditions:/SK_CONDITIONS_QUESTION/,hasEligibleDependant:/CWB_DEPENDANT_QUESTION/,receivedExemptPay:/EXEMPT_PAY_QUESTION/,finalizedIn2025:/ADOPTION_CONDITIONS_QUESTION/,wageLossPlanIncome:/WAGE_LOSS_QUESTION/,attendantOrFacilityCare:/MEDICAL_CARE_QUESTION/,soldOldHomeBecauseOfMove:/MOVING_SALE_QUESTION/,allFamilyMembers65OrOlder:/SENIOR_QUESTION/,pensionFromSpouseDeath:/SPOUSE_DEATH_QUESTION/,studentLoanInterest:/INTEREST_QUESTION/,taxInstalments:/INSTALMENTS_QUESTION/,expenses:/_EXPENSES_QUESTION$/,reimbursed:/REIMBURSED_QUESTION$/,claimedByOthers:/OTHERS_QUESTION$/,claimedByOtherParent:/OTHER_PARENT_QUESTION$/,amount:/DUES_AMOUNT_QUESTION$/,federal:/FEDERAL_AMOUNT_QUESTION$/,saskatchewan:/SK_AMOUNT_QUESTION$/,foreignIncomeConditions:/FOREIGN_INCOME_QUESTION$/,foreignTaxConditions:/FOREIGN_TAX_QUESTION$/,t3Conditions:/t3ConditionsQuestion/
+}
+function promptFor(path){
+ const k=path.split('.').at(-1),set=prompts[page]||{}
+ if(page==='benefits'&&['ccb','cgeb'].includes(k))return set[k+(path.includes('.children.')?'Child':'')+'Conditions.'+(couple()?'couple':'single')]
+ if(page==='volunteer'&&k==='had200EligibleHours')return set['VOLUNTEER_HOURS_QUESTIONS.'+values['volunteer.claim']]
+ if(page==='otherDependants'&&path.includes('.eligibleDependant.meetsConditions'))return set['ADULT_CARE_QUESTIONS.eligibleDependantConditions']
+ if(page==='canadaWorkersBenefit'&&path==='canadaWorkersBenefit.advancedBasic')return set.CWB_ADVANCES_QUESTION
+ if(k==='meetsConditions'&&page==='selfEmployment')return set['selfEmploymentConditionsQuestion.'+(values['selfEmployment.kind']||'business')]
+ if(k==='meetsConditions'&&page==='rentalIncome')return set[path.includes('.cca.')?'rentalCcaConditionsQuestion':'rentalConditionsQuestion']
+ if(k==='meetsConditions'&&page==='businessCca')return set['businessCcaConditionsQuestion.'+(values['businessCca.days']==='365'?'full':'partial')]
+ if(k==='meetsConditions'&&page==='businessVehicle'){
+ const n=values['businessVehicle.cca.class'],passenger=values['businessVehicle.cca.passenger']==='true',opening=values['businessVehicle.cca.openingUcc']
+ const variant=n?'Class '+n+(passenger?' passenger':' other')+(opening&&opening!=='0.00'?' opening':' purchase'):values['businessVehicle.lease.year']?'lease':values['businessVehicle.interest.vehicle']||'running'
+ return set['businessVehicleConditionsQuestion.'+variant]||set['businessVehicleConditionsQuestion.running']
+ }
+ const suffix=page==='partnerTransfers'&&path.split('.').length===3?path.slice(page.length+1):k
+ return Object.entries(set).find(([id])=>id.endsWith('.'+suffix))?.[1]||Object.entries(set).find(([id])=>aliases[k]?.test(id))?.[1]
+}
+
+
+function applicable(path){
+ const k=path.split('.').at(-1)
+ if(excluded[page]?.includes(k))return false
+ if(k==='partner'&&page==='canadaWorkersBenefit'&&!couple())return false
+ if(page==='pensionSplit'&&values['pensionSplit.role']){
+ if(k==='monthsTogether')return values['pensionSplit.role']==='transferring'
+ if(['taxDeducted','pensionAmountFromSplit'].includes(k))return values['pensionSplit.role']==='receiving'
+ }
+ if(page==='benefits'){
+ const ccb=values['benefits.ccb']==='yes',cgeb=values['benefits.cgeb']==='yes'
+ if(k!=='stable'&&values['benefits.stable']!=='true')return false
+ if(k==='partnerSplitIncome')return couple()&&(ccb||cgeb)
+ if(k==='cgebPartner')return couple()&&cgeb
+ if(k==='under19Exception')return values.maritalStatus==='single'&&cgeb
+ if(k==='newcomerInfo')return cgeb
+ if(k==='children')return ccb||cgeb
+ if(path.includes('.children.')){
+ if(k==='ccb')return ccb
+ if(k==='cgeb')return cgeb
+ if(k==='disabilityTaxCredit')return ccb&&values[path.replace(k,'ccb')]==='true'
+ if(k==='birthdayOnFirst')return cgeb&&values[path.replace(k,'cgeb')]==='true'
+ }
+ }
+ return true
+}
+const used=new Set()
+function renderFields(path,type){
+ if(!applicable(path))return ''
+ const k=path.split('.').at(-1)
+ const prompt=promptFor(path)
+ if(prompt)used.add(prompt)
+ if(typeof type==='string'||Array.isArray(type)){
+ if(k==='claim'&&page==='dependentChildren'&&couple())type=type.filter(x=>x!=='eligibleDependant')
+ const label=page==='t4Slips'&&boxes[k]?pretty(k)+' · '+boxes[k]:k===page?titles[k]||pretty(k):pretty(k)
+ return field(path,label,type,prompt)
+ }
+ if(type.repeat){
+ const n=counts[path]??(k==='children'?0:1)
+ const noun=k.endsWith('Slips')?'slip':k==='children'||k==='dependentChildren'?'child':k==='classes'?'class':'entry'
+ return wording(path,prompt)+Array.from({length:n},(_,i)=>`<section><div class="row"><h2>${pretty(noun)} ${i+1}</h2>${i===n-1&&(i||k==='children')?btn('Remove','remove:'+path):''}</div>${renderFields(path+'.'+i,type.repeat)}</section>`).join('')+btn('+ Add '+noun,'add:'+path,'outline')
+ }
+ let keys=Object.keys(type)
+ if(page==='pensionSplit')keys=['role',...keys.filter(key=>key!=='role')]
+ const extra=page==='t4Slips'?[...info,'box28','box45','box46','box52','box66','box67','box85']:[]
+ const group=list=>list.map(key=>renderFields(path+'.'+key,type[key])).join('')
+ const simple=keys.filter(key=>!extra.includes(key)&&!key.startsWith('hasOther')&&key!=='meetsConditions')
+ const boxesOnly=simple.filter(key=>/^box\d+[A-Z]?$/.test(key))
+ const rows=(boxesOnly.length?'<div class="grid">'+group(boxesOnly)+'</div>':'')+group(simple.filter(key=>!boxesOnly.includes(key)))+
+ (extra.length&&type.box14?detail('More boxes and exemptions',group(extra),extra.some(key=>values[path+'.'+key])):'')+
+ group(keys.filter(key=>key.startsWith('hasOther')||key==='meetsConditions'))
+ if(path===page||/^\d+$/.test(k))return rows
+ return detail(pretty(k),wording(path,prompt)+rows,Object.keys(values).some(key=>key.startsWith(path+'.')&&values[key]&&values[key]!=='0.00'))
+}
+function entry(){
+ used.clear()
+ let body=renderFields(page,fields[page])
+ const linked={otherDependants:['otherDependantsConditions'],dependentChildren:['eligibleDependantConditions'],t3Slips:['t3Conditions'],foreignIncome:['foreignIncomeConditions','foreignTaxConditions']}
+ for(const id of linked[page]||[])body+=renderFields(id,fields[id])
+ const help=[]
+ for(const [key,text] of Object.entries(prompts[page]||{})){
+ if(used.has(text)||/^(selfEmployment|businessCca|businessVehicle)ConditionsQuestion/.test(key))continue
+ if(page==='benefits'||(key.startsWith('CWB_PARTNER')&&!couple()))continue
+ if(page==='volunteer'&&key.startsWith('VOLUNTEER_HOURS')&&values['volunteer.claim'])continue
+ used.add(text)
+ const title=key.startsWith('rentalCcaFieldHelp.')?'Class '+key.split('.')[1]+' · '+pretty(key.split('.')[2]):key.startsWith('EMPLOYMENT_EXPENSE_GROUPS')?key.split('.')[1]:text.split('\n')[0]
+ help.push(detail(escapeText(title),text.split('\n').map((s,i)=>tick('help.'+key+'.'+i,escapeText(s.replace(/^- /,'')))).join('')))
+ }
+ return heading(titles[page])+(help.length?detail('Questions and instructions',help.join('')):'')+body
+}
+const groupNames={children:'Children',deductions:'Deductions',income:'Income',partner:'Partner',saskatchewan:'Saskatchewan credits',situation:'Other situations','federal-credits':'Federal credits'}
+function scopePage(){
+ return heading('Remaining questions','Open each relevant group. Mark Yes where the question applies. Unmarked questions in a fixed example mean No.')+
+ Object.entries(groupNames).map(([group,title])=>detail(title,Object.entries(checks).filter(([id,q])=>q.group===group&&id!==lastYear).map(([id,q])=>`<section>${wording(id,q.ask)}${tick('scope.'+id,'Yes')}</section>`).join(''))).join('')
+}
+function review(){
+ return heading('Check entries',sample?'Your fixed example is unchanged by edits.':'Choose an example next. Your entries will not be calculated.')+
+ route().slice(0,-2).map(id=>{
+ const rows=Object.entries(values).filter(([key,v])=>v!==''&&(id==='about'?!key.includes('.')&&!entries.includes(key):key.startsWith(id+'.')||key===id))
+ return `<section><div class="row"><h2>${steps[id]}</h2>${btn('Edit','edit:'+id)}</div>${id==='pick'?[...selected].map(k=>titles[k]).join(' · '):rows.length?detail('View entries',rows.map(([key,v])=>row(key.split('.').map(pretty).join(' · '),escapeText(pretty(v)))).join('')):'—'}</section>`
+ }).join('')
+}
+function samples(){
+ return heading('Fixed examples','Walk through a hand-worked return or go straight to its outcome.')+examples.map(({title,stop},i)=>`<section class="row"><b>${title}</b><div class="actions">${btn('Walk through','try:'+i,'outline') }${btn(stop?'See reason':'See estimate','open:'+i)}</div></section>`).join('')
+}
+const disclaimer='<p>This is a fixed estimate. BrightTax is not certified by the CRA and cannot file a return.</p>'
+function workings(lines){
+ return [...new Set(lines.map(l=>l.form))].map(form=>`<details class="form"><summary>${form}${forms[form]?' · '+forms[form]:''}</summary>${lines.filter(l=>l.form===form).map(l=>`<details><summary><span>${escapeText(l.part?l.part+' · ':'')}Line ${escapeText(l.line)} ${form==='T1'?labels[l.line]||'':''}</span><strong>${l.amount?dollars(l.amount):l.count??l.ratio??'—'}</strong></summary><p>${escapeText(l.working)}</p></details>`).join('')}</details>`).join('')
+}
+function result(){
+ const {lines,benefitLines,title,input}=sample
+ const amount=id=>lines.find(l=>l.form==='T1'&&l.line===id)?.amount
+ const balance=amount('167')
+ const checklist=['Check each slip and receipt against the original.',input.partner&&'Compare both partners’ entries with their returns.',input.businessVehicle&&'Check the vehicle costs against your trip log.',input.rentalIncome&&'Check gross rents and the personal share of expenses.',input.pensionSplit&&'Compare both copies of Form T1032.',benefitLines&&'Check the children and custody details for each benefit.',input.rrsp&&'Check your deduction limit on your notice of assessment.','Review the workings before using these figures.']
+ return `<div class="kicker">Fixed example · ${title}</div>`+
+ heading(balance==='0.00'?'No refund or balance owing':balance.startsWith('-')?'Estimated refund':'Estimated balance owing')+
+ `<div class="total">${dollars(balance.replace('-',''))}</div>${disclaimer}<h2>How it adds up</h2>`+
+ ['42000','42800','43500','43700','44800','45000','48200'].filter(id=>amount(id)).map(id=>row(labels[id]+' · '+id,dollars(amount(id)))).join('')+
+ (benefitLines?`<h2>Separate benefit estimates</h2><p>July 2026 to June 2027 · These payments are separate from your tax refund.</p>${benefitLines.filter(l=>l.line==='Annual').map(l=>row(names[l.form.toLowerCase()],dollars(l.amount))).join('')}${detail('Benefit payments and workings',workings(benefitLines))}`:'')+
+ '<h2>Checklist</h2>'+checklist.filter(Boolean).map((s,i)=>tick('result.'+i,s)).join('')+
+ `<section class="screen print-options"><h2>Print your estimate</h2>${tick('full','Include full line-by-line workings')}${btn('Print','print','outline')}</section><div class="workings"><h2>Line by line</h2>${workings(lines)}</div>`
+}
+
+
+function draw(focus){
+ const path=route(),index=path.indexOf(page)
+ const end=page==='result'
+ const screen={0:start,about,pick:picker,scope:scopePage,review,result,samples}
+ const reason=stop||(end&&sample.stop)
+ const body=reason?heading('BrightTax cannot estimate this')+'<p>'+escapeText(reason)+'</p><p>Check your entries or take this question to a tax professional before continuing.</p><p>BrightTax is not certified by the CRA and cannot file a return.</p>':(screen[page]||entry)()
+ const summary=Object.keys(errors).length?`<div class="mistakes" tabindex="-1"><b>Check these entries</b>${Object.entries(errors).map(([key,msg])=>btn(msg,'focus:'+key)).join('')}</div>`:''
+ const next=page==='review'?sample?sample.stop?'See reason':'See estimate':'View samples':editing?'Back to review':'Continue'
+ const nav=`<div class="bottom screen">${btn('← Back','back')}${end?btn('View samples','samples','outline'):reason?btn('Check my entry','retry','primary'):btn(next+' →','next','primary')}</div>`
+ app.innerHTML=page==='0'?body:`<div class="layout"><aside><div class="kicker">2025 estimate</div>${index<0?'':path.map((id,i)=>`<div class="step" ${id===page?'aria-current="step"':''}><span>${i+1}</span>${steps[id]}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index<0?'':`<div class="mobile">Step ${index+1} of ${path.length} · ${steps[page]}</div>`}${sample&&!end&&index>=0?`<p class="notice">Fixed example · ${sample.title}</p>`:''}${summary}${body}${index<0?btn('← Home','0'):nav}</form></div>`
+ if(page==='pick')updatePicker()
+ document.title=app.querySelector('h1').textContent+' · BrightTax'
+ if(focus){
+ const target=document.getElementById(focus)||document.getElementById(focus+'true')
+ if(target){for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true
+ target.focus({preventScroll:true});return}
+ }
+ window.scrollTo(0,0)
+ ;(app.querySelector('.mistakes')||app.querySelector('h1')).focus({preventScroll:true})
+}
+function validate(){
+ if(page==='about'){
+ for(const [key,label] of Object.entries({birthYear:'birth year',birthMonth:'birth month',province:'province or territory',residentOfSaskatchewanAllYear:'residence all year',[lastYear]:'residence in 2024',maritalStatus:'marital status',statusChangedIn2025:'change in status',hasDependants:'other dependant claims'}))if(!values[key])errors[key]='Check your '+label+'.'
+ if(!/^[1-9]\d{3}$/.test(values.birthYear)||values.birthYear>'2025')errors.birthYear='Enter a four-digit birth year up to 2025.'
+ if(values.province&&values.province!=='Saskatchewan'||values.residentOfSaskatchewanAllYear==='false')return stops.RESIDENCY_REASON
+ if(values[lastYear]==='true')return checks[lastYear].message
+ if(values.hasDependants==='true')return stops.DEPENDANTS_REASON
+ if(values.statusChangedIn2025==='true')return preview.statusReason
+ if(couple())selected.add('partner')
+ else for(const id of ['partner','partnerTransfers','pensionSplit'])selected.delete(id)
+ }
+ if(page==='scope'){
+ const deferred=['foreignPropertyReporting','childCareStudy','partnerMedicalAdjustments','otherPersonSplitIncome','cppPensionStarted','cpt30ElectionOrRevocation','cppDisabilityPension']
+ for(const [id,q] of Object.entries(checks))if(values['scope.'+id]==='true'&&!deferred.includes(id))return q.message
+ }
+ for(const input of app.querySelectorAll('input[inputmode=decimal]'))if(input.value&&!/^-?\d+(\.\d{1,2})?$/.test(input.value))errors[input.id]='Check the amount for '+input.closest('label').innerText.split('\n')[0]+'.'
+ for(const [key,value] of Object.entries(values)){
+ if(!key.startsWith(page+'.'))continue
+ if(page==='t4Slips'&&key.endsWith('.box10')&&['QC','US','ZZ'].includes(value))return value==='QC'?stops.QUEBEC_PROVINCE_REASON:stops.OUTSIDE_CANADA_REASON
+ if(value==='true'&&/\.hasOtherBoxesOrCodes$/.test(key))return page==='t5Slips'?stops.T5_OTHER_BOX_REASON:stops.OTHER_BOX_REASON
+ if(value==='true'&&/\.(hasOtherBoxes|hasOtherAmounts|hasStoppingBoxes|box11NeedsReview)$/.test(key))return 'Check the additional amounts on this slip before continuing.'
+ }
+}
+function go(id){
+ page=id;errors={};stop='';draw()
+}
+let direct=false
+document.addEventListener('click',event=>{
+ const action=event.target.closest('[data-go]')?.dataset.go
+ if(!action)return
+ const [op,id]=action.split(':')
+ const path=route(),i=path.indexOf(page)
+ if(op==='focus'){const el=document.getElementById(id)||document.getElementById(id+'true');if(el){for(let p=el.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;el.focus()}return}
+ if(op==='print'){window.print();return}
+ if(op==='edit'){editing=id!=='pick'&&id!=='about';return go(id)}
+ if(op==='add'||op==='remove'){
+ const n=counts[id]??(id.endsWith('.children')?0:1)
+ counts[id]=n+(op==='add'?1:-1)
+ if(op==='remove')for(const key of Object.keys(values))if(key.startsWith(id+'.'+(n-1)+'.'))delete values[key]
+ draw()
+ const first=app.querySelector('[name^="'+id+'.'+(op==='add'?n:n-2)+'."]')
+ if(first){if(first.closest('details'))first.closest('details').open=true;first.focus()}
+ return
+ }
+ if(op==='try'||op==='open'){reset(id);direct=op==='open';return go(direct?'result':'about')}
+ if(op==='samples'||op==='0'){reset();return go(op)}
+ if(op==='1')return go('about')
+ if(op==='retry'||op==='back'&&stop)return go(page)
+ if(op==='back'){editing=false;return go(page==='result'&&direct||page==='about'&&sample?'samples':path[i-1]||'0')}
+ if(op==='next'){
+ errors={};stop=validate()||''
+ if(stop||Object.keys(errors).length)return draw()
+ if(editing){editing=false;return go('review')}
+ if(page==='review'&&!sample)return go('samples')
+ return go(path[i+1])
+ }
+})
+app.addEventListener('submit',e=>e.preventDefault())
+app.addEventListener('input',({target:t})=>{
+ if(t.type==='search')return updatePicker()
+ if(t.dataset.kind==='pick'){
+ t.checked?selected.add(t.id):selected.delete(t.id)
+ if(selected.has('businessVehicle')||selected.has('businessCca'))selected.add('selfEmployment')
+ if(selected.has('scholarships'))selected.add('t4aSlips')
+ return updatePicker()
+ }
+ if(t.name||t.id)values[t.name||t.id]=t.type==='checkbox'?String(t.checked):t.value
+})
+app.addEventListener('change',({target:t})=>{
+ if(t.name&&/\.(stable|ccb|cgeb|role|kind|class|passenger|vehicle|year|openingUcc|days|claim)$/.test(t.name))draw(t.id)
+})
+let closed=[]
+window.addEventListener('beforeprint',()=>{
+ if(document.getElementById('full')?.checked){
+ document.body.classList.add('full')
+ closed=[...app.querySelectorAll('details:not([open])')]
+ closed.forEach(el=>el.open=true)
+ }
+})
+window.addEventListener('afterprint',()=>{closed.forEach(el=>el.open=false);document.body.classList.remove('full')})
+reset()
+draw()
+

@@ -69,7 +69,7 @@ const examples=Object.entries(samples).map(([path,title])=>{
 })
 const excluded={t4Slips:[...Object.keys(modules.t4.OUT_OF_SCOPE_BOXES),'box55'],t5Slips:Object.keys(modules.t5.OUT_OF_SCOPE_T5_BOXES),t3Slips:Object.keys(fields.t3Slips.repeat).filter(k=>/^box/.test(k)&&!/^box(21|23|25|26|32|34|39|42|49|50|51)$/.test(k))}
 const stops=Object.fromEntries(Object.entries(reasons).filter(([,r])=>r?.message).map(([id,r])=>[id,r.message]))
-const data={groups,titles,fields,prompts,checks,examples,excluded,stops,info:modules.t4.INFO_BOXES}
+const data={statusReason:modules.partner.statusChangedIn2025.reasons(true,'statusChangedIn2025')[0].message,groups,titles,fields,prompts,checks,examples,excluded,stops,info:modules.t4.INFO_BOXES}
 const output=(path,text)=>{
  const file='ui/design/'+path
  if(process.argv.includes('--check'))assert(readFileSync(file,'utf8')===text,'Stale '+file+' — run node ui/design/generate.mjs')
