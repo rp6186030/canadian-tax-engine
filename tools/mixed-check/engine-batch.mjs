@@ -33,7 +33,9 @@ try {
       t4Slips: t4Slips.map(slip => ({ ...blankT4, ...slip })), ...input,
     }, rates);
     if (answer.status === 'estimate') {
-      return { status: answer.status, counts: answer.result.lines.filter(line => line.value.kind === 'count').map(
+      return { status: answer.status, childDisabilityCareReminder: answer.checklist.some(
+        item => item.code === 'CHILD_DISABILITY_CARE',
+      ), counts: answer.result.lines.filter(line => line.value.kind === 'count').map(
         ({ ref }) => [ref.form, ref.part ?? '', ref.line].join('|'),
       ), rows: Object.fromEntries(answer.result.lines.map(({ ref, value }) => [
         [ref.form, ref.part ?? '', ref.line].join('|'),
@@ -76,14 +78,17 @@ try {
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
-    'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'SK428||58160', 'SK428||58209', 'SK428||58210',
+    'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'T1||30499', 'T1||30500', 'T1||31800',
+    'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
+    'SK428||58160', 'SK428||58209', 'SK428||58210', 'SK428||58480', 'SK428||58729', 'SK428||58769',
     'T1||22200', 'T1||31000', 'T1||31400', 'T1||42100', 'T1||45700',
     'SK428||58280', 'SK428||58360',
     'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
   const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
     'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|',
-    'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|']
+    'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|',
+    '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet']
     .some(prefix => key.startsWith(prefix));
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
@@ -129,6 +134,11 @@ try {
           differences.push([key, 0, result.rows[key]]);
         }
       }
+      if (expected['T1||33199'] > 0 && !Object.hasOwn(expected, 'T1||33099')) {
+        for (const key of ['T1||33099', 'SK428||58689']) {
+          if (Object.hasOwn(result.rows, key)) differences.push([key, null, result.rows[key]]);
+        }
+      }
     }
     const checks = {};
     const zeroRows = {};
@@ -148,6 +158,7 @@ try {
     const jointRows = joint && result.status === 'estimate' ? result.rows : undefined;
     process.stdout.write(`${JSON.stringify({
       status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
+      childDisabilityCareReminder: result.childDisabilityCareReminder ?? false,
     })}\n`);
   }
 } finally {

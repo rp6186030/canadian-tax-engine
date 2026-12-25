@@ -592,6 +592,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Reran with my own seed, 777011. All 377 hand-checked returns (35,237 values), 12,000 random returns, 2,589 chosen cases and 1,200 couples agreed, with no differences in amounts or refusals. All 3,957 tests pass.
 - Left or unclear: Vehicle costs (#136) and children with a disability (#139) join the check when they reach main. Receipts, where a child lived and enrolment are facts the check cannot test.
 
+### 2026-12-24 - #136, #139 - Codex - reviewer
+- Added separately gated business vehicle and child disability checks from the saved 2025 forms. The mixed profiles and both returns of the paired profiles exercise the affected deductions and credits. Corrected the README to confirm child care and the workers benefit with children are checked by default.
+- All six vehicle fixtures matched 840 values. Five child-disability fixtures matched 623 values. The last omits the partner's SK428 line 58210 input for Schedule SK(S2) row 59010. Supplying the required zero in a scratch copy gave 711 matching values across all six.
+- At engine `4f94e1c`, seed 777012 with both flags off matched 377 fixtures, 12,000 random returns, 2,633 directed returns and 1,200 couples. The slip checks and both type checks passed, along with all 3,957 repository tests.
+- Both new flags remain off on the pre-integration checkout. The enabled engine comparisons are pending. Main integrated #136 while this review was in progress.
+
 ### 2026-12-24 20:35 - #139 - Codex gpt-6.2-sol - hand-worked returns
 - Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered the caregiver amount, both disability transfers, child care in T778 Parts B and C, and the partner transfer on Schedule 2. The fixture README shows the T691 workings for all six returns.
 - A separate exact-arithmetic calculation matched all 706 monetary amounts, five counts and six minimum-tax proofs. npm ci, both type checks and all 29 format tests passed.
@@ -621,6 +627,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the wording changes from `bbbd61d` to `cec8595` against T4002, T2125, T777 and IT-521R. Requested one change: "driving to a job" can mean a customer's site.
 - Tested: 1,325 returns, 630 returns without a vehicle and 89 entry checks gave the same results as `bbbd61d`. `npm test` 4,010 passed.
 - Left or unclear: that one sentence and its test text. Nothing else blocks.
+
+### 2026-12-24 - #136, #139 - Codex - reviewer
+- Joined main at `d96e679`, enabled the business vehicle check by default and kept child disability opt-in. Generated disability worksheet care now follows the claims for each child, including both returns in the paired cases.
+- Main seed 777022 matched 383 fixtures, 12,000 random returns, 2,683 directed returns and 1,200 couples. The #139 engine seed 777021 matched 389 fixtures including the corrected return 06, all 12,000 random returns and 1,200 couples. Both npm test runs passed, with 4,010 tests on main and 4,064 on the #139 branch.
+- Both same-child sweeps correctly stop one cent below the combined claims. One directed status difference remains when the higher earner's T778 row 8 amount is for a different child. Federal Worksheet 5000-D1 page 6 row 3 is $0.00 in that case. The review records the one-cent witness and the allowed transfers.
 
 ### 2026-12-24 20:52 - #136 - Opus 5.6 - reviewer, last check
 - Did: checked the one-sentence change from `cec8595` to `930daab` and approved it.
@@ -652,6 +663,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 400 new couples splitting 30500 and 31800/58480 for the same child match my own calculator to the cent, including one minimum tax stop. 2,076 earlier returns are unchanged. Of 53 entry checks, only the intended refusal and its message changed. npm test: 4,067 passed.
 - Left or unclear: Optional: tell newcomers and emigrants in the two credit questions that the basic amounts may be lower. App screens not checked.
 
+### 2026-12-24 - #136, #139 - Codex - reviewer
+- Joined main at `644ccb9` and enabled both checks by default. Added couples where one parent claims the caregiver amount and the other claims the federal and Saskatchewan disability transfers for the same child.
+- Seeds 777023, 777024 and 777025 matched every amount across 389 fixtures, 36,000 random returns, 8,196 directed returns and 3,600 couples. That includes 360 couples splitting the two claims for the same child. All slip checks and all 4,067 repository tests passed.
+- Each mixed run exits 1 for the same directed refusal. The other person's T778 row 8 deduction can cover a different child and then does not belong in Federal Worksheet 5000-D1 page 6 row 3 for the listed child. This remains reproducible on main.
 ### 2026-12-24 21:06 - #142 - Codex GPT-6.3 Astra - builder, review fixes
 - Did: Explained the claims for a healthy parent living with you, the medical threshold for someone who did not file and who counts as a parent or grandparent. Added the $33,094 worksheet base to the Saskatchewan data. No calculation changed.
 - Tested: Both type checks and all 4,105 tests passed. The six hand-worked returns are unchanged from 0b3a896. All 681 engine lines and the six outcomes matched before and after. Only the checklist reminder changed in those results.
@@ -682,6 +697,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 900 returns with transfers and 2,529 older returns give the same amounts and refusals. Only the two texts changed. npm test: 4,067 passed.
 - Left or unclear: App screens not checked.
 
+### 2026-12-24 - #145 - Codex - reviewer
+- Updated the mixed oracle using Federal Worksheet 5000-D1 page 6 row 3 and T778 row 8. The worksheet sum is tested against the filer's own claim, and the runner checks the reminder when the total falls short of both claims combined.
+- Verified nine directed cases, including one cent below and at the filer's claim with a positive other claim, the combined-claim boundary and the separate-child case that #145 fixed.
+- Seeds 777032 and 777033 on `f465db0` both exited 0. The runs matched 389 fixtures, 24,000 random returns, 5,468 directed returns and 2,400 couples with all statuses, reminders and slip checks agreeing. Both type checks and all 4,067 tests passed.
 ### 2026-12-24 21:04 - #144 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered the federal and Saskatchewan caregiver amounts, both adult disability transfers, tuition and medical expenses for the same dependant, and CPP for a self-employed filer. The README records the household facts and shows why each return owes no minimum tax.
 - Tested: A separate exact-arithmetic script matched all 614 monetary entries, six counts and six T691 proofs. npm ci, both type checks and all 29 format tests passed.
@@ -707,6 +726,15 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,234 returns and 66 entry checks are identical to ce837dc, and 900 child care returns are identical to #145 at 169f672. npm test: 4,106 passed.
 - Left or unclear: App screens not checked.
 
+### 2026-12-24 - #142 - Codex - reviewer
+- Added the default mixed check for tuition transferred by other dependants and their medical expenses, including the provincial copy, refundable medical expense supplement and minimum-tax effects. Worked the oracle from the saved 2025 forms before comparing with the public engine.
+- Checked all 395 hand-worked returns and 37,388 values. Seeds 777051 and 777052 on `8d50f65` both exited 0, covering 24,000 random returns, 5,550 directed returns and 2,400 couples without discrepancies. The pairs included 545 couples where both partners claimed for different other dependants.
+- The $5,000 student ceiling, the $2,834 threshold ceiling, the medical supplement and the one-cent minimum-tax boundaries all agreed. Both type checks and all 4,106 repository tests passed.
+
+### 2026-12-24 21:28 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for business vehicles, children with a disability and other dependants (#136, #139, #142, #145).
+- Tested: My own seed 777061 gave no differences on 395 hand-worked returns, 12,000 random returns, 2,722 directed returns and 1,200 couples.
+- Left or unclear: The check does not know #144 yet, so the six adult dependant returns show as differences on main until that is added next.
 ### 2026-12-24 21:25 - #144 - Opus 5.6 (coordinator) - builder
 - Did: Applied the reviewer's two wording fixes, for a child under 18 in `hasDependants` and for a dependant who died in 2025. Also reworded "single", named lines 30400 and 58160 in the checklist and added a refusal test at $30,000.
 - Tested: Both type checks and all tests pass. No calculation changed.
