@@ -15,6 +15,7 @@ type ChecklistInputs = {
   readonly input: SupportedTaxInput;
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
+  readonly childCareDeduction?: Cents | undefined;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
   readonly businessCarryforward?: Cents; // T2125 amount 7O
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
@@ -24,9 +25,23 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
+
+  if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {
+    const other = input.childCare.otherPerson;
+    const higher = other && netIncomeBeforeAdjustments + childCareDeduction > other.netIncome;
+    let message = 'The deduction is less than the costs entered. Check the child counts, earned income and any shared claim on Form T778.';
+    if (higher && !other.situation.weeks && !other.situation.partTimeMonths) {
+      message = 'You have the higher net income and no qualifying weeks or months in Part C. Your deduction is zero. Check whether the other person can claim.';
+    } else if (!higher && other?.claimed && !childCareDeduction) {
+      message = 'The other person’s claim already uses your limit on Form T778. Your deduction is zero.';
+    } else if (higher) {
+      message = 'Part C allows less than the costs entered. The other person may be able to claim some of the rest. Check both copies of Form T778.';
+    }
+    items.push({ code: 'CHILD_CARE_LIMIT', field: 'childCare', cra: 'Form T778', message });
+  }
 
   input.t4Slips.forEach((slip, index) => {
     if (slip.box14 > ZERO && slip.box22 === ZERO) {
