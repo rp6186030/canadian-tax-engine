@@ -571,3 +571,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the Canada workers benefit with children at 54fba62, with child care joined in from main, and approved it. Both reworded sentences match Schedule 6 pages 1 and 4 and subsection 122.7(10).
 - Tested: 844 returns with child care and the benefit match my own calculator, 405 with both amounts. 2,114 returns, 89 entry checks and 1,140 entries without child care are identical to b9b2556. npm test passes (3,957).
 - Left or unclear: Two optional wording notes are in the issue. Raj may want to ask the CRA about full-time students whose only child counts for the other parent.
+
+### 2026-12-24 20:40 - #139 - Codex GPT-6.3 Astra - builder
+- Did: Added the caregiver amount, federal and Saskatchewan disability transfers for children under 18, the partner’s Schedule 2 entry and the disability limit on Form T778. Added questions, checklist notes and a guide.
+- Tested: Checked the printed 2025 forms and RC4064. Tested every worksheet row, care and income limits to the cent, two children, shared care, invalid entries, refunds, balances and a one-cent minimum tax refusal. npm test passed 4,004 tests.
+- Left or unclear: The one expected coverage test needs independent returns for 30499, 30500, 31800 and 58480. Independent review is pending. Where only some children have worksheets, the person must confirm each child’s share of care expenses.
