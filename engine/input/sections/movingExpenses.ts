@@ -11,7 +11,7 @@ export const MOVING_QUESTION = [
   '- I am claiming only an employee move. I excluded moves for school or self-employment and unused expenses from earlier years.',
   '- I moved for my T4 job only. I did not earn self-employment income at the new work location.',
   '- I measured both distances to the new workplace by the shortest public route.',
-  '- I paid these eligible costs in 2025 for my move, my household or our belongings.',
+  '- I paid these eligible costs in 2025 for my move, my household or our belongings. Nobody else is claiming the same costs.',
   '- Transportation and storage costs cover household items, including boats and trailers.',
   '- Travel costs cover the trip from the old home to the new one.',
   `- Temporary lodging and meals near either home cover at most ${temporaryLivingDays} days in total.`,
@@ -32,7 +32,7 @@ export const MOVING_QUESTION = [
   '- For this move I entered only T4 pay from the new workplace. I left out pay without a slip, including tips and occasional earnings on line 10400. I entered only the new workplace share of lines 20700 and 21200 as deductions. BrightTax handles lines 22215 and 22900.',
 ].join('\n');
 
-export const MOVING_SALE_QUESTION = 'Did you sell your old home because of this move? If unsure, answer no.';
+export const MOVING_SALE_QUESTION = 'Did you or your spouse or common-law partner sell your old home because of this move? If unsure, answer no.';
 // T1-M (25) page 6. Ask only about amounts the person actually has.
 export function movingWorkQuestion(hasClaim: boolean, hasExpenses: boolean, hasTips: boolean) {
   if (!hasClaim || (!hasExpenses && !hasTips)) return null;
@@ -105,7 +105,7 @@ export const movingExpenses: Section<Move | null> = {
     }));
     if (!move.soldOldHomeBecauseOfMove && (move.buyingLegalFees || move.transferTaxes)) reasons.push(reasonAt(join(path, 'soldOldHomeBecauseOfMove'), {
       code: 'MOVING_PURCHASE', cra: 'T1-M lines 21 and 22',
-      message: 'You can claim buying costs only if you sold your old home because of the move.',
+      message: 'You can claim buying costs only if you or your spouse or common-law partner sold your old home because of the move.',
     }));
     return reasons;
   },

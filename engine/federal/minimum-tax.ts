@@ -18,6 +18,8 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // Partner (#113): 30300 enters Part 1 row 98 via 33800 and Part 2 row 2
+  // via 35000 (including any top-up). Neither 58120 nor 45200 is used.
   // T2125 (#104): 13500/13700/13900 enter row 1 via taxable income. 22200/22215
   // enter rows 57/58. 30800/31000 feed 33800 and 35000. See docs/self-employment-2025.md.
   // Pensions (#107): 11500, 12900 and 13000 reach row 1 through taxable income.

@@ -17,12 +17,12 @@ export type CanadaWorkersBenefitInput = {
 };
 
 // Each bullet corresponds to a page 1 condition, with the DTC condition from CRA's eligibility
-// page. Spouses, dependants and deceased returns remain blocked by the existing scope questions.
+// page. Partner claims are checked separately before applying these conditions.
 export const CWB_CONDITIONS_QUESTION = [
   'Are all the following statements true? Answer no if you are unsure.',
   '- You were a resident of Canada throughout 2025.',
   '- You earned working income in 2025.',
-  '- You were at least 19 years old on December 31, 2025. This claim covers only a single person with no dependants.',
+  '- You were at least 19 years old on December 31, 2025. BrightTax covers this claim only if you had no partner or dependants at year-end.',
   '- You were not enrolled as a full-time student at a designated educational institution for a total of more than 13 weeks in 2025.',
   '- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
   '- You were not exempt from Canadian income tax for any period in 2025 as an officer or servant of another country residing in Canada, such as a diplomat.',
@@ -39,7 +39,7 @@ export const CWB_CONDITIONS_REASON: Reason = {
 };
 export const CWB_AGE_REASON: Reason = {
   code: 'CWB_UNDER_19', cra: 'Schedule 6 page 1',
-  message: 'A single person with no dependants must be at least 19 at the end of 2025 to claim the Canada workers benefit. Say that you are not claiming either part, but still enter any RC210 advance payments.',
+  message: 'A person without a partner or dependants must be at least 19 at the end of 2025 to claim the Canada workers benefit. Say that you are not claiming either part, but still enter any RC210 advance payments.',
 };
 export const CWB_EXEMPT_ALLOWANCE_REASON: Reason = {
   code: 'CWB_EXEMPT_ALLOWANCE', cra: 'Schedule 6 page 2, footnote 1; T1 line 10105; T4 box 87',

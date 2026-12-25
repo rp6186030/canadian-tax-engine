@@ -8,7 +8,8 @@ export const INCOME_QUESTIONS = {
     lines: ['T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
     ask: [
       'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.',
-      '- You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.',
+      '- You had farming or fishing income or losses, or more than one business.',
+      '- You had a partnership or co-owned the business, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.',
       '- You left out business income or costs you want to claim on Form T2125.',
       '- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.',
       '- You deducted a reserve last year.',
@@ -117,7 +118,7 @@ export const INCOME_QUESTIONS = {
   pensionSplitting: {
     code: 'PENSION_SPLITTING', cra: 'T1 lines 11600 and 21000; Form T1032',
     lines: ['T1 11600', 'T1 21000'],
-    ask: 'Are you splitting pension income with a spouse or common-law partner on Form T1032? Answer yes if you are unsure.',
+    ask: 'Do you want to split pension income with a spouse or common-law partner on Form T1032? Answer no if you are unsure. The checklist will remind you to check this choice.',
     message: 'Pension splitting is not covered yet.',
   },
   universalChildCareBenefit: {
@@ -263,7 +264,7 @@ export const INCOME_QUESTIONS = {
   supportReceived: {
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800',
     lines: ['T1 12799', 'T1 12800'],
-    ask: 'Did you receive or repay support payments?',
+    ask: 'Did you receive or repay child or spousal support in 2025? Answer yes if you are unsure.',
     message: 'Support payments received are not covered yet.',
   },
   rrspWithdrawals: {

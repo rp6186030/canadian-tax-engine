@@ -242,7 +242,7 @@ describe('wrong entries, privacy and blocked cases', () => {
       'positive 2025 Canada training credit limit', 'post-secondary', 'certified', 'examination fees', 'Foreign fees do not qualify']) {
       expect(TUITION_AMOUNT_QUESTIONS.trainingCreditClaimed).toContain(words);
     }
-    for (const words of ['one designated parent or grandparent', 'transfer authorization', 'cannot transfer unused amounts from earlier years', '$5,000', 'must use yourself']) {
+    for (const words of ['one designated person', 'your spouse or common-law partner, or a parent or grandparent of either of you', 'transfer authorization', 'cannot transfer unused amounts from earlier years', '$5,000', 'must use yourself']) {
       expect(TUITION_AMOUNT_QUESTIONS.transferredOut).toContain(words);
     }
     expect(TUITION_ENROLMENT_QUESTIONS.monthsPartTime).toContain('box 24');

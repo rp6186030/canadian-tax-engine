@@ -188,7 +188,8 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.
 - If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
   expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
-- You had farming or fishing income or losses, a partnership (including a T5013) or more than one business.
+- You had farming or fishing income or losses, or more than one business.
+- You had a partnership or co-owned the business, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.
 - You left out business income or costs you want to claim on Form T2125.
 - Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.
 - You deducted a reserve last year.

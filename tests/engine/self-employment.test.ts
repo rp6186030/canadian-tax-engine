@@ -237,6 +237,58 @@ test('a business loss returns to Part 3a including all the overpayment', () => {
 });
 const canadaWorkersBenefit = { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true, advancedBasic: z, advancedDisability: z };
 const medicalExpenses = { expenses: '1000.00', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false };
+// One return. The partner’s 23600 includes their wages, if any. For each case here,
+// S5 row 5 = 16129 - 10000. SK428 row 13 = min(19491, 21440 - 10000).
+const household = {
+  maritalStatus: 'married', partner: { netIncome: '10000.00', claimPartnerAmount: true, meetsConditions: true },
+  medicalExpenses: { ...medicalExpenses, expenses: '5000.00' },
+};
+
+test.each(['8340', '9060'])('a sole owner pays a spouse as an employee on T2125 line %s', line => {
+  // 31000 less 1000 paid once. S8 Part 4: 26500 × 9.9% = 2623.50, plus 530.
+  // Deduct half the base plus 530. Own net 28158.25, family net 38158.25.
+  // D1 p9: (5000 - 844.75) × 25% less 4864.25 × 5% = 1038.81 - 243.21.
+  const self = line === '8340'
+    ? business('31000.00', {}, { goodsSold: { ...stock, directWages: '1000.00' } })
+    : business('31000.00', { salaries: '1000.00' });
+  const a = estimate(self, household);
+  expect([a.amount('13500'), a.amount('15000'), a.amount('22200'), a.amount('23600'), a.amount('42100')])
+    .toEqual([3000000, 3000000, 184175, 2815825, 315350]);
+  expect([a.amount('30300'), a.amount('58120', 'SK428'), a.amount('33200'),
+    a.amount('6', '5000-D1', 'Line 45200 worksheet'), a.amount('45200')])
+    .toEqual([612900, 1144000, 415525, 3815825, 79560]);
+  // 14.5% of 28158.25 less 14.5% of (16129 + 6129 + 1311.75 + 4155.25).
+  // SK credits cover the provincial tax. 4082.95 - 4020.13 + 3153.50 - 795.60.
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 242072 });
+  expect(run({ ...self, meetsConditions: false }, household)).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'BUSINESS_CONDITIONS', field: 'selfEmployment.meetsConditions' }],
+  });
+});
+
+test('business loss lowers both medical floors and family income but does not reduce qualifying earnings', () => {
+  // 20000 interest + 4390 on 10400 - 390 loss = 24000. D1 earned income stays at 4390.
+  // (5000 - 720) × 25% less (34000 - 33294) × 5% = 1070 - 35.30. No tax or CPP.
+  const loss = business('100.00', { supplies: '490.00' });
+  const income = (tips: string) => ({ ...household, maritalStatus: 'commonLaw', ...interest('20000.00'),
+    otherEmploymentIncome: { tips, occasionalEarnings: z, meetsConditions: true } });
+  const a = estimate(loss, income('4390.00'));
+  expect([a.amount('13500'), a.amount('23600'), a.amount('30300'), a.amount('58120', 'SK428')])
+    .toEqual([-39000, 2400000, 612900, 1144000]);
+  expect([a.amount('33200'), a.amount('58769', 'SK428'), a.amount('6', '5000-D1', 'Line 45200 worksheet'),
+    a.amount('45200')]).toEqual([428000, 428000, 3400000, 103470]);
+  expect(a.outcome).toEqual({ kind: 'refund', amount: 103470 });
+  // One cent under the earned-income test. Neither interest nor a partner’s income counts.
+  expect(estimate(loss, income('4389.99')).amount('45200')).toBe(0);
+});
+
+test('co-ownership stops the estimate even without a T5013, unpaid help alone does not', () => {
+  const self = business('4500.00');
+  expect(run(self, { ...household, questions: { ...questions, selfEmployment: true } })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'SELF_EMPLOYMENT', field: 'questions.selfEmployment' }],
+  });
+  expect(estimate(self, household).amount('13500')).toBe(450000);
+});
+
 test('Schedule 6 and D1 use profit before CPP while Schedule 9 and medical reduction use 23600', () => {
   // 4500 - 69.50 = 4430.50. CWB 1500 × 27%. Medical (1000 - 132.92) × 25%.
   // Schedule 9 limit 4430.50 × 75% = 3322.875. Credits 405 + 216.77 less CPP 119.
@@ -365,7 +417,7 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
     'Management and administration costs were for running the business.',
     'Rent was for property used in the business outside my home.',
     'I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.\n- For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.',
-    'I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.\n- For any wages paid to my child, I checked the work was necessary, the pay was reasonable and I kept proof of payment.',
+    'I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.',
     'Property taxes were for business property outside my home.',
     'I travelled to earn business income. I left meals and entertainment out of travel costs.',
     'I used these utilities for the business. I excluded the basic home phone charge and personal calls.',
@@ -373,7 +425,15 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
     'Delivery, freight and express costs were for the business and are outside the cost of goods sold.',
     'I used line 9270 only for eligible costs with no separate line. I applied the limits in Guide T4002 for each cost.',
   ];
-  Object.keys(expenses).forEach((key, i) => expect(ask(business('1.00', { [key]: '1.00' }))).toBe(basic + costs + '\n- ' + checks[i]));
+  const familyPay = `
+- I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.
+- If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.
+- For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.
+- If I paid a family member with business products, I included their value in both sales and wages.`;
+  Object.keys(expenses).forEach((key, i) => expect(ask(business('1.00', { [key]: '1.00' }))).toBe(
+    basic + costs + '\n- ' + checks[i] + (key === 'salaries' ? familyPay : '')));
+  expect(ask(business('1.00', {}, { goodsSold: { ...stock, directWages: '1.00' } }))).toBe(
+    basic + costs + '\n- Direct wages cover employees making the goods. I excluded my pay and withdrawals.' + familyPay);
   const workspace = '\n- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.';
   const carry = '\n- I brought forward only unused eligible home costs from this business for 2024.';
   expect(ask(business('1.00', {}, { homeOffice: { ...home, carriedForward: '1.00' } }))).toBe(basic + costs + workspace + carry);
@@ -385,7 +445,7 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
 - Direct wages cover employees making the goods. I excluded my pay and withdrawals.
 - Subcontracts cover outside help with the goods I sell.
 - Other costs relate directly to the goods I sell.
-- ` + checks.join('\n- ') + workspace + `
+- ` + checks.join('\n- ') + familyPay + workspace + `
 - I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.
 - For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.
 - I left mortgage principal out of mortgage interest.

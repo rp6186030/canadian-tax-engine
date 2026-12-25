@@ -75,8 +75,8 @@ export const DEDUCTION_QUESTIONS = {
   supportPaid: {
     code: 'SUPPORT_PAID', cra: 'T1 lines 21999 and 22000',
     lines: ['T1 21999', 'T1 22000'],
-    ask: 'Did you pay support that you want to deduct?',
-    message: 'Support payments made are not covered yet.',
+    ask: 'Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.',
+    message: 'Deductions for support payments are not covered yet.',
   },
   explorationExpenses: {
     code: 'EXPLORATION_EXPENSES', cra: 'T1 line 22400; Form T1229',
