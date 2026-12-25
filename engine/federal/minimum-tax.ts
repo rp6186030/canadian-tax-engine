@@ -76,7 +76,8 @@ export const T691_T1_LINES = {
   '25600': 'stops', // row 17
   '12700': 'used', // row 21, paired with Schedule 3 line 19700 on row 15
   '24900': 'stops', // rows 28 to 38
-  '25100': 'stops', '25200': 'stops', '25300': 'stops', // rows 39 to 50
+  '25100': 'stops', '25200': 'stops', // rows 39–41 and 45–50
+  '25300': 'used', // row 42 and signed row 1 via 25700. See docs/other-year-losses-2025.md.
   // 21200 includes receipts outside T4 box 44 (#80), with the same row 51 add-back.
   // Changed income and medical credits also flow through the existing used rows; see docs/other-dues-2025.md.
   // T778 (#132) enters row 52 in full, then row 80 adds back half the combined
@@ -182,6 +183,13 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
     throw new EntryError('input', 'Capital gains and other income make the minimum tax total too large. Check the entries.');
   }
   const row27 = add(row12, row23); // rows 14 and 26 are blank
+  // T691 (25) p3 note 10. Only ordinary same-rate losses, no mortgage foreclosures
+  // or conditional sale repossessions. The entire claim is deductible for AMT.
+  // Note 9 and the half add-back through rows 45–53 do not apply to 25300.
+  const row34 = row27; // row 32 blank
+  const row42 = amount('25300') ? ZERO : undefined; // 67922: no difference
+  const row43 = row42 ?? ZERO; // rows 39–41 blank
+  const row44 = add(row34, row43); // row 38 blank
   const row51 = amount('21200');
   const row52 = amount('21400');
   const row53 = add(row51, row52);
@@ -205,7 +213,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row77 = subtract(row69, row76);
   const row78 = add(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);
-  const row81 = row27; // rows 32, 38 and 43 are blank
+  const row81 = row44;
   if (BigInt(row80) + BigInt(row81) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('input', 'The minimum tax total is too large. Check the income and deductions.');
   }
@@ -244,7 +252,8 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   return {
     owed: net11 > ZERO,
     part1: { 1: row1, 5: row5, 6: row6, 7: row7, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
-      27: row27, 51: row51, 52: row52, 53: row53, 56: row56, 57: row57, 58: row58, 63: row63, 68: row68,
+      27: row27, 33: row27, 34: row34, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
+      51: row51, 52: row52, 53: row53, 56: row56, 57: row57, 58: row58, 63: row63, 68: row68,
       69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
