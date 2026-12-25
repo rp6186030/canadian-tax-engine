@@ -754,3 +754,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Added the default adult-dependant check for Schedule 5 box 51120 and T1 line 30450, both Saskatchewan caregiver choices and adult disability transfers. Derived the rows from the saved 2025 forms.
 - Matched 38,008 values in 401 hand-worked returns. Seeds 777071 and 777072 on `d7ab7cd` both exited 0 after comparing 24,000 random returns, 5,640 directed returns and 2,400 couples. All amounts, statuses and invariants agreed.
 - Checked both sides of all six income limits and the one-cent minimum-tax boundaries, including mixed adult and child disability transfers and tuition, medical expenses and care for the same adult. Both type checks and all 4,168 tests passed.
+
+### 2026-12-24 21:42 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for adult dependants (#144).
+- Tested: My own seed 777081 gave no differences on all 401 hand-worked returns, 12,000 random returns, the directed returns and 1,200 couples.
+- Left or unclear: #148 is not in the check yet.
