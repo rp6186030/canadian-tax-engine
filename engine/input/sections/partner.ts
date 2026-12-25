@@ -8,7 +8,13 @@ import type { TaxInput } from '../types';
 export const PARTNER_QUESTIONS = {
   maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
   statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
-  hasDependants: 'Did you have any other dependants? Leave out your spouse or common-law partner and the children you listed. Leave out a child living only with the other parent if neither you nor your current partner claims the child. Answer yes if you are unsure.',
+  hasDependants: [
+    'Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply, even if you support an adult child or a parent.',
+    '- A caregiver or infirm dependant amount on line 30425, 30450, 58200 or 58400.',
+    '- An eligible dependant amount on line 30400 or 58160 for someone outside your dependent children list.',
+    '- A disability transfer from a dependant aged 18 or older at the end of 2025. Leave out transfers from your spouse or common-law partner.',
+    '- Any other dependant claim outside the choices here. Leave out the tuition transfers and medical expenses covered below.',
+  ].join('\n'),
   netIncome: [
     'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
     'If you are splitting pension income, use their line 23600 after the split.',

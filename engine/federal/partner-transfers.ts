@@ -36,14 +36,16 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
     const before = draft.get(form, federal ? '101' : '38');
     const interest = draft.find(form, federal ? '31900' : '58520');
     const fees = draft.find(form, federal ? '32300' : '58560');
-    if (BigInt(before.amount) + BigInt(interest?.amount ?? ZERO) + BigInt(fees?.amount ?? ZERO)
+    const tuition = federal ? draft.find('T1', '32400') : null;
+    if (BigInt(before.amount) + BigInt(tuition?.amount ?? ZERO) + BigInt(interest?.amount ?? ZERO) + BigInt(fees?.amount ?? ZERO)
       + BigInt(transfer) > BigInt(Number.MAX_SAFE_INTEGER)) {
+      if (tuition) throw new EntryError('otherDependants', 'The tuition transfers and your other credits make the total too large. Check the amounts.');
       if (!claim) throw new EntryError('studentLoanInterest', 'The interest makes the credit total too large. Check the amount.');
       throw new EntryError('partnerTransfers', 'The transfer and your other credits make the total too large. Check both returns.');
     }
   };
   if (!claim) {
-    if (input.dependentChildren.length && input.studentLoanInterest) checkTotal(ZERO);
+    if ((input.dependentChildren.length && input.studentLoanInterest) || (federal && draft.find('T1', '32400'))) checkTotal(ZERO);
     return null;
   }
   const line = federal ? '32600' : '58640';

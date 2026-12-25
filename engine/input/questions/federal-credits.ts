@@ -37,15 +37,15 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   },
   tuitionTransferredToYou: {
     code: 'TUITION_TRANSFER', cra: 'T1 line 32400',
-    lines: ['T1 32400'],
-    ask: 'Did a child or grandchild transfer a tuition amount to you?',
-    message: 'Tuition amounts transferred to you are not covered yet.',
+    lines: [],
+    ask: 'Are you claiming a tuition transfer on line 32400 without a signed designation or outside the tuition transfer conditions? Answer no if you have no such claim or all your transfers meet the conditions. Answer yes if unsure.',
+    message: 'Check the signed designation and the student’s Schedule 11 before claiming this transfer.',
   },
   medicalExpensesForOthers: {
     code: 'MEDICAL_EXPENSES_FOR_OTHERS', cra: 'T1 line 33199; SK428 line 58729',
-    lines: ['T1 33199', 'SK428 58729'],
-    ask: 'Do you want to claim medical expenses for anyone other than yourself, your spouse or common-law partner, or dependent children of either of you under 18 at the end of 2025? Answer yes if you are unsure.',
-    message: 'Medical expenses for other dependants on line 33199 are not covered yet. No estimate is shown.',
+    lines: [],
+    ask: 'Are you claiming medical expenses for another dependant outside the line 33199 conditions, including attendant or facility care or a special 24-month period after a death? Answer no for expenses covered by line 33099 or the line 33199 questions, or if you have no claim. Answer yes if unsure.',
+    message: 'BrightTax cannot estimate medical expenses for other dependants outside the line 33199 conditions. Check the expenses and claim period.',
   },
   donations: {
     code: 'DONATIONS', cra: 'T1 line 34900; Schedule 9; SK428 line 58969',

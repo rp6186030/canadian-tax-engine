@@ -1,0 +1,91 @@
+// Schedule 11 p2, T2202 p2 and 5000-D1 p7 (25). See docs/other-dependants-2025.md.
+import federal from '../../../data/2025/federal.json';
+import { parseDollars, type Cents } from '../../money';
+import { reasonAt, type Section } from '../section';
+import type { TaxInput } from '../types';
+
+export const OTHER_DEPENDANT_QUESTIONS = {
+  otherDependants: [
+    'Who transferred tuition to you or has medical expenses you want to claim on line 33199?',
+    '- List each person once, even if you claim both amounts. Leave the list empty if you have no claims.',
+    '- You can include a child already on your dependent children list for tuition.',
+    '- For a dependent child of yours or your partner’s who was under 18 at the end of 2025, put medical expenses on line 33099 instead.',
+    '- Enter 0.00 for any amount you are not claiming. Do not enter names or identification numbers.',
+  ].join('\n'),
+  tuitionTransferred: 'How much federal tuition did this student transfer to you on line 32700 of their 2025 Schedule 11? If unsure, check their signed transfer before continuing.',
+  medicalExpenses: 'How much did you or your spouse or common-law partner pay in eligible medical expenses for this person? Enter only the part you are claiming, before subtracting their income threshold. If unsure, check the CRA list of eligible expenses.',
+  line109: [
+    'What amount goes on row 2 of the line 33199 worksheet for this person?',
+    '- Use line 109 of their 2025 return, or line 113 if they lived in Quebec. Use what it would show if blank or they did not file.',
+    '- Enter 0.00 if you are not claiming medical expenses for this person. If unsure, check their return or ask the CRA.',
+  ].join('\n'),
+  otherDependantsConditions: [
+    'Is every statement for the amounts you entered true? Skip any group you are not claiming. Answer no if unsure or if you have no claims.',
+    'For each tuition transfer:',
+    '- You are a parent or grandparent of the student or of their spouse or common-law partner.',
+    '- The student signed their tuition certificate designating you alone. The amount matches their 2025 Schedule 11, line 32700, and does not exceed line 23.',
+    '- The transfer includes only unused 2025 tuition. It excludes any fees carried forward from earlier years.',
+    '- If the student has a spouse or common-law partner, that person is not claiming line 30300, 30425 or 32600 for the student.',
+    'For each medical claim, “partner” means your spouse or common-law partner:',
+    '- The person depended on you or your partner for support.',
+    '- The person belongs to one of these two groups.',
+    '  1. A child of either of you aged 18 or older at the end of 2025, or a grandchild of either of you of any age.',
+    '  2. A parent, grandparent, sibling, aunt, uncle, niece or nephew of either of you who was resident in Canada at some point in 2025.',
+    '- You or your partner paid all the expenses in one 12-month period ending in 2025. Use the same period for everyone, including any claim on line 33099.',
+    '- Nobody claimed these expenses for 2024. No one else is claiming them for 2025. You counted each expense only once.',
+    '- You left out amounts anyone has been or will be reimbursed for, unless the reimbursement is included in income and is not deducted elsewhere on the return.',
+    '- Each expense meets the CRA rules. You have the required records and any required prescription, written certification or approved Form T2201.',
+    '- None of these costs is also claimed for disability supports or the multigenerational home renovation tax credit.',
+    '- You left out attendant care, full-time nursing home care, group home care or supervision, and specialized care or training in a school, institution or other place.',
+  ].join('\n'),
+};
+
+type Dependant = { readonly tuitionTransferred: Cents; readonly medicalExpenses: Cents; readonly line109: Cents };
+const tuitionLimit = parseDollars(federal.values.tuitionTransferMaximum.amount);
+const thresholdLimit = parseDollars(federal.values.medicalIncomeMaximum.amount);
+
+export const otherDependantsConditions: Section<boolean> = {
+  none: false,
+  read: (reader, raw, path) => typeof raw === 'boolean' ? raw : reader.fail(path, 'Answer yes or no.'),
+  reasons: () => [], warnings: () => [], feeds: () => [],
+};
+
+export const otherDependants: Section<readonly Dependant[]> = {
+  none: [],
+  read: (reader, raw, path, otherYear) => {
+    if (!Array.isArray(raw)) return reader.fail(path, 'List each person once or enter an empty list.');
+    const people: Dependant[] = [];
+    for (let i = 0; i < raw.length; i++) {
+      const field = `${path}[${i}]`;
+      const person = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, ['tuitionTransferred', 'medicalExpenses', 'line109']);
+      if (!person) return undefined;
+      const tuitionTransferred = reader.requiredMoney(person, 'tuitionTransferred', field);
+      const medicalExpenses = reader.requiredMoney(person, 'medicalExpenses', field);
+      const line109 = reader.requiredMoney(person, 'line109', field);
+      if (tuitionTransferred === undefined || medicalExpenses === undefined || line109 === undefined) continue;
+      if (!otherYear && tuitionTransferred > tuitionLimit) reader.fail(field + '.tuitionTransferred',
+        'The amount exceeds the maximum for one student. Check lines 21 to 24 of their Schedule 11.');
+      if (!otherYear && line109 > thresholdLimit) reader.fail(field + '.line109',
+        'The threshold exceeds the federal maximum. Check row 2 of the line 33199 worksheet.');
+      people.push({ tuitionTransferred, medicalExpenses, line109 });
+    }
+    return people;
+  },
+  reasons: () => [], feeds: () => [],
+  warnings: (people, field) => people.length === 0 ? [] : [
+    { field, code: 'OTHER_DEPENDANT_CREDITS',
+      message: 'Check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves them out.' },
+    ...(people.some(p => p.tuitionTransferred) ? [{ field, code: 'TUITION_TRANSFER_CHECK',
+      message: 'Transferred tuition can only reduce your federal tax to zero. If you cannot use it all, the student may be able to transfer less and carry the rest forward. Keep their signed certificate. If you lived in different provinces or territories on December 31, check the transfer with the CRA.' }] : []),
+    ...(people.some(p => p.medicalExpenses) ? [{ field, code: 'OTHER_MEDICAL_CHECK',
+      message: 'Compare eligible 12-month periods and, if you have a partner, check who should claim the medical expenses. Your choice can change your tax and the refundable supplement.' }] : []),
+  ],
+};
+
+export function otherDependantReasons(input: TaxInput) {
+  if (input.otherDependantsConditions || !input.otherDependants.some(p => p.tuitionTransferred || p.medicalExpenses)) return [];
+  return [reasonAt('otherDependantsConditions', {
+    code: 'OTHER_DEPENDANTS_CONDITIONS', cra: 'Schedule 11 page 2 and 5000-D1 page 7',
+    message: 'Confirm the conditions for each tuition transfer and medical expense you entered, or remove the unconfirmed claim.',
+  })];
+}
