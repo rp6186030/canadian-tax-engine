@@ -77,10 +77,10 @@ export function rentalCcaConditionsQuestion({ classes, landAdditions }: Omit<Ren
   if (active.some(equipment)) statements.push('I grouped equipment by class. I did not choose a separate class for any of it.');
   if (active.some(c => c.additions)) statements.push(
     'I bought each addition in 2025, new or used. A previous owner may have rented it out.',
-    'I bought from an independent seller, outside my family. I never owned the item before.',
+    'I bought from someone unrelated to me who was acting independently. I never owned the item before.',
     'As far as I know, no relative or other person or business connected to me owned it before.',
     'I did not get it through a transfer that postponed tax on the gain.',
-    'I took off any grants, rebates and taxes I claimed back. I left out my own labour.',
+    'I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.',
   );
   if (buildings.some(c => c.additions) || landAdditions) statements.push(
     'I included any purchase costs such as legal fees and land transfer tax. I entered any land cost separately on line 9923.',

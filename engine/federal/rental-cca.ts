@@ -77,6 +77,6 @@ export function rentalCcaWarnings(lines: readonly ResultLine[]): Warning[] {
       ? [ref.part.slice('Area A, '.length) + ' ' + show(value.amount)] : []);
   if (!balances.length) return [];
   return [{ code: 'RENTAL_CCA_BALANCES', field: path,
-    message: 'Rental CCA cannot create or increase a loss. BrightTax reserves your chosen claims first, then uses the remaining rental income in entry order for maximum claims. You can split the claim differently. CCA on omitted items is excluded. A larger allowable claim may reduce tax now but leaves less for later. Keep these Form T776 column 24 balances for next year. ' + balances.join('. ') + '.',
+    message: 'Rental CCA cannot create or increase a loss. BrightTax reserves your chosen claims first, then uses the remaining rental income in entry order for maximum claims. You can split the claim differently. This estimate leaves out CCA on anything you did not enter. A larger allowable claim may reduce tax now but leaves less for later. If you already pay no income tax, consider claiming less. Keep these Form T776 column 24 balances for next year. ' + balances.join('. ') + '.',
   }];
 }

@@ -122,7 +122,7 @@ test('chosen claims are reserved first, then each automatic class in order', () 
   expect(a.t1('12600')).toBe(0);
   expect(a.checklist.filter(note => note.code.startsWith('RENTAL_'))).toEqual([{
     code: 'RENTAL_CCA_BALANCES', field: path, cra: null,
-    message: 'Rental CCA cannot create or increase a loss. BrightTax reserves your chosen claims first, then uses the remaining rental income in entry order for maximum claims. You can split the claim differently. CCA on omitted items is excluded. A larger allowable claim may reduce tax now but leaves less for later. Keep these Form T776 column 24 balances for next year. Class 1 $24,000.00. Class 1, building 2 $24,990.00. Class 8 $500.00. Class 12 $0.00.',
+    message: 'Rental CCA cannot create or increase a loss. BrightTax reserves your chosen claims first, then uses the remaining rental income in entry order for maximum claims. You can split the claim differently. This estimate leaves out CCA on anything you did not enter. A larger allowable claim may reduce tax now but leaves less for later. If you already pay no income tax, consider claiming less. Keep these Form T776 column 24 balances for next year. Class 1 $24,000.00. Class 1, building 2 $24,990.00. Class 8 $500.00. Class 12 $0.00.',
   }]);
 });
 
@@ -378,10 +378,10 @@ test('questions for each entry follow T4036 definitions and Chapters 4–5, and 
   const equipment = '\n- I grouped equipment by class. I did not choose a separate class for any of it.';
   const purchases = `
 - I bought each addition in 2025, new or used. A previous owner may have rented it out.
-- I bought from an independent seller, outside my family. I never owned the item before.
+- I bought from someone unrelated to me who was acting independently. I never owned the item before.
 - As far as I know, no relative or other person or business connected to me owned it before.
 - I did not get it through a transfer that postponed tax on the gain.
-- I took off any grants, rebates and taxes I claimed back. I left out my own labour.`;
+- I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.`;
   const land = `
 - I included any purchase costs such as legal fees and land transfer tax. I entered any land cost separately on line 9923.
 - If I bought land and a building together, I split the price and shared costs in proportion to their values.`;
@@ -404,4 +404,28 @@ test('questions for each entry follow T4036 definitions and Chapters 4–5, and 
   for (const n of ['8', '12'] as const) expect(question([buy(n)])).toBe(ask + common + equipment + purchases + used + details[n]);
   expect(question([old, ...Object.keys(details).map(buy)], '1.00')).toBe(ask + common + opening + building + equipment +
     purchases + land + acquired + details['1'] + details['3'] + details['6'] + used + details['8'] + details['12']);
+});
+
+test('the business and rental checklists distinguish the two lines numbered 9936', () => {
+  const selfEmployment = { kind: 'business', sales: '1000.00', otherIncome: z, goodsSold: null, homeOffice: null,
+    meetsConditions: true, expenses: { advertising: z, meals: z, badDebts: z, insurance: z, interestAndBankCharges: z,
+      taxesLicencesMemberships: z, office: z, supplies: z, professionalFees: z, management: z, rent: z,
+      repairs: z, salaries: z, propertyTaxes: z, travel: z, utilities: z, fuel: z, delivery: z, other: z } };
+  const car = { businessKm: '1', totalKm: '1', fuel: z, insurance: z, licence: z, maintenance: z, electricity: z,
+    other: z, interest: null, parking: '1.00', supplementaryInsurance: z, meetsConditions: true };
+  for (const businessVehicle of [null, car]) {
+    const a = estimate(rent(cca([old])), { selfEmployment, businessVehicle });
+    expect(a.checklist.find(n => n.code === 'BUSINESS_COSTS_OMITTED')?.message).toBe(businessVehicle
+      ? 'This estimate leaves out business CCA. If you leased the vehicle, it also leaves out lease costs. Check whether claiming eligible costs would reduce your tax.'
+      : 'This estimate leaves out business CCA and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.');
+    expect(a.checklist.some(n => n.code === 'RENTAL_NO_CCA')).toBe(false);
+  }
+  const businessCca = { days: 365, classes: [property('12', z, '100.00')], meetsConditions: true };
+  const both = estimate(rent(cca([old])), { selfEmployment, businessCca });
+  // T2125 Class 12 gets 100%, T776 Class 1 gets 4%. Only the latter enters T691 row 5.
+  expect(both.amount('9936', 'T2125')).toBe(10000);
+  expect(both.amount('9936')).toBe(100000);
+  expect(minimum(both).part1[5]).toBe(100000);
+  expect(estimate(rent(null), { selfEmployment, businessCca }).checklist.find(n => n.code === 'RENTAL_NO_CCA')?.message)
+    .toBe('This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.');
 });
