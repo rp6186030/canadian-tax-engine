@@ -361,6 +361,48 @@ test('conditions and separation stop a claim, exempt volunteer pay counts as ear
   expect(estimate(care, { otherEmploymentIncome: null, t4Slips: [t4({ box14: z, box87: '1.50' })] }).row('6')).toBe(100);
 });
 
+const studying = { questions: { ...questions, childCareStudy: true } };
+const periods = (fullTimeWeeks: number, months: number) => ({ fullTimeWeeks, months });
+
+test('Part D checks both counts and reports only known fields', () => {
+  for (const study of [[], 'PrivateMarker', { ...periods(1, 0), PrivateMarker: 1 }]) {
+    invalid({ ...care, study }, 'childCare.study', studying);
+  }
+  for (const [key, above] of [['fullTimeWeeks', 54], ['months', 13]] as const) {
+    for (const value of [undefined, null, -1, 0.1, above, 'PrivateMarker']) {
+      invalid({ ...care, study: { ...periods(0, 0), [key]: value } }, 'childCare.study.' + key, studying);
+    }
+  }
+  // Every month or every week used leaves no room for the other period.
+  for (const study of [periods(1, 12), periods(53, 1)]) invalid({ ...care, study }, 'childCare.study', studying);
+  invalid({ ...care, study: periods(2, 0), otherPerson: other(z, z, 1) }, 'childCare.study.fullTimeWeeks', studying);
+  for (const study of [periods(0, 0), periods(1, 0)]) invalid({ ...care, study }, 'childCare.study');
+  invalid(care, 'questions.childCareStudy', { questions: { ...questions, childCareStudy: undefined } });
+  expect(run({ ...care, study: null })).toEqual(run(care));
+  expect(run({ ...care, expenses: z, study: periods(0, 0), meetsConditions: false })).toEqual(run(null));
+});
+
+const tuition = {
+  canadianFees: z, foreignFees: z, unusedFederal: z, unusedSaskatchewan: z, trainingCreditLimit: z,
+  trainingCreditClaimed: z, transferredOut: z, monthsFullTime: 0, monthsPartTime: 0,
+  disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
+};
+const award = { fullTimeExempt: z, partTimeAwards: z, partTimeCosts: z, meetsConditions: true };
+
+test('Schedule 11 and study awards prompt a check without assuming T778 eligibility', () => {
+  const t4aSlips = [{ box105: '900.00', hasOtherBoxes: false }];
+  for (const input of [
+    { tuition: { ...tuition, monthsFullTime: 1 } }, { tuition: { ...tuition, monthsPartTime: 1 } },
+    { t4aSlips, scholarships: { ...award, fullTimeExempt: '900.00' } },
+    { t4aSlips, scholarships: { ...award, partTimeAwards: '900.00' } },
+  ]) {
+    expect(estimate(care, input).note('CHILD_CARE_STUDY')).toBe('You entered study months or a scholarship. Check your 2025 school records against Part D of Form T778. If you qualify, you may be able to deduct more child care expenses.');
+    expect(estimate(null, input).note('CHILD_CARE_STUDY')).toBeUndefined();
+    expect(estimate(care, { ...studying, ...input }).note('CHILD_CARE_STUDY')).toBeUndefined();
+  }
+  expect(estimate(care, { tuition, t4aSlips, scholarships: award }).note('CHILD_CARE_STUDY')).toBeUndefined();
+});
+
 test('Part D requires line 7 = line 6 and study with no other person or concurrent study as the higher earner', () => {
   // $15,000 × 2/3 = $10,000. A tie still goes to Part D, one cent more of pay rounds to $10,000.01.
   const study = { questions: { ...questions, childCareStudy: true }, otherEmploymentIncome: tips('15000.00') };

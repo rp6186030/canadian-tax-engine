@@ -1586,6 +1586,39 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "childCareStudyRate": {
+      "kind": "rate",
+      "description": "Share of the annual child care limit per week or month of study",
+      "rate": "2.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part D, line 15",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "childCareNetNumerator": {
+      "kind": "multiplier",
+      "description": "Numerator of the net income fraction for child care during study",
+      "multiplier": "2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part D, line 21",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "childCareNetDenominator": {
+      "kind": "multiplier",
+      "description": "Denominator of the net income fraction for child care during study",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part D, line 21",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "pensionSplitNoteThreshold": {
       "kind": "amount",
       "description": "Remaining pension income at which the receiving partner uses all of line 30",

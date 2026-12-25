@@ -82,6 +82,13 @@ export function buildChecklist({
     }
   }
 
+  // Schedule 11 months and award exemptions do not establish T778 enrolment or shared dates.
+  if (input.childCare?.expenses && !input.questions.childCareStudy &&
+    (input.tuition?.monthsFullTime || input.tuition?.monthsPartTime || input.scholarships?.fullTimeExempt || input.scholarships?.partTimeAwards)) {
+    items.push({ code: 'CHILD_CARE_STUDY', field: 'questions.childCareStudy', cra: 'Form T778, Part D',
+      message: 'You entered study months or a scholarship. Check your 2025 school records against Part D of Form T778. If you qualify, you may be able to deduct more child care expenses.' });
+  }
+
   if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {
     const other = input.childCare.otherPerson;
     const higher = other && netIncomeBeforeAdjustments + childCareDeduction > other.netIncome;

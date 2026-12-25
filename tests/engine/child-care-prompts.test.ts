@@ -88,10 +88,24 @@ test('page 2 educational program, page 4 Part C periods without overlap and Part
     '- They were confined to prison or a similar institution for at least two weeks.',
     '- Separately count months when they attended school part time in a qualifying program. Skip any month containing a week you counted.',
   ].join('\n'));
+  expect(care.fullTimeWeeks).toBe([
+    'If you answered yes about studying, how many full-time weeks qualify for line 16 of Form T778?',
+    '- Use your school records for 2025. Count each week you attended school in a qualifying full-time program once.',
+    '- If you entered another person, count only weeks when both of you attended school in qualifying full-time programs.',
+    '- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.',
+  ].join('\n'));
+  expect(care.months).toBe([
+    'How many other months in 2025 qualify for line 17 of Form T778?',
+    '- Skip any month that includes even part of a week you counted on line 16.',
+    '- If you chose no other person, count months when you attended school in a qualifying part-time program.',
+    '- If you entered another person, count months when you both attended school in qualifying programs at the same time. Each of you could be full time or part time.',
+    '- Count each month once. Enter zero if none. If unsure, leave both counts blank and check with the school or the CRA.',
+  ].join('\n'));
   expect(QUESTIONS.childCareStudy.ask).toBe([
-    'Did either situation apply in 2025? Answer no without a child care claim. Answer yes if unsure.',
-    '- You chose no other person and were enrolled in a qualifying educational program at some time in 2025.',
-    '- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.',
+    'Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.',
+    '- You chose no other person and attended school in a qualifying full-time or part-time program.',
+    '- Your net income was higher than the other person’s and you both attended school in qualifying programs at the same time. Each of you could be full time or part time.',
+    '- Compare incomes before child care expenses and social benefits repayment. Check school records even if you entered tuition or a scholarship.',
   ].join('\n'));
 });
 
