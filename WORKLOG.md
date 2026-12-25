@@ -1156,3 +1156,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for child and groceries benefits (#171).
 - Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 10:37 - #183 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns for taxable and qualifying FHSA withdrawals, withheld tax, unused contributions and the OAS repayment. Listed the applicable Schedule 15 rows and carried each return through settlement.
+- Tested: A separate exact-arithmetic script checked all 774 amounts and confirmed zero minimum tax for all six. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.

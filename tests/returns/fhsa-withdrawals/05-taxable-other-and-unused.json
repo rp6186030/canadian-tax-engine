@@ -1,0 +1,967 @@
+{
+  "description": "The employee opened an FHSA in 2024. The 2025 slip includes a $4,500.00 taxable withdrawal and $1,250.42 of FHSA property used as security for a loan. The employee claims $1,200.00 of the remaining $3,000.00 of deductible contributions.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 4,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "65000.00",
+        "box16": "3659.25",
+        "box18": "1066.00",
+        "box22": "10000.00",
+        "box24": "65000.00",
+        "box26": "65000.00"
+      }
+    ],
+    "rrsp": null,
+    "fhsa": {
+      "openedFirstIn2025": false,
+      "contributions2025": "0.00",
+      "statement": {
+        "variableB2024": "0.00",
+        "carryforward2025": "1000.00",
+        "annualLimitsPriorYears": "7000.00",
+        "deductionsPriorYears": "4000.00",
+        "unusedContributions": "3000.00"
+      },
+      "amountToDeduct": "1200.00",
+      "withdrawals": {
+        "slips": [
+          {
+            "box22": "4500.00",
+            "box28": "1250.42",
+            "box30": "450.00"
+          }
+        ],
+        "firstQualifyingIn2024": false,
+        "priorTaxableWithdrawal": false
+      }
+    }
+  },
+  "lines": [
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68935",
+      "amount": "0.00",
+      "working": "Row 1 totals T4FHSA box 18 for the year."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68940",
+      "amount": "0.00",
+      "working": "Row 2 counts only 2025 contributions after the first qualifying withdrawal."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Subtract row 2 from row 1 to keep only deductible-period contributions."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Copy prior-year variable B from the 2025 statement, or zero in the opening year."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Add rows 3 and 4."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68945",
+      "amount": "0.00",
+      "working": "Row 6 is zero because there are no designated withdrawals in box 38."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Rows 7 and 8 have no difference because there was no qualifying withdrawal in 2024."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Copy the 2025 amount from row 2."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Add rows 9 and 10."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Subtract row 11 from zero on row 6, with a floor of zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "13",
+      "amount": "0.00",
+      "working": "Subtract row 12 from row 5, with a floor of zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "14",
+      "amount": "8000.00",
+      "working": "Use the printed annual amount."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "15",
+      "amount": "1000.00",
+      "working": "Copy the FHSA carryforward from the 2025 statement, or zero in the opening year."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "16",
+      "amount": "9000.00",
+      "working": "Add rows 14 and 15."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "17",
+      "amount": "0.00",
+      "working": "There were no RRSP-to-FHSA transfers in 2024 or earlier."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68950",
+      "amount": "0.00",
+      "working": "Row 18 is zero because the slip has no boxes 32 and 34."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Add rows 17 and 18."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "20",
+      "amount": "0.00",
+      "working": "There were no prior designated transfers out."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "68955",
+      "amount": "0.00",
+      "working": "Row 21 is zero because there is no box 36."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Add rows 20 and 21."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Subtract row 22 from row 19 to get the net RRSP-to-FHSA transfer amount."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Copy the net transfer amount from row 23."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "25",
+      "amount": "0.00",
+      "working": "Copy prior RRSP-to-FHSA transfers from row 17."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "26",
+      "amount": "0.00",
+      "working": "Copy prior designated transfers out from row 20."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "27",
+      "amount": "0.00",
+      "working": "Subtract row 26 from row 25."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "28",
+      "amount": "0.00",
+      "working": "Prior variable H is zero because there were no RRSP-to-FHSA transfers."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "29",
+      "amount": "0.00",
+      "working": "Subtract row 28 from row 27, with a floor of zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "33",
+      "amount": "0.00",
+      "working": "Row 29 is zero and row 32 is at least the printed $8,000.00 on row 30, so the lower amount is zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "34",
+      "amount": "0.00",
+      "working": "Prior variable F is zero because there were no RRSP-to-FHSA transfers."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "35",
+      "amount": "0.00",
+      "working": "Add rows 33 and 34."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "36",
+      "amount": "0.00",
+      "working": "Subtract row 35 from row 24."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "37",
+      "amount": "9000.00",
+      "working": "Copy the amount from row 16."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "38",
+      "amount": "0.00",
+      "working": "Copy the net amount from row 36."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "39",
+      "amount": "9000.00",
+      "working": "Subtract zero on row 38 from row 37, with a floor of zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 2",
+      "line": "40",
+      "amount": "0.00",
+      "working": "Take the lower of rows 13 and 39."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "41",
+      "amount": "0.00",
+      "working": "Copy the 2025 annual limit from row 40."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "42",
+      "amount": "7000.00",
+      "working": "Copy total annual limits from the 2025 statement, or zero in the opening year."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "43",
+      "amount": "7000.00",
+      "working": "Add rows 41 and 42."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "44",
+      "amount": "4000.00",
+      "working": "Copy total prior deductions from the 2025 statement, or zero in the opening year."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "45",
+      "amount": "3000.00",
+      "working": "Subtract row 44 from row 43."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "46",
+      "amount": "40000.00",
+      "working": "Use the printed lifetime limit."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "47",
+      "amount": "4000.00",
+      "working": "Copy the prior deductions from row 44."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "48",
+      "amount": "36000.00",
+      "working": "Subtract row 47 from the $40,000.00 lifetime limit."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "49",
+      "amount": "0.00",
+      "working": "Copy the net RRSP-to-FHSA transfer amount from row 24."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "50",
+      "amount": "36000.00",
+      "working": "Subtract zero on row 49 from row 48, with a floor of zero."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "51",
+      "amount": "3000.00",
+      "working": "Take the lower of rows 45 and 50."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "52",
+      "amount": "3000.00",
+      "working": "Copy unused contributions from the 2025 statement, or zero in the opening year."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "53",
+      "amount": "0.00",
+      "working": "Copy pre-withdrawal contributions from Step 2 row 3."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "54",
+      "amount": "3000.00",
+      "working": "Add rows 52 and 53."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "55",
+      "amount": "0.00",
+      "working": "Copy Step 2 row 12."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "56",
+      "amount": "3000.00",
+      "working": "Subtract row 55 from row 54."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "57",
+      "amount": "1200.00",
+      "working": "Claim the chosen $1,200.00, which is below both row 51 and row 56. Carry to T1 line 20805."
+    },
+    {
+      "form": "Schedule 15",
+      "part": "Step 3",
+      "line": "58",
+      "amount": "1800.00",
+      "working": "Subtract the claim on row 57 from row 56."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "65000.00",
+      "working": "Copy employment income from T4 box 14."
+    },
+    {
+      "form": "T1",
+      "line": "12905",
+      "amount": "4500.00",
+      "working": "Copy the taxable withdrawal from T4FHSA box 22."
+    },
+    {
+      "form": "T1",
+      "line": "12906",
+      "amount": "1250.42",
+      "working": "Copy the value of the property pledged as loan security from T4FHSA box 28."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "70750.42",
+      "working": "Add filled income rows 1 through 20. A qualifying FHSA withdrawal adds nothing here."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "70750.42",
+      "working": "Carry row 21 forward. There is no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "70750.42",
+      "working": "Carry row 28 forward. No workers’ compensation, social assistance or supplements apply."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "70750.42",
+      "working": "Copy total income from line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "20805",
+      "amount": "1200.00",
+      "working": "Copy Schedule 15 Step 3 row 57."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "615.00",
+      "working": "Schedule 8 Part 3b row 48. First enhanced CPP is 1% of $61,500.00 and CPP2 is zero."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "1815.00",
+      "working": "Add filled deduction rows 35 through 52, including any FHSA claim and enhanced CPP."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "68935.42",
+      "working": "Subtract total deductions, if any, from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as instructed. The return has no OAS or EI benefits to repay."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "68935.42",
+      "working": "Subtract the repayment on line 23500 from line 23400."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "68935.42",
+      "working": "Copy line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "68935.42",
+      "working": "Carry row 57 to taxable income. No Step 4 deduction applies."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "68935.42",
+      "working": "Copy taxable income from line 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Use the lower limit printed in the selected federal bracket column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "11560.42",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "2369.89",
+      "working": "Multiply row 72 by 20.5%, the rate on row 73."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Use the tax constant printed in the selected column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "10689.27",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income is at most $177,882.00. Use the printed $16,129.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add applicable amounts on rows 77 through 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "3044.25",
+      "working": "Schedule 8 Part 3b row 36. Base CPP is 4.95% of $61,500.00 and matches the base share of box 16."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "1066.00",
+      "working": "T2204 row 16. The required 1.64% of $65,000.00 equals the withheld box 18 amount."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Take the lower of employment income and the printed $1,471.00 maximum."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "5581.25",
+      "working": "Add base CPP, EI and the Canada employment amount."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "21710.25",
+      "working": "Add applicable amounts on rows 85, 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "21710.25",
+      "working": "Carry row 98 forward. No disability amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "21710.25",
+      "working": "Carry row 101 forward. None of rows 102 through 105 applies."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21710.25",
+      "working": "Carry row 106 forward. No medical expenses are claimed."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3147.99",
+      "working": "Multiply line 33500 by the 14.5% credit rate."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3147.99",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3147.99",
+      "working": "Carry row 1 forward because there are no Schedule 9 donations."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Use the printed $8,319.38 threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3, flooring at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the top-up amount from Federal Worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3147.99",
+      "working": "Add rows 115 through 117. There are no donation credits."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "10689.27",
+      "working": "Copy tax from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "10689.27",
+      "working": "Carry row 119 forward. There is no split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3147.99",
+      "working": "Copy total federal non-refundable credits from line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3147.99",
+      "working": "Carry row 122 forward. There is no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "7541.28",
+      "working": "Subtract row 125 from row 121, with a floor of zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "7541.28",
+      "working": "Carry federal tax forward. No tax on income earned outside Canada."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "7541.28",
+      "working": "Carry federal tax forward. No federal foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "7541.28",
+      "working": "Carry federal tax forward. No recapture of an investment tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "7541.28",
+      "working": "Carry federal tax forward. No federal logging tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "7541.28",
+      "working": "Carry federal tax forward. No credits on line 41600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "7541.28",
+      "working": "Carry federal tax forward. No advanced workers benefit or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "7541.28",
+      "working": "Copy line 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "68935.42",
+      "working": "Copy taxable income from T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "68935.42",
+      "working": "Copy row 1 into the applicable bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Use the bracket floor printed in the selected column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "15472.42",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "1934.05",
+      "working": "Multiply row 4 by 12.5%, the rate on row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Use the tax constant printed in the selected column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "7547.67",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Use the printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add applicable Saskatchewan personal, age and senior amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "3044.25",
+      "working": "Copy base CPP from T1 line 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "1066.00",
+      "working": "Copy the EI premium credit from T1 line 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "4110.25",
+      "working": "Add Saskatchewan base CPP and EI premium amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "23601.25",
+      "working": "Add rows 21 and 31 when applicable."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "23601.25",
+      "working": "Add rows 32 through 34."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "23601.25",
+      "working": "Carry row 35 forward. There are no disability amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "23601.25",
+      "working": "Carry row 38 forward. No other education or transfer credits apply."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "23601.25",
+      "working": "Carry row 42 forward. There is no medical expense claim."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2478.13",
+      "working": "Multiply line 58800 by the 10.5% credit rate."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2478.13",
+      "working": "Carry line 58840 forward. There are no donation credits."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "7547.67",
+      "working": "Copy Saskatchewan tax from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "7547.67",
+      "working": "Carry row 58 forward. No capital gains credit is claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "7547.67",
+      "working": "Carry row 60 forward. There is no tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2478.13",
+      "working": "Copy Saskatchewan non-refundable credits from line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2478.13",
+      "working": "Carry row 63 forward. There is no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "5069.54",
+      "working": "Subtract row 66 from row 62, with a floor of zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "5069.54",
+      "working": "Carry Saskatchewan tax forward. There is no Saskatchewan additional minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "5069.54",
+      "working": "Carry Saskatchewan tax forward. There is no provincial foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "5069.54",
+      "working": "Carry Saskatchewan tax forward. There is no political contribution credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "5069.54",
+      "working": "Carry Saskatchewan tax forward. There is no labour-sponsored venture capital credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "5069.54",
+      "working": "Carry Saskatchewan tax forward. There is no mineral exploration tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "5069.54",
+      "working": "Carry Saskatchewan tax forward. There is no graduate tuition tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "5069.54",
+      "working": "Copy Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "12610.82",
+      "working": "Add federal tax, any social benefits repayment and Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "12610.82",
+      "working": "Copy total payable from line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "10450.00",
+      "working": "Total income tax deducted from T4 box 22 and T4FHSA box 30."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "10450.00",
+      "working": "Carry line 43700 forward. No other settlement credits apply."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "2160.82",
+      "working": "Subtract total credits on line 48200 from total payable on row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "2160.82",
+      "working": "Copy the positive balance from row 167."
+    }
+  ]
+}
