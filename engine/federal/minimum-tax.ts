@@ -104,7 +104,9 @@ export const T691_T1_LINES = {
   '21200': 'used', '21400': 'used', // rows 51 and 52
   '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59
   '23100': 'used', '24400': 'used', '25500': 'used', // rows 60 to 62
-  '22900': 'used', // #200 rows 69–71. See docs/t4-amounts-2025.md for the box 77 bound.
+  // #200: 10120 limits the deduction on 22900. Neither 10105 nor 10130 enters
+  // separately. Changes to 10100 affect row 1, credits and ordinary tax.
+  '22900': 'used', // rows 69–71. See docs/t4-amounts-2025.md for the box 77 bound.
   '12000': 'used', '12010': 'used', // rows 84 and 85
   '25400': 'stops', '25395': 'stops', // rows 87 to 91
   // Medical: 33099/33200 change row 98 through 33800 and Part 2 row 2 through

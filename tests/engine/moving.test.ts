@@ -507,7 +507,7 @@ test('new-job home office costs are certain even when collection fees are not', 
 
 test('ask only about applicable amounts when there is a moving claim', () => {
   const question = 'How much of each amount was for your new workplace?';
-  const costs = '- Employment expenses claimed on line 22900, including legal and accounting fees';
+  const costs = '- Line 22900 after any commission limit, including legal and accounting fees and T4 box 77 repayments';
   const tips = '- Tips outside your T4 slips on line 10400';
   const help = 'Enter zero for none. Leave an amount blank if you are unsure.';
   expect(movingWorkQuestion(false, true, true)).toBeNull();

@@ -1,38 +1,75 @@
 # 2025 employment expense questions
 
-Full wording for [issue #94](https://github.com/rp6186030/canadian-tax-engine/issues/94). See [the sources and calculation](employment-expenses-2025.md).
+Full wording for [issue #200](t4-amounts-2025.md) and [issue #94](https://github.com/rp6186030/canadian-tax-engine/issues/94). See [the sources and calculation](employment-expenses-2025.md).
 
 ## Employment expenses
+
+Which method are you using for your employment expenses?
+- Use the salaried method for a salaried job. You can also use it for a commission job if you meet the salaried conditions.
+- The commission method allows more types of costs but limits your deduction to commissions. Compare both if your costs are higher.
+- Use only one method. If unsure, check Guide T4044 before claiming.
 
 Can you confirm each statement that applies to your expenses? If you cannot confirm one or are unsure, answer no and check with the CRA.
 
 Show each group once if any listed key has costs. Use one answer for all groups shown.
 
+### Commission method
+
+Show for a commission claim with costs.
+
+- I sold goods or negotiated contracts for one employer. My commissions depended on the volume of sales or contracts.
+- All box 42 amounts I entered and all my claimed expenses relate to this job.
+- My contract required me to pay my own expenses. I normally had to work away from my employer’s place of business.
+- I kept a completed and signed T2200 from my employer.
+- I received no tax-free travel allowance. If I included a vehicle allowance in income voluntarily, I can show my work costs exceeded it.
+- If I claimed accounting fees, I paid a reasonable amount for help preparing and filing my return.
+
 ### Everyone
 
-`legalFees` · `lodging` · `parking` · `officeSupplies` · `otherExpenses` · `vehicle` · `homeOffice`
+`legalFees` · `accountingFees` · `advertising` · `meals` · `entertainment` · `lodging` · `parking` · `officeSupplies` · `otherExpenses` · `vehicle` · `homeOffice`
 
-- These are salaried employee expenses paid in 2025 to earn employment income. I included sales taxes, kept records and receipts, and claimed each cost once.
+- These are employee expenses paid in 2025 to earn employment income. I included sales taxes, kept records and receipts, and claimed each cost once.
 - Only if you own shares in the employer — I can show I incurred these costs as an employee and had to pay them for my job.
 - Only if you own shares in the employer — I can show comparable costs for similar work here or at a similar business. Those employees do not own shares and are unrelated to shareholders.
 
 ### Contract and T2200
 
-`lodging` · `parking` · `officeSupplies` · `otherExpenses` · `vehicle` · `homeOffice`
+`advertising` · `meals` · `entertainment` · `lodging` · `parking` · `officeSupplies` · `otherExpenses` · `vehicle` · `homeOffice`
 
 - For costs other than legal and accounting fees, my employment contract, written or understood, required me to pay. I kept a completed and signed Form T2200 from each employer concerned.
 - I paid my own costs except where payment for me is allowed below. Apart from vehicle repayments and allowances entered separately, I excluded costs my employer repaid or will repay and included allowances in income.
 
 ### Legal or accounting fees
 
-`legalFees`
+`legalFees` · `accountingFees`
 
 - If I included legal fees, I paid them to collect salary, wages or other reportable employment income, or to establish my right to collect it. I subtracted any awards or reimbursements for the fees.
-- If I included accounting fees, I confirmed they qualify under Guide T4044. Legal and accounting fees do not require Form T2200.
+- If I included accounting fees, I confirmed they qualify under Guide T4044. I entered each fee once. I kept accounting fees separate from legal fees for the commission method.
+
+### Advertising and promotion
+
+`advertising`
+
+- I included only promotion for this job, such as business cards, promotional gifts and ads. I put client meals and entertainment in the entertainment entry.
+
+### Travel meals
+
+`meals`
+
+- My employer required me to be away for at least 12 consecutive hours outside the municipality and any metropolitan area where I normally report for work.
+- I received no tax-free travel allowance for these costs. I left out meals included in a ticket price.
+- I entered the smaller of what I paid and a reasonable amount, before the reduction for meals.
+
+### Client entertainment
+
+`entertainment`
+
+- I paid to entertain clients for this job. I counted meals only once.
+- I entered the smaller of what I paid and a reasonable amount, before the reduction for entertainment.
 
 ### Work travel
 
-`lodging` · `parking` · `vehicle`
+`meals` · `lodging` · `parking` · `vehicle`
 
 - I normally had to work away from my employer’s premises or in different places. I excluded commuting.
 
@@ -90,7 +127,7 @@ Show each group once if any listed key has costs. Use one answer for all groups 
 
 - For the qualifying periods I included electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.
 - For maintenance I counted only eligible costs such as cleaning or minor repairs. I excluded work on unrelated rooms. Any rent is for the home I live in.
-- I excluded mortgage payments and interest, property taxes, home insurance, improvements, furniture, electronics, Internet setup and modem or router rental.
+- I included property taxes and home insurance only for the commission method. I excluded mortgage payments and interest, improvements, furniture, electronics, Internet setup and modem or router rental.
 - I divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.
 - For common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.
 - I entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. Answer no for upkeep of the work space alone or if any cost needs a different share.
@@ -99,15 +136,15 @@ Show each group once if any listed key has costs. Use one answer for all groups 
 ## Other employment expenses
 
 Does your employment expense claim involve any of these? Answer yes if unsure.
-- Commission employees or transport employees using Form TL2.
-- Advertising or promotion, meals, beverages or entertainment.
+- Expenses for more than one commission job, or a mix of the commission and salaried methods.
+- Transport expenses on Form TL2 or a claim for leased equipment.
 - Capital cost allowance, vehicle interest or leasing, or more than one vehicle.
 - Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.
 - Musical instruments or artists’ employment expenses.
 - More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.
-- Workers’ compensation repaid to your employer (T4 box 77).
+- Workers’ compensation repaid to your employer that is missing from T4 box 77.
 - Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.
-- Any other employment expense outside the salaried employee question.
+- Other costs outside the employment expense questions. Leave out amounts you are not claiming.
 
 ## GST/HST rebate
 

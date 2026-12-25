@@ -1327,3 +1327,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked 0281082 after the four wording fixes and the join with main, and approved it. Confirmed the T4037 quote and that it supports the private company share wording.
 - Tested: 1,800 random returns, 560 at the Form T1A edge with a farm profit and rental loss, and 81 on the T2222 limit, board and lodging and travel agree with my own calculator. T691 Part 1 rows match on 350 returns. 1,285 returns without a claim equal main. No hand-worked file changed. All 4,904 tests passed.
 - Left or unclear: Not checked: the app screens, and farm inventory, home office, vehicle and depreciation together with these deductions.
+
+### 2026-12-25 12:45 - #200 - Codex gpt-6.3-astra - builder
+- Did: Added T4 commissions, workers’ compensation repaid, emergency volunteer pay and wage-loss contributions. The commission limit applies on line 22900. Unused contributions above plan payments stay available for that plan, as shown in IT-428 paragraph 25.
+- Tested: Checked both volunteer choices, Schedule 6, the two IT-428 examples, T777, moving costs, GST370, payroll, benefits and minimum tax. Type checks and 4,919 tests passed. Only the expected coverage check failed for 10105, 10120 and 10130.
+- Left or unclear: The independent returns and review are pending. Legal fees above the commission limit need CRA guidance. Keeping box 77 in the minimum tax check may stop an estimate unnecessarily.

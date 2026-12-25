@@ -54,7 +54,7 @@ is not excluded merely because it is medical care. The care rules linking 33099
 and 31600 are not implemented; a positive claim involving care returns a reason.
 
 The wage-loss question asks about T4 employment income and says to answer yes if
-unsure. A yes blocks only when a positive supplement could otherwise result.
+unsure. For an [entered plan](t4-amounts-2025.md), leave out its remaining taxable payments. Without that information a yes blocks only when a positive supplement could otherwise result.
 Age, no earned income, insufficient earned income, zero eligible medical expenses,
 the net-income limit and a supplement fully removed by its reduction all leave
 the supplement at zero regardless of that exclusion.

@@ -66,6 +66,13 @@ export type InfoBox = (typeof INFO_BOXES)[number];
 // Checklist notes from map 5.2. These do not block.
 export const NORTHERN_BOXES = ['box32', 'box33'] as const satisfies readonly InfoBox[];
 
+// T4 slip instructions. See docs/t4-amounts-2025.md.
+export const T4_AMOUNTS_HELP = [
+  'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank.',
+  'Box 42 is already in box 14. BrightTax adds box 77 to line 22900 automatically. Leave it out of T777 and GST370.',
+  'If your slip shows only a repayment or exempt pay, enter 0.00 in box 14. If unsure, check with your employer.',
+].join('\n');
+
 // RC4120 Rev. 25, overflow slips and codes 38–43, 90–92. See docs/security-options-2025.md.
 export const T4_OPTIONS_HELP = [
   'Enter codes from an overflow T4 once on the main slip because the extra slip leaves box 14 blank.',

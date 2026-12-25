@@ -178,7 +178,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // mask excess wages, tips, taxable awards and positive business income on row 4.
   const supports = input.disabilitySupports;
   const due = input.deferredSecurityOptions?.benefitsNoLongerDeferred;
-  const checkSlips = input.wageLossReplacement || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
+  const checkSlips = input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
   if (!volunteerPay.length && !due && !checkSlips && !northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
@@ -279,9 +279,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ...t4aIncome.filter(a => a.field.endsWith('.box130')), ...(exempt ? volunteerPay : []),
   ] : [];
   const include = exempt && claimsCwb(cwb) && cwb?.includeExemptIncome;
+  const partnerWork = spouse ? [{ field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : [];
   const familyWorking = () => sumProblem([...working, ...forCare])
-    ?? sumProblem([...working, ...(include ? volunteerPay : []), ...(spouse ? [
-    { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : [])]);
+    ?? sumProblem([...working, ...(include ? volunteerPay : []), ...partnerWork]);
   const farm = input.farming;
   // Reuse each complete calculation, including the vehicle and equipment charts.
   const statement = farm && !farm.agriPrograms ? farmForm(farm, file, input.businessVehicle, input.businessCca)

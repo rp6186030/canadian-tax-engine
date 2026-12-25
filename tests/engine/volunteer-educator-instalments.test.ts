@@ -129,7 +129,7 @@ describe('volunteer amounts', () => {
     expect(medicalFirstResponder).toContain('provincial health authority');
     expect(medicalFirstResponder).toContain('cannot claim the volunteer firefighters');
     expect(VOLUNTEER_EXEMPT_PAY_QUESTION).toBe(`Do any of your T4 slips show an amount in box 87? Answer no if you volunteered without pay. If unsure, check with your employer.
-- Enter box 87 once for each eligible employer, up to $1,000.00 each. If a slip shows only exempt pay, enter 0.00 in box 14.
+- Copy box 87 as printed. If the total for one employer exceeds $1,000.00, check with that employer. If a slip shows only exempt pay, enter 0.00 in box 14.
 - To keep the exemption, leave the federal volunteer credit blank. This includes volunteers with too few hours.
 - If you claim the firefighter or search and rescue amount, all box 87 pay becomes taxable. Saskatchewan follows your federal choice.
 - The Saskatchewan emergency medical first responder amount can go with the exemption.`);

@@ -7,6 +7,7 @@ import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { QUESTIONS } from '../../engine/input/scope';
 import { CWB_EXEMPT_QUESTION } from '../../engine/input/sections/canadaWorkersBenefit';
+import { T4_AMOUNTS_HELP } from '../../engine/input/sections/t4';
 import { WAGE_LOSS_QUESTION } from '../../engine/input/sections/wageLossReplacement';
 import { costs } from '../../engine/input/sections/movingExpenses';
 import { parseRateFile } from '../../engine/rate-file';
@@ -360,6 +361,11 @@ test('one cent above the whole-cent range gives a field error, including totals 
 });
 
 test('Schedule 6 page 2 and the CRA line 10130 instructions', () => {
+  expect(T4_AMOUNTS_HELP.split('\n')).toEqual([
+    'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank.',
+    'Box 42 is already in box 14. BrightTax adds box 77 to line 22900 automatically. Leave it out of T777 and GST370.',
+    'If your slip shows only a repayment or exempt pay, enter 0.00 in box 14. If unsure, check with your employer.',
+  ]);
   expect(CWB_EXEMPT_QUESTION.split('\n')).toEqual([
     'Do you want to include your exempt emergency volunteer pay when calculating the Canada workers benefit?',
     '- Yes adds line 10105 to both working income and adjusted net income on Schedule 6. It stays tax-exempt.',
@@ -375,4 +381,40 @@ test('Schedule 6 page 2 and the CRA line 10130 instructions', () => {
   const none = { expenses: z, wageLossPlanIncome: false, attendantOrFacilityCare: false, meetsConditions: false };
   const claim = { ...t4({}), ...plan() };
   expect(estimate({ ...claim, medicalExpenses: none }).outcome).toEqual(estimate(claim).outcome);
+});
+
+test('2025 payroll and RRSP limits keep their own sources. Benefit income follows line 23600', () => {
+  // Schedule 8 p4 and T2204 p1 both fall back to the original 50,000 in box 14.
+  // S7 Part C uses the 500 assessment limit. For the CGEB and CCB, 50,000
+  // + 1,000 taxable volunteer pay - 1,500 unused - 100 repayment - 500 RRSP = 48,900.
+  const amounts = { box24: null, box26: null };
+  const rrsp = { unusedContributions: z, contributionsMar4ToDec31of2025: '2000.00', contributionsJan1ToMar2of2026: z,
+    deductionLimit: '500.00', amountToDeduct: null };
+  const before = estimate({ ...t4(amounts), rrsp });
+  const a = estimate({ ...t4({ ...amounts, box42: '500.00', box77: '100.00', box87: '1000.00' }),
+    rrsp, ...volunteer(), ...plan(), benefits: { stable: true, ccb: 'yes', cgeb: 'yes', children: [] } });
+  for (const form of ['S8', 'T2204', 'S7']) {
+    const rows = (value: typeof a) => value.result.lines.filter(r => r.ref.form === form);
+    expect(rows(a).length).toBeGreaterThan(0);
+    expect(rows(a)).toEqual(rows(before));
+  }
+  expect(a.row('10100')).toEqual(line('T1', '10100', 4950000, pay,
+    'Sum of slips: $50,000.00 + $1,000.00 minus unused wage-loss contributions of $1,500.00 (including box 87 because you claimed a federal volunteer amount)',
+    box(0, 14), box(0, 87), input('wageLossReplacement.unusedContributions'), input('wageLossReplacement.payments'), input('volunteer.claim')));
+  expect(a.amount('23600')).toBe(4890000);
+  if (a.benefits?.status !== 'estimate') throw new Error('Expected benefit estimate');
+  expect(moneyAt(a.benefits.result, { form: 'CCB', part: '2026-07', line: '4' })).toBe(4890000);
+});
+
+test('one commission job can have several slips. Only costs actually deducted can enter the rebate', () => {
+  // 42 on two slips = 105. T777: 105 ads + 90 home office, limited to 105 at 22900.
+  // The full 105 in ads still fits the limit even though the insurance has no GST.
+  const job = { ...t4({ box42: '100.00' }, { box14: '5.00', box42: '5.00', box22: z }),
+    ...commission({ advertising: '105.00', homeOffice: { ...home, utilities: z } }) };
+  const a = estimate({ ...job, ...rebate('105.00') });
+  expect(a.amount('17', 'T777')).toBe(19500);
+  expect(a.amount('22900')).toBe(10500);
+  expect(a.amount('45700')).toBe(500);
+  invalid({ ...job, ...rebate('105.01') }, 'employeeGstRebate');
+  expect(minimum(a)).toMatchObject({ 69: 10500, 70: 10500, 71: 0, 77: 0 });
 });

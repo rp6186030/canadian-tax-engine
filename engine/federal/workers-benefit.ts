@@ -73,8 +73,8 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     return s6.money(line, label, applyRate(from.amount, rate.rate), `${show(from.amount)} times ${rate.rate.text}`,
       line === '39' && spouse ? [from, rate, dtc] : [from, rate]);
   };
-  // Row 4 stays blank. Row 3 excludes a loss even though it reduces net income.
-  // T4 box 87 also stays blocked: its inclusion on both rows 4 and 8 is an optional choice.
+  // Row 3 excludes a loss even though it reduces net income.
+  // The election on page 2 includes line 10105 on both rows 4 and 8.
   const employed = hasEmployment(input);
   const pay = employmentLine(employed, draft.find('T1', '10100'), '10100', source => source);
   const employment = [pay, draft.find('T1', '10400')].filter(line => line !== null);
