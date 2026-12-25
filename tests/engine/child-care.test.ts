@@ -276,3 +276,97 @@ test('oversized deductions or row 6 give field errors even if a rental loss hide
   // Very large care costs are still limited on line 4. The other income is only compared.
   expect(estimate({ ...care, expenses: max, otherPerson: other(max) }).amount('21400')).toBe(1300000);
 });
+
+test('blank and all-zero claims keep the original result and reminders', () => {
+  const blank = estimate(null);
+  expect(blank.ledger).toEqual([]);
+  expect(blank.note('CHILD_CARE_OMITTED')).toBe('Child care expenses are left out. Check Form T778 and line 21400. A deduction could lower your tax.');
+  const empty = { ...care, childrenBorn2019OrLater: 0, childrenBorn2009To2018: 0, expenses: z, meetsConditions: false };
+  const answers = { ...questions, childCareStudy: true, childCareAbroad: true, childCareDisability: true, childCareOvernight: true };
+  expect(run(empty)).toEqual(run(null));
+  expect(run({ ...empty, otherPerson: other(z) }, { questions: answers })).toEqual(run(null));
+  expect(run(null, { questions: answers })).toEqual(run(null));
+  expect(run({ ...care, expenses: z, meetsConditions: false })).toEqual(run(null));
+  expect(run(empty, { dependentChildren: [] })).toEqual(run(null, { dependentChildren: [] }));
+  const older = estimate({ ...care, childrenBorn2019OrLater: 0 });
+  expect(older.note('CHILD_CARE_67954')).toBeUndefined();
+  expect(older.amount('21400')).toBe(500000); // Only the $5000 band.
+  // The income test does not apply to the claimant’s or partner’s own child.
+  expect(estimate(care, { dependentChildren: [{ ...child, netIncome: '16129.01' }, child] }).amount('21400')).toBe(1000000);
+});
+
+test('missing, unknown and mistyped fields give only known field names', () => {
+  const person = other(z);
+  invalid(undefined, 'childCare');
+  invalid('PrivateMarker', 'childCare');
+  invalid({ ...care, PrivateMarker: 1 }, 'childCare');
+  invalid({ ...care, otherPerson: { ...person, PrivateMarker: 1 } }, 'childCare.otherPerson');
+  invalid({ ...care, otherPerson: { ...person, situation: { ...person.situation, PrivateMarker: 1 } } }, 'childCare.otherPerson.situation');
+  for (const key of Object.keys(care)) {
+    for (const value of [undefined, 'PrivateMarker', ...(key === 'otherPerson' ? [] : [null])]) {
+      invalid({ ...care, [key]: value }, 'childCare.' + key);
+    }
+  }
+  for (const key of Object.keys(person)) {
+    for (const value of [undefined, null, 'PrivateMarker', 1, '-0.01', '90071992547409.92']) {
+      invalid({ ...care, otherPerson: { ...person, [key]: value } }, 'childCare.otherPerson.' + key);
+    }
+  }
+  for (const [key, above] of [['weeks', 54], ['partTimeMonths', 13]] as const) {
+    for (const value of [undefined, null, -1, 0.1, above, 'PrivateMarker']) {
+      invalid({ ...care, otherPerson: { ...person, situation: { ...person.situation, [key]: value } } }, 'childCare.otherPerson.situation.' + key);
+    }
+  }
+  for (const key of ['childrenBorn2019OrLater', 'childrenBorn2009To2018']) {
+    for (const value of [-1, 1.1, Number.MAX_SAFE_INTEGER + 1]) invalid({ ...care, [key]: value }, 'childCare.' + key);
+  }
+  for (const value of [-1, '1', '-0.01', '90071992547409.92']) invalid({ ...care, expenses: value }, 'childCare.expenses');
+});
+
+test('impossible counts, overlapping periods or claims exceeding the available amounts', () => {
+  invalid(care, 'childCare', { dependentChildren: [child] });
+  invalid({ ...care, childrenBorn2009To2018: 0, childrenBorn2019OrLater: 0 }, 'childCare');
+  invalid({ ...care, childrenBorn2019OrLater: Number.MAX_SAFE_INTEGER }, 'childCare');
+  for (const [w, m] of [[1, 12], [53, 1]] as const) {
+    invalid({ ...care, otherPerson: other(z, z, w, m) }, 'childCare.otherPerson.situation');
+  }
+  const field = 'childCare.otherPerson.claimed';
+  invalid({ ...care, otherPerson: other('50000.00', '0.01') }, field);
+  invalid({ ...care, otherPerson: other('50000.01', '10000.01') }, field);
+  invalid({ ...care, expenses: '14000.00', otherPerson: other('50000.01', '13000.01') }, field);
+  // $325 for one week, leaving at most $9675.
+  invalid({ ...care, otherPerson: other('30000.00', '9675.01', 1) }, field);
+  expect(estimate({ ...care, otherPerson: other('30000.00', '9675.00', 1) }).amount('21400')).toBe(32500);
+});
+
+test.each([
+  ['childCareOvernight', 'CHILD_CARE_OVERNIGHT'], ['childCareDisability', 'CHILD_CARE_DISABILITY'],
+  ['childCareAbroad', 'CHILD_CARE_ABROAD'], ['childInfirmity', 'CHILD_INFIRMITY'], ['diedIn2025', 'DEATH_IN_YEAR'],
+] as const)('%s stops the estimate without returning a number', (key, code) => {
+  blocked(care, { questions: { ...questions, [key]: true } }, code);
+});
+
+test('conditions, separation and tax-exempt emergency volunteer pay stop a claim', () => {
+  blocked({ ...care, meetsConditions: false }, {}, 'CHILD_CARE_CONDITIONS');
+  blocked(care, { statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED');
+  blocked(care, { t4Slips: [t4({ box87: '1.00' })] }, 'EMERGENCY_VOLUNTEER');
+});
+
+test('Part D requires line 7 = line 6 and either sole support or concurrent study as the higher earner', () => {
+  // $15,000 × 2/3 = $10,000. A tie still goes to Part D, one cent more of pay rounds to $10,000.01.
+  const study = { questions: { ...questions, childCareStudy: true }, otherEmploymentIncome: tips('15000.00') };
+  // Keep the other income below even the lower pay case, so both examples test the higher earner.
+  const higher = { ...care, otherPerson: other('14999.98', z, 3) };
+  for (const claim of [care, higher]) {
+    blocked(claim, study, 'CHILD_CARE_PART_D');
+    blocked(claim, { ...study, otherEmploymentIncome: tips('14999.99') }, 'CHILD_CARE_PART_D');
+    expect(estimate(claim, { ...study, otherEmploymentIncome: tips('15000.01') }).row('7')).toBe(1000000);
+  }
+  blocked(care, { ...study, otherEmploymentIncome: null }, 'CHILD_CARE_PART_D');
+  expect(estimate({ ...care, otherPerson: other('15000.01') }, study).amount('21400')).toBe(1000000);
+  expect(estimate({ ...care, otherPerson: other('15000.00') }, study).amount('21400')).toBe(1000000);
+  const partner = { maritalStatus: 'married', partner: { netIncome: z, claimPartnerAmount: false, meetsConditions: false } };
+  // A partner at year-end alone does not prove the first-60-days condition.
+  expect(estimate(care, partner).amount('21400')).toBe(1000000);
+  expect(estimate({ ...care, otherPerson: other('49999.99', z, 1) }, partner).amount('21400')).toBe(32500);
+});

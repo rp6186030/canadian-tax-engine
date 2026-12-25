@@ -17,22 +17,22 @@ export const CHILD_CARE_QUESTIONS = {
     '- Enter zero for an empty group. If unsure, check with the CRA before continuing.',
   ].join('\n'),
   expenses: [
-    'How much eligible child care did you and the other person pay for services in 2025? If unsure, check Form T778 or ask the CRA.',
+    'How much did you pay for eligible child care services provided in 2025? Include what the other person paid, if any. If unsure, check Form T778 or ask the CRA.',
     '- Enter the total before the limits or the other person’s claim. Include the whole year even if you married or became common-law during 2025.',
     '- Include caregivers, nursery schools and daycare. For a school, count only the child care portion.',
     '- Count day camps and day sports schools mainly for child care. A sports study program does not qualify.',
     '- Include your share of CPP and EI paid for a caregiver in your home.',
     '- Leave out medical or hospital care, clothing, transportation, tuition, lessons and recreation fees.',
-    '- Leave out costs anyone was reimbursed for or received financial help with. This includes help they were entitled to but did not receive.',
+    '- Leave out the part covered by reimbursement or financial help anyone received or could receive, including employment credits for hiring.',
     '- For care paid by your employer, include only the part included in your income.',
-    '- For other costs or taxable assistance, check eligibility with the CRA before including them.',
+    '- Taxable help can qualify if it was included in income and cannot be deducted. Check other costs with the CRA.',
   ].join('\n'),
   otherPerson: [
     'Did you live with any of these people at some time in 2025 and again at some time in the first 60 days of 2026?',
     '- A parent of the child.',
     '- Your spouse or common-law partner if you are the child’s parent.',
     '- Someone claiming the child on line 30400, 30425, 30450 or 30500.',
-    '- If yes, enter that person even if they are not your partner. If you were the only person supporting the child, choose none.',
+    '- If yes, enter that person even if they are not your partner. Choose none only if you were the only person supporting the child.',
     '- If unsure or different people qualify for different children, check with the CRA before continuing.',
   ].join('\n'),
   netIncome: [
@@ -42,15 +42,15 @@ export const CHILD_CARE_QUESTIONS = {
   ].join('\n'),
   claimed: [
     'How much did the other person claim on line 21400? If unsure, check their Form T778.',
-    '- If their net income was higher, they calculate first. Enter their claim here. Each of you completes a separate form when sharing the claim.',
-    '- Enter 0.00 if they claimed nothing or if you have the higher income. With equal incomes, agree who claims before continuing.',
+    '- Normally the person with lower net income claims, even if their income is zero. If Part C or D applies, the higher earner calculates first. Each person completes a separate form.',
+    '- Enter their claim if they had the higher net income. Otherwise enter 0.00. With equal incomes, agree who claims before continuing.',
   ].join('\n'),
   situation: [
     'If you had the higher net income, how many weeks and months qualify for Part C? Enter zero where none apply. If unsure, ask the CRA.',
-    '- Count each week in 2025 once if the other person attended school full time in a qualifying program or met any condition below.',
+    '- Count a week in 2025 only once. Include weeks when the other person attended school full time in a qualifying program or was in one of these situations.',
     '- They could not care for children because of a mental or physical infirmity. They were confined to bed, a wheelchair, a hospital or a similar institution for at least two weeks.',
     '- They could not care for children because of a mental or physical infirmity likely to keep them from providing care indefinitely.',
-    '- For either infirmity, attach a statement from a medical doctor or nurse practitioner.',
+    '- For either infirmity, attach a statement from a medical doctor or nurse practitioner confirming the condition and how long it lasted or is expected to last.',
     '- They were confined to prison or a similar institution for at least two weeks.',
     '- Separately count months when they attended school part time in a qualifying program. Skip any month containing a week you counted.',
   ].join('\n'),
@@ -66,12 +66,14 @@ export const CHILD_CARE_QUESTIONS = {
     '- The child lived with you or the other person when the cost arose. If you were the only supporter, you incurred the cost while the child lived with you.',
     '- A Canadian resident provided the care in Canada.',
     '- No individual you counted as a caregiver was the child’s parent or, if you are a parent, your spouse or common-law partner.',
-    '- Neither you nor another person listed in the other person question claimed the caregiver on line 30400, 30425, 30450 or 30500.',
+    '- Neither you nor anyone who qualifies as the other person claimed the caregiver on line 30400, 30425, 30450 or 30500.',
     '- No caregiver under 18 was related to you by blood, marriage, common-law partnership or adoption. This includes siblings, siblings-in-law and your or your partner’s children. Nieces, nephews, aunts and uncles do not count as relatives here.',
     '- If you had a partner at year-end and chose no other person, you did not live together at any time in the first 60 days of 2026.',
     '- If your incomes were equal, you both agreed that you would claim.',
-    '- Any T4A box 130 amounts qualify under the Apprenticeship Incentive Grant or Apprenticeship Completion Grant program.',
-    '- You have no other earned income from the list on page 2 of Form T778 missing from this estimate. Check for employment supplements, COVID-19 benefits on a T4A or T4E, research grants and exempt income.',
+    'BrightTax counts T4 pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.',
+    '- You had no additional earned income listed on page 2 of Form T778.',
+    '- Check for research grants, exempt pay and government COVID-19 payments on a T4A or T4E.',
+    '- Check for earnings supplements under federal employment projects, Part II of the Employment Insurance Act or similar programs.',
   ].join('\n'),
 };
 
@@ -100,6 +102,12 @@ function readOther(reader: Reader, raw: unknown, path: string): Other | null | u
   const weeks = reader.integer(situation, 'weeks', 0, 53, 'Enter whole weeks from 0 to 53.', field);
   const partTimeMonths = reader.integer(situation, 'partTimeMonths', 0, 12, 'Enter whole months from 0 to 12.', field);
   if (netIncome === undefined || claimed === undefined || weeks === undefined || partTimeMonths === undefined) return undefined;
+  // A month used on line 12 cannot include a week used on line 11.
+  // Allow partial weeks at both ends of the year, and any choice of months.
+  const availableDays = Math.min(365 - 28 * partTimeMonths, 31 * (12 - partTimeMonths));
+  if (weeks && (!availableDays || weeks * 7 > availableDays + 12)) {
+    return reader.fail(field, 'These periods cannot fit in 2025. Leave out months that include any week already counted.');
+  }
   return { netIncome, claimed, situation: { weeks, partTimeMonths } };
 }
 
