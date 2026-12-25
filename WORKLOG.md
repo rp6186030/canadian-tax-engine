@@ -1207,3 +1207,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the disability supports deduction at d090c7b and approved. Read the changed wording as each person again and checked the merge with FHSA withdrawals.
 - Tested: 217 returns one cent either side of T929 row 11, 453 with both an FHSA withdrawal and this claim, and the earlier 1,212 random and 1,708 boundary estimates matched my calculator. 2,567 returns without a claim equal main. The hand-worked files are unchanged and all 4,787 tests passed.
 - Left or unclear: A student aged 65 or older with federal supplements and income just above $93,454 is stopped when the claim brings it back under. That is optional. No CRA sentence found on whether workers' compensation or social assistance counts as earned income here.
+
+### 2026-12-25 11:12 - #186 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan northern residents returns through refund or balance owing. Showed both zones, the mine worker’s board and lodging and residency limit, standard and employer-funded travel, a child’s medical trip and the workers benefit.
+- Tested: Checked the printed 2025 forms. A separate exact calculation matched 730 monetary rows and the child count, and confirmed zero minimum tax on all six returns. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.

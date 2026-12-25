@@ -1,0 +1,907 @@
+{
+  "description": "A parent in Stony Rapids (Zone A) uses their own box 32 travel allowance and their 17-year-old child's standard amount for two separate trips, including a medical trip for care unavailable locally. The parent alone claims residency for the family home.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "70000.00",
+        "box16": "3956.75",
+        "box18": "1077.48",
+        "box22": "10050.00",
+        "box24": "65700.00",
+        "box26": "70000.00",
+        "box32": "1600.00"
+      }
+    ],
+    "rrsp": null,
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "partner": {
+      "netIncome": "74000.00",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "hasDependants": false,
+    "dependentChildren": [
+      {
+        "netIncome": "0.00",
+        "claim": "childAmount"
+      }
+    ],
+    "northernResidents": {
+      "qualifies": true,
+      "daysA": 365,
+      "additionalDaysA": 365,
+      "daysB": 0,
+      "additionalDaysB": 0,
+      "board": null,
+      "travellers": [
+        {
+          "person": "you",
+          "method": "benefit",
+          "othersStandard": "0.00",
+          "othersUsedBenefit": false,
+          "othersNonMedicalTrips": 0,
+          "trips": [
+            {
+              "zone": "A",
+              "medical": false,
+              "amount": "1600.00",
+              "expenses": "1740.82",
+              "airfare": "1127.44"
+            }
+          ]
+        },
+        {
+          "person": "child",
+          "method": "standard",
+          "othersStandard": "0.00",
+          "othersUsedBenefit": false,
+          "othersNonMedicalTrips": 0,
+          "trips": [
+            {
+              "zone": "A",
+              "medical": false,
+              "amount": "460.00",
+              "expenses": "880.00",
+              "airfare": "990.00"
+            },
+            {
+              "zone": "A",
+              "medical": true,
+              "amount": "740.00",
+              "expenses": "730.10",
+              "airfare": "950.10"
+            }
+          ]
+        }
+      ],
+      "additionalEligible": true,
+      "travelEligible": true,
+      "benefitsEligible": true,
+      "noMedicalOverlap": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "70000.00",
+      "working": "Copy employment income from T4 box 14. The $1,600.00 travel benefit in box 32 is already included."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "70000.00",
+      "working": "Add filled income rows 1 to 20. Only employment income applies."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "70000.00",
+      "working": "Carry row 21 forward. There is no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "70000.00",
+      "working": "Carry row 28 forward. No amount on rows 29 to 31 applies."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "70000.00",
+      "working": "Copy line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "665.00",
+      "working": "Schedule 8 Part 3b row 48. Take 1% of $66,500.00. The total matches the enhanced portion of T4 CPP."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "665.00",
+      "working": "Line 22215 is the only filled deduction in rows 35 to 52."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "69335.00",
+      "working": "Subtract line 23300 from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as instructed. No OAS or EI benefits were received."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "69335.00",
+      "working": "Subtract line 23500 from line 23400. The northern deduction is a Step 4 deduction."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "69335.00",
+      "working": "Copy line 23600."
+    },
+    {
+      "form": "T2222",
+      "line": "1",
+      "amount": "4015.00",
+      "working": "365 Zone A basic days × $11.00."
+    },
+    {
+      "form": "T2222",
+      "line": "2",
+      "amount": "4015.00",
+      "working": "365 eligible Zone A additional days × $11.00."
+    },
+    {
+      "form": "T2222",
+      "line": "67490",
+      "amount": "8030.00",
+      "working": "Add rows 1 and 2."
+    },
+    {
+      "form": "T2222",
+      "line": "67507",
+      "amount": "0.00",
+      "working": "No special-work-site board and lodging to subtract for Zone A."
+    },
+    {
+      "form": "T2222",
+      "line": "5",
+      "amount": "8030.00",
+      "working": "Subtract box 67507 from box 67490 and floor at zero."
+    },
+    {
+      "form": "T2222",
+      "line": "6",
+      "amount": "0.00",
+      "working": "0 Zone B basic days × $5.50."
+    },
+    {
+      "form": "T2222",
+      "line": "7",
+      "amount": "0.00",
+      "working": "0 eligible Zone B additional days × $5.50."
+    },
+    {
+      "form": "T2222",
+      "line": "67520",
+      "amount": "0.00",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "T2222",
+      "line": "67529",
+      "amount": "0.00",
+      "working": "No special-work-site board and lodging to subtract for Zone B."
+    },
+    {
+      "form": "T2222",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract box 67529 from box 67520 and floor at zero."
+    },
+    {
+      "form": "T2222",
+      "line": "11",
+      "amount": "8030.00",
+      "working": "Add Zone A row 5 and Zone B row 10."
+    },
+    {
+      "form": "T2222",
+      "line": "12",
+      "amount": "13867.00",
+      "working": "20% of $69,335.00 from T1 line 23600."
+    },
+    {
+      "form": "T2222",
+      "line": "13",
+      "amount": "8030.00",
+      "working": "Take the lesser of row 11 ($8,030.00) and row 12 ($13,867.00)."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart A - Individual 1",
+      "line": "B1",
+      "amount": "0.00",
+      "working": "The filer uses an employer travel benefit and allocates zero standard amount."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart A - Individual 1",
+      "line": "B2",
+      "amount": "0.00",
+      "working": "Other claimants use none of this traveller’s standard amount."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart A - Individual 1",
+      "line": "C",
+      "amount": "0.00",
+      "working": "Add B1 and B2. The total is no more than $1,200.00."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart A - Individual 2",
+      "line": "B1",
+      "amount": "1200.00",
+      "working": "Add the portions of the standard amount allocated to the child’s trips."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart A - Individual 2",
+      "line": "B2",
+      "amount": "0.00",
+      "working": "Other claimants use none of this traveller’s standard amount."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart A - Individual 2",
+      "line": "C",
+      "amount": "1200.00",
+      "working": "Add B1 and B2. The total is no more than $1,200.00."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 1 - Trip 1",
+      "line": "3",
+      "amount": "1600.00",
+      "working": "Taxable employer travel allowance for the filer’s own personal trip from T4 box 32."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 1 - Trip 1",
+      "line": "4",
+      "amount": "1740.82",
+      "working": "Copy the documented travel expenses for this trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 1 - Trip 1",
+      "line": "5",
+      "amount": "1127.44",
+      "working": "Use the lowest ordinarily available return airfare to the nearest designated city at the time of the trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 1 - Trip 1",
+      "line": "A",
+      "amount": "1127.44",
+      "working": "Put the least of columns 3, 4 and 5 in Zone A."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 1",
+      "line": "3",
+      "amount": "460.00",
+      "working": "Allocate this portion of the standard amount to the child’s personal trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 1",
+      "line": "4",
+      "amount": "880.00",
+      "working": "Copy the documented travel expenses for this trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 1",
+      "line": "5",
+      "amount": "990.00",
+      "working": "Use the lowest ordinarily available return airfare to the nearest designated city at the time of the trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 1",
+      "line": "A",
+      "amount": "460.00",
+      "working": "Put the least of columns 3, 4 and 5 in Zone A."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 2",
+      "line": "3",
+      "amount": "740.00",
+      "working": "Allocate this portion of the standard amount to the child’s medical trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 2",
+      "line": "4",
+      "amount": "730.10",
+      "working": "Copy the documented travel expenses for this trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 2",
+      "line": "5",
+      "amount": "950.10",
+      "working": "Use the lowest ordinarily available return airfare to the nearest designated city at the time of the trip."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B - Individual 2 - Trip 2",
+      "line": "A",
+      "amount": "730.10",
+      "working": "Put the least of columns 3, 4 and 5 in Zone A."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B",
+      "line": "A",
+      "amount": "2317.54",
+      "working": "Add the eligible Zone A amounts from the individual trip rows."
+    },
+    {
+      "form": "T2222",
+      "part": "Chart B",
+      "line": "B",
+      "amount": "0.00",
+      "working": "Add the eligible Zone B amounts from the individual trip rows."
+    },
+    {
+      "form": "T2222",
+      "line": "67540",
+      "amount": "2317.54",
+      "working": "Copy Chart B total A."
+    },
+    {
+      "form": "T2222",
+      "line": "67560",
+      "amount": "0.00",
+      "working": "Copy Chart B total B before applying the 50% rate."
+    },
+    {
+      "form": "T2222",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Multiply box 67560 by 50%."
+    },
+    {
+      "form": "T2222",
+      "line": "16",
+      "amount": "2317.54",
+      "working": "Add box 67540 and row 15."
+    },
+    {
+      "form": "T2222",
+      "line": "17",
+      "amount": "8030.00",
+      "working": "Copy the residency deduction from row 13."
+    },
+    {
+      "form": "T2222",
+      "line": "18",
+      "amount": "2317.54",
+      "working": "Copy the travel deduction from row 16."
+    },
+    {
+      "form": "T2222",
+      "line": "19",
+      "amount": "10347.54",
+      "working": "Add rows 17 and 18 and transfer the result to T1 line 25500."
+    },
+    {
+      "form": "T1",
+      "line": "25500",
+      "amount": "10347.54",
+      "working": "Copy Form T2222 row 19."
+    },
+    {
+      "form": "T1",
+      "line": "25700",
+      "amount": "10347.54",
+      "working": "Add the filled Step 4 deductions. Line 25500 is the only amount."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "58987.46",
+      "working": "Subtract the northern deduction of $10,347.54 from net income of $69,335.00, flooring at zero."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "58987.46",
+      "working": "Copy line 26000 to the appropriate federal tax column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Use the printed lower limit of that column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "1612.46",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "330.55",
+      "working": "Multiply row 72 by 20.500%, the rate on row 73."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Use the printed tax constant of the selected column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "8649.93",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Line 23600 is at most $177,882.00. Enter the printed $16,129.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add filled rows 77 to 83. Only the basic personal amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "3291.75",
+      "working": "Schedule 8 Part 3b row 36. Base CPP is 4.95% of $66,500.00, equal to the base portion of box 16."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "1077.48",
+      "working": "T2204 row 16. Required EI at 1.64% of $65,700.00 equals T4 box 18, so the entire amount qualifies."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Employment income exceeds the printed $1,471.00 maximum."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "5840.23",
+      "working": "Add the base CPP, EI and Canada employment amounts."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "21969.23",
+      "working": "Add rows 85 and 96. No pension income amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "21969.23",
+      "working": "Carry row 98 forward. No disability amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "21969.23",
+      "working": "Carry row 101 forward. None of rows 102 to 105 applies."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21969.23",
+      "working": "Carry row 106 forward. The medical trip is claimed on T2222 and does not enter the medical expense credit."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3185.54",
+      "working": "Multiply line 33500 by the printed 14.5% rate."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3185.54",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3185.54",
+      "working": "Carry row 1 forward. There are no Schedule 9 donations."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Use the printed $8,319.38 threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy Federal Worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3185.54",
+      "working": "Add applicable federal credit amounts. The top-up is zero."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "8649.93",
+      "working": "Copy tax from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "8649.93",
+      "working": "Carry row 119 forward without any tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3185.54",
+      "working": "Copy total federal non-refundable credits from line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3185.54",
+      "working": "Add rows 122 through 124. Only the non-refundable credits apply."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "5464.39",
+      "working": "Subtract row 125 from line 40400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "5464.39",
+      "working": "Carry line 42900 forward. There is no federal surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "5464.39",
+      "working": "Carry row 128 forward. There is no federal foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "5464.39",
+      "working": "Carry row 130 forward. There is no recapture of investment tax credits."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "5464.39",
+      "working": "Carry row 132 forward. There is no federal logging tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "5464.39",
+      "working": "Carry line 40600 forward. None of the credits on rows 135 to 137 applies."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "5464.39",
+      "working": "Carry line 41700 forward. There are no advanced CWB payments or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "5464.39",
+      "working": "Copy net federal tax from line 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "58987.46",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "58987.46",
+      "working": "Copy row 1 to the applicable Saskatchewan tax column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Use the printed lower limit of the selected column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "5524.46",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "690.56",
+      "working": "Multiply row 4 by 12.500%, the rate on row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Use the printed tax constant of the selected column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "6304.18",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Use the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58209",
+      "count": 1,
+      "working": "One eligible child under 18 lived with both parents. The filer has the lower taxable income."
+    },
+    {
+      "form": "SK428",
+      "line": "58210",
+      "amount": "7704.00",
+      "working": "Multiply one child from box 58209 by the printed $7,704.00 per child."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "27195.00",
+      "working": "Add applicable Saskatchewan personal amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "27195.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "3291.75",
+      "working": "Copy base CPP from T1 line 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "1077.48",
+      "working": "Copy the EI premium credit amount from T1 line 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "4369.23",
+      "working": "Add the eligible CPP and EI amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "31564.23",
+      "working": "Add rows 21 and 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "31564.23",
+      "working": "Carry row 32 forward. Neither pension nor caregiver amounts apply."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "31564.23",
+      "working": "Carry row 35 forward. There are no disability amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "31564.23",
+      "working": "Carry row 38 forward. There are no loan interest, tuition or transfer amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "31564.23",
+      "working": "Carry row 42 forward. There is no medical expense claim."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "3314.24",
+      "working": "Multiply line 58800 by the printed 10.5% rate."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "3314.24",
+      "working": "Copy line 58840. No donation amount applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "6304.18",
+      "working": "Copy tax from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "6304.18",
+      "working": "Carry row 58 forward. There is no farm or small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "6304.18",
+      "working": "Carry row 60 forward. There is no tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "3314.24",
+      "working": "Copy Saskatchewan non-refundable tax credits from line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "3314.24",
+      "working": "Carry row 63 forward. There is neither a dividend credit nor a minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "2989.94",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "2989.94",
+      "working": "Carry row 67 forward. There is no Saskatchewan additional minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "2989.94",
+      "working": "Carry row 69 forward. There is no provincial foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "2989.94",
+      "working": "Carry row 71 forward. There is no political contribution credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "2989.94",
+      "working": "Carry row 74 forward. There is no labour-sponsored venture capital credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "2989.94",
+      "working": "Carry row 78 forward. There is no mineral exploration credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "2989.94",
+      "working": "Carry row 80 forward to Saskatchewan tax. There is no graduate tuition credit."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "2989.94",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "8454.33",
+      "working": "Add federal tax and Saskatchewan tax. No other payable amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "8454.33",
+      "working": "Copy T1 line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "10050.00",
+      "working": "Copy the income tax deducted in T4 box 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "10050.00",
+      "working": "Income tax deducted is the only settlement credit."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-1595.67",
+      "working": "Subtract line 48200 from row 149 and retain the sign."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "1595.67",
+      "working": "Enter the positive magnitude of the refund on row 167."
+    }
+  ]
+}
