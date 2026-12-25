@@ -12,7 +12,8 @@ PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370"
 PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
-         "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA")
+         "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
+         "non-capital losses")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -333,6 +334,52 @@ def net_capital_loss(available, claimed, confirmed=True):
     return {**amounts(available=available, claimed=claimed), "meetsConditions": confirmed}
 
 
+def non_capital_loss(available, claimed, confirmed=True, rental_or_resource=None):
+    return net_capital_loss(available, claimed, confirmed) | {"rentalOrResource": rental_or_resource}
+
+
+def support_side(total, child=0):
+    return amounts(total=total, childSupport=child)
+
+
+def support_entry(*, paid=None, received=None, confirmed=True):
+    if received is not None:
+        received = {"ownSupportDue": None} | received
+    return {"paid": paid, "received": received, "meetsConditions": confirmed}
+
+
+def sample_support_payments(inputs, index, enabled, *, paired=False):
+    if not enabled or inputs["birthYear"] >= 2008 or index % 5 == 4:
+        return False
+    amount = 30001 + index * 1931 % (60000 if paired else 410003)
+    profile = index // 5 % 8
+    candidate = (
+        support_entry(paid=support_side(amount)),
+        support_entry(received=support_side(amount)),
+        support_entry(received=support_side(amount, amount), confirmed=False),
+        support_entry(paid=support_side(amount, amount - 1), received=support_side(amount + 12301)),
+        support_entry(paid=support_side(amount, amount), confirmed=False),
+        support_entry(received=support_side(amount, amount + 1) | {"ownSupportDue": False}),
+        support_entry(received=support_side(amount, amount - 1), paid=support_side(amount + 1, amount)),
+        support_entry(paid=support_side(amount, amount + 1)),
+    )[profile]
+    inputs["supportPayments"] = candidate
+    return True
+
+
+def sample_non_capital_loss(inputs, index, enabled, *, paired=False):
+    if not enabled or index % 7 >= 4:
+        return False
+    available = 51003 + index * 1931 % (220000 if paired else 3200000)
+    claimed = (available, available // 2, min(available, 125001), 0)[index // 7 % 4]
+    answer = (False, True, None, None)[index // 3 % 4]
+    entry = non_capital_loss(available, claimed, confirmed=bool(claimed or index % 2), rental_or_resource=answer)
+    if index % 3 == 0:
+        del entry["rentalOrResource"]
+    inputs["nonCapitalLosses"] = entry
+    return True
+
+
 def sample_net_capital_losses(inputs, parts, index, enabled):
     if not enabled or index % 7 >= 4:
         return
@@ -510,10 +557,14 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
                    other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
-                   foreign_income=True, t3_slips=True, business_cca=True):
+                   foreign_income=True, t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True):
     inputs, parts = sampled_person(random, index)
     if sample_equipment_cca(inputs, index, business_cca):
         parts.append("equipment CCA")
+    if sample_support_payments(inputs, index, support_payments):
+        parts.append("support payments")
+    if sample_non_capital_loss(inputs, index, non_capital_losses):
+        parts.append("non-capital losses")
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
     inputs.update(maritalStatus=status, statusChangedIn2025=False, partner=None)
@@ -1602,6 +1653,141 @@ def family_cwb_boundaries():
     }, ["family CWB"]
 
 
+def support_payment_boundaries():
+    base = {"birthYear": 1988, "birthMonth": 6, "t4Slips": [t4(3200000)]}
+    parts = ["support payments"]
+    for delta in (-1, 0, 1):
+        yield f"support paid, priority difference {delta:+d} cents", base | {
+            "supportPayments": support_entry(paid=support_side(480000 + delta, 480000)),
+        }, parts
+        for own in (False, True, None):
+            yield f"support received, priority difference {delta:+d}, own support due {own}", base | {
+                "supportPayments": support_entry(received=support_side(480000 + delta, 480000) | {"ownSupportDue": own}),
+            }, parts
+    for side in ("paid", "received"):
+        for total, child in ((0, 0), (0, 1), (480000, 480000), (600000, 0)):
+            yield f"support {side}, no confirmation, {total} against child due {child}", base | {
+                "supportPayments": support_entry(**{side: support_side(total, child)}, confirmed=False),
+            }, parts
+        flag = f"support{side.title()}"
+        yield f"separate people cannot be combined on support {side}", base | {
+            "supportPayments": support_entry(**{side: support_side(100000, 100000)}, confirmed=False),
+            "questions": {flag: True},
+        }, parts
+    yield "received support with earlier amount already taxed", base | {
+        # $4,800 earlier child due + $600 already reported - $1,800 received,
+        # plus $4,800 child due this year. $10,800 - $8,400 gives $2,400.
+        "supportPayments": support_entry(received=support_side(1080000, 840000)),
+    }, parts
+    for delta in (-1, 0, 1, 4):
+        yield f"support deduction and OAS line 23400 at $93,454 {delta:+d} cents", base | {
+            "birthYear": 1953, "t4Slips": [], "t4aOas": oas(730000),
+            "t5Slips": [dividends(0, 0, 9345400 - 730000 + 600000 + delta)],
+            "supportPayments": support_entry(paid=support_side(600000)),
+        }, [*parts, "OAS"]
+    for claim in (False, True):
+        yield f"support received with eligible dependant, payable flag {claim}", base | {
+            "supportPayments": support_entry(received=support_side(689001, 380000)),
+            "dependentChildren": [dependent_child()],
+            "eligibleDependantConditions": True, "questions": {"childSupportPayable": claim},
+            "childCare": care_claim(249004),
+            "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True},
+        }, [*parts, "children", "child care"]
+    for paid in (599999, 600000, 600001):
+        yield f"support deduction {paid} with just $6,000 of income", base | {
+            "t4Slips": [], "t5Slips": [dividends(0, 0, 600000)],
+            "supportPayments": support_entry(paid=support_side(paid)),
+        }, parts
+    for profile in (2, 13):
+        inputs, profile_parts = minimum_tax_profile(profile)
+        inputs["supportPayments"] = support_entry(paid=support_side(320005), received=support_side(840005, 390000))
+        found = set()
+        for expense in minimum_tax_sweep(inputs, profile):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"support minimum-tax profile {profile}, {delta:+d} cents", deepcopy(inputs), [
+                    *parts, *profile_parts]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Check support minimum-tax sweep for profile {profile}")
+
+
+def non_capital_loss_boundaries():
+    base = {"birthYear": 1988, "birthMonth": 6}
+    parts = ["non-capital losses"]
+    for income in (1949100, 5346300, 5737500, 10671700, 11475000, 15275000, 17788200, 25341400):
+        for delta in (-1, 0, 1):
+            for loss in (300000, 6000000):
+                yield f"25200 leaves taxable income near {income} cents, {delta:+d}", base | {
+                    "t5Slips": [dividends(0, 0, income + loss + delta)],
+                    "nonCapitalLosses": non_capital_loss(loss, loss, rental_or_resource=False),
+                }, parts
+    for claimed in (0, 1, 300000, 300001, 500000, 500001):
+        for confirmed in (False, True):
+            yield f"25200 claim {claimed}, balance 500000, confirmed {confirmed}", base | {
+                "t5Slips": [dividends(0, 0, 300000)],
+                "nonCapitalLosses": non_capital_loss(500000, claimed, confirmed=confirmed),
+            }, parts
+    for delta in (-1, 0, 1):
+        for name, source in (
+            ("rental", {"rentalIncome": rental(100000, repairs=200001)}),
+            ("self-employment", {"selfEmployment": business(100000, insurance=200001)}),
+        ):
+            yield f"25200 and {name} loss offset by support received, {delta:+d} cents", base | source | {
+                "supportPayments": support_entry(received=support_side(100001 + delta)),
+                "nonCapitalLosses": non_capital_loss(50000, 50000),
+            }, [*parts, name, "support payments"]
+            yield f"25200 and {name} loss beside deductible support, {delta:+d} cents", base | source | {
+                "t5Slips": [dividends(0, 0, 200001)], "supportPayments": support_entry(paid=support_side(100000 + delta)),
+                "nonCapitalLosses": non_capital_loss(50000, 50000),
+            }, [*parts, name, "support payments"]
+    for answer in (False, True, None):
+        yield f"25200 ordinary case with rental or resource answer {answer}", base | {
+            "t4Slips": [t4(7000000)], "nonCapitalLosses": non_capital_loss(800000, 800000, rental_or_resource=answer),
+        }, parts
+    for profile, income_entries in (
+        ("interest", {"t5Slips": [dividends(0, 0, 40000000)]}),
+        ("pay", {"t4Slips": [t4(40000000, dues=85725)]}),
+        ("foreign tax and current rental loss", {
+            "t5Slips": [dividends(0, 0, 39940000, gain=2000000)],
+            "rentalIncome": rental(200000, repairs=200001), "netCapitalLosses": net_capital_loss(1000000, 1000000),
+            "foreignIncomeConditions": True, "foreignTaxConditions": True,
+            "foreignIncome": [foreign_position("USA", income=60000, tax=9000)],
+        }),
+    ):
+        for bound in (False, True):
+            inputs = base | income_entries
+
+            def difference(claimed):
+                inputs["nonCapitalLosses"] = non_capital_loss(41000000, claimed, rental_or_resource=bound)
+                rows, _ = calculate(inputs)
+                if bound and rows.prior_loss_amt_upper_delta is not None:
+                    return rows.prior_loss_amt_upper_delta
+                return rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
+
+            low, high = 0, 40000000
+            while high - low > 1:
+                middle = (low + high) // 2
+                if difference(middle) > 0:
+                    high = middle
+                else:
+                    low = middle
+            found = set()
+            for claimed in range(high - 36, high + 22):
+                delta = difference(claimed)
+                if abs(delta) <= 1 and delta not in found:
+                    found.add(delta)
+                    for answer in (False, True, None, "omitted"):
+                        candidate = non_capital_loss(41000000, claimed, rental_or_resource=answer)
+                        if answer == "omitted":
+                            del candidate["rentalOrResource"]
+                        yield (f"25200 AMT {profile}, upper bound {bound}, {delta:+d} cents, answer {answer}",
+                               inputs | {"nonCapitalLosses": candidate}, parts)
+            if found != {-1, 0, 1}:
+                raise ValueError(f"Check T691 Part 5 sweep for {profile}, upper bound {bound}")
+
+
 def equipment_cca_boundaries():
     base = {"birthYear": 1988, "birthMonth": 6, "selfEmployment": business(1200000)}
     parts = ["self-employment", "equipment CCA"]
@@ -2319,7 +2505,7 @@ def cwb_work(rows):
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
                            business_vehicle=False, child_disability=False, other_dependants=True,
                            adult_dependants=True, infirm_adults=True, net_capital_losses=True, foreign_income=True,
-                           t3_slips=True, business_cca=True):
+                           t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -2359,7 +2545,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         disabled = 1 if split_caregiver and profile % 3 == 0 else 2
     child_count = max(profile % 3 + 1, disabled)
     features = {"business_vehicle": business_vehicle, "child_disability": child_disability,
-                "foreign_income": foreign_income, "t3_slips": t3_slips, "business_cca": business_cca}
+                "foreign_income": foreign_income, "t3_slips": t3_slips, "business_cca": business_cca,
+                "support_payments": support_payments, "non_capital_losses": non_capital_losses}
     for i, data in enumerate((giver, receiver)):
         year = data["birthYear"]
         pay = random.randrange(1, 1400001) if index % 3 == i else 0
@@ -2399,6 +2586,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_foreign_income(data, index * 2 + i, foreign_income)
         sample_t3(data, index * 2 + i, t3_slips, paired=True)
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
+        sample_support_payments(data, index * 2 + i, support_payments, paired=True)
+        sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
     if with_other_claims or with_adult_claims:
@@ -2606,7 +2795,8 @@ def split_t5_dividends(slip, left, right):
             right.update({box: "0.00" if slip.get(box) is not None else None for box in keys})
 
 
-def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=True, business_cca=True):
+def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=True, business_cca=True,
+             support_payments=True, non_capital_losses=True):
     reordered = deepcopy(inputs)
     for key in SLIP_KEYS:
         if key in reordered:
@@ -2659,6 +2849,12 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
                 zero["businessCca"]["classes"].append(cca_class(unused, claim=0))
             if len(class_numbers) > 1:
                 result["CCA class order"] = inputs | {"businessCca": cca | {"classes": list(reversed(cca["classes"]))}}
+    if support_payments and not inputs.get("supportPayments"):
+        empty["supportPayments"] = None
+        zero["supportPayments"] = support_entry(paid=support_side(0), received=support_side(0), confirmed=False)
+    if non_capital_losses and not inputs.get("nonCapitalLosses"):
+        empty["nonCapitalLosses"] = None
+        zero["nonCapitalLosses"] = non_capital_loss(500000, 0, confirmed=False, rental_or_resource=True)
     result.update({"empty parts": empty, "all-zero parts": zero})
     split = deepcopy(inputs)
     election = inputs.get("pensionSplit") or {}
