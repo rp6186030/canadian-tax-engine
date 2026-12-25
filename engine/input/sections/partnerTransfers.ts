@@ -8,9 +8,9 @@ import type { TaxInput } from '../types';
 
 export const PARTNER_TRANSFER_QUESTIONS = {
   claim: [
-    'Do you want to claim unused credits from your spouse or common-law partner on December 31, 2025?',
+    'Do you want to claim unused credits from the person who was your spouse or common-law partner on December 31, 2025?',
     '- Use only amounts they qualify for on their 2025 return. If they do not file, use what they would enter on their return, schedules and worksheets.',
-    '- Only claim Saskatchewan amounts if you qualify for the corresponding federal transfer. The two schedules can give different results.',
+    '- For Saskatchewan, check that you are eligible for the equivalent federal amounts. The two schedules can give different results, including zero on just one.',
     '- Enter 0.00 for a blank or zero line. If unsure, choose no for now and check both schedules before filing.',
   ].join('\n'),
   taxableIncome: 'What is your partner’s taxable income on line 26000?',

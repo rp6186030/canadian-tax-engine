@@ -1,5 +1,6 @@
 // Schedule 2 and Schedule SK(S2) (25), checked 2026-12-24. See docs/partner-transfers-2025.md.
 import type { AddedLine } from '../added-lines';
+import { seniorBirthYear } from '../input/sections/seniors';
 import { EntryError } from '../entry-error';
 import { add, cents, floorAtZero, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -39,7 +40,7 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
     s.money(code, label, amount, `Partner’s ${form} line ${from}`, [{ input: `partnerTransfers.${region}.${key}` }]);
 
   // Federal row 2 and Saskatchewan row 1 stay blank. Child amounts stop the claim.
-  const age = entered(federal ? '35200' : '59020', 'Age amount (if your spouse or common-law partner was born in 1960 or earlier):',
+  const age = entered(federal ? '35200' : '59020', `Age amount (if your spouse or common-law partner was born in ${seniorBirthYear} or earlier):`,
     'ageAmount', amounts.ageAmount, federal ? '30100' : '58080');
   const senior = federal ? [] : [entered('59030', 'Senior supplementary amount:', 'seniorSupplementary',
     claim.saskatchewan.seniorSupplementary, '58220')];
