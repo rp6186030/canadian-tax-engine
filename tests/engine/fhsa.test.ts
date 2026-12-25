@@ -268,17 +268,33 @@ test('every alternative wording and source: a statement and an explicit deductio
 test('every activity sentence is preserved, including prior years and the answer when unsure', () => {
   expect(FHSA_ACTIVITY_QUESTION.split('\n')).toEqual([
     'Did any of these apply to you in 2025 or earlier? Answer yes if any apply or you are unsure.',
+    '',
+    'Answer no to the whole list if all of this is true. In 2025 you did not open an FHSA, contribute to one or become entitled to one after a death. You have no 2025 T4FHSA slip. You were not over your FHSA participation room at any time in 2025. You have no earlier FHSA contributions left to deduct.',
+    '',
     '- You made a designated withdrawal (box 38) or a designated transfer (box 36).',
-    '- You transferred money or property from an RRSP to an FHSA (box 32 or 34) or from an FHSA to another plan. Leave out direct transfers between your own FHSAs.',
+    "- Money or property moved directly from an RRSP to your FHSA (box 32 or 34), or from your FHSA to someone else's plan. Leave out direct transfers from your FHSA to your own FHSA, RRSP or RRIF. If you took money out yourself and put it in another plan, that is a withdrawal. Enter it from box 22.",
     '- You became a successor holder or received or became entitled to FHSA property after a death (including box 24 or a beneficiary’s box 26).',
     '- Your FHSA participation period ended before 2025 because you turned 71 before then or made your first qualifying withdrawal in 2023.',
-    '- You went over your FHSA participation room at any time, even if you later removed the excess.',
+    '- Your contributions and RRSP transfers went over your FHSA participation room at any time, even if you later removed the excess. Before you compare, subtract any taxable withdrawals you had already made that year. If you opened your first FHSA in 2025, your room for 2025 is $8,000. Otherwise use the room on your 2025 CRA statement, which includes room from taxable withdrawals in earlier years.',
     '- You want to claim a deduction on line 23200 for an amount in brackets in box 28.',
     '- You have other FHSA amounts to report that you have not entered here.',
     '- When you opened your first FHSA, you were under 18 or were not a resident of Canada. Also answer yes if you were over 71 at the end of that year.',
     '- Before opening your first FHSA, you lived in a home you owned or jointly owned as your main home. Count only the part of that year before opening and the four preceding calendar years. Include homes outside Canada.',
     '- During that same period, you lived in a main home owned or jointly owned by the spouse or common-law partner you had when you opened your first FHSA. Include homes outside Canada.',
   ]);
+});
+
+test('a 2023 buyer who closed the FHSA and has only a T4 for 2025 can skip the list', () => {
+  // Schedule 15 p1: no slip, opening, contribution, death entitlement, excess or unused amount.
+  // The skip instruction must precede the line about the first withdrawal in 2023.
+  const question = QUESTIONS.fhsaActivity.ask;
+  expect(question.indexOf('Answer no to the whole list')).toBeGreaterThan(0);
+  expect(question.indexOf('first qualifying withdrawal in 2023')).toBeGreaterThan(question.indexOf('Answer no to the whole list'));
+  const { result, outcome, checklist } = estimate(null, { questions: { ...entries(null).questions, fhsaActivity: false } });
+  expect(result.lines.some(({ ref }) => ref.form === 'Schedule 15' || ['12905', '12906', '20805'].includes(ref.line))).toBe(false);
+  expect(checklist.some(item => item.code.startsWith('FHSA'))).toBe(false);
+  // The T4-only balance from the federal and Saskatchewan calculation above.
+  expect(outcome).toEqual({ kind: 'balanceOwing', amount: 55806 });
 });
 
 describe('every supported income-dependent item reads the reduced net income', () => {

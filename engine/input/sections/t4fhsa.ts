@@ -14,7 +14,7 @@ export type Withdrawals = {
 };
 
 export function readWithdrawals(reader: Reader, raw: unknown, path: string, priorOpening: boolean,
-  needsSteps: boolean, checkPriorRoom: boolean): Withdrawals | null | undefined {
+  needsSteps: boolean, contributions2025: Cents, checkPriorRoom: boolean): Withdrawals | null | undefined {
   if (raw === null || raw === undefined) return null;
   const obj = reader.object(raw, path, ['slips', 'firstQualifyingIn2024', 'priorTaxableWithdrawal',
     'contributionsAfterFirstQualifying', 'sameAddress']);
@@ -39,7 +39,9 @@ export function readWithdrawals(reader: Reader, raw: unknown, path: string, prio
   const sameAddress = flag('sameAddress', total > 0n) ?? null;
   const after = 'contributionsAfterFirstQualifying';
   const qualifying = firstQualifyingIn2024 || total > 0n;
-  const contributionsAfterFirstQualifying = qualifying || Object.hasOwn(obj, after) ? reader.requiredMoney(obj, after, path) ?? ZERO : ZERO;
+  const contributionsAfterFirstQualifying = qualifying && contributions2025
+    ? reader.requiredMoney(obj, after, path) ?? ZERO
+    : reader.optionalMoney(obj, after, path) ?? ZERO;
   if (!priorOpening && (firstQualifyingIn2024 || priorTaxableWithdrawal)) {
     reader.fail(path, 'You cannot have an earlier withdrawal if you opened your first FHSA in 2025.');
   }

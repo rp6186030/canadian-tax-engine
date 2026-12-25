@@ -48,7 +48,7 @@ test('the taxable-only path needs no previous statement or withdrawal history', 
   expect(outcome).toEqual({ kind: 'refund', amount: 10000 });
   expect(checklist).toContainEqual({
     code: 'FHSA_ROOM', cra: null, field: 'fhsa',
-    message: 'A taxable withdrawal can increase your future FHSA participation room. Check your next CRA statement before contributing. Extra room does not increase your lifetime deduction limit.',
+    message: 'A taxable withdrawal can add to your FHSA participation room for later years, unless your participation period has ended. The period ends on December 31 of whichever comes first: the year of the 15th anniversary of opening your first FHSA, the year you turn 71, or the year after your first qualifying withdrawal. Check your next CRA statement before contributing. You can never deduct contributions made after your first qualifying withdrawal. The extra room does not raise your $40,000 lifetime deduction limit.',
   });
 });
 
@@ -256,7 +256,7 @@ test('missing, sparse, unrecognized and private entries', () => {
 
 test('conditional answers cannot contradict the slip, opening year or contribution history', () => {
   const slip = [{ box20: '1.00' }];
-  invalid(claim(slip, { sameAddress: false }), 'withdrawals.contributionsAfterFirstQualifying');
+  invalid(claim(slip, { sameAddress: false }, { openedFirstIn2025: true, contributions2025: '0.01' }), 'withdrawals.contributionsAfterFirstQualifying');
   invalid(claim(slip, { contributionsAfterFirstQualifying: zero }), 'withdrawals.sameAddress');
   invalid(claim([], { sameAddress: true }), 'withdrawals.sameAddress');
   invalid(claim([], { contributionsAfterFirstQualifying: '0.01' }), 'withdrawals.contributionsAfterFirstQualifying');
@@ -325,7 +325,7 @@ test('the instructions match both sides of the slip and Schedule 15 without aski
     ].join('\n'),
     firstQualifyingIn2024: 'Was your first qualifying withdrawal in 2024? Check box 20 of your 2024 T4FHSA slips.',
     priorTaxableWithdrawal: 'Did you make a taxable withdrawal before 2025? Check box 22 of your earlier T4FHSA slips.',
-    contributionsAfterFirstQualifying: 'How much of your 2025 box 18 total did you contribute after your first qualifying withdrawal? Check your records. Enter the full total if you first made one in 2024. Enter "0.00" if none.',
+    contributionsAfterFirstQualifying: 'Skip this question if your box 18 total is zero. How much of your 2025 box 18 total did you contribute after your first qualifying withdrawal? Check your records. Enter the full total if you first made one in 2024. Enter "0.00" if none.',
     sameAddress: 'Is the address on page 1 of your return the same as the address of the home you bought or built under the FHSA? Answer yes to tick box 68965. Do not enter an address.',
     contributions2024: 'From your 2025 statement, enter your total 2024 contributions for Schedule 15 line 7.',
     contributionsBeforeFirstQualifying2024: 'From the same statement, enter your 2024 contributions before your first qualifying withdrawal for line 8.',
@@ -354,4 +354,50 @@ test('mixed income, the deduction and both slips’ tax reach the workers benefi
   expect(moneyAt(result, { form: 'Schedule 6', line: '5' })).toBe(2000000);
   expect(moneyAt(result, { form: 'Schedule 6', line: '15' })).toBe(2900000);
   expect(outcome).toEqual({ kind: 'refund', amount: 165981 });
+});
+
+test('without contributions a buyer can skip the amount and gets one closing reminder for all slips', () => {
+  const slips = [{ box20: '800.00' }, { box20: '200.00' }];
+  const answer = estimate(claim(slips, { sameAddress: false }));
+  expect(answer).toEqual(estimate(claim(slips, current)));
+  expect(answer.checklist.filter(n => n.code.startsWith('FHSA'))).toEqual([{
+    code: 'FHSA_CLOSE', field: 'fhsa.withdrawals.slips', cra: 'Schedule 15, Step 4',
+    message: 'If this was your first qualifying withdrawal, close your FHSAs by December 31, 2026. The value of anything left in them on that date counts as income.',
+  }]);
+  expect(estimate(claim([{ box22: '600.00' }])).checklist.some(n => n.code === 'FHSA_CLOSE')).toBe(false);
+});
+
+test.each([[1954, false], [1990, true]] as const)('the earlier closing date applies for birth year %s and 2024 first withdrawal %s', (birthYear, firstQualifyingIn2024) => {
+  const { checklist } = estimate(claim([{ box20: '500.00' }], { sameAddress: true, firstQualifyingIn2024 }), { birthYear });
+  expect(checklist.filter(n => n.code === 'FHSA_CLOSE')).toEqual([{
+    code: 'FHSA_CLOSE', field: 'fhsa.withdrawals.slips', cra: 'Schedule 15, Step 4',
+    message: 'Your FHSA participation period ended on December 31, 2025. The value of anything left in your FHSAs on that date counts as income. Check box 26.',
+  }]);
+});
+
+test('with only unused contributions, row 2 follows the zero on row 1 even when the question is skipped', () => {
+  // Schedule 15: 3 = 0 − 0, 45 = 4,000 − 3,000 and 56 = 1,000 + 0.
+  const value = { ...prior, contributions2025: zero };
+  const answer = estimate(claim([], { firstQualifyingIn2024: true }, value));
+  expect(answer).toEqual(estimate(claim([], { firstQualifyingIn2024: true, contributionsAfterFirstQualifying: zero }, value)));
+  expect(getLine(answer.result, step('68940'))).toEqual({
+    ref: step('68940'), label: 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal',
+    value: money(0), working: 'No contributions on line 1', basis: [{ kind: 'line', ref: step('68935') }],
+  });
+  expect(t1(answer.result, '20805')).toBe(100000);
+});
+
+test('the order of a taxable withdrawal and a new contribution matters even with the same annual totals', () => {
+  // Contribute 8,000, withdraw 5,000, contribute 5,000. Net contributions never exceed 8,000.
+  // Schedule 15 rows 40 and 57 cap the deduction at 8,000. Row 58 = 13,000 − 8,000.
+  const value = claim([{ box22: '5000.00' }], {}, { openedFirstIn2025: true, contributions2025: '13000.00' });
+  const { result } = estimate(value);
+  expect(t1(result, '20805')).toBe(800000);
+  expect(row(result, '58')).toBe(500000);
+  // Putting the money in before taking it out means answering yes to the excess question.
+  expect(run(value, { questions: { ...questions, fhsaActivity: true } })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FHSA_ACTIVITY' }] });
+  expect(run({ ...value, contributions2025: '13000.01' })).toEqual({ status: 'unsupported', reasons: [{
+    code: 'FHSA_EXCESS', cra: 'Schedule 15; Form RC728', field: 'fhsa',
+    message: 'These FHSA amounts indicate contributions above the participation room. If you made a taxable withdrawal before 2025, check that you entered it. Excess contributions may require a separate FHSA tax return. No estimate is shown.',
+  }] });
 });

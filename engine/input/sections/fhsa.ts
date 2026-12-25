@@ -1,6 +1,6 @@
 // Schedule 15 E (25), Steps 1–4. See docs/fhsa-withdrawals-2025.md.
 import federal2025 from '../../../data/2025/federal.json';
-import { add, minCents, parseDollars, subtract, ZERO, type Cents } from '../../money';
+import { add, formatDollars, minCents, parseDollars, subtract, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import { readWithdrawals, withdrawalFeeds, withdrawalReasons, type Withdrawals } from './t4fhsa';
 import type { Reason } from '../reason';
@@ -26,6 +26,8 @@ export type FhsaInput = {
 
 // Input checks have no supplied rate file. Read the same 2025 data as the calculation.
 const annual = parseDollars(federal2025.values.fhsaAnnualAmount.amount);
+const lifetime = parseDollars(federal2025.values.fhsaLifetimeLimit.amount);
+const dollars = (amount: Cents) => formatDollars(amount).replace(/\.00$/, '');
 const carryforwardMax = parseDollars(federal2025.values.fhsaCarryforwardMaximum.amount);
 const priorMax = parseDollars(federal2025.values.fhsaPriorAnnualLimitsMaximum.amount);
 const earliestBirthYear = Number(federal2025.values.fhsaEarliestBirthDate.date.slice(0, 4));
@@ -48,7 +50,7 @@ export const FHSA_WITHDRAWAL_QUESTIONS = {
   ].join('\n'),
   firstQualifyingIn2024: 'Was your first qualifying withdrawal in 2024? Check box 20 of your 2024 T4FHSA slips.',
   priorTaxableWithdrawal: 'Did you make a taxable withdrawal before 2025? Check box 22 of your earlier T4FHSA slips.',
-  contributionsAfterFirstQualifying: 'How much of your 2025 box 18 total did you contribute after your first qualifying withdrawal? Check your records. Enter the full total if you first made one in 2024. Enter "0.00" if none.',
+  contributionsAfterFirstQualifying: 'Skip this question if your box 18 total is zero. How much of your 2025 box 18 total did you contribute after your first qualifying withdrawal? Check your records. Enter the full total if you first made one in 2024. Enter "0.00" if none.',
   sameAddress: 'Is the address on page 1 of your return the same as the address of the home you bought or built under the FHSA? Answer yes to tick box 68965. Do not enter an address.',
   contributions2024: 'From your 2025 statement, enter your total 2024 contributions for Schedule 15 line 7.',
   contributionsBeforeFirstQualifying2024: 'From the same statement, enter your 2024 contributions before your first qualifying withdrawal for line 8.',
@@ -58,11 +60,14 @@ export const FHSA_WITHDRAWAL_QUESTIONS = {
 
 export const FHSA_ACTIVITY_QUESTION = [
   'Did any of these apply to you in 2025 or earlier? Answer yes if any apply or you are unsure.',
+  '',
+  'Answer no to the whole list if all of this is true. In 2025 you did not open an FHSA, contribute to one or become entitled to one after a death. You have no 2025 T4FHSA slip. You were not over your FHSA participation room at any time in 2025. You have no earlier FHSA contributions left to deduct.',
+  '',
   '- You made a designated withdrawal (box 38) or a designated transfer (box 36).',
-  '- You transferred money or property from an RRSP to an FHSA (box 32 or 34) or from an FHSA to another plan. Leave out direct transfers between your own FHSAs.',
+  "- Money or property moved directly from an RRSP to your FHSA (box 32 or 34), or from your FHSA to someone else's plan. Leave out direct transfers from your FHSA to your own FHSA, RRSP or RRIF. If you took money out yourself and put it in another plan, that is a withdrawal. Enter it from box 22.",
   '- You became a successor holder or received or became entitled to FHSA property after a death (including box 24 or a beneficiary’s box 26).',
   '- Your FHSA participation period ended before 2025 because you turned 71 before then or made your first qualifying withdrawal in 2023.',
-  '- You went over your FHSA participation room at any time, even if you later removed the excess.',
+  `- Your contributions and RRSP transfers went over your FHSA participation room at any time, even if you later removed the excess. Before you compare, subtract any taxable withdrawals you had already made that year. If you opened your first FHSA in 2025, your room for 2025 is ${dollars(annual)}. Otherwise use the room on your 2025 CRA statement, which includes room from taxable withdrawals in earlier years.`,
   '- You want to claim a deduction on line 23200 for an amount in brackets in box 28.',
   '- You have other FHSA amounts to report that you have not entered here.',
   '- When you opened your first FHSA, you were under 18 or were not a resident of Canada. Also answer yes if you were over 71 at the end of that year.',
@@ -72,7 +77,7 @@ export const FHSA_ACTIVITY_QUESTION = [
 
 export const FHSA_EXCESS_REASON: Reason = {
   code: 'FHSA_EXCESS', cra: 'Schedule 15; Form RC728',
-  message: 'These FHSA amounts indicate contributions above the participation room. Excess contributions may require a separate FHSA tax return. No estimate is shown.',
+  message: 'These FHSA amounts indicate contributions above the participation room. If you made a taxable withdrawal before 2025, check that you entered it. Excess contributions may require a separate FHSA tax return. No estimate is shown.',
 };
 export const FHSA_AGE_REASON: Reason = {
   code: 'FHSA_UNDER_18', cra: 'Schedule 15; FHSA opening conditions',
@@ -104,7 +109,7 @@ function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): F
   const needsSteps = contributions2025 > ZERO || !!statement?.unusedContributions;
   const ordinaryRoom = BigInt(annual) + BigInt(statement?.carryforward2025 ?? ZERO);
   const withdrawals = readWithdrawals(reader, reader.get(obj, 'withdrawals'), join(path, 'withdrawals'),
-    !openedFirstIn2025, needsSteps, !!statement?.variableB2024 || !!statement?.participationRoom2025
+    !openedFirstIn2025, needsSteps, contributions2025, !!statement?.variableB2024 || !!statement?.participationRoom2025
       || BigInt(contributions2025) > ordinaryRoom);
   if (withdrawals === undefined) return undefined;
   const slipOnly = withdrawals && !needsSteps && !amountToDeduct;
@@ -198,7 +203,7 @@ export const fhsa: Section<FhsaInput | null> = {
     const notes = [];
     if (slips.some(slip => slip.box22)) notes.push({
       code: 'FHSA_ROOM', field: path,
-      message: 'A taxable withdrawal can increase your future FHSA participation room. Check your next CRA statement before contributing. Extra room does not increase your lifetime deduction limit.',
+      message: `A taxable withdrawal can add to your FHSA participation room for later years, unless your participation period has ended. The period ends on December 31 of whichever comes first: the year of the 15th anniversary of opening your first FHSA, the year you turn 71, or the year after your first qualifying withdrawal. Check your next CRA statement before contributing. You can never deduct contributions made after your first qualifying withdrawal. The extra room does not raise your ${dollars(lifetime)} lifetime deduction limit.`,
     });
     if (slips.some(slip => (slip.box28 ?? ZERO) < ZERO)) notes.push({
       code: 'FHSA_SECURITY', field: path,

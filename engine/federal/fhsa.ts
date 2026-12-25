@@ -50,9 +50,10 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
     claim.contributions2025, 'Total of your 2025 T4FHSA box 18 contributions', [{ input: 'fhsa.contributions2025' }]);
   const label2 = 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal';
   const qualifying = withdrawals && (withdrawals.firstQualifyingIn2024 || withdrawals.slips.some(slip => slip.box20));
-  const l2 = qualifying ? s.money('68940', label2, withdrawals.contributionsAfterFirstQualifying,
-    'From your 2025 contribution records after your first qualifying withdrawal', [{ input: 'fhsa.withdrawals.contributionsAfterFirstQualifying' }])
-    : zero('68940', label2, 'No qualifying withdrawal in any year');
+  const l2 = !qualifying ? zero('68940', label2, 'No qualifying withdrawal in any year')
+    : l1.amount === ZERO ? s.money('68940', label2, ZERO, 'No contributions on line 1', [l1])
+      : s.money('68940', label2, withdrawals.contributionsAfterFirstQualifying,
+        'From your 2025 contribution records after your first qualifying withdrawal', [{ input: 'fhsa.withdrawals.contributionsAfterFirstQualifying' }]);
   const l3 = minus('3', 'Line 1 minus line 2', l1, l2);
   const l4 = entered('4', 'Variable "B" amount of your annual FHSA limit for 2024 (from your 2025 FHSA participation room statement)', 'variableB2024');
   const l5 = sum('5', 'Line 3 plus line 4', l3, l4);
