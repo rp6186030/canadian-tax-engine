@@ -366,6 +366,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Checked the CRA marital status page for 2025 and tested both full sentences. Both type checks and all 3,509 tests passed.
 - Left or unclear: The wording is ready for the reviewer to re-check.
 
+### 2026-12-24 19:06 - #122 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven 2025 Saskatchewan partner transfer returns through the refund or balance owing. The $60,000 partner uses prior-year tuition and still transfers $5,000 of current-year tuition. Documented why each filer owes zero minimum tax.
+- Tested: A separate exact-arithmetic script matched 712 amounts, the basic personal amount ratio, the partner inputs and the T691 results. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the returns with the engine when the implementation is ready.
+
 ### 2026-12-24 13:52 - #113 - Opus 5.6 - reviewer
 - Did: checked the partner amounts, line 45200 with a partner and the changed questions at f79d20d against the 2025 CRA forms. Asked for changes.
 - Tested: my own calculator matched 1,374 returns, including one cent either side of each limit. 1,600 comparisons without a partner matched main at 7e12a95. npm ci, type checks and all 3,309 tests passed. Tests caught all 13 deliberate breaks. Repeated the comparisons and breaks in a new folder, with the same results, because another reviewer overwrote my scratch folder.
