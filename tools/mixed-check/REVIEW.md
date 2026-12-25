@@ -1,5 +1,47 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #189 student income and federal supplements
+
+Reviewed engine `e4ad718380c78fccb7b2018baabf85f6a758ec3b` against
+`ab5c2ca1f6d0c93caea93fbc000279ec51680e1b`. T929 row 5 takes T1
+line 23600 figured without line 21500. The temporary calculation
+still recomputes Step 3, including child care and EI and OAS
+repayments. T1 Step 4 starts from line 23600 at row 57 and deducts
+lines 58–67 to get taxable income on line 26000. Those deductions
+cannot change row 5. The temporary line 25000 carries line 14700
+for the loss check. The filed return still runs the full Step 4
+calculations and can give an applicable referral.
+[T929 E (24)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf) · [2025 T1, pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+
+The regression test starts with $94,000.00 before the claim.
+The $81.90 OAS repayment leaves $93,918.10 on T929 row 5.
+Row 6 is $87,000.00 and row 7 is $6,918.10, so the $1,000.00
+of eligible costs can be claimed on row 12. The filed return
+has $93,000.00 on line 23400, zero repayment and $1,000.00 on
+line 25000, leaving $92,000.00 on line 26000. At a $546.00 claim,
+the line 25000 worksheet row 9 is exactly $93,454.00. At a
+$545.99 claim, row 9 is $93,454.01 and the engine correctly refers
+the filer for the additional calculation.
+[2025 Federal Worksheet, pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+The new test reproduced the premature `SUPPLEMENT_DEDUCTION` on
+the parent and passed on the reviewed commit. Both type checks
+and all 4,788 tests passed. Both mixed seeds exited 0 with the
+checker unchanged. That covers the one-cent directed case, all
+ten affected random returns and both T1206 referrals recorded
+below. All 473 hand-worked returns agreed on 49,072 values.
+
+| Check | Seed 777221 | Seed 777222 |
+| --- | ---: | ---: |
+| Base returns | 18,502 | 18,502 |
+| Random returns | 12,000 | 12,000 |
+| Directed cases | 4,000 | 4,000 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared tax rows | 6,617,864 | 6,603,918 |
+| Benefit rows | 604,566 | 610,101 |
+| Discrepancies | 0 | 0 |
+| Elapsed with Node 26 and five workers | 111.75 s | 121.93 s |
+
 ## December 25, 2026 · #183 FHSA withdrawals and #184 disability supports
 
 The oracle was worked from the saved 2025 forms and CRA pages
@@ -36,6 +78,8 @@ new hand-worked returns. Both type checks and all 4,787 tests passed.
   [5000-D1 (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
 ### T929 row 5 can refuse a student receiving federal supplements
+
+This finding was fixed by [#189](#december-25-2026--189-student-income-and-federal-supplements).
 
 The engine refuses with `SUPPLEMENT_DEDUCTION` on a 70-year-old
 student with $7,200.00 of OAS, $100.00 of supplements, $86,154.01
