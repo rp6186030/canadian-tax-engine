@@ -876,3 +876,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read and approved the new order of the split income and minimum tax reasons, the 25300 test and the docs sentence at 096c8d6.
 - Tested: Both type checks and all 4,352 tests passed. I did not repeat the builder's 1,000-return comparison with main.
 - Left or unclear: Nothing.
+
+### 2026-12-24 22:44 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for net capital losses of other years (#153).
+- Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
+- Left or unclear: Foreign income (#152) is the next part.
