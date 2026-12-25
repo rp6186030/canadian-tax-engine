@@ -992,3 +992,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the support payment fixes at 73acd9c and approved them. All nine must-fix points are fixed. The two wordings that differ from mine follow folio 3.10, 3.34 and 3.35.
 - Tested: 2,416 earlier returns run again, with no differences from my own calculator. 1,625 returns without support are identical to main at fdab2b7. Tests caught all six deliberate breaks. All 4,484 tests passed.
 - Left or unclear: One optional wording change in supportPaid. App screens, Guide P102 and Form T1198 itself were not checked.
+
+### 2026-12-24 23:33 - #171 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns and the July 2026 to June 2027 federal benefits. Covered the CGEB phase-in and July lump sum, a child turning six, the CCB income thresholds, the child disability benefit and shared custody. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script checked 846 tax amounts, seven form counts, 1,880 benefit amounts, the eight CRA CCB examples and all 135 CGEB chart amounts. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration. The shared-custody case gives a CCB estimate only because the CRA guide leaves the first-child CGEB amount unspecified for shared custody.
