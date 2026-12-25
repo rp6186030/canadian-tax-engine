@@ -376,17 +376,38 @@ test('a single excess cent on either worksheet gives a field error, even if the 
   invalid([child], 'studentLoanInterest', { studentLoanInterest: '90071992547409.91' });
 });
 
-test('row 3 includes the amounts claimed after limits by both people without guessing how costs were split', () => {
+test('row 3 covers this person’s own claim and asks about the other person’s claim (#145)', () => {
   // Row 4 = 11000. Of 20000 paid only 11000 is claimed. The other person used 2000 and this parent uses 9000.
   const one = { ...care, childrenBorn2019OrLater: 0, otherPerson: {
     netIncome: '55000.00', claimed: '2000.00', situation: { weeks: 0, partTimeMonths: 0 },
   } };
   const withCare = (careExpenses: string) => ({ ...none, disability: { ...both, transfer: { ...full, careExpenses } } });
-  invalid([withCare('10999.99')], 'dependentChildren', { ...pay, childCare: one });
-  const { result } = estimate([withCare('11000.00')], { ...pay, childCare: one });
-  expect(moneyAt(result, t('21400'))).toBe(900000);
-  expect(moneyAt(result, t('31800'))).toBe(1013800);
-  expect(moneyAt(result, p('58480'))).toBe(2024900); // 27972 - (11000 - 3277)
+  const reminder = (r: ReturnType<typeof estimate>) => r.checklist.find(item => item.code === 'CHILD_DISABILITY_CARE');
+  // This parent's own 9000 covers listed children only, so a smaller row 3 is an entry error.
+  invalid([withCare('8999.99')], 'dependentChildren', { ...pay, childCare: one });
+  // The other 2000 may be for a child who is not listed here. 5000-D1: 5914 - (9000 - 3464) + 10138. 5008-D: 27972 - (9000 - 3277).
+  const own = estimate([withCare('9000.00')], { ...pay, childCare: one });
+  expect(moneyAt(own.result, t('21400'))).toBe(900000);
+  expect(moneyAt(own.result, t('31800'))).toBe(1051600);
+  expect(moneyAt(own.result, p('58480'))).toBe(2224900);
+  expect(reminder(own)).toEqual({
+    code: 'CHILD_DISABILITY_CARE', cra: '5000-D1 page 6, row 3', field: 'dependentChildren',
+    message: 'The other person claimed child care too. If any of their claim on line 21400 is for a child listed here, add that part to the child’s care expenses. Leave out amounts for other children.',
+  });
+  expect(reminder(estimate([withCare('10999.99')], { ...pay, childCare: one }))).toBeDefined();
+  // Both claims are for this child: 27972 - (11000 - 3277), and the federal supplement is used up.
+  const both11 = estimate([withCare('11000.00')], { ...pay, childCare: one });
+  expect(moneyAt(both11.result, t('31800'))).toBe(1013800);
+  expect(moneyAt(both11.result, p('58480'))).toBe(2024900);
+  expect(reminder(both11)).toBeUndefined();
+  // The other person's one-cent claim is for another child, so row 3 is 0.00 and the full amounts transfer.
+  const cent = estimate([withCare('0.00')], { ...pay, childCare: { ...one, expenses: '0.01', otherPerson: { ...one.otherPerson, claimed: '0.01' } } });
+  expect(moneyAt(cent.result, t('21400'))).toBe(0);
+  expect(moneyAt(cent.result, t('31800'))).toBe(1605200);
+  expect(moneyAt(cent.result, p('58480'))).toBe(2797200);
+  expect(reminder(cent)).toBeDefined();
+  // Nothing to ask without a claim by the other person.
+  expect(reminder(estimate([withCare('9000.00')], { ...pay, childCare: { ...one, expenses: '9000.00', otherPerson: { ...one.otherPerson, claimed: '0.00' } } }))).toBeUndefined();
   // More is possible with attendant care. Another child without a worksheet can account for all the costs.
   expect(estimate([withCare('12345.67')], { ...pay, childCare: one }).status).toBe('estimate');
   expect(estimate([child, none], { ...pay, childCare: care }).status).toBe('estimate');

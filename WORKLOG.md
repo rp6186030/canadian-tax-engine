@@ -641,3 +641,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked bf8f7f2 after the five must-fix points. Approved. Read every changed sentence as five kinds of family against Schedule 5, RC4064, 5000-D1 and 5008-D.
 - Tested: 400 new couples splitting 30500 and 31800/58480 for the same child match my own calculator to the cent, including one minimum tax stop. 2,076 earlier returns are unchanged. Of 53 entry checks, only the intended refusal and its message changed. npm test: 4,067 passed.
 - Left or unclear: Optional: tell newcomers and emigrants in the two credit questions that the basic amounts may be lower. App screens not checked.
+
+### 2026-12-24 21:15 - #145 - Opus 5.6 (coordinator) - builder
+- Did: Fixed a wrong refusal found by the mixed check. Row 3 of the disability worksheets is now compared only with this person's own line 21400. The other person's claim may be for a child who is not listed, so it gives a checklist reminder instead of a stop.
+- Tested: Both type checks and all tests pass, with expected amounts worked from 5000-D1 page 6 and 5008-D page 2 in the test. The old test held the wrong rule and was rewritten.
+- Left or unclear: Another agent reviews this fix. No amount changes for returns that already gave an estimate.

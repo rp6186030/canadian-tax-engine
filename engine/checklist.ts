@@ -43,6 +43,17 @@ export function buildChecklist({
     items.push({ code: 'CHILD_CARE_LIMIT', field: 'childCare', cra: 'Form T778', message });
   }
 
+  // 5000-D1 page 6 row 3. The other person's line 21400 may cover a child who is not listed here.
+  const transfers = input.dependentChildren.map(child => child.disability?.transfer);
+  const otherCare = input.childCare?.otherPerson?.claimed;
+  if (otherCare && childCareDeduction !== undefined && transfers.length && transfers.every(Boolean)
+    && transfers.reduce((sum, t) => sum + BigInt(t!.careExpenses), 0n) < BigInt(childCareDeduction) + BigInt(otherCare)) {
+    items.push({
+      code: 'CHILD_DISABILITY_CARE', cra: '5000-D1 page 6, row 3', field: 'dependentChildren',
+      message: 'The other person claimed child care too. If any of their claim on line 21400 is for a child listed here, add that part to the child’s care expenses. Leave out amounts for other children.',
+    });
+  }
+
   input.t4Slips.forEach((slip, index) => {
     if (slip.box14 > ZERO && slip.box22 === ZERO) {
       items.push({
