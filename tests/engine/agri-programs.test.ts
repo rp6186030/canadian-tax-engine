@@ -36,10 +36,10 @@ function estimate(farming: unknown, extra?: Fields) {
 
 test('AGR-1 box 18, including an old account without a farm', () => {
   expect(agriInvestQuestion).toBe(`How much taxable money did you take out of AgriInvest Fund 2 in 2025?
-- Use box 18 of your AGR-1 slip. If you have no slip, check the taxable withdrawals on your annual statement. Count each amount once.
+- Add the positive amounts from box 18 of your AGR-1 slips. For withdrawals without a slip, check the taxable amount on your annual statement. Count each amount once.
 - Include government contributions and interest withdrawn, even from an old account. Leave out your own deposits from Fund 1.
 - Enter cents. Leave this off the farm and interest lines. Say none if you took nothing out of Fund 2.
-- If a box 18 is negative, enter that amount separately with a minus sign. If unsure, ask the CRA before continuing.`);
+- If any box 18 is negative, enter just that amount with a minus sign. Do not subtract it from positive amounts. If unsure, ask the CRA before continuing.`);
   const withFund = (fund2: unknown) => run(null, { agriInvest: { fund2 } });
   expect(withFund(z)).toEqual(run(null));
   for (const bad of [null, undefined, 1, 'private-text']) {
@@ -701,4 +701,31 @@ test('RC4060 p. 10. Box 048 on an accrual farm may already have been reported, i
   const old = plain(z, { method: 'accrual', income: { 9601: '4500.00' } });
   blocked(old, 'T4A_048_SALES', slip);
   expect(estimate(old, fees('4500.00')).amount('14100')).toBe(450000);
+});
+
+test('Amounts below half a dollar still point to the source list, and a Fund 2 withdrawal keeps its cents', () => {
+  // Both list totals round to $0. Fund 2 adds $0.49 to the $1.51 T4A amount on 13000, for $2.00.
+  const a = estimate(farm('0.49', { expenses: { 9960: '0.49' } }),
+    { agriInvest: { fund2: '0.49' }, t4aSlips: [{ box028: '1.51', hasOtherBoxes: false }] });
+  expect(lines(a)).toEqual(expect.arrayContaining([
+    entry('9950', 'Total A: Total of commodity sales and program payments', 0, 'income.9950'),
+    entry('9960', 'Total C: Total of commodity purchases and repayment of program benefits', 0, 'expenses.9960'),
+  ]));
+  expect([a.amount('14099'), a.amount('14100'), a.amount('13000'), a.amount('15000')]).toEqual([0, 0, 200, 200]);
+});
+
+test('T1163 Charts A and C. Lease amounts stay in cents until 9829, even for earlier leases', () => {
+  // Earlier leases used up all prior 30-day periods. In the final 30 days, high charges
+  // against a low list price leave the 30-day maximum × 1.11 in each case.
+  // Divide equally between personal and farm trips. $999 / 2 rounds up, $1,054.50 / 2 down.
+  for (const [year, maxCents, share] of [[2021, 88800, 44400], [2022, 99900, 50000], [2023, 105450, 52700],
+    [2024, 116550, 58300], [2025, 122100, 61100]] as const) {
+    const priorPeriods = (2025 - year) * 12;
+    const lease = { charges: '1500.00', deductedBefore: (maxCents * priorPeriods / 100).toFixed(2),
+      daysLeased: 30 * (priorPeriods + 1), listPrice: '30000.00', year };
+    const a = estimate(farm(), { businessVehicle: { ...car, lease } });
+    expect([a.amount('28', form, 'Chart C'), a.amount('Chart A 8', form), a.amount('9829', form)]).toEqual([maxCents, maxCents, share]);
+    expect(lines(a)).toContainEqual({ ...row('Chart A 8', 'Leasing (use Chart C below)', maxCents, 'Chart C amount 28', []),
+      basis: [area('Chart C', '28', form)] });
+  }
 });

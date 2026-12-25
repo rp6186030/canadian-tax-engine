@@ -140,7 +140,7 @@ export const farming: Section<Entry> = {
     return entry.meetsConditions || entry.lossType === 'personal' || entry.lossType === 'unsure'
       ? [] : [entry.agriPrograms ? agriConditionsReason : farmConditionsReason];
   },
-  warnings: (entry, field) => entry ? [businessDeadlines(field), ...entry.agriPrograms ? [programNote] : [], {
+  warnings: (entry, field) => entry ? [businessDeadlines(field), ...(entry.agriPrograms ? [programNote] : []), {
     field, code: 'FARM_OMISSIONS',
     message: farmOmissions(false),
   }, {

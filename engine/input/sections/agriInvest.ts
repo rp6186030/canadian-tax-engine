@@ -4,10 +4,10 @@ import { reasonAt, type Section } from '../section';
 
 export const agriInvestQuestion = [
   'How much taxable money did you take out of AgriInvest Fund 2 in 2025?',
-  '- Use box 18 of your AGR-1 slip. If you have no slip, check the taxable withdrawals on your annual statement. Count each amount once.',
+  '- Add the positive amounts from box 18 of your AGR-1 slips. For withdrawals without a slip, check the taxable amount on your annual statement. Count each amount once.',
   '- Include government contributions and interest withdrawn, even from an old account. Leave out your own deposits from Fund 1.',
   '- Enter cents. Leave this off the farm and interest lines. Say none if you took nothing out of Fund 2.',
-  '- If a box 18 is negative, enter that amount separately with a minus sign. If unsure, ask the CRA before continuing.',
+  '- If any box 18 is negative, enter just that amount with a minus sign. Do not subtract it from positive amounts. If unsure, ask the CRA before continuing.',
 ].join('\n');
 
 export const agriInvest: Section<{ readonly fund2: Cents } | null> = {

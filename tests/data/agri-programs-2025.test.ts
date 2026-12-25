@@ -20,3 +20,21 @@ test('T1175 note 8, RC4060 pp. 53–55 and T2042 Chart B reuse the existing fact
     v.leasePriceRate.rate, v.leaseList2025.amount, v.leaseMonthly2025.amount, v.vehicleLimit2025.amount, v.leaseDays.multiplier])
     .toEqual(['350.00', '300.00', '30', '85%', '44706.00', '1100.00', '38000.00', '30']);
 });
+
+test('RC4060 pp. 52, 55, 65, 79, 89 and 108. Earlier leases, vehicle limits, depreciation and restricted losses', () => {
+  const v = federal.values;
+  expect([v.leaseList2024.amount, v.leaseList2023.amount, v.leaseList2022.amount, v.leaseListBefore2022.amount])
+    .toEqual(['43529.00', '42353.00', '40000.00', '35294.00']);
+  expect([v.leaseMonthly2024.amount, v.leaseMonthly2023.amount, v.leaseMonthly2022.amount, v.leaseMonthlyBefore2022.amount])
+    .toEqual(['1050.00', '950.00', '900.00', '800.00']);
+  expect([v.vehicleLimit2024.amount, v.vehicleLimit2023.amount, v.vehicleLimit2022.amount, v.vehicleLimitBefore2022.amount])
+    .toEqual(['37000.00', '36000.00', '34000.00', '30000.00']);
+  expect([v.leaseDeposit.amount, v.vehicleLimit54.amount, v.vehicleGst.rate, v.vehiclePst.rate])
+    .toEqual(['1000.00', '61000.00', '5%', '6%']);
+  expect([v.rentalCcaRate6.rate, v.businessCcaRate8.rate, v.businessCcaRateVehicle.rate, v.businessCcaRate12.rate,
+    v.farmCcaRate16.rate, v.businessCcaRate50.rate, v.businessCcaYearDays.multiplier, v.businessCcaToolLimit.amount])
+    .toEqual(['10%', '20%', '30%', '100%', '40%', '55%', '365', '500.00']);
+  expect([v.restrictedFarmLossBase.amount, v.restrictedFarmLossRate.rate, v.restrictedFarmLossThreshold.amount,
+    v.restrictedFarmLossMaximum.amount, v.restrictedFarmLossCarrybackYears.multiplier, v.restrictedFarmLossCarryforwardYears.multiplier])
+    .toEqual(['2500.00', '50%', '32500.00', '17500.00', '3', '20']);
+});

@@ -46,8 +46,11 @@ export function agriForm(form: Worksheet, file: RateFile, entry: Farm, vehicle: 
     if (current || adjustments?.length) return [farmAdjustment(form, row, value, input(path), adjustments ?? [], current)];
     return value ? [entered(row, value, path)] : [];
   };
-  const listed = (group: 'income' | 'expenses', row: typeof totalA | typeof totalC) =>
-    amount(group, row)[0] ?? total(row[0], row[1], [], group);
+  const listed = (group: 'income' | 'expenses', row: typeof totalA | typeof totalC) => {
+    const value = entry[group][row[0]];
+    const path = group + '.' + row[0];
+    return value ? entered(row, farmDollars(value, input(path).input), path) : total(row[0], row[1], [], group);
+  };
   const a = listed('income', totalA);
   const b = total('Total B', 'Total B: Total of other farming income', otherIncome.flatMap(row => amount('income', row)), 'income');
   const gross = total('9959', 'Gross farming income', [a, b], 'income');

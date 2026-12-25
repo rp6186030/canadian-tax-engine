@@ -1473,3 +1473,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the two replaced texts and the join with main at fa4036b. Approved.
 - Tested: Both texts match my review exactly. No engine or data file changed in the join. All 5,010 tests passed.
 - Left or unclear: Not checked: the app screens, T691 rows beside commission expenses, T4 box 77, box 87 or wage-loss plans beside a farm loss, and moving expenses or the GST/HST rebate beside commission expenses.
+
+### 2026-12-25 14:00 - #211 - Codex GPT-6.3 Astra - builder
+- Did: Added T1163 and T1175 for one Saskatchewan farm and taxable AgriInvest Fund 2 withdrawals on 13000. Shared the vehicle, depreciation, inventory and loss rules. Recorded the guide differences and the T2042 limit on fees reported earlier.
+- Tested: All 5,041 tests passed. Checked the printed rows, rounding, program deadlines, fees, losses, large totals, refund and balance. One cent of minimum tax still stops the estimate.
+- Left or unclear: Independent returns and review are separate. The existing T1 lines already had coverage. Program pages, benefits, deposits and fees still need separate work. T2042 can refuse a valid accrual farm when box 048 includes earlier fees.

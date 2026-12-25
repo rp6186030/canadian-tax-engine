@@ -59,12 +59,10 @@ test.each([
   expect(JSON.stringify(a)).not.toContain('invented-private');
 });
 test('unsure about programs stops before the rest of the farm questions', () => {
-  {
-    const a = run({ agriPrograms: true });
-    expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_PROGRAMS', field: 'farming.agriPrograms',
-      message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.' }] });
-    expect(a).not.toHaveProperty('outcome');
-  }
+  const a = run({ agriPrograms: true });
+  expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_PROGRAMS', field: 'farming.agriPrograms',
+    message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.' }] });
+  expect(a).not.toHaveProperty('outcome');
   expect(run(farm('0.01', { meetsConditions: false }))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_CONDITIONS' }] });
   for (const [key, code] of [['selfEmployment', 'SELF_EMPLOYMENT'], ['farmersFuelCharge', 'FARMERS_FUEL_CHARGE']] as const) {
     expect(run(farm('1.00'), { questions: { ...questions, [key]: true } })).toMatchObject({ status: 'unsupported', reasons: [{ code }] });
