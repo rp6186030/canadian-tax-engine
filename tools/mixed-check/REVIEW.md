@@ -1,5 +1,47 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #180 minimum-tax referral order
+
+Reviewed engine `040462898ec112df762c5cddab1e2ce363520952` against
+`3e45c7dc8454cc26f91dbf35bdfa49e36f21b160`. A positive federal claim
+that uses another person's adjusted income now gives the T1206 referral
+before the ordinary, rental and prior-loss minimum-tax reasons. The
+other reasons remain in place for a zero claim or a claim affecting
+only Saskatchewan tax or a refundable benefit. Those amounts do not
+enter the federal credits on T691 Part 1 row 98 or Part 2 row 2.
+[Form T1206 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) · [Form T691 (25), Parts 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The new engine test pairs each warning with a control where the
+split-income answer is no. In the rental input, T691 Part 1 row 7
+takes $0.10 and Part 5 row 11 is $0.01. Raising the dependant's
+adjusted net income from $22,000.00 to $29,000.00 removes the
+$6,798.00 claim on 30425 and clears row 11. In the prior-loss input,
+row 11 is zero at row 41 equal to zero and positive at row 41 equal
+to $250,000.00, so it exercises the prior-loss branch. With the
+same income and a claim of $185,616.37, the upper-bound row 11 is
+$0.01 with the credit and $0.00 without it.
+[Form T691 (25), Part 1 rows 5–7 and 41 and Part 5 row 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The checker now requires the T1206 reason when a positive affected
+federal claim and a minimum-tax warning overlap. Nine directed cases
+check all three minimum-tax reasons with a federal claim, a
+Saskatchewan-only claim or a zero claim.
+
+Each arm of the new regression test failed separately on the parent
+with its old warning. Both arms pass on the reviewed commit. Both
+mixed seeds exit 0, including case 5002 in each seed. The oracle
+matched 47,542 values in 461 hand-worked returns. Both type checks
+and all 4,699 tests passed.
+
+| Check | Seed 777201 | Seed 777202 |
+| --- | ---: | ---: |
+| Base returns | 18,418 | 18,418 |
+| Random returns | 12,000 | 12,000 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared tax rows | 6,487,521 | 6,463,362 |
+| Benefit rows | 606,032 | 604,738 |
+| Discrepancies | 0 | 0 |
+
 ## December 25, 2026 · #171 federal benefits after filing
 
 Engine and rates checked at `3e45c7dc8454cc26f91dbf35bdfa49e36f21b160`.
@@ -83,6 +125,8 @@ remains unverified. The checker verifies the held payment dates and the
 estimated entitlement for those cases.
 
 ### Tax refusal reasons in both seeds
+
+This finding was resolved by [#180](#december-25-2026--180-minimum-tax-referral-order).
 
 Random return 5002 in each seed has no benefit request. It is an existing
 interaction between the rental minimum-tax check and the T1206

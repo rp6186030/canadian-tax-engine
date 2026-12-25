@@ -2457,6 +2457,23 @@ def split_income_boundaries():
     yield "T1206 and child disability transfer", base | {
         "dependentChildren": [dependent_child(claim="none") | {"disability": disability_claim()}],
     }, ["infirm adults", "child disability"]
+    pay = {"t5Slips": [], "t4Slips": [t4(64000000)], "employmentExpenses": employment(otherExpenses="400000.00")}
+    for name, income in (
+        ("ordinary AMT", pay),
+        ("rental AMT", pay | {"rentalIncome": rental(10000, interestAndBankCharges=10010)}),
+        ("prior-loss AMT", {"t5Slips": [], "otherInterest": amounts(
+            creditedNotReceived=0, onTaxRefund=0, noSlip=40000000),
+                            "nonCapitalLosses": non_capital_loss(25000000, 25000000, rental_or_resource=True)}),
+    ):
+        for claim, care in (
+            ("federal claim", adult_care(2200000, federal=False) | {"eligibleDependant": {
+                "caregiver": True, "meetsConditions": True}}),
+            ("Saskatchewan-only claim", adult_care(1800000, federal=False, saskatchewan="infirmDependant")),
+            ("zero claim", adult_care(4000000)),
+        ):
+            yield f"T1206 before {name} with {claim}", base | income | {
+                "otherDependants": [other_dependant() | {"care": care}],
+            }, ["infirm adults"]
 
 
 def share_sale(gain):
