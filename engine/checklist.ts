@@ -1,4 +1,5 @@
 // What to check or add before relying on the estimate. Nothing here changes a number.
+import { QUESTIONS } from './input/scope';
 import { seniorBirthYear, turningSeventyOne } from './input/sections/seniors';
 import { hasRrspAmount } from './input/sections/t4rsp';
 import type { SupportedTaxInput, Warning } from './input/types';
@@ -21,13 +22,25 @@ type ChecklistInputs = {
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
+  readonly unusedForeignTax?: boolean;
   readonly owes: boolean;
 };
 
 export function buildChecklist({
-  input, warnings, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, unusedForeignTax, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
+
+  if (unusedForeignTax) {
+    items.push({
+      code: 'FOREIGN_TAX_UNUSED', cra: 'T1 line 23200 and Form T2209', field: 'foreignIncome',
+      message: 'Some foreign tax was left out of your credits. You may be able to deduct part of it on line 23200, including tax above the 15% limit. BrightTax did not claim this deduction. Check it before filing.',
+    });
+  }
+  if (input.questions.foreignPropertyReporting) {
+    const { code, cra, message } = QUESTIONS.foreignPropertyReporting;
+    items.push({ code, cra, message, field: 'questions.foreignPropertyReporting' });
+  }
 
   if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {
     const other = input.childCare.otherPerson;

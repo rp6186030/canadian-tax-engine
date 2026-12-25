@@ -1,11 +1,10 @@
-// Form T691 E (25), Part 1, Parts 2 and 3, and Part 5: is minimum tax owed? Checked 2026-12-22.
+// Form T691 E (25), Part 1, Parts 2 to 5: is minimum tax owed? Checked 2026-12-22.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf
-// Minimum tax itself is not calculated, so nothing here is written on the return. Part 4 (special
-// foreign tax credit) is not worked out: foreign tax stops the check.
+// Minimum tax itself is not calculated, so nothing here is written on the return. See docs/foreign-income-2025.md for Part 4.
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import type { Reason } from '../input/reason';
-import { add, floorAtZero, subtract, ZERO, type Cents } from '../money';
+import { add, floorAtZero, maxCents, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { federalRates } from './worksheet';
@@ -100,7 +99,8 @@ export const T691_T1_LINES = {
   '40427': 'stops', // Part 2 row 6, Part 8
   '127': 'stops', // Part 3 row 4 and Part 5 row 5, federal surtax
   '131': 'stops', // Part 3 row 5, investment tax credit recapture
-  '40500': 'stops', // Part 3 row 7. It also needs Part 4
+  // Foreign interest and dividends on 12100 enter row 1 through 23400. No gross-up.
+  '40500': 'used', // Part 3 row 7, Part 4 row 11 and Part 5 row 2
   '41000': 'used', '41200': 'used', '41400': 'used', // Part 3 rows 11 to 13
 } as const;
 
@@ -120,11 +120,12 @@ export type MinimumTaxCheck = {
   readonly part1: Rows; // rows that are not listed are zero
   readonly part2: Rows;
   readonly part3: Rows;
+  readonly part4: Rows;
   readonly part5: Rows;
 };
 
 // Run after the federal tax lines are written.
-export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true): MinimumTaxCheck {
+export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -228,14 +229,25 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const basicCredits = add(must('35000'), amount('40425'));
   const basicFederalTax = subtract(must('40400'), basicCredits);
 
-  // --- Part 3. Rows 4, 5, 7 and 8 are zero. ---
-  const tax10 = floorAtZero(basicFederalTax);
+  // --- Part 3. Rows 4, 5 and 8 are zero. ---
+  const tax7 = amount('40500');
+  const tax10 = floorAtZero(subtract(basicFederalTax, tax7));
   const tax12 = amount('41200');
   const tax14 = add(amount('41000'), tax12, amount('41400'));
   const tax15 = floorAtZero(subtract(tax10, tax14));
 
-  // --- Part 5. Row 2 is zero without foreign tax, and row 5 without a surtax. ---
-  const net3 = row103;
+  // --- Part 4. T691 E (25) page 7, checked 2026-12-24. No foreign business or
+  // gains in this credit. Note 12 uses the same tax as T2209 note 1, before row 3.
+  const foreign4 = taxedForeignIncome;
+  const foreign6 = applyRate(foreign4, rates.rate('minimumTaxForeignIncomeRate').rate);
+  const paid = add(...draft.lines.flatMap(({ ref }) => ref.form === 'T2209' && ref.line === '43100'
+    ? [draft.get('T2209', '43100', ref.part).amount] : []));
+  const foreign7 = applyRate(paid, rates.rate('minimumTaxForeignTaxRate').rate);
+  const foreign10 = minCents(foreign6, foreign7);
+  const foreign11 = maxCents(tax7, foreign10);
+
+  // --- Part 5. Row 5 is zero without a surtax. ---
+  const net3 = floorAtZero(subtract(row103, foreign11));
   const net7 = floorAtZero(subtract(net3, tax15));
   // Row 9 is Form T2038(IND) Part D line 15, which is the amount that form puts on line 41200.
   const net10 = floorAtZero(subtract(tax12, amount('41200')));
@@ -249,7 +261,9 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
-    part3: { 10: tax10, 14: tax14, 15: tax15 },
-    part5: { 3: net3, 7: net7, 10: net10, 11: net11 },
+    part3: { 7: tax7, 9: tax7, 10: tax10, 14: tax14, 15: tax15 },
+    part4: { 1: ZERO, 2: taxedForeignIncome, 3: ZERO, 4: foreign4, 6: foreign6, 7: foreign7,
+      8: ZERO, 9: foreign7, 10: foreign10, 11: foreign11 },
+    part5: { 1: row103, 2: foreign11, 3: net3, 4: tax15, 6: tax15, 7: net7, 10: net10, 11: net11 },
   };
 }

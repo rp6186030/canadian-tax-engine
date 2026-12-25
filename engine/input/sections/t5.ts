@@ -3,7 +3,7 @@
 // Which boxes go on line 12100: 5000-D1 (2025) "Line 12100" row 2 lists 13, 14, 15 and 30.
 // The back of the 2025 slip sends 13, 14 and 30 to line 12100 too:
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf (checked 2026-12-22).
-// Box 15 is foreign income, which is not covered. Joint accounts, report only your share:
+// Box 15 is foreign income. See docs/foreign-income-2025.md. Joint accounts, report only your share:
 // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html
 // (checked 2026-12-24).
 // Dividend boxes: CRA T5 slip information for individuals and 5000-D1 E (25), pages 1 and 8,
@@ -13,22 +13,16 @@ import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
 import type { UnsupportedReason, Warning } from '../types';
+import { readCountry } from './foreignIncome';
 import { dividendAgeReasons } from './dividends';
 
-export const INTEREST_BOXES = ['box13', 'box14', 'box30'] as const;
+export const INTEREST_BOXES = ['box13', 'box14', 'box15', 'box30'] as const;
 export type InterestBox = (typeof INTEREST_BOXES)[number];
 
 export const DIVIDEND_BOXES = ['box10', 'box11', 'box12', 'box24', 'box25', 'box26'] as const;
 export type DividendBox = (typeof DIVIDEND_BOXES)[number];
-const FOREIGN: Reason = {
-  code: 'T5_FOREIGN_INCOME', cra: 'T1 line 12100; Form T2209',
-  message: 'Foreign income and foreign tax are not covered yet.',
-};
-
 // A non-zero amount in any of these means no number.
 export const OUT_OF_SCOPE_T5_BOXES = {
-  box15: FOREIGN,
-  box16: FOREIGN,
   box17: { code: 'T5_ROYALTIES', cra: 'T1 lines 10400, 12100 and 13500', message: 'Royalties are not covered yet.' },
   box19: { code: 'T5_ACCRUED_ANNUITY', cra: 'T5 box 19; T1 lines 11500 and 12100', message: 'Accrued income from annuities and life insurance policies in box 19 is not covered yet.' },
 } as const satisfies Readonly<Record<string, Reason>>;
@@ -61,6 +55,8 @@ const REPORT_CODES = ['O', 'A', 'C'] as const; // original, amended, cancelled
 const RECIPIENT_TYPES = ['1', '2', '3', '4', '5'] as const;
 
 export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox | DividendBox, Cents | null>> & {
+  readonly box16: Cents | null;
+  readonly foreignCountry: string | null;
   readonly box18: Cents | null; // T5 (25), page 2, Schedule 3 line 17400
   readonly box21: (typeof REPORT_CODES)[number] | null;
   readonly box23: (typeof RECIPIENT_TYPES)[number] | null;
@@ -72,7 +68,7 @@ export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_T5_BOXES) as OutOfScopeT5Box[];
 // These identify a person or account, so they are never taken.
 const PRIVATE_BOXES = ['box22', 'box28', 'box29'];
-const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box18', 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
+const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box16', 'foreignCountry', 'box18', 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
 
 function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefined {
   const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
@@ -115,8 +111,14 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
     }
   }
 
+  const box15 = amount('box15');
+  const box16 = amount('box16');
+  const foreignCountry = box15 || box16 || given('foreignCountry')
+    ? readCountry(reader, reader.get(obj, 'foreignCountry'), join(path, 'foreignCountry')) ?? null : null;
+  if (box16 && !box15) reader.fail(join(path, 'box16'), 'Check the foreign income in box 15 for this tax.');
+
   return {
-    ...dividends,
+    ...dividends, box15, box16, foreignCountry,
     ...Object.fromEntries(OUT_BOX_IDS.map(box => [box, amount(box) ?? ZERO])) as Record<OutOfScopeT5Box, Cents>,
     box13: amount('box13'),
     box14: amount('box14'),
@@ -138,7 +140,7 @@ function reasonsFor(slip: T5Slip, path: string): UnsupportedReason[] {
   if (slip.box21 === 'C') add('box21', T5_CANCELLED_REASON);
   if (slip.box23 === '2') {
     // Box 13 is Canadian interest. Boxes 14 and 30 also reach 12100 but are different kinds of income.
-    if (slip.box14 || slip.box30 || slip.box18 || DIVIDEND_BOXES.some(box => slip[box])) add('box23', T5_JOINT_REASON);
+    if (slip.box14 || slip.box15 || slip.box16 || slip.box30 || slip.box18 || DIVIDEND_BOXES.some(box => slip[box])) add('box23', T5_JOINT_REASON);
   } else if (slip.box23 !== null && slip.box23 !== '1') add('box23', T5_NOT_INDIVIDUAL_REASON);
   if (slip.box27) add('box27', T5_FOREIGN_CURRENCY_REASON);
   if (slip.hasOtherBoxesOrCodes) add('hasOtherBoxesOrCodes', T5_OTHER_BOX_REASON);

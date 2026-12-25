@@ -30,6 +30,8 @@ import { fhsaDeduction } from './federal/fhsa';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
 import { scholarshipIncome } from './federal/scholarships';
+import { federalForeignCredit } from './federal/foreign-income';
+import { saskatchewanForeignCredit } from './saskatchewan/foreign-income';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { employmentDeduction } from './federal/employment-expenses';
@@ -135,6 +137,8 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58340': skHomeRenovationExpenses,
   'SK428 58440': skDisabilityAmount,
   'T1 12100': interestLine,
+  'T1 40500': federalForeignCredit,
+  'SK428 70': saskatchewanForeignCredit,
   'T1 41000': federalPoliticalCredit,
   'SK428 73': saskatchewanPoliticalCredit,
 };

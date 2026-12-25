@@ -132,7 +132,7 @@ describe('what gets no number', () => {
   };
 
   test.each([
-    ['box15', 'T5_FOREIGN_INCOME'], ['box16', 'T5_FOREIGN_INCOME'], ['box17', 'T5_ROYALTIES'],
+    ['box17', 'T5_ROYALTIES'],
     ['box19', 'T5_ACCRUED_ANNUITY'],
   ])('T5 %s with an amount', (box, code) => {
     expect(codes({ t5Slips: [t5({ [box]: '0.01' })] })).toEqual([`${code} t5Slips[0].${box}`]);
@@ -188,17 +188,9 @@ describe('what the questions ask', () => {
     expect(ask).toContain('If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.');
   });
 
-  test('foreign interest is asked about first', () => {
-    expect(QUESTIONS.otherInvestmentIncome.ask.startsWith('Did you have any interest from outside Canada?')).toBe(true);
-  });
-
-  test('the interest being entered does not count as other investment income', () => {
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('any investment income other than the interest, Canadian dividends and Schedule 3 amounts you enter here?');
-  });
-
-  test('amounts already reported in an earlier year are asked about', () => {
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Is any amount you are entering already reported on an earlier year\'s return?');
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Answer yes if any of these apply or you are unsure.');
+  test('asks about unentered income and amounts reported earlier, including foreign income', () => {
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('besides the foreign interest, dividends and Schedule 3 amounts entered here.');
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('You already reported an amount you are entering on an earlier return.');
   });
 });
 
