@@ -87,7 +87,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "31964.80",
       "working": "Row 1 pensionable earnings from T4 box 26."
     },
@@ -136,7 +136,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "1693.66",
       "working": "Row 8 actual base and first additional CPP from T4 box 16."
     },
@@ -227,7 +227,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Row 21 actual CPP2 from T4 box 16A."
     },
@@ -450,7 +450,7 @@
     },
     {
       "form": "Schedule 6",
-      "line": "38108",
+      "line": "5",
       "amount": "31964.80",
       "working": "Row 5 is the sum of rows 1 to 4. Spousal support is not working income."
     },
@@ -474,7 +474,7 @@
     },
     {
       "form": "Schedule 6",
-      "line": "38110",
+      "line": "12",
       "amount": "36370.40",
       "working": "Row 12 carries row 10 with no deductions on row 11."
     },
