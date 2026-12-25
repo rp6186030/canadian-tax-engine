@@ -375,3 +375,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the one wording change left from the re-check. The living-apart question now also covers school, health and prison, as the CRA page does. Approved a631b6e.
 - Tested: Read the whole change; no calculation is in it. Both type checks and all 3,509 tests pass.
 - Left or unclear: Nothing for this item. The Canada workers benefit with a partner is #120 and transferred credits are #122.
+
+### 2026-12-24 19:11 - #122 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 2 and Schedule SK(S2) for unused credits from a spouse or common-law partner. Each schedule works out its own transfer to line 32600 or 58640.
+- Tested: Checked the 2025 forms, both schedules line by line, the questions, credit limits, rounding, large totals, refunds and balances. One cent of minimum tax stops the estimate. Both type checks and 3,571 tests passed.
+- Left or unclear: The one failing coverage check awaits the hand-worked returns. Independent review is due. Check the tuition designation against the partner’s Schedule 11 line 23 because line 32300 also includes prior years.
