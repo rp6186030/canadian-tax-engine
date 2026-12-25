@@ -93,10 +93,15 @@ export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, b
   const use = values.vehiclePassengerUse.rate;
   const statements = [
     'I left vehicle depreciation and lease costs out of any job claim on Form T777, even if I also drove this vehicle for work.',
+  ];
+  if (lease || cca?.passenger) statements.push(
+    'My vehicle is a passenger vehicle in the Guide T4002 table for the year I bought or leased it. Most cars are. For a pickup, van or SUV, I checked its seats and how much I used it to carry goods, equipment or passengers for business.',
+  );
+  else statements.push(
     'I checked the vehicle definitions in Guide T4002 for the year I bought or leased it. Most cars and station wagons are passenger vehicles.',
     `A pickup or van with up to three seats including the driver is outside that group if I used it more than ${values.vehicleGoodsUse.rate} to carry goods or equipment to earn income.`,
     `A pickup, van or SUV is also outside that group if I used it ${use} or more to carry goods, equipment or passengers to earn income. I checked any special rules that apply, including for pickups at remote or special work sites.`,
-  ];
+  );
   if (lease) {
     statements.push(
       'I leased a passenger vehicle for my business. An electric passenger car counts too. I did not lease it out to anyone else.',
@@ -114,33 +119,34 @@ export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, b
     'I entered amounts for the whole vehicle. BrightTax works out the business share by kilometres. If I share ownership, our combined claims stay within the limit for one owner.',
     cca.days === yearDays ? 'My business ran from January 1 to December 31, 2025.'
       : 'My business started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought the vehicle.',
-    cca.passenger ? 'My vehicle is a passenger vehicle.' : 'My vehicle is outside the passenger vehicle group.',
   );
+  if (!cca.passenger) statements.push('My vehicle is outside the passenger vehicle group.');
   if (cca.openingUcc) {
     statements.push(
-      'I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2125. This balance covers only this vehicle.',
+      'I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2125. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.',
       'I subtracted any investment tax credit for it claimed or refunded in 2024 or carried back from 2024. I can confirm this if I had none.',
     );
     if (cca.passenger) statements.push(`If I used it less than ${use} for business in 2024, I also subtracted any GST/HST credit I received on the purchase in 2024.`);
     return statements;
   }
+  const overLimit = cca.class === '10.1' || (cca.class === '54' && cca.passenger && cca.costBeforeTax > electricLimit);
   statements.push(
-    'I bought the vehicle new or used in 2025 and had it ready for business that year. I entered the purchase price before tax and the full cost including sales taxes.',
+    'I bought the vehicle new or used in 2025 to use in my business, even if I also use it personally. It was ready to use before my business year ended. If I first had it only for personal use, I can leave out this claim.',
+    'I entered the full price before tax and before any trade-in. For the full cost, I added the sales taxes I paid to that price.',
     'I bought it from an unrelated seller in an ordinary sale. No one used a special transfer to defer tax. As far as I know, neither I nor a relative or connected business owned it before.',
     'I received no government incentive, grant or rebate on the purchase price. GST/HST credits are covered separately.',
     `It is not a taxi, a daily rental vehicle or a freight truck rated over ${values.vehicleFreightRating.multiplier} kg.`,
     deferPurchaseCredit(cca, businessKm, totalKm)
       ? `My business use was below ${use}. I did not subtract any GST/HST credit from the purchase cost for 2025.`
-      : 'I did not claim back GST/HST on this purchase.',
+      : overLimit ? 'I did not claim back GST/HST on this purchase.'
+        : 'I took any GST/HST I claimed back on this purchase off the full cost.',
   );
   const electric = `fully electric, hydrogen powered or a plug-in hybrid with a battery of at least ${values.vehicleBattery.multiplier} kWh`;
   if (cca.class === '54') statements.push(`Class 54: My vehicle is ${electric}. I did not choose to give up Class 54 treatment.`);
   else {
-    statements.push(`If my vehicle is ${electric}, I checked why Class 54 does not apply.`);
+    statements.push(`My vehicle is not ${electric}.`);
     if (cca.passenger) statements.push(`Class ${cca.class}: The price before tax was ${cca.class === '10' ? 'at most' : 'more than'} ${formatDollars(passengerLimit)}.`);
   }
-  if (cca.class === '10.1' || (cca.class === '54' && cca.passenger && cca.costBeforeTax > electricLimit)) {
-    statements.push('I paid both GST and Saskatchewan PST on the full price. If either tax did not apply, I can leave out this claim.');
-  }
+  if (overLimit) statements.push('I paid both GST and Saskatchewan PST. It does not matter if a trade-in lowered them. If either tax did not apply, I can leave out this claim.');
   return statements;
 }

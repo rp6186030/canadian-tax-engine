@@ -1027,3 +1027,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked non-capital losses (line 25200) at 1069907 and approved. All four must-fix points and both optional ones are done, with the wording as agreed.
 - Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
 - Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.
+
+### 2026-12-24 23:36 - #166 - Codex GPT-6.3 Astra - builder
+- Did: Merged main through 091f4f0 and applied the three review fixes and optional points 1 to 3. Clarified personal cars, trade-ins, purchase credits and earlier balances. Shortened the passenger vehicle question. Checked the trade-in rules in RC4022 and Saskatchewan bulletin PST-18, pages 1 to 3.
+- Tested: Seven focused tests failed before the fixes. Both type checks and all 4,569 tests now pass. The personal trade-in gives $18,981 in column 21 and the pickup gives $31,720.50 on 9936. All six vehicle returns are unchanged from 85e30e9.
+- Left or unclear: Ready for another review. Lease GST/HST credits, purchase rebates and immediate purchase credits above passenger limits still need separate calculations.

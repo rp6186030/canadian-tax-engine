@@ -173,7 +173,7 @@ function ask(fields: Fields) {
 
 test('an opening balance asks about the adjusted 2024 balance without asking about a purchase', () => {
   const question = ask({ cca: opening });
-  expect(question.split('\n')).toContain('- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2125. This balance covers only this vehicle.');
+  expect(question.split('\n')).toContain('- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2125. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.');
   expect(question).not.toContain('I bought the vehicle new or used');
 });
 
@@ -391,40 +391,50 @@ const running = `
 - I kept purchases, loan principal, improvements, depreciation, lease payments and costs bundled into them out of running costs.`;
 const records = `
 - My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.`;
-const type = `
-- I left vehicle depreciation and lease costs out of any job claim on Form T777, even if I also drove this vehicle for work.
+const job = `
+- I left vehicle depreciation and lease costs out of any job claim on Form T777, even if I also drove this vehicle for work.`;
+const type = job + '\n- My vehicle is a passenger vehicle in the Guide T4002 table for the year I bought or leased it. Most cars are. For a pickup, van or SUV, I checked its seats and how much I used it to carry goods, equipment or passengers for business.';
+const otherType = job + `
 - I checked the vehicle definitions in Guide T4002 for the year I bought or leased it. Most cars and station wagons are passenger vehicles.
 - A pickup or van with up to three seats including the driver is outside that group if I used it more than 50% to carry goods or equipment to earn income.
 - A pickup, van or SUV is also outside that group if I used it 90% or more to carry goods, equipment or passengers to earn income. I checked any special rules that apply, including for pickups at remote or special work sites.`;
-const owned = basic + records + type + `
+const ownership = `
 - I still owned the vehicle at the end of my business year. I used it in my business and did not rent it out.
 - I entered amounts for the whole vehicle. BrightTax works out the business share by kilometres. If I share ownership, our combined claims stay within the limit for one owner.`;
+const owned = basic + records + type + ownership;
+const other = basic + records + otherType + ownership;
 const full = '\n- My business ran from January 1 to December 31, 2025.';
 const short = '\n- My business started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought the vehicle.';
-const passenger = '\n- My vehicle is a passenger vehicle.';
 const truck = '\n- My vehicle is outside the passenger vehicle group.';
 const bought = `
-- I bought the vehicle new or used in 2025 and had it ready for business that year. I entered the purchase price before tax and the full cost including sales taxes.
+- I bought the vehicle new or used in 2025 to use in my business, even if I also use it personally. It was ready to use before my business year ended. If I first had it only for personal use, I can leave out this claim.
+- I entered the full price before tax and before any trade-in. For the full cost, I added the sales taxes I paid to that price.
 - I bought it from an unrelated seller in an ordinary sale. No one used a special transfer to defer tax. As far as I know, neither I nor a relative or connected business owned it before.
 - I received no government incentive, grant or rebate on the purchase price. GST/HST credits are covered separately.
 - It is not a taxi, a daily rental vehicle or a freight truck rated over 11788 kg.`;
+const netCost = '\n- I took any GST/HST I claimed back on this purchase off the full cost.';
 const noCredit = '\n- I did not claim back GST/HST on this purchase.';
 const later = '\n- My business use was below 90%. I did not subtract any GST/HST credit from the purchase cost for 2025.';
-const regular = '\n- If my vehicle is fully electric, hydrogen powered or a plug-in hybrid with a battery of at least 7 kWh, I checked why Class 54 does not apply.';
+const regular = '\n- My vehicle is not fully electric, hydrogen powered or a plug-in hybrid with a battery of at least 7 kWh.';
 const zeroEmission = '\n- Class 54: My vehicle is fully electric, hydrogen powered or a plug-in hybrid with a battery of at least 7 kWh. I did not choose to give up Class 54 treatment.';
-const both = '\n- I paid both GST and Saskatchewan PST on the full price. If either tax did not apply, I can leave out this claim.';
+const both = '\n- I paid both GST and Saskatchewan PST. It does not matter if a trade-in lowered them. If either tax did not apply, I can leave out this claim.';
 
 test('T4002 limits and credits, including either side of 90% and the two types of Class 54', () => {
   const small = { ...purchase, class: '10', cost: '38000.00', costBeforeTax: '38000.00' };
-  expect(ask({ cca: small })).toBe(owned + full + passenger + bought + noCredit + regular + '\n- Class 10: The price before tax was at most $38,000.00.');
-  expect(ask({ cca: { ...purchase, passenger: false, days: 214, class: '10' } })).toBe(owned + short + truck + bought + noCredit + regular);
-  expect(ask({ cca: { ...electric, passenger: false } })).toBe(owned + full + truck + bought + noCredit + zeroEmission);
-  expect(ask({ cca: electric })).toBe(owned + full + passenger + bought + noCredit + zeroEmission + both);
-  expect(ask({ cca: { ...electric, cost: '67710.00', costBeforeTax: '61000.00' } })).toBe(owned + full + passenger + bought + noCredit + zeroEmission);
+  expect(ask({ cca: small })).toBe(owned + full + bought + netCost + regular + '\n- Class 10: The price before tax was at most $38,000.00.');
+  expect(ask({ cca: { ...purchase, passenger: false, days: 214, class: '10' } })).toBe(other + short + truck + bought + netCost + regular);
+  expect(ask({ cca: { ...electric, passenger: false } })).toBe(other + full + truck + bought + netCost + zeroEmission);
+  expect(ask({ cca: electric })).toBe(owned + full + bought + noCredit + zeroEmission + both);
+  expect(ask({ cca: electric, businessKm: '89', totalKm: '100' })).toBe(owned + full + bought + later + zeroEmission + both);
+  expect(ask({ cca: small, businessKm: '89', totalKm: '100' })).toBe(owned + full + bought + later + regular +
+    '\n- Class 10: The price before tax was at most $38,000.00.');
+  expect(ask({ cca: { ...electric, passenger: false }, businessKm: '89', totalKm: '100' })).toBe(
+    other + full + truck + bought + netCost + zeroEmission);
+  expect(ask({ cca: { ...electric, cost: '67710.00', costBeforeTax: '61000.00' } })).toBe(owned + full + bought + netCost + zeroEmission);
   for (const businessKm of ['89', '90', '91']) {
     const fields = { cca: purchase, businessKm, totalKm: '100' };
     const defer = businessKm === '89';
-    expect(ask(fields)).toBe(owned + full + passenger + bought + (defer ? later : noCredit) + regular +
+    expect(ask(fields)).toBe(owned + full + bought + (defer ? later : noCredit) + regular +
       '\n- Class 10.1: The price before tax was more than $38,000.00.' + both);
     const a = estimate(fields, high);
     // The 90% rule affects timing of GST credits only. 18981 × businessKm / 100 dollars.
@@ -437,11 +447,11 @@ test('T4002 limits and credits, including either side of 90% and the two types o
 
 test('the opening balance and lease questions skip inapplicable purchase conditions', () => {
   const prior = `
-- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2125. This balance covers only this vehicle.
+- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2125. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.
 - I subtracted any investment tax credit for it claimed or refunded in 2024 or carried back from 2024. I can confirm this if I had none.`;
-  expect(ask({ cca: opening })).toBe(owned + full + passenger + prior +
+  expect(ask({ cca: opening })).toBe(owned + full + prior +
     '\n- If I used it less than 90% for business in 2024, I also subtracted any GST/HST credit I received on the purchase in 2024.');
-  expect(ask({ cca: { ...opening, passenger: false } })).toBe(owned + full + truck + prior);
+  expect(ask({ cca: { ...opening, passenger: false } })).toBe(other + full + truck + prior);
   const leased = `
 - I leased a passenger vehicle for my business. An electric passenger car counts too. I did not lease it out to anyone else.
 - I used the year I signed the lease and the manufacturer’s list price. I counted all days leased through the end of this business year, including earlier years.
@@ -460,14 +470,40 @@ test('the opening balance and lease questions skip inapplicable purchase conditi
 });
 
 test('over-limit purchases need both taxes, without imposing a dealer tax rule on ordinary private purchases', () => {
-  // $50,000 plus only 6% gives $3,000, less than $4,180 on the cap alone.
-  // $70,000 plus 6% gives $4,200, less than $6,710. Both cost fields are still valid money.
-  for (const cca of [{ ...purchase, cost: '53000.00' }, { ...electric, cost: '74200.00' }]) {
+  // An over-limit vehicle with no sales taxes cannot meet the confirmation.
+  for (const base of [purchase, electric]) {
+    const cca = { ...base, cost: base.costBeforeTax };
     expect(run({ cca }, high)).toEqual({ status: 'unsupported', reasons: [{
       code: 'VEHICLE_CCA_TAXES', field: 'businessVehicle.cca.cost', cra: 'Guide T4002, Chapter 4, Classes 10.1 and 54',
-      message: 'The purchase taxes are below the GST and Saskatchewan PST on the vehicle limit. Check both prices or leave out vehicle depreciation.',
+      message: 'The full cost includes no sales tax. Add the GST and Saskatchewan PST you paid. If either tax did not apply, leave out vehicle depreciation.',
     }] });
   }
+  // At $61,000, Class 54 is still within the limit. A net credit can leave no sales tax.
+  expect(estimate({ cca: { ...electric, cost: '61000.00', costBeforeTax: '61000.00' } }, high).columns('54', '3')).toEqual([6100000]);
   // Ordinary Class 10 at 10,000 plus 6% still allows the full 10,600 basis.
   expect(estimate({ cca: { ...purchase, class: '10', cost: '10600.00', costBeforeTax: '10000.00' } }, high).columns('10', '3')).toEqual([1060000]);
+});
+
+test('a personal trade-in can reduce both taxes without reducing the price for Class 10.1 or 54', () => {
+  // RC4022 and PST-18: $55,000 less $20,000 leaves $35,000 taxable. Add $3,850 to $55,000.
+  // T4002 limits column 3 to $38,000 × 1.11. Column 21 = $42,180 × 1.5 × 30%.
+  const suv = { ...purchase, costBeforeTax: '55000.00', cost: '58850.00' };
+  expect(estimate({ cca: suv }, high).columns('10.1', '3', '21')).toEqual([4218000, 1898100]);
+  // At $70,000 less $20,000 the tax is $5,500. Class 54 permits the full $61,000 × 1.11.
+  expect(estimate({ cca: { ...electric, cost: '75500.00' } }, high).columns('54', '3', '21')).toEqual([6771000, 6771000]);
+});
+
+test('a pickup with a recovered GST credit uses net cost. A personal car can still have running costs.', () => {
+  // $70,000 + $4,200 PST + $3,500 GST less $3,500 credit = $74,200.
+  // $74,200 × 1.5 × 30% = $33,390 before the 95% split. No passenger limit.
+  const cca = { ...purchase, class: '10', passenger: false, costBeforeTax: '70000.00', cost: '74200.00' };
+  const fields = { cca, businessKm: '95', totalKm: '100' };
+  expect(ask(fields)).toBe(other + full + truck + bought + netCost + regular);
+  const a = estimate(fields, high);
+  expect(a.columns('10', '3', '21')).toEqual([7420000, 3339000]);
+  expect(a.amount('9936')).toBe(3172050);
+  // No gain when the personal car has declined in value. Claim half of $100 fuel only.
+  const fuel = estimate({ fuel: '100.00', totalKm: '2' });
+  expect(fuel.amount('9281')).toBe(5000);
+  expect(fuel.result.lines.some(r => r.ref.line === '9936')).toBe(false);
 });

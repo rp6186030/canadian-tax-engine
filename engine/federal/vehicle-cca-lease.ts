@@ -31,12 +31,12 @@ export function vehicleAddition(sheet: Worksheet, rates: Rates, car: VehicleCca,
   const sources = ['class', 'passenger', 'costBeforeTax', 'cost'].map(key => vehicleInput('cca.' + key));
   const cap = car.class === '10.1' ? taxed(rates, 'vehicleLimit2025')
     : car.passenger && car.class === '54' ? taxed(rates, 'vehicleLimit54') : null;
-  // The confirmation covers both taxes on the full price. Even the taxes on
-  // the lower prescribed limit must fit. Do not reconstruct tax on an invoice.
-  if (cap && car.costBeforeTax > cap.beforeTax && subtract(car.cost, car.costBeforeTax) < subtract(cap.amount, cap.beforeTax)) {
+  // A personal trade-in can reduce both taxes. Only zero tax contradicts
+  // the confirmation without knowing the trade-in allowance (RC4022 and PST-18).
+  if (cap && car.costBeforeTax > cap.beforeTax && car.cost === car.costBeforeTax) {
     throw new UnsupportedError({
       code: 'VEHICLE_CCA_TAXES', field: 'businessVehicle.cca.cost', cra: 'Guide T4002, Chapter 4, Classes 10.1 and 54',
-      message: 'The purchase taxes are below the GST and Saskatchewan PST on the vehicle limit. Check both prices or leave out vehicle depreciation.',
+      message: 'The full cost includes no sales tax. Add the GST and Saskatchewan PST you paid. If either tax did not apply, leave out vehicle depreciation.',
     });
   }
   return sheet.money('3', label, cap ? minCents(car.cost, cap.amount) : car.cost,
