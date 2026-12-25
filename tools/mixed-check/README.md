@@ -49,6 +49,10 @@ amounts, types and statuses agree, 1 for a discrepancy and 2 if the hand-worked
 fixture check fails. The JSON report records coverage and includes the invented
 inputs for reproducing discrepancies. Use `--count 0 --couples 0` for the
 directed cases alone.
+Use `--engine-node /path/to/node` to select another installed Node
+executable for the bundle and its batches. The report records the
+version. An engine ref, seed and worker count can be reused to compare
+two executables on the same inputs.
 It includes a random age histogram, all part pairs, separate EI and OAS
 repayment counts, and Schedule 8 month counts for workers aged 65 to 70 with
 and without CPP retirement benefits. The report also counts joint outcomes,
@@ -348,6 +352,28 @@ The random and couple cases mix depreciation with equipment, income
 and losses, prior losses, support, the workers benefit and OAS.
 [T691 (25), Part 1 rows 5 to 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+### Federal benefits after filing
+
+The #171 check runs by default. Use `--no-benefits` when comparing a
+revision before #171. The separate July 2026 to June 2027 calculator
+uses the two 2025 line 23600 amounts. Its rates and payment dates
+are in [2026-27-benefits.json](2026-27-benefits.json).
+
+For CCB and its disability amount, the checker determines age and DTC
+eligibility month by month, applies the two income thresholds, and
+truncates fractional cents at the CRA example steps. The CGEB uses its
+own child and claimant rules and rounds half up. The calculator
+checks July lump sums, and keeps only the annual estimate when a
+later change leaves a July lump payment uncertain.
+[CCB calculations](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [Child disability benefit](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html) · [CGEB chart](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html) · [Guide RC4210](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html)
+
+The comparison covers every row, yearly amount, dated payment and
+benefit status for these inputs. It also runs each request again with
+the benefit entry omitted and compares the complete tax lines. A
+tax refusal must leave the benefit result absent. The six benefit
+fixtures run in both the fixture oracle and the engine comparison.
+[CRA payment dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html) · [CCB payment guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4114/canada-child-benefit.html)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
@@ -358,7 +384,7 @@ and run from the checker checkout with dependencies installed.
 mixed_review_dir=$(mktemp -d)
 git worktree add --detach "$mixed_review_dir/engine" origin/main
 ln -s "$PWD/node_modules" "$mixed_review_dir/engine/node_modules"
-cp tools/mixed-check/{2025-sk.json,cases.py,engine-batch.mjs,oracle.py,run.py} "$mixed_review_dir/engine/tools/mixed-check/"
+cp tools/mixed-check/{2025-sk.json,2026-27-benefits.json,benefits.py,cases.py,engine-batch.mjs,oracle.py,run.py} "$mixed_review_dir/engine/tools/mixed-check/"
 (cd "$mixed_review_dir/engine" && python3 tools/mixed-check/run.py --engine-ref HEAD --report "$mixed_review_dir/report.json")
 ```
 

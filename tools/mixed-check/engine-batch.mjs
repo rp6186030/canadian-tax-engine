@@ -1,6 +1,7 @@
 // Transport for the public return entry point. Tax expectations come from Python.
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { isDeepStrictEqual } from 'node:util';
 import { calculateReturn } from '../../engine/return.ts';
 import { parseRateFile } from '../../engine/rate-file.ts';
 import { NO_ENTRIES } from '../../engine/input/sections/index.ts';
@@ -17,7 +18,7 @@ async function compareReturns() {
     box28: { cppQpp: false, ei: false, ppip: false },
   };
 
-  function run({ t4Slips = [], questions = {}, ...input }) {
+  function run({ t4Slips = [], questions = {}, ...input }, keepTaxLines) {
     const answer = calculateReturn({
       ...NO_ENTRIES, taxYear: 2025, maritalStatus: 'single', hasDependants: false,
       residentOfSaskatchewanAllYear: true, questions: { ...defaultQuestions, ...questions },
@@ -34,19 +35,20 @@ async function compareReturns() {
       return { status: answer.status, t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
         childDisabilityCareReminder: answer.checklist.some(
         item => item.code === 'CHILD_DISABILITY_CARE',
-      ), counts, rows };
+      ), counts, rows, taxLines: keepTaxLines ? answer.result.lines : undefined, benefits: answer.benefits ?? null };
     }
     return {
       status: answer.status,
+      benefits: answer.benefits ?? null,
       reasons: (answer.reasons ?? answer.problems).map(({ code, field, message, cra }) => ({
         code, field, message, cra,
       })),
     };
   }
 
-  function safeRun(input) {
+  function safeRun(input, keepTaxLines = false) {
     try {
-      return run(input);
+      return run(input, keepTaxLines);
     } catch (error) {
       return { status: 'threw', reasons: [{ code: error.name, message: error.message }] };
     }
@@ -112,10 +114,46 @@ async function compareReturns() {
     '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|'];
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
 
+  const benefitReasons = reasons => reasons.map(reason => reason.code);
+
+  function benefitValue(benefit) {
+    if (!benefit) return null;
+    const { status, annual, payments, timingNote, reasons, ccb, cgeb } = benefit;
+    if (status === 'not requested') return { status };
+    if (status === 'unsupported') {
+      return { status, reasons: benefitReasons(reasons),
+        ...(ccb ? { ccb: benefitValue(ccb) } : {}), ...(cgeb ? { cgeb: benefitValue(cgeb) } : {}) };
+    }
+    return ccb ? { status, ccb: benefitValue(ccb), cgeb: benefitValue(cgeb) }
+      : { status, annual, payments, timing: Boolean(timingNote) };
+  }
+
+  function checkBenefits(expected, actual) {
+    const differences = [];
+    const value = benefitValue(actual);
+    const { rows: expectedRows = {}, ...summary } = expected ?? {};
+    if (!isDeepStrictEqual(expected ? summary : null, value)) {
+      differences.push(['benefits summary', expected ? summary : null, value]);
+    }
+    const actualRows = Object.create(null);
+    for (const { ref, value } of actual?.result?.lines ?? []) {
+      const key = `${ref.form}|${ref.part ?? ''}|${ref.line}`;
+      if (Object.hasOwn(actualRows, key)) differences.push([key, 'one row', 'duplicate']);
+      actualRows[key] = value.kind === 'money' ? value.amount : value.kind;
+    }
+    const keys = new Set([...Object.keys(expectedRows), ...Object.keys(actualRows)]);
+    for (const key of keys) {
+      if (expectedRows[key] !== actualRows[key]) differences.push([key, expectedRows[key] ?? null, actualRows[key] ?? null]);
+    }
+    return { differences, rowComparisons: keys.size };
+  }
+
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
-    const { input, expected, counts, variants, joint } = JSON.parse(line);
+    const { input, expected, counts, variants, joint, expectedBenefits } = JSON.parse(line);
+    const hasBenefitRequest = input.benefits != null;
     const expectedCounts = new Set(counts);
-    const result = safeRun(input);
+    const result = safeRun(input, hasBenefitRequest);
+    const benefitCheck = checkBenefits(expectedBenefits, result.benefits);
     let shared = 0;
     const differences = [];
     const onlyEngine = [];
@@ -173,6 +211,14 @@ async function compareReturns() {
     }
     const checks = {};
     const zeroRows = {};
+    if (hasBenefitRequest) {
+      const { benefits, ...withoutBenefits } = input;
+      const without = safeRun(withoutBenefits, true);
+      checks['benefits leave tax unchanged'] = changes(result, without, 'benefits');
+      if (result.status === 'estimate' && !isDeepStrictEqual(result.taxLines, without.taxLines)) {
+        checks['benefits leave tax unchanged'].push(['complete tax lines changed']);
+      }
+    }
     for (const [name, variant] of Object.entries(variants)) {
       const differences = changes(result, safeRun(variant), name);
       checks[name] = [];
@@ -189,6 +235,7 @@ async function compareReturns() {
     const jointRows = joint && result.status === 'estimate' ? result.rows : undefined;
     process.stdout.write(`${JSON.stringify({
       status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
+      benefitCheck,
       childDisabilityCareReminder: result.childDisabilityCareReminder ?? false,
       t3CostBaseReminder: result.t3CostBaseReminder ?? false,
     })}\n`);

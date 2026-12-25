@@ -2291,14 +2291,14 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             known_rows = {1: partner_net, 3: partner_net} if partner_net > 0 else {}
             out.rows("5000-D1", known_rows | {5: partner_net}, "Line 45200 worksheet, column 2")
     split_income_claim = False
-    affected_federal_credits = 0
+    federal_split_income_claim = False
     if infirm_adults and questions.get("otherPersonSplitIncome"):
         # T1206 charts A and B require the adjustment on the other return
         # only when it can affect an amount being claimed on this one.
         eligible_spouse = ((data.get("canadaWorkersBenefit") or {}).get("partner") or {}).get("isEligibleSpouse")
-        affected_federal_credits = sum(t1[row] for row in (30300, 30400, 30425, 30450, 31800, 32600))
+        federal_split_income_claim = any(t1[row] for row in (30300, 30400, 30425, 30450, 31800, 32600))
         split_income_claim = bool(
-            affected_federal_credits
+            federal_split_income_claim
             or any(sk.get(row) for row in ("58120", "58160", "58200", "58400", "58480", "58640"))
             or (partner_net is not None and t1[45200]) or (eligible_spouse and t1[45300]))
     renovation_total = 0
@@ -2340,30 +2340,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
             rental_depreciation=rental_claim)
 
-    amt = work_minimum_tax(out)
-    amt_reason = "rental minimum tax" if t1[12600] < 0 else "minimum tax owed"
-    if split_income_claim:
-        if amt:
-            # Recompute both taxes with every affected federal credit
-            # removed, keeping the same rental carrying assumption.
-            lower_33800 = times(t1[33500] - affected_federal_credits, 145, 1000)
-            lower_top_up = times(positive(lower_33800 + donation_first - first_bracket_tax), 345, 10000)
-            basic_without_claims = positive(t1[40400] - lower_33800 - t1[34900] - lower_top_up - t1[40425])
-            foreign_without_claims, *_ = foreign_tax_credits(
-                foreign_entries, t1 | {42900: basic_without_claims}, signed_net, sk[69], Ledger())
-            regular_without_claims = positive(basic_without_claims - foreign_without_claims - t1[41000])
-            special_without_claims = max(foreign_without_claims, out.get(("T691", "Part 4", "10"), 0))
-            minimum_without_claims = positive(out["T691", "Part 1", "97"] - times(lower_33800, 50)
-                                              - out["T691", "Part 1", "99"] - special_without_claims)
-            # Restoring credits lowers regular tax at least as much as
-            # minimum tax until regular tax is zero. At zero regular
-            # tax, even the original minimum amount is still positive.
-            if minimum_without_claims > regular_without_claims:
-                raise Refusal("other person split income", amt_reason)
-        raise Refusal("other person split income")
-    if amt:
-        return out, amt_reason
-    if prior_loss and prior_loss_entry.get("rentalOrResource") is not False:
+    amt_reason = None
+    if work_minimum_tax(out):
+        amt_reason = "rental minimum tax" if out["T691", "Part 1", "7"] else "minimum tax owed"
+    elif prior_loss and prior_loss_entry.get("rentalOrResource") is not False:
         # Every cent added to row 41 adds a cent to row 81 and reduces
         # row 78 by a cent. Row 80 falls by at most a cent after rounding.
         # The complete claim therefore bounds the possible Part 5 tax.
@@ -2371,11 +2351,19 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         upper_tax = work_minimum_tax(upper, prior_loss)
         out.prior_loss_amt_upper_delta = upper["T691", "Part 5", "3"] - upper["T691", "Part 5", "4"]
         if upper_tax:
-            return out, "non-capital loss minimum tax"
+            amt_reason = "non-capital loss minimum tax"
+    # Only an affected federal non-refundable claim feeds T691. A
+    # Saskatchewan or refundable claim alone leaves its reason intact.
+    if amt_reason and not federal_split_income_claim:
+        return out, amt_reason
+    if split_income_claim:
+        raise Refusal("other person split income")
     return out, None
 
 
 def check_fixtures(fixture_root=None, **features):
+    from benefits import estimate_benefits
+
     compared = 0
     unimplemented = set()
     differences = []
@@ -2403,11 +2391,23 @@ def check_fixtures(fixture_root=None, **features):
             compared += 1
             if rows[key] != expected:
                 differences.append((label, key, expected, rows[key]))
+        if "benefitLines" in fixture:
+            benefit = estimate_benefits(fixture["input"], rows["T1", "", "23600"],
+                                        money(fixture["input"].get("partner"), "netIncome"))
+            expected = {"|".join((line["form"], line.get("part", ""), line["line"])): cents(line["amount"])
+                        for line in fixture["benefitLines"]}
+            actual = benefit.get("rows", {})
+            compared += len(expected.keys() & actual.keys())
+            differences.extend((label, key, expected.get(key), actual.get(key))
+                               for key in sorted(expected.keys() | actual.keys()) if expected.get(key) != actual.get(key))
     return len(fixture_paths), compared, unimplemented, differences
 
 
 if __name__ == "__main__":
     import argparse
+    import sys
+
+    sys.dont_write_bytecode = True
 
     parser = argparse.ArgumentParser(description="Compare form arithmetic with hand-worked returns.")
     parser.add_argument("--fixtures", type=Path)
