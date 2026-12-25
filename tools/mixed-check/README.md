@@ -120,7 +120,7 @@ when only some or none of the amount reaches the other person's 58640.
 
 ### Child care and family CWB
 
-The default comparison includes #132 and #134. Use `--no-child-care`
+The default comparison includes #132, #134 and #215. Use `--no-child-care`
 or `--no-family-cwb` on a checkout whose engine and fixtures predate
 the corresponding feature. The standalone oracle can also check the
 original fixture branches.
@@ -133,15 +133,21 @@ python3 tools/mixed-check/oracle.py --child-care --fixtures "$mixed_fixture_dir/
 python3 tools/mixed-check/oracle.py --family-cwb --fixtures "$mixed_fixture_dir/tests/returns/family-workers-benefit"
 ```
 
-T778 compares income before 21400 and 23500, limits the claim under Parts
-A–C, then sends the deduction into net income, social-benefit repayment,
+T778 compares income before 21400 and 23500, limits the basic claim under
+Parts A–C and adds Part D when row 7 equals row 6 and the filer qualifies.
+Line 21400 then feeds net income, social-benefit repayment,
 T1A Part 2 amount E and T691 Part 1 row 52. The oracle rounds the
 two-thirds earned-income limit and the 2.5% Part C amount on their printed
 rows. The paired-return check compares the higher claimant's own line
 21400 with the lower claimant's row 8, checks the inputs against both
 pre-deduction incomes, and bounds the two claims by the annual maximum
-and the shared costs. Part D needs separate facts about enrolment and
-overlapping periods.
+and the shared costs. For Part D, the check also reconciles line 14 with
+line 24, and the final line 25 with both returns. The directed cases
+make each of rows 18–22 the smallest, probe study periods at the calendar
+limits and check that an unresolved count stops only if it could add
+to the deduction. Tuition months and scholarships identified as study
+awards can trigger a reminder. Form T778 needs the actual school periods
+and any dates shared with the other person.
 
 Schedule 6 box 38100 selects family rates for an eligible dependant, and
 the family rates still apply through an eligible spouse. Column 2 and
@@ -149,7 +155,7 @@ the secondary-earner exemption require an eligible spouse. The eligible
 child also supplies the full-time study exception when the conditions
 are met. RC210 still flows through rows 43–49. Mixed and paired returns
 check the family benefit after deducting child care.
-[T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+[T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Folio S1-F3-C1, paragraphs 1.37 and 1.45–1.46](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c1-child-care-expense-deduction.html) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
 
 ### Business vehicles and child disability fixture checks
 

@@ -1,5 +1,97 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #215 Child care while studying
+
+The oracle uses the saved T778 E (25) and CRA Folio S1-F3-C1,
+checked December 25, 2026. It calculates rows 15–25 using income
+before 21400 and 23500 and carries the new deduction through the
+return and the separate benefit estimates. The linked test prepares
+the higher earner first, carries that person's total on 21400 to
+the lower earner's row 8, and works both returns again for the
+partner's credits, benefits and transfers.
+[T778 (25), pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+Each limit can bind by itself. The following directed cases use one
+child under seven and the $8,000.00 annual limit.
+
+| Limiting row | Worked amount |
+| --- | --- |
+| 18 (67990) | Two full-time weeks at $200.00 give $400.00. |
+| 19 | $8,000.00 annual limit less the $7,900.00 basic claim leaves $100.00. |
+| 20 | $6,100.00 of costs less the $6,000.00 basic claim leaves $100.00. |
+| 21 | $6,000.00 of pay less $5,850.00 of job costs gives $150.00 before child care and repayments. Two thirds gives $100.00. |
+| 22 | Twenty-five Part C weeks at $200.00 give $5,000.00 on 67980. Subtracting $4,800.00 on line 6 leaves $200.00. |
+
+- In fixture 04, line 13 is $1,300.00 and line 6 is $7,750.00.
+  There is no excess, so row 22 is zero and row 25 preserves
+  the $1,300.00 claim from Part C. Lower and equal earners stop
+  at row 9 even if they enter 16 shared weeks and the Part C
+  count is zero. A higher earner who reaches Part D still needs
+  sufficient weeks on Part C.
+  [Folio S1-F3-C1, paragraphs 1.37 and 1.46](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c1-child-care-expense-deduction.html)
+- With $6,000.00 on row 6 and costs of $5,999.99, row 7 is lower
+  and Part B supplies the claim. At $6,000.00 of costs, the rows
+  tie but nothing remains on row 20. Blank counts can be accepted
+  there. One cent more of eligible costs makes the counts matter
+  and the blank entry stops. The separate controls cover 53 weeks,
+  12 months and mixed periods at and beyond the calendar limits.
+- The coupled workers-benefit control carries $4,800.00 on row 14
+  and $200.00 on row 23 to $5,000.00 on row 25. The lower earner has
+  $5,100.00 of income and their row 8 uses the full $5,000.00.
+  Their row 9 is zero. The claimant's net income is $2,200.00 and
+  their line 45300 is $2,511.00. The family benefit comparison uses
+  the same two net incomes.
+- The probe's reminder comparison initially treated any box 105
+  amount as evidence of a study award. T778 requires qualifying
+  enrolment and a slip alone does not establish it. The check now
+  distinguishes a generic award from an entered full-time exemption
+  or part-time award. Tuition months can also trigger the reminder.
+  The reminder changes no amounts.
+- T691 Part 1 row 52 carries line 21400. The live check observes
+  its effect on the minimum-tax decision, including at zero and
+  one cent either side. The six figures for row 52 in the
+  hand-worked notes also agree with the oracle.
+  [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `cb40559`. The 533 hand-worked returns
+agreed on 58,493 values, including 1,480 in the six new fixtures.
+Both type checks and all 5,159 tests passed.
+
+| Check | Seed 777431 | Seed 777432 |
+| --- | ---: | ---: |
+| Base returns | 19,321 | 19,321 |
+| Random / directed returns | 12,000 / 4,757 | 12,000 / 4,757 |
+| Shared tax rows | 6,879,471 | 6,863,007 |
+| Benefit rows | 553,845 | 553,834 |
+| Random returns with a study answer | 2,400 | 2,400 |
+| Part D returns with an additional deduction | 124 | 116 |
+| Unique minimum at rows 18 / 19 / 20 / 21 / 22 | 34 / 17 / 53 / 10 / 88 | 31 / 12 / 56 / 11 / 77 |
+| With a disabled child / taxable scholarship / tuition | 163 / 39 / 62 | 148 / 36 / 54 |
+| With a partner / a benefits request | 105 / 25 | 103 / 13 |
+| With CWB / disability supports | 42 / 31 | 27 / 31 |
+| With farm program income / clergy deduction | 35 / 94 | 33 / 73 |
+| With EI / OAS repayment | 13 / 6 | 10 / 1 |
+| Within one cent of minimum tax | 3 | 3 |
+| Study reminders | 379 | 378 |
+| Stops because missing study counts could affect Part D | 8 | 10 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples checked with Part C and D / additional Part D claim | 63 / 22 | 67 / 29 |
+| Couple setup stops compared | 12 | 12 |
+| Slip order / empty / all-zero / split checks | 832 / 833 / 834 / 833 | 821 / 822 / 823 / 822 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 29.64 s | 35.17 s |
+
+Random returns paired the study input with every sampled part except
+couple CWB. The directed couple with both Part D and couple CWB covers
+that combination. The runner compared refused setup returns separately
+and drew replacements for the full pair reconciliation.
+
+The calendar and income checks apply to the data entered. Actual school
+records, enrolment eligibility and the filing screens are outside this
+comparison.
+
 ## December 25, 2026 · #211 AgriStability and AgriInvest farm income
 
 The oracle uses the saved T1163 E (25), T1175 E (25), AGR-1 (25)

@@ -2267,7 +2267,44 @@ def spouse_amounts(partner, bpa, out, *, infirm_adults):
     return federal, caregiver_supplement(net, federal, addition, out), sk
 
 
-def child_care_deduction(data, income, earned, out, *, enabled, part_d, child_disability=False):
+def child_care_periods_fit(weeks, months):
+    if not (0 <= weeks <= 53 and 0 <= months <= 12):
+        return False
+    # Each excluded month takes at least 28 days. The months left have
+    # at most 31 days each. Allow partial first and last weeks in 2025.
+    days_needed = max(1, 7 * weeks - 12) if weeks else 0
+    return days_needed <= min(365 - 28 * months, 31 * (12 - months))
+
+
+def child_care_part_d(entry, rows, income, higher, study_answer):
+    """T778 page 4. Add a student amount to the completed Part B or C."""
+    base = rows[14] if higher else rows[9]
+    if not study_answer or rows[7] != rows[6] or (entry.get("otherPerson") and not higher):
+        return base
+    limit = {19: rows[4] - base, 20: rows[5] - base, 21: times(income, 2, 3)}
+    if higher:
+        # Folio S1-F3-C1 1.46 limits this to the excess of Part C
+        # room over line 6. An additional claim cannot reduce line 14.
+        limit[22] = positive(rows["67980"] - rows[6])
+    if (study := entry.get("study")) is None:
+        if all(amount > 0 for amount in limit.values()):
+            raise Refusal("child care Part D")
+        return base
+    weeks, months = study["fullTimeWeeks"], study["months"]
+    if not (weeks or months):
+        return base
+    if higher and weeks > (entry["otherPerson"].get("situation") or {}).get("weeks", 0):
+        raise Refusal("child care shared study weeks")
+    period = times(rows[4], *LIMITS["child_care_period_rate"])
+    row_16, row_17 = weeks * period, months * period
+    combined = row_16 + row_17
+    extra = min(combined, *limit.values())
+    total = base + extra
+    rows.update({15: period, 16: row_16, 17: row_17, "67990": combined, **limit, 23: extra, 24: base, 25: total})
+    return total
+
+
+def child_care_deduction(data, income, earned, out, *, enabled, child_disability=False):
     entry = data.get("childCare") or {}
     expenses = money(entry, "expenses")
     if not expenses:
@@ -2276,6 +2313,12 @@ def child_care_deduction(data, income, earned, out, *, enabled, part_d, child_di
         raise Refusal("child care unavailable")
     if not entry.get("meetsConditions"):
         raise Refusal("child care conditions")
+    study_answer = (data.get("questions") or {}).get("childCareStudy")
+    if (study := entry.get("study")) is not None:
+        if not study_answer:
+            raise Refusal("child care study without yes")
+        if not child_care_periods_fit(study["fullTimeWeeks"], study["months"]):
+            raise Refusal("child care study period limits")
     younger, older = (entry[field] for field in ("childrenBorn2019OrLater", "childrenBorn2009To2018"))
     disabled = entry.get("childrenWithDisability", 0)
     if disabled and not child_disability:
@@ -2298,12 +2341,10 @@ def child_care_deduction(data, income, earned, out, *, enabled, part_d, child_di
         raise Refusal("child care other claim exceeds costs")
     situation = (other or {}).get("situation") or {}
     weeks, months = (situation.get(field, 0) for field in ("weeks", "partTimeMonths"))
-    if not (0 <= weeks <= 53 and 0 <= months <= 12):
+    if not child_care_periods_fit(weeks, months):
         raise Refusal("child care period limits")
     income = positive(income)
     higher = other is not None and income > other_net
-    if part_d and limit == earned_limit and (other is None or higher):
-        raise Refusal("child care Part D")
     if higher:
         period = times(annual, *LIMITS["child_care_period_rate"])
         part_c = period * (weeks + months)
@@ -2315,6 +2356,7 @@ def child_care_deduction(data, income, earned, out, *, enabled, part_d, child_di
         if claimed:
             rows[8] = claimed
         rows[9] = deduction
+    deduction = child_care_part_d(entry, rows, income, higher, study_answer)
     out.rows("T778", rows)
     return deduction
 
@@ -2579,7 +2621,7 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
 
 
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
-              children=True, child_care=True, family_cwb=True, child_care_part_d=False,
+              children=True, child_care=True, family_cwb=True,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
               infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True,
               support_payments=True, non_capital_losses=True, vehicle_cca_lease=True, rental_depreciation=True):
@@ -2845,7 +2887,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     care_earned = pay + exempt + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
     def care_and_repayment(income_rows, rows):
         care = child_care_deduction(data, income_rows[15000] - income_rows[23300], care_earned, rows,
-                                    enabled=child_care, part_d=child_care_part_d, child_disability=child_disability)
+                                    enabled=child_care, child_disability=child_disability)
         income_rows[21400] = care
         income_rows[23300] += care
         income_rows[23400] = income_rows[15000] - income_rows[23300]

@@ -1631,6 +1631,15 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,409 random and 3,233 boundary estimates matched my own calculator through T1 row 167. 5,176 returns without Part D equal main at f6ebe00 apart from the reminder. All six hand-worked returns matched. Tests caught both deliberate breaks. All 5,159 tests passed.
 - Left or unclear: Nothing to fix. Not checked: the Income Tax Act and the app screens.
 
+### 2026-12-25 14:48 - #215 - Codex - reviewer
+- Did: Added independent T778 Part D calculations, study and calendar controls, and reconciliation of the higher claimant’s Part C and Part D amounts with the other return.
+- Tested: Seeds 777431 and 777432 passed against cb40559 in 29.64 and 35.17 seconds. Each checked 533 hand-worked returns, 12,000 random returns, 4,757 directed returns, 1,200 reconciled couples and 12 setup stops. Both type checks and all 5,159 tests passed.
+- Left or unclear: No differences remain. The comparison uses the entered school periods and checks the minimum-tax decision through line 21400.
+
+### 2026-12-25 14:50 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for child care costs of a parent in school (#215).
+- Tested: My own seed 777441 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5159 tests passed.
+- Left or unclear: Nothing.
 ### 2026-12-25 14:47 - #217 - Codex GPT-6.3 Astra - builder
 - Did: Reworded the farm and business warning for a late T4A. Clarified unreported fees, accrual and how to enter a closed business with no activity or costs. Checked [Guide T4002, page 13](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=13) on 2026-12-25. No calculation or check changed.
 - Tested: Both directions with full and partial earlier reporting, plus two active businesses. Both type checks and 5,173 tests passed. All 533 saved returns matched a91da6a exactly. In 4,600 other cases only the messages changed on 1,040 stopped returns.

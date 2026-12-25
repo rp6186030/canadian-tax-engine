@@ -36,6 +36,7 @@ async function compareReturns() {
         northernLaterReminder: answer.checklist.some(item => item.code === 'NORTHERN_LATER'),
         step4LossReminder: answer.checklist.some(item => item.code === 'EMPLOYMENT_DEDUCTION_LOSS'),
         agriAccruedFeesReminder: answer.checklist.some(item => item.code === 'FARM_ACCRUED_FEES'),
+        childCareStudyReminder: answer.checklist.some(item => item.code === 'CHILD_CARE_STUDY'),
         t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
         childDisabilityCareReminder: answer.checklist.some(
         item => item.code === 'CHILD_DISABILITY_CARE',
@@ -125,6 +126,7 @@ async function compareReturns() {
     key === 'T1A|Part 4|P' ||
     /^T1163\|\|(?:9950|Total [BDE]|9959|996[089]|[ABC]|994[46])$/.test(key) ||
     /^T1175\|\|(?:9|10|Total)$/.test(key) ||
+    /^T778\|\|(?:1[5-79]|2[0-5]|67990)$/.test(key) ||
     /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
   const otherT4Rows = key => /^(?:T1\|\|101(?:05|20|30)|Schedule 6\|\|(?:38105|4|8)|T777\|\|(?:1|2|4|44|45))$/.test(key);
 
@@ -266,6 +268,7 @@ async function compareReturns() {
       northernLaterReminder: result.northernLaterReminder ?? false,
       step4LossReminder: result.step4LossReminder ?? false,
       agriAccruedFeesReminder: result.agriAccruedFeesReminder ?? false,
+      childCareStudyReminder: result.childCareStudyReminder ?? false,
     })}\n`);
   }
 }
