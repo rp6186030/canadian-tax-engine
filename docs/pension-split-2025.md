@@ -17,6 +17,10 @@ Use `pensionSplit: null` for no election. A zero election has the same effect. O
 4. Cap [T1 line 31400](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) at $2,000. [SK428 row 33](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) takes the lesser of adjusted 31400 and $1,000 per [5008-PC line 58360](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html). [5008-D](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) has no separate pension worksheet.
 5. For [line 35](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/pension-income-splitting.html), multiply tax deducted on each transferring slip by eligible pension divided by all pension on that slip. Round once per slip, then add. Line 36 multiplies that sum by line 22 divided by **line 17**. Subtract it from all withholding on lines 37–39 or add it on lines 40–42. Carry the result to 43700.
 
+## Partner claims
+
+Use each person’s own line 23600 after the split for their age amounts. [Schedule 6](partner-workers-benefit-2025.md) uses your partner’s adjusted return in column 2. The split changes net income. Leave it out of working income. For [transferred credits](partner-transfers-2025.md), copy all amounts after the split, including your partner’s taxable income, pension amounts, age amounts, T1 row 96 and SK428 row 31. Do not move the pension a second time.
+
 ## Limits and other calculations
 
 The [partner](partner-2025.md) and [pension](pensions-2025.md) restrictions still apply. Stop for a death in 2025, either person being non-resident on December 31, veterans benefits (T4A 128), retirement compensation arrangements (T4A-RCA 17) or foreign pensions in the split. Under [issue #126](https://github.com/rp6186030/canadian-tax-engine/issues/126#issuecomment-8051826241), stop when a transferring slip has eligible pension, tax deducted and non-pension income (T4A 020, 028, 042, 048, 105 or 130, or T4RSP 22, 26 or 28). Line 35 supplies no allocation for that tax.

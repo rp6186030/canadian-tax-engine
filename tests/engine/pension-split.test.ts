@@ -284,3 +284,43 @@ test.each([
     expect([amount('31400'), amount('58360', 'SK428')]).toEqual([federal, provincial]);
   }
 });
+
+test('a senior receives both split income and the partner’s unused credits after the split', () => {
+  // The other senior has $15,000 interest, $500 tips and $3,000 pension less $1,500.
+  // T1 row 96 is the $500 employment amount. The pension goes separately to 31400.
+  const partner = (netIncome: string) => ({ netIncome, claimPartnerAmount: false, meetsConditions: false });
+  const interest = (noSlip: string) => ({ noSlip, onTaxRefund: zero, creditedNotReceived: zero });
+  const other = estimate({ birthYear: 1960, partner: partner('46500.00'), pensionSplit: give('1500.00'),
+    t4aSlips: [pension('3000.00')], otherInterest: interest('15000.00'),
+    otherEmploymentIncome: { tips: '500.00', occasionalEarnings: zero, meetsConditions: true } });
+  expect(['23600', '26000', '31400', '96', '30100'].map(line => other.amount(line))).toEqual([1700000, 1700000, 150000, 50000, 902800]);
+  expect(['58080', '58220', '58360', '31'].map(line => other.amount(line, 'SK428'))).toEqual([578500, 202800, 100000, 0]);
+
+  // S2: 9,028 + 1,500 − (17,000 − 16,129 − 500). SK(S2): 5,785 + 2,028 + 1,000.
+  const common = { disabilityAmount: zero, tuitionUsed: zero };
+  const { amount, checklist } = estimate({ birthYear: 1960, partner: partner('17000.00'), pensionSplit: receive('1500.00'),
+    otherInterest: interest('45000.00'), partnerTransfers: { taxableIncome: '17000.00',
+      federal: { ...common, ageAmount: '9028.00', pensionIncomeAmount: '1500.00', basicPersonalAmount: '16129.00', line96: '500.00', tuitionTransferred: zero },
+      saskatchewan: { ...common, ageAmount: '5785.00', pensionIncomeAmount: '1000.00', basicPersonalAmount: '19491.00', line31: zero, seniorSupplementary: '2028.00' } } });
+  expect(['35500', '7', '9'].map(line => amount(line, 'Schedule 2'))).toEqual([150000, 1700000, 50000]);
+  expect([amount('32600'), amount('58640', 'SK428')]).toEqual([1015700, 881300]);
+  // Recipient's $46,500 crosses $45,522. Subtract 15% of the excess over each threshold.
+  expect([amount('23600'), amount('30100'), amount('58080', 'SK428')]).toEqual([4650000, 888130, 526990]);
+  expect(checklist.filter(item => ['PARTNER_TRANSFERS_OMITTED', 'PENSION_SPLIT_OMITTED'].includes(item.code))).toEqual([]);
+});
+
+test.each(['transferring', 'receiving'])('Schedule 6 uses both post-split incomes once, %s', role => {
+  // $26,000 tips plus either $2,000 pension less $1,000 or $1,000 received.
+  // Partner has $12,000 after the split. Family work $31,000, adjusted income
+  // $39,000 − $5,000. Basic benefit = $2,813 − 15% × ($34,000 − $30,639).
+  const giving = role === 'transferring';
+  const { result, amount } = estimate({ pensionSplit: giving ? give('1000.00') : receive('1000.00'),
+    t4aSlips: giving ? [pension('2000.00')] : [], otherEmploymentIncome: { tips: '26000.00', occasionalEarnings: zero, meetsConditions: true },
+    partner: { netIncome: '12000.00', claimPartnerAmount: true, meetsConditions: true },
+    canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true,
+      partner: { isEligibleSpouse: true, workingIncome: '5000.00', hasDisabilityTaxCredit: false, advancedBasic: zero } } });
+  expect(['38108', '7', '38110'].map(line => moneyAt(result, { form: 'Schedule 6', part: 'Column 2', line }))).toEqual([500000, 1200000, 1200000]);
+  expect(['6', '7', '13', '14', '15'].map(line => amount(line, 'Schedule 6'))).toEqual([3100000, 2700000, 3900000, 500000, 3400000]);
+  // S5 and SK428 also use the entered partner net, $16,129 and $21,440 less $12,000.
+  expect([amount('45300'), amount('30300'), amount('58120', 'SK428')]).toEqual([230885, 412900, 944000]);
+});
