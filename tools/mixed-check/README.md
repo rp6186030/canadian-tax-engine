@@ -496,6 +496,33 @@ machinery, stock options, northern residents, T929, child care,
 the workers benefit, OAS repayment and couples.
 [T777 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) · [Guide T4044](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html) · [CRA line 10100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10100-employment-income.html) · [CRA line 10130](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10130-wage-loss-replacement-contributions.html)
 
+## Current and earlier farm losses
+
+The default run checks main-source and restricted farm losses after
+the inventory adjustments and farm home office limit. T2042 line 9946
+keeps the actual loss. T1 line 14100 takes the allowable loss, and
+T1A Part 4 amount P records any restricted remainder. The checker
+distinguishes that remainder from a separate loss to carry under
+T1A Part 2.
+
+Schedule 8 Part 5 uses the signed deductible business result when
+the filer also reports employment income. The checks cover CPP
+proration, zero earnings subject to self-employment contributions,
+and the return to Part 3 for the employee amounts. A claim for an
+earlier restricted loss goes to 25200, within both the available
+balance and the current farm profit. The T691 check includes both
+kinds of earlier losses and tests how much might be disallowed
+for minimum-tax purposes.
+
+All six farm-loss fixtures run through both calculators. Mixed
+cases include machinery, inventory, interest, rental losses,
+stock options, northern residents, disability supports, child
+care, the workers benefit, OAS repayment and couples. They also
+combine farm losses with box 77, box 87, wage-loss contributions,
+moving expenses, GST370 and the commission amounts on T691
+rows 69–77.
+[Guide T4002, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html) · [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [Schedule 8 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

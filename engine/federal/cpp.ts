@@ -5,7 +5,7 @@ import { cppWithoutMonths, part4, part5 } from './self-cpp';
 import { UnsupportedError } from '../unsupported-error';
 import { QUESTIONS } from '../input/scope';
 import { reasonAt } from '../input/section';
-import { hasPay, selfCppReason, turningSeventy } from '../input/sections/seniors';
+import { canElectCpp, hasPay, selfCppReason, turningSeventy } from '../input/sections/seniors';
 import { hasEmploymentCpp } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
@@ -164,8 +164,11 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAm
   const l23 = difference('23', 'Line 21 minus line 22', l21, l22);
   const l24 = total('24', 'Line 20 plus line 23', l20, l23);
 
-  // A loss cannot create negative CPP2 in Part 5. See the reading of pages 1 and 9 in #104.
-  if (net && net.amount > ZERO) {
+  // Pages 1 and 5 send self-employed workers through Part 5 even with a loss.
+  // Page 9 returns them here when both contribution bases are zero.
+  // A new pension with no pensionable pay and no profit can leave the election
+  // unknown. Do not show prorated Part 5 earnings for an assumed month count.
+  if (net && (input.cppElection || !canElectCpp(input))) {
     const mixed = part5(lines, rateFile, limits, net, { l1, l2, l8, l9, l10, l11, l12, l16, l19, l20, l21, l22, l23, l24 }, !!input.farming);
     if (mixed) return mixed;
   }

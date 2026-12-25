@@ -40,7 +40,21 @@ export const farmExpenses = [
 export const incomeRows = Object.values(farmIncome).flat();
 const stockKeys = ['purchasedValue', 'fairMarketValue', 'optional'] as const;
 type Lines = Readonly<Record<string, Cents>>;
+const lossTypes = ['main', 'restricted', 'personal', 'unsure'] as const;
+export const farmLossQuestion = [
+  'Which describes your farm in 2025? Choose Unsure if you hesitate.',
+  '- Main. I made my living from farming. Any other source of income was secondary.',
+  '- Restricted. I ran the farm to make a profit and can show that. Farming was not my main source of income.',
+  '- Personal. I did not run the farm as a business. For example, the farm had no realistic chance of making a profit now or in the near future.',
+  '- Unsure. I need help deciding which applies.',
+  'A bad year or a side job does not rule out Main. After a bad year, think about how you usually make your living. Do not choose Main if you usually live on another job or business and it took most of your time and effort in 2025. If farming is usually your living but other work took most of your time and effort in 2025, choose Unsure. If you usually live on another job but spend most of your time on the farm, choose Unsure. Review these points each year.',
+  'Look at your own work and income.',
+  'Think about farm income before and after expenses, money invested, cash flow, how much of the work you did, past and possible profit, and what you did to carry out your plans.',
+  'If unsure, check Chapter 5 of Guide T4002 or ask the CRA. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html',
+].join('\n');
+
 export type Farm = {
+  readonly lossType?: typeof lossTypes[number] | null;
   readonly agriPrograms: false;
   readonly method: 'cash' | 'accrual';
   readonly income: Lines;
@@ -70,15 +84,23 @@ export function farmOmissions(hasFarmCca: boolean) {
   return check + ' Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.';
 }
 
+export const farmConditionsReason = reasonAt('farming.meetsConditions', {
+  code: 'FARM_CONDITIONS', cra: 'Form T2042 and Guide T4002',
+  message: 'Check the farm income, expenses and inventory rules in Guide T4002. Ask the CRA about any special payments, deferrals or amounts you cannot confirm before estimating your tax.',
+});
+
 export const farming: Section<Entry> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['agriPrograms', 'method', 'income', 'expenses', 'inventory', 'homeOffice', 'meetsConditions']);
+    const obj = reader.object(raw, path, ['agriPrograms', 'method', 'income', 'expenses', 'inventory', 'homeOffice', 'meetsConditions', 'lossType']);
     if (!obj) return undefined;
     const agriPrograms = reader.boolean(obj, 'agriPrograms', path);
     if (agriPrograms === undefined) return undefined;
     if (agriPrograms) return { agriPrograms };
+    const choice = reader.get(obj, 'lossType');
+    const lossType = choice == null ? null : reader.choice(obj, 'lossType', path, lossTypes);
+    if (lossType === undefined) return undefined;
     const method = reader.choice(obj, 'method', path, ['cash', 'accrual']);
     const income = readLines(reader, reader.get(obj, 'income'), join(path, 'income'), incomeRows);
     const expenses = readLines(reader, reader.get(obj, 'expenses'), join(path, 'expenses'), farmExpenses);
@@ -90,7 +112,7 @@ export const farming: Section<Entry> = {
     if (!otherYear && method === 'accrual' && (expenses['9937'] || expenses['9938'] || (inventory && Object.values(inventory).some(Boolean)))) {
       return reader.fail(path, 'With accrual accounting, include changes in inventory in your farm amounts. Leave out the cash method adjustments on lines 9937, 9938, 9941 and 9942.');
     }
-    return { agriPrograms, method, income, expenses, inventory, homeOffice, meetsConditions };
+    return { agriPrograms, method, income, expenses, inventory, homeOffice, meetsConditions, lossType };
   },
   reasons(entry, path) {
     if (!entry) return [];
@@ -98,10 +120,9 @@ export const farming: Section<Entry> = {
       code: 'FARM_PROGRAMS', cra: 'Guide RC4060, Before you start',
       message: 'Saskatchewan individuals in either program generally need Form T1163 and Form T1164 for each additional farm. Use T1175 for depreciation and home expenses. Check Guide RC4060 or ask your program office which forms to use. If you only took money out of an old AgriInvest account, ask the CRA which form to use and where to report it.',
     })];
-    return entry.meetsConditions ? [] : [reasonAt(join(path, 'meetsConditions'), {
-      code: 'FARM_CONDITIONS', cra: 'Form T2042 and Guide T4002',
-      message: 'Check the farm income, expenses and inventory rules in Guide T4002. Ask the CRA about any special payments, deferrals or amounts you cannot confirm before estimating your tax.',
-    })];
+    // A personal or uncertain loss needs its own explanation before the business checks.
+    return entry.meetsConditions || entry.lossType === 'personal' || entry.lossType === 'unsure'
+      ? [] : [farmConditionsReason];
   },
   warnings: (entry, field) => entry ? [businessDeadlines(field), {
     field, code: 'FARM_OMISSIONS',
