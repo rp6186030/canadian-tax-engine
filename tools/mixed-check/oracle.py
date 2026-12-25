@@ -50,6 +50,7 @@ class Ledger(dict):
     def __init__(self):
         super().__init__()
         self.child_disability_care_reminder = False
+        self.prior_loss_amt_upper_delta = None
 
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
@@ -483,6 +484,49 @@ def capital_loss_deduction(entry, taxable_gains, enabled):
     return claimed
 
 
+def prior_noncapital_loss(entry, enabled):
+    claimed = money(entry, "claimed")
+    if not claimed:
+        return 0
+    if not enabled:
+        raise Refusal("non-capital losses of other years unavailable")
+    if claimed > money(entry, "available"):
+        raise Refusal("non-capital loss exceeds balance")
+    if not entry.get("meetsConditions"):
+        raise Refusal("non-capital loss conditions")
+    return claimed
+
+
+def support_lines(data, enabled):
+    """T1 rows 15 and 45, with child support applied first for each side."""
+    questions = data.get("questions") or {}
+    if questions.get("supportPaid"):
+        raise Refusal("deductible support")
+    if questions.get("supportReceived"):
+        raise Refusal("support received needs review")
+    entry = data.get("supportPayments") or {}
+    paid, received = (entry.get(side) or {} for side in ("paid", "received"))
+    lines = {12800: 0, 22000: 0}
+    if not enabled:
+        return lines
+    paid_total, paid_child = (money(paid, field) for field in ("total", "childSupport"))
+    received_total, received_child = (money(received, field) for field in ("total", "childSupport"))
+    shortfall = received_total < received_child
+    if shortfall and received.get("ownSupportDue") is None:
+        raise Refusal("support shortfall answer missing")
+    if (paid_total != paid_child or received_total != received_child) and not entry.get("meetsConditions"):
+        raise Refusal("support conditions")
+    if shortfall and received["ownSupportDue"]:
+        raise Refusal("support received shortfall")
+    if paid_total:
+        lines[21999] = paid_total
+        lines[22000] = positive(paid_total - paid_child)
+    if received_total:
+        lines[12799] = received_total
+        lines[12800] = positive(received_total - received_child)
+    return lines
+
+
 def t777(entry, pay, rpp, dues, out):
     entry = entry or {}
     vehicle = entry.get("vehicle") or {}
@@ -671,10 +715,10 @@ def noncapital_loss(t1):
     sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
                *(t1[line] for line in (13500, 13700, 13900)),
-               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12900, 13000, 13010)))
+               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = sum(positive(-source) for source in sources) + t1[25000] + t1.get(25300, 0)
-    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21900, 22200, 22215, 23200, 23500))
+    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21900, 22000, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
 
@@ -946,7 +990,8 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
-                child_care=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0):
+                child_care=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
+                prior_loss=0, prior_loss_restriction=0):
     # Rows 5–7 and note 3: C - max(0, net rent + C), floored at zero.
     # The entry does not identify C. Row 7 is at most the loss, attained
     # when C equals the loss. Exact carrying charges can be supplied as a fact.
@@ -956,15 +1001,18 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     after_property = unfloored_taxable + rent_adjustment
     # Part 1 restores the taxable-gain difference and one half of row 78.
     # Line 25300 is already in row 1. The regular and AMT deductions
-    # agree for covered losses, so row 42 and the loss add-back are zero.
+    # agree for covered net capital losses, so row 42 is zero.
     gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
     after_gains = after_property + gain_adjustment
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
-    ordinary_deductions = dues + child_care + moving + self_cpp + enhanced_cpp
+    allowable_prior_loss = prior_loss - prior_loss_restriction
+    losses_dues_and_care = allowable_prior_loss + dues + child_care
+    ordinary_deductions = losses_dues_and_care + moving + self_cpp + enhanced_cpp
     property_expenses = interest + counsel
     employment_addback = employment - legal
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
-    before_dividends = after_gains + half_addback
+    after_restriction = after_gains + prior_loss_restriction
+    before_dividends = after_restriction + half_addback
     other_adjustment = times(other_dividends, 130435, 1000000)
     eligible_adjustment = times(dividends - other_dividends, 275362, 1000000)
     total_dividends = other_adjustment + eligible_adjustment
@@ -988,19 +1036,21 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     net_minimum = positive(minimum - special_foreign)
     difference = positive(net_minimum - normal_net)
     out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
-            24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 41, 42, 43, 45, 46, 47, 48,
-            49, 50, 55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 42, 45, 46, 47,
+            55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
     out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
                        12: after_property, 13: after_property,
                        15: gross_gain, 20: gross_gain, 21: taxable_gain, 22: abs(gross_gain - taxable_gain),
                        23: gain_adjustment, 27: after_gains, 33: after_gains, 34: after_gains,
-                       44: after_gains, 51: dues, 52: child_care, 53: dues + child_care, 54: dues + child_care,
+                       41: prior_loss_restriction, 43: prior_loss_restriction, 44: after_restriction,
+                       48: prior_loss, 49: prior_loss_restriction, 50: allowable_prior_loss,
+                       51: dues, 52: child_care, 53: losses_dues_and_care, 54: losses_dues_and_care,
                        56: moving, 57: self_cpp, 58: enhanced_cpp,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 71: legal, 76: legal, 77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
-                       80: half_addback, 81: after_gains, 82: before_dividends, 83: before_dividends,
+                       80: half_addback, 81: after_restriction, 82: before_dividends, 83: before_dividends,
                        84: other_adjustment, 85: eligible_adjustment, 86: total_dividends,
                        88: total_dividends, 92: total_dividends, 93: adjusted_income, 94: exemption,
                        95: over, 97: gross_minimum, 98: half_credits, 99: donation_reduction,
@@ -1404,7 +1454,7 @@ def partner_net_income(data, *, partner_transfers, infirm_adults):
                              ("spousalPlanIncome", "spousal plan income"),
                              ("partnerInvestments", "partner investments"),
                              ("partnerReceipts", "partner receipts"),
-                             ("bankruptcy", "bankruptcy"), ("supportPaid", "deductible support")):
+                             ("bankruptcy", "bankruptcy")):
         if questions.get(question):
             raise Refusal(reason)
     if not partner_transfers and questions.get("partnerTransfers"):
@@ -1764,7 +1814,8 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True, child_care_part_d=False,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
-              infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True):
+              infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True,
+              support_payments=True, non_capital_losses=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1779,7 +1830,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         raise Refusal("T4A stopping boxes")
     questions = data.get("questions") or {}
     partner_net = partner_net_income(data, partner_transfers=partner_transfers, infirm_adults=infirm_adults)
+    support = support_lines(data, support_payments)
     check_couple_cwb(data, couple_cwb)
+    if questions.get("lossesOfOtherYears"):
+        raise Refusal("other-year losses need review")
     if questions.get("selfEmployment") and boxes(t4a, "box028"):
         raise Refusal("T4A self-employment")
     if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
@@ -1789,6 +1843,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
           13000: boxes(t4a, "box042", "box130"),
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
+    t1.update(support)
     public_pension_lines(data, t1)
     birth_year, birth_month = data.get("birthYear", 1990), data.get("birthMonth", 6)
     senior = birth_year <= 1960
@@ -1834,7 +1889,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     business = t1[27] = t2125(entry, t1, out, vehicle=vehicle, cca=cca)
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
-        10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
+        10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12800, 12900, 13000, 13010))
     t1[28] = t1[21] + business
     t1[34] = t1[15000] = t1[28] + t1[14700]
     pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
@@ -1913,7 +1968,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
                     t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
-    t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21000, 21200, 21900, 22100, 22200, 22215, 22900, 23200))
+    t1[23300] = sum(t1[row] for row in (
+        20700, 20800, 20805, 21000, 21200, 21900, 22000, 22100, 22200, 22215, 22900, 23200))
     care_earned = pay + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
     t1[21400] = child_care_deduction(data, t1[15000] - t1[23300], care_earned, out,
                                      enabled=child_care, part_d=child_care_part_d, child_disability=child_disability)
@@ -1925,9 +1981,13 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[57] = t1[23600] = positive(signed_net)
     t1[25000] = other_payments_deduction(t1, out)
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
+    prior_loss_entry = data.get("nonCapitalLosses") or {}
+    prior_loss = prior_noncapital_loss(prior_loss_entry, non_capital_losses)
     if loss_claim:
         t1[25300] = loss_claim
-    t1[25700] = t1[25000] + loss_claim
+    if prior_loss:
+        t1[25200] = prior_loss
+    t1[25700] = t1[25000] + loss_claim + prior_loss
     if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
         raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -2126,12 +2186,15 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     if t1[167] > 0:
         t1[48500] = t1[167]
     out.rows("T1", t1)
-    amt = minimum_tax(signed_net - t1[25700], t1[12600], rental_carrying, gross_gain,
-                      t1[12700], t1[21200], t1[21900],
-                      t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
-                      t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out, child_care=t1[21400],
-                      fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
-                      foreign_gain_half=foreign_gain_half)
+    def work_minimum_tax(ledger, restriction=0):
+        return minimum_tax(
+            signed_net - t1[25700], t1[12600], rental_carrying, gross_gain, t1[12700], t1[21200], t1[21900],
+            t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
+            t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400],
+            fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
+            foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction)
+
+    amt = work_minimum_tax(out)
     amt_reason = "rental minimum tax" if t1[12600] < 0 else "minimum tax owed"
     if split_income_claim:
         if amt:
@@ -2152,9 +2215,18 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             if minimum_without_claims > regular_without_claims:
                 raise Refusal("other person split income", amt_reason)
         raise Refusal("other person split income")
-    if not amt:
-        return out, None
-    return out, amt_reason
+    if amt:
+        return out, amt_reason
+    if prior_loss and prior_loss_entry.get("rentalOrResource") is not False:
+        # Every cent added to row 41 adds a cent to row 81 and reduces
+        # row 78 by a cent. Row 80 falls by at most a cent after rounding.
+        # The complete claim therefore bounds the possible Part 5 tax.
+        upper = Ledger()
+        upper_tax = work_minimum_tax(upper, prior_loss)
+        out.prior_loss_amt_upper_delta = upper["T691", "Part 5", "3"] - upper["T691", "Part 5", "4"]
+        if upper_tax:
+            return out, "non-capital loss minimum tax"
+    return out, None
 
 
 def check_fixtures(fixture_root=None, **features):
@@ -2207,6 +2279,8 @@ if __name__ == "__main__":
     parser.add_argument("--foreign-income", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--t3-slips", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--business-cca", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--support-payments", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--non-capital-losses", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
@@ -2214,7 +2288,8 @@ if __name__ == "__main__":
         child_disability=args.child_disability, other_dependants=args.other_dependants,
         adult_dependants=args.adult_dependants, infirm_adults=args.infirm_adults,
         net_capital_losses=args.net_capital_losses, foreign_income=args.foreign_income, t3_slips=args.t3_slips,
-        business_cca=args.business_cca)
+        business_cca=args.business_cca, support_payments=args.support_payments,
+        non_capital_losses=args.non_capital_losses)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)
