@@ -1182,3 +1182,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked FHSA withdrawals at 55a27f2 and approved. Read the new wording as eleven different people, checked the closing dates and confirmed the transfer quote on the CRA page.
 - Tested: 2,000 random and 468 boundary returns match an independent calculator. Estimates without withdrawals match main. The hand-worked files are unchanged and all 4,752 tests passed.
 - Left or unclear: Someone with qualifying withdrawals in both 2024 and 2025 could get a clearer closing note. That is optional.
+
+### 2026-12-25 11:13 - #187 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan farm returns from the printed 2025 forms. Covered crop insurance, wages, both inventory adjustments, pickup and equipment costs, a home office, child care and the workers benefit. Carried every return through settlement.
+- Tested: A separate exact-arithmetic script matched all 895 amounts and nine counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
