@@ -478,6 +478,19 @@ test('the business and rental checklists distinguish the two lines numbered 9936
   expect(both.amount('9936', 'T2125')).toBe(10000);
   expect(both.amount('9936')).toBe(100000);
   expect(minimum(both).part1[5]).toBe(100000);
+  // T2125 Class 10: 4,000 × 30% × 1/2 business use adds 600 to the 100 for equipment.
+  // With a lease instead, only equipment goes on T2125 line 9936. T776 and T691 stay the same.
+  const vehicle = { class: '10', passenger: true, openingUcc: '4000.00', cost: z, costBeforeTax: z, days: 365, claim: null };
+  const lease = { year: 2025, listPrice: '41000.00', daysLeased: 365, charges: '400.00', deductedBefore: z };
+  for (const costs of [{ cca: vehicle, lease: null }, { cca: null, lease }]) {
+    const mixed = estimate(rent(cca([old])), { selfEmployment, businessCca, businessVehicle: { ...car, totalKm: '2', ...costs } });
+    expect(mixed.amount('9936', 'T2125')).toBe(costs.cca ? 70000 : 10000);
+    expect(mixed.amount('9936')).toBe(100000);
+    expect(minimum(mixed).part1[5]).toBe(100000);
+    expect(mixed.checklist.find(n => n.code === 'BUSINESS_COSTS_OMITTED')?.message)
+      .toBe('Check for eligible costs you left out, including equipment depreciation. Claiming them may reduce your tax.');
+    expect(mixed.checklist.some(n => n.code === 'RENTAL_NO_CCA')).toBe(false);
+  }
   expect(estimate(rent(null), { selfEmployment, businessCca }).checklist.find(n => n.code === 'RENTAL_NO_CCA')?.message)
     .toBe('This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.');
 });

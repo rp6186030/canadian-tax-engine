@@ -1,5 +1,7 @@
 // T2125 and T776 E (25), Area A. No dispositions, immediate expensing or pre-2025 purchases in column 3.
 import { EntryError } from '../entry-error';
+import type { VehicleCca } from '../input/sections/vehicleCcaLease';
+import { vehicleAddition, vehicleProduct } from './vehicle-cca-lease';
 import { cents, minCents, multiplyDivide, type Cents } from '../money';
 import { applyRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
@@ -19,6 +21,9 @@ export function ccaTotal(parts: readonly LineAmount[], field: string): Cents {
     if (field.startsWith('rentalIncome.')) {
       throw new EntryError(field, 'A total on Form T776 is too large. Check the rental property amounts.');
     }
+    if (field.startsWith('businessVehicle.')) {
+      throw new EntryError(field, 'A total on Form T2125 is too large. Check vehicle and equipment costs.');
+    }
     throw new EntryError(field, 'A total on Form T2125 is too large. Check the equipment amounts.');
   }
   return cents(Number(amount));
@@ -27,10 +32,13 @@ export function ccaTotal(parts: readonly LineAmount[], field: string): Cents {
 // Column 16 is zero. Endnote 8 applies to all the additions here, even used equipment that qualifies.
 function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: LineAmount) {
   const label = 'UCC adjustment for current-year additions of RIIPs and ZEVs acquired after 2024';
-  if (factorId === 'businessCcaFactor50') {
-    const top = whole(file, 'businessCcaFactor50Numerator');
-    const bottom = whole(file, 'businessCcaFactor50Denominator');
-    return sheet.money('17', label, multiplyDivide(riip.amount, top.amount, bottom.amount),
+  if (factorId === 'businessCcaFactor50' || factorId === 'businessCcaFactor54') {
+    const top = whole(file, factorId + 'Numerator');
+    const bottom = whole(file, factorId + 'Denominator');
+    const amount = factorId === 'businessCcaFactor54'
+      ? vehicleProduct(riip.amount, top.amount, bottom.amount, 'businessVehicle.cca.cost')
+      : multiplyDivide(riip.amount, top.amount, bottom.amount);
+    return sheet.money('17', label, amount,
       `Column 12 times ${top.amount}/${bottom.amount}, rounded to cents`, [riip, top, bottom]);
   }
   const factor = federalRates(file, file.year).rate(factorId);
@@ -38,14 +46,16 @@ function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: Line
     `Column 12 times ${factor.rate.text}, rounded to cents`, [riip, factor]);
 }
 
-export function ccaBase(sheet: Worksheet, file: RateFile, row: { openingUcc: Cents; additions: Cents },
+export function ccaBase(sheet: Worksheet, file: RateFile, row: VehicleCca | { openingUcc: Cents; additions: Cents },
   field: string, conditions: { input: string }, costWorking: string, factorId: string) {
   const source = (key: string) => ({ input: field + '.' + key });
   const parts: LineAmount[] = [];
   if (row.openingUcc) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
     row.openingUcc, 'Adjusted closing balance from 2024', [source('class'), source('openingUcc')]));
-  const cost = row.additions ? sheet.money('3', 'Cost of additions in the year (see Areas B and C below)', row.additions,
-    costWorking, [source('class'), source('additions')]) : null;
+  const label = 'Cost of additions in the year (see Areas B and C below)';
+  const car = 'passenger' in row;
+  const cost = car ? (row.cost ? vehicleAddition(sheet, federalRates(file, file.year), row, label) : null)
+    : row.additions ? sheet.money('3', label, row.additions, costWorking, [source('class'), source('additions')]) : null;
   if (cost) parts.push(cost);
   const balance = sheet.money('7', 'UCC after additions and dispositions', ccaTotal(parts, field),
     'Opening balance plus purchases. No dispositions', parts);
@@ -54,7 +64,8 @@ export function ccaBase(sheet: Worksheet, file: RateFile, row: { openingUcc: Cen
     const remaining = sheet.money('10', 'Cost of remaining additions after immediate expensing', cost.amount,
       'Column 3. No immediate expensing', [cost]);
     riip = sheet.money('12', 'Cost of remaining additions from column 10 that are RIIPs or ZEVs acquired after 2024',
-      remaining.amount, 'All additions qualify as RIIPs', [remaining, conditions]);
+      remaining.amount, car && row.class === '54' ? 'Zero-emission vehicle acquired after 2024' : 'All additions qualify as RIIPs',
+      [remaining, conditions]);
   }
   const ucc = sheet.money('13', 'Remaining UCC after immediate expensing', balance.amount,
     'Column 7. No immediate expensing', [balance]);

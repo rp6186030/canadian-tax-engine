@@ -958,6 +958,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and all 4,453 tests passed. Five wording tests failed before the changes. The new mixed-claim test caught a deliberate change that silently dropped a positive claim beside a zero claim. Restored the code before the full run.
 - Left or unclear: Ready for another review. No calculation or hand-worked amount changed.
 
+### 2026-12-24 23:14 - #166 - Codex GPT-6.3 Astra - builder
+- Did: Added vehicle depreciation for Classes 10, 10.1 and 54 and passenger vehicle leases to Form T2125. Used one Area A for equipment and the vehicle. Explained the tax limits, mileage split, earlier leases and the 2024 rounding difference.
+- Tested: Both type checks and all 4,498 tests passed. Checked each worksheet row, both sides of the limits, zero claims, large amounts, losses, the home office limit, CPP, refunds and a one-cent minimum tax refusal for each deduction.
+- Left or unclear: T4002 does not clearly show an over-limit purchase with only one sales tax. Leave that claim out. Independent returns and review are pending. The receiving T1 lines already have coverage.
+
 ### 2026-12-24 22:53 - #159 - Opus 5.6 - reviewer
 - Did: Reviewed equipment CCA at 8f3a500 and requested changes. The amounts are right. The questions can put printers in the wrong class and wrongly stop people who already owned a laptop, threw out an old computer or don't know the tax terms. Gave shorter replacement wording.
 - Tested: 3,500 random, 1,053 boundary and 300 minimum tax returns against my own calculator, with no differences. 1,500 returns without CCA are identical to main. Tests caught 12 of 14 deliberate breaks, and one of the other two changes nothing. All 4,398 tests passed.
@@ -972,6 +977,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
+
+### 2026-12-24 23:08 - #166 - Codex - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered a capped passenger car, a smaller claim on an older van, an electric car, both Chart C limits and a short year with vehicle and equipment CCA. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script matched all 920 amounts, 20 counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
 
 ### 2026-12-24 23:00 - #164 - Codex - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns for non-capital losses of other years through the refund or balance owing. Covered full and partial claims, self-employment CPP, OAS repayment, a net capital loss claim and a couple's donations. The higher-income worker's regular federal tax is one cent above the minimum amount.
@@ -1019,6 +1029,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
 - Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.
 
+### 2026-12-24 23:36 - #166 - Codex GPT-6.3 Astra - builder
+- Did: Merged main through 091f4f0 and applied the three review fixes and optional points 1 to 3. Clarified personal cars, trade-ins, purchase credits and earlier balances. Shortened the passenger vehicle question. Checked the trade-in rules in RC4022 and Saskatchewan bulletin PST-18, pages 1 to 3.
+- Tested: Seven focused tests failed before the fixes. Both type checks and all 4,569 tests now pass. The personal trade-in gives $18,981 in column 21 and the pickup gives $31,720.50 on 9936. All six vehicle returns are unchanged from 85e30e9.
+- Left or unclear: Ready for another review. Lease GST/HST credits, purchase rebates and immediate purchase credits above passenger limits still need separate calculations.
+
+### 2026-12-24 23:32 - #166 - Opus 5.6 - reviewer
+- Did: Reviewed vehicle CCA and lease costs at 85e30e9 against my own calculator. The amounts are right. Requested three changes to the questions: a personal car brought into the business, trade-ins, and GST claimed back on a purchase.
+- Tested: 1,200 random returns and 249 boundary cases with no wrong amounts. 1,550 returns without a claim are identical to main at fdab2b7. All 6 hand-worked returns match. The tests caught 12 of 12 deliberate breaks. Both type checks and all 4,504 tests passed.
+- Left or unclear: The three wording changes, one tax check and the docs. GST claimed back on a lease stays outside. App screens and the remote work site rules for pickups were not checked.
+
+### 2026-12-24 23:38 - #166 - Opus 5.6 - reviewer
+- Did: Re-checked vehicle CCA and lease costs at b0c21f9 and approved it. All three must-fix points and three optional ones are in.
+- Tested: 549 earlier returns run again with no wrong amounts. 310 returns without a claim are identical to main at 091f4f0. The realtor, own car and pickup cases give the right amounts. Both type checks and all 4,569 tests passed.
+- Left or unclear: GST claimed back on a lease stays outside until someone decides. App screens, the remote work site rules for pickups and the PST-18 link were not checked.
+
 ### 2026-12-24 23:18 - #169 - Codex gpt-6.3-astra - builder
 - Did: Added rental CCA for five classes on Form T776. Shared the equipment calculation with T2125, kept land separate and limited claims to combined net rent. The checklist shows each closing balance.
 - Tested: Both type checks and all 4,490 tests passed. Checked claim limits to the cent, mixed business and rental claims, the workers benefit, refunds and minimum tax.
@@ -1033,3 +1058,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main through 091f4f0. Applied all five review fixes. Added field help for older rentals, mixed use, condos and equipment. Clarified home elections, changes of use, separate leasing limits and unfinished improvements.
 - Tested: Both type checks and all 4,562 tests passed. Checked the full questions, opening balances, the furnace and appliance examples and the separate leasing stop. No calculation or hand-worked amount changed.
 - Left or unclear: The next review should check how BrightTax reads T4036 column 2 with Folio S3-F4-C1 paragraphs 1.64 to 1.66 for a first claim on an older rental. App screens were outside this review.
+
+### 2026-12-24 23:46 - #169 - Codex GPT-6.3 Astra - builder
+- Did: Used the reviewer’s short confirmation for one older rental and kept the full checks for a home or former home. The owner keeps reporting all rental and leasing income and expenses when leaving CCA out. Merged main through a223f63 and kept the vehicle and rental rules together in the shared CCA calculation.
+- Tested: Both type checks and all 4,616 tests passed. Checked the 116-word confirmation against the review. Combined rental and equipment claims with both vehicle depreciation and a lease. Only rental CCA reached T691 row 5. Both sets of hand-worked returns stayed unchanged.
+- Left or unclear: Ready for review. The engine supplies the full home checks when the caller indicates a home or former home. App screens were outside this work.
