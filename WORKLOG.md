@@ -759,3 +759,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for adult dependants (#144).
 - Tested: My own seed 777081 gave no differences on all 401 hand-worked returns, 12,000 random returns, the directed returns and 1,200 couples.
 - Left or unclear: #148 is not in the check yet.
+
+### 2026-12-24 21:55 - #152 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered both foreign tax credits, the $200 cutoff for separate country calculations, foreign interest with no tax or slip, Canadian dividends with an RRSP deduction, and a married filer whose T5 tax is a cent over the limit. The README shows why none owes minimum tax.
+- Tested: A separate exact-arithmetic script checked 596 amounts, one ratio and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare these returns with the engine when #152 is ready.
