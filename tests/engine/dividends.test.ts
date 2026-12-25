@@ -231,7 +231,7 @@ describe('each complete dividend screening question', () => {
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.',
       '- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.',
       '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
-      '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends and Schedule 3 amounts entered here.',
+      '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.',
       '- You already reported an amount you are entering on an earlier return.',
     ].join('\n'),
   } as const;

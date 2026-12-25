@@ -10,6 +10,7 @@ import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { t4esWithAmounts } from './sections/eiSocialBenefits';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
+import { supportAmount } from './sections/supportPayments';
 import { INCOME_BOXES } from './sections/t4rsp';
 import { INTEREST_BOXES } from './sections/t5';
 import type { Problem, SupportedTaxInput } from './types';
@@ -156,7 +157,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   if (foreignProblem) return foreignProblem;
   const hasT3 = input.t3Slips.some(slip => slip.box21 || slip.box25 || slip.box26 || slip.box32 || slip.box50);
   const hasForeign = foreign.some(entry => entry.amount > 0n) || input.t5Slips.some(slip => slip.box15);
-  if (!hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  const received = input.supportPayments?.received;
+  const support = received ? supportAmount(received) : ZERO;
+  if (!input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -194,7 +197,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
   const rrspIncome: Entry[] = [];
-  if (plans && (hasT3 || hasForeign || business || hasBenefits || rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (support || hasT3 || hasForeign || business || hasBenefits || rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
@@ -213,14 +216,16 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
-  // A line 25300 claim leaves the entire 12700 amount in 15000. Neither loss field is income.
-  if (hasT3 || hasForeign || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
+  if (support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
     const net = trustGains.reduce((sum, entry) => sum + entry.amount, withT5);
     if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
   }
+  // Only the taxable part of support is income. It is not earned or working income.
+  if (support) combined.push({ field: 'supportPayments.received.total', amount: BigInt(support) });
   // Schedule 6 row 6 counts both working incomes, including taxable awards
   // and business profits. Neither partner income nor a business loss belongs in this person's row 5.
   const working = [...wages, ...tips];

@@ -92,9 +92,16 @@ export const DEDUCTION_QUESTIONS = {
   },
   supportPaid: {
     code: 'SUPPORT_PAID', cra: 'T1 lines 21999 and 22000',
-    lines: ['T1 21999', 'T1 22000'],
-    ask: 'Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.',
-    message: 'Deductions for support payments are not covered yet.',
+    lines: [],
+    ask: [
+      'Do you want to claim any of these deductions for 2025? Answer yes if unsure. Answer no if none apply.',
+      '- Support outside the support payments section, including deductible child support under older rules.',
+      '- Support paid to a third party or for a specific expense. Ignore payments through an agency collecting support.',
+      '- A court-ordered repayment of support you received.',
+      '- Legal or accounting fees you can deduct as a support recipient.',
+      '- Only if you paid more than one person, did one get less than the child support due to them while another got more than theirs? Count zero if no child support was due.',
+    ].join('\n'),
+    message: 'These deductions need a separate review. You can leave the deductions out of this estimate. Still report all taxable support you received.',
   },
   explorationExpenses: {
     code: 'EXPLORATION_EXPENSES', cra: 'T1 line 22400; Form T1229',
@@ -133,13 +140,14 @@ export const DEDUCTION_QUESTIONS = {
   },
   lossesOfOtherYears: {
     code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
-    lines: ['T1 25200'],
+    lines: [],
     ask: [
-      'Do you want to claim a non-capital loss from an earlier year? Answer yes if you are unsure.',
-      '- Include farm losses and restricted farm losses.',
-      '- Answer no if you only want to claim net capital losses on line 25300.',
+      'Do you want to claim any of these losses from years before 2025? Answer no if unsure. The line 25200 section checks the type before any claim.',
+      '- A fishing loss or a restricted farm loss. A restricted farm loss is the part you could not deduct that year because farming was not your main source of income.',
+      '- A business investment loss on shares of a small business corporation or money it owed you. Look under Business investment loss on your earlier return.',
+      '- Answer no for any other loss. Business, rental, job and other farm losses go in the line 25200 section. Net capital losses go in the line 25300 section.',
     ].join('\n'),
-    message: 'Non-capital losses from earlier years, including farm losses and restricted farm losses, need a separate calculation.',
+    message: 'BrightTax does not cover these losses yet. Restricted farm losses can be used only against net farming income. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no.',
   },
   capitalGainsDeduction: {
     code: 'CAPITAL_GAINS_DEDUCTION', cra: 'T1 lines 25395 and 25400; Forms T2048 and T657',

@@ -1,5 +1,6 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Income on T1 lines 10130 to 14700 (5000-R E (25) page 3), other than the T4 boxes in sections/t4.ts.
+import { supportCutoffMonth } from '../sections/supportPayments';
 import type { Question } from '../reason';
 
 export const INCOME_QUESTIONS = {
@@ -183,10 +184,10 @@ export const INCOME_QUESTIONS = {
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.',
       '- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.',
       '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
-      '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends and Schedule 3 amounts entered here.',
+      '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.',
       '- You already reported an amount you are entering on an earlier return.',
     ].join('\n'),
-    message: 'Check for unsupported slips, foreign income other than the investments covered here or income reported in an earlier year. BrightTax cannot include these amounts.',
+    message: 'Check for unsupported slips, foreign income outside the entries covered here or income reported in an earlier year. BrightTax cannot include these amounts.',
   },
   // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
   // company, partnership or trust, can be split income at any age. T4015 (2025): T5 boxes 13 and 14
@@ -249,7 +250,7 @@ export const INCOME_QUESTIONS = {
       '- You donated securities.',
       '- You gave or sold an investment to a family member, or sold one you received from a family member.',
       '- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.',
-      '- You want to claim a loss from another year. Leave out net capital losses covered by the separate line 25300 section.',
+      '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
       '- You have another 2025 disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
@@ -271,9 +272,16 @@ export const INCOME_QUESTIONS = {
   },
   supportReceived: {
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800',
-    lines: ['T1 12799', 'T1 12800'],
-    ask: 'Did you receive or repay spousal support or taxable child support in 2025? Answer no if you received or repaid only non-taxable child support. Child support under a court order or written agreement made after April 1997 is generally not taxable. Answer yes if you are unsure.',
-    message: 'Spousal support and taxable child support received are not covered yet.',
+    lines: [],
+    ask: [
+      'Did any of these happen in 2025? Answer yes if unsure. Answer no if none apply.',
+      `- You received child support under an order or agreement made before ${supportCutoffMonth}. Answer no if you know it is not taxable. Child support under a later one is not taxable.`,
+      '- You left out other support that may be taxable. Money under only a verbal agreement is not taxable.',
+      '- You received a court-ordered refund of support you deducted this year or earlier.',
+      '- Money meant only for you under the order or agreement went to someone else, such as your landlord, or had to be spent a certain way. Ignore child support and payments through a support enforcement office.',
+      '- Only if more than one person paid you, did one pay less than the child support they owed while another paid more than theirs? Count zero if no child support was due.',
+    ].join('\n'),
+    message: 'Ask the CRA how to report these payments. Do not leave out taxable income. A court-ordered reimbursement of support you deducted can also be taxable.',
   },
   rrspWithdrawals: {
     code: 'RRSP_INCOME', cra: 'T1 line 12900',
@@ -298,7 +306,7 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Did you have any other income that you have not entered here? Answer yes if you are unsure.',
       '- Include RESP accumulated income payments (T4A box 040) and death benefits.',
-      '- Leave out retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028 or T3 box 26.',
+      '- Leave out support entered under support payments, retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028 or T3 box 26.',
       '- Include any other income or slip that these questions do not cover.',
     ].join('\n'),
     message: 'That other income is not covered yet.',
