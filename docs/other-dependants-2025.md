@@ -6,11 +6,11 @@ Checked 2026-12-24 against the rendered CRA forms marked (25). Nine web lookups 
 
 List each person once in `otherDependants`, without identifying details. Enter `tuitionTransferred`, `medicalExpenses` and `line109` as dollar strings with two decimals. Use `"0.00"` for unused fields. Confirm only the applicable groups in `otherDependantsConditions`. An unconfirmed positive claim stops the estimate. With no claims, use an empty list and false. Older entries may omit both keys together.
 
-Answer yes to `hasDependants` if you want to make any of the listed claims or are unsure. BrightTax leaves those claims out. Answer no if you only claim tuition for a healthy adult student or help a healthy parent living elsewhere and none of the listed claims applies.
+Answer yes to `hasDependants` if you want to make any of the listed claims or are unsure. A yes stops the estimate, because BrightTax cannot work out those claims. Answer no if you only claim tuition for a healthy adult student or help a healthy parent living elsewhere and none of the listed claims applies.
 
 - A healthy 70-year-old parent who lived with you in a home you kept can qualify for Saskatchewan line 58400. The [2025 Saskatchewan guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html) includes either partner’s parent or grandparent born in 1960 or earlier. Net income must be below $33,094, the base on [5008-D page 1, line 58400, row 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf). Check the guide for other relatives dependent because of an impairment.
 - If you supported a parent or grandparent who lived with you, check [Schedule 5 pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) and [SK428 row 14](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf). Lines 30400 and 58160 can apply if you had no spouse or common-law partner or you lived apart and neither supported the other. Leave this claim out at net income of $21,440 or more, if you already claim a listed child as your eligible dependant or if another household member makes the claim.
-- Adult disability transfers and caregiver or infirm dependant claims on lines 30425, 30450 and 58200 also need separate review.
+- Adult disability transfers and caregiver or infirm dependant claims on lines 30425, 30450 and 58200 also need separate review. Leave the last group out at net income of $28,798 or more, the base on [Schedule 5 page 5, line 30450, row 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf).
 
 ## 32400
 

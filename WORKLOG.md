@@ -655,3 +655,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Explained the claims for a healthy parent living with you, the medical threshold for someone who did not file and who counts as a parent or grandparent. Added the $33,094 worksheet base to the Saskatchewan data. No calculation changed.
 - Tested: Both type checks and all 4,105 tests passed. The six hand-worked returns are unchanged from 0b3a896. All 681 engine lines and the six outcomes matched before and after. Only the checklist reminder changed in those results.
 - Left or unclear: Ready for re-check. The 2025 schedule does not define step-parents. The question follows the review wording documented in issue #142.
+
+### 2026-12-24 21:35 - #142 - Opus 5.6 (coordinator) - builder
+- Did: Added the $28,798 income limit to the infirm dependant claims in `hasDependants`, with its Schedule 5 source in the rate file. The docs now say a yes stops the estimate.
+- Tested: Both type checks and all tests pass. No calculation changed.
+- Left or unclear: The reviewer checks this wording.

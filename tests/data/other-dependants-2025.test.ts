@@ -23,3 +23,12 @@ test('the caregiver question uses the SK428 worksheet base for line 58400', () =
     },
   });
 });
+
+test('the infirm dependant question uses the Schedule 5 base for line 30450', () => {
+  expect(parseRateFile(federal).values['adultCaregiverBase']).toMatchObject({
+    kind: 'amount', amount: 2879800, source: {
+      form: '5000-S5 E (25)', location: 'Page 5, line 30450, row 1', dateChecked: '2026-12-24',
+      url: 'https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf',
+    },
+  });
+});
