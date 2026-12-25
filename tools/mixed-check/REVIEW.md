@@ -1,5 +1,96 @@
 # Independent mixed-return review
 
+## December 24, 2026 · child care and family CWB on main
+
+Reviewed engine `13612cd3bde2d0ee960698c75e8142dc88bcf392` with both
+features enabled by default. The oracle matched **35,237 values** across
+all **377 hand-worked returns**. Both type checks and **3,957 repository
+tests** passed. The final #132 and #134 issue comments approve wording
+changes and confirm that the calculations stayed the same.
+
+### Three-seed run
+
+The seeds ran sequentially. Each checked 12,000 random returns, 2,633
+directed returns and 2,400 returns from 1,200 couples. All three commands
+exited 0. There were zero amount, status, slip-invariant or couple
+reconciliation discrepancies.
+
+| Seed | Random estimates | Random scope stops | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 777004 | 10,504 | 1,496 | 5,681,269 | 61.50 |
+| 777005 | 10,529 | 1,471 | 5,697,175 | 70.45 |
+| 777006 | 10,544 | 1,456 | 5,697,514 | 94.50 |
+
+Each random sample had 6,000 partnered returns, 4,000 with listed
+children, 3,000 with a child care entry and 2,400 with a family CWB
+entry. Across the three runs, 3,199 slip-order checks, 3,199 empty-part
+checks, 3,202 all-zero part checks, 3,202 equivalent slip splits and
+1,300 separate RRIF splits passed. The zero 30% T4E and disposition
+controls passed on each seed.
+
+| Random estimates with a positive child care deduction and … | 777004 | 777005 | 777006 |
+| --- | ---: | ---: | ---: |
+| All with a positive deduction | 1,994 | 1,987 | 1,987 |
+| Positive Canada workers benefit | 339 | 381 | 336 |
+| Elected pension split | 569 | 561 | 559 |
+| Positive federal or Saskatchewan partner transfer | 226 | 198 | 217 |
+| EI repayment | 308 | 266 | 273 |
+| OAS repayment | 150 | 154 | 172 |
+| Positive or negative self-employment income | 1,175 | 1,206 | 1,158 |
+| Moving deduction | 857 | 852 | 842 |
+| Rental loss | 1,141 | 1,161 | 1,125 |
+
+### Paired-return method
+
+There are 1,200 two-return couples per seed. In 240 of them the couple
+shares a T778 annual limit and one pool of eligible costs. The checker
+works both people's incomes before 21400 and 23500, calculates the
+higher earner's Part C first, and enters that person's actual deduction
+in the lower earner's row 8. At equal income one person is selected to
+claim. The engine output is checked against the other return for the
+comparison income and row 8, and against the annual limit and costs
+for combined line 21400. Partner amounts, the CWB column 2, and donor
+credit transfers use income after the child care deduction. The married
+pair makes one basic CWB claim.
+[T778, pages 1–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6, pages 1–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+
+All 3,600 couples reconciled. In each seed, 140 couples
+had a positive Part C deduction and a positive row 8, 120 split a
+positive deduction between both filers, and 60 had equal comparison
+incomes. There were 31, 35 and 37 couples with positive child care
+and Canada workers benefit in the respective seeds. No couple
+exceeded the T778 annual limit or the eligible costs.
+
+### Differences found before the full runs
+
+- The oracle omitted T778 row 10 for a higher earner with zero eligible
+  weeks and months. With one young child, row 4 is $8,000.00 and row 10
+  is $200.00 at 2.5%. Rows 11–14 give $0.00. The engine displayed that
+  worksheet basis and gave the correct zero deduction. The checker now
+  compares the basis as well.
+  [T778, Part C rows 10–14](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+- A trial supplied $1,000.01 as the other person's claim on a family
+  bill of $1,000.00. The engine correctly rejects it. The other person's
+  deduction is itself limited by row 5 through rows 7 and 14. A separate
+  valid test puts $7,000.00 on row 8 against the lower earner's $6,666.67
+  row 7 and $10,000.00 total costs. The printed subtraction gives
+  −$333.33. The approved floor gives $0.00 on 21400, and both sides agree.
+  [T778, Parts B and C](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Issue #132 clarifications](https://github.com/rp6186030/canadian-tax-engine/issues/132)
+- The merged scope also clarified two oracle inputs. A $0.90
+  apprenticeship grant in T4A box 130 gives $0.60 on T778 row 6 and
+  T1 21400 when costs are $0.90. An 18-year-old living with their listed
+  child and with $18,000.00 of working income can qualify while answering
+  No to 38100. This control receives $1,633.00. Separate engine probes
+  agreed with both amounts.
+  [T778, page 2 and row 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6, pages 1–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+
+The check takes the eligible costs, living arrangements, time periods and
+identity of the CWB claimant as entered facts. It cannot verify receipts,
+the family's residence history, actual dates of enrolment or whether
+another parent qualifies. T778 Part D stays outside the amount
+calculation. The public result exposes the minimum-tax decision without
+the full T691 worksheet.
+
 ## December 24, 2026 · #132 and #134 fixture readiness
 
 Worked both sets from the saved 2025 forms before comparing any

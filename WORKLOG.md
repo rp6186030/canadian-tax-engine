@@ -576,3 +576,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the caregiver amount, federal and Saskatchewan disability transfers for children under 18, the partner’s Schedule 2 entry and the disability limit on Form T778. Added questions, checklist notes and a guide.
 - Tested: Checked the printed 2025 forms and RC4064. Tested every worksheet row, care and income limits to the cent, two children, shared care, invalid entries, refunds, balances and a one-cent minimum tax refusal. npm test passed 4,004 tests.
 - Left or unclear: The one expected coverage test needs independent returns for 30499, 30500, 31800 and 58480. Independent review is pending. Where only some children have worksheets, the person must confirm each child’s share of care expenses.
+### 2026-12-24 - #132, #134 - Codex - reviewer
+- Enabled child care and family CWB in the mixed checker against engine revision `13612cd3bde2d0ee960698c75e8142dc88bcf392`. Added paired T778 claims that use the other return's actual deduction on row 8 and check the shared costs and annual limit.
+- All 377 hand-worked returns and 35,237 values matched. Seeds 777004, 777005 and 777006 compared 51,099 base returns across 17,075,958 shared rows. All amounts, statuses, slip checks and 3,600 couples agreed. Both type checks and all 3,957 repository tests passed.
+- The review records the preliminary checker corrections, source rows and overlaps with other parts. Receipt, residence, enrolment and claimant eligibility facts remain inputs to the checks.
+
+### 2026-12-24 - Mixed check with child care and the family workers benefit - Opus 5.6 - coordinator
+- Did: Read the changes at 2ce09bc. Only the checker, its notes and this log changed. The #132 and #134 checks are now on by default.
+- Tested: Reran with my own seed, 777011. All 377 hand-checked returns (35,237 values), 12,000 random returns, 2,589 chosen cases and 1,200 couples agreed, with no differences in amounts or refusals. All 3,957 tests pass.
+- Left or unclear: Vehicle costs (#136) and children with a disability (#139) join the check when they reach main. Receipts, where a child lived and enrolment are facts the check cannot test.

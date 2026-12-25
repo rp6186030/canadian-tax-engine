@@ -213,9 +213,12 @@ def sample_child_parts(inputs, parts, index, child_care, family_cwb):
     if not inputs.get("dependentChildren"):
         return
     other = inputs.get("partner")
-    if child_care and index % 5 == 0:
-        support = care_other_person(money(other, "netIncome"), weeks=6) if other else None
-        inputs["childCare"] = care_claim(390001, other=support)
+    if child_care and index % 4 != 3:
+        weeks, months = ((0, 0), (8, 0), (0, 3), (6, 2))[index // 4 % 4]
+        support = care_other_person(money(other, "netIncome"), weeks=weeks, months=months) if other else None
+        older = min(index // 5 % 3, len(inputs["dependentChildren"]) - 1)
+        expense = (1, 390001, 799999, 800001, 1300000, 1765000)[index // 3 % 6]
+        inputs["childCare"] = care_claim(expense, older=older, other=support)
         parts.append("child care")
     if family_cwb and index % 5 < 3:
         entry = worker(advanced=7501) | {"hasEligibleDependant": index % 7 != 0}
@@ -226,7 +229,7 @@ def sample_child_parts(inputs, parts, index, child_care, family_cwb):
 
 
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
-                   child_care=False, family_cwb=False):
+                   child_care=True, family_cwb=True):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -1215,6 +1218,9 @@ def child_care_boundaries():
                     other_net, claimed=32500 if other_net > 3000000 else 0, weeks=weeks, months=months))
             }, parts
     yield "T778 row 9 floors below zero", inputs | {
+        "t4Slips": [t4(1000000, taxable_cpp=False, premiums=False)],
+        "childCare": care_claim(1000000, 1, 1, care_other_person(4000000, claimed=700000))}, parts
+    yield "T778 other claim exceeds the same total costs", inputs | {
         "childCare": care_claim(100000, 1, 1, care_other_person(4000000, claimed=100001))}, parts
     yield "T778 ignores a business loss when finding earned income", base | {
         "t4Slips": [t4(1000000, taxable_cpp=False, premiums=False)],
@@ -1294,7 +1300,41 @@ def credits_from_partner(rows):
     return transfers(rows["T1", "", "26000"], {key: rows["T1", "", row] for key, row in federal.items()}, sk_values)
 
 
-def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children):
+def before_child_care(rows):
+    return max(0, rows["T1", "", "23400"] + rows["T1", "", "21400"])
+
+
+def paired_child_care(people, initial_rows, count, index):
+    """Work the higher earner first so the lower earner gets their actual row 8."""
+    initial_net = [before_child_care(rows) for rows in initial_rows]
+    if index % 4 == 0:
+        lower = min(range(2), key=initial_net.__getitem__)
+        # Interest changes the comparison income without changing T778 row 6.
+        slip = people[lower]["t5Slips"][0]
+        slip["box13"] = dollars(money(slip, "box13") + abs(initial_net[0] - initial_net[1]))
+        initial_net = [before_child_care(calculate(data)[0]) for data in people]
+
+    higher = max(range(2), key=initial_net.__getitem__)
+    lower = 1 - higher
+    costs = (389999, 800001, 1500000, 2300000)[index // 5 % 4]
+    if initial_net[0] == initial_net[1]:
+        people[lower]["childCare"] = care_claim(costs, older=count - 1, other=care_other_person(initial_net[higher]))
+        return tuple(calculate(data)[0] for data in people)
+
+    weeks, months = ((0, 0), (9, 0), (0, 4), (10, 3))[index // 3 % 4]
+    people[higher]["childCare"] = care_claim(
+        costs, older=count - 1, other=care_other_person(initial_net[lower], weeks=weeks, months=months))
+    higher_rows, _ = calculate(people[higher])
+    people[lower]["childCare"] = care_claim(
+        costs, older=count - 1, other=care_other_person(initial_net[higher], claimed=higher_rows["T1", "", "21400"]))
+    return tuple(calculate(data)[0] for data in people)
+
+
+def cwb_work(rows):
+    return sum(rows["T1", "", row] for row in ("10100", "10400", "13010")) + max(0, rows["T1", "", "27"])
+
+
+def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -1326,9 +1366,22 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 "t4aSlips": [t4a(withholding=times(own, 8), **amounts(box016=own))],
                 "pensionSplit": split_receiving(amount, allocated_tax, receiver_pension)}
     status = "married" if index % 2 else "commonLaw"
+    with_children = children and index % 5 == 3
+    child_count = index // 5 % 3 + 1
     for i, data in enumerate((giver, receiver)):
         year = data["birthYear"]
         pay = random.randrange(1, 1400001) if index % 3 == i else 0
+        if with_children and child_care:
+            pay = random.randrange(950000, 2400001)
+            data["dependentChildren"] = [dependent_child(claim="none") for _ in range(child_count)]
+            if index % 4 == i:
+                data["selfEmployment"] = business(250003, insurance=65002)
+            if index % 7 == i:
+                data["movingExpenses"] = moving(pay, 140005)
+            if index % 6 == i:
+                data["rentalIncome"] = rental(230000, repairs=315007)
+            if index % 3 == i:
+                data["t4eSlips"] = [ei(320003, 320003, rate="30%")]
         if pay:
             data["t4Slips"] = [t4(pay, withholding=times(pay, 12), cpp_month_count=cpp_months(year, 6, {}))]
         if year <= 1960 and index % 4 == i:
@@ -1340,17 +1393,17 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["tuition"] = tuition(200001, 0, 0, 0)
     giver_rows, _ = calculate(giver)
     receiver_rows, _ = calculate(receiver)
+    if with_children and child_care:
+        giver_rows, receiver_rows = paired_child_care((giver, receiver), (giver_rows, receiver_rows), child_count, index)
     giver_net, receiver_net = (rows["T1", "", "23600"] for rows in (giver_rows, receiver_rows))
     # Schedule 5 page 2 permits only one claim per couple for the year.
     giver["partner"] = partner(receiver_net, claim=index % 3 == 0 and giver_net >= receiver_net)
     receiver["partner"] = partner(giver_net, claim=index % 3 == 0 and giver_net < receiver_net)
-    with_children = children and index % 5 == 3
+    lower = giver if giver_rows["T1", "", "26000"] <= receiver_rows["T1", "", "26000"] else receiver
     if with_children:
-        lower, higher = (giver, receiver) if giver_rows["T1", "", "26000"] <= receiver_rows["T1", "", "26000"] else (
-            receiver, giver)
-        count = index // 5 % 3 + 1
-        lower["dependentChildren"] = [dependent_child(claim="childAmount") for _ in range(count)]
-        higher["dependentChildren"] = [dependent_child(claim="none") for _ in range(count)]
+        higher = receiver if lower is giver else giver
+        lower["dependentChildren"] = [dependent_child(claim="childAmount") for _ in range(child_count)]
+        higher["dependentChildren"] = [dependent_child(claim="none") for _ in range(child_count)]
     if index % 3 == 0 or with_children:
         # Claiming Schedule 5 leaves less room for the donor's own tuition.
         giver_rows, _ = calculate(giver)
@@ -1360,9 +1413,13 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["partnerTransfers"] = credits_from_partner(other_rows)
             if with_children:
                 data["partnerTransfers"]["saskatchewan"].setdefault("dependentChildren", "0.00")
-        if couple_cwb and not with_children and index % 5 != 0 and own_rows["T1", "", "10100"] > 0:
-            data["canadaWorkersBenefit"] = worker(advanced=5300) | {
-                "partner": cwb_partner(other_rows["T1", "", "10100"], advanced=2300)}
+        if couple_cwb and index % 5 != 0 and cwb_work(own_rows) > 0:
+            if with_children and not (family_cwb and data is lower):
+                continue
+            entry = worker(advanced=5300) | {"partner": cwb_partner(cwb_work(other_rows), advanced=2300)}
+            if with_children:
+                entry["hasEligibleDependant"] = True
+            data["canadaWorkersBenefit"] = entry
     original_tax = giver_rows["T1032", "", "37"] + receiver_rows["T1032", "", "40"]
     return giver, receiver, original_tax
 
