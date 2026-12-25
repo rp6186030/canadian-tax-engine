@@ -225,7 +225,7 @@ def cpp_part5_earnings(profit, months, out):
         remaining_second = earnings - remaining_exemption - first
         rows.update({34: band, 35: used_second_earnings, 36: band - used_second_earnings,
                      37: earnings, 38: remaining_exemption, 39: earnings - remaining_exemption,
-                     40: first, 41: remaining_second, 42: min(band - used_second_earnings, remaining_second)})
+                     40: first, 41: remaining_second, 42: positive(min(band - used_second_earnings, remaining_second))})
     return rows
 
 
@@ -496,6 +496,19 @@ def prior_noncapital_loss(entry, enabled):
     if not entry.get("meetsConditions"):
         raise Refusal("non-capital loss conditions")
     return claimed
+
+
+def prior_restricted_farm_loss(entry, farm_income):
+    claim = money(entry, "claimed")
+    if not claim:
+        return 0
+    if claim > money(entry, "available"):
+        raise Refusal("restricted farm loss exceeds balance")
+    if claim > positive(farm_income):
+        raise Refusal("restricted farm loss exceeds profit")
+    if not entry.get("meetsConditions"):
+        raise Refusal("restricted farm loss conditions")
+    return claim
 
 
 def support_lines(data, enabled):
@@ -1831,20 +1844,32 @@ def t2042(entry, t1, out, *, vehicle=0, cca=0, recapture=0, terminal_loss=0, mac
     if optional > positive(market - mandatory):
         raise Refusal("farming optional inventory limit")
     after_inventory = before_inventory + mandatory + optional
-    if after_inventory < 0:
-        raise Refusal("farming loss after inventory")
 
     allowed, home_rows = business_home_deduction(home, after_inventory)
-    profit = after_inventory - allowed
+    result = after_inventory - allowed
+    deductible = result
+    if result < 0:
+        loss_type = entry.get("lossType")
+        if loss_type == "personal":
+            raise Refusal("personal farm loss")
+        if loss_type not in ("main", "restricted"):
+            raise Refusal("farming loss after inventory")
+        if loss_type == "restricted":
+            base, maximum = LIMITS["restricted_farm_loss"]
+            loss = -result
+            allowable = min(loss, maximum, base + times(loss - base, 50))
+            deductible = -allowable
+            if loss > allowable:
+                out.rows("T1A", {"P": loss - allowable}, "Part 4")
     inputs = income | expenses | {"9819": vehicle, "9936": cca, "9941": optional, "9942": mandatory, "9945": allowed}
     rows = {key: value for key, value in (inputs | home).items() if value}
     if machinery:
         rows["9936"] = cca
     out.rows("T2042", rows | home_rows | {9659: gross, "4A": gross, "4B": subtotal, 9898: total_expenses,
                                          9899: before_inventory, "4C": after_inventory, "5A": after_inventory,
-                                         "5B": after_inventory, "5C": after_inventory, 9946: profit})
-    t1[14099], t1[14100] = gross, profit
-    return profit
+                                         "5B": after_inventory, "5C": after_inventory, 9946: result})
+    t1[14099], t1[14100] = gross, deductible
+    return deductible
 
 
 def private_pension(data, t4a, senior, t1, out):
@@ -2494,7 +2519,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     except Refusal as error:
         # T2042 4C and the Part 2 exemption on pensionable wages can
         # independently need a review. Neither depends on the other calculation.
-        if str(error) in ("farming inventory required", "farming loss after inventory") and employment_pension_start:
+        if str(error) in ("farming inventory required", "farming loss after inventory",
+                          "personal farm loss") and employment_pension_start:
             raise Refusal(str(error), "CPP retirement start") from None
         raise
     business = t1[27] = business_profit + farm_profit
@@ -2509,6 +2535,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         # T1 total income and the Schedule 8 exemption can independently
         # stop the same return. Either check can run first.
         also = ("CPP retirement start",) if cpp_retirement_start else ()
+        if farm_profit < 0:
+            raise Refusal("farm loss carry", *also)
         if t1[12600] < 0:
             raise Refusal("rental negative total income", *also)
         if business < 0:
@@ -2562,12 +2590,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             out.rows("S8", {25: 0, 28: 0, 29: cpp_deducted}, "Part 3a")
         else:
             out.rows("S8", {14: 0, 15: 0, 16: 0, 17: 0}, "Part 4")
-    elif business > 0:
-        if cpp_employment:
-            combined = cpp_part5(business, months, out, employee)
-            employee, self_cpp = combined[:5], combined[5:]
-        else:
-            self_cpp = cpp_part4(business, months, out)
+    elif has_business and cpp_employment:
+        # Part 5 applies when both sources are reported. An active
+        # business can break even, including after inventory adjustments.
+        combined = cpp_part5(business, months, out, employee)
+        employee, self_cpp = combined[:5], combined[5:]
     elif has_business and not cpp_employment:
         self_cpp = cpp_part4(business, months, out)
     t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = employee
@@ -2610,7 +2637,12 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[25000] = other_payments_deduction(t1, out)
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
     prior_loss_entry = data.get("nonCapitalLosses") or {}
-    prior_loss = prior_noncapital_loss(prior_loss_entry, non_capital_losses)
+    earlier_farm = data.get("restrictedFarmLosses") or {}
+    ordinary_claim = prior_noncapital_loss(prior_loss_entry, non_capital_losses)
+    restricted_claim = prior_restricted_farm_loss(earlier_farm, farm_profit)
+    prior_loss = ordinary_claim + restricted_claim
+    prior_loss_bound = (ordinary_claim if prior_loss_entry.get("rentalOrResource") is not False else 0) + (
+        restricted_claim if earlier_farm.get("rentalOrResource") is not False else 0)
     if loss_claim:
         t1[25300] = loss_claim
     if prior_loss:
@@ -2622,6 +2654,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     out.step4_payments_excess = payment_deductions > t1[23600] and bool(t1[24400] or t1[24900])
     t1[25700] = payment_deductions + loss_claim + prior_loss + northern
     if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
+        if farm_profit < 0:
+            raise Refusal("farm loss carry")
         raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
     net, taxable = t1[23600], t1[26000]
@@ -2836,12 +2870,12 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     amt_reason = None
     if work_minimum_tax(out):
         amt_reason = "rental minimum tax" if out["T691", "Part 1", "7"] else "minimum tax owed"
-    elif prior_loss and prior_loss_entry.get("rentalOrResource") is not False:
+    elif prior_loss_bound:
         # Every cent added to row 41 adds a cent to row 81 and reduces
         # row 78 by a cent. Row 80 falls by at most a cent after rounding.
-        # The complete claim therefore bounds the possible Part 5 tax.
+        # Only claims that may include those costs contribute to this bound.
         upper = Ledger()
-        upper_tax = work_minimum_tax(upper, prior_loss)
+        upper_tax = work_minimum_tax(upper, prior_loss_bound)
         out.prior_loss_amt_upper_delta = upper["T691", "Part 5", "3"] - upper["T691", "Part 5", "4"]
         if upper_tax:
             amt_reason = "non-capital loss minimum tax"

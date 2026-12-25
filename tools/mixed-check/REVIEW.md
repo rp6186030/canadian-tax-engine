@@ -1,5 +1,84 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #204 farm losses
+
+The oracle uses the saved T2042, Schedule 8 and T691, the 2025 T1A
+and the CRA guide checked December 25, 2026. The restriction is
+applied after the inventory and home office steps. A $2,500.01
+restricted loss rounds to a $2,500.01 deduction with no T1A
+amount P. A $2,500.02 loss gives the same deduction and a one-cent
+remainder. At $32,500.01, T2042 line 9946 is −$32,500.01, T1
+line 14100 is −$17,500.00 and T1A Part 4 P is $15,000.01.
+[Guide T4002, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html) · [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1A (25), Parts 2 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+- The T1A control has $990.00 of employment income after the
+  unused plan contribution, $150.00 on T1 line 22900, $80.00 of
+  interest, a $30.00 rental loss and a $5.00 stock-option
+  deduction. An $885.00 main farm loss leaves amount G at zero.
+  One cent more gives a one-cent farm loss at K and needs a
+  separate carryback or carryforward calculation.
+- With $81,200.00 of pensionable wages and a $2,500.00 deductible
+  farm loss, Part 5 rows 4 and 22 both carry −$2,500.00. Row 30
+  is zero. Row 33 is $78,700.00, which brings in rows 34–42.
+  A loss leaves no earnings subject to second additional CPP,
+  so row 42 is also zero and Part 3b determines the employment
+  amounts. The trial comparison also found Part 5 working on
+  active break-even businesses. Page 1 routes filers reporting
+  both sources to Part 5 even when line 1 is zero.
+  [Schedule 8 (25), pages 1 and 5–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- In the mixed farm case, line 9899 is −$6,060.03. Inventory
+  rows 9941 and 9942 add $230.07 and $700.01, leaving a $5,129.95
+  loss. Farm home office row 7O carries $490.03 and 9945 is blank.
+  The commission deduction is $2,400.01 and box 77 adds $330.03
+  to line 22900. GST370 rebates $66.19 on eligible deducted costs.
+  The moving variant separately deducts $2,100.03. The alternate
+  variant takes $870.01 of unused wage-loss contributions against
+  plan payments. The senior variants check OAS repayment after
+  the restricted loss.
+- For current-loss minimum-tax controls, T691 row 69 is
+  $4,430.12, row 70 is $3,150.04 and row 71 is $250.01.
+  Row 77 leaves $1,030.07. The earlier-loss controls instead have
+  $6,500.16 on line 25200 and T691 row 48. Only the $5,000.09
+  restricted portion is uncertain, so row 41 is checked at zero
+  and at $5,000.09, leaving $1,500.07 on row 50 at the upper
+  bound. The public comparison observes the minimum-tax referral
+  at the cent boundary.
+  [T691 (25), Part 1 rows 41 and 48–50, rows 69–77, and Part 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `8efacf48b179f1d37e76d305410ef90dc0c1b23b`.
+All 509 hand-worked returns agreed on 54,499 values, including
+1,071 across the six farm-loss fixtures. Both type checks and
+all 5,010 tests passed.
+
+| Check | Seed 777341 | Seed 777342 |
+| --- | ---: | ---: |
+| Base returns | 18,933 | 18,933 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,393 | 4,393 |
+| Shared tax rows | 6,901,405 | 6,912,370 |
+| Benefit rows | 579,710 | 583,159 |
+| Main-source / restricted loss with a worked ledger | 1,007 / 1,075 | 963 / 1,074 |
+| Earlier restricted loss claimed on 25200 | 375 | 380 |
+| Both kinds of earlier losses claimed on 25200 | 156 | 155 |
+| Farm loss with wages and Part 5 | 2,058 | 2,020 |
+| With inventory / machinery / farm home office | 1,019 / 2,053 / 591 | 1,004 / 2,008 / 568 |
+| With interest / rental loss / stock option deduction | 2,049 / 895 / 634 | 2,004 / 856 / 614 |
+| With northern deduction / T929 row 4 / T929 row 5 | 846 / 707 / 532 | 817 / 704 / 523 |
+| With child care / workers benefit / OAS repayment | 622 / 359 / 185 | 589 / 372 / 182 |
+| With box 77 / box 87 / wage-loss contributions | 242 / 892 / 280 | 235 / 891 / 263 |
+| With moving deduction / GST rebate | 849 / 1,176 | 869 / 1,114 |
+| With deductible commission expenses on T691 row 70 | 128 | 117 |
+| Couples reconciled | 1,200 | 1,200 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 31.71 s | 35.82 s |
+
+The check takes the filer’s loss classification and prior-year balance
+as inputs. It stops on a loss to carry under T1A Part 2. Requests for
+carryback and the use of an earlier loss on a sale of farmland are
+outside the estimate.
+
 ## December 25, 2026 · #200 remaining T4 amounts
 
 The oracle uses the saved T1, T777, Schedule 6, T778, the federal
