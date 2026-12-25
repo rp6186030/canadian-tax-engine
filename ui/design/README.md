@@ -2,11 +2,15 @@
 
 Open [index.html](index.html) directly. Choose **View samples** and try the couple with three children. Continue through their entries and open the benefit workings below the tax estimate. **Get started** opens a blank walkthrough. Use invented data only. Reload to clear it.
 
-The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12. FHSA withdrawals (#183) and disability supports (#184) follow separately.
+The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12.
+
+See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The eight examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
 
 ## Coverage
 
-From the repository root after npm ci, run `node ui/design/generate.mjs` to refresh the snapshot and map. Run `node ui/design/generate.mjs --check` to test both against the current exports, input types and hand-worked returns. No return calculation runs during generation.
+From the repository root after npm ci, run `node ui/design/generate.mjs` to refresh the snapshot and map. Run `node --test ui/design/coverage.test.mjs` to test both against the current exports, input types and hand-worked returns. No return calculation runs during generation. The design test runs separately because the repository test script discovers only TypeScript tests under tests/.
+
+The table includes the registered sections, personal details, exported wording (including aliases), and all scope questions. Field labels without an exported prompt use the input type or slip box number. Open **Read and check each point** for longer lists. These checkmarks are reading aids. The answer is separate. Fixed walkthroughs use the example’s original conditions. Blank entries demonstrate available groups and may show instructions for several alternatives together. The preview demonstrates selected errors and refusals. It does not run the complete validation rules or update the example’s tax or benefit amounts.
 
 <!-- coverage -->
 
@@ -21,7 +25,7 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `childCare` | Child care expenses | Family selection |
 | `otherDependants` | Other dependants | Family selection |
 | `otherDependantsConditions` | Other dependants | Family selection |
-| `eligibleDependantConditions` | Dependent children | Family selection |
+| `eligibleDependantConditions` | Dependent children | Eligible dependant selected for a child |
 | `t4aOas` | T4A(OAS) · Old age security | Government benefits selection |
 | `t4aP` | T4A(P) · CPP benefits | Government benefits selection |
 | `cppElection` | CPP election | Savings and investments selection |
@@ -43,8 +47,8 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `t3Conditions` | T3 · Trust income | Savings and investments selection |
 | `t5Slips` | T5 · Investment income | Savings and investments selection |
 | `foreignIncome` | Foreign income and tax | Savings and investments selection |
-| `foreignIncomeConditions` | Foreign income and tax | Savings and investments selection |
-| `foreignTaxConditions` | Foreign income and tax | Savings and investments selection |
+| `foreignIncomeConditions` | Foreign income or T5 | Foreign income selected or foreign boxes on T5 |
+| `foreignTaxConditions` | Foreign income or T5 | Foreign income selected or foreign boxes on T5 |
 | `otherInterest` | Interest without a slip | Savings and investments selection |
 | `dividendsWithoutSlip` | Dividends without a slip | Savings and investments selection |
 | `politicalContributions` | Political contributions | Giving selection |
@@ -450,3 +454,5 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `questions.cpt30ElectionOrRevocation` | Remaining questions · situation | After entries, expand group |
 | `questions.cpt20Election` | Remaining questions · situation | After entries, expand group |
 | `questions.diedIn2025` | Remaining questions · situation | After entries, expand group |
+| `#183 FHSA withdrawals` | Entry screen to follow | After #183 lands on main |
+| `#184 Disability supports` | Entry screen to follow | After #184 lands on main |

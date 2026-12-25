@@ -1156,3 +1156,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for child and groceries benefits (#171).
 - Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 10:40 - #30 - Codex GPT-6.3 Astra - builder
+- Did: Refreshed the offline BrightTax screens, coverage table and screenshots. Eight hand-worked examples include separate benefits and a minimum-tax stop.
+- Tested: All 4,699 tests passed. The design test caught three removed rows. Walked through every sample and checked all picker screens offline in Chromium at 390 and 1280 px, including keyboard use, labels and overflow.
+- Left or unclear: Raj reviews the design. Edits do not recalculate examples. Full validation and engine integration wait for #12. FHSA withdrawals and disability supports follow #183 and #184.
