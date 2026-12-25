@@ -117,6 +117,19 @@ describe('every printed line has an owner', () => {
     expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);
     expect(WORKED_OUT.filter(line => /\d{5}$/.test(line) && !used.has(line))).toEqual([]);
   });
+  // Post-filing benefit rows have their own result, outside the printed return above.
+  test('the hand-worked benefit returns cover both annual entitlements', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('benefits/') || !name.endsWith('.json')) continue;
+      JSON.parse(readFileSync(new URL(name, folder), 'utf8'), (_, value) => {
+        if (value?.line === 'Annual' && !value.part) used.add(value.form + ' Annual');
+        return value;
+      });
+    }
+    expect(['CCB Annual', 'CGEB Annual'].filter(line => !used.has(line))).toEqual([]);
+  });
   test('every question has its own code, wording and message', () => {
     const questions = Object.values(scope.QUESTIONS);
     for (const field of ['ask', 'message', 'code'] as const) {

@@ -113,7 +113,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferChildren')) continue;
     if (id === 'otherPersonSplitIncome') continue; // Only positive claims count. Check after Step 6.
-    if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
+    if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 and separately for benefits.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
     if (id === 'cpt30ElectionOrRevocation' && input.selfEmployment && !hasPay(input)) continue;
