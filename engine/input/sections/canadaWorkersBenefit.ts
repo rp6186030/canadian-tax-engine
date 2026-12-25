@@ -17,7 +17,7 @@ type CwbPartner = {
 
 export type CanadaWorkersBenefitInput = {
   readonly partner: CwbPartner | null;
-  readonly hasEligibleDependant: boolean | null;
+  readonly hasEligibleDependant?: boolean;
   readonly claimBasic: boolean;
   readonly claimDisabilitySupplement: boolean;
   readonly meetsConditions: boolean;
@@ -175,7 +175,11 @@ function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitI
   try {
     if (!partner || claimBasic) add(advancedBasic ?? ZERO, partner?.advancedBasic ?? ZERO, advancedDisability ?? ZERO);
   } catch { return reader.fail(path, 'The total RC210 advance payments are too large. Check the amounts in both boxes.'); }
-  return { partner, hasEligibleDependant, claimBasic, claimDisabilitySupplement, meetsConditions, advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO };
+  return {
+    partner, claimBasic, claimDisabilitySupplement, meetsConditions,
+    ...(hasEligibleDependant === null ? {} : { hasEligibleDependant }),
+    advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO,
+  };
 }
 
 export function checkCwbFamily(reader: Reader, input: TaxInput) {
@@ -184,7 +188,7 @@ export function checkCwbFamily(reader: Reader, input: TaxInput) {
   const field = 'canadaWorkersBenefit.hasEligibleDependant';
   if (cwb?.hasEligibleDependant && !input.dependentChildren.length) {
     reader.fail(field, 'List the child who qualifies for the Canada workers benefit or correct your answer.');
-  } else if (input.dependentChildren.length && claimsCwb(cwb) && cwb?.hasEligibleDependant === null) {
+  } else if (input.dependentChildren.length && claimsCwb(cwb) && cwb?.hasEligibleDependant === undefined) {
     reader.fail(field, 'Answer yes or no about an eligible dependant for the Canada workers benefit.');
   }
   if (cwb?.partner && !input.partner) {
@@ -194,15 +198,9 @@ export function checkCwbFamily(reader: Reader, input: TaxInput) {
   }
 }
 
-export function cwbFamilyReasons(input: TaxInput) {
+export function cwbPartnerReasons(input: TaxInput) {
   const cwb = input.canadaWorkersBenefit;
-  if (!claimsCwb(cwb)) return [];
-  // Page 1 asks whether you lived with your child, even if the child fails the
-  // separate box 38100 test. The conditions answer confirms living together.
-  if (!input.partner && !input.dependentChildren.length && input.birthYear > Number(federal.values.cwbLatestBirthDate.date.slice(0, 4))) {
-    return [reasonAt('canadaWorkersBenefit', CWB_AGE_REASON)];
-  }
-  if (!cwb?.partner) return [];
+  if (!cwb?.partner || !claimsCwb(cwb)) return [];
   if (input.questions.partnerMedicalAdjustments) return [reasonAt('questions.partnerMedicalAdjustments', {
     code: 'CWB_PARTNER_ADJUSTMENTS', cra: 'Schedule 6 lines 9 and 11',
     message: 'Your partner’s universal child care benefit or registered disability savings plan amounts or repayments need a separate calculation on Schedule 6.',
@@ -222,8 +220,10 @@ export function cwbFamilyReasons(input: TaxInput) {
 export const canadaWorkersBenefit: Section<CanadaWorkersBenefitInput | null> = {
   none: null,
   read,
-  reasons: (value, path) => claimsCwb(value) && !value?.meetsConditions
-    ? [reasonAt(join(path, 'meetsConditions'), CWB_CONDITIONS_REASON)] : [],
+  reasons: (value, path, person) => !claimsCwb(value) ? [] : [
+    ...(value?.meetsConditions === false ? [reasonAt(join(path, 'meetsConditions'), CWB_CONDITIONS_REASON)] : []),
+    ...(!value?.partner && person.birthYear > Number(federal.values.cwbLatestBirthDate.date.slice(0, 4)) ? [reasonAt(path, CWB_AGE_REASON)] : []),
+  ],
   warnings: value => {
     const warnings: Warning[] = [];
     if (value?.claimDisabilitySupplement && !value.claimBasic) warnings.push({

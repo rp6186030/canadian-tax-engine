@@ -11,7 +11,7 @@ import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import {
-  checkCwbFamily, cwbFamilyReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
+  checkCwbFamily, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
 } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
@@ -79,12 +79,15 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  found.push(...cwbFamilyReasons(input));
+  found.push(...cwbPartnerReasons(input));
   found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input), ...childReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
+  // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
+  // The conditions answer confirms this. Keep every other check for parents.
+  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input))
+    .filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
   found.push(...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));

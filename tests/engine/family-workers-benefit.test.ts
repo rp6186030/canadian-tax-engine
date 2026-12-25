@@ -314,3 +314,10 @@ test.each([zero, '500.00'])('minimum tax still stops a family claim with %s adva
   expect(run('1000000.00', { ...both, advancedBasic }, { otherDues: { amount: '1100000.00', meetsConditions: true } }))
     .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
 });
+
+test('without children the conditions refusal still precedes the age refusal', () => {
+  expect(run(undefined, { hasEligibleDependant: false, meetsConditions: false }, { birthYear: 2007, dependentChildren: [] }))
+    .toEqual({ status: 'unsupported', reasons: [
+      expect.objectContaining({ code: 'CWB_CONDITIONS_NOT_MET' }), expect.objectContaining({ code: 'CWB_UNDER_19' }),
+    ] });
+});
