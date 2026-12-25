@@ -1537,3 +1537,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the clergy residence deduction at 239b3b3 and approved it. The three must-fix changes, the shorter questions and the joins with farm losses and business investment losses are right.
 - Tested: 879 random and 4,352 limit estimates matched my own calculator through T1 row 167, beside main, restricted and earlier farm losses and investment losses. 4,484 returns without the claim equal main at f0abe0c. Tests caught nine of ten deliberate breaks, and the tenth cannot change a real result. All 5,085 tests passed.
 - Left or unclear: Two optional wording and layout points. Not checked: the app screens, the Income Tax Act and Form T691 row by row.
+### 2026-12-25 13:49 - #211 - Codex gpt-6.2-sol - independent returns
+- Did: Worked six Saskatchewan T1163 returns from the CRA forms through refund or balance owing. Covered whole-dollar rounding, program payments, equipment sales, inventory, home expenses, a restricted loss, a truck loan, an AgriInvest withdrawal and the family workers benefit. Showed how the order of deductions changes the first return compared with T2042.
+- Tested: A separate integer-cent calculation checked 901 return amounts, nine counts and 102 T691 amounts. None of the six owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the listed rows against the engine after integration.
