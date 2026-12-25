@@ -58,13 +58,11 @@ test.each([
   expect(a).toMatchObject({ status: 'invalid', problems: [{ field: 'farming.' + field }] });
   expect(JSON.stringify(a)).not.toContain('invented-private');
 });
-test('programs come first, even if other farm answers are stale', () => {
-  for (const f of [{ agriPrograms: true }, { agriPrograms: true, income: 'invented-private' }]) {
-    const a = run(f);
-    expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_PROGRAMS', field: 'farming.agriPrograms',
-      message: 'Saskatchewan individuals in either program generally need Form T1163 and Form T1164 for each additional farm. Use T1175 for depreciation and home expenses. Check Guide RC4060 or ask your program office which forms to use. If you only took money out of an old AgriInvest account, ask the CRA which form to use and where to report it.' }] });
-    expect(a).not.toHaveProperty('outcome');
-  }
+test('unsure about programs stops before the rest of the farm questions', () => {
+  const a = run({ agriPrograms: true });
+  expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_PROGRAMS', field: 'farming.agriPrograms',
+    message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.' }] });
+  expect(a).not.toHaveProperty('outcome');
   expect(run(farm('0.01', { meetsConditions: false }))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_CONDITIONS' }] });
   for (const [key, code] of [['selfEmployment', 'SELF_EMPLOYMENT'], ['farmersFuelCharge', 'FARMERS_FUEL_CHARGE']] as const) {
     expect(run(farm('1.00'), { questions: { ...questions, [key]: true } })).toMatchObject({ status: 'unsupported', reasons: [{ code }] });
@@ -328,16 +326,16 @@ test('no sales, optional stock only, no home or vehicle', () => {
 });
 
 test('RC4060, T4002 chapters 1–3 and T2042. Complete questions and line help', () => {
-  expect(farmProgramsQuestion).toBe(`Are you taking part in AgriStability or AgriInvest for 2025? Answer yes if you are unsure.
-- AgriStability is income protection. Answer yes if you are in it for 2025, whatever year you joined, or plan to be. Also answer yes if you received an interim payment or targeted advance for 2025.
-- AgriInvest is a savings account with matching government deposits. Answer yes if you applied or plan to apply for 2025.
-- Answer yes if you took money out of an AgriInvest account in 2025.
-- An older AgriInvest account does not count by itself. Answer no if you are not applying for 2025 and took nothing out in 2025.
-- Crop insurance on its own does not count.`);
+  expect(farmProgramsQuestion).toBe(`Are you taking part in AgriStability or AgriInvest for 2025 and producing an allowable commodity?
+- For AgriStability, count 2025 coverage, plans to participate and any interim payment or targeted advance for 2025.
+- For AgriInvest, count an application you made or plan to make for 2025.
+- An old account, a withdrawal or crop insurance alone does not count. Enter taxable Fund 2 withdrawals separately.
+- Did you produce an allowable commodity such as grain or cattle? Check Guide RC4060, chapter 3. For AgriInvest, supply-managed products alone do not count. If you produced no allowable commodity, use T2042 and answer no.
+- Answer yes only if both parts apply. If unsure, choose Unsure and check with your program office before entering amounts.`);
   expect(farmIncomeHelp).toBe(`Rent from land you rent out is rental income, not farm income, even if you are paid with a share of the crop.
 - Use 9470 for beekeeping income and other livestock and animal products with no separate line.
 - Use 9540 for other taxable program payments such as disaster aid or compensation for destroying livestock.`);
-  expect(grainHelp).toBe(`Use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420.
+  expect(grainHelp).toBe(`On T2042, use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420. On T1163, use the commodity codes for Total A.
 Enter the full ticket amount before costs were taken off. Claim eligible costs separately.
 With accrual accounting, include all grain you sold in 2025, even if the ticket pays later. The points below are for the cash method.
 - A storage ticket is not a sale. Include an ordinary cash purchase ticket in the year you receive it.
@@ -345,11 +343,11 @@ With accrual accounting, include all grain you sold in 2025, even if the ticket 
 - If you swapped a storage ticket for a cash purchase ticket, use the date of the swap as the delivery date.
 - These deferral rules apply to wheat, oats, barley, rye, flaxseed and rapeseed (canola) grown in a designated area and delivered to a licensed primary or process elevator. All of Saskatchewan is a designated area.
 - For another crop or buyer, a ticket with interest or any uncertainty, check CRA bulletin IT-184R or ask the CRA before continuing.`);
-  expect(farmInventoryHelp).toBe(`With the cash method, fill this in if line 9899 is a loss or you choose to add inventory to income.
+  expect(farmInventoryHelp).toBe(`With the cash method, fill this in if line 9899 of T2042 or line 9969 of T1163 is a loss or you choose to add inventory to income.
 - For purchased stock, count feed, seed, fertilizer, fuel, cattle and other animals that you bought, paid for and still had at year-end, whatever year you bought them. Except for the animals in the last point, use the lower of what you paid and market value for each item or group. Add them up. Leave out seed already planted and fertilizer already applied. Enter zero if none.
 - For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.
 - Enter any optional amount to add to income, or zero. It cannot be more than the total market value less the mandatory amount. If the mandatory amount is the same or higher, enter zero.
-- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 also allows a lower value using its charts. If you bought the animal from a relative, check the guide first.`);
+- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 and Guide RC4060 also allow a lower value using their charts. If you bought the animal from a relative, check the guide first.`);
   const ask = (value: Fields) => {
     const checked = checkInput(entries(value));
     if (checked.status !== 'supported' || !checked.input.farming || checked.input.farming.agriPrograms) throw new Error('Expected a farm');

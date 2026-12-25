@@ -546,6 +546,27 @@ in T1A Part 2 and check T691 with and without a reclassified
 capital loss.
 [T1436 E (2025), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf) · [Schedule 3 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [Guide T4037, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
 
+## Clergy residence deduction
+
+The default check includes all six clergy fixtures and checks every
+printed T1223 calculation row, the two month counts and T1 line 23100.
+The entered clergy housing already included in T4 box 14 moves from
+line 10100 to line 10400, including when a completed section B yields
+a zero deduction. The checker keeps that amount with T4 pay for workplace
+allocation and keeps the original Schedule 8 inputs. When row 7 equals
+row 6, section B reaches zero on row 10.
+
+Directed cases cover provided, owned or rented, and combined homes,
+all part-month answers, the $10,000 cap on row 4 and the T777 limit
+with and without another job. They also check line 28 of T1-M,
+the earnings threshold for line 45200, the T1A employment source
+and the minimum-tax decision after the add-back from T691 row 60.
+Mixed cases combine the claim with business and farm home offices,
+commissions, options, losses, northern residency, disability supports,
+child care, benefit repayments, the workers benefit and the separate
+family benefit estimates in both single and coupled returns.
+[T1223 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf) · [CRA line 10400](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html) · [CRA line 23100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23100-clergy-residence-deduction.html)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

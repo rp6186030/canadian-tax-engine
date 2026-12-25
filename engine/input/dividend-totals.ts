@@ -154,7 +154,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     if (problem) return problem;
   }
   const supplement = input.t4aOas?.box21 ?? ZERO;
-  const hasBenefits = supplement > ZERO || other.length > 0 || pensions.some(entry => entry.amount > 0n);
+  const fund2 = input.agriInvest?.fund2;
+  const hasBenefits = !!fund2 || supplement > ZERO || other.length > 0 || pensions.some(entry => entry.amount > 0n);
   const t4es = t4esWithAmounts(input.t4eSlips);
   const cwb = input.canadaWorkersBenefit;
   const spouse = claimsCwb(cwb) && cwb?.partner?.isEligibleSpouse ? cwb.partner : null;
@@ -225,6 +226,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
   })));
   t4aIncome.push(...other.map(entry), ...trustIncome);
+  if (fund2) t4aIncome.push({ field: 'agriInvest.fund2', amount: BigInt(fund2) });
   // A rental loss can hide overflow in 13000, D1 line 31400 row 8 or Schedule 6 line 5.
   if (rental) {
     const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem([...eligible, ...annuities].map(entry));
@@ -261,7 +263,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
@@ -296,7 +298,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const farm = input.farming;
   // Reuse each complete calculation, including the vehicle and equipment charts.
   // Farm losses enter the total only to the extent deductible on 14100.
-  const statement = farm && !farm.agriPrograms ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
+  const statement = farm && 'method' in farm ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
     : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca).result : null;
   if (statement) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.

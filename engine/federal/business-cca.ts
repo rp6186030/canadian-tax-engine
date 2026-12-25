@@ -1,10 +1,11 @@
 // T2125 E (25) pp. 3, 5–6 and 8, checked 2026-12-24. See docs/business-cca-2025.md.
+import { farmDollars } from './farm-dollars';
 import { EntryError } from '../entry-error';
 import type { BusinessCca } from '../input/sections/businessCca';
 import type { BusinessVehicle } from '../input/sections/businessVehicle';
 import type { VehicleCca } from '../input/sections/vehicleCcaLease';
 import { vehicleInput } from './vehicle-cca-lease';
-import { cents, multiplyDivide, subtract, type Cents } from '../money';
+import { cents, minCents, multiplyDivide, subtract, type Cents } from '../money';
 import { ccaBase, ccaMaximum, ccaTotal, whole } from './cca';
 import type { RateFile } from '../rate-file';
 import type { FarmAreas } from './farm-cca';
@@ -17,20 +18,24 @@ export function claimCca(sheet: Worksheet, file: RateFile, base: LineAmount, bal
   extra: { input: string }[] = []) {
   const year = whole(file, 'businessCcaYearDays');
   const rate = federalRates(file, file.year).rate(rateId);
-  const limit = ccaMaximum(base, balance, rate.rate, days, year.amount);
+  const agri = sheet.form === 'T1175';
+  const limit = agri ? minCents(balance.amount, farmDollars(base.amount, field,
+    rate.rate.numerator * BigInt(days), rate.rate.denominator * BigInt(year.amount)))
+    : ccaMaximum(base, balance, rate.rate, days, year.amount);
+  if (agri && claim !== null) claim = farmDollars(claim, field + '.claim');
   if (claim !== null && claim > limit) {
     throw new EntryError(field + '.claim', 'The claim exceeds the maximum for this class. Choose a smaller amount or use the maximum.');
   }
   const choice = claim === null ? 'Maximum claimed' : 'Chosen claim';
   const claimed = sheet.money('21', 'CCA for the year', claim ?? limit,
-    `${choice}. Limit is column 19 times ${rate.rate.text} times ${days}/${year.amount}, rounded once to cents, up to column 7 (${show(limit)} maximum)`,
+    `${choice}. Limit is column 19 times ${rate.rate.text} times ${days}/${year.amount}, rounded once to ${agri ? 'whole dollars' : 'cents'}, up to column 7 (${show(limit)} maximum)`,
     [base, rate, daysSource, year, balance, { input: field + '.claim' }, conditions, ...extra]);
   sheet.money('22', 'UCC at the end of the year', subtract(balance.amount, claimed.amount),
     `${show(balance.amount)} minus ${show(claimed.amount)}`, [balance, claimed]);
   return claimed;
 }
 
-export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca | null, vehicle?: BusinessVehicle | null, farm?: FarmAreas) {
+export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca | null, vehicle?: BusinessVehicle | null, farm?: FarmAreas, statement = form) {
   const purchases: LineAmount[] = [...farm?.purchases ?? []];
   const claims: LineAmount[] = [...farm?.claims ?? []];
   const area = (part: string) => worksheet(file.year, form.form, part, form.lines);
@@ -57,13 +62,16 @@ export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca 
     area(part).money(line, label, ccaTotal(parts, farm ? 'farmCca.classes' : car ? 'businessVehicle.cca' : 'businessCca.classes'), parts.map(p => show(p.amount)).join(' + '), parts);
   if (purchases.length) sum('Area B', '9925', 'Total equipment additions in the year: Total of column 5', purchases);
   const ii = sum('Area A', 'ii', 'Total CCA claim for the year: Total of column 21', claims);
+  const agri = form.form === 'T1175';
+  const label = agri ? 'Capital cost allowance (complete Form T1175)' : 'Capital cost allowance (CCA)';
   if (claimed && vehicle) {
-    const share = multiplyDivide(claimed.amount, cents(vehicle.businessKm), cents(vehicle.totalKm));
+    const share = agri ? farmDollars(claimed.amount, 'businessVehicle.cca', BigInt(vehicle.businessKm), BigInt(vehicle.totalKm))
+      : multiplyDivide(claimed.amount, cents(vehicle.businessKm), cents(vehicle.totalKm));
     const personal = subtract(claimed.amount, share);
-    return form.money('9936', 'Capital cost allowance (CCA)', subtract(ii.amount, personal),
-      `Area A amount ii minus ${show(personal)} of personal use. Business share is ${vehicle.businessKm}/${vehicle.totalKm} of vehicle column 21, rounded to cents`,
+    return statement.money('9936', label, subtract(ii.amount, personal),
+      `Area A amount ii minus ${show(personal)} of personal use. Business share is ${vehicle.businessKm}/${vehicle.totalKm} of vehicle column 21, rounded to ${agri ? 'whole dollars' : 'cents'}`,
       [ii, claimed, vehicleInput('businessKm'), vehicleInput('totalKm'), vehicleInput('meetsConditions')]);
   }
-  return form.money('9936', 'Capital cost allowance (CCA)', ii.amount,
+  return statement.money('9936', label, ii.amount,
     'Area A amount ii. Personal use and business-use-of-home CCA are already excluded', [ii, ...cca ? [input('meetsConditions')] : [], ...farm ? [{ input: 'farmCca.meetsConditions' }] : []]);
 }

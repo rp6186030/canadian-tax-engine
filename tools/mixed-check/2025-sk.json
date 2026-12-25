@@ -15,6 +15,7 @@
   "sk_renovation_caps": [500000, 600000],
   "capital_inclusion": 50,
   "moving_vacant_home": 500000,
+  "clergy_monthly": [100000, 1000000],
   "scholarship_basic": 50000,
   "rrsp_withdrawal_limits": [6000000, 1000000],
   "disability_supports": [37500, 1500000],
