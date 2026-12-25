@@ -73,8 +73,8 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     'I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.',
     'I excluded capital costs and any GST/HST remitted or claimed as an input tax credit.',
     'I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.',
-    'I excluded personal use, donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.',
-    'I entered only the business share outside Part 7. I kept any home workspace costs in Part 7.',
+    'I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.',
+    'I put any vehicle expenses only in Chart A and any home workspace costs only in Part 7. Elsewhere I entered only the business share.',
   );
   if (goods?.openingInventory || goods?.closingInventory) statements.push(
     'I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.',
@@ -145,20 +145,32 @@ export const selfEmployment: Section<Business | null> = {
       if (BigInt(homeOffice.personalPart) > total) return reader.fail(join(path, 'homeOffice.personalPart'), 'Personal use cannot exceed current home costs.');
     }
     const active = (group: Amounts<string> | null) => group && Object.values(group).some(Boolean);
-    if (!sales && !otherIncome && !active(goodsSold) && !active(expenses) && !active(homeOffice)) return null;
     return { kind, sales, otherIncome, goodsSold, expenses, homeOffice: active(homeOffice) ? homeOffice : null, meetsConditions };
   },
   reasons: (entry, path) => entry && !entry.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
     code: 'BUSINESS_CONDITIONS', cra: 'Form T2125 and Guide T4002',
     message: 'Confirm the income, any T4A amounts in sales and each applicable expense condition. BrightTax only handles meals subject to the ordinary limit.',
   })] : [],
-  warnings: (entry, field) => entry ? [{ field, code: 'BUSINESS_COSTS_OMITTED',
-    message: 'This estimate leaves out capital cost allowance (CCA) and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.',
-  }, { field, code: 'BUSINESS_DEADLINES',
+  warnings: (entry, field) => entry ? [{ field, code: 'BUSINESS_DEADLINES',
     message: `File your 2025 return by ${deadline(federal.values.businessFilingDate.date)}. Pay any balance by ${deadline(federal.values.businessPaymentDate.date)}.`,
   }] : [],
   feeds: () => [],
 };
+
+// A vehicle can be the only cost, even in a year with no sales.
+export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle }: Pick<TaxInput, 'selfEmployment' | 'businessVehicle'>) {
+  if (businessVehicle && !entry) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
+  if (!entry || businessVehicle || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
+  return Object.values(entry.expenses).some(Boolean) || Object.values(entry.goodsSold ?? {}).some(Boolean) ? entry : null;
+}
+
+export function businessCostWarnings({ selfEmployment, businessVehicle }: TaxInput) {
+  return selfEmployment ? [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
+    message: businessVehicle
+      ? 'This estimate leaves out capital cost allowance (CCA). If you leased the vehicle, it also leaves out lease costs. Check whether claiming eligible costs would reduce your tax.'
+      : 'This estimate leaves out capital cost allowance (CCA) and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.',
+  }] : [];
+}
 
 export function businessSlipReasons({ selfEmployment: entry, t4aSlips }: TaxInput) {
   const reasons = [];
