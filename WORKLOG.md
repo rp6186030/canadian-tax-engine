@@ -1182,3 +1182,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked FHSA withdrawals at 55a27f2 and approved. Read the new wording as eleven different people, checked the closing dates and confirmed the transfer quote on the CRA page.
 - Tested: 2,000 random and 468 boundary returns match an independent calculator. Estimates without withdrawals match main. The hand-worked files are unchanged and all 4,752 tests passed.
 - Left or unclear: Someone with qualifying withdrawals in both 2024 and 2025 could get a clearer closing note. That is optional.
+
+### 2026-12-25 11:16 - #186 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T2222 and line 25500 for northern residency and travel. Used the T4 and T4A amounts once. Kept 25500 out of the loss carryback check.
+- Tested: Checked the printed 2025 forms, both zones, shared trips, questions, all worksheet rows, large totals, refunds and a one-cent minimum tax bill. Both type checks and 4,786 tests passed.
+- Left or unclear: Only the expected coverage test for 25500 failed. The independent hand-worked returns and review are pending.

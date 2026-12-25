@@ -28,7 +28,7 @@ test('page 2 and Chart A count each person and all claimants together', () => {
 - For a parent or grandparent of yours or your partner’s, choose another person only if they depended entirely on you, your partner or both for support.
 - Also use that choice for someone related to you who depended entirely on you, your partner or both because of a physical or mental infirmity.
 - If unsure, leave the person out and check with the CRA.`);
-  expect(NORTHERN_QUESTIONS.method).toBe(`Which amount will you use for this person’s trips? Check with everyone claiming their travel. If unsure, leave the trips out for now.
+  expect(NORTHERN_QUESTIONS.method).toBe(`Will you use the standard amount or taxable travel benefits for this person’s trips? Check with everyone claiming their travel. If unsure, leave the trips out for now.
 - The $1,200.00 standard amount covers all their 2025 trips together. Enter how much of it others allocated. Enter 0.00 for none. Did anyone else use a taxable travel benefit for this person?
 - If anyone uses a benefit for this person, nobody can use their standard amount that year.
 - How many non-medical trips for this person are others claiming? Everyone together can claim up to 2 in 2025. Medical trips have no count limit.`);
@@ -43,12 +43,12 @@ test('page 3 notes 1 to 4 and Chart B cover the benefit year, costs, airfare and
   expect(NORTHERN_QUESTIONS.benefitsEligible).toBe(`Can you confirm these points for the benefits you use? Answer no if unsure.
 - I was an employee and dealt at arm’s length with my employer. I had to include the travel benefit from employment in a prescribed zone in my 2025 income.
 - I used only T4 box 32 or the travel part of T4A box 028. T4 box 32 includes medical travel in box 33. T4A box 028 includes medical travel in box 116.
-- If I used a medical travel benefit, the trip was for me or an eligible family member to get medical services unavailable where we lived.
+- If I used a medical travel benefit, I used it only for a medical trip for me or an eligible family member to get services unavailable where we lived.
 - I assigned each benefit to its trip. If a benefit was for no particular trip, I split it reasonably among the trips claimed.
 - If a trip ended in 2026, I used only benefits included in 2025 income. I left out any reimbursement I received in 2026 for a trip that ended in 2025.`);
   expect(NORTHERN_QUESTIONS.trip).toBe(`For each trip, choose the zone where you lived when it began. Was the trip for medical reasons?
 - Enter the share of the standard amount or the taxable benefit for that trip in column 3. Check who else is claiming travel before you allocate it.
-- In column 4 include travel assistance from your employer and expenses you paid. Count each cost once.
+- In column 4 include the value of travel assistance from your employer and expenses you paid. Include costs your employer paid directly. Count each cost once.
 - Include air, train and bus fares, vehicle costs, meals, hotels, motels, camping and incidentals such as taxis and tolls.
 - For meals and vehicle costs use actual costs with receipts or work out the simplified amounts first using 2025 CRA rates. Keep a record of kilometres driven. Use the rate for the province or territory where the trip began.
 - In column 5 use the lowest return airfare from the airport closest to your home to its nearest designated city, even if you travelled elsewhere or did not fly.

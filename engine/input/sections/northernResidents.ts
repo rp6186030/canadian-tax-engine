@@ -94,7 +94,8 @@ export const northernResidents: Section<Entry> = {
     const board = b ? { zoneA: reader.requiredMoney(b, 'zoneA', at) ?? ZERO, zoneB: reader.requiredMoney(b, 'zoneB', at) ?? ZERO } : null;
     const travellers = readTravellers(reader, reader.get(obj, 'travellers'), path + '.travellers');
     const travel = travellers.some(t => t.trips.some(activeTrip));
-    const answer = (key: string, needed: boolean) => !needed && reader.get(obj, key) == null ? true : reader.boolean(obj, key, path) ?? false;
+    const answer = (key: string, needed: boolean) => needed || reader.get(obj, key) != null
+      ? reader.boolean(obj, key, path) ?? false : false;
     const additionalEligible = answer('additionalEligible', !!(additionalDaysA || additionalDaysB));
     const travelEligible = answer('travelEligible', travel);
     const benefitsEligible = answer('benefitsEligible', travellers.some(t => t.method === 'benefit' && t.trips.some(activeTrip)));
