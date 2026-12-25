@@ -59,7 +59,6 @@ const QUESTION_NAMES = [
   'securityOptions',
   'lossesOfOtherYears', // special losses on line 25200
   'capitalGainsDeduction',
-  'northernResidents',
   'otherDeductions',
   // Federal credits, taxes and payments
   'cwbPartnerDied',

@@ -171,10 +171,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   // --- Part 1 ---
   const row48 = amount('25200');
+  // T2222 line 19 enters signed row 1 through 25700, and row 62 in full before row 80.
+  const row62 = amount('25500');
   const limit = BigInt(Number.MAX_SAFE_INTEGER);
-  const tooLarge = () => new EntryError('nonCapitalLosses.claimed',
+  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : 'nonCapitalLosses.claimed',
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
-  if (row48 && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
+  if ((row48 || row62) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   // T691 E (25) p1 notes 2–3. For signed rent N after line 9936, and C
   // equal to rental CCA plus qualifying carrying charges, row 7 = max(0, C - max(0, N + C))
@@ -228,7 +230,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row52 = amount('21400');
   // Each subtotal is non-negative. Check before narrowing any sum to cents.
   function deductionTotal(...parts: Cents[]) {
-    if (row48 && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
+    if ((row48 || row62) && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
     return add(...parts);
   }
   const row53 = deductionTotal(row50, row51, row52); // 47 blank
@@ -238,7 +240,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row57 = amount('22200');
   const row58 = hasEmployment ? must('22215') : amount('22215');
   const row63 = deductionTotal(row54, row55, row56, row57, row58, amount('22300'),
-    amount('23100'), amount('24400'), amount('25500'));
+    amount('23100'), amount('24400'), row62);
   // The three-field claim restricts row 1 to counsel fees and row 2 to borrowing interest.
   // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
   // in T691 rows 64-67. Preserve the existing check when no expense worksheet was written.
@@ -310,7 +312,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
     owed: net11 > ZERO,
     part1: { 1: row1, 5: row5, 6: row6, 7: row7, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
       27: row27, 33: row27, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
-      48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, 63: row63, 68: row68,
+      48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,
       69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
