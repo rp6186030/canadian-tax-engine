@@ -215,7 +215,7 @@ describe('invalid or unsupported tips and other employment income', () => {
       expect(calculateReturn(entries(claim('0.00', '500.00'), { ...missingPay, t4Slips }), files)).toEqual({
         status: 'unsupported', reasons: [{
           field: 'questions.employmentIncomeNotOnT4', code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100, 10105 and 10400',
-          message: 'Check missing pay or an incorrect volunteer exemption with your employer. BrightTax needs the correct T4 entries.',
+          message: 'Check your T4 entries for missing pay. If your box 87 pay is taxable, move it to box 14 as the T4 help explains. If a T4 is missing or unclear, ask your employer.',
         }],
       });
     }
@@ -279,7 +279,7 @@ describe('invalid or unsupported tips and other employment income', () => {
   });
 
   test.each([
-    ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4', 'T1 lines 10100, 10105 and 10400', 'Check missing pay or an incorrect volunteer exemption with your employer. BrightTax needs the correct T4 entries.'],
+    ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4', 'T1 lines 10100, 10105 and 10400', 'Check your T4 entries for missing pay. If your box 87 pay is taxable, move it to box 14 as the T4 help explains. If a T4 is missing or unclear, ask your employer.'],
     ['wageLossReplacement', 'WAGE_LOSS_REPLACEMENT', 'T1 lines 10130 and 10400', 'Check the wage-loss section. BrightTax covers one plan with payments included in box 14 of your T4 slips.'],
     ['otherLine10400Income', 'OTHER_LINE_10400_INCOME', 'T1 line 10400', 'These other sources of employment income need rules that BrightTax does not cover yet.'],
     ['cpt20Election', 'CPT20_ELECTION', 'Schedule 8 lines 50373 and 50399; Form CPT20', 'Paying additional CPP contributions is not covered yet.'],

@@ -1,7 +1,7 @@
 // The T4 slip. Box numbers: docs/line-map-2025-sk.md section 5. What version 1 leaves out:
 // sections 5.3, 7 and 8 of that map, PLAN.md and DECISIONS.md.
 import federal from '../../../data/2025/federal.json';
-import { parseDollars, ZERO, type Cents } from '../../money';
+import { formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Feed, type Section } from '../section';
@@ -67,8 +67,12 @@ export type InfoBox = (typeof INFO_BOXES)[number];
 export const NORTHERN_BOXES = ['box32', 'box33'] as const satisfies readonly InfoBox[];
 
 // T4 slip instructions. See docs/t4-amounts-2025.md.
+const exemptMaximum = formatDollars(parseDollars(federal.values.volunteerExemptMaximum.amount)).replace(/\.00$/, '');
 export const T4_AMOUNTS_HELP = [
-  'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank.',
+  'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank. The only exception is taxable volunteer pay in box 87.',
+  'Box 87 is taxable if the same employer also paid you as an employee for the same or similar duties. Add it to box 14 and leave box 87 blank. If box 24 or 26 is blank, enter the original box 14 amount there, or 0.00 if there was none.',
+  `The exemption is up to ${exemptMaximum} for each employer, even with two slips.`,
+  `If box 87 has an amount and you volunteered at least ${federal.values.volunteerHours.multiplier} hours, compare the exemption with the federal volunteer amount.`,
   'Box 42 is already in box 14. BrightTax adds box 77 to line 22900 automatically. Leave it out of T777 and GST370.',
   'If your slip shows only a repayment or exempt pay, enter 0.00 in box 14. If unsure, check with your employer.',
 ].join('\n');

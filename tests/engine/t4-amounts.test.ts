@@ -362,7 +362,10 @@ test('one cent above the whole-cent range gives a field error, including totals 
 
 test('Schedule 6 page 2 and the CRA line 10130 instructions', () => {
   expect(T4_AMOUNTS_HELP.split('\n')).toEqual([
-    'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank.',
+    'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank. The only exception is taxable volunteer pay in box 87.',
+    'Box 87 is taxable if the same employer also paid you as an employee for the same or similar duties. Add it to box 14 and leave box 87 blank. If box 24 or 26 is blank, enter the original box 14 amount there, or 0.00 if there was none.',
+    'The exemption is up to $1,000 for each employer, even with two slips.',
+    'If box 87 has an amount and you volunteered at least 200 hours, compare the exemption with the federal volunteer amount.',
     'Box 42 is already in box 14. BrightTax adds box 77 to line 22900 automatically. Leave it out of T777 and GST370.',
     'If your slip shows only a repayment or exempt pay, enter 0.00 in box 14. If unsure, check with your employer.',
   ]);
@@ -417,4 +420,40 @@ test('one commission job can have several slips. Only costs actually deducted ca
   expect(a.amount('45700')).toBe(500);
   invalid({ ...job, ...rebate('105.01') }, 'employeeGstRebate');
   expect(minimum(a)).toMatchObject({ 69: 10500, 70: 10500, 71: 0, 77: 0 });
+});
+
+test('a paid firefighter doing similar volunteer work for the town keeps the original payroll earnings', () => {
+  // CRA line 10100: 10,000 in box 14 + 1,000 in box 87 is all taxable.
+  // S8 pp. 3–5: (10,000 - 3,500) × 4.95% = 321.75, × 1% = 65.
+  // CPP overpayment = 450 - 321.75 - 65 = 63.25. T2204: EI = 10,000 × 1.64%
+  // = 164, so 200 - 164 = 36 overpaid. Taxable income of 10,935 is below
+  // both basic amounts. With no withholding, T1 p. 8 refunds 63.25 + 36 = 99.25.
+  const printed = { box14: '10000.00', box87: '1000.00', box24: null, box26: null,
+    box16: '450.00', box18: '200.00', box22: null };
+  const entered = { ...printed, box14: '11000.00', box87: null,
+    box24: printed.box24 ?? printed.box14, box26: printed.box26 ?? printed.box14 };
+  const a = estimate(t4(entered));
+  expect(a.amount('10100')).toBe(1100000);
+  expect(a.row('10105')).toBeUndefined();
+  expect(moneyAt(a.result, { form: 'S8', part: 'Part 3', line: '1' })).toBe(1000000);
+  expect(a.amount('30800')).toBe(32175);
+  expect(a.amount('22215')).toBe(6500);
+  expect(a.amount('44800')).toBe(6325);
+  expect(a.amount('1', 'T2204')).toBe(1000000);
+  expect(a.amount('31200')).toBe(16400);
+  expect(a.amount('45000')).toBe(3600);
+  expect(a.amount('26000')).toBe(1093500);
+  expect(a.outcome).toEqual({ kind: 'refund', amount: 9925 });
+  // Only hours with a different, eligible department count for this credit.
+  const otherTown = estimate({ ...t4(entered), ...volunteer('firefighter', false) });
+  expect(otherTown.amount('31220')).toBe(600000);
+  expect(otherTown.amount('10100')).toBe(1100000);
+  expect(otherTown.outcome).toEqual(a.outcome);
+});
+
+test('T777 row 4 rounds the combined costs once when both have odd cents', () => {
+  // (100.01 + 99.01) × 50% = 99.51. Rounding each half first would give 99.52.
+  const a = estimate({ ...t4({ box42: '500.00' }), ...commission({ meals: '100.01', entertainment: '99.01' }) });
+  expect(a.amount('4', 'T777')).toBe(9951);
+  expect(a.amount('22900')).toBe(9951);
 });

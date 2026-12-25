@@ -1391,3 +1391,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for farm machinery (#197).
 - Tested: My own seed 777311 gave no differences on 497 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4941 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 13:05 - #200 - Codex gpt-6.3-astra - builder
+- Did: Merged main at 6234d58 and updated the questions for commission costs and paid emergency volunteers. The T4 help explains the choice after 200 hours, the per-employer limit and how to keep the original CPP and EI earnings. T4044 also excludes training that gives a lasting benefit.
+- Tested: Both type checks and all 4,965 tests passed. The paid firefighter’s $11,000 of income and $10,000 of payroll earnings gave the expected $99.25 refund. Two odd-cent meal and entertainment costs round together. No calculation or hand-worked file changed.
+- Left or unclear: The wording changes are ready for review. The help explains the exemption across slips because the entries do not identify employers.

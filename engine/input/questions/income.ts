@@ -42,14 +42,14 @@ export const INCOME_QUESTIONS = {
     code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100, 10105 and 10400',
     lines: [],
     ask: [
-      'Is any regular pay or emergency volunteer pay from 2025 missing from your T4 entries, or was volunteer pay treated as exempt by mistake? Answer yes if unsure.',
+      'Is any regular pay or emergency volunteer pay from 2025 missing from your T4 entries? Answer yes if unsure.',
       '- Include ordinary wages paid in cash and pay for which a T4 has not arrived.',
       '- Include pay for work as a volunteer ambulance technician, volunteer firefighter, search and rescue volunteer or other emergency worker if it is not on a T4 you entered.',
-      '- Answer yes if a T4 shows box 87 and the same employer also paid you as an employee for the same or similar duties.',
+      '- Answer yes if you left taxable volunteer pay in box 87. It is taxable if the same employer also paid you as an employee for the same or similar duties. The T4 help explains how to move it to box 14.',
       '- Include pay received in 2025 for work you did earlier.',
       '- Leave out pay you received in 2026 and tips or occasional earnings that belong in the other employment income section.',
     ].join('\n'),
-    message: 'Check missing pay or an incorrect volunteer exemption with your employer. BrightTax needs the correct T4 entries.',
+    message: 'Check your T4 entries for missing pay. If your box 87 pay is taxable, move it to box 14 as the T4 help explains. If a T4 is missing or unclear, ask your employer.',
   },
   wageLossReplacement: {
     code: 'WAGE_LOSS_REPLACEMENT', cra: 'T1 lines 10130 and 10400',
