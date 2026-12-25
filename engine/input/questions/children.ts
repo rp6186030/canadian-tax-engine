@@ -10,7 +10,7 @@ export const CHILD_SCOPE = {
   childSupportPayable: {
     code: 'CHILD_SUPPORT_PAYABLE', cra: 'Schedule 5 page 3, child support', lines: [],
     ask: 'Did you have to pay child support in 2025 for the child you are claiming as an eligible dependant on line 30400 or 58160? Include non-deductible support. Answer yes if you are unsure. Answer no if you are making no such claim.',
-    message: 'Required child support needs a separate review, even if both parents had to pay. BrightTax cannot check the exceptions.',
+    message: 'If only you had to pay support for this child, you generally cannot claim them. Remove the eligible dependant claim to get an estimate. If someone else also had to pay, or you separated in 2025, check with the CRA.',
   },
   sharedCustodyDisagreement: {
     code: 'SHARED_CUSTODY_DISAGREEMENT', cra: 'Schedule 5 page 3, shared custody', lines: [],

@@ -49,8 +49,6 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
   expect(QUESTIONS.partnerApart.message).toBe('BrightTax cannot give an estimate if you were living apart at year-end because of a relationship breakdown or are unsure. Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship.');
   expect(QUESTIONS.partnerNonResident.ask).toBe('Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure.');
   expect(QUESTIONS.partnerInfirmity.ask).toBe('Are you trying to split a caregiver claim for your partner or claim it while someone else claims them on line 30400, 30425 or 30450? Answer no if you have no caregiver claim or neither applies. Answer yes if unsure.');
-  expect(QUESTIONS.supportReceived.ask).toBe('Did you receive or repay spousal support or taxable child support in 2025? Answer no if you received or repaid only non-taxable child support. Child support under a court order or written agreement made after April 1997 is generally not taxable. Answer yes if you are unsure.');
-  expect(QUESTIONS.supportPaid.ask).toBe('Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.');
 });
 
 test('T1 row 107 differs from row 111. D1 column 2 needs both repayments and both income amounts', () => {

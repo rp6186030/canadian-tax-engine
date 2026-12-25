@@ -50,6 +50,7 @@ const WORKED_OUT = [
   'T1 45700', // employee GST370
   'T1 13000', 'T1 13010', // T4As and retiring allowances
   'T1 12700', // Schedule 3, including T5 box 18
+  'T1 12799', 'T1 12800', 'T1 21999', 'T1 22000', // support payments
   'T1 25300', // Net capital losses of other years
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
