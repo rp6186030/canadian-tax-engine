@@ -867,3 +867,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked federal claims affected by another person’s split income before reporting minimum tax. Kept the full check after Step 6. Added the #152 test for losses on 25300 and explained the lower Saskatchewan credit using T2036 row 2.
 - Tested: Both type checks and all 4,352 tests passed. Compared 1,000 returns with main at 462d360. All 539 estimates matched in full and all 461 refusals stayed refusals. Only seven reasons changed, including the one-cent case. Removing 25300 from T2209 note 3 broke the new test.
 - Left or unclear: Ready for review. The Saskatchewan note cites only the form because the current Act was unavailable.
+
+### 2026-12-24 22:37 - #156 - Opus 5.6 (coordinator) - reviewer
+- Did: Read and approved the new order of the split income and minimum tax reasons, the 25300 test and the docs sentence at 096c8d6.
+- Tested: Both type checks and all 4,352 tests passed. I did not repeat the builder's 1,000-return comparison with main.
+- Left or unclear: Nothing.
