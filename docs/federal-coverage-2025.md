@@ -100,7 +100,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `13899` | Self-employment income — Commission income — Gross | Form T2125 (Guide T4002) | T4A (exact box Not confirmed) | no | Gross informational line. Blocked in `scope.ts`. |
 | `13900` (row `24`) | Self-employment income — Commission income — Net | Form T2125 (Guide T4002) | Same as `13899` | no | Blocked in `scope.ts`. Feeds Schedule 8, Schedule 13, `45200`, `45300`. |
 | `14099` | Self-employment income — Farming income — Gross | T2042 line 9659 | AGR-1 and T4A amounts included on the farm statement | partly | [#187, checked 2026-12-25](farming-2025.md) covers one owner outside AgriStability and AgriInvest. Gross income is informational. |
-| `14100` (row `25`) | Self-employment income — Farming income — Net | T2042 line 9946 | Same as `14099` | partly | [#187, checked 2026-12-25](farming-2025.md) includes profit and break-even farms in row 27. [Farm CCA (#197)](farm-cca-2025.md) includes machinery recapture, terminal losses and depreciation. Remaining farm losses, optional EI and the fuel charge credit stay outside. |
+| `14100` (row `25`) | Self-employment income — Farming income — Net | T2042 line 9946 | Same as `14099` | partly | [#187, checked 2026-12-25](farming-2025.md) includes profit and break-even farms in row 27. [Farm CCA (#197)](farm-cca-2025.md) includes machinery recapture, terminal losses and depreciation. [#204](farm-loss-2025.md) includes full and restricted losses. T1A Part 2 carryovers, optional EI and the fuel charge credit stay outside. |
 | `14299` | Self-employment income — Fishing income — Gross | Form T2121 (Guide T4002) | T4 boxes `78`–`80` (`scope.ts`) | no | Gross informational line. Blocked in `scope.ts`. |
 | `14300` (row `26`) | Self-employment income — Fishing income — Net | Form T2121 (Guide T4002) | T4 boxes `78`–`80` (`scope.ts`) | no | Blocked in `scope.ts`. Feeds Schedule 8, Schedule 13, `45200`, `45300`. |
 | row `27` | Add lines 22 to 26 (Net self-employment income) | `5000-R` p. 3 | — | no | Subtotal row; assumed zero in `engine/federal/income.ts`. Feeds Schedule 13 line `1` and Schedule 8 Parts 4–5. |
@@ -157,7 +157,7 @@ Source: `5000-R E (25)` (pages 1–8), cross-checked with `5000-D1 E (25)`, `500
 | `24900` (row `59`) | Security options deductions | Form T1212 (if applicable) | T4 boxes `39`, `41`, `91`, `92` | partly | Sum of the four boxes and the deduction from T1212 footnote (1). Feeds T691 Part 1 rows `28`–`38`. Gifts and amounts outside the T4 and T1212 entries remain excluded. |
 | `25000` (row `60`) | Other payments deduction | `5000-D1` p. 3 (if `14600 > 0`) | Derived from `14700` (T5007, T4A(OAS) box `21`) | no | Removes non-taxable `14400`/`14500`/`14600` from taxable income. |
 | `25100` (row `61`) | Limited partnership losses of other years | `5000-R` p. 5 | — (prior NOA / tracking) | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 (AMT). |
-| `25200` (row `62`) | Non-capital losses of other years | `5000-R` p. 5 | — (prior NOA / Form T1A) | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 (AMT). |
+| `25200` (row `62`) | Non-capital losses of other years | `5000-R` p. 5 | — (prior NOA / Form T1A) | partly | [Ordinary losses](non-capital-losses-2025.md) and [restricted farm losses](farm-loss-2025.md) enter T691 rows 41 and 48–50. |
 | `25300` (row `63`) | Net capital losses of other years | `5000-R` p. 5 | — (prior NOA / Schedule 3) | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 (AMT). |
 | `25395` (row `64`) | Capital gains deduction for qualifying business transfers or qualifying cooperative conversions | Form T2048 | — | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 (AMT). |
 | `25400` (row `65`) | Capital gains deduction | Form T657 | — (Schedule 3 / T3 / T5013) | no | Blocked in `scope.ts`. Feeds Form T691 Part 1 (AMT) and Schedule 9 line `33900` chart. |
@@ -379,7 +379,7 @@ This table summarizes every federal deduction and tax credit claimed directly on
 | Step 4 deduction | `24900` | Security options deductions | T4 and Form T1212 | partly |
 | Step 4 deduction | `25000` | Other payments deduction | `5000-D1` p. 3 | no |
 | Step 4 deduction | `25100` | Limited partnership losses of other years | `5000-R` | no |
-| Step 4 deduction | `25200` | Non-capital losses of other years | `5000-R` | no |
+| Step 4 deduction | `25200` | Non-capital losses of other years | `5000-R` | partly |
 | Step 4 deduction | `25300` | Net capital losses of other years | `5000-R` | no |
 | Step 4 deduction | `25395` | Capital gains deduction for qualifying business transfers or qualifying cooperative conversions | Form T2048 | no |
 | Step 4 deduction | `25400` | Capital gains deduction | Form T657 | no |

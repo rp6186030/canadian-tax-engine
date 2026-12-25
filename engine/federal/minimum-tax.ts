@@ -83,6 +83,7 @@ export const T691_T1_LINES = {
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
   '12200': 'stops',
+  // #204: use the deductible loss on 14100. T1A Part 4 P is for other years only.
   // #197: T2042 9600, 9790 and 9936 affect 14100. Farm machinery is neither
   // rental property (rows 5–7) nor a prior loss (row 41). See docs/farm-cca-2025.md.
   // T2042 (sole owner only). 14100 enters signed row 1 through 23400. Row 8
@@ -151,7 +152,7 @@ export type MinimumTaxCheck = {
 
 // Run after the federal tax lines are written.
 export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO,
-  priorLossAdjustment: 'none' | 'full' = 'none'): MinimumTaxCheck {
+  priorLossAdjustment: 'none' | 'full' | Cents = 'none'): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -177,14 +178,18 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   }
 
   // --- Part 1 ---
+  // Row 48 includes both ordinary and restricted farm losses. Only unconfirmed
+  // sources can require an adjustment to row 41 (note 9).
   const row48 = amount('25200');
+  const claimField = () => written('25200')?.basis.some(b => b.kind === 'input' && b.name === 'restrictedFarmLosses.claimed')
+    ? 'restrictedFarmLosses.claimed' : 'nonCapitalLosses.claimed';
   // T2222 line 19 enters signed row 1 through 25700, and row 62 in full before row 80.
   const row62 = amount('25500');
   const row61 = amount('24400');
   const options = amount('24900');
   const limit = BigInt(Number.MAX_SAFE_INTEGER);
   const deferred = draft.lines.some(({ ref }) => ref.form === 'T1212') ? draft.get('T1212', '65210').amount : ZERO;
-  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : row48 ? 'nonCapitalLosses.claimed'
+  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : row48 ? claimField()
     : deferred ? 'deferredSecurityOptions.benefitsNoLongerDeferred' : 't4Slips',
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
   if ((row48 || row62 || row61 || options) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
@@ -211,7 +216,6 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // Note 4 names 14100 only for losses from tax shelter partnerships.
   // A covered farm has neither a partnership loss nor other shelter costs.
   const farming = written('14100');
-  if (farming && amount('14100') < ZERO) throw new Error('Form T691: check farming losses before row 8.');
   const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
   const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
   // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
@@ -247,7 +251,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // Note 9 and the half add-back through rows 45–53 do not apply to 25300.
   // T691 E (25) page 3 note 9. The prior-year adjustment is bounded by the claim.
   // Raising 41 raises 81 dollar for dollar and reduces 78 before the half add-back.
-  const row41 = priorLossAdjustment === 'full' ? row48 : ZERO;
+  const row41 = priorLossAdjustment === 'full' ? row48 : priorLossAdjustment === 'none' ? ZERO : priorLossAdjustment;
   const row42 = amount('25300') ? ZERO : undefined; // 67922: no difference
   const row43 = add(row41, row42 ?? ZERO); // rows 39–40 blank
   if (row41 && BigInt(row34) + BigInt(row38) + BigInt(row43) > limit) throw tooLarge();

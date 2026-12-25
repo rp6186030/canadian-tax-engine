@@ -213,7 +213,7 @@ test('a lower claim or a cash inventory adjustment can avoid the farm loss stop'
   const stock = (v: string) => ({ farming: { ...farm, inventory: { purchasedValue: v, fairMarketValue: v, optional: z } } });
   const a = run(choose(null), stock(z));
   expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_LOSS',
-    message: 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss. You can also choose a smaller depreciation claim or zero.' }] });
+    message: 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html You can also choose a smaller depreciation claim or zero.' }] });
   expect(estimate(choose(null), stock('0.01')).amount('9942')).toBe(1);
   expect(estimate(choose('5000.00')).t1('14100')).toBe(0);
   expect(estimate(choose('4999.99')).t1('14100')).toBe(1);

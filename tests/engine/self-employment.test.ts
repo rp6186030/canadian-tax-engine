@@ -231,7 +231,8 @@ test.each(['81200.00', '90000.00'])('Part 5 at or above T4 maximum %s retains pr
 test('a business loss returns to Part 3a including all the overpayment', () => {
   const a = estimate(business(z, { badDebts: '50.00' }), { t4Slips: [t4('4500.00', '60.00')] });
   expect(a.amount('44800')).toBe(50);
-  expect(a.result.lines.some(r => r.ref.part === 'Part 5' && r.ref.form === 'S8')).toBe(false);
+  // $4,500 pay less the $50 loss is below B. Both bases are zero.
+  expect([a.cpp('1'), a.cpp('30'), a.cpp('33'), a.cpp('42'), a.cpp('29', 'Part 3a')]).toEqual([-5000, 0, 445000, 0, 50]);
   a.absent('43', 'S8', 'Part 5');
   expect(a.outcome).toEqual({ kind: 'refund', amount: 50 });
 });
@@ -697,17 +698,27 @@ test('Part 5 remaining ledger branches, low T4, CPP2, shortages and overpayment'
 });
 
 test.each([['4500.00', '59.50', z, 4950, 1000], ['72300.00', '4034.10', '40.00', 335610, 71800]] as const)(
-  'a loss or zero does not trigger Part 5 or a spurious refund with T4 pay %s', (pay, paid, secondPaid, base, extra) => {
-    // S8 p1 and p9 reading in #104. A -50 on row 41 above B would wrongly refund 2.
+  'Part 5 shows a loss or zero without creating a refund with T4 pay %s', (pay, paid, secondPaid, base, extra) => {
+    // S8 pages 5 and 9. A -50 on row 41 above B cannot generate a $2 refund.
     // With a cent of profit, 4034.10 × 16.80672 still leaves one cent of room, which rounds to zero CPP.
     const t4Slips = [t4(pay, paid, secondPaid)];
     for (const [sales, net] of [[z, -5000], ['50.00', 0], ['50.01', 1]] as const) {
       const a = estimate(business(sales, { supplies: '50.00' }), { t4Slips });
       expect(a.amount('27')).toBe(net);
       expect(a.amount('15000')).toBe(dollars(pay) + net);
-      expect(a.result.lines.some(r => r.ref.form === 'S8' && r.ref.part === 'Part 5')).toBe(net > 0);
+      expect([a.cpp('1'), a.cpp('4'), a.cpp('22'), a.cpp('31'), a.cpp('33')]).toEqual([net, net, net, net, dollars(pay) + net]);
       if (net > 0) expect([a.cpp('30'), a.cpp('42'), a.cpp('49')]).toEqual([1, 0, 0]);
-      else expect(a.cpp('36', 'Part 3b')).toBe(base);
+      else {
+        expect([a.cpp('30'), a.cpp('42'), a.cpp('36', 'Part 3b')]).toEqual([0, 0, base]);
+        a.absent('43', 'S8', 'Part 5');
+        if (pay === '72300.00') {
+          // $40 ÷ 4% uses $1,000 of the $9,900 limit. Row 41 keeps the signed loss.
+          expect([a.cpp('36'), a.cpp('39'), a.cpp('41')]).toEqual([890000, net, net]);
+          ledger(a, 'S8', 'Part 5', [
+            ['42', 0, second, 'No positive earnings on line 4. A loss cannot reduce CPP on employment income.', '4 36 41'],
+          ], true);
+        } else a.absent('34', 'S8', 'Part 5');
+      }
       expect([a.amount('30800'), a.amount('22215')]).toEqual([base, extra]);
       a.absent('42100');
       a.absent('44800');
@@ -1050,4 +1061,30 @@ test.each([
   expect(monthsOnA(a)).toBeUndefined();
   expect(a.cpp('14', 'Part 4')).toBe(0);
   expect(run(business('3500.06'), owner).status).toBe('unsupported');
+});
+
+test('Part 5 does not invent a month count for a loss or zero with only T4 deductions', () => {
+  // Unknown disability months. With no employment pay, the full $5 is excess for every month count.
+  for (const sales of [z, '1.00']) {
+    const a = estimate(business(sales, { rent: '1.00' }), { ...disability, t4Slips: [t4(z, '5.00')] });
+    expect(monthsOnA(a)).toBeUndefined();
+    expect(a.result.lines.some(l => l.ref.form === 'S8' && l.ref.part === 'Part 5')).toBe(false);
+    expect([a.cpp('29', 'Part 3a'), a.amount('44800')]).toEqual([500, 500]);
+  }
+});
+
+test('Part 5 rows 28 and 30 floor the largest loss before subtraction can overflow', () => {
+  // $1 of wages and MAX less $1 of interest cover the loss. Row 29 = 3500 - 1.
+  const a = estimate(business(z, { insurance: max }), { ...interest('90071992547408.91'), t4Slips: [t4('1.00', z)] });
+  expect([a.cpp('1'), a.cpp('22'), a.cpp('28'), a.cpp('29'), a.cpp('30'), a.cpp('42')])
+    .toEqual([-Number.MAX_SAFE_INTEGER, -Number.MAX_SAFE_INTEGER, 0, 349900, 0, 0]);
+  expect(a.outcome).toEqual({ kind: 'zero' });
+});
+
+test('non-pensionable wages and a loss need no assumed election for a pension started in 2025', () => {
+  // No pensionable pay and no profit. Part 3b has zero contributions for any election.
+  const a = estimate(business(z, { rent: '1.00' }), { ...retiredOwner, t4Slips: [t4('100.00', z, z, { box26: z })],
+    questions: { ...questions, cppPensionStarted: true } });
+  expect(a.result.lines.some(l => l.ref.form === 'S8' && l.ref.part === 'Part 5')).toBe(false);
+  expect([a.cpp('36', 'Part 3b'), a.amount('22215'), a.amount('30800')]).toEqual([0, 0, 0]);
 });
