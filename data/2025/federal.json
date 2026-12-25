@@ -2,6 +2,28 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "agriInitialDeadline": {
+      "kind": "date",
+      "description": "Initial deadline for Saskatchewan AgriStability and AgriInvest forms",
+      "date": "2026-06-30",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/rc4060/rc4060-25e.pdf",
+        "form": "RC4060(E) Rev. 25",
+        "location": "Page 14, Dates to remember",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "agriFinalDeadline": {
+      "kind": "date",
+      "description": "Final deadline for Saskatchewan AgriStability and AgriInvest forms",
+      "date": "2026-09-30",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/rc4060/rc4060-25e.pdf",
+        "form": "RC4060(E) Rev. 25",
+        "location": "Page 14, Dates to remember",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "volunteerHours": {
       "kind": "multiplier",
       "description": "Minimum hours of eligible volunteer services",
