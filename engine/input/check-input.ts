@@ -15,7 +15,8 @@ import { checkBenefitAnswers } from './sections/benefits';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
-import { farmEntry } from './sections/farming';
+import { checkFarmCca } from './sections/farmCca';
+import { farmEntry, farmOmissions } from './sections/farming';
 import { businessCostWarnings, businessEntry, businessSlipReasons } from './sections/selfEmployment';
 import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
@@ -84,7 +85,8 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   // costs are all we have, require an unambiguous choice of business.
   const selfEmployment = businessEntry(reader, values);
   const hasCosts = !!(values.businessCca || values.businessVehicle);
-  let farming = farmEntry(values.farming);
+  checkFarmCca(reader, values);
+  let farming = values.farmCca ? values.farming : farmEntry(values.farming);
   if (hasCosts && !selfEmployment && !farming && values.farming) {
     if (values.selfEmployment) reader.fail('farming', 'Leave only the business or farm that used the vehicle or equipment.');
     farming = values.farming;
@@ -150,7 +152,9 @@ function findWarnings(input: TaxInput): Warning[] {
   return [...eachSection(input, (section, value, id) => {
     const notices = section.warnings(value, id);
     if (id === 'selfEmployment') return [...businessCostWarnings(input), ...notices];
-    if (id === 'rentalIncome' && (input.businessCca || input.businessVehicle?.cca)) return notices.map(note => note.code === 'RENTAL_NO_CCA'
+    if (id === 'farming' && input.farmCca) return notices.map(note => note.code === 'FARM_OMISSIONS'
+      ? { ...note, message: farmOmissions(true) } : note);
+    if (id === 'rentalIncome' && (input.farmCca || input.businessCca || input.businessVehicle?.cca)) return notices.map(note => note.code === 'RENTAL_NO_CCA'
       ? { ...note, message: 'This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.' } : note);
     return notices;
   }),

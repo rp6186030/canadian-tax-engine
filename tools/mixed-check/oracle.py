@@ -51,6 +51,7 @@ class Ledger(dict):
         super().__init__()
         self.child_disability_care_reminder = False
         self.prior_loss_amt_upper_delta = None
+        self.step4_payments_excess = False
 
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
@@ -767,10 +768,10 @@ def noncapital_loss(t1):
     # the distinct deductions at E. Line 14700 income and line 25000 cancel.
     sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
-               *(t1[line] for line in (13500, 13700, 13900)),
+               *(t1[line] for line in (13500, 13700, 13900, 14100)),
                sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 12905, 12906, 13000, 13010)))
     income = sum(map(positive, sources))
-    losses = sum(positive(-source) for source in sources) + t1[25000] + t1.get(25300, 0)
+    losses = sum(positive(-source) for source in sources) + sum(t1[line] for line in (24400, 24900, 25000)) + t1.get(25300, 0)
     deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21500, 21900, 22000, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
@@ -1204,11 +1205,33 @@ def northern_residents(entry, t4, t4a, net, out):
     return deduction
 
 
+def security_options(data, t4, out):
+    """T1212 rows 1–3 and the T4 amounts entering 24400, 24900 and T691."""
+    for slip in t4:
+        if money(slip, "box39", "box41", "box91", "box92") > money(slip, "box38", "box90"):
+            raise Refusal("T4 option deduction exceeds benefit")
+        if money(slip, "box43") > money(slip, "box14"):
+            raise Refusal("T4 mission deduction exceeds pay")
+    if (data.get("questions") or {}).get("securityOptions"):
+        raise Refusal("security options outside scope")
+    deferred = data.get("deferredSecurityOptions")
+    opening = money(deferred, "openingBalance")
+    released = money(deferred, "benefitsNoLongerDeferred")
+    if released > opening:
+        raise Refusal("T1212 benefits exceed opening balance")
+    if opening and not deferred.get("meetsConditions"):
+        raise Refusal("T1212 conditions")
+    if opening:
+        out.rows("T1212", {1: opening, 65210: released, 65220: opening - released})
+    return released, times(released, 50), boxes(t4, "box39", "box91"), boxes(t4, "box41", "box92"), boxes(t4, "box43")
+
+
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
                 child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
-                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0):
+                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0,
+                listed_option_deduction=0, deferred_option_deduction=0, private_option_deduction=0, mission_deduction=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
@@ -1222,14 +1245,18 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     # agree for covered net capital losses, so row 42 is zero.
     gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
     after_gains = after_property + gain_adjustment
+    # Part 1 restores option deductions in full at rows 32 and 38.
+    listed_and_deferred = listed_option_deduction + deferred_option_deduction
+    after_listed_options = after_gains + listed_and_deferred
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
     allowable_prior_loss = prior_loss - prior_loss_restriction
     losses_dues_and_care = allowable_prior_loss + dues + child_care
-    ordinary_deductions = losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp + northern_deduction
+    ordinary_deductions = (losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp
+                           + mission_deduction + northern_deduction)
     property_expenses = interest + counsel
     employment_addback = employment - legal
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
-    after_restriction = after_gains + prior_loss_restriction
+    after_restriction = after_listed_options + private_option_deduction + prior_loss_restriction
     before_dividends = after_restriction + half_addback
     other_adjustment = times(other_dividends, 130435, 1000000)
     eligible_adjustment = times(dividends - other_dividends, 275362, 1000000)
@@ -1254,17 +1281,21 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     net_minimum = positive(minimum - special_foreign)
     difference = positive(net_minimum - normal_net)
     out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
-            24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 42, 45, 46, 47,
-            57, 59, 60, 61, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            24, 25, 26, 31, 36, 37, 42, 45, 46, 47,
+            57, 59, 60, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
     out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
                        12: after_property, 13: after_property,
                        15: gross_gain, 20: gross_gain, 21: taxable_gain, 22: abs(gross_gain - taxable_gain),
-                       23: gain_adjustment, 27: after_gains, 33: after_gains, 34: after_gains,
+                       23: gain_adjustment, 27: after_gains,
+                       28: listed_option_deduction, 29: deferred_option_deduction, 30: listed_and_deferred,
+                       32: listed_and_deferred, 33: after_listed_options, 34: after_listed_options,
+                       35: private_option_deduction, 38: private_option_deduction,
                        41: prior_loss_restriction, 43: prior_loss_restriction, 44: after_restriction,
                        48: prior_loss, 49: prior_loss_restriction, 50: allowable_prior_loss,
                        51: dues, 52: child_care, 53: losses_dues_and_care, 54: losses_dues_and_care,
-                       55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp, 62: northern_deduction,
+                       55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp,
+                       61: mission_deduction, 62: northern_deduction,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 71: legal, 76: legal, 77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
@@ -1381,7 +1412,7 @@ BUSINESS_HOME_COSTS = ("heat", "electricity", "insurance", "maintenance", "mortg
 GST_FIELDS = ("expensesGst5", "expensesHst13", "expensesHst14", "expensesHst15")
 
 
-def chart_c(lease, out):
+def chart_c(lease, out, form):
     """T2125 Chart C, rounding printed amounts before reusing them."""
     charges, earlier, list_price = (money(lease, field) for field in ("charges", "deductedBefore", "listPrice"))
     days, year = lease["daysLeased"], str(lease["year"])
@@ -1394,13 +1425,13 @@ def chart_c(lease, out):
         raise Refusal("vehicle earlier lease deductions exceed limit")
     cost_limit = times(charges, times(cap, tax_multiplier), threshold)
     allowed = min(available, cost_limit)
-    out.rows("T2125", dict(enumerate((charges, earlier, days, list_price, threshold, elapsed_limit,
-                                    available, cost_limit, allowed), 20)), "Chart C")
+    out.rows(form, dict(enumerate((charges, earlier, days, list_price, threshold, elapsed_limit,
+                                   available, cost_limit, allowed), 20)), "Chart C")
     return allowed
 
 
 def business_vehicle_kilometres(data, entry, *, needs_distance):
-    if not data.get("selfEmployment"):
+    if not (data.get("selfEmployment") or data.get("farming")):
         raise Refusal("business vehicle without business")
     if not entry.get("meetsConditions"):
         raise Refusal("business vehicle conditions")
@@ -1410,7 +1441,7 @@ def business_vehicle_kilometres(data, entry, *, needs_distance):
     return business_km, total_km
 
 
-def business_vehicle_cost(data, out, enabled, capital_enabled):
+def business_vehicle_cost(data, out, enabled, capital_enabled, form):
     entry = data.get("businessVehicle") or {}
     operating = {row: money(entry, field) for row, field in (
         (3, "fuel"), (5, "insurance"), (6, "licence"), (7, "maintenance"), (9, "electricity"), (10, "other"))}
@@ -1433,16 +1464,16 @@ def business_vehicle_cost(data, out, enabled, capital_enabled):
         month_limit = LIMITS["business_vehicle_monthly_interest"][interest["vehicle"]]
         limit = times(month_limit, interest["days"], 30)
         available = min(paid, limit)
-        out.rows("T2125", {f"Chart B {row}": amount for row, amount in ((17, paid), (18, limit), (19, available))})
+        out.rows(form, {f"Chart B {row}": amount for row, amount in ((17, paid), (18, limit), (19, available))})
     operating[4] = available
     if lease:
-        operating[8] = chart_c(lease, out)
+        operating[8] = chart_c(lease, out, form)
     shared = sum(operating.values())
     allocated = times(shared, business_km, total_km) if total_km else 0
     deduction = allocated + parking + insurance
     chart = operating | {1: business_km, 2: total_km, 12: shared, 13: allocated,
                          14: parking, 15: insurance, 16: deduction}
-    out.rows("T2125", {f"Chart A {row}": amount for row, amount in chart.items()})
+    out.rows(form, {f"Chart A {row}": amount for row, amount in chart.items()})
     return deduction
 
 
@@ -1474,7 +1505,7 @@ def write_cca_class(form, part, opening, additions, columns, claimed, out):
     out.rows(form, rows, part)
 
 
-def equipment_cca(data, out, enabled):
+def equipment_cca(data, out, enabled, form):
     entry = data.get("businessCca") or {}
     active_classes = []
     for item in entry.get("classes", []):
@@ -1489,7 +1520,7 @@ def equipment_cca(data, out, enabled):
         return 0, 0
     if not enabled:
         raise Refusal("business CCA unavailable")
-    if data.get("selfEmployment") is None:
+    if data.get("selfEmployment") is None and data.get("farming") is None:
         raise Refusal("business CCA without business")
     if not confirmed:
         raise Refusal("business CCA conditions")
@@ -1501,13 +1532,13 @@ def equipment_cca(data, out, enabled):
         claimed = maximum if item.get("claim") is None else money(item, "claim")
         if claimed > maximum:
             raise Refusal("chosen CCA exceeds maximum")
-        write_cca_class("T2125", f"Area A, Class {class_number}", opening, additions, columns, claimed, out)
+        write_cca_class(form, f"Area A, Class {class_number}", opening, additions, columns, claimed, out)
         total_additions += additions
         total_cca += claimed
     return total_cca, total_additions
 
 
-def business_vehicle_cca(data, out, enabled):
+def business_vehicle_cca(data, out, enabled, form):
     vehicle = data.get("businessVehicle") or {}
     entry = vehicle.get("cca") if enabled else None
     if not entry:
@@ -1542,10 +1573,30 @@ def business_vehicle_cca(data, out, enabled):
         raise Refusal("vehicle claim exceeds maximum")
     # Chart A shows the distance used to calculate the business share,
     # including when the vehicle has no current operating expenses.
-    out.rows("T2125", {"Chart A 1": business_km, "Chart A 2": total_km})
-    write_cca_class("T2125", f"Area A, Class {number}", opening, additions, columns, claimed, out)
+    out.rows(form, {"Chart A 1": business_km, "Chart A 2": total_km})
+    write_cca_class(form, f"Area A, Class {number}", opening, additions, columns, claimed, out)
     business_claim = times(claimed, business_km, total_km)
     return claimed, business_claim, additions
+
+
+def business_home_inputs(entry):
+    return {f"7{letter}": money(entry, field)
+            for letter, field in zip("ABCDEFGIL", (*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"))}
+
+
+def business_home_deduction(home, before_home):
+    if not any(home.values()):
+        return 0, {}
+    subtotal = sum(home[f"7{letter}"] for letter in "ABCDEFG")
+    personal = home["7I"]
+    if personal > subtotal:
+        raise Refusal("business home personal part")
+    costs = subtotal - personal
+    available = costs + home["7L"]
+    cap = positive(before_home)
+    allowed = min(available, cap)
+    return allowed, {"7H": subtotal, "7J": costs, "7M": available,
+                     "7N": cap, "7O": available - allowed, "7P": allowed}
 
 
 def t2125(entry, t1, out, *, vehicle=0, cca=0):
@@ -1560,8 +1611,7 @@ def t2125(entry, t1, out, *, vehicle=0, cca=0):
     if cca:
         expenses[9936] = cca
     inventory = {line: money(entry.get("goodsSold"), field) for field, line in BUSINESS_INVENTORY.items()}
-    home = {f"7{letter}": money(entry.get("homeOffice"), field)
-            for letter, field in zip("ABCDEFGIL", (*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"))}
+    home = business_home_inputs(entry.get("homeOffice"))
     if not any((sales, other, *expenses.values(), *inventory.values(), *home.values())):
         return 0
     if not entry.get("meetsConditions"):
@@ -1577,18 +1627,9 @@ def t2125(entry, t1, out, *, vehicle=0, cca=0):
     expenses[8523] = times(expenses[8523], LIMITS["business_meals"])
     operating = sum(expenses.values())
     before_home = before_expenses - operating
-    allowed = 0
-    if any(home.values()):
-        subtotal = sum(home[f"7{letter}"] for letter in "ABCDEFG")
-        personal = home["7I"]
-        if personal > subtotal:
-            raise Refusal("business home personal part")
-        business_costs = subtotal - personal
-        available = business_costs + home["7L"]
-        cap = positive(before_home)
-        allowed = min(available, cap)
-        rows.update(home | {"7H": subtotal, "7J": business_costs, "7M": available,
-                            "7N": cap, "7O": available - allowed, "7P": allowed})
+    allowed, home_rows = business_home_deduction(home, before_home)
+    if home_rows:
+        rows.update(home | home_rows)
     profit = before_home - allowed
     rows.update(expenses | {"4A": before_expenses, 9368: operating, 9369: before_home,
                             "5A": before_home, "5C": before_home, "5D": before_home,
@@ -1596,6 +1637,57 @@ def t2125(entry, t1, out, *, vehicle=0, cca=0):
     out.rows("T2125", rows)
     gross_line, profit_line = BUSINESS_LINES[entry["kind"]]
     t1[gross_line], t1[profit_line] = gross, profit
+    return profit
+
+
+FARM_INCOME_LINES = ("9371", "9372", "9373", "9374", "9375", "9376", "9377", "9378", "9370",
+                     "9421", "9422", "9423", "9424", "9420", "9425", "9426", "9471", "9472", "9473",
+                     "9474", "9470", "9476", "9477", "9520", "9541", "9542", "9540", "9570", "9601",
+                     "9604", "9605", "9600")
+FARM_EXPENSE_LINES = ("9661", "9662", "9663", "9664", "9711", "9712", "9713", "9760", "9764", "9795",
+                      "9796", "9797", "9798", "9799", "9802", "9803", "9804", "9805", "9808", "9809",
+                      "9810", "9811", "9814", "9820", "9937", "9938", "9790")
+
+
+def t2042(entry, t1, out, *, vehicle=0, cca=0):
+    """T2042 Parts 3–5 and 7, for a sole owner using confirmed amounts."""
+    t1[14099] = t1[14100] = 0
+    if not entry:
+        return 0
+    income = {line: money(entry.get("income"), line) for line in FARM_INCOME_LINES}
+    expenses = {line: money(entry.get("expenses"), line) for line in FARM_EXPENSE_LINES}
+    home = business_home_inputs(entry.get("homeOffice"))
+    inventory = entry.get("inventory")
+    purchased, market, optional = (money(inventory, field) for field in ("purchasedValue", "fairMarketValue", "optional"))
+    if not any((*income.values(), *expenses.values(), *home.values(), vehicle, cca, optional)):
+        return 0
+    if not entry.get("meetsConditions"):
+        raise Refusal("farming conditions")
+    cash = entry["method"] == "cash"
+    if not cash and (purchased or market or optional or expenses["9937"] or expenses["9938"]):
+        raise Refusal("farming accrual inventory")
+
+    gross = sum(income.values())
+    subtotal = sum(expenses.values()) + vehicle
+    total_expenses = subtotal + cca
+    before_inventory = gross - total_expenses
+    if cash and before_inventory < 0 and inventory is None:
+        raise Refusal("farming inventory required")
+    mandatory = min(positive(-before_inventory), purchased) if cash else 0
+    if optional > positive(market - mandatory):
+        raise Refusal("farming optional inventory limit")
+    after_inventory = before_inventory + mandatory + optional
+    if after_inventory < 0:
+        raise Refusal("farming loss after inventory")
+
+    allowed, home_rows = business_home_deduction(home, after_inventory)
+    profit = after_inventory - allowed
+    inputs = income | expenses | {"9819": vehicle, "9936": cca, "9941": optional, "9942": mandatory, "9945": allowed}
+    rows = {key: value for key, value in (inputs | home).items() if value}
+    out.rows("T2042", rows | home_rows | {9659: gross, "4A": gross, "4B": subtotal, 9898: total_expenses,
+                                         9899: before_inventory, "4C": after_inventory, "5A": after_inventory,
+                                         "5B": after_inventory, "5C": after_inventory, 9946: profit})
+    t1[14099], t1[14100] = gross, profit
     return profit
 
 
@@ -2120,6 +2212,23 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
+    farm = data.get("farming")
+    entry = data.get("selfEmployment") or {}
+    if farm and farm.get("agriPrograms"):
+        raise Refusal("farming Agri programs")
+    if farm and entry:
+        farm_has_amounts = money(farm.get("inventory"), "optional") or any(
+            cents(value) for field in ("income", "expenses", "homeOffice") for value in (farm.get(field) or {}).values())
+        business_has_amounts = money(entry, "sales", "otherIncome") or any(
+            cents(value) for field in ("expenses", "goodsSold", "homeOffice") for value in (entry.get(field) or {}).values())
+        if farm_has_amounts and business_has_amounts:
+            raise Refusal("farming with another business")
+        if not farm_has_amounts and not business_has_amounts and (data.get("businessVehicle") or data.get("businessCca")):
+            raise Refusal("farming costs need a statement")
+        if farm_has_amounts:
+            entry = {}
+        else:
+            farm = None
     if any(slip.get("hasStoppingBoxes") for slip in t4e):
         raise Refusal("T4E stopping boxes")
     # An amount-free T4E cannot supply chart row 0, benefits or withholding.
@@ -2140,7 +2249,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
         raise Refusal("retiring allowance transfer")
 
-    t1 = {10100: boxes(t4, "box14"), 11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
+    released, deferred_options, listed_options, private_options, mission_deduction = security_options(data, t4, out)
+    t4_pay = boxes(t4, "box14")
+    t1 = {10100: t4_pay + released, 11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
           13000: boxes(t4a, "box042", "box130"),
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
@@ -2150,6 +2261,12 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     senior = birth_year <= 1960
     election = data.get("cppElection") or {}
     months = cpp_months(birth_year, birth_month, election)
+    pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
+                          for slip in t4)
+    pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
+                       or election.get("receivedRetirementPensionAllYear") is False
+                       or questions.get("cppPensionStarted"))
+    employment_pension_start = birth_year >= 1955 and pensionable_pay and pension_started
     own_eligible = private_pension(data, t4a, senior, t1, out)
     tip_entry = data.get("otherEmploymentIncome")
     t1[10400] = money(tip_entry, "tips", "occasionalEarnings")
@@ -2182,32 +2299,41 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
     t1[12599], t1[12600], rental_claim = t776(data.get("rentalIncome"), out, rental_depreciation)
-    entry = data.get("selfEmployment") or {}
     for field, commission in (("box020", True), ("box048", False)):
         fees = boxes(t4a, field)
+        if fees and farm and field == "box048":
+            if fees > money(farm.get("income"), "9601"):
+                raise Refusal("farming T4A custom work")
+            continue
         if fees and (not entry or (entry["kind"] == "commission") != commission or fees > money(entry, "sales")):
             raise Refusal(f"T4A {field} sales")
-    vehicle = business_vehicle_cost(data, out, business_vehicle, vehicle_cca_lease)
-    equipment_claim, equipment_additions = equipment_cca(data, out, business_cca)
-    vehicle_claim, vehicle_business_share, vehicle_additions = business_vehicle_cca(data, out, vehicle_cca_lease)
+    business_form = "T2042" if farm else "T2125"
+    vehicle = business_vehicle_cost(data, out, business_vehicle, vehicle_cca_lease, business_form)
+    equipment_claim, equipment_additions = equipment_cca(data, out, business_cca, business_form)
+    vehicle_claim, vehicle_business_share, vehicle_additions = business_vehicle_cca(data, out, vehicle_cca_lease, business_form)
     purchase_total = equipment_additions + vehicle_additions
     if purchase_total:
-        out.rows("T2125", {9925: purchase_total}, "Area B")
+        out.rows(business_form, {9925: purchase_total}, "Area B")
     if equipment_claim or vehicle_claim or purchase_total or (
             (data.get("businessCca") or (data.get("businessVehicle") or {}).get("cca")) and any(
-                form == "T2125" and part.startswith("Area A, Class ") for form, part, _ in out)):
-        out.rows("T2125", {"ii": equipment_claim + vehicle_claim}, "Area A")
-    business = t1[27] = t2125(entry, t1, out, vehicle=vehicle, cca=equipment_claim + vehicle_business_share)
+                form == business_form and part.startswith("Area A, Class ") for form, part, _ in out)):
+        out.rows(business_form, {"ii": equipment_claim + vehicle_claim}, "Area A")
+    cca = equipment_claim + vehicle_business_share
+    business_profit = t2125(entry, t1, out, vehicle=vehicle, cca=cca)
+    try:
+        farm_profit = t2042(farm, t1, out, vehicle=vehicle, cca=cca)
+    except Refusal as error:
+        # T2042 4C and the Part 2 exemption on pensionable wages can
+        # independently need a review. Neither depends on the other calculation.
+        if str(error) == "farming loss after inventory" and employment_pension_start:
+            raise Refusal(str(error), "CPP retirement start") from None
+        raise
+    business = t1[27] = business_profit + farm_profit
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
         10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12800, 12900, 12905, 12906, 13000, 13010))
     t1[28] = t1[21] + business
     t1[34] = t1[15000] = t1[28] + t1[14700]
-    pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
-                          for slip in t4)
-    pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
-                       or election.get("receivedRetirementPensionAllYear") is False
-                       or questions.get("cppPensionStarted"))
     cpp_retirement_start = (birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007))
                             and pension_started)
     if t1[15000] < 0:
@@ -2230,9 +2356,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                                2: money(investment, "interestExpenses"),
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
     cpp_deducted = boxes(t4, "box16", "box16A")
-    cpp_employment = bool(t1[10100] or pensionable_pay or cpp_deducted)
-    has_business = ("T2125", "", "9946") in out
-    if (t1[10100] or pensionable_pay) and t1[11410]:
+    cpp_employment = bool(t4_pay or pensionable_pay or cpp_deducted)
+    has_business = (business_form, "", "9946") in out
+    if (t4_pay or pensionable_pay) and t1[11410]:
         raise Refusal("CPP disability with pay")
     if cpp_retirement_start:
         raise Refusal("CPP retirement start")
@@ -2244,11 +2370,13 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     self_cpp = (0, 0, 0)
     missing_disability = months and (t1[11410] or questions.get("cppDisabilityPension"))
     missing_election = months and (1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14") and not election)
-    separate_month = has_business and not (t1[10100] or pensionable_pay) and election.get("month")
-    if separate_month or business > 0 and (missing_disability or missing_election):
+    has_pay = t4_pay or pensionable_pay
+    separate_month = has_business and not has_pay and election.get("month")
+    unknown_business_months = has_business and (business > 0 or not has_pay) and (missing_disability or missing_election)
+    if separate_month or unknown_business_months:
         # Part 4 rounds the base and first contributions separately. Check
         # every possible Part 2 count, including zero, without assuming one.
-        if t1[10100] or pensionable_pay or (cpp_deducted and business > LIMITS["cpp"][2]) or any(
+        if has_pay or (cpp_deducted and business > LIMITS["cpp"][2]) or any(
                 cpp_part4(business, count, Ledger())[2] for count in range(13)):
             if missing_disability:
                 raise Refusal("business CPP disability")
@@ -2276,7 +2404,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = employee
     t1[31000], t1[22200], t1[42100] = self_cpp
     t1[22900], legal = t777(data.get("employmentExpenses"), pay, t1[20700], t1[21200], out)
-    t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
+    t1[21900] = t1m(data.get("movingExpenses"), t4_pay, t1[20700], t1[21200],
                     t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
     t1[23300] = sum(t1[row] for row in (
@@ -2303,6 +2431,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[42200] = t1[23500]
     signed_net = t1[23400] - t1[23500]
     t1[57] = t1[23600] = positive(signed_net)
+    t1[24400] = mission_deduction
+    t1[24900] = listed_options + private_options + deferred_options
     t1[25000] = other_payments_deduction(t1, out)
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
     prior_loss_entry = data.get("nonCapitalLosses") or {}
@@ -2314,7 +2444,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     northern = northern_residents(data.get("northernResidents"), t4, t4a, t1[23600], out)
     if ("T2222", "", "19") in out:
         t1[25500] = northern
-    t1[25700] = t1[25000] + loss_claim + prior_loss + northern
+    payment_deductions = sum(t1[line] for line in (24400, 24900, 25000))
+    out.step4_payments_excess = payment_deductions > t1[23600] and bool(t1[24400] or t1[24900])
+    t1[25700] = payment_deductions + loss_claim + prior_loss + northern
     if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
         raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -2462,8 +2594,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
-        earned_without_t4 = positive(t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business)
-        if t1[45200] and t1[10100] and earned_without_t4 < earned_minimum:
+        earned_without_t4 = positive(released + t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business)
+        if t1[45200] and t4_pay and earned_without_t4 < earned_minimum:
             if medical.get("wageLossPlanIncome"):
                 raise Refusal("medical wage-loss income")
             if "wageLossPlanIncome" not in medical:
@@ -2523,7 +2655,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
-            rental_depreciation=rental_claim, northern_deduction=northern)
+            rental_depreciation=rental_claim, northern_deduction=northern, listed_option_deduction=listed_options,
+            deferred_option_deduction=deferred_options, private_option_deduction=private_options, mission_deduction=mission_deduction)
 
     amt_reason = None
     if work_minimum_tax(out):

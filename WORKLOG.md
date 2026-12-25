@@ -1308,6 +1308,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Independent calculator, now with T2222, matched 528 random and 1,055 boundary farm estimates through T1 row 167. The minimum tax stop matched at each cent across the edge. 1,979 outputs without a farm equal origin/main. No hand-worked return changed. npm ci, type checks and 4,880 tests pass.
 - Left or unclear: Withdrawals from an old AgriInvest account still need CRA guidance and stop for now. Not checked: the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
 
+### 2026-12-25 12:21 - #197 - Codex GPT-6.3 Astra - builder
+- Did: Added farm depreciation for six classes, machinery sales and trade-ins. Form T2042 adds recapture on 9600 and terminal losses on 9790. The farm guide links the CRA rules for both sides of a trade.
+- Tested: Both type checks and all 4,910 tests passed. Checked the class limits, zero proceeds, partial claims, combined vehicle and home costs, refunds, losses and a one-cent minimum tax refusal.
+- Left or unclear: The independent farm CCA returns and review are separate. Coverage already counts 14099 and 14100. Sales with a gain, building sales and special transfers still need separate calculations.
+
+### 2026-12-25 12:20 - #187 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2042 calculations and mixed farm cases with job CPP, T2222, T929, child care, the workers benefit, OAS, couples, benefits, prior losses, home costs, vehicle costs and minimum tax.
+- Tested: Seeds 777261 and 777262 on 52d52af each checked 18,662 base returns and exited 0. All 485 hand-worked returns agreed on 50,707 values, including the six farm fixtures. Both type checks and all 4,880 tests passed.
+- Left or unclear: The initial differences were checker assumptions about concurrent CPP and farm-loss referrals and unknown CPP months on a break-even farm. Both are covered by directed cases and the re-runs found no engine discrepancy.
+
+### 2026-12-25 12:23 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farming income (#187).
+- Tested: My own seed 777271 gave no differences on 485 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4880 tests passed.
+- Left or unclear: Nothing.
+
 ### 2026-12-25 12:04 - #194 - Codex gpt-6.2-sol - reviewer
 - Did: Verified all three lookup changes and approved 300cfb6.
 - Tested: The LineRef equality matrix passed. Seeds 777241 and 777242 agreed with prior counts and results in 30.70 and 29.13 seconds. All 479 hand-worked returns agreed on 49,803 values. Both type checks and all 4,829 tests passed.
@@ -1332,3 +1347,32 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added T4 commissions, workers’ compensation repaid, emergency volunteer pay and wage-loss contributions. The commission limit applies on line 22900. Unused contributions above plan payments stay available for that plan, as shown in IT-428 paragraph 25.
 - Tested: Checked both volunteer choices, Schedule 6, the two IT-428 examples, T777, moving costs, GST370, payroll, benefits and minimum tax. Type checks and 4,919 tests passed. Only the expected coverage check failed for 10105, 10120 and 10130.
 - Left or unclear: The independent returns and review are pending. Legal fees above the commission limit need CRA guidance. Keeping box 77 in the minimum tax check may stop an estimate unnecessarily.
+### 2026-12-25 12:15 - #197 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan farm machinery returns from the printed 2025 forms through refund or balance owing. Covered opening balances, a tractor trade-in, a combine sale, recapture, a terminal loss with a small tool purchase, and a partial claim for a computer.
+- Tested: A separate exact-arithmetic script matched all 913 amounts and six CPP month counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 12:32 - #193 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1212, T1 lines 10100, 24400 and 24900, and T691 checks. Mixed the deductions with farm inventory, home office, vehicle expenses and CCA, and checked the Form T1A boundary and reminder.
+- Tested: Seeds 777281 and 777282 on 646c316 exited 0 in 30.09 and 27.25 seconds, with 18,706 base returns each. All 491 hand-worked returns agreed on 51,602 values, including the six new fixtures. Both type checks and all 4,904 tests passed.
+- Left or unclear: No differences remain in the mixed checks.
+
+### 2026-12-25 12:33 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for stock options and Forces or police deductions (#193).
+- Tested: My own seed 777291 gave no differences on 491 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4904 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 12:40 - #197 - Codex GPT-6.3 Astra - builder
+- Did: Merged main and applied the five review fixes and three suggestions. Confirmed column 19 on page 5 of the 2024 T2042 and checked Class 6 against the CRA chart and Chapter 4. The replacement property reminder appears only with recapture.
+- Tested: Both type checks and all 4,941 tests passed. Checked the complete questions, an unclaimed tractor, a pickup entered only for running costs and the one-cent recapture boundary. No calculation or hand-worked return changed.
+- Left or unclear: The guide does not specify 9925 or 9927 for fences and dugouts. They remain with Class 6 on 9927. This does not affect the tax. Class 6 disposals still stop the estimate.
+
+### 2026-12-25 12:36 - #197 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm machinery depreciation, sales and trade-ins at 1e178e9 and asked for five wording changes: zero opening balances, what counts as left at year-end, the class list, a family pickup in Class 10, and the self-employment question. The arithmetic needs no change.
+- Tested: 1,164 random and 853 boundary estimates matched my own calculator through T1 row 167, with every Area A to D row. 188 returns at the minimum tax line agreed. All six hand-worked farm returns matched. 1,391 returns without an entry equal main. Tests caught 15 of 15 deliberate breaks. All 4,940 tests passed.
+- Left or unclear: The five changes need a re-check. Not checked: the 2024 T2042, the Income Tax Regulations, the app screens, and a rental loss together with farm depreciation.
+
+### 2026-12-25 12:41 - #197 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording fixes for farm machinery depreciation and approved 43d21a2. Confirmed the Class 6 words against T4002 and column 19 on the 2024 T2042. No calculation or hand-worked file changed.
+- Tested: 437 estimates with a rental loss and farm depreciation, 414 new random and 853 boundary estimates matched my own calculator through T1 row 167. The rental loss stop fell on the right cent in 40 cases. 1,391 returns without an entry equal main. All 4,941 tests passed.
+- Left or unclear: Not checked: the Income Tax Regulations, including the "freight truck" wording for a farmer's own grain, and the app screens.

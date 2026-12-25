@@ -6,16 +6,20 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import { UnsupportedError } from '../unsupported-error';
+import { farmAdjustment, farmAreas } from './farm-cca';
 import { equipment9936 } from './business-cca';
 import { motorVehicleExpenses } from './business-vehicle';
 import { businessRows } from './self-employment';
 import { show, worksheet, type LineAmount } from './worksheet';
 
 export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput['businessVehicle'],
-  cca: SupportedTaxInput['businessCca'], form = worksheet(file.year, 'T2042')) {
+  cca: SupportedTaxInput['businessCca'], farmCca: SupportedTaxInput['farmCca'], form = worksheet(file.year, 'T2042')) {
   const { input, entered, total, minus, copy, netIncome } = businessRows(form);
+  const areas = farmCca ? farmAreas(form, file, farmCca) : undefined;
   const amount = (group: 'income' | 'expenses', row: readonly [string, string]) => {
     const value = entry[group][row[0]];
+    const adjustments = row[0] === '9600' ? areas?.recapture : row[0] === '9790' ? areas?.terminal : undefined;
+    if (adjustments?.length) return [farmAdjustment(form, row, value ?? ZERO, input(group + '.' + row[0]), adjustments)];
     return value ? [entered(row, value, group + '.' + row[0])] : [];
   };
   const gross = total('9659', 'Gross income', incomeRows.flatMap(row => amount('income', row)), 'income');
@@ -27,7 +31,7 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
   }
   const subtotal = total('4B', 'Subtotal of expenses', costs, 'expenses');
   const deductions = [subtotal];
-  if (cca || vehicle?.cca) deductions.push(equipment9936(form, file, cca, vehicle));
+  if (areas || cca || vehicle?.cca) deductions.push(equipment9936(form, file, cca, vehicle, areas));
   const expenses = total('9898', 'Total farm expenses', deductions, 'expenses');
   const net = minus('9899', 'Net income (loss) before inventory adjustments', before, expenses, 'expenses');
   const stock = entry.inventory;
@@ -65,9 +69,9 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
   return { gross, result: netIncome(final, entry.homeOffice) };
 }
 
-export const farmingNet: AddedLine = ({ farming, businessVehicle, businessCca }, files) => draft => {
+export const farmingNet: AddedLine = ({ farming, businessVehicle, businessCca, farmCca }, files) => draft => {
   if (!farming || farming.agriPrograms) return null;
-  const { gross, result } = farmForm(farming, files.federal, businessVehicle, businessCca,
+  const { gross, result } = farmForm(farming, files.federal, businessVehicle, businessCca, farmCca,
     worksheet(draft.taxYear, 'T2042', undefined, draft.lines));
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   t1.money('14099', 'Farming income Gross', gross.amount, 'Form T2042, line 9659', [gross]);

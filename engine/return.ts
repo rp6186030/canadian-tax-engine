@@ -213,6 +213,9 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     checklist: buildChecklist({
       estimatedCgeb: benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate',
       input,
+      // T2042 note 3. Other income on 9600 alone does not indicate recapture.
+      hasFarmRecapture: !!input.farmCca && draft.lines.some(({ ref, value }) =>
+        ref.form === 'T2042' && ref.part?.startsWith('Area A, Class ') && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
       warnings: [...check.warnings, ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.

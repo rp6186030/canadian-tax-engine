@@ -23,6 +23,7 @@ type ChecklistInputs = {
   readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
+  readonly hasFarmRecapture?: boolean;
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
   readonly unusedForeignTax?: boolean;
   readonly owes: boolean;
@@ -30,9 +31,13 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, hasFarmRecapture, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
-  const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
+  const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({
+    code, message: code === 'FARM_CCA_BALANCES' && hasFarmRecapture
+      ? message + ' Check whether you can defer any recapture for replacement property.' : message,
+    field, cra: null,
+  }));
 
   const withdrawals = input.fhsa?.withdrawals;
   if (withdrawals?.slips.some(slip => slip.box20)) {

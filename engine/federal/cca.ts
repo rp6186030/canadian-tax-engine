@@ -1,8 +1,8 @@
-// T2042, T2125 and T776 E (25), Area A. No dispositions, immediate expensing or pre-2025 purchases in column 3.
+// T2042, T2125 and T776 E (25), Area A. No immediate expensing or pre-2025 purchases in column 3.
 import { EntryError } from '../entry-error';
 import type { VehicleCca } from '../input/sections/vehicleCcaLease';
 import { vehicleAddition, vehicleProduct } from './vehicle-cca-lease';
-import { cents, minCents, multiplyDivide, type Cents } from '../money';
+import { cents, floorAtZero, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { applyRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { federalRates, type LineAmount, type Worksheet } from './worksheet';
@@ -30,25 +30,28 @@ export function ccaTotal(parts: readonly LineAmount[], field: string): Cents {
   return cents(Number(amount));
 }
 
-// Column 16 is zero. Endnote 8 applies to all the additions here, even used equipment that qualifies.
-function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: LineAmount) {
+// T2042, T2125 and T776 endnote 8 applies to eligible new and used purchases.
+function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: LineAmount, proceeds?: LineAmount) {
+  const net = proceeds ? floorAtZero(subtract(riip.amount, proceeds.amount)) : riip.amount;
+  const how = proceeds ? 'Column 12 minus column 16, not below zero,' : 'Column 12';
+  const sources = proceeds ? [riip, proceeds] : [riip];
   const label = 'UCC adjustment for current-year additions of RIIPs and ZEVs acquired after 2024';
   if (factorId === 'businessCcaFactor50' || factorId === 'businessCcaFactor54') {
     const top = whole(file, factorId + 'Numerator');
     const bottom = whole(file, factorId + 'Denominator');
     const amount = factorId === 'businessCcaFactor54'
       ? vehicleProduct(riip.amount, top.amount, bottom.amount, 'businessVehicle.cca.cost', sheet.form)
-      : multiplyDivide(riip.amount, top.amount, bottom.amount);
+      : multiplyDivide(net, top.amount, bottom.amount);
     return sheet.money('17', label, amount,
-      `Column 12 times ${top.amount}/${bottom.amount}, rounded to cents`, [riip, top, bottom]);
+      `${how} times ${top.amount}/${bottom.amount}, rounded to cents`, [...sources, top, bottom]);
   }
   const factor = federalRates(file, file.year).rate(factorId);
-  return sheet.money('17', label, applyRate(riip.amount, factor.rate),
-    `Column 12 times ${factor.rate.text}, rounded to cents`, [riip, factor]);
+  return sheet.money('17', label, applyRate(net, factor.rate),
+    `${how} times ${factor.rate.text}, rounded to cents`, [...sources, factor]);
 }
 
-export function ccaBase(sheet: Worksheet, file: RateFile, row: VehicleCca | { openingUcc: Cents; additions: Cents },
-  field: string, conditions: { input: string }, costWorking: string, factorId: string) {
+export function ccaOpening(sheet: Worksheet, file: RateFile, row: VehicleCca | { openingUcc: Cents; additions: Cents },
+  field: string, costWorking: string) {
   const source = (key: string) => ({ input: field + '.' + key });
   const parts: LineAmount[] = [];
   if (row.openingUcc) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
@@ -58,22 +61,56 @@ export function ccaBase(sheet: Worksheet, file: RateFile, row: VehicleCca | { op
   const cost = car ? (row.cost ? vehicleAddition(sheet, federalRates(file, file.year), row, label) : null)
     : row.additions ? sheet.money('3', label, row.additions, costWorking, [source('class'), source('additions')]) : null;
   if (cost) parts.push(cost);
+  return { parts, cost };
+}
+
+export function ccaBase(sheet: Worksheet, file: RateFile, row: VehicleCca | { openingUcc: Cents; additions: Cents },
+  field: string, conditions: { input: string }, costWorking: string, factorId: string) {
+  const { parts, cost } = ccaOpening(sheet, file, row, field, costWorking);
   const balance = sheet.money('7', 'UCC after additions and dispositions', ccaTotal(parts, field),
     'Opening balance plus purchases. No dispositions', parts);
+  const base = ccaAdjusted(sheet, file, balance, cost, field, conditions, factorId);
+  return { balance, base, cost };
+}
+
+// Only the farm worksheet accepts dispositions. A null sale means a farm with no sale in this class.
+export function ccaAdjusted(sheet: Worksheet, file: RateFile, balance: LineAmount, cost: LineAmount | null, field: string,
+  conditions: { input: string }, factorId: string, sale?: LineAmount | null) {
+  let remaining: LineAmount | undefined;
   let riip: LineAmount | undefined;
   if (cost) {
-    const remaining = sheet.money('10', 'Cost of remaining additions after immediate expensing', cost.amount,
+    remaining = sheet.money('10', 'Cost of remaining additions after immediate expensing', cost.amount,
       'Column 3. No immediate expensing', [cost]);
     riip = sheet.money('12', 'Cost of remaining additions from column 10 that are RIIPs or ZEVs acquired after 2024',
-      remaining.amount, car && row.class === '54' ? 'Zero-emission vehicle acquired after 2024' : 'All additions qualify as RIIPs',
+      remaining.amount, factorId === 'businessCcaFactor54' ? 'Zero-emission vehicle acquired after 2024' : 'All additions qualify as RIIPs',
       [remaining, conditions]);
   }
   const ucc = sheet.money('13', 'Remaining UCC after immediate expensing', balance.amount,
     'Column 7. No immediate expensing', [balance]);
-  const adjusted = riip ? [ucc, column17(sheet, file, factorId, riip)] : [ucc];
-  const base = sheet.money('19', 'Base amount for CCA', ccaTotal(adjusted, field),
-    riip ? 'Column 13 plus column 17. No half-year reduction' : 'Column 13. No additions', adjusted);
-  return { balance, base, cost };
+  const adjusted = [ucc];
+  let reduction: LineAmount | undefined;
+  if (riip && remaining) {
+    let proceeds: LineAmount | undefined;
+    if (sale) {
+      // Column 11 is blank. Subtract 10 - 12 first to avoid overflowing an intermediate sum.
+      const available = floorAtZero(subtract(sale.amount, subtract(remaining.amount, riip.amount)));
+      const line14 = sheet.money('14', 'Proceeds of dispositions available to reduce additions of AIIPs, RIIPs and ZEVs',
+        available, 'Column 5 minus column 10 plus column 12, not below zero. Column 11 is blank', [sale, remaining, riip]);
+      proceeds = sheet.money('16', 'Proceeds of dispositions available to reduce additions of RIIPs and ZEVs acquired after 2024',
+        line14.amount, 'Column 14 minus blank column 11, not below zero', [line14]);
+    }
+    adjusted.push(column17(sheet, file, factorId, riip, proceeds));
+    if (sale !== undefined) {
+      const half = federalRates(file, file.year).rate('farmCcaHalfYear');
+      const net = floorAtZero(subtract(subtract(remaining.amount, riip.amount), sale?.amount ?? ZERO));
+      reduction = sheet.money('18', 'Adjustment for current-year additions subject to the half-year rule', applyRate(net, half.rate),
+        `Column 10 minus columns 11, 12 and 5, not below zero, then multiply by ${half.rate.text}. All additions qualify as RIIPs`,
+        [remaining, riip, ...(sale ? [sale] : []), half]);
+    }
+  }
+  const working = sale === undefined ? 'Column 13 plus column 17. No half-year reduction' : 'Column 13 plus column 17 minus column 18';
+  return sheet.money('19', 'Base amount for CCA', subtract(ccaTotal(adjusted, field), reduction?.amount ?? ZERO),
+    riip ? working : 'Column 13. No additions', reduction ? [...adjusted, reduction] : adjusted);
 }
 
 // Keep the percentage and any short-year fraction together until the last cent.
