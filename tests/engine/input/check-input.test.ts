@@ -61,6 +61,9 @@ const QUESTION_NAMES = [
   'northernResidents',
   'otherDeductions',
   // Federal credits, taxes and payments
+  'cwbPartnerDied',
+  'cwbPartnerExemptIncome',
+  'cwbBox10Choice',
   'disabilityAmount',
   'tuitionTransferredToYou',
   'medicalExpensesForOthers',

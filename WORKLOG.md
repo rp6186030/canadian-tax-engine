@@ -346,6 +346,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Matched all 29,989 values on 328 hand-worked returns. The 12,000 random and 1,634 directed and control returns compared 4,944,466 shared values in 56.90 seconds. Both type checks and all 3,422 tests passed.
 - The checker exited 1 for five severance-only T4 worksheet differences and 238 zero-OAS display changes. Shared amounts, balances and scoped refusal statuses agreed. The review records the avoidable stops where CPP is already zero under cent rounding.
 - Schedule 8 details with unknown months, individual GST receipt eligibility and every oversized input are outside this check. #113 and #120 remain follow-up work.
+
 ### 2026-12-24 13:30 - #113 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked eight 2025 Saskatchewan returns through the refund or balance owing. Checked SK428 rows 11, 12 and 58120, both medical supplement columns, and the T691 rows that show zero minimum tax due in every case.
 - Tested: A separate exact-arithmetic script matched 796 amounts, one CPP month count, the basic personal amount ratio and the T691 summary. npm ci, both type checks and all 29 format tests passed.
@@ -390,7 +391,27 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Schedule 2 and Schedule SK(S2) for unused credits from a spouse or common-law partner. Each schedule works out its own transfer to line 32600 or 58640.
 - Tested: Checked the 2025 forms, both schedules line by line, the questions, credit limits, rounding, large totals, refunds and balances. One cent of minimum tax stops the estimate. Both type checks and 3,571 tests passed.
 - Left or unclear: The one failing coverage check awaits the hand-worked returns. Independent review is due. Check the tuition designation against the partner’s Schedule 11 line 23 because line 32300 also includes prior years.
+### 2026-12-24 19:09 - #120 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 6 for spouses and common-law partners, the lower earner exemption, both disability rates and RC210 reporting. The checklist reminds partners to check missed claims. Added the sources and limits in docs/partner-workers-benefit-2025.md.
+- Tested: Checked the 2025 CRA forms and pages. Both type checks and all 3,609 tests passed, including cent boundaries, questions, line sources, excessive totals, refunds, balances and minimum tax refusal.
+- Left or unclear: Compare the seven independent partner returns and review the calculations. Existing single returns already cover both T1 line numbers, so the coverage test passed.
+
 ### 2026-12-24 19:50 - #104, #107, #116 - Opus 5.6 (coordinator) - reviewer
 - Did: Read the mixed check results and joined them with main.
 - Tested: Reran the check at c4f38fe with a new seed (777001) and 12,000 random returns in 58 seconds. Every balance agreed. Only the known Schedule 8 and zero-slip display differences appeared. After joining main, both type checks and all 3,509 tests pass.
 - Left or unclear: The tool stops at the partner returns that #113 added to main until couples are added to it. That is the next job.
+
+### 2026-12-24 13:56 - #120 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Started `codex/returns-120` at the #113 partner branch commit `f79d20d`. Read issues #120 and #113 and the existing partner and workers benefit fixtures. Checked the printed 2025 Schedule 6 rows for the second column, the $16,386 secondary earner cap, the disability supplement and both spouses' RC210 box 10 amounts. The student-spouse case uses column 1 only under Schedule 6 pages 1–3. T1 adds line 41500 to line 42000 and line 45300 to line 48200. Neither amount enters T691. For the planned returns, T691 Part 1 row 95 will be zero if row 93 stays within the $177,882 exemption at row 94. Sources checked December 24, 2026. [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), [CRA eligibility](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45300-canada-workers-benefit-cwb/who-is-eligible.html), [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf).
+- Tested: `npm ci` and `npm test` passed on the partner baseline, including both type checks and 3,309 tests. The separate format run passed all 29 tests.
+- Left or unclear: Stopped after the source check at Raj's request. All seven fixtures, their README and the separate exact-arithmetic check remain. Next, set the inputs for the seven cases in `tests/returns/partner-workers-benefit/` using the top-level partner fields from the #113 fixtures and the nested CWB partner fields from #120, then work Schedule 6 and carry each return through federal tax, Saskatchewan tax and settlement.
+
+### 2026-12-24 14:09 - #120 - Codex - hand-worked returns
+- Did: Worked seven 2025 Saskatchewan returns with a spouse through the refund or balance owing. Covered one earner, each column for the secondary earner exemption, the exemption cap, the family income reduction, two disability tax credits, two RC210 slips and a full-time student spouse. The README traces the T691 rows that give zero minimum tax in every case.
+- Tested: A separate calculation using exact fractions matched 820 amounts, one CPP month count, the row sets, the seven settlements and the seven T691 proofs. `npm ci`, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison remains for the coordinator after the #120 calculation is ready.
+
+### 2026-12-24 19:19 - #120 - Opus 5.6 - reviewer
+- Did: Reviewed the Canada workers benefit with a partner at 46243d9 against the 2025 Schedule 6 and CRA pages. Approved it. No wrong number or misleading question was found.
+- Tested: My own calculator matched all 1,526 returns, including one cent either side of each limit, and all seven hand-worked returns. 700 returns without a partner or without a claim have the same amounts as main at 3167d0d. Both type checks and all 3,616 tests pass. The tests caught all 12 deliberate breaks.
+- Left or unclear: Two optional changes. Partner exempt income and UCCB or RDSP amounts need not stop a claim when the partner is not an eligible spouse. Hide the partner supplement reminder when their working income is $1,150 or less.

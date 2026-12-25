@@ -222,7 +222,9 @@ test('unknown adjustments and wage-loss pay stop only a possible supplement', ()
 test('a partner does not prevent RC210 reporting without a benefit claim', () => {
   const cwb = { claimBasic: false, claimDisabilitySupplement: false, meetsConditions: false, advancedBasic: '500.00', advancedDisability: '100.00' };
   for (const key of ['claimBasic', 'claimDisabilitySupplement']) {
-    blocked({ canadaWorkersBenefit: { ...cwb, [key]: true, meetsConditions: true } }, 'PARTNER_CWB');
+    expect(run({ canadaWorkersBenefit: { ...cwb, [key]: true, meetsConditions: true } })).toMatchObject({
+      status: 'invalid', problems: [{ field: 'canadaWorkersBenefit.partner' }],
+    });
   }
   // S6 Step 4, 43 = 0 so 49 = min(0, advances) = 0 regardless of box 10 allocation.
   const { result } = estimate({ canadaWorkersBenefit: cwb });
