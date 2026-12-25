@@ -70,7 +70,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "41640.00",
       "working": "Row 1: add T4 boxes 26, capped at 81,200.00 per slip. Use the printed zero on any exempt-pay-only slip."
     },
@@ -119,7 +119,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "2269.33",
       "working": "Row 8: add T4 boxes 16."
     },
@@ -210,7 +210,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Row 21: add T4 boxes 16A, all zero."
     },

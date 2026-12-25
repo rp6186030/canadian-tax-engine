@@ -88,7 +88,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "65200.00",
       "working": "Row 1: add T4 boxes 26, capped at 81,200.00 per slip. Use the printed zero on any exempt-pay-only slip."
     },
@@ -137,7 +137,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "3671.15",
       "working": "Row 8: add T4 boxes 16."
     },
@@ -228,7 +228,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Row 21: add T4 boxes 16A, all zero."
     },
@@ -499,7 +499,7 @@
     {
       "form": "GST370",
       "part": "Part B",
-      "line": "64850",
+      "line": "3",
       "amount": "2268.00",
       "working": "Row 3: carry row 1. There is no eligible capital cost allowance on row 2."
     },
