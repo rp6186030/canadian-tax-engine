@@ -753,6 +753,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked 53967c2..485250a, including the new docs paragraph. Approved. Both wording fixes are right for each kind of person.
 - Tested: 1,463 adult dependant returns and 104 entry checks differ only in reworded messages. 2,529 older returns are identical. npm test: 4,168 passed.
 - Left or unclear: the child disability section could also mention a child who died in 2025 before turning 18 (text from #139). App screens were not checked.
+
 ### 2026-12-24 21:25 - #148 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered infirm spouses, a spouse amount reduced to zero, the provincial offsets for a healthy parent and an infirm brother, both adult child disability transfers, and the reduced federal basic personal amount.
 - Tested: A separate exact-arithmetic script matched all 668 fixture amounts, the month count, the basic personal amount ratio and 46 T691 values. All six owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
@@ -762,3 +763,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined main and the six hand-worked returns. Three Schedule 8 row names in return 06 now match the engine's names. No amount changed.
 - Tested: All six hand returns match the engine to the cent. Both type checks and all 4,242 tests pass.
 - Left or unclear: An independent review comes next.
+
+### 2026-12-24 21:41 - #144 - Codex - reviewer
+- Added the default adult-dependant check for Schedule 5 box 51120 and T1 line 30450, both Saskatchewan caregiver choices and adult disability transfers. Derived the rows from the saved 2025 forms.
+- Matched 38,008 values in 401 hand-worked returns. Seeds 777071 and 777072 on `d7ab7cd` both exited 0 after comparing 24,000 random returns, 5,640 directed returns and 2,400 couples. All amounts, statuses and invariants agreed.
+- Checked both sides of all six income limits and the one-cent minimum-tax boundaries, including mixed adult and child disability transfers and tuition, medical expenses and care for the same adult. Both type checks and all 4,168 tests passed.
+
+### 2026-12-24 21:42 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for adult dependants (#144).
+- Tested: My own seed 777081 gave no differences on all 401 hand-worked returns, 12,000 random returns, the directed returns and 1,200 couples.
+- Left or unclear: #148 is not in the check yet.

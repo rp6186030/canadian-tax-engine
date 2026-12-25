@@ -1,5 +1,61 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #144 adult dependants
+
+The oracle was worked from the saved 2025 forms before comparing with
+the public engine. It matched 38,008 values in 401 hand-worked returns,
+including 620 values in the six adult-dependant fixtures.
+
+| Claim | Last income at the maximum | First income at zero | Worksheet |
+| --- | ---: | ---: | --- |
+| T1 30450 | $20,197.00 | $28,798.00 | Schedule 5 page 5 rows 1–3 |
+| SK428 58200 | $7,938.00 | $21,924.00 | 5008-D page 1 rows 1–6 |
+| SK428 58400 | $19,108.00 | $33,094.00 | 5008-D page 1 rows 1–6 |
+
+Each boundary includes one cent on both sides. The oracle works the
+selected chart through its zero floor. Only positive federal row 3
+amounts count on box 51120. The provincial amounts occupy separate
+worksheets and one adult's choice is applied once. Return 04 has one
+federal claim for $8,601.00 and 51120 of 1. The Saskatchewan amounts
+are $9,936.45 on 58200 for the sister and $4,295.99 on 58400 for the parent.
+[Schedule 5 (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Worksheet SK428 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
+For adult disability transfers, 5000-D1 row 7 and 5008-D row 6 are
+$0.00. Each worksheet adds the dependant's earlier credits to the
+base before subtracting their taxable income and limiting the
+transfer to the base. Return 03 gives $1,366.75 on federal row 13 and
+$8,576.75 on Saskatchewan row 12. In mixed returns, each adult and
+child keeps their own worksheet before the amounts are added to
+31800 and 58480. T1 lines 30450 and 31800 feed 33800 and 35000,
+which enter T691 Part 1 row 98 and Part 2 row 2. The directed cases
+check minimum tax one cent below, at and one cent above regular tax
+with a caregiver amount, a disability transfer and both.
+[Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T691 (25), pages 5–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+Both seeds ran sequentially against main
+`d7ab7cde329bdf828b076d0556d6aa858b327b77` and exited 0. Each compared
+12,000 random returns, 2,820 directed returns and 1,200 couples.
+Amounts, statuses, existing reminder checks, slip invariants and
+paired results agreed. Both type checks and all 4,168 tests passed.
+
+| Seed | Random returns with adult care | Random estimates | Random scope stops | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777071 | 4,800 | 10,560 | 1,440 | 6,077,185 | 85.05 |
+| 777072 | 4,800 | 10,482 | 1,518 | 6,042,442 | 70.01 |
+
+| Coverage across random, directed and paired returns | 777071 | 777072 |
+| --- | ---: | ---: |
+| One adult care entry | 2,174 | 2,186 |
+| Two adult care entries | 1,574 | 1,565 |
+| Three adult care entries | 1,423 | 1,415 |
+| Positive 30450 | 2,782 | 2,835 |
+| Positive 58200 | 1,609 | 1,578 |
+| Positive 58400 | 2,260 | 2,315 |
+| Both provincial amounts for different adults | 526 | 515 |
+| Adult and child disability transfers | 687 | 687 |
+| Tuition, medical expenses and care for the same adult | 1,135 | 1,154 |
+| Adult caregiver or disability claim with a partner | 2,602 | 2,574 |
+
 ## December 24, 2026 · #142 other dependants
 
 The oracle was worked from the saved 2025 forms before running the public

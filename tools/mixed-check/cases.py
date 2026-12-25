@@ -11,7 +11,7 @@ ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment",
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
 PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
-         "child care", "family CWB", "business vehicle", "child disability", "other dependants")
+         "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -239,6 +239,44 @@ def sample_other_dependant_claims(random, inputs, parts, index, enabled):
     parts.append("other dependants")
 
 
+def adult_care(net, *, federal=True, saskatchewan="none", transfer=None):
+    return {**amounts(netIncome=net), "federalCaregiver": federal, "saskatchewanAmount": saskatchewan,
+            "transfer": transfer, "meetsConditions": True}
+
+
+def adult_disability(taxable, prior_fed=1612900, prior_sk=1949100):
+    return amounts(taxableIncome=taxable, line98=prior_fed, saskatchewanRow35=prior_sk)
+
+
+ADULT_CARE_BOUNDARIES = tuple(
+    threshold for base, maximum in LIMITS["adult_care"].values() for threshold in (base - maximum, base)
+)
+
+
+def assign_sampled_adult_claims(random, entries):
+    for entry in entries:
+        threshold = random.choice(ADULT_CARE_BOUNDARIES)
+        net = random.choice((threshold - 1, threshold, threshold + 1, random.randrange(4000001)))
+        sk_choice = random.choice(("infirmDependant", "caregiver", "none"))
+        federal = random.choice((True, False))
+        transfer = None
+        if random.randrange(3) == 0 or (not federal and sk_choice == "none"):
+            taxable = random.choice((0, net, max(0, net - 250001)))
+            transfer = adult_disability(taxable)
+        entry["care"] = adult_care(net, federal=federal, saskatchewan=sk_choice, transfer=transfer)
+        if money(entry, "medicalExpenses"):
+            entry["line109"] = dollars(min(LIMITS["medical"][0], times(net, 3)))
+
+
+def sample_adult_dependant_claims(random, inputs, parts, index, enabled):
+    if not enabled or index % 5 >= 2:
+        return
+    claims = inputs.get("otherDependants") or [other_dependant() for _ in range(1 + index // 5 % 3)]
+    assign_sampled_adult_claims(random, claims)
+    assign_other_dependants(inputs, claims)
+    parts.append("adult dependants")
+
+
 def disability_claim(*, caregiver=True, costs=0, taxable=0, transfer=True, confirmed=True):
     return {"caregiverAmount": caregiver, "meetsConditions": confirmed, "transfer": amounts(
         careExpenses=costs, line98=1612900, saskatchewanRow35=1949100, taxableIncome=taxable) if transfer else None}
@@ -318,7 +356,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
-                   other_dependants=True):
+                   other_dependants=True, adult_dependants=True):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -335,6 +373,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         sample_child_parts(inputs, parts, index, child_care, family_cwb)
         sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
         sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
+        sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
                          1612901, 2143999, 2144000, 2144001, random.randrange(8500001)))
@@ -375,6 +414,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     sample_child_parts(inputs, parts, index, child_care, family_cwb and couple_cwb)
     sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
     sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
+    sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
     return inputs, sorted(parts, key=PARTS.index)
 
 
@@ -1551,6 +1591,63 @@ def other_dependant_boundaries():
             raise ValueError(f"Minimum tax sweep missed a cent boundary for other dependant {label}")
 
 
+def adult_dependant_boundaries():
+    parts = ["adult dependants"]
+    base = {"birthYear": 1988, "birthMonth": 6, "otherDependantsConditions": True,
+            "t5Slips": [dividends(0, 0, 7100000)]}
+    for index, (line, choice) in enumerate((("30450", "none"), ("58200", "infirmDependant"), ("58400", "caregiver"))):
+        cap_base, cap = LIMITS["adult_care"][line]
+        companions = [
+            other_dependant() | {"care": adult_care(1198755, saskatchewan="infirmDependant")},
+            other_dependant() | {"care": adult_care(2879801, federal=False, saskatchewan="caregiver")},
+        ][:index]
+        for boundary in (cap_base - cap, cap_base):
+            for delta in (-1, 0, 1):
+                yield f"Adult line {line} at income {boundary + delta}", base | {
+                    "otherDependants": [*companions, other_dependant() | {
+                        "care": adult_care(boundary + delta, federal=line == "30450", saskatchewan=choice)}],
+                }, parts
+
+    for net in (0, 1612900, 1612901, 1949100, 1949101, 2626699, 2626700, 2626701, 3347699, 3347700, 3347701):
+        yield f"Adult disability transfer at taxable income {net}", base | {
+            "otherDependants": [other_dependant() | {"care": adult_care(net, transfer=adult_disability(net))}],
+        }, parts
+    # The listed child and the adult both have approved credits. The
+    # adult's medical costs and student designation stay on one entry.
+    student_net = 1717885
+    student = other_dependant(395015, 414028, times(student_net, 3)) | {
+        "care": adult_care(student_net, saskatchewan="infirmDependant", transfer=adult_disability(student_net))}
+    children = [
+        dependent_child(claim="childAmount") | {"disability": disability_claim()},
+        # This child turned 18 during 2025 and has only the adult transfer.
+        dependent_child(claim="childAmount"),
+    ]
+    yield "One child transfer, one adult transfer, tuition and medical for the adult", base | {
+        "maritalStatus": "married", "partner": partner(2500000, claim=False),
+        "dependentChildren": children, "otherDependants": [student], "medicalExpenses": medical_claim(350055),
+    }, [*parts, "children", "child disability", "other dependants", "partner"]
+
+    for choice in ("caregiver", "infirmDependant"):
+        for net in (793799, 793800, 793801):
+            yield f"Adult provincial choice {choice} at income {net}", base | {
+                "otherDependants": [other_dependant() | {
+                    "care": adult_care(net, federal=False, saskatchewan=choice)}],
+            }, parts
+    for label, care in (("caregiver", adult_care(700000)), ("transfer", adult_care(
+            1720000, federal=False, transfer=adult_disability(1720000))), ("both", student["care"])):
+        inputs, prior_parts = minimum_tax_profile(13)
+        assign_other_dependants(inputs, [other_dependant() | {"care": care}])
+        found = set()
+        for expense in minimum_tax_sweep(inputs, 13):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"Adult {label} and minimum tax delta {delta:+d}", deepcopy(inputs), [*prior_parts, *parts]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Minimum tax sweep missed a cent boundary for adult {label}")
+
+
 def credits_from_partner(rows):
     federal = {"ageAmount": "30100", "pensionIncomeAmount": "31400", "disabilityAmount": "31600",
                "basicPersonalAmount": "30000", "line96": "96", "tuitionUsed": "32300"}
@@ -1604,7 +1701,8 @@ def cwb_work(rows):
 
 
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
-                           business_vehicle=False, child_disability=False, other_dependants=True):
+                           business_vehicle=False, child_disability=False, other_dependants=True,
+                           adult_dependants=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -1675,8 +1773,14 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                       random.randrange(200001 if index % 4 < 2 else 5200001))])
         if index % 7 == i:
             data["tuition"] = tuition(200001, 0, 0, 0)
-    if other_dependants and (with_children or index % 4 == 1):
-        household = list(sampled_other_dependants(random, profile % 3 + 1))
+    with_other_claims = other_dependants and (with_children or index % 4 == 1)
+    with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
+    if with_other_claims or with_adult_claims:
+        count = profile % 3 + 1
+        household = (list(sampled_other_dependants(random, count)) if with_other_claims
+                     else [other_dependant() for _ in range(count)])
+        if with_adult_claims:
+            assign_sampled_adult_claims(random, household)
         for i, data in enumerate((giver, receiver)):
             # Each roster position describes a different person. The
             # designated tuition and the costs go on one return only.

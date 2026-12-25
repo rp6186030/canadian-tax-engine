@@ -193,6 +193,21 @@ provincial rows are compared with the public engine for every estimate.
 `--invariant-stride` samples only the slip and empty-part checks.
 [Schedule 11 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) · [Federal Worksheet (25), pages 7 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
 
+### Adult dependants
+
+The #144 check runs by default. Use `--no-adult-dependants` on a revision
+before #144. The oracle works each adult's T1 line 30450 and chosen SK428
+line 58200 or 58400 separately. Schedule 5 box 51120 counts the adults
+with a positive 30450 amount. The adult disability worksheets use zero
+supplements and add their results to any child transfers on lines 31800
+and 58480.
+
+The generated cases cover the start of each reduction and the income
+where the amount reaches zero. They include tuition, medical expenses
+and care for the same person, claims on both returns of a couple and
+the minimum-tax boundary.
+[Schedule 5 (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
