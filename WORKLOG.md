@@ -833,12 +833,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,387 returns against my own calculator. 1,114 matched through T1 row 167, 272 stopped or were refused as expected and one is the requested change. The six hand-worked returns matched. 4,119 old returns were identical to main. Tests caught 13 of 14 deliberate breaks. All 4,201 tests passed.
 - Left or unclear: app screens, Form T1436 and the Income Tax Act wording behind T691 footnote 10 were not checked.
 
-### 2026-12-24 22:40 - #153 - Codex - reviewer
-- Added the default check for line 25300, the T1A carryover boundary and the T691 flow from the 2025 forms. Included zero claims with both confirmation answers and mixed gains, T5 box 18, OAS repayment, donations and couples.
-- Matched 39,304 values in 413 hand-worked returns. Seeds 777101, 777102 and 777103 on `2d9d055` all exited 0, covering 36,000 random returns, 9,156 directed returns and 3,600 couples. Seed 777101 repeated a seed from #148, so 777103 supplied the second new seed.
-- All compared amounts, statuses and invariants agreed. Both type checks and all 4,303 tests passed.
-
 ### 2026-12-24 22:22 - #153 - Opus 5.6 - reviewer
 - Did: re-checked 3151454..e0a0981 after the merge with #148. Approved. A zero claim with unconfirmed losses no longer stops the return, a positive claim still does, and the new wording matches Guide T4037.
 - Tested: 1,216 zero-claim estimates match the same returns with no loss entered. All 1,114 earlier estimates have the same amounts. 4,119 returns without the new section are identical to main. Both type checks and all 4,303 tests passed.
 - Left or unclear: app screens, Form T1436 and the Income Tax Act wording behind T691 footnote 10 were not checked.
+
+### 2026-12-24 22:40 - #153 - Codex - reviewer
+- Added the default check for line 25300, the T1A carryover boundary and the T691 flow from the 2025 forms. Included zero claims with both confirmation answers and mixed gains, T5 box 18, OAS repayment, donations and couples.
+- Matched 39,304 values in 413 hand-worked returns. Seeds 777101, 777102 and 777103 on `2d9d055` all exited 0, covering 36,000 random returns, 9,156 directed returns and 3,600 couples. Seed 777101 repeated a seed from #148, so 777103 supplied the second new seed.
+- All compared amounts, statuses and invariants agreed. Both type checks and all 4,303 tests passed.
