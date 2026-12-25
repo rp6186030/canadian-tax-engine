@@ -764,3 +764,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the chosen deduction for unused net capital losses on line 25300. Checked the 2025 forms, including T1A and T691. Added reminders about unused losses, zero tax and claims above the amount needed.
 - Tested: Both type checks and 4,194 tests passed. Checked both claim limits, every federal and Saskatchewan bracket, T5 box 18, a couple, OAS, tuition, gifts, carryovers and one cent of minimum tax. Used nine web lookups counting repeat requests.
 - Left or unclear: Only the expected coverage test failed. Line 25300 needs the separate hand-worked returns and independent review. The T2209 subtraction belongs to #152.
+### 2026-12-24 21:54 - #153 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered partial and gain-limited loss claims, T5 box 18, OAS and the age amount, a couple's donations, and a high-income return with regular federal tax one cent above the minimum amount.
+- Tested: A separate exact-arithmetic script matched all 626 listed amounts and all six T691 proofs. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the fixtures with the engine when the calculation is ready.
