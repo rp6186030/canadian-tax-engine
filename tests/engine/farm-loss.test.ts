@@ -373,3 +373,23 @@ test('T691 overflow on an earlier restricted loss identifies its own field', () 
     field, message: 'The claim and other amounts make the minimum tax calculation too large. Check the entries.',
   }] });
 });
+
+test.each([['9900.01', 7129999], ['9900.00', 7130000], ['9899.99', 7130001]] as const)(
+  'Schedule 8 Part 5 row 33 compares capped employment pay less the farm loss of %s with B', (value, combined) => {
+    // $81,200 less the loss. Only a result above $71,300 uses rows 34–41.
+    // The full CPP2 paid gives $396 ÷ 4% = $9,900, leaving zero room on row 36.
+    const a = estimate(loss(value, 'main'), { t4Slips: [{ ...job, box14: '90000.00', box26: '81200.00', box16: '4034.10', box16A: '396.00' }] });
+    const part = (id: string) => a.amount(id, 'S8', 'Part 5');
+    expect([part('1'), part('30'), part('33'), part('42')]).toEqual([-parseDollars(value), 0, combined, 0]);
+    if (combined > 7130000) expect([part('36'), part('41')]).toEqual([0, -989999]);
+    else expect(a.result.lines.some(l => l.ref.form === 'S8' && l.ref.part === 'Part 5' && l.ref.line === '34')).toBe(false);
+    expect([a.amount('30800'), a.amount('22215')]).toEqual([335610, 107400]);
+    for (const line of ['22200', '31000', '42100', '44800']) expect(a.row(line)).toBeUndefined();
+  });
+
+test('Part 5 note 2 prorates the deductible loss, including a negative half cent', () => {
+  // Restricted deduction = 2500 + 50% × 0.02. Six months give -1250.005 rounded to -1250.01.
+  const a = estimate(loss('2500.02'), { birthYear: 2007, birthMonth: 6, t4Slips: [job] });
+  expect(['1', '4', '22', '30', '31', '33', '42'].map(id => a.amount(id, 'S8', 'Part 5')))
+    .toEqual([-125001, -125001, -125001, 0, -125001, 324999, 0]);
+});
