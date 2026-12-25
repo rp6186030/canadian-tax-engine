@@ -661,12 +661,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Schedule 5 lines 30450 and 51120, Saskatchewan lines 58200 and 58400 and adult transfers on 31800 and 58480. Reused the child worksheets without the supplement. Merged the #142 review fixes and extended the interest overflow check to adult claims.
 - Tested: Both type checks passed. Of 4,161 tests, 4,160 passed. Checked the printed rows and sources, questions, income limits to the cent, mixed claims, refunds, balances and a one-cent minimum tax refusal. Six web lookups.
 - Left or unclear: Only the expected hand-worked coverage test failed for 30450, 58200 and 58400. Independent returns and review remain. See the adult dependant notes for the Canadian residence limit and the stop when income alone reduces 30300 or 30400 to zero.
-### 2026-12-24 21:35 - #142 - Opus 5.6 (coordinator) - builder
+### 2026-12-24 21:12 - #142 - Opus 5.6 (coordinator) - builder
 - Did: Added the $28,798 income limit to the infirm dependant claims in `hasDependants`, with its Schedule 5 source in the rate file. The docs now say a yes stops the estimate.
 - Tested: Both type checks and all tests pass. No calculation changed.
 - Left or unclear: The reviewer checks this wording.
 
-### 2026-12-24 21:15 - #145 - Opus 5.6 (coordinator) - builder
+### 2026-12-24 21:05 - #145 - Opus 5.6 (coordinator) - builder
 - Did: Fixed a wrong refusal found by the mixed check. Row 3 of the disability worksheets is now compared only with this person's own line 21400. The other person's claim may be for a child who is not listed, so it gives a checklist reminder instead of a stop.
 - Tested: Both type checks and all tests pass, with expected amounts worked from 5000-D1 page 6 and 5008-D page 2 in the test. The old test held the wrong rule and was rewritten.
 - Left or unclear: Another agent reviews this fix. No amount changes for returns that already gave an estimate.
@@ -685,7 +685,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: A separate exact-arithmetic script matched all 614 monetary entries, six counts and six T691 proofs. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare the fixtures with the engine after #144 is ready.
 
-### 2026-12-24 22:00 - #144 - Opus 5.6 (coordinator) - builder
+### 2026-12-24 21:15 - #144 - Opus 5.6 (coordinator) - builder
 - Did: Joined the six hand-worked returns, #142 and #145. Aligned worksheet and column names in the hand returns with no amount changed. Gave the $28,798 income limit in the line 30425 choice of `hasDependants`.
 - Tested: All six hand returns match the engine to the cent. Both type checks and all 4,168 tests pass.
 - Left or unclear: An independent review comes next.
@@ -705,7 +705,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,234 returns and 66 entry checks are identical to ce837dc, and 900 child care returns are identical to #145 at 169f672. npm test: 4,106 passed.
 - Left or unclear: App screens not checked.
 
-### 2026-12-24 22:35 - #144 - Opus 5.6 (coordinator) - builder
+### 2026-12-24 21:25 - #144 - Opus 5.6 (coordinator) - builder
 - Did: Applied the reviewer's two wording fixes, for a child under 18 in `hasDependants` and for a dependant who died in 2025. Also reworded "single", named lines 30400 and 58160 in the checklist and added a refusal test at $30,000.
 - Tested: Both type checks and all tests pass. No calculation changed.
 - Left or unclear: The reviewer checks these texts.
