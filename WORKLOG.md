@@ -660,6 +660,10 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Schedule 5 lines 30450 and 51120, Saskatchewan lines 58200 and 58400 and adult transfers on 31800 and 58480. Reused the child worksheets without the supplement. Merged the #142 review fixes and extended the interest overflow check to adult claims.
 - Tested: Both type checks passed. Of 4,161 tests, 4,160 passed. Checked the printed rows and sources, questions, income limits to the cent, mixed claims, refunds, balances and a one-cent minimum tax refusal. Six web lookups.
 - Left or unclear: Only the expected hand-worked coverage test failed for 30450, 58200 and 58400. Independent returns and review remain. See the adult dependant notes for the Canadian residence limit and the stop when income alone reduces 30300 or 30400 to zero.
+### 2026-12-24 21:35 - #142 - Opus 5.6 (coordinator) - builder
+- Did: Added the $28,798 income limit to the infirm dependant claims in `hasDependants`, with its Schedule 5 source in the rate file. The docs now say a yes stops the estimate.
+- Tested: Both type checks and all tests pass. No calculation changed.
+- Left or unclear: The reviewer checks this wording.
 ### 2026-12-24 21:15 - #145 - Opus 5.6 (coordinator) - builder
 - Did: Fixed a wrong refusal found by the mixed check. Row 3 of the disability worksheets is now compared only with this person's own line 21400. The other person's claim may be for a child who is not listed, so it gives a checklist reminder instead of a stop.
 - Tested: Both type checks and all tests pass, with expected amounts worked from 5000-D1 page 6 and 5008-D page 2 in the test. The old test held the wrong rule and was rewritten.

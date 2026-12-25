@@ -1,11 +1,13 @@
 // T1 page 1, Schedule 5 page 2 and SK428 rows 11–13 (25). See docs/partner-2025.md.
+import federal from '../../../data/2025/federal.json';
 import sk from '../../../data/2025/saskatchewan.json';
 import { formatDollars, parseDollars, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
 
-// SK428 row 14. See docs/other-dependants-2025.md.
+// Schedule 5 page 4 and SK428 row 14. See docs/other-dependants-2025.md.
+const infirmBase = formatDollars(parseDollars(federal.values.adultCaregiverBase.amount)).replace(/\.00$/, '');
 const eligibleBase = formatDollars(parseDollars(sk.values.eligibleDependantBase.amount)).replace(/\.00$/, '');
 
 export const PARTNER_QUESTIONS = {
@@ -13,7 +15,7 @@ export const PARTNER_QUESTIONS = {
   statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
   hasDependants: [
     'Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply.',
-    '- A caregiver amount for a spouse or common-law partner on line 51090 or 30425, or for an eligible dependant on line 51100 or 30425. These are for someone who depended on you because of a mental or physical infirmity.',
+    `- A caregiver amount for a spouse or common-law partner on line 51090 or 30425, or for an eligible dependant on line 51100 or 30425. These are for someone who depended on you because of a mental or physical infirmity and had net income below ${infirmBase}.`,
     '- An eligible dependant amount on line 30400 or 58160 for someone outside your dependent children list. This can be your parent or grandparent. It can also be your child, grandchild, brother or sister who was under 18 or had a mental or physical infirmity. You supported them and they lived with you in a home you maintained. At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other.',
     `  - Leave this claim out if their net income was ${eligibleBase} or more, you are claiming a listed child as your eligible dependant, or someone else in your home is making this claim.`,
     '- A split caregiver amount, infirm dependant amount or disability transfer. Leave out cases where each person claims a different amount in full.',
