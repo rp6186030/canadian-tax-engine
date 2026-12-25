@@ -282,6 +282,8 @@ def run_batch(cases, invariant_stride, features=None):
 
 INVALID_FIELDS = {
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
+    "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
+    "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
     "multiple eligible dependants": {"dependentChildren[1].claim"},
     "partner child transfer entries": {"partnerTransfers.saskatchewan.dependentChildren"},
     "split exceeds election limit": {"pensionSplit.splitAmount"},
@@ -333,11 +335,28 @@ def couple_differences(giver, receiver):
     reconcile("T1032 rows 38 and 41", give.get("T1032||38"), receive.get("T1032||41"))
     reconcile("T1 43700 before and after the split", give_case["original_tax"],
               give["T1||43700"] + receive["T1||43700"])
+    care_total = give.get("T1||21400", 0) + receive.get("T1||21400", 0)
     for recipient, recipient_rows, donor in ((give_case, give, receive), (receive_case, receive, give)):
         inputs = recipient["input"]
         reconcile("partner net income", money(inputs["partner"], "netIncome"), donor["T1||23600"])
+        if care := inputs.get("childCare"):
+            other = care["otherPerson"]
+            own_before = max(0, recipient_rows["T1||23400"] + recipient_rows.get("T1||21400", 0))
+            other_before = max(0, donor["T1||23400"] + donor.get("T1||21400", 0))
+            reconcile("T778 other income before 21400 and 23500", money(other, "netIncome"), other_before)
+            if own_before < other_before:
+                reconcile("T778 row 8 and higher earner's T1 21400", recipient_rows.get("T778||8", 0),
+                          donor.get("T1||21400", 0))
+                reconcile("T778 entered other claim and higher earner's T1 21400", money(other, "claimed"),
+                          donor.get("T1||21400", 0))
+            annual = sum(care[field] * cap for field, cap in zip(
+                ("childrenBorn2019OrLater", "childrenBorn2009To2018"), LIMITS["child_care_annual"]))
+            bounds = min(money(care, "expenses"), annual)
+            if care_total > bounds:
+                differences.append(("combined T1 21400 exceeds T778 costs or annual limit", bounds, care_total))
         if (inputs.get("canadaWorkersBenefit") or {}).get("claimBasic"):
-            reconcile("Schedule 6 partner working income", donor.get("T1||10100", 0),
+            donor_work = sum(donor.get(f"T1||{row}", 0) for row in (10100, 10400, 13010)) + max(0, donor.get("T1||27", 0))
+            reconcile("Schedule 6 partner working income", donor_work,
                       recipient_rows.get("Schedule 6|Column 2|38108"))
             reconcile("Schedule 6 partner adjusted net income", donor["T1||23600"],
                       recipient_rows.get("Schedule 6|Column 2|38110"))
@@ -375,8 +394,8 @@ def main():
     parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--child-care", action="store_true", help="include #132 on a supporting engine revision")
-    parser.add_argument("--family-cwb", action="store_true", help="include #134 on a supporting engine revision")
+    parser.add_argument("--child-care", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -417,7 +436,7 @@ def main():
     for index in range(args.couples):
         give, receive, tax = paired_pension_returns(
             split_rng, index, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers,
-            children=args.children)
+            children=args.children, child_care=args.child_care, family_cwb=args.family_cwb)
         cases.extend(("couple", index, inputs, ["partner", f"pension split {role}"], tax)
                      for role, inputs in (("transferring", give), ("receiving", receive)))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
@@ -470,10 +489,20 @@ def main():
                             pair_checks["one or both estimates unavailable"] += 1
                         else:
                             pair_checks["both estimates available"] += 1
-                            for row in ("T1||32600", "SK428||58640", "T1||41500", "T1||45300", "T1||23500",
+                            for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640",
+                                        "T1||41500", "T1||45300", "T1||23500",
                                         "SK428||58210", "Schedule SK(S2)||59010"):
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
+                            pair_rows = (previous_half[1], half[1])
+                            deductions = [rows.get("T1||21400", 0) for rows in pair_rows]
+                            if all(deductions):
+                                pair_checks["both partners have a positive child care deduction"] += 1
+                            if any(deductions) and (pair_rows[0]["T1||23400"] + deductions[0]
+                                                    == pair_rows[1]["T1||23400"] + deductions[1]):
+                                pair_checks["equal incomes with child care"] += 1
+                            if any(deductions) and any(rows.get("T1||45300", 0) for rows in pair_rows):
+                                pair_checks["couples with child care and CWB"] += 1
                             if differences := couple_differences(previous_half, half):
                                 pair_differences.append({"couple": case["name"], "differences": differences,
                                                          "inputs": [previous_half[0]["input"], case["input"]]})

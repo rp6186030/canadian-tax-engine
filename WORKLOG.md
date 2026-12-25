@@ -575,6 +575,17 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the Canada workers benefit with children at 54fba62, with child care joined in from main, and approved it. Both reworded sentences match Schedule 6 pages 1 and 4 and subsection 122.7(10).
 - Tested: 844 returns with child care and the benefit match my own calculator, 405 with both amounts. 2,114 returns, 89 entry checks and 1,140 entries without child care are identical to b9b2556. npm test passes (3,957).
 - Left or unclear: Two optional wording notes are in the issue. Raj may want to ask the CRA about full-time students whose only child counts for the other parent.
+
+### 2026-12-24 - #132, #134 - Codex - reviewer
+- Enabled child care and family CWB in the mixed checker against engine revision `13612cd3bde2d0ee960698c75e8142dc88bcf392`. Added paired T778 claims that use the other return's actual deduction on row 8 and check the shared costs and annual limit.
+- All 377 hand-worked returns and 35,237 values matched. Seeds 777004, 777005 and 777006 compared 51,099 base returns across 17,075,958 shared rows. All amounts, statuses, slip checks and 3,600 couples agreed. Both type checks and all 3,957 repository tests passed.
+- The review records the preliminary checker corrections, source rows and overlaps with other parts. Receipt, residence, enrolment and claimant eligibility facts remain inputs to the checks.
+
+### 2026-12-24 - Mixed check with child care and the family workers benefit - Opus 5.6 - coordinator
+- Did: Read the changes at 2ce09bc. Only the checker, its notes and this log changed. The #132 and #134 checks are now on by default.
+- Tested: Reran with my own seed, 777011. All 377 hand-checked returns (35,237 values), 12,000 random returns, 2,589 chosen cases and 1,200 couples agreed, with no differences in amounts or refusals. All 3,957 tests pass.
+- Left or unclear: Vehicle costs (#136) and children with a disability (#139) join the check when they reach main. Receipts, where a child lived and enrolment are facts the check cannot test.
+
 ### 2026-12-24 - #136 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six Saskatchewan business vehicle returns through the refund or balance owing. Covered running costs, both passenger vehicle interest limits, business parking and insurance, a loss against wages, a lower home-office limit, and truck interest on a married filer's return.
 - Tested: A separate exact-arithmetic script matched 822 money entries, 18 counts, and all six minimum tax calculations. npm ci, both type checks, and all 29 format tests passed.

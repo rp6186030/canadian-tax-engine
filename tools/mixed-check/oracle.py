@@ -704,7 +704,7 @@ def check_couple_cwb(data, enabled):
         raise Refusal("couple RC210 claimant conflict")
 
 
-def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=False):
+def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
     entry = data.get("canadaWorkersBenefit")
     if not entry:
         return 0, 0
@@ -712,14 +712,17 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=False):
     disability = entry.get("claimDisabilitySupplement")
     partner = data.get("partner")
     partner_cwb = entry.get("partner")
+    listed_children = bool(data.get("dependentChildren"))
     eligible_dependant = family_cwb and entry.get("hasEligibleDependant", False)
     eligible_spouse = (partner_cwb or {}).get("isEligibleSpouse")
-    if eligible_dependant and not data.get("dependentChildren"):
+    if eligible_dependant and not listed_children:
         raise Refusal("CWB eligible dependant missing")
+    if family_cwb and listed_children and (basic or disability) and "hasEligibleDependant" not in entry:
+        raise Refusal("CWB eligible dependant answer missing")
     advanced_basic, advanced_disability = (money(entry, field) for field in
                                            ("advancedBasic", "advancedDisability"))
     advanced_partner = money(partner_cwb, "advancedBasic")
-    if (basic or disability) and not (partner or eligible_dependant) and data.get("birthYear", 1990) > 2006:
+    if (basic or disability) and not (partner or family_cwb and listed_children) and data.get("birthYear", 1990) > 2006:
         raise Refusal("workers benefit under 19")
     if (basic or disability) and not entry.get("meetsConditions"):
         raise Refusal("workers benefit conditions")
@@ -1195,6 +1198,9 @@ def child_care_deduction(data, income, earned, out, *, enabled, part_d):
             4: annual, 5: expenses, 6: earned_limit, 7: limit}
     other = entry.get("otherPerson")
     other_net = money(other, "netIncome")
+    other_claim = money(other, "claimed")
+    if other_claim > expenses:
+        raise Refusal("child care other claim exceeds costs")
     situation = (other or {}).get("situation") or {}
     weeks, months = (situation.get(field, 0) for field in ("weeks", "partTimeMonths"))
     if not (0 <= weeks <= 53 and 0 <= months <= 12):
@@ -1204,15 +1210,12 @@ def child_care_deduction(data, income, earned, out, *, enabled, part_d):
     if part_d and limit == earned_limit and (other is None or higher):
         raise Refusal("child care Part D")
     if higher:
-        if weeks or months:
-            period = times(annual, *LIMITS["child_care_period_rate"])
-            part_c = period * (weeks + months)
-            deduction = min(limit, part_c)
-            rows.update({10: period, 11: period * weeks, 12: period * months, "67980": part_c, 14: deduction})
-        else:
-            deduction = 0
+        period = times(annual, *LIMITS["child_care_period_rate"])
+        part_c = period * (weeks + months)
+        deduction = min(limit, part_c)
+        rows.update({10: period, 11: period * weeks, 12: period * months, "67980": part_c, 14: deduction})
     else:
-        claimed = money(other, "claimed") if income < other_net else 0
+        claimed = other_claim if income < other_net else 0
         deduction = positive(limit - claimed)
         if claimed:
             rows[8] = claimed
@@ -1327,7 +1330,7 @@ def transferred_amounts(data, partner_net, out, enabled, children):
 
 
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
-              children=True, child_care=False, family_cwb=False, child_care_part_d=False):
+              children=True, child_care=True, family_cwb=True, child_care_part_d=False):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1472,7 +1475,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                     t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
     t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21000, 21200, 21900, 22100, 22200, 22215, 22900, 23200))
-    care_earned = pay + positive(business) + t1[13010] + t1[11410]
+    care_earned = pay + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
     t1[21400] = child_care_deduction(data, t1[15000] - t1[23300], care_earned, out,
                                      enabled=child_care, part_d=child_care_part_d)
     t1[23300] += t1[21400]
@@ -1685,8 +1688,8 @@ if __name__ == "__main__":
     parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--child-care", action="store_true")
-    parser.add_argument("--family-cwb", action="store_true")
+    parser.add_argument("--child-care", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
