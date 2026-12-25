@@ -92,6 +92,13 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     'For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.',
     'If I paid a family member with business products, I included their value in both sales and wages.',
   );
+  statements.push(...homeStatements(home));
+  return ['Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.',
+    ...statements.map(s => '- ' + s)].join('\n');
+}
+
+export function homeStatements(home: Business['homeOffice']) {
+  const statements: string[] = [];
   if (home) {
     statements.push('Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.');
     if (homeKeys.some(k => k !== 'carriedForward' && home[k])) statements.push(
@@ -102,11 +109,10 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     if (home.other) statements.push('Other home costs, such as rent, relate to the workspace.');
     if (home.carriedForward) statements.push('I brought forward only unused eligible home costs from this business for 2024.');
   }
-  return ['Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.',
-    ...statements.map(s => '- ' + s)].join('\n');
+  return statements;
 }
 
-function amounts<K extends string>(reader: Reader, raw: unknown, field: string, keys: readonly K[]) {
+export function amounts<K extends string>(reader: Reader, raw: unknown, field: string, keys: readonly K[]) {
   const obj = reader.object(raw, field, keys);
   if (!obj) return undefined;
   const values = {} as Record<K, Cents>;
@@ -118,8 +124,25 @@ function amounts<K extends string>(reader: Reader, raw: unknown, field: string, 
   return values;
 }
 
+export function readHome(reader: Reader, home: unknown, path: string, otherYear: boolean) {
+  if (home === null) return null;
+  const homeOffice = amounts(reader, home, join(path, 'homeOffice'), homeKeys);
+  if (!homeOffice) return undefined;
+  if (!otherYear) {
+    const total = homeKeys.reduce((sum, k) => k === 'personalPart' || k === 'carriedForward' ? sum : sum + BigInt(homeOffice[k]), 0n);
+    if (BigInt(homeOffice.personalPart) > total) return reader.fail(join(path, 'homeOffice.personalPart'), 'Personal use cannot exceed current home costs.');
+  }
+  return Object.values(homeOffice).some(Boolean) ? homeOffice : null;
+}
+
 function deadline(date: string) {
   return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+}
+
+export function businessDeadlines(field: string) {
+  return { field, code: 'BUSINESS_DEADLINES',
+    message: `File your 2025 return by ${deadline(federal.values.businessFilingDate.date)}. Pay any balance by ${deadline(federal.values.businessPaymentDate.date)}.`,
+  };
 }
 
 export const selfEmployment: Section<Business | null> = {
@@ -136,24 +159,17 @@ export const selfEmployment: Section<Business | null> = {
     const goods = reader.get(obj, 'goodsSold');
     const home = reader.get(obj, 'homeOffice');
     const goodsSold = goods === null ? null : amounts(reader, goods, join(path, 'goodsSold'), goodsKeys);
-    const homeOffice = home === null ? null : amounts(reader, home, join(path, 'homeOffice'), homeKeys);
+    const homeOffice = readHome(reader, home, path, otherYear);
     if (!kind || sales === undefined || otherIncome === undefined || meetsConditions === undefined ||
         !expenses || goodsSold === undefined || homeOffice === undefined) return undefined;
     if (goodsSold && kind !== 'business') return reader.fail(join(path, 'goodsSold'), 'Use Part 3D only for business income. Otherwise leave goods sold blank.');
-    if (!otherYear && homeOffice) {
-      const total = homeKeys.reduce((sum, k) => k === 'personalPart' || k === 'carriedForward' ? sum : sum + BigInt(homeOffice[k]), 0n);
-      if (BigInt(homeOffice.personalPart) > total) return reader.fail(join(path, 'homeOffice.personalPart'), 'Personal use cannot exceed current home costs.');
-    }
-    const active = (group: Amounts<string> | null) => group && Object.values(group).some(Boolean);
-    return { kind, sales, otherIncome, goodsSold, expenses, homeOffice: active(homeOffice) ? homeOffice : null, meetsConditions };
+    return { kind, sales, otherIncome, goodsSold, expenses, homeOffice, meetsConditions };
   },
   reasons: (entry, path) => entry && !entry.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
     code: 'BUSINESS_CONDITIONS', cra: 'Form T2125 and Guide T4002',
     message: 'Confirm the income, any T4A amounts in sales and each applicable expense condition. BrightTax only handles meals subject to the ordinary limit.',
   })] : [],
-  warnings: (entry, field) => entry ? [{ field, code: 'BUSINESS_DEADLINES',
-    message: `File your 2025 return by ${deadline(federal.values.businessFilingDate.date)}. Pay any balance by ${deadline(federal.values.businessPaymentDate.date)}.`,
-  }] : [],
+  warnings: (entry, field) => entry ? [businessDeadlines(field)] : [],
   feeds: () => [],
 };
 
