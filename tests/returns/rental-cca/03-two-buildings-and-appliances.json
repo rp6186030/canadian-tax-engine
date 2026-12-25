@@ -1,0 +1,789 @@
+{
+  "description": "A sole owner rents two buildings long-term. Each building cost more than $50,000 and was acquired after 1987. Each keeps its own Class 1 balance. New appliances bought in 2025 from an unrelated seller went into use that year on one of the properties.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "rentalIncome": {
+      "grossRents": "57910.89",
+      "otherIncome": "205.12",
+      "expenses": {
+        "advertising": "0.00",
+        "insurance": "2180.19",
+        "interestAndBankCharges": "10412.63",
+        "office": "0.00",
+        "professionalFees": "0.00",
+        "management": "0.00",
+        "repairs": "2498.07",
+        "salaries": "0.00",
+        "propertyTaxes": "5400.88",
+        "travel": "0.00",
+        "utilities": "0.00",
+        "other": "0.00"
+      },
+      "personalPortion": "0.00",
+      "meetsConditions": true,
+      "cca": {
+        "classes": [
+          {
+            "class": "1",
+            "openingUcc": "131955.20",
+            "additions": "0.00",
+            "claim": null
+          },
+          {
+            "class": "1",
+            "openingUcc": "176890.11",
+            "additions": "0.00",
+            "claim": null
+          },
+          {
+            "class": "8",
+            "openingUcc": "0.00",
+            "additions": "4359.83",
+            "claim": null
+          }
+        ],
+        "landAdditions": "0.00",
+        "meetsConditions": true
+      }
+    }
+  },
+  "lines": [
+    {
+      "form": "T776",
+      "line": "8141",
+      "amount": "57910.89",
+      "working": "Total gross rents from the long-term rentals in 2025."
+    },
+    {
+      "form": "T776",
+      "line": "8230",
+      "amount": "205.12",
+      "working": "Other rental income received for an on-site laundry."
+    },
+    {
+      "form": "T776",
+      "line": "8299",
+      "amount": "58116.01",
+      "working": "Gross rents at line 8141 plus any other rental income at line 8230."
+    },
+    {
+      "form": "T776",
+      "line": "8690",
+      "amount": "2180.19",
+      "working": "Property insurance."
+    },
+    {
+      "form": "T776",
+      "line": "8710",
+      "amount": "10412.63",
+      "working": "Mortgage interest."
+    },
+    {
+      "form": "T776",
+      "line": "8960",
+      "amount": "2498.07",
+      "working": "Repairs and maintenance."
+    },
+    {
+      "form": "T776",
+      "line": "9180",
+      "amount": "5400.88",
+      "working": "Property taxes."
+    },
+    {
+      "form": "T776",
+      "line": "A",
+      "amount": "20491.77",
+      "working": "Add filled expense lines 8690, 8710, 8960, 9180."
+    },
+    {
+      "form": "T776",
+      "line": "1",
+      "amount": "20491.77",
+      "working": "Amount A less any personal share on line 9949. No short-term rental amount applies."
+    },
+    {
+      "form": "T776",
+      "line": "9369",
+      "amount": "37624.24",
+      "working": "Gross income of 58116.01 at line 8299 less deductible expenses of 20491.77 at amount 1."
+    },
+    {
+      "form": "T776",
+      "line": "9936",
+      "amount": "13661.76",
+      "working": "Carry Area A amount ii. Class balances and additions already use only the rental share."
+    },
+    {
+      "form": "T776",
+      "line": "6",
+      "amount": "23962.48",
+      "working": "For a sole owner without other adjustments, subtract line 9936 of 13661.76 from line 9369 of 37624.24."
+    },
+    {
+      "form": "T776",
+      "line": "9946",
+      "amount": "23962.48",
+      "working": "Carry amount 6 to sole-owner net rent and T1 line 12600."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "2",
+      "amount": "131955.20",
+      "working": "Opening rental UCC from the prior year after the column 2 adjustments."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "7",
+      "amount": "131955.20",
+      "working": "Add opening UCC and additions. There were no dispositions."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "13",
+      "amount": "131955.20",
+      "working": "Carry column 7 with no immediate expensing claim."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "19",
+      "amount": "131955.20",
+      "working": "Column 13 plus any reaccelerated adjustment in column 17. No half-year reduction applies."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "21",
+      "amount": "5278.21",
+      "working": "Column 19 times 4.00% gives a class maximum of 5278.21. Use the lesser of this maximum and the 37624.24 rent available for this row."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "23",
+      "amount": "5278.21",
+      "working": "Copy column 21 because there is no non-compliant short-term rental amount in column 22."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1",
+      "line": "24",
+      "amount": "126676.99",
+      "working": "Column 7 of 131955.20 less column 23 of 5278.21."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1, building 2",
+      "line": "2",
+      "amount": "176890.11",
+      "working": "Opening rental UCC from the prior year after the column 2 adjustments."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1, building 2",
+      "line": "7",
+      "amount": "176890.11",
+      "working": "Add opening UCC and additions. There were no dispositions."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1, building 2",
+      "line": "13",
+      "amount": "176890.11",
+      "working": "Carry column 7 with no immediate expensing claim."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1, building 2",
+      "line": "19",
+      "amount": "176890.11",
+      "working": "Column 13 plus any reaccelerated adjustment in column 17. No half-year reduction applies."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1, building 2",
+      "line": "21",
+      "amount": "7075.60",
+      "working": "Column 19 times 4.00% gives a class maximum of 7075.60. Use the lesser of this maximum and the 32346.03 rent available for this row."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1, building 2",
+      "line": "23",
+      "amount": "7075.60",
+      "working": "Copy column 21 because there is no non-compliant short-term rental amount in column 22."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 1, building 2",
+      "line": "24",
+      "amount": "169814.51",
+      "working": "Column 7 of 176890.11 less column 23 of 7075.60."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "3",
+      "amount": "4359.83",
+      "working": "2025 rental equipment additions from Area B line 9925."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "7",
+      "amount": "4359.83",
+      "working": "Add opening UCC and additions. There were no dispositions."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "10",
+      "amount": "4359.83",
+      "working": "Copy column 3. No immediate expensing applies in column 9."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "12",
+      "amount": "4359.83",
+      "working": "New property acquired and ready for rental use in 2025 qualifies under the proposed reaccelerated incentive."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "13",
+      "amount": "4359.83",
+      "working": "Carry column 7 with no immediate expensing claim."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "17",
+      "amount": "2179.92",
+      "working": "T776 note 8 factor of one-half times column 12, with no disposition offset."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "19",
+      "amount": "6539.75",
+      "working": "Column 13 plus any reaccelerated adjustment in column 17. No half-year reduction applies."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "21",
+      "amount": "1307.95",
+      "working": "Column 19 times 20.00% gives a class maximum of 1307.95. Use the lesser of this maximum and the 25270.43 rent available for this row."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "23",
+      "amount": "1307.95",
+      "working": "Copy column 21 because there is no non-compliant short-term rental amount in column 22."
+    },
+    {
+      "form": "T776",
+      "part": "Area A, Class 8",
+      "line": "24",
+      "amount": "3051.88",
+      "working": "Column 7 of 4359.83 less column 23 of 1307.95."
+    },
+    {
+      "form": "T776",
+      "part": "Area A",
+      "line": "ii",
+      "amount": "13661.76",
+      "working": "Total of column 23 across all classes after applying the rental-income limit."
+    },
+    {
+      "form": "T776",
+      "part": "Area B",
+      "line": "9925",
+      "amount": "4359.83",
+      "working": "Total rental share of 2025 appliance purchases from Area B column 5."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Row 1 with no qualifying donations at row 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up tax credit threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 less row 4, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 times the printed 3.45% rate."
+    },
+    {
+      "form": "T1",
+      "line": "12599",
+      "amount": "58116.01",
+      "working": "Copy gross rental income from T776 line 8299."
+    },
+    {
+      "form": "T1",
+      "line": "12600",
+      "amount": "23962.48",
+      "working": "Copy net rental income from T776 line 9946 after the CCA deduction."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "23962.48",
+      "working": "Add net rent and the other taxable income amounts in T1 rows 1 through 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "23962.48",
+      "working": "Carry row 21 with no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "23962.48",
+      "working": "Carry row 28 with no amount on line 14700."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "23962.48",
+      "working": "Copy total income from line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "23962.48",
+      "working": "Total income at row 34 less any applicable deductions at line 23300."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as instructed because no OAS or EI benefits repayment applies."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "23962.48",
+      "working": "Line 23400 less the social benefits repayment at line 23500, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "23962.48",
+      "working": "Copy net income from line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "23962.48",
+      "working": "Row 57 with no Step 4 deductions."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "23962.48",
+      "working": "Copy taxable income from line 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit of the applicable federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "23962.48",
+      "working": "Row 70 less the printed bracket floor on row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "3474.56",
+      "working": "Row 72 times the bracket rate of 14.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Copy the printed base tax of the applicable federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "3474.56",
+      "working": "Add the tax on the bracket slice at row 74 and the base tax at row 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Printed basic personal amount for net income of 177,882.00 or less."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add the basic personal amount and applicable age or spouse amount."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84 from the previous page."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Add row 85 and any employment or pension amounts at rows 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Row 98 with no disability amounts at rows 99 and 100."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Row 101 with no further amounts in rows 102 through 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Row 106 with no medical expenses at line 33200."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "Line 33500 times the printed 14.5% federal credit rate."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the result from Federal Worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Add lines 33800 and 34990 with no donations on line 34900."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "3474.56",
+      "working": "Copy federal tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "3474.56",
+      "working": "Row 119 with no tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Copy total federal credits from line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.71",
+      "working": "Row 122 with no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "1135.85",
+      "working": "Line 40400 less row 125, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "1135.85",
+      "working": "Line 42900 with no federal surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "1135.85",
+      "working": "Row 128 with no federal foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "1135.85",
+      "working": "Row 130 with no investment tax credit recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "1135.85",
+      "working": "Row 132 with no federal logging credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "1135.85",
+      "working": "Line 40600 with no credits that feed line 41600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "1135.85",
+      "working": "Line 41700 with no advance CWB or special taxes."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "23962.48",
+      "working": "Copy taxable income from T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "23962.48",
+      "working": "Carry row 1 to the applicable bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed lower limit of the applicable Saskatchewan bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "23962.48",
+      "working": "Row 2 less the bracket floor on row 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "2516.06",
+      "working": "Row 4 times the printed Saskatchewan rate of 10.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed Saskatchewan base tax for the bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "2516.06",
+      "working": "Add bracket tax at row 6 and the base tax at row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add the basic personal amount and applicable spouse or senior amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20 from the previous page."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Add row 21 and any amounts in the subtotal at row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Row 32 plus any pension amount, with no caregiver amount."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Row 35 with no disability amount."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Row 38 with no loan interest, tuition or transfers."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 with no eligible medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Line 58800 times the printed Saskatchewan credit rate of 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Line 58840 with no donations credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "2516.06",
+      "working": "Copy Saskatchewan tax on taxable income from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "2516.06",
+      "working": "Row 58 with no farm or small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "2516.06",
+      "working": "Row 60 with no provincial tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Copy Saskatchewan non-refundable credits from line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Row 63 with no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "469.50",
+      "working": "Row 62 less row 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "469.50",
+      "working": "Row 67 with no additional minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "469.50",
+      "working": "Row 69 with no provincial foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "469.50",
+      "working": "Row 71 with no Saskatchewan political contribution credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "469.50",
+      "working": "Row 74 with no venture capital credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "469.50",
+      "working": "Row 78 with no mineral exploration credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "469.50",
+      "working": "Row 80 with no graduate tuition credit, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "1135.85",
+      "working": "Copy net federal tax from line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "469.50",
+      "working": "Copy Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "1605.35",
+      "working": "Add federal tax, Saskatchewan tax and any social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "1605.35",
+      "working": "Copy total payable from line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "1605.35",
+      "working": "Row 149 with no Step 6 credits."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "1605.35",
+      "working": "Positive balance from T1 row 167."
+    }
+  ]
+}

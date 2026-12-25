@@ -947,3 +947,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
+
+### 2026-12-24 23:17 - #169 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan rental CCA returns through the refund or balance owing. Covered opening balances, the net rent limit, separate buildings, new appliances, land, OAS repayment and a personal share. The README shows why each return owes no minimum tax.
+- Tested: A separate exact-arithmetic script confirmed all 872 amounts, three CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
