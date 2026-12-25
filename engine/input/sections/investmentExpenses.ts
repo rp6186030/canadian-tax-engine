@@ -15,11 +15,11 @@ export type InvestmentExpensesInput = {
 export const INVESTMENT_EXPENSES_QUESTION = [
   'Does your claim meet these conditions? Answer yes only if every applicable condition is met. If an expense fits none of these categories, or you are unsure, answer no and check with the CRA.',
   '- Enter zero for a category with no claim. You paid each expense in 2025. Claim it only once and exclude reimbursed amounts.',
-  '- Claim only expenses for taxable interest or taxable Canadian dividends. Do not include foreign income, tax shelters, resource expenses, carrying charges on flow-through shares, or amounts from a T3 or T5013.',
+  '- Claim only expenses for taxable interest or dividends from Canadian sources. Answer no if any claimed expense relates to foreign income. Having foreign income alone is fine. Exclude tax shelters, resource expenses, carrying charges on flow-through shares and amounts from a T3 or T5013.',
   '- In carrying charges, enter reasonable investment counsel fees for advice on buying or selling your specific shares or securities, or for administering or managing them.',
   '- The provider’s main business must be advice on buying or selling specific shares, or include administering or managing shares or securities. Include record-keeping that qualifies as this investment administration here, not in other expenses.',
   '- In interest expenses, enter only interest you were legally required to pay. Claim the lesser of the actual interest paid and a reasonable amount.',
-  '- Trace the borrowed money to its use during each period of interest claimed. That use must be to try to earn interest or taxable Canadian dividends. Check again after any return of capital.',
+  '- Trace the borrowed money to its use during each period of interest claimed. That use must be to try to earn taxable interest or dividends from Canadian sources. Check again after any return of capital.',
   '- Exclude interest for personal use of the money, including returned capital spent personally while you still own the shares. Do not include an investment that can produce only capital gains.',
   '- Answer no if you are unsure how to allocate the interest or your claim needs an exception to these conditions.',
   '- In other expenses, enter fees for recording investment income that are not investment counsel fees, and reasonable return-preparation or filing-assistance fees if you have property income and have not already deducted them.',
@@ -34,7 +34,7 @@ export const INVESTMENT_EXPENSES_QUESTION = [
 
 export const INVESTMENT_EXPENSES_REASON: Reason = {
   code: 'INVESTMENT_EXPENSES_CONDITIONS_NOT_MET', cra: 'T1 line 22100; Form T691 rows 64 to 68',
-  message: 'The investment expense claim needs the conditions and categories in the question. Uncertain or unlisted fees, policy loans, financing expenses, collateral life insurance, support legal fees, resource expenses, foreign income, tax shelters, T3 and T5013 amounts are not covered. Check with the CRA. No estimate is shown.',
+  message: 'The investment expense claim needs the conditions and categories in the question. Uncertain or unlisted fees, policy loans, financing expenses, collateral life insurance, support legal fees, resource expenses, costs of earning foreign income, tax shelters, T3 and T5013 amounts are not covered. Check with the CRA. No estimate is shown.',
 };
 
 function read(reader: Reader, raw: unknown, path: string): InvestmentExpensesInput | null | undefined {

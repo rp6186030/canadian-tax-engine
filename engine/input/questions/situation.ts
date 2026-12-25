@@ -24,7 +24,7 @@ export const SITUATION_QUESTIONS = {
       '- Examples include money in foreign bank accounts and shares of non-resident companies in a non-registered account.',
       '- Count all such property held at the same time, including property you later sold.',
     ].join('\n'),
-    message: 'Foreign property reporting is not covered yet.',
+    message: 'If you owned or held specified foreign property with a total cost of more than CAN$100,000 at any time in 2025, complete Form T1135, Foreign Income Verification Statement. There are substantial penalties for not filing Form T1135 by the due date. BrightTax does not prepare this form.',
   },
   cppPensionStarted: {
     ...STARTED_PENSION, lines: [],
