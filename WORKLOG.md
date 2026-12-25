@@ -590,3 +590,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan business vehicle returns through the refund or balance owing. Covered running costs, both passenger vehicle interest limits, business parking and insurance, a loss against wages, a lower home-office limit, and truck interest on a married filer's return.
 - Tested: A separate exact-arithmetic script matched 822 money entries, 18 counts, and all six minimum tax calculations. npm ci, both type checks, and all 29 format tests passed.
 - Left or unclear: The coordinator can compare the fixtures with the vehicle calculation after integration.
+
+### 2026-12-24 20:40 - #136 - Codex GPT-6.3 Astra - builder
+- Did: Used the four suggested wording changes for this vehicle’s kilometres, trips from a home business, employer payments and GST/HST, and the vehicle type. Updated the guide and exact wording tests. The taxi threshold is used only in the question.
+- Tested: Checked T2125 pages 2 and 7, T777 line 31, T4002 and archived IT-521R paragraph 24. Both type checks and all 4,010 tests passed. The six hand-worked returns still match on all 840 listed rows. Their complete results, including 884 engine lines, outcomes and checklists, match bbbd61d byte for byte.
+- Left or unclear: The wording awaits re-check. No calculations or hand-worked returns changed.

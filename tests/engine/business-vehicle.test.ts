@@ -232,15 +232,17 @@ test('T4002 chapter 3 and Charts A and B, only relevant statements and both purc
   };
   const basic = `Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.
 - I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.
-- I excluded personal trips and commuting from business use. I counted each trip only once, even if I also used the vehicle for a job.
-- I never deducted the same share of a cost twice. I removed any reimbursements, rebates, grants, other assistance and GST/HST claimed as input tax credits.
+- I excluded personal trips and commuting, including driving to a job. If my home is the base of my business, trips from home to its clients or work sites count as business trips.
+- I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.
+- I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.
 - I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.`;
   const shared = `
-- My records show business kilometres and total kilometres for the same period. The total includes any personal and job travel.
+- My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.
 - I entered the full running costs before dividing them by use. BrightTax works out the business share.`;
   const interest = `
 - I included only interest on money borrowed to buy this vehicle.
-- I checked the vehicle type in Guide T4002. A zero-emission passenger vehicle counts as a passenger vehicle.
+- I used the vehicle table and definitions in Guide T4002 to choose the type. A pickup, van or SUV can be either type. It depends on its seats, what it carried and how much I used it for business in the year I bought it.
+- A vehicle bought to use more than 50% as a taxi is not a passenger vehicle. A zero-emission passenger vehicle counts as a passenger vehicle.
 - I used interest payable for the fiscal period with the accrual method or interest paid with the cash method.`;
   const passenger = `
 - I counted the days in the period for which that interest was payable or paid under my method.
