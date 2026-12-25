@@ -55,10 +55,11 @@ export const T691_T1_LINES = {
   // Tips (#87): T691 E (25) names neither 10400 nor 31260. Income reaches Part 1
   // row 1 via 23400/23600/26000. Changed tax and federal credits reach Part 1 row 98
   // and Part 2 rows 1-2 via 33800, 40400 and 35000. See docs/tips-2025.md.
-  // FHSA: T691 E (25) does not name 20805 or Schedule 15. The deduction reaches
+  // FHSA #183: T691 E (25) names none of 12905, 12906, 20805, 43700 or Schedule 15.
+  // Withholding and Step 4 do not enter T691. Income less the deduction reaches
   // Part 1 row 1 through 23400/23600/26000, all used below; it is not added back.
   // Changed income-based credits reach row 98 / Part 2 row 2 through 33800/35000.
-  // Regular tax reaches Part 2 row 1 through 40400. See docs/fhsa-2025.md.
+  // Regular tax reaches Part 2 row 1 through 40400. See docs/fhsa-withdrawals-2025.md.
   // T4RSP withdrawals, retiring allowances and T4A 028 follow the same 12900/13000
   // paths below. Part E lines 24700 and 26300 are information only. See docs/rrsp-income-2025.md.
   // HBP/LLP: T1 12900 and 20800 / Schedule 7 are not separately named in T691 E (25).
