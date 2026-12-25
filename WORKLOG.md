@@ -1264,3 +1264,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Verified the T929 row 5 and filed line 25000 calculations on e4ad718 against the CRA forms.
 - Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
 - Left or unclear: Review complete.
+
+### 2026-12-25 11:50 - #187 - Codex GPT-6.3 Astra - builder
+- Did: Applied all six review changes and merged main with #186 and #189. Checked the CRA rules for grain tickets and purchased animals. Updated the early farm help and the coverage notes. Used five CRA lookups.
+- Tested: Both type checks and all 4,880 tests passed. Checked T4A boxes 030 and 048, stock above market, the program stop, rental losses, T929 rows 4 and 5, the northern limit and minimum tax. All 544 files under tests/returns match their originals.
+- Left or unclear: The review needs a recheck. Withdrawals from an old AgriInvest account still need CRA guidance. Machinery is a heading on T2042, so the two printed labels stay unchanged.

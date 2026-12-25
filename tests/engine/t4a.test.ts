@@ -181,6 +181,7 @@ test.each<[string, Fields]>([
 test('page 2 exceptions, unsupported awards and the program conditions in full', () => {
   expect(OTHER_BOXES).toBe(`Does this T4A show any other amount? Answer yes if you are unsure.
 - Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105, 116, 124 and 130.
+- Ignore box 030 if all of it is a farm patronage dividend you already included on line 9605.
 - Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.
 - Ignore boxes 111 and 115. Box 024 already includes them.
 - Leave out box 135 here. Enter any eligible health plan premiums you paid in the medical expenses section. Count each expense only once.

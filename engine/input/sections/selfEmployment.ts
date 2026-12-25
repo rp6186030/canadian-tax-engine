@@ -53,8 +53,8 @@ export type Business = {
   readonly meetsConditions: boolean;
 };
 
-type Boxes = readonly { readonly box020?: Cents | null; readonly box048?: Cents | null }[];
-export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsConditions'>, slips: Boxes): string {
+export type BusinessSlips = readonly { readonly box020?: Cents | null; readonly box048?: Cents | null }[];
+export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsConditions'>, slips: BusinessSlips): string {
   const statements = [
     'I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.',
     entry.kind === 'commission'
@@ -203,11 +203,18 @@ export function businessCostWarnings({ selfEmployment, businessVehicle, business
   }];
 }
 
-export function businessSlipReasons({ selfEmployment: entry, t4aSlips }: TaxInput) {
+export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }: TaxInput) {
   const reasons = [];
   for (const box of ['box020', 'box048'] as const) {
     const total = t4aSlips.reduce((sum, s) => sum + BigInt(s[box] ?? ZERO), 0n);
     if (!total) continue;
+    if (box === 'box048' && farming && !farming.agriPrograms) {
+      if (total > BigInt(farming.income['9601'] ?? ZERO)) reasons.push(reasonAt('t4aSlips', {
+        code: 'T4A_048_SALES', cra: 'T4A box 048 and T2042 line 9601',
+        message: 'T4A box 048 is for work you did for others. If it was a side activity of this farm, such as custom work or hauling, include the full amount before GST/HST on line 9601. BrightTax cannot combine a farm with a separate business.',
+      }));
+      continue;
+    }
     const commission = box === 'box020';
     const name = commission ? '020' : '048';
     const kind = commission ? 'commission' : 'business or professional';
