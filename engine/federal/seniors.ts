@@ -48,7 +48,10 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
   const repayment = aboveEiThreshold && input.t4eSlips.length
     ? eiChart(input, rates, draft, before) : null;
   if (!pension && !supplements && !ei) return null;
-  if (!pension && !supplements) {
+  // Explicit zeros still appear on the T1. They do not trigger the OAS worksheet.
+  if ((!pension && !supplements) || (input.t4aOas && !Object.values(input.t4aOas).some(Boolean))) {
+    if (!ei) return payment(ZERO, 'No EI benefits, OAS pension or federal supplements, so zero',
+      [{ input: 't4aOas' }, { input: 't4eSlips' }]);
     if (!eiRequired) return payment(ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold]);
     if (repayment) return payment(repayment.amount, 'T4E repayment chart, line 4', [repayment]);
     const rate = rates.rate('eiRepaymentRate');

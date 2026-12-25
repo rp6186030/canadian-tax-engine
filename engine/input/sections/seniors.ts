@@ -132,12 +132,6 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
 export function pensionReasons(input: TaxInput): UnsupportedReason[] {
   const { birthYear, t4aP, rrsp, fhsa, cppElection } = input;
   const reasons: UnsupportedReason[] = [];
-  if (input.selfEmployment && !hasPay(input) && cppElection?.month && !input.questions.cpt30ElectionOrRevocation) {
-    reasons.push(reasonAt('cppElection.month', {
-      code: 'SELF_CPP_MONTH', cra: 'Schedule 8 Part 1, lines 50372 and 50374',
-      message: 'The month field is for Form CPT30 given to an employer. ' + SELF_CPP_MONTH_HELP,
-    }));
-  }
   if (hasPay(input) && t4aP?.box16 && !input.questions.cppDisabilityPension) reasons.push(reasonAt('t4aP.box16', {
     code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
     message: 'A CPP disability pension with pay can change the months used for CPP contributions. BrightTax cannot calculate those months yet.',
@@ -174,7 +168,7 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
 
 // Part 4 note 1 prorates profit and the basic exemption together. A new
 // retirement pension is different: CRA may adjust the exemption separately.
-export function selfCppReason(input: TaxInput, net: Cents, exemption: Cents): UnsupportedReason | { unknownMonths: string } | undefined {
+export function selfCppReason(input: TaxInput, net: Cents): UnsupportedReason | undefined {
   const { birthYear, t4aP, questions, cppElection } = input;
   if (birthYear < turningSeventy) return; // Part 2(g) fixes the count at zero.
   const pay = hasPay(input);
@@ -186,17 +180,18 @@ export function selfCppReason(input: TaxInput, net: Cents, exemption: Cents): Un
       return reasonAt('cppElection.receivedRetirementPensionAllYear', STARTED_PENSION);
     }
   }
-  const monthsCannotMatter = !pay && net <= exemption;
+  if (!pay && cppElection?.month) return reasonAt('cppElection.month', {
+    code: 'SELF_CPP_MONTH', cra: 'Schedule 8 Part 1, lines 50372 and 50374',
+    message: 'The month field is for Form CPT30 given to an employer. ' + SELF_CPP_MONTH_HELP,
+  });
   if (t4aP?.box16 || questions.cppDisabilityPension) {
     const field = t4aP?.box16 ? 't4aP.box16' : 'questions.cppDisabilityPension';
-    if (monthsCannotMatter) return { unknownMonths: field };
     return reasonAt(field, {
       code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
       message: 'BrightTax needs the months without a disability pension to calculate CPP on self-employment income.',
     });
   }
   if (birthYear <= seniorBirthYear && t4aP?.box14 && !cppElection) {
-    if (monthsCannotMatter) return { unknownMonths: 'cppElection' };
     return reasonAt('cppElection', {
       code: 'SELF_CPP_ELECTION', cra: 'Schedule 8 Parts 1 and 2',
       message: 'Confirm whether a CPP election applies to your self-employment income. Choose none if you made no election. ' + SELF_CPP_MONTH_HELP,
