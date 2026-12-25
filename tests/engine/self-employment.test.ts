@@ -134,6 +134,12 @@ test('only the full late slip with no current business has the short confirmatio
     expect(ask({ ...late, ...fields })).toBeNull();
   }
   expect(ask(late, { businessCca: { days: 365, classes: [{ class: '8', openingUcc: '1.00', additions: z, claim: z }], meetsConditions: true } })).toBeNull();
+  expect(ask(late, { t4aSlips: [slip({ box048: '3.00', box020: '0.01' })] })).toBeNull();
+  const farm = { agriPrograms: false, method: 'accrual', expenses: {}, inventory: null, homeOffice: null, meetsConditions: true };
+  for (const farming of [{ ...farm, income: { 9371: '0.01' } }, { ...farm, income: {}, t4aReportedEarlier: '3.00' }]) {
+    expect(ask(late, { farming })).toBeNull();
+    expect(run(late, { ...fees, farming })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MULTIPLE_BUSINESSES' }] });
+  }
 });
 
 test.each(['business', 'professional', 'commission', 'farm'])('T4002 p. 13, late %s slip alone or with employment', kind => {

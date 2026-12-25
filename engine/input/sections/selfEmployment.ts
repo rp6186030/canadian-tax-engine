@@ -69,10 +69,13 @@ function slipTotal(slips: BusinessSlips, box: 'box020' | 'box048') {
 }
 
 // Only groups set aside by checkInput have no current income, costs, vehicle or CCA.
-export function lateT4aConditionsQuestion({ lateT4a, t4aSlips }: TaxInput) {
-  if (!lateT4a) return null;
+export function lateT4aConditionsQuestion(input: TaxInput) {
+  const { lateT4a, t4aSlips } = input;
+  if (!lateT4a || input.selfEmployment || input.farming) return null;
   const { selfEmployment, farming } = lateT4a;
+  if (selfEmployment && farming) return null;
   const commission = selfEmployment?.kind === 'commission';
+  if (t4aSlips.some(s => commission ? s.box048 : s.box020)) return null;
   const earlier = farming && 'method' in farming ? farming.t4aReportedEarlier : selfEmployment?.t4aReportedEarlier;
   if (!earlier || BigInt(earlier) !== slipTotal(t4aSlips, commission ? 'box020' : 'box048')) return null;
   return [
@@ -258,6 +261,8 @@ function feeHelp(commission: boolean, method: Business['commissionMethod']) {
 }
 
 export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }: TaxInput) {
+  // MULTIPLE_BUSINESSES already stops this return. Do not assign earlier business fees to the farm.
+  if (entry?.t4aReportedEarlier && farming) return [];
   const reasons = [];
   for (const box of ['box020', 'box048'] as const) {
     const total = slipTotal(t4aSlips, box);
