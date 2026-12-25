@@ -53,12 +53,12 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const entered = (code: string, label: string, key: string, amount: Cents, from: string) =>
     s.money(code, label, amount, `Partner’s ${form} line ${from}`, [{ input: `partnerTransfers.${region}.${key}` }]);
 
-  const caregiver = federal && claim.federal.childCaregiver ? [entered('35300',
-    'Canada caregiver amount for infirm children under 18 years of age:', 'childCaregiver', claim.federal.childCaregiver, '30500')] : [];
   const children = !federal && claim.saskatchewan.dependentChildren ? [entered('59010',
     'Amount for dependent children born in 2007 or later:', 'dependentChildren', claim.saskatchewan.dependentChildren, '58210')] : [];
   const age = entered(federal ? '35200' : '59020', `Age amount (if your spouse or common-law partner was born in ${seniorBirthYear} or earlier):`,
     'ageAmount', amounts.ageAmount, federal ? '30100' : '58080');
+  const caregiver = federal && claim.federal.childCaregiver ? [entered('35300',
+    'Canada caregiver amount for infirm children under 18 years of age:', 'childCaregiver', claim.federal.childCaregiver, '30500')] : [];
   const senior = federal ? [] : [entered('59030', 'Senior supplementary amount:', 'seniorSupplementary',
     claim.saskatchewan.seniorSupplementary, '58220')];
   const maximum = rates.amount('pensionIncomeMaximum');
