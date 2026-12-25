@@ -28,10 +28,11 @@ independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
 
-The defaults are 12,000 random returns, seed 20251223 and eight worker processes
+The defaults are 12,000 random returns, seed 20251223 and five worker processes
 running 750-return batches side by side. Each worker prepares oracle rows and
-runs the same public comparison. Use `--worker-mode thread` to benchmark the
-previous thread scheduling with the same checks. Some random cases vary interest to reach the
+runs the same public comparison. Vite bundles the public entry point once
+in a temporary directory for all batches. Use `--worker-mode thread` to
+benchmark thread scheduling with the same checks. Some random cases vary interest to reach the
 age and social benefit thresholds, or job expenses to reach the minimum-tax
 comparison by a few cents. Directed business cases also vary capital gains
 across the minimum-tax boundary with CPP payable.
@@ -318,6 +319,35 @@ The mixed cases include child care, eligible dependants, workers
 benefit, both returns of couples, OAS, foreign tax and current losses.
 [T1 (25), pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [CRA support-payment priority](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/support-payments/what-amount-claim-report.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+### Business vehicle and rental depreciation
+
+The #166 and #169 checks run by default. Use `--no-vehicle-cca-lease`
+or `--no-rental-depreciation` to disable the corresponding part.
+T2125 Area A keeps the full Class 10, 10.1 or 54 claim in column 21.
+Line 9936 takes its business kilometre share plus the equipment claim.
+For a leased vehicle, Chart C uses the limits for the lease's starting
+year and feeds row 28 to Chart A row 8 before the kilometre split.
+The directed checks cross both passenger cost limits and the lease
+limits, and use short fiscal periods and chosen claims.
+[T2125 (25), Areas A and B and Charts A to C](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
+T776 uses the combined net rental income before CCA on amount 5 as
+the deduction ceiling. Chosen claims reserve room first. Automatic
+claims use the remaining room in entry order. Cases cover Classes 1,
+3, 6, 8 and 12, separate buildings in the same class, a land addition,
+and net rental income just below, at and above zero. The T776 amount
+6 after CCA supplies T1 line 12600.
+[T776 (25), Part 4, Areas A to C and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
+The oracle works T691 Part 1 rows 5 to 7 with rental CCA included.
+A permitted positive rental CCA claim leaves row 7 at zero because
+post-CCA net rent is nonnegative. The public comparison checks the
+minimum-tax estimate or refusal within one cent, including with
+business vehicle CCA or a lease, support and a prior non-capital loss.
+The random and couple cases mix depreciation with equipment, income
+and losses, prior losses, support, the workers benefit and OAS.
+[T691 (25), Part 1 rows 5 to 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
@@ -391,8 +421,8 @@ with no dependants, including child care and Canada workers benefit
 claims with children. It uses the supplied claim confirmations. The
 Saskatchewan active families benefit remains outside the estimate. The scope covers invented
 inputs, selected refusals and separate checks with known workplace allocation
-or rental carrying charges. T691 Part 1 row 7 is the lesser of deductible
-carrying charges and the rental loss. The project compares minimum tax at
+or rental carrying charges. T691 Part 1 row 7 is the lesser of rental CCA
+plus deductible carrying charges and the rental loss. The project compares minimum tax at
 the upper bound when the exact charges are unknown. The check uses the resulting
 refusal boundary because the public ledger has no T691 rows. The fixture check
 includes exact worksheet ratios. Slip invariants cover status and displayed

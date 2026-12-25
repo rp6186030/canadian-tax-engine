@@ -1,5 +1,116 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #166 business vehicles and #169 rental depreciation
+
+The independent oracle uses the saved 2025 forms checked December 24
+and CRA guides checked December 24–25. It was compared with engine and rates at
+`6e0ddad88784e84e7a02a36391ae533911a7dc9c`. All 44,809 amounts, counts
+and ratios across 455 hand-worked returns agree, including six business
+vehicle returns and six rental depreciation returns.
+
+- A $38,000.00 passenger purchase before tax stays in Class 10.
+  One cent more puts it in its own Class 10.1 with a maximum
+  addition of $42,180.00 when both taxes apply. A passenger Class 54
+  vehicle caps at $67,710.00 with both taxes and uses a 7/3
+  addition in column 17. Column 21 uses the rate and the fiscal
+  days, limited to column 7. Column 22 carries the full balance
+  forward. The business kilometre share goes to line 9936.
+  A non-passenger Class 54 vehicle uses its eligible full cost.
+  All 12 directed claims one cent over column 21 correctly reject
+  the claim. A $45,000.01 opening balance and a one-day fiscal
+  period give a $36.99 cap at 30%, so $37.00 is invalid.
+  [T2125 (25), Area A and endnote 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [CRA sales tax rates](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html)
+- At Chart C row 26, a negative result means the supplied prior
+  deductions exceed the cumulative lease ceiling. All four directed
+  cases one cent above the cumulative ceiling correctly reject the
+  previous deductions field. One cent below and equality reach
+  current lease ceilings of $0.01 and $0.00 respectively.
+  For a 2021 lease with 180 days, row 25 is $5,328.00 and
+  $5,328.01 of prior deductions would leave row 26 at −$0.01.
+  Chart C row 28 takes the lesser of rows 26 and 27. A 2024 lease
+  can give $7,200.07 on $7,200.00 of charges because its price
+  floor makes row 24 equal to $41,069.61 while the numerator
+  uses $41,070.00. The allowance enters Chart A row 8 before
+  the kilometre split.
+  [T2125 (25), Charts A and C](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf)
+- T776 Area A column 21 caps each rental class. Part 4 amount 5
+  also caps the combined claim. The five directed class-limit
+  overruns and the five combined-limit overruns by one cent
+  correctly reject the chosen claim. Automatic claims can
+  fill unused room after reserving the chosen claims.
+  For Class 1 with opening $200.01 and additions of $300.01,
+  column 21 caps at $26.00. A chosen $26.00 also needs at least
+  $26.00 on Part 4 amount 5, so it fails at $25.99.
+  Part 4 amount 6 subtracts the accepted CCA before T1 line 12600.
+  [T776 (25), Part 4, Area A and note 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+- The minimum-tax cases work T691 Part 1 row 5 as $2,520.03
+  ($1,520.03 of rental CCA and $1,000.00 carrying charges).
+  Line 12600 is $1,479.97 after CCA, so row 6 is $4,000.00 and
+  row 7 is $0.00. The business vehicle expense affects row 1
+  through business income. A prior loss uses its own row 41
+  test. The engine exposes the estimate or refusal at the
+  minimum-tax cutoff. The oracle checks the working rows
+  independently.
+  [T691 (25), Part 1 rows 1, 5–7 and 41 and Part 5 row 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The first comparison corrected two checker issues. CCA-only vehicles
+also need the business and total distances from Chart A rows 1 and 2.
+The smoke generator supplied passenger loan terms for 25 non-passenger
+vehicles and more interest days than the fiscal period for five
+vehicles. Those inputs were correctly rejected. The generator now
+uses the matching vehicle type and limits interest days to fiscal days.
+[T2125 (25), Charts A and B](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html)
+
+Both runs used five workers and invariant stride 10. All 18,155 base
+returns per seed were compared. Both runs and all 4,616 tests passed.
+The separate fixture replay matched 43,521 public rows and all 11
+expected minimum-tax refusals. That includes all 1,815 listed rows on
+the twelve new fixtures. The fixture oracle also checks ratios and
+working rows that the public result omits.
+
+| Check | Seed 777181 | Seed 777182 |
+| --- | ---: | ---: |
+| Random returns | 12,000 | 12,000 |
+| Random estimates | 9,950 | 9,968 |
+| Random scope refusals | 2,050 | 2,032 |
+| Random returns with vehicle CCA | 4,374 | 4,341 |
+| Random returns with a vehicle lease | 2,167 | 2,157 |
+| Random returns with rental CCA | 5,664 | 5,600 |
+| Directed cases, including 175 for these two items | 3,680 | 3,680 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared engine and oracle rows | 6,400,862 | 6,405,646 |
+| Equivalent slip splits | 967 | 964 |
+| Equivalent RRIF splits | 370 | 385 |
+| Slip-order checks | 966 | 963 |
+| Empty-part checks | 966 | 963 |
+| All-zero-part checks | 967 | 964 |
+| Amount, status, couple or invariant discrepancies | 0 | 0 |
+| Wall time in seconds | 126.37 | 125.16 |
+
+| Positive claims and interactions | Seed 777181 | Seed 777182 |
+| --- | ---: | ---: |
+| Vehicle CCA Classes 10, 10.1 and 54 | 779 / 760 / 1,473 | 766 / 754 / 1,444 |
+| Leases limited by row 26 and row 27 | 1,208 / 724 | 1,174 / 753 |
+| Rental CCA Classes 1, 3, 6, 8 and 12 | 900 / 367 / 846 / 841 / 412 | 840 / 383 / 857 / 810 / 431 |
+| Vehicle CCA and rental CCA | 451 | 422 |
+| Vehicle lease and rental CCA | 294 | 294 |
+| Couples with vehicle CCA, a lease or rental CCA | 126 / 79 / 300 | 126 / 79 / 300 |
+| Couples where both claim their own rental CCA | 60 | 60 |
+| Vehicle CCA, lease and rental CCA with equipment CCA | 2,416 / 1,558 / 1,039 | 2,399 / 1,561 / 1,009 |
+| Vehicle CCA, lease and rental CCA with business loss | 1,553 / 1,079 / 560 | 1,550 / 1,091 / 557 |
+| Vehicle CCA, lease and rental CCA with line 25200 | 1,312 / 938 / 701 | 1,294 / 946 / 718 |
+| Vehicle CCA, lease and rental CCA with support | 1,160 / 714 / 876 | 1,164 / 734 / 874 |
+| Vehicle CCA, lease and rental CCA with workers benefit | 419 / 186 / 173 | 388 / 212 / 174 |
+| Vehicle CCA, lease and rental CCA with OAS repayment | 404 / 302 / 241 | 450 / 270 / 247 |
+| Vehicle CCA, lease and rental CCA with minimum tax within one cent | 3 / 6 / 12 | 3 / 6 / 12 |
+
+The runner builds the engine bundle once. A 550-case transport
+benchmark produced identical output and ran in 14.51 seconds bundled
+versus 15.79 seconds with the per-batch development server. The full
+runs still took just over two minutes with five workers. The oracle
+checks the T691 working rows, and the public comparison checks the
+minimum-tax decision.
+
 ## December 24, 2026 · #162 support payments and #164 non-capital losses
 
 The oracle was worked from the 2025 forms before comparison with

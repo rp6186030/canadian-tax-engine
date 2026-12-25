@@ -688,7 +688,54 @@ def rrsp_withdrawals(slips, out):
     return boxes(slips, "box16", "box22", "box26", "box28"), boxes(slips, "box30")
 
 
-def t776(entry, out):
+def rental_cca(entry, net_rent, out):
+    """Reserve chosen T776 column 21 claims before sharing the rental limit."""
+    classes = []
+    land = money(entry, "landAdditions")
+    for row in (entry or {}).get("classes", []):
+        opening, additions = (money(row, key) for key in ("openingUcc", "additions"))
+        if opening or additions or money(row, "claim"):
+            classes.append((row, opening, additions))
+    if not (classes or land):
+        return 0
+    if not entry.get("meetsConditions"):
+        if not land and all(row.get("claim") is not None and not money(row, "claim") for row, _, _ in classes):
+            return 0
+        raise Refusal("rental CCA conditions")
+    limit = positive(net_rent)
+    available = limit - sum(money(row, "claim") for row, _, _ in classes)
+    if available < 0:
+        raise Refusal("rental CCA exceeds net rent")
+    buildings, equipment, total_claim = 0, 0, 0
+    class_counts = {}
+    for row, opening, additions in classes:
+        number = row["class"]
+        columns = cca_columns(opening, additions, 365, LIMITS["rental_cca"][number])
+        if row.get("claim") is None:
+            claimed = min(columns[3], available)
+            available -= claimed
+        else:
+            claimed = money(row, "claim")
+            if claimed > columns[3]:
+                raise Refusal("rental CCA exceeds class maximum")
+        ordinal = class_counts.get(number, 0) + 1
+        class_counts[number] = ordinal
+        part = f"Area A, Class {number}" + (f", building {ordinal}" if ordinal > 1 else "")
+        write_cca_class("T776", part, opening, additions, columns, claimed, out)
+        if number in ("1", "3", "6"):
+            buildings += additions
+        else:
+            equipment += additions
+        total_claim += claimed
+    for part, line, amount in (("Area B", 9925, equipment), ("Area C", 9927, buildings), ("Area F", 9923, land)):
+        if amount:
+            out.rows("T776", {line: amount}, part)
+    if classes:
+        out.rows("T776", {"ii": total_claim}, "Area A")
+    return total_claim
+
+
+def t776(entry, out, cca_enabled):
     rents, other, personal = (money(entry, field) for field in
                               ("grossRents", "otherIncome", "personalPortion"))
     expenses = {line: money((entry or {}).get("expenses"), name)
@@ -696,17 +743,23 @@ def t776(entry, out):
     total = sum(expenses.values())
     if personal > total:
         raise Refusal("rental personal portion")
-    if not any((rents, other, total)):
-        return 0, 0
+    cca_entry = (entry or {}).get("cca") if cca_enabled else None
+    if not (rents or other or total or money(cca_entry, "landAdditions") or any(
+            money(row, "openingUcc", "additions", "claim") for row in (cca_entry or {}).get("classes", []))):
+        return 0, 0, 0
     if not entry.get("meetsConditions"):
         raise Refusal("rental conditions")
     # T776 Parts 3–4. A sole owner uses the full 9369 through the subtotals,
-    # with co-owner amounts and recapture, terminal loss and CCA left blank.
+    # with co-owner amounts, recapture and terminal loss left blank.
     gross, deductible = rents + other, total - personal
     net = gross - deductible
-    out.rows("T776", {8141: rents, 8230: other, 8299: gross, **expenses, "A": total,
-                      9949: personal, 1: deductible, 9369: net, 3: net, 4: net, 5: net, 6: net, 9946: net})
-    return gross, net
+    cca = rental_cca(cca_entry, net, out) if cca_entry else 0
+    rows = {8141: rents, 8230: other, 8299: gross, **expenses, "A": total,
+            9949: personal, 1: deductible, 9369: net, 3: net, 4: net, 5: net, 6: net - cca, 9946: net - cca}
+    if cca:
+        rows[9936] = cca
+    out.rows("T776", rows)
+    return gross, net - cca, cca
 
 
 def noncapital_loss(t1):
@@ -991,11 +1044,12 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
                 child_care=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
-                prior_loss=0, prior_loss_restriction=0):
-    # Rows 5–7 and note 3: C - max(0, net rent + C), floored at zero.
-    # The entry does not identify C. Row 7 is at most the loss, attained
-    # when C equals the loss. Exact carrying charges can be supplied as a fact.
-    charges = positive(-net_rent) if rental_carrying is None else rental_carrying
+                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0):
+    # T691 row 5 names rental CCA and carrying charges. Positive CCA
+    # requires nonnegative net rent, so the unknown charges then leave
+    # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
+    carrying = positive(-net_rent) if rental_carrying is None else rental_carrying
+    charges = rental_depreciation + carrying
     before_charges = positive(net_rent + charges)
     rent_adjustment = positive(charges - before_charges)
     after_property = unfloored_taxable + rent_adjustment
@@ -1163,24 +1217,53 @@ BUSINESS_HOME_COSTS = ("heat", "electricity", "insurance", "maintenance", "mortg
 GST_FIELDS = ("expensesGst5", "expensesHst13", "expensesHst14", "expensesHst15")
 
 
-def business_vehicle_cost(data, out, enabled):
-    entry = data.get("businessVehicle") or {}
-    operating = {row: money(entry, field) for row, field in (
-        (3, "fuel"), (5, "insurance"), (6, "licence"), (7, "maintenance"), (9, "electricity"), (10, "other"))}
-    interest = entry.get("interest")
-    paid = money(interest, "amount")
-    parking, insurance = (money(entry, name) for name in ("parking", "supplementaryInsurance"))
-    if not (paid or parking or insurance or any(operating.values())):
-        return 0
-    if not enabled:
-        raise Refusal("business vehicle unavailable")
+def chart_c(lease, out):
+    """T2125 Chart C, rounding printed amounts before reusing them."""
+    charges, earlier, list_price = (money(lease, field) for field in ("charges", "deductedBefore", "listPrice"))
+    days, year = lease["daysLeased"], str(lease["year"])
+    floor, monthly, cap = LIMITS["vehicle_lease_limits"].get(year, LIMITS["vehicle_lease_limits"]["earlier"])
+    tax_multiplier = 100 + sum(LIMITS["vehicle_sales_tax"])
+    threshold = times(max(list_price, times(floor, tax_multiplier)), LIMITS["vehicle_lease_list_rate"])
+    elapsed_limit = times(times(monthly, tax_multiplier), days, 30)
+    available = elapsed_limit - earlier
+    if available < 0:
+        raise Refusal("vehicle earlier lease deductions exceed limit")
+    cost_limit = times(charges, times(cap, tax_multiplier), threshold)
+    allowed = min(available, cost_limit)
+    out.rows("T2125", dict(enumerate((charges, earlier, days, list_price, threshold, elapsed_limit,
+                                    available, cost_limit, allowed), 20)), "Chart C")
+    return allowed
+
+
+def business_vehicle_kilometres(data, entry, *, needs_distance):
     if not data.get("selfEmployment"):
         raise Refusal("business vehicle without business")
     if not entry.get("meetsConditions"):
         raise Refusal("business vehicle conditions")
     business_km, total_km = (int(entry[field]) for field in ("businessKm", "totalKm"))
-    if not 0 <= business_km <= total_km or (not total_km and (paid or any(operating.values()))):
+    if not 0 <= business_km <= total_km or (not total_km and needs_distance):
         raise Refusal("business vehicle kilometres")
+    return business_km, total_km
+
+
+def business_vehicle_cost(data, out, enabled, capital_enabled):
+    entry = data.get("businessVehicle") or {}
+    operating = {row: money(entry, field) for row, field in (
+        (3, "fuel"), (5, "insurance"), (6, "licence"), (7, "maintenance"), (9, "electricity"), (10, "other"))}
+    interest = entry.get("interest")
+    paid = money(interest, "amount")
+    lease = entry.get("lease") if capital_enabled else None
+    if lease and entry.get("cca"):
+        raise Refusal("vehicle lease with CCA")
+    if lease and paid:
+        raise Refusal("vehicle lease with interest")
+    parking, insurance = (money(entry, name) for name in ("parking", "supplementaryInsurance"))
+    if not (paid or parking or insurance or any(operating.values()) or lease):
+        return 0
+    if not enabled and not lease:
+        raise Refusal("business vehicle unavailable")
+    business_km, total_km = business_vehicle_kilometres(
+        data, entry, needs_distance=bool(paid or any(operating.values()) or money(lease, "charges")))
     available = paid
     if paid and interest["vehicle"] != "notPassenger":
         month_limit = LIMITS["business_vehicle_monthly_interest"][interest["vehicle"]]
@@ -1188,6 +1271,8 @@ def business_vehicle_cost(data, out, enabled):
         available = min(paid, limit)
         out.rows("T2125", {f"Chart B {row}": amount for row, amount in ((17, paid), (18, limit), (19, available))})
     operating[4] = available
+    if lease:
+        operating[8] = chart_c(lease, out)
     shared = sum(operating.values())
     allocated = times(shared, business_km, total_km) if total_km else 0
     deduction = allocated + parking + insurance
@@ -1197,14 +1282,32 @@ def business_vehicle_cost(data, out, enabled):
     return deduction
 
 
-def equipment_cca_columns(class_number, opening, additions, days):
-    """T2125 Area A columns 7, 17, 19 and the maximum for column 21."""
-    rate, factor_numerator, factor_denominator = LIMITS["equipment_cca"][class_number]
+def cca_columns(opening, additions, days, rates):
+    """Area A balance, first-year adjustment, basis and claim ceiling."""
+    rate, factor_numerator, factor_denominator = rates
     balance = opening + additions
     incentive = times(additions, factor_numerator, factor_denominator)
     base = balance + incentive
     maximum = min(balance, times(base, rate * days, 100 * 365))
     return balance, incentive, base, maximum
+
+
+def equipment_cca_columns(class_number, opening, additions, days):
+    return cca_columns(opening, additions, days, LIMITS["equipment_cca"][class_number])
+
+
+def write_cca_class(form, part, opening, additions, columns, claimed, out):
+    balance, incentive, base, _ = columns
+    rows = {7: balance, 13: balance, 19: base, 21: claimed}
+    if form == "T776":
+        rows.update({23: claimed, 24: balance - claimed})
+    else:
+        rows[22] = balance - claimed
+    if opening:
+        rows[2] = opening
+    if additions:
+        rows.update({3: additions, 10: additions, 12: additions, 17: incentive})
+    out.rows(form, rows, part)
 
 
 def equipment_cca(data, out, enabled):
@@ -1215,11 +1318,11 @@ def equipment_cca(data, out, enabled):
         if opening or additions or money(item, "claim"):
             active_classes.append((item, opening, additions))
     if not active_classes:
-        return 0
+        return 0, 0
     confirmed = entry.get("meetsConditions")
     if not confirmed and all(item.get("claim") is not None and not money(item, "claim")
                              for item, _, _ in active_classes):
-        return 0
+        return 0, 0
     if not enabled:
         raise Refusal("business CCA unavailable")
     if data.get("selfEmployment") is None:
@@ -1229,22 +1332,56 @@ def equipment_cca(data, out, enabled):
     total_cca = total_additions = 0
     for item, opening, additions in active_classes:
         class_number = item["class"]
-        balance, incentive, base, maximum = equipment_cca_columns(class_number, opening, additions, entry["days"])
+        columns = equipment_cca_columns(class_number, opening, additions, entry["days"])
+        maximum = columns[3]
         claimed = maximum if item.get("claim") is None else money(item, "claim")
         if claimed > maximum:
             raise Refusal("chosen CCA exceeds maximum")
-        rows = {7: balance, 13: balance, 19: base, 21: claimed, 22: balance - claimed}
-        if opening:
-            rows[2] = opening
-        if additions:
-            rows.update({3: additions, 10: additions, 12: additions, 17: incentive})
-        out.rows("T2125", rows, f"Area A, Class {class_number}")
+        write_cca_class("T2125", f"Area A, Class {class_number}", opening, additions, columns, claimed, out)
         total_additions += additions
         total_cca += claimed
-    if total_additions:
-        out.rows("T2125", {9925: total_additions}, "Area B")
-    out.rows("T2125", {"ii": total_cca}, "Area A")
-    return total_cca
+    return total_cca, total_additions
+
+
+def business_vehicle_cca(data, out, enabled):
+    vehicle = data.get("businessVehicle") or {}
+    entry = vehicle.get("cca") if enabled else None
+    if not entry:
+        return 0, 0, 0
+    opening, cost, price = (money(entry, field) for field in ("openingUcc", "cost", "costBeforeTax"))
+    if not any((opening, cost, money(entry, "claim"))):
+        return 0, 0, 0
+    if not vehicle.get("meetsConditions") and entry.get("claim") is not None and not money(entry, "claim"):
+        return 0, 0, 0
+    business_km, total_km = business_vehicle_kilometres(data, vehicle, needs_distance=True)
+    number, passenger, days = (entry[field] for field in ("class", "passenger", "days"))
+    if opening and cost:
+        raise Refusal("vehicle opening UCC and cost")
+    if cost < price:
+        raise Refusal("vehicle cost below before-tax cost")
+    limits = LIMITS["vehicle_passenger_purchase_limits"]
+    if (number == "10.1" and (not passenger or cost and price <= limits["10.1"])
+            or number == "10" and passenger and price > limits["10.1"]):
+        raise Refusal("vehicle CCA class inconsistent")
+    equipment = data.get("businessCca") or {}
+    if any(money(row, "openingUcc", "additions", "claim") for row in equipment.get("classes", [])) and (
+            days != equipment["days"]):
+        raise Refusal("vehicle and equipment CCA fiscal periods differ")
+    additions = cost
+    if passenger and number in limits:
+        if price > limits[number] and cost == price:
+            raise Refusal("vehicle CCA taxes")
+        additions = min(cost, times(limits[number], 100 + sum(LIMITS["vehicle_sales_tax"])))
+    columns = cca_columns(opening, additions, days, LIMITS["vehicle_cca"][number])
+    claimed = columns[3] if entry.get("claim") is None else money(entry, "claim")
+    if claimed > columns[3]:
+        raise Refusal("vehicle claim exceeds maximum")
+    # Chart A shows the distance used to calculate the business share,
+    # including when the vehicle has no current operating expenses.
+    out.rows("T2125", {"Chart A 1": business_km, "Chart A 2": total_km})
+    write_cca_class("T2125", f"Area A, Class {number}", opening, additions, columns, claimed, out)
+    business_claim = times(claimed, business_km, total_km)
+    return claimed, business_claim, additions
 
 
 def t2125(entry, t1, out, *, vehicle=0, cca=0):
@@ -1815,7 +1952,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
               children=True, child_care=True, family_cwb=True, child_care_part_d=False,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
               infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True,
-              support_payments=True, non_capital_losses=True):
+              support_payments=True, non_capital_losses=True, vehicle_cca_lease=True, rental_depreciation=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1878,15 +2015,23 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[31400] = pension_split(data, own_eligible, senior, t1, out)
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
-    t1[12599], t1[12600] = t776(data.get("rentalIncome"), out)
+    t1[12599], t1[12600], rental_claim = t776(data.get("rentalIncome"), out, rental_depreciation)
     entry = data.get("selfEmployment") or {}
     for field, commission in (("box020", True), ("box048", False)):
         fees = boxes(t4a, field)
         if fees and (not entry or (entry["kind"] == "commission") != commission or fees > money(entry, "sales")):
             raise Refusal(f"T4A {field} sales")
-    vehicle = business_vehicle_cost(data, out, business_vehicle)
-    cca = equipment_cca(data, out, business_cca)
-    business = t1[27] = t2125(entry, t1, out, vehicle=vehicle, cca=cca)
+    vehicle = business_vehicle_cost(data, out, business_vehicle, vehicle_cca_lease)
+    equipment_claim, equipment_additions = equipment_cca(data, out, business_cca)
+    vehicle_claim, vehicle_business_share, vehicle_additions = business_vehicle_cca(data, out, vehicle_cca_lease)
+    purchase_total = equipment_additions + vehicle_additions
+    if purchase_total:
+        out.rows("T2125", {9925: purchase_total}, "Area B")
+    if equipment_claim or vehicle_claim or purchase_total or (
+            (data.get("businessCca") or (data.get("businessVehicle") or {}).get("cca")) and any(
+                form == "T2125" and part.startswith("Area A, Class ") for form, part, _ in out)):
+        out.rows("T2125", {"ii": equipment_claim + vehicle_claim}, "Area A")
+    business = t1[27] = t2125(entry, t1, out, vehicle=vehicle, cca=equipment_claim + vehicle_business_share)
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
         10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12800, 12900, 13000, 13010))
@@ -2192,7 +2337,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
             t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
-            foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction)
+            foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
+            rental_depreciation=rental_claim)
 
     amt = work_minimum_tax(out)
     amt_reason = "rental minimum tax" if t1[12600] < 0 else "minimum tax owed"
@@ -2281,6 +2427,8 @@ if __name__ == "__main__":
     parser.add_argument("--business-cca", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--support-payments", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--non-capital-losses", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--vehicle-cca-lease", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--rental-depreciation", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
@@ -2289,7 +2437,8 @@ if __name__ == "__main__":
         adult_dependants=args.adult_dependants, infirm_adults=args.infirm_adults,
         net_capital_losses=args.net_capital_losses, foreign_income=args.foreign_income, t3_slips=args.t3_slips,
         business_cca=args.business_cca, support_payments=args.support_payments,
-        non_capital_losses=args.non_capital_losses)
+        non_capital_losses=args.non_capital_losses, vehicle_cca_lease=args.vehicle_cca_lease,
+        rental_depreciation=args.rental_depreciation)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)

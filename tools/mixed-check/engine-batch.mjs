@@ -1,23 +1,14 @@
 // Transport for the public return entry point. Tax expectations come from Python.
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { fileURLToPath } from 'node:url';
-import { createServer } from 'vite';
+import { calculateReturn } from '../../engine/return.ts';
+import { parseRateFile } from '../../engine/rate-file.ts';
+import { NO_ENTRIES } from '../../engine/input/sections/index.ts';
+import { QUESTIONS } from '../../engine/input/scope.ts';
 
-const root = fileURLToPath(new URL('../../', import.meta.url));
-const server = await createServer({
-  root, configFile: false, logLevel: 'error', appType: 'custom',
-  server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-});
-
-try {
-  const load = path => server.ssrLoadModule(path);
-  const { calculateReturn } = await load('/engine/return.ts');
-  const { parseRateFile } = await load('/engine/rate-file.ts');
-  const { NO_ENTRIES } = await load('/engine/input/sections/index.ts');
-  const { QUESTIONS } = await load('/engine/input/scope.ts');
+async function compareReturns() {
   const rates = Object.fromEntries(['federal', 'saskatchewan'].map(name => [
-    name, parseRateFile(JSON.parse(readFileSync(`${root}data/2025/${name}.json`, 'utf8'))),
+    name, parseRateFile(JSON.parse(readFileSync(`data/2025/${name}.json`, 'utf8'))),
   ]));
   const defaultQuestions = Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false]));
   const blankT4 = {
@@ -33,15 +24,17 @@ try {
       t4Slips: t4Slips.map(slip => ({ ...blankT4, ...slip })), ...input,
     }, rates);
     if (answer.status === 'estimate') {
+      const rows = Object.create(null);
+      const counts = new Set();
+      for (const { ref, value } of answer.result.lines) {
+        const key = `${ref.form}|${ref.part ?? ''}|${ref.line}`;
+        if (value.kind === 'count') counts.add(key);
+        rows[key] = value.kind === 'money' ? value.amount : value.count;
+      }
       return { status: answer.status, t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
         childDisabilityCareReminder: answer.checklist.some(
         item => item.code === 'CHILD_DISABILITY_CARE',
-      ), counts: answer.result.lines.filter(line => line.value.kind === 'count').map(
-        ({ ref }) => [ref.form, ref.part ?? '', ref.line].join('|'),
-      ), rows: Object.fromEntries(answer.result.lines.map(({ ref, value }) => [
-        [ref.form, ref.part ?? '', ref.line].join('|'),
-        value.kind === 'money' ? value.amount : value.count,
-      ])) };
+      ), counts, rows };
     }
     return {
       status: answer.status,
@@ -111,16 +104,17 @@ try {
     'SK428||58280', 'SK428||58360',
     'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
-  const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
+  const worksheetPrefixes = ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
     'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|',
     'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|',
     '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet',
     'Schedule 5|Line 30425|', 'Schedule 5|Line 30450', '5008-D|Line 58200 worksheet', '5008-D|Line 58400 worksheet',
-    '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|']
-    .some(prefix => key.startsWith(prefix));
+    '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|'];
+  const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
     const { input, expected, counts, variants, joint } = JSON.parse(line);
+    const expectedCounts = new Set(counts);
     const result = safeRun(input);
     let shared = 0;
     const differences = [];
@@ -134,9 +128,10 @@ try {
         if (Object.hasOwn(expected, key)) {
           shared++;
           if (amount !== expected[key]) differences.push([key, expected[key], amount]);
-          if (counts.includes(key) !== result.counts.includes(key)) {
-            differences.push([key, counts.includes(key) ? 'count' : 'money',
-              result.counts.includes(key) ? 'count' : 'money']);
+          const expectedCount = expectedCounts.has(key);
+          const resultCount = result.counts.has(key);
+          if (expectedCount !== resultCount) {
+            differences.push([key, expectedCount ? 'count' : 'money', resultCount ? 'count' : 'money']);
           }
         } else {
           onlyEngine.push([key, amount]);
@@ -198,6 +193,6 @@ try {
       t3CostBaseReminder: result.t3CostBaseReminder ?? false,
     })}\n`);
   }
-} finally {
-  await server.close();
 }
+
+await compareReturns();
