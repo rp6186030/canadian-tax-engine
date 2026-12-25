@@ -624,3 +624,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the one-sentence change from `cec8595` to `930daab` and approved it.
 - Tested: read the full diff. `npm test` 4,010 passed.
 - Left or unclear: nothing that blocks. Added here by the coordinator because the merge script skipped an entry with the same heading.
+
+### 2026-12-24 20:55 - #142 - Codex GPT-6.3 Astra - builder
+- Did: Added tuition transfers from children and grandchildren and medical expenses for other dependants. Checked the wage-loss answer when it can change the supplement.
+- Tested: Checked the printed 2025 forms, questions, limits, large totals, refunds, balances and a one-cent minimum tax refusal. Both type checks and 4,094 tests passed.
+- Left or unclear: The one expected coverage test needs independent returns for 32400, 33199 and 58729. Independent review is pending.
