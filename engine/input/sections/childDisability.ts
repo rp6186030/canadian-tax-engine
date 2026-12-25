@@ -7,7 +7,8 @@ import { reasonAt } from '../section';
 export const CHILD_DISABILITY_QUESTIONS = {
   disability: [
     'Does this child qualify for the disability tax credit, or do you want to claim the Canada caregiver amount for them?',
-    '- Leave this section blank if neither applies or if your partner claims the caregiver amount for this child.',
+    '- Leave this section blank if neither applies. If your partner claims the caregiver amount for this child, answer no to that amount. You may still be able to claim the disability transfer.',
+    '- If the CRA approved the child’s disability tax credit for 2025, you may qualify for both amounts.',
     '- If the credit is approved and neither of you claims either amount, choose no for the caregiver amount and no transfer.',
     '- If unsure, check Schedule 5 and the child’s disability tax credit approval before continuing.',
   ].join('\n'),

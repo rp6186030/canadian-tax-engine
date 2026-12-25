@@ -202,7 +202,7 @@ test('the claim questions identify whose lines to copy and what to do when unsur
     ].join('\n'),
     taxableIncome: 'What is your partner’s taxable income on line 26000?',
     federal: {
-      childCaregiver: 'What is your partner’s full caregiver amount for children on line 30500? List those children and leave their disability section blank. Enter 0.00 for a blank line. If unsure, check Schedule 5 and both returns.',
+      childCaregiver: 'What is your partner’s full caregiver amount for children on line 30500? List those children and do not claim the caregiver amount for them yourself. Enter 0.00 for a blank line. If unsure, check Schedule 5 and both returns.',
       ageAmount: 'What is their age amount on line 30100?',
       pensionIncomeAmount: 'What is their pension income amount on line 31400?',
       disabilityAmount: 'What is their disability amount for themselves on line 31600?',

@@ -224,7 +224,44 @@ test('Schedule 2 places 35300 after age, and only transfers what the partner did
     invalid([none], 'partnerTransfers.federal.childCaregiver', partner(value));
   }
   invalid([], 'partnerTransfers.federal.childCaregiver', partner('2687.00'));
-  invalid([child], 'partnerTransfers.federal.childCaregiver', partner('2687.00'));
+});
+
+test('one partner claims 30500 and the other takes the same child’s disability transfer', () => {
+  // The child has $5,000 taxable interest and no care costs. Even without a filed return,
+  // T1 row 98 includes 16129 and SK428 row 35 includes 19491. 5000-D1 rows 12–13 give
+  // min(16052, 16052 + 16129 - 5000) = 16052. 5008-D rows 11–12 give min(27972, 42463) = 27972.
+  // The partner has no taxable income. Schedule 2 row 12 is zero, so all 2687 on 35300 reaches 32600.
+  // Federal credits = (16129 + 16052 + 2687) × 14.5% = 5055.86. SK credits = (19491 + 27972)
+  // × 10.5% = 4983.62. On 50000 interest, 7250 + 5250 - 5055.86 - 4983.62 = 2460.52.
+  const transfer = { ...partial, careExpenses: z, taxableIncome: '5000.00' };
+  const teen = { ...none, netIncome: '5000.00', disability: { caregiverAmount: false, transfer, meetsConditions: true } };
+  const { result, outcome } = estimate([teen], partner('2687.00'));
+  expect(result.lines.some(({ ref }) => ref.form === 'T1' && ['30499', '30500'].includes(ref.line))).toBe(false);
+  expect(moneyAt(result, { form: 'Schedule 2', line: '35300' })).toBe(268700);
+  expect(moneyAt(result, t('32600'))).toBe(268700);
+  expect(moneyAt(result, f('12', 'Child 1'))).toBe(2718100);
+  expect(moneyAt(result, s('11', 'Child 1'))).toBe(4246300);
+  expect(moneyAt(result, t('31800'))).toBe(1605200);
+  expect(moneyAt(result, p('58480'))).toBe(2797200);
+  expect(outcome).toEqual({ kind: 'balanceOwing', amount: 246052 });
+});
+
+test('the same child cannot count twice on 30500, even when a disability amount is transferred', () => {
+  // Schedule 5 page 6 allows just one 2687 claim for the only child listed.
+  for (const transfer of [null, full]) {
+    expect(run([{ ...none, disability: { ...both, transfer } }], partner('2687.00'))).toEqual({
+      status: 'invalid', problems: [{ field: 'partnerTransfers.federal.childCaregiver',
+        message: 'Copy the full amount on line 30500. Count only whole child amounts. List those children and do not claim the caregiver amount for them yourself.' }],
+    });
+  }
+});
+
+test('a disability transfer alone still prompts the parent to check the caregiver amount', () => {
+  const { checklist } = estimate([{ ...none, disability: { ...both, caregiverAmount: false } }]);
+  expect(checklist.find(item => item.code === 'CHILD_DISABILITY_CHECK')).toEqual({
+    field: path, code: 'CHILD_DISABILITY_CHECK', cra: null,
+    message: 'Check any child amounts you left out. The caregiver amount on line 30500 and an unused disability amount on lines 31800 and 58480 have different rules. You may be able to lower your tax.',
+  });
 });
 
 const care = { childrenBorn2019OrLater: 1, childrenBorn2009To2018: 0, childrenWithDisability: 1,
@@ -325,7 +362,6 @@ test('wrong entries identify only the relevant field and never repeat typed info
   invalid([none, none], 'childCare', { childCare: { ...care, childrenBorn2009To2018: 1 } });
   invalid([none], 'childCare', { childCare: { ...care, childrenWithDisability: Number.MAX_SAFE_INTEGER } });
   invalid([child], 'childCare.childrenWithDisability', { childCare: { ...care, childrenWithDisability: 0 } });
-  invalid([{ ...none, disability: { ...both, caregiverAmount: false } }], 'partnerTransfers.federal.childCaregiver', partner('2687.00'));
 });
 
 test('a single excess cent on either worksheet gives a field error, even if the other worksheet fits', () => {

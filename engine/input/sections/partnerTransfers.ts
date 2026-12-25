@@ -16,7 +16,7 @@ export const PARTNER_TRANSFER_QUESTIONS = {
   ].join('\n'),
   taxableIncome: 'What is your partner’s taxable income on line 26000?',
   federal: {
-    childCaregiver: 'What is your partner’s full caregiver amount for children on line 30500? List those children and leave their disability section blank. Enter 0.00 for a blank line. If unsure, check Schedule 5 and both returns.',
+    childCaregiver: 'What is your partner’s full caregiver amount for children on line 30500? List those children and do not claim the caregiver amount for them yourself. Enter 0.00 for a blank line. If unsure, check Schedule 5 and both returns.',
     ageAmount: 'What is their age amount on line 30100?',
     pensionIncomeAmount: 'What is their pension income amount on line 31400?',
     disabilityAmount: 'What is their disability amount for themselves on line 31600?',
@@ -96,9 +96,9 @@ export function checkPartnerTransfers(reader: Reader, input: TaxInput) {
   const caregiver = claim.federal.childCaregiver;
   if (caregiver) {
     const perChild = parseDollars(federal.values.childCaregiver.amount);
-    const available = input.dependentChildren.filter(child => child.disability === null).length;
+    const available = input.dependentChildren.filter(child => !child.disability?.caregiverAmount).length;
     if (caregiver % perChild !== 0 || caregiver > available * perChild) {
-      reader.fail('partnerTransfers.federal.childCaregiver', 'Copy the full amount on line 30500. Count only whole child amounts. List each child your partner claimed with the disability section blank.');
+      reader.fail('partnerTransfers.federal.childCaregiver', 'Copy the full amount on line 30500. Count only whole child amounts. List those children and do not claim the caregiver amount for them yourself.');
     }
   }
 
