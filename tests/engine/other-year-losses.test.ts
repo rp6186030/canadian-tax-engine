@@ -301,6 +301,9 @@ test.each([
   expect(estimate(null, changes).amount(line, form)).toBe(dollars(above));
   expect(estimate(claim('1.00'), changes).amount(line, form)).toBe(dollars(at));
   expect(estimate(claim('2.00'), changes).amount(line, form)).toBe(dollars(below));
+  // T1 row 62 reduces 26000 dollar for dollar, just like row 63.
+  expect(estimate(null, { ...changes, nonCapitalLosses: claim('1.00') }).amount(line, form)).toBe(dollars(at));
+  expect(estimate(null, { ...changes, nonCapitalLosses: claim('2.00') }).amount(line, form)).toBe(dollars(below));
 });
 
 test('a couple: both age amounts, partner credits, medical threshold and OAS recovery retain net income', () => {
@@ -313,8 +316,8 @@ test('a couple: both age amounts, partner credits, medical threshold and OAS rec
     t4aOas: { box18: '8000.00', box20: null, box21: null, box22: null },
     medicalExpenses: { expenses: '4000.00', wageLossPlanIncome: false, attendantOrFacilityCare: false, meetsConditions: true },
   };
-  for (const loss of [null, claim('10000.00')]) {
-    const { amount } = estimate(loss, changes);
+  for (const loss of [null, { netCapitalLosses: claim('10000.00') }, { nonCapitalLosses: claim('10000.00') }]) {
+    const { amount } = estimate(null, { ...changes, ...loss });
     expect(amount('23500')).toBe(dollars('981.90'));
     expect(amount('42200')).toBe(dollars('981.90'));
     expect(amount('23600')).toBe(dollars('99018.10'));
@@ -332,8 +335,8 @@ test('Schedule 9 keeps the net income limit but switches rates at row 17, includ
   // First 200 x 14.5% plus 800 x 33% before or 29% after. T691 takes 80% of each.
   const changes = { ...t5('2000.00', '253414.00'), donations: { charities: '1000.00', governments: zero,
     foreignUniversities: zero, unitedNationsAndForeignCharities: zero, ecologicalAndCultural: zero, ecologicalFeb2014To2015: zero } };
-  for (const loss of [null, claim('1000.00')]) {
-    const { amount, minimum } = estimate(loss, changes);
+  for (const loss of [null, { netCapitalLosses: claim('1000.00') }, { nonCapitalLosses: claim('1000.00') }]) {
+    const { amount, minimum } = estimate(null, { ...changes, ...loss });
     expect(amount('9', 'Schedule 9')).toBe(dollars('190810.50'));
     expect(amount('17', 'Schedule 9')).toBe(dollars(loss ? '253414.00' : '254414.00'));
     expect(amount('34900')).toBe(dollars(loss ? '261.00' : '293.00'));

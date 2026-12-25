@@ -267,3 +267,74 @@ test('oversized totals report fields before Step 4 or T691 can overflow', () => 
     status: 'invalid', problems: [{ field: 't5007Slips[0].box10' }],
   });
 });
+
+test('T2209 note 3 deducts 25300 only, even with both losses. T2036 uses the same denominator', () => {
+  // Net = 44,000 + 2,000 x 50% + 5,000. Note 3 = 50,000 - 1,000. Taxable = 39,000.
+  // Federal 5,655 - 2,338.71 and SK 4,095 - 2,046.56. Multiply by 5/49 for each credit.
+  // Both fit within 750. Balance = 3,316.29 + 2,048.44 - 338.40 - 209.02.
+  const answer = run(claim('10000.00'), { ...income('44000.00', '2000.00'), netCapitalLosses: claim('1000.00'),
+    foreignIncomeConditions: true, foreignTaxConditions: true,
+    foreignIncome: [{ country: 'USA', interest: zero, dividends: '5000.00', taxPaid: '750.00' }] });
+  if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
+  expect(moneyAt(answer.result, { form: 'T1', line: '26000' })).toBe(3900000);
+  for (const [form, line, tax] of [['T2209', '2', '3,316.29'], ['T2036', '4', '2,048.44']]) {
+    expect(answer.result.lines.find(l => l.ref.form === form && l.ref.line === line)?.working)
+      .toBe(`$5,000.00 divided by ($50,000.00 minus $1,000.00) times $${tax}`);
+  }
+  expect(moneyAt(answer.result, { form: 'T1', line: '40500' })).toBe(33840);
+  expect(moneyAt(answer.result, { form: 'SK428', line: '70' })).toBe(20902);
+  expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: 481731 });
+});
+
+test('a business profit still earns the same CPP on Schedule 8 Part 4', () => {
+  // 43,500 less 3,500 = 40,000. Base 9.9% = 3,960. First additional 2% = 800.
+  // Half of base goes to 31000. Half plus 800 goes to 22200. Total payable 4,760.
+  for (const loss of [null, claim('1000.00')]) {
+    const { amount, minimum } = estimate(loss, business(zero, '43500.00'));
+    expect(amount('31000')).toBe(198000);
+    expect(amount('42100')).toBe(476000);
+    expect(amount('22200')).toBe(278000);
+    expect(amount('23600')).toBe(4072000);
+    expect(amount('26000')).toBe(loss ? 3972000 : 4072000);
+    expect(minimum.part1[63]).toBe(loss ? 378000 : 278000);
+  }
+  // Even a normal positive CPP deduction overflows row 63 with MAX on 25200.
+  expect(run(claim(max), business(zero, '43500.00'))).toMatchObject({ status: 'invalid', problems: [{ field }] });
+});
+
+test('Schedule 2 and SK(S2) use the other person’s income for transfers', () => {
+  // Partner has 10,000 taxable, below both basic amounts. Both pension amounts transfer in full.
+  // Claimant: 31,000 less 1,000. Federal 4,350 - 14.5% x 18,129. SK 3,150 - 10.5% x 20,491.
+  const common = { ageAmount: zero, disabilityAmount: zero, tuitionUsed: zero };
+  const { amount, outcome } = estimate(claim('1000.00'), {
+    ...income('31000.00'), maritalStatus: 'married',
+    partner: { netIncome: '10000.00', claimPartnerAmount: false, meetsConditions: true },
+    partnerTransfers: {
+      taxableIncome: '10000.00',
+      federal: { ...common, pensionIncomeAmount: '2000.00', basicPersonalAmount: '16129.00', tuitionTransferred: zero, line96: zero },
+      saskatchewan: { ...common, pensionIncomeAmount: '1000.00', basicPersonalAmount: '19491.00', seniorSupplementary: zero, line31: zero },
+    },
+  });
+  expect(amount('32600')).toBe(200000);
+  expect(amount('58640', 'SK428')).toBe(100000);
+  expect(outcome).toEqual({ kind: 'balanceOwing', amount: 271973 });
+});
+
+test('tuition is saved even with zero tax, and federal zero alone is insufficient', () => {
+  // 21,000 less 1,000 leaves 20,000 on Schedule 11 row 11 and SK(S11) row 2.
+  // Tuition used = 20,000 less the basic amounts of 16,129 and 19,491 respectively.
+  const tuition = { canadianFees: zero, foreignFees: zero, unusedFederal: '5000.00', unusedSaskatchewan: '5000.00',
+    trainingCreditLimit: zero, trainingCreditClaimed: zero, transferredOut: zero, monthsPartTime: 0,
+    monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true };
+  const loss = claim('1000.00', '2000.00');
+  const both = estimate(loss, { ...income('21000.00'), tuition });
+  expect(both.amount('32300')).toBe(387100);
+  expect(both.amount('58560', 'SK428')).toBe(50900);
+  expect(both.amount('20', 'Schedule 11')).toBe(112900);
+  expect(both.amount('8', 'Schedule SK(S11)')).toBe(449100);
+  expect(both.notes).toEqual([carry, room, noSaving]);
+  const federalOnly = estimate(loss, { ...income('21000.00'), tuition: { ...tuition, unusedSaskatchewan: zero } });
+  expect(federalOnly.amount('41700')).toBe(0);
+  expect(federalOnly.amount('82', 'SK428')).toBe(5344); // 2,100 less 2,046.56
+  expect(federalOnly.notes).toEqual([carry, room]);
+});
