@@ -7,6 +7,7 @@ import { checkInput } from '../../engine/input/check-input';
 import { farmIncomeHelp, farmInventoryHelp, farmProgramsQuestion, farmingConditionsQuestion, grainHelp } from '../../engine/input/sections/farming';
 import { businessCcaConditionsQuestion } from '../../engine/input/sections/businessCca';
 import { businessVehicleConditionsQuestion } from '../../engine/input/sections/businessVehicle';
+import { lateT4aConditionsQuestion } from '../../engine/input/sections/selfEmployment';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { ZERO } from '../../engine/money';
@@ -564,6 +565,69 @@ test('T4A box 048 totals must fit either incidental farm work on 9601 or T2125 s
   const question = farmingConditionsQuestion(farming, []);
   expect(farmingConditionsQuestion(farming, t4aSlips)).toBe(question + '\n- I included the full amount of every T4A box 048 on 9601 before GST/HST.');
   expect(farmingConditionsQuestion(farming, [{ box048: null }, { box048: ZERO }])).toBe(question);
+});
+
+test('T4002 p. 13, only a late slip with no current farm has the short confirmation', () => {
+  const late = farm(z, { method: 'accrual', t4aReportedEarlier: '20000.00' });
+  const fees = { t4aSlips: [{ box048: '20000.00', hasOtherBoxes: false }] };
+  const ask = (f: Fields, changes: Fields = {}) => {
+    const checked = checkInput(entries(f, { ...fees, ...changes }));
+    if (checked.status !== 'supported') throw new Error(JSON.stringify(checked));
+    return lateT4aConditionsQuestion(checked.input);
+  };
+  expect(ask(late)).toBe(`Are these statements true? Answer no if any is false or you are unsure.
+- I had no activity on this farm in 2025.
+- I reported the full amount of my T4A box 048 fees in an earlier year.
+- I checked the amount I reported earlier against my previous returns.`);
+  for (const lossType of [null, 'unsure', 'personal']) {
+    expect(run({ ...late, lossType, meetsConditions: false }, fees)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_CONDITIONS' }] });
+  }
+  expect(ask(late, { businessVehicle: car })).toBeNull();
+  expect(ask(late, { businessCca: equipment })).toBeNull();
+  expect(ask(late, { farmCca: { ...equipment, classes: [{ class: '8', openingUcc: '10.00', additions: z, claim: z,
+    dispositions: [], hasPropertyAtYearEnd: true }] } })).toBeNull();
+  const current = { ...late, income: { 9371: '90000.00' } };
+  expect(ask(current)).toBeNull();
+  const a = estimate(current, fees);
+  expect(a.result).toEqual(estimate(farm('90000.00', { method: 'accrual' })).result);
+  expect(a.t1('14100')).toBe(9000000);
+  expect(a.note('T4A_REPORTED_EARLIER')).toEqual({ field: 't4aSlips', code: 'T4A_REPORTED_EARLIER', cra: 'T4002 page 13',
+    message: 'Write a letter for the CRA showing the amount and the year you reported it. Identify the T4A slip for each amount. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.' });
+});
+
+test('T2042 line 9601 covers only the balance of the box 048 slips', () => {
+  const fees = { t4aSlips: [{ box048: '3999.99', hasOtherBoxes: false }, { box048: '2000.01', hasOtherBoxes: false }] };
+  const f = farm(z, { method: 'accrual', income: { 9601: '4500.00' } });
+  const before = estimate(f);
+  // $6,000 less $1,500 reported earlier leaves $4,500. Unpaid work can make this year's fees higher.
+  for (const t4aReportedEarlier of ['1500.00', '1500.01', '5999.99', '6000.00']) {
+    const a = estimate({ ...f, t4aReportedEarlier }, fees);
+    expect(a.result).toEqual(before.result);
+    expect(a.amount('9601')).toBe(450000);
+  }
+  for (const t4aReportedEarlier of [undefined, null, z, '1499.99']) {
+    expect(run({ ...f, t4aReportedEarlier }, fees)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'T4A_048_SALES',
+      message: 'Check your T4A slips and farm work on line 9601 before GST/HST. BrightTax cannot combine a farm with a separate business. If you count income when earned, include all fees earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.' }] });
+  }
+  const checked = checkInput(entries({ ...f, t4aReportedEarlier: '1500.00' }, fees));
+  if (checked.status !== 'supported' || !checked.input.farming || checked.input.farming.agriPrograms) throw new Error('Expected a farm');
+  const { farming, t4aSlips } = checked.input;
+  const base = checkInput(entries(f));
+  if (base.status !== 'supported' || !base.input.farming || base.input.farming.agriPrograms) throw new Error('Expected a farm');
+  expect(farmingConditionsQuestion(farming, t4aSlips)).toBe(farmingConditionsQuestion(base.input.farming, []) +
+    '\n- My T4A box 048 fees were for this farm. On line 9601 before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.' +
+    '\n- I checked the amount I reported earlier against my previous returns.');
+  const field = 'farming.t4aReportedEarlier';
+  const invalid = (message: string) => ({ status: 'invalid', problems: [{ field, message }] });
+  expect(run({ ...f, t4aReportedEarlier: '6000.01' }, fees)).toEqual(invalid('The amount reported earlier cannot exceed the total of box 048 on your T4A slips.'));
+  expect(run({ ...f, t4aReportedEarlier: '0.01' })).toEqual(invalid('Enter the T4A slip showing box 048 before entering fees reported earlier.'));
+  expect(run({ ...f, method: 'cash', t4aReportedEarlier: '1500.00' }, fees)).toEqual(invalid('Leave the amount reported earlier blank if you count income when received.'));
+  for (const method of ['cash', 'accrual']) {
+    expect(run({ ...f, method, agriPrograms: true, t4aReportedEarlier: '0.01' }, fees)).toEqual(
+      invalid('For T1163, leave this amount blank. Confirm the year you earned the fees in the farm statements.'));
+    const entry = { ...f, method };
+    for (const t4aReportedEarlier of [null, z]) expect(run({ ...entry, t4aReportedEarlier })).toEqual(run(entry));
+  }
 });
 
 test('T4A box 030 already on 9605 leaves box 022 on 43700', () => {

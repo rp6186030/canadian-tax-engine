@@ -64,6 +64,26 @@ export function t4aReportedEarlierQuestion(commission: boolean) {
 
 export const earlierConfirmation = 'I checked the amount I reported earlier against my previous returns.';
 
+function slipTotal(slips: BusinessSlips, box: 'box020' | 'box048') {
+  return slips.reduce((sum, s) => sum + BigInt(s[box] ?? ZERO), 0n);
+}
+
+// Only groups set aside by checkInput have no current income, costs, vehicle or CCA.
+export function lateT4aConditionsQuestion({ lateT4a, t4aSlips }: TaxInput) {
+  if (!lateT4a) return null;
+  const { selfEmployment, farming } = lateT4a;
+  const commission = selfEmployment?.kind === 'commission';
+  const earlier = farming && 'method' in farming ? farming.t4aReportedEarlier : selfEmployment?.t4aReportedEarlier;
+  if (!earlier || BigInt(earlier) !== slipTotal(t4aSlips, commission ? 'box020' : 'box048')) return null;
+  return [
+    'Are these statements true? Answer no if any is false or you are unsure.',
+    farming ? '- I had no activity on this farm in 2025.' : '- I had no activity in this business in 2025.',
+    commission ? '- I reported the full amount of my T4A box 020 commissions in an earlier year.'
+      : '- I reported the full amount of my T4A box 048 fees in an earlier year.',
+    '- ' + earlierConfirmation,
+  ].join('\n');
+}
+
 export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsConditions'>, slips: BusinessSlips): string {
   const statements = [
     'I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.',
@@ -240,7 +260,7 @@ function feeHelp(commission: boolean, method: Business['commissionMethod']) {
 export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }: TaxInput) {
   const reasons = [];
   for (const box of ['box020', 'box048'] as const) {
-    const total = t4aSlips.reduce((sum, s) => sum + BigInt(s[box] ?? ZERO), 0n);
+    const total = slipTotal(t4aSlips, box);
     if (!total) continue;
     if (box === 'box048' && farming && 'method' in farming) {
       if (farming.agriPrograms) {

@@ -190,7 +190,8 @@ describe('what the questions ask', () => {
 
   test('asks about unentered income and amounts reported earlier, including foreign income', () => {
     expect(QUESTIONS.otherInvestmentIncome.ask).toContain('besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.');
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('You already reported an amount you are entering on an earlier return.');
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain("You already reported an amount you are entering on an earlier return. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income.");
+    expect(QUESTIONS.otherInvestmentIncome.message).toBe("Check for unsupported slips, foreign income outside the entries covered here or income reported in an earlier year. BrightTax cannot include these amounts. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income.");
   });
 });
 

@@ -144,7 +144,7 @@ export const farming: Section<Entry> = {
       message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.',
     })];
     // A personal or uncertain loss needs its own explanation before the business checks.
-    return entry.meetsConditions || entry.lossType === 'personal' || entry.lossType === 'unsure'
+    return entry.meetsConditions || (!entry.t4aReportedEarlier && (entry.lossType === 'personal' || entry.lossType === 'unsure'))
       ? [] : [entry.agriPrograms ? agriConditionsReason : farmConditionsReason];
   },
   warnings: (entry, field) => entry ? [businessDeadlines(field), ...(entry.agriPrograms ? [programNote] : []), {
