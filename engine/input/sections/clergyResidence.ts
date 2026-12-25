@@ -7,7 +7,7 @@ import type { TaxInput, UnsupportedReason } from '../types';
 
 export const CLERGY_QUESTIONS = {
   statusConfirmed: [
-    'Did each employer for this claim sign a separate Part B of Form T1223 and tick at least one of these in question 1? Answer no if unsure.',
+    'Did each employer for this claim complete and sign a separate Part B of Form T1223 and tick at least one box below in question 1? Answer no if unsure.',
     '- You were a member of the clergy.',
     '- You were a regular minister of a religious denomination.',
     '- You were a member of a religious order.',
@@ -22,12 +22,12 @@ export const CLERGY_QUESTIONS = {
   amountsConfirmed: [
     'Can you confirm each point that applies to your pay and housing? Answer no if unsure.',
     '- I combined all qualifying jobs on one Form T1223 calculation.',
-    '- For clergy housing and eligible utilities, I entered only the full clergy part of T4 box 30 included in box 14. I left out unrelated board and lodging.',
+    '- I entered all clergy housing and eligible utilities shown in both box 30 and box 14 of my T4 slips. I left out unrelated board and lodging.',
     '- I included only electricity, heating, water and sewer as utilities.',
-    '- For a home my employer provided, I entered the part of that total for the home and any eligible utility allowance.',
+    '- For a home my employer provided that I did not own or rent, I entered its share of that total, including any eligible utility allowance.',
     '- For a home I owned or rented, I used section (B), even if I received a housing or utility allowance.',
     '- If I used both sections, they cover different periods with no overlap.',
-    '- I have no pay from qualifying jobs outside my T4 slips. Other jobs do not count.',
+    '- All my pay from qualifying jobs is on my T4 slips. Pay from other jobs does not matter here.',
     'Enter zero for an amount you did not receive. Do not enter box 30 again as tips or occasional earnings.',
     'A deduction for a vow of perpetual poverty belongs under other deductions on line 25600.',
   ],
@@ -35,17 +35,21 @@ export const CLERGY_QUESTIONS = {
     'Can you confirm each point that applies to your owned or rented home? Answer no if unsure.',
     '- I entered all box 14 pay from qualifying jobs, including taxable benefits and allowances once. I left out other jobs, wage-loss payments and CPP or QPP disability benefits.',
     '- I entered how many months I normally lived in this main home separately from my months in qualifying work.',
-    '- I counted each calendar month of qualifying work once across all jobs. I put months with only some days of qualifying work in part months. I entered zero for none.',
+    '- I counted each calendar month of qualifying work once across all jobs. I entered full months and part months separately.',
+    '- A part month is one where I held qualifying jobs for only part of the month. I entered zero if there were none.',
     '- For line 6 I counted only time I lived there and was in qualifying work.',
-    '- For a rental I used actual rent and eligible utilities paid. For a home I or my spouse or common-law partner owned, I used its fair rental value unfurnished, including eligible utilities.',
+    '- For a rental I used actual rent and eligible utilities paid.',
+    '- If I or my spouse or common-law partner owned the home, I entered what it would rent for unfurnished, including eligible utilities.',
     '- I counted electricity, heating, water and sewer only, without counting anything twice.',
     '- If we are both clergy, we each used the full rent or rental value on line 6.',
     '- On line 7 I included all other job or business deductions anyone claimed for this home for the same period. I entered zero for none.',
     '- This includes home office amounts actually deducted on T777, T2125 or T2042. I left out costs carried to another year and my own clergy deduction.',
-    '- If we both claim clergy deductions, the higher salary goes first. Only the second person includes the first person’s claim for the same home and period on line 7. Answer no if the order is unsettled.',
+    '- If my spouse or common-law partner and I both claim, the person with the higher salary calculated their deduction first. Answer no if the order is unsettled.',
+    '- If I claim second, I included my partner’s clergy deduction for this home and period on line 7. If I claim first, I left theirs out.',
   ],
   newWorkplaceDeduction: [
-    'Only if you claim moving expenses and some but not all T4 pay came from the new workplace, how much of line 23100 relates to that workplace?',
+    'How much of line 23100 relates to your new workplace?',
+    'Answer only for a moving claim when some but not all T4 pay came from the new workplace.',
     'Include T4 clergy pay on line 10400 in workplace pay. Enter zero for an unrelated claim. If unsure, leave the share blank and check with the CRA.',
   ],
 };
@@ -106,7 +110,7 @@ export const clergyResidence: Section<ClergyClaim | null> = {
     if (!claim.functionConfirmed) stop('functionConfirmed', 'CLERGY_FUNCTION', 'Check your duties in question 3 of Part B with each employer.');
     if (!claim.amountsConfirmed) stop('amountsConfirmed', 'CLERGY_AMOUNTS', 'Check your qualifying T4 pay and housing amounts. BrightTax cannot cover overlapping housing periods or qualifying pay outside a T4.');
     const home = claim.ownedOrRented;
-    if (home && !home.costsConfirmed) stop('ownedOrRented.costsConfirmed', 'CLERGY_COSTS', 'Check the months, pay, housing costs and other claims for the same period. If both partners claim, settle who goes first with the CRA.');
+    if (home && !home.costsConfirmed) stop('ownedOrRented.costsConfirmed', 'CLERGY_COSTS', 'Check the months, pay, housing costs and other claims for the same period. If you cannot tell who should claim first, ask the CRA.');
     if (home && home.otherClaims > home.rentOrValue) stop('ownedOrRented.otherClaims', 'CLERGY_NO_REMAINDER',
       'Other claims exceed the housing amount on line 6. Nothing is left for this home. Remove this part of the claim.');
     return reasons;
