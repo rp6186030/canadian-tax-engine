@@ -1147,7 +1147,57 @@ def business_vehicle_cost(data, out, enabled):
     return deduction
 
 
-def t2125(entry, t1, out, *, vehicle=0):
+def equipment_cca_columns(class_number, opening, additions, days):
+    """T2125 Area A columns 7, 17, 19 and the maximum for column 21."""
+    rate, factor_numerator, factor_denominator = LIMITS["equipment_cca"][class_number]
+    balance = opening + additions
+    incentive = times(additions, factor_numerator, factor_denominator)
+    base = balance + incentive
+    maximum = min(balance, times(base, rate * days, 100 * 365))
+    return balance, incentive, base, maximum
+
+
+def equipment_cca(data, out, enabled):
+    entry = data.get("businessCca") or {}
+    active_classes = []
+    for item in entry.get("classes", []):
+        opening, additions = (money(item, key) for key in ("openingUcc", "additions"))
+        if opening or additions or money(item, "claim"):
+            active_classes.append((item, opening, additions))
+    if not active_classes:
+        return 0
+    confirmed = entry.get("meetsConditions")
+    if not confirmed and all(item.get("claim") is not None and not money(item, "claim")
+                             for item, _, _ in active_classes):
+        return 0
+    if not enabled:
+        raise Refusal("business CCA unavailable")
+    if data.get("selfEmployment") is None:
+        raise Refusal("business CCA without business")
+    if not confirmed:
+        raise Refusal("business CCA conditions")
+    total_cca = total_additions = 0
+    for item, opening, additions in active_classes:
+        class_number = item["class"]
+        balance, incentive, base, maximum = equipment_cca_columns(class_number, opening, additions, entry["days"])
+        claimed = maximum if item.get("claim") is None else money(item, "claim")
+        if claimed > maximum:
+            raise Refusal("chosen CCA exceeds maximum")
+        rows = {7: balance, 13: balance, 19: base, 21: claimed, 22: balance - claimed}
+        if opening:
+            rows[2] = opening
+        if additions:
+            rows.update({3: additions, 10: additions, 12: additions, 17: incentive})
+        out.rows("T2125", rows, f"Area A, Class {class_number}")
+        total_additions += additions
+        total_cca += claimed
+    if total_additions:
+        out.rows("T2125", {9925: total_additions}, "Area B")
+    out.rows("T2125", {"ii": total_cca}, "Area A")
+    return total_cca
+
+
+def t2125(entry, t1, out, *, vehicle=0, cca=0):
     for gross_line, net_line in BUSINESS_LINES.values():
         t1[gross_line] = t1[net_line] = 0
     if not entry:
@@ -1156,6 +1206,8 @@ def t2125(entry, t1, out, *, vehicle=0):
     expenses = {line: money(entry.get("expenses"), field) for field, line in BUSINESS_EXPENSES.items()}
     if vehicle:
         expenses[9281] = vehicle
+    if cca:
+        expenses[9936] = cca
     inventory = {line: money(entry.get("goodsSold"), field) for field, line in BUSINESS_INVENTORY.items()}
     home = {f"7{letter}": money(entry.get("homeOffice"), field)
             for letter, field in zip("ABCDEFGIL", (*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"))}
@@ -1712,7 +1764,7 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True, child_care_part_d=False,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
-              infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True):
+              infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True, business_cca=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1778,7 +1830,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         if fees and (not entry or (entry["kind"] == "commission") != commission or fees > money(entry, "sales")):
             raise Refusal(f"T4A {field} sales")
     vehicle = business_vehicle_cost(data, out, business_vehicle)
-    business = t1[27] = t2125(entry, t1, out, vehicle=vehicle)
+    cca = equipment_cca(data, out, business_cca)
+    business = t1[27] = t2125(entry, t1, out, vehicle=vehicle, cca=cca)
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
         10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
@@ -2153,13 +2206,15 @@ if __name__ == "__main__":
     parser.add_argument("--net-capital-losses", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--foreign-income", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--t3-slips", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--business-cca", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
         child_care=args.child_care, family_cwb=args.family_cwb, business_vehicle=args.business_vehicle,
         child_disability=args.child_disability, other_dependants=args.other_dependants,
         adult_dependants=args.adult_dependants, infirm_adults=args.infirm_adults,
-        net_capital_losses=args.net_capital_losses, foreign_income=args.foreign_income, t3_slips=args.t3_slips)
+        net_capital_losses=args.net_capital_losses, foreign_income=args.foreign_income, t3_slips=args.t3_slips,
+        business_cca=args.business_cca)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)

@@ -5,14 +5,14 @@ from random import Random
 
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, calculate, cents, cpp_months,
-                    eligible_pension_withholding, money, pension_split_limit, schedule_3, t777, times)
+                    eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit, schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
 PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
-         "infirm adults", "net capital losses", "foreign income", "T3")
+         "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -76,6 +76,33 @@ def business(sales=0, kind="business", other=0, inventory=None, home=None, confi
             "goodsSold": None if kind != "business" else dict.fromkeys(BUSINESS_INVENTORY, "0.00") | amounts(**(inventory or {})),
             "homeOffice": None if home is None else
             dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00") | amounts(**home)}
+
+
+def cca_class(class_number, opening=0, additions=0, claim=None):
+    return {"class": class_number, **amounts(openingUcc=opening, additions=additions),
+            "claim": None if claim is None else dollars(claim)}
+
+
+def cca_entry(*classes, days=365, confirmed=True):
+    return {"days": days, "classes": list(classes), "meetsConditions": confirmed}
+
+
+def sample_equipment_cca(inputs, index, enabled, *, paired=False):
+    if not enabled or not inputs.get("selfEmployment") or index % 5 == 4:
+        return False
+    days = (365, 214, 364, 1, 365, 181)[index // 5 % 6]
+    classes = []
+    class_numbers = tuple(LIMITS["equipment_cca"])
+    for offset in range(index // 7 % 3 + 1):
+        class_number = class_numbers[(index + offset) % 3]
+        variation = (index * 223 + offset * 127) % (30000 if paired else 250000) + 1
+        opening = variation // 2 if index % 3 != 0 else 0
+        additions = variation if index % 3 != 1 else 0
+        _, _, _, maximum = equipment_cca_columns(class_number, opening, additions, days)
+        claim = (None, maximum // 2, min(1, maximum), maximum, 0)[(index // 3 + offset) % 5]
+        classes.append(cca_class(class_number, opening, additions, claim))
+    inputs["businessCca"] = cca_entry(*classes, days=days)
+    return True
 
 
 def gst(*costs, confirmed=True):
@@ -483,8 +510,10 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
                    other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
-                   foreign_income=True, t3_slips=True):
+                   foreign_income=True, t3_slips=True, business_cca=True):
     inputs, parts = sampled_person(random, index)
+    if sample_equipment_cca(inputs, index, business_cca):
+        parts.append("equipment CCA")
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
     inputs.update(maritalStatus=status, statusChangedIn2025=False, partner=None)
@@ -1573,6 +1602,84 @@ def family_cwb_boundaries():
     }, ["family CWB"]
 
 
+def equipment_cca_boundaries():
+    base = {"birthYear": 1988, "birthMonth": 6, "selfEmployment": business(1200000)}
+    parts = ["self-employment", "equipment CCA"]
+    for class_number in LIMITS["equipment_cca"]:
+        for days in (1, 214, 364, 365):
+            for opening, additions in ((120001, 0), (0, 82591), (120001, 82591)):
+                _, _, _, maximum = equipment_cca_columns(class_number, opening, additions, days)
+                for claim in (None, 0, 1, maximum, maximum + 1):
+                    yield f"CCA class {class_number}, {days} days, {opening}+{additions}, claim {claim}", base | {
+                        "businessCca": cca_entry(cca_class(class_number, opening, additions, claim), days=days),
+                    }, parts
+    for cents_digit in range(11):
+        yield f"CCA class 50 factor 9/11, cost cents {100000 + cents_digit}", base | {
+            "businessCca": cca_entry(cca_class("50", additions=100000 + cents_digit)),
+        }, parts
+    for confirmed in (False, True):
+        for claim in (0, 1, None):
+            yield f"CCA mixed class claims 0 and {claim}, answer {confirmed}", base | {
+                "businessCca": cca_entry(cca_class("8", opening=100000, claim=0),
+                                         cca_class("12", additions=40000, claim=claim), confirmed=confirmed),
+            }, parts
+    yield "CCA claim requires a business", base | {
+        "selfEmployment": None, "businessCca": cca_entry(cca_class("12", additions=100)),
+    }, parts
+    for pay in (0, 100000):
+        for delta in (-1, 0, 1, 4, 25):
+            yield f"CCA and CPP exemption with employment {pay}, earnings delta {delta:+d} cents", base | {
+                "t4Slips": [t4(pay)] if pay else [],
+                "selfEmployment": business(350000 - pay + 90000 + delta),
+                "businessCca": cca_entry(cca_class("50", additions=90000)),
+                "canadaWorkersBenefit": worker(),
+            }, parts
+    for pay in (0, 350000):
+        for claim in (99999, 100000, 100001):
+            yield f"CCA crosses a business loss, pay {pay}, claim {claim}", base | {
+                "t4Slips": [t4(pay)] if pay else [],
+                "selfEmployment": business(100000),
+                "businessCca": cca_entry(cca_class("50", additions=108000, claim=claim)),
+            }, parts
+    for delta in (-1, 0, 1):
+        yield f"CCA and home-office limit at {delta:+d} cents", base | {
+            "businessVehicle": vehicle_claim(8000, 16000, fuel=100000, parking=20000),
+            "selfEmployment": business(320000 + delta, home={"heat": 140000, "carriedForward": 20000}),
+            "businessCca": cca_entry(cca_class("50", additions=90000)),
+        }, [*parts, "business vehicle"]
+    for delta in (-1, 0, 1, 4):
+        yield f"CCA and OAS repayment threshold {delta:+d} cents", base | {
+            "birthYear": 1950, "t4aOas": oas(730000),
+            "t5Slips": [dividends(0, 0, 9345400 - 730000 - 350000 + delta)],
+            "selfEmployment": business(440000),
+            "businessCca": cca_entry(cca_class("50", additions=90000)),
+        }, [*parts, "OAS"]
+    for pay in (0, 600000, 4200000):
+        inputs = edge_seed(pay)
+        inputs["t4Slips"] = [t4(pay)] if pay else []
+        inputs["selfEmployment"] = business(2400000, "professional")
+        inputs["businessCca"] = cca_entry(cca_class("8", opening=120000, additions=90000, claim=10001),
+                                          cca_class("12", additions=50001), cca_class("50", additions=64000),
+                                          days=214)
+        low, high = 0, 200000000
+        while high - low > 1:
+            gain = (low + high) // 2
+            inputs["capitalGains"] = share_sale(gain)
+            if minimum_tax_delta(inputs) > 0:
+                high = gain
+            else:
+                low = gain
+        found = set()
+        for gain in range(high - 32, high + 20):
+            inputs["capitalGains"] = share_sale(gain)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"CCA minimum tax with pay {pay}, {delta:+d} cents", deepcopy(inputs), [*parts, "gains"]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Check equipment CCA minimum tax around pay {pay}")
+
+
 def business_vehicle_boundaries():
     parts = ["self-employment", "business vehicle"]
     base = {"birthYear": 1990, "birthMonth": 6, "selfEmployment": business(1200000)}
@@ -2212,7 +2319,7 @@ def cwb_work(rows):
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
                            business_vehicle=False, child_disability=False, other_dependants=True,
                            adult_dependants=True, infirm_adults=True, net_capital_losses=True, foreign_income=True,
-                           t3_slips=True):
+                           t3_slips=True, business_cca=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -2252,7 +2359,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         disabled = 1 if split_caregiver and profile % 3 == 0 else 2
     child_count = max(profile % 3 + 1, disabled)
     features = {"business_vehicle": business_vehicle, "child_disability": child_disability,
-                "foreign_income": foreign_income, "t3_slips": t3_slips}
+                "foreign_income": foreign_income, "t3_slips": t3_slips, "business_cca": business_cca}
     for i, data in enumerate((giver, receiver)):
         year = data["birthYear"]
         pay = random.randrange(1, 1400001) if index % 3 == i else 0
@@ -2291,6 +2398,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["netCapitalLosses"] = net_capital_loss(taxable_gain, taxable_gain // 2 if i else taxable_gain)
         sample_foreign_income(data, index * 2 + i, foreign_income)
         sample_t3(data, index * 2 + i, t3_slips, paired=True)
+        sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
     if with_other_claims or with_adult_claims:
@@ -2498,7 +2606,7 @@ def split_t5_dividends(slip, left, right):
             right.update({box: "0.00" if slip.get(box) is not None else None for box in keys})
 
 
-def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=True):
+def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=True, business_cca=True):
     reordered = deepcopy(inputs)
     for key in SLIP_KEYS:
         if key in reordered:
@@ -2539,6 +2647,18 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
         if not inputs.get("t3Slips"):
             empty["t3Slips"] = []
         zero.setdefault("t3Slips", []).append(trust_slip())
+    if business_cca:
+        cca = inputs.get("businessCca")
+        if not cca:
+            empty["businessCca"] = None
+            zero["businessCca"] = cca_entry(cca_class("8", claim=0), confirmed=False)
+        else:
+            class_numbers = [row["class"] for row in cca["classes"]]
+            unused = next((number for number in LIMITS["equipment_cca"] if number not in class_numbers), None)
+            if unused:
+                zero["businessCca"]["classes"].append(cca_class(unused, claim=0))
+            if len(class_numbers) > 1:
+                result["CCA class order"] = inputs | {"businessCca": cca | {"classes": list(reversed(cca["classes"]))}}
     result.update({"empty parts": empty, "all-zero parts": zero})
     split = deepcopy(inputs)
     election = inputs.get("pensionSplit") or {}
