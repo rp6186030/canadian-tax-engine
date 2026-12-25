@@ -4,6 +4,8 @@ export const FED_LINES = {
   '10100': 'Employment income (box 14 of all T4 slips)',
   '11300': 'Old age security (OAS) pension (box 18 of the T4A(OAS) slip)',
   '23200': 'Other deductions (specify):',
+  '12905': 'Taxable first home savings account (FHSA) income (see the T4FHSA slip)',
+  '12906': 'Taxable FHSA income – other (see the T4FHSA slip)',
   '13000': 'Other income (specify):',
   '14400': "Workers' compensation benefits (box 10 of the T5007 slip)",
   '14500': 'Social assistance payments',

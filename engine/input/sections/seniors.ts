@@ -130,7 +130,7 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
 }
 
 export function pensionReasons(input: TaxInput): UnsupportedReason[] {
-  const { birthYear, t4aP, rrsp, fhsa, cppElection } = input;
+  const { birthYear, t4aP, rrsp, cppElection } = input;
   const reasons: UnsupportedReason[] = [];
   if (hasPay(input) && t4aP?.box16 && !input.questions.cppDisabilityPension) reasons.push(reasonAt('t4aP.box16', {
     code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
@@ -154,12 +154,6 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
       reasons.push(reasonAt('rrsp', {
         code: 'RRSP_AFTER_71', cra: 'Schedule 7 lines 2 and 3',
         message: 'You cannot contribute to your own RRSP, PRPP or SPP after the year you turn 71. Check the contribution dates.',
-      }));
-    }
-    if (fhsa && (fhsa.openedFirstIn2025 || fhsa.contributions2025 || fhsa.amountToDeduct || Object.values(fhsa.statement ?? {}).some(Boolean))) {
-      reasons.push(reasonAt('fhsa', {
-        code: 'FHSA_END', cra: 'Schedule 15',
-        message: 'Your FHSA participation period ends no later than the year you turn 71. BrightTax cannot handle a period that ended in 2025 or earlier.',
       }));
     }
   }

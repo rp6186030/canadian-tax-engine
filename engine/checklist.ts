@@ -34,6 +34,18 @@ export function buildChecklist({
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
+  const withdrawals = input.fhsa?.withdrawals;
+  if (withdrawals?.slips.some(slip => slip.box20)) {
+    // The age limit can end participation before the year following the first withdrawal.
+    const endsThisYear = input.birthYear === turningSeventyOne || withdrawals.firstQualifyingIn2024;
+    items.push({
+      code: 'FHSA_CLOSE', cra: 'Schedule 15, Step 4', field: 'fhsa.withdrawals.slips',
+      message: endsThisYear
+        ? 'Your FHSA participation period ended on December 31, 2025. The value of anything left in your FHSAs on that date counts as income. Check box 26.'
+        : 'If this was your first qualifying withdrawal, close your FHSAs by December 31, 2026. The value of anything left in them on that date counts as income.',
+    });
+  }
+
   if (unusedForeignTax) {
     items.push({
       code: 'FOREIGN_TAX_UNUSED', cra: 'T1 line 23200 and Form T2209', field: 'foreignIncome',

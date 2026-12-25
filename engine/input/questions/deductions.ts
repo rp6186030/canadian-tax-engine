@@ -44,9 +44,9 @@ export const DEDUCTION_QUESTIONS = {
   // needed even when nothing is claimed, for example after only opening a first FHSA.
   fhsaActivity: {
     code: 'FHSA_ACTIVITY', cra: 'Schedule 15; T1 lines 20805, 12905 and 12906',
-    lines: ['T1 12905', 'T1 12906'],
+    lines: [],
     ask: FHSA_ACTIVITY_QUESTION,
-    message: 'FHSA withdrawals, transfers, successor holders, ended participation periods, excess contributions, unresolved opening conditions and other unlisted activity need a separate review. No estimate is shown.',
+    message: 'Check the FHSA opening and withdrawal details, transfers, excess amounts and any activity after a death. BrightTax cannot estimate a return with any of the listed situations.',
   },
   pensionContributionsNotInBox20: {
     code: 'RPP_NOT_IN_BOX_20', cra: 'T1 line 20700',

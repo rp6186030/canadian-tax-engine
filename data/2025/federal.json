@@ -3127,6 +3127,17 @@
       },
       "amount": "8000.00"
     },
+    "fhsaEarliestBirthDate": {
+      "kind": "date",
+      "description": "Earliest birth date for an FHSA participation period still open at the start of 2025",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/closing-your-fhsa.html",
+        "form": "CRA Closing your FHSA",
+        "location": "Maximum participation period ends by December 31 of the year you turn 71. Schedule 15 Step 2 excludes prior years, so 2025 minus 71 gives 1954.",
+        "dateChecked": "2026-12-25"
+      },
+      "date": "1954-01-01"
+    },
     "fhsaLatestBirthDate": {
       "kind": "date",
       "description": "Latest birth date to be at least 18 by the end of 2025",

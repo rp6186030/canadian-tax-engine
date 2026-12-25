@@ -1142,6 +1142,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the separate 2026–27 CCB, child disability and CGEB oracle and the tax neutrality comparison. Profiled the engine calculation and added the option to run the same checks on a newer Node.
 - Tested: At 3e45c7d, both seeds compared 18,409 base returns with zero benefit or tax-neutrality differences. All 461 fixtures and all 4,698 tests passed. Seed 777201 compared the same cases and lines in 140.09 seconds on Node 22 and 101.23 seconds on Node 26. Seed 777202 took 102.37 seconds on Node 26.
 - Left or unclear: Each seed exits 1 solely because the engine gives the rental minimum-tax reason before the T1206 check. The review gives the T1 and T691 rows for both examples. The full runs remain above one minute. The CRA's actual payment adjustment for a changing July lump remains unverified.
+
 ### 2026-12-25 00:46 - #180 - Opus 5.6 (coordinator) - builder
 - Did: Put the Form T1206 reason ahead of the rental and prior-loss minimum tax warnings. No amount changes.
 - Tested: The new test fails without the fix. All 4,699 tests passed.
@@ -1157,10 +1158,36 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 10:40 - #183 - Codex gpt-6.3-astra - builder
+- Did: Added FHSA withdrawals, other taxable amounts and tax withheld. Updated Schedule 15 for earlier withdrawals and contributions made after the first qualifying withdrawal. A period ending this December is covered.
+- Tested: Both type checks and 4,739 tests passed. Checked the printed forms, one-cent limits, the workers benefit, refunds, balances, oversized totals and the refusal when minimum tax is owing.
+- Left or unclear: The only failing test needs independent returns for 12905 and 12906. A different agent still needs to review the work.
+
+### 2026-12-25 10:37 - #183 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns for taxable and qualifying FHSA withdrawals, withheld tax, unused contributions and the OAS repayment. Listed the applicable Schedule 15 rows and carried each return through settlement.
+- Tested: A separate exact-arithmetic script checked all 774 amounts and confirmed zero minimum tax for all six. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 10:57 - #183 - Codex gpt-6.3-astra - builder
+- Did: Clarified when to skip the FHSA list, which transfers to leave out and how to check room. Updated the closing reminder and let people skip the later contribution amount when box 18 is zero. Verified the line 12906 quote against the CRA page.
+- Tested: Both type checks and all 4,752 tests passed, including the 2023 buyer with only a T4 in 2025, the order of withdrawals and contributions, closing dates and the unchanged hand-worked returns.
+- Left or unclear: The reviewer still needs to check the changes. The participation room entry rules are unchanged.
+
+### 2026-12-25 10:54 - #183 - Claude Opus 5.6 - reviewer
+- Did: Reviewed FHSA withdrawals at 1c183d0 against Schedule 15, the T4FHSA slip, the T1, T691 and the CRA pages. Asked for four wording changes.
+- Tested: 2,000 random and 468 boundary returns matched an independent calculator on every Schedule 15 row and T1 row 167. Returns without withdrawals match main. All 16 deliberate breaks were caught. All 4,746 tests passed.
+- Left or unclear: The activity question refuses people with nothing to report for 2025 and people who moved an FHSA to their RRSP. The line 12906 page quote was not checked.
+
+### 2026-12-25 10:59 - #183 - Claude Opus 5.6 - reviewer
+- Did: Re-checked FHSA withdrawals at 55a27f2 and approved. Read the new wording as eleven different people, checked the closing dates and confirmed the transfer quote on the CRA page.
+- Tested: 2,000 random and 468 boundary returns match an independent calculator. Estimates without withdrawals match main. The hand-worked files are unchanged and all 4,752 tests passed.
+- Left or unclear: Someone with qualifying withdrawals in both 2024 and 2025 could get a clearer closing note. That is optional.
+
 ### 2026-12-25 10:49 - #184 - Codex GPT-6.3 Astra - builder
 - Did: Added Form T929, line 21500 and its share of the refundable medical expense supplement. The student limit uses a second income calculation without the deduction. Documented attendant care and the CRA’s current form, printed (24).
 - Tested: Both type checks and 4,722 tests passed. Checked the school limits, EI and OAS repayments, child care, expense splits, refunds and the first cent of minimum tax. Used 10 CRA web lookups including repeat visits.
 - Left or unclear: Only the expected coverage test for 21500 failed. The independent returns and review are still pending.
+
 ### 2026-12-25 10:41 - #184 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six Saskatchewan returns from the CRA forms, including a student with an EI repayment, a worker with the medical supplement and CWB, and an attendant care claim with the adult disability amount. Recorded the T691 addbacks and why no minimum tax applies.
 - Tested: A separate exact-arithmetic script matched 752 monetary rows, four counts and 48 T691 table entries. npm ci, both typechecks and all 29 format tests passed.

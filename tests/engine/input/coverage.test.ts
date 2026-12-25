@@ -57,6 +57,7 @@ const WORKED_OUT = [
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
   // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).
+  'T1 12905', 'T1 12906', // T4FHSA
   'T1 20805', // Schedule 15, FHSA deduction
   'T1 12900', // T4RSP income and HBP and LLP repayment shortfalls
   'T1 33099', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58769', // medical expenses
