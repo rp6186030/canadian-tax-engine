@@ -337,7 +337,8 @@ function promptFor(path) {
   if (k === 'receivedRetirementPensionAllYear') return set.CPP_ELECTION_QUESTION;
   if (k === 'pensionFromSpouseDeath') return prompts.t4aSlips.SPOUSE_DEATH_QUESTION;
   if (k === 'meetsConditions' && sample?.input[page] && !path.includes('.cca.')) {
-    const fixed = set[page + 'ConditionsQuestion.example'] || set['rentalConditionsQuestion.example'];
+    const fixed =
+      page === 'rentalIncome' ? set.rentalConditionsQuestion : set[page + 'ConditionsQuestion.example'];
     if (fixed) return fixed;
   }
   if (page === 'canadaWorkersBenefit' && !couple() && ['claimBasic', 'claimDisabilitySupplement'].includes(k))
@@ -1082,8 +1083,8 @@ app.addEventListener('input', ({ target: t }) => {
     return updatePicker();
   }
   if (t.name || t.id) values[t.name || t.id] = t.type === 'checkbox' ? String(t.checked) : t.value;
-  if (claimScreens[page]) updateConditions();
-  if (t.dataset.confirm || claimScreens[page]) syncConfirmations();
+  if (conditions.length) updateConditions();
+  if (t.dataset.confirm || conditions.length) syncConfirmations();
 });
 app.addEventListener('change', ({ target: t }) => {
   if (t.dataset.confirm && page === 'benefits') return draw(t.id);

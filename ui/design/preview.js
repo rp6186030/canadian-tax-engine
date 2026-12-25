@@ -191,219 +191,273 @@ const preview = {
           ],
           [
             "For line 30450, 58200 or 58400",
-            false
+            false,
+            "care"
           ],
           [
             "They are your or your partner’s child, grandchild, parent, grandparent, brother, sister, aunt, uncle, niece or nephew.",
-            true
+            true,
+            "care"
           ],
           [
             "A parent includes someone who had custody and control of you when you were under 19 and on whom you depended completely.",
-            false
+            false,
+            "care"
           ],
           [
             "A child includes someone in your custody and control who depends entirely on you for support, even if older than you.",
-            false
+            false,
+            "care"
           ],
           [
             "If you had to pay child support for them, both statements below are true.",
-            true
+            true,
+            "care"
           ],
           [
             "You were separated from your partner for only part of 2025 because the relationship broke down.",
-            false
+            false,
+            "care"
           ],
           [
             "You did not deduct support paid to that partner on line 22000.",
-            false
+            false,
+            "care"
           ],
           [
             "For line 30450",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "They depended on you for a considerable time solely because of a mental or physical infirmity.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "A temporary illness or injury does not count.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "This applies even to an older parent.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "They were a resident of Canada at some time in 2025.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "They were not just visiting you.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "They need not have lived with you.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "BrightTax requires this even for children and grandchildren.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "Nobody, including you, can claim line 30300 or 30400 for them.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "Choosing to leave a claim out does not count.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "If you or someone in your household claims line 30400 for someone else, your household cannot claim it again.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "Check whether anyone else can claim for this person.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "Nobody qualifies for line 30425 for them.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "Check even if income alone brings line 30300 or 30400 to zero.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "For either Saskatchewan amount",
-            false
+            false,
+            "saskatchewanAmount"
           ],
           [
             "Unless they are your or your partner’s child or grandchild, they were a resident of Canada at some time in 2025.",
-            true
+            true,
+            "saskatchewanAmount"
           ],
           [
             "Nobody else claims line 58200 or 58400 for this person.",
-            true
+            true,
+            "saskatchewanAmount"
           ],
           [
             "For line 58200",
-            false
+            false,
+            "infirmDependant"
           ],
           [
             "They depended on you, alone or with others, because of an impairment in physical or mental functions.",
-            true
+            true,
+            "infirmDependant"
           ],
           [
             "For line 58400",
-            false
+            false,
+            "caregiver"
           ],
           [
             "You kept a home, alone or with someone else.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "This person was 18 or older when they lived there with you in 2025.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "They were more than a visitor.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "Nobody else claims line 58160 for them.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "At least one of these applies.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "They depended on you because of an impairment in physical or mental functions.",
-            false
+            false,
+            "caregiver"
           ],
           [
             "They are your or your partner’s parent or grandparent born in 1960 or earlier. They do not need an impairment.",
-            false
+            false,
+            "caregiver"
           ],
           [
             "For the disability transfer on lines 31800 and 58480",
-            false
+            false,
+            "transfer"
           ],
           [
             "A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201.",
-            true
+            true,
+            "transfer"
           ],
           [
             "CRA approval covers 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If they qualified in 2024 and still qualify, send a new form only if approval expired before 2025 or the CRA asks for one.",
-            false
+            false,
+            "transfer"
           ],
           [
             "They were a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot estimate a transfer from someone who died in 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "Their income and other assistance did not cover their basic needs.",
-            true
+            true,
+            "transfer"
           ],
           [
             "They regularly relied on you for some or all of those needs, such as food, clothing or shelter.",
-            true
+            true,
+            "transfer"
           ],
           [
             "At least one of these applies.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Check Schedule 5 before answering.",
-            false
+            false,
+            "transfer"
           ],
           [
             "You could have claimed line 30400 for them if you had no partner and they had no income.",
-            false
+            false,
+            "transfer"
           ],
           [
             "They are one of the relatives listed under line 30450. You claimed line 30450 for them or could have claimed it if they had no income.",
-            false
+            false,
+            "transfer"
           ],
           [
             "Nobody else claims line 30400 for them.",
-            true
+            true,
+            "transfer"
           ],
           [
             "If they have a partner, that partner claims no non-refundable credit for them except possibly medical expenses.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Nobody claims attendant care or care in a facility for them as a medical expense.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot check those special rules.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If you and others had to pay support for this child, everyone required to pay agrees you will claim the transfer.",
-            true
+            true,
+            "transfer"
           ],
           [
             "If only you had to pay support for this child, both statements below are true.",
-            true
+            true,
+            "transfer"
           ],
           [
             "You were separated from your partner for only part of 2025 because the relationship broke down.",
-            false
+            false,
+            "transfer"
           ],
           [
             "You did not deduct support paid to that partner on line 22000.",
-            false
+            false,
+            "transfer"
           ]
         ]
       },
@@ -569,219 +623,273 @@ const preview = {
           ],
           [
             "For line 30450, 58200 or 58400",
-            false
+            false,
+            "care"
           ],
           [
             "They are your or your partner’s child, grandchild, parent, grandparent, brother, sister, aunt, uncle, niece or nephew.",
-            true
+            true,
+            "care"
           ],
           [
             "A parent includes someone who had custody and control of you when you were under 19 and on whom you depended completely.",
-            false
+            false,
+            "care"
           ],
           [
             "A child includes someone in your custody and control who depends entirely on you for support, even if older than you.",
-            false
+            false,
+            "care"
           ],
           [
             "If you had to pay child support for them, both statements below are true.",
-            true
+            true,
+            "care"
           ],
           [
             "You were separated from your partner for only part of 2025 because the relationship broke down.",
-            false
+            false,
+            "care"
           ],
           [
             "You did not deduct support paid to that partner on line 22000.",
-            false
+            false,
+            "care"
           ],
           [
             "For line 30450",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "They depended on you for a considerable time solely because of a mental or physical infirmity.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "A temporary illness or injury does not count.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "This applies even to an older parent.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "They were a resident of Canada at some time in 2025.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "They were not just visiting you.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "They need not have lived with you.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "BrightTax requires this even for children and grandchildren.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "Nobody, including you, can claim line 30300 or 30400 for them.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "Choosing to leave a claim out does not count.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "If you or someone in your household claims line 30400 for someone else, your household cannot claim it again.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "Check whether anyone else can claim for this person.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "Nobody qualifies for line 30425 for them.",
-            true
+            true,
+            "federalCaregiver"
           ],
           [
             "Check even if income alone brings line 30300 or 30400 to zero.",
-            false
+            false,
+            "federalCaregiver"
           ],
           [
             "For either Saskatchewan amount",
-            false
+            false,
+            "saskatchewanAmount"
           ],
           [
             "Unless they are your or your partner’s child or grandchild, they were a resident of Canada at some time in 2025.",
-            true
+            true,
+            "saskatchewanAmount"
           ],
           [
             "Nobody else claims line 58200 or 58400 for this person.",
-            true
+            true,
+            "saskatchewanAmount"
           ],
           [
             "For line 58200",
-            false
+            false,
+            "infirmDependant"
           ],
           [
             "They depended on you, alone or with others, because of an impairment in physical or mental functions.",
-            true
+            true,
+            "infirmDependant"
           ],
           [
             "For line 58400",
-            false
+            false,
+            "caregiver"
           ],
           [
             "You kept a home, alone or with someone else.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "This person was 18 or older when they lived there with you in 2025.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "They were more than a visitor.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "Nobody else claims line 58160 for them.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "At least one of these applies.",
-            true
+            true,
+            "caregiver"
           ],
           [
             "They depended on you because of an impairment in physical or mental functions.",
-            false
+            false,
+            "caregiver"
           ],
           [
             "They are your or your partner’s parent or grandparent born in 1960 or earlier. They do not need an impairment.",
-            false
+            false,
+            "caregiver"
           ],
           [
             "For the disability transfer on lines 31800 and 58480",
-            false
+            false,
+            "transfer"
           ],
           [
             "A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201.",
-            true
+            true,
+            "transfer"
           ],
           [
             "CRA approval covers 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If they qualified in 2024 and still qualify, send a new form only if approval expired before 2025 or the CRA asks for one.",
-            false
+            false,
+            "transfer"
           ],
           [
             "They were a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot estimate a transfer from someone who died in 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "Their income and other assistance did not cover their basic needs.",
-            true
+            true,
+            "transfer"
           ],
           [
             "They regularly relied on you for some or all of those needs, such as food, clothing or shelter.",
-            true
+            true,
+            "transfer"
           ],
           [
             "At least one of these applies.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Check Schedule 5 before answering.",
-            false
+            false,
+            "transfer"
           ],
           [
             "You could have claimed line 30400 for them if you had no partner and they had no income.",
-            false
+            false,
+            "transfer"
           ],
           [
             "They are one of the relatives listed under line 30450. You claimed line 30450 for them or could have claimed it if they had no income.",
-            false
+            false,
+            "transfer"
           ],
           [
             "Nobody else claims line 30400 for them.",
-            true
+            true,
+            "transfer"
           ],
           [
             "If they have a partner, that partner claims no non-refundable credit for them except possibly medical expenses.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Nobody claims attendant care or care in a facility for them as a medical expense.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot check those special rules.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If you and others had to pay support for this child, everyone required to pay agrees you will claim the transfer.",
-            true
+            true,
+            "transfer"
           ],
           [
             "If only you had to pay support for this child, both statements below are true.",
-            true
+            true,
+            "transfer"
           ],
           [
             "You were separated from your partner for only part of 2025 because the relationship broke down.",
-            false
+            false,
+            "transfer"
           ],
           [
             "You did not deduct support paid to that partner on line 22000.",
-            false
+            false,
+            "transfer"
           ]
         ]
       },
@@ -790,107 +898,133 @@ const preview = {
         "parts": [
           [
             "For each tuition transfer on line 32400",
-            false
+            false,
+            "tuitionTransferred"
           ],
           [
             "You are a parent or grandparent of the student or of their spouse or common-law partner.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "This includes a step-parent, an adoptive parent and the spouse or common-law partner of the student’s grandparent.",
-            false
+            false,
+            "tuitionTransferred"
           ],
           [
             "The student signed the transfer on their tuition certificate, such as Form T2202.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "You are the only person designated and the only one claiming the transfer.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "The amount you entered matches the signed transfer and line 32700 of the student’s 2025 Schedule 11.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "It is no more than line 23 of that schedule.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "The transfer includes only unused 2025 tuition.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "It excludes any fees carried forward from earlier years.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "If the student has a spouse or common-law partner, that person is not claiming line 30300, 30425 or 32600 for the student.",
-            true
+            true,
+            "tuitionTransferred"
           ],
           [
             "For each medical claim on line 33199 (“partner” means your spouse or common-law partner)",
-            false
+            false,
+            "medicalExpenses"
           ],
           [
             "The person depended on you or your partner for support.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "You used this person’s income threshold, even if the line was blank or they did not file.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "The person belongs to at least one of these groups.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "1. A child of either of you aged 18 or older at the end of 2025, or a grandchild of either of you of any age.",
-            false
+            false,
+            "medicalExpenses"
           ],
           [
             "2. A parent, grandparent, sibling, aunt, uncle, niece or nephew of either of you who was resident in Canada at some point in 2025.",
-            false
+            false,
+            "medicalExpenses"
           ],
           [
             "You or your partner paid the expenses in one 12-month period ending in 2025.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "You used the same period for everyone, including your own claim on line 33099.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "Nobody claimed these expenses for 2024.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "No one else is claiming them for 2025.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "You counted each expense only once.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "You left out amounts anyone has been or will be reimbursed for, unless the reimbursement is included in income and is not deducted elsewhere on the return.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "Each expense meets the CRA rules.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "You have the required records and any required prescription, written certification or approved Form T2201.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "None of these costs is also claimed for disability supports or the multigenerational home renovation tax credit.",
-            true
+            true,
+            "medicalExpenses"
           ],
           [
             "You left out attendant care, full-time nursing home care, group home care or supervision, and specialized care or training in a school, institution or other place.",
-            true
+            true,
+            "medicalExpenses"
           ]
         ]
       }
@@ -1600,143 +1734,178 @@ const preview = {
           ],
           [
             "If you chose the caregiver amount (30500)",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "This is your or your partner’s biological or adopted child, your child’s spouse or common-law partner, or someone in your custody and control who depends entirely on you for support.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "The child had a mental or physical infirmity.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "Because of it, they needed much more help with personal needs and care than others their age.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "They are likely to keep depending on others for a long, continuous period with no known end.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "Leave out temporary illnesses and injuries.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "Nobody else claims this child on line 30500.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "You can claim the full amount in the year of birth, death or adoption.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "At least one of these applies to this child.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "They lived with both parents throughout 2025.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "You or your spouse or common-law partner claimed line 30400 for this child.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "Nobody could claim line 30400 for this child, for one of these reasons.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "You had a spouse or common-law partner.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "You, your partner or someone else in your household claimed line 30400 for another dependant.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "The child’s income was too high.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "If you shared custody all year and someone claims line 30400 for this child, that person is you or your partner.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "If you shared custody all year, both parents agree who claims line 30500 for this child.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "If you chose a disability transfer (31800 and 58480)",
-            false
+            false,
+            "transfer"
           ],
           [
             "A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201.",
-            true
+            true,
+            "transfer"
           ],
           [
             "CRA approval covers 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If the child qualified in 2024 and still qualifies, send a new form only if approval expired before 2025 or the CRA asks for one.",
-            false
+            false,
+            "transfer"
           ],
           [
             "The child was a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot estimate a transfer from a child who died in 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "The child is not your spouse or common-law partner.",
-            true
+            true,
+            "transfer"
           ],
           [
             "They regularly relied on you for some or all basic needs such as food, clothing or shelter.",
-            true
+            true,
+            "transfer"
           ],
           [
             "At least one of these applies.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Check Schedule 5 before answering.",
-            false
+            false,
+            "transfer"
           ],
           [
             "You claimed line 30400 for this child or could have if you had no spouse or common-law partner and the child had no income.",
-            false
+            false,
+            "transfer"
           ],
           [
             "This is your or your partner’s child and you could have claimed line 30450 for them if they had no income and were at least 18 in 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "Nobody else claims this child on line 30400.",
-            true
+            true,
+            "transfer"
           ],
           [
             "You alone claim the unused disability amount.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot split it.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If the child has a spouse or common-law partner, that person claims no non-refundable credit for the child except possibly medical expenses.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Nobody claims attendant care or care in a facility for this child as a medical expense.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot check those special rules.",
-            false
+            false,
+            "transfer"
           ],
           [
             "For either claim",
@@ -1769,143 +1938,178 @@ const preview = {
           ],
           [
             "If you chose the caregiver amount (30500)",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "This is your or your partner’s biological or adopted child, your child’s spouse or common-law partner, or someone in your custody and control who depends entirely on you for support.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "The child had a mental or physical infirmity.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "Because of it, they needed much more help with personal needs and care than others their age.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "They are likely to keep depending on others for a long, continuous period with no known end.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "Leave out temporary illnesses and injuries.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "Nobody else claims this child on line 30500.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "You can claim the full amount in the year of birth, death or adoption.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "At least one of these applies to this child.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "They lived with both parents throughout 2025.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "You or your spouse or common-law partner claimed line 30400 for this child.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "Nobody could claim line 30400 for this child, for one of these reasons.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "You had a spouse or common-law partner.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "You, your partner or someone else in your household claimed line 30400 for another dependant.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "The child’s income was too high.",
-            false
+            false,
+            "caregiverAmount"
           ],
           [
             "If you shared custody all year and someone claims line 30400 for this child, that person is you or your partner.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "If you shared custody all year, both parents agree who claims line 30500 for this child.",
-            true
+            true,
+            "caregiverAmount"
           ],
           [
             "If you chose a disability transfer (31800 and 58480)",
-            false
+            false,
+            "transfer"
           ],
           [
             "A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201.",
-            true
+            true,
+            "transfer"
           ],
           [
             "CRA approval covers 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If the child qualified in 2024 and still qualifies, send a new form only if approval expired before 2025 or the CRA asks for one.",
-            false
+            false,
+            "transfer"
           ],
           [
             "The child was a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot estimate a transfer from a child who died in 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "The child is not your spouse or common-law partner.",
-            true
+            true,
+            "transfer"
           ],
           [
             "They regularly relied on you for some or all basic needs such as food, clothing or shelter.",
-            true
+            true,
+            "transfer"
           ],
           [
             "At least one of these applies.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Check Schedule 5 before answering.",
-            false
+            false,
+            "transfer"
           ],
           [
             "You claimed line 30400 for this child or could have if you had no spouse or common-law partner and the child had no income.",
-            false
+            false,
+            "transfer"
           ],
           [
             "This is your or your partner’s child and you could have claimed line 30450 for them if they had no income and were at least 18 in 2025.",
-            false
+            false,
+            "transfer"
           ],
           [
             "Nobody else claims this child on line 30400.",
-            true
+            true,
+            "transfer"
           ],
           [
             "You alone claim the unused disability amount.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot split it.",
-            false
+            false,
+            "transfer"
           ],
           [
             "If the child has a spouse or common-law partner, that person claims no non-refundable credit for the child except possibly medical expenses.",
-            true
+            true,
+            "transfer"
           ],
           [
             "Nobody claims attendant care or care in a facility for this child as a medical expense.",
-            true
+            true,
+            "transfer"
           ],
           [
             "BrightTax cannot check those special rules.",
-            false
+            false,
+            "transfer"
           ],
           [
             "For either claim",
@@ -3752,195 +3956,243 @@ const preview = {
           ],
           [
             "I used fair market value for any goods, services or crop shares received as rent.",
-            true
+            true,
+            "otherIncome"
           ],
           [
             "I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.",
-            true
+            true,
+            "otherIncome"
           ],
           [
             "I entered full expenses before personal use.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I counted each cost once and entered any personal share separately.",
-            true
+            true,
+            "expenses"
           ],
           [
             "After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.",
-            true
+            true,
+            "expenses"
           ],
           [
             "Current expenses usually recur or restore the property.",
-            false
+            false,
+            "expenses"
           ],
           [
             "A new appliance or an improvement beyond the original condition is usually a capital cost.",
-            false
+            false,
+            "expenses"
           ],
           [
             "I excluded capital costs except for eligible disability-related changes I chose to deduct.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I excluded land transfer taxes, penalties on tax assessments and the value of my own work.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I applied the timing rules in Guide T4036 to any prepaid expenses.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I did not deduct them twice.",
-            true
+            true,
+            "expenses"
           ],
           [
             "For any construction or renovation, I followed Guide T4036.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I did not use vacant land interest or property taxes to create or increase a loss on that land.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I am not claiming a loss caused by charging someone I know less than I would charge another tenant.",
-            true
+            true,
+            "expenses"
           ],
           [
             "Advertising covers rental ads or fees for finding tenants.",
-            false
+            false,
+            "expenses.advertising"
           ],
           [
             "Insurance includes only the premiums for coverage in 2025.",
-            true
+            true,
+            "expenses.insurance"
           ],
           [
             "I claimed only eligible interest and bank charges.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I left out loan principal and did not deduct interest for personal use.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.",
-            false
+            false,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I used only the allowable share of any loan fees, such as mortgage application and guarantee fees.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "Usually this is 20% a year for five years, reduced for a short fiscal period.",
-            false
+            false,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I checked the rules in Guide T4036 for any early repayment or fees deductible in full.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I did not also claim rental interest on line 22100.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "Office expenses are small supplies such as stationery.",
-            false
+            false,
+            "expenses.office"
           ],
           [
             "I excluded equipment and furniture.",
-            true
+            true,
+            "expenses.office"
           ],
           [
             "Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.",
-            false
+            false,
+            "expenses.professionalFees"
           ],
           [
             "I excluded legal fees for buying the property.",
-            true
+            true,
+            "expenses.professionalFees"
           ],
           [
             "Management fees are for managing the property, collecting rent or finding tenants.",
-            false
+            false,
+            "expenses.management"
           ],
           [
             "Repairs cover labour and materials for minor repairs or maintenance.",
-            false
+            false,
+            "expenses.repairs"
           ],
           [
             "In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.",
-            true
+            true,
+            "expenses.repairs"
           ],
           [
             "Wages and benefits are for rental employees and can include eligible employer contributions.",
-            false
+            false,
+            "expenses.salaries"
           ],
           [
             "Property taxes cover the time the property was available for rent.",
-            true
+            true,
+            "expenses.propertyTaxes"
           ],
           [
             "Travel covers reasonable costs of getting to the property.",
-            false
+            false,
+            "expenses.travel"
           ],
           [
             "I excluded meals, lodging and motor vehicle expenses.",
-            true
+            true,
+            "expenses.travel"
           ],
           [
             "If I have one rental property, it is in my area.",
-            true
+            true,
+            "expenses.travel"
           ],
           [
             "I counted only trips to take tools and materials for necessary repairs or maintenance I did myself.",
-            true
+            true,
+            "expenses.travel"
           ],
           [
             "If I have multiple properties, they are at two or more sites away from my home.",
-            true
+            true,
+            "expenses.travel"
           ],
           [
             "In that case I can also count trips to collect rent, supervise repairs or manage them.",
-            false
+            false,
+            "expenses.travel"
           ],
           [
             "My rental agreement makes me responsible for the utilities I included.",
-            true
+            true,
+            "expenses.utilities"
           ],
           [
             "I used Other expenses for eligible deductions with no separate expense line on Form T776.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "I left out amounts entered elsewhere.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "For landscaping I used the amount paid in 2025.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "For condo fees I used only current costs.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "I checked the allowable share of any lease cancellation or phone costs.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "I excluded the basic home phone rate and the cost of buying a phone.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "I split shared costs using a reasonable basis such as floor area, number of rooms or use of shared rooms.",
-            true
+            true,
+            "personalPortion"
           ]
         ]
       },
@@ -4235,167 +4487,208 @@ const preview = {
           ],
           [
             "I used fair market value for any goods, services or crop shares received as rent.",
-            true
+            true,
+            "otherIncome"
           ],
           [
             "I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.",
-            true
+            true,
+            "otherIncome"
           ],
           [
             "I entered full expenses before personal use.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I counted each cost once and entered any personal share separately.",
-            true
+            true,
+            "expenses"
           ],
           [
             "After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.",
-            true
+            true,
+            "expenses"
           ],
           [
             "Current expenses usually recur or restore the property.",
-            false
+            false,
+            "expenses"
           ],
           [
             "A new appliance or an improvement beyond the original condition is usually a capital cost.",
-            false
+            false,
+            "expenses"
           ],
           [
             "I excluded capital costs except for eligible disability-related changes I chose to deduct.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I excluded land transfer taxes, penalties on tax assessments and the value of my own work.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I applied the timing rules in Guide T4036 to any prepaid expenses.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I did not deduct them twice.",
-            true
+            true,
+            "expenses"
           ],
           [
             "For any construction or renovation, I followed Guide T4036.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I limited eligible interest, legal and accounting fees and property taxes for that work to rent from that building.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I did not use vacant land interest or property taxes to create or increase a loss on that land.",
-            true
+            true,
+            "expenses"
           ],
           [
             "I am not claiming a loss caused by charging someone I know less than I would charge another tenant.",
-            true
+            true,
+            "expenses"
           ],
           [
             "Advertising covers rental ads or fees for finding tenants.",
-            false
+            false,
+            "expenses.advertising"
           ],
           [
             "Insurance includes only the premiums for coverage in 2025.",
-            true
+            true,
+            "expenses.insurance"
           ],
           [
             "I claimed only eligible interest and bank charges.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I left out loan principal and did not deduct interest for personal use.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.",
-            false
+            false,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I used only the allowable share of any loan fees, such as mortgage application and guarantee fees.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "Usually this is 20% a year for five years, reduced for a short fiscal period.",
-            false
+            false,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I checked the rules in Guide T4036 for any early repayment or fees deductible in full.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "I did not also claim rental interest on line 22100.",
-            true
+            true,
+            "expenses.interestAndBankCharges"
           ],
           [
             "Office expenses are small supplies such as stationery.",
-            false
+            false,
+            "expenses.office"
           ],
           [
             "I excluded equipment and furniture.",
-            true
+            true,
+            "expenses.office"
           ],
           [
             "Professional fees are for rental work such as preparing leases, collecting overdue rent or keeping accounts.",
-            false
+            false,
+            "expenses.professionalFees"
           ],
           [
             "I excluded legal fees for buying the property.",
-            true
+            true,
+            "expenses.professionalFees"
           ],
           [
             "Management fees are for managing the property, collecting rent or finding tenants.",
-            false
+            false,
+            "expenses.management"
           ],
           [
             "Repairs cover labour and materials for minor repairs or maintenance.",
-            false
+            false,
+            "expenses.repairs"
           ],
           [
             "In Repairs and maintenance, I left out improvements and work needed to make a newly bought building suitable to rent.",
-            true
+            true,
+            "expenses.repairs"
           ],
           [
             "Wages and benefits are for rental employees and can include eligible employer contributions.",
-            false
+            false,
+            "expenses.salaries"
           ],
           [
             "Property taxes cover the time the property was available for rent.",
-            true
+            true,
+            "expenses.propertyTaxes"
           ],
           [
             "My rental agreement makes me responsible for the utilities I included.",
-            true
+            true,
+            "expenses.utilities"
           ],
           [
             "I used Other expenses for eligible deductions with no separate expense line on Form T776.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "I left out amounts entered elsewhere.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "For landscaping I used the amount paid in 2025.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "For condo fees I used only current costs.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "I checked the allowable share of any lease cancellation or phone costs.",
-            true
+            true,
+            "expenses.other"
           ],
           [
             "I excluded the basic home phone rate and the cost of buying a phone.",
-            true
+            true,
+            "expenses.other"
           ]
         ]
       }

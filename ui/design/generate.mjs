@@ -1,4 +1,4 @@
-import { confirmation } from './confirmations.mjs';
+import { confirmation, rentalTriggers } from './confirmations.mjs';
 import { farmCopy } from './farm.mjs';
 import { createServer } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -352,10 +352,11 @@ const northernStops = Object.fromEntries(
     )
     .map((r) => [r.field, r.message]),
 );
+const rentalRules = rentalTriggers(r);
 const confirmations = {};
 for (const [page, set] of Object.entries(prompts))
   for (const [key, text] of Object.entries(set)) {
-    const plan = confirmation(key, text);
+    const plan = confirmation(key, text, rentalRules);
     if (plan) (confirmations[page] ??= {})[key] = plan;
   }
 const data = {

@@ -111,3 +111,29 @@ test('only reviewed statements have checkboxes, with no competing Yes or No cont
   for (const [key, { ask }] of Object.entries(run('checks'))) verify('scope.' + key, ask);
   assert.deepEqual([...seen].sort(), Object.keys(roles).sort());
 });
+
+test('only applicable ticks count and the farm summary points to each missing statement', () => {
+  const run = renderContext();
+  run(`
+    const path='farming.meetsConditions';
+    const summary={};
+    const inputs=['one','two','three'].map(id=>({id,checked:false,labels:[{textContent:id}],closest(){return this.hidden}}));
+    const group={dataset:{answer:path,style:'boolean'}};
+    document.getElementById=()=>summary;
+    app.querySelectorAll=selector=>selector==='[data-answer]'?[group]:inputs;
+    inputs[2].hidden=true;
+    syncConfirmations();
+  `);
+  assert.equal(run('values[path]'), 'false');
+  assert.deepEqual(run('summary.innerHTML').match(/focus:\w+/g), ['focus:one', 'focus:two']);
+  run('inputs[0].checked=true;inputs[1].checked=true;syncConfirmations()');
+  assert.equal(run('values[path]'), 'true');
+  assert(!run('summary.innerHTML').includes('focus:'));
+  run('inputs[2].hidden=false;syncConfirmations()');
+  assert.equal(run('values[path]'), 'false');
+  assert.deepEqual(run('summary.innerHTML').match(/focus:\w+/g), ['focus:three']);
+  run("group.dataset.style='words';syncConfirmations()");
+  assert.equal(run('values[path]'), 'no');
+  run('inputs[2].checked=true;syncConfirmations()');
+  assert.equal(run('values[path]'), 'yes');
+});

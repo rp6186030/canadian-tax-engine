@@ -1307,3 +1307,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Merged main at 52d52af. Added conditional T4FHSA withdrawals, T929, T2222 and T2042 screens, the Zone A teacher and grain farmer walkthroughs, the coverage table and screenshots. The browser uses only fixed local data.
 - Verified all ten walkthroughs offline in Chromium at 390 and 1280 pixels, including keyboard navigation, result amounts, checklists and horizontal overflow. Also checked multiple travellers and trips, medical overlap, farm notes and program refusal, FHSA slips and refusal, and the T929 wage-loss question. Both type checks and all 4,881 tests passed. The design check covers labelled fields and grouped engine statements.
 - Left #193 in review. Full validation and live estimates still await approval under #12.
+
+### 2026-12-25 12:21 - #30 - Codex - design confirmations
+- Reviewed the engine prompts and scope questions. Instructions and examples are plain text. Checking every applicable statement answers Yes. Leaving one unticked answers No. Samples start with their own answers. The farm summary links to each missing statement. Corrected “Program payments” and refreshed the changed captures.
+- Checked all ten walkthroughs offline at 390 and 1280 pixels, including keyboard navigation, farm links, benefit answers and changing rental costs. Both type checks and all 4,881 tests passed. The design test verifies the reviewed statement labels, ordinary Yes and No questions, and the effect of hiding or unticking a statement.
+- Results remain fixed. Live estimates await #12 and #193 remains outside the design.

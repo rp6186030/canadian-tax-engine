@@ -9,26 +9,57 @@ for (const [screen, plans] of Object.entries(preview.confirmations)) {
 }
 const seenAnswers = new Set();
 const answerHint = 'Tick every statement for Yes. Leave any unticked for No.';
+function sectionApplies(path, section) {
+  const prefix = path.slice(0, path.lastIndexOf('.') + 1);
+  const sk = values[prefix + 'saskatchewanAmount'];
+  const provincial = ['caregiver', 'infirmDependant'].includes(sk);
+  const federal = values[prefix + 'federalCaregiver'] === 'true';
+  switch (section) {
+    case 'caregiverAmount':
+      return values[prefix + section] === 'true';
+    case 'transfer':
+      return populated(prefix + section);
+    case 'federalCaregiver':
+      return federal;
+    case 'care':
+      return provincial || federal;
+    case 'saskatchewanAmount':
+      return provincial;
+    case 'caregiver':
+    case 'infirmDependant':
+      return sk === section;
+    case 'medicalExpenses':
+    case 'tuitionTransferred':
+      return Object.keys(values).some(
+        (key) => key.startsWith('otherDependants.') && key.endsWith('.' + section) && entered(key),
+      );
+    case 'expenses':
+      return Object.keys(fields.rentalIncome.expenses).some((k) => entered('rentalIncome.expenses.' + k));
+    default:
+      return entered(prefix + section);
+  }
+}
 function statementRows(path, plan) {
   const prefix = 'point.' + path + '.' + plan.key.replace(/[^a-zA-Z0-9.]/g, '-') + '.';
   return (
     '<div class="conditions">' +
     plan.parts
-      .map(([sentence, check], i) => {
-        if (!check) return '<p>' + escapeText(sentence) + '</p>';
+      .map(([sentence, check, section], i) => {
+        const show = (html) => (section ? whenEntered(() => sectionApplies(path, section), html) : html);
+        if (!check) return show('<p>' + escapeText(sentence) + '</p>');
         const id = prefix + i;
         const checked =
           values[id] ?? String(sample && !seenAnswers.has(path) && ['yes', 'true'].includes(values[path]));
-        return (
+        return show(
           '<label class="check"><input type="checkbox" data-confirm="' +
-          path +
-          '" id="' +
-          id +
-          '" ' +
-          (checked === 'true' ? 'checked' : '') +
-          '>' +
-          escapeText(sentence) +
-          '</label>'
+            path +
+            '" id="' +
+            id +
+            '" ' +
+            (checked === 'true' ? 'checked' : '') +
+            '>' +
+            escapeText(sentence) +
+            '</label>',
         );
       })
       .join('') +
@@ -37,7 +68,10 @@ function statementRows(path, plan) {
 }
 function confirmationControl(path, plan, type) {
   const { lead, key } = plan;
-  const title = lead.replace(/Choose Yes, No or Unsure\. ?/, '');
+  const title = lead.replace(
+    /Choose Yes, No or Unsure\. ?|Skip (?:any claim|groups|any group|statements) [^.]+\. ?/,
+    '',
+  );
   let body = statementRows(path, plan);
   if (key === 'EMPLOYMENT_EXPENSES_QUESTION') {
     for (const [name, group] of Object.entries(preview.confirmations.employmentExpenses)) {
@@ -75,7 +109,10 @@ function syncConfirmations() {
       else if (!seenAnswers.has(path)) el.checked = false;
     }
     seenAnswers.add(path);
-    if (!inputs.length) continue;
+    if (!inputs.length) {
+      if (group.querySelector('[data-confirm]')) values[path] = 'false';
+      continue;
+    }
     const open = inputs.filter((el) => !el.checked);
     for (const el of inputs) values[el.id] = String(el.checked);
     values[path] = group.dataset.style === 'words' ? (open.length ? 'no' : 'yes') : String(!open.length);

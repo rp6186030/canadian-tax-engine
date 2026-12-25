@@ -105,7 +105,35 @@ const additional = {
 // by wording rather than by position within a particular example.
 const businessStatement =
   /^(I |My |If I |Nobody else |For shared rooms |For any |Each of my |All are in Canada|For condo fees|For purchases, the seller|Elsewhere I entered|The pay was reasonable|As far as I know|The total includes personal|For a pickup, van or SUV, I checked|This balance covers|It was (ready|reasonable)|For the full cost, I added|No one used a special)/;
-export function confirmation(key, text) {
+// A group starts at its heading and ends at the next heading.
+const sections = {
+  'CHILD_DISABILITY_QUESTIONS.meetsConditions': { 2: 'caregiverAmount', 16: 'transfer', 27: null },
+  'ADULT_CARE_QUESTIONS.meetsConditions': {
+    5: 'care',
+    12: 'federalCaregiver',
+    18: 'saskatchewanAmount',
+    21: 'infirmDependant',
+    23: 'caregiver',
+    29: 'transfer',
+  },
+  'OTHER_DEPENDANT_QUESTIONS.otherDependantsConditions': { 1: 'tuitionTransferred', 7: 'medicalExpenses' },
+};
+// Ask the engine for the wording added by each T776 field.
+export function rentalTriggers(rental) {
+  const lines = (expenses = {}, more = {}) => rental.rentalConditionsQuestion({ expenses, ...more }).split('\n');
+  const common = lines();
+  const result = new Map();
+  for (const key of ['personalPortion', 'otherIncome']) {
+    for (const line of lines({}, { [key]: 1 })) if (!common.includes(line)) result.set(line, key);
+  }
+  for (const key of rental.expenseKeys) {
+    for (const line of lines({ [key]: 1 })) {
+      if (!common.includes(line)) result.set(line, result.has(line) ? 'expenses' : 'expenses.' + key);
+    }
+  }
+  return result;
+}
+export function confirmation(key, text, rental) {
   key = key
     .replace('OTHER_DEPENDANT_QUESTIONS.care.', 'ADULT_CARE_QUESTIONS.')
     .replace('CHILD_QUESTIONS.disability.', 'CHILD_DISABILITY_QUESTIONS.');
@@ -117,12 +145,16 @@ export function confirmation(key, text) {
   const lines = text.includes('\n') || group ? text.split('\n') : split(text);
   const lead = group ? '' : lines[0].replace(/^- /, '');
   const parts = [];
+  let section;
   lines.forEach((line, i) => {
+    if (Object.hasOwn(sections[key] ?? {}, i)) section = sections[key][i];
+    if (key.startsWith('rentalConditionsQuestion')) section = rental.get(line);
+    const push = (sentence, checked) => parts.push(section ? [sentence, checked, section] : [sentence, checked]);
     if (!group && !i) return;
     const clean = line.trim().replace(/^- /, '');
     const statement = group || (business ? !businessHelp.test(clean) : matches(reviewed[key], i));
     if (key.startsWith('farmingConditionsQuestion.') || /^\s+/.test(line)) {
-      parts.push([clean, statement]);
+      push(clean, statement);
       return;
     }
     // A note after a statement stays next to it, outside its label.
@@ -130,7 +162,7 @@ export function confirmation(key, text) {
       const more = business
         ? businessStatement.test(sentence) && !/^I can confirm this if|I can leave out this claim/.test(sentence)
         : !!additional[key]?.split(' ').includes(i + '.' + j);
-      parts.push([sentence, j === 0 ? !!statement : more]);
+      push(sentence, j === 0 ? !!statement : more);
     });
   });
   return { lead, parts };
