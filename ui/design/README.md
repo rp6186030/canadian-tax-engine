@@ -245,7 +245,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `FHSA_WITHDRAWAL_QUESTIONS.contributionsBeforeFirstQualifying2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
 | `FHSA_WITHDRAWAL_QUESTIONS.participationRoom2025` | FHSA opening, contributions and withdrawals · T4FHSA | Prior taxable withdrawal and contributions |
 | `FHSA_WITHDRAWAL_QUESTIONS.unsure` | FHSA opening, contributions and withdrawals · T4FHSA | Withdrawal guidance |
-| `FHSA_ACTIVITY_QUESTION` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `FHSA_ACTIVITY_QUESTION` | FHSA opening, contributions and withdrawals · T4FHSA | Remaining questions after FHSA or other plan selection |
 | `FOREIGN_INCOME_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `FOREIGN_TAX_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `TREATY_EXEMPT_QUESTION` | Foreign income and tax | Savings and investments selection |
@@ -448,7 +448,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farmingConditionsQuestion.9814` | Farming · T2042 | Amount on line 9814 |
 | `farmingConditionsQuestion.9820` | Farming · T2042 | Amount on line 9820 |
 | `farmingConditionsQuestion.9790` | Farming · T2042 | Amount on line 9790 |
-| `farming.agriPrograms` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farming.agriPrograms` | Farming · T2042 | Before farm entry |
 | `farming.method` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `farming.income.9370` | Farming · T2042 | Crops |
 | `farming.income.9371` | Farming · T2042 | Crops |
@@ -523,10 +523,10 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farming.homeOffice.propertyTaxes` | Farming · T2042 | Farmhouse costs |
 | `farming.meetsConditions` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `northernResidents.qualifies` | Northern residents · T2222 | Before claiming days or travel |
-| `northernResidents.daysA` | Northern residents · T2222 | Home selection |
-| `northernResidents.daysB` | Northern residents · T2222 | Home selection |
-| `northernResidents.additionalDaysA` | Northern residents · T2222 | Home selection |
-| `northernResidents.additionalDaysB` | Northern residents · T2222 | Home selection |
+| `northernResidents.daysA` | Northern residents · T2222 | Qualifying period |
+| `northernResidents.daysB` | Northern residents · T2222 | Qualifying period |
+| `northernResidents.additionalDaysA` | Northern residents · T2222 | Qualifying period |
+| `northernResidents.additionalDaysB` | Northern residents · T2222 | Qualifying period |
 | `northernResidents.board.zoneA` | Northern residents · T2222 | Days with T4 box 31 or T4A box 124 |
 | `northernResidents.board.zoneB` | Northern residents · T2222 | Days with T4 box 31 or T4A box 124 |
 | `northernResidents.travellers.person` | Northern residents · T2222 | Adding a traveller |
@@ -550,29 +550,31 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `disabilitySupports.otherEarnedIncome` | Disability supports · T929 | Health selection |
 | `fhsa.openedFirstIn2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
 | `fhsa.contributions2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box20` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box22` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box24` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box26` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box28` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box30` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box32` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box34` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box36` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.withdrawals.slips.box38` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box20` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box22` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box24` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box26` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box28` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box30` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box32` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box34` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box36` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
+| `fhsa.withdrawals.slips.box38` | FHSA opening, contributions and withdrawals · T4FHSA | Each 2025 T4FHSA after Yes to withdrawals |
 | `fhsa.withdrawals.firstQualifyingIn2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals with contributions |
 | `fhsa.withdrawals.priorTaxableWithdrawal` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals |
 | `fhsa.withdrawals.contributionsAfterFirstQualifying` | FHSA opening, contributions and withdrawals · T4FHSA | Qualifying withdrawal and contributions |
 | `fhsa.withdrawals.sameAddress` | FHSA opening, contributions and withdrawals · T4FHSA | Box 20 |
-| `fhsa.statement.variableB2024` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.statement.carryforward2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.statement.annualLimitsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.statement.deductionsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
-| `fhsa.statement.unusedContributions` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.statement.variableB2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.carryforward2025` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.annualLimitsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.deductionsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `fhsa.statement.unusedContributions` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
 | `fhsa.statement.contributions2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
 | `fhsa.statement.contributionsBeforeFirstQualifying2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
 | `fhsa.statement.participationRoom2025` | FHSA opening, contributions and withdrawals · T4FHSA | Prior taxable withdrawal and contributions |
 | `fhsa.amountToDeduct` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `medicalExpenses.wageLossPlanIncome` | Disability supports · T929 | T4 pay without a separate medical expenses screen |
+| `medicalExpenses.expenses` | Disability supports · T929 | T4 pay without a separate medical expenses screen |
 | `questions.livedOutsideSaskatchewanAtEndOf2024` | About you | Before the picker |
 | `questions.employmentIncomeNotOnT4` | Remaining questions · Pay missing from slips | Everyone |
 | `questions.otherIncome` | Remaining questions · Other income | Everyone |

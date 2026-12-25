@@ -275,6 +275,7 @@ const preview = {
     "Check the farm income, expenses and inventory rules in Guide T4002. Ask the CRA about any special payments, deferrals or amounts you cannot confirm before estimating your tax."
   ],
   "withdrawalStop": "BrightTax cannot handle FHSA beneficiary payments, RRSP transfers, designated transfers or designated withdrawals.",
+  "supportsUrl": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21500-disability-supports-deduction.html",
   "supportsStop": "Check the eligible expenses, reimbursements and receipts for your disability supports. Confirm the conditions or choose no claim. If one cost does not meet the rules, take it out and answer for the rest.",
   "homeKeys": [
     "heat",

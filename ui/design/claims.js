@@ -36,7 +36,7 @@ function cards(path, label, render, min = 0) {
         '</div>' +
         render(path + '.' + i) +
         '</section>',
-    ).join('') + btn('+ Add ' + label.toLowerCase(), 'add:' + path, 'outline')
+    ).join('') + btn('+ Add ' + (label.startsWith('T4') ? label : label.toLowerCase()), 'add:' + path, 'outline')
   );
 }
 function northernEntry() {
@@ -59,9 +59,12 @@ function northernEntry() {
       field('northernResidents.additionalDays' + zone, 'Additional days', 'number') +
       '</div>';
   }
+  const additional = q('additionalEligible').split('\n');
+  const homeHelp = additional.pop();
   body += whenEntered(
     () => entered('northernResidents.additionalDaysA') || entered('northernResidents.additionalDaysB'),
-    ask('additionalEligible'),
+    detail('What counts as a home?', paragraphs(homeHelp)) +
+      field('northernResidents.additionalEligible', '', 'boolean', additional.join('\n')),
   );
   if (slipAmount('t4Slips', 'box31') || slipAmount('t4aSlips', 'box124')) {
     body += whenEntered(
@@ -89,16 +92,15 @@ function northernEntry() {
             ([id, v]) => id.startsWith(list + '.') && id.endsWith('.person') && id !== path + '.person' && v === k,
           )),
     );
+    const method = q('method').split('\n');
+    const benefitQuestion = Array.from(sentences.segment(method[1])).at(-1).segment;
+    method[1] = method[1].slice(0, -benefitQuestion.length);
     return (
       field(path + '.person', 'Traveller', choices) +
-      instructions(q('method'), 'Sharing travel claims') +
+      instructions(method.join('\n'), 'Sharing travel claims') +
       field(path + '.method', 'Travel amount', travel ? person.method : ['standard']) +
       field(path + '.othersStandard', 'Standard amount used by others', 'money') +
-      field(
-        path + '.othersUsedBenefit',
-        'Did anyone else use a taxable travel benefit for this person?',
-        'boolean',
-      ) +
+      field(path + '.othersUsedBenefit', benefitQuestion, 'boolean') +
       field(path + '.othersNonMedicalTrips', 'Non-medical trips claimed by others', 'number') +
       cards(
         path + '.trips',
@@ -289,15 +291,20 @@ function supportsEntry() {
   const p = prompts.disabilitySupports;
   const q = (k) => p['DISABILITY_SUPPORTS_QUESTIONS.' + k];
   const paid = q('paid').split('\n');
+  const wage = paid.pop();
   const warning = paid.splice(3, 1)[0].slice(2);
   let body =
     '<p class="notice">' +
     escapeText(warning) +
     '</p>' +
-    detail('Eligible supports and documents', paragraphs(p.DISABILITY_SUPPORTS_HELP)) +
+    detail(
+      'Eligible supports and documents',
+      paragraphs(p.DISABILITY_SUPPORTS_HELP) + '<p>' + escapeText(preview.supportsUrl) + '</p>',
+    ) +
     field('disabilitySupports.paid', '', 'money', paid.join('\n'));
   if (slipAmount('t4Slips', 'box14') && !selected.has('medicalExpenses')) {
     body +=
+      paragraphs(wage) +
       field(
         'medicalExpenses.expenses',
         'Line 33099 · Medical expenses',
@@ -358,6 +365,7 @@ function businessChecks() {
   return (
     groups
       .map(([title, start, end]) => {
+        if (title === 'Vehicles' && !selected.has('businessVehicle') && values.extraClaims !== 'true') return '';
         const lines = items
           .slice(start, end)
           .filter((_, i) => start + i !== 18 || slipAmount('t4aSlips', 'box028'));

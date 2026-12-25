@@ -1302,3 +1302,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the farming fixes and the join with northern residents and disability supports. Approved 0258806. All six must-fix items are right, including the grain ticket conditions from IT-184R.
 - Tested: Independent calculator, now with T2222, matched 528 random and 1,055 boundary farm estimates through T1 row 167. The minimum tax stop matched at each cent across the edge. 1,979 outputs without a farm equal origin/main. No hand-worked return changed. npm ci, type checks and 4,880 tests pass.
 - Left or unclear: Withdrawals from an old AgriInvest account still need CRA guidance and stop for now. Not checked: the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
+
+### 2026-12-25 12:11 - #30 - Codex - design
+- Merged main at 52d52af. Added conditional T4FHSA withdrawals, T929, T2222 and T2042 screens, the Zone A teacher and grain farmer walkthroughs, the coverage table and screenshots. The browser uses only fixed local data.
+- Verified all ten walkthroughs offline in Chromium at 390 and 1280 pixels, including keyboard navigation, result amounts, checklists and horizontal overflow. Also checked multiple travellers and trips, medical overlap, farm notes and program refusal, FHSA slips and refusal, and the T929 wage-loss question. Both type checks and all 4,881 tests passed. The design check covers labelled fields and grouped engine statements.
+- Left #193 in review. Full validation and live estimates still await approval under #12.

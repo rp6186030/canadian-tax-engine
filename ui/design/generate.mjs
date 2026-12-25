@@ -321,6 +321,24 @@ for (const [path, keys] of Object.entries(order)) {
   );
 }
 const farmGroups = farmCopy(modules.farming, fields.farming, add);
+// The grouped notes must contain the exact clauses once, even when several triggers coincide.
+for (const method of fields.farming.method) {
+  const full = {
+    method,
+    income: filled(Object.keys(fields.farming.income)),
+    expenses: filled(Object.keys(fields.farming.expenses)),
+    inventory: {},
+    homeOffice: filled(s.homeKeys),
+  };
+  const expected = modules.farming.farmingConditionsQuestion(full, [{ box048: 1 }]).split('\n');
+  const grouped = Object.entries(prompts.farming)
+    .filter(
+      ([key]) =>
+        key.startsWith('farmingConditionsQuestion.') && !key.endsWith(method === 'cash' ? '.accrual' : '.cash'),
+    )
+    .flatMap(([, text]) => text.split('\n'));
+  assert.deepEqual(grouped.sort(), expected.sort(), 'Farm confirmation clauses differ from engine');
+}
 const northernStops = Object.fromEntries(
   modules.northernResidents.northernResidents
     .reasons(
@@ -340,6 +358,7 @@ const data = {
     (entry) => modules.farming.farming.reasons(entry, 'farming')[0].message,
   ),
   withdrawalStop: modules.t4fhsa.withdrawalReasons([{ box24: 1 }], 'fhsa')[0].message,
+  supportsUrl: modules.disabilitySupports.DISABILITY_SUPPORTS_URL,
   supportsStop: modules.disabilitySupports.disabilitySupports.reasons(
     { meetsConditions: false },
     'disabilitySupports',
@@ -415,6 +434,7 @@ function trigger(page, key) {
     if (/^\d+$/.test(part)) return 'Amount on line ' + part;
     return (
       {
+        agriPrograms: 'Before farm entry',
         farmProgramsQuestion: 'Before farm entry',
         farmIncomeHelp: 'Picker and income lines',
         grainHelp: 'Crops',
@@ -437,6 +457,10 @@ function trigger(page, key) {
       {
         qualifies: 'Before claiming days or travel',
         days: 'Qualifying period',
+        daysA: 'Qualifying period',
+        daysB: 'Qualifying period',
+        additionalDaysA: 'Qualifying period',
+        additionalDaysB: 'Qualifying period',
         board: 'Days with T4 box 31 or T4A box 124',
         additionalEligible: 'Additional days',
         person: 'Adding a traveller',
@@ -448,10 +472,17 @@ function trigger(page, key) {
         noMedicalOverlap: 'Medical trips',
       }[part] || when(page)
     );
+  if (key === 'FHSA_ACTIVITY_QUESTION') return 'Remaining questions after FHSA or other plan selection';
   if (page === 'fhsa')
     return (
       {
         statement: 'Earlier opening',
+        variableB2024: 'Earlier opening',
+        carryforward2025: 'Earlier opening',
+        annualLimitsPriorYears: 'Earlier opening',
+        deductionsPriorYears: 'Earlier opening',
+        unusedContributions: 'Earlier opening',
+        slipBoxes: 'Each 2025 T4FHSA after Yes to withdrawals',
         firstQualifyingIn2024: 'Earlier opening and withdrawals with contributions',
         priorTaxableWithdrawal: 'Earlier opening and withdrawals',
         sameAddress: 'Box 20',
@@ -519,7 +550,7 @@ function mapFields(page, type, path = page) {
                   travellers: 'person',
                   trips: 'trip',
                   board: 'board',
-                  slips: 'slips',
+                  slips: 'slipBoxes',
                   inventory: 'farmInventoryHelp',
                   homeOffice: 'homeOffice',
                 }[group] ?? key),
@@ -532,6 +563,12 @@ function prettyGroup(s) {
   return s === 'programPayments' ? 'Program payments' : s[0].toUpperCase() + s.slice(1);
 }
 for (const page of ['farming', 'northernResidents', 'disabilitySupports', 'fhsa']) mapFields(page, fields[page]);
+row(
+  'medicalExpenses.wageLossPlanIncome',
+  titles.disabilitySupports,
+  'T4 pay without a separate medical expenses screen',
+);
+row('medicalExpenses.expenses', titles.disabilitySupports, 'T4 pay without a separate medical expenses screen');
 row('questions.' + personal, titles.about, 'Before the picker');
 const flags = {
   childDisability: 'child disability claim',
