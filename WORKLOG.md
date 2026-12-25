@@ -1493,3 +1493,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the clergy residence deduction on Form T1223 and line 23100. Moved the clergy portion of T4 box 30 to line 10400 once and applied the workplace share to moving expenses.
 - Tested: Both type checks and 4,996 tests passed. Checked the form rows, full questions, limits, invalid entries, shared housing, other deductions, benefits, refund and a one-cent minimum tax refusal. Only the expected coverage test failed for 23100.
 - Left or unclear: Independent returns and review are pending. BrightTax stops if counting part months changes line 10 or the order of deductions could change the home office amount.
+
+### 2026-12-25 13:52 - #207 - Codex GPT-6.3 Astra - builder
+- Did: Merged farm losses. Shortened the clergy questions and clarified which home to remove. Added answers for a home office used only for another job and for CRA advice about part months. Checked the combined limit in (C) before asking for advice.
+- Tested: Both type checks and all 5,055 tests passed. Checked the second job, September and December starts, the last cent of the combined limit, business and farm home offices, and both kinds of farm loss.
+- Left or unclear: Ready for re-check. BrightTax still stops if unanswered part months change line 23100 or the order of deductions could change a qualifying job’s home office limit.
