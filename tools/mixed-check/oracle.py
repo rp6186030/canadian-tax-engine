@@ -4,6 +4,7 @@ from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
 import json
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 LIMITS = json.loads(Path(__file__).with_name("2025-sk.json").read_text())
@@ -287,69 +288,105 @@ def cpp_part5(profit, months, out, employee):
             half_base, deduction, positive(signed_due))
 
 
-def income_investments(data, t5, out, foreign_entries=()):
+T3_AMOUNTS = ("box21", "box23", "box25", "box26", "box32", "box34", "box39",
+              "box42", "box49", "box50", "box51", "foreignCapitalGains")
+
+
+class ForeignPosition(NamedTuple):
+    country: str
+    income: int
+    tax: int
+    exempt: bool | None
+    source: str
+    taxable_gain: int = 0
+
+
+def read_t3(data):
+    slips = data.get("t3Slips") or []
+    if any(slip.get("hasOtherBoxesOrCodes") for slip in slips):
+        raise Refusal("T3 stopping boxes")
+    if any(any(money(slip, box) for box in T3_AMOUNTS) for slip in slips) and not data.get("t3Conditions"):
+        raise Refusal("T3 conditions")
+    if data.get("birthYear", 1990) >= 2008 and boxes(slips, "box23", "box32", "box39", "box49", "box50", "box51"):
+        raise Refusal("T3 minor dividends")
+    for slip in slips:
+        if money(slip, "foreignCapitalGains") > times(money(slip, "box21"), LIMITS["capital_inclusion"]) + 1:
+            raise Refusal("T3 foreign gain exceeds taxable half")
+    return slips
+
+
+def income_investments(data, t5, out, foreign_entries=(), *, t3=()):
     no_slip = data.get("dividendsWithoutSlip")
     issued_other = boxes(t5, "box11")
     issued_eligible = boxes(t5, "box25")
+    trust_other, trust_eligible = boxes(t3, "box32"), boxes(t3, "box50")
     actual_eligible, actual_other = (money(no_slip, kind) for kind in ("eligible", "other"))
     gross_eligible = times(actual_eligible, 138)
     gross_other = times(actual_other, 115)
-    other = issued_other + gross_other
-    dividends = issued_eligible + gross_eligible + other
+    other = issued_other + trust_other + gross_other
+    dividends = issued_eligible + trust_eligible + gross_eligible + other
     issued_credit = boxes(t5, "box12", "box26")
+    trust_credit = boxes(t3, "box39", "box51")
     other_credit = times(gross_other, 90301, 1000000)
     eligible_credit = times(gross_eligible, 150198, 1000000)
-    fed_credit = issued_credit + other_credit + eligible_credit
+    fed_credit = issued_credit + trust_credit + other_credit + eligible_credit
     sk_eligible = times(dividends - other, 11)
     sk_other = times(other, 2519, 100000)
     sk_credit = sk_eligible + sk_other
-    if dividends or no_slip is not None or t5:
-        out.rows("5000-D1", {3: issued_other, 5: issued_other, 8: issued_other + issued_eligible,
-                             10: issued_other + issued_eligible, 11: actual_eligible,
+    if dividends or no_slip is not None or t5 or t3:
+        trust_dividend = trust_other + trust_eligible
+        out.rows("5000-D1", {1: trust_other, 3: issued_other, 5: trust_other + issued_other,
+                             6: trust_dividend, 8: issued_other + issued_eligible,
+                             10: issued_other + issued_eligible + trust_dividend, 11: actual_eligible,
                              13: gross_eligible, 14: actual_other, 16: gross_other,
                              17: gross_eligible + gross_other},
                  "Lines 12000 and 12010 worksheet")
-        out.worksheet("40425", {3: issued_credit, 5: issued_credit, "A": gross_other + gross_eligible,
+        out.worksheet("40425", {1: trust_credit, 3: issued_credit, 5: issued_credit + trust_credit,
+                                "A": gross_other + gross_eligible,
                                 "B": gross_other, "C": gross_eligible, 6: other_credit,
                                 7: eligible_credit, 8: other_credit + eligible_credit, 9: fed_credit})
         out.worksheet("61520", {"A": dividends, "B": other, "C": dividends - other,
                                 1: sk_other, 2: sk_eligible, 3: sk_credit}, "5008-D")
     interest_data = data.get("otherInterest")
     slip_interest = boxes(t5, "box13", "box14", "box30") + sum(
-        income for _, income, _, _, on_slip in foreign_entries if on_slip)
-    foreign_direct = sum(income for _, income, _, _, on_slip in foreign_entries if not on_slip)
+        position.income for position in foreign_entries if position.source == "T5")
+    trust_foreign = boxes(t3, "box25")
+    foreign_direct = sum(position.income for position in foreign_entries if position.source == "direct")
     credited, refund, direct = (money(interest_data, field) for field in
                                 ("creditedNotReceived", "onTaxRefund", "noSlip"))
-    interest = slip_interest + credited + refund + foreign_direct + direct
+    interest = trust_foreign + slip_interest + credited + refund + foreign_direct + direct
     if interest:
-        out.worksheet("12100", {2: slip_interest, 4: credited, 5: refund, 7: direct,
+        out.worksheet("12100", {1: trust_foreign, 2: slip_interest, 4: credited, 5: refund, 7: direct,
                                  9: interest, 11: interest})
         if foreign_direct:
             out.worksheet("12100", {6: foreign_direct})
     return dividends, other, interest, fed_credit, sk_credit
 
 
-def read_foreign_income(data, t5):
+def read_foreign_income(data, t5, t3, enabled):
     """Read each property before grouping its income and tax by country."""
     entries = []
-    for on_slip, rows, country_key, income_keys, tax_key in (
-        (True, t5, "foreignCountry", ("box15",), "box16"),
-        (False, data.get("foreignIncome") or [], "country", ("interest", "dividends"), "taxPaid"),
-    ):
+    sources = [("T3", t3, "foreignCountry", ("box25",), "box34")]
+    if enabled:
+        sources.extend((("T5", t5, "foreignCountry", ("box15",), "box16"),
+                        ("direct", data.get("foreignIncome") or [], "country", ("interest", "dividends"), "taxPaid")))
+    for source, rows, country_key, income_keys, tax_key in sources:
         for entry in rows:
             income, tax = money(entry, *income_keys), money(entry, tax_key)
-            if income or tax:
-                entries.append((entry.get(country_key), income, tax, entry.get("treatyExempt"), on_slip))
+            taxable_gain = money(entry, "foreignCapitalGains") if source == "T3" else 0
+            if income or tax or taxable_gain:
+                entries.append(ForeignPosition(entry.get(country_key), income, tax, entry.get("treatyExempt"),
+                                               source, taxable_gain))
     if not entries:
         return entries
-    total_tax = sum(tax for _, _, tax, _, _ in entries)
-    if data.get("foreignIncomeConditions") is not True or (total_tax and data.get("foreignTaxConditions") is not True):
+    standalone = [position for position in entries if position.source != "T3"]
+    if ((standalone and data.get("foreignIncomeConditions") is not True)
+            or (any(position.tax for position in standalone) and data.get("foreignTaxConditions") is not True)):
         raise Refusal("foreign income conditions")
-    taxed_countries = {country for country, _, tax, _, _ in entries if tax}
-    if total_tax > LIMITS["foreign_tax"][0] and any(country == "VARIOUS" for country, *_ in entries):
-        raise Refusal("foreign country breakdown")
-    for country, income, tax, exempt, _ in entries:
-        if tax and exempt is True or income and not tax and country in taxed_countries and exempt is None:
+    taxed_countries = {position.country for position in entries if position.tax}
+    for country, income, tax, exempt, source, _ in entries:
+        if (tax and exempt is True
+                or source != "T3" and income and not tax and country in taxed_countries and exempt is None):
             raise Refusal("foreign treaty answer")
     return entries
 
@@ -357,21 +394,26 @@ def read_foreign_income(data, t5):
 def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out):
     """T2209 notes 1–4 and T2036 rows 1–5, in the supported non-business case."""
     separate_threshold, property_rate, _, _ = LIMITS["foreign_tax"]
-    total_paid = sum(tax for _, _, tax, _, _ in entries)
+    total_paid = sum(position.tax for position in entries)
     if not total_paid:
-        return 0, 0, 0, 0
-    taxed_countries = {country for country, _, tax, _, _ in entries if tax}
+        return 0, 0, 0, 0, 0
+    if total_paid > separate_threshold and any(position.country == "VARIOUS" for position in entries):
+        # Country details affect the credit sheets, not the income or
+        # deductions worked earlier in the return.
+        raise Refusal("foreign country breakdown")
+    taxed_countries = {position.country for position in entries if position.tax}
     claims = {}
-    taxed_income = 0
-    for country, income, tax, exempt, _ in entries:
+    taxed_income = foreign_gains = 0
+    for country, income, tax, exempt, source, taxable_gain in entries:
         if country not in taxed_countries or exempt:
             continue
         group = country if total_paid > separate_threshold else ""
         amounts = claims.setdefault(group, [0, 0])
-        amounts[0] += income
-        amounts[1] += min(tax, times(income, property_rate))
+        amounts[0] += income + taxable_gain
+        amounts[1] += tax if source == "T3" else min(tax, times(income, property_rate))
         if tax:
-            taxed_income += income
+            taxed_income += income + taxable_gain
+        foreign_gains += taxable_gain
     worldwide = positive(signed_net - sum(t1.get(line, 0) for line in (24400, 24900, 25000, 25300, 25395, 25400)))
     fed_cap = t1[42900]
     basic_fed = fed_cap + t1[40425]
@@ -392,10 +434,11 @@ def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out):
     # carries to rows 12–13. T2036 row 2 uses the country sheet amount.
     fed_credit = min(federal, fed_cap)
     out.rows("T2209", {12: fed_credit, 13: fed_credit})
-    return fed_credit, min(provincial, sk_before_credit), taxed_income, sum(tax for _, tax in claims.values())
+    return (fed_credit, min(provincial, sk_before_credit), taxed_income,
+            sum(tax for _, tax in claims.values()), foreign_gains)
 
 
-def schedule_3(data, t5, out):
+def schedule_3(data, t5, out, *, t3=()):
     entry = data.get("capitalGains") or {}
     dispositions = entry.get("dispositions", [])
     if dispositions and not entry.get("meetsConditions"):
@@ -412,12 +455,15 @@ def schedule_3(data, t5, out):
             amounts.update({gross_field: gross, net_field: net})
             subtotal += net
     distributed = boxes(t5, "box18")
-    total = subtotal + distributed
+    trust_gain = boxes(t3, "box21")
+    total = subtotal + distributed + trust_gain
     taxable = times(total, LIMITS["capital_inclusion"])
-    if dispositions or distributed:
+    if dispositions or distributed or trust_gain:
         amounts.update({11: subtotal, 12: subtotal, 14: subtotal, "17400": distributed,
                         17: total, "19100": total, 22: total, "19700": total,
                         24: taxable, "19900": taxable})
+        if trust_gain:
+            amounts["17600"] = trust_gain
         out.rows("Schedule 3", amounts)
     return total, positive(taxable)
 
@@ -900,7 +946,7 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
-                child_care=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0):
+                child_care=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0):
     # Rows 5–7 and note 3: C - max(0, net rent + C), floored at zero.
     # The entry does not identify C. Row 7 is at most the loss, attained
     # when C equals the loss. Exact carrying charges can be supplied as a fact.
@@ -933,7 +979,9 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     after_foreign_credit = positive(normal_basic - fed_foreign)
     normal_net = positive(after_foreign_credit - fed_political)
     _, _, income_rate, foreign_tax_rate = LIMITS["foreign_tax"]
-    amt_income_limit = times(taxed_foreign_income, income_rate, 1000)
+    foreign_gain_addback = min(foreign_gain_half, gain_adjustment)
+    amt_foreign_income = taxed_foreign_income + foreign_gain_addback
+    amt_income_limit = times(amt_foreign_income, income_rate, 1000)
     amt_tax_limit = times(eligible_foreign_tax, foreign_tax_rate, 1000000)
     amt_foreign_limit = min(amt_income_limit, amt_tax_limit)
     special_foreign = max(fed_foreign, amt_foreign_limit)
@@ -962,8 +1010,9 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     out.rows("T691", {1: normal_basic, 4: 0, 5: 0, 6: normal_basic, 7: fed_foreign, 8: 0, 9: fed_foreign,
                        10: after_foreign_credit, 11: fed_political, 12: 0, 13: 0,
                        14: fed_political, 15: normal_net}, "Part 3")
-    if taxed_foreign_income:
-        out.rows("T691", {2: taxed_foreign_income, 4: taxed_foreign_income, 6: amt_income_limit, 7: amt_tax_limit,
+    if amt_foreign_income:
+        out.rows("T691", {2: taxed_foreign_income, "67940": foreign_gain_addback,
+                           4: amt_foreign_income, 6: amt_income_limit, 7: amt_tax_limit,
                            9: amt_tax_limit, 10: amt_foreign_limit, 11: special_foreign}, "Part 4")
     out.rows("T691", {1: minimum, 2: special_foreign, 3: net_minimum, 4: normal_net, 5: 0, 6: normal_net,
                        7: difference, 8: 0, 9: 0, 10: 0, 11: difference}, "Part 5")
@@ -1663,7 +1712,7 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True, child_care_part_d=False,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
-              infirm_adults=True, net_capital_losses=True, foreign_income=True):
+              infirm_adults=True, net_capital_losses=True, foreign_income=True, t3_slips=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1710,16 +1759,18 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                  or (data.get("canadaWorkersBenefit") or {}).get("claimDisabilitySupplement")):
         raise Refusal("part-time disability exception")
     t1[13010] = positive(awards - full - min(part, costs) - LIMITS["scholarship_basic"])
-    foreign_entries = read_foreign_income(data, t5) if foreign_income else ()
-    t1[12000], t1[12010], t1[12100], t1[40425], sk_dividend = income_investments(data, t5, out, foreign_entries)
-    gross_gain, t1[12700] = schedule_3(data, t5, out)
+    t3 = read_t3(data) if t3_slips else ()
+    foreign_entries = read_foreign_income(data, t5, t3, foreign_income) if t3 or foreign_income else ()
+    t1[12000], t1[12010], t1[12100], t1[40425], sk_dividend = income_investments(
+        data, t5, out, foreign_entries, t3=t3)
+    gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3)
     t1[20800], t1[12900] = net_rrsp(data, out)
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
     t1[12900] += withdrawals
     t1[43700] += rsp_withholding
     t1[31400] = pension_split(data, own_eligible, senior, t1, out)
     # T4 retiring allowances and T4A p. 2 non-business other income.
-    t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028")
+    t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
     t1[12599], t1[12600] = t776(data.get("rentalIncome"), out)
     entry = data.get("selfEmployment") or {}
     for field, commission in (("box020", True), ("box048", False)):
@@ -1939,7 +1990,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     sk[67] = sk[69] = positive(sk_gross - sk[66])
     t1[125] = t1[35000] + t1[40425]
     t1[128] = t1[42900] = positive(t1[40400] - t1[125])
-    fed_foreign, sk_foreign, amt_foreign_income, amt_foreign_tax = foreign_tax_credits(
+    fed_foreign, sk_foreign, amt_foreign_income, amt_foreign_tax, foreign_gain_half = foreign_tax_credits(
         foreign_entries, t1, signed_net, sk[69], out)
     if fed_foreign:
         t1[40500] = fed_foreign
@@ -2026,7 +2077,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                       t1[12700], t1[21200], t1[21900],
                       t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
                       t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out, child_care=t1[21400],
-                      fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax)
+                      fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
+                      foreign_gain_half=foreign_gain_half)
     amt_reason = "rental minimum tax" if t1[12600] < 0 else "minimum tax owed"
     if split_income_claim:
         if amt:
@@ -2100,13 +2152,14 @@ if __name__ == "__main__":
     parser.add_argument("--infirm-adults", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--net-capital-losses", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--foreign-income", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--t3-slips", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
         child_care=args.child_care, family_cwb=args.family_cwb, business_vehicle=args.business_vehicle,
         child_disability=args.child_disability, other_dependants=args.other_dependants,
         adult_dependants=args.adult_dependants, infirm_adults=args.infirm_adults,
-        net_capital_losses=args.net_capital_losses, foreign_income=args.foreign_income)
+        net_capital_losses=args.net_capital_losses, foreign_income=args.foreign_income, t3_slips=args.t3_slips)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)
