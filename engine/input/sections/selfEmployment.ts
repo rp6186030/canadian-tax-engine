@@ -169,7 +169,7 @@ export function businessEntry(reader: Reader, { selfEmployment: entry, businessV
   return Object.values(entry.expenses).some(Boolean) || Object.values(entry.goodsSold ?? {}).some(Boolean) ? entry : null;
 }
 
-export function businessCostWarnings({ selfEmployment, businessVehicle, businessCca }: TaxInput) {
+export function businessCostWarnings({ selfEmployment, businessVehicle, businessCca, rentalIncome }: TaxInput) {
   if (businessVehicle?.cca || businessVehicle?.lease) return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: 'Check for eligible costs you left out, including equipment depreciation. Claiming them may reduce your tax.',
   }];
@@ -178,10 +178,11 @@ export function businessCostWarnings({ selfEmployment, businessVehicle, business
       ? 'This estimate leaves out vehicle lease costs and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.'
       : 'This estimate leaves out motor vehicle expenses and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.',
   }];
+  const cca = rentalIncome?.cca ? 'business CCA' : 'capital cost allowance (CCA)';
   return selfEmployment ? [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: businessVehicle
-      ? 'This estimate leaves out capital cost allowance (CCA). If you leased the vehicle, it also leaves out lease costs. Check whether claiming eligible costs would reduce your tax.'
-      : 'This estimate leaves out capital cost allowance (CCA) and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.',
+      ? `This estimate leaves out ${cca}. If you leased the vehicle, it also leaves out lease costs. Check whether claiming eligible costs would reduce your tax.`
+      : `This estimate leaves out ${cca} and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.`,
   }] : [];
 }
 

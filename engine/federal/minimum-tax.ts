@@ -77,7 +77,7 @@ export const T691_T1_LINES = {
   // through ordinary tax and credits. Neither 43700 nor Schedule 6 enters T691.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
-  '12600': 'used', // rows 5–7. Row 8 note 4 does not apply to sole owners. Gross 12599 is not named.
+  '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
   '12200': 'stops', '14100': 'stops', // row 8, footnote 4
   '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   // OAS and CPP enter row 1 via 23400, 23500 and 25700. The age credit reaches
@@ -172,8 +172,8 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
   if (row48 && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
-  // T691 E (25) p1 notes 2–3. No rental CCA or dispositions. For signed rent N
-  // and qualifying charges C, row 7 = max(0, C - max(0, N + C))
+  // T691 E (25) p1 notes 2–3. For signed rent N after line 9936, and C
+  // equal to rental CCA plus qualifying carrying charges, row 7 = max(0, C - max(0, N + C))
   // = min(C, max(0, -N)). T4036 also lists interest under 9270 (phone
   // equipment, vacant land). Neither 8710 nor the combined personal share
   // identifies C. Use the whole loss as the upper bound (#99). Rows 5/6
@@ -181,7 +181,11 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // personal use can only reduce the true adjustment. Nothing downstream
   // decreases with row 7, and regular tax is independent of it.
   const rental = amount('12600');
-  const row5 = floorAtZero(subtract(ZERO, rental));
+  // CCA can never make N negative. With a claim, rows 5 and 6 both include
+  // 9936 and row 7 stays zero. With a loss, the full loss bound still applies.
+  const cca = draft.lines.some(({ ref }) => ref.form === 'T776' && ref.line === '9936')
+    ? draft.get('T776', '9936').amount : ZERO;
+  const row5 = add(cca, floorAtZero(subtract(ZERO, rental)));
   const row6 = floorAtZero(add(rental, row5));
   const row7 = floorAtZero(subtract(row5, row6));
   if (BigInt(row1) + BigInt(row7) > BigInt(Number.MAX_SAFE_INTEGER)) {
