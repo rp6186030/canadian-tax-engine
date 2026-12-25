@@ -45,7 +45,7 @@ The condition question is a list, not a paragraph. Its statements map as follows
 | Exclude reimbursements unless included in income and not deducted elsewhere | CRA lines 33099/33199, medical expenses you can claim; preserves the exception instead of excluding all reimbursed expenses. |
 | Records required for each expense and method; payee details where receipts are required | CRA lines 33099/33199, documents needed, and CRA meal/vehicle travel instructions. Simplified meals and vehicle travel do not need detailed expense receipts; supporting records and a vehicle kilometre log are retained. Accommodation still needs receipts. |
 | Prescription, written certification or approved T2201 as required | CRA lines 33099/33199; these requirements depend on the expense. No identifying details are collected. |
-| No overlap with disability supports or MHRTC | RC4065 permits splitting costs with 21500 but not claiming the same costs twice; 21500 is outside this issue. The existing Schedule 12 condition excludes expenses used for medical claims. Separate MHRTC and medical expenses remain supported. |
+| No overlap with disability supports or MHRTC | The [line 21500 instructions](disability-supports-2025.md) allow splitting an eligible cost between 21500 and 33099. Leave every dollar claimed on 21500 out of 33099. The existing Schedule 12 condition excludes expenses used for medical claims. Separate MHRTC and medical expenses remain supported. |
 | Not a deceased person's return | RC4065 has a different 24-month period for death; that case remains outside scope. |
 
 The care question expressly covers attendant care, full-time nursing-home care,

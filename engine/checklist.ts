@@ -63,6 +63,10 @@ export function buildChecklist({
   if (supports && disabilitySupportsDeduction !== undefined) {
     items.push({ code: 'DISABILITY_SUPPORTS_RECORDS', field: 'disabilitySupports', cra: 'Form T929',
       message: 'Keep Form T929 and your receipts. Compare a medical expense claim or a split if the costs qualify for both. Count each dollar once.' });
+    if (supports.otherEarnedIncome) {
+      items.push({ code: 'DISABILITY_SUPPORTS_INCOME', field: 'disabilitySupports.otherEarnedIncome', cra: 'Form T929, line 4',
+        message: 'Line 4 of your own Form T929 also needs any program support, earnings supplements or COVID-19 payments that count as earned income. Add them to line 4 and rework the lines that use it. Line 12 and your deduction stay the same, because your costs are already within the limit.' });
+    }
     if (disabilitySupportsDeduction < supports.paid - supports.reimbursed) {
       items.push({ code: 'DISABILITY_SUPPORTS_LIMIT', field: 'disabilitySupports', cra: 'Form T929, line 12',
         message: 'The income limit left some disability support costs unused. You cannot carry them forward. Check whether the unused part qualifies as a medical expense.' });

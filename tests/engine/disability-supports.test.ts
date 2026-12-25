@@ -315,10 +315,11 @@ test('no claim, zero costs and full reimbursement give the identical return, inc
   }
 });
 
-test('conditions, extra assistance, research grants and other unsupported employment income give no amount', () => {
-  blocked({ ...claim, meetsConditions: false }, {}, 'DISABILITY_SUPPORTS_CONDITIONS');
-  blocked({ ...claim, otherEarnedIncome: true }, { t4eSlips: [{ box7: '0%', box14: '200.00', box17: '200.00', hasStoppingBoxes: false }] },
-    'DISABILITY_SUPPORTS_INCOME');
+test('unconfirmed costs and unsupported employment income still prevent an estimate', () => {
+  expect(run({ ...claim, meetsConditions: false })).toEqual({ status: 'unsupported', reasons: [{
+    code: 'DISABILITY_SUPPORTS_CONDITIONS', field: 'disabilitySupports.meetsConditions', cra: 'Form T929, page 2',
+    message: 'Check the eligible expenses, reimbursements and receipts for your disability supports. Confirm the conditions or choose no claim. If one cost does not meet the rules, take it out and answer for the rest.',
+  }] });
   blocked(claim, { questions: { ...questions, otherLine10400Income: true } }, 'OTHER_LINE_10400_INCOME');
 });
 
@@ -376,4 +377,80 @@ test('supplement guards use both claims, family income and rounding to the cent'
     expect(a.amount('45200')).toBe(expected);
     expect(a.result.lines.map(l => l.ref).some(r => r.part === w('9').part)).toBe(pay !== '69390.00');
   }
+});
+
+const program = {
+  code: 'DISABILITY_SUPPORTS_INCOME', field: 'disabilitySupports.otherEarnedIncome', cra: 'Form T929, line 4',
+};
+const programNote = { ...program,
+  message: 'Line 4 of your own Form T929 also needs any program support, earnings supplements or COVID-19 payments that count as earned income. Add them to line 4 and rework the lines that use it. Line 12 and your deduction stay the same, because your costs are already within the limit.',
+};
+const programStop = { ...program,
+  message: 'BrightTax cannot tell how much of your program support, earnings supplements or COVID-19 payments counts as earned income. That income could raise the limit on your disability supports claim. You can leave out this claim to see an estimate without it.',
+};
+const training = {
+  otherEmploymentIncome: null, t4Slips: [t4('40000.00')], medicalExpenses: medical(),
+  t4eSlips: [{ box7: '0%', box14: '2000.00', box17: '2000.00', hasStoppingBoxes: false }],
+};
+
+test.each([
+  [0, '40099.99', '40100.00', '40100.01', 4000000],
+  [2, '40849.99', '40850.00', '40850.01', 4075000],
+] as const)('uncertain program income with %i weeks compares net cost with row 11 to the cent', (schoolWeeks, below, equal, above, limit) => {
+  // T929: $40,000 in pay, with $2,000 of training support already in 23600.
+  // Two weeks add min(2000, 2 × 375, 15000) = 750. Subtract $100 in row 3.
+  const entry = { ...claim, reimbursed: '100.00', schoolWeeks, otherEarnedIncome: true };
+  for (const [paid, cost] of [[below, limit - 1], [equal, limit]] as const) {
+    const a = estimate({ ...entry, paid }, training);
+    expect(a.row('3')).toBe(cost);
+    expect(a.row('4')).toBe(4000000);
+    expect(a.row('11')).toBe(limit);
+    expect(a.row('12')).toBe(cost);
+    expect(a.amount('21500')).toBe(cost);
+    expect(a.note('DISABILITY_SUPPORTS_LIMIT')).toBeUndefined();
+    const known = estimate({ ...entry, paid, otherEarnedIncome: false }, training);
+    expect(a.result).toEqual(known.result);
+    expect(a.outcome).toEqual(known.outcome);
+    expect(a.checklist.filter(n => n.code === program.code)).toEqual([programNote]);
+    expect(known.note(program.code)).toBeUndefined();
+  }
+  expect(run({ ...entry, paid: above }, training)).toEqual({ status: 'unsupported', reasons: [programStop] });
+  expect(estimate({ ...entry, paid: above, otherEarnedIncome: false }, training).amount('21500')).toBe(limit);
+  // The same answer with a fully reimbursed bill produces neither a refusal nor a note.
+  expect(run({ ...entry, paid: '100.00' }, training)).toEqual(run(null, training));
+});
+
+test('a worker with a $900 device and training support gets the full deduction and a reminder', () => {
+  const a = estimate({ ...claim, paid: '900.00', otherEarnedIncome: true }, training);
+  expect(a.amount('21500')).toBe(90000);
+  expect(a.checklist).toContainEqual(programNote);
+  expect(a.amount('23600')).toBe(4110000); // 40000 + 2000 − 900
+});
+
+test('taxable FHSA income reaches row 5 but neither 12905 nor 12906 is earned income on row 4', () => {
+  // T4FHSA boxes 22 and 28 add 200 + 100 to net income. One week allows
+  // the smaller of 375 and that 300 excess. Employment alone contributes 10000.
+  const fhsa = { openedFirstIn2025: false, contributions2025: z, amountToDeduct: null, statement: null,
+    withdrawals: { slips: [{ box22: '200.00', box28: '100.00' }] } };
+  const a = estimate({ ...school, paid: '11000.00' }, { fhsa });
+  expect(a.amount('12905')).toBe(20000);
+  expect(a.amount('12906')).toBe(10000);
+  expect(a.row('4')).toBe(1000000);
+  expect(a.row('5')).toBe(1030000);
+  expect(a.row('10')).toBe(30000);
+  expect(a.amount('21500')).toBe(1030000);
+  expect(a.amount('23600')).toBe(0);
+});
+
+test('one $5,000 bill split between 21500 and 33099 can be confirmed on both claims', () => {
+  // $10,000 pay less $3,000 leaves $7,000. $2,000 less 3% × $7,000 = $1,790.
+  // The supplement is 25% × (3000 + 1790) = 1197.50.
+  const entry = { ...claim, paid: '3000.00' };
+  const medicalExpenses = medical('2000.00');
+  const a = estimate(entry, { medicalExpenses });
+  expect(a.amount('21500')).toBe(300000);
+  expect(a.amount('33099')).toBe(200000);
+  expect(a.amount('33200')).toBe(179000);
+  expect(a.amount('45200')).toBe(119750);
+  blocked(entry, { medicalExpenses: { ...medicalExpenses, meetsConditions: false } }, 'MEDICAL_CONDITIONS_NOT_MET');
 });

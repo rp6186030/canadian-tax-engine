@@ -6,6 +6,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { add, cents, floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFiles } from '../rate-file';
 import { lineKey } from '../result';
+import { UnsupportedError } from '../unsupported-error';
 import { calculateCpp } from './cpp';
 import { calculateIncome } from './income';
 import { writePartnerDetails } from './partner';
@@ -88,6 +89,14 @@ export const disabilitySupportsDeduction = (linesFor: typeof addedLinesFor): Add
       `Least of ${show(seven.amount)}, ${show(nine.amount)} and ${show(maximum.amount)}`, [seven, nine, maximum]);
   }
   const eleven = addLines(form, '11', 'Add lines 4 and 10', [four, ten]);
+  // Extra earned income can reduce the school amount by at most the same
+  // amount. Row 11 cannot fall, so a covered cost is already deductible in full.
+  if (claim.otherEarnedIncome && three.amount > eleven.amount) {
+    throw new UnsupportedError({
+      code: 'DISABILITY_SUPPORTS_INCOME', field: 'disabilitySupports.otherEarnedIncome', cra: 'Form T929, line 4',
+      message: 'BrightTax cannot tell how much of your program support, earnings supplements or COVID-19 payments counts as earned income. That income could raise the limit on your disability supports claim. You can leave out this claim to see an estimate without it.',
+    });
+  }
   const twelve = form.money('12', 'Enter the amount from line 3 or line 11, whichever is less',
     minCents(three.amount, eleven.amount), `Lesser of ${show(three.amount)} and ${show(eleven.amount)}`, [three, eleven]);
   return worksheet(taxYear, 'T1', undefined, lines).money('21500', 'Disability supports deduction (complete Form T929)',

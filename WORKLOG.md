@@ -1192,3 +1192,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan returns from the CRA forms, including a student with an EI repayment, a worker with the medical supplement and CWB, and an attendant care claim with the adult disability amount. Recorded the T691 addbacks and why no minimum tax applies.
 - Tested: A separate exact-arithmetic script matched 752 monetary rows, four counts and 48 T691 table entries. npm ci, both typechecks and all 29 format tests passed.
 - Left or unclear: Compare the fixtures with the engine after the item is built.
+
+### 2026-12-25 11:05 - #184 - Codex GPT-6.3 Astra - builder
+- Did: Applied the review changes for split medical costs and program income. Uncertain income stops the estimate only when net costs exceed T929 row 11. Merged #183 and kept both income checks in dividend-totals.ts.
+- Tested: Both type checks and all 4,787 tests passed. Checked one cent below, at and above the limit with and without school, zero costs, a split bill and both taxable FHSA lines. The hand-worked files are unchanged. Used two CRA web lookups.
+- Left or unclear: The reviewer still needs to recheck the changes.

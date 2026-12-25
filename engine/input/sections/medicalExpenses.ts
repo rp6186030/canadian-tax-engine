@@ -31,7 +31,8 @@ export const MEDICAL_CONDITIONS_QUESTION = [
   'For eligible meals and vehicle travel under the simplified method, detailed expense receipts are not required, but you must keep supporting records, including a kilometre log for vehicle travel.',
   'Accommodation still requires receipts.',
   'You have any prescription, written certification or CRA-approved Form T2201 required for each expense. Keep these records; do not enter personal details here.',
-  'None of these expenses is also claimed as a disability supports deduction or for the multigenerational home renovation tax credit.',
+  'None of these expenses is also claimed for the multigenerational home renovation tax credit.',
+  'The amount you entered leaves out every dollar claimed as a disability supports deduction on line 21500. If you split an expense with line 21500, you entered only the rest here.',
   'This is not a return for someone who died. BrightTax does not yet handle the special medical expense period for a death.',
 ].map(sentence => `- ${sentence}`).join('\n');
 export const MEDICAL_ELIGIBLE_EXPENSES_URL = 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-33099-33199-eligible-medical-expenses-you-claim-on-your-tax-return.html';

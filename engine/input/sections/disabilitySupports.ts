@@ -6,7 +6,7 @@ export const DISABILITY_SUPPORTS_URL = 'https://www.canada.ca/en/revenue-agency/
 export const DISABILITY_SUPPORTS_HELP = [
   'Check only what you paid for. Follow the CRA link for the exact rules for each item.',
   'Prescription from a medical practitioner',
-  '- Alternative input device or digital pen if a physical or mental impairment makes it hard to use a computer.',
+  '- Alternative input device or digital pen that lets you use a computer if you have a physical or mental impairment.',
   '- Bed positioning device or ergonomic work chair for a severe and prolonged physical impairment. Include a related assessment by an ergonomic assessment business.',
   '- Mobile computer cart for a severe and prolonged physical impairment.',
   '- Bliss symbol board or similar communication device for a speech impairment.',
@@ -42,7 +42,7 @@ export const DISABILITY_SUPPORTS_QUESTIONS = {
   paid: [
     'How much did you pay in 2025 for your own disability supports?',
     '- Choose no claim to skip this section. If unsure, check the expense list before continuing.',
-    '- Enter the total for Form T929, column 2, before reimbursements. Enter 0.00 if none.',
+    '- Enter the total for Form T929, column 2, before reimbursements.',
     '- You can split an eligible expense between lines 21500 and 33099. Leave out the part anyone claims as a medical expense on line 33099 or 33199.',
     '- If you have T4 pay but no medical expenses, enter 0.00 for line 33099 and answer the wage-loss question there.',
   ].join('\n'),
@@ -67,15 +67,15 @@ export const DISABILITY_SUPPORTS_QUESTIONS = {
     '  - Do research or similar work for which I received a grant.',
     '- Each expense meets the CRA rules in the list. I have the documents required for each one.',
     '- My receipts show who I paid. If I paid an individual for attendant care, their receipt shows their social insurance number unless the CRA exception for care abroad applies. Do not enter personal details here.',
-    '- I included all non-taxable help received or due. Nobody is claiming the same dollars as medical expenses on line 33099 or 33199.',
+    '- Nobody is claiming the same dollars as medical expenses on line 33099 or 33199.',
   ].join('\n'),
   otherEarnedIncome: [
-    'Did you receive any of these payments in 2025? Answer yes if unsure.',
+    'Did you receive any of these payments in 2025?',
     '- An earnings supplement from a project sponsored by a government in Canada to encourage employment.',
-    '- Financial support under Part II of the Employment Insurance Act or a similar program.',
-    '- Support from a program that replaces income in a similar way to employment insurance.',
+    '- Financial support under Part II of the Employment Insurance Act or a similar program. Check the program behind any amount in T4E box 17 or 33.',
+    '- Support from a program that provides income replacement benefits similar to employment insurance.',
     '- Federal, provincial or territorial COVID-19 payments reported on a T4A or T4E.',
-    'Answer no for ordinary EI benefits alone. If you have a T4E, check the program behind boxes 17 and 33. BrightTax cannot tell which payments count from those boxes alone.',
+    'Ordinary EI benefits, CPP or QPP disability benefits and apprenticeship grants in T4A box 130 are not on this list. Answer no if you had only those or none of these. If you are unsure about any other payment, answer yes.',
   ].join('\n'),
 };
 
@@ -105,16 +105,10 @@ export const disabilitySupports: Section<Supports | null> = {
       'Include only the help for the costs entered here. It cannot exceed the amount you paid.');
     return paid === reimbursed ? null : { paid, reimbursed, schoolWeeks, meetsConditions, otherEarnedIncome };
   },
-  reasons: (claim, path) => !claim ? [] : [
-    ...(!claim.meetsConditions ? [reasonAt(path + '.meetsConditions', {
-      code: 'DISABILITY_SUPPORTS_CONDITIONS', cra: 'Form T929, page 2',
-      message: 'Check the eligible expenses, reimbursements and receipts for your disability supports. Confirm the conditions or choose no claim.',
-    })] : []),
-    ...(claim.otherEarnedIncome ? [reasonAt(path + '.otherEarnedIncome', {
-      code: 'DISABILITY_SUPPORTS_INCOME', cra: 'Form T929, line 4',
-      message: 'BrightTax cannot tell how much of your program support, earnings supplements or COVID-19 payments counts as earned income. Check Form T929 before claiming.',
-    })] : []),
-  ],
+  reasons: (claim, path) => !claim || claim.meetsConditions ? [] : [reasonAt(path + '.meetsConditions', {
+    code: 'DISABILITY_SUPPORTS_CONDITIONS', cra: 'Form T929, page 2',
+    message: 'Check the eligible expenses, reimbursements and receipts for your disability supports. Confirm the conditions or choose no claim. If one cost does not meet the rules, take it out and answer for the rest.',
+  })],
   warnings: () => [],
   feeds: () => [],
 };

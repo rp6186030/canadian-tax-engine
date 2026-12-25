@@ -64,7 +64,7 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | [Unused child caregiver, age, pension, disability, senior and federal tuition amounts transferred from a spouse or common-law partner](docs/partner-transfers-2025.md) | Transfers involving a partner outside Saskatchewan at year-end or a partner who needs Form T1206 |
 | Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
 | Donations, political contributions, medical expenses for you, your partner and dependent children under 18 at year-end, and the refundable medical expense supplement | Investment tax credits |
-| [Disability supports deduction](docs/disability-supports-2025.md) on line 21500, including school attendance and eligible attendant care | Unconfirmed costs, program payments that need separate identification, research grants and attendant care claimed as a medical expense |
+| [Disability supports deduction](docs/disability-supports-2025.md) on line 21500, including school attendance and eligible attendant care | Unconfirmed costs, program payments that could change the deduction, research grants and attendant care claimed as a medical expense |
 | Disability amount for yourself if you are 18 or older, and the Canada workers benefit for individuals, [couples](docs/partner-workers-benefit-2025.md) and [parents](docs/family-workers-benefit-2025.md) | CWB with exempt income, partner UCCB or RDSP adjustments, and supplement-only claims with RC210 box 10 when neither claims the basic benefit |
 | Home buyers', home accessibility, multigenerational renovation and adoption credits | |
 | Volunteer firefighter and search and rescue amounts, educator supplies, and tax instalments | |
