@@ -1122,3 +1122,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main. Ended the benefit questions on No or Unsure at the first step. Limited birthday checks to quarters the filer can receive and separated partner eligibility for groceries. Updated application and birth guidance and shortened the disability question.
 - Tested: Both type checks and all 4,698 tests passed. The three couple cases gained only the partner answer. All 1,880 hand-worked benefit rows and the approved checklist wording are unchanged.
 - Left or unclear: Re-review is pending. If the partner may be excluded, BrightTax leaves the groceries amount to the CRA and keeps any child benefit estimate.
+
+### 2026-12-24 23:58 - #171 - Codex gpt-6.2-sol - reviewer
+- Did: Reviewed the July 2026 to June 2027 benefit estimates at d6be4fc and requested changes. Gave specific examples and replacement wording for partner split income, separate benefit eligibility, under-19 claimants, partial disability approval and two payment timing cases.
+- Tested: Checked 51 CRA data entries, 4,442 independent households, all eight CCB examples, all 135 CGEB chart cells and all 1,880 hand-worked benefit rows. Tests caught 13 deliberate changes. All 4,635 branch tests and 4,682 trial-merge tests passed.
+- Left or unclear: Fix the six review points. The CRA sources did not settle the actual July payment after a later age-out or exact cent reconciliation. App screens were outside this review.
+
+### 2026-12-25 00:19 - #171 - Codex gpt-6.2-sol - reviewer
+- Did: Rechecked de52a64. The six original cases now behave as decided. Requested changes for a birthday refusal, the first scope answer, partner eligibility wording and the application and birth notes. Reported the exact checklist difference from main.
+- Tested: Compared 7,305 households and 461 fixture inputs, verified six unchanged fixture ledgers with all 1,880 benefit rows, ran all 4,693 tests and confirmed that six deliberate changes failed targeted tests.
+- Left or unclear: Fix the findings above and settle the omitted-key checklist wording. Actual CRA cash reconciliation and app screens were outside the recheck.
+
+### 2026-12-25 00:27 - #171 - Codex gpt-6.2-sol - reviewer
+- Did: Rechecked the four follow-up fixes at e11395f and approved the commit.
+- Tested: Replayed 7,305 households, checked the six benefit fixtures and ran all 4,698 tests. Compared tax outputs against main and confirmed the approved checklist wording difference.
+- Left or unclear: No open findings from this recheck. App screens and actual CRA disbursement were outside scope.
