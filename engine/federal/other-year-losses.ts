@@ -1,0 +1,86 @@
+// T1 E (25) page 5, T4037 chapter 5 and T1A E (25) Part 2. Checked 2026-12-24.
+// See docs/other-year-losses-2025.md. Schedule 3 already applied the inclusion rate.
+import type { ChecklistItem } from '../checklist';
+import type { LineCalculation } from '../draft';
+import { EntryError } from '../entry-error';
+import type { SupportedTaxInput } from '../input/types';
+import { ZERO } from '../money';
+import { moneyAt, type Result } from '../result';
+import type { TaxReturn } from '../return';
+import { UnsupportedError } from '../unsupported-error';
+import { show, worksheet } from './worksheet';
+
+const field = 'netCapitalLosses.claimed';
+
+export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
+  return draft => {
+    const loss = input.netCapitalLosses;
+    if (!loss?.claimed) return null;
+    const gains = draft.find('T1', '12700');
+    if (!gains || loss.claimed > gains.amount) {
+      throw new EntryError(field, 'The claim exceeds your taxable capital gains on line 12700. Enter zero if you have no taxable gains.');
+    }
+
+    // Only lines 25000 and 25300 can enter 25700 in scope. A loss in income can mask overflow.
+    const payments = draft.find('T1', '25000')?.amount ?? ZERO;
+    const total = BigInt(payments) + BigInt(loss.claimed);
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new EntryError(field, 'The deductions on lines 25000 and 25300 are too large together. Check both entries.');
+    }
+
+    // T1A B includes 25300. If D − E − C was already negative, leave the original
+    // rental and business stops in place. Only suggest a smaller claim if it can help.
+    const before = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
+    if (before >= BigInt(payments) && before < total) {
+      const rental = draft.find('T1', '12600')?.amount ?? ZERO;
+      const business = input.selfEmployment ? draft.get('T1', '27').amount : ZERO;
+      if (rental < ZERO || business < ZERO) throw new UnsupportedError({
+        code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
+        message: 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',
+      });
+    }
+
+    return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25300', 'Net capital losses of other years',
+      loss.claimed, `You chose ${show(loss.claimed)}. The limit is the lesser of your unused losses (${show(loss.available)}) and line 12700 (${show(gains.amount)}).`,
+      [{ input: field }, { input: 'netCapitalLosses.available' }, { input: 'netCapitalLosses.meetsConditions' }, gains]);
+  };
+}
+
+// Check tax before ACWB, CPP, repayments and withholding. A refund alone says nothing about tax saved.
+const zeroTax = (result: Result) => moneyAt(result, { form: 'T1', line: '41700' }) === ZERO
+  && moneyAt(result, { form: 'SK428', line: '82' }) === ZERO;
+
+export function lossChecklist(loss: NonNullable<SupportedTaxInput['netCapitalLosses']>, result: Result,
+  withoutClaim: () => TaxReturn): ChecklistItem[] {
+  const items: ChecklistItem[] = [];
+  const note = (code: string, message: string, cra = 'T1 line 25300') => items.push({ code, message, cra, field });
+  if (!loss.meetsConditions) {
+    note('CAPITAL_LOSS_UNCONFIRMED',
+      'You claimed none of these losses, so line 25300 is blank. Keep your records for each year. How and when you can use a loss depends on its type and year. Check with the CRA before you claim it.');
+    return items;
+  }
+  const gains = result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '12700')?.value;
+  const room = gains?.kind === 'money' && gains.amount > loss.claimed && loss.available > loss.claimed;
+  if (loss.available > loss.claimed) note('CAPITAL_LOSS_CARRYFORWARD',
+    'You can carry unused net capital losses forward indefinitely against future taxable capital gains. Keep a separate balance for each year.');
+  if (room) note('CAPITAL_LOSS_ROOM',
+    'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
+  if (loss.claimed && moneyAt(result, { form: 'T1', line: '25700' }) > moneyAt(result, { form: 'T1', line: '23600' })) {
+    note('CAPITAL_LOSS_EXCESS',
+      'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
+      'T1 line 25300 and Form T1A Part 2');
+  }
+  if ((loss.claimed || room) && zeroTax(result)) {
+    const reminder = ' A claim can still change unused tuition or the credits your spouse or common-law partner can use.';
+    if (!loss.claimed) note('CAPITAL_LOSS_ZERO_TAX',
+      'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.' + reminder);
+    else {
+      const other = withoutClaim();
+      if (other.status === 'estimate' && zeroTax(other.result)) note('CAPITAL_LOSS_ZERO_TAX',
+        'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.' + reminder);
+      else if (room) note('CAPITAL_LOSS_ZERO_TAX',
+        'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.' + reminder);
+    }
+  }
+  return items;
+}
