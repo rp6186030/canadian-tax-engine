@@ -27,7 +27,8 @@ export const T691_T1_LINES = {
   // via 35000 (including any 34990 top-up). SK428 line 58640 does not enter T691.
   // Partner (#113): 30300 enters Part 1 row 98 via 33800 and Part 2 row 2
   // via 35000 (including any top-up). Neither 58120 nor 45200 is used.
-  // T2125 (#104): 13500/13700/13900 enter row 1 via taxable income. 22200/22215
+  // T2125 (#104, #136): 9281 reduces profit. Chart B interest is not a 22100
+  // property expense. 13500/13700/13900 enter row 1 via taxable income. 22200/22215
   // enter rows 57/58. 30800/31000 feed 33800 and 35000. See docs/self-employment-2025.md.
   // Pensions (#107): 11500, 12900 and 13000 reach row 1 through taxable income.
   // 31400 reaches row 98 via 33800 and Part 2 row 2 via 35000. Neither withholding

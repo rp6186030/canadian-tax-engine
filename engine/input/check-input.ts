@@ -7,7 +7,7 @@ import { checkPartnerTransfers } from './sections/partnerTransfers';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
-import { businessSlipReasons } from './sections/selfEmployment';
+import { businessCostWarnings, businessEntry, businessSlipReasons } from './sections/selfEmployment';
 import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
@@ -63,9 +63,10 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
     || hasDependants === undefined || resident === undefined || sections.some(([, value]) => value === undefined)) {
     return undefined;
   }
+  // Each value was just read by the section of the same name, and none is undefined.
+  const values = Object.fromEntries(sections) as SectionValues;
   return {
-    // Each value was just read by the section of the same name, and none is undefined.
-    ...Object.fromEntries(sections) as SectionValues,
+    ...values, selfEmployment: businessEntry(reader, values),
     taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, questions,
   };
@@ -111,7 +112,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 }
 
 function findWarnings(input: TaxInput): Warning[] {
-  return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
+  return [...eachSection(input, (section, value, id) => id === 'selfEmployment'
+    ? [...businessCostWarnings(input), ...section.warnings(value, id)] : section.warnings(value, id)),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
     .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
