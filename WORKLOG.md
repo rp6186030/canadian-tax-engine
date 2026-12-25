@@ -431,6 +431,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the eligible dependant amount, Saskatchewan child amounts and the transfer of unused child amounts between partners. Added questions, reminders and sources.
 - Tested: Checked the 2025 forms, income limits, claim choices, transfer room, large totals, refunds and a one-cent minimum tax refusal. Both type checks and 3,734 tests passed.
 - Left or unclear: Only the coverage test is waiting for the independent children returns. A separate review is still needed. Partners must compare taxable incomes when both qualify.
+
 ### 2026-12-24 19:24 - #126 - Codex GPT-6.3 Astra - builder
 - Did: Added both sides of the 2025 pension split on Form T1032. Adjusted income, pension credits and tax deducted. Added questions, filing reminders and a guide.
 - Tested: Both type checks and 3,541 tests passed. Checked the printed rows, limits, mixed slips, large amounts, OAS, age, medical and donation amounts, refunds and balances. A one-cent minimum tax bill stops either return.
@@ -446,6 +447,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed pension income splitting at f76424e against the 2025 Form T1032 and CRA pages. Approved it. No wrong number or wrong refusal was found.
 - Tested: My own calculator matched all 1,490 returns in both roles and all seven hand-worked returns. All 666 couples add up. 1,300 returns with no split or a zero split match main at 40c7c65. Both type checks and all 3,729 tests pass. The tests caught all 13 deliberate breaks.
 - Left or unclear: Dividends, rent, tuition, EI and net federal supplements beside a split were not in the comparison. Two optional wording changes are in the review comment. Form T1032 does not fully explain the note 1 recalculation, so the engine relies on the row 33 amount the couple enters.
+
 ### 2026-12-24 19:29 - #129 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked seven Saskatchewan returns with children through the refund or balance owing using the printed 2025 CRA forms. Covered federal and Saskatchewan eligible dependant amounts, the Saskatchewan child amount, a transfer between spouses, and the reduced basic personal amount for a widowed parent. The fixture README shows why none owes minimum tax.
 - Tested: A separate exact-arithmetic script matched 622 monetary entries, two child counts, one ratio and all seven T691 proofs. npm ci, both type checks and all 29 format tests passed.
@@ -464,3 +466,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added child care expenses on Form T778 and T1 line 21400. Compared incomes after the other deductions. Added eligibility questions and reminders for unused costs and box 67954.
 - Tested: Checked the 2025 forms, both age limits, shared claims, rounding, bad entries, large totals, EI repayment, medical credits, refunds and a one-cent minimum tax bill. Both type checks and 3,851 tests passed.
 - Left or unclear: Only the expected coverage test for 21400 failed. The independent returns and review are pending. Part D and the other exceptions in the README stop the estimate.
+
+### 2026-12-24 19:50 - #129 - Opus 5.6 - reviewer
+- Did: Reviewed children under 18 (T1 30400, SK428 58160 and 58210, Schedule SK(S2) 59010) at 11b8e30. Requested changes to two questions that refuse ordinary parents: non-taxable child support received, and a child with a minor or short illness.
+- Tested: 1,654 returns with children against my own calculator with no differences. 680 entries without children match main except one reworded message. 69 entry checks, minimum tax one cent either side, 16 deliberate breaks all caught, seven hand-worked returns match, and npm test passes (3,796).
+- Left or unclear: Reword both questions and update their exact-text tests. Optional: limit the support paid question to 30400 and 58160. Child care, the active families benefit and the Canada workers benefit with children stay outside this item.
