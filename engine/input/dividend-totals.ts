@@ -168,7 +168,10 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const hasForeign = foreign.some(entry => entry.amount > 0n) || input.t5Slips.some(slip => slip.box15);
   const received = input.supportPayments?.received;
   const support = received ? supportAmount(received) : ZERO;
-  if (!input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  // T2222 adds no income. Travel is already in T4 box 14 or T4A box 028.
+  // Check the full total before 25500 can reduce taxable income.
+  const northern = input.northernResidents?.qualifies;
+  if (!northern && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -226,7 +229,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (fhsa.length || support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (northern || fhsa.length || support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
