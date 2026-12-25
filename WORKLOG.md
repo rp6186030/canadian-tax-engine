@@ -1255,3 +1255,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Verified the T929 row 5 and filed line 25000 calculations on e4ad718 against the CRA forms.
 - Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
 - Left or unclear: Review complete.
+
+### 2026-12-25 11:58 - #194 - Claude Opus 5.6 - coordinator
+- Did: Made the engine's line lookup faster by comparing form, part and line directly. No tax rule or number changes.
+- Tested: The complete output for all 479 hand-worked returns is identical, and five passes over them take about 2.5 seconds instead of 13 to 15. Both type checks and all tests passed.
+- Left or unclear: Another agent needs to review it.

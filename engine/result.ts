@@ -27,6 +27,10 @@ export function lineKey(ref: LineRef): string {
   return JSON.stringify([ref.form, ref.part ?? null, ref.line]);
 }
 
+// The same answer as comparing two keys, without building them for every line that is searched.
+export const sameLine = (a: LineRef, b: LineRef): boolean =>
+  a.line === b.line && a.form === b.form && a.part === b.part;
+
 function visible(text: string): string {
   return text.trim() === "" ? JSON.stringify(text) : text;
 }
@@ -134,7 +138,7 @@ function checkedResult(lines: readonly ResultLine[], seen: Set<string>): Result 
 }
 
 export function getLine(result: Result, ref: LineRef): ResultLine {
-  const line = result.lines.find(candidate => lineKey(candidate.ref) === lineKey(ref));
+  const line = result.lines.find(candidate => sameLine(candidate.ref, ref));
   if (line === undefined) throw new Error(`${lineName(ref)}: line is missing from result`);
   return line;
 }
