@@ -4,7 +4,7 @@ from copy import deepcopy
 from random import Random
 
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
-                    RENTAL_EXPENSES, RRSP_BOXES, Ledger, boxes, calculate, cents, cpp_months,
+                    RENTAL_EXPENSES, RRSP_BOXES, Ledger, Refusal, boxes, calculate, cents, cpp_months,
                     eligible_pension_withholding, money, pension_split_limit, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
@@ -259,10 +259,21 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
         child = inputs["dependentChildren"][0]
         care = inputs.get("childCare")
         expenses = money(care, "expenses")
-        child["disability"] = disability_claim(costs=min(expenses, (327699, 346401, 937801)[index % 3]),
-                                               taxable=money(child, "netIncome"), caregiver=index % 5 != 0)
+        claimed = 0
         if care:
             care.update(childrenBorn2019OrLater=0, childrenWithDisability=1)
+            try:
+                rows, _ = calculate(inputs, business_vehicle=business_vehicle, child_disability=True)
+            except Refusal:
+                # If the earlier pass stops, keep the care entry consistent
+                # even when the engine checks it before that refusal.
+                claimed = expenses
+            else:
+                claimed = rows["T1", "", "21400"] + rows.get(("T778", "", "8"), 0)
+        # In the mixed-age profiles only a share of care belongs to this child.
+        care_children = 1 + (care or {}).get("childrenBorn2009To2018", 0)
+        child["disability"] = disability_claim(costs=claimed // care_children,
+                                               taxable=money(child, "netIncome"), caregiver=index % 5 != 0)
         parts.append("child disability")
 
 
@@ -1411,6 +1422,37 @@ def child_disability_boundaries():
         yield f"Child disability minimum tax at expense {expense}", deepcopy(inputs), [*prior_parts, *parts]
 
 
+def child_disability_care_boundaries():
+    parts = ["children", "child disability", "child care"]
+    base = {"birthYear": 1988, "birthMonth": 6, "t4Slips": [t4(3500000)]}
+    for other_claim in (0, 20000):
+        for delta in (-1, 0, 1):
+            total = 10000 + other_claim
+            inputs = base | {
+                "dependentChildren": [dependent_child(claim="none") | {
+                    "disability": disability_claim(costs=total + delta)}],
+                "childCare": care_claim(total, younger=0, disabled=1),
+            }
+            if other_claim:
+                inputs.update(maritalStatus="married", partner=partner(6000000, claim=False))
+                inputs["childCare"]["otherPerson"] = care_other_person(6000000, claimed=other_claim)
+            yield f"Child disability row 3 with same-child claims {total}, delta {delta:+d}", inputs, parts, other_claim
+    # The parents of the child with a disability share a home without
+    # being partners. Only the higher earner has the other eligible child.
+    lower_net = before_child_care(calculate(base)[0])
+    supporting = base | {
+        "t4Slips": [t4(6000000)],
+        "dependentChildren": [dependent_child(claim="none"), dependent_child(claim="none")],
+        "childCare": care_claim(1, other=care_other_person(lower_net, weeks=1), disabled=1),
+    }
+    rows, _ = calculate(supporting, child_disability=True)
+    yield "Child disability row 3 with row 8 claimed for a different child", base | {
+        "dependentChildren": [dependent_child(claim="none") | {"disability": disability_claim()}],
+        "childCare": care_claim(1, younger=0, disabled=1,
+                                other=care_other_person(before_child_care(rows), claimed=rows["T1", "", "21400"])),
+    }, parts, 0
+
+
 def credits_from_partner(rows):
     federal = {"ageAmount": "30100", "pensionIncomeAmount": "31400", "disabilityAmount": "31600",
                "basicPersonalAmount": "30000", "line96": "96", "tuitionUsed": "32300"}
@@ -1546,11 +1588,12 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         lower["dependentChildren"] = [dependent_child(claim="childAmount") for _ in range(child_count)]
         higher["dependentChildren"] = [dependent_child(claim="none") for _ in range(child_count)]
     if disabled:
-        total_care = giver_rows["T1", "", "21400"] + receiver_rows["T1", "", "21400"]
         # Both returns describe the same children. Each spouse claims a
         # different child and both care entries draw from the same costs.
-        giver["dependentChildren"][0]["disability"] = disability_claim(costs=total_care // 2)
-        receiver["dependentChildren"][1]["disability"] = disability_claim(costs=total_care - total_care // 2)
+        deductions = [rows["T1", "", "21400"] for rows in (giver_rows, receiver_rows)]
+        first_child = sum(deduction // 2 for deduction in deductions)
+        giver["dependentChildren"][0]["disability"] = disability_claim(costs=first_child)
+        receiver["dependentChildren"][1]["disability"] = disability_claim(costs=sum(deductions) - first_child)
     if index % 3 == 0 or with_children:
         # Claiming Schedule 5 leaves less room for the donor's own tuition.
         giver_rows, _ = calculate(giver, **features)

@@ -16,7 +16,7 @@ from time import monotonic
 sys.dont_write_bytecode = True
 
 from cases import (allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
-                   child_disability_boundaries, couple_boundaries,
+                   child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    sampled_return, targeted, targeted_variants, variants)
@@ -116,6 +116,13 @@ def prepare(case, invariant_stride, **features):
     except Refusal as error:
         ledger, refusal = {}, str(error)
         alternatives = error.alternatives
+    if kind == "child disability care":
+        # Row 8 is an aggregate from the other return. For these scenarios
+        # the portion claimed for this child is specified separately.
+        other_care, = facts
+        claimed = ledger["T1", "", "21400"] + other_care
+        if ledger["5000-D1", "Child 1", "3"] < claimed:
+            refusal = "child disability care expenses below claims for the child"
     expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
                                      if key[0] != "T691" and not isinstance(amount, Fraction)}
     rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
@@ -283,6 +290,7 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "child disability care expenses below claims for the child": {"dependentChildren"},
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
@@ -338,6 +346,12 @@ def couple_differences(giver, receiver):
     reconcile("T1 43700 before and after the split", give_case["original_tax"],
               give["T1||43700"] + receive["T1||43700"])
     care_total = give.get("T1||21400", 0) + receive.get("T1||21400", 0)
+    disability_care = [value for rows in (give, receive) for row, value in rows.items()
+                       if row.startswith("5000-D1|Child ") and row.endswith("|3")]
+    if disability_care:
+        # Each generated disability worksheet covers a distinct child,
+        # and the pair assigns all of its child care deductions to them.
+        reconcile("combined disability worksheet row 3 and T1 21400", care_total, sum(disability_care))
     for recipient, recipient_rows, donor in ((give_case, give, receive), (receive_case, receive, give)):
         inputs = recipient["input"]
         reconcile("partner net income", money(inputs["partner"], "netIncome"), donor["T1||23600"])
@@ -402,7 +416,8 @@ def main():
     parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--child-care", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--business-vehicle", action="store_true", help="include #136 on a supporting engine revision")
+    parser.add_argument("--business-vehicle", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #136 on a supporting engine revision")
     parser.add_argument("--child-disability", action="store_true", help="include #139 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
@@ -410,7 +425,8 @@ def main():
         parser.error("Return and couple counts and invariant stride must be non-negative. Workers and batch size must be positive.")
     start = monotonic()
     revision = subprocess.check_output(["git", "rev-parse", args.engine_ref], cwd=ROOT, text=True).strip()
-    subprocess.run(["git", "diff", "--exit-code", revision, "--", "engine", "data"], cwd=ROOT, check=True)
+    if subprocess.run(["git", "diff", "--quiet", revision, "--", "engine", "data"], cwd=ROOT).returncode:
+        parser.error("the checked-out engine and data must match --engine-ref")
     features = {"couple_cwb": args.couple_cwb, "partner_transfers": args.partner_transfers,
                 "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb,
                 "business_vehicle": args.business_vehicle, "child_disability": args.child_disability}
@@ -442,6 +458,8 @@ def main():
         cases.extend(("targeted", *case) for case in business_vehicle_boundaries())
     if args.child_disability:
         cases.extend(("targeted", *case) for case in child_disability_boundaries())
+    if args.child_disability and args.child_care:
+        cases.extend(("child disability care", *case) for case in child_disability_care_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -503,7 +521,7 @@ def main():
                             pair_checks["one or both estimates unavailable"] += 1
                         else:
                             pair_checks["both estimates available"] += 1
-                            for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640",
+                            for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
                                         "T1||41500", "T1||45300", "T1||23500",
                                         "SK428||58210", "Schedule SK(S2)||59010"):
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):

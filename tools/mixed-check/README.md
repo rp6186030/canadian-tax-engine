@@ -141,16 +141,17 @@ check the family benefit after deducting child care.
 
 ### Business vehicles and child disability fixture checks
 
-`--business-vehicle` enables #136 and `--child-disability` enables #139.
-Both default to off pending integration. The standalone oracle can check
-the hand-worked fixture branches. The review records one missing input
-on the original #139 fixture set and the verification with that input supplied.
+The #136 business vehicle check runs by default. Use
+`--no-business-vehicle` when checking an engine revision before #136.
+The #139 check still requires `--child-disability`. The standalone oracle
+can check the hand-worked fixture branches. Use the current #139 engine
+branch for the fixture set with the explicit zero in return 06.
 
 ```sh
 mixed_fixture_dir=$(mktemp -d)
 git archive origin/codex/returns-136 tests/returns/business-vehicle | tar -x -C "$mixed_fixture_dir"
-git archive origin/codex/returns-139 tests/returns/child-disability | tar -x -C "$mixed_fixture_dir"
-python3 tools/mixed-check/oracle.py --business-vehicle --fixtures "$mixed_fixture_dir/tests/returns/business-vehicle"
+git archive origin/rp6186030/codex-139-dtckid tests/returns/child-disability | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --fixtures "$mixed_fixture_dir/tests/returns/business-vehicle"
 python3 tools/mixed-check/oracle.py --child-disability --fixtures "$mixed_fixture_dir/tests/returns/child-disability"
 ```
 

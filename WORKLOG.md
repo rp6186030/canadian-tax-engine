@@ -616,3 +616,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the wording changes from `bbbd61d` to `cec8595` against T4002, T2125, T777 and IT-521R. Requested one change: "driving to a job" can mean a customer's site.
 - Tested: 1,325 returns, 630 returns without a vehicle and 89 entry checks gave the same results as `bbbd61d`. `npm test` 4,010 passed.
 - Left or unclear: that one sentence and its test text. Nothing else blocks.
+
+### 2026-12-24 - #136, #139 - Codex - reviewer
+- Joined main at `d96e679`, enabled the business vehicle check by default and kept child disability opt-in. Generated disability worksheet care now follows the claims for each child, including both returns in the paired cases.
+- Main seed 777022 matched 383 fixtures, 12,000 random returns, 2,683 directed returns and 1,200 couples. The #139 engine seed 777021 matched 389 fixtures including the corrected return 06, all 12,000 random returns and 1,200 couples. Both npm test runs passed, with 4,010 tests on main and 4,064 on the #139 branch.
+- Both same-child sweeps correctly stop one cent below the combined claims. One directed status difference remains when the higher earner's T778 row 8 amount is for a different child. Federal Worksheet 5000-D1 page 6 row 3 is $0.00 in that case. The review records the one-cent witness and the allowed transfers.
