@@ -3021,8 +3021,8 @@
     {
       "form": "CCB",
       "line": "Annual",
-      "amount": "7836.30",
-      "working": "Add the twelve monthly amounts paid from July 2026 to June 2027 = 7836.30."
+      "amount": "7836.32",
+      "working": "Average the twelve row 20 amounts. (10 × 8048.66 + 2 × 6774.66) ÷ 12 = 7836.32666… before dropping fractional cents = 7836.32."
     },
     {
       "form": "CCB",
