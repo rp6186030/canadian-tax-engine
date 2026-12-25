@@ -51,7 +51,7 @@ export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca)
     const parts: LineAmount[] = [];
     if (row.openingUcc) parts.push(sheet.money('2', 'Undepreciated capital cost (UCC) at the start of the year',
       row.openingUcc, 'Adjusted closing balance from 2024', [source('class'), source('openingUcc')]));
-    const cost = row.additions ? sheet.money('3', 'Cost of additions in the year', row.additions,
+    const cost = row.additions ? sheet.money('3', 'Cost of additions in the year (see Areas B and C below)', row.additions,
       'Business part from Area B, column 5', [source('class'), source('additions')]) : null;
     if (cost) {
       purchases.push(cost);
@@ -72,8 +72,10 @@ export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca)
     const base = sheet.money('19', 'Base amount for CCA', total(adjusted, field),
       riip ? 'Column 13 plus column 17. No half-year reduction' : 'Column 13. No additions', adjusted);
     const rate = rates.rate('businessCcaRate' + row.class);
-    const limit = minCents(balance.amount, multiplyDivide(base.amount, cents(Number(rate.rate.numerator) * cca.days),
-      cents(Number(rate.rate.denominator) * year.amount)));
+    // Keep the percentage and short-year fraction together until the last cent.
+    const numerator = cents(Number(rate.rate.numerator * BigInt(cca.days)));
+    const denominator = cents(Number(rate.rate.denominator * BigInt(year.amount)));
+    const limit = minCents(balance.amount, multiplyDivide(base.amount, numerator, denominator));
     if (row.claim !== null && row.claim > limit) {
       throw new EntryError('businessCca.' + field + '.claim', 'The claim exceeds the maximum for this class. Choose a smaller amount or use the maximum.');
     }

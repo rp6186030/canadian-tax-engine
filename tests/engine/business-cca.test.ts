@@ -2,6 +2,9 @@
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
+import { equipment9936 } from '../../engine/federal/business-cca';
+import { worksheet } from '../../engine/federal/worksheet';
+import { cents, ZERO } from '../../engine/money';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { checkInput } from '../../engine/input/check-input';
 import { QUESTIONS } from '../../engine/input/scope';
@@ -62,10 +65,13 @@ test('every Class 50 cent ending gets exactly its cost for a full year', () => {
   // 9/11 times cost rounded to cents differs by at most 5/11 of a cent.
   // At 55% the resulting error is at most 1/4 cent. The exact product is cost × 20/11 × 55% = cost.
   for (let i = 0; i < 100; i++) {
-    const a = estimate(cca([equipment('50', z, '11.' + String(i).padStart(2, '0'))]));
-    expect(a.column('50', '17')).toBe(900 + Math.floor((9 * i + 5) / 11));
-    expect(a.column('50', '21')).toBe(1100 + i);
-    expect(a.column('50', '22')).toBe(0);
+    const form = worksheet(2025, 'T2125');
+    equipment9936(form, rates, { days: 365, meetsConditions: true,
+      classes: [{ class: '50', openingUcc: ZERO, additions: cents(1100 + i), claim: null }] });
+    const column = (line: string) => form.lines.find(r => r.ref.line === line)?.value;
+    expect(column('17')).toEqual({ kind: 'money', amount: 900 + Math.floor((9 * i + 5) / 11) });
+    expect(column('21')).toEqual({ kind: 'money', amount: 1100 + i });
+    expect(column('22')).toEqual({ kind: 'money', amount: 0 });
   }
 });
 
@@ -134,12 +140,208 @@ function question(claim: unknown) {
 
 test('an opening balance alone needs no 2025 purchase', () => {
   expect(question(cca([equipment('8', '10.00', z)]))).toBe(`Can you confirm these statements for your equipment claim? Answer no if unsure. Check Guide T4002, Chapter 4.
+Choose the maximum or enter a lower amount for each class. If you choose zero for every class, answering no leaves out the claim.
 - I included only equipment I own to earn income from this business. I kept the cost out of my other expenses.
 - I used only the business share. For any shared use, I used the regular method in Guide T4002 with the same business share each year.
-- I used one pool per class. I left out any property in a separate class by election.
+- I combined amounts only within the same class. I kept separate any equipment I elected to put in its own class.
 - I counted all days of my business fiscal period, even if I bought equipment partway through it.
 - I took each opening balance from column 19 of my 2024 Form T2125, Area A.
 - I subtracted any investment tax credits for that class claimed or refunded in 2024 and any 2024 credits carried back to earlier years.
-- I used Class 8 for equipment such as furniture, appliances and ordinary tools costing $500.00 or more each that belong in no other class.
+- I used Class 8 for equipment that belongs in no other class, such as furniture and appliances. Ordinary tools go here if each costs $500.00 or more.
 - Class 8 also includes photocopiers, fax machines and electronic telephone equipment. General-purpose computers bought in 2025 belong in Class 50.`);
+});
+
+const ref = (line: string, part?: string) => part ? { form: 'T2125', line, part } : { form: 'T2125', line };
+const from = (line: string, part?: string) => ({ kind: 'line', ref: ref(line, part) });
+const input = (key: string) => ({ kind: 'input', name: 'businessCca.' + key });
+const rate = (key: string) => ({ kind: 'rate', year: 2025, jurisdiction: 'federal', id: 'businessCca' + key });
+const row = (part: string, line: string, amount: number, label: string, working: string, ...basis: unknown[]) =>
+  ({ ref: ref(line, part), value: { kind: 'money', amount }, label, working, basis });
+const area8 = 'Area A, Class 8';
+const area12 = 'Area A, Class 12';
+const area50 = 'Area A, Class 50';
+const confirmed = input('meetsConditions');
+const vehicle = { businessKm: '1', totalKm: '1', fuel: z, insurance: z, licence: z, maintenance: z, electricity: z,
+  other: z, interest: null, parking: '1.00', supplementaryInsurance: z, meetsConditions: true };
+const lines = (a: ReturnType<typeof estimate>) => a.result.lines.filter(r => r.ref.form === 'T2125' && (r.ref.part || r.ref.line === '9936'));
+
+test('full Area A and B lines, basis and workings, with Chart A and line 9270 on either side', () => {
+  // The Class 8 maximum is $510.00 as above. Claiming $100 leaves $2,000, not $2,450.
+  const a = estimate(cca([{ ...eight, claim: '100.00' }]), { businessVehicle: vehicle,
+    selfEmployment: { ...business, expenses: { ...expenses, other: '2.00' } } });
+  const at = (line: string) => from(line, area8);
+  const field = (key: string) => input('classes[0].' + key);
+  expect(lines(a)).toEqual([
+    row(area8, '2', 120000, 'Undepreciated capital cost (UCC) at the start of the year', 'Adjusted closing balance from 2024',
+      field('class'), field('openingUcc')),
+    row(area8, '3', 90000, 'Cost of additions in the year (see Areas B and C below)', 'Business part from Area B, column 5',
+      field('class'), field('additions')),
+    row(area8, '7', 210000, 'UCC after additions and dispositions', 'Opening balance plus purchases. No dispositions', at('2'), at('3')),
+    row(area8, '10', 90000, 'Cost of remaining additions after immediate expensing', 'Column 3. No immediate expensing', at('3')),
+    row(area8, '12', 90000, 'Cost of remaining additions from column 10 that are RIIPs or ZEVs acquired after 2024',
+      'All additions qualify as RIIPs', at('10'), confirmed),
+    row(area8, '13', 210000, 'Remaining UCC after immediate expensing', 'Column 7. No immediate expensing', at('7')),
+    row(area8, '17', 45000, 'UCC adjustment for current-year additions of RIIPs and ZEVs acquired after 2024',
+      'Column 12 times 50%, rounded to cents', at('12'), rate('Factor8')),
+    row(area8, '19', 255000, 'Base amount for CCA', 'Column 13 plus column 17. No half-year reduction', at('13'), at('17')),
+    row(area8, '21', 10000, 'CCA for the year',
+      'Chosen claim. Limit is column 19 times 20% times 365/365, rounded once to cents, up to column 7 ($510.00 maximum)',
+      at('19'), rate('Rate8'), input('days'), rate('YearDays'), at('7'), field('claim'), confirmed),
+    row(area8, '22', 200000, 'UCC at the end of the year', '$2,100.00 minus $100.00', at('7'), at('21')),
+    row('Area B', '9925', 90000, 'Total equipment additions in the year: Total of column 5', '$900.00', at('3')),
+    row('Area A', 'ii', 10000, 'Total CCA claim for the year: Total of column 21', '$100.00', at('21')),
+    row('', '9936', 10000, 'Capital cost allowance (CCA)',
+      'Area A amount ii. Personal use and business-use-of-home CCA are already excluded', from('ii', 'Area A'), confirmed),
+  ]);
+  expect(a.result.lines.find(r => r.ref.line === '9368')).toEqual(row('', '9368', 10300, 'Total expenses',
+    '$1.00 + $100.00 + $2.00. Any other line in this total is blank', from('9281'), from('9936'), from('9270')));
+});
+
+test('opening only, empty class, additions only and multiple sources', () => {
+  // 100 × 55% leaves 45. The zero row contributes nothing and the opening class has no 9925.
+  const a = estimate(cca([equipment('8', z, z), equipment('50', '100.00', z)]));
+  const at = (line: string) => from(line, area50);
+  expect(lines(a).map(r => r.ref.line)).toEqual(['2', '7', '13', '19', '21', '22', 'ii', '9936']);
+  expect(lines(a).slice(0, 6)).toEqual([
+    row(area50, '2', 10000, 'Undepreciated capital cost (UCC) at the start of the year', 'Adjusted closing balance from 2024',
+      input('classes[1].class'), input('classes[1].openingUcc')),
+    row(area50, '7', 10000, 'UCC after additions and dispositions', 'Opening balance plus purchases. No dispositions', at('2')),
+    row(area50, '13', 10000, 'Remaining UCC after immediate expensing', 'Column 7. No immediate expensing', at('7')),
+    row(area50, '19', 10000, 'Base amount for CCA', 'Column 13. No additions', at('13')),
+    row(area50, '21', 5500, 'CCA for the year',
+      'Maximum claimed. Limit is column 19 times 55% times 365/365, rounded once to cents, up to column 7 ($55.00 maximum)',
+      at('19'), rate('Rate50'), input('days'), rate('YearDays'), at('7'), input('classes[1].claim'), confirmed),
+    row(area50, '22', 4500, 'UCC at the end of the year', '$100.00 minus $55.00', at('7'), at('21')),
+  ]);
+  // $11 × 9/11 = $9, then $20 × 55% = $11. Class 12 adds no adjustment, claiming all $5.
+  const b = lines(estimate(cca([equipment('50', z, '11.00'), equipment('12', z, '5.00')])));
+  expect(b.filter(r => r.ref.line === '2')).toEqual([]);
+  expect(b.filter(r => ['7', '17', '21', '9925', 'ii'].includes(r.ref.line))).toEqual([
+    row(area50, '7', 1100, 'UCC after additions and dispositions', 'Opening balance plus purchases. No dispositions', at('3')),
+    row(area50, '17', 900, 'UCC adjustment for current-year additions of RIIPs and ZEVs acquired after 2024',
+      'Column 12 times 9/11, rounded to cents', at('12'), rate('Factor50Numerator'), rate('Factor50Denominator')),
+    row(area50, '21', 1100, 'CCA for the year',
+      'Maximum claimed. Limit is column 19 times 55% times 365/365, rounded once to cents, up to column 7 ($11.00 maximum)',
+      at('19'), rate('Rate50'), input('days'), rate('YearDays'), at('7'), input('classes[0].claim'), confirmed),
+    row(area12, '7', 500, 'UCC after additions and dispositions', 'Opening balance plus purchases. No dispositions', from('3', area12)),
+    row(area12, '17', 0, 'UCC adjustment for current-year additions of RIIPs and ZEVs acquired after 2024',
+      'Column 12 times 0%, rounded to cents', from('12', area12), rate('Factor12')),
+    row(area12, '21', 500, 'CCA for the year',
+      'Maximum claimed. Limit is column 19 times 100% times 365/365, rounded once to cents, up to column 7 ($5.00 maximum)',
+      from('19', area12), rate('Rate12'), input('days'), rate('YearDays'), from('7', area12), input('classes[1].claim'), confirmed),
+    row('Area B', '9925', 1600, 'Total equipment additions in the year: Total of column 5', '$11.00 + $5.00', at('3'), from('3', area12)),
+    row('Area A', 'ii', 1600, 'Total CCA claim for the year: Total of column 21', '$11.00 + $5.00', at('21'), from('21', area12)),
+  ]);
+});
+
+test('short year purchases require only the applicable statements', () => {
+  const base = `Can you confirm these statements for your equipment claim? Answer no if unsure. Check Guide T4002, Chapter 4.
+Choose the maximum or enter a lower amount for each class. If you choose zero for every class, answering no leaves out the claim.
+- I included only equipment I own to earn income from this business. I kept the cost out of my other expenses.
+- I used only the business share. For any shared use, I used the regular method in Guide T4002 with the same business share each year.
+- I combined amounts only within the same class. I kept separate any equipment I elected to put in its own class.
+- I counted all days of my business fiscal period, even if I bought equipment partway through it.`;
+  const purchases = `
+- I bought each addition in 2025. By the end of my fiscal period I had used it to earn income or it was available and ready to provide a product or service.
+- I bought from an independent seller at arm’s length. I left out purchases from relatives.
+- I never owned the item before. Neither did a relative, a business I control or anyone else connected to me in a non-arm’s length relationship.
+- None of these purchases was a rollover that deferred tax on the transfer.
+- I removed any GST/HST claimed back, rebates, grants and other assistance from the cost before subtracting the personal share once.
+- I entered the business part from Area B, column 5, for each class.`;
+  const small = `
+- I checked Class 12 in Guide T4002. Examples include ordinary tools costing less than $500.00 each and computer software other than systems software.
+- I left computer hardware and electronic communication devices out of Class 12, even at a low cost.`;
+  const computers = `
+- I used Class 50 for general-purpose computer hardware, its systems software and related data processing equipment.
+- I left out network infrastructure and equipment mainly for process control or monitoring, communications control or unrelated data handling. I also left out their systems software.`;
+  const tools = equipment('12', z, '499.99');
+  const laptop = equipment('50', z, '499.99');
+  expect(question(cca([tools, laptop], 214))).toBe(base +
+    '\n- My fiscal period was short because the business started or stopped in 2025.' + purchases + small + computers);
+  expect(question(cca([tools]))).toBe(base + purchases + small);
+  expect(question(cca([laptop, equipment('8', z, z)]))).toBe(base + purchases + computers);
+});
+
+test('only eligible confirmed claims get an estimate, and a disposal is never optional', () => {
+  for (const claim of ['0.01', null]) {
+    expect(run(cca([equipment('8', '1.00', z, claim)], 365, false))).toEqual({ status: 'unsupported', reasons: [{
+      code: 'BUSINESS_CCA_CONDITIONS', field: 'businessCca.meetsConditions', cra: 'Form T2125, Area A and Guide T4002, Chapter 4',
+      message: 'Check the equipment classes, balances, purchases and fiscal period with the CRA. To continue without this deduction, leave out the claim or choose zero for each class.',
+    }] });
+  }
+  for (const entry of [null, software('1.00'), software('1.00', z), cca([], 365, false)]) {
+    expect(run(entry, { questions: { ...questions, selfEmployment: true } })).toEqual({ status: 'unsupported',
+      reasons: [expect.objectContaining({ code: 'SELF_EMPLOYMENT', field: 'questions.selfEmployment' })] });
+  }
+  // Even with a zero deduction, keep verified purchases on 9925 and in next year's balance.
+  const a = estimate(software('100.00', z));
+  expect([a.amount('9925', 'T2125', 'Area B'), a.amount('9936'), a.column('12', '22')]).toEqual([10000, 0, 10000]);
+  expect(a.outcome).toEqual(estimate(null).outcome);
+  const empty = { selfEmployment: { ...business, sales: z, meetsConditions: false } };
+  for (const entry of [cca([], 365, false), cca([equipment('8', z, z, z)], 1, false),
+    cca([equipment('50', z, '5.00', z), equipment('12', z, z)], 365, false)]) {
+    expect(run(entry, empty)).toEqual(run(null, empty));
+  }
+});
+
+test('checklist identifies omitted costs, unused room and closing balances', () => {
+  const notes = (entry: unknown, changes?: Fields) => estimate(entry, changes).checklist
+    .filter(i => ['BUSINESS_COSTS_OMITTED', 'BUSINESS_CCA_BALANCES'].includes(i.code)).map(i => i.message);
+  const balances = 'Keep column 22 of Area A for each class next year. If you chose less than the maximum, a larger claim may reduce your tax or CPP now. Claiming more leaves less for future years.';
+  for (const claim of [null, z, '0.01']) {
+    const entry = software('1.00', claim);
+    expect(notes(entry)).toEqual([
+      'This estimate leaves out motor vehicle expenses and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.', balances,
+    ]);
+    expect(notes(entry, { businessVehicle: vehicle })).toEqual([
+      'This estimate leaves out vehicle lease costs and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.', balances,
+    ]);
+  }
+  expect(notes(null)).toEqual(['This estimate leaves out capital cost allowance (CCA) and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.']);
+});
+
+function invalid(entry: unknown, field: string, changes?: Fields) {
+  const answer = run(entry, changes);
+  expect(answer).toMatchObject({ status: 'invalid', problems: [{ field }] });
+  expect(answer).not.toHaveProperty('result');
+  expect(answer).not.toHaveProperty('outcome');
+  expect(JSON.stringify(answer)).not.toContain('private-value');
+}
+
+test('reject missing, sparse, duplicate, invalid and unknown entries without echoing them', () => {
+  const group = cca([eight]);
+  const list = 'businessCca.classes';
+  const first = list + '[0]';
+  for (const value of ['private-value', [], { ...group, 'private-value': 1 }]) invalid(value, 'businessCca');
+  for (const key of Object.keys(group)) invalid({ ...group, [key]: undefined }, 'businessCca.' + key);
+  for (const key of Object.keys(eight)) invalid(cca([{ ...eight, [key]: undefined }]), first + '.' + key);
+  for (const days of [null, 'private-value', '365', 0, -1, 1.1, 366, Infinity, NaN]) invalid({ ...group, days }, 'businessCca.days');
+  expect(run(cca([eight], 366), { taxYear: 2024 })).toMatchObject({ status: 'unsupported', reasons: [{ field: 'taxYear' }] });
+  invalid({ ...group, meetsConditions: 'private-value' }, 'businessCca.meetsConditions');
+  for (const classes of [null, 'private-value', {}, [eight, twelve, fifty, eight]]) invalid({ ...group, classes }, list);
+  for (const item of [null, 'private-value', [], { ...eight, 'private-value': 'private-value' }]) invalid(cca([item]), first);
+  invalid(cca(new Array(1)), first);
+  for (const number of [8, 'private-value', '10', '10.1', '43', '54', '08']) invalid(cca([{ ...eight, class: number }]), first + '.class');
+  for (const item of [eight, twelve, fifty]) invalid(cca([item, item]), list + '[1].class');
+  for (const key of ['openingUcc', 'additions', 'claim']) {
+    for (const value of ['private-value', '0.001', '-0.01', 2, '90071992547409.92', '']) invalid(cca([{ ...eight, [key]: value }]), first + '.' + key);
+    if (key !== 'claim') invalid(cca([{ ...eight, [key]: null }]), first + '.' + key);
+  }
+  invalid(cca([equipment('8', z, z, '0.01')]), first + '.claim');
+  // After the 214-day proration, the Class 8 limit is $299.01. Sources retain skipped empty rows.
+  invalid(cca([equipment('12', z, z), { ...eight, claim: '299.02' }], 214), list + '[1].claim');
+  expect(estimate(cca([{ ...eight, claim: '299.01' }], 214)).amount('9936')).toBe(29901);
+});
+
+test('size checks at column 19, 9925, ii, 9368 and T1 15000', () => {
+  // Each input fits. These sums exceed safe cents even for a small or zero chosen claim.
+  for (const number of ['8', '50']) invalid(cca([equipment(number, z, max, z)]), 'businessCca.classes[0]');
+  invalid(cca([equipment('12', z, max, z), equipment('8', z, '0.01', z)]), 'businessCca.classes');
+  invalid(cca([equipment('12', max, z), equipment('50', '0.01', z)]), 'businessCca.classes');
+  invalid(software(max), 'selfEmployment.expenses', { selfEmployment: { ...business, expenses: { ...expenses, rent: '0.01' } } });
+  // One cent of profit beyond row 21 is too much. Exactly zero profit fits.
+  const changes = { selfEmployment: { ...business, sales: '1.00' }, otherInterest: { noSlip: max, creditedNotReceived: z, onTaxRefund: z } };
+  invalid(software('1.00', '0.99'), 'selfEmployment', changes);
+  expect(estimate(software('1.00'), changes).t1('15000')).toBe(Number.MAX_SAFE_INTEGER);
+  expect(estimate(software(max, z)).column('12', '22')).toBe(Number.MAX_SAFE_INTEGER);
 });

@@ -67,7 +67,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   const statements = [
     'I included only equipment I own to earn income from this business. I kept the cost out of my other expenses.',
     'I used only the business share. For any shared use, I used the regular method in Guide T4002 with the same business share each year.',
-    'I used one pool per class. I left out any property in a separate class by election.',
+    'I combined amounts only within the same class. I kept separate any equipment I elected to put in its own class.',
     'I counted all days of my business fiscal period, even if I bought equipment partway through it.',
   ];
   if (days < year) statements.push('My fiscal period was short because the business started or stopped in 2025.');
@@ -79,13 +79,13 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
     'I bought each addition in 2025. By the end of my fiscal period I had used it to earn income or it was available and ready to provide a product or service.',
     'I bought from an independent seller at arm’s length. I left out purchases from relatives.',
     'I never owned the item before. Neither did a relative, a business I control or anyone else connected to me in a non-arm’s length relationship.',
-    'I received no addition through a tax-deferred transfer (rollover).',
+    'None of these purchases was a rollover that deferred tax on the transfer.',
     'I removed any GST/HST claimed back, rebates, grants and other assistance from the cost before subtracting the personal share once.',
     'I entered the business part from Area B, column 5, for each class.',
   );
   const has = (number: string) => classes.some(c => c.class === number && (c.additions || c.openingUcc));
   if (has('8')) statements.push(
-    `I used Class 8 for equipment such as furniture, appliances and ordinary tools costing ${tool} or more each that belong in no other class.`,
+    `I used Class 8 for equipment that belongs in no other class, such as furniture and appliances. Ordinary tools go here if each costs ${tool} or more.`,
     'Class 8 also includes photocopiers, fax machines and electronic telephone equipment. General-purpose computers bought in 2025 belong in Class 50.',
   );
   if (has('12')) statements.push(
@@ -94,8 +94,9 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   );
   if (has('50')) statements.push(
     'I used Class 50 for general-purpose computer hardware, its systems software and related data processing equipment.',
-    'I excluded network infrastructure, process control or monitoring equipment, communications controllers and other data handling equipment, including their systems software.',
+    'I left out network infrastructure and equipment mainly for process control or monitoring, communications control or unrelated data handling. I also left out their systems software.',
   );
   return ['Can you confirm these statements for your equipment claim? Answer no if unsure. Check Guide T4002, Chapter 4.',
+    'Choose the maximum or enter a lower amount for each class. If you choose zero for every class, answering no leaves out the claim.',
     ...statements.map(s => '- ' + s)].join('\n');
 }
