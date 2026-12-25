@@ -136,6 +136,8 @@ test('unsafe totals never become estimates or arithmetic exceptions', () => {
     { ...slip, box016: max, box018: '0.01', box018Plan: 'no', box022: '10.00' },
   ] });
   invalid('pensionSplit.taxDeducted', { ...receiving, taxDeducted: '0.01' }, { t4aSlips: [{ ...slip, box022: max }] });
+  // 21000 and 23200 together exceed safe cents on 23300.
+  invalid('input', { ...giving, splitAmount: '0.01' }, { t4aOas: { box18: null, box20: max, box21: null, box22: null } });
   invalid('input', { ...receiving, taxDeducted: max }, { taxInstalments: '0.01' });
   expect(run({ ...receiving, taxDeducted: max }).status).toBe('estimate');
 });

@@ -271,3 +271,16 @@ test('both roles, $40,000 net, different balances after the tax moves', () => {
   expect(giving.outcome).toEqual({ kind: 'balanceOwing', amount: 121973 });
   expect(receiving.outcome).toEqual({ kind: 'refund', amount: 28027 });
 });
+
+// SK428 row 33 takes the lesser of adjusted 31400 and $1,000, even below the
+// federal limit. Use the same $500 election in each direction.
+test.each([
+  ['1499.99', '499.99', 99999, 99999],
+  ['1500.00', '500.00', 100000, 100000],
+  ['1500.01', '500.01', 100001, 100000],
+] as const)('both roles across the Saskatchewan ceiling with %s before transferring', (before, other, federal, provincial) => {
+  for (const [income, election] of [[before, give('500.00')], [other, receive('500.00')]] as const) {
+    const { amount } = estimate({ t4aSlips: [pension(income)], pensionSplit: election });
+    expect([amount('31400'), amount('58360', 'SK428')]).toEqual([federal, provincial]);
+  }
+});

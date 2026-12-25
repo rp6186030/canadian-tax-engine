@@ -385,3 +385,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the mixed check results and joined them with main.
 - Tested: Reran the check at c4f38fe with a new seed (777001) and 12,000 random returns in 58 seconds. Every balance agreed. Only the known Schedule 8 and zero-slip display differences appeared. After joining main, both type checks and all 3,509 tests pass.
 - Left or unclear: The tool stops at the partner returns that #113 added to main until couples are added to it. That is the next job.
+
+### 2026-12-24 19:24 - #126 - Codex GPT-6.3 Astra - builder
+- Did: Added both sides of the 2025 pension split on Form T1032. Adjusted income, pension credits and tax deducted. Added questions, filing reminders and a guide.
+- Tested: Both type checks and 3,541 tests passed. Checked the printed rows, limits, mixed slips, large amounts, OAS, age, medical and donation amounts, refunds and balances. A one-cent minimum tax bill stops either return.
+- Left or unclear: The only failing test awaits independent returns for 11600 and 21000. Independent review remains. The form does not explain part months for marriage or reconciliation, so the question directs unsure users to the CRA.
