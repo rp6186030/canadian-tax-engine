@@ -1412,3 +1412,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the wording fixes and the join with main at 213af0f. Asked for one more sentence change: say what a lasting benefit is, so a seller with a yearly required course is not stopped. No calculation or hand-worked file changed.
 - Tested: 907 estimates with farm machinery and these amounts, and 346 others, matched my own calculator through T1 row 167. 645 stops agreed. 1,697 returns without these amounts equal main at 6234d58. The new firefighter example is right. All 4,965 tests passed.
 - Left or unclear: The one sentence needs a re-check. Not checked: the app screens and T691 rows with an older non-capital loss.
+
+### 2026-12-25 13:26 - #208 - Codex GPT-6.3 Astra - builder
+- Did: Added the 2025 business investment loss on lines 21699 and 21700. Form T1436 sends the reduction to Schedule 3. Added the eligibility checks, filing reminders and a stop for unused losses.
+- Tested: Both type checks and 4,983 tests passed. Checked the worksheet, questions, rounding, large totals, carryovers, benefits, child care, CPP, refunds and a cent of minimum tax.
+- Left or unclear: Only the expected coverage test failed. Lines 21699 and 21700 still need the independent returns and review.

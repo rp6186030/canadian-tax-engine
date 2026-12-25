@@ -132,7 +132,7 @@ test('unconfirmed sales and elections stop even with a full reduction, as do uns
 
 const form = (line: string) => ({ form: 'T1436', part: 'Line 21700', line });
 const schedule = (line: string) => ({ form: 'Schedule 3', line });
-const t1 = (line: string) => ({ form: 'T1', line });
+const t1 = (line: string) => ({ form: 'T1' as const, line });
 const field = (key: string) => ({ kind: 'input', name: 'businessInvestmentLoss.' + key });
 const from = (ref: object) => ({ kind: 'line', ref });
 const rate = { kind: 'rate', year: 2025, jurisdiction: 'federal', id: 'businessInvestmentLossRate' };
