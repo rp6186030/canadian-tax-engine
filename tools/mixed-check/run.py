@@ -20,7 +20,7 @@ from benefits import estimate_benefits
 from cases import (LinkedReturnStop, adult_dependant_boundaries, allocation_cases, benefit_boundaries,
                    business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
-                   couple_boundaries,
+                   clergy_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    fhsa_support_boundaries,
@@ -57,6 +57,14 @@ REFUSALS = {
     "farm loss carry": {"FARM_LOSS_CARRY"},
     "business investment loss carry": {"BUSINESS_INVESTMENT_LOSS_CARRY"},
     "business investment loss conditions": {"BUSINESS_INVESTMENT_LOSS_CONDITIONS"},
+    "clergy status": {"CLERGY_STATUS"},
+    "clergy function": {"CLERGY_FUNCTION"},
+    "clergy amounts": {"CLERGY_AMOUNTS"},
+    "clergy costs": {"CLERGY_COSTS"},
+    "clergy other claims exceed value": {"CLERGY_NO_REMAINDER"},
+    "clergy part months": {"CLERGY_PART_MONTHS"},
+    "clergy home office": {"CLERGY_HOME_OFFICE"},
+    "other line 10400 income": {"OTHER_LINE_10400_INCOME"},
     "personal farm loss": {"FARM_PERSONAL"},
     "restricted farm loss conditions": {"RESTRICTED_FARM_LOSS_CONDITIONS"},
     "farming T4A custom work": {"T4A_048_SALES"},
@@ -540,6 +548,24 @@ def prepare(case, invariant_stride, **features):
                 f"split {role} with positive EI repayment": ei_chart > 0,
                 f"split {role} with minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
             })
+        if ledger["T1", "", "23100"]:
+            threshold_signals.update({f"clergy residence with {name}": bool(active) for name, active in (
+                ("part months counted", (inputs["clergyResidence"].get("ownedOrRented") or {}).get("partMonthsCount") is True),
+                ("moving deduction", ledger["T1", "", "21900"]),
+                ("T777 home office", ledger.get(("T777", "", "54"))),
+                ("T2125 home office", ledger.get(("T2125", "", "9945"))),
+                ("T2042 home office", ledger.get(("T2042", "", "9945"))),
+                ("medical supplement", ledger["T1", "", "45200"]),
+                ("workers benefit", ledger["T1", "", "45300"]),
+                ("OAS repayment", oas_chart), ("EI repayment", ei_chart),
+                ("child care", ledger["T1", "", "21400"]),
+                ("T929 deduction", ledger["T1", "", "21500"]),
+                ("northern deduction", ledger.get(("T1", "", "25500"))),
+                ("farm loss", ledger["T1", "", "14100"] < 0),
+                ("business investment loss", ledger.get(("T1", "", "21700"))),
+                ("benefits requested", inputs.get("benefits")),
+                ("minimum tax within one cent", abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0),
+            )})
         if months is not None and 65 <= age <= 70:
             threshold_signals[f"CPP months {months}, age 65–70"] = True
             if money(inputs.get("t4aP"), "box14"):
@@ -786,7 +812,7 @@ def prepare(case, invariant_stride, **features):
               "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20",
               "Schedule 6||38100", "Schedule 6||38105", "T929||8",
               "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T2042||Chart A 1", "T2042||Chart A 2",
-              "T2042|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
+              "T2042|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120", "T1223||monthsOccupied", "T1223||3")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple", "expectedBenefits": expected_benefits}
 
@@ -870,6 +896,13 @@ INVALID_FIELDS = {
     "moving income or deductions": {"movingExpenses.newWorkIncome", "movingExpenses.newWorkDeductions"},
     "moving workplace expenses": {"movingExpenses.newWorkExpenses"},
     "moving workplace tips": {"movingExpenses.newWorkTips"},
+    "clergy housing exceeds T4 income": {"clergyResidence.clergyBox30"},
+    "clergy benefit exceeds housing": {"clergyResidence.providedBenefit"},
+    "clergy residence missing": {"clergyResidence.ownedOrRented"},
+    "clergy qualifying income exceeds T4 income": {"clergyResidence.ownedOrRented.qualifyingIncome"},
+    "clergy qualifying months total": {"clergyResidence.ownedOrRented.qualifyingMonths"},
+    "clergy workplace deduction exceeds claim": {"clergyResidence.newWorkplaceDeduction"},
+    "clergy moving allocation": {"clergyResidence.newWorkplaceDeduction"},
     "scholarship allocation": {"scholarships"},
     "home office income": {"employmentExpenses.homeOffice.relatedIncome"},
     "home office deductions": {"employmentExpenses.homeOffice.relatedDeductions"},
@@ -986,6 +1019,7 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in farm_machinery_boundaries())
     yield from (("targeted", *case) for case in farm_loss_boundaries())
     yield from (("targeted", *case) for case in business_investment_loss_boundaries())
+    yield from (("targeted", *case) for case in clergy_boundaries())
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss"):
@@ -1052,6 +1086,8 @@ def generated_cases(args, features):
         prepared += 1
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
+            if inputs.get("clergyResidence"):
+                parts.append("clergy residence")
             if inputs.get("otherDependants"):
                 parts.append("other dependants")
                 if any(entry.get("care") for entry in inputs["otherDependants"]):
@@ -1280,7 +1316,7 @@ def main():
                             for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
                                         "T1||25300", "T1||25500", "T1||32400", "T1||33199", "T1||30425", "T1||30450",
                                         "SK428||58200", "SK428||58400",
-                                        "T1||41500", "T1||45300", "T1||23500",
+                                        "T1||41500", "T1||45300", "T1||23500", "T1||23100",
                                         "SK428||58210", "Schedule SK(S2)||59010", "Schedule 2||35300"):
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
@@ -1298,6 +1334,8 @@ def main():
                                 pair_checks["both partners claim their own net capital losses"] += 1
                             if all(rows.get("T1||21700", 0) for rows in pair_rows):
                                 pair_checks["both partners claim their own ABIL"] += 1
+                            if all(rows.get("T1||23100", 0) for rows in pair_rows):
+                                pair_checks["both partners claim a clergy residence deduction"] += 1
                             if all(rows.get("T1||25500", 0) for rows in pair_rows):
                                 pair_checks["both partners claim northern deductions"] += 1
                             if any(rows.get("T1||14100", 0) for rows in pair_rows):

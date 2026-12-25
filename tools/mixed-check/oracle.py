@@ -659,8 +659,70 @@ def t4_other_amounts(data, t4, basic_pay):
     return information, volunteer_pay, offset, payments - offset
 
 
+def clergy_residence(entry, qualifying_pay_limit, out, *, eligible_slip_housing=None):
+    """Work Part C of T1223 and return line 23100 and the amount moved to 10400."""
+    if not entry:
+        return 0, 0
+    housing, provided = (money(entry, field) for field in ("clergyBox30", "providedBenefit"))
+    owned = entry.get("ownedOrRented")
+    value, other = (money(owned, field) for field in ("rentOrValue", "otherClaims"))
+    if not (housing or provided or value or other):
+        return 0, 0
+    for field, reason in (("statusConfirmed", "clergy status"), ("functionConfirmed", "clergy function"),
+                          ("amountsConfirmed", "clergy amounts")):
+        if not entry.get(field):
+            raise Refusal(reason)
+    if housing > qualifying_pay_limit or (eligible_slip_housing is not None and housing > eligible_slip_housing):
+        raise Refusal("clergy housing exceeds T4 income")
+    if provided > housing:
+        raise Refusal("clergy benefit exceeds housing")
+    if not owned:
+        if provided != housing:
+            raise Refusal("clergy residence missing")
+        out.rows("T1223", {"A": provided})
+        return provided, housing
+
+    if not owned.get("costsConfirmed"):
+        raise Refusal("clergy costs")
+    remuneration = money(owned, "qualifyingIncome")
+    if not housing <= remuneration <= qualifying_pay_limit:
+        raise Refusal("clergy qualifying income exceeds T4 income")
+    if other > value:
+        raise Refusal("clergy other claims exceed value")
+    occupied, full, partial = (owned[field] for field in ("monthsOccupied", "qualifyingMonths", "partMonths"))
+    if full + partial > 12 or (not (full + partial) and (remuneration or value)):
+        raise Refusal("clergy qualifying months total")
+
+    third = times(remuneration, 1, 3)
+    monthly, cap = LIMITS["clergy_monthly"]
+    remainder = value - other
+
+    def work(months):
+        month_amount = min(months * monthly, cap)
+        larger = max(third, month_amount)
+        useable = min(larger, remainder)
+        owned_amount = min(remuneration, useable)
+        claim = min(remuneration, provided + owned_amount)
+        return claim, {2: third, 3: months, 4: month_amount, 5: larger, 8: remainder, 9: useable, 10: owned_amount}
+
+    count_parts = owned.get("partMonthsCount")
+    claim, rows = work(full + partial if count_parts else full)
+    if count_parts is None and partial and work(full + partial)[0] != claim:
+        raise Refusal("clergy part months")
+    # Part C(B) is completed for an entered owned or rented home
+    # even when row 8 leaves zero and no deduction is available.
+    result = {"A": provided} if provided else {}
+    result.update({"monthsOccupied": occupied, 1: remuneration, **rows, 6: value, 7: other})
+    if provided:
+        result["C"] = claim
+    out.rows("T1223", result)
+    # CRA's 10400 reporting instruction applies to identified clergy
+    # housing separately from eligibility for the 23100 deduction.
+    return claim, housing
+
+
 def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, legal, other_pay, tips, out,
-        new_work_expenses=None):
+        new_work_expenses=None, *, clergy_deduction=0, clergy_workplace=None):
     entry = entry or {}
     rows = {row: money(entry, key) for row, key in {
         4: "transportationAndStorage", 5: "travel", 6: "travelAccommodation", 7: "travelMeals",
@@ -690,7 +752,19 @@ def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, legal, other_pay, tips, o
         raise Refusal("moving workplace expenses")
     if money(entry, "newWorkTips") > tips:
         raise Refusal("moving workplace tips")
-    net_pay = pay - deductions
+    # T1-M page 2 subtracts the share of T1 line 23100 for the new workplace.
+    share = None if clergy_workplace is None else cents(clergy_workplace)
+    if not pay:
+        workplace_clergy = 0
+    elif pay == t4_pay:
+        workplace_clergy = clergy_deduction
+    elif share is None and clergy_deduction:
+        raise Refusal("clergy moving allocation")
+    else:
+        workplace_clergy = share or 0
+    if workplace_clergy > clergy_deduction or (share is not None and share != workplace_clergy):
+        raise Refusal("clergy workplace deduction exceeds claim")
+    net_pay = pay - deductions - workplace_clergy
     if pay:
         # The optional witness supplies an exact expense share. Any CPP
         # allocation on split wages still follows the public facts.
@@ -844,7 +918,7 @@ def t776(entry, out, cca_enabled):
 def noncapital_loss(t1):
     # T1A Part 2 puts each source on the income or loss side, then adds
     # the distinct deductions at E. Line 14700 income and line 25000 cancel.
-    sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
+    sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900] - t1[23100],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
                *(t1[line] for line in (13500, 13700, 13900, 14100)),
                sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 12905, 12906, 13000, 13010)))
@@ -1322,7 +1396,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                 child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
                 prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0,
                 listed_option_deduction=0, deferred_option_deduction=0, private_option_deduction=0, mission_deduction=0,
-                commission_expenses=0):
+                commission_expenses=0, clergy_deduction=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
@@ -1343,7 +1417,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     allowable_prior_loss = prior_loss - prior_loss_restriction
     losses_dues_and_care = allowable_prior_loss + dues + child_care
     ordinary_deductions = (losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp
-                           + mission_deduction + northern_deduction)
+                           + clergy_deduction + mission_deduction + northern_deduction)
     property_expenses = interest + counsel
     employment_exclusions = legal + commission_expenses
     employment_addback = employment - employment_exclusions
@@ -1387,7 +1461,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                        48: prior_loss, 49: prior_loss_restriction, 50: allowable_prior_loss,
                        51: dues, 52: child_care, 53: losses_dues_and_care, 54: losses_dues_and_care,
                        55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp,
-                       61: mission_deduction, 62: northern_deduction,
+                       60: clergy_deduction, 61: mission_deduction, 62: northern_deduction,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 70: commission_expenses, 71: legal, 76: employment_exclusions,
                        77: employment_addback,
@@ -2460,6 +2534,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         raise Refusal("T4A self-employment")
     if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
         raise Refusal("retiring allowance transfer")
+    if questions.get("otherLine10400Income"):
+        raise Refusal("other line 10400 income")
 
     released, deferred_options, listed_options, private_options, mission_deduction = security_options(data, t4, out)
     t4_pay = boxes(t4, "box14")
@@ -2484,9 +2560,19 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     employment_pension_start = birth_year >= 1955 and pensionable_pay and pension_started
     own_eligible = private_pension(data, t4a, senior, t1, out)
     tip_entry = data.get("otherEmploymentIncome")
-    t1[10400] = money(tip_entry, "tips", "occasionalEarnings")
-    if t1[10400] and not tip_entry.get("meetsConditions"):
+    off_slip_pay = money(tip_entry, "tips", "occasionalEarnings")
+    if off_slip_pay and not tip_entry.get("meetsConditions"):
         raise Refusal("tips conditions")
+    clergy = data.get("clergyResidence") or {}
+    if clergy:
+        qualifying_pay_limit = t4_pay - money(data.get("wageLossReplacement"), "payments")
+        eligible_housing = sum(min(money(slip, "box14"), money(slip, "box30")) for slip in t4)
+        t1[23100], clergy_housing = clergy_residence(clergy, qualifying_pay_limit, out,
+                                                    eligible_slip_housing=eligible_housing)
+    else:
+        t1[23100], clergy_housing = 0, 0
+    t1[10100] -= clergy_housing
+    t1[10400] = off_slip_pay + clergy_housing
     pay = t1[10100] + t1[10400]
     awards = boxes(t4a, "box105")
     scholarship_entry = data.get("scholarships")
@@ -2633,10 +2719,14 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[22900] = employment + repaid
     t1[21900] = t1m(data.get("movingExpenses"), t4_pay + volunteer_pay - wage_loss_offset, t1[20700], t1[21200],
                     t1[22215], t1[22900], min(fees, money(job_costs, "legalFees")) + repaid,
-                    t1[10400], money(tip_entry, "tips"),
-                    out, new_work_expenses)
+                    off_slip_pay, money(tip_entry, "tips"), out, new_work_expenses,
+                    clergy_deduction=t1[23100], clergy_workplace=clergy.get("newWorkplaceDeduction"))
+    home_claim = out.get(("T777", "", "54"), 0)
+    if (t1[23100] and home_claim and not clergy.get("homeOfficeOtherJob")
+            and home_claim > positive(out["T777", "", "53"] - t1[23100])):
+        raise Refusal("clergy home office")
     t1[23300] = allowable_loss + sum(t1[row] for row in (
-        20700, 20800, 20805, 21000, 21200, 21900, 22000, 22100, 22200, 22215, 22900, 23200))
+        20700, 20800, 20805, 21000, 21200, 21900, 22000, 22100, 22200, 22215, 22900, 23100, 23200))
     care_earned = pay + exempt + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
     def care_and_repayment(income_rows, rows):
         care = child_care_deduction(data, income_rows[15000] - income_rows[23300], care_earned, rows,
@@ -2834,7 +2924,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                                      family_cwb=family_cwb, exempt=exempt)
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
-    earned = positive(pay - taxable_plan - t1[20700] - t1[21200] - t1[22900]) + positive(business)
+    earned = positive(pay - taxable_plan - t1[20700] - t1[21200] - t1[22900] - t1[23100]) + positive(business)
     family_net = net + (partner_net or 0)
     t1[45200] = 0
     supplement_costs = t1[21500] + t1[33200]
@@ -2847,7 +2937,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
-        earned_without_t4 = positive(released + t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business)
+        earned_without_t4 = positive(released + off_slip_pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
         if t1[45200] and t4_pay and earned_without_t4 < earned_minimum:
             if medical.get("wageLossPlanIncome") and not data.get("wageLossReplacement"):
                 raise Refusal("medical wage-loss income")
@@ -2909,7 +2999,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
             rental_depreciation=rental_claim, northern_deduction=northern, listed_option_deduction=listed_options,
             deferred_option_deduction=deferred_options, private_option_deduction=private_options,
-            mission_deduction=mission_deduction, commission_expenses=commission_expenses)
+            mission_deduction=mission_deduction, commission_expenses=commission_expenses, clergy_deduction=t1[23100])
 
     amt_reason = None
     if work_minimum_tax(out):

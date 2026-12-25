@@ -1,5 +1,118 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #207 clergy residence
+
+Checked T1223 E (25), T1-M E (25), T777 E (25), T1A E (25), the
+Federal Worksheet and the CRA reporting pages on December 25, 2026.
+The two T1223 month entries are counts. A qualifying job with
+$10,500.00 of income and $5,250.00 of rent gives $3,500.00 on
+row 10 for three months and $4,000.00 for four. With a $7,000.00
+provided home, the section C limit makes the claim $10,500.00
+either way. Without the provided home, an unanswered part month
+changes the deduction and requires the CRA's answer.
+[T1223 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf)
+
+- When row 6 and row 7 both show $1,200.00, row 8 and row 10
+  are zero. The engine correctly shows section B because the
+  filer entered an owned or rented home. The oracle initially
+  omitted the worksheet at zero and treated the month counts
+  as dollars in the live comparison. Neither changed tax.
+- The CRA's reporting instruction for 10400 applies to the
+  clergy housing in boxes 14 and 30 even when the deduction
+  works out to zero. A single $45,000.00 T4 with $0.01 of
+  confirmed clergy housing and equal rows 6 and 7 leaves
+  $44,999.99 on 10100, $0.01 on 10400 and $0.00 on 23100.
+  The initial oracle kept the penny on 10100. The engine
+  routes it correctly. With no clergy entry, BrightTax has
+  no identified clergy share of box 30 to move.
+  [CRA line 10400, clergy housing instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html)
+- A $20,000.00 new-workplace T4 and a $6,000.01 share of line
+  23100 give $13,999.99 on T1-M row 28 before any other applicable
+  deductions. At $14,000.00 of costs, row 29 is $13,999.99 and
+  row 30 is $0.01. A split return without the 23100 share cannot
+  supply row 28. Where both the T777 home-office limit and moving
+  costs were unresolved, the engine reported the moving stop first.
+  [T1-M (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf)
+- In the same-job control, T777 row 54 claims $1,000.01.
+  At $16,000.00 on row 53 and $15,000.00 on 23100, only
+  $1,000.00 would remain if the clergy deduction came first.
+  The forms do not resolve that order. One more cent on row 53
+  restores the full $1,000.01. The 23100 deduction is irrelevant
+  to that job's limit when the office serves a separate job.
+  The T2125 and T2042 controls instead carry the home-office
+  deduction from 9945 to T1223 row 7 for the same home and period.
+  [T777 (25), rows 51–55](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) · [Guide T4044, chapters 2 and 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html)
+- The Federal Worksheet subtracts 23100 from earned employment
+  income after excluding wage-loss payments. With $4,389.99 of
+  resulting earnings the directed filer receives no supplement.
+  At $4,390.00 and one cent above, the listed costs hit the
+  $1,504.00 supplement cap. Adding $1,000.07 of wage-loss
+  replacement to the same pay leaves all three results unchanged.
+  [Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- In the T1A control, $20,000.00 of T4 income less the $6,000.00
+  clergy deduction leaves $14,000.00 in Part 2 income. A $2,000.00
+  farm loss and a $12,000.00 allowable business investment loss use it
+  in full. Increasing the allowable loss by one cent produces $0.01
+  on G, all attributable to the farming-loss balance on K, leaving
+  $0.00 on L. The return stops for the unused farm loss.
+  [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- The three minimum-tax controls carry $6,000.01, $13,000.03 and
+  $19,000.04 to T691 row 60. They compare estimates one cent
+  below and at zero to the stop one cent above, where Part 5
+  rows 3 and 4 give $76,077.21 and $76,077.20.
+  BrightTax does not publish a T691 ledger. The hand-worked
+  checks cover its recorded values and the live check compares its
+  effect on the estimate decision.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `9c180ce`. All 521 hand-worked returns
+agreed on 56,103 values, including 946 values in the six clergy
+fixtures. Both type checks and all 5,085 tests passed.
+
+| Check | Seed 777381 | Seed 777382 |
+| --- | ---: | ---: |
+| Base returns | 19,112 | 19,114 |
+| Random / directed returns | 12,000 / 4,566 | 12,000 / 4,566 |
+| Shared tax rows | 6,736,435 | 6,669,607 |
+| Benefit rows | 556,952 | 555,739 |
+| Random returns with a clergy entry | 6,794 | 6,792 |
+| Provided / owned or rented / both | 1,699 / 3,395 / 1,700 | 1,701 / 3,398 / 1,693 |
+| With tips / commissions / stock options / wage-loss pay | 4,355 / 3,365 / 2,430 / 940 | 4,346 / 3,355 / 2,428 / 877 |
+| With a moving deduction | 2,118 | 2,049 |
+| With home office deduction on T777 / T2125 / T2042 | 2,006 / 311 / 359 | 1,952 / 304 / 344 |
+| With medical supplement / workers benefit | 1,011 / 819 | 995 / 804 |
+| With child care / T929 / northern deduction | 1,077 / 1,908 / 3,702 | 1,066 / 1,872 / 3,657 |
+| With farm loss / business investment loss | 1,022 / 1,741 | 986 / 1,710 |
+| With OAS / EI repayment | 480 / 712 | 510 / 728 |
+| With a benefits request after a positive deduction | 991 | 973 |
+| Within one cent of minimum tax | 9 | 9 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples with one or both / both deducting 23100 | 538 / 103 | 537 / 101 |
+| Couple setup stops compared | 0 | 2 |
+| Unchanged tax when benefits requested | 3,150 | 3,152 |
+| Slip order / empty / all-zero / split checks | 840 / 841 / 842 / 841 | 836 / 837 / 838 / 837 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 32.42 s | 28.38 s |
+
+The two additional setup comparisons in seed 777382 both stopped
+because T1-M row 28 would be negative. The engine gave the same
+reason and the checker drew replacements.
+
+Both runs confirmed the stops for an unconfirmed employment status,
+qualifying function, pay and housing, or costs and claim order. They
+also confirmed the entry errors for a missing section B, housing above
+the slip amount and a missing or excessive new-workplace share. The
+directed part-month and other-claim stops follow the T1223 calculations
+above. The T777 stops reflect an unresolved limit when the office may
+serve the qualifying job.
+
+The checks use entered confirmations for qualifying work, housing costs
+and which person claims first. They do not verify those facts or a
+CRA decision about part months. For housing outside the T4, the check
+compares the project's documented scope stop.
+
 ## December 25, 2026 · #208 allowable business investment loss
 
 The oracle uses the saved 2025 T1436, Schedule 3 and T691, the
