@@ -7,7 +7,7 @@ from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
                     GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, business_investment_loss,
-                    calculate, cents, cpp_months,
+                    calculate, cents, clergy_residence, cpp_months,
                     cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit, positive,
                     schedule_3, t777, times)
 
@@ -21,7 +21,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "disability supports", "northern residents", "farming", "security options", "Forces or police",
          "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
-         "business investment loss")
+         "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -748,6 +748,200 @@ def sample_child_parts(inputs, parts, index, child_care, family_cwb):
         parts.append("family CWB")
 
 
+def clergy_owned(pay, rent, *, occupied=12, full=12, partial=0, other=0, **answers):
+    return dict(monthsOccupied=occupied, qualifyingMonths=full, partMonths=partial, costsConfirmed=True,
+                **amounts(qualifyingIncome=pay, rentOrValue=rent, otherClaims=other)) | answers
+
+
+def clergy_claim(housing=0, provided=0, owned=None, **answers):
+    return dict(statusConfirmed=True, functionConfirmed=True, amountsConfirmed=True, ownedOrRented=owned,
+                **amounts(clergyBox30=housing, providedBenefit=provided)) | answers
+
+
+def sample_clergy_residence(inputs, parts, index):
+    profile, mode = divmod(index, 7)
+    if mode >= 4:
+        return
+    slips = inputs.get("t4Slips") or []
+    primary = max(slips, key=lambda slip: money(slip, "box14"), default=None)
+    pay = money(primary, "box14") - money(inputs.get("wageLossReplacement"), "payments")
+    if pay < 100:
+        return
+    housing = pay // (9 + profile % 4) if mode != 1 or profile % 2 else 0
+    provided = housing if mode == 0 else housing // 2 if mode == 3 else 0
+    owned = None
+    if mode:
+        full = 5 + profile % 8
+        partial = min(12 - full, profile // 8 % 3)
+        rent = min(pay, (180001, 780001, 1600001, 2400001)[profile % 4])
+        owned = clergy_owned(pay, rent, occupied=12 - (mode == 3) * 3, full=full, partial=partial,
+                             other=rent // 12 if profile % 5 == 0 else 0,
+                             partMonthsCount=(True, False, False)[profile % 3] if partial else None)
+    claim = inputs["clergyResidence"] = clergy_claim(housing, provided, owned)
+    if housing:
+        primary["box30"] = dollars(housing)
+    home = (inputs.get("employmentExpenses") or {}).get("homeOffice")
+    if home:
+        # Treat the home-office income as unrelated only if another slip
+        # can account for it.
+        other_pay = boxes(slips, "box14") - money(primary, "box14")
+        claim["homeOfficeOtherJob"] = 0 < money(home, "relatedIncome") <= other_pay and profile % 2 == 0
+    if move := inputs.get("movingExpenses"):
+        reported = boxes(slips, "box14")
+        plan = inputs.get("wageLossReplacement")
+        credit = (inputs.get("volunteer") or {}).get("claim")
+        adjusted = reported - min(money(plan, "payments"), money(plan, "unusedContributions"))
+        if credit in ("firefighter", "searchAndRescue"):
+            adjusted += boxes(slips, "box87")
+        new_pay = money(move, "newWorkIncome")
+        if 0 < new_pay < adjusted:
+            deduction, _ = clergy_residence(claim, reported, Ledger())
+            claim["newWorkplaceDeduction"] = dollars(times(deduction, new_pay, adjusted))
+    parts.append(("clergy provided", "clergy owned or rented", "clergy owned or rented", "clergy both homes")[mode])
+    parts.append("clergy residence")
+
+
+def clergy_boundaries():
+    parts = ["clergy residence"]
+
+    def filer(pay, housing=0, **changes):
+        return {"birthYear": 1990, "birthMonth": 6, "t4Slips": [
+            t4(pay, taxable_cpp=False, premiums=False) | amounts(box30=housing)], **changes}
+
+    for provided in (0, 700000):
+        for pay in (210000, 1050000, 1199999, 1200000, 1200001):
+            for answer in (None, False, True):
+                housing = min(provided, pay)
+                full = 0 if pay == 210000 else 3
+                owned = clergy_owned(pay, 525000, occupied=full + 1, full=full, partial=1, partMonthsCount=answer)
+                yield f"T1223 part months, provided {housing}, pay {pay}, answer {answer}", filer(
+                    pay, housing, clergyResidence=clergy_claim(housing, housing, owned)), parts
+    for full in (9, 10, 11, 12):
+        yield f"T1223 row 4 at {full} months", filer(
+            2700000, clergyResidence=clergy_claim(owned=clergy_owned(2700000, 2000000, full=full))), parts
+    for provided in (0, 700000):
+        for delta in (-1, 0, 1):
+            housing = provided or 1
+            owned = clergy_owned(4500000, 120000, other=120000 + delta)
+            yield f"T1223 row 7 against row 6, provided {provided}, delta {delta:+d}", filer(
+                4500000, housing, clergyResidence=clergy_claim(housing, provided, owned)), parts
+    for field in ("statusConfirmed", "functionConfirmed", "amountsConfirmed", "costsConfirmed"):
+        claim = clergy_claim(owned=clergy_owned(4500000, 1500000))
+        (claim["ownedOrRented"] if field == "costsConfirmed" else claim)[field] = False
+        yield f"T1223 {field} false", filer(4500000, clergyResidence=claim), parts
+    yield "T1223 only a provided home", filer(2000000, 600000, clergyResidence=clergy_claim(600000, 600000)), parts
+    yield "Clergy housing outside the entered slips", filer(
+        2000000, questions={"otherLine10400Income": True}), parts
+    yield "T1223 housing missing from box 30", filer(
+        2000000, 599999, clergyResidence=clergy_claim(600000, 600000)), parts
+    yield "T1223 allowance with no section B entry", filer(
+        2000000, 600000, clergyResidence=clergy_claim(600000, 599999)), parts
+
+    # T1-M page 2 reduces the pay for the new workplace by its share
+    # of 23100. Use costs on both sides of the row 28 limits.
+    pay, housing, deduction = 2000000, 300001, 600001
+    old_pay = 2200000
+    owned = clergy_owned(pay, deduction)
+    for workplace_pay, share in ((0, None), (pay, 0), (pay, deduction),
+                                 (pay, None), (pay + old_pay, None), (pay, deduction + 1)):
+        expected_share = deduction if workplace_pay == pay + old_pay else share or 0
+        for delta in (-1, 0, 1):
+            costs = max(1, workplace_pay - expected_share + delta)
+            inputs = filer(pay, housing, otherEmploymentIncome=confirmation(tips=501, occasionalEarnings=0))
+            inputs["t4Slips"].append(t4(old_pay, taxable_cpp=False, premiums=False) | amounts(box30=100001))
+            inputs["clergyResidence"] = clergy_claim(housing, owned=owned)
+            if share is not None:
+                inputs["clergyResidence"]["newWorkplaceDeduction"] = dollars(share)
+            inputs["movingExpenses"] = moving(workplace_pay, costs, newWorkExpenses="0.00")
+            yield f"T1-M row 28 with clergy, pay {workplace_pay}, share {share}, delta {delta:+d}", inputs, [
+                *parts, "moving", "tips", "second job"]
+
+    for source in ("T777", "T2125", "T2042"):
+        for other_job in (None, False, True):
+            for delta in (-1, 0, 1):
+                office = 100001 if source == "T777" else 100001 + delta
+                inputs = filer(4500000, 600000, clergyResidence=clergy_claim(
+                    600000, owned=clergy_owned(4500000, 1700000, other=office)))
+                if other_job is not None:
+                    inputs["clergyResidence"]["homeOfficeOtherJob"] = other_job
+                if source == "T777":
+                    pay = 1500000 + office + delta
+                    if other_job:
+                        inputs["t4Slips"].append(t4(pay, taxable_cpp=False, premiums=False))
+                        expenses = {}
+                    else:
+                        expenses = amounts(otherExpenses=4500000 - pay)
+                    inputs["employmentExpenses"] = employment(
+                        homeOffice=amounts(utilities=office, maintenance=0, other=0, relatedIncome=pay if other_job else 4500000,
+                                           relatedDeductions=0) | {"employmentUsePercent": "100.00"}, **expenses)
+                elif source == "T2125":
+                    inputs["selfEmployment"] = business(2100000, home={"heat": office})
+                else:
+                    home = dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00")
+                    inputs["farming"] = farm({"9371": 2100000}, home=home | amounts(heat=office))
+                yield f"T1223 with {source}, other job {other_job}, office limit delta {delta:+d}", inputs, [
+                    *parts, f"{source} home office"]
+
+    for wage_loss in (0, 100007):
+        for delta in (-1, 0, 1):
+            # Federal Worksheet page 9. After the wage-loss payment and
+            # the clergy deduction, employment earnings straddle $4,390.
+            pay, provided = 500000 + wage_loss + delta, 61000
+            inputs = filer(pay, provided, clergyResidence=clergy_claim(provided, provided),
+                           medicalExpenses=medical_claim(630013), canadaWorkersBenefit=worker())
+            if wage_loss:
+                inputs["wageLossReplacement"] = wage_replacement(wage_loss)
+                inputs["medicalExpenses"]["wageLossPlanIncome"] = True
+            yield f"Line 45200 with clergy, wage loss {wage_loss}, earnings delta {delta:+d}", inputs, [
+                *parts, "medical supplement", "workers benefit"]
+
+    for delta in (-1, 0, 1):
+        inputs = filer(2000000, 600000, clergyResidence=clergy_claim(600000, 600000))
+        inputs["farming"] = farm({"9371": 200000}, {"9662": 400000}, stock=farm_stock(), loss_type="main")
+        inputs["businessInvestmentLoss"] = investment_loss(2 * (1200000 + delta))
+        yield f"T1A Part 2 employment net of 23100, carry delta {delta:+d}", inputs, [
+            *parts, "farming", "business investment loss"]
+
+    # A full mixed family return: point both benefits at the final line
+    # 23600 after the ordinary deductions and the social-benefit repayments.
+    for senior in (False, True):
+        pay = 9100000 if senior else 3500000
+        inputs = filer(pay, 200001, clergyResidence=clergy_claim(
+            200001, owned=clergy_owned(pay, 610007, full=6)))
+        inputs.update(t4eSlips=[ei(750001, 750001, rate="30%")],
+                      maritalStatus="married", partner=partner(1750000, claim=False),
+                      dependentChildren=[dependent_child(claim="none")],
+                      childCare=care_claim(660001, other=care_other_person(1750000, weeks=8)),
+                      canadaWorkersBenefit=worker() | {"partner": cwb_partner(1750000)},
+                      northernResidents=northern_claim(0, 365), disabilitySupports=disability_support_claim(140003, weeks=8),
+                      medicalExpenses=medical_claim(812507), tuition=tuition(65001, 0, 0, 0, part=2))
+        if senior:
+            inputs.update(birthYear=1955, t4aOas=oas(810000))
+        inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 4)])
+        yield f"T1223 family income with benefits, senior {senior}", inputs, [
+            *parts, "partner", "EI", "child care", "disability supports", "northern residents", "benefits"]
+
+    for mode in ("provided", "owned", "both"):
+        inputs, base_parts = minimum_tax_profile(13)
+        slip = inputs["t4Slips"][0]
+        pay = money(slip, "box14")
+        housing = 600001
+        slip["box30"] = dollars(housing)
+        inputs["clergyResidence"] = clergy_claim(housing, housing if mode != "owned" else 0,
+            clergy_owned(pay, 1300003) if mode != "provided" else None)
+        found = set()
+        for expense in minimum_tax_sweep(inputs, 13):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            rows, _ = calculate(inputs)
+            delta = rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
+            if abs(delta) <= 1 and delta not in found:
+                assert rows["T691", "Part 1", "60"] == rows["T1", "", "23100"] > 0
+                found.add(delta)
+                yield f"T691 row 60 for clergy {mode}, minimum tax {delta:+d} cents", deepcopy(inputs), parts + base_parts
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Missing T691 row 60 boundaries for {mode}: {found}")
+
+
 def sample_pending_parts(inputs, parts, index, business_vehicle, child_disability,
                          vehicle_cca_lease, rental_depreciation):
     if business_vehicle and (inputs.get("selfEmployment") or inputs.get("farming")) and index % 3:
@@ -767,6 +961,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
     sample_t4_other_amounts(inputs, parts, index)
     sample_farm_losses(inputs, parts, index)
     sample_business_investment_loss(inputs, parts, index)
+    sample_clergy_residence(inputs, parts, index)
     if child_disability and inputs.get("dependentChildren") and index % 4 != 3:
         child = inputs["dependentChildren"][0]
         care = inputs.get("childCare")
@@ -4086,6 +4281,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
         sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
+        sample_clergy_residence(data, [], index * 2 + i)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
     if with_other_claims or with_adult_claims:
@@ -4316,6 +4512,9 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
         result["split T4FHSA slips"] = split
     empty = deepcopy(inputs)
     zero = deepcopy(inputs)
+    if not inputs.get("clergyResidence"):
+        empty["clergyResidence"] = None
+        zero["clergyResidence"] = clergy_claim(statusConfirmed=False, functionConfirmed=False, amountsConfirmed=False)
     if fhsa_slips:
         zero["fhsa"]["withdrawals"]["slips"].append(amounts(box20=0, box22=0, box26=0, box28=0, box30=0))
     if not inputs.get("disabilitySupports"):

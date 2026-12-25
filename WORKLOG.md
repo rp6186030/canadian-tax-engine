@@ -1547,3 +1547,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the clergy residence deduction at 239b3b3 and approved it. The three must-fix changes, the shorter questions and the joins with farm losses and business investment losses are right.
 - Tested: 879 random and 4,352 limit estimates matched my own calculator through T1 row 167, beside main, restricted and earlier farm losses and investment losses. 4,484 returns without the claim equal main at f0abe0c. Tests caught nine of ten deliberate breaks, and the tenth cannot change a real result. All 5,085 tests passed.
 - Left or unclear: Two optional wording and layout points. Not checked: the app screens, the Income Tax Act and Form T691 row by row.
+
+### 2026-12-25 14:22 - #207 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1223 and line 23100 checks, including the transfer from 10100 to 10400, moving and home office limits, the medical supplement, T1A and minimum tax.
+- Tested: Seeds 777381 and 777382 passed against 9c180ce in 32.42 and 28.38 seconds. Both checked 521 hand-worked returns, 12,000 random returns, 4,566 directed returns and 1,200 reconciled couples. Both type checks and all 5,085 tests passed.
+- Left or unclear: No differences remain. The calculation uses the filer’s confirmations, and the public output exposes the minimum-tax decision without T691 rows.
