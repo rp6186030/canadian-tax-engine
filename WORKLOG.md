@@ -1422,3 +1422,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent checks for commissions, T777 methods, workers’ compensation repayments, the emergency volunteer exemption and wage-loss plans. Covered farm machinery, T778, T929, Schedule 6 and the T691 cent boundary with prior non-capital losses.
 - Tested: Seeds 777321 and 777322 on f55e8b3 each passed 18,861 base returns and reconciled 1,200 couples in 27.46 and 27.81 seconds. All 503 hand-worked returns agreed on 53,428 values. Both type checks and all 4,965 tests passed.
 - Left or unclear: No calculation differences remain. The input cannot identify multiple T4 slips from the same volunteer employer.
+
+### 2026-12-25 13:22 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for the remaining T4 amounts (#200) (#200).
+- Tested: My own seed 777331 gave no differences on 503 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4965 tests passed.
+- Left or unclear: Nothing.
