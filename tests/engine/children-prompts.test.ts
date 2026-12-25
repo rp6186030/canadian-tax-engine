@@ -53,7 +53,6 @@ test('5008-PC distinguishes the initial claimant from the recipient of the trans
     '- Both of you qualify but the person with the higher taxable income claimed first. Compare line 26000. If you both qualify, the person with the lower taxable income must claim first. The other can claim any unused amount on Schedule SK(S2).',
   ].join('\n'));
   expect(QUESTIONS.saskatchewanCredits.ask).toBe('Do you want to claim any other Saskatchewan credit that these questions do not name? Leave out the active families benefit if you listed children. Check it separately on Form SK479. Answer yes if you are unsure.');
-  expect(QUESTIONS.childCare.ask).toBe('Do you want to claim child care expenses? If you listed children, this estimate leaves the deduction out and reminds you to check Form T778. Answer yes if you are unsure.');
 });
 
 test('CRA lines 33099 and 33199 use age at the end of the year, unlike 58210', () => {

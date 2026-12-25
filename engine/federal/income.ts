@@ -76,11 +76,22 @@ export function calculateIncome(
     : employmentLine(employed, employmentCpp, '22215', source => t1.money('22215', label,
       minCents(source.amount, cppMax.amount),
       `${show(source.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [source, cppMax]));
-  const before22215 = draft.askEach('T1', [
-    '20805', '21000', '21200', '21300', '21400', '21500', '21700', '21900', '22000', '22100', '22200',
-  ]);
+  const beforeCare = draft.askEach('T1', ['20805', '21000', '21200', '21300']);
+  const before22215 = draft.askEach('T1', ['21500', '21700', '21900', '22000', '22100', '22200']);
   if (l22215) lines.push(...lines.splice(cppIndex, 1));
-  const deductions = [l20700, l20800, ...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])];
+  const afterCare = [...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])];
+  // T778 compares incomes after all other deductions. Leave their worksheets in place
+  // so T778 can cite them, then restore printed order on T1 and in the 23300 addition.
+  const l21400 = draft.ask('T1', '21400');
+  if (l21400) {
+    for (const line of afterCare) {
+      if (!line) continue;
+      const index = lines.findIndex(({ ref }) => ref.form === 'T1' && !ref.part && ref.line === line.ref.line);
+      if (index < 0) throw new Error('Missing T1 deduction ' + line.ref.line);
+      lines.push(...lines.splice(index, 1));
+    }
+  }
+  const deductions = [l20700, l20800, ...beforeCare, l21400, ...afterCare];
   checkDeductionTotal(deductions);
   const l23300 = employmentTotal(employed, t1, '23300', 'Add lines 35 to 52.', deductions);
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),

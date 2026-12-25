@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkChildCare } from './sections/childCare';
 import { childReasons } from './sections/dependentChildren';
 import { splitReasons } from './sections/pensionSplit';
 import { checkPartnerTransfers } from './sections/partnerTransfers';
@@ -96,7 +97,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   }
   for (const id of QUESTION_IDS) {
     if (!input.questions[id]) continue;
-    if (id === 'childCare' && input.dependentChildren.length) continue; // Checklist instead of a deduction.
+    if (id === 'childCareStudy') continue; // Part D needs T778 lines 6 and 7.
+    if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
@@ -112,6 +114,7 @@ function findWarnings(input: TaxInput): Warning[] {
   return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
+    .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
     .filter(warning => warning.code !== 'PENSION_SPLIT_OMITTED' || !input.pensionSplit?.splitAmount)
     .filter(warning => warning.code !== 'PARTNER_TRANSFERS_OMITTED' || !input.partnerTransfers)
     .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
@@ -133,6 +136,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);
