@@ -862,3 +862,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the six points and the merge with #153 at 9c214df. Approved. No stop needed when T2209 row 3 amounts total more than 42900.
 - Tested: 2,700 random returns with foreign income, about half with 25300, 725 at the limits, 450 near minimum tax, 12 hand-worked returns, 1,713 returns against main, 6 deliberate breaks, npm test (4,350 pass).
 - Left or unclear: add a test for 25300 in T2209 note 3 and a docs sentence on the lower Saskatchewan credit. Confirm s. 35(3) of the Saskatchewan Act in the current version.
+
+### 2026-12-24 22:36 - #156 - Codex GPT-6.3 Astra - builder
+- Did: Checked federal claims affected by another person’s split income before reporting minimum tax. Kept the full check after Step 6. Added the #152 test for losses on 25300 and explained the lower Saskatchewan credit using T2036 row 2.
+- Tested: Both type checks and all 4,352 tests passed. Compared 1,000 returns with main at 462d360. All 539 estimates matched in full and all 461 refusals stayed refusals. Only seven reasons changed, including the one-cent case. Removing 25300 from T2209 note 3 broke the new test.
+- Left or unclear: Ready for review. The Saskatchewan note cites only the form because the current Act was unavailable.
