@@ -4,8 +4,8 @@ import type { Question } from '../reason';
 export const CHILD_SCOPE = {
   childInfirmity: {
     code: 'CHILD_INFIRMITY', cra: 'Schedule 5 and T1 lines 30500 and 31800', lines: [],
-    ask: 'Did any listed child who was 18 at the end of 2025 depend on others because of a mental or physical infirmity or qualify for the disability tax credit? Leave out temporary illnesses and injuries. Answer no if you listed no children or all were under 18. Answer yes if unsure.',
-    message: 'An infirmity or disability tax credit at age 18 needs a separate review of the adult dependant rules.',
+    ask: 'For any child who turned 18 in 2025, did you fill in the child disability section or claim them on line 30400 or 58160 when they depended on you because of an infirmity? Answer yes if unsure. Answer no if neither applies, including when you entered their care claims only under other dependants.',
+    message: 'Use only the adult care section under other dependants for caregiver or disability claims at age 18. BrightTax cannot estimate an eligible dependant claim for an infirm adult.',
   },
   childSupportPayable: {
     code: 'CHILD_SUPPORT_PAYABLE', cra: 'Schedule 5 page 3, child support', lines: [],

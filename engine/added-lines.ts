@@ -1,7 +1,8 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { adultAmount } from './federal/adult-dependants';
 import { transferredTuition } from './federal/other-dependants';
-import { childCaregiver, childTransfer } from './federal/child-disability';
+import { childCaregiver, disabilityTransfer } from './federal/child-disability';
 import { childCareDeduction } from './federal/child-care';
 import { federalDependant, skDependant, skChildren } from './federal/children';
 import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
@@ -64,9 +65,12 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 30100': federalAge,
   'T1 30300': federalPartner,
   'T1 30400': federalDependant,
+  'T1 30450': adultAmount('30450'),
+  'SK428 58200': adultAmount('58200'),
+  'SK428 58400': adultAmount('58400'),
   'T1 30500': childCaregiver,
-  'T1 31800': childTransfer('federal'),
-  'SK428 58480': childTransfer('saskatchewan'),
+  'T1 31800': disabilityTransfer('federal'),
+  'SK428 58480': disabilityTransfer('saskatchewan'),
   'SK428 58160': skDependant,
   'SK428 58210': skChildren,
   'T1 32600': federalPartnerTransfer,

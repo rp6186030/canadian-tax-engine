@@ -31,7 +31,7 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const claim = input.partnerTransfers;
   const federal = region === 'federal';
   const form = federal ? 'T1' : 'SK428';
-  // Child credits and tuition can reach these totals without a partner transfer.
+  // Dependant credits and tuition can reach these totals without a partner transfer.
   const tuitionFromChildren = federal ? draft.find('T1', '32400') : null;
   const checkTotal = (transfer: Cents) => {
     const before = draft.get(form, federal ? '101' : '38');
@@ -45,7 +45,7 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
     }
   };
   if (!claim) {
-    if ((input.dependentChildren.length && input.studentLoanInterest) || tuitionFromChildren) checkTotal(ZERO);
+    if ((input.studentLoanInterest && (input.dependentChildren.length || input.otherDependants.some(p => p.care))) || tuitionFromChildren) checkTotal(ZERO);
     return null;
   }
   const line = federal ? '32600' : '58640';

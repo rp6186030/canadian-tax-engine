@@ -42,6 +42,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   let tuition = 0n;
   let medical = 0n;
   for (const [i, person] of input.otherDependants.entries()) {
+    // The adult's income belongs only on their worksheets. Check D1 row 10 here.
+    // The shared disability worksheet checks SK row 9 with the supplied provincial rates.
+    const transfer = person.care?.transfer;
+    if (transfer && BigInt(transfer.line98) + BigInt(federalRates(file, input.taxYear).amount('childDisabilityBase').amount) > LIMIT) {
+      return tooLarge(`otherDependants[${i}].care.transfer.line98`);
+    }
     tuition += BigInt(person.tuitionTransferred);
     if (tuition > LIMIT) return tooLarge(`otherDependants[${i}].tuitionTransferred`);
     if (person.medicalExpenses > person.line109) medical += BigInt(person.medicalExpenses) - BigInt(person.line109);
