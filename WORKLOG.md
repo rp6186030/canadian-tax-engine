@@ -427,3 +427,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and 3,541 tests passed. Checked the printed rows, limits, mixed slips, large amounts, OAS, age, medical and donation amounts, refunds and balances. A one-cent minimum tax bill stops either return.
 - Left or unclear: The only failing test awaits independent returns for 11600 and 21000. Independent review remains. The form does not explain part months for marriage or reconciliation, so the question directs unsure users to the CRA.
 - Integration: Merged main at 40c7c65 with #120 and #122. Clarified that partner transfer amounts come from the return after the pension split. Checked both Schedule 6 columns, the spouse amounts, federal and Saskatchewan age amounts and both transfers with a split. Both type checks and 3,721 tests passed. Only the expected coverage test for 11600 and 21000 remains.
+### 2026-12-24 19:21 - #126 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan pension splitting returns through their refunds or balances. The README shows both receiving couples' elections and the T691 rows that give zero minimum tax on all seven returns.
+- Tested: A separate exact-arithmetic check matched 763 fixture amounts, the month count, 44 joint-election values, 35 T691 values and all seven settlements. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the fixtures against the pension splitting calculation after integration.
