@@ -67,5 +67,6 @@
   "cwb_family": [281300, 3063900, 4938900, 1638600],
   "cwb_family_cutoffs": [4939300, 5500900, 6062900],
   "home_buyers": [1000000, 1500000],
+  "emergency_volunteer_exemption": 100000,
   "disability_volunteer_supplies": [600000, 600000, 300000, 100000]
 }

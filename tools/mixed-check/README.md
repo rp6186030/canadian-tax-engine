@@ -470,6 +470,32 @@ and couples. The minimum-tax check carries the farm result through
 T1 line 14100 and checks the T691 decision at the cent boundary.
 [T2042 (25), pages 3 and 5–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Guide T4002, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+## Commissions, repayments, volunteers and wage-loss plans
+
+The default run checks T4 boxes 42, 77 and 87 and the line 10130
+wage-loss contribution entry. Box 42 stays in the original box 14
+total. Box 77 goes to line 22900 separately from Form T777 and
+GST370. The volunteer cases keep eligible pay on line 10105 or
+move it to line 10100 for a federal volunteer claim. They check
+the Saskatchewan first responder amount and both Schedule 6
+election answers. The T778 earned-income calculation includes
+line 10105. T929 uses taxable employment income.
+
+The salary and commission cases check travel meals, commission
+advertising and entertainment, home office and vehicle costs, the
+uncapped sum on T777 row 17, and the commission cap on line 22900.
+The GST rebate uses eligible costs actually deducted. Minimum-tax
+cases exercise T691 rows 69–71 with a prior non-capital loss,
+including one cent either side of positive minimum tax. Wage-loss
+cases check the unused contributions against payments under the
+plan and the separate earnings test for the medical supplement.
+
+All six new hand-worked returns run through both calculators.
+Random and directed cases also mix the T4 items with farm
+machinery, stock options, northern residents, T929, child care,
+the workers benefit, OAS repayment and couples.
+[T777 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) · [Guide T4044](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html) · [CRA line 10100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10100-employment-income.html) · [CRA line 10130](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10130-wage-loss-replacement-contributions.html)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

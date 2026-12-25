@@ -97,6 +97,7 @@ async function compareReturns() {
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
     'T1||12100', '5000-D1|Line 12100 worksheet|6', 'T1||25200', 'T1||25300', 'T1||25700', 'T1||26000',
     'T1||12799', 'T1||12800', 'T1||21999', 'T1||22000',
+    'T1||10100', 'T1||10105', 'T1||10120', 'T1||10130', 'T1||22900',
     'T1||40500', 'SK428||70', 'Schedule 3||17600',
     '5000-D1|Lines 12000 and 12010 worksheet|1', '5000-D1|Lines 12000 and 12010 worksheet|6',
     '5000-D1|Line 12100 worksheet|1', '5000-D1|Line 40425 worksheet|1',
@@ -119,6 +120,7 @@ async function compareReturns() {
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
     key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
     /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
+  const otherT4Rows = key => /^(?:T1\|\|101(?:05|20|30)|Schedule 6\|\|(?:38105|4|8)|T777\|\|(?:1|2|4|44|45))$/.test(key);
 
   const benefitReasons = reasons => reasons.map(reason => reason.code);
 
@@ -185,7 +187,7 @@ async function compareReturns() {
           }
         } else {
           onlyEngine.push([key, amount]);
-          if (requiredRows(key) || (amount !== 0 && newWorksheet(key)) ||
+          if (requiredRows(key) || (amount !== 0 && (newWorksheet(key) || otherT4Rows(key))) ||
               (deferralWithoutSlip && (key.startsWith('T2204|') || (!requiresCppRoute && key.startsWith('S8|')))) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
             differences.push([key, null, amount]);
@@ -204,7 +206,7 @@ async function compareReturns() {
         }
         if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
-            (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
+            (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);
         }
       }
