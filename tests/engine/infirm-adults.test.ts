@@ -222,6 +222,25 @@ test('a partner’s unused disability amounts still transfer on both schedules',
     message: 'Unless the CRA has approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner showing when your partner’s infirmity began and how long it is expected to last.' }));
 });
 
+// A child who turned 18, lived at home at year-end and qualifies for both claims.
+// Schedule 5 gives 28798 less income. At 21440 or more, SK428 row 16 gives zero.
+// T1 tax = 8319.38 + 20.5% × 22625 less 14.5% × (16129 + 30425).
+// SK tax = 5613.62 + 12.5% × 26537 less 10.5% × (19491 + 7704).
+test.each([
+  ['21440.00', 735800, 1562716],
+  ['22000.00', 679800, 1570836],
+] as const)('30425 leaves 58210 available at child income %s', (netIncome, extra, balance) => {
+  const input = { ...adult(netIncome), otherInterest: interest('80000.00') };
+  const child = (claim: string) => estimate({ ...input, dependentChildren: [{ netIncome, claim }] });
+  const { result, outcome } = child('childAmount');
+  expect(moneyAt(result, t('30425'))).toBe(extra);
+  expect(moneyAt(result, p('58160'))).toBe(0);
+  expect(moneyAt(result, p('58210'))).toBe(770400);
+  expect(outcome).toEqual({ kind: 'balanceOwing', amount: balance });
+  // Forgoing 58210 costs 10.5% × 7704.
+  expect(child('none').outcome).toEqual({ kind: 'balanceOwing', amount: balance + 80892 });
+});
+
 test('a child who turned 18 can use adult care, disability, tuition and medical worksheets together', () => {
   // 12000 is below their 16129 and 19491, so D1 row 13 and 5008-D row 12 give full bases.
   // D1 33199: 1000 - 3% of 12000 = 640. T1 = 16129 + 8601 + 10138 + 5000 + 640.
