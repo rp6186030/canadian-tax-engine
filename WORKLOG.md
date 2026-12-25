@@ -876,3 +876,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read and approved the new order of the split income and minimum tax reasons, the 25300 test and the docs sentence at 096c8d6.
 - Tested: Both type checks and all 4,352 tests passed. I did not repeat the builder's 1,000-return comparison with main.
 - Left or unclear: Nothing.
+### 2026-12-24 22:38 - #159 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns for business equipment CCA through T1 row 167. Covered new purchases, opening balances, a 214-day fiscal period, a partial claim, the home office limit and CPP just above the exemption. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script confirmed all 906 listed amounts, six month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
