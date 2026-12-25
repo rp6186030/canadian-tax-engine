@@ -773,3 +773,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added T3 slips to the existing income, dividend, capital gain, foreign tax and minimum tax worksheets. Added a cost base reminder and listed the limits in the README.
 - Tested: Both type checks and all 4,248 tests passed. Checked the printed rows, mixed slips, sales losses, large totals, benefits, partner credits, refunds and the one-cent minimum tax boundary.
 - Left or unclear: Join the #152 review changes when ready. Independent returns and review remain, including the check of subsections 104(22) to (22.4) for box 34.
+### 2026-12-24 - #154 - Codex - hand-worked returns
+- Did: Worked six Saskatchewan T3 returns from the saved 2025 CRA forms through refund or balance owing. They cover a fund with all supported boxes, multiple slips with a T5, a share loss, an OAS repayment and reduced age amount, foreign tax credits for one spouse, and a slip with boxes 26 and 42.
+- Tested: A separate exact-arithmetic script checked all 638 listed amounts and 54 T691 values. All six have zero minimum tax. npm ci, both type checks and all 29 tests in the return format file passed. The format file covers the top-level returns, so the separate script also checked the six nested fixtures.
+- Left or unclear: Compare these returns with the builder's implementation during integration.
