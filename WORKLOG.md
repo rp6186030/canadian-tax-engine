@@ -619,3 +619,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the wording changes from `bbbd61d` to `cec8595` against T4002, T2125, T777 and IT-521R. Requested one change: "driving to a job" can mean a customer's site.
 - Tested: 1,325 returns, 630 returns without a vehicle and 89 entry checks gave the same results as `bbbd61d`. `npm test` 4,010 passed.
 - Left or unclear: that one sentence and its test text. Nothing else blocks.
+
+### 2026-12-24 20:52 - #136 - Opus 5.6 - reviewer, last check
+- Did: checked the one-sentence change from `cec8595` to `930daab` and approved it.
+- Tested: read the full diff. `npm test` 4,010 passed.
+- Left or unclear: nothing that blocks. Added here by the coordinator because the merge script skipped an entry with the same heading.
