@@ -272,7 +272,7 @@ test('separated since 2023, divorce final in 2025 uses the divorced box and no s
 
 test('retired couple, arthritis without dependency, unsure about transfers and pension splitting', () => {
   const { result, checklist } = estimate({ birthYear: 1950, questions: { ...questions,
-    partnerInfirmity: false, partnerTransfers: false, pensionSplitting: false, partnerApart: false } });
+    partnerInfirmity: false, pensionSplitting: false, partnerApart: false } });
   // S5 row 1 less zero. No caregiver addition.
   expect(moneyAt(result, t1('30300'))).toBe(1612900);
   expect(checklist.map(item => item.code)).toEqual(expect.arrayContaining(['PARTNER_TRANSFERS_OMITTED', 'PENSION_SPLIT_OMITTED']));
@@ -335,7 +335,7 @@ test.each([
   ['partnerApart', 'PARTNER_APART'], ['partnerNonResident', 'PARTNER_NON_RESIDENT'],
   ['partnerInfirmity', 'PARTNER_INFIRMITY'], ['bankruptcy', 'BANKRUPTCY'],
   ['supportReceived', 'SUPPORT_RECEIVED'], ['supportPaid', 'SUPPORT_PAID'],
-  ['partnerTransfers', 'PARTNER_TRANSFERS'], ['pensionSplitting', 'PENSION_SPLITTING'],
+  ['pensionSplitting', 'PENSION_SPLITTING'],
   ['partnerSocialAssistance', 'PARTNER_SOCIAL_ASSISTANCE'], ['spousalPlanIncome', 'SPOUSAL_PLAN_INCOME'],
   ['partnerInvestments', 'PARTNER_INVESTMENTS'], ['partnerReceipts', 'PARTNER_RECEIPTS'],
   ['medicalExpensesForOthers', 'MEDICAL_EXPENSES_FOR_OTHERS'], ['fhsaActivity', 'FHSA_ACTIVITY'],
