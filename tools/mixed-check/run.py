@@ -20,7 +20,7 @@ from benefits import estimate_benefits
 from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   equipment_cca_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
+                   equipment_cca_boundaries, fhsa_support_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
                    other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    rental_depreciation_boundaries,
@@ -32,6 +32,15 @@ from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtur
 
 BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
 REFUSALS = {
+    "FHSA activity": {"FHSA_ACTIVITY"},
+    "FHSA withdrawal boxes": {"T4FHSA_OTHER"},
+    "FHSA participation ended": {"FHSA_END"},
+    "FHSA under 18": {"FHSA_UNDER_18"},
+    "FHSA excess": {"FHSA_EXCESS"},
+    "FHSA variable B": {"FHSA_EXCESS"},
+    "disability supports conditions": {"DISABILITY_SUPPORTS_CONDITIONS"},
+    "disability supports other income": {"DISABILITY_SUPPORTS_INCOME"},
+    "medical wage-loss income": {"MEDICAL_WAGE_LOSS_PLAN"},
     "minimum tax owed": {"MINIMUM_TAX_OWED"},
     "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
     "moving deduction allocation": {"MOVING_CPP_ALLOCATION", "MOVING_EXPENSE_ALLOCATION"},
@@ -521,6 +530,25 @@ def prepare(case, invariant_stride, **features):
         metadata["new_work_expenses"] = allocated_expenses
     if kind == "couple":
         metadata["original_tax"] = facts[0]
+    supports = inputs.get("disabilitySupports") or {}
+    metadata["disability_income_reminder"] = bool(not refusal and supports.get("otherEarnedIncome")
+                                                 and ("T929", "", "12") in ledger)
+    if not refusal and ledger:
+        has_fhsa = bool(ledger["T1", "", "12905"] or ledger["T1", "", "12906"] or
+                        ("Schedule 15", "Step 4", "68960") in ledger)
+        has_supports = ("T929", "", "12") in ledger
+        for title, active in (("FHSA withdrawal", has_fhsa), ("T929", has_supports)):
+            if active:
+                metadata["thresholds"].extend(f"{title} with {interaction}" for interaction, present in (
+                    ("partner", inputs.get("partner")), ("EI or OAS repayment", ledger["T1", "", "23500"] > 0),
+                    ("child care", ledger["T1", "", "21400"] > 0), ("benefits requested", inputs.get("benefits")),
+                    ("workers benefit", ledger["T1", "", "45300"] > 0), ("business loss", ledger["T1", "", "27"] < 0),
+                    ("tuition", inputs.get("tuition")), ("medical costs and supports",
+                                                       ledger["T1", "", "33200"] > 0 and ledger["T1", "", "21500"] > 0),
+                    ("student row 5", ("T929", "", "5") in ledger),
+                ) if present)
+        if has_fhsa and has_supports:
+            metadata["thresholds"].append("FHSA withdrawal and T929")
     expected_benefits = None
     if not refusal and inputs.get("benefits") is not None:
         expected_benefits = estimate_benefits(inputs, ledger["T1", "", "23600"], money(inputs.get("partner"), "netIncome"))
@@ -537,7 +565,7 @@ def prepare(case, invariant_stride, **features):
                 ("benefits with prior losses", any(ledger.get(("T1", "", row), 0) > 0 for row in ("25200", "25300"))),
             ) if present)
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
-              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100",
+              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100", "T929||8",
               "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple", "expectedBenefits": expected_benefits}
@@ -565,6 +593,9 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "FHSA after qualifying": {"fhsa.withdrawals.contributionsAfterFirstQualifying"},
+    "FHSA deduction exceeds limit": {"fhsa.amountToDeduct"},
+    "disability supports reimbursement": {"disabilitySupports.reimbursed"},
     "vehicle claim exceeds maximum": {"businessVehicle.cca.claim"},
     "vehicle earlier lease deductions exceed limit": {"businessVehicle.lease.deductedBefore"},
     "rental CCA exceeds net rent": {"rentalIncome.cca.classes[0].claim"},
@@ -579,7 +610,7 @@ INVALID_FIELDS = {
     "net capital loss exceeds gains": {"netCapitalLosses.claimed"},
     "partner caregiver without partner claim": {"partner.caregiver"},
     "child disability care expenses below claims for the child": {"dependentChildren"},
-    "other dependant medical wage-loss entry": {"medicalExpenses"},
+    "medical wage-loss entry": {"medicalExpenses"},
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
@@ -776,6 +807,10 @@ def main():
         cases.extend(("targeted", *case) for case in benefit_boundaries())
         for path in sorted((ROOT / "tests" / "returns" / "benefits").glob("*.json")):
             cases.append(("benefit fixture", path.name, json.loads(path.read_text())["input"], ["benefits"]))
+    cases.extend(("targeted", *case) for case in fhsa_support_boundaries())
+    for directory in ("fhsa-withdrawals", "disability-supports"):
+        for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
+            cases.append(("new fixture", path.name, json.loads(path.read_text())["input"], [directory]))
     cases.extend(("targeted", *case) for case in targeted())
     cases.extend(("targeted", *case) for case in cpp_routing_boundaries())
     cases.extend(("targeted", *case) for case in couple_boundaries(
@@ -853,6 +888,10 @@ def main():
                 parts.append("rental CCA")
             if args.benefits:
                 sample_benefits(inputs, parts, index)
+            if (inputs.get("fhsa") or {}).get("withdrawals"):
+                parts.append("FHSA withdrawals")
+            if inputs.get("disabilitySupports"):
+                parts.append("disability supports")
             cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
@@ -907,6 +946,9 @@ def main():
                 t3_reminder_mismatch = case["t3_cost_base_reminder"] != answer["t3CostBaseReminder"]
                 counts["T3 cost base reminder discrepancies"] += t3_reminder_mismatch
                 counts["T3 cost base reminders"] += answer["t3CostBaseReminder"]
+                disability_mismatch = case["disability_income_reminder"] != answer["disabilityIncomeReminder"]
+                counts["T929 income reminder discrepancies"] += disability_mismatch
+                counts["T929 income reminders"] += answer["disabilityIncomeReminder"]
                 counts["numeric discrepancies"] += bool(answer["differences"])
                 counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
                 split_role = (case["input"].get("pensionSplit") or {}).get("role")
@@ -970,7 +1012,7 @@ def main():
                 for name, changes in answer["checks"].items():
                     if changes:
                         check_failures[name] += 1
-                if (mismatch or reminder_mismatch or t3_reminder_mismatch or answer["differences"]
+                if (mismatch or reminder_mismatch or t3_reminder_mismatch or disability_mismatch or answer["differences"]
                         or benefit_check["differences"] or any(answer["checks"].values())):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()

@@ -374,6 +374,26 @@ tax refusal must leave the benefit result absent. The six benefit
 fixtures run in both the fixture oracle and the engine comparison.
 [CRA payment dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html) · [CCB payment guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4114/canada-child-benefit.html)
 
+### FHSA withdrawals and disability supports
+
+The default run compares T4FHSA boxes 22 and 26 on T1 12905,
+positive box 28 on 12906 and box 30 withholding on 43700. It
+checks Schedule 15's deduction without counting a qualifying
+withdrawal as income. Current taxable withdrawals can reduce an
+excess contribution without changing the deduction limit. The
+slip tests include reordering and splitting T4FHSA slips.
+[Schedule 15 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf) · [CRA line 12905](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12905.html) · [CRA line 12906](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12906.html)
+
+T929 E (24) is the edition listed by the CRA for the 2025
+deduction. For a student, the oracle works line 23600 again
+without the disability supports deduction, recalculating this
+person's child care and social benefits repayments. It checks
+T929's income, week and annual limits, the medical supplement
+worksheet's row 9, and the effect of T691 row 55 on the minimum-tax
+decision. The cases also combine both new entries with benefits,
+business income and losses, and both returns of couples.
+[CRA T929 form page](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t929.html) · [5000-D1 (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

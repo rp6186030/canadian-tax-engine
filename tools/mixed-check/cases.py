@@ -15,7 +15,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
-         "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits")
+         "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits", "FHSA withdrawals", "disability supports")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -619,12 +619,124 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
         parts.append("child disability")
 
 
+def fhsa_entry(*slips, contributed=0, statement=None, opened=False, after=None, first_2024=False, prior_taxable=False):
+    withdrawals = {"slips": list(slips), "firstQualifyingIn2024": first_2024,
+                   "priorTaxableWithdrawal": prior_taxable}
+    if any(money(slip, "box20") for slip in slips):
+        withdrawals["sameAddress"] = True
+    if after is not None:
+        withdrawals["contributionsAfterFirstQualifying"] = dollars(after)
+    return {"openedFirstIn2025": opened, "contributions2025": dollars(contributed), "statement": statement,
+            "amountToDeduct": None, "withdrawals": withdrawals}
+
+
+def fhsa_statement(**changes):
+    return amounts(variableB2024=0, carryforward2025=300000, annualLimitsPriorYears=500000,
+                   deductionsPriorYears=400000, unusedContributions=100000) | amounts(**changes)
+
+
+def disability_support_claim(paid, *, reimbursed=0, weeks=0, confirmed=True, uncertain=False):
+    return {**amounts(paid=paid, reimbursed=reimbursed), "schoolWeeks": weeks,
+            "meetsConditions": confirmed, "otherEarnedIncome": uncertain}
+
+
+def sample_fhsa_supports(inputs, parts, index):
+    profile, mode = divmod(index, 8)
+    if mode in (0, 1, 2) and 1954 <= inputs["birthYear"] <= 2007 and not inputs.get("fhsa"):
+        taxable = (1, 60003, 180001, 600000, 1200011)[profile % 5]
+        if profile % 4 == 0:
+            inputs["fhsa"] = fhsa_entry(amounts(box20=1800000), contributed=410001, opened=True, after=85001)
+        elif profile % 4 == 1:
+            statement = fhsa_statement(contributions2024=500000, contributionsBeforeFirstQualifying2024=450000)
+            inputs["fhsa"] = fhsa_entry(amounts(box26=taxable, box30=taxable // 10),
+                                         statement=statement, first_2024=True)
+        else:
+            inputs["fhsa"] = fhsa_entry(amounts(box22=taxable, box30=taxable // 5),
+                                         amounts(box28=(1, 97500, -32001)[profile % 3]))
+        parts.append("FHSA withdrawals")
+    if mode in (0, 2, 3):
+        weeks = (0, 1, 20, 40, 41, 53)[profile % 6]
+        paid = (1, 90001, 240000, 1500001, 2400007)[profile // 3 % 5]
+        inputs["disabilitySupports"] = disability_support_claim(paid, reimbursed=paid // 3, weeks=weeks)
+        inputs.setdefault("medicalExpenses", medical_claim())
+        if inputs["medicalExpenses"] is None:
+            inputs["medicalExpenses"] = medical_claim()
+        parts.append("disability supports")
+
+
+def fhsa_support_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6}
+    for delta in (-1, 0, 1):
+        for name, slips, contributions, statement, after in (
+            ("current taxable room", [amounts(box22=500001, box30=90000)], 1300001 + delta, None, None),
+            ("qualifying contributions", [amounts(box20=1000000)], 800000, None, 800000 + delta),
+            ("prior taxable statement", [amounts(box22=200001, box30=30000)], 1420001 + delta,
+             fhsa_statement(participationRoom2025=1220000, variableB2024=250001), None),
+        ):
+            yield f"FHSA {name} {delta:+d}", base | {
+                "fhsa": fhsa_entry(*slips, contributed=contributions, statement=statement, opened=statement is None,
+                                   after=after, prior_taxable=statement is not None),
+            }, ["FHSA withdrawals"]
+        for weeks in (0, 1, 39, 40, 41, 53):
+            # FHSA income is enough for the full student increment on row 10.
+            limit = 1000000 + min(weeks * 37500, 1500000)
+            for uncertain in (False, True):
+                data = base | {"t4Slips": [t4(1000000)], "medicalExpenses": medical_claim(),
+                               "fhsa": fhsa_entry(amounts(box22=1800000, box28=250001, box30=300000)),
+                               "disabilitySupports": disability_support_claim(limit + delta, weeks=weeks, uncertain=uncertain)}
+                yield f"T929 row 11 at {weeks} weeks {delta:+d}, uncertain {uncertain}", data, [
+                    "FHSA withdrawals", "disability supports"]
+    for year in (1953, 1954, 1955, 2007, 2008):
+        yield f"FHSA birth year {year}", base | {"birthYear": year, "fhsa": fhsa_entry(amounts(box22=65001))}, [
+            "FHSA withdrawals"]
+    for field in ("box24", "box32", "box34", "box36", "box38"):
+        yield f"Unsupported T4FHSA {field}", base | {"fhsa": fhsa_entry(amounts(**{field: 1}))}, ["FHSA withdrawals"]
+    for paid, reimbursed, confirmed in ((0, 0, False), (10001, 10001, False), (10001, 10002, True),
+                                        (10001, 10000, False), (10001, 10000, True)):
+        yield f"T929 paid {paid}, reimbursed {reimbursed}, confirmed {confirmed}", base | {
+            "t4Slips": [t4(1820000)], "disabilitySupports": disability_support_claim(
+                paid, reimbursed=reimbursed, confirmed=confirmed)}, ["disability supports"]
+    for birth, target in ((1990, 8212500), (1958, 9345400)):
+        for delta in (-1, 0, 1, 50000):
+            data = base | {"birthYear": birth, "t4Slips": [t4(6700000)],
+                           "t4eSlips": [ei(330001, 330001, rate="30%")], "otherInterest": amounts(
+                               creditedNotReceived=0, onTaxRefund=0, noSlip=0),
+                           "fhsa": fhsa_entry(amounts(box22=300001, box30=60001))}
+            if birth < 1960:
+                data["t4aOas"] = oas(720005)
+            aim_with_interest(data, target + delta, "23400")
+            data["disabilitySupports"] = disability_support_claim(150000, weeks=20)
+            yield f"T929 row 5 at repayment threshold {target} {delta:+d}", data, [
+                "FHSA withdrawals", "disability supports"]
+    yield "T929 uses line 23600 even when hypothetical line 25000 needs review", base | {
+        "birthYear": 1955, "t4aOas": oas(720000, supplement=10000),
+        "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=8615401),
+        "disabilitySupports": disability_support_claim(1, weeks=1),
+    }, ["disability supports", "OAS"]
+    data, parts = minimum_tax_profile(13)
+    data["disabilitySupports"] = disability_support_claim(1250001)
+    data["fhsa"] = fhsa_entry(amounts(box22=195001, box30=20001))
+    found = set()
+    for expense in minimum_tax_sweep(data, 13):
+        data["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        rows, _ = calculate(data)
+        delta = rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
+        if abs(delta) <= 1 and delta not in found:
+            assert rows["T691", "Part 1", "55"] == 1250001
+            found.add(delta)
+            yield f"T691 row 55 adjustment, minimum tax {delta:+d} cents", deepcopy(data), [
+                *parts, "FHSA withdrawals", "disability supports"]
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing T691 row 55 boundaries: {found}")
+
+
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
                    other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
                    foreign_income=True, t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True,
                    vehicle_cca_lease=True, rental_depreciation=True):
     inputs, parts = sampled_person(random, index)
+    sample_fhsa_supports(inputs, parts, index)
     if sample_equipment_cca(inputs, index, business_cca):
         parts.append("equipment CCA")
     if sample_support_payments(inputs, index, support_payments):
@@ -2878,6 +2990,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["netCapitalLosses"] = net_capital_loss(taxable_gain, taxable_gain // 2 if i else taxable_gain)
         sample_foreign_income(data, index * 2 + i, foreign_income)
         sample_t3(data, index * 2 + i, t3_slips, paired=True)
+        sample_fhsa_supports(data, [], index * 2 + i)
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
         sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
@@ -3095,9 +3208,25 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     for key in SLIP_KEYS:
         if key in reordered:
             reordered[key].reverse()
-    result = {"slip order": reordered} if any(len(inputs.get(key, [])) > 1 for key in SLIP_KEYS) else {}
+    withdrawal = ((inputs.get("fhsa") or {}).get("withdrawals") or {})
+    fhsa_slips = withdrawal.get("slips") or []
+    if fhsa_slips:
+        reordered["fhsa"]["withdrawals"]["slips"].reverse()
+    result = {"slip order": reordered} if (len(fhsa_slips) > 1 or
+                                          any(len(inputs.get(key, [])) > 1 for key in SLIP_KEYS)) else {}
+    if fhsa_slips:
+        split = deepcopy(inputs)
+        left = {box: dollars(money(fhsa_slips[0], box) // 2) for box in fhsa_slips[0]}
+        right = {box: dollars(money(fhsa_slips[0], box) - money(left, box)) for box in left}
+        split["fhsa"]["withdrawals"]["slips"][:1] = [left, right]
+        result["split T4FHSA slips"] = split
     empty = deepcopy(inputs)
     zero = deepcopy(inputs)
+    if fhsa_slips:
+        zero["fhsa"]["withdrawals"]["slips"].append(amounts(box20=0, box22=0, box26=0, box28=0, box30=0))
+    if not inputs.get("disabilitySupports"):
+        empty["disabilitySupports"] = None
+        zero["disabilitySupports"] = disability_support_claim(0, confirmed=False, uncertain=True)
     for key, blank in (("t4eSlips", ei(rate=None)), ("t5007Slips", t5007()), ("t4aSlips", t4a()),
                        ("t4rspSlips", t4rsp(False)), ("t4rifSlips", rif())):
         if not empty.get(key):
