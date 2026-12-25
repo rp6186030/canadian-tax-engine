@@ -310,7 +310,7 @@ describe('complete questions, including the direction for uncertainty', () => {
     expect(CAPITAL_GAINS_QUESTION).toBe([
       'Do all your dispositions meet these conditions? Answer no if you are unsure.',
       '- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.',
-      '- You held it as an investment. You did not trade it as a business or buy it for quick resale.',
+      '- You held it as an investment. You did not trade it as a business or buy it for quick resale. Selling shares or units soon after using employee options to buy them does not count as quick resale by itself.',
       '- You owned it alone and held it outside a registered account.',
       '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length. This generally means you were unrelated and each acted in your own interest.',
       '- Enter all amounts in Canadian dollars. Report interest separately. Answer no for Treasury bills (T-bills) or stripped bonds.',
@@ -331,18 +331,18 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
       '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',
-      '- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares.',
-      '- You dealt in options, employee stock options or short sales.',
+      '- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares. Leave out private company shares you got through employee options if you know they were not qualified small business corporation shares and you entered the sale on Schedule 3.',
+      '- You traded options or made short sales. Leave out employee option benefits entered on a T4 or Form T1212 and ordinary sales of the shares or units entered on Schedule 3.',
       '- Your net gain or net loss on foreign currency itself was more than CAN$200 for the year.',
       '- You sold a Treasury bill (T-bill) or a stripped bond, or one matured.',
-      '- You had a foreclosure, a conditional sale repossession, a reserve, a deferral or a business investment loss.',
+      '- You had a foreclosure, a conditional sale repossession, a reserve, a deferral or a business investment loss. Leave out benefits entered on Form T1212.',
       '- You donated securities.',
       '- You gave or sold an investment to a family member, or sold one you received from a family member.',
       '- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
-      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from those farm items, only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
+      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from those farm items, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
     ].join('\n'));
   });
   test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {

@@ -1,6 +1,8 @@
 // T1 lines that add up entered amounts, with their printed labels (5000-R E (25)).
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf
 export const FED_LINES = {
+  '24400': 'Canadian Armed Forces personnel and police deduction (box 43 of all T4 slips)',
+  '24900': 'Security options deductions (boxes 39, 41, 91 and 92 of all T4 slips or see Form T1212)',
   '10100': 'Employment income (box 14 of all T4 slips)',
   '11300': 'Old age security (OAS) pension (box 18 of the T4A(OAS) slip)',
   '23200': 'Other deductions (specify):',

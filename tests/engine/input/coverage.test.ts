@@ -53,6 +53,7 @@ const WORKED_OUT = [
   'T1 13000', 'T1 13010', // T4As and retiring allowances
   'T1 12700', // Schedule 3, including T5 box 18
   'T1 12799', 'T1 12800', 'T1 21999', 'T1 22000', // support payments
+  'T1 24400', 'T1 24900', // Forces, police and security options
   'T1 25200', // Non-capital losses of other years
   'T1 25500', // Northern residents deductions
   'T1 25300', // Net capital losses of other years

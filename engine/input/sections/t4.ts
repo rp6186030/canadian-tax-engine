@@ -17,7 +17,7 @@ export type EmploymentProvince = (typeof EMPLOYMENT_PROVINCES)[number];
 export const DENTAL_CODES = ['1', '2', '3', '4', '5'] as const;
 export type DentalCode = (typeof DENTAL_CODES)[number];
 
-export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
+export type T4Slip = Readonly<Record<InfoBox | DeductionBox | OutOfScopeBox, Cents>> & {
   readonly box10: EmploymentProvince;
   readonly box14: Cents;
   readonly box16: Cents;
@@ -65,10 +65,25 @@ export type InfoBox = (typeof INFO_BOXES)[number];
 // Checklist notes from map 5.2. These do not block.
 export const NORTHERN_BOXES = ['box32', 'box33'] as const satisfies readonly InfoBox[];
 
-const SECURITY_OPTIONS: Reason = {
-  code: 'SECURITY_OPTIONS', cra: 'T1 line 24900', lines: ['T1 24900'],
-  message: 'Security options deductions are not covered yet.',
-};
+// RC4120 Rev. 25, overflow slips and codes 38–43, 90–92. See docs/security-options-2025.md.
+export const T4_OPTIONS_HELP = [
+  'Enter codes from an overflow T4 once on the main slip because the extra slip leaves box 14 blank.',
+  'Copy the amounts as printed. Boxes 38 and 90 are already in box 14.',
+  'If unsure which slips go together, ask your employer.',
+].join('\n');
+const OPTIONS = ['box39', 'box41', 'box91', 'box92'] as const;
+type DeductionBox = typeof OPTIONS[number] | 'box43';
+
+function checkDeductions(reader: Reader, slip: T4Slip, path: string) {
+  const deductions = OPTIONS.reduce((n, box) => n + BigInt(slip[box]), 0n);
+  if (deductions > BigInt(slip.box38) + BigInt(slip.box90)) {
+    reader.fail(join(path, OPTIONS.find(box => slip[box])!),
+      'Check boxes 38 and 90, including any overflow slip. Together they must cover the deductions in boxes 39, 41, 91 and 92. Put codes from an overflow slip on the main T4. Ask your employer if a benefit is missing.');
+  }
+  if (slip.box43 > slip.box14) reader.fail(join(path, 'box43'),
+    'Box 43 cannot exceed box 14. Put codes from an overflow slip on the main T4. If unsure, ask your employer.');
+}
+
 const INDIAN_ACT: Reason = {
   code: 'INDIAN_ACT_EXEMPT_INCOME', cra: 'Form T90',
   message: 'Income exempt under the Indian Act is not covered yet.',
@@ -86,10 +101,7 @@ const WORKER_INCOME: Reason = {
 export const OUT_OF_SCOPE_BOXES = {
   box17: QUEBEC_QPP,
   box17A: QUEBEC_QPP,
-  box39: SECURITY_OPTIONS,
-  box41: SECURITY_OPTIONS,
   box42: { code: 'COMMISSIONS', cra: 'T1 lines 10120 and 22900', lines: ['T1 10120'], message: 'Employment commissions are not covered yet.' },
-  box43: { code: 'FORCES_POLICE_DEDUCTION', cra: 'T1 line 24400', lines: ['T1 24400'], message: 'The Canadian Armed Forces and police deduction is not covered yet.' },
   box69: INDIAN_ACT,
   box71: INDIAN_ACT,
   box74: PAST_SERVICE,
@@ -103,8 +115,6 @@ export const OUT_OF_SCOPE_BOXES = {
   box83: WORKER_INCOME,
   box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 line 10105', lines: ['T1 10105'], message: 'Tax-exempt pay for emergency volunteer work is not covered yet.' },
   box88: INDIAN_ACT,
-  box91: SECURITY_OPTIONS,
-  box92: SECURITY_OPTIONS,
   box94: INDIAN_ACT,
   box95: INDIAN_ACT,
 } as const satisfies Readonly<Record<string, Reason>>;
@@ -139,7 +149,7 @@ export const TURNED_18_IN_DECEMBER_CPP_REASON: Reason = {
 };
 
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_BOXES) as OutOfScopeBox[];
-const OPTIONAL_MONEY_BOXES: readonly (InfoBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OUT_BOX_IDS];
+const OPTIONAL_MONEY_BOXES: readonly (InfoBox | DeductionBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OPTIONS, 'box43', ...OUT_BOX_IDS];
 const SLIP_KEYS = [
   'box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box28',
   'box44', 'box45', 'box46', 'box52', 'box55', 'box66', 'box67', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
@@ -153,7 +163,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
 
   const others = Object.fromEntries(OPTIONAL_MONEY_BOXES.map(key => [
     key, Object.hasOwn(obj, key) ? blankAsZero(key) : ZERO,
-  ])) as Record<InfoBox | OutOfScopeBox, Cents>;
+  ])) as Record<InfoBox | DeductionBox | OutOfScopeBox, Cents>;
 
   const box28Path = join(path, 'box28');
   const box28 = reader.object(reader.get(obj, 'box28'), box28Path, BOX28_KEYS);
@@ -245,13 +255,16 @@ function warningsFor(slip: T4Slip, path: string): Warning[] {
   return found;
 }
 
-const FEEDS = [['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'], ['13000', 'box66'], ['13000', 'box67']] as const;
+const FEEDS = [
+  ['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'],
+  ['13000', 'box66'], ['13000', 'box67'], ['24400', 'box43'], ...OPTIONS.map(box => ['24900', box] as const),
+] as const;
 
 const at = (path: string, index: number): string => `${path}[${index}]`;
 
 export const t4Slips: Section<readonly T4Slip[]> = {
   none: [],
-  read: (reader, raw, path) => {
+  read: (reader, raw, path, otherYear) => {
     const slips: T4Slip[] = [];
     let premiums = 0n;
     if (!Array.isArray(raw)) return reader.fail(path, 'Enter a list of T4 slips. Use an empty list if you have none.');
@@ -259,6 +272,7 @@ export const t4Slips: Section<readonly T4Slip[]> = {
       // A hole must not be filled from the array's prototype.
       const slip = readSlip(reader, Object.hasOwn(raw, index) ? raw[index] : undefined, at(path, index));
       if (slip !== undefined) {
+        if (!otherYear) checkDeductions(reader, slip, at(path, index));
         slips.push(slip);
         premiums += BigInt(slip.box85);
         if (premiums > BigInt(Number.MAX_SAFE_INTEGER)) {
@@ -274,6 +288,6 @@ export const t4Slips: Section<readonly T4Slip[]> = {
   feeds: (slips, path) => FEEDS.flatMap(([line, box]): Feed[] =>
     slips.flatMap((slip, index) => {
       const amount = slip[box];
-      return amount === null ? [] : [{ line, input: `${at(path, index)}.${box}`, amount }];
+      return amount === null || (!amount && (line === '24400' || line === '24900')) ? [] : [{ line, input: `${at(path, index)}.${box}`, amount }];
     })),
 };
