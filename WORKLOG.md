@@ -661,6 +661,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Schedule 5 lines 30450 and 51120, Saskatchewan lines 58200 and 58400 and adult transfers on 31800 and 58480. Reused the child worksheets without the supplement. Merged the #142 review fixes and extended the interest overflow check to adult claims.
 - Tested: Both type checks passed. Of 4,161 tests, 4,160 passed. Checked the printed rows and sources, questions, income limits to the cent, mixed claims, refunds, balances and a one-cent minimum tax refusal. Six web lookups.
 - Left or unclear: Only the expected hand-worked coverage test failed for 30450, 58200 and 58400. Independent returns and review remain. See the adult dependant notes for the Canadian residence limit and the stop when income alone reduces 30300 or 30400 to zero.
+
 ### 2026-12-24 21:12 - #142 - Opus 5.6 (coordinator) - builder
 - Did: Added the $28,798 income limit to the infirm dependant claims in `hasDependants`, with its Schedule 5 source in the rate file. The docs now say a yes stops the estimate.
 - Tested: Both type checks and all tests pass. No calculation changed.
@@ -680,6 +681,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked 883df56..169f672. Approved. Confirmed on T778 that line 9 or 14 is right for everyone who can see the error, because Part D stops first.
 - Tested: 900 returns with transfers and 2,529 older returns give the same amounts and refusals. Only the two texts changed. npm test: 4,067 passed.
 - Left or unclear: App screens not checked.
+
 ### 2026-12-24 21:04 - #144 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered the federal and Saskatchewan caregiver amounts, both adult disability transfers, tuition and medical expenses for the same dependant, and CPP for a self-employed filer. The README records the household facts and shows why each return owes no minimum tax.
 - Tested: A separate exact-arithmetic script matched all 614 monetary entries, six counts and six T691 proofs. npm ci, both type checks and all 29 format tests passed.
@@ -709,3 +711,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Applied the reviewer's two wording fixes, for a child under 18 in `hasDependants` and for a dependant who died in 2025. Also reworded "single", named lines 30400 and 58160 in the checklist and added a refusal test at $30,000.
 - Tested: Both type checks and all tests pass. No calculation changed.
 - Left or unclear: The reviewer checks these texts.
+
+### 2026-12-24 21:24 - #144 - Opus 5.6 - reviewer
+- Did: reviewed adult dependants at 53967c2. The amounts are right. Asked for two wording changes: the first hasDependants bullet can stop a single parent of an infirm child under 18, and "18 or older at the end of 2025" can stop someone whose parent died in 2025.
+- Tested: 1,463 returns agreed with my own calculator. Of these, 1,404 matched through T1 row 167 and 59 stopped as expected. The six hand-worked returns matched too. 2,528 of 2,529 old returns were identical and one differed only in reworded text. Tests caught 12 of 13 deliberate breaks. All 4,168 tests passed.
+- Left or unclear: no CRA sentence was found on Saskatchewan residence for a disability transfer from someone who died in 2025, so I asked for a stated BrightTax limit. App screens were not checked.
+
+### 2026-12-24 21:26 - #144 - Opus 5.6 - reviewer
+- Did: re-checked 53967c2..485250a, including the new docs paragraph. Approved. Both wording fixes are right for each kind of person.
+- Tested: 1,463 adult dependant returns and 104 entry checks differ only in reworded messages. 2,529 older returns are identical. npm test: 4,168 passed.
+- Left or unclear: the child disability section could also mention a child who died in 2025 before turning 18 (text from #139). App screens were not checked.
