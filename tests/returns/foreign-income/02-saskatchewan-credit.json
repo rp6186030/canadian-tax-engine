@@ -21,7 +21,8 @@
         "box26": "124.36"
       }
     ],
-    "foreignIncomeConditions": true
+    "foreignIncomeConditions": true,
+    "foreignTaxConditions": true
   },
   "lines": [
     {

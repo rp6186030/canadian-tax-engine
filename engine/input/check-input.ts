@@ -1,6 +1,7 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
 import { checkT3, t3Reasons } from './sections/t3';
+import { checkEligibleAdults } from './sections/adultCare';
 import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
 import { otherDependantReasons } from './sections/otherDependants';
 import { checkChildCare } from './sections/childCare';
@@ -109,7 +110,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (id === 'foreignPropertyReporting') continue; // T1 26600 is a filing reminder only.
     if (id === 'childCareStudy') continue; // Part D needs T778 lines 6 and 7.
     if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
-    if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
+    if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferChildren')) continue;
+    if (id === 'otherPersonSplitIncome') continue; // Only positive claims count. Check after Step 6.
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
@@ -150,6 +152,7 @@ export function checkInput(raw: unknown): InputCheck {
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);

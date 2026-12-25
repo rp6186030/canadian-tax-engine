@@ -19,6 +19,7 @@
         "hasOtherBoxesOrCodes": false
       }
     ],
+    "foreignTaxConditions": true,
     "t3Conditions": true,
     "maritalStatus": "married",
     "statusChangedIn2025": false,

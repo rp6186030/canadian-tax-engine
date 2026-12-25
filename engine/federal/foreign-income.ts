@@ -1,5 +1,6 @@
 // T2209 E (25) pages 1, 3–5. Sources and supported cases in docs/foreign-income-2025.md.
 import type { Draft, LineCalculation } from '../draft';
+import { taxedCountries } from '../input/sections/foreignIncome';
 import type { SupportedTaxInput } from '../input/types';
 import { add, floorAtZero, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -13,7 +14,7 @@ function properties(input: SupportedTaxInput) {
     const fields = (['box25', 'foreignCapitalGains'] as const).filter(key => slip[key]);
     // T4013 Box 21: the footnote already gives the taxable portion. Never include it on 12100.
     return fields.length && slip.foreignCountry ? [{
-      country: slip.foreignCountry, income: add(slip.box25 ?? ZERO, slip.foreignCapitalGains ?? ZERO),
+      country: slip.foreignCountry, treatyExempt: slip.treatyExempt, income: add(slip.box25 ?? ZERO, slip.foreignCapitalGains ?? ZERO),
       tax: slip.box34 ?? ZERO, allocated: true, source: path + '.foreignCountry',
       incomeFields: fields.map(key => path + '.' + key), taxField: path + '.box34',
     }] : [];
@@ -21,14 +22,14 @@ function properties(input: SupportedTaxInput) {
   const slips = input.t5Slips.flatMap((slip, i) => {
     const path = `t5Slips[${i}]`;
     return slip.box15 && slip.foreignCountry ? [{
-      country: slip.foreignCountry, income: slip.box15, tax: slip.box16 ?? ZERO, allocated: false,
+      country: slip.foreignCountry, treatyExempt: slip.treatyExempt, income: slip.box15, tax: slip.box16 ?? ZERO, allocated: false,
       source: path + '.foreignCountry', incomeFields: [path + '.box15'], taxField: path + '.box16',
     }] : [];
   });
   const other = input.foreignIncome.flatMap((entry, i) => {
     const path = `foreignIncome[${i}]`;
     return entry.interest || entry.dividends ? [{
-      country: entry.country, income: add(entry.interest, entry.dividends), tax: entry.taxPaid, allocated: false,
+      country: entry.country, treatyExempt: entry.treatyExempt, income: add(entry.interest, entry.dividends), tax: entry.taxPaid, allocated: false,
       source: path + '.country', incomeFields: [path + '.interest', path + '.dividends'], taxField: path + '.taxPaid',
     }] : [];
   });
@@ -72,6 +73,7 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
     const rates = federalRates(files.federal, draft.taxYear);
     const limit = rates.rate('foreignPropertyTaxRate');
     const threshold = rates.amount('foreignTaxCountryThreshold');
+    const countries = taxedCountries(input);
     const groups = new Map<string, typeof entries>();
     for (const item of entries) {
       if (paid > threshold.amount && item.country === 'VARIOUS') {
@@ -80,12 +82,14 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
           message: `Total foreign tax paid exceeds ${show(threshold.amount)}. Use the notes with your slip to split the income and tax by country before entering them.`,
         });
       }
+      // T2209 page 3 and note 2 apply before any pooling at or below the threshold.
+      if (!countries.has(item.country) || item.treatyExempt) continue;
       const key = paid > threshold.amount ? item.country : 'combined';
       const group = groups.get(key);
       if (group) group.push(item);
       else groups.set(key, [item]);
     }
-    const claims = [...groups.values()].filter(group => group.some(item => item.tax));
+    const claims = [...groups.values()];
     const net = creditNetIncome(draft);
     const basic = draft.get('T1', '42900');
     const dividend = draft.find('T1', '40425');

@@ -2,13 +2,27 @@
 import type { AddedLine } from '../added-lines';
 import type { SupportedTaxInput } from '../input/types';
 import { cents, floorAtZero, minCents, subtract } from '../money';
+import { schedule5Base } from './infirm-adults';
 import { ratesFor, show, worksheet } from './worksheet';
 
 function eligible(input: SupportedTaxInput) {
+  const i = input.otherDependants.findIndex(person => person.care?.eligibleDependant);
+  if (i >= 0) {
+    const care = input.otherDependants[i]!.care!;
+    const path = `otherDependants[${i}].care`;
+    return {
+      income: care.netIncome, working: 'Dependant’s net income for all of 2025',
+      caregiver: care.eligibleDependant!.caregiver, field: path + '.eligibleDependant.caregiver',
+      source: { input: path + '.netIncome' },
+      claim: [{ input: path + '.eligibleDependant.meetsConditions' }, { input: path + '.meetsConditions' },
+        { input: 'maritalStatus' }, { input: 'questions.childSupportPayable' }, { input: 'questions.sharedCustodyDisagreement' }],
+    };
+  }
   const index = input.dependentChildren.findIndex(child => child.claim === 'eligibleDependant');
   if (index < 0) return null;
   const path = `dependentChildren[${index}]`;
   return {
+    working: 'Child’s net income for all of 2025', caregiver: false, field: 'questions.childInfirmity',
     income: input.dependentChildren[index]!.netIncome,
     source: { input: path + '.netIncome' },
     claim: [{ input: path + '.claim' }, { input: 'eligibleDependantConditions' }, { input: 'maritalStatus' },
@@ -16,36 +30,33 @@ function eligible(input: SupportedTaxInput) {
   };
 }
 
-export const federalDependant: AddedLine = input => draft => {
-  const child = eligible(input);
-  if (!child) return null;
+export const federalDependant: AddedLine = (input, files) => draft => {
+  const person = eligible(input);
+  if (!person) return null;
   const s = worksheet(draft.taxYear, 'Schedule 5', 'Line 30400', draft.lines);
-  const basic = draft.get('T1', '30000');
-  const one = s.money('1', 'Basic personal amount from line 30000 of your return', basic.amount, 'T1 line 30000', [basic]);
-  const three = s.money('3', 'Line 1 plus line 2', one.amount, 'Line 1. No Canada caregiver amount on line 2',
-    [one, { input: 'questions.childInfirmity' }]);
-  const four = s.money('51106', "Dependant's net income from line 23600 of their return", child.income,
-    'Child’s net income for all of 2025', [child.source]);
+  const three = schedule5Base(draft, s, files.federal, false, person.caregiver, person.field);
+  const four = s.money('51106', "Dependant's net income from line 23600 of their return", person.income,
+    person.working, [person.source]);
   const five = s.money('5', 'Line 3 minus line 4 (if negative, enter "0") Enter this amount on line 30400 of your return.',
     floorAtZero(subtract(three.amount, four.amount)), `${show(three.amount)} minus ${show(four.amount)}, not below zero`, [three, four]);
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('30400', 'Amount for an eligible dependant (complete Schedule 5)',
-    five.amount, 'Schedule 5, line 5', [five, ...child.claim]);
+    five.amount, 'Schedule 5, line 5', [five, ...person.claim]);
 };
 
 export const skDependant: AddedLine = (input, files) => draft => {
-  const child = eligible(input);
-  if (!child) return null;
+  const person = eligible(input);
+  if (!person) return null;
   const s = worksheet(draft.taxYear, 'SK428', undefined, draft.lines);
   const rates = ratesFor('saskatchewan', files.saskatchewan, draft.taxYear);
   const base = rates.amount('eligibleDependantBase');
   const cap = rates.amount('eligibleDependantMaximum');
   const fourteen = s.money('14', 'Base amount', base.amount, 'Printed base amount', [base]);
-  const fifteen = s.money('15', "Your eligible dependant's net income from line 23600 of their return", child.income,
-    'Child’s net income for all of 2025', [child.source]);
+  const fifteen = s.money('15', "Your eligible dependant's net income from line 23600 of their return", person.income,
+    person.working, [person.source]);
   return s.money('58160', 'Amount for an eligible dependant',
     minCents(cap.amount, floorAtZero(subtract(fourteen.amount, fifteen.amount))),
     `${show(fourteen.amount)} minus ${show(fifteen.amount)}, not below zero and at most ${show(cap.amount)}`,
-    [fourteen, fifteen, cap, ...child.claim]);
+    [fourteen, fifteen, cap, ...person.claim]);
 };
 
 export const skChildren: AddedLine = (input, files) => draft => {

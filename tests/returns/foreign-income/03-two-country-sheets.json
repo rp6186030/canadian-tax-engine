@@ -21,7 +21,8 @@
         "foreignCountry": "NZL"
       }
     ],
-    "foreignIncomeConditions": true
+    "foreignIncomeConditions": true,
+    "foreignTaxConditions": true
   },
   "lines": [
     {

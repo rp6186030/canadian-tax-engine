@@ -26,10 +26,6 @@ export function t3ConditionsQuestion(slips: readonly T3Slip[]): string {
   if (slips.some(s => s.box25 || s.foreignCapitalGains)) points.push(
     '- Enter the source country in three capital letters. You are not claiming expenses for this foreign income, such as fees or loan interest.',
     `- Use VARIOUS for several countries or an unnamed country only when total foreign tax is ${countryLimit} or less. Otherwise split the amounts by country using the slip notes.`);
-  if (slips.some(s => s.box34)) points.push(
-    '- Enter the full tax in box 34. Separate taxed and untaxed income. Split only the affected boxes between entries.',
-    '- Only 2025 tax owed to the source country or its local or regional government is included. Nobody received or can recover a refund of that tax.',
-    '- No other foreign gains or losses or treaty exemptions affect your credit.');
   return points.join('\n');
 }
 
@@ -49,10 +45,10 @@ const excluded = {
 const excludedKeys = Object.keys(excluded) as (keyof typeof excluded)[];
 const keys = [...boxes, ...excludedKeys];
 type Amounts = Readonly<Record<typeof keys[number], Cents | null>>;
-export type T3Slip = Amounts & { readonly foreignCountry: string | null; readonly hasOtherBoxesOrCodes: boolean };
+export type T3Slip = Amounts & { readonly foreignCountry: string | null; readonly treatyExempt: boolean | null; readonly hasOtherBoxesOrCodes: boolean };
 
 function readSlip(reader: Reader, raw: unknown, path: string): T3Slip | undefined {
-  const obj = reader.object(raw, path, [...keys, 'foreignCountry', 'hasOtherBoxesOrCodes']);
+  const obj = reader.object(raw, path, [...keys, 'foreignCountry', 'treatyExempt', 'hasOtherBoxesOrCodes']);
   if (!obj) return undefined;
   const amounts = Object.fromEntries(keys.map(key => [key, reader.get(obj, key) === undefined
     ? null : reader.money(obj, key, path, key === 'box42' || Object.hasOwn(excluded, key)) ?? null])) as Amounts;
@@ -64,7 +60,8 @@ function readSlip(reader: Reader, raw: unknown, path: string): T3Slip | undefine
   if (box34 && !box25 && !foreignCapitalGains) {
     reader.fail(join(path, 'box34'), 'Check box 25 and the foreign income in the box 21 footnote for this tax.');
   }
-  return { ...amounts, foreignCountry, hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false };
+  const treatyExempt = reader.get(obj, 'treatyExempt') == null ? null : reader.boolean(obj, 'treatyExempt', path) ?? null;
+  return { ...amounts, foreignCountry, treatyExempt, hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false };
 }
 
 export const t3Slips: Section<readonly T3Slip[]> = {

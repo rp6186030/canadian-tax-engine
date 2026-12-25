@@ -45,7 +45,8 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
     }
   };
   if (!claim) {
-    if ((input.studentLoanInterest && (input.dependentChildren.length || input.otherDependants.some(p => p.care))) || tuitionFromChildren) checkTotal(ZERO);
+    const familyCredit = input.partner?.caregiver || input.dependentChildren.length || input.otherDependants.some(p => p.care);
+    if ((input.studentLoanInterest && familyCredit) || tuitionFromChildren) checkTotal(ZERO);
     return null;
   }
   const line = federal ? '32600' : '58640';

@@ -35,6 +35,7 @@
         "hasOtherBoxesOrCodes": false
       }
     ],
+    "foreignTaxConditions": true,
     "t3Conditions": true
   },
   "lines": [

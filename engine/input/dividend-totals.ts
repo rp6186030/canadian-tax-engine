@@ -38,7 +38,9 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
 }
 
 export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
-  // Neither credit is income. Check 32400 and D1 row 4 separately, after each row 3 floor.
+  // Schedule 5 lines 51090, 51100 and 30425 are bounded credits. The partner’s
+  // and dependant’s net incomes only reduce these claims and never enter 15000.
+  // Check 32400 and D1 row 4 separately, after each row 3 floor.
   let tuition = 0n;
   let medical = 0n;
   for (const [i, person] of input.otherDependants.entries()) {
@@ -211,7 +213,8 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   }
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
-  if (hasT3 || hasForeign || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  // A line 25300 claim leaves the entire 12700 amount in 15000. Neither loss field is income.
+  if (hasT3 || hasForeign || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);

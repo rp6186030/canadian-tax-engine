@@ -17,9 +17,9 @@ sys.dont_write_bytecode = True
 
 from cases import (adult_dependant_boundaries, allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
-                   cpp_routing_boundaries, family_cwb_boundaries, other_dependant_boundaries,
+                   cpp_routing_boundaries, family_cwb_boundaries, infirm_adult_boundaries, other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
-                   sampled_return, targeted, targeted_variants, variants)
+                   sampled_return, split_income_boundaries, targeted, targeted_variants, variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
 
 
@@ -78,6 +78,7 @@ REFUSALS = {
     "partner amount conditions": {"PARTNER_CONDITIONS"},
     "partner apart": {"PARTNER_APART"},
     "partner caregiver": {"PARTNER_INFIRMITY"},
+    "other person split income": {"OTHER_PERSON_SPLIT_INCOME"},
     "partner nonresident": {"PARTNER_NON_RESIDENT"},
     "partner social assistance": {"PARTNER_SOCIAL_ASSISTANCE"},
     "partner medical adjustments": {"PARTNER_MEDICAL_ADJUSTMENTS"},
@@ -236,6 +237,19 @@ def prepare(case, invariant_stride, **features):
             "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
             "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
         }
+        spouse_caregiver = ledger.get(("Schedule 5", "Line 30300", "51090"), 0) > 0
+        adult_caregiver = ledger.get(("Schedule 5", "Line 30400", "51100"), 0) > 0
+        if spouse_caregiver or adult_caregiver:
+            supplement = ledger["T1", "", "30425"] > 0
+            threshold_signals.update({
+                "spouse caregiver addition 51090": spouse_caregiver,
+                "adult eligible dependant caregiver addition 51100": adult_caregiver,
+                "positive 30425": supplement,
+                "30425 with zero ordinary amount": supplement and not (
+                    ledger["T1", "", "30300"] or ledger["T1", "", "30400"]),
+                "caregiver addition with a reduced line 30000": ledger["T1", "", "30000"] < sum(LIMITS["bpa"][:2]),
+                "infirm spouse with positive Schedule 2 transfer": spouse_caregiver and ledger["T1", "", "32600"] > 0,
+            })
         if inputs.get("otherDependants"):
             receiving_tuition = ledger["T1", "", "32400"] > 0
             dependant_medical = ledger["T1", "", "33199"] > 0
@@ -276,6 +290,9 @@ def prepare(case, invariant_stride, **features):
                         for index, _ in enumerate(inputs.get("dependentChildren") or [], 1)),
                     "adult caregiver or disability transfer with partner": bool(partner) and
                         (federal or infirm or caregiver or adult_transfer),
+                    "provincial adult worksheet reduces for the same person's 58160": any(
+                        ledger.get(("5008-D", f"Line {line} worksheet, Dependant {index}", "4"), 0) > 0
+                        for index, _ in adults for line in ("58200", "58400")),
                 })
                 for index, entry in adults:
                     medical = ledger.get(("5000-D1", f"Line 33199 worksheet, dependant {index}", "3"), 0)
@@ -336,6 +353,7 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "partner caregiver without partner claim": {"partner.caregiver"},
     "child disability care expenses below claims for the child": {"dependentChildren"},
     "other dependant medical wage-loss entry": {"medicalExpenses"},
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
@@ -474,6 +492,8 @@ def main():
                         help="include #142 on a supporting engine revision")
     parser.add_argument("--adult-dependants", action=argparse.BooleanOptionalAction, default=True,
                         help="include #144 on a supporting engine revision")
+    parser.add_argument("--infirm-adults", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #148 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -485,7 +505,8 @@ def main():
     features = {"couple_cwb": args.couple_cwb, "partner_transfers": args.partner_transfers,
                 "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb,
                 "business_vehicle": args.business_vehicle, "child_disability": args.child_disability,
-                "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants}
+                "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants,
+                "infirm_adults": args.infirm_adults}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -502,7 +523,7 @@ def main():
     cases.extend(("targeted", *case) for case in targeted())
     cases.extend(("targeted", *case) for case in cpp_routing_boundaries())
     cases.extend(("targeted", *case) for case in couple_boundaries(
-        couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers))
+        couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, infirm_adults=args.infirm_adults))
     cases.extend(("targeted", *case) for case in pension_split_boundaries())
     if args.children:
         cases.extend(("targeted", *case) for case in child_boundaries())
@@ -520,6 +541,10 @@ def main():
         cases.extend(("targeted", *case) for case in other_dependant_boundaries())
     if args.adult_dependants:
         cases.extend(("targeted", *case) for case in adult_dependant_boundaries())
+    if args.infirm_adults:
+        cases.extend(("split income", *case) for case in split_income_boundaries())
+        if args.adult_dependants:
+            cases.extend(("targeted", *case) for case in infirm_adult_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -529,7 +554,8 @@ def main():
             split_rng, index, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers,
             children=args.children, child_care=args.child_care, family_cwb=args.family_cwb,
             business_vehicle=args.business_vehicle, child_disability=args.child_disability,
-            other_dependants=args.other_dependants, adult_dependants=args.adult_dependants)
+            other_dependants=args.other_dependants, adult_dependants=args.adult_dependants,
+            infirm_adults=args.infirm_adults)
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
             if inputs.get("otherDependants"):
@@ -555,6 +581,8 @@ def main():
                 counts[f"{kind} cases"] += 1
                 counts[f"{kind} {answer['status']}"] += 1
                 counts["shared rows"] += answer["shared"]
+                if (case["input"].get("questions") or {}).get("otherPersonSplitIncome"):
+                    counts[f"T1206 other-person answer yes, {answer['status']}"] += 1
                 if kind == "random":
                     parts.update(case["parts"])
                     pairs.update(" + ".join(pair) for pair in combinations(case["parts"], 2))
@@ -591,7 +619,7 @@ def main():
                         else:
                             pair_checks["both estimates available"] += 1
                             for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
-                                        "T1||32400", "T1||33199", "T1||30450", "SK428||58200", "SK428||58400",
+                                        "T1||32400", "T1||33199", "T1||30425", "T1||30450", "SK428||58200", "SK428||58400",
                                         "T1||41500", "T1||45300", "T1||23500",
                                         "SK428||58210", "Schedule SK(S2)||59010", "Schedule 2||35300"):
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):

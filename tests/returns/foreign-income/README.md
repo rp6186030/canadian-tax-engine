@@ -56,3 +56,5 @@ Checked the saved official PDF pages and printed `(25)` edition marks on **2026-
 - Saskatchewan tax and dividend tax credit worksheet. [5008-C, pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [5008-D, page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
 - RRSP contributions and the rule for direct entry on T1 line 20800. [Schedule 7, page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf)
 - Alternative minimum tax. [T691, Parts 1–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+After the review of #152 split one question in two, the coordinator added `"foreignTaxConditions": true` to the five returns with foreign tax. No amount changed.

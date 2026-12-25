@@ -31,6 +31,7 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 30425', // caregiver amount for a partner or adult eligible dependant
   'T1 40500', 'SK428 70', // T2209 and T2036
   'T1 30450', 'SK428 58200', 'SK428 58400', // adult dependants
   'T1 32400', 'T1 33199', 'SK428 58729', // other dependants
@@ -49,6 +50,7 @@ const WORKED_OUT = [
   'T1 45700', // employee GST370
   'T1 13000', 'T1 13010', // T4As and retiring allowances
   'T1 12700', // Schedule 3, including T5 box 18
+  'T1 25300', // Net capital losses of other years
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
   // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).

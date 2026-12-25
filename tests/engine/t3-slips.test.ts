@@ -17,7 +17,7 @@ const files = { federal: parseRateFile(federal), saskatchewan: parseRateFile(sk)
 const questions = Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false]));
 type Fields = Record<string, unknown>;
 const base = { ...NO_ENTRIES, taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single',
-  hasDependants: false, residentOfSaskatchewanAllYear: true, questions, t3Conditions: true };
+  hasDependants: false, residentOfSaskatchewanAllYear: true, questions, t3Conditions: true, foreignTaxConditions: true };
 const zero = '0.00';
 const slip = (values: Fields = {}) => ({ hasOtherBoxesOrCodes: false, ...values });
 const one = (values: Fields) => ({ t3Slips: [slip(values)] });
@@ -248,9 +248,6 @@ test('T3 questions cover the ordinary case, conditional checks and what to do wh
     '- Box 26 has no special instructions for rental or self-employment income.',
     '- You checked the cost of your units using the box 42 notes, including for any sale. The adjusted cost base never went below zero.',
     ...foreign,
-    '- Enter the full tax in box 34. Separate taxed and untaxed income. Split only the affected boxes between entries.',
-    '- Only 2025 tax owed to the source country or its local or regional government is included. Nobody received or can recover a refund of that tax.',
-    '- No other foreign gains or losses or treaty exemptions affect your credit.',
   ].join('\n'));
   expect(T3_OTHER_BOX_QUESTION).toBe('Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you as an individual. Answer yes if unsure.');
 });
@@ -342,4 +339,65 @@ test('a cent above the safe range returns a field error, including when a loss h
     ...sale('2.00') }, 't3Slips[0].foreignCapitalGains');
   invalid({ t3Slips: [slip({ box23: max, box32: max, box39: zero }),
     slip({ box49: penny, box50: penny, box51: zero })] }, 't3Slips[1].box50');
+});
+
+test('a T3 needs the tax answer only with foreign tax, and no separate T5 income answer', () => {
+  const foreign = { box25: '1000.00', foreignCountry: 'USA' };
+  for (const foreignTaxConditions of [null, undefined, false]) {
+    const answer = estimate({ ...one(foreign), foreignIncomeConditions: null, foreignTaxConditions });
+    expect(answer.amount('12100')).toBe(100000);
+    expect(answer.result.lines.some(x => x.ref.form === 'T2209')).toBe(false);
+  }
+  const taxed = one({ ...foreign, box34: '150.00' });
+  invalid({ ...taxed, foreignTaxConditions: null }, 'foreignTaxConditions');
+  blocked({ ...taxed, foreignTaxConditions: false }, 'FOREIGN_INCOME_CONDITIONS');
+  expect(estimate({ ...taxed, foreignIncomeConditions: null }).amount('43100', 'T2209')).toBe(15000);
+  invalid(one({ ...foreign, box34: '150.00', treatyExempt: true }), 't3Slips[0].treatyExempt');
+});
+
+test.each(['USA', 'VARIOUS'])('claim-country and treaty checks work across slips for %s', foreignCountry => {
+  // T2209 p3 and note 2. All $1,500 is in Canada’s income. The untaxed $500
+  // enters 43300 only for a taxed country when that country has no treaty exemption.
+  const taxed = slip({ box15: '1000.00', box16: '150.00', foreignCountry });
+  const untaxed = { box25: '500.00', foreignCountry };
+  const both = { t5Slips: [taxed], foreignIncomeConditions: true };
+  for (const treatyExempt of [null, undefined, 'PrivateText']) {
+    invalid({ ...both, ...one({ ...untaxed, treatyExempt }) }, 't3Slips[0].treatyExempt');
+  }
+  for (const treatyExempt of [true, false]) {
+    const answer = estimate({ ...both, ...one({ ...untaxed, treatyExempt }) });
+    expect(answer.amount('12100')).toBe(150000);
+    expect(answer.amount('43300', 'T2209')).toBe(treatyExempt ? 100000 : 150000);
+    expect(answer.minimum().part4[2]).toBe(100000);
+  }
+  const otherCountry = estimate({ ...both, ...one({ ...untaxed, foreignCountry: 'GBR' }) });
+  expect(otherCountry.amount('43300', 'T2209')).toBe(100000);
+  expect(otherCountry.amount('12100')).toBe(150000);
+  const t3 = one({ ...untaxed, box34: '75.00' });
+  invalid({ ...t3, foreignIncomeConditions: true, t5Slips: [slip({ foreignCountry, box15: '1.00' })] },
+    't5Slips[0].treatyExempt');
+  // An exempt $500 taxable gain stays on 12700 but leaves 43300.
+  const gain = { box21: '1000.00', foreignCapitalGains: '500.00', foreignCountry };
+  invalid({ ...both, ...one(gain) }, 't3Slips[0].treatyExempt');
+  const exempt = estimate({ ...both, ...one({ ...gain, treatyExempt: true }) });
+  expect(exempt.amount('12700')).toBe(50000);
+  expect(exempt.amount('43300', 'T2209')).toBe(100000);
+});
+
+test('a prior loss uses T3 gains once and changes the foreign credit denominator', () => {
+  // Schedule 3: (2,500 - 500) x 50% = 1,000. T1 row 63 deducts $1,000
+  // after net income. T2209 note 3: 51,000 - 1,000 = 50,000. Tax is 4,911.29
+  // before the foreign credit, so 2% = 98.23. T2036 uses the remaining 51.77.
+  const entry = { ...sale('500.00'), ...one({ box21: '2500.00', box26: '49000.00', box25: '1000.00',
+    foreignCountry: 'USA', box34: '150.00' }) };
+  const losses = (claimed: string) => ({ netCapitalLosses: { available: '2000.00', claimed, meetsConditions: true } });
+  const { amount, check, minimum } = estimate({ ...entry, ...losses('1000.00') });
+  expect(['12700', '15000', '23600', '25300', '26000', '40500'].map(line => amount(line)))
+    .toEqual([100000, 5100000, 5100000, 100000, 5000000, 9823]);
+  check('T2209', undefined, '2', 9823, 'Line 2', '$1,000.00 divided by ($51,000.00 minus $1,000.00) times $4,911.29',
+    prior('T2209', '43300'), prior('T1', '23600'), prior('T1', '25300'), prior('T1', '42900'));
+  expect(amount('70', 'SK428')).toBe(5177);
+  // T691 p3 row 42: no difference at the same inclusion rate. Row 23 still restores the untaxed half.
+  expect(minimum().part1).toMatchObject({ 1: 5000000, 23: 100000, 42: 0, 44: 5100000 });
+  invalid({ ...entry, ...losses('1000.01') }, 'netCapitalLosses.claimed');
 });

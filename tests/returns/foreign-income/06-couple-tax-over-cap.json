@@ -22,7 +22,8 @@
         "foreignCountry": "USA"
       }
     ],
-    "foreignIncomeConditions": true
+    "foreignIncomeConditions": true,
+    "foreignTaxConditions": true
   },
   "lines": [
     {

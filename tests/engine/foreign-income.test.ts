@@ -7,7 +7,8 @@ import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
-import { FOREIGN_INCOME_QUESTION } from '../../engine/input/sections/foreignIncome';
+import { T5_OTHER_BOX_QUESTION } from '../../engine/input/sections/t5';
+import { FOREIGN_INCOME_QUESTION, FOREIGN_TAX_QUESTION, TREATY_EXEMPT_QUESTION } from '../../engine/input/sections/foreignIncome';
 import { foreignTotals } from '../../engine/federal/foreign-income';
 import { checkInput } from '../../engine/input/check-input';
 import { parseRateFile } from '../../engine/rate-file';
@@ -20,7 +21,7 @@ const zero = '0.00';
 type Fields = Record<string, unknown>;
 const base = { ...NO_ENTRIES, taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single',
   hasDependants: false, residentOfSaskatchewanAllYear: true, questions };
-const run = (changes: Fields) => calculateReturn({ ...base, foreignIncomeConditions: true, ...changes }, files);
+const run = (changes: Fields) => calculateReturn({ ...base, foreignIncomeConditions: true, foreignTaxConditions: true, ...changes }, files);
 const entry = (interest: string, taxPaid = zero, country = 'USA', dividends = zero) => ({ country, interest, dividends, taxPaid });
 const slip = (fields: Fields = {}) => ({ hasOtherBoxesOrCodes: false, ...fields });
 const domestic = (box13: string) => ({ t5Slips: [slip({ box13 })] });
@@ -44,7 +45,7 @@ function estimate(changes: Fields) {
     expect(answer.result.lines).toContainEqual({ ref: ref(form, line, form === '5000-D1' ? sheet : undefined),
       value: { kind: 'money', amount: value }, label, working, basis });
   };
-  const checked = checkInput({ ...base, foreignIncomeConditions: true, ...changes });
+  const checked = checkInput({ ...base, foreignIncomeConditions: true, foreignTaxConditions: true, ...changes });
   if (checked.status !== 'supported') throw new Error(checked.status);
   return { ...answer, amount, check, taxed: foreignTotals(checked.input).income };
 }
@@ -101,6 +102,58 @@ test('mixed slip and no-slip entries through every worksheet row and final refun
   const paid = estimate({ ...changes, politicalContributions: { federal: zero, saskatchewan: '100.00' }, taxInstalments: '8000.00' });
   expect(['69', '70', '71', '73', '74', '82'].map(line => paid.amount(line, 'SK428'))).toEqual([320344, 5177, 315167, 7500, 307667, 307667]);
   expect(paid.outcome).toEqual({ kind: 'refund', amount: 11027 });
+});
+
+test('only countries that charged tax enter the combined claim, including at $200', () => {
+  // Schedule 8: (22,000 - 3,500) x 4.95% and 1% = 915.75 and 185. T2204: 22,000 x 1.64% = 360.80.
+  // 26,000 - 185 = 25,815. Federal 14.5% less 14.5% of (16,129 + 1,471 + 915.75 + 360.80) = 1,006.08.
+  // SK 10.5% less 10.5% of (19,491 + 915.75 + 360.80) = 529.99. The UK interest stays on 12100.
+  // 1,000 / 25,815 times those taxes = 38.97 and 20.53. 1,006.08 + 529.99 - 38.97 - 20.53 = 1,476.57.
+  const t4Slips = [{ box10: 'SK', box14: '22000.00', box16: '1100.75', box16A: null, box18: '360.80',
+    box20: null, box22: zero, box24: null, box26: null, box28: { cppQpp: false, ei: false, ppip: false },
+    box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }];
+  for (const [tax, paid, unpaid] of [['150.00', 'USA', 'GBR'], ['200.00', 'VARIOUS', 'GBR'], ['200.00', 'USA', 'VARIOUS']]) {
+    const result = estimate({ t4Slips, foreignIncome: [entry(zero, tax, paid, '1000.00'), entry('3000.00', zero, unpaid)] });
+    expect(result.amount('12100')).toBe(400000);
+    expect(result.amount('43100', 'T2209')).toBe(15000);
+    result.check('T2209', '43300', 100000, 'Net foreign non-business income (2)',
+      'Lesser of $1,000.00 and net income after deductions, $25,815.00', input('foreignIncome[0].country'),
+      input('foreignIncome[0].interest'), input('foreignIncome[0].dividends'), t1('23600'));
+    expect(result.amount('40500')).toBe(3897);
+    expect(result.amount('70', 'SK428')).toBe(2053);
+    expect(minimum(result).part4[2]).toBe(100000);
+    expect(result.outcome).toEqual({ kind: 'balanceOwing', amount: 147657 });
+  }
+});
+
+test.each(['USA', 'VARIOUS'])('treaty exemption on either kind of entry in a country that charged tax (%s)', country => {
+  // $40 dividends with $6 tax, plus $500 interest. Only non-exempt income enters 43300.
+  const taxed = entry(zero, '6.00', country, '40.00');
+  const taxedSlip = slip({ foreignCountry: country, box15: '40.00', box16: '6.00' });
+  const bank = (treatyExempt: unknown) => ({ ...entry('500.00', zero, country), treatyExempt });
+  const bankSlip = (treatyExempt: unknown) => slip({ foreignCountry: country, box15: '500.00', treatyExempt });
+  for (const value of [undefined, null, '987654321']) {
+    invalid({ t5Slips: [taxedSlip], foreignIncome: [bank(value)] }, 'foreignIncome[0].treatyExempt');
+    invalid({ t5Slips: [bankSlip(value)], foreignIncome: [taxed] }, 't5Slips[0].treatyExempt');
+  }
+  invalid({ foreignIncome: [{ ...taxed, treatyExempt: true }] }, 'foreignIncome[0].treatyExempt');
+  invalid({ t5Slips: [{ ...taxedSlip, treatyExempt: true }] }, 't5Slips[0].treatyExempt');
+  for (const exempt of [false, true]) {
+    for (const changes of [
+      { t5Slips: [taxedSlip], foreignIncome: [bank(exempt)] },
+      { t5Slips: [bankSlip(exempt)], foreignIncome: [taxed] },
+      { t5Slips: [bankSlip(exempt), taxedSlip] },
+      { foreignIncome: [taxed, bank(exempt)] },
+    ]) {
+      const result = estimate(changes);
+      expect(result.amount('12100')).toBe(54000);
+      expect(result.amount('43300', 'T2209')).toBe(exempt ? 4000 : 54000);
+      // T691 Part 4 row 2 specifically asks for income on which tax was paid.
+      expect(minimum(result).part4[2]).toBe(4000);
+    }
+  }
+  expect(estimate({ t5Slips: [taxedSlip, slip({ box15: zero, foreignCountry: country })],
+    foreignIncome: [entry(zero, zero, country)] }).amount('43300', 'T2209')).toBe(4000);
 });
 
 test.each(['200.00', '200.01'])('one country stays together at %s', tax => {
@@ -181,6 +234,10 @@ test('Canadian dividend credit is added back only to the T2209 ratio base. Both 
   check('T2209', '2', 491129, 'Line 2',
     '$50,000.00 divided by ($50,000.00) times $4,911.29. Basic federal tax includes the dividend credit of $207.27',
     fed('43300'), t1('23600'), t1('42900'), t1('40425'));
+  check('T2209', '3', 470402, 'Federal non-business foreign tax credit',
+    'Lesser of $7,650.00 and $4,911.29, limited to line 42900, $4,704.02', fed('43100'), fed('2'), t1('42900'));
+  expect(amount('2', 'T2036')).toBe(470402);
+  expect(amount('3', 'T2036')).toBe(294598);
   expect(amount('40500')).toBe(470402);
   expect(amount('40600')).toBe(0);
 });
@@ -228,7 +285,7 @@ function minimum(answer: ReturnType<typeof estimate>) {
 test('T691 uses only taxed income, and the amount eligible after 20(11) before Canadian limits', () => {
   // The untaxed $300 belongs in 12100. $150 x 66.6666% rounds to $100.
   // The ordinary $60 credit on a separate $1,000 exceeds the special $40.
-  const first = estimate({ foreignIncome: [entry('1000.00', '175.00'), entry('300.00')] });
+  const first = estimate({ foreignIncome: [entry('1000.00', '175.00'), { ...entry('300.00'), treatyExempt: true }] });
   expect(first.amount('12100')).toBe(130000);
   const draft = createDraft(2025);
   draft.lines.push(...first.result.lines);
@@ -262,6 +319,7 @@ test('old entries, blank boxes and false conditions on zero income', () => {
   const old: Fields = { ...base };
   delete old.foreignIncome;
   delete old.foreignIncomeConditions;
+  delete old.foreignTaxConditions;
   const empty = calculateReturn(old, files);
   expect(empty.status).toBe('estimate');
   expect(run({ foreignIncome: [entry(zero)], foreignIncomeConditions: false })).toEqual(empty);
@@ -354,26 +412,89 @@ test('the largest safe income works and a cent more is an entry problem', () => 
   invalid({ t5Slips: [{ ...t5, box18: '0.01' }] }, 'capitalGains');
 });
 
+test('tax conditions apply only to positive tax, including on a T5', () => {
+  for (const changes of [{ foreignIncome: [entry('40.00', '6.00')] },
+    { t5Slips: [slip({ box15: '40.00', box16: '6.00', foreignCountry: 'VARIOUS' })] }]) {
+    for (const foreignTaxConditions of [undefined, null, '987654321']) {
+      invalid({ ...changes, foreignTaxConditions }, 'foreignTaxConditions');
+    }
+    for (const field of ['foreignIncomeConditions', 'foreignTaxConditions']) {
+      expect(run({ ...changes, [field]: false })).toEqual({ status: 'unsupported', reasons: [{
+        code: 'FOREIGN_INCOME_CONDITIONS', field, cra: 'T1 line 12100 and Form T2209',
+        message: 'Check the conditions in the foreign income questions. Joint dividends, joint T5 slips, expenses for foreign income and foreign gains or losses outside the T3 footnotes that affect the credit need a separate calculation.',
+      }] });
+    }
+  }
+  for (const foreignTaxConditions of [undefined, null, false]) {
+    expect(estimate({ foreignIncome: [entry('500.00')], foreignTaxConditions }).amount('12100')).toBe(50000);
+    expect(estimate({ t5Slips: [slip({ box15: '500.00', box16: zero, foreignCountry: 'USA' })],
+      foreignTaxConditions }).amount('12100')).toBe(50000);
+    expect(run({ foreignIncome: [entry(zero)], foreignIncomeConditions: false, foreignTaxConditions })).toEqual(run({}));
+  }
+  expect(run({ t5Slips: [slip({ box15: '40.00', box16: '6.00' })] })).toEqual({
+    status: 'invalid', problems: [{ field: 't5Slips[0].foreignCountry',
+      message: 'Enter a foreign country code in three capital letters. Enter VARIOUS if the statement covers several countries or does not name the country.' }],
+  });
+});
+
+test('a joint account without a T5 can report a share of interest and tax', () => {
+  const joint = estimate({ foreignIncome: [entry('500.00', '10.00', 'GBR')] });
+  expect(joint.amount('12100')).toBe(50000);
+  expect(joint.amount('43100', 'T2209')).toBe(1000);
+  expect(joint.checklist).toContainEqual({ code: 'JOINT_INTEREST_SHARE', field: 'foreignIncome[0].interest', cra: null,
+    message: 'For a joint account or investment, enter only your share, generally based on how much you contributed.' });
+  const dividends = { foreignIncome: [entry(zero, '6.00', 'USA', '40.00')] };
+  expect(estimate(dividends).checklist.map(x => x.code)).not.toContain('JOINT_INTEREST_SHARE');
+  blocked({ ...dividends, questions: { ...questions, sharedDividends: true } }, 'SHARED_DIVIDENDS');
+});
+
+test('the currency message leads to a converted T5, including one without a country', () => {
+  const converted = slip({ box15: '40.00', box16: '6.00', foreignCountry: 'VARIOUS' });
+  expect(run({ t5Slips: [{ ...converted, box27: 'USD' }] })).toEqual({ status: 'unsupported', reasons: [{
+    field: 't5Slips[0].box27', code: 'T5_FOREIGN_CURRENCY', cra: 'T5 box 27',
+    message: 'This slip is in a foreign currency. Convert each amount to Canadian dollars, generally at the Bank of Canada rate for the day the income arose. For several payments in the year, you can use the annual average rate. Then enter the converted amounts and leave box 27 blank.',
+  }] });
+  const answer = estimate({ t5Slips: [converted] });
+  expect(answer.amount('12100')).toBe(4000);
+  expect(answer.amount('43100', 'T2209')).toBe(600);
+});
+
+test('a share gain exempt in the US stays on Schedule 3 and out of the foreign credit', () => {
+  // Schedule 3: half of 2,000 - 1,000 goes on 12700. Only the $40 dividend enters 43300.
+  const answer = estimate({ foreignIncome: [entry(zero, '6.00', 'USA', '40.00')],
+    capitalGains: { meetsConditions: true, dispositions: [
+      { type: 'shares', proceeds: '2000.00', adjustedCostBase: '1000.00', outlaysAndExpenses: zero },
+    ] } });
+  expect(answer.amount('12700')).toBe(50000);
+  expect(answer.amount('43300', 'T2209')).toBe(4000);
+});
+
 test('every condition and the direction of both answers', () => {
   expect(FOREIGN_INCOME_QUESTION).toBe([
-    'Do your foreign interest and dividends on T5 slips or without a Canadian slip meet all the conditions that apply? Check T3 amounts in the T3 question instead. Answer no if unsure. Skip this question if you have none.',
-    '- Include only your own taxable interest and dividends for 2025 outside registered plans. Answer no if any of this income was from a joint account, even if you know your share.',
-    '- Enter the full income before foreign tax. Enter the foreign income tax separately, including tax withheld. Enter zero if none.',
-    '- Use Canadian dollars. For foreign amounts, generally use the Bank of Canada rate on the day the income arose. Use the same rate for the tax. For payments at different times, you can use the annual average where allowed.',
-    '- Enter foreign income in T5 box 15 and foreign tax in box 16 only if shown on that slip. Enter income without a Canadian slip in the foreign income list. Count each amount once.',
-    '- Enter the source country code in three capital letters. Use VARIOUS only for several countries on one statement. If total foreign tax paid exceeds $200, split those amounts by country using the statement notes.',
-    '- The credit counts tax up to 15% of income from each investment. Enter the full tax even if it is higher. Use annual amounts for each investment.',
-    '- Separate taxed and untaxed income. Split investments with tax above 15% from those below it. When splitting a T5, enter its other boxes only once.',
-    '- If you paid foreign tax, include only tax you owed for 2025 on that income. Exclude tax refunded or refundable to you. Answer no if anyone else received or can recover any of that tax. The tax must have gone to the source country or one of its regional or local governments.',
-    '- Answer no if you claim any expense for this income, including interest on borrowed money or investment fees. Expenses only for Canadian income are fine.',
-    '- If you paid foreign tax, answer no if foreign capital gains or losses outside the T3 footnotes must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
-    '- If you paid foreign tax, check for interest or dividends that a treaty exempts in the source country. Answer no for such income from any country you paid tax to. If total foreign tax was $200 or less, also check countries where you paid no tax and answer no for such income there.',
-    '- BrightTax leaves out the optional deduction for tax on these investments on line 23200. It does not apply to tax in T3 box 34. Check that deduction before filing.',
+    'Is all of this true for your foreign interest and dividends on T5 slips or without a Canadian slip? Answer no if unsure. Skip this if you have none. Check T3 income in the T3 question.',
+    '- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. If a joint account paid only interest and gave no T5, enter your share of the interest and foreign tax, generally based on how much you contributed.',
+    '- You entered each amount once, in Canadian dollars and before foreign tax. Generally use the Bank of Canada rate on the day the income arose, and the same rate for the tax. For several payments in the year, you can use the annual average rate.',
+    '- You are not claiming any expense for earning this income, such as interest on borrowed money or investment fees.',
   ].join('\n'));
+  expect(FOREIGN_TAX_QUESTION).toBe([
+    'You entered foreign tax. Is all of this true? Answer no if unsure.',
+    '- The country the income came from, or one of its regional or local governments, charged the tax on this income.',
+    '- You left out any tax that was or can be refunded to you, and any tax above the limit in the tax treaty. For U.S. dividends, the limit is generally 15%. Nobody else received or can recover any of the tax you entered.',
+    '- If any one investment on a T5 or without a Canadian slip was charged more than 15%, you entered it on its own line. For a T3, enter box 34 in full. Answer no if it includes refundable tax or tax above a treaty limit.',
+    '- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T3 or T5 mixes them, split the affected boxes between entries. Match any T3 foreign gain footnote with its share of box 21. Enter the other boxes only once.',
+    '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax is $200 or less.',
+    '- Leave out gains reported in T3 footnotes for this point. You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.',
+  ].join('\n'));
+  expect(TREATY_EXEMPT_QUESTION).toBe(
+    'Does a tax treaty exempt this income from tax in the country it came from? Interest from a U.S. bank account is generally exempt there. Its income still counts on your Canadian return. If unsure, check with the CRA before answering.');
+  expect(T5_OTHER_BOX_QUESTION).toBe(
+    'Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 22), the transit number (box 28) and your account number (box 29). Also ignore box 27 if you converted every amount to Canadian dollars.');
+  expect(QUESTIONS.foreignIncomeTax.message).toBe(
+    'Foreign tax on other income, income exempt from Canadian tax under a treaty, business credits, carryovers and tax deemed paid need a separate review.');
   expect(QUESTIONS.foreignIncomeTax.ask).toBe([
     'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
     '- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here.',
-    '- A tax treaty exempted your foreign income in Canada, or you paid more tax than a treaty allowed.',
+    '- A tax treaty exempted your foreign income from Canadian tax.',
     '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
   ].join('\n'));
 });

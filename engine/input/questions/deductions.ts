@@ -132,10 +132,14 @@ export const DEDUCTION_QUESTIONS = {
     message: 'Security options deductions are not covered yet.',
   },
   lossesOfOtherYears: {
-    code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 lines 25200 and 25300',
-    lines: ['T1 25200', 'T1 25300'],
-    ask: 'Do you want to claim non-capital or net capital losses from other years?',
-    message: 'Losses from other years are not covered yet.',
+    code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
+    lines: ['T1 25200'],
+    ask: [
+      'Do you want to claim a non-capital loss from an earlier year? Answer yes if you are unsure.',
+      '- Include farm losses and restricted farm losses.',
+      '- Answer no if you only want to claim net capital losses on line 25300.',
+    ].join('\n'),
+    message: 'Non-capital losses from earlier years, including farm losses and restricted farm losses, need a separate calculation.',
   },
   capitalGainsDeduction: {
     code: 'CAPITAL_GAINS_DEDUCTION', cra: 'T1 lines 25395 and 25400; Forms T2048 and T657',

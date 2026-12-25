@@ -58,7 +58,7 @@ const QUESTION_NAMES = [
   'employmentExpenses', // narrowed to cases outside the salaried T777 section
   'clergyResidence',
   'securityOptions',
-  'lossesOfOtherYears',
+  'lossesOfOtherYears', // narrowed to non-capital losses on line 25200
   'capitalGainsDeduction',
   'northernResidents',
   'otherDeductions',
@@ -101,7 +101,7 @@ const QUESTION_NAMES = [
   'partnerNonResident',
   'partnerInfirmity',
   'partnerTransferProvince',
-  'partnerTransferSplitIncome',
+  'otherPersonSplitIncome',
   'partnerTransferChildren',
   'partnerMedicalAdjustments',
   'partnerSocialAssistance',
