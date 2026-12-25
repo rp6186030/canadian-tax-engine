@@ -9,6 +9,7 @@ import { subtract, ZERO } from '../money';
 import { moneyAt, type Result } from '../result';
 import type { TaxReturn } from '../return';
 import { UnsupportedError } from '../unsupported-error';
+import { beforeLossClaims } from './security-options';
 import { show, worksheet } from './worksheet';
 
 const field = 'netCapitalLosses.claimed';
@@ -20,10 +21,13 @@ export function nonCapitalLosses(input: SupportedTaxInput): LineCalculation {
   return draft => {
     const loss = input.nonCapitalLosses;
     if (!loss?.claimed) return null;
-    const payments = draft.find('T1', '25000')?.amount ?? ZERO;
+    const payments = beforeLossClaims(draft);
+    const employment = payments > (draft.find('T1', '25000')?.amount ?? ZERO);
     const total = BigInt(payments) + BigInt(loss.claimed) + BigInt(input.netCapitalLosses?.claimed ?? ZERO);
     if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
-      throw new EntryError(nonCapitalField, 'The deductions on lines 25000, 25200 and 25300 are too large together. Check the entries.');
+      throw new EntryError(nonCapitalField, employment
+        ? 'The deductions on lines 24400, 24900, 25000, 25200 and 25300 are too large together. Check the entries.'
+        : 'The deductions on lines 25000, 25200 and 25300 are too large together. Check the entries.');
     }
     return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25200', 'Non-capital losses of other years',
       loss.claimed, `You chose ${show(loss.claimed)} from your unused non-capital losses of ${show(loss.available)}.`,
@@ -40,11 +44,14 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
       throw new EntryError(field, 'The claim exceeds your taxable capital gains on line 12700. Enter zero if you have no taxable gains.');
     }
 
-    // Only 25000 and 25300 enter T1A here. The 25200 calculation checks the larger total when present.
-    const payments = draft.find('T1', '25000')?.amount ?? ZERO;
+    // T1A B includes 24400, 24900, 25000 and 25300. The 25200 calculation checks the larger total when present.
+    const payments = beforeLossClaims(draft);
+    const employment = payments > (draft.find('T1', '25000')?.amount ?? ZERO);
     const total = BigInt(payments) + BigInt(loss.claimed);
     if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
-      throw new EntryError(field, 'The deductions on lines 25000 and 25300 are too large together. Check both entries.');
+      throw new EntryError(field, employment
+        ? 'The deductions on lines 24400, 24900, 25000 and 25300 are too large together. Check the entries.'
+        : 'The deductions on lines 25000 and 25300 are too large together. Check both entries.');
     }
 
     // T1A B includes 25300. If D − E − C was already negative, leave the original
@@ -55,7 +62,9 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
       const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
       if (rental < ZERO || business < ZERO) throw new UnsupportedError({
         code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
-        message: 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',
+        message: employment
+          ? 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. You can claim less on line 25300 so lines 24400, 24900, 25000 and 25300 together do not exceed line 23600.'
+          : 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',
       });
     }
 

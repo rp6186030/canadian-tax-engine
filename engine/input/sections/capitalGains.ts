@@ -15,7 +15,7 @@ type CapitalGains = { readonly dispositions: readonly Disposition[]; readonly me
 export const CAPITAL_GAINS_QUESTION = [
   'Do all your dispositions meet these conditions? Answer no if you are unsure.',
   '- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.',
-  '- You held it as an investment. You did not trade it as a business or buy it for quick resale.',
+  '- You held it as an investment. You did not trade it as a business or buy it for quick resale. Selling shares or units soon after using employee options to buy them does not count as quick resale by itself.',
   '- You owned it alone and held it outside a registered account.',
   '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length. This generally means you were unrelated and each acted in your own interest.',
   '- Enter all amounts in Canadian dollars. Report interest separately. Answer no for Treasury bills (T-bills) or stripped bonds.',

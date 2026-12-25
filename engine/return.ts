@@ -17,6 +17,7 @@ import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/empl
 import { foreignTotals } from './federal/foreign-income';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
+import { optionWarnings } from './federal/security-options';
 import { lossChecklist } from './federal/other-year-losses';
 import { rentalCcaWarnings } from './federal/rental-cca';
 import { calculateFederalTax } from './federal/tax';
@@ -211,7 +212,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     checklist: buildChecklist({
       estimatedCgeb: benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate',
       input,
-      warnings: [...check.warnings, ...rentalCcaWarnings(draft.lines)],
+      warnings: [...check.warnings, ...optionWarnings(input, draft), ...rentalCcaWarnings(draft.lines)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null

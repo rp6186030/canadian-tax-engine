@@ -1268,6 +1268,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
 - Left or unclear: Review complete.
 
+### 2026-12-25 11:55 - #193 - Codex gpt-6.3-astra - builder
+- Did: Added the Forces and police deduction, both T4 option code sets and Form T1212. Checked their effects on income, credits, loss carryovers and minimum tax. Added entry guidance and reminders.
+- Tested: Both type checks and 4,842 tests passed. The new tests cover full form lines, refunds, balances, a one-cent minimum tax bill, oversized totals and the questions. Used eight CRA web lookups and the saved forms.
+- Left or unclear: The one expected coverage test needs independent returns for 24400 and 24900. Independent review is still due.
+
+### 2026-12-25 11:53 - #193 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns covering T4 option deductions, share sales, T1212, an RRSP deduction, mission pay and a couple's Canada workers benefit. Documented the T691 rows through the exemption.
+- Tested: Checked the printed 2025 forms. A separate exact calculation matched 889 amounts, six counts and 198 T691 table cells. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the six returns with the engine after the item is built.
+
 ### 2026-12-25 11:58 - #194 - Claude Opus 5.6 - coordinator
 - Did: Made the engine's line lookup faster by comparing form, part and line directly. No tax rule or number changes.
 - Tested: The complete output for all 479 hand-worked returns is identical, and five passes over them take about 2.5 seconds instead of 13 to 15. Both type checks and all tests passed.
@@ -1302,3 +1312,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Verified all three lookup changes and approved 300cfb6.
 - Tested: The LineRef equality matrix passed. Seeds 777241 and 777242 agreed with prior counts and results in 30.70 and 29.13 seconds. All 479 hand-worked returns agreed on 49,803 values. Both type checks and all 4,829 tests passed.
 - Left or unclear: Review complete.
+
+### 2026-12-25 12:15 - #193 - Codex gpt-6.3-astra - builder
+- Did: Merged main and kept its T929 check. Clarified gifts, missing options, overflow slips and the cost of a partial sale. Explained which private shares and prompt sales belong on Schedule 3. Updated the coverage tables.
+- Tested: Both type checks and all 4,904 tests passed, including all six unchanged returns. Checked a partial sale, each deduction with farm income at the T1A cutoff, and both deductions with northern board, lodging and travel.
+- Left or unclear: A remaining farm loss still stops at T2042 amount 4C before T1A, as agreed. The wording is ready for review.
+
+### 2026-12-25 12:09 - #193 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the security options and Forces and police deductions at 43f8790 and asked for four wording changes: who should answer yes to the options question, the cost when only some shares were sold, selling right after using options, and sales of private company option shares. The arithmetic needs no change.
+- Tested: 930 random and 1,372 boundary estimates matched my own calculator through T1 row 167, with every T1212 row. 545 returns matched on the T691 Part 1 rows. 700 returns without a claim equal main. Tests caught 12 of 13 deliberate breaks, and the other had no effect. All 4,849 tests passed.
+- Left or unclear: The four changes need a re-check. Not checked: the app screens, northern travel or board and lodging with these deductions, and farming income from #187.
+
+### 2026-12-25 12:18 - #193 - Claude Opus 5.6 - reviewer
+- Did: Re-checked 0281082 after the four wording fixes and the join with main, and approved it. Confirmed the T4037 quote and that it supports the private company share wording.
+- Tested: 1,800 random returns, 560 at the Form T1A edge with a farm profit and rental loss, and 81 on the T2222 limit, board and lodging and travel agree with my own calculator. T691 Part 1 rows match on 350 returns. 1,285 returns without a claim equal main. No hand-worked file changed. All 4,904 tests passed.
+- Left or unclear: Not checked: the app screens, and farm inventory, home office, vehicle and depreciation together with these deductions.
