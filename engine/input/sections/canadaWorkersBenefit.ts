@@ -6,7 +6,7 @@ import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
 import type { TuitionInput } from './tuition';
-import type { Warning } from '../types';
+import type { TaxInput, Warning } from '../types';
 
 type CwbPartner = {
   readonly isEligibleSpouse: boolean;
@@ -163,16 +163,47 @@ function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitI
   return { partner, claimBasic, claimDisabilitySupplement, meetsConditions, advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO };
 }
 
+export function checkCwbPartner(reader: Reader, input: TaxInput) {
+  if (input.taxYear !== 2025) return;
+  const cwb = input.canadaWorkersBenefit;
+  if (cwb?.partner && !input.partner) {
+    reader.fail('canadaWorkersBenefit.partner', 'Leave these details blank if you have no spouse or common-law partner.');
+  } else if (input.partner && claimsCwb(cwb) && !cwb?.partner) {
+    reader.fail('canadaWorkersBenefit.partner', 'Enter your partner’s Schedule 6 details, including whether they are an eligible spouse.');
+  }
+}
+
+export function cwbPartnerReasons(input: TaxInput) {
+  const cwb = input.canadaWorkersBenefit;
+  if (!cwb?.partner || !claimsCwb(cwb)) return [];
+  if (input.questions.partnerMedicalAdjustments) return [reasonAt('questions.partnerMedicalAdjustments', {
+    code: 'CWB_PARTNER_ADJUSTMENTS', cra: 'Schedule 6 lines 9 and 11',
+    message: 'Your partner’s universal child care benefit or registered disability savings plan amounts or repayments need a separate calculation on Schedule 6.',
+  })];
+  // A no to the box 10 question implies the partner claims basic if there are
+  // advances and only the supplement is requested. An ineligible spouse cannot do so.
+  if (!cwb.claimBasic && !cwb.partner.isEligibleSpouse && !input.questions.cwbBox10Choice
+    && (cwb.advancedBasic > ZERO || cwb.partner.advancedBasic > ZERO)) {
+    return [reasonAt('canadaWorkersBenefit.partner.isEligibleSpouse', {
+      code: 'CWB_BOX_10_CONFLICT', cra: 'Schedule 6 lines 44 to 46',
+      message: 'Your answers suggest an ineligible partner is claiming the basic benefit. Check who is eligible and who will report both RC210 box 10 totals.',
+    })];
+  }
+  return [];
+}
+
 export const canadaWorkersBenefit: Section<CanadaWorkersBenefitInput | null> = {
   none: null,
   read,
   reasons: (value, path, person) => !claimsCwb(value) ? [] : [
     ...(value?.meetsConditions === false ? [reasonAt(join(path, 'meetsConditions'), CWB_CONDITIONS_REASON)] : []),
-    ...(person.birthYear > Number(federal.values.cwbLatestBirthDate.date.slice(0, 4)) ? [reasonAt(path, CWB_AGE_REASON)] : []),
+    ...(!value?.partner && person.birthYear > Number(federal.values.cwbLatestBirthDate.date.slice(0, 4)) ? [reasonAt(path, CWB_AGE_REASON)] : []),
   ],
   warnings: value => value?.claimDisabilitySupplement && !value.claimBasic ? [{
     code: 'CWB_BASIC_AMOUNT_CHECK', field: 'canadaWorkersBenefit.claimBasic',
-    message: 'You are claiming only the Canada workers benefit disability supplement. Check whether you also qualify for the basic amount in Schedule 6, Step 2. It is not included in this estimate.',
+    message: value.partner
+      ? 'Only your disability supplement is included. If neither of you claims the basic Canada workers benefit, check Schedule 6. One of you may qualify.'
+      : 'You are claiming only the Canada workers benefit disability supplement. Check whether you also qualify for the basic amount in Schedule 6, Step 2. It is not included in this estimate.',
   }] : [],
   feeds: () => [],
 };

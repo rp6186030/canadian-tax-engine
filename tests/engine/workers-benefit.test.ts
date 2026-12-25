@@ -434,8 +434,8 @@ describe('entries and reasons', () => {
     raw.questions[question] = true;
     expect(calculateReturn(raw, rateFiles).status).toBe('unsupported');
   });
-  test('spouses, dependants, nonresidents and deceased returns stay blocked', () => {
-    for (const changes of [{ maritalStatus: 'married', partner: { netIncome: '0.00', claimPartnerAmount: false, meetsConditions: false } }, { hasDependants: true }, { residentOfSaskatchewanAllYear: false }]) {
+  test('dependants, nonresidents and deceased returns stay blocked', () => {
+    for (const changes of [{ hasDependants: true }, { residentOfSaskatchewanAllYear: false }]) {
       expect(calculateReturn(entries(cwb(), {}, changes), rateFiles).status).toBe('unsupported');
     }
     const raw = entries(); raw.questions.diedIn2025 = true;
