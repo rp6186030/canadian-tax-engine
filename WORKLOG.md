@@ -1207,3 +1207,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the disability supports deduction at d090c7b and approved. Read the changed wording as each person again and checked the merge with FHSA withdrawals.
 - Tested: 217 returns one cent either side of T929 row 11, 453 with both an FHSA withdrawal and this claim, and the earlier 1,212 random and 1,708 boundary estimates matched my calculator. 2,567 returns without a claim equal main. The hand-worked files are unchanged and all 4,787 tests passed.
 - Left or unclear: A student aged 65 or older with federal supplements and income just above $93,454 is stopped when the claim brings it back under. That is optional. No CRA sentence found on whether workers' compensation or social assistance counts as earned income here.
+
+### 2026-12-25 11:24 - #187 - Codex GPT-6.3 Astra - builder
+- Did: Added one Saskatchewan farm on T2042, including inventory, home costs and the shared vehicle and equipment calculations. Carried profit through CPP, credits, deductions, T929 and the minimum tax check. Used ten CRA lookups.
+- Tested: Both type checks and 4,823 tests passed. Checked all farm lines, one-cent limits, refusals, refunds and a one-cent minimum tax bill. All 473 existing returns matched main. In 990 comparisons, equal farm and business profits gave the same downstream amounts.
+- Left or unclear: Only the coverage test awaits hand-worked returns for 14099 and 14100. A loss after inventory needs a main income source decision. The estimate omits both farm credits. I could not confirm a cutoff for 47556.

@@ -133,7 +133,7 @@ export const farmInventoryHelp = [
   '- For purchased stock, count items you bought and paid for in any year and still held at year-end. Use the lower of cash cost and market value for each item or group, then add them. Enter zero if none.',
   '- For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.',
   '- Enter any optional amount to add to income, or zero. The mandatory amount comes first. Together they cannot exceed the total market value.',
-  '- If 9899 is a loss, answer no to the farm conditions if purchased stock includes horses or cattle you chose to treat as specified animals. Answer no if unsure.',
+  '- All horses are specified animals. Some registered cattle qualify if you chose this treatment. If you have a loss on 9899 and purchased stock includes specified animals, answer no to the farm conditions. Answer no if unsure.',
 ].join('\n');
 
 export function farmingConditionsQuestion({ income, expenses, method, inventory, homeOffice }: Omit<Farm, 'meetsConditions'>) {
@@ -143,10 +143,10 @@ export function farmingConditionsQuestion({ income, expenses, method, inventory,
       ? 'I counted income when received and costs when paid. I checked any prepaid costs and post-dated cheques. I put any 2024 amount from 9942 on 9937 and any 2024 amount from 9941 on 9938.'
       : 'I counted income when earned and expenses when incurred, even if paid later. I checked any prepaid costs. I worked out the cost of goods sold separately, including changes in stock, using Guide T4002.',
     'I used one method for farm income tax throughout. If I farmed last year, I used the same method then. I included all taxable farm income once, even small payments with no AGR-1 slip.',
-    'If I gave away or traded products I normally sell, I included their market value. If I rented land to another farmer, I reported rent separately as rental income, even if paid in crops.',
+    'Apart from crop shares for rent, I included the market value of any products I normally sell that I gave away or traded. If I rented land to another farmer, I reported rent separately as rental income, even if paid in crops.',
     'If I paid rent with a share of my crop, I included its market value in both income and rent or left it out of both.',
     'I checked the reporting year for any deferred grain tickets. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.',
-    'I left out any loans on unsold crops. I excluded any sales taxes from income. For line 9570, I applied any rebates, grants or assistance to the related expense or asset first. I included only the remainder.',
+    'I left out any loans on unsold crops. I excluded any sales taxes from income. If I received a rebate, grant or assistance for line 9570, I reduced the related expense or asset cost first. I put any remainder on 9570.',
   ];
   if (income['9470']) statements.push('I used 9470 only for livestock and animal products with no separate line, including any beekeeping income.');
   if (income['9542']) statements.push('I used 9542 only for government crop loss insurance.');
@@ -155,7 +155,7 @@ export function farmingConditionsQuestion({ income, expenses, method, inventory,
   if (income['9604']) statements.push('I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property. For damage to depreciable property, I spent the full payment on repairs within a reasonable time. I received no payment to replace depreciable property.');
   if (income['9605']) statements.push('I included only taxable farm patronage dividends on 9605. I checked any tax-deferred shares and left out dividends on personal purchases.');
   if (income['9600']) statements.push('Other income on 9600 is farm income with no separate line. I checked any timber, mineral or surface payments for capital amounts.');
-  if (inventory) statements.push('I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock at year-end included neither horses nor cattle I chose to treat as specified animals.');
+  if (inventory) statements.push('I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock at year-end included no specified animals. Every horse counts as one. Cattle count only if I chose that treatment.');
   if (Object.keys(expenses).length || homeOffice) statements.push(
     'I claimed only reasonable costs to earn farm income, once each. I removed any GST/HST I claimed back. I left out capital purchases and improvements. Outside the home section I entered only the farm share.',
     'I kept any farm machinery costs separate from road vehicle costs. I used the vehicle section for any road vehicle claim and the home section for any farmhouse claim.',
@@ -166,8 +166,10 @@ export function farmingConditionsQuestion({ income, expenses, method, inventory,
     '9796': 'I checked eligible land work and amounts paid under Guide T4002. I excluded rented-out land, paved roads and capital equipment such as well pumps.',
     '9797': 'I kept private insurance out of the crop and program premiums on 9797.',
     '9803': 'I entered only insurance program overpayments I had to repay. I checked box 17 if I received an AGR-1 slip.',
-    '9804': 'I used 9804 for deductible farm premiums outside the machinery, crop program and vehicle lines.',
-    '9805': 'I claimed only farm interest and bank charges. I checked any vacant land limit and excluded loan principal, personal borrowing and vehicle interest.',
+    '9804': 'I used 9804 for deductible farm premiums outside the machinery, crop program and vehicle lines. I checked the limits on any life insurance used as loan security.',
+    '9805': 'I claimed only farm interest and bank charges. I checked the limit for any vacant land. I excluded loan principal and interest on personal borrowing, vehicles or money borrowed to pay overdue income taxes.',
+    '9808': 'I used 9808 for small office items, leaving out furniture and equipment.',
+    '9809': 'I claimed outside professional services for the farm. I left out fees for capital purchases and for tax, CPP or EI objections and appeals.',
     '9810': 'I excluded any land drainage loan payments from property taxes.',
     '9811': 'Rent was for land, buildings or pasture used on this farm.',
     '9814': 'I excluded my own pay and unpaid work. Any wages for my children or spouse or common-law partner were reasonable for necessary work, paid, documented and reported on a T4. I excluded board and lodging for my spouse or common-law partner and dependent children.',

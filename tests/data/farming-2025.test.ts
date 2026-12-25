@@ -28,6 +28,15 @@ test('T2042 p8, Charts B and C and p9 notes 11–13', () => {
   for (const key of ['businessVehicleInterestDays', 'leaseDays']) {
     expect(values[key]).toMatchObject({ multiplier: { numerator: 30, denominator: 1 } });
   }
+  expect(values['vehicleLimit54']).toMatchObject({ amount: 6100000 });
+  expect(values['leaseDeposit']).toMatchObject({ amount: 100000 });
+  expect(values['vehiclePassengerUse']).toMatchObject({ rate: { text: '90%' } });
+  for (const key of ['vehicleGoodsUse', 'businessVehicleTaxiUseThreshold']) {
+    expect(values[key]).toMatchObject({ rate: { text: '50%' } });
+  }
+  for (const [key, numerator] of [['vehicleBattery', 7], ['vehicleFreightRating', 11788], ['businessVehicleYearDays', 365]] as const) {
+    expect(values[key]).toMatchObject({ multiplier: { numerator, denominator: 1 } });
+  }
   expect(values['vehicleGst']).toMatchObject({ rate: { text: '5%' } });
   expect(values['vehiclePst']).toMatchObject({ rate: { text: '6%' } });
   expect(values['leasePriceRate']).toMatchObject({ rate: { text: '85%' } });

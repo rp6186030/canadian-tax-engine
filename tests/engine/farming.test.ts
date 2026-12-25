@@ -339,7 +339,7 @@ If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before cont
 - For purchased stock, count items you bought and paid for in any year and still held at year-end. Use the lower of cash cost and market value for each item or group, then add them. Enter zero if none.
 - For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.
 - Enter any optional amount to add to income, or zero. The mandatory amount comes first. Together they cannot exceed the total market value.
-- If 9899 is a loss, answer no to the farm conditions if purchased stock includes horses or cattle you chose to treat as specified animals. Answer no if unsure.`);
+- All horses are specified animals. Some registered cattle qualify if you chose this treatment. If you have a loss on 9899 and purchased stock includes specified animals, answer no to the farm conditions. Answer no if unsure.`);
   const ask = (value: Fields) => {
     const checked = checkInput(entries(value));
     if (checked.status !== 'supported' || !checked.input.farming || checked.input.farming.agriPrograms) throw new Error('Expected a farm');
@@ -352,10 +352,10 @@ If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before cont
   const accrual = 'I counted income when earned and expenses when incurred, even if paid later. I checked any prepaid costs. I worked out the cost of goods sold separately, including changes in stock, using Guide T4002.';
   const common = `
 - I used one method for farm income tax throughout. If I farmed last year, I used the same method then. I included all taxable farm income once, even small payments with no AGR-1 slip.
-- If I gave away or traded products I normally sell, I included their market value. If I rented land to another farmer, I reported rent separately as rental income, even if paid in crops.
+- Apart from crop shares for rent, I included the market value of any products I normally sell that I gave away or traded. If I rented land to another farmer, I reported rent separately as rental income, even if paid in crops.
 - If I paid rent with a share of my crop, I included its market value in both income and rent or left it out of both.
 - I checked the reporting year for any deferred grain tickets. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.
-- I left out any loans on unsold crops. I excluded any sales taxes from income. For line 9570, I applied any rebates, grants or assistance to the related expense or asset first. I included only the remainder.`;
+- I left out any loans on unsold crops. I excluded any sales taxes from income. If I received a rebate, grant or assistance for line 9570, I reduced the related expense or asset cost first. I put any remainder on 9570.`;
   expect(ask(farm('1.00', { method: 'accrual' }))).toBe(start + accrual + common);
   expect(ask(farm('1.00', { expenses: { 9820: z }, homeOffice: home }))).toBe(start + cash + common);
   expect(ask(all)).toBe(start + cash + common + `
@@ -366,7 +366,7 @@ If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before cont
 - I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property. For damage to depreciable property, I spent the full payment on repairs within a reasonable time. I received no payment to replace depreciable property.
 - I included only taxable farm patronage dividends on 9605. I checked any tax-deferred shares and left out dividends on personal purchases.
 - Other income on 9600 is farm income with no separate line. I checked any timber, mineral or surface payments for capital amounts.
-- I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock at year-end included neither horses nor cattle I chose to treat as specified animals.
+- I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock at year-end included no specified animals. Every horse counts as one. Cattle count only if I chose that treatment.
 - I claimed only reasonable costs to earn farm income, once each. I removed any GST/HST I claimed back. I left out capital purchases and improvements. Outside the home section I entered only the farm share.
 - I kept any farm machinery costs separate from road vehicle costs. I used the vehicle section for any road vehicle claim and the home section for any farmhouse claim.
 - I bought any feed, supplements, straw or bedding I claimed. I left out anything I grew myself.
@@ -374,8 +374,10 @@ If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before cont
 - I checked eligible land work and amounts paid under Guide T4002. I excluded rented-out land, paved roads and capital equipment such as well pumps.
 - I kept private insurance out of the crop and program premiums on 9797.
 - I entered only insurance program overpayments I had to repay. I checked box 17 if I received an AGR-1 slip.
-- I used 9804 for deductible farm premiums outside the machinery, crop program and vehicle lines.
-- I claimed only farm interest and bank charges. I checked any vacant land limit and excluded loan principal, personal borrowing and vehicle interest.
+- I used 9804 for deductible farm premiums outside the machinery, crop program and vehicle lines. I checked the limits on any life insurance used as loan security.
+- I claimed only farm interest and bank charges. I checked the limit for any vacant land. I excluded loan principal and interest on personal borrowing, vehicles or money borrowed to pay overdue income taxes.
+- I used 9808 for small office items, leaving out furniture and equipment.
+- I claimed outside professional services for the farm. I left out fees for capital purchases and for tax, CPP or EI objections and appeals.
 - I excluded any land drainage loan payments from property taxes.
 - Rent was for land, buildings or pasture used on this farm.
 - I excluded my own pay and unpaid work. Any wages for my children or spouse or common-law partner were reasonable for necessary work, paid, documented and reported on a T4. I excluded board and lodging for my spouse or common-law partner and dependent children.
@@ -408,14 +410,22 @@ test('T2042 pp. 3, 5, 7–8. Shared equipment and vehicle charts use the farm fo
     a.amount('21', 'T2042', 'Area A, Class 10'), a.amount('ii', 'T2042', 'Area A'), a.amount('9936'), a.amount('9898'), a.t1('14100')])
     .toEqual([35000, 20100, 20100, 20100, 20000, 30000, 50000, 35000, 55100, 444900]);
   expect(a.result.lines.some(r => r.ref.form === 'T2125')).toBe(false);
-  expect(farmLines(a).filter(r => ['Chart A 1', 'Chart A 2', '9819', '9898'].includes(r.ref.line))).toEqual([
+  expect(farmLines(a).filter(r => ['Chart A 1', 'Chart A 2', 'Chart A 3', 'Chart B 17', '9819', '9936', '9898'].includes(r.ref.line))).toEqual([
     { ref: { form: 'T2042', line: 'Chart A 1' }, label: 'Kilometres you drove in the tax year to earn farming income',
       value: { kind: 'count', count: 1 }, working: 'Business kilometres', basis: [{ kind: 'input', name: 'businessVehicle.businessKm' }] },
     { ref: { form: 'T2042', line: 'Chart A 2' }, label: 'Total kilometres you drove in the tax year',
       value: { kind: 'count', count: 2 }, working: 'Total kilometres', basis: [{ kind: 'input', name: 'businessVehicle.totalKm' }] },
+    row('Chart A 3', 'Fuel and oil', 5000, 'Entered on Form T2042', '@businessVehicle.fuel'),
+    row('Chart B 17', 'Total interest payable (accrual method) or paid (cash method) in the fiscal period',
+      35001, 'Entered on Form T2042', '@businessVehicle.interest.amount'),
     { ref: { form: 'T2042', line: '9819' }, label: 'Motor vehicle expenses (not including CCA) (amount 16 of Chart A)',
       value: { kind: 'money', amount: 20100 }, working: 'Chart A amount 16',
       basis: [{ kind: 'line', ref: { form: 'T2042', line: 'Chart A 16' } }, { kind: 'input', name: 'businessVehicle.meetsConditions' }] },
+    { ref: { form: 'T2042', line: '9936' }, label: 'Capital cost allowance (CCA)', value: { kind: 'money', amount: 35000 },
+      working: 'Area A amount ii minus $150.00 of personal use. Business share is 1/2 of vehicle column 21, rounded to cents',
+      basis: [{ kind: 'line', ref: { form: 'T2042', part: 'Area A', line: 'ii' } },
+        { kind: 'line', ref: { form: 'T2042', part: 'Area A, Class 10', line: '21' } },
+        ...['businessKm', 'totalKm', 'meetsConditions'].map(k => ({ kind: 'input', name: 'businessVehicle.' + k }))] },
     row('9898', 'Total farm expenses', 55100, '$201.00 + $350.00' + blank, '4B 9936'),
   ]);
   expect(a.note('FARM_OMISSIONS')?.message).toBe('Check for costs you left out, including vehicle costs and depreciation on tractors, combines, buildings or quota. Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.');
@@ -442,8 +452,23 @@ test('Chart C is on T2042, and Area B includes only equipment purchases', () => 
   const a = estimate(farm('5000.00'), { businessVehicle, businessCca });
   expect([a.amount('25', 'T2042', 'Chart C'), a.amount('28', 'T2042', 'Chart C'), a.amount('9819'),
     a.amount('9925', 'T2042', 'Area B'), a.amount('9936'), a.t1('14100')]).toEqual([122100, 70300, 37750, 50000, 15000, 447250]);
-  expect(farmLines(a).find(r => r.ref.part === 'Chart C' && r.ref.line === '20')?.working).toBe('Entered on Form T2042');
-  expect(farmLines(a).find(r => r.ref.line === 'Chart A 3')?.working).toBe('Entered on Form T2042');
+  expect(farmLines(a).find(r => r.ref.line === '9936')).toEqual({
+    ref: { form: 'T2042', line: '9936' }, label: 'Capital cost allowance (CCA)', value: { kind: 'money', amount: 15000 },
+    working: 'Area A amount ii. Personal use and business-use-of-home CCA are already excluded',
+    basis: [{ kind: 'line', ref: { form: 'T2042', part: 'Area A', line: 'ii' } }, { kind: 'input', name: 'businessCca.meetsConditions' }],
+  });
+  for (const [line, label, field, kind, amount] of [
+    ['20', 'Total lease charges incurred in your current fiscal period for the vehicle', 'charges', 'money', 85000],
+    ['21', 'Total lease payments deducted before your current fiscal period for the vehicle', 'deductedBefore', 'money', 0],
+    ['22', 'Total number of days the vehicle was leased in your current and previous fiscal periods', 'daysLeased', 'count', 30],
+    ['23', "Manufacturer's list price", 'listPrice', 'money', 6000000],
+  ] as const) {
+    expect(farmLines(a).find(r => r.ref.part === 'Chart C' && r.ref.line === line)).toEqual({
+      ref: { form: 'T2042', part: 'Chart C', line }, label, value: kind === 'money' ? { kind, amount } : { kind, count: amount },
+      working: kind === 'money' ? 'Entered on Form T2042' : 'Cumulative days leased',
+      basis: [{ kind: 'input', name: 'businessVehicle.lease.' + field }],
+    });
+  }
   expect(JSON.stringify(farmLines(a))).not.toContain('T2125');
 });
 
