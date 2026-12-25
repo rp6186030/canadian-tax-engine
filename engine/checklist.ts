@@ -24,10 +24,11 @@ type ChecklistInputs = {
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
   readonly unusedForeignTax?: boolean;
   readonly owes: boolean;
+  readonly estimatedCgeb?: boolean;
 };
 
 export function buildChecklist({
-  input, warnings, unusedForeignTax, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, estimatedCgeb, unusedForeignTax, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
@@ -166,8 +167,10 @@ export function buildChecklist({
         : 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.',
   });
   items.push({
-    code: 'CREDITS_AFTER_FILING', cra: 'GST/HST credit; Saskatchewan low-income tax credit', field: null,
-    message: 'The GST/HST credit and the Saskatchewan low-income tax credit are not in this estimate. The CRA works them out after you file.',
+    code: 'CREDITS_AFTER_FILING', cra: 'Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit', field: null,
+    message: estimatedCgeb
+      ? 'The Canada Groceries and Essentials Benefit is shown separately. The Saskatchewan low-income tax credit is left out. The CRA works out both after you file.'
+      : 'The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file.',
   });
   if (owes) {
     items.push({

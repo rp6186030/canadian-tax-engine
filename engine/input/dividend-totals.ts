@@ -29,6 +29,12 @@ function sumProblem(entries: readonly Entry[]): Problem | undefined {
   return undefined;
 }
 
+// CCB and CGEB never enter line 15000. Only after both 23600 amounts are known
+// can we check their sum. A problem here belongs to the benefit estimate alone.
+export function benefitIncomeProblem(net: number, partner: number): Problem | undefined {
+  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }]);
+}
+
 // Same exact half-cent rule as the calculation, without narrowing the result to safe cents.
 function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
   if (rate.grossUp === true) applyGrossUp(ZERO, rate);

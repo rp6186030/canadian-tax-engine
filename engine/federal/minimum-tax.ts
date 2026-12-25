@@ -17,6 +17,7 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // #171: CCB, CDB and CGEB only read completed returns. No T691 row changes.
   // T3 (#154): 12100 and 13000 via row 1, 19700 and 12700 via rows 15–23,
   // 12000/12010 on rows 84–85, 40425 in Part 2, 40500 in Parts 3–5.
   // T3 foreign income and box 34 also reach Part 4 rows 2, 3 and 7.

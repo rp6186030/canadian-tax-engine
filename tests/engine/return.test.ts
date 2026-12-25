@@ -219,7 +219,7 @@ describe('checklist', () => {
       { code: 'ALL_T4_SLIPS', cra: 'T1 line 10100', field: 't4Slips', message: 'Check that you entered a T4 from every employer you had in 2025.' },
       { code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp', message: 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.' },
       { code: 'CANADA_WORKERS_BENEFIT', cra: 'T1 line 45300; Schedule 6', field: null, message: 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.' },
-      { code: 'CREDITS_AFTER_FILING', cra: 'GST/HST credit; Saskatchewan low-income tax credit', field: null, message: 'The GST/HST credit and the Saskatchewan low-income tax credit are not in this estimate. The CRA works them out after you file.' },
+      { code: 'CREDITS_AFTER_FILING', cra: 'Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit', field: null, message: 'The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file.' },
       { code: 'PAYMENT_DUE', cra: 'T1 line 48500', field: null, message: 'The due date for a 2025 balance owing is April 30, 2026.' },
     ]);
   });

@@ -9,7 +9,8 @@ import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
 import { calculateCpp, type CppResult } from './federal/cpp';
 import { otherPersonSplitIncomeReason } from './federal/other-person-split-income';
-import { writePartnerDetails } from './federal/partner';
+import { calculateBenefits, type BenefitResult } from './federal/benefits';
+import { partnerNet, writePartnerDetails } from './federal/partner';
 import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/employment';
@@ -47,6 +48,7 @@ export type TaxReturn =
       readonly taxYear: 2025;
       readonly outcome: Outcome;
       readonly result: Result;
+      readonly benefits?: BenefitResult;
       readonly checklist: readonly ChecklistItem[];
     };
 
@@ -184,14 +186,18 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   if (splitIncome) return { status: 'unsupported', reasons: [splitIncome] };
   const capitalResult = draft.lines.find(({ ref }) => ref.form === 'Schedule 3' && ref.line === '19900')?.value;
 
+  const result = createResult(draft.lines);
+  const benefits = input.benefits && calculateBenefits(input.benefits, input, rateFiles.federal, result,
+    netIncome, input.partner ? partnerNet(draft) : null);
   return {
     status: 'estimate',
     notice: ESTIMATE_NOTICE,
     taxYear,
     outcome,
-    // createResult refuses duplicate lines and sources that were not calculated earlier.
-    result: createResult(draft.lines),
+    result,
+    ...(benefits && { benefits }),
     checklist: buildChecklist({
+      estimatedCgeb: benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate',
       input,
       warnings: check.warnings,
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
