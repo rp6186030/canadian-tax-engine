@@ -281,6 +281,25 @@ T5 and T3 tax together, a loss offset by T3 box 21 and the cent at
 which minimum tax becomes payable.
 [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [T4013, box 21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+### Business equipment CCA
+
+The #159 check runs by default. Use `--no-business-cca` on a revision
+before #159. The checker works T2125 Area A for Classes 8, 12 and 50
+using the proposed reaccelerated investment incentive property (RIIP)
+rules printed on the 2025 form. Area A columns 2 and 3 use the
+adjusted opening balance and the business portion of additions.
+Column 17 rounds before entering column 19. Column 21 uses the rate
+and fiscal days in one calculation, capped at column 7, and column 22
+uses the chosen deduction.
+
+Line 9936 feeds business expenses and the business home-office limit.
+The mixed cases include vehicle expenses, employment, losses, workers
+benefit, OAS, minimum tax, and both returns of couples. The directed
+cases check chosen claims and fiscal periods of 1, 214, 364 and 365
+days. The invariant check also reorders the classes and tests empty
+and zero CCA entries.
+[T2125 (25), pages 3–6 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
