@@ -455,3 +455,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed the Schedule 8 fix for a T4 with only severance beside a business, the blank worksheet for an all-zero OAS slip and the zero CPP check for unknown months. Approved 9d80aa6.
 - Tested: The independent check found no difference in 14,351 returns. A second run with seed 777003 and 12,000 random returns agreed on every tax amount. All 3,740 tests pass after joining main.
 - Left or unclear: Two returns leave Part 4 rows 1, 5 and 8 blank because the months are unknown. CPP is zero there. The checker should expect that.
+
+### 2026-12-24 19:48 - #132 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan child care returns from the printed 2025 CRA forms through the refund or balance owing. Covered each of the three basic limits, both spouses' claims when one studied, and a self-employed parent. The README shows why none owes minimum tax.
+- Tested: Recomputed 748 amounts, four counts, 63 T691 table cells and all seven settlements with a separate exact-arithmetic script. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the returns with the child care calculation after integration. Box 67954 is omitted under the issue correction.
