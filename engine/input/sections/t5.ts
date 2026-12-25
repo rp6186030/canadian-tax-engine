@@ -14,7 +14,7 @@ import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
 import type { UnsupportedReason, Warning } from '../types';
 import { readCountry } from './foreignIncome';
-import { dividendAgeReasons } from './dividends';
+import { checkDividendGroups, dividendAgeReasons } from './dividends';
 
 export const INTEREST_BOXES = ['box13', 'box14', 'box15', 'box30'] as const;
 export type InterestBox = (typeof INTEREST_BOXES)[number];
@@ -85,31 +85,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
   }
 
   const dividends = Object.fromEntries(DIVIDEND_BOXES.map(box => [box, amount(box)])) as Record<DividendBox, Cents | null>;
-  // A positive amount needs all three printed boxes in that dividend group (issue #55).
-  for (const group of [['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']] as const) {
-    if (group.some(box => (dividends[box] ?? ZERO) > ZERO)) {
-      for (const box of group) {
-        if (!given(box)) reader.fail(join(path, box), 'Enter all three boxes in this dividend group, including any zero amount.');
-      }
-    }
-    const [actual, taxable, credit] = group.map(box => dividends[box]);
-    // T4015 E (25), chapter 4, pp. 9/11 (checked 2026-12-23): taxable = actual +
-    // a non-negative gross-up; either credit method gives no more than the gross-up or actual
-    // dividend. These inequalities survive cent rounding on each payment and aggregation.
-    // Only these necessary relationships are enforced. No annual percentage equality or fixed
-    // cent tolerance: repeated payments and either CRA credit method can round differently.
-    if (actual !== null && actual !== undefined && taxable !== null && taxable !== undefined && credit !== null && credit !== undefined) {
-      // T4015's 15%/38% gross-ups cannot exceed a non-negative whole-cent payment,
-      // even rounded per payment: rounding is monotone and the payment is already whole cents.
-      // Adding payments preserves that bound; the alternative credit methods do not change it.
-      if (taxable < actual || (actual === ZERO && taxable > ZERO) || taxable - actual > actual) {
-        reader.fail(join(path, group[1]), 'These dividend boxes cannot go together. Check the actual and taxable amounts on your T5 slip.');
-      }
-      if (credit > actual || credit > taxable || (taxable >= actual && credit > taxable - actual)) {
-        reader.fail(join(path, group[2]), 'These dividend boxes cannot go together. Check the dividend tax credit on your T5 slip.');
-      }
-    }
-  }
+  checkDividendGroups(reader, obj, path, 'T5', dividends, [['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']]);
 
   const box15 = amount('box15');
   const box16 = amount('box16');
