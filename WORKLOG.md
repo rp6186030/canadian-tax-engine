@@ -1518,3 +1518,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Compared refusals that occur while linking pension and child care returns and drew replacement couples for reconciliation.
 - Tested: Seeds 777361, 777362 and 777371 through 777376 passed against f0abe0c. Each reconciled 1,200 complete couples. Two additional pension recipients stopped for a T1A Part 2 carryover, and both reasons matched the engine. Both type checks and 5,040 tests passed.
 - Left or unclear: No discrepancies or unresolved setup stops in these runs.
+
+### 2026-12-25 14:11 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for business investment losses (#208).
+- Tested: My own seed 777391 gave no differences on 515 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5040 tests passed.
+- Left or unclear: Nothing.
