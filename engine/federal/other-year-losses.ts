@@ -3,6 +3,7 @@
 import type { ChecklistItem } from '../checklist';
 import type { LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
+import { expiry } from '../input/sections/nonCapitalLosses';
 import type { SupportedTaxInput } from '../input/types';
 import { ZERO } from '../money';
 import { moneyAt, type Result } from '../result';
@@ -68,37 +69,72 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
 const zeroTax = (result: Result) => moneyAt(result, { form: 'T1', line: '41700' }) === ZERO
   && moneyAt(result, { form: 'SK428', line: '82' }) === ZERO;
 
-export function lossChecklist(loss: NonNullable<SupportedTaxInput['netCapitalLosses']>, result: Result,
-  withoutClaim: () => TaxReturn): ChecklistItem[] {
+type LossKey = 'nonCapitalLosses' | 'netCapitalLosses';
+
+export function lossChecklist(input: SupportedTaxInput, result: Result,
+  withoutClaim: (key: LossKey) => TaxReturn): ChecklistItem[] {
   const items: ChecklistItem[] = [];
+  const { nonCapitalLosses: ordinary, netCapitalLosses: capital } = input;
   const note = (code: string, message: string, cra = 'T1 line 25300') => items.push({ code, message, cra, field });
-  if (!loss.meetsConditions) {
-    note('CAPITAL_LOSS_UNCONFIRMED',
+  const ordinaryNote = (code: string, message: string, cra = 'T1 line 25200') =>
+    items.push({ code, message, cra, field: nonCapitalField });
+  const taxable = moneyAt(result, { form: 'T1', line: '26000' });
+  const net = moneyAt(result, { form: 'T1', line: '23600' });
+  const total = ordinary?.claimed || capital?.claimed ? moneyAt(result, { form: 'T1', line: '25700' }) : ZERO;
+  const gains = result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '12700')?.value;
+  const ordinaryRoom = ordinary?.meetsConditions && ordinary.available > ordinary.claimed && taxable > ZERO;
+  const capitalRoom = capital?.meetsConditions && capital.available > capital.claimed
+    && gains?.kind === 'money' && gains.amount > capital.claimed;
+
+  if (ordinary?.available) {
+    if (!ordinary.meetsConditions) ordinaryNote('NON_CAPITAL_LOSS_UNCONFIRMED',
+      'Line 25200 is blank. Keep your records for each year and check the loss type and expiry with the CRA before claiming it.');
+    else {
+      if (ordinary.available > ordinary.claimed) ordinaryNote('NON_CAPITAL_LOSS_CARRYFORWARD',
+        expiry + ' Keep a record for each year and check with the CRA if a loss is close to expiring.');
+      if (ordinaryRoom) ordinaryNote('NON_CAPITAL_LOSS_ROOM',
+        'You have taxable income left and unused non-capital losses. You can choose to claim more on line 25200.');
+      if (ordinary.claimed && total > net) ordinaryNote('NON_CAPITAL_LOSS_EXCESS',
+        'Part of your claim on line 25200 gives no further reduction in taxable income. You can lower the claim to keep that part until it expires.');
+      if (capital?.available && capital.meetsConditions) ordinaryNote('LOSS_CHOICE',
+        'You can use net capital losses only against taxable capital gains. Non-capital losses can reduce any type of income. You choose how much of each to claim.',
+        'T1 lines 25200 and 25300');
+    }
+  }
+  if (capital?.available) {
+    if (!capital.meetsConditions) note('CAPITAL_LOSS_UNCONFIRMED',
       'You claimed none of these losses, so line 25300 is blank. Keep your records for each year. How and when you can use a loss depends on its type and year. Check with the CRA before you claim it.');
+    else {
+      if (capital.available > capital.claimed) note('CAPITAL_LOSS_CARRYFORWARD',
+        'You can carry unused net capital losses forward indefinitely against future taxable capital gains. Keep a separate balance for each year.');
+      if (capitalRoom) note('CAPITAL_LOSS_ROOM',
+        'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
+      // Only 25000 and 25300 count here. A 25200 claim alone cannot create a new T1A loss.
+      if (capital.claimed && total - (ordinary?.claimed ?? ZERO) > net) note('CAPITAL_LOSS_EXCESS',
+        'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
+        'T1 line 25300 and Form T1A Part 2');
+    }
+  }
+
+  // Give one zero-tax reminder. Remove only the claim being compared, leaving the other choice intact.
+  if (!zeroTax(result)) return items;
+  const reminder = ' A claim can still change unused tuition or the credits your spouse or common-law partner can use.';
+  for (const key of ['nonCapitalLosses', 'netCapitalLosses'] as const) {
+    if (!input[key]?.claimed) continue;
+    const other = withoutClaim(key);
+    if (other.status !== 'estimate' || !zeroTax(other.result)) continue;
+    if (key === 'nonCapitalLosses') ordinaryNote('NON_CAPITAL_LOSS_ZERO_TAX',
+      'Your federal and Saskatchewan income tax would be zero even without the claim on line 25200. You could save these losses until they expire.' + reminder);
+    else note('CAPITAL_LOSS_ZERO_TAX',
+      'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.' + reminder);
     return items;
   }
-  const gains = result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '12700')?.value;
-  const room = gains?.kind === 'money' && gains.amount > loss.claimed && loss.available > loss.claimed;
-  if (loss.available > loss.claimed) note('CAPITAL_LOSS_CARRYFORWARD',
-    'You can carry unused net capital losses forward indefinitely against future taxable capital gains. Keep a separate balance for each year.');
-  if (room) note('CAPITAL_LOSS_ROOM',
-    'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
-  if (loss.claimed && moneyAt(result, { form: 'T1', line: '25700' }) > moneyAt(result, { form: 'T1', line: '23600' })) {
-    note('CAPITAL_LOSS_EXCESS',
-      'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
-      'T1 line 25300 and Form T1A Part 2');
-  }
-  if ((loss.claimed || room) && zeroTax(result)) {
-    const reminder = ' A claim can still change unused tuition or the credits your spouse or common-law partner can use.';
-    if (!loss.claimed) note('CAPITAL_LOSS_ZERO_TAX',
-      'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.' + reminder);
-    else {
-      const other = withoutClaim();
-      if (other.status === 'estimate' && zeroTax(other.result)) note('CAPITAL_LOSS_ZERO_TAX',
-        'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.' + reminder);
-      else if (room) note('CAPITAL_LOSS_ZERO_TAX',
-        'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.' + reminder);
-    }
+  if (ordinaryRoom || capitalRoom) {
+    const message = ordinary?.claimed || capital?.claimed
+      ? 'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.'
+      : 'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.';
+    if (ordinaryRoom) ordinaryNote('NON_CAPITAL_LOSS_ZERO_TAX', message + reminder);
+    else note('CAPITAL_LOSS_ZERO_TAX', message + reminder);
   }
   return items;
 }

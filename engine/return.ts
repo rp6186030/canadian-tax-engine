@@ -115,10 +115,11 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
 export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxReturn {
   const check = checkInput(entries);
   const answer = calculateCheckedReturn(check, rateFiles);
-  if (answer.status !== 'estimate' || check.status !== 'supported' || !check.input.netCapitalLosses?.available) return answer;
+  if (answer.status !== 'estimate' || check.status !== 'supported') return answer;
+  if (!check.input.netCapitalLosses?.available && !check.input.nonCapitalLosses?.available) return answer;
   // Compare only if needed. Reuse the checked entries and the same worksheets, including minimum tax.
-  const notes = lossChecklist(check.input.netCapitalLosses, answer.result, () =>
-    calculateCheckedReturn({ ...check, input: { ...check.input, netCapitalLosses: null } }, rateFiles));
+  const notes = lossChecklist(check.input, answer.result, key =>
+    calculateCheckedReturn({ ...check, input: { ...check.input, [key]: null } }, rateFiles));
   return { ...answer, checklist: [...answer.checklist, ...notes] };
 }
 

@@ -149,3 +149,121 @@ test('a penny more on 25200 makes minimum tax payable and stops the estimate', (
     message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
   }] });
 });
+
+const note = (code: string, message: string, cra = 'T1 line 25200') => ({ field, code, message, cra });
+const carry = note('NON_CAPITAL_LOSS_CARRYFORWARD',
+  'For losses from tax years ending after 2005, you can generally carry the unused amount forward up to 20 years. Keep a record for each year and check with the CRA if a loss is close to expiring.');
+const room = note('NON_CAPITAL_LOSS_ROOM',
+  'You have taxable income left and unused non-capital losses. You can choose to claim more on line 25200.');
+const excess = note('NON_CAPITAL_LOSS_EXCESS',
+  'Part of your claim on line 25200 gives no further reduction in taxable income. You can lower the claim to keep that part until it expires.');
+const reminder = ' A claim can still change unused tuition or the credits your spouse or common-law partner can use.';
+const noSaving = note('NON_CAPITAL_LOSS_ZERO_TAX',
+  'Your federal and Saskatchewan income tax would be zero even without the claim on line 25200. You could save these losses until they expire.' + reminder);
+const choice = note('LOSS_CHOICE',
+  'You can use net capital losses only against taxable capital gains. Non-capital losses can reduce any type of income. You choose how much of each to claim.',
+  'T1 lines 25200 and 25300');
+
+test('an unconfirmed balance with no claim adds only a records note', () => {
+  for (const changes of [{}, income('30000.00'), { ...income(zero, '100.00'), netCapitalLosses: claim('1.00') }]) {
+    const before = estimate(null, changes);
+    const after = estimate(claim(zero, '100.00', false), changes);
+    expect(after.result).toEqual(before.result);
+    expect(after.outcome).toEqual(before.outcome);
+    expect(after.notes).toEqual([note('NON_CAPITAL_LOSS_UNCONFIRMED',
+      'Line 25200 is blank. Keep your records for each year and check the loss type and expiry with the CRA before claiming it.')]);
+    expect(after.checklist.filter(item => item.field !== field)).toEqual(before.checklist);
+  }
+});
+
+test('taxable income, remaining balance and tax before the claim give distinct reminders', () => {
+  // 18,000 is above the federal basic amount but below SK. 16,000 is below both.
+  expect(estimate(claim(zero, '1.00')).notes).toEqual([carry]);
+  expect(estimate(claim(zero, '1.00'), income('18000.00')).notes).toEqual([carry, room]);
+  expect(estimate(claim(zero, '1.00'), income('16000.00')).notes).toEqual([carry, room, note('NON_CAPITAL_LOSS_ZERO_TAX',
+    'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.' + reminder)]);
+  expect(estimate(claim('2000.00'), income('18000.00')).notes).toEqual([]);
+  expect(estimate(claim('2000.00', '2000.01'), income('18000.00')).notes).toEqual([carry, room, note('NON_CAPITAL_LOSS_ZERO_TAX',
+    'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.' + reminder)]);
+  // 30,000 net leaves tax even with a refund from instalments.
+  expect(estimate(claim('1000.00', '1000.01'), { ...income('31000.00'), taxInstalments: '4000.00' }).notes).toEqual([carry, room]);
+});
+
+test('T1 25000 comes off first. One cent above the income left stays on 25200', () => {
+  // Payments add 10 to both 23600 and 25700. Claim 99.99, 100 or 100.01 against 100.
+  const changes = { ...income('100.00'), ...payments('10.00') };
+  const below = estimate(claim('99.99', '100.01'), changes);
+  expect(below.amount('26000')).toBe(1);
+  expect(below.notes).toEqual([carry, room, noSaving]);
+  const at = estimate(claim('100.00', '100.01'), changes);
+  expect(at.amount('26000')).toBe(0);
+  expect(at.notes).toEqual([carry, noSaving]);
+  const over = estimate(claim('100.01'), changes);
+  expect(over.amount('25200')).toBe(10001);
+  expect(over.amount('25700')).toBe(11001);
+  expect(over.amount('26000')).toBe(0);
+  expect(over.minimum.part1[1]).toBe(-1);
+  expect(over.notes).toEqual([excess, noSaving]);
+  expect(estimate(claim('0.01')).notes).toEqual([excess, noSaving]);
+});
+
+const expenses = (keys: readonly string[], insurance: string) =>
+  ({ ...Object.fromEntries(keys.map(key => [key, zero])), insurance });
+const rental = (loss: string) => ({ rentalIncome: { grossRents: zero, otherIncome: zero,
+  expenses: expenses(expenseKeys, loss), personalPortion: zero, meetsConditions: true } });
+const business = (loss: string, sales = zero) => ({ selfEmployment: { kind: 'business', sales, otherIncome: zero,
+  expenses: expenses(costKeys, loss), goodsSold: null, homeOffice: null, meetsConditions: true } });
+
+test.each([['RENTAL_LOSS_CARRY', rental], ['BUSINESS_LOSS_CARRY', business]] as const)(
+  'T1A counts 25300 but excludes 25200 for %s', (code, activity) => {
+    // T1A A = 100 + 10. B = 60 + 10 + 40. No carryover, even with 25200.
+    const changes = { ...income(zero, '200.00'), ...payments('10.00'), ...activity('60.00') };
+    const mixed = estimate(claim('0.01'), { ...changes, netCapitalLosses: claim('40.00') });
+    expect(mixed.amount('25700')).toBe(5001);
+    expect(mixed.notes).toEqual([excess, choice, noSaving]);
+    expect(mixed.checklist.filter(item => item.field === 'netCapitalLosses.claimed')).toEqual([]);
+    // One cent more on 25300 instead gives L = 0.01, regardless of 25200.
+    expect(run(claim('0.01'), { ...changes, netCapitalLosses: claim('40.01') })).toMatchObject({
+      status: 'unsupported', reasons: [{ code, field: 'netCapitalLosses.claimed' }],
+    });
+    // The existing stop still applies where a loss of 100.01 already exceeds 100.
+    const over = { ...changes, ...activity('100.01') };
+    expect(run(claim('1.00'), over)).toEqual(run(null, over));
+    expect(run(claim('1.00'), over)).toMatchObject({ status: 'unsupported', reasons: [{ code }] });
+  });
+
+test('T691 combines rows 50 and 51 before rounding and leaves 25300 out of row 53', () => {
+  // 30,000 + 200 / 2 less 0.01 dues, 100.01 non-capital and 40 capital gives 29,959.98.
+  // Row 23 restores 100. Row 80 = 50% x (100.01 + 0.01), once. Row 82 = 30,109.99.
+  const { minimum, notes } = estimate(claim('100.01'), { ...income('30000.00', '200.00'),
+    otherDues: { amount: '0.01', meetsConditions: true }, netCapitalLosses: claim('40.00') });
+  expect(minimum.part1).toMatchObject({
+    1: 2995998, 23: 10000, 34: 3005998, 41: 0, 42: 0, 43: 0, 44: 3005998,
+    48: 10001, 49: 0, 50: 10001, 51: 1, 52: 0, 53: 10002, 54: 10002,
+    63: 10002, 78: 10002, 80: 5001, 81: 3005998, 82: 3010999,
+  });
+  expect(notes).toEqual([choice]);
+});
+
+test('oversized totals report fields before Step 4 or T691 can overflow', () => {
+  // MAX is safe alone. A cent of 25000 or 25300 puts 25700 over MAX.
+  expect(estimate(claim(max)).amount('25200')).toBe(Number.MAX_SAFE_INTEGER);
+  for (const changes of [payments('0.01'), { ...income(zero, '0.02'), netCapitalLosses: claim('0.01') }]) {
+    expect(run(claim(max), changes)).toEqual({ status: 'invalid', problems: [{
+      field, message: 'The deductions on lines 25000, 25200 and 25300 are too large together. Check the entries.',
+    }] });
+  }
+  // With no income, a cent of dues overflows signed row 1. Matching income instead
+  // makes row 1 fit but pushes row 53 (dues) or 78 (interest) over MAX.
+  const dues = { otherDues: { amount: '0.01', meetsConditions: true } };
+  const fees = { investmentExpenses: { carryingCharges: zero, interestExpenses: '0.01', otherExpenses: zero, meetsConditions: true } };
+  for (const changes of [dues, { ...income('0.01'), ...dues }, { ...income('0.01'), ...fees }]) {
+    expect(run(claim(max), changes)).toEqual({ status: 'invalid', problems: [{
+      field, message: 'The claim and other amounts make the minimum tax calculation too large. Check the entries.',
+    }] });
+  }
+  // Box 18 x 50% plus MAX workers’ compensation. The claim never reduces 15000.
+  expect(run(claim('0.01'), { ...income(zero, '0.02'), ...payments(max) })).toMatchObject({
+    status: 'invalid', problems: [{ field: 't5007Slips[0].box10' }],
+  });
+});
