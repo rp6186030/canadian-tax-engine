@@ -232,7 +232,7 @@ describe('each complete dividend screening question', () => {
       '- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.',
       '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
       '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.',
-      '- You already reported an amount you are entering on an earlier return.',
+      "- You already reported an amount you are entering on an earlier return. Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income.",
     ].join('\n'),
   } as const;
 

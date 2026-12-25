@@ -4,7 +4,21 @@ Checked 2026-12-24 against the 2025 CRA forms and Guide T4002. Use `selfEmployme
 
 ## What to enter
 
-Use one [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) for a Saskatchewan business, profession or commission activity. Enter adjusted sales or fees on 8000 after sales taxes, returns, allowances and discounts. Include all applicable [T4A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) amounts before GST/HST in sales once. Box 020 requires commission income. Use business or professional income for 048, or [T2042 line 9601](farming-2025.md) for incidental farm work. Confirm the full amount is included. Box 022 still counts on 43700. Box 028 for self-employment stops the estimate.
+Use one [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) for a Saskatchewan business, profession or commission activity. Enter adjusted sales or fees on 8000 after sales taxes, returns, allowances and discounts. [T4A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) box 020 is for commissions. Use business or professional income for 048, or [T2042 line 9601](farming-2025.md) for incidental farm work. Box 022 still counts on 43700. Box 028 for self-employment stops the estimate.
+
+### Fees reported in an earlier year
+
+Checked 2026-12-25 against [Guide T4002, pages 13–14](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=13), T2125 page 2 and T4A page 2. Count fees when earned, even if unpaid. Leave out fees reported in an earlier year. Commission agents can also use the cash method and count commissions when received.
+
+Enter the slips as issued. In `selfEmployment.t4aReportedEarlier`, enter the part of all 2025 boxes 048 (020 for commissions) already reported in earlier years. Omitted, `null` and zero mean none. Only a commission business can enter `selfEmployment.commissionMethod` (`cash` or `accrual`). A positive earlier commission amount requires `accrual`.
+
+BrightTax checks that the earlier amount fits the matching slips and that the rest fits line 8000 before GST/HST. The earlier amount never changes sales. For example, if $1,500 of $6,000 on slips was reported last year, check that this year’s sales include the remaining $4,500. Also include fees earned this year that will appear on a later slip.
+
+For a late slip with no current activity, enter the former business or farm with zero income and costs. If the whole amount was reported earlier, use the short confirmation (`lateT4aConditionsQuestion`) for `meetsConditions`. No T2125 or T2042 rows or self-employment CPP arise from the slip.
+
+Page 13 says to write a letter showing the amount and the year reported. You may include it with a paper return. If filing electronically, keep it in case the CRA asks. BrightTax also suggests identifying each slip in the letter.
+
+### Other entries
 
 - [T4002 Chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html) covers accounting methods and deadlines. Pay by April 30, 2026 and file by June 15, 2026.
 - [Chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-4.html) covers other income, inventory and cost of goods sold. Use Part 3D only for a business. Lines 8299 and 9946 go to the gross and net pair on the [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) (13499/13500, 13699/13700 or 13899/13900). Only net income enters row 27.
