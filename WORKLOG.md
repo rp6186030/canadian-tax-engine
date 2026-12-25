@@ -802,3 +802,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked a1adac7..0baa100 and approved it. The definition of a child, the sentence about a child who died in 2025 and the docs are right.
 - Tested: npm test passed all 4,268 tests. 1,799 random and boundary returns give results identical to a1adac7.
 - Left or unclear: Nothing from this review. App screens were not checked.
+
+### 2026-12-24 22:18 - #148 - Codex - reviewer
+- Added the default checks for infirm partners and adult eligible dependants, including Schedule 5, the Saskatchewan row 4 adjustment and the positive-claim T1206 stops. Worked the amounts from the saved 2025 forms.
+- Matched all 38,678 values in 407 hand-worked returns. Seeds 777091 and 777092 on `0e3c1b6` both exited 0 after comparing 24,000 random returns, 5,976 directed returns and 2,400 couples. Both type checks and all 4,268 tests passed.
+- A separate probe shows that the engine can report AMT owed before checking T1206 when the other person's adjustment can change the result. T691 Part 5 row 11 drops from $0.01 to $0.00 in the example. The review records the inputs and form rows.

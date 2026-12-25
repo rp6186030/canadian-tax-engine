@@ -11,7 +11,8 @@ ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment",
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
 PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
-         "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants")
+         "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
+         "infirm adults")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -277,6 +278,30 @@ def sample_adult_dependant_claims(random, inputs, parts, index, enabled):
     parts.append("adult dependants")
 
 
+INFIRM_ADULT_BOUNDARIES = (862400, 1021500, 1881600, 2144000, 2879800)
+
+
+def sample_eligible_adult(random, inputs, parts):
+    claims = inputs.get("otherDependants") or [other_dependant()]
+    claim = random.choice(claims)
+    care = claim.get("care")
+    if care is None:
+        net = random.choice(INFIRM_ADULT_BOUNDARIES) + random.choice((-1, 0, 1))
+        care = adult_care(net, federal=False, saskatchewan=random.choice(("none", "infirmDependant", "caregiver")))
+        claim["care"] = care
+    care["federalCaregiver"] = False
+    care["eligibleDependant"] = {"caregiver": random.randrange(4) != 0, "meetsConditions": True}
+    if money(claim, "medicalExpenses"):
+        claim["line109"] = dollars(min(LIMITS["medical"][0], times(money(care, "netIncome"), 3)))
+    for child in inputs.get("dependentChildren") or []:
+        if child["claim"] == "eligibleDependant":
+            child["claim"] = "none"
+    assign_other_dependants(inputs, claims)
+    if "adult dependants" not in parts:
+        parts.append("adult dependants")
+    parts.append("infirm adults")
+
+
 def disability_claim(*, caregiver=True, costs=0, taxable=0, transfer=True, confirmed=True):
     return {"caregiverAmount": caregiver, "meetsConditions": confirmed, "transfer": amounts(
         careExpenses=costs, line98=1612900, saskatchewanRow35=1949100, taxableIncome=taxable) if transfer else None}
@@ -356,7 +381,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
-                   other_dependants=True, adult_dependants=True):
+                   other_dependants=True, adult_dependants=True, infirm_adults=True):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -374,15 +399,25 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
         sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
         sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
+        if infirm_adults and adult_dependants and index % 4 == 2:
+            sample_eligible_adult(random, inputs, parts)
+        if infirm_adults and index % 41 == 0:
+            inputs.setdefault("questions", {})["otherPersonSplitIncome"] = True
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
                          1612901, 2143999, 2144000, 2144001, random.randrange(8500001)))
+    caregiver = infirm_adults and index % 7 != 0 and index % 6 < 2
+    if caregiver:
+        net = random.choice(INFIRM_ADULT_BOUNDARIES) + random.choice((-1, 0, 1))
     if split_random is not None and index // 16 % 6 != 5:
         net = sampled_split(split_random, inputs, index, net)
         if index % 2 == 0 and "private pensions" not in parts:
             parts.append("private pensions")
     inputs["partner"] = partner(net, claim=index % 7 != 0)
     parts.append("partner")
+    if caregiver:
+        inputs["partner"]["caregiver"] = True
+        parts.append("infirm adults")
     if index % 17 and "T5007" in parts:
         for slip in inputs.get("t5007Slips", []):
             slip["box11"] = "0.00"
@@ -415,6 +450,8 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
     sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
     sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
+    if infirm_adults and index % 41 == 0:
+        inputs.setdefault("questions", {})["otherPersonSplitIncome"] = True
     return inputs, sorted(parts, key=PARTS.index)
 
 
@@ -1094,7 +1131,7 @@ def cpp_routing_boundaries():
         **profiles["disability pension"], "selfEmployment": business(350005)}, parts
 
 
-def couple_boundaries(*, couple_cwb=True, partner_transfers=True):
+def couple_boundaries(*, couple_cwb=True, partner_transfers=True, infirm_adults=True):
     for pay, base in ((2500000, 1612900), (21000000, None), (28500000, 1453800)):
         for threshold in (194900, 2144000, base):
             for delta in (-1, 0, 1):
@@ -1223,7 +1260,9 @@ def couple_boundaries(*, couple_cwb=True, partner_transfers=True):
     yield "separated in the year", {**base, "partner": None, "maritalStatus": "separated",
                                    "statusChangedIn2025": True}, ["partner"]
     yield "unconfirmed spouse amount", {**base, "partner": partner(0, confirmed=False)}, ["partner"]
-    for question in ("partnerApart", "partnerInfirmity", "partnerNonResident", "supportPaid", "bankruptcy",
+    if not infirm_adults:
+        yield "partnerInfirmity", {**base, "questions": {"partnerInfirmity": True}}, ["partner"]
+    for question in ("partnerApart", "partnerNonResident", "supportPaid", "bankruptcy",
                      "partnerPlanContributions", "spousalPlanIncome",
                      "partnerInvestments", "partnerReceipts", "partnerMedicalAdjustments"):
         yield question, {**base, "questions": {question: True}}, ["partner"]
@@ -1648,6 +1687,101 @@ def adult_dependant_boundaries():
             raise ValueError(f"Minimum tax sweep missed a cent boundary for adult {label}")
 
 
+def infirm_adult_boundaries():
+    parts = ["infirm adults"]
+    base = {"birthYear": 1988, "birthMonth": 6, "otherDependantsConditions": True}
+    for net in (8000000, 19629043, 26000000):
+        filer = base | {"t5Slips": [dividends(0, 0, net)]}
+        for boundary in INFIRM_ADULT_BOUNDARIES:
+            for delta in (-1, 0, 1):
+                income = boundary + delta
+                yield f"Infirm spouse income {income} with filer income {net}", filer | {
+                    "maritalStatus": "married", "partner": partner(income) | {"caregiver": True},
+                }, [*parts, "partner"]
+                for choice in ("infirmDependant", "caregiver"):
+                    chosen = adult_care(income, federal=False, saskatchewan=choice)
+                    chosen["eligibleDependant"] = {"caregiver": True, "meetsConditions": True}
+                    noise = other_dependant() | {
+                        "care": adult_care(1400000, federal=True, saskatchewan=choice)}
+                    yield f"Eligible adult with {choice}, income {income}, filer income {net}", filer | {
+                        "otherDependants": [noise, other_dependant() | {"care": chosen}],
+                    }, [*parts, "adult dependants"]
+
+    for income in (2143999, 2144000, 2200000):
+        care = adult_care(income, federal=False, saskatchewan="caregiver", transfer=adult_disability(income))
+        care["eligibleDependant"] = {"caregiver": True, "meetsConditions": True}
+        child_choice = "none" if income < 2144000 else "childAmount"
+        yield f"Child who turned 18, income {income}, with another listed child", base | {
+            "t5Slips": [dividends(0, 0, 8000000)],
+            "dependentChildren": [dependent_child(income, claim=child_choice),
+                                  dependent_child(claim="childAmount") | {"disability": disability_claim()}],
+            "otherDependants": [other_dependant(499999, 320041, times(income, 3)) | {"care": care}],
+            "medicalExpenses": medical_claim(350055),
+        }, [*parts, "adult dependants", "children", "child disability", "other dependants"]
+
+    for kind, income in (("spouse with ordinary amount", 1300000), ("spouse with only 30425", 2200000),
+                         ("adult with ordinary amount", 1300000), ("adult with only 30425", 2200000)):
+        inputs, prior_parts = minimum_tax_profile(13)
+        if kind.startswith("spouse"):
+            inputs.update(maritalStatus="married", partner=partner(income) | {"caregiver": True},
+                          canadaWorkersBenefit=None)
+        else:
+            care = adult_care(income, federal=False)
+            care["eligibleDependant"] = {"caregiver": True, "meetsConditions": True}
+            assign_other_dependants(inputs, [other_dependant() | {"care": care}])
+        found = set()
+        for expense in minimum_tax_sweep(inputs, 13):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"Infirm {kind} and minimum tax delta {delta:+d}", deepcopy(inputs), [*prior_parts, *parts]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Minimum tax sweep missed a cent boundary for {kind}")
+
+
+def split_income_boundaries():
+    base = {"birthYear": 1988, "birthMonth": 6, "questions": {"otherPersonSplitIncome": True},
+            "t5Slips": [dividends(0, 0, 7000000)], "otherDependantsConditions": True}
+    couple = base | {"maritalStatus": "married", "partner": partner(1600000, claim=False)}
+    paid = base | {"t5Slips": [], "t4Slips": [t4(2300000)], "medicalExpenses": medical_claim(450000)}
+    for label, entries in (
+        ("only tuition and medical costs", [other_dependant(450000, 230000, 60000)]),
+        ("30450 only", [other_dependant() | {"care": adult_care(1800000)}]),
+        ("58200 only", [other_dependant() | {"care": adult_care(1800000, federal=False, saskatchewan="infirmDependant")}]),
+        ("58400 only", [other_dependant() | {"care": adult_care(2400000, federal=False, saskatchewan="caregiver")}]),
+        ("31800 only", [other_dependant() | {"care": adult_care(
+            1400000, federal=False, transfer=adult_disability(1400000, prior_sk=0))}]),
+        ("58480 only", [other_dependant() | {"care": adult_care(
+            2800000, federal=False, transfer=adult_disability(2800000))}]),
+        ("no disability transfer left", [other_dependant() | {"care": adult_care(
+            3400000, federal=False, transfer=adult_disability(3400000))}]),
+    ):
+        yield f"T1206 with {label}", base | {"otherDependants": entries}, ["infirm adults"]
+    for income in (1200000, 1900000, 2144000, 2879800):
+        yield f"T1206 and infirm spouse with income {income}", couple | {
+            "partner": partner(income) | {"caregiver": True},
+        }, ["infirm adults", "partner"]
+    for label, region in (("32600 only", "federal"), ("58640 only", "sk")):
+        entry = transfers(**{region: {"disabilityAmount": 100000}})
+        yield f"T1206 with {label}", couple | {"partner": partner(0, claim=False), "partnerTransfers": entry}, [
+            "infirm adults", "partner transfers"]
+    for has_partner in (False, True):
+        yield f"T1206 with refundable supplement, partner {has_partner}", paid | (
+            {"maritalStatus": "married", "partner": partner(0, claim=False)} if has_partner else {}), ["infirm adults"]
+    for eligible in (False, True):
+        yield f"T1206 with CWB, eligible partner {eligible}", couple | {
+            "t5Slips": [], "t4Slips": [t4(1200000)], "partner": partner(800000, claim=False),
+            "canadaWorkersBenefit": worker() | {"partner": cwb_partner(800000, eligible=eligible)},
+        }, ["infirm adults", "couple CWB"]
+    yield "T1206 and eligible child", base | {
+        "dependentChildren": [dependent_child()], "eligibleDependantConditions": True,
+    }, ["infirm adults", "children"]
+    yield "T1206 and child disability transfer", base | {
+        "dependentChildren": [dependent_child(claim="none") | {"disability": disability_claim()}],
+    }, ["infirm adults", "child disability"]
+
+
 def credits_from_partner(rows):
     federal = {"ageAmount": "30100", "pensionIncomeAmount": "31400", "disabilityAmount": "31600",
                "basicPersonalAmount": "30000", "line96": "96", "tuitionUsed": "32300"}
@@ -1702,7 +1836,7 @@ def cwb_work(rows):
 
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
                            business_vehicle=False, child_disability=False, other_dependants=True,
-                           adult_dependants=True):
+                           adult_dependants=True, infirm_adults=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -1798,6 +1932,10 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     # Schedule 5 page 2 permits only one claim per couple for the year.
     giver["partner"] = partner(receiver_net, claim=index % 3 == 0 and giver_net >= receiver_net)
     receiver["partner"] = partner(giver_net, claim=index % 3 == 0 and giver_net < receiver_net)
+    if infirm_adults and index % 2 == 0:
+        for data in (giver, receiver):
+            if data["partner"]["claimPartnerAmount"]:
+                data["partner"]["caregiver"] = True
     lower = giver if giver_rows["T1", "", "26000"] <= receiver_rows["T1", "", "26000"] else receiver
     if with_children:
         higher = receiver if lower is giver else giver
