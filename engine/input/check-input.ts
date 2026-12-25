@@ -94,6 +94,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
+    // Schedule 8 can settle a business with zero CPP for every possible month count.
+    if (id === 'cpt30ElectionOrRevocation' && input.selfEmployment && !hasPay(input)) continue;
     if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
     add(`questions.${id}`, QUESTIONS[id]);
   }

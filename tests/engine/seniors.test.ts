@@ -524,3 +524,15 @@ test('Schedule 9 still limits gifts to 75% of net income with federal supplement
   expect(moneyAt(result, { form: 'Schedule 9', line: '34000' })).toBe(112500);
   expect(checklist.some(item => item.message.includes('may waste the credit'))).toBe(true);
 });
+
+test('an all-zero OAS slip leaves worksheets unchanged with or without EI repayment', () => {
+  const t4aOas = oas({ box18: '0.00', box20: '0.00', box21: '0.00', box22: '0.00' });
+  for (const t4eSlips of [[], [ei]]) {
+    const details = { otherInterest: interest('93454.01'), t4eSlips };
+    const without = estimate(details);
+    const withZeros = estimate({ ...details, t4aOas });
+    const worksheets = (result: Result) => result.lines.filter(l => l.ref.form !== 'T1');
+    expect(worksheets(withZeros.result)).toEqual(worksheets(without.result));
+    expect(withZeros.outcome).toEqual(without.outcome);
+  }
+});

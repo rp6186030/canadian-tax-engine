@@ -11,7 +11,7 @@ import { checkBusinessLoss } from './self-employment';
 import { checkRentalLoss } from './rental';
 import { calculateRrsp } from './rrsp';
 import { checkDeductionTotal } from './deduction-total';
-import { employmentLine, employmentTotal, hasEmployment } from './employment';
+import { employmentLine, employmentTotal, hasEmployment, hasEmploymentCpp, zeroEmploymentCpp } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 export type IncomeResult = {
@@ -71,8 +71,9 @@ export function calculateIncome(
   // T1-M line 28 needs 22215 early. Restore printed order before totalling.
   const cppIndex = lines.length;
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
-  const l22215 = employmentLine(employed, employmentCpp, '22215', source =>
-    t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
+  const label = 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)';
+  const l22215 = employed && !hasEmploymentCpp(input) ? zeroEmploymentCpp(t1, '22215', label)
+    : employmentLine(employed, employmentCpp, '22215', source => t1.money('22215', label,
       minCents(source.amount, cppMax.amount),
       `${show(source.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [source, cppMax]));
   const before22215 = draft.askEach('T1', [

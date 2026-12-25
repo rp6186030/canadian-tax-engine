@@ -11,7 +11,7 @@ import { calculateCpp, type CppResult } from './federal/cpp';
 import { writePartnerDetails } from './federal/partner';
 import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi, type EiResult } from './federal/ei';
-import { employmentTotal, hasEmployment } from './federal/employment';
+import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/employment';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { calculateFederalTax } from './federal/tax';
@@ -141,7 +141,8 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   const income = calculateIncome(input, input.selfEmployment ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
   if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
-  const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input) };
+  const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input),
+    hasEmploymentCpp: hasEmploymentCpp(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
   const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment);
   if (minimum.owed) {
@@ -153,7 +154,8 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   }
   const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);
   if (medicalReasons.length > 0) return { status: 'unsupported', reasons: medicalReasons };
-  const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions }, rateFiles.saskatchewan, draft);
+  const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions,
+    baseCpp: contributions.hasEmployment && !contributions.hasEmploymentCpp ? draft.get('T1', '30800') : contributions.baseCpp }, rateFiles.saskatchewan, draft);
   const outcome = calculateStep6({
     hasEmployment: contributions.hasEmployment,
     netFederalTax: federal.netFederalTax,
