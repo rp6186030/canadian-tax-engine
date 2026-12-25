@@ -1297,3 +1297,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T2042 calculations and mixed farm cases with job CPP, T2222, T929, child care, the workers benefit, OAS, couples, benefits, prior losses, home costs, vehicle costs and minimum tax.
 - Tested: Seeds 777261 and 777262 on 52d52af each checked 18,662 base returns and exited 0. All 485 hand-worked returns agreed on 50,707 values, including the six farm fixtures. Both type checks and all 4,880 tests passed.
 - Left or unclear: The initial differences were checker assumptions about concurrent CPP and farm-loss referrals and unknown CPP months on a break-even farm. Both are covered by directed cases and the re-runs found no engine discrepancy.
+
+### 2026-12-25 12:23 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farming income (#187).
+- Tested: My own seed 777271 gave no differences on 485 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4880 tests passed.
+- Left or unclear: Nothing.
