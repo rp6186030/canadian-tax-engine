@@ -78,7 +78,7 @@ function ccbMonth(s: Worksheet, family: Family, rates: Rates, list: readonly Ben
   const count = Math.min(4, list.length);
   const low = count && family.income <= upper.amount ? rates.rate('ccb202627Low' + count) : null;
   const seven = s.money('7', 'Reduction in the first income range', low ? truncate(six.amount, low.rate) : ZERO,
-    low ? `${low.rate.text} of line 6, dropping fractions of a cent` : 'No children in this range or income above the second threshold',
+    low ? `${low.rate.text} of line 6, dropping fractions of a cent` : 'No eligible children or income above the second threshold',
     [one, two, six, upper, ...(low ? [low] : [])]);
   const eight = income(s, '8', family);
   const nine = threshold(s, '9', 'Base amount', upper);
@@ -122,7 +122,7 @@ function cgebQuarter(s: Worksheet, family: Family, rates: Rates, count: number, 
   const parent = !family.partner && count > 0;
   const others = parent ? count - 1 : count;
   const one = s.money('1', 'Amount for an eligible individual', eligible ? base.amount : ZERO,
-    eligible ? 'Eligible for this quarter' : 'The first eligible quarter is after your 19th birthday',
+    eligible ? 'Eligible for this quarter' : 'Payments start in the quarter after your 19th birthday',
     [base, ageRule, status, children, { input: 'birthYear' }, { input: 'birthMonth' }, { input: 'benefits.meetsConditions' }]);
   const two = s.money('2', 'Amount for an eligible spouse', family.partner ? spouse.amount : ZERO,
     family.partner ? 'One spouse or common-law partner' : 'No spouse or common-law partner', [spouse, status]);
