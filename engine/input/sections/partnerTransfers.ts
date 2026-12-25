@@ -28,6 +28,7 @@ export const PARTNER_TRANSFER_QUESTIONS = {
     tuitionUsed: 'What is their tuition amount on line 32300? Include any prior-year amount they used.',
   },
   saskatchewan: {
+    dependentChildren: 'What amount did your partner enter on SK428 line 58210? Copy the full amount before any transfer. List those children with no claim of your own. Enter 0.00 for a blank line. If unsure, check their SK428 first.',
     ageAmount: 'What is their age amount on SK428 line 58080?',
     seniorSupplementary: 'What is their senior supplementary amount on SK428 line 58220?',
     pensionIncomeAmount: 'What is their pension income amount on SK428 line 58360?',
@@ -38,7 +39,7 @@ export const PARTNER_TRANSFER_QUESTIONS = {
   },
 };
 
-type Amounts<T> = { readonly [K in keyof T]: Cents };
+type Amounts<T> = { readonly [K in keyof T]: K extends 'dependentChildren' ? Cents | null : Cents };
 type Transfers = {
   readonly taxableIncome: Cents;
   readonly federal: Amounts<typeof PARTNER_TRANSFER_QUESTIONS.federal>;
@@ -49,7 +50,9 @@ function readAmounts<T extends Record<string, string>>(reader: Reader, raw: unkn
   const keys = Object.keys(questions);
   const obj = reader.object(raw, path, keys);
   if (!obj) return undefined;
-  const entries = keys.map(key => [key, reader.requiredMoney(obj, key, path)] as const);
+  // Older transfers without children had no row 1 entry. Check this omission against the list below.
+  const entries = keys.map(key => [key, key === 'dependentChildren' && !Object.hasOwn(obj, key)
+    ? null : reader.requiredMoney(obj, key, path)] as const);
   if (entries.some(([, amount]) => amount === undefined)) return undefined;
   return Object.fromEntries(entries) as Amounts<T>;
 }
@@ -81,6 +84,21 @@ export function checkPartnerTransfers(reader: Reader, input: TaxInput) {
   if (!input.partner) return reader.fail('partnerTransfers', 'Only claim a transfer if you had a spouse or common-law partner on December 31, 2025.');
   if (claim.taxableIncome > input.partner.netIncome) {
     reader.fail('partnerTransfers.taxableIncome', 'Your partner’s taxable income cannot exceed their net income. Check lines 26000 and 23600.');
+  }
+
+  const children = claim.saskatchewan.dependentChildren;
+  const field = 'partnerTransfers.saskatchewan.dependentChildren';
+  if (children === null && input.dependentChildren.length) {
+    reader.fail(field, 'Enter your partner’s SK428 line 58210. Enter 0.00 if blank.');
+  } else if (children) {
+    const perChild = parseDollars(sk.values.dependentChildAmount.amount);
+    if (children % perChild !== 0) {
+      reader.fail(field, 'Copy the full amount on line 58210. It must be a whole number of child amounts.');
+    } else if (input.dependentChildren.some(child => child.claim === 'childAmount')) {
+      reader.fail(field, 'Only one partner can claim line 58210. Check both returns.');
+    } else if (children > input.dependentChildren.length * perChild) {
+      reader.fail(field, 'List each child included in your partner’s line 58210 and check the number on line 58209.');
+    }
   }
 
   // A minor can qualify for the disability supplement. An age or senior amount rules it out.

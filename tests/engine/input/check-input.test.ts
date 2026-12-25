@@ -107,6 +107,10 @@ const QUESTION_NAMES = [
   'spousalPlanIncome',
   'partnerInvestments',
   'partnerReceipts',
+  'childInfirmity',
+  'childSupportPayable',
+  'sharedCustodyDisagreement',
+  'childAmountExceptions',
 ];
 
 function slip(changes: Loose = {}): Loose {

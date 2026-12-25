@@ -8,7 +8,7 @@ import type { TaxInput } from '../types';
 export const PARTNER_QUESTIONS = {
   maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
   statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
-  hasDependants: 'Did you have any dependants other than your spouse or common-law partner? Include dependent children. Answer no for a child who lives with the other parent and for whom you are claiming nothing. Answer yes if you are unsure.',
+  hasDependants: 'Did you have any dependants other than your spouse or common-law partner and the children you listed? Answer no for a child who lives with the other parent and for whom you are claiming nothing. Answer yes if you are unsure.',
   netIncome: [
     'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
     'Use the whole year even if you married, became common-law or got back together during the year.',

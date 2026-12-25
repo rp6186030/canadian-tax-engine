@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { childReasons } from './sections/dependentChildren';
 import { checkPartnerTransfers } from './sections/partnerTransfers';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
@@ -77,11 +78,12 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  found.push(...cwbPartnerReasons(input));
+  if (!input.dependentChildren.length) found.push(...cwbPartnerReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
-  found.push(...pensionReasons(input));
+  found.push(...pensionReasons(input), ...childReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
+  found.push(...eachSection(input, (section, value, id) =>
+    id === 'canadaWorkersBenefit' && input.dependentChildren.length ? [] : section.reasons(value, id, input)));
   found.push(...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
@@ -90,6 +92,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   }
   for (const id of QUESTION_IDS) {
     if (!input.questions[id]) continue;
+    if (id === 'childCare' && input.dependentChildren.length) continue; // Checklist instead of a deduction.
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
@@ -125,7 +128,9 @@ export function checkInput(raw: unknown): InputCheck {
   const input = readInput(reader, raw);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
-  if (input !== undefined && reader.problems.length === 0) checkCwbPartner(reader, input);
+  // A benefit claim with listed children stops before any partner details are needed.
+  if (input !== undefined && reader.problems.length === 0
+    && !(input.dependentChildren.length && claimsCwb(input.canadaWorkersBenefit))) checkCwbPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);
