@@ -109,16 +109,16 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
       'Do the losses you want to claim meet all these conditions? Answer no if unsure.',
       '- If you claim 0.00, you can answer no and still get an estimate.',
       '- None are restricted farm losses, fishing losses or limited partnership losses.',
-      '- None began as a business investment loss. Look for a loss on shares or a debt of a corporation on your earlier return, under Business investment loss.',
-      '- No part came from depreciation (capital cost allowance) or carrying charges such as interest on any of these properties:',
-      '  - Rental or leasing property, including a multiple-unit residential building.',
+      '- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.',
+      '- No part came from depreciation (capital cost allowance) or carrying charges such as interest on the following properties.',
+      '  - A multiple-unit residential building or any rental or leasing property.',
       '  - A certified feature film or certified production.',
       '- No part came from resource expenditures or depletion allowances.',
     ].join('\n'),
   });
   expect(run(claim('0.01', '0.01', false))).toEqual({ status: 'unsupported', reasons: [{
     field: 'nonCapitalLosses.meetsConditions', code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200 and Form T691 row 41',
-    message: 'Some losses need separate rules or a minimum tax adjustment for depreciation, carrying charges, resource expenditures or depletion allowances. Check the original loss with the CRA or enter 0.00 to continue without this claim.',
+    message: 'BrightTax cannot check special loss rules or adjust earlier depreciation, carrying charges, resource expenditures or depletion allowances for minimum tax. Check the original loss with the CRA or enter 0.00 to continue without this claim.',
   }] });
   expect(run(null, { questions: { ...questions, lossesOfOtherYears: true } })).toEqual({ status: 'unsupported', reasons: [{
     field: 'questions.lossesOfOtherYears', code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
@@ -337,4 +337,25 @@ test('tuition is saved even with zero tax, and federal zero alone is insufficien
   expect(federalOnly.amount('41700')).toBe(0);
   expect(federalOnly.amount('82', 'SK428')).toBe(5344); // 2,100 less 2,046.56
   expect(federalOnly.notes).toEqual([carry, room]);
+});
+
+test('mixed claims compare one at a time and give one zero-tax reminder', () => {
+  // Net 18,000. Either claim of 2,000 leaves 16,000 below both basic amounts.
+  // Dropping both would restore federal tax. Removing 25200 alone saves that loss.
+  const mixed = estimate(claim('2000.00'), { ...income('14000.00', '8000.00'), netCapitalLosses: claim('2000.00') });
+  expect(mixed.notes).toEqual([choice, noSaving]);
+  expect(mixed.checklist.filter(item => item.code.endsWith('LOSS_ZERO_TAX'))).toEqual([noSaving]);
+  // Conversely, removing 25200 leaves 17,999.99 above the federal threshold.
+  // Removing 25300 alone still leaves 16,000. Keep the existing 25300 reminder.
+  const small = estimate(claim('2000.00'), { ...income('14000.00', '8000.00'), netCapitalLosses: claim('0.01') });
+  expect(small.notes).toEqual([choice]);
+  expect(small.checklist.filter(item => item.code.endsWith('LOSS_ZERO_TAX')).map(i => i.code)).toEqual(['CAPITAL_LOSS_ZERO_TAX']);
+});
+
+test('an excess on 25300 itself still warrants the T1A reminder beside 25200', () => {
+  // 100 gain less 60 carrying charges leaves 40. 25300 of 40.01 gives T1A G of one cent.
+  const mixed = estimate(claim('1.00'), { ...income(zero, '200.00'), netCapitalLosses: claim('40.01'),
+    investmentExpenses: { carryingCharges: '60.00', interestExpenses: zero, otherExpenses: zero, meetsConditions: true } });
+  expect(mixed.notes).toEqual([excess, choice, noSaving]);
+  expect(mixed.checklist.filter(item => item.field === 'netCapitalLosses.claimed').map(i => i.code)).toEqual(['CAPITAL_LOSS_EXCESS']);
 });

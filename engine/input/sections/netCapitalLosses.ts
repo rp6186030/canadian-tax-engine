@@ -34,7 +34,7 @@ export const NET_CAPITAL_LOSS_QUESTIONS = {
   ].join('\n'),
 };
 
-type Losses = { readonly available: Cents; readonly claimed: Cents; readonly meetsConditions: boolean };
+export type Losses = { readonly available: Cents; readonly claimed: Cents; readonly meetsConditions: boolean };
 
 export function readLosses(excess: string): Section<Losses | null>['read'] {
   return (reader, raw, path, otherYear) => {

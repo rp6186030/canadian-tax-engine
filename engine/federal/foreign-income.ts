@@ -34,6 +34,7 @@ export function foreignTotals(input: SupportedTaxInput) {
 
 // T2209 note 3. A non-positive signed 23600 stays non-positive after deductions.
 // The ratio then has no tax to allocate. T1206 and deductions on 25600 are excluded.
+// Note 3 lists 25300 but leaves out 25200. Both claims still change the tax being allocated.
 export function creditNetIncome(draft: Draft) {
   const net = draft.get('T1', '23600');
   const less = ['24400', '24900', '25000', '25300', '25395', '25400'].flatMap(line => draft.find('T1', line) ?? []);

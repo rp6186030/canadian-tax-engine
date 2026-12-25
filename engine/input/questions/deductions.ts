@@ -137,7 +137,7 @@ export const DEDUCTION_QUESTIONS = {
     ask: [
       'Do you want to claim any of these losses from earlier years? Answer yes if unsure which kind you are claiming.',
       '- A restricted farm loss or a fishing loss.',
-      '- A loss that began as a business investment loss, such as a loss on shares or a debt of a corporation reported under Business investment loss.',
+      '- A business investment loss. Look under Business investment loss on your earlier return for shares of a small business corporation or money it owed you.',
       '- Answer no if you are claiming none of these. Ordinary business losses, unrestricted farm losses and ordinary net capital losses are separate.',
     ].join('\n'),
     message: 'Restricted farm losses need net farming income. The CRA guide describes fishing losses against net fishing income, which BrightTax does not cover. Business investment losses have different carryforward rules.',
