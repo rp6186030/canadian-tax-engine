@@ -14,11 +14,12 @@ const eligibleBase = formatDollars(parseDollars(sk.values.eligibleDependantBase.
 
 export const PARTNER_QUESTIONS = {
   maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
-  statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
+  statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer yes if your spouse or common-law partner died in 2025. Otherwise answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
   hasDependants: [
     'Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply.',
-    '- An eligible dependant under 18 at year-end who is outside your dependent children list. This could be a grandchild, brother or sister, including someone who qualifies for line 51100.',
+    '- An eligible dependant outside your dependent children list who was under 18 at year-end or died in 2025 before turning 18. This could be a grandchild, brother or sister, including someone who qualifies for line 51100.',
     `  - Check this if their net income was below ${eligibleBase} and you supported them while they lived with you in a home you maintained.`,
+    '  - Leave this out for your or your partner’s child. Use the child disability section for their caregiver amount on line 30500. A child includes someone in your custody and control who depends entirely on you for support.',
     '  - At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other. Leave this out if you or someone in your household already claims another eligible dependant.',
     '- A split caregiver amount, infirm dependant amount or disability transfer. Leave out cases where each person claims a different amount in full.',
     '- Any other dependant claim outside the choices here. Leave out the partner, child and adult claims covered here, including transfers and medical expenses.',

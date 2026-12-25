@@ -258,7 +258,7 @@ test('omitted, null and no claims, including a false answer, leave the lines unc
   expect(noClaims.outcome).toEqual(estimate([]).outcome);
   expect(estimate([adult(both)]).checklist).toEqual(expect.arrayContaining([
     expect.objectContaining({ code: 'OTHER_DEPENDANT_CREDITS',
-      message: 'Check the eligible dependant and caregiver amounts on Schedule 5 and lines 58160, 58200 and 58400. Compare eligible dependants before choosing one. Check any unused disability transfer on lines 31800 and 58480. BrightTax cannot split these claims.' }),
+      message: 'Check any amounts you left out on lines 30400, 58160, 30425, 30450, 58200, 58400, 31800 and 58480. Compare eligible dependants before choosing one. These credits can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims.' }),
     expect.objectContaining({ code: 'ADULT_CARE_PROOF',
       message: 'Unless the CRA has an approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner showing when the impairment began and how long it is expected to last.' }),
   ]));
@@ -266,7 +266,7 @@ test('omitted, null and no claims, including a false answer, leave the lines unc
 });
 
 test('a positive claim needs its own confirmation even when the transfer entries are all zero', () => {
-  for (const care of [fed, infirm, caregiver, { ...blank, transfer: full }, both,
+  for (const care of [fed, infirm, caregiver, { ...caregiver, netIncome: '30000.00' }, { ...blank, transfer: full }, both,
     { ...fed, netIncome: '33476.99', transfer: { line98: '16129.00', saskatchewanRow35: '19491.00', taxableIncome: '33476.99' } }]) {
     const prefix = care === fed || care === both
       ? 'Check lines 30400 and 30425 before claiming line 30450 for someone who lived with you. ' : '';

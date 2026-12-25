@@ -6,6 +6,8 @@ Checked 2026-12-24 against the rendered CRA forms marked (25), the saved 2025 Sa
 
 Use one `otherDependants` entry for the person’s [tuition and medical expenses](other-dependants-2025.md) and optional `care`. Omit `care` or use `null` for no adult claim. Enter the full year’s line 23600, choose line 30450 separately, choose at most one Saskatchewan amount, and use `transfer: null` for no disability transfer. Confirm the applicable conditions. A positive claim without confirmation stops the estimate.
 
+For someone who died in 2025 after turning 18, lines 30450, 58200 and 58400 can still apply. Folio S1-F4-C2 paragraph 2.60 asks for age 18 before the end of the year. BrightTax does not estimate a disability transfer from them, because no CRA text we found settles their year-end province.
+
 A dependent child who turned 18 in 2025 stays on the children list for other purposes, including possible line 58210. Leave the child disability section blank and enter care only here. [Schedule 5 pages 1 and 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) use age at year-end for 30500. The questions check for double claims because the lists contain no identifiers. BrightTax still stops for an infirm adult claimed as an eligible dependant, caregiver lines 51090, 51100 or 30425, split claims and adults on T778.
 
 ## Caregiver and infirm dependant amounts
