@@ -21,6 +21,7 @@ import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit }
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
 import { taxableCapitalGains } from './federal/capital-gains';
+import { supportPayments } from './federal/support-payments';
 import { nonCapitalLosses, otherYearLosses } from './federal/other-year-losses';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
 import { federalDonations } from './federal/donations';
@@ -107,6 +108,8 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58280': skSelfCpp,
   'T1 12700': taxableCapitalGains,
   'T1 25200': nonCapitalLosses,
+  'T1 12800': supportPayments('received'),
+  'T1 22000': supportPayments('paid'),
   'T1 25300': otherYearLosses,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,
