@@ -386,7 +386,7 @@ test('row 3 covers this person’s own claim and asks about the other person’s
   // This parent's own 9000 covers listed children only, so a smaller row 3 is an entry error.
   invalid([withCare('8999.99')], 'dependentChildren', { ...pay, childCare: one });
   expect(() => estimate([withCare('8999.99')], { ...pay, childCare: one })).toThrow(
-    'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 9 or 14 of Form T778.');
+    'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 9, 14 or 25 of Form T778.');
   // The other 2000 may be for a child who is not listed here. 5000-D1: 5914 - (9000 - 3464) + 10138. 5008-D: 27972 - (9000 - 3277).
   const own = estimate([withCare('9000.00')], { ...pay, childCare: one });
   expect(moneyAt(own.result, t('21400'))).toBe(900000);

@@ -404,16 +404,17 @@ test('Schedule 11 and study awards prompt a check without assuming T778 eligibil
 });
 
 test('Part D requires line 7 = line 6 and study with no other person or concurrent study as the higher earner', () => {
-  // $15,000 × 2/3 = $10,000. A tie still goes to Part D, one cent more of pay rounds to $10,000.01.
-  const study = { questions: { ...questions, childCareStudy: true }, otherEmploymentIncome: tips('15000.00') };
-  // Keep the other income below even the lower pay case, so both examples test the higher earner.
-  const higher = { ...care, otherPerson: other('14999.98', z, 3) };
+  // $15,000 × 2/3 = $10,000. No costs remain at the tie. One cent less leaves a cent.
+  const study = { ...studying, otherEmploymentIncome: tips('15000.00') };
+  const higher = { ...care, otherPerson: other('14999.98', z, 31) };
   for (const claim of [care, higher]) {
-    blocked(claim, study, 'CHILD_CARE_PART_D');
+    expect(estimate(claim, study).amount('21400')).toBe(1000000);
     blocked(claim, { ...study, otherEmploymentIncome: tips('14999.99') }, 'CHILD_CARE_PART_D');
     expect(estimate(claim, { ...study, otherEmploymentIncome: tips('15000.01') }).row('7')).toBe(1000000);
   }
-  blocked(care, { ...study, otherEmploymentIncome: null }, 'CHILD_CARE_PART_D');
+  // Row 21 zero, or row 22 zero (3 × 325 below 10,000), makes missing counts harmless.
+  expect(estimate(care, { ...study, otherEmploymentIncome: null }).amount('21400')).toBe(0);
+  expect(estimate({ ...care, otherPerson: other(z, z, 3) }, study).amount('21400')).toBe(97500);
   expect(estimate({ ...care, otherPerson: other('15000.01') }, study).amount('21400')).toBe(1000000);
   expect(estimate({ ...care, otherPerson: other('15000.00') }, study).amount('21400')).toBe(1000000);
   const partner = { maritalStatus: 'married', partner: { netIncome: z, claimPartnerAmount: false, meetsConditions: false } };
@@ -438,5 +439,120 @@ test('a lower net income increases both medical expense credits', () => {
     const answer = estimate(claim, { medicalExpenses });
     expect(answer.amount('33200')).toBe(amount);
     expect(moneyAt(answer.result, { form: 'SK428', line: '58769' })).toBe(amount);
+  }
+});
+
+const interest = (noSlip: string) => ({ noSlip, creditedNotReceived: z, onTaxRefund: z });
+const student = { ...studying, otherEmploymentIncome: tips('1500.00'), otherInterest: interest('28500.00') };
+const schoolCare = { ...care, study: periods(3, 1) };
+
+test.each([false, true])('T778 page 4 and T1 line 21400, Part C completed = %s', shared => {
+  // T778 page 3: 1,500 × 2/3 = 1,000. Part C if applicable: 6 × 325 = 1,950.
+  // Three full-time weeks plus a separate month give 1,300. The shared excess is 950.
+  const answer = estimate({ ...schoolCare, otherPerson: shared ? other(z, z, 4, 2) : null }, student);
+  const base = shared ? '14' : '9';
+  const blank = '. Any other line in this total is blank';
+  const total = shared ? 195000 : 230000;
+  const refs = (...ids: string[]) => ids.map(id => prior(f(id)));
+  expect(answer.ledger.slice(shared ? 13 : 10)).toEqual([
+    money(f('15'), 'Enter the amount from line 4.', 32500, '$13,000.00 times 2.5%', prior(f('4')), rate('StudyRate')),
+    money(f('16'), 'Multiply the amount on line 15 by the number of weeks in 2025 that you were enrolled in a full-time educational program. (If there was another person, they must also have been enrolled in a full-time educational program during the same weeks.)',
+      97500, '$325.00 times 3 weeks', prior(f('15')), field('study.fullTimeWeeks')),
+    money(f('17'), 'Multiply the amount on line 15 by the number of months in 2025 (except for any month that includes a week used to calculate the amount on line 16) where either: • You were enrolled in a part-time educational program and there was no other person • You and the other person were enrolled in a full-time or part-time educational program during the same months',
+      32500, '$325.00 times 1 month', prior(f('15')), field('study.months')),
+    money(f('67990'), 'Line 16 plus line 17', 130000, '$975.00 + $325.00' + blank, ...refs('16', '17')),
+    money(f('19'), 'Line 4 minus whichever applies: line 9 or line 14', 1200000, '$13,000.00 minus $1,000.00', ...refs('4', base)),
+    money(f('20'), 'Line 5 minus whichever applies: line 9 or line 14', 900000, '$10,000.00 minus $1,000.00', ...refs('5', base)),
+    money(f('21'), 'Enter your net income (not including lines 21400 and 23500 of your return).', 2000000,
+      'Net income before lines 21400 and 23500 is $30,000.00 minus $0.00, not below zero. $30,000.00 times 2/3',
+      prior(t('15000')), prior(t('20800')), rate('NetNumerator'), rate('NetDenominator')),
+    ...(shared ? [money(f('22'), 'If you filled out Part C: line 13 minus line 6', 95000, '$1,950.00 minus $1,000.00, not below zero', ...refs('67980', '6'))] : []),
+    money(f('23'), 'Enter whichever is less: line 18, line 19, line 20, line 21 or line 22 if it applies.', shared ? 95000 : 130000,
+      'Least of $1,300.00, $12,000.00, $9,000.00, $20,000.00' + (shared ? ', $950.00' : ''),
+      ...refs('67990', '19', '20', '21'), ...(shared ? refs('22') : [])),
+    money(f('24'), 'Enter whichever amount applies: line 9 or line 14.', 100000, 'Line ' + base, prior(f(base))),
+    money(f('25'), 'Allowable deduction', total, (shared ? '$950.00' : '$1,300.00') + ' + $1,000.00' + blank, ...refs('23', '24')),
+    finish('25', total),
+  ]);
+  // T1 and SK428: 14.5% and 10.5% of 27,700 or 28,050. Credits 2,552 and 2,046.56.
+  expect(answer.amount('15000')).toBe(3000000);
+  expect(answer.amount('23300')).toBe(total);
+  expect(answer.amount('42000')).toBe(shared ? 151525 : 146450);
+  expect(answer.amount('42800')).toBe(shared ? 89869 : 86194);
+  expect(answer.outcome).toEqual({ kind: 'balanceOwing', amount: shared ? 241394 : 232644 });
+  expect(estimate(care, { ...student, questions }).outcome).toEqual({ kind: 'balanceOwing', amount: 265144 });
+  expect(estimate(schoolCare, { ...student, taxInstalments: '2500.00' }).outcome).toEqual({ kind: 'refund', amount: 17356 });
+});
+
+test('Part D missing periods stop only an additional deduction, explicit zero and ineligible cases leave no rows', () => {
+  const unchanged = (claim: Fields, input: Fields) => {
+    expect(run(claim, input)).toEqual(run({ ...claim, study: null }, { ...input, questions }));
+  };
+  expect(run({ ...care, study: null }, student)).toEqual({ status: 'unsupported', reasons: [{
+    code: 'CHILD_CARE_PART_D', field: 'questions.childCareStudy', cra: 'Form T778, Part D',
+    message: 'You may be able to deduct more child care expenses. Check the program with your school or the CRA and enter both counts for Part D of Form T778. Enter zero where none apply.',
+  }] });
+  unchanged({ ...care, study: periods(0, 0) }, student);
+  unchanged({ ...schoolCare, expenses: '999.99' }, student);
+  for (const income of ['30000.00', '30000.01']) {
+    unchanged({ ...schoolCare, otherPerson: other(income, z, 4) }, student);
+    unchanged({ ...care, otherPerson: other(income) }, student);
+  }
+  // Line 4 = 13,000. At 19,500 × 2/3 the annual limit is already used up.
+  unchanged({ ...care, expenses: max }, { ...student, otherEmploymentIncome: tips('19500.00') });
+  unchanged({ ...care, otherPerson: other(z, z, 1) }, student);
+  // Exact tie on line 5 still prints Part D with counts, no additional amount.
+  expect(estimate({ ...schoolCare, expenses: '1000.00' }, student).row('25')).toBe(100000);
+});
+
+// Page 4: 13,000 × 2.5% = 325 per period. Costs left = 9,000.
+test.each([[0, 1, 32500], [0, 12, 390000], [1, 0, 32500], [27, 0, 877500], [28, 0, 910000], [53, 0, 1722500]] as const)(
+  'Part D with %i weeks and %i months', (weeks, months, limit) => {
+    const a = estimate({ ...care, study: periods(weeks, months) }, student);
+    expect(a.ledger.find(l => l.ref.line === '16')?.working).toBe('$325.00 times ' + weeks + (weeks === 1 ? ' week' : ' weeks'));
+    expect(a.ledger.find(l => l.ref.line === '17')?.working).toBe('$325.00 times ' + months + (months === 1 ? ' month' : ' months'));
+    expect(a.row('67990')).toBe(limit);
+    expect(a.row('23')).toBe(Math.min(limit, 900000));
+  });
+
+test('Part D annual and cost limits to the cent, including very large costs', () => {
+  // 40 weeks allow 13,000. The smaller of costs and annual room caps the extra claim.
+  for (const [expenses, expected] of [['12999.99', 1199999], ['13000.00', 1200000], ['13000.01', 1200000], [max, 1200000]] as const) {
+    const a = estimate({ ...care, expenses, study: periods(40, 0) }, student);
+    expect(a.row('23')).toBe(expected);
+    expect(a.amount('21400')).toBe(100000 + expected);
+  }
+  // Three shared weeks plus one extra month in Part C allow 1,300 in total.
+  const shared = (claimed: string) => ({ ...schoolCare, otherPerson: other(z, claimed, 3, 1) });
+  expect(estimate(shared('8700.00'), student).row('25')).toBe(130000);
+  invalid(shared('8700.01'), 'childCare.otherPerson.claimed', student);
+});
+
+test('row 21 takes two thirds of net before child care even with no earnings', () => {
+  // 1,950 × 2/3 = 1,300. Compare to the four-period limit of 1,300.
+  for (const [income, net] of [['1949.98', 129999], ['1949.99', 129999], ['1950.00', 130000], ['1950.01', 130001]] as const) {
+    const a = estimate(schoolCare, { ...studying, otherEmploymentIncome: null, otherInterest: interest(income) });
+    expect(a.row('6')).toBe(0);
+    expect(a.row('21')).toBe(net);
+    expect(a.row('25')).toBe(Math.min(130000, net));
+  }
+  const loss = estimate(schoolCare, { ...student, investmentExpenses: investments('30000.01') });
+  expect(loss.row('21')).toBe(0);
+  expect(loss.row('25')).toBe(100000);
+  invalid(schoolCare, 'input', { ...student, investmentExpenses: investments(max) });
+  // The total income guard adds tips after interest, so tips take the sum over the limit.
+  invalid(schoolCare, 'otherEmploymentIncome.tips', { ...student, otherInterest: interest(max) });
+});
+
+test('row 22 uses line 6 even when higher than 13 and never cuts the original deduction', () => {
+  // Four weeks at 325 give 1,300 on line 13. Two thirds of 1,950 ± 1 cent give 1,300 ± 1 cent.
+  for (const [pay, room] of [['1949.99', 1], ['1950.00', 0], ['1950.01', 0]] as const) {
+    const input = { ...student, otherEmploymentIncome: tips(pay) };
+    const claim = { ...care, otherPerson: other(z, z, 4) };
+    const a = estimate({ ...claim, study: periods(4, 0) }, input);
+    expect(a.row('22')).toBe(room);
+    expect(a.row('25')).toBe(130000);
+    if (room) blocked(claim, input, 'CHILD_CARE_PART_D');
+    else expect(estimate(claim, input).amount('21400')).toBe(130000);
   }
 });

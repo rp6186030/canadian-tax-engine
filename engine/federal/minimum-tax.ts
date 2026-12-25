@@ -104,7 +104,7 @@ export const T691_T1_LINES = {
   '25300': 'used', // row 42 and signed row 1 via 25700. See docs/other-year-losses-2025.md.
   // 21200 includes receipts outside T4 box 44 (#80), with the same row 51 add-back.
   // Changed income and medical credits also flow through the existing used rows; see docs/other-dues-2025.md.
-  // T778 (#132) enters row 52 in full, then row 80 adds back half the combined
+  // T778 line 9, 14 or 25 (#132, #215) enters row 52 in full, then row 80 adds back half the combined
   // deductions. Its net income, repayment and credit effects also reach rows 1, 98–99 and Part 2.
   '21200': 'used', '21400': 'used', // rows 51 and 52
   '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59

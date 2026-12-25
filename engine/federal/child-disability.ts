@@ -91,7 +91,7 @@ export const disabilityTransfer = (region: 'federal' | 'saskatchewan'): AddedLin
     const claimed = BigInt(draft.get('T1', '21400').amount);
     const reported = input.dependentChildren.reduce((sum, child) => sum + BigInt(child.disability!.transfer!.careExpenses), 0n);
     if (reported < claimed) throw new EntryError('dependentChildren',
-      'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 9 or 14 of Form T778.');
+      'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 9, 14 or 25 of Form T778.');
   }
   input.otherDependants.forEach(({ care }, i) => {
     if (!care?.transfer) return;

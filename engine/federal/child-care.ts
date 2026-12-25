@@ -16,9 +16,9 @@ const entry = (key: string) => ({ input: 'childCare.' + key });
 
 // Page 2 uses line 23600 before 21400 and 23500. Later deductions print after
 // this line, so cite their earlier worksheets or slip entries, as T1-M does.
-function comparison(draft: Draft, other: Cents) {
+function netBeforeCare(draft: Draft) {
   const income = draft.get('T1', '15000');
-  const sources: Source[] = [entry('otherPerson.netIncome'), income];
+  const sources: Source[] = [income];
   const deductions = draft.lines.flatMap(({ ref, basis }) => {
     // Step 3 rows 35–52 exclude the PRPP information box and gross amounts.
     if (ref.form !== 'T1' || ref.part || ref.line.length !== 5 || ref.line < '20700' || ref.line > '23200'
@@ -31,9 +31,14 @@ function comparison(draft: Draft, other: Cents) {
   checkDeductionTotal(deductions);
   const total = add(...deductions.map(line => line.amount));
   const own = floorAtZero(subtract(income.amount, total));
-  const relation = own > other ? 'higher than' : own === other ? 'equal to' : 'lower than';
-  const working = `Net income before lines 21400 and 23500 is ${show(income.amount)} minus ${show(total)}, not below zero. ${show(own)} is ${relation} ${show(other)}`;
+  const working = `Net income before lines 21400 and 23500 is ${show(income.amount)} minus ${show(total)}, not below zero`;
   return { own, sources, working };
+}
+
+function comparison(net: ReturnType<typeof netBeforeCare>, other: Cents) {
+  const relation = net.own > other ? 'higher than' : net.own === other ? 'equal to' : 'lower than';
+  return { own: net.own, sources: [entry('otherPerson.netIncome'), ...net.sources],
+    working: `${net.working}. ${show(net.own)} is ${relation} ${show(other)}` };
 }
 
 function fraction(file: RateFile, rateId: string) {
@@ -53,7 +58,8 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
   const denominator = fraction(files.federal, 'childCareEarnedDenominator');
   const form = worksheet(taxYear, 'T778', undefined, lines);
   const other = care.otherPerson;
-  const compare = other && comparison(draft, other.netIncome);
+  const net = other && netBeforeCare(draft);
+  const compare = other && net && comparison(net, other.netIncome);
   const higher = !!other && !!compare && compare.own > other.netIncome;
 
   const paid = form.money('67950', 'Total', care.expenses, 'Eligible child care expenses paid for 2025',
@@ -84,9 +90,6 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
     [...parts, entry('meetsConditions'), numerator, denominator]);
   const seven = form.money('7', 'Enter whichever amount is the least: line 4, line 5 or line 6.',
     minCents(four.amount, five.amount, six.amount), `Least of ${show(four.amount)}, ${show(five.amount)} and ${show(six.amount)}`, [four, five, six]);
-  if (questions.childCareStudy && (!other || higher) && seven.amount === six.amount) {
-    throw new UnsupportedError(reasonAt('questions.childCareStudy', QUESTIONS.childCareStudy));
-  }
   if (other && compare && other.claimed && (compare.own === other.netIncome || other.claimed > four.amount)) {
     throw new EntryError('childCare.otherPerson.claimed', other.claimed > four.amount
       ? 'The other person’s claim cannot exceed the annual limit.'
@@ -95,6 +98,49 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
 
   const finish = (row: typeof seven) => worksheet(taxYear, 'T1', undefined, lines).money('21400',
     'Child care expenses (complete Form T778)', row.amount, `Form T778, line ${row.ref.line}`, [row, { input: 'questions.childCareStudy' }]);
+  // T778 page 4. The higher earner completes Part C first. The lower earner
+  // and a claimant with equal income stop at line 9.
+  const partD = (base: typeof seven, thirteen?: typeof seven) => {
+    if (!questions.childCareStudy || (other && !higher) || seven.amount !== six.amount) return base;
+    const study = care.study;
+    if (study && !study.fullTimeWeeks && !study.months) return base;
+    const income = net ?? netBeforeCare(draft);
+    // Folio S1-F3-C1 ¶1.46: only the excess over line 6 can increase line 14.
+    const excess = thirteen && floorAtZero(subtract(thirteen.amount, six.amount));
+    if (!study) {
+      if (base.amount === four.amount || base.amount === five.amount || !income.own || excess === ZERO) return base;
+      throw new UnsupportedError(reasonAt('questions.childCareStudy', QUESTIONS.childCareStudy));
+    }
+
+    const rate = rates.rate('childCareStudyRate');
+    const fifteen = form.money('15', 'Enter the amount from line 4.', applyRate(four.amount, rate.rate),
+      `${show(four.amount)} times ${rate.rate.text}`, [four, rate]);
+    const sixteen = form.money('16', 'Multiply the amount on line 15 by the number of weeks in 2025 that you were enrolled in a full-time educational program. (If there was another person, they must also have been enrolled in a full-time educational program during the same weeks.)',
+      cents(fifteen.amount * study.fullTimeWeeks), `${show(fifteen.amount)} times ${study.fullTimeWeeks} ${study.fullTimeWeeks === 1 ? 'week' : 'weeks'}`, [fifteen, entry('study.fullTimeWeeks')]);
+    const seventeen = form.money('17', 'Multiply the amount on line 15 by the number of months in 2025 (except for any month that includes a week used to calculate the amount on line 16) where either: • You were enrolled in a part-time educational program and there was no other person • You and the other person were enrolled in a full-time or part-time educational program during the same months',
+      cents(fifteen.amount * study.months), `${show(fifteen.amount)} times ${study.months} ${study.months === 1 ? 'month' : 'months'}`, [fifteen, entry('study.months')]);
+    const eighteen = addLines(form, '67990', 'Line 16 plus line 17', [sixteen, seventeen]);
+    const nineteen = form.money('19', 'Line 4 minus whichever applies: line 9 or line 14', subtract(four.amount, base.amount),
+      `${show(four.amount)} minus ${show(base.amount)}`, [four, base]);
+    const twenty = form.money('20', 'Line 5 minus whichever applies: line 9 or line 14', subtract(five.amount, base.amount),
+      `${show(five.amount)} minus ${show(base.amount)}`, [five, base]);
+    const top = fraction(files.federal, 'childCareNetNumerator');
+    const bottom = fraction(files.federal, 'childCareNetDenominator');
+    const twentyOne = form.money('21', 'Enter your net income (not including lines 21400 and 23500 of your return).',
+      multiplyDivide(income.own, top.value, bottom.value),
+      `${income.working}. ${show(income.own)} times ${top.value}/${bottom.value}`, [...income.sources, top, bottom]);
+    const limits = [eighteen, nineteen, twenty, twentyOne];
+    if (thirteen && excess !== undefined) {
+      limits.push(form.money('22', 'If you filled out Part C: line 13 minus line 6', excess,
+        `${show(thirteen.amount)} minus ${show(six.amount)}, not below zero`, [thirteen, six]));
+    }
+    const twentyThree = form.money('23', 'Enter whichever is less: line 18, line 19, line 20, line 21 or line 22 if it applies.',
+      minCents(eighteen.amount, ...limits.slice(1).map(line => line.amount)),
+      'Least of ' + limits.map(line => show(line.amount)).join(', '), limits);
+    const twentyFour = form.money('24', 'Enter whichever amount applies: line 9 or line 14.', base.amount, 'Line ' + base.ref.line, [base]);
+    return addLines(form, '25', 'Allowable deduction', [twentyThree, twentyFour]);
+  };
+
   if (!higher || !other || !compare) {
     const eight = form.money('8', 'Enter the amount that the other person with the higher net income entered on line 21400 of their 2025 return.',
       other?.claimed ?? ZERO, !compare || !other ? 'You chose no other person for this claim, so zero'
@@ -102,7 +148,7 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
       compare ? [...compare.sources, entry('otherPerson.claimed')] : [entry('otherPerson')]);
     const nine = form.money('9', 'Allowable deduction', floorAtZero(subtract(seven.amount, eight.amount)),
       `${show(seven.amount)} minus ${show(eight.amount)}, not below zero`, [seven, eight]);
-    return finish(nine);
+    return finish(partD(nine));
   }
 
   const rate = rates.rate('childCarePeriodRate');
@@ -116,8 +162,9 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
   const thirteen = addLines(form, '67980', 'Line 11 plus line 12', [eleven, twelve]);
   const fourteen = form.money('14', 'Allowable deduction', minCents(seven.amount, thirteen.amount),
     `Lesser of ${show(seven.amount)} and ${show(thirteen.amount)}`, [seven, thirteen]);
-  if (other.claimed > subtract(minCents(four.amount, five.amount), fourteen.amount)) {
+  const deduction = partD(fourteen, thirteen);
+  if (other.claimed > subtract(minCents(four.amount, five.amount), deduction.amount)) {
     throw new EntryError('childCare.otherPerson.claimed', 'The two claims exceed the shared costs or annual limit. Calculate the higher-income claim first.');
   }
-  return finish(fourteen);
+  return finish(deduction);
 };
