@@ -563,6 +563,325 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "vehicleGoodsUse": {
+      "kind": "rate",
+      "description": "Goods or equipment transport test for small pickups and vans",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, Vehicle definitions, pickups and vans",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleFreightRating": {
+      "kind": "multiplier",
+      "description": "Freight truck rating in kilograms above which Class 16 applies",
+      "multiplier": "11788",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 16 (40%)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleGst": {
+      "kind": "rate",
+      "description": "GST on vehicle limits",
+      "rate": "5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, instruction above amount 24",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehiclePst": {
+      "kind": "rate",
+      "description": "Saskatchewan PST for the federal T2125 vehicle limits",
+      "rate": "6%",
+      "source": {
+        "url": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/provincial-taxes-policies-and-bulletins/provincial-sales-tax",
+        "form": "Provincial Sales Tax",
+        "location": "Provincial Sales Tax, opening paragraph",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehiclePassengerUse": {
+      "kind": "rate",
+      "description": "Business transport test and passenger vehicle input tax credit timing",
+      "rate": "90%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Grants, subsidies, and rebates",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleBattery": {
+      "kind": "multiplier",
+      "description": "Minimum plug-in hybrid battery capacity in kWh",
+      "multiplier": "7",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-2.html",
+        "form": "T4002 (2025)",
+        "location": "Definitions, Zero-emission vehicle",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRateVehicle": {
+      "kind": "rate",
+      "description": "CCA rate for Classes 10, 10.1 and 54",
+      "rate": "30%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Classes 10, 10.1 and 54",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit54": {
+      "kind": "amount",
+      "description": "Class 54 passenger vehicle limit before sales taxes",
+      "amount": "61000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 54 (30%)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactorVehicle": {
+      "kind": "rate",
+      "description": "Area A column 17, Classes 10 and 10.1, remaining RIIPs",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor54Numerator": {
+      "kind": "multiplier",
+      "description": "Area A column 17, Class 54, numerator of 2 1/3",
+      "multiplier": "7",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor54Denominator": {
+      "kind": "multiplier",
+      "description": "Area A column 17, Class 54, denominator of 2 1/3",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseDeposit": {
+      "kind": "amount",
+      "description": "Lease deposit threshold when any deposit is refundable",
+      "amount": "1000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, line 9281, Repayments and imputed interest",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leasePriceRate": {
+      "kind": "rate",
+      "description": "Share of the higher vehicle price",
+      "rate": "85%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 24",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseDays": {
+      "kind": "multiplier",
+      "description": "Days per monthly leasing limit",
+      "multiplier": "30",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 25",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2025": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2025",
+      "amount": "44706.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 24",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2025": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2025",
+      "amount": "1100.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 25",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2025": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2025",
+      "amount": "38000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 27",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2024": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2024",
+      "amount": "43529.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into 2024",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2024": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2024",
+      "amount": "1050.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into 2024",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2024": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2024",
+      "amount": "37000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into 2024",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2023": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2023",
+      "amount": "42353.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into 2023",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2023": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2023",
+      "amount": "950.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into 2023",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2023": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2023",
+      "amount": "36000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into 2023",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2022": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2022",
+      "amount": "40000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2022": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2022",
+      "amount": "900.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2022": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2022",
+      "amount": "34000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseListBefore2022": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, before 2022",
+      "amount": "35294.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into before 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthlyBefore2022": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, before 2022",
+      "amount": "800.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into before 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimitBefore2022": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, before 2022",
+      "amount": "30000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into before 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "businessCcaYearDays": {
       "kind": "multiplier",
       "description": "Days in a full year for prorating the CCA limit",

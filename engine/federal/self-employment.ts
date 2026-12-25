@@ -96,7 +96,7 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
       [input('expenses.meals'), limit, input('meetsConditions')])];
   });
   if (vehicle) costs.push(motorVehicle9281(form, file, vehicle));
-  if (cca) costs.push(equipment9936(form, file, cca));
+  if (cca || vehicle?.cca) costs.push(equipment9936(form, file, cca, vehicle));
   if (entry.expenses.other) costs.push(entered(expenses.other, entry.expenses.other, 'expenses.other'));
   const deductions = total('9368', 'Total expenses', costs, 'expenses');
   const net = minus('9369', 'Net income (loss) before adjustments', before, deductions, 'expenses');
