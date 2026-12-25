@@ -1312,3 +1312,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Verified all three lookup changes and approved 300cfb6.
 - Tested: The LineRef equality matrix passed. Seeds 777241 and 777242 agreed with prior counts and results in 30.70 and 29.13 seconds. All 479 hand-worked returns agreed on 49,803 values. Both type checks and all 4,829 tests passed.
 - Left or unclear: Review complete.
+
+### 2026-12-25 12:15 - #193 - Codex gpt-6.3-astra - builder
+- Did: Merged main and kept its T929 check. Clarified gifts, missing options, overflow slips and the cost of a partial sale. Explained which private shares and prompt sales belong on Schedule 3. Updated the coverage tables.
+- Tested: Both type checks and all 4,904 tests passed, including all six unchanged returns. Checked a partial sale, each deduction with farm income at the T1A cutoff, and both deductions with northern board, lodging and travel.
+- Left or unclear: A remaining farm loss still stops at T2042 amount 4C before T1A, as agreed. The wording is ready for review.
