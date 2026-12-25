@@ -517,6 +517,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Reran the mixed check with my own seed, 777007. All 364 hand-checked returns and 33,707 values matched, with no differences in amounts, refusals, slips or couples. All 3,796 tests pass.
 - Left or unclear: The #132 and #134 checks stay switched off until those items are on main. Then a full run is needed.
 
+### 2026-12-24 20:00 - #134 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 6 box 38100 for parents. Applied family amounts, the age and student rules, and a reminder for parents who make no claim.
+- Tested: Both type checks and all 3,887 tests passed. Checked the last cent of each benefit, advances, refunds, balances, errors and minimum tax. A separate calculation matched lines 15000, 41500 and 45300 on 2,000 family cases. All 1,440 checks without children matched the starting commit.
+- Left or unclear: Independent family returns and review are pending. The coverage test already passes because both T1 lines were covered before this change.
+
+### 2026-12-24 20:01 - #134 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan family Canada workers benefit returns from the CRA forms through the refund or balance owing. Covered the full benefit, the reduction, a full-time student parent, the disability supplement, a two-earner couple, and RC210 advances. The fixture README shows the T691 rows that give zero minimum tax in every case.
+- Tested: A separate exact-arithmetic script matched 775 amounts, three counts, all listed row identities, all six settlements and the T691 proofs. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the fixtures with the engine after the #134 calculation is ready.
+
+### 2026-12-24 20:18 - #134 - Codex GPT-6.3 Astra - builder
+- Did: Clarified which parent counts a shared child for both parts of the Canada workers benefit. The dispute question now covers this benefit even when neither parent claims line 30400 or 58210. No calculations changed.
+- Tested: Both type checks and all 3,894 tests passed. At $20,000 each, the two parents get $2,813.00 and $1,633.00. Complete results for all 370 hand-worked returns matched 33ba7e4, including all six family cases.
+- Left or unclear: The reviewer will recheck the questions. Schedule 6 does not settle the single amount for a full-time student whose only qualifying child counts for the other parent. BrightTax stops that claim.
+
 ### 2026-12-24 20:18 - #132 - Codex GPT-6.3 Astra - builder
 - Did: Clarified the expenses question for parents who share custody and enter a new partner. Only costs paid by the filer and the person entered count. Updated the notes and exact wording test.
 - Tested: Checked CRA Folio S1-F3-C1 paragraphs 1.27 and 1.28. Both type checks and all 3,859 tests passed.
@@ -536,3 +551,23 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the child care costs wording at a4f9d40 and approved it. Parents who share custody are now told to leave out the other parent's costs unless that parent is the person entered.
 - Tested: Both changed lines match CRA Folio S1-F3-C1 paragraphs 1.27 and 1.28. 777 returns and 78 entry checks are identical to 2ccdde5. npm test passes (3,859).
 - Left or unclear: Nothing open on the wording or the calculation.
+
+### 2026-12-24 20:23 - #134 - Codex GPT-6.3 Astra - builder
+- Did: Clarified when a child must also have lived with the other parent for an agreement to be needed. The dispute question now tells people claiming none of the listed amounts to answer no.
+- Tested: Checked both questions against Schedule 6 pages 1 and 4 for a parent whose child lives only with them, parents who agree or disagree, a couple and a parent making no claim. Both type checks and all 3,957 tests passed. Complete results for all 377 hand-worked returns matched aeef6c6, including the six family cases.
+- Left or unclear: The reviewer will check the wording. No calculations changed.
+
+### 2026-12-24 20:13 - #134 - Opus 5.6 - reviewer
+- Did: Reviewed the Canada workers benefit with children at 33ba7e4. Requested changes: two parents who are not a couple can both answer yes for the same child, which shows the second parent $2,813.00 instead of $1,633.00. The shared custody question does not clearly cover a dispute about this benefit alone.
+- Tested: 2,114 returns against my own calculator, 670 returns without children against main, 89 entry checks, 13 deliberate breaks, six hand-worked returns and npm test. All amounts match for the answers given.
+- Left or unclear: Both questions, the code comment, the docs bullet and the question test need the fix. The student exception for the second parent is not settled by the form.
+
+### 2026-12-24 20:21 - #134 - Opus 5.6 - reviewer
+- Did: Re-checked the Canada workers benefit wording at b9b2556. Both earlier fixes work. Requested two more wording changes: a single parent whose ex does not live with the child could think they need an agreement, and a parent who claims nothing can be refused over a dispute.
+- Tested: 2,114 returns, 89 entry checks and 1,140 entries without children or without a claim are identical to 33ba7e4. npm test passes (3,894).
+- Left or unclear: Reword both sentences and update their exact-text tests. No calculation needs to change.
+
+### 2026-12-24 20:25 - #134 - Opus 5.6 - reviewer
+- Did: Re-checked the Canada workers benefit with children at 54fba62, with child care joined in from main, and approved it. Both reworded sentences match Schedule 6 pages 1 and 4 and subsection 122.7(10).
+- Tested: 844 returns with child care and the benefit match my own calculator, 405 with both amounts. 2,114 returns, 89 entry checks and 1,140 entries without child care are identical to b9b2556. npm test passes (3,957).
+- Left or unclear: Two optional wording notes are in the issue. Raj may want to ask the CRA about full-time students whose only child counts for the other parent.

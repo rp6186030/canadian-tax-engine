@@ -133,9 +133,11 @@ export function buildChecklist({
   }
   if (input.canadaWorkersBenefit?.claimBasic !== true && input.canadaWorkersBenefit?.claimDisabilitySupplement !== true) items.push({
     code: 'CANADA_WORKERS_BENEFIT', cra: 'T1 line 45300; Schedule 6', field: null,
-    message: input.partner
-      ? 'The Canada workers benefit is not included. If neither of you claims it, check Schedule 6. One of you may qualify.'
-      : 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.',
+    message: input.dependentChildren.length
+      ? 'The Canada workers benefit is not included. If you worked, check Schedule 6. You may qualify even if you studied full time or were under 19. Only one person can claim the basic benefit for the same child.'
+      : input.partner
+        ? 'The Canada workers benefit is not included. If neither of you claims it, check Schedule 6. One of you may qualify.'
+        : 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.',
   });
   items.push({
     code: 'CREDITS_AFTER_FILING', cra: 'GST/HST credit; Saskatchewan low-income tax credit', field: null,

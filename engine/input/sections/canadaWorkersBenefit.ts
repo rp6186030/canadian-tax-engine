@@ -17,6 +17,7 @@ type CwbPartner = {
 
 export type CanadaWorkersBenefitInput = {
   readonly partner: CwbPartner | null;
+  readonly hasEligibleDependant?: boolean;
   readonly claimBasic: boolean;
   readonly claimDisabilitySupplement: boolean;
   readonly meetsConditions: boolean;
@@ -24,14 +25,27 @@ export type CanadaWorkersBenefitInput = {
   readonly advancedDisability: Cents;
 };
 
-// Each bullet corresponds to a page 1 condition, with the DTC condition from CRA's eligibility
+// Schedule 6 pages 1 and 4 and Income Tax Act 122.7(10). The choice of who
+// counts the child applies to both amounts. See docs/family-workers-benefit-2025.md.
+export const CWB_DEPENDANT_QUESTION = [
+  'Did at least one child meet all these conditions for the Canada workers benefit? If unsure, check with the CRA before answering.',
+  '- They were your child or your spouse’s or common-law partner’s child. Include a child in your custody and control who depended entirely on you for support.',
+  '- They were under 19 and lived with you on December 31, 2025. If they died after June 30, 2025, they must have lived with you when they died and would have been under 19 on December 31.',
+  '- They did not qualify for their own Canada workers benefit for 2025. A child who qualified but chose not to claim it cannot count.',
+  '- If the child also lived on December 31, 2025 with someone else who could count them, such as the other parent, and that person is not your spouse or common-law partner, you all agreed the child counts for you, or the CRA chose you. If the child died after June 30, 2025, use the date of death instead. If the child did not live with anyone else who could count them, you need no agreement. If you share custody and are unsure, check with the CRA.',
+  'A child you lived with and cared for under a federal, provincial, territorial or Indigenous government kinship or close relationship program can qualify. Payments under the program are allowed unless they were a children’s special allowance for that child.',
+  'Use the same answer for the basic benefit and the disability supplement, even in shared custody. If the child counts for that other person, answer no unless another child qualifies for you. You can still claim the single amount if eligible. If you cannot agree, the CRA will decide. Until then, answer yes to the shared custody question if you are claiming the benefit.',
+].join('\n');
+
+// Page 1 conditions, the Step 2 single claimant rule and the DTC condition from CRA's eligibility
 // page. Partner claims are checked separately before applying these conditions.
 export const CWB_CONDITIONS_QUESTION = [
   'Are all the following statements true? Answer no if you are unsure.',
   '- You were a resident of Canada throughout 2025.',
   '- You earned working income in 2025.',
-  '- On December 31, 2025, you were at least 19 years old or lived with your spouse or common-law partner.',
-  '- You were not enrolled as a full-time student at a designated educational institution for a total of more than 13 weeks in 2025.',
+  '- On December 31, 2025, you were at least 19 years old or lived with your spouse, common-law partner or child.',
+  '- If you were enrolled full time at a designated educational institution for more than 13 weeks in total in 2025, you had an eligible dependant for this benefit at year-end.',
+  '- If you are claiming the basic benefit for a child, you are the only person claiming it for that child.',
   '- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
   '- You were not exempt from Canadian income tax for any period in 2025 as an officer or servant of another country residing in Canada, such as a diplomat.',
   '- You were not exempt from Canadian income tax for any period in 2025 as a family member living with such a person or as their employee.',
@@ -46,7 +60,7 @@ export const CWB_PARTNER_QUESTIONS = {
     '- They were your cohabiting spouse or common-law partner on December 31, 2025.',
     '- Count them as cohabiting unless you lived apart because of a relationship breakdown for at least 90 days in a row including December 31.',
     '- They were a resident of Canada throughout 2025.',
-    '- They were not enrolled full-time at a designated educational institution for more than 13 weeks in total in 2025.',
+    '- If they were enrolled full time at a designated educational institution for more than 13 weeks in total in 2025, they had an eligible dependant for this benefit at year-end.',
     '- They were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
     '- They were never exempt from Canadian income tax in 2025 as an officer or servant of another country while residing in Canada, such as a diplomat.',
     '- They were never exempt from Canadian income tax in 2025 as a family member living with such a person or as their employee.',
@@ -114,7 +128,7 @@ export const CWB_STUDY_CONFLICT: Reason = {
   message: 'Your full-time study months and CWB conditions answer need checking. So many full-time months usually means more than 13 weeks of full-time study in total. Check the total weeks in 2025, the full-time months on your tuition certificates, and both answers. No estimate is shown until these answers are resolved.',
 };
 const studyMonths = (cwb: CanadaWorkersBenefitInput | null, tuition: TuitionInput | null) =>
-  claimsCwb(cwb) && cwb?.meetsConditions === true ? tuition?.monthsFullTime ?? 0 : 0;
+  claimsCwb(cwb) && cwb?.meetsConditions === true && !cwb.hasEligibleDependant ? tuition?.monthsFullTime ?? 0 : 0;
 
 export function cwbStudyReasons(cwb: CanadaWorkersBenefitInput | null, tuition: TuitionInput | null) {
   return studyMonths(cwb, tuition) >= STUDY_CONFLICT_MONTHS
@@ -146,26 +160,39 @@ function readPartner(reader: Reader, raw: unknown, path: string): CwbPartner | n
 function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitInput | null | undefined {
   if (raw === null) return null;
   if (raw === undefined) return reader.fail(path, 'This is required. Say that there is none if you have no claim and no RC210 advance payments.');
-  const obj = reader.object(raw, path, ['claimBasic', 'claimDisabilitySupplement', 'meetsConditions', 'advancedBasic', 'advancedDisability', 'partner']);
+  const obj = reader.object(raw, path, ['claimBasic', 'claimDisabilitySupplement', 'meetsConditions', 'advancedBasic', 'advancedDisability', 'partner', 'hasEligibleDependant']);
   if (obj === undefined) return undefined;
   const partner = readPartner(reader, reader.get(obj, 'partner'), join(path, 'partner'));
+  // Older entries without children omit box 38100. Require it when it affects a claim.
+  const hasEligibleDependant = Object.hasOwn(obj, 'hasEligibleDependant')
+    ? reader.boolean(obj, 'hasEligibleDependant', path) : null;
   const claimBasic = reader.boolean(obj, 'claimBasic', path);
   const claimDisabilitySupplement = reader.boolean(obj, 'claimDisabilitySupplement', path);
   const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
   const advancedBasic = reader.optionalMoney(obj, 'advancedBasic', path);
   const advancedDisability = reader.optionalMoney(obj, 'advancedDisability', path);
-  if (partner === undefined || claimBasic === undefined || claimDisabilitySupplement === undefined || meetsConditions === undefined
+  if (partner === undefined || hasEligibleDependant === undefined || claimBasic === undefined || claimDisabilitySupplement === undefined || meetsConditions === undefined
     || advancedBasic === undefined || advancedDisability === undefined) return undefined;
   // Only the basic claimant combines both box 10 totals and their own box 11 here.
   try {
     if (!partner || claimBasic) add(advancedBasic ?? ZERO, partner?.advancedBasic ?? ZERO, advancedDisability ?? ZERO);
   } catch { return reader.fail(path, 'The total RC210 advance payments are too large. Check the amounts in both boxes.'); }
-  return { partner, claimBasic, claimDisabilitySupplement, meetsConditions, advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO };
+  return {
+    partner, claimBasic, claimDisabilitySupplement, meetsConditions,
+    ...(hasEligibleDependant === null ? {} : { hasEligibleDependant }),
+    advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO,
+  };
 }
 
-export function checkCwbPartner(reader: Reader, input: TaxInput) {
+export function checkCwbFamily(reader: Reader, input: TaxInput) {
   if (input.taxYear !== 2025) return;
   const cwb = input.canadaWorkersBenefit;
+  const field = 'canadaWorkersBenefit.hasEligibleDependant';
+  if (cwb?.hasEligibleDependant && !input.dependentChildren.length) {
+    reader.fail(field, 'List the child who qualifies for the Canada workers benefit or correct your answer.');
+  } else if (input.dependentChildren.length && claimsCwb(cwb) && cwb?.hasEligibleDependant === undefined) {
+    reader.fail(field, 'Answer yes or no about an eligible dependant for the Canada workers benefit.');
+  }
   if (cwb?.partner && !input.partner) {
     reader.fail('canadaWorkersBenefit.partner', 'Leave these details blank if you have no spouse or common-law partner.');
   } else if (input.partner && claimsCwb(cwb) && !cwb?.partner) {

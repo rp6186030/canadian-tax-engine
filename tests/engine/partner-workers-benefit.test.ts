@@ -420,7 +420,7 @@ test('partner prompts cover Schedule 6 pages 1 and 2 without requiring partner e
     '- They were your cohabiting spouse or common-law partner on December 31, 2025.',
     '- Count them as cohabiting unless you lived apart because of a relationship breakdown for at least 90 days in a row including December 31.',
     '- They were a resident of Canada throughout 2025.',
-    '- They were not enrolled full-time at a designated educational institution for more than 13 weeks in total in 2025.',
+    '- If they were enrolled full time at a designated educational institution for more than 13 weeks in total in 2025, they had an eligible dependant for this benefit at year-end.',
     '- They were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
     '- They were never exempt from Canadian income tax in 2025 as an officer or servant of another country while residing in Canada, such as a diplomat.',
     '- They were never exempt from Canadian income tax in 2025 as a family member living with such a person or as their employee.',

@@ -3,7 +3,6 @@ import sk from '../../../data/2025/saskatchewan.json';
 import { parseDollars, type Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput, UnsupportedReason } from '../types';
-import { claimsCwb } from './canadaWorkersBenefit';
 
 export const CHILD_QUESTIONS = {
   dependentChildren: [
@@ -79,10 +78,6 @@ export const dependentChildren: Section<readonly Child[]> = {
 export function childReasons(input: TaxInput) {
   const reasons: UnsupportedReason[] = [];
   if (!input.dependentChildren.length) return reasons;
-  if (claimsCwb(input.canadaWorkersBenefit)) reasons.push(reasonAt('canadaWorkersBenefit', {
-    code: 'CWB_CHILDREN', cra: 'Schedule 6, eligible dependant',
-    message: 'BrightTax cannot estimate the Canada workers benefit with children. Leave out both parts and check Schedule 6 before filing. Still enter your RC210 payments.',
-  }));
   const index = input.dependentChildren.findIndex(child => child.claim === 'eligibleDependant');
   if (index < 0) return reasons;
   if (input.partner) reasons.push(reasonAt(`dependentChildren[${index}].claim`, {
