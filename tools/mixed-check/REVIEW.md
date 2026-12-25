@@ -1,5 +1,141 @@
 # Independent mixed-return review
 
+## December 24, 2026 · thirteen parts after #104, #107 and #116
+
+Engine and rates checked at `d75868c7c5b461e516161a635d40e0880a38657e`.
+The oracle matched **29,989** recorded amounts, counts and ratios across
+all **328 hand-worked returns**. The extended arithmetic was written from
+the 2025 CRA sources and compared with both the fixtures and the public
+calculation entry point before reading the engine calculation code. Both
+type checks and all **3,422 repository tests** passed.
+
+The seed `20251223` run used eight workers and 750-return batches. It
+compared **13,634 base returns** and **4,944,466 shared values** in **56.90
+seconds**. It returned **1** for five Schedule 8 display differences and
+238 all-zero worksheet changes. All shared amounts, T1 balances and refusal
+statuses agreed with the calculator.
+
+| Cases | Estimates | Unsupported | Invalid |
+| --- | ---: | ---: | ---: |
+| Random | 10,759 | 1,241 | 0 |
+| Directed boundaries | 1,367 | 215 | 9 |
+| Refusal probes and controls | 3 | 22 | 3 |
+| Known workplace allocations | 5 | 3 | 0 |
+| Directed transformation bases | 5 | 1 | 0 |
+| Rental carrying-charge bound | 0 | 1 | 0 |
+| **Total** | **12,139** | **1,483** | **12** |
+
+### Random counts and pairs
+
+The 12,000 random returns each had at least three parts. Every year-end age
+from 17 through 90 appeared, with 50 to 908 returns per age. The pair columns
+count co-occurrence in the random inputs, including returns that stopped.
+
+| Part | Returns | With self-employment | With private pensions | With GST370 |
+| --- | ---: | ---: | ---: | ---: |
+| Moving | 7,149 | 4,947 | 4,833 | 4,903 |
+| EI | 7,697 | 5,498 | 5,366 | 4,891 |
+| T5007 | 7,587 | 5,416 | 5,305 | 4,848 |
+| Tips | 7,514 | 5,373 | 5,267 | 4,843 |
+| Capital gains | 7,201 | 4,968 | 4,864 | 4,897 |
+| Student T4A | 7,119 | 4,890 | 4,774 | 4,876 |
+| Employment expenses | 7,171 | 4,969 | 4,834 | 4,921 |
+| RRSP withdrawals and retiring allowances | 7,080 | 4,930 | 4,784 | 4,861 |
+| Rental | 7,142 | 4,979 | 4,841 | 4,876 |
+| OAS | 3,877 | 2,866 | 2,769 | 2,369 |
+| Self-employment | 7,666 | — | 5,340 | 4,939 |
+| Private pensions | 7,454 | 5,340 | — | 4,838 |
+| GST370 | 7,124 | 4,939 | 4,838 | — |
+
+Among the cases that reached the tax calculations, 6,015 combined a business
+profit with T4 pay. There were 2,199 positive Part 5 contributions, 652 Part 5
+overpayments and 1,432 returns with both CPP deductions on 22200 and 22215.
+For ages 65–70 with business profit and job pay, the counts from zero to twelve
+CPP months were 240, 121, 63, 55, 49, 38, 104, 40, 49, 45, 57, 71 and 910.
+
+Business profits occurred with 1,104 positive EI repayments, 755 positive OAS
+repayments and 330 returns with both. Across the completed oracle ledgers,
+62 were within two cents of $82,125. There were 80 within four cents before EI
+and 69 after EI at the $93,454 OAS base. Business profits and losses accompanied
+positive CWB in 854 and 311 cases. The random minimum-tax cases landed one
+cent below, at equality and one cent above regular federal tax 14, 17 and
+17 times, respectively. The directed sweeps with business CPP payable reached
+those three points 12, 51 and 33 times.
+
+The pension amount appeared alongside the federal age amount 2,673 times
+and alongside the Saskatchewan age amount 1,983 times. The federal and
+Saskatchewan pension caps were met 4,232 and 6,117 times. The single-slip
+control put $1,000.06 on T1 11500 and 31400, $123.45 on 13900 and $0.23 on
+43700. Every amount matched, including the $0.23 refund. There were 4,267
+positive GST370 claims with T777 deductions, 6,318 with dues and 3,282 with
+a moving deduction. The run also covered all federal and Saskatchewan
+brackets, the donation limit and the $1,504 medical supplement maximum.
+
+### Amount and display differences
+
+- Five returns with a **severance-only T4** produced 66 worksheet row
+  differences. They used the employment CPP workflow
+  even though 10100 and pensionable pay were zero. Three had a profit and
+  displayed Part 5 before falling back to Part 3. Two had a business loss
+  and displayed Part 3 alone. Schedule 8 page 1 calls for Part 4 when there
+  is only self-employment income to consider for CPP. With $0.01 of business
+  profit and $0.01 of T4 box 66, Part 4 rows 1, 3 and 4 should each be $0.01,
+  row 9 is $0.00 and row 14 is $0.00. The engine prints the $0.01
+  earnings in Part 5 rows 1 and 4 instead. With a one-cent business loss
+  and the same retiring allowance, Part 4 row 1 should be −$0.01 and row 3
+  $0.00. BrightTax leaves Part 4 blank. T1 42100, 22200, 31000 and row 167
+  are $0.00 in both examples. None of the five differences changes a
+  transfer amount or a balance. [Schedule 8, pages 1 and 6–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- The all-zero OAS display difference from the previous review appeared 238
+  times. The transformation added 1,671 nonzero worksheet entries. In 88
+  returns there was no EI benefit income, so the line 23500 worksheet should
+  have stayed blank. The smallest example has $93,454.01 of interest and
+  an all-zero OAS slip. Rows 6, 11 and 15 display $93,454.01, row 16 displays
+  $93,454.00 and row 17 displays $0.01. Repayment is $0.00. The other 150
+  had EI benefits and a different worksheet path to the same result. All
+  1,086 order checks, 1,085 empty checks, 1,087 equivalent split checks and
+  438 dedicated RRIF splits passed. There were 8,063 accepted blank-versus-zero
+  row changes, representing a $0.00 contribution in each case.
+  [Federal Worksheet line 23500](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- The preliminary comparison found two checker issues. T4044 situation 1
+  puts dues-only amounts straight into Part B, so a $0.01 GST-inclusive
+  qualifying due belongs on GST370 rows 1 and 3, with $0.00 on row 4 and
+  no Chart 1 entry in that workflow. T2204 footnote (1) directs the zero
+  on row 1 below $2,000 when there are no self-employment earnings. With
+  $100.00 of EI-insurable pay, $1.64 in premiums and positive business
+  earnings without a Schedule 13 agreement, row 1 is $100.00, rows 2 and 5
+  are $0.00, and row 8 gives the $1.64 on 45000. The oracle now uses the
+  correct form paths. [T4044 chapter 11](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html) · [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
+
+### Refusal judgments
+
+| Reason | Judgment |
+| --- | --- |
+| Separate CPP election or revocation month without an employer (4) | Correct scope stop for an unsupported 50372 or 50374 amount. It is avoidable in the three cases with small profits where the CPP is already certain. A one-cent profit with an election effective in March goes on 50372 as month 3. Part 2 A is 2, Part 4 row 1 rounds to $0.00 and rows 9 and 14 are $0.00. |
+| Missing CPP disability months or election with $3,500.01 of business profit and no T4 pay (1 each) | Both stops follow the agreed cutoff and are unnecessary for the tax amount. Part 4 rows 9–14 give zero CPP for all 13 month counts at $3,500.01 through $3,500.05. At $3,500.06 the payable is $0.01 for 11 or 12 months and $0.00 for the others. The $3,500.00 controls received estimates with unknown months. |
+| CPP pension started (320) or disability with employee pay (1) | Correct scope stops where the note below the Schedule 8 table or condition (b) can change the exemption or months. A zero-pensionable-pay retirement-start control received an estimate. |
+| T4A 020 or 048 failure (2 each), unconfirmed business (1), potential business carryover (2) | Correct for a wrong kind or a slip total above T2125 line 8000, an unconfirmed claim, or a loss requiring T1A. $1.01 of applicable fees against $1.00 of sales stopped, and $1.00 was included once. |
+| RRIF box 22 at age 65 (1), unknown T4A box 018 plan (12) | Correct scope stops. The guide and RRIF slip disagree on whether a one-cent non-death box 22 goes on 11500 or 13000. The difference can affect 31400. A known T4A plan resolves that box at 65, and the same unknown amount goes to 13000 before 65. |
+| Negative T4A pension, negative RRIF withdrawal, pension following a partner's death, negative OAS and CPP death benefit (1 each) | Correct scope stops for a signed or special slip amount that needs a separate reporting rule or issuer review. |
+| GST370 refusal (1) or invalid GST claim (4) | Correct. An unconfirmed claim stops. With $1.00 of deductible professional dues and $1.00 of deducted T777 supplies, $2.01 exceeds the deductions. At $2.00 the input is accepted. |
+| Several 30% EI slips (106) and federal supplements deduction (143) | Both matched project scope. The withholding-only over-refusal and the additional CRA chart for high-income supplements still apply, as documented in the previous review below. |
+| Workplace expense or CPP allocation (345 and 296), negative moving income (6), rental carryover (24) | Correct within the facts available. The moving cases use T1-M rows 28–30. The rental carryover stops follow negative total income or T1A Part 2. |
+| Minimum tax (50) and rental minimum-tax bound (143) | Correct for positive T691 Part 5 row 11 using the applicable charges or the agreed rental upper bound. The one-cent rental loss case with no carrying charges still shows why the upper bound can stop a calculable return. |
+| T4E, T5007, T4A and T4RSP flags (5) | Correct scope stops for unsupported boxes, an unresolved T5007 reporting decision or unconfirmed T4RSP conditions. |
+| Other scope stops (12) | Correct in the cases for rental conditions, moving conditions, distance, purchase costs, tips, T777 conditions, excess T777 reimbursements, capital gains conditions, T4A box 028 business income, tax-deferred transfer of retiring allowances, part-time scholarship disability and the CWB full-time study conflict. |
+| Other invalid inputs (8) | Correct for the excess personal business-home amount (T2125 7H–7I), excess new-workplace pay, expenses or tips, excess personal rental cost, scholarship allocation exceeding the slip and the two RRSP withdrawal limits. |
+
+The separate-month and small-profit judgments follow Schedule 8 Part 1 and
+Part 4, with cents rounded at the money rows under the project rule. The
+source conflict for T4RIF box 22 remains open. [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [2025 tax guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html) · [T4RIF instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4rif-statement-income-a-registered-retirement-income-fund-slip-information-individuals.html)
+
+The public estimate exposes the minimum-tax decision without the full T691
+ledger. The review covers the available inputs and selected refusal cases.
+Individual GST receipts and reimbursement allocations, Schedule 8 amounts
+depending on unknown months or a newly started pension, and every possible
+invalid or oversized slip combination remain outside this comparison.
+The couple calculations for #113 and #120 are pending.
+
 ## December 24, 2026 · ten parts after #105, #109 and #110
 
 Reviewed the engine and rates at `4c3c9a8f0c7feeed19e6bdaaae46ed1737014cbb`.

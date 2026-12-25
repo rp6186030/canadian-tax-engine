@@ -341,6 +341,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: my own calculator matched 936 returns to the cent, 520 of them random, including one cent either side of minimum tax. Without the entry, all amounts equal origin/main. All 3,254 tests pass and caught all 9 deliberate breaks.
 - Left or unclear: nothing blocking. Returns with expenses or dues now get one extra reminder about the rebate. Costs tied to a taxed allowance are refused because the employer must sign Part C. My first run used a folder belonging to the #113 review and overwrote some of its files. I told the coordinator and repeated every #116 check in a new private folder.
 
+### 2026-12-24 - #104, #107, #116 - Codex - reviewer
+- Added T2125, self-employment CPP, private pensions and GST370 to the independent checker. Reviewed engine and rates at `d75868c7c5b461e516161a635d40e0880a38657e`.
+- Matched all 29,989 values on 328 hand-worked returns. The 12,000 random and 1,634 directed and control returns compared 4,944,466 shared values in 56.90 seconds. Both type checks and all 3,422 tests passed.
+- The checker exited 1 for five severance-only T4 worksheet differences and 238 zero-OAS display changes. Shared amounts, balances and scoped refusal statuses agreed. The review records the avoidable stops where CPP is already zero under cent rounding.
+- Schedule 8 details with unknown months, individual GST receipt eligibility and every oversized input are outside this check. #113 and #120 remain follow-up work.
 ### 2026-12-24 13:30 - #113 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked eight 2025 Saskatchewan returns through the refund or balance owing. Checked SK428 rows 11, 12 and 58120, both medical supplement columns, and the T691 rows that show zero minimum tax due in every case.
 - Tested: A separate exact-arithmetic script matched 796 amounts, one CPP month count, the basic personal amount ratio and the T691 summary. npm ci, both type checks and all 29 format tests passed.
@@ -380,3 +385,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Schedule 2 and Schedule SK(S2) for unused credits from a spouse or common-law partner. Each schedule works out its own transfer to line 32600 or 58640.
 - Tested: Checked the 2025 forms, both schedules line by line, the questions, credit limits, rounding, large totals, refunds and balances. One cent of minimum tax stops the estimate. Both type checks and 3,571 tests passed.
 - Left or unclear: The one failing coverage check awaits the hand-worked returns. Independent review is due. Check the tuition designation against the partner’s Schedule 11 line 23 because line 32300 also includes prior years.
+### 2026-12-24 19:50 - #104, #107, #116 - Opus 5.6 (coordinator) - reviewer
+- Did: Read the mixed check results and joined them with main.
+- Tested: Reran the check at c4f38fe with a new seed (777001) and 12,000 random returns in 58 seconds. Every balance agreed. Only the known Schedule 8 and zero-slip display differences appeared. After joining main, both type checks and all 3,509 tests pass.
+- Left or unclear: The tool stops at the partner returns that #113 added to main until couples are added to it. That is the next job.
