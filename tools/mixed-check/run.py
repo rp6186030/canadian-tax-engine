@@ -62,7 +62,7 @@ REFUSALS = {
     "pension plan unknown": {"T4A_LUMP_SUM_PLAN"},
     "RRIF box 22 at 65": {"T4RIF_BOX22_CONFLICT"},
     "negative T4A pension": {"NEGATIVE_T4A_PENSION"},
-    "negative RRIF": {"NEGATIVE_T4RIF", "T4RIF_BOX22_CONFLICT"},
+    "negative RRIF": {"NEGATIVE_T4RIF"},
     "pension after death": {"PENSION_SPOUSE_DEATH"},
     "employee GST conditions": {"EMPLOYEE_GST_CONDITIONS"},
 }
@@ -313,6 +313,8 @@ def main():
                     discrepancy_cases.append({**case, "actual": actual})
                 if kind == "targeted" and case["name"].startswith("minimum tax profile"):
                     counts[f"AMT delta {case['amt_delta']} cents"] += 1
+                if kind == "targeted" and case["name"].startswith("business AMT with pay"):
+                    counts[f"business CPP AMT delta {case['amt_delta']} cents"] += 1
                 if kind == "random" and "minimum tax within one cent" in case["thresholds"]:
                     counts[f"random AMT delta {case['amt_delta']} cents"] += 1
             compared += len(batch)

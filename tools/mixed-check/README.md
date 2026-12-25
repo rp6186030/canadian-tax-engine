@@ -72,9 +72,9 @@ invariant findings even when they leave the tax and status unchanged.
 
 The oracle uses integer cents and exact fractions with half-cent ties away
 from zero. It uses the printed bracket constants. The original forms and guidance
-were checked on December 23, 2026. The RRSP, rental, senior, moving and multi-slip
-changes were checked on December 24, 2026, using the 2025 CRA package and the
-CRA pages below.
+were checked on December 23, 2026. The follow-up reviews through
+self-employment, private pensions and GST370 used the 2025 CRA package and
+the CRA pages below, checked on December 24, 2026.
 
 - Self-employment, CPP and the workers benefit. [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf), [T4002 expenses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html), [Schedule 8 Parts 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
 - Private pensions and annuities. [2025 retirement income summary table](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html#toc17), [Federal Worksheet, line 31400](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [T4RIF instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4rif-statement-income-a-registered-retirement-income-fund-slip-information-individuals.html)

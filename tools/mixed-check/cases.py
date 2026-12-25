@@ -688,7 +688,7 @@ def new_boundaries():
                 high = mid
             else:
                 low = mid
-        for proceeds in range(high - 8, high + 8):
+        for proceeds in range(high - 24, high + 8):
             gain["proceeds"] = dollars(proceeds)
             yield f"business AMT with pay {pay}, gain {proceeds}", deepcopy(inputs), ["self-employment", "gains", "EI"]
 
