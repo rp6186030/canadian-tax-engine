@@ -60,7 +60,7 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
       if (paid > threshold.amount && item.country === 'VARIOUS') {
         throw new UnsupportedError({
           field: item.source, code: 'FOREIGN_COUNTRY_SPLIT', cra: 'Forms T2209 and T2036',
-          message: 'Total foreign tax paid exceeds $200. Use the notes with your slip to split the income and tax by country before entering them.',
+          message: `Total foreign tax paid exceeds ${show(threshold.amount)}. Use the notes with your slip to split the income and tax by country before entering them.`,
         });
       }
       const key = paid > threshold.amount ? item.country : 'combined';

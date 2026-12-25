@@ -139,7 +139,7 @@ function reasonsFor(slip: T5Slip, path: string): UnsupportedReason[] {
   }
   if (slip.box21 === 'C') add('box21', T5_CANCELLED_REASON);
   if (slip.box23 === '2') {
-    // Box 13 is Canadian interest. Boxes 14 and 30 also reach 12100 but are different kinds of income.
+    // Box 13 is Canadian interest. Boxes 14, 15 and 30 also reach 12100 but are different kinds of income.
     if (slip.box14 || slip.box15 || slip.box16 || slip.box30 || slip.box18 || DIVIDEND_BOXES.some(box => slip[box])) add('box23', T5_JOINT_REASON);
   } else if (slip.box23 !== null && slip.box23 !== '1') add('box23', T5_NOT_INDIVIDUAL_REASON);
   if (slip.box27) add('box27', T5_FOREIGN_CURRENCY_REASON);

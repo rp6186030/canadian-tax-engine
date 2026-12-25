@@ -759,3 +759,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for adult dependants (#144).
 - Tested: My own seed 777081 gave no differences on all 401 hand-worked returns, 12,000 random returns, the directed returns and 1,200 couples.
 - Left or unclear: #148 is not in the check yet.
+
+### 2026-12-24 22:01 - #152 - Codex GPT-6.3 Astra - builder
+- Did: Added foreign interest and dividends to 12100, both foreign tax credits, the T691 check and reminders for T1135 and unused tax. Recorded sources in docs/foreign-income-2025.md.
+- Tested: Both type checks and 4,201 tests passed. Checked each worksheet row, the $200 and 15% limits, invalid entries and one cent either side of minimum tax. A separate Python calculation matched 750 invented returns.
+- Left or unclear: Only the expected 40500 coverage test failed. Independent returns and review are pending. The estimate leaves out optional foreign tax deductions on 23200.

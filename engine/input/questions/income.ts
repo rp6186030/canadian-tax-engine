@@ -182,7 +182,7 @@ export const INCOME_QUESTIONS = {
       '- You had other foreign income to report besides the foreign interest, dividends and Schedule 3 amounts entered here.',
       '- You already reported an amount you are entering on an earlier return.',
     ].join('\n'),
-    message: 'That investment income is not covered yet.',
+    message: 'Check for unsupported slips, foreign income other than the investments covered here or income reported in an earlier year. BrightTax cannot include these amounts.',
   },
   // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
   // company, partnership or trust, can be split income at any age. T4015 (2025): T5 boxes 13 and 14

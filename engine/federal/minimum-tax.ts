@@ -125,7 +125,7 @@ export type MinimumTaxCheck = {
 };
 
 // Run after the federal tax lines are written.
-export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO): MinimumTaxCheck {
+export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome?: Cents): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -238,10 +238,11 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   // --- Part 4. T691 E (25) page 7, checked 2026-12-24. No foreign business or
   // gains in this credit. Note 12 uses the same tax as T2209 note 1, before row 3.
-  const foreign4 = taxedForeignIncome;
+  const foreign4 = taxedForeignIncome ?? ZERO;
   const foreign6 = applyRate(foreign4, rates.rate('minimumTaxForeignIncomeRate').rate);
   const paid = add(...draft.lines.flatMap(({ ref }) => ref.form === 'T2209' && ref.line === '43100'
     ? [draft.get('T2209', '43100', ref.part).amount] : []));
+  if (paid && !foreign4) throw new Error('Form T691 Part 4 needs the income on which foreign tax was paid.');
   const foreign7 = applyRate(paid, rates.rate('minimumTaxForeignTaxRate').rate);
   const foreign10 = minCents(foreign6, foreign7);
   const foreign11 = maxCents(tax7, foreign10);
@@ -262,7 +263,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
     part3: { 7: tax7, 9: tax7, 10: tax10, 14: tax14, 15: tax15 },
-    part4: { 1: ZERO, 2: taxedForeignIncome, 3: ZERO, 4: foreign4, 6: foreign6, 7: foreign7,
+    part4: { 1: ZERO, 2: foreign4, 3: ZERO, 4: foreign4, 6: foreign6, 7: foreign7,
       8: ZERO, 9: foreign7, 10: foreign10, 11: foreign11 },
     part5: { 1: row103, 2: foreign11, 3: net3, 4: tax15, 6: tax15, 7: net7, 10: net10, 11: net11 },
   };

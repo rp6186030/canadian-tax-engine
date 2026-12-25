@@ -8,7 +8,8 @@ import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { FOREIGN_INCOME_QUESTION } from '../../engine/input/sections/foreignIncome';
-import { cents } from '../../engine/money';
+import { foreignTotals } from '../../engine/federal/foreign-income';
+import { checkInput } from '../../engine/input/check-input';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt, type FormId } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
@@ -43,7 +44,9 @@ function estimate(changes: Fields) {
     expect(answer.result.lines).toContainEqual({ ref: ref(form, line, form === '5000-D1' ? sheet : undefined),
       value: { kind: 'money', amount: value }, label, working, basis });
   };
-  return { ...answer, amount, check };
+  const checked = checkInput({ ...base, foreignIncomeConditions: true, ...changes });
+  if (checked.status !== 'supported') throw new Error(checked.status);
+  return { ...answer, amount, check, taxed: foreignTotals(checked.input).income };
 }
 function blocked(changes: Fields, code: string) {
   expect(run(changes)).toEqual({ status: 'unsupported', reasons: expect.arrayContaining([expect.objectContaining({ code })]) });
@@ -216,10 +219,10 @@ test.each(['1000.00', '1000.01', '2000.01'])('zero or negative denominator with 
   expect(answer.amount('70', 'SK428')).toBe(0);
 });
 
-function minimum(answer: ReturnType<typeof estimate>, income: number) {
+function minimum(answer: ReturnType<typeof estimate>) {
   const draft = createDraft(2025);
   draft.lines.push(...answer.result.lines);
-  return checkMinimumTax(draft, files.federal, false, cents(income));
+  return checkMinimumTax(draft, files.federal, false, answer.taxed);
 }
 
 test('T691 uses only taxed income, and the amount eligible after 20(11) before Canadian limits', () => {
@@ -227,14 +230,17 @@ test('T691 uses only taxed income, and the amount eligible after 20(11) before C
   // The ordinary $60 credit on a separate $1,000 exceeds the special $40.
   const first = estimate({ foreignIncome: [entry('1000.00', '175.00'), entry('300.00')] });
   expect(first.amount('12100')).toBe(130000);
-  const check = minimum(first, 100000);
+  const draft = createDraft(2025);
+  draft.lines.push(...first.result.lines);
+  expect(() => checkMinimumTax(draft, files.federal, false)).toThrow('Form T691 Part 4 needs the income');
+  const check = minimum(first);
   expect(check.part4).toEqual({ 1: 0, 2: 100000, 3: 0, 4: 100000, 6: 20500, 7: 10000, 8: 0, 9: 10000, 10: 10000, 11: 10000 });
   expect(check.part5[3]).toBe(0);
   const second = estimate({ ...domestic('49000.00'), foreignIncome: [entry('1000.00', '60.00')] });
-  expect(minimum(second, 100000).part4).toMatchObject({ 7: 4000, 10: 4000, 11: 6000 });
+  expect(minimum(second).part4).toMatchObject({ 7: 4000, 10: 4000, 11: 6000 });
   // $15,000 x 66.6666% = $9,999.99. A two-thirds shortcut would give $10,000.
   const split = estimate({ foreignIncome: [entry('50000.00', '7500.00'), entry('50000.00', '7500.00', 'GBR')] });
-  expect(minimum(split, 10000000).part4[7]).toBe(999999);
+  expect(minimum(split).part4[7]).toBe(999999);
 });
 
 test('one cent below, at and above T691 Part 5 after the special credit', () => {
@@ -244,10 +250,10 @@ test('one cent below, at and above T691 Part 5 after the special credit', () => 
   // .16 / .26 / .27 give $1,234.83 / $1,234.84 / $1,234.85.
   const near = (suffix: string) => ({ ...domestic('354195.' + suffix), foreignIncome: [entry('1000.00', '150.00')],
     investmentExpenses: fees('330195.' + suffix) });
-  for (const [suffix, regular] of [['16', 123483], ['26', 123484]] as const) {
-    const checked = minimum(estimate(near(suffix)), 100000);
+  for (const [suffix, minimumAfterCredit] of [['16', 123483], ['26', 123484]] as const) {
+    const checked = minimum(estimate(near(suffix)));
     expect(checked.part3).toMatchObject({ 7: 5145, 9: 5145, 10: 123484, 15: 123484 });
-    expect(checked.part5).toMatchObject({ 1: regular + 10000, 2: 10000, 3: regular, 4: 123484, 6: 123484, 7: 0, 11: 0 });
+    expect(checked.part5).toMatchObject({ 1: minimumAfterCredit + 10000, 2: 10000, 3: minimumAfterCredit, 4: 123484, 6: 123484, 7: 0, 11: 0 });
   }
   blocked(near('27'), 'MINIMUM_TAX_OWED');
 });
@@ -351,16 +357,17 @@ test('the largest safe income works and a cent more is an entry problem', () => 
 test('every condition and the direction of both answers', () => {
   expect(FOREIGN_INCOME_QUESTION).toBe([
     'Do your foreign interest and dividends meet all the conditions that apply? Answer no if unsure. Skip this question if you have none.',
-    '- Include only your own taxable interest and dividends for 2025 outside registered plans. Answer no for joint accounts, even if you know your share.',
+    '- Include only your own taxable interest and dividends for 2025 outside registered plans. Answer no if any of this income was from a joint account, even if you know your share.',
     '- Enter the full income before foreign tax. Enter the foreign income tax separately, including tax withheld. Enter zero if none.',
     '- Use Canadian dollars. For foreign amounts, generally use the Bank of Canada rate on the day the income arose. Use the same rate for the tax. For payments at different times, you can use the annual average where allowed.',
     '- Enter foreign income in T5 box 15 and foreign tax in box 16 only if shown on that slip. Enter income without a Canadian slip in the foreign income list. Count each amount once.',
-    '- Use the three capital letters for the source country. Use VARIOUS only for several countries on one statement. If total foreign tax paid exceeds $200, split those amounts by country using the statement notes.',
-    '- The credit counts tax up to 15% of income from each investment. Enter the full tax even if it is higher. Use separate entries if one investment is above 15% and another is below. When splitting a T5, enter its other boxes only once.',
-    '- If you paid foreign tax, include only tax you owed for 2025 on that income. Leave out refunds. Answer no if someone else received or can recover any of that tax, or if the tax is for a different country.',
+    '- Enter the source country code in three capital letters. Use VARIOUS only for several countries on one statement. If total foreign tax paid exceeds $200, split those amounts by country using the statement notes.',
+    '- The credit counts tax up to 15% of income from each investment. Enter the full tax even if it is higher. Use annual amounts for each investment.',
+    '- Separate taxed and untaxed income. Split investments with tax above 15% from those below it. When splitting a T5, enter its other boxes only once.',
+    '- If you paid foreign tax, include only tax you owed for 2025 on that income. Exclude tax refunded or refundable to you. Answer no if anyone else received or can recover any of that tax. The tax must have gone to the source country or one of its regional or local governments.',
     '- Answer no if you claim any expense for this income, including interest on borrowed money or investment fees. Expenses only for Canadian income are fine.',
     '- If you paid foreign tax, answer no if foreign capital gains or losses must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
-    '- If claiming a credit, answer no if a treaty exempts any of this income in the source country. Check even amounts with no withholding.',
+    '- If you paid foreign tax, check for interest or dividends that a treaty exempts in the source country. Answer no for such income from any country you paid tax to. If total foreign tax was $200 or less, also check countries where you paid no tax and answer no for such income there.',
     '- BrightTax leaves out the optional deduction for foreign tax on line 23200. Check that deduction before filing.',
   ].join('\n'));
   expect(QUESTIONS.foreignIncomeTax.ask).toBe([
