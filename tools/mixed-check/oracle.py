@@ -680,7 +680,7 @@ def political(amount, out, federal):
     return increment + base
 
 
-def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False):
+def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False, partner_claims_basic=None):
     entry = data.get("canadaWorkersBenefit")
     if not entry:
         return 0, 0
@@ -696,6 +696,8 @@ def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False):
             raise Refusal("couple CWB unavailable")
         if partner_cwb is None:
             raise Refusal("missing CWB partner details")
+    if (basic or disability) and not partner and data.get("birthYear", 1990) > 2006:
+        raise Refusal("workers benefit under 19")
     if (basic or disability) and not entry.get("meetsConditions"):
         raise Refusal("workers benefit conditions")
     working = pay + scholarship + positive(business)
@@ -748,8 +750,11 @@ def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False):
                      34: min(phase_in, dtc_max), 35: family_net, 36: dtc_threshold,
                      37: positive(family_net - dtc_threshold), 39: phase_out, 40: disability_credit,
                      41: basic_credit, 42: basic_credit + disability_credit})
-    if partner and disability and not basic and not (partner_cwb or {}).get("isEligibleSpouse"):
-        if advanced_basic or advanced_partner:
+    if partner and disability and not basic and (advanced_basic or advanced_partner):
+        # Step 4 depends on who actually claims, which cannot be inferred
+        # from the other person's working income and eligibility alone.
+        # A form witness may state the fact separately from the wire entry.
+        if not partner_claims_basic or not (partner_cwb or {}).get("isEligibleSpouse"):
             raise Refusal("couple RC210 allocation")
     credit = basic_credit + disability_credit
     if partner and not basic:
@@ -1050,6 +1055,12 @@ def partner_net_income(data, *, partner_transfers):
     if partner and partner.get("claimPartnerAmount") and not partner.get("meetsConditions"):
         raise Refusal("partner amount conditions")
     for question, reason in (("partnerApart", "partner apart"), ("partnerInfirmity", "partner caregiver"),
+                             ("partnerNonResident", "partner nonresident"),
+                             ("partnerSocialAssistance", "partner social assistance"),
+                             ("partnerPlanContributions", "partner plan contributions"),
+                             ("spousalPlanIncome", "spousal plan income"),
+                             ("partnerInvestments", "partner investments"),
+                             ("partnerReceipts", "partner receipts"),
                              ("bankruptcy", "bankruptcy"), ("supportPaid", "deductible support"),
                              ("pensionSplitting", "pension splitting")):
         if questions.get(question):
@@ -1119,7 +1130,8 @@ def transferred_amounts(data, partner_net, out, enabled):
     return tuple(results)
 
 
-def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=False, partner_transfers=False):
+def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=False, partner_transfers=False,
+              partner_claims_basic=None):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1134,8 +1146,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         raise Refusal("T4A stopping boxes")
     questions = data.get("questions") or {}
     partner_net = partner_net_income(data, partner_transfers=partner_transfers)
-    if partner_net is not None and (boxes(t5007, "box11") or questions.get("partnerSocialAssistance")):
-        raise Refusal("partner social assistance")
+    cwb = data.get("canadaWorkersBenefit") or {}
+    if partner_net is not None and not couple_cwb and (cwb.get("claimBasic") or cwb.get("claimDisabilitySupplement")):
+        raise Refusal("couple CWB unavailable")
     if questions.get("selfEmployment") and boxes(t4a, "box028"):
         raise Refusal("T4A self-employment")
     if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
@@ -1348,12 +1361,16 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[40900] = money(data.get("politicalContributions"), "federal")
     t1[41600] = t1[41000] = political(t1[40900], out, True)
     t1[41700] = positive(t1[40600] - t1[41000])
-    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out, couple_cwb=couple_cwb)
+    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out,
+                                     couple_cwb=couple_cwb, partner_claims_basic=partner_claims_basic)
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
     earned = positive(pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
     family_net = net + (partner_net or 0)
     t1[45200] = 0
+    if (partner_net is not None and questions.get("partnerMedicalAdjustments") and net < med_income_limit
+            and t1[33200] and earned >= earned_minimum and birth_year <= 2007):
+        raise Refusal("partner medical adjustments")
     if medical.get("wageLossPlanIncome") and t1[33200] and earned >= earned_minimum and net < med_income_limit:
         raise Refusal("medical wage-loss income")
     if t1[33200] and earned >= earned_minimum and family_net < med_income_limit and data["birthYear"] <= 2007:

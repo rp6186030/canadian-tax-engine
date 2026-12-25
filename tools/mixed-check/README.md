@@ -16,11 +16,11 @@ then sends invented returns to the public BrightTax calculation entry point. It
 compares shared monetary rows and counts, requires T1 row 167 and the applicable
 refund or balance field, and checks refusals. It also requires nonzero T776,
 Schedule 7 Part E, T2125, Schedule 8 Parts 4–5 and GST370 amounts, plus
-specified T1 transfers and provincial credits. The thirteen parts are moving,
+specified T1 transfers and provincial credits. The default fourteen parts are moving,
 EI, T5007 workers' compensation and social
 assistance, tips, gains, student T4As, employment expenses, RRSP withdrawals and
 retiring allowances, rental income, OAS, self-employment, private pensions and
-annuities, and the employee GST/HST rebate. CPP retirement benefits can appear
+annuities, the employee GST/HST rebate, and partner calculations. CPP retirement benefits can appear
 independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
@@ -30,6 +30,11 @@ The defaults are 12,000 random returns, seed 20251223 and eight workers running
 age and social benefit thresholds, or job expenses to reach the minimum-tax
 comparison by a few cents. Directed business cases also vary capital gains
 across the minimum-tax boundary with CPP payable.
+Half the random returns have a partner. The other half is split evenly across
+single, divorced, separated and widowed filers. The checker uses each person's
+year-end status and the partner's entered whole-year line 23600. It uses the
+filer's own net income for the medical expense floor and family net income for
+the refundable supplement.
 `--invariant-stride 10` checks order, empty entries, zero entries and equivalent
 slip splits on every tenth eligible random return. Use 1 to check every eligible
 return. `--engine-ref` defaults to `origin/main` and verifies that the checkout's
@@ -43,6 +48,30 @@ and without CPP retirement benefits. The report also counts joint outcomes,
 including business CPP with T4 pay, business profits with EI or OAS repayment,
 both pension and age credits, and GST370 with deductions. See [the review](REVIEW.md) for tested
 commits and findings.
+
+## Couple follow-ups
+
+The default comparison exercises #113 on main. Enable `--couple-cwb` for #120
+and `--partner-transfers` for #122 independently once the corresponding
+engine change is available on the revision being checked. Each switch enables
+the new entries and cases for that part. While the changes are pending, the
+oracle can compare their hand-worked returns on its own:
+
+```sh
+mixed_fixture_dir=$(mktemp -d)
+git archive origin/codex/returns-120 tests/returns/partner-workers-benefit | tar -x -C "$mixed_fixture_dir"
+git archive origin/codex/returns-122 tests/returns/partner-transfers | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --couple-cwb --fixtures "$mixed_fixture_dir/tests/returns/partner-workers-benefit"
+python3 tools/mixed-check/oracle.py --partner-transfers --fixtures "$mixed_fixture_dir/tests/returns/partner-transfers"
+```
+
+Schedule 6 uses the lower working-income column for the secondary earner
+exemption, using the partner's column when working incomes are equal. It keeps
+the basic claim and the filer's disability supplement separate for RC210
+allocation. The two transfer schedules independently calculate the partner's
+remaining federal and Saskatchewan amounts. The oracle uses the designated
+current-year tuition transfer as supplied. Total tuition used does not
+identify how much of it was from the current year.
 
 ## Workplace allocation and slip checks
 
@@ -87,8 +116,9 @@ the CRA pages below, checked on December 24, 2026.
 - OAS and CPP slip boxes, recovery, repayment and deduction. [T4A(OAS)](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-oas-statement-old-security.html), [T4A(P)](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html), [Line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html), [Line 25000](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25000-other-payments-deduction.html)
 - Moving, employment expenses, gains and minimum tax. [T1-M](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf), [T777](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf), [T4044](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), [Schedule 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf), [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 - Saskatchewan tax and credits. [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf), [SK(S12)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf), [SK479](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf)
+- Partner amounts, CWB and transfers. [Schedule 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf), [Federal Worksheet for 45200](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf), [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
 
-The calculator assumes single Saskatchewan residents with no dependants and
+The calculator assumes Saskatchewan residents with no dependants and
 uses the claim confirmations supplied by the cases. The scope covers invented
 inputs, selected refusals and separate checks with known workplace allocation
 or rental carrying charges. T691 Part 1 row 7 is the lesser of deductible
@@ -101,8 +131,6 @@ full set of input shapes are outside this check.
 
 The oracle builds the T1 income rows before deductions, applies EI and OAS
 repayment between 23400 and 23600, then calculates taxable income and credits.
-T2125 and pension transfers populate income before Schedule 8 and the net
-income calculation. GST370 stays in Step 6. For #113, pass the other person's
-income and eligibility facts to the federal and Saskatchewan credits. For #120,
-use those facts in the separate Schedule 6 calculation, keeping signed net
-income and positive working income available for each person.
+T2125 and pension income populate income before Schedule 8 and the net income
+calculation. The partner's income enters the partner credit and benefit
+worksheets. GST370 stays in Step 6.

@@ -65,6 +65,22 @@ REFUSALS = {
     "negative RRIF": {"NEGATIVE_T4RIF"},
     "pension after death": {"PENSION_SPOUSE_DEATH"},
     "employee GST conditions": {"EMPLOYEE_GST_CONDITIONS"},
+    "couple CWB unavailable": {"PARTNER_CWB"},
+    "marital change in 2025": {"PARTNER_STATUS_CHANGED"},
+    "partner amount conditions": {"PARTNER_CONDITIONS"},
+    "partner apart": {"PARTNER_APART"},
+    "partner caregiver": {"PARTNER_INFIRMITY"},
+    "partner nonresident": {"PARTNER_NON_RESIDENT"},
+    "partner social assistance": {"PARTNER_SOCIAL_ASSISTANCE"},
+    "partner medical adjustments": {"PARTNER_MEDICAL_ADJUSTMENTS"},
+    "partner plan contributions": {"PARTNER_PLAN_CONTRIBUTIONS"},
+    "spousal plan income": {"SPOUSAL_PLAN_INCOME"},
+    "partner investments": {"PARTNER_INVESTMENTS"},
+    "partner receipts": {"PARTNER_RECEIPTS"},
+    "partner transfers unavailable": {"PARTNER_TRANSFERS"},
+    "deductible support": {"SUPPORT_PAID"},
+    "bankruptcy": {"BANKRUPTCY"},
+    "pension splitting": {"PENSION_SPLITTING"},
 }
 
 
@@ -93,7 +109,7 @@ def prepare(case, invariant_stride, **features):
             raise ValueError(f"Check the exact and upper-bound results for {name}")
     check_properties = (invariant_stride and kind == "random" and name % invariant_stride == 0
                         and refusal is None)
-    transformed = variants(inputs) if check_properties else {}
+    transformed = variants(inputs, partner_transfers=features.get("partner_transfers", False)) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
     if ledger:
@@ -220,6 +236,8 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "missing partner": {"partner"},
+    "unexpected partner": {"partner"},
     "employee GST exceeds deduction": {"employeeGstRebate"},
     "business home personal part": {"selfEmployment.homeOffice.personalPart"},
     "moving income or deductions": {"movingExpenses.newWorkIncome", "movingExpenses.newWorkDeductions"},

@@ -177,6 +177,8 @@ def sampled_return(random, index, *, couple_cwb=False, partner_transfers=False):
     if index % 17 and "T5007" in parts:
         for slip in inputs.get("t5007Slips", []):
             slip["box11"] = "0.00"
+    elif boxes(inputs.get("t5007Slips", []), "box11"):
+        inputs.setdefault("questions", {})["partnerSocialAssistance"] = True
     if couple_cwb:
         claim = inputs.get("canadaWorkersBenefit")
         if claim:
@@ -852,7 +854,8 @@ def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
         for medical in (13170, 13171, 13172, 850000):
             inputs = edge_seed(pay)
             inputs.update(maritalStatus="married", partner=partner(1), canadaWorkersBenefit=None,
-                          medicalExpenses=confirmation(expenses=medical), t5007Slips=[t5007(100)])
+                          t5007Slips=[t5007(100)])
+            inputs["medicalExpenses"]["expenses"] = dollars(medical)
             yield f"partner medical earned {pay + 3}, expenses {medical}", inputs, ["partner"]
 
     for profile in (0, 12, 14):
@@ -862,6 +865,15 @@ def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
         for expense in minimum_tax_sweep(inputs, profile):
             inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
             yield f"partner minimum tax {profile}, expense {expense}", deepcopy(inputs), [*parts, "partner"]
+
+    # Schedule 8 Part 4 rows 9–17. With no employment pay, the $0.01 of
+    # enhanced CPP is deducted once. The interest makes the extra cent
+    # from the inapplicable Part 5 flow through to the balance.
+    yield "partner zero-pay T4 CPP rounding changes balance", {
+        "birthYear": 1990, "birthMonth": 6, "maritalStatus": "married", "partner": partner(1612900),
+        "t4Slips": [{**t4(0), "box66": "0.01"}], "selfEmployment": business(350025),
+        "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=1262883),
+    }, ["partner", "self-employment"]
 
     base = edge_seed(1800000)
     base.update(maritalStatus="married", partner=partner(0), canadaWorkersBenefit=None, t5007Slips=[t5007(100)])
@@ -876,6 +888,18 @@ def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
                 if both_dtc:
                     inputs["disabilityAmount"] = {"meetsConditions": True}
                 yield f"couple CWB partner income {income}, both DTC {both_dtc}", inputs, ["partner", "couple CWB"]
+        for earned in (300000, 300001):
+            inputs = deepcopy(base)
+            inputs.update(birthYear=2007, t4Slips=[t4(earned, taxable_cpp=False, premiums=False)],
+                          otherEmploymentIncome=None)
+            inputs["canadaWorkersBenefit"] = worker() | {"partner": cwb_partner()}
+            yield f"married filer age 18, family working income {earned}", inputs, ["partner", "couple CWB"]
+        for other_earner in (0, 1200000):
+            inputs = deepcopy(base)
+            inputs.update(disabilityAmount={"meetsConditions": True}, partner=partner(other_earner, claim=False),
+                          canadaWorkersBenefit=worker(advanced=1, disability_advance=40, disability=True, basic=False)
+                          | {"partner": cwb_partner(other_earner)})
+            yield f"disability-only RC210, partner working income {other_earner}", inputs, ["partner", "couple CWB"]
     else:
         for basic, disability in ((True, False), (False, True)):
             inputs = deepcopy(base)
@@ -894,6 +918,15 @@ def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
                               "basicPersonalAmount": 1612900, "tuitionUsed": taxable - 1612900},
                     {"pensionIncomeAmount": 100000, "basicPersonalAmount": 1949100})
                 yield f"transfers around taxable income {taxable}", inputs, ["partner", "partner transfers"]
+        inputs, parts = minimum_tax_profile(12)
+        inputs.update(maritalStatus="married", partner=partner(0), canadaWorkersBenefit=None,
+                      t5007Slips=[t5007(100)], partnerTransfers=transfers(
+                          federal={"ageAmount": 902800, "basicPersonalAmount": 1612900},
+                          sk={"ageAmount": 578500, "seniorSupplementary": 202800, "basicPersonalAmount": 1949100}))
+        for expense in minimum_tax_sweep(inputs, 12, partner_transfers=True):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            yield f"partner transfers and minimum tax, expense {expense}", deepcopy(inputs), [
+                *parts, "partner", "partner transfers"]
     else:
         yield "partner transfers requested on main", {
             **base, "questions": {"partnerTransfers": True}}, ["partner"]
@@ -902,10 +935,16 @@ def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
     yield "separated in the year", {**base, "partner": None, "maritalStatus": "separated",
                                    "statusChangedIn2025": True}, ["partner"]
     yield "unconfirmed spouse amount", {**base, "partner": partner(0, confirmed=False)}, ["partner"]
-    for question in ("partnerApart", "partnerInfirmity", "supportPaid", "bankruptcy", "pensionSplitting"):
+    for question in ("partnerApart", "partnerInfirmity", "partnerNonResident", "supportPaid", "bankruptcy",
+                     "pensionSplitting", "partnerPlanContributions", "spousalPlanIncome",
+                     "partnerInvestments", "partnerReceipts", "partnerMedicalAdjustments"):
         yield question, {**base, "questions": {question: True}}, ["partner"]
     yield "social assistance received while together", {
+        **base, "t5007Slips": [t5007(0, 1)], "questions": {"partnerSocialAssistance": True}}, ["partner", "T5007"]
+    yield "social assistance before the couple lived together", {
         **base, "t5007Slips": [t5007(0, 1)]}, ["partner", "T5007"]
+    yield "partner adjustment with no qualifying medical expenses", {
+        **base, "medicalExpenses": None, "questions": {"partnerMedicalAdjustments": True}}, ["partner"]
 
 
 def minimum_tax_profile(profile):
@@ -923,18 +962,18 @@ def minimum_tax_profile(profile):
     return inputs, parts
 
 
-def minimum_tax_delta(inputs):
-    rows, _ = calculate(inputs)
+def minimum_tax_delta(inputs, **features):
+    rows, _ = calculate(inputs, **features)
     return rows["T691", "Part 5", "1"] - rows["T691", "Part 5", "4"]
 
 
-def minimum_tax_sweep(inputs, profile):
+def minimum_tax_sweep(inputs, profile, **features):
     low, high = 0, 55000000 + 1000000 * profile
     while high - low > 1:
         middle = (low + high) // 2
         inputs["employmentExpenses"]["otherExpenses"] = dollars(middle)
         # Rounding can move a later cent back to zero. Search a range.
-        if minimum_tax_delta(inputs) > 0:
+        if minimum_tax_delta(inputs, **features) > 0:
             high = middle
         else:
             low = middle
@@ -1030,7 +1069,7 @@ def refusal_probes():
     }, list(PARTS)
 
 
-def variants(inputs):
+def variants(inputs, *, partner_transfers=False):
     reordered = deepcopy(inputs)
     for key in SLIP_KEYS:
         if key in reordered:
@@ -1057,6 +1096,9 @@ def variants(inputs):
         if not inputs.get(key):
             empty[key] = None
             zero[key] = blank
+    if partner_transfers and not inputs.get("partnerTransfers"):
+        empty["partnerTransfers"] = None
+        zero["partnerTransfers"] = transfers()
     result.update({"empty parts": empty, "all-zero parts": zero})
     split = deepcopy(inputs)
     changed = False

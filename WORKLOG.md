@@ -385,3 +385,9 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the mixed check results and joined them with main.
 - Tested: Reran the check at c4f38fe with a new seed (777001) and 12,000 random returns in 58 seconds. Every balance agreed. Only the known Schedule 8 and zero-slip display differences appeared. After joining main, both type checks and all 3,509 tests pass.
 - Left or unclear: The tool stops at the partner returns that #113 added to main until couples are added to it. That is the next job.
+
+### 2026-12-24 - #113, #120, #122 - Codex - reviewer
+- Extended the independent checker for partner credits and the family medical supplement. Added separate default-off switches for couple CWB and partner transfers. Reviewed engine and rates at `3167d0d125c8d12711024fd5d21af3ed4dcbf996`.
+- Matched all 30,787 values on 336 main fixtures and all 1,534 values on the 14 follow-up fixtures. Both type checks and 3,509 tests passed. The 13,767-return engine run took 60.14 seconds and matched all refusal statuses.
+- Found one-cent CPP deduction differences when a severance-only T4 sends pure business income through Schedule 8 Part 5. The smallest balance witness owes $0.04 and BrightTax shows $0.03. The checker also reports the existing all-zero OAS display difference.
+- #120 and #122 still need engine comparison after they merge. The review records form sources, coverage, refusal judgments and the smallest examples.
