@@ -4,8 +4,7 @@
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf
 // Only people aged 18 or older on December 31, 2025 reach here; sections/disabilityAmount.ts blocks
 // under-18 claims because the supplement needs care expenses claimed by you or another person.
-// Medical expenses stay blocked, so the rule that limits attendant care together with this amount
-// cannot apply yet.
+// Attendant care in a medical claim stays blocked. T929 reduces only the under-18 supplement.
 import type { Draft } from '../draft';
 import type { SupportedTaxInput } from '../input/types';
 import type { RateFiles } from '../rate-file';

@@ -14,7 +14,7 @@ export type DisabilityAmountInput = {
   readonly meetsConditions: boolean;
 };
 
-const ADULT_AGE = 18;
+export const ADULT_AGE = 18;
 
 // The yes or no question behind meetsConditions.
 export const DISABILITY_CONDITIONS_QUESTION =

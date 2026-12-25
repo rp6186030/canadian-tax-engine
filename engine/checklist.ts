@@ -1,5 +1,6 @@
 // What to check or add before relying on the estimate. Nothing here changes a number.
 import { QUESTIONS } from './input/scope';
+import { ADULT_AGE } from './input/sections/disabilityAmount';
 import { seniorBirthYear, turningSeventyOne } from './input/sections/seniors';
 import { hasRrspAmount } from './input/sections/t4rsp';
 import type { SupportedTaxInput, Warning } from './input/types';
@@ -16,6 +17,7 @@ type ChecklistInputs = {
   readonly input: SupportedTaxInput;
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
+  readonly disabilitySupportsDeduction?: Cents | undefined;
   readonly childCareDeduction?: Cents | undefined;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
   readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O
@@ -28,7 +30,7 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, estimatedCgeb, unusedForeignTax, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
@@ -55,6 +57,24 @@ export function buildChecklist({
   if (input.questions.foreignPropertyReporting) {
     const { code, cra, message } = QUESTIONS.foreignPropertyReporting;
     items.push({ code, cra, message, field: 'questions.foreignPropertyReporting' });
+  }
+
+  const supports = input.disabilitySupports;
+  if (supports && disabilitySupportsDeduction !== undefined) {
+    items.push({ code: 'DISABILITY_SUPPORTS_RECORDS', field: 'disabilitySupports', cra: 'Form T929',
+      message: 'Keep Form T929 and your receipts. Compare a medical expense claim or a split if the costs qualify for both. Count each dollar once.' });
+    if (supports.otherEarnedIncome) {
+      items.push({ code: 'DISABILITY_SUPPORTS_INCOME', field: 'disabilitySupports.otherEarnedIncome', cra: 'Form T929, line 4',
+        message: 'Line 4 of your own Form T929 also needs any program support, earnings supplements or COVID-19 payments that count as earned income. Add them to line 4 and rework the lines that use it. Line 12 and your deduction stay the same, because your costs are already within the limit.' });
+    }
+    if (disabilitySupportsDeduction < supports.paid - supports.reimbursed) {
+      items.push({ code: 'DISABILITY_SUPPORTS_LIMIT', field: 'disabilitySupports', cra: 'Form T929, line 12',
+        message: 'The income limit left some disability support costs unused. You cannot carry them forward. Check whether the unused part qualifies as a medical expense.' });
+    }
+    if (disabilitySupportsDeduction && input.taxYear - input.birthYear < ADULT_AGE) {
+      items.push({ code: 'DISABILITY_SUPPORTS_CARE', field: 'disabilitySupports', cra: 'T1 lines 31600 and 31800',
+        message: 'If you deducted attendant care, tell anyone claiming your unused disability amount how much of line 21500 was for care after limits. It can reduce the supplement for children.' });
+    }
   }
 
   if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {
