@@ -24,6 +24,7 @@ export const DEFERRED_SECURITY_OPTIONS_QUESTIONS = {
     '- You acquired common shares of a class listed on a designated stock exchange in Canada or abroad, or units of a mutual fund trust.',
     '- If any benefit came due in 2025, it was because you disposed of the securities. You included all such benefits.',
     '- None of the benefits you entered as due in 2025 are also on a T4 you entered.',
+    '- Answer no for a final return after death or if you became a non-resident. Both events bring deferred benefits into income.',
   ].join('\n'),
 };
 

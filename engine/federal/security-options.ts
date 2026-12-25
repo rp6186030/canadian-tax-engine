@@ -60,6 +60,10 @@ export function optionWarnings(input: SupportedTaxInput, draft: Draft): Warning[
     code: 'OPTION_SECURITIES', field: 'capitalGains',
     message: 'If you sold or exchanged option shares or units, enter the sale separately on Schedule 3. Add the full taxable benefit to the purchase price when working out the cost, even if you claimed a deduction. Count it only once.',
   });
+  if (input.t4Slips.some(s => (s.box38 || s.box90) && !s.box39 && !s.box41 && !s.box91 && !s.box92)) notes.push({
+    code: 'OPTION_DEDUCTION_CHECK', field: 't4Slips',
+    message: 'A T4 shows an option benefit without a deduction. Check boxes 39, 41, 91 and 92 with your employer. BrightTax included no deduction for that slip.',
+  });
   if ((draft.find('T1', '24400') || draft.find('T1', '24900'))
     && beforeLossClaims(draft) > draft.get('T1', '23600').amount) notes.push({
     code: 'EMPLOYMENT_DEDUCTION_LOSS', field: due ? 'deferredSecurityOptions' : 't4Slips',
