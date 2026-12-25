@@ -65,3 +65,5 @@ Checked the saved CRA PDFs and their printed `(25)` marks on 2026-12-24.
 A separate Python check recalculated 822 money entries, 18 counts and all six
 T691 proofs from the inputs using integer cents and exact ratios. The fixture
 format tests and type checks passed. Engine comparison is pending integration.
+
+Coordinator note, 2026-12-24: in return 04, three Schedule 8 Part 3 rows now use the printed row number (1, 8 and 21) instead of the five-digit code, like the other returns. No amount changed.

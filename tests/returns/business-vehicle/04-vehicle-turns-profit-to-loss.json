@@ -220,7 +220,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "46754.00",
       "working": "CPP pensionable earnings from T4 box 26 = 46754.00."
     },
@@ -269,7 +269,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "2573.61",
       "working": "Actual base and first additional CPP from T4 box 16 = 2573.61."
     },
@@ -360,7 +360,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Actual second additional CPP from T4 box 16A = 0.00."
     },
