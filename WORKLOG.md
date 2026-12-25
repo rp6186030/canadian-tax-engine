@@ -1362,3 +1362,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main and applied the five review fixes and three suggestions. Confirmed column 19 on page 5 of the 2024 T2042 and checked Class 6 against the CRA chart and Chapter 4. The replacement property reminder appears only with recapture.
 - Tested: Both type checks and all 4,941 tests passed. Checked the complete questions, an unclaimed tractor, a pickup entered only for running costs and the one-cent recapture boundary. No calculation or hand-worked return changed.
 - Left or unclear: The guide does not specify 9925 or 9927 for fences and dugouts. They remain with Class 6 on 9927. This does not affect the tax. Class 6 disposals still stop the estimate.
+
+### 2026-12-25 12:36 - #197 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm machinery depreciation, sales and trade-ins at 1e178e9 and asked for five wording changes: zero opening balances, what counts as left at year-end, the class list, a family pickup in Class 10, and the self-employment question. The arithmetic needs no change.
+- Tested: 1,164 random and 853 boundary estimates matched my own calculator through T1 row 167, with every Area A to D row. 188 returns at the minimum tax line agreed. All six hand-worked farm returns matched. 1,391 returns without an entry equal main. Tests caught 15 of 15 deliberate breaks. All 4,940 tests passed.
+- Left or unclear: The five changes need a re-check. Not checked: the 2024 T2042, the Income Tax Regulations, the app screens, and a rental loss together with farm depreciation.
+
+### 2026-12-25 12:41 - #197 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording fixes for farm machinery depreciation and approved 43d21a2. Confirmed the Class 6 words against T4002 and column 19 on the 2024 T2042. No calculation or hand-worked file changed.
+- Tested: 437 estimates with a rental loss and farm depreciation, 414 new random and 853 boundary estimates matched my own calculator through T1 row 167. The rental loss stop fell on the right cent in 40 cases. 1,391 returns without an entry equal main. All 4,941 tests passed.
+- Left or unclear: Not checked: the Income Tax Regulations, including the "freight truck" wording for a farmer's own grain, and the app screens.
