@@ -961,3 +961,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added rental CCA for five classes on Form T776. Shared the equipment calculation with T2125, kept land separate and limited claims to combined net rent. The checklist shows each closing balance.
 - Tested: Both type checks and all 4,490 tests passed. Checked claim limits to the cent, mixed business and rental claims, the workers benefit, refunds and minimum tax.
 - Left or unclear: Independent returns and review are pending. The 2025 form calls the purchase factors proposed changes. The separate proposed rate for new purpose-built rental housing is outside this estimate.
+### 2026-12-24 23:17 - #169 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan rental CCA returns through the refund or balance owing. Covered opening balances, the net rent limit, separate buildings, new appliances, land, OAS repayment and a personal share. The README shows why each return owes no minimum tax.
+- Tested: A separate exact-arithmetic script confirmed all 872 amounts, three CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
