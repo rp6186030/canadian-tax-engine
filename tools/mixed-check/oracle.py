@@ -352,6 +352,21 @@ def schedule_3(data, t5, out):
     return total, positive(taxable)
 
 
+def capital_loss_deduction(entry, taxable_gains, enabled):
+    claimed = money(entry, "claimed")
+    if not claimed:
+        return 0
+    if not enabled:
+        raise Refusal("net capital losses unavailable")
+    if claimed > money(entry, "available"):
+        raise Refusal("net capital loss exceeds balance")
+    if not entry.get("meetsConditions"):
+        raise Refusal("net capital loss conditions")
+    if claimed > taxable_gains:
+        raise Refusal("net capital loss exceeds gains")
+    return claimed
+
+
 def t777(entry, pay, rpp, dues, out):
     entry = entry or {}
     vehicle = entry.get("vehicle") or {}
@@ -542,7 +557,7 @@ def noncapital_loss(t1):
                *(t1[line] for line in (13500, 13700, 13900)),
                sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12900, 13000, 13010)))
     income = sum(map(positive, sources))
-    losses = sum(positive(-source) for source in sources) + t1[25000]
+    losses = sum(positive(-source) for source in sources) + t1[25000] + t1.get(25300, 0)
     deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21900, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
@@ -822,7 +837,9 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     before_charges = positive(net_rent + charges)
     rent_adjustment = positive(charges - before_charges)
     after_property = unfloored_taxable + rent_adjustment
-    # Part 1 then restores the taxable-gain difference and one half of row 78.
+    # Part 1 restores the taxable-gain difference and one half of row 78.
+    # Line 25300 is already in row 1. The regular and AMT deductions
+    # agree for covered losses, so row 42 and the loss add-back are zero.
     gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
     after_gains = after_property + gain_adjustment
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
@@ -1565,7 +1582,7 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True, child_care_part_d=False,
               business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True,
-              infirm_adults=True):
+              infirm_adults=True, net_capital_losses=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1720,7 +1737,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[42200] = t1[23500]
     signed_net = t1[23400] - t1[23500]
     t1[57] = t1[23600] = positive(signed_net)
-    t1[25000] = t1[25700] = other_payments_deduction(t1, out)
+    t1[25000] = other_payments_deduction(t1, out)
+    loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
+    if loss_claim:
+        t1[25300] = loss_claim
+    t1[25700] = t1[25000] + loss_claim
     if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
         raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -1983,12 +2004,14 @@ if __name__ == "__main__":
     parser.add_argument("--other-dependants", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--adult-dependants", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--infirm-adults", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--net-capital-losses", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
         child_care=args.child_care, family_cwb=args.family_cwb, business_vehicle=args.business_vehicle,
         child_disability=args.child_disability, other_dependants=args.other_dependants,
-        adult_dependants=args.adult_dependants, infirm_adults=args.infirm_adults)
+        adult_dependants=args.adult_dependants, infirm_adults=args.infirm_adults,
+        net_capital_losses=args.net_capital_losses)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)

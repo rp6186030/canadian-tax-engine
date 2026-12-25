@@ -78,6 +78,7 @@ try {
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
+    'T1||25300', 'T1||25700', 'T1||26000',
     'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'T1||30425', 'T1||30450', 'T1||30499',
     'T1||30500', 'T1||31800', 'Schedule 5|Line 30300|51090', 'Schedule 5|Line 30400|51100',
     'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
@@ -142,6 +143,9 @@ try {
         for (const key of ['T1||33099', 'SK428||58689']) {
           if (Object.hasOwn(result.rows, key)) differences.push([key, null, result.rows[key]]);
         }
+      }
+      if (input.netCapitalLosses && !Object.hasOwn(expected, 'T1||25300') && Object.hasOwn(result.rows, 'T1||25300')) {
+        differences.push(['T1||25300', null, result.rows['T1||25300']]);
       }
     }
     const checks = {};
