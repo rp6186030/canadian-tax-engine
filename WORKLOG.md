@@ -1493,3 +1493,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for farm losses (#204) (#204).
 - Tested: My own seed 777351 gave no differences on 509 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5010 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 13:45 - #208 - Codex GPT-6.3 Astra - builder
+- Did: Merged main and kept both farm and investment losses. Clarified which losses qualify, where to enter ordinary sales and how to check a 1994 claim. Linked Form T1436 and explained why the company must still be bankrupt at disposition for that exception.
+- Tested: Both type checks and all 5,040 tests passed. Checked main and restricted farm losses, earlier restricted losses and the one-cent Form T1A boundary. The new tests caught both deliberate omissions in a separate copy, line 23500 and the RRSP shortfall check.
+- Left or unclear: Ready for re-check. No calculation changed.
