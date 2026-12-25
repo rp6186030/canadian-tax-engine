@@ -19,8 +19,8 @@ boxes 24 and 26, as in the original return 15.
 | 07-ineligible-student-spouse | The spouse was a full-time student for more than 13 weeks. Schedule 6 uses column 1 and the no-eligible-spouse amounts. The ordinary spouse claims still apply. | $28,000.50 | $1,461.17 | $0.00 | Refund $175.76 |
 
 Schedule 6 uses printed row numbers. The partner's working income is supplied as
-one total at row 5 in `Part A, column 2`. The entry does not break that total into
-rows 1 to 4. Rows 7, 10 and 12 in `Part B, column 2` use the net income from the
+one total at row 5, line 38108 in `Column 2`. The entry does not break that total into
+rows 1 to 4. Rows 7, 10 and 12 (line 38110) in `Column 2` use the net income from the
 top-level partner entry. The column 1 and shared rows follow the existing Schedule 6
 fixtures with no part label. Rates appear in the workings for their products.
 
@@ -78,3 +78,5 @@ outside the repository.
 - [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), pages 3–6, and [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf), page 1.
 - [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), pages 1–3.
 - [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), Parts 1–3.
+
+The coordinator changed only the names of the column 2 rows and of rows 44 and 45 (38120 and 38121) to the codes printed on the form. No amount changed. In return 01 they also left out column 2 rows 7 and 10, which were $0.00: a partner with a loss also has $0.00 on line 23600, so the entry cannot tell whether those two rows are zero or negative. Row 12 is $0.00 in both cases.

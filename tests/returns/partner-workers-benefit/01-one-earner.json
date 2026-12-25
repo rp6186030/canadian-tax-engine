@@ -52,8 +52,8 @@
     },
     {
       "form": "Schedule 6",
-      "part": "Part A, column 2",
-      "line": "5",
+      "part": "Column 2",
+      "line": "38108",
       "amount": "0.00",
       "working": "Partner working income supplied as the total for rows 1 to 4."
     },
@@ -71,23 +71,9 @@
     },
     {
       "form": "Schedule 6",
-      "part": "Part B, column 2",
-      "line": "7",
-      "amount": "0.00",
-      "working": "Copy the partner’s whole-year net income from the partner entry."
-    },
-    {
-      "form": "Schedule 6",
       "line": "10",
       "amount": "24000.00",
       "working": "Add rows 7 to 9 in column 1. There are no amounts in rows 8 and 9."
-    },
-    {
-      "form": "Schedule 6",
-      "part": "Part B, column 2",
-      "line": "10",
-      "amount": "0.00",
-      "working": "Add rows 7 to 9 in column 2. There are no amounts in rows 8 and 9."
     },
     {
       "form": "Schedule 6",
@@ -97,8 +83,8 @@
     },
     {
       "form": "Schedule 6",
-      "part": "Part B, column 2",
-      "line": "12",
+      "part": "Column 2",
+      "line": "38110",
       "amount": "0.00",
       "working": "Column 2 row 10 minus absent row 11, floored at zero."
     },
