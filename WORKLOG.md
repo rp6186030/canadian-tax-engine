@@ -1494,6 +1494,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777351 gave no differences on 509 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5010 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 13:24 - #207 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the printed 2025 forms through the refund or balance owing. Covered a provided home, rent below one third of pay, eight qualifying months, the higher-paid spouse’s claim, a move from a provided home to an owned home, and a second job with medical expenses.
+- Tested: A separate exact-arithmetic calculation matched 929 amounts, 17 counts and all six T691 calculations. Each return had zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Comparison with the engine is pending integration.
+
+### 2026-12-25 13:27 - #207 - Codex GPT-6.3 Astra - builder
+- Did: Added the clergy residence deduction on Form T1223 and line 23100. Moved the clergy portion of T4 box 30 to line 10400 once and applied the workplace share to moving expenses.
+- Tested: Both type checks and 4,996 tests passed. Checked the form rows, full questions, limits, invalid entries, shared housing, other deductions, benefits, refund and a one-cent minimum tax refusal. Only the expected coverage test failed for 23100.
+- Left or unclear: Independent returns and review are pending. BrightTax stops if counting part months changes line 10 or the order of deductions could change the home office amount.
+
+### 2026-12-25 13:52 - #207 - Codex GPT-6.3 Astra - builder
+- Did: Merged farm losses. Shortened the clergy questions and clarified which home to remove. Added answers for a home office used only for another job and for CRA advice about part months. Checked the combined limit in (C) before asking for advice.
+- Tested: Both type checks and all 5,055 tests passed. Checked the second job, September and December starts, the last cent of the combined limit, business and farm home offices, and both kinds of farm loss.
+- Left or unclear: Ready for re-check. BrightTax still stops if unanswered part months change line 23100 or the order of deductions could change a qualifying job’s home office limit.
+
 ### 2026-12-25 13:45 - #208 - Codex GPT-6.3 Astra - builder
 - Did: Merged main and kept both farm and investment losses. Clarified which losses qualify, where to enter ordinary sales and how to check a 1994 claim. Linked Form T1436 and explained why the company must still be bankrupt at disposition for that exception.
 - Tested: Both type checks and all 5,040 tests passed. Checked main and restricted farm losses, earlier restricted losses and the one-cent Form T1A boundary. The new tests caught both deliberate omissions in a separate copy, line 23500 and the RRSP shortfall check.
@@ -1508,3 +1523,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the business investment loss at 198b727 and approved it. The three wording changes are in, the "still bankrupt" sentence follows folio 1.11, 1.12, 1.20 and 1.23, and the join with main keeps both sides.
 - Tested: 4,997 random farm estimates (1,625 main, 1,835 restricted, 1,493 with earlier restricted losses, 44 with none of these), 1,986 from the full mix and 1,134 at the Form T1A edge matched my own calculator. The stops agreed, except that 21 returns with two problems named a different one first. 3,781 returns without this loss equal main at 5715aae exactly. All 515 hand-worked returns matched my calculator. The new tests catch both earlier missed breaks. All 5,040 tests passed.
 - Left or unclear: One optional clearer layout for the winding-up sentence. Not checked: the Income Tax Act, the app screens, T691 row by row beside this loss and a couple's linked returns.
+
+### 2026-12-25 13:46 - #207 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the clergy residence deduction at 2476e3f and asked for three changes: do not stop a pastor whose home office is only for another job, let someone with a part month enter the CRA's answer, and do not tell someone to remove a valid claim for a provided home. The calculations need no change.
+- Tested: 2,312 random and 2,637 boundary estimates matched my own calculator through T1 row 167. Moving housing from 10100 to 10400 changed no other row in 3,005 estimates. Child and family benefits matched in 883 more estimates. 1,934 returns without the claim equal main at ee3e8e4. All six hand-worked returns matched. Tests caught 16 of 16 deliberate breaks. All 5,003 tests passed.
+- Left or unclear: The three changes need a re-check, together with main at 5715aae and a farm loss. Not checked: the app screens and Form T691 row by row.
+
+### 2026-12-25 13:58 - #207 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the clergy residence deduction at 239b3b3 and approved it. The three must-fix changes, the shorter questions and the joins with farm losses and business investment losses are right.
+- Tested: 879 random and 4,352 limit estimates matched my own calculator through T1 row 167, beside main, restricted and earlier farm losses and investment losses. 4,484 returns without the claim equal main at f0abe0c. Tests caught nine of ten deliberate breaks, and the tenth cannot change a real result. All 5,085 tests passed.
+- Left or unclear: Two optional wording and layout points. Not checked: the app screens, the Income Tax Act and Form T691 row by row.
