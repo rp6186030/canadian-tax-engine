@@ -376,6 +376,19 @@ test('a single excess cent on either worksheet gives a field error, even if the 
   invalid([child], 'studentLoanInterest', { studentLoanInterest: '90071992547409.91' });
 });
 
+test('row 3 covers the full student deduction including the amount on T778 line 23', () => {
+  // T778: 11,000 × 2.5% × 16 weeks = 4,400. No earned income. Interest covers line 21.
+  // D1 line 31800: 16,052 − (4,400 − 3,464) = 15,116.
+  const entry = { questions: { ...questions, childCareStudy: true },
+    childCare: { ...care, childrenBorn2019OrLater: 0, study: { fullTimeWeeks: 16, months: 0 } } };
+  const children = (careExpenses: string) => [{ ...child, disability: { ...both, transfer: { ...full, careExpenses } } }];
+  expect(run(children('4399.99'), entry)).toEqual({ status: 'invalid', problems: [{ field: 'dependentChildren',
+    message: 'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 25 of Form T778.' }] });
+  const { result } = estimate(children('4400.00'), entry);
+  expect(moneyAt(result, t('21400'))).toBe(440000);
+  expect(moneyAt(result, t('31800'))).toBe(1511600);
+});
+
 test('row 3 covers this person’s own claim and asks about the other person’s claim (#145)', () => {
   // Row 4 = 11000. Of 20000 paid only 11000 is claimed. The other person used 2000 and this parent uses 9000.
   const one = { ...care, childrenBorn2019OrLater: 0, otherPerson: {

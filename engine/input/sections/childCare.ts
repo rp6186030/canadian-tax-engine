@@ -65,6 +65,17 @@ export const CHILD_CARE_QUESTIONS = {
     '- Include institutions certified by the Minister of Employment and Social Development Canada for courses that develop or improve job skills.',
     '- Full time requires at least 10 hours a week on courses or program work. Part time requires at least 12 hours of courses in a calendar month.',
   ].join('\n'),
+  fullTimeWeeks: [
+    'How many weeks in 2025 were you enrolled full time in a qualifying program? Skip this question and the next if you answered no about studying.',
+    '- Use your school records and count each week once.',
+    '- If you entered another person, count only weeks when you were both enrolled full time in qualifying programs.',
+    '- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.',
+  ].join('\n'),
+  months: [
+    'How many other months in 2025 were you enrolled part time in a qualifying program? Count each month once. Skip any month that includes even part of a week you counted above.',
+    '- If you entered another person, count instead the months when you were both enrolled in qualifying programs, full time or part time.',
+    '- Enter zero if none.',
+  ].join('\n'),
   meetsConditions: [
     'Are all the statements that apply to your claim true? Answer no if you are unsure.',
     '- The care let you or the person you entered earn employment income, run a business alone or as an active partner, attend a qualifying program or do grant-funded research or similar work. Fees that keep a child care place during a temporary leave, such as maternity leave, may count if the parent stayed employed and planned to return to the same employer. This applies if you or the person you entered paid to keep a daycare place or babysitter available for that return to work.',
@@ -93,8 +104,23 @@ type Care = {
   readonly childrenBorn2009To2018: number;
   readonly expenses: Cents;
   readonly otherPerson: Other | null;
+  readonly study: { readonly fullTimeWeeks: number; readonly months: number } | null;
   readonly meetsConditions: boolean;
 };
+
+// Lines 11–12 and 16–17. Allow partial weeks at both ends of the year.
+function readPeriods(reader: Reader, raw: unknown, field: string, weekKey: string, monthKey: string) {
+  const obj = reader.object(raw, field, [weekKey, monthKey]);
+  if (!obj) return undefined;
+  const weeks = reader.integer(obj, weekKey, 0, 53, 'Enter whole weeks from 0 to 53.', field);
+  const months = reader.integer(obj, monthKey, 0, 12, 'Enter whole months from 0 to 12.', field);
+  if (weeks === undefined || months === undefined) return undefined;
+  const availableDays = Math.min(365 - 28 * months, 31 * (12 - months));
+  if (weeks && (!availableDays || weeks * 7 > availableDays + 12)) {
+    return reader.fail(field, 'These periods cannot fit in 2025. Leave out months that include any week already counted.');
+  }
+  return { weeks, months };
+}
 
 function readOther(reader: Reader, raw: unknown, path: string): Other | null | undefined {
   if (raw === null) return null;
@@ -102,26 +128,16 @@ function readOther(reader: Reader, raw: unknown, path: string): Other | null | u
   if (!obj) return undefined;
   const netIncome = reader.requiredMoney(obj, 'netIncome', path);
   const claimed = reader.requiredMoney(obj, 'claimed', path);
-  const field = path + '.situation';
-  const situation = reader.object(reader.get(obj, 'situation'), field, ['weeks', 'partTimeMonths']);
-  if (!situation) return undefined;
-  const weeks = reader.integer(situation, 'weeks', 0, 53, 'Enter whole weeks from 0 to 53.', field);
-  const partTimeMonths = reader.integer(situation, 'partTimeMonths', 0, 12, 'Enter whole months from 0 to 12.', field);
-  if (netIncome === undefined || claimed === undefined || weeks === undefined || partTimeMonths === undefined) return undefined;
-  // A month used on line 12 cannot include a week used on line 11.
-  // Allow partial weeks at both ends of the year, and any choice of months.
-  const availableDays = Math.min(365 - 28 * partTimeMonths, 31 * (12 - partTimeMonths));
-  if (weeks && (!availableDays || weeks * 7 > availableDays + 12)) {
-    return reader.fail(field, 'These periods cannot fit in 2025. Leave out months that include any week already counted.');
-  }
-  return { netIncome, claimed, situation: { weeks, partTimeMonths } };
+  const periods = readPeriods(reader, reader.get(obj, 'situation'), path + '.situation', 'weeks', 'partTimeMonths');
+  if (netIncome === undefined || claimed === undefined || !periods) return undefined;
+  return { netIncome, claimed, situation: { weeks: periods.weeks, partTimeMonths: periods.months } };
 }
 
 export const childCare: Section<Care | null> = {
   none: null,
   read(reader, raw, path) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['childrenBorn2019OrLater', 'childrenBorn2009To2018', 'childrenWithDisability', 'expenses', 'otherPerson', 'meetsConditions']);
+    const obj = reader.object(raw, path, ['childrenBorn2019OrLater', 'childrenBorn2009To2018', 'childrenWithDisability', 'expenses', 'otherPerson', 'study', 'meetsConditions']);
     if (!obj) return undefined;
     const count = (key: string) => reader.integer(obj, key, 0, Number.MAX_SAFE_INTEGER, 'Enter a whole number of children, zero or more.', path);
     const childrenBorn2019OrLater = count('childrenBorn2019OrLater');
@@ -129,10 +145,13 @@ export const childCare: Section<Care | null> = {
     const childrenWithDisability = Object.hasOwn(obj, 'childrenWithDisability') ? count('childrenWithDisability') : 0;
     const expenses = reader.requiredMoney(obj, 'expenses', path);
     const otherPerson = readOther(reader, reader.get(obj, 'otherPerson'), path + '.otherPerson');
+    const periods = !Object.hasOwn(obj, 'study') || obj.study === null ? null
+      : readPeriods(reader, obj.study, path + '.study', 'fullTimeWeeks', 'months');
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     if (childrenWithDisability === undefined || childrenBorn2019OrLater === undefined || childrenBorn2009To2018 === undefined || expenses === undefined
-      || otherPerson === undefined || meetsConditions === undefined) return undefined;
-    return { childrenWithDisability, childrenBorn2019OrLater, childrenBorn2009To2018, expenses, otherPerson, meetsConditions };
+      || periods === undefined || otherPerson === undefined || meetsConditions === undefined) return undefined;
+    const study = periods && { fullTimeWeeks: periods.weeks, months: periods.months };
+    return { childrenWithDisability, childrenBorn2019OrLater, childrenBorn2009To2018, expenses, otherPerson, study, meetsConditions };
   },
   reasons: (care, field) => care?.expenses && !care.meetsConditions ? [reasonAt(field + '.meetsConditions', {
     code: 'CHILD_CARE_CONDITIONS', cra: 'Form T778, pages 1 and 2',
@@ -151,8 +170,11 @@ export const childCare: Section<Care | null> = {
   feeds: () => [],
 };
 
-export function checkChildCare(reader: Reader, { childCare: care, dependentChildren, taxYear }: TaxInput) {
+export function checkChildCare(reader: Reader, { childCare: care, dependentChildren, taxYear, questions }: TaxInput) {
   if (!care || taxYear !== 2025) return;
+  if (care.study && !questions.childCareStudy && (care.expenses || care.study.fullTimeWeeks || care.study.months)) {
+    reader.fail('childCare.study', 'You entered study periods after answering no. Check the study question or remove the counts.');
+  }
   const count = care.childrenBorn2019OrLater + care.childrenBorn2009To2018 + care.childrenWithDisability;
   if (count > dependentChildren.length || (!count && care.expenses)) {
     reader.fail('childCare', 'Count at least one eligible child for a claim and list every counted child in your dependent children.');
