@@ -1018,3 +1018,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked non-capital losses (line 25200) at 1069907 and approved. All four must-fix points and both optional ones are done, with the wording as agreed.
 - Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
 - Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.
+
+### 2026-12-24 23:44 - #162 and #164 - Codex - reviewer
+- Did: Added default independent checks for support payments and prior non-capital losses from the saved 2025 forms. Worked T1 lines 12799, 12800, 21999, 22000 and 25200, and the two bounds on T691 row 41.
+- Tested: Seeds 777171 and 777172 against 091f4f0 each passed 443 fixtures, 12,000 random returns, 3,505 directed cases and 1,200 couples with zero final discrepancies. The runs took 108.17 and 100.10 seconds. npm test passed all 4,515 tests.
+- Left or unclear: The review records the two zero-payment checker input guards found in the focused run. The public comparison verifies the minimum-tax decision, while the oracle calculates the T691 rows independently.

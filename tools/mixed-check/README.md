@@ -300,6 +300,24 @@ days. The invariant check also reorders the classes and tests empty
 and zero CCA entries.
 [T2125 (25), pages 3–6 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
 
+### Support payments and prior non-capital losses
+
+The #162 and #164 checks run by default. Use `--no-support-payments`
+or `--no-non-capital-losses` on revisions before the corresponding
+change. T1 lines 12799 and 21999 record support totals. Taxable
+receipts on 12800 and deductions on 22000 apply the child support
+priority and feed net income. A recipient short of child support
+who was also due their own support needs review because the CRA
+example and folio give different results.
+
+The chosen 25200 claim adds to 25700. The oracle keeps 25200 out of
+T2209 note 3 and the T1A current-year loss calculation. It checks
+T691 with row 41 at zero, then with row 41 equal to the claim when
+`rentalOrResource` is yes or blank and the first check passes.
+The mixed cases include child care, eligible dependants, workers
+benefit, both returns of couples, OAS, foreign tax and current losses.
+[T1 (25), pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [CRA support-payment priority](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/support-payments/what-amount-claim-report.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

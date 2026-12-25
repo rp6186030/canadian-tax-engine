@@ -1,5 +1,91 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #162 support payments and #164 non-capital losses
+
+The oracle was worked from the 2025 forms before comparison with
+engine `091f4f08095857aeb802b1ed3b98f4b38f964539`. The 443 hand-worked
+returns agree on 42,994 values, including all 12 fixtures for the two items.
+
+- T1 rows 15 and 45 record the actual totals on 12799 and 21999. After
+  the child-support priority, 12800 enters total income and 22000 enters
+  deductions. The current and earlier child amounts in the entry are
+  already adjusted for prior payments and sums reported or deductible in
+  earlier years. In the directed catch-up case, $10,800.00 received less
+  $8,400.00 of priority amounts gives $2,400.00 on 12800. The CRA example
+  with $1,800.00 received against $4,800.00 due for the children reports
+  $600.00 on 12800. The folio formula gives zero. The checker expects a
+  stop when the recipient was also due support in that situation.
+  [T1 (25), pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [CRA priority example](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/support-payments/what-amount-claim-report.html) · [CRA Folio S1-F3-C3, paragraphs 3.16–3.18](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c3-support-payments.html)
+- T778 compares incomes before 21400 and 23500, including the support
+  amounts. The working-income and earned-income tests use earnings.
+  The T1A current-year loss calculation includes 12800 among its other
+  income and 22000 at amount E. Line 25200 reduces taxable income on
+  T1 page 5, and T1A leaves it out of the current-year loss. T2209
+  note 3 subtracts line 25300 from its income denominator.
+  [T778 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T2209 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+- T691 Part 1 row 1 includes both support adjustments through net income
+  and subtracts 25200 through 25700. Row 48 restores the claim to the
+  deduction subtotal, and row 49 takes out any restricted portion from
+  row 41. Row 50 therefore carries the eligible loss to rows 53, 63 and
+  78. Each cent added to row 41 raises row 81 by one cent and reduces
+  the rounded half add-back at row 80 by at most one cent. Row 82
+  cannot fall. The check first uses zero at row 41, then the full claim
+  when the first calculation passes and the answer is yes or unspecified.
+  [T691 (25), Part 1 pages 3–5 and Part 5 page 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+One upper-bound example has $400,000.00 of interest and a $187,315.88
+claim on 25200. At row 41 equal to zero, Part 5 row 3 stays below the
+regular tax. At row 41 equal to $187,315.88, rows 49 and 48 are equal,
+row 50 is zero, and Part 5 row 3 is $44,480.18. Row 4 is $44,480.17,
+so row 11 is $0.01 and an unsure answer correctly stops. Claiming
+$187,315.85 leaves the two amounts equal. [T691 (25), pages 3–5 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The initial directed comparison exposed two checker input-guard differences.
+In both, payments were $0.00 and child support due was $0.01. An entered
+paid side requires the conditions answer because its amounts differ.
+An entered received side requires the shortfall answer before the
+conditions check. T1 rows 15 and 45 still have zero monetary effect.
+The checker now enforces both input rules from #162. [Issue #162](https://github.com/rp6186030/canadian-tax-engine/issues/162) · [T1 (25), pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+
+Both full runs used eight worker processes and the default invariant
+stride of 10. Both exited 0.
+
+| Check | Seed 777171 | Seed 777172 |
+| --- | ---: | ---: |
+| Random returns | 12,000 | 12,000 |
+| Random returns with a support entry | 9,204 | 9,221 |
+| Random returns with a prior non-capital loss entry | 6,858 | 6,858 |
+| Directed cases, including 185 for these two items | 3,505 | 3,505 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared engine and oracle rows | 6,258,892 | 6,268,804 |
+| Equivalent slip splits | 968 | 967 |
+| Amount, status, couple or invariant discrepancies | 0 | 0 |
+| Wall time in seconds | 108.17 | 100.10 |
+
+| Interactions in calculated cases | Seed 777171 | Seed 777172 |
+| --- | ---: | ---: |
+| Support with workers benefit | 1,026 | 1,042 |
+| Support with child care deduction | 1,862 | 1,864 |
+| Support with eligible dependant amount | 832 | 790 |
+| Support with OAS repayment | 1,143 | 1,114 |
+| Support with a partner | 5,609 | 5,617 |
+| Positive 25200 and 25300 | 3,360 | 3,342 |
+| Positive 25200 with support affecting net income | 1,904 | 1,910 |
+| Positive 25200 with a current business loss | 1,103 | 1,069 |
+| Positive 25200 with a current rental loss | 1,755 | 1,753 |
+| Positive 25200 with workers benefit | 539 | 526 |
+| Positive 25200 with OAS repayment | 530 | 525 |
+| Positive 25200 with a partner | 3,036 | 3,035 |
+| Positive 25200 with a federal foreign tax credit | 1,974 | 2,011 |
+| Prior-loss worst-case minimum tax refusals | 27 | 27 |
+
+All new refusals matched the issue conditions, including the recipient
+shortfall, missing answers and a prior loss claim above the assessed
+balance. The upper-bound refusals occurred only when row 41 at zero
+passed and the maximum adjustment produced minimum tax. `npm test`
+passed all 4,515 tests. The public comparison checks the resulting
+minimum-tax decision. The T691 working rows are derived independently.
+
 ## December 24, 2026 · #159 business equipment CCA
 
 The oracle was worked from the saved 2025 forms before comparison

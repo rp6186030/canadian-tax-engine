@@ -18,10 +18,11 @@ sys.dont_write_bytecode = True
 from cases import (adult_dependant_boundaries, allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   equipment_cca_boundaries, net_capital_loss_boundaries,
+                   equipment_cca_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
                    other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
-                   sampled_return, split_income_boundaries, t3_boundaries, targeted, targeted_variants, variants,
+                   sampled_return, split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
+                   targeted_variants, variants,
                    zero_capital_loss_variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
 
@@ -98,6 +99,12 @@ REFUSALS = {
     "partner receipts": {"PARTNER_RECEIPTS"},
     "partner transfers unavailable": {"PARTNER_TRANSFERS"},
     "deductible support": {"SUPPORT_PAID"},
+    "support received needs review": {"SUPPORT_RECEIVED"},
+    "support conditions": {"SUPPORT_CONDITIONS"},
+    "support received shortfall": {"SUPPORT_RECEIVED_SHORTFALL"},
+    "non-capital loss conditions": {"NON_CAPITAL_LOSS_CONDITIONS"},
+    "non-capital loss minimum tax": {"NON_CAPITAL_LOSS_MINIMUM_TAX"},
+    "other-year losses need review": {"LOSSES_OF_OTHER_YEARS"},
     "bankruptcy": {"BANKRUPTCY"},
     "pension split without partner": {"PENSION_SPLIT_PARTNER"},
     "pension split conditions": {"PENSION_SPLIT_CONDITIONS"},
@@ -142,7 +149,9 @@ def prepare(case, invariant_stride, **features):
     transformed = variants(inputs, partner_transfers=features.get("partner_transfers", True),
                            foreign_income=features.get("foreign_income", True),
                            t3_slips=features.get("t3_slips", True),
-                           business_cca=features.get("business_cca", True)) if check_properties else {}
+                           business_cca=features.get("business_cca", True),
+                           support_payments=features.get("support_payments", True),
+                           non_capital_losses=features.get("non_capital_losses", True)) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
     if ledger:
@@ -250,6 +259,36 @@ def prepare(case, invariant_stride, **features):
             "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
             "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
         }
+        support_paid = ledger["T1", "", "22000"]
+        support_received = ledger["T1", "", "12800"]
+        if inputs.get("supportPayments"):
+            threshold_signals.update({
+                "taxable support received": support_received > 0,
+                "deductible support paid": support_paid > 0,
+                "both support amounts affect net income": support_paid > 0 and support_received > 0,
+                "support with workers benefit": ledger["T1", "", "45300"] > 0,
+                "support with positive OAS repayment": oas_chart > 0,
+                "support with eligible dependant": ledger["T1", "", "30400"] > 0,
+                "support with child care deduction": ledger["T1", "", "21400"] > 0,
+                "support with partner": bool(partner),
+                "support with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+            })
+        prior_loss = ledger.get(("T1", "", "25200"), 0)
+        if prior_loss:
+            upper_delta = ledger.prior_loss_amt_upper_delta
+            threshold_signals.update({
+                "25200 with positive 25300": ledger.get(("T1", "", "25300"), 0) > 0,
+                "25200 with support affecting net income": support_paid > 0 or support_received > 0,
+                "25200 with business loss": business < 0,
+                "25200 with rental loss": rental_loss,
+                "25200 with positive OAS repayment": oas_chart > 0,
+                "25200 with workers benefit": ledger["T1", "", "45300"] > 0,
+                "25200 with positive foreign tax credit": ledger.get(("T1", "", "40500"), 0) > 0,
+                "25200 with partner": bool(partner),
+                "25200 with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                "25200 worst case within one cent": upper_delta is not None and abs(upper_delta) <= 1,
+                "25200 minimum tax worst-case refusal": refusal == "non-capital loss minimum tax",
+            })
         if cca := inputs.get("businessCca"):
             claim = ledger.get(("T2125", "", "9936"), 0)
             claimed_classes = {row["class"] for row in cca["classes"]
@@ -455,6 +494,8 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "non-capital loss exceeds balance": {"nonCapitalLosses.claimed"},
+    "support shortfall answer missing": {"supportPayments.received.ownSupportDue"},
     "business CCA without business": {"businessCca"},
     "chosen CCA exceeds maximum": {"businessCca.classes[0].claim"},
     "T3 foreign gain exceeds taxable half": {"t3Slips[0].foreignCapitalGains"},
@@ -612,6 +653,10 @@ def main():
                         help="include #154 on a supporting engine revision")
     parser.add_argument("--business-cca", action=argparse.BooleanOptionalAction, default=True,
                         help="include #159 on a supporting engine revision")
+    parser.add_argument("--support-payments", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #162 on a supporting engine revision")
+    parser.add_argument("--non-capital-losses", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #164 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -625,7 +670,8 @@ def main():
                 "business_vehicle": args.business_vehicle, "child_disability": args.child_disability,
                 "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants,
                 "infirm_adults": args.infirm_adults, "net_capital_losses": args.net_capital_losses,
-                "foreign_income": args.foreign_income, "t3_slips": args.t3_slips, "business_cca": args.business_cca}
+                "foreign_income": args.foreign_income, "t3_slips": args.t3_slips, "business_cca": args.business_cca,
+                "support_payments": args.support_payments, "non_capital_losses": args.non_capital_losses}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -674,6 +720,10 @@ def main():
         cases.extend(("targeted", *case) for case in t3_boundaries())
     if args.business_cca:
         cases.extend(("targeted", *case) for case in equipment_cca_boundaries())
+    if args.support_payments:
+        cases.extend(("targeted", *case) for case in support_payment_boundaries())
+    if args.non_capital_losses:
+        cases.extend(("targeted", *case) for case in non_capital_loss_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -694,6 +744,10 @@ def main():
                 parts.append("T3")
             if inputs.get("businessCca"):
                 parts.append("equipment CCA")
+            if inputs.get("supportPayments"):
+                parts.append("support payments")
+            if inputs.get("nonCapitalLosses"):
+                parts.append("non-capital losses")
             cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
