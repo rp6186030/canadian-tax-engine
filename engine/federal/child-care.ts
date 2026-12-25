@@ -48,6 +48,7 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
   const rates = federalRates(files.federal, taxYear);
   const young = rates.amount('childCareYounger');
   const older = rates.amount('childCareOlder');
+  const disability = rates.amount('childCareDisability');
   const numerator = fraction(files.federal, 'childCareEarnedNumerator');
   const denominator = fraction(files.federal, 'childCareEarnedDenominator');
   const form = worksheet(taxYear, 'T778', undefined, lines);
@@ -61,7 +62,10 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
     cents(care.childrenBorn2019OrLater * young.amount), `${care.childrenBorn2019OrLater} times ${show(young.amount)}`,
     [entry('childrenBorn2019OrLater'), young]);
   const two = form.money('67960', 'Number of eligible children born in 2025 or earlier whom the disability amount can be claimed for (2)',
-    ZERO, 'No eligible child qualifies for the disability amount', [{ input: 'questions.childCareDisability' }]);
+    cents(care.childrenWithDisability * disability.amount), care.childrenWithDisability
+      ? `${care.childrenWithDisability} times ${show(disability.amount)}` : 'No eligible child qualifies for the disability amount',
+    care.childrenWithDisability ? [entry('childrenWithDisability'), disability, { input: 'questions.childCareDisability' }]
+      : [{ input: 'questions.childCareDisability' }]);
   const three = form.money('3', 'Number of eligible children born in 2009 to 2018 (and born in 2008 or earlier with a mental or physical infirmity whom the disability amount cannot be claimed for)',
     cents(care.childrenBorn2009To2018 * older.amount), `${care.childrenBorn2009To2018} times ${show(older.amount)}`,
     [entry('childrenBorn2009To2018'), older]);

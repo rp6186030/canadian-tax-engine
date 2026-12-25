@@ -42,6 +42,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const transfers = input.partnerTransfers;
   if (transfers) {
     // A child’s own income never enters 15000. The partner’s 58210 enters SK(S2) row 6.
+    const f = transfers.federal;
+    if (BigInt(f.childCaregiver) + BigInt(f.ageAmount) + BigInt(f.pensionIncomeAmount)
+      + BigInt(f.disabilityAmount) + BigInt(f.tuitionTransferred) > LIMIT) return tooLarge('partnerTransfers.federal.childCaregiver');
     const sk = transfers.saskatchewan;
     if (BigInt(sk.dependentChildren ?? ZERO) + BigInt(sk.ageAmount) + BigInt(sk.seniorSupplementary)
       + BigInt(sk.pensionIncomeAmount) + BigInt(sk.disabilityAmount) > LIMIT) return tooLarge('partnerTransfers.saskatchewan.dependentChildren');
