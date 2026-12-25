@@ -1431,3 +1431,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for the remaining T4 amounts (#200) (#200).
 - Tested: My own seed 777331 gave no differences on 503 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4965 tests passed.
 - Left or unclear: Nothing.
+### 2026-12-25 13:25 - #208 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan business investment loss returns from the printed 2025 forms through refund or balance owing. Covered a share sale, a bad debt election, full and partial reductions, a family workers benefit and a senior’s OAS repayment and age amount.
+- Tested: A separate integer-cent script matched 657 amounts, one child count and 51 Form T691 proof values. No minimum tax applies to any of the six returns. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
