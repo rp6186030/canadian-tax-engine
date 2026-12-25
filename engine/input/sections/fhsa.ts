@@ -34,17 +34,17 @@ const latestBirthYear = Number(federal2025.values.fhsaLatestBirthDate.date.slice
 export const FHSA_ENTRY_QUESTIONS = {
   openedFirstIn2025: 'Did you open your first FHSA in 2025? Answer yes even if you made no contribution. This records the tick in Schedule 15 box 68930.',
   contributions2025: 'Enter the total in box 18 of all your 2025 T4FHSA slips. Include only your own contributions made from January 1 to December 31, 2025. Do not include contributions made in 2026. Enter "0.00" if there were none.',
-  statement: 'If you opened your first FHSA before 2025, use your 2025 FHSA participation room statement to fill Schedule 15 rows 4, 15, 42, 44 and 52. Use the statement for 2025, including any reassessment. Leave the statement blank for a first opening in 2025 or if you have only withdrawals and no contributions left to deduct. If you are unsure which statement or amounts to use, answer yes to the FHSA activity question.',
+  statement: 'Leave the statement blank if you opened your first FHSA in 2025. You can also skip it for withdrawals alone if you made no 2025 contributions and have no unused contributions. Otherwise use your latest 2025 FHSA participation room statement for Schedule 15 lines 4, 15, 42, 44 and 52. If unsure, answer yes to the FHSA activity question.',
   amountToDeduct: 'How much do you want to deduct for 2025? Leave this blank to deduct the most allowed. Enter "0.00" to carry all available contributions forward. Your choice cannot exceed either Schedule 15 row 51 or row 56.',
 } as const;
 
 export const FHSA_WITHDRAWAL_QUESTIONS = {
   slips: [
-    'Did you make any FHSA withdrawals in 2025 or earlier, or have amounts outside box 18 on a 2025 T4FHSA?',
-    '- If yes, copy each 2025 slip separately. Leave blank boxes out. Enter box 18 only in your contributions total.',
+    'Did you make any FHSA withdrawals in 2025 or earlier, or have amounts in boxes 20 to 38 of a 2025 T4FHSA?',
+    '- If yes, copy boxes 20 to 38 from each 2025 slip separately. Skip blank boxes. Enter box 18 only in your contributions total.',
     '- Use box 20 for qualifying withdrawals and box 22 for taxable withdrawals. Copy any tax deducted from box 30.',
-    '- Enter box 26 only for your own FHSA. Enter a bracketed box 28 with a minus sign.',
-    '- If you only had earlier withdrawals, leave the slip list empty. If unsure, answer yes to the FHSA activity question.',
+    '- Enter box 26 only for your own FHSA. Copy box 28 as income unless it is in brackets. Use a minus sign for an amount in brackets.',
+    '- If you have no 2025 slips, leave the slip list empty. If unsure, answer yes to the FHSA activity question.',
   ].join('\n'),
   firstQualifyingIn2024: 'Was your first qualifying withdrawal in 2024? Check box 20 of your 2024 T4FHSA slips.',
   priorTaxableWithdrawal: 'Did you make a taxable withdrawal before 2025? Check box 22 of your earlier T4FHSA slips.',
@@ -59,15 +59,15 @@ export const FHSA_WITHDRAWAL_QUESTIONS = {
 export const FHSA_ACTIVITY_QUESTION = [
   'Did any of these apply to you in 2025 or earlier? Answer yes if any apply or you are unsure.',
   '- You made a designated withdrawal (box 38) or a designated transfer (box 36).',
-  '- You transferred money or property into or out of an FHSA. Leave out direct transfers between your own FHSAs and withdrawals reported separately.',
+  '- You transferred money or property from an RRSP to an FHSA (box 32 or 34) or from an FHSA to another plan. Leave out direct transfers between your own FHSAs.',
   '- You became a successor holder or received or became entitled to FHSA property after a death (including box 24 or a beneficiary’s box 26).',
-  '- You had an FHSA and your participation period ended before 2025. This includes turning 71 before 2025 or making your first qualifying withdrawal in 2023.',
-  '- You had an excess FHSA amount at any time, even if you later removed it.',
-  '- You want to deduct an amount in brackets in box 28 on line 23200.',
+  '- Your FHSA participation period ended before 2025 because you turned 71 before then or made your first qualifying withdrawal in 2023.',
+  '- You went over your FHSA participation room at any time, even if you later removed the excess.',
+  '- You want to claim a deduction on line 23200 for an amount in brackets in box 28.',
   '- You have other FHSA amounts to report that you have not entered here.',
-  '- You opened your first FHSA before age 18, when you were not a Canadian resident or when you were over 71 at the end of that year.',
-  '- Before opening your first FHSA, you lived in a home you owned or jointly owned as your main home. Count the opening year and the four previous calendar years, including homes outside Canada.',
-  '- During that same period, your main home belonged to the spouse or common-law partner you had when you opened your first FHSA. Include homes they jointly owned.',
+  '- When you opened your first FHSA, you were under 18 or were not a resident of Canada. Also answer yes if you were over 71 at the end of that year.',
+  '- Before opening your first FHSA, you lived in a home you owned or jointly owned as your main home. Count only the part of that year before opening and the four preceding calendar years. Include homes outside Canada.',
+  '- During that same period, you lived in a main home owned or jointly owned by the spouse or common-law partner you had when you opened your first FHSA. Include homes outside Canada.',
 ].join('\n');
 
 export const FHSA_EXCESS_REASON: Reason = {
@@ -102,12 +102,12 @@ function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): F
   }
   if (openedFirstIn2025 === undefined || contributions2025 === undefined || amountToDeduct === undefined) return undefined;
   const needsSteps = contributions2025 > ZERO || !!statement?.unusedContributions;
-  const checkRoom = !!statement?.variableB2024 || BigInt(contributions2025) > BigInt(annual) + BigInt(statement?.carryforward2025 ?? ZERO)
-    || statement?.participationRoom2025 != null;
+  const ordinaryRoom = BigInt(annual) + BigInt(statement?.carryforward2025 ?? ZERO);
   const withdrawals = readWithdrawals(reader, reader.get(obj, 'withdrawals'), join(path, 'withdrawals'),
-    !openedFirstIn2025, needsSteps, checkRoom);
+    !openedFirstIn2025, needsSteps, !!statement?.variableB2024 || !!statement?.participationRoom2025
+      || BigInt(contributions2025) > ordinaryRoom);
   if (withdrawals === undefined) return undefined;
-  const slipOnly = withdrawals?.slips.some(slip => Object.values(slip).some(Boolean)) && !needsSteps && !amountToDeduct;
+  const slipOnly = withdrawals && !needsSteps && !amountToDeduct;
   if (openedFirstIn2025 ? statement !== null : !statement && !slipOnly) {
     return reader.fail(join(path, 'statement'), 'Check your opening year. For an earlier opening, enter the 2025 statement unless you only have withdrawals and nothing to deduct.');
   }
@@ -136,9 +136,13 @@ function read(reader: Reader, raw: unknown, path: string, otherYear: boolean): F
       if (BigInt(annualLimitsPriorYears) + BigInt(carryforward2025) > BigInt(priorMax)) reader.fail(join(path, 'statement.carryforward2025'), 'Prior annual limits plus carryforward cannot exceed the room accumulated in 2023 and 2024. Check rows 15 and 42 of your 2025 statement.');
       if (deductionsPriorYears > annualLimitsPriorYears) reader.fail(join(path, 'statement.deductionsPriorYears'), 'Prior deductions cannot exceed prior annual limits. Check rows 42 and 44 of your 2025 statement.');
       // BigInt catches totals outside the safe cents range before any tax math runs.
-      const available = BigInt(unusedContributions) + BigInt(contributions2025);
+      const row3 = BigInt(contributions2025) - BigInt(after);
+      const available = BigInt(unusedContributions) + row3;
       const accumulated = BigInt(statement.variableB2024) + BigInt(annualLimitsPriorYears);
-      if (available > BigInt(Number.MAX_SAFE_INTEGER) || accumulated + BigInt(contributions2025) > BigInt(Number.MAX_SAFE_INTEGER)) {
+      if (BigInt(row8 ?? ZERO) > accumulated) {
+        reader.fail(join(path, 'statement.contributionsBeforeFirstQualifying2024'), 'Check line 8. Contributions before the withdrawal cannot exceed the prior annual limits plus variable B.');
+      }
+      if (available > BigInt(Number.MAX_SAFE_INTEGER) || BigInt(statement.variableB2024) + row3 > BigInt(Number.MAX_SAFE_INTEGER)) {
         reader.fail(path, 'The combined FHSA amounts are too large. Check the contributions and statement amounts.');
       }
       if (BigInt(unusedContributions) + BigInt(deductionsPriorYears) > accumulated) {
@@ -200,7 +204,7 @@ export const fhsa: Section<FhsaInput | null> = {
       code: 'FHSA_SECURITY', field: path,
       message: 'An amount in brackets in box 28 may qualify for a deduction on line 23200. This estimate leaves it out. Check before filing.',
     });
-    if (value.amountToDeduct !== null && value.amountToDeduct < maximumDeduction(value)) notes.push({
+    if (value.withdrawals && value.amountToDeduct !== null && value.amountToDeduct < maximumDeduction(value)) notes.push({
       code: 'FHSA_UNUSED', field: join(path, 'amountToDeduct'),
       message: 'You chose less than the available FHSA deduction. Check Schedule 15 line 58 for contributions left to deduct in a future year.',
     });

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkInput } from '../../engine/input/check-input';
 import { QUESTIONS } from '../../engine/input/scope';
+import { FHSA_WITHDRAWAL_QUESTIONS } from '../../engine/input/sections/fhsa';
 import { NO_ENTRIES } from '../../engine/input/sections/index';
 import { parseRateFile } from '../../engine/rate-file';
 import { getLine, moneyAt, type Result } from '../../engine/result';
@@ -114,4 +115,221 @@ test('a first qualifying withdrawal in 2024 excludes all 2025 contributions but 
   expect(row(result, '11')).toBe(40000);
   for (const line of ['45', '51', '56', '57']) expect(row(result, line)).toBe(100000);
   expect(t1(result, '20805')).toBe(100000);
+});
+
+test.each([
+  [true, zero, 800000], [false, '0.01', 799999], [true, '7999.99', 1], [false, '8000.00', 0],
+] as const)('row 2, first opened in 2025 = %s, later contributions %s', (openedFirstIn2025, after, allowed) => {
+  // Row 3 = 8,000 less later contributions. 7 and 8 equal, 11 = 2, 12 = 0.
+  // 40, 51, 56 and 57 equal row 3. Later contributions cannot carry forward.
+  const value = claim([{ box20: '1.00' }], { ...current, firstQualifyingIn2024: false, contributionsAfterFirstQualifying: after },
+    { openedFirstIn2025, statement: openedFirstIn2025 ? null : statement(), contributions2025: '8000.00' });
+  const { result } = estimate(value);
+  expect(getLine(result, step('9'))).toEqual({
+    ref: step('9'), label: 'Line 7 minus line 8', value: money(0),
+    working: 'No qualifying withdrawal before 2025, so lines 7 and 8 are equal',
+    basis: [input(openedFirstIn2025 ? 'openedFirstIn2025' : 'withdrawals.firstQualifyingIn2024')],
+  });
+  for (const line of ['68940', '10', '11']) expect(row(result, line)).toBe(800000 - allowed);
+  for (const line of ['3', '40', '51', '56', '57']) expect(row(result, line)).toBe(allowed);
+  expect(row(result, '58')).toBe(0);
+  expect(row(result, '68960')).toBe(100);
+  expect(t1(result, '20805')).toBe(allowed);
+});
+
+test('the chosen amount is bounded by the revised lines 51 and 56', () => {
+  // 8,000 less 2,000 after the withdrawal leaves 6,000. Take 5,999.99 and carry one cent.
+  const value = claim([{ box20: '6000.00' }], { ...current, contributionsAfterFirstQualifying: '2000.00' },
+    { openedFirstIn2025: true, contributions2025: '8000.00' });
+  const partial = estimate({ ...value, amountToDeduct: '5999.99' });
+  expect(row(partial.result, '58')).toBe(1);
+  expect(partial.checklist).toContainEqual({ code: 'FHSA_UNUSED', field: 'fhsa.amountToDeduct', cra: null,
+    message: 'You chose less than the available FHSA deduction. Check Schedule 15 line 58 for contributions left to deduct in a future year.' });
+  expect(t1(estimate({ ...value, amountToDeduct: '6000.00' }).result, '20805')).toBe(600000);
+  expect(run({ ...value, amountToDeduct: '6000.01' })).toMatchObject({ status: 'invalid', problems: [{ field: 'fhsa.amountToDeduct' }] });
+});
+
+const history = { firstQualifyingIn2024: false, priorTaxableWithdrawal: true };
+test('prior taxable withdrawals can explain variable B without an excess', () => {
+  // 2024: 8,000 annual limit, 1,000 re-contributed from taxable withdrawals and still unused.
+  // Row 5 = 500 + 1,000, row 40 = 1,500. Row 45 = 1,500 + 8,000 − 8,000.
+  // Row 56 = 1,000 + 500. These amounts do not enter 2025 taxable withdrawal income.
+  const value = claim([], history, { contributions2025: '500.00', statement: statement({
+    variableB2024: '1000.00', annualLimitsPriorYears: '8000.00', deductionsPriorYears: '8000.00',
+    unusedContributions: '1000.00', participationRoom2025: '8000.00', contributions2024: '9000.00',
+    contributionsBeforeFirstQualifying2024: '9000.00',
+  }), amountToDeduct: '1500.00' });
+  const { result } = estimate(value);
+  for (const line of ['5', '13', '40', '45', '51', '56', '57']) expect(row(result, line)).toBe(150000);
+  expect(row(result, '9')).toBe(0);
+  expect(t1(result, '15000')).toBe(0);
+  expect(run({ ...value, amountToDeduct: '1500.01' })).toMatchObject({ status: 'invalid', problems: [{ field: 'fhsa.amountToDeduct' }] });
+});
+
+test.each([false, true])('room for taxable withdrawals, with earlier taxable withdrawal = %s', priorTaxableWithdrawal => {
+  // 8,000 ordinary room plus 1,000 from either an earlier withdrawal or a 2025 withdrawal
+  // before the last contribution. 9,000 fits but row 39 is still 8,000. Row 58 leaves 1,000.
+  const value = (contributions2025: string) => priorTaxableWithdrawal
+    ? claim([], history, { contributions2025, statement: statement({ participationRoom2025: '9000.00',
+      annualLimitsPriorYears: '8000.00', deductionsPriorYears: '8000.00' }) })
+    : claim([{ box22: '1000.00' }], {}, { openedFirstIn2025: true, contributions2025 });
+  const { result } = estimate(value('9000.00'));
+  expect(t1(result, '15000')).toBe(priorTaxableWithdrawal ? 0 : 100000);
+  expect(t1(result, '20805')).toBe(800000);
+  expect(row(result, '58')).toBe(100000);
+  expect(row(estimate(value('8999.99')).result, '58')).toBe(99999);
+  expect(run(value('9000.01'))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FHSA_EXCESS' }] });
+  // Annual totals alone cannot exclude an earlier excess, even when it was removed.
+  expect(run(value('9000.00'), { questions: { ...questions, fhsaActivity: true } })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'FHSA_ACTIVITY' }],
+  });
+});
+
+test('a bracketed 28 never reduces a positive 28 and claiming the deduction stops the return', () => {
+  const value = claim([{ box28: '-400.00' }, { box28: '500.00' }]);
+  const { result, checklist } = estimate(value);
+  expect(t1(result, '12906')).toBe(50000);
+  expect(t1(result, '15000')).toBe(50000);
+  expect(checklist).toContainEqual({ code: 'FHSA_SECURITY', field: 'fhsa', cra: null,
+    message: 'An amount in brackets in box 28 may qualify for a deduction on line 23200. This estimate leaves it out. Check before filing.' });
+  expect(run(value, { questions: { ...questions, fhsaActivity: true } })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FHSA_ACTIVITY' }] });
+});
+
+test.each(['box24', 'box32', 'box34', 'box36', 'box38'])('positive unsupported %s stops even without a scope answer', key => {
+  const answer = run(claim([{ box22: '1.00' }, { [key]: '0.01' }]));
+  expect(answer).toEqual({ status: 'unsupported', reasons: [{
+    field: 'fhsa.withdrawals.slips[1].' + key, code: 'T4FHSA_OTHER', cra: 'T4FHSA, page 2',
+    message: 'BrightTax cannot handle FHSA beneficiary payments, RRSP transfers, designated transfers or designated withdrawals.',
+  }] });
+});
+
+test('a blank or zero slip with false answers leaves the result alone, even outside the age limits', () => {
+  const amounts = { box20: zero, box22: zero, box24: zero, box26: zero, box28: zero,
+    box30: zero, box32: zero, box34: zero, box36: zero, box38: zero };
+  const blank = Object.fromEntries(Object.keys(amounts).map(k => [k, null]));
+  const value = claim([{}, blank, amounts], { ...current, firstQualifyingIn2024: false, priorTaxableWithdrawal: false },
+    { statement: statement({ contributions2024: zero, contributionsBeforeFirstQualifying2024: zero, participationRoom2025: zero }) });
+  for (const birthYear of [1953, 2008]) {
+    const { result, outcome, checklist } = estimate(value, { birthYear });
+    const baseline = estimate(null, { birthYear });
+    expect(outcome).toEqual(baseline.outcome);
+    expect(checklist).toEqual(baseline.checklist);
+    expect(result.lines.filter(l => l.ref.form === 'Schedule 15')).toEqual([]);
+    for (const line of ['12905', '12906', '43700']) expect(t1(result, line)).toBe(0);
+    expect(estimate(claim([blank], {}, { statement: statement() }), { birthYear })).toEqual(baseline);
+  }
+});
+
+test.each([1953, 2008])('withdrawal alone triggers the age check for %s', birthYear => {
+  expect(run(claim([{ box22: '1.00' }]), { birthYear })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: birthYear === 1953 ? 'FHSA_END' : 'FHSA_UNDER_18' }],
+  });
+});
+test('age 71 in 2025 still allows own cessation in box 26', () => {
+  expect(t1(estimate(claim([{ box26: '800.00' }]), { birthYear: 1954 }).result, '12905')).toBe(80000);
+});
+
+const max = '90071992547409.91';
+function invalid(value: unknown, field: string, changes?: Fields) {
+  const answer = run(value, changes);
+  expect(answer).toMatchObject({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ field: 'fhsa.' + field })]) });
+  expect(JSON.stringify(answer)).not.toMatch(/private|90071992547409|123456789/);
+  expect(answer).not.toHaveProperty('result');
+}
+test.each(['box20', 'box22', 'box24', 'box26', 'box28', 'box30', 'box32', 'box34', 'box36', 'box38'])('invalid amounts stay private for %s', key => {
+  for (const value of ['private', 123456789, '1.001', '0', '', '90071992547409.92', ...(key === 'box28' ? [] : ['-1.00'])]) {
+    invalid(claim([{ [key]: value }]), 'withdrawals.slips[0].' + key);
+  }
+});
+test('missing, sparse, unrecognized and private entries', () => {
+  invalid(claim(undefined), 'withdrawals.slips');
+  invalid(claim(new Array(1)), 'withdrawals.slips[0]');
+  invalid(claim([null]), 'withdrawals.slips[0]');
+  invalid(claim([{ private: 'private' }]), 'withdrawals.slips[0]');
+  invalid(claim([{ box12: '123456789' }]), 'withdrawals.slips[0].box12');
+  invalid(claim([], { private: 'private' }), 'withdrawals');
+  invalid(claim([], { sameAddress: 'private' }), 'withdrawals.sameAddress');
+  invalid(claim([], { priorTaxableWithdrawal: 'private' }), 'withdrawals.priorTaxableWithdrawal');
+  invalid(claim([], { firstQualifyingIn2024: 'private' }), 'withdrawals.firstQualifyingIn2024');
+  invalid(claim([], {}, { statement: statement({ contributions2024: 'private' }) }), 'statement.contributions2024');
+});
+
+test('conditional answers cannot contradict the slip, opening year or contribution history', () => {
+  const slip = [{ box20: '1.00' }];
+  invalid(claim(slip, { sameAddress: false }), 'withdrawals.contributionsAfterFirstQualifying');
+  invalid(claim(slip, { contributionsAfterFirstQualifying: zero }), 'withdrawals.sameAddress');
+  invalid(claim([], { sameAddress: true }), 'withdrawals.sameAddress');
+  invalid(claim([], { contributionsAfterFirstQualifying: '0.01' }), 'withdrawals.contributionsAfterFirstQualifying');
+  invalid(claim(slip, { ...current, contributionsAfterFirstQualifying: '0.01' }), 'withdrawals.contributionsAfterFirstQualifying');
+  invalid(claim([], earlier, { openedFirstIn2025: true }), 'withdrawals');
+  invalid(claim([], history, { openedFirstIn2025: true }), 'withdrawals');
+  invalid(claim([], {}, prior), 'withdrawals.firstQualifyingIn2024');
+  invalid(claim([], earlier, { ...prior, contributions2025: '200.01' }), 'withdrawals.contributionsAfterFirstQualifying');
+  invalid(claim([], earlier, { ...prior, statement: statement() }), 'statement.contributionsBeforeFirstQualifying2024');
+  invalid(claim([], { firstQualifyingIn2024: false }, prior), 'statement.contributionsBeforeFirstQualifying2024');
+  for (const change of [{ contributions2024: '3999.99' }, { contributionsBeforeFirstQualifying2024: '4000.01' },
+    { contributions2024: null }, { contributionsBeforeFirstQualifying2024: null }]) {
+    invalid(claim([], earlier, { ...prior, statement: statement({ ...amounts, ...change }) }), 'statement.contributionsBeforeFirstQualifying2024');
+  }
+  invalid(claim([], history, { contributions2025: '1.00', statement: statement() }), 'statement.participationRoom2025');
+  invalid(claim([], { firstQualifyingIn2024: false }, { contributions2025: '8000.01', statement: statement() }), 'withdrawals.priorTaxableWithdrawal');
+  invalid(claim([], { ...history, priorTaxableWithdrawal: false }, { statement: statement({ participationRoom2025: '1.00' }) }), 'statement.participationRoom2025');
+});
+
+test('independent totals stop at the offending field, including tax with a second slip', () => {
+  for (const key of ['box20', 'box22', 'box26', 'box28', 'box30']) {
+    invalid(claim([{ [key]: max }, { [key]: '0.01' }], key === 'box20' ? current : {}), 'withdrawals.slips[1].' + key);
+  }
+  invalid(claim([{ box22: max, box28: '0.01' }]), 'withdrawals.slips[0].box28');
+  invalid(claim([{ box22: max, box26: '0.01' }]), 'withdrawals.slips[0].box26');
+  const t4rspSlips = [{ box30: '0.01', hasOtherAmounts: false, meetsConditions: false }];
+  invalid(claim([{ box30: max }]), 'withdrawals.slips[0].box30', { t4rspSlips });
+  // 7 − 8 + 10 overflows even though every entry fits.
+  invalid(claim([], earlier, { ...prior, statement: statement({ contributions2024: max, contributionsBeforeFirstQualifying2024: zero }) }), 'statement.contributions2024');
+  expect(row(estimate(claim([{ box20: max }], current)).result, '68960')).toBe(Number.MAX_SAFE_INTEGER);
+});
+
+test('a rental loss cannot hide overflow within either income line', () => {
+  const rentalIncome = { grossRents: '1.00', personalPortion: zero, otherIncome: zero, meetsConditions: true,
+    expenses: { advertising: '2.00', insurance: zero, interestAndBankCharges: zero, office: zero, professionalFees: zero,
+      management: zero, repairs: zero, salaries: zero, propertyTaxes: zero, travel: zero, utilities: zero, other: zero } };
+  for (const key of ['box22', 'box28']) {
+    invalid(claim([{ [key]: max }, { [key]: '0.01' }]), 'withdrawals.slips[1].' + key, { rentalIncome });
+  }
+});
+
+test('withdrawals, the deduction and withholding still give no estimate when T691 Part 5 row 11 is positive', () => {
+  // 2025 T1: 597,000 + 2,000 + 1,000 − 500,000 dues − 8,000 deduction = 92,000.
+  // T691 Part 1: 92,000 + 50% of 500,000 = 342,000. Row 103 = (342,000 − 177,882) × 20.5%
+  // − half of ((16,129 + 1,471) × 14.5%) = 32,368.19. Regular tax = 8,319.38 +
+  // (92,000 − 57,375) × 20.5% − 2,552 = 12,865.51. Part 5 row 11 = 19,502.68.
+  const t4Slips = [{ box10: 'SK', box14: '597000.00', box16: null, box16A: null, box18: null, box20: null,
+    box22: '9000.00', box24: zero, box26: zero, box28: { cppQpp: false, ei: false, ppip: false },
+    box44: '500000.00', box52: null, box55: null, hasOtherBoxesOrCodes: false }];
+  const value = claim([{ box20: '3000.00', box22: '2000.00', box28: '1000.00', box30: '200.00' }],
+    current, { openedFirstIn2025: true, contributions2025: '8000.00' });
+  expect(run(value, { t4Slips })).toEqual({ status: 'unsupported', reasons: [{
+    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
+    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
+  }] });
+});
+
+test('the instructions match both sides of the slip and Schedule 15 without asking for the legal tests or an address', () => {
+  expect(FHSA_WITHDRAWAL_QUESTIONS).toEqual({
+    slips: [
+      'Did you make any FHSA withdrawals in 2025 or earlier, or have amounts in boxes 20 to 38 of a 2025 T4FHSA?',
+      '- If yes, copy boxes 20 to 38 from each 2025 slip separately. Skip blank boxes. Enter box 18 only in your contributions total.',
+      '- Use box 20 for qualifying withdrawals and box 22 for taxable withdrawals. Copy any tax deducted from box 30.',
+      '- Enter box 26 only for your own FHSA. Copy box 28 as income unless it is in brackets. Use a minus sign for an amount in brackets.',
+      '- If you have no 2025 slips, leave the slip list empty. If unsure, answer yes to the FHSA activity question.',
+    ].join('\n'),
+    firstQualifyingIn2024: 'Was your first qualifying withdrawal in 2024? Check box 20 of your 2024 T4FHSA slips.',
+    priorTaxableWithdrawal: 'Did you make a taxable withdrawal before 2025? Check box 22 of your earlier T4FHSA slips.',
+    contributionsAfterFirstQualifying: 'How much of your 2025 box 18 total did you contribute after your first qualifying withdrawal? Check your records. Enter the full total if you first made one in 2024. Enter "0.00" if none.',
+    sameAddress: 'Is the address on page 1 of your return the same as the address of the home you bought or built under the FHSA? Answer yes to tick box 68965. Do not enter an address.',
+    contributions2024: 'From your 2025 statement, enter your total 2024 contributions for Schedule 15 line 7.',
+    contributionsBeforeFirstQualifying2024: 'From the same statement, enter your 2024 contributions before your first qualifying withdrawal for line 8.',
+    participationRoom2025: 'Enter your 2025 FHSA participation room from your CRA statement. Use the full room, including any re-participation room.',
+    unsure: 'If you are unsure about any required answer, answer yes to the FHSA activity question.',
+  });
 });
