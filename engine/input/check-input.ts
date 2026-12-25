@@ -107,7 +107,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (!input.questions[id]) continue;
     if (id === 'childCareStudy') continue; // Part D needs T778 lines 6 and 7.
     if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
-    if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
+    if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferChildren')) continue;
+    if (id === 'otherPersonSplitIncome') continue; // Only positive claims count. Check after Step 6.
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
