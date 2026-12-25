@@ -857,6 +857,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Added the default check for line 25300, the T1A carryover boundary and the T691 flow from the 2025 forms. Included zero claims with both confirmation answers and mixed gains, T5 box 18, OAS repayment, donations and couples.
 - Matched 39,304 values in 413 hand-worked returns. Seeds 777101, 777102 and 777103 on `2d9d055` all exited 0, covering 36,000 random returns, 9,156 directed returns and 3,600 couples. Seed 777101 repeated a seed from #148, so 777103 supplied the second new seed.
 - All compared amounts, statuses and invariants agreed. Both type checks and all 4,303 tests passed.
+
 ### 2026-12-24 22:15 - #152 - Opus 5.6 - reviewer
 - Did: Reviewed foreign interest, dividends and the foreign tax credits at 62b2e92 and requested changes. At $200 or less of foreign tax, income from countries that charged no tax raises the credit. The questions also wrongly stop people with US bank interest beside taxed dividends, US share sales, a joint foreign savings account or a T5 in US dollars. Gave replacement wording that splits the long question in two.
 - Tested: 1,200 random, 744 boundary and 450 minimum tax returns against my own calculator, using the branch's reading of the $200 rule. One differed, on worksheet rows only. Six hand-worked returns match and 1,701 older returns are unchanged. Tests caught 13 of 14 deliberate breaks. npm test passed all 4,208.
@@ -877,6 +878,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and all 4,352 tests passed. I did not repeat the builder's 1,000-return comparison with main.
 - Left or unclear: Nothing.
 
+### 2026-12-24 - #154 - Codex - hand-worked returns
+- Did: Worked six Saskatchewan T3 returns from the saved 2025 CRA forms through refund or balance owing. They cover a fund with all supported boxes, multiple slips with a T5, a share loss, an OAS repayment and reduced age amount, foreign tax credits for one spouse, and a slip with boxes 26 and 42.
+- Tested: A separate exact-arithmetic script checked all 638 listed amounts and 54 T691 values. All six have zero minimum tax. npm ci, both type checks and all 29 tests in the return format file passed. The format file covers the top-level returns, so the separate script also checked the six nested fixtures.
+- Left or unclear: Compare these returns with the builder's implementation during integration.
+
+### 2026-12-24 22:28 - #154 - Codex GPT-6.3 Astra - builder
+- Did: Added T3 slips to the existing worksheets and a cost base reminder. Merged #152 at 9c214df, including #153. Applied the revised country and treaty checks and added the foreign tax answer to the two T3 returns that required it. No amount changed.
+- Tested: Both type checks and all 4,400 tests passed. All six T3 returns match to the cent. Checked mixed slips, prior losses, benefits, partner credits, large totals, refunds and one cent of minimum tax.
+- Left or unclear: Independent review remains. Check Income Tax Act subsections 104(22) to (22.4) for the treatment of box 34. The Justice site was unavailable.
+
+### 2026-12-24 22:48 - #154 - Codex GPT-6.3 Astra - builder
+- Did: Merged main with #152 and #156. T3 slips no longer require the T5 tax question or a treaty answer. Clarified country splits, box 42, reinvested amounts and joint accounts. T691 row 67940 now excludes exempt gains and gains from countries that charged no tax.
+- Tested: Nine focused tests failed before the fixes. Both type checks and all 4,405 tests now pass. Covered $1.23 of tax, two funds with only one taxed, an unsold ETF and the difference between zero and one cent of minimum tax.
+- Left or unclear: Ready for review. The reviewer verified section 104 for box 34. The Justice site was still unavailable to me.
+
 ### 2026-12-24 22:44 - mixed check - Opus 5.6 (coordinator) - reviewer
 - Did: Checked and merged the mixed check for net capital losses of other years (#153).
 - Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
@@ -886,3 +902,53 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the chosen non-capital loss on line 25200, the T691 check and reminders about unused losses and claims that save no tax. Documented the CRA’s conflicting expiry wording and the scope agreed in #164.
 - Tested: Both type checks and 4,373 tests passed. Checked both tax tables, T1A, foreign tax, CPP, partner transfers, tuition, donations, overflow and a one-cent minimum tax refusal.
 - Left or unclear: Only the coverage test for 25200 awaits the independent returns. The coordinator still needs to combine the branches and arrange review.
+
+### 2026-12-24 22:55 - #152 - Codex - reviewer
+- Did: Added the default foreign-income mixed check from the saved 2025 Federal Worksheet, T2209, T2036, SK428 and T691. The cases include both sides of couples, T5 capital gains, assessed losses, OAS repayment, donations and the $200 tax boundary.
+- Tested: Seeds 777131 and 777132 against 9c39d8b each passed 419 hand returns, 12,000 random returns, 3,035 directed cases, 1,200 couples and slip and zero checks. The final 3,038-case directed run also passed. npm test passed all 4,352 tests.
+- Left or unclear: The side-by-side runs took about 165 seconds each. The public output exposes the minimum-tax decision. The T691 working rows were independently derived from the forms.
+
+### 2026-12-24 22:59 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for foreign income (#152).
+- Tested: My own seed 777131 gave no differences on 419 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4,352 tests passed.
+- Left or unclear: T3 slips (#154) are the next part. Correction to my 22:49 entry: seed 777122 stopped at the unlearned foreign income returns, so its random part never ran. Seed 777131 now covers that.
+
+### 2026-12-24 22:41 - #154 - Opus 5.6 - reviewer
+- Did: reviewed T3 slips at 05494d2 and requested changes. The amounts are right, and box 34 in full is confirmed by subsections 104(22) to (22.4). The questions wrongly stop people with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42. The advice for foreign tax above $200 often cannot be followed. Gave replacement wording for all four.
+- Tested: 2,400 random, 409 boundary and 1,180 minimum tax returns against my own calculator, with no differences in the amounts compared. Six hand-worked returns match. 2,919 returns without T3 slips keep their amounts. Tests caught all 15 deliberate breaks. npm test passed all 4,400.
+- Left or unclear: four must-fix points, tried only in a scratch copy. In extreme returns, minimum tax row 3 counts foreign gains that had no foreign tax. App screens were not checked.
+
+### 2026-12-24 22:51 - #154 - Opus 5.6 - reviewer
+- Did: checked the T3 fixes again at 9a4a335 and approved them. People with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42 now get an estimate. The advice for foreign tax above $200 can be followed. The minimum tax check now leaves out foreign gains from countries that were paid no tax.
+- Tested: 1,441 returns on the minimum tax change against my own calculator, with no differences. The 7 extreme returns now stop. The 2,400 earlier random returns keep their amounts. 4,550 returns without T3 slips match main apart from three reworded messages. Tests caught all 6 deliberate breaks. npm test passed all 4,405.
+- Left or unclear: app screens were not checked. Joint accounts and a fund cost that fell below zero in 2025 still stop, as planned.
+
+### 2026-12-24 22:38 - #159 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns for business equipment CCA through T1 row 167. Covered new purchases, opening balances, a 214-day fiscal period, a partial claim, the home office limit and CPP just above the exemption. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script confirmed all 906 listed amounts, six month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-24 22:42 - #159 - Codex GPT-6.3 Astra - builder
+- Did: Added equipment CCA for Classes 8, 12 and 50 on T2125. Used the adjusted 2024 column 19 balance and the 2025 form’s proposed incentive rules. Added reminders about smaller claims, loss checks and next year’s balances.
+- Tested: Both type checks and all 4,343 tests passed. Checked each row, every cent ending for Class 50, short years, zero and excessive claims, large totals, home expenses, CPP, refunds, rental losses and the one-cent minimum tax stop.
+- Left or unclear: Independent hand-worked returns and review are pending. The coverage test already covers the T1 lines that receive this deduction.
+
+### 2026-12-24 22:56 - #159 - Codex GPT-6.3 Astra - builder
+- Did: Merged main through #154 with the six equipment returns. Applied the five review fixes and both optional points. Clarified printer and software classes, days, previously owned items, discarded equipment and increased personal use. Cited T4012 for printers because T4002 does not name them.
+- Tested: Both type checks and all 4,453 tests passed. Five wording tests failed before the changes. The new mixed-claim test caught a deliberate change that silently dropped a positive claim beside a zero claim. Restored the code before the full run.
+- Left or unclear: Ready for another review. No calculation or hand-worked amount changed.
+
+### 2026-12-24 22:53 - #159 - Opus 5.6 - reviewer
+- Did: Reviewed equipment CCA at 8f3a500 and requested changes. The amounts are right. The questions can put printers in the wrong class and wrongly stop people who already owned a laptop, threw out an old computer or don't know the tax terms. Gave shorter replacement wording.
+- Tested: 3,500 random, 1,053 boundary and 300 minimum tax returns against my own calculator, with no differences. 1,500 returns without CCA are identical to main. Tests caught 12 of 14 deliberate breaks, and one of the other two changes nothing. All 4,398 tests passed.
+- Left or unclear: Five must-fix points. The new wording was tried only in a scratch copy. App screens were not checked.
+
+### 2026-12-24 22:59 - #159 - Opus 5.6 - reviewer
+- Did: Re-checked equipment CCA at 5f53d02. All five must-fix points are fixed and the merge kept both sides. Requested one more change: the new line about a larger personal share, from my own optional point, refuses ordinary people who claim nothing.
+- Tested: 2,655 earlier returns run again, with no differences from my own calculator. 1,500 returns without CCA are identical to main at 0f7ad6c. Both type checks and all 4,453 tests passed.
+- Left or unclear: Delete that line and update one passage in the docs. T3 slips together with CCA were not in my random returns. App screens were not checked.
+
+### 2026-12-24 23:01 - #159 - Opus 5.6 (coordinator) - reviewer
+- Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
+- Tested: Joined with main, both type checks and all 4,452 tests passed.
+- Left or unclear: App screens were not checked.

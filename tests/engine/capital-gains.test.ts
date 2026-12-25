@@ -321,7 +321,7 @@ describe('complete questions, including the direction for uncertainty', () => {
       '  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.',
       '  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.',
       '- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.',
-      '- Enter each disposition once. Enter capital gains dividends only in T5 box 18.',
+      '- Enter each disposition once. Enter gains shown in T3 box 21 or T5 box 18 only on the slip.',
     ].join('\n'));
   });
   test('Schedule 3 exclusions including lines 16100, 17600, 17800, 19200 and 19890, and SK428 line 61499', () => {
@@ -338,11 +338,11 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You had a foreclosure, a conditional sale repossession, a reserve, a deferral or a business investment loss.',
       '- You donated securities.',
       '- You gave or sold an investment to a family member, or sold one you received from a family member.',
-      '- You had gains or losses on a T3, T5013 or T4PS slip or a negative amount in T5008 box 21.',
+      '- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
-      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets and T5 box 18 amounts are covered.',
+      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
     ].join('\n'));
   });
   test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {

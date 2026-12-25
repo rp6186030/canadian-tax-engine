@@ -156,7 +156,7 @@ test('T4037 chapter 5, T691 note 10 and the remaining 25200 question', () => {
     claimed: [
       'How much do you choose to deduct on line 25300 for 2025?',
       '- Use the oldest losses first. The most you can claim is the smaller of your available balance and your taxable capital gains on line 12700.',
-      '- Line 12700 includes gains from T5 box 18 after Schedule 3 combines gains and losses and applies the inclusion rate.',
+      '- Line 12700 includes gains from T3 box 21 and T5 box 18 after Schedule 3 combines gains and losses and applies the inclusion rate.',
       '- Enter 0.00 if line 12700 is blank or zero, or if you choose to save all your losses. If unsure, check Schedule 3 and your CRA balance.',
     ].join('\n'),
     meetsConditions: [

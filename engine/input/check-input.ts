@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
 import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
 import { otherDependantReasons } from './sections/otherDependants';
@@ -98,7 +99,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   // The conditions answer confirms this. Keep every other check for parents.
   found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input))
     .filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
-  found.push(...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(input));
+  found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
@@ -122,8 +123,13 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 }
 
 function findWarnings(input: TaxInput): Warning[] {
-  return [...eachSection(input, (section, value, id) => id === 'selfEmployment'
-    ? [...businessCostWarnings(input), ...section.warnings(value, id)] : section.warnings(value, id)),
+  return [...eachSection(input, (section, value, id) => {
+    const notices = section.warnings(value, id);
+    if (id === 'selfEmployment') return [...businessCostWarnings(input), ...notices];
+    if (id === 'rentalIncome' && input.businessCca) return notices.map(note => note.code === 'RENTAL_NO_CCA'
+      ? { ...note, message: 'This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.' } : note);
+    return notices;
+  }),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
     .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
@@ -148,6 +154,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);

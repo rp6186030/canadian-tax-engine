@@ -2,6 +2,105 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "businessCcaYearDays": {
+      "kind": "multiplier",
+      "description": "Days in a full year for prorating the CCA limit",
+      "multiplier": "365",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, How much CCA you can claim, 214-day example",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaToolLimit": {
+      "kind": "amount",
+      "description": "Per-tool cost at which ordinary tools move from Class 12 to Class 8",
+      "amount": "500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Classes of depreciable property, Classes 8 and 12",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRate8": {
+      "kind": "rate",
+      "description": "CCA rate for Class 8",
+      "rate": "20%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 8",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRate12": {
+      "kind": "rate",
+      "description": "CCA rate for Class 12",
+      "rate": "100%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 12",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRate50": {
+      "kind": "rate",
+      "description": "CCA rate for Class 50",
+      "rate": "55%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 50",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor8": {
+      "kind": "rate",
+      "description": "Area A column 17 RIIP factor for Class 8 (remaining RIIPs), one half",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor12": {
+      "kind": "rate",
+      "description": "Area A column 17 RIIP factor for Class 12",
+      "rate": "0%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor50Numerator": {
+      "kind": "multiplier",
+      "description": "Area A column 17 RIIP factor for Class 50, numerator of 9/11",
+      "multiplier": "9",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor50Denominator": {
+      "kind": "multiplier",
+      "description": "Area A column 17 RIIP factor for Class 50, denominator of 9/11",
+      "multiplier": "11",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "infirmPartner": {
       "kind": "amount",
       "description": "Canada caregiver amount for a spouse or common-law partner",

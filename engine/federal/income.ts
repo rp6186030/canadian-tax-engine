@@ -4,7 +4,7 @@
 import { createDraft, type Draft } from '../draft';
 import { feedsOf } from '../input/sections/index';
 import type { SupportedTaxInput } from '../input/types';
-import { floorAtZero, minCents, subtract, ZERO } from '../money';
+import { floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { checkBusinessLoss } from './self-employment';
@@ -56,9 +56,14 @@ export function calculateIncome(
 
   // Refuse before subtracting deductions from an already negative total.
   const rental = draft.find('T1', '12600')?.amount ?? ZERO;
-  checkRentalLoss(rental, l15000.amount);
   const business = row27[0]?.amount ?? ZERO;
-  checkBusinessLoss(business, l15000.amount);
+  const cca = input.businessCca ? draft.get('T2125', '9936').amount : ZERO;
+  const claimNote = cca ? ' You can claim less CCA on business equipment or choose zero. This may leave more income to cover the loss.' : '';
+  const checkLosses = (income: Cents, repayment = ZERO, payments = ZERO) => {
+    checkRentalLoss(rental, income, repayment, payments, claimNote);
+    checkBusinessLoss(business, income, repayment, payments, claimNote);
+  };
+  checkLosses(l15000.amount);
   const employmentCpp = typeof enhancedCpp === 'function' ? enhancedCpp(draft.get('T1', '27')) : enhancedCpp;
 
   // --- Step 3: net income ---
@@ -117,8 +122,7 @@ export function calculateIncome(
       `${show(row57.amount)} minus ${show(l25700.amount)}, not below zero`, [row57, l25700]);
   }
 
-  checkRentalLoss(rental, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
-  checkBusinessLoss(business, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
+  checkLosses(l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
   return {
     lines,
     employmentIncome: l10100,

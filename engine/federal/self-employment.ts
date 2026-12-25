@@ -7,6 +7,7 @@ import { cents, floorAtZero, minCents, subtract, ZERO, type Cents } from '../mon
 import { applyRate } from '../rate';
 import type { RateFile, RateFiles } from '../rate-file';
 import { UnsupportedError } from '../unsupported-error';
+import { equipment9936 } from './business-cca';
 import { motorVehicle9281 } from './business-vehicle';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
@@ -50,7 +51,7 @@ function checked(value: bigint, field: string): Cents {
 
 // Also used by the combined income range check. Check every printed subtotal before narrowing.
 export function businessForm(entry: Business, file: RateFile, vehicle: SupportedTaxInput['businessVehicle'],
-  form: Worksheet = worksheet(file.year, 'T2125')) {
+  cca: SupportedTaxInput['businessCca'], form: Worksheet = worksheet(file.year, 'T2125')) {
   const input = (key: string) => ({ input: 'selfEmployment.' + key });
   const entered = ([line, label]: readonly [string, string], amount: Cents, key: string) =>
     form.money(line, label, amount, 'Entered on Form T2125', [input(key)]);
@@ -85,7 +86,7 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
 
   const before = copy('4A', 'Gross business or professional income (line 8299 of Part 3C) or Gross profit (line 8519 of Part 3D)',
     profit, 'Line ' + profit.ref.line);
-  // Part 4 puts 9281 after delivery and before other expenses (9270).
+  // Part 4 puts 9281 and 9936 after delivery and before other expenses (9270).
   const costs = costKeys.filter(key => key !== 'other').flatMap(key => {
     const amount = entry.expenses[key];
     if (!amount) return [];
@@ -95,6 +96,7 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
       [input('expenses.meals'), limit, input('meetsConditions')])];
   });
   if (vehicle) costs.push(motorVehicle9281(form, file, vehicle));
+  if (cca) costs.push(equipment9936(form, file, cca));
   if (entry.expenses.other) costs.push(entered(expenses.other, entry.expenses.other, 'expenses.other'));
   const deductions = total('9368', 'Total expenses', costs, 'expenses');
   const net = minus('9369', 'Net income (loss) before adjustments', before, deductions, 'expenses');
@@ -127,7 +129,8 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
 export const businessNet = (kind: Business['kind']) => (input: SupportedTaxInput, files: RateFiles): LineCalculation => draft => {
   const entry = input.selfEmployment;
   if (entry?.kind !== kind) return null;
-  const { gross, result } = businessForm(entry, files.federal, input.businessVehicle, worksheet(draft.taxYear, 'T2125', undefined, draft.lines));
+  const { gross, result } = businessForm(entry, files.federal, input.businessVehicle, input.businessCca,
+    worksheet(draft.taxYear, 'T2125', undefined, draft.lines));
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   const [grossLine, netLine, label] = kinds[kind];
   t1.money(grossLine, label + ' Gross', gross.amount, 'Form T2125, line 8299', [gross]);
@@ -135,9 +138,9 @@ export const businessNet = (kind: Business['kind']) => (input: SupportedTaxInput
 };
 
 // T1A Part 2, C > 0 for a business loss. G = L > 0 iff D minus E minus C is negative.
-export function checkBusinessLoss(net: Cents, income: Cents, repayment = ZERO, payments = ZERO) {
+export function checkBusinessLoss(net: Cents, income: Cents, repayment = ZERO, payments = ZERO, claimNote = '') {
   if (net < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) {
     throw new UnsupportedError({ code: 'BUSINESS_LOSS_CARRY', field: 'selfEmployment', cra: 'Form T1A Part 2',
-      message: 'The business loss leaves total income below zero or may create a non-capital loss. Check Form T1A before estimating your tax.' });
+      message: 'The business loss leaves total income below zero or may create a non-capital loss. Check Form T1A before estimating your tax.' + claimNote });
   }
 }

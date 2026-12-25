@@ -242,6 +242,25 @@ Mixed cases include OAS repayment, donations and partners claiming
 their own assessed balances.
 [T4037 (25), chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [T1A (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T691 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+### Foreign interest, dividends and tax credits
+
+The #152 check runs by default. Use `--no-foreign-income` on a revision
+before #152. T5 box 15 and foreign income without a slip go on rows 2
+and 6 of the line 12100 worksheet. The credit uses the tax capped
+per investment and the income of the countries that charged tax,
+excluding treaty-exempt amounts. The $200 test uses tax paid before
+the cap. T2209 note 3 deducts line 25000 and line 25300 from net income.
+T2036 uses each country sheet's T2209 row 3 and limits the combined
+credit to SK428 row 69. T691 Part 4 uses only income that bore foreign
+tax. Part 5 uses the special credit when testing whether to stop for
+minimum tax.
+
+The mixed cases include Canadian T5 amounts, other-year capital losses,
+OAS repayment, donations, low income and both returns of couples using
+pension splitting and transfers. The slip checks preserve rounded
+property caps and allow country worksheets to be renumbered together.
+[T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
