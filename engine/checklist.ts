@@ -16,6 +16,7 @@ type ChecklistInputs = {
   readonly input: SupportedTaxInput;
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
+  readonly disabilitySupportsDeduction?: Cents | undefined;
   readonly childCareDeduction?: Cents | undefined;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
   readonly businessCarryforward?: Cents; // T2125 amount 7O
@@ -28,7 +29,7 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, estimatedCgeb, unusedForeignTax, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
 
@@ -43,6 +44,20 @@ export function buildChecklist({
   if (input.questions.foreignPropertyReporting) {
     const { code, cra, message } = QUESTIONS.foreignPropertyReporting;
     items.push({ code, cra, message, field: 'questions.foreignPropertyReporting' });
+  }
+
+  const supports = input.disabilitySupports;
+  if (supports && disabilitySupportsDeduction !== undefined) {
+    items.push({ code: 'DISABILITY_SUPPORTS_RECORDS', field: 'disabilitySupports', cra: 'Form T929',
+      message: 'Keep Form T929 and your receipts. Compare a medical expense claim or a split if the costs qualify for both. Count each dollar once.' });
+    if (disabilitySupportsDeduction < supports.paid - supports.reimbursed) {
+      items.push({ code: 'DISABILITY_SUPPORTS_LIMIT', field: 'disabilitySupports', cra: 'Form T929, line 12',
+        message: 'The income limit left some disability support costs unused. You cannot carry them forward. Check whether the unused part qualifies as a medical expense.' });
+    }
+    if (disabilitySupportsDeduction && input.taxYear - input.birthYear < 18) {
+      items.push({ code: 'DISABILITY_SUPPORTS_CARE', field: 'disabilitySupports', cra: 'T1 lines 31600 and 31800',
+        message: 'If you deducted attendant care, tell anyone claiming your unused disability amount how much of line 21500 was for care after limits. It can reduce the supplement for children.' });
+    }
   }
 
   if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {

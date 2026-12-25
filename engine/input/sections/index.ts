@@ -20,6 +20,7 @@ import { canadaWorkersBenefit } from './canadaWorkersBenefit';
 import { capitalGains } from './capitalGains';
 import { nonCapitalLosses } from './nonCapitalLosses';
 import { netCapitalLosses } from './netCapitalLosses';
+import { disabilitySupports } from './disabilitySupports';
 import { disabilityAmount } from './disabilityAmount';
 import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
@@ -61,7 +62,7 @@ export const SECTIONS = {
   selfEmployment, businessVehicle, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
   t5007Slips, rrsp, t3Slips, t3Conditions, t5Slips, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
   fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
-  homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
+  homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
   movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, nonCapitalLosses, netCapitalLosses, supportPayments,
 } as const;
