@@ -141,18 +141,16 @@ check the family benefit after deducting child care.
 
 ### Business vehicles and child disability fixture checks
 
-The #136 business vehicle check runs by default. Use
-`--no-business-vehicle` when checking an engine revision before #136.
-The #139 check still requires `--child-disability`. The standalone oracle
-can check the hand-worked fixture branches. Use the current #139 engine
-branch for the fixture set with the explicit zero in return 06.
+The #136 business vehicle and #139 child disability checks run by default.
+Use `--no-business-vehicle` or `--no-child-disability` on an engine revision
+that predates the corresponding feature. The standalone oracle can also
+check only these fixture folders.
 
 ```sh
 mixed_fixture_dir=$(mktemp -d)
-git archive origin/codex/returns-136 tests/returns/business-vehicle | tar -x -C "$mixed_fixture_dir"
-git archive origin/rp6186030/codex-139-dtckid tests/returns/child-disability | tar -x -C "$mixed_fixture_dir"
+git archive origin/main tests/returns/business-vehicle tests/returns/child-disability | tar -x -C "$mixed_fixture_dir"
 python3 tools/mixed-check/oracle.py --fixtures "$mixed_fixture_dir/tests/returns/business-vehicle"
-python3 tools/mixed-check/oracle.py --child-disability --fixtures "$mixed_fixture_dir/tests/returns/child-disability"
+python3 tools/mixed-check/oracle.py --fixtures "$mixed_fixture_dir/tests/returns/child-disability"
 ```
 
 T2125 Chart A uses the exact kilometre ratio on shared costs and adds
@@ -162,9 +160,10 @@ then feeds business profit, the home-office limit and Schedule 8. The
 federal and Saskatchewan child disability worksheets calculate each
 child's transfer separately. Those transfers affect the parent's
 tuition limits. The child caregiver amount can also enter Schedule 2,
-and the $11,000 child-care limit feeds T778 row 67960. The paired case
-generator checks both spouses with the same child care costs and
-distinct supported disability claims.
+and the $11,000 child-care limit feeds T778 row 67960. The paired cases
+reconcile each child's share of the costs. They include the same parent
+taking both disability-related claims and parents splitting the
+caregiver amount and disability transfer for the same child.
 [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T778](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
 
 ## Reviewing an engine revision separately

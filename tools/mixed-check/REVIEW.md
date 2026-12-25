@@ -1,5 +1,25 @@
 # Independent mixed-return review
 
+## December 24, 2026 · business vehicles and child disability on main
+
+Both checks default to enabled at engine
+`644ccb9fd86f5da794b947c467a3d687d3180425`. The paired generator divides
+the actual child care deductions among the children and works each
+parent's credits independently. The new pairs include one parent
+claiming T1 line 30500 and the other claiming T1 line 31800 and SK428
+line 58480 for the same child. Schedule 5 page 6 limits the caregiver
+amount to one claim per child. The disability worksheets establish
+separate transfer eligibility and amounts. The paired calculation also
+reconciles the 30500 entry on the other parent's Schedule 2 row 35300.
+[Schedule 5 (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
+In one one-child pair, the parents deduct $2,475.00 and $1,424.99
+on line 21400. Their child's worksheet row 3 is $3,899.99. The first
+parent claims $15,616.01 federally and $27,349.01 in Saskatchewan. The
+second claims $2,687.00 on line 30500, which agrees with the first
+parent's Schedule 2 row 35300. The first parent's line 32600 is $0.00
+because the second parent uses the full amount.
+
 ## December 24, 2026 · vehicle costs on main and child care allocation
 
 Business vehicles (#136) run by default after main integrated them at
@@ -37,14 +57,18 @@ T778 row 8 takes the higher earner's full T1 line 21400. It gives no
 allocation by child. The two parents of a child with an approved disability
 transfer share a household without being partners. Neither claims care
 for that child. The higher earner claims $0.01 under Part C for their
-other child, who is eligible only on their return. On the lower
-earner's return, T778 row 8 is $0.01, line 21400 is $0.00 and worksheet
+other child, who is eligible only on their return. The lower earner
+pays $0.01 for their own child and includes it on T778 row 5. On that
+return, T778 row 8 is $0.01, line 21400 is $0.00 and worksheet
 row 3 is correctly $0.00. With no taxable income for the child, the
 form gives $16,052.00 on T1 line 31800 and $27,972.00 on SK428 line
 58480. The #139 engine instead stops on `dependentChildren`, asking for
 the full line 21400 claims from both returns. The stop can wrongly block
 a real return because the higher earner's deduction can cover a different
 child. The directed check preserves this mismatch.
+The same refusal occurs with $300.00 of expenses for the lower earner's
+child and $200.00 on row 8 for the other child. T778 row 9 and the
+disability worksheet row 3 then both come to $100.00.
 [T778 (25), pages 1, 3 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [5008-D (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
 
 ## December 24, 2026 · business vehicles and child disability

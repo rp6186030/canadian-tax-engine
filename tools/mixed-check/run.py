@@ -418,7 +418,8 @@ def main():
     parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--business-vehicle", action=argparse.BooleanOptionalAction, default=True,
                         help="include #136 on a supporting engine revision")
-    parser.add_argument("--child-disability", action="store_true", help="include #139 on a supporting engine revision")
+    parser.add_argument("--child-disability", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #139 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -523,10 +524,17 @@ def main():
                             pair_checks["both estimates available"] += 1
                             for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
                                         "T1||41500", "T1||45300", "T1||23500",
-                                        "SK428||58210", "Schedule SK(S2)||59010"):
+                                        "SK428||58210", "Schedule SK(S2)||59010", "Schedule 2||35300"):
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
+                            if any(
+                                ledger.get(f"5000-D1|Child {index}|13", 0) > 0
+                                and (child.get("disability") or {}).get("caregiverAmount")
+                                for ledger, other in ((previous_half[1], half[0]), (half[1], previous_half[0]))
+                                for index, child in enumerate(other["input"].get("dependentChildren") or [], 1)
+                            ):
+                                pair_checks["caregiver and disability transfer split for the same child"] += 1
                             deductions = [rows.get("T1||21400", 0) for rows in pair_rows]
                             if all(deductions):
                                 pair_checks["both partners have a positive child care deduction"] += 1

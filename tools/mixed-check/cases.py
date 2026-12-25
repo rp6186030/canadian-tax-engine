@@ -1539,8 +1539,12 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 "pensionSplit": split_receiving(amount, allocated_tax, receiver_pension)}
     status = "married" if index % 2 else "commonLaw"
     with_children = children and index % 5 == 3
-    disabled = 2 if with_children and child_disability else 0
-    child_count = max(index // 5 % 3 + 1, disabled)
+    profile = index // 5
+    split_caregiver = profile % 2 == 0
+    disabled = 0
+    if with_children and child_disability:
+        disabled = 1 if split_caregiver and profile % 3 == 0 else 2
+    child_count = max(profile % 3 + 1, disabled)
     features = {"business_vehicle": business_vehicle, "child_disability": child_disability}
     for i, data in enumerate((giver, receiver)):
         year = data["birthYear"]
@@ -1588,12 +1592,17 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         lower["dependentChildren"] = [dependent_child(claim="childAmount") for _ in range(child_count)]
         higher["dependentChildren"] = [dependent_child(claim="none") for _ in range(child_count)]
     if disabled:
-        # Both returns describe the same children. Each spouse claims a
-        # different child and both care entries draw from the same costs.
+        # Both returns describe the same children. Assign each care cent
+        # to one worksheet, even when the other parent claims 30500.
         deductions = [rows["T1", "", "21400"] for rows in (giver_rows, receiver_rows)]
-        first_child = sum(deduction // 2 for deduction in deductions)
-        giver["dependentChildren"][0]["disability"] = disability_claim(costs=first_child)
-        receiver["dependentChildren"][1]["disability"] = disability_claim(costs=sum(deductions) - first_child)
+        people = giver, receiver
+        for child in range(disabled):
+            transfer_owner = (child + profile // 2) % 2
+            cost = sum(deduction // disabled + (child < deduction % disabled) for deduction in deductions)
+            people[transfer_owner]["dependentChildren"][child]["disability"] = disability_claim(
+                costs=cost, caregiver=not split_caregiver)
+            if split_caregiver:
+                people[1 - transfer_owner]["dependentChildren"][child]["disability"] = disability_claim(transfer=False)
     if index % 3 == 0 or with_children:
         # Claiming Schedule 5 leaves less room for the donor's own tuition.
         giver_rows, _ = calculate(giver, **features)

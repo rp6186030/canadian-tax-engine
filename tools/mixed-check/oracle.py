@@ -1791,7 +1791,7 @@ if __name__ == "__main__":
     parser.add_argument("--child-care", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--business-vehicle", action=argparse.BooleanOptionalAction, default=True)
-    parser.add_argument("--child-disability", action="store_true")
+    parser.add_argument("--child-disability", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
