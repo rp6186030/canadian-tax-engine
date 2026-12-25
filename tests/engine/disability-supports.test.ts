@@ -217,6 +217,21 @@ test('row 5 recomputes the OAS recovery, including when both passes owe it', () 
   expect(getLine(a.result, f('5')).basis).toContainEqual(rate('oasRepaymentRate'));
 });
 
+test('federal supplements: only the income after the claim is checked on the line 25000 worksheet', () => {
+  // OAS 6000 + supplements 1000 + 87000 = 94000. Row 5 is 94000 − 15% × (94000 − 93454) = 93918.10.
+  // A 1000 claim leaves 23400 at 93000, so nothing is repaid and 25000 is 1000. Taxable 92000.
+  const changes = { birthYear: 1950, otherEmploymentIncome: tips('87000.00'),
+    t4aOas: { box18: '6000.00', box20: null, box21: '1000.00', box22: null } };
+  const a = estimate(school, changes);
+  expect([a.row('5'), a.row('6'), a.row('7'), a.row('12')]).toEqual([9391810, 8700000, 691810, 100000]);
+  expect(['23400', '23500', '23600', '25000', '26000'].map(a.amount)).toEqual([9300000, 0, 9300000, 100000, 9200000]);
+  expect(a.result.lines.filter(l => l.ref.line === '25000' && l.ref.form === 'T1')).toHaveLength(1);
+  // 23400 at exactly 93454.00 is allowed. One cent more still stops the return.
+  expect(estimate({ ...school, paid: '546.00' }, changes).amount('23400')).toBe(9345400);
+  expect(run({ ...school, paid: '545.99' }, changes)).toMatchObject({ status: 'unsupported',
+    reasons: [{ code: 'SUPPLEMENT_DEDUCTION' }] });
+});
+
 test('T778 compares incomes again without 21500 and uses the real deduction on the final pass', () => {
   // Without supports 51000 > 50500, so one week limits child care to 5000 × 2.5% = 125.
   // With supports 50000 < 50500. Costs of 2500 are covered and leave net 47500.
