@@ -29,6 +29,8 @@
   "child_care_annual": [800000, 500000],
   "child_care_disability_annual": 1100000,
   "child_caregiver": 268700,
+  "infirm_caregiver_addition": 268700,
+  "caregiver_supplement_min_income": 862400,
   "child_disability_supplement": [[591400, 346400], [1398600, 327700]],
   "adult_care": {
     "30450": [2879800, 860100],
