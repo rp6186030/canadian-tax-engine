@@ -99,7 +99,7 @@ export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, b
   ];
   if (lease) {
     statements.push(
-      'I leased a passenger vehicle, including one that would be a zero-emission passenger vehicle if I owned it. I did not lease it out to anyone else.',
+      'I leased a passenger vehicle for my business. An electric passenger car counts too. I did not lease it out to anyone else.',
       'I used the year I signed the lease and the manufacturer’s list price. I counted all days leased through the end of this business year, including earlier years.',
       'I entered this period’s full lease charges, including GST, Saskatchewan PST and any insurance or maintenance in the lease. I kept those items out of running costs.',
       'I have no repayment coming from the lease and did not claim back GST/HST on it.',
@@ -110,8 +110,8 @@ export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, b
   }
   if (!cca) return statements;
   statements.push(
-    'I kept this vehicle for my own business use through the end of my business year. I did not rent it out.',
-    'I used the whole vehicle for the calculation, before dividing by kilometres. If I share ownership, our combined claims stay within the limit for one owner.',
+    'I still owned the vehicle at the end of my business year. I used it in my business and did not rent it out.',
+    'I entered amounts for the whole vehicle. BrightTax works out the business share by kilometres. If I share ownership, our combined claims stay within the limit for one owner.',
     cca.days === yearDays ? 'My business ran from January 1 to December 31, 2025.'
       : 'My business started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought the vehicle.',
     cca.passenger ? 'My vehicle is a passenger vehicle.' : 'My vehicle is outside the passenger vehicle group.',
@@ -126,17 +126,17 @@ export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, b
   }
   statements.push(
     'I bought the vehicle new or used in 2025 and had it ready for business that year. I entered the purchase price before tax and the full cost including sales taxes.',
-    'I bought it from an unrelated seller. Neither I nor anyone connected to me owned it before, as far as I know.',
-    'I received no government incentive, grant or rebate on the purchase.',
+    'I bought it from an unrelated seller in an ordinary sale. No one used a special transfer to defer tax. As far as I know, neither I nor a relative or connected business owned it before.',
+    'I received no government incentive, grant or rebate on the purchase price. GST/HST credits are covered separately.',
     `It is not a taxi, a daily rental vehicle or a freight truck rated over ${values.vehicleFreightRating.multiplier} kg.`,
     deferPurchaseCredit(cca, businessKm, totalKm)
-      ? `My business use was below ${use}. I kept any GST/HST credit on this purchase in the cost for 2025.`
+      ? `My business use was below ${use}. I did not subtract any GST/HST credit from the purchase cost for 2025.`
       : 'I did not claim back GST/HST on this purchase.',
   );
   const electric = `fully electric, hydrogen powered or a plug-in hybrid with a battery of at least ${values.vehicleBattery.multiplier} kWh`;
   if (cca.class === '54') statements.push(`Class 54: My vehicle is ${electric}. I did not choose to give up Class 54 treatment.`);
   else {
-    statements.push(`My vehicle is outside Class 54. If it is ${electric}, I checked why Class 54 does not apply.`);
+    statements.push(`If my vehicle is ${electric}, I checked why Class 54 does not apply.`);
     if (cca.passenger) statements.push(`Class ${cca.class}: The price before tax was ${cca.class === '10' ? 'at most' : 'more than'} ${formatDollars(passengerLimit)}.`);
   }
   if (cca.class === '10.1' || (cca.class === '54' && cca.passenger && cca.costBeforeTax > electricLimit)) {

@@ -82,7 +82,7 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
   warnings: (entry, field) => entry?.cca ? [{ field: join(field, 'cca'), code: 'VEHICLE_CCA_BALANCE',
     message: 'Keep the whole balance in column 22 for next year. A higher claim up to the maximum may reduce tax or CPP now and leave less for later.'
       + (deferPurchaseCredit(entry.cca, entry.businessKm, entry.totalKm)
-        ? ' Subtract any GST/HST credit received on the vehicle in 2025 from the opening balance for 2026.' : ''),
+        ? ' Subtract any GST/HST credit received on the vehicle purchase in 2025 from the opening balance for 2026.' : ''),
   }] : [],
   feeds: () => [],
 };
@@ -94,7 +94,9 @@ export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, '
     'I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.',
   ];
   if (claim.interest || amounts.some(k => claim[k])) statements.push(
-    "I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.",
+    claim.cca || claim.lease
+      ? "For running costs, I took off refunds, rebates, grants and other assistance. I left out GST/HST I claimed back. I did not subtract an employer's payments for job trips."
+      : "I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.",
     claim.cca || claim.lease
       ? 'I kept purchases, loan principal, improvements, depreciation, lease payments and costs bundled into them out of running costs.'
       : 'I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.',
