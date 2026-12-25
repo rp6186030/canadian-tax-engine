@@ -881,3 +881,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for net capital losses of other years (#153).
 - Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
 - Left or unclear: Foreign income (#152) is the next part.
+
+### 2026-12-24 22:50 - #162 - Codex - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered full and partial support payments, prior child support arrears, a parent claiming the Canada workers benefit, reduced OAS repayment, interest and separate agreements for support paid and received. The README shows why no minimum tax is owed and records the conflict in CRA guidance on partial receipts.
+- Tested: A separate exact-arithmetic calculation checked all 774 listed amounts, four CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
