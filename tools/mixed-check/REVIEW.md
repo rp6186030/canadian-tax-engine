@@ -1,5 +1,89 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #197 farm machinery, sales and trade-ins
+
+The oracle uses the saved T2042 E (25) and Guide T4002 chapter 4,
+checked December 25, 2026. Areas B and C carry the full eligible
+equipment and building costs. Area D subtracts selling expenses and
+totals the farm proceeds by class. The trade-in fixture puts $90,000.00
+in Area B and $30,000.00 in Area D. Area A column 7 is $120,000.00.
+Columns 14 and 16 each carry $30,000.00, leaving $60,000.00 of
+qualifying additions for column 17. Its $30,000.00 adjustment brings
+column 19 to $150,000.00. Column 21 is $45,000.00 and column 22 is
+$75,000.00. T2042 line 9936 takes the $45,000.00 claim.
+[T2042 (25), pages 3 and 5–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Guide T4002, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
+- Two net sales total $450.01. When column 7 is −$0.01, recapture
+  raises other line 9600 income from $70.03 to $70.04, including
+  when another machine stays in the class. When column 7 is $0.01
+  and no property stays, the terminal loss raises line 9790 from
+  $30.01 to $30.02. Both outcomes give zero in columns 21 and 22.
+- For a Class 12 claim of $1,020.00, line 9899 is −$520.01,
+  −$520.00 or −$519.99 across the three receipts controls. With
+  $520.00 of purchased stock, the mandatory adjustment on 9942
+  gives a one-cent loss or breaks even. Only the one-cent loss
+  needs the additional farm loss calculation.
+- The directed refusals cover a chosen amount above Area A column
+  21's ceiling, net proceeds a cent above original cost, selling
+  costs a cent above proceeds, and a sale with unconfirmed facts
+  even at a zero CCA claim. A Class 6 sale needs a building and land
+  calculation outside the supported scope. Duplicate classes and
+  mismatched fiscal periods would misstate Area A. A retained class
+  with no amounts asks the filer to enter the missing amounts or
+  omit the fully depreciated class.
+- Active farm machinery flows through T1 line 14100 into T691 row 1.
+  The directed minimum-tax cases compare Part 5 rows 3 and 4 at one
+  cent below, at, and one cent above the limit. T691 rows 5 to 7
+  cover rental property. They do not add back active farm machinery
+  CCA. [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The first full run of 777301 found four differences in which stop
+appeared first. Both stops were valid. The directed reproduction
+has $0.01 of farm receipts and $0.02 of Class 12 CCA. T2042 line
+9899 is −$0.01 and the cash inventory information for line 9942
+is missing. With $1.00 of pensionable pay and the start of CPP
+retirement benefits at 60, Schedule 8 Part 2 also needs the CPP
+start month to establish the exemption. The checker accepts either
+stop only when both are independently required.
+[T2042 (25), Part 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Schedule 8 (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `752f18629c41c4cc749dd2c719605f0a8553dda7`.
+All 497 hand-worked returns agreed on 52,521 values, including
+919 values in the six new machinery fixtures. Both type checks
+and all 4,941 tests passed.
+
+| Check | Seed 777301 | Seed 777302 |
+| --- | ---: | ---: |
+| Base returns | 18,816 | 18,816 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,288 | 4,288 |
+| Shared tax rows | 6,806,871 | 6,829,285 |
+| Benefit rows | 585,411 | 588,897 |
+| Machinery-tagged returns | 5,118 | 5,103 |
+| Positive machinery CCA | 3,924 | 3,929 |
+| Positive CCA in Classes 6 / 8 / 10 | 2,216 / 594 / 995 | 2,196 / 596 / 987 |
+| Positive CCA in Classes 12 / 16 / 50 | 631 / 1,279 / 589 | 634 / 1,293 / 590 |
+| Several machinery classes | 3,132 | 3,131 |
+| Sale or trade-in | 3,338 | 3,374 |
+| Recapture / terminal loss | 1,183 / 1,081 | 1,193 / 1,077 |
+| Short year with positive CCA / positive chosen claim | 2,542 / 448 | 2,536 / 439 |
+| With farm vehicle expense / home office expense | 2,407 / 1,210 | 2,396 / 1,194 |
+| With inventory adjustment / rental loss | 2,044 / 1,802 | 2,042 / 1,814 |
+| With stock options / northern deduction | 1,396 / 1,874 | 1,381 / 1,891 |
+| With T929 row 4 / row 5 | 1,753 / 1,376 | 1,738 / 1,368 |
+| With child care / workers benefit / OAS repayment | 1,198 / 484 / 443 | 1,205 / 510 / 457 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples where both claimed positive machinery CCA | 279 | 279 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 27.44 s | 27.43 s |
+
+The public result exposes the minimum-tax decision. The checker works
+the T691 amounts independently. This pass covers the supported classes
+and ordinary sales. It does not model replacement-property elections,
+building sales or mixed personal-use classes.
+
 ## December 25, 2026 · #193 stock options and mission pay
 
 The oracle uses the saved 2025 T1212, T1, T691 and payroll forms
