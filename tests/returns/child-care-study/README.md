@@ -44,7 +44,7 @@ Part 1 row 1 takes T1 line 26000 and carries it through rows 12, 13, 27, 33, 34 
 
 ## Checks
 
-A separate integer-cent calculation matched all 1,471 return and benefit amounts, nine counts and the 48 amounts in the T691 table. The existing format test passed and the separate check validated the six nested files directly. Engine comparison awaits integration.
+A separate integer-cent calculation matched all 1,471 return and benefit amounts, nine counts and the 48 amounts in the T691 table. The existing format test passed and the separate check validated the six nested files directly. The engine matches all six returns.
 
 ## CRA sources
 
