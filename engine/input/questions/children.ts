@@ -4,12 +4,12 @@ import type { Question } from '../reason';
 export const CHILD_SCOPE = {
   childInfirmity: {
     code: 'CHILD_INFIRMITY', cra: 'Schedule 5 and T1 lines 30500 and 31800', lines: [],
-    ask: 'Did any listed child have a mental or physical infirmity in 2025? Answer yes if you are unsure. Answer no if you listed no children.',
+    ask: 'Did any listed child depend on others in 2025 because of a mental or physical infirmity? Count it only if it is likely to last for a long and indefinite period and the child needs much more help with personal needs and care than others of the same age. Also answer yes if the child is eligible for the disability tax credit. Leave out temporary illnesses and injuries. Answer yes if you are unsure. Answer no if you listed no children.',
     message: 'A child with an infirmity needs a separate check of caregiver and disability amounts, including lines 30500 and 31800.',
   },
   childSupportPayable: {
     code: 'CHILD_SUPPORT_PAYABLE', cra: 'Schedule 5 page 3, child support', lines: [],
-    ask: 'Did you have to pay child support in 2025 for any child you are claiming on line 30400, 58160 or 58210? Include non-deductible support. Answer yes if you are unsure. Answer no if you claim none of these amounts.',
+    ask: 'Did you have to pay child support in 2025 for the child you are claiming as an eligible dependant on line 30400 or 58160? Include non-deductible support. Answer yes if you are unsure. Answer no if you are making no such claim.',
     message: 'Required child support needs a separate review, even if both parents had to pay. BrightTax cannot check the exceptions.',
   },
   sharedCustodyDisagreement: {
