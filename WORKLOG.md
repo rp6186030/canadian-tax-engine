@@ -581,3 +581,9 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the changes at 2ce09bc. Only the checker, its notes and this log changed. The #132 and #134 checks are now on by default.
 - Tested: Reran with my own seed, 777011. All 377 hand-checked returns (35,237 values), 12,000 random returns, 2,589 chosen cases and 1,200 couples agreed, with no differences in amounts or refusals. All 3,957 tests pass.
 - Left or unclear: Vehicle costs (#136) and children with a disability (#139) join the check when they reach main. Receipts, where a child lived and enrolment are facts the check cannot test.
+
+### 2026-12-24 - #136, #139 - Codex - reviewer
+- Added separately gated business vehicle and child disability checks from the saved 2025 forms. The mixed profiles and both returns of the paired profiles exercise the affected deductions and credits. Corrected the README to confirm child care and the workers benefit with children are checked by default.
+- All six vehicle fixtures matched 840 values. Five child-disability fixtures matched 623 values. The last omits the partner's SK428 line 58210 input for Schedule SK(S2) row 59010. Supplying the required zero in a scratch copy gave 711 matching values across all six.
+- At engine `4f94e1c`, seed 777012 with both flags off matched 377 fixtures, 12,000 random returns, 2,633 directed returns and 1,200 couples. The slip checks and both type checks passed, along with all 3,957 repository tests.
+- Both new flags remain off on the pre-integration checkout. The enabled engine comparisons are pending. Main integrated #136 while this review was in progress.

@@ -1,5 +1,62 @@
 # Independent mixed-return review
 
+## December 24, 2026 · business vehicles and child disability
+
+The default-off comparison used engine
+`4f94e1c9b2acb37383076aef47ae9a39dbb36ef5` and seed `777012`. All
+377 hand-worked returns and their 35,237 values agreed. The comparison
+covered 12,000 random returns, 2,633 directed returns and 1,200 couples
+in 68.83 seconds. All 5,684,698 shared rows agreed, along with the
+estimate and refusal statuses, the slip invariants and both returns
+for each couple. Both type checks and all 3,957 repository tests passed.
+
+### Form and fixture checks
+
+- **#136** · The six returns at `e4b9b886fb84e4c277df7751b99e644e9c4fd01f`
+  agreed on all 840 values. T2125 Chart B caps loan interest before it
+  enters Chart A row 4. Chart A allocates shared costs by kilometres on row
+  13 and then adds parking and supplementary insurance on rows 14 and 15.
+  In the home-office fixture, Chart A row 16 and line 9281 are $1,206.05.
+  They reduce T2125 line 5D from $1,800.27 to $594.22, leaving $855.78 of
+  home-office costs to carry forward. Schedule 8 uses the resulting business
+  net income. The Schedule 8 Part 3 printed labels 50339, 50340 and 50341 in
+  the fixture branch correspond to rows 1, 8 and 21.
+  [T2125 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Schedule 8 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- **#139** · Five of the six returns at
+  `043ccaafe6eb1604659d0bb9e8c53cd21ca07b88` agreed on all 623 values.
+  The sixth, `06-partner-caregiver-transfer.json`, omits
+  `partnerTransfers.saskatchewan.dependentChildren`. Schedule SK(S2) row
+  59010 takes the supporting partner's SK428 line 58210. This fixture has
+  $0.00 on that row, and the existing child-transfer input check correctly
+  requires the zero explicitly. A separate copy with the zero supplied
+  agreed on all 711 values across the six returns. Schedule 2 row 35300
+  was $2,687.00, row 36100 was $1,371.00 and row 13 was $1,316.00.
+  [Schedule 2 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf) · [Schedule SK(S2) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+- The federal and Saskatchewan worksheets reduce each child's under-18
+  disability supplement by the applicable care costs before the transfer.
+  T1 lines 30500 and 31800 and SK428 line 58480 come before the tuition
+  calculation. T778 row 67960 counts children eligible for the $11,000
+  annual limit. The checks use the saved 2025 forms reviewed December 24.
+  [Federal Worksheet (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+### Coverage with both settings enabled
+
+An oracle-only run of seed `777012` generated 4,429 vehicle estimates and
+2,617 child-disability estimates. It reached 1,396 returns with both T2125
+line 9281 and T777 vehicle costs, 2,617 with both T1 line 31800 and T778
+row 67960, and 1,665 with line 31800 and a tuition entry. Of 1,200 pairs,
+240 exercised both settings on both returns. All 1,200 pairs reconciled.
+The draft pairs included 240 business losses, 240 home-office deductions
+and 420 positive T778 row 67960 entries. There were 50 directed vehicle
+cases and 42 directed disability cases. Eight in each group correctly
+stopped with positive minimum tax under T691 Part 5 row 11. One tuition
+boundary reduced current-year claims to $1,348.00 on T1 line 32300 and
+$0.00 on SK428 line 58560.
+
+The full engine comparison used the pre-integration revision above.
+Main later integrated #136 at `d96e679`. The default-off branch and
+the standalone fixture checks leave enabled engine comparisons pending.
+
 ## December 24, 2026 · child care and family CWB on main
 
 Reviewed engine `13612cd3bde2d0ee960698c75e8142dc88bcf392` with both

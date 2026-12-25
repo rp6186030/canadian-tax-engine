@@ -15,7 +15,8 @@ from time import monotonic
 
 sys.dont_write_bytecode = True
 
-from cases import (allocation_cases, child_boundaries, child_care_boundaries, couple_boundaries,
+from cases import (allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
+                   child_disability_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    sampled_return, targeted, targeted_variants, variants)
@@ -262,7 +263,8 @@ def prepare(case, invariant_stride, **features):
     if kind == "couple":
         metadata["original_tax"] = facts[0]
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
-              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100")
+              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100",
+              "T2125||Chart A 1", "T2125||Chart A 2", "T1||30499")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple"}
 
@@ -351,6 +353,7 @@ def couple_differences(giver, receiver):
                           donor.get("T1||21400", 0))
             annual = sum(care[field] * cap for field, cap in zip(
                 ("childrenBorn2019OrLater", "childrenBorn2009To2018"), LIMITS["child_care_annual"]))
+            annual += care.get("childrenWithDisability", 0) * LIMITS["child_care_disability_annual"]
             bounds = min(money(care, "expenses"), annual)
             if care_total > bounds:
                 differences.append(("combined T1 21400 exceeds T778 costs or annual limit", bounds, care_total))
@@ -375,7 +378,10 @@ def couple_differences(giver, receiver):
                 reconcile(f"partner {form} {row}", money(claim[region], field), donor.get(f"{form}||{row}", 0))
         reconcile("partner SK428 58210", money(claim["saskatchewan"], "dependentChildren"),
                   donor.get("SK428||58210", 0))
-        federal, sk = transferred_amounts(inputs, donor["T1||23600"], Ledger(), True, True)
+        caregiver = money(claim["federal"], "childCaregiver")
+        reconcile("partner T1 30500", caregiver, donor.get("T1||30500", 0))
+        federal, sk = transferred_amounts(
+            inputs, donor["T1||23600"], Ledger(), True, True, child_disability=bool(caregiver))
         reconcile("T1 32600", federal, recipient_rows.get("T1||32600", 0))
         reconcile("SK428 58640", sk, recipient_rows.get("SK428||58640", 0))
     return differences
@@ -396,6 +402,8 @@ def main():
     parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--child-care", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--business-vehicle", action="store_true", help="include #136 on a supporting engine revision")
+    parser.add_argument("--child-disability", action="store_true", help="include #139 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -404,7 +412,8 @@ def main():
     revision = subprocess.check_output(["git", "rev-parse", args.engine_ref], cwd=ROOT, text=True).strip()
     subprocess.run(["git", "diff", "--exit-code", revision, "--", "engine", "data"], cwd=ROOT, check=True)
     features = {"couple_cwb": args.couple_cwb, "partner_transfers": args.partner_transfers,
-                "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb}
+                "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb,
+                "business_vehicle": args.business_vehicle, "child_disability": args.child_disability}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -429,6 +438,10 @@ def main():
         cases.extend(("targeted", *case) for case in child_care_boundaries())
     if args.family_cwb:
         cases.extend(("targeted", *case) for case in family_cwb_boundaries())
+    if args.business_vehicle:
+        cases.extend(("targeted", *case) for case in business_vehicle_boundaries())
+    if args.child_disability:
+        cases.extend(("targeted", *case) for case in child_disability_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -436,7 +449,8 @@ def main():
     for index in range(args.couples):
         give, receive, tax = paired_pension_returns(
             split_rng, index, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers,
-            children=args.children, child_care=args.child_care, family_cwb=args.family_cwb)
+            children=args.children, child_care=args.child_care, family_cwb=args.family_cwb,
+            business_vehicle=args.business_vehicle, child_disability=args.child_disability)
         cases.extend(("couple", index, inputs, ["partner", f"pension split {role}"], tax)
                      for role, inputs in (("transferring", give), ("receiving", receive)))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
