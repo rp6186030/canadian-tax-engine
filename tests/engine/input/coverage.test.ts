@@ -37,6 +37,7 @@ const WORKED_OUT = [
   'T1 32400', 'T1 33199', 'SK428 58729', // other dependants
   'T1 21400', // Form T778
   'T1 21500', // Form T929
+  'T1 21699', 'T1 21700', // Form T1436
   'T1 30499', 'T1 30500', 'T1 31800', 'SK428 58480', // children under 18 with a disability
   'T1 30400', 'SK428 58160', 'SK428 58209', 'SK428 58210', // children
   'T1 32600', 'SK428 58640', // Schedule 2 and Schedule SK(S2)
@@ -48,6 +49,7 @@ const WORKED_OUT = [
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities
   'T1 11300', 'T1 11400', 'T1 11410', 'T1 14600', 'T1 23200', 'T1 30100', 'SK428 58080', 'SK428 58220',
   'T1 12599', 'T1 12600', // Form T776, sole owner
+  'T1 23100', // T1223
   'T1 22900', // T777 and T4 box 77
   'T1 45700', // employee GST370
   'T1 13000', 'T1 13010', // T4As and retiring allowances

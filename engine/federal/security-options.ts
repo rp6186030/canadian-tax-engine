@@ -25,7 +25,7 @@ function statement(draft: Draft, opening: Cents, due: Cents) {
 }
 
 function write(draft: Draft, line: '10100' | '24900', slips: readonly Feed[], benefit?: LineAmount,
-  rate?: ReturnType<Rates['rate']>, plan?: SupportedTaxInput['wageLossReplacement']) {
+  rate?: ReturnType<Rates['rate']>, plan?: SupportedTaxInput['wageLossReplacement'], clergy?: SupportedTaxInput['clergyResidence']) {
   const sources: Source[] = slips.map(({ input }) => ({ input }));
   const terms = slips.length ? ['Sum of slips: ' + slips.map(slip => show(slip.amount)).join(' + ')] : [];
   const amounts = slips.map(slip => slip.amount);
@@ -39,6 +39,11 @@ function write(draft: Draft, line: '10100' | '24900', slips: readonly Feed[], be
   if (slips.some(s => s.input.endsWith('.box87'))) {
     terms[0] += ' (including box 87 because you claimed a federal volunteer amount)';
     sources.push({ input: 'volunteer.claim' });
+  }
+  if (clergy?.clergyBox30) {
+    sources.push({ input: 'clergyResidence.clergyBox30' }, { input: 'clergyResidence.amountsConfirmed' });
+    terms[0] += ' minus clergy housing and utilities moved to line 10400 of ' + show(clergy.clergyBox30);
+    amounts.push(subtract(ZERO, clergy.clergyBox30));
   }
   if (benefit?.amount) {
     sources.push(benefit);
@@ -55,7 +60,7 @@ export const employmentIncome: AddedLine = input => draft => {
   const entry = input.deferredSecurityOptions;
   const benefit = entry ? statement(draft, entry.openingBalance, entry.benefitsNoLongerDeferred) : undefined;
   const taxable = claimsVolunteerCredit(input) ? volunteerPay(input) : [];
-  return write(draft, '10100', [...draft.fed('10100'), ...taxable], benefit, undefined, input.wageLossReplacement);
+  return write(draft, '10100', [...draft.fed('10100'), ...taxable], benefit, undefined, input.wageLossReplacement, input.clergyResidence);
 };
 
 export const securityOptionsDeduction: AddedLine = ({ deferredSecurityOptions: entry }, files) => draft => {
@@ -74,7 +79,9 @@ export function optionWarnings(input: SupportedTaxInput, draft: Draft): Warning[
   const due = input.deferredSecurityOptions?.benefitsNoLongerDeferred;
   if (due || input.t4Slips.some(slip => slip.box38 || slip.box90)) notes.push({
     code: 'OPTION_SECURITIES', field: 'capitalGains',
-    message: 'If you sold or exchanged option shares or units, enter the sale separately on Schedule 3. The cost is what you paid plus the full taxable benefit for the ones you sold, even if you claimed a deduction. If you sold only some, leave out the price and benefit of those you kept. Count the benefit only once, and check whether your broker’s cost already includes it. If you own others of the same kind, check the identical property rules in Guide T4037.',
+    message: 'If you sold or exchanged option shares or units, enter the sale separately on Schedule 3.'
+      + (input.businessInvestmentLoss ? ' Leave out sales already included in your business investment loss.' : '')
+      + ' The cost is what you paid plus the full taxable benefit for the ones you sold, even if you claimed a deduction. If you sold only some, leave out the price and benefit of those you kept. Count the benefit only once, and check whether your broker’s cost already includes it. If you own others of the same kind, check the identical property rules in Guide T4037.',
   });
   if (input.t4Slips.some(s => (s.box38 || s.box90) && !s.box39 && !s.box41 && !s.box91 && !s.box92)) notes.push({
     code: 'OPTION_DEDUCTION_CHECK', field: 't4Slips',

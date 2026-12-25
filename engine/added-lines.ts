@@ -21,6 +21,7 @@ import { multigenerationalCredit } from './federal/multigenerational';
 import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit } from './federal/tuition';
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
+import { allowableBusinessInvestmentLoss } from './federal/business-investment-loss';
 import { taxableCapitalGains } from './federal/capital-gains';
 import { supportPayments } from './federal/support-payments';
 import { exemptPay, planContributions } from './federal/t4-amounts';
@@ -42,6 +43,7 @@ import { saskatchewanForeignCredit } from './saskatchewan/foreign-income';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { employmentDeduction } from './federal/employment-expenses';
+import { clergyDeduction } from './federal/clergy-residence';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
 import { farmingNet } from './federal/farming';
@@ -103,6 +105,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 21500': disabilitySupportsDeduction(addedLinesFor),
   'T1 21900': movingDeduction,
   'T1 22900': employmentDeduction,
+  'T1 23100': clergyDeduction,
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,
@@ -118,6 +121,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 42100': selfCpp('42100'),
   'SK428 58280': skSelfCpp,
   'T1 12700': taxableCapitalGains,
+  'T1 21700': allowableBusinessInvestmentLoss,
   'T1 25200': nonCapitalLosses,
   'T1 12800': supportPayments('received'),
   'T1 22000': supportPayments('paid'),

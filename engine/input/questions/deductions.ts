@@ -78,12 +78,6 @@ export const DEDUCTION_QUESTIONS = {
     ].join('\n'),
     message: 'Your study period may allow a further child care deduction. BrightTax cannot calculate Part D of Form T778.',
   },
-  businessInvestmentLoss: {
-    code: 'BUSINESS_INVESTMENT_LOSS', cra: 'T1 lines 21699 and 21700',
-    lines: ['T1 21699', 'T1 21700'],
-    ask: 'Do you want to claim a business investment loss?',
-    message: 'Business investment losses are not covered yet.',
-  },
   supportPaid: {
     code: 'SUPPORT_PAID', cra: 'T1 lines 21999 and 22000',
     lines: [],
@@ -119,12 +113,6 @@ export const DEDUCTION_QUESTIONS = {
       '- Other costs outside the employment expense questions. Leave out amounts you are not claiming.',
     ].join('\n'),
     message: 'BrightTax cannot cover these employment expenses. Check the claim with the CRA before using an estimate.',
-  },
-  clergyResidence: {
-    code: 'CLERGY_RESIDENCE', cra: 'T1 line 23100; Form T1223',
-    lines: ['T1 23100'],
-    ask: 'Do you want to claim the clergy residence deduction?',
-    message: 'The clergy residence deduction is not covered yet.',
   },
   securityOptions: {
     code: 'SECURITY_OPTIONS', cra: 'T1 line 24900; Form T1212',

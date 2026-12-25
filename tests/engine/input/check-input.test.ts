@@ -51,11 +51,9 @@ const QUESTION_NAMES = [
   'childCareDisability',
   'childCareAbroad',
   'childCareStudy',
-  'businessInvestmentLoss',
   'supportPaid',
   'explorationExpenses',
   'employmentExpenses', // narrowed to cases outside the salaried T777 section
-  'clergyResidence',
   'securityOptions',
   'lossesOfOtherYears', // special losses on line 25200
   'capitalGainsDeduction',
