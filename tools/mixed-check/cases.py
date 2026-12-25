@@ -3,10 +3,12 @@
 from copy import deepcopy
 from random import Random
 
-from oracle import LIMITS, RENTAL_EXPENSES, RRSP_BOXES, Ledger, boxes, calculate, cents, cpp_months, money, t777, times
+from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
+                    RENTAL_EXPENSES, RRSP_BOXES, Ledger, boxes, calculate, cents, cpp_months, money, t777, times)
 
-PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
-SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips")
+ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
+PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
+SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
               "sellingLegalFees", "advertising", "otherSellingCosts", "buyingLegalFees", "transferTaxes",
@@ -54,9 +56,42 @@ def t5007(compensation=0, assistance=0):
     return {**amounts(box10=compensation, box11=assistance), "box11NeedsReview": False}
 
 
-def t4a(award=0, resp=0, grant=0, withholding=0, other=0):
+def t4a(award=0, resp=0, grant=0, withholding=0, other=0, **extra):
     return {**amounts(box105=award, box042=resp, box130=grant, box022=withholding, box028=other),
-            "hasOtherBoxes": False}
+            "hasOtherBoxes": False, **extra}
+
+
+def rif(income=0, other=0, withheld=0):
+    return amounts(box16=income, box22=other, box28=withheld)
+
+
+def business(sales=0, kind="business", other=0, inventory=None, home=None, confirmed=True, **expenses):
+    return {**amounts(sales=sales, otherIncome=other), "kind": kind, "meetsConditions": confirmed,
+            "expenses": dict.fromkeys(BUSINESS_EXPENSES, "0.00") | amounts(**expenses),
+            "goodsSold": None if kind != "business" else dict.fromkeys(BUSINESS_INVENTORY, "0.00") | amounts(**(inventory or {})),
+            "homeOffice": None if home is None else
+            dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00") | amounts(**home)}
+
+
+def gst(*costs, confirmed=True):
+    return {"meetsConditions": confirmed, **dict.fromkeys(GST_FIELDS, "0.00"),
+            **{field: dollars(amount) for field, amount in zip(GST_FIELDS, costs)}}
+
+
+def sample_business(random, pay, index):
+    kind = random.choice(("business", "professional", "commission"))
+    sale = random.choice((1, 349999, 350000, 350001, random.randrange(100000, 9500001)))
+    base_cost = max(1, sale // 8)
+    expenses = {key: random.randrange(base_cost // 3 + 1) for key in ("meals", "insurance", "supplies", "rent")}
+    if index % 7 == 0:
+        expenses["repairs"] = sale + random.randrange(max(1, min(900000, pay // 2)))
+    inventory = None
+    if kind == "business" and index % 3:
+        inventory = dict(openingInventory=base_cost, purchases=base_cost, closingInventory=random.randrange(base_cost * 3))
+    home = None
+    if index % 5 == 0:
+        home = dict(heat=base_cost, electricity=base_cost, personalPart=base_cost // 2, carriedForward=10001)
+    return business(sale, kind, inventory=inventory, home=home, **expenses)
 
 
 def oas(pension=0, recovered=0, supplement=0, withheld=0):
@@ -118,21 +153,21 @@ def sampled_return(random, index):
     age = 17 + index // 3 % 74 if index % 3 == 0 else random.choice(
         (17, 18, 24, 25, 35, 59, 60, 64, 65, 65, 66, 67, 68, 69, 70, 71, 72, 90))
     birth_year, birth_month = 2025 - age, random.randint(1, 12)
-    available = PARTS if age > 65 or age == 65 and birth_month < 12 else PARTS[:-1]
+    available = tuple(part for part in PARTS if part != "OAS" or age > 65 or age == 65 and birth_month < 12)
     parts = set(random.sample(available, random.randint(3, len(available))))
     income_target = random.choice((115000, 199999, 200000, 300000, 439000, 800000, 1200000, 2685500,
         3329400, 3774200, 4306600, 4336000, 4552200, 5346300, 5737500, 6337400, 6570000,
         7130000, 8120000, 8163300, 8212500, 9345400, 10570900, 11475000, 15275000, 17788200,
         25341400, 60000000, 100000000))
     pay = max(1, income_target + random.choice((-1, 0, 1, random.randrange(-50000, 50001))))
-    if index % 11 == 0 and "employment" not in parts and "moving" not in parts:
+    if index % 11 == 0 and not ({"employment", "moving", "GST370"} & parts):
         pay = 0
     inputs = {"birthYear": birth_year, "birthMonth": birth_month}
     pension = (age > 60 or age == 60 and birth_month < 12) and index % 4 != 0
     election = {}
     if pension:
         inputs["t4aP"] = cpp(retirement=random.randint(1, 1650000), withheld=random.randrange(170001))
-        if pay and 65 <= age <= 70:
+        if (pay or "self-employment" in parts) and 65 <= age <= 70:
             statuses = ["none", "electedIn2025"]
             if age > 65:
                 statuses += ["electedBefore2025", "revokedIn2025"]
@@ -330,6 +365,39 @@ def sampled_return(random, index):
             # income, with larger losses more often on low-pay profiles.
             expenses["repairs"] = expenses.get("repairs", 0) + gross + other + random.randrange(800001)
         inputs["rentalIncome"] = rental(gross, other, personal, **expenses)
+    if "self-employment" in parts:
+        inputs["selfEmployment"] = sample_business(random, pay, index)
+        entry = inputs["selfEmployment"]
+        if index % 5 == 0 and money(entry, "sales"):
+            field = "box020" if entry["kind"] == "commission" else "box048"
+            fee = money(entry, "sales") // 2
+            inputs.setdefault("t4aSlips", []).extend(
+                t4a(withholding=amount // 10, **amounts(**{field: amount})) for amount in (fee, money(entry, "sales") - fee))
+        if t4s and months and index % 7 == 1:
+            # Offset a shortfall in the first band with excess CPP2, and
+            # exercise the reverse transfer on other returns.
+            slip = t4s[0]
+            for field, limit in (("box16", 403410), ("box16A", 39600)):
+                paid = money(slip, field)
+                slip[field] = dollars(random.choice((paid // 2, min(limit, paid + 2500))))
+    if "private pensions" in parts:
+        eligible = random.choice((99999, 100000, 100001, 199999, 200000, 200001, random.randrange(1, 2400001)))
+        plan = random.choice(("yes", "no"))
+        inputs.setdefault("t4aSlips", []).append(t4a(
+            withholding=eligible // 7, **amounts(box016=eligible, box018=random.randrange(100000),
+                                                  box024=random.randrange(30000)), box018Plan=plan))
+        if index % 3:
+            inputs["t4rifSlips"] = [rif(random.randrange(1, 250001)), rif(random.randrange(1, 250001))]
+        if age >= 65 and index % 4 == 0:
+            inputs.setdefault("t4rspSlips", []).append(t4rsp(box16=random.randrange(1, 160001)))
+    if "GST370" in parts:
+        # The generated dues are deductible taxed professional dues.
+        # Office supplies are used as the clearly eligible T777 subset.
+        budget = money(inputs.get("otherDues"), "amount") + money(inputs.get("employmentExpenses"), "officeSupplies")
+        claim = random.randint(1, max(1, budget))
+        inputs["employeeGstRebate"] = gst(*(claim // 4 + (slot < claim % 4) for slot in range(4)))
+        if not budget:
+            inputs["otherDues"] = confirmation(amount=1)
     inputs["politicalContributions"] = amounts(federal=random.randrange(130001), saskatchewan=random.randrange(130001))
     inputs["taxInstalments"] = dollars(random.randrange(190001))
     return inputs, sorted(parts, key=PARTS.index)
@@ -401,7 +469,7 @@ SENIOR_EDGES = (
 def sampled_senior_edge(random):
     # Randomize the inputs before solving for interest. The remaining
     # income, credits and benefit mix still vary at the same threshold.
-    pay = random.randrange(700000, 1700001)
+    pay = random.randrange(700000, 1250001)
     age = random.randrange(65, 91)
     month = random.randrange(1, 12 if age == 65 else 13)
     inputs = edge_seed(pay)
@@ -416,6 +484,8 @@ def sampled_senior_edge(random):
             inputs["cppElection"] = cpp_election()
     inputs["donations"]["charities"] = dollars(random.randrange(1, 1200001))
     inputs["medicalExpenses"]["expenses"] = dollars(random.randrange(300000, 1200001))
+    inputs["selfEmployment"] = business(random.randrange(350001, 660001), "professional")
+    inputs["t4aSlips"] = [t4a(**amounts(box016=random.choice((99999, 100000, 100001, 199999, 200000, 200001))))]
     offset = random.randint(-4, 4)
     selected = random.randrange(len(SENIOR_EDGES) + 1)
     if selected == len(SENIOR_EDGES):
@@ -431,7 +501,7 @@ def sampled_senior_edge(random):
             if excess:
                 inputs["t4Slips"] = [t4(pay - excess, taxable_cpp=False, premiums=False)]
         aim_with_interest(inputs, threshold + offset, row)
-    return inputs, ["EI", "T5007", "tips", "OAS"]
+    return inputs, ["EI", "T5007", "tips", "OAS", "self-employment", "private pensions"]
 
 
 def senior_boundaries():
@@ -532,9 +602,101 @@ def workplace_boundaries():
         yield f"moving answers expenses {expenses} tips {tips}", inputs, ["moving", "tips", "employment"]
 
 
+def new_boundaries():
+    person = {"birthYear": 1990, "birthMonth": 6}
+    yield "zero T4 pay with nominal retiring allowance and one-cent profit", {
+        **person, "selfEmployment": business(1), "t4Slips": [{**t4(0), "box66": "0.01"}]}, ["self-employment"]
+    yield "zero T4 pay with nominal retiring allowance and one-cent loss", {
+        **person, "selfEmployment": business(1, office=2),
+        "t4Slips": [{**t4(0), "box66": "0.01"}]}, ["self-employment"]
+    yield "separate election with one cent of profit", {
+        "birthYear": 1958, "birthMonth": 5, "t4aP": cpp(retirement=600000),
+        "selfEmployment": business(1), "cppElection": cpp_election("electedIn2025", 3)}, ["self-employment"]
+    yield "one T4A with eligible pensions, lump sum and commission already in sales", {
+        "birthYear": 1960, "birthMonth": 12, "selfEmployment": business(12345, "commission"),
+        "t4aSlips": [t4a(withholding=23, **amounts(box016=100001, box018=2, box024=3, box020=12345),
+                          box018Plan="yes")]}, ["self-employment", "private pensions"]
+    for fee, kind in (("box020", "commission"), ("box048", "professional")):
+        for slip_amount in (99, 100, 101):
+            yield f"T4A {fee} {slip_amount} cents against one dollar of sales", {
+                **person, "selfEmployment": business(100, kind),
+                "t4aSlips": [t4a(withholding=1, **amounts(**{fee: slip_amount}))]}, ["self-employment"]
+        yield f"T4A {fee} for the wrong business kind", {
+            **person, "selfEmployment": business(100, "business" if kind == "commission" else "commission"),
+            "t4aSlips": [t4a(**amounts(**{fee: 1}))]}, ["self-employment"]
+    yield "unconfirmed business expenses", {**person, "selfEmployment": business(1, confirmed=False)}, ["self-employment"]
+    yield "negative business income", {**person, "selfEmployment": business(1, office=2)}, ["self-employment"]
+    yield "personal use exceeds business home costs", {
+        **person, "selfEmployment": business(100, home={"heat": 1, "personalPart": 2})}, ["self-employment"]
+    yield "negative RRIF withdrawal", {**person, "t4rifSlips": [rif(-1)]}, ["private pensions"]
+    yield "negative T4A pension", {**person, "t4aSlips": [t4a(box016="-0.01")]}, ["private pensions"]
+    yield "pension from the death of a partner", {
+        **person, "t4rifSlips": [rif(1)], "pensionFromSpouseDeath": True}, ["private pensions"]
+    for year, birthday in ((2008, 7), (2007, 1), (2007, 12), (1960, 12), (1958, 5),
+                           (1955, 1), (1955, 6), (1955, 12), (1954, 7)):
+        for pay in (0, 199999, 200000, 349999, 350000, 350001, 7130000, 8120000):
+            for profit in (0, 1, 349999, 350000, 350001, 1000001, 8120000):
+                inputs = {"birthYear": year, "birthMonth": birthday,
+                          "selfEmployment": business(profit, "professional", office=0 if profit else 100,
+                                                      other=0 if profit else 100)}
+                months = cpp_months(year, birthday, {})
+                inputs["t4Slips"] = [t4(pay, cpp_month_count=months)] if pay else []
+                if 1955 <= year <= 1960 and (pay or profit):
+                    inputs.update(t4aP=cpp(retirement=140000), cppElection=cpp_election())
+                yield f"business CPP {year}/{birthday}, pay {pay}, profit {profit}", inputs, ["self-employment"]
+    for year in (1961, 1960, 1953):
+        for plan in ("no", "yes", "unsure"):
+            for pension in (99999, 100000, 100001, 199999, 200000, 200001):
+                inputs = edge_seed(3400000)
+                inputs.update(birthYear=year, birthMonth=12,
+                              t4aSlips=[t4a(**amounts(box016=pension, box018=1, box024=1), box018Plan=plan)],
+                              t4rifSlips=[rif(1, withheld=1)], t4rspSlips=[t4rsp(box16=1)])
+                yield f"pension caps {year}, amount {pension}, lump plan {plan}", inputs, ["private pensions"]
+    for year in (1961, 1960):
+        inputs = {"birthYear": year, "birthMonth": 12, "t4rifSlips": [rif(0, other=1)]}
+        yield f"positive RRIF box 22, born {year}", inputs, ["private pensions"]
+    for amount in (350000, 350001):
+        inputs = {"birthYear": 1959, "birthMonth": 6, "selfEmployment": business(amount),
+                  "t4aP": cpp(disability=100000)}
+        yield f"disability, no T4 and business profit {amount}", inputs, ["self-employment"]
+        yield f"missing CPP election, no T4 and business profit {amount}", {
+            **inputs, "t4aP": cpp(retirement=100000)}, ["self-employment"]
+    for slot in range(4):
+        for cost in (1, 3, 4, 5, 10, 11, 104, 105, 106, 200, 201):
+            inputs = edge_seed()
+            inputs.update(employmentExpenses=employment(officeSupplies="1.00"), otherDues=confirmation(amount=100),
+                          movingExpenses=moving(1000000, 100, newWorkExpenses="1.00"),
+                          employeeGstRebate=gst(*(cost if idx == slot else 0 for idx in range(4))))
+            yield f"GST370 column {slot}, claim {cost} cents", inputs, ["GST370", "employment", "moving"]
+    inputs = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(1000000)],
+              "employeeGstRebate": gst(1, confirmed=False)}
+    yield "GST370 conditions unconfirmed", inputs, ["GST370"]
+
+    # Find the AMT boundary with positive business CPP and ordinary employee
+    # pay well below the first CPP ceiling. Vary gain proceeds in cents.
+    for pay in (0, 600000, 4200000):
+        inputs = edge_seed(pay)
+        inputs["t4Slips"] = [t4(pay)] if pay else []
+        inputs["selfEmployment"] = business(2400000, "professional")
+        gain = {"type": "shares", **amounts(proceeds=0, adjustedCostBase=0, outlaysAndExpenses=0)}
+        inputs["capitalGains"] = {"meetsConditions": True, "dispositions": [gain]}
+        low, high = 0, 200000000
+        while high - low > 1:
+            mid = (low + high) // 2
+            gain["proceeds"] = dollars(mid)
+            if minimum_tax_delta(inputs) > 0:
+                high = mid
+            else:
+                low = mid
+        for proceeds in range(high - 24, high + 8):
+            gain["proceeds"] = dollars(proceeds)
+            yield f"business AMT with pay {pay}, gain {proceeds}", deepcopy(inputs), ["self-employment", "gains", "EI"]
+
+
 def targeted():
     yield from senior_boundaries()
     yield from workplace_boundaries()
+    yield from new_boundaries()
     basic_parts = ["EI", "T5007", "tips", "RRSP income", "rental"]
     for label, target, row in (
         ("CWB phase-out", 2685500, "23600"), ("CWB rounds to zero", 3774164, "23600"),
@@ -621,7 +783,7 @@ def targeted():
 
 def minimum_tax_profile(profile):
     inputs = minimum_tax_seed(profile)
-    parts = list(PARTS[:-1])
+    parts = list(ORIGINAL_PARTS[:-1])
     if profile == 12:
         inputs["rentalIncome"] = rental(1200000, insurance=1040000)
     if profile == 13:
@@ -657,6 +819,8 @@ def sampled_minimum_tax(random):
     inputs, parts = minimum_tax_profile(profile)
     inputs["donations"]["charities"] = dollars(random.randrange(1, 120001))
     inputs["t4Slips"][0]["box22"] = dollars(random.randrange(1200000))
+    inputs["selfEmployment"] = business(random.randrange(10001, 360001))
+    parts.append("self-employment")
     desired = random.choice((-1, 0, 1))
     sweep = list(minimum_tax_sweep(inputs, profile))
     random.shuffle(sweep)
@@ -748,7 +912,7 @@ def variants(inputs):
     empty = deepcopy(inputs)
     zero = deepcopy(inputs)
     for key, blank in (("t4eSlips", ei(rate=None)), ("t5007Slips", t5007()), ("t4aSlips", t4a()),
-                       ("t4rspSlips", t4rsp(False))):
+                       ("t4rspSlips", t4rsp(False)), ("t4rifSlips", rif())):
         if not empty.get(key):
             empty[key] = []
         zero.setdefault(key, []).append(blank)
@@ -760,6 +924,8 @@ def variants(inputs):
         ("rentalIncome", rental(meets_conditions=False)),
         ("t4aOas", oas()),
         ("t4aP", cpp()),
+        ("selfEmployment", business(confirmed=False)),
+        ("employeeGstRebate", gst(confirmed=False)),
     ):
         if not inputs.get(key):
             empty[key] = None
@@ -787,6 +953,13 @@ def variants(inputs):
             break
     if changed:
         result["split slips"] = split
+    if inputs.get("t4rifSlips"):
+        split_rif = deepcopy(inputs)
+        slip, *rest = split_rif["t4rifSlips"]
+        split_rif["t4rifSlips"] = [{field: dollars(cents(value) // 2) for field, value in slip.items()},
+                                   {field: dollars(cents(value) - cents(value) // 2) for field, value in slip.items()},
+                                   *rest]
+        result["split RRIF slips"] = split_rif
     return result
 
 

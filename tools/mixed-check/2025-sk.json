@@ -1,5 +1,9 @@
 {
   "cpp": [7130000, 990000, 350000, 495, 100, 400, 831933],
+  "cpp_part5_earnings_multiplier": [1680672, 100000],
+  "business_meals": 50,
+  "pension_amount_caps": [200000, 100000],
+  "gst_rebate_rates": [5, 13, 14, 15],
   "ei": [6570000, 164, 131, 200000, 100],
   "ei_repayment": [8212500, 30],
   "oas_repayment": [9345400, 15],
