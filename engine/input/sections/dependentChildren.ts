@@ -8,9 +8,9 @@ import { claimsCwb } from './canadaWorkersBenefit';
 export const CHILD_QUESTIONS = {
   dependentChildren: [
     'Which dependent children did you have in 2025?',
-    '- List each child born in 2007 or later once, including a child who turned 18 in 2025 or was born in December.',
+    '- List each child born in 2007 or later once, including a child who turned 18 in 2025 or was born in December 2025.',
     '- Include children your spouse or common-law partner claims. Leave the list empty if there are none.',
-    '- Leave out a child who lives with the other parent if you are claiming nothing for that child.',
+    '- Leave out a child living only with the other parent if neither you nor your current partner claims the child.',
     '- If unsure, check with the CRA before continuing. Do not enter names, birth dates or identification numbers.',
   ].join('\n'),
   netIncome: [
@@ -33,6 +33,7 @@ export const CHILD_QUESTIONS = {
     '- This is your child by blood, marriage, common-law partnership or adoption. They are not your spouse or common-law partner.',
     '- You are not claiming a spouse or common-law partner amount. Nobody else is claiming this child on line 30300 or 30400, or on SK428 line 58120 or 58160.',
     '- Nobody else in your household is claiming an eligible dependant. You are not splitting this claim.',
+    '- If anyone else could claim this child, they agreed that you will claim. Check shared custody and required support payments in the separate questions.',
   ].join('\n'),
 };
 
