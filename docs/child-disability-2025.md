@@ -15,7 +15,7 @@ Leave `dependentChildren[i].disability` out or set it to `null` for no entry. An
 
 If the child has no taxable income, you can enter 0.00 for both credit totals. Otherwise use the actual rows or work out what they would show if the child filed. For example, a full-year Canadian resident in Saskatchewan at year-end with $5,000 of interest and no other income or credits includes $16,129 on T1 row 98 and $19,491 on SK428 row 35. With no care expenses, both transfers reach their maximum. [5000-D1 page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) reduces the federal basic amount above $177,882 of net income. The Saskatchewan guide explains possible reductions for newcomers and emigrants.
 
-Enter the total child care and attendant care **claimed** for that child by everyone on row 3 of each worksheet. Count deductions after limits. If all costs were deducted, use what was paid for this child’s care. If every listed child has a worksheet, their combined amounts must cover both known line 21400 claims. A family total alone cannot establish the split.
+Enter the total child care and attendant care **claimed** for that child by everyone on row 3 of each worksheet. Count deductions after limits. If all costs were deducted, use what was paid for this child’s care. If every listed child has a worksheet, their combined amounts must cover your own line 21400 claim. The other person’s claim may be for a child who is not listed, so BrightTax shows a reminder when the total does not cover both claims. A family total alone cannot establish the split.
 
 | Worksheet | Base | Supplement | Reduce by care above | Maximum | Add the child’s credits |
 | --- | ---: | ---: | ---: | ---: | --- |

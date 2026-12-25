@@ -88,9 +88,15 @@ export const disabilityTransfer = (region: 'federal' | 'saskatchewan'): AddedLin
   // both known deductions. Other payers and attendant care can make it higher.
   if (federal && claims.length && input.childCare?.expenses && claims.length === input.dependentChildren.length) {
     const claimed = BigInt(draft.get('T1', '21400').amount) + BigInt(input.childCare.otherPerson?.claimed ?? 0);
+  if (!claims.length) return null;
+  // If every listed child has a worksheet, row 3 across them must cover at least this
+  // person's own deduction. The other person's claim can be for a child not listed here,
+  // so the checklist asks about it instead (#145).
+  if (federal && input.childCare?.expenses && claims.length === input.dependentChildren.length) {
+    const claimed = BigInt(draft.get('T1', '21400').amount);
     const reported = input.dependentChildren.reduce((sum, child) => sum + BigInt(child.disability!.transfer!.careExpenses), 0n);
     if (reported < claimed) throw new EntryError('dependentChildren',
-      'Include all child care claimed on line 21400 for these children in their care expenses. Check both returns.');
+      'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 9 or 14 of Form T778.');
   }
   input.otherDependants.forEach(({ care }, i) => {
     if (!care?.transfer) return;
