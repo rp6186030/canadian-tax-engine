@@ -308,7 +308,6 @@ Ignore box 37. The slip says to leave this annuity purchase out of income and de
 - Box 26 says yes or box 32 is filled in. Never enter a SIN or account number.
 - You may have to report income from a spouse’s or common-law partner’s RRIF, or they may have to report yours.
 - Box 22 shows a deduction in brackets.`);
-
   expect(QUESTIONS.rdspIncome.ask).toBe('Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?');
 });
 

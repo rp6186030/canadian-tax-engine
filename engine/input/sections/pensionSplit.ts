@@ -14,7 +14,7 @@ export const PENSION_SPLIT_QUESTIONS = {
     '- Choose receiving if your partner is giving you part of theirs.',
     '- Leave this section blank if you are not splitting. If unsure, check Form T1032 before choosing.',
   ].join('\n'),
-  splitAmount: 'Enter the amount you both chose on line 22 of Form T1032. If unsure, check that both copies agree and the amount is within the limit on line 21.',
+  splitAmount: 'Enter the amount you both chose on line 22 of Form T1032. Use the same amount on both copies. If unsure, check the limit on line 21 with your partner.',
   monthsTogether: [
     `Enter ${months} unless you married, became common-law or got back together in 2025.`,
     '- If you did, copy the number of months from box 68030 on line 18 of Form T1032.',
@@ -25,9 +25,9 @@ export const PENSION_SPLIT_QUESTIONS = {
   meetsConditions: [
     'Are all these statements true? Answer no if you are unsure.',
     '- This is our only joint pension splitting election for 2025. We both agree on who is transferring and how much.',
-    '- We were both alive and resident in Canada for tax purposes on December 31, 2025.',
-    '- We did not live apart because of a relationship breakdown for 90 or more days in a row including December 31, 2025.',
-    '- The person transferring received eligible pension income in 2025.',
+    '- Neither of us died in 2025. We were both residents of Canada for tax purposes on December 31, 2025.',
+    '- There was no period of 90 or more days in a row that included December 31, 2025, when we lived apart because of a relationship breakdown.',
+    '- The person transferring received eligible pension income in 2025. If I am receiving, I checked that line 22 does not exceed line 21 on our completed Form T1032.',
     '- Our split involves no veterans benefits (T4A box 128), retirement compensation arrangement payments (T4A-RCA box 17) or foreign pension.',
     '- I used my partner’s net income from line 23600 after the split.',
   ].join('\n'),

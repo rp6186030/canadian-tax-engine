@@ -12,6 +12,8 @@ test('T1032 E (25) lines 18 and 20, limits following lines 31 and 34, SK428 row 
     source: { ...source, location: 'Page 2, line 18, denominator and note 1' } });
   expect(values['pensionSplitMaximumRate']).toMatchObject({ kind: 'rate',
     rate: { text: '50%', numerator: 50n, denominator: 100n }, source: { ...source, location: 'Page 2, line 20' } });
+  expect(values['pensionSplitNoteThreshold']).toMatchObject({ kind: 'amount', amount: 400000,
+    source: { ...source, location: 'Page 3, line 33, note 1' } });
   expect(values['pensionIncomeMaximum']).toMatchObject({ amount: 200000 });
   expect(parseRateFile(sk).values['pensionIncomeMaximum']).toMatchObject({ amount: 100000 });
 });

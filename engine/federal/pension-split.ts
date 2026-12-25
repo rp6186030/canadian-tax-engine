@@ -64,7 +64,8 @@ export const splitDeduction: AddedLine = (input, { federal }) => draft => {
 
 export const pensionCredit: AddedLine = (input, { federal }) => draft => {
   const split = input.pensionSplit;
-  const max = federalRates(federal, draft.taxYear).amount('pensionIncomeMaximum');
+  const rates = federalRates(federal, draft.taxYear);
+  const max = rates.amount('pensionIncomeMaximum');
   const w = form(draft);
   let base: LineAmount;
   if (split?.role === 'transferring' && split.splitAmount) {
@@ -88,11 +89,20 @@ export const pensionCredit: AddedLine = (input, { federal }) => draft => {
         throw new EntryError('pensionSplit.pensionAmountFromSplit',
           'Line 33 must equal line 22 when you are 65 or older or line 32 reaches the pension income limit. Check Step 4 of Form T1032.');
       }
+      // A reduction requires a recalculation with line 17 strictly below the
+      // note 1 threshold. Even a full year cannot give a larger reduced amount.
+      const threshold = rates.amount('pensionSplitNoteThreshold');
+      const rate = rates.rate('pensionSplitMaximumRate');
+      const largestReduced = applyRate(subtract(threshold.amount, cents(1)), rate.rate);
+      if (split.pensionAmountFromSplit < split.splitAmount && split.pensionAmountFromSplit > largestReduced) {
+        throw new EntryError('pensionSplit.pensionAmountFromSplit',
+          `If line 33 is less than line 22, it cannot exceed ${show(largestReduced)}. Check note 1 in Step 4 of Form T1032.`);
+      }
       const r33 = w.money('33', [
         'If all of the following conditions apply, calculate line 33 according to the instructions in note 1:',
-        `the amount on line 32 is less than ${show(max.amount).replace(/\.00$/, '')}`,
-        'the receiving spouse or common-law partner was under age 65 on December 31, 2025',
-        'the transferring spouse or common-law partner was age 65 or older and received any of the following amounts in the year:',
+        `• the amount on line 32 is less than ${show(max.amount).replace(/\.00$/, '')}`,
+        '• the receiving spouse or common-law partner was under age 65 on December 31, 2025',
+        '• the transferring spouse or common-law partner was age 65 or older and received any of the following amounts in the year:',
         'a) registered retirement income fund (RRIF), registered retirement savings plan (RRSP), or other annuity payments',
         'b) payments (other than life annuity payments) from a money purchase provision of a registered pension plan (RPP) or a specified pension plan (SPP)',
         'c) payments out of a pooled registered pension plan (PRPP)',
@@ -102,7 +112,7 @@ export const pensionCredit: AddedLine = (input, { federal }) => draft => {
       ].join(' '), split.pensionAmountFromSplit,
         'From your completed joint Form T1032, including note 1 if it applies',
         [{ input: 'pensionSplit.pensionAmountFromSplit' }, r32, draft.get('T1032', '22'), { input: 'birthYear' },
-          { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }, max]);
+          { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }, max, threshold, rate]);
       base = w.money('34', 'Line 32 plus line 33', add(r32.amount, r33.amount),
         `${show(r32.amount)} + ${show(r33.amount)}`, [r32, r33]);
     }
