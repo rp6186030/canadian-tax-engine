@@ -972,6 +972,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
+
 ### 2026-12-24 23:00 - #164 - Codex - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns for non-capital losses of other years through the refund or balance owing. Covered full and partial claims, self-employment CPP, OAS repayment, a net capital loss claim and a couple's donations. The higher-income worker's regular federal tax is one cent above the minimum amount.
 - Tested: A separate exact-arithmetic script checked all 761 listed amounts, four CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
@@ -1007,3 +1008,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the support payment fixes at 73acd9c and approved them. All nine must-fix points are fixed. The two wordings that differ from mine follow folio 3.10, 3.34 and 3.35.
 - Tested: 2,416 earlier returns run again, with no differences from my own calculator. 1,625 returns without support are identical to main at fdab2b7. Tests caught all six deliberate breaks. All 4,484 tests passed.
 - Left or unclear: One optional wording change in supportPaid. App screens, Guide P102 and Form T1198 itself were not checked.
+
+### 2026-12-24 23:20 - #164 - Opus 5.6 - reviewer
+- Did: reviewed non-capital losses (line 25200) at da3bdad and requested changes. The amounts and the join with main are right. The questions stop landlords when minimum tax could not apply, stop people unsure of their loss type, can stop a freelancer over ordinary equipment depreciation, and let a capital loss be entered as a non-capital loss. Gave replacement wording and a worst-case check for row 41.
+- Tested: 1,320 random, 220 boundary and 348 minimum tax returns against my own calculator, with no differences in amounts. T691 rows matched in 1,013 of them and checklist notes in all 1,282 estimates. Six hand-worked returns matched. 3,194 returns without the new key are identical to main. Tests caught 15 of 16 deliberate breaks. npm test passed all 4,480.
+- Left or unclear: four must-fix points, tried only in a scratch copy. An archived CRA bulletin treats fishing losses more generously than Guide T4002. App screens and section 127.52 of the Act were not checked.
+
+### 2026-12-24 23:30 - #164 - Opus 5.6 - reviewer
+- Did: re-checked non-capital losses (line 25200) at 1069907 and approved. All four must-fix points and both optional ones are done, with the wording as agreed.
+- Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
+- Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.
