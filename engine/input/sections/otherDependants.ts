@@ -1,16 +1,23 @@
+import sk from '../../../data/2025/saskatchewan.json';
+import { seniorBirthYear } from './seniors';
 // Schedule 11 p2, T2202 p2 and 5000-D1 p7 (25). See docs/other-dependants-2025.md.
+import { ADULT_CARE_QUESTIONS, careReasons, careWarnings, readAdultCare, type AdultCare } from './adultCare';
 import federal from '../../../data/2025/federal.json';
 import { formatDollars, parseDollars, type Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
 
 const thresholdLimit = parseDollars(federal.values.medicalIncomeMaximum.amount);
+const caregiverBase = formatDollars(parseDollars(sk.values.caregiverBase.amount)).replace(/\.00$/, '');
 const medicalLimit = formatDollars(thresholdLimit).replace(/\.00$/, '');
 
 export const OTHER_DEPENDANT_QUESTIONS = {
+  care: ADULT_CARE_QUESTIONS,
   otherDependants: [
-    'Are you claiming tuition from a child or grandchild on line 32400 or medical expenses for another dependant on line 33199?',
-    '- List each person once, even if you claim both amounts. Leave the list empty if you have no claims.',
+    'Are you claiming tuition from a child or grandchild on line 32400, medical expenses for another dependant on line 33199 or any adult dependant amounts?',
+    '- Check the adult care section for a relative aged 18 or older who depended on you because of a mental or physical infirmity.',
+    `- Check both your family and your partner’s. A parent or grandparent born in ${seniorBirthYear} or earlier may qualify even if healthy. Check line 58400 if they lived with you in a home you kept and their net income was below ${caregiverBase}.`,
+    '- List each person once, even if you make several claims for them. Leave the list empty if you have no claims.',
     '- Include tuition from a child already on your dependent children list. Enter tuition from your spouse or common-law partner separately on Schedule 2.',
     '- For a dependent child of yours or your partner’s who was under 18 at the end of 2025, put medical expenses on line 33099 instead.',
     '- Enter 0.00 for amounts you are not claiming. If unsure, check the conditions below. Do not enter names or identification numbers.',
@@ -24,7 +31,7 @@ export const OTHER_DEPENDANT_QUESTIONS = {
     '- Enter 0.00 if they had no net income or you are not claiming medical expenses for them. If unsure, check their return or ask the CRA.',
   ].join('\n'),
   otherDependantsConditions: [
-    'Is every statement for the amounts you entered true? Skip any group you are not claiming. Answer no if unsure or if you have no claims.',
+    'Is every statement for your tuition and medical claims true? Skip any group you are not claiming. Answer no if unsure or if you have neither claim.',
     'For each tuition transfer on line 32400',
     '- You are a parent or grandparent of the student or of their spouse or common-law partner. This includes a step-parent, an adoptive parent and the spouse or common-law partner of the student’s grandparent.',
     '- The student signed the transfer on their tuition certificate, such as Form T2202. You are the only person designated and the only one claiming the transfer.',
@@ -46,7 +53,7 @@ export const OTHER_DEPENDANT_QUESTIONS = {
   ].join('\n'),
 };
 
-type Dependant = { readonly tuitionTransferred: Cents; readonly medicalExpenses: Cents; readonly line109: Cents };
+type Dependant = { readonly tuitionTransferred: Cents; readonly medicalExpenses: Cents; readonly line109: Cents; readonly care: AdultCare | null };
 const tuitionLimit = parseDollars(federal.values.tuitionTransferMaximum.amount);
 
 export const otherDependantsConditions: Section<boolean> = {
@@ -62,24 +69,33 @@ export const otherDependants: Section<readonly Dependant[]> = {
     const people: Dependant[] = [];
     for (let i = 0; i < raw.length; i++) {
       const field = `${path}[${i}]`;
-      const person = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, ['tuitionTransferred', 'medicalExpenses', 'line109']);
+      const person = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, ['tuitionTransferred', 'medicalExpenses', 'line109', 'care']);
       if (!person) return undefined;
       const tuitionTransferred = reader.requiredMoney(person, 'tuitionTransferred', field);
       const medicalExpenses = reader.requiredMoney(person, 'medicalExpenses', field);
       const line109 = reader.requiredMoney(person, 'line109', field);
-      if (tuitionTransferred === undefined || medicalExpenses === undefined || line109 === undefined) continue;
+      const care = readAdultCare(reader, person, field, otherYear);
+      if (care === undefined || tuitionTransferred === undefined || medicalExpenses === undefined || line109 === undefined) continue;
       if (!otherYear && tuitionTransferred > tuitionLimit) reader.fail(field + '.tuitionTransferred',
         'The amount exceeds the maximum for one student. Check lines 21 to 24 of their Schedule 11.');
       if (!otherYear && line109 > thresholdLimit) reader.fail(field + '.line109',
         'The threshold exceeds the federal maximum. Check row 2 of the line 33199 worksheet.');
-      people.push({ tuitionTransferred, medicalExpenses, line109 });
+      people.push({ tuitionTransferred, medicalExpenses, line109, care });
     }
     return people;
   },
-  reasons: () => [], feeds: () => [],
+  reasons: (people, field) => people.flatMap(({ care }, i) => careReasons(care, `${field}[${i}].care`)),
+  feeds: () => [],
   warnings: (people, field) => people.length === 0 ? [] : [
     { field, code: 'OTHER_DEPENDANT_CREDITS',
-      message: 'Check whether you can claim someone outside your dependent children list on line 30400 or 58160. Also check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves those claims out.' },
+      message: people.some(p => p.care)
+        ? 'Check any amounts you left out on lines 30400, 58160, 30450, 58200, 58400, 31800 and 58480. They can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims or estimate line 30425.'
+        : 'Check whether you can claim someone outside your dependent children list on line 30400 or 58160. Also check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves those claims out.' },
+    ...people.flatMap(({ care }, i) => careWarnings(care, `${field}[${i}].care`)),
+    ...(people.some(p => p.care?.federalCaregiver || p.care?.saskatchewanAmount === 'infirmDependant') ? [{
+      field, code: 'ADULT_CARE_PROOF',
+      message: 'Unless the CRA has an approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner showing when the impairment began and how long it is expected to last.',
+    }] : []),
     ...(people.some(p => p.tuitionTransferred) ? [{ field, code: 'TUITION_TRANSFER_CHECK',
       message: 'Transferred tuition can only reduce your federal tax to zero. If you cannot use it all, the student may be able to transfer less and carry the rest forward. Keep their signed certificate. If you lived in different provinces or territories on December 31, check the transfer with the CRA.' }] : []),
     ...(people.some(p => p.medicalExpenses) ? [{ field, code: 'OTHER_MEDICAL_CHECK',
