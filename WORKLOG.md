@@ -1372,3 +1372,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the wording fixes for farm machinery depreciation and approved 43d21a2. Confirmed the Class 6 words against T4002 and column 19 on the 2024 T2042. No calculation or hand-worked file changed.
 - Tested: 437 estimates with a rental loss and farm depreciation, 414 new random and 853 boundary estimates matched my own calculator through T1 row 167. The rental loss stop fell on the right cent in 40 cases. 1,391 returns without an entry equal main. All 4,941 tests passed.
 - Left or unclear: Not checked: the Income Tax Regulations, including the "freight truck" wording for a farmer's own grain, and the app screens.
+
+### 2026-12-25 12:53 - #197 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2042 farm CCA, trade-ins, recapture and terminal loss checks, with all six classes, short periods and chosen claims. Mixed them with farm and household deductions, stock options, rental losses and minimum tax.
+- Tested: Seeds 777301 and 777302 on 752f186 exited 0 in 27.44 and 27.43 seconds. Each covered 18,816 base returns and reconciled 1,200 couples. All 497 hand-worked returns agreed on 52,521 values. Both type checks and all 4,941 tests passed.
+- Left or unclear: No differences remain. The checker accepts either valid stop when cash inventory information and an employment CPP exemption month are both missing. Replacement-property elections, building sales and mixed-use classes remain outside the arithmetic check.
+
+### 2026-12-25 12:54 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm machinery (#197).
+- Tested: My own seed 777311 gave no differences on 497 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4941 tests passed.
+- Left or unclear: Nothing.

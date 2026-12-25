@@ -169,6 +169,10 @@ async function compareReturns() {
       const requiresCppRoute = (input.selfEmployment != null || input.farming != null) && hasPart4;
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
       const deferralWithoutSlip = expected['T1212||65210'] > 0 && !input.t4Slips?.length;
+      const machineryParts = new Set((input.farmCca?.classes ?? []).map(({ class: number }) => `Area A, Class ${number}`));
+      const requiredMachineryRow = key => machineryParts.size > 0 &&
+        (key === 'T2042||9936' || key === 'T2042|Area A|ii' ||
+          (/^T2042\|.*\|(?:7|21|22)$/.test(key) && machineryParts.has(key.split('|')[1])));
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {
           shared++;
@@ -198,7 +202,7 @@ async function compareReturns() {
           const row3 = `T2036|${key.split('|', 2)[1]}|3`;
           if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
         }
-        if (key === 'T1||167' || requiredRows(key) ||
+        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
             (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);
