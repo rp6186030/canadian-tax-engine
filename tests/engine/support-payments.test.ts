@@ -143,7 +143,7 @@ test('reject malformed amounts, groups and answers without echoing the entry', (
   }
   invalid(support({ ...payment(z), ownSupportDue: false }), 'supportPayments.paid');
   for (const raw of [undefined, null, 1, 'PrivateMarker']) {
-    invalid({ ...support(), meetsConditions: raw }, 'supportPayments.meetsConditions');
+    invalid({ ...support(payment('1.00')), meetsConditions: raw }, 'supportPayments.meetsConditions');
   }
 });
 
@@ -307,7 +307,7 @@ test('the conditions follow the five CRA tests, then only relevant exceptions', 
   // April 30 is before the change, May 1 is included. Older orders can still qualify.
   const common = [
     'Is all of this true for the support you entered? Answer no if unsure.',
-    '- You lived apart from the other person because your relationship had broken down. If you were never a couple, a court order set the support.',
+    "- If you were a couple, you lived apart because your relationship had broken down. Otherwise, the payer was a legal parent of the recipient's child and a court order set the support.",
     '- The order or agreement set regular payments, or a court order set support for a past period. It said how much was only for the living costs of the former partner or other parent.',
     '- The money went to the recipient, a support enforcement office or a province, and the recipient could spend it freely.',
     '- Any lump sum caught up overdue regular payments without cancelling any, or covered a past period set by a court order.',
@@ -316,7 +316,6 @@ test('the conditions follow the five CRA tests, then only relevant exceptions', 
   ];
   const children = [
     '- Any child support came from an order or agreement made on or after May 1, 1997, or you checked that it is not taxable.',
-    '- If you paid several people, nobody got less than their child support due while someone else got more than theirs. The same is true if several people paid you.',
   ];
   const spouse = '- You are not also claiming the spouse or common-law partner amount for the person you paid.';
   const side = (total: string, due = z) => ({ total: parseDollars(total), childSupport: parseDollars(due) });
@@ -350,6 +349,7 @@ test('the remaining questions separate income that must be reported from optiona
       '- You left out other support that may be taxable. Money under only a verbal agreement is not taxable.',
       '- You received a court-ordered refund of support you deducted this year or earlier.',
       '- Money meant only for you under the order or agreement went to someone else, such as your landlord, or had to be spent a certain way. Ignore child support and payments through a support enforcement office.',
+      '- Only if more than one person paid you, did one pay less than the child support they owed while another paid more than theirs? Count zero if no child support was due.',
     ].join('\n'),
     message: 'Ask the CRA how to report these payments. Do not leave out taxable income. A court-ordered reimbursement of support you deducted can also be taxable.',
   });
@@ -361,6 +361,7 @@ test('the remaining questions separate income that must be reported from optiona
       '- Support paid to a third party or for a specific expense. Ignore payments through an agency collecting support.',
       '- A court-ordered repayment of support you received.',
       '- Legal or accounting fees you can deduct as a support recipient.',
+      '- Only if you paid more than one person, did one get less than the child support due to them while another got more than theirs? Count zero if no child support was due.',
     ].join('\n'),
     message: 'These deductions need a separate review. You can leave the deductions out of this estimate. Still report all taxable support you received.',
   });
@@ -377,6 +378,9 @@ test('only child support, including parents who never lived together, needs no c
     }
     expect(checklist.some(item => item.code.startsWith('SUPPORT_T1198'))).toBe(false);
   }
+  for (const meetsConditions of [null, undefined]) {
+    expect(run({ paid: child, received: null, meetsConditions })).toEqual(run(support(child, null, false)));
+  }
   blocked(support(null, child, false), 'SUPPORT_RECEIVED', { questions: { ...questions, supportReceived: true } });
   const short = payment('5999.99', '6000.00');
   blocked(support(short, child, false), 'SUPPORT_CONDITIONS');
@@ -386,6 +390,20 @@ test('only child support, including parents who never lived together, needs no c
     maritalStatus: 'married', partner: { netIncome: z, claimPartnerAmount: true, meetsConditions: true },
   });
   expect(QUESTIONS.childSupportPayable.message).toBe('If only you had to pay support for this child, you generally cannot claim them. Remove the eligible dependant claim to get an estimate. If someone else also had to pay, or you separated in 2025, check with the CRA.');
+});
+
+test('separate payers or recipients can hide a shortfall even when the totals match', () => {
+  // Folio 3.16 and 3.34–35. One paid 500 against 1,000 due for the child.
+  // Another paid 500 for the recipient alone. Pooling gives 1,000 − 1,000 = 0
+  // and loses the second 500. The separate question must still stop both directions.
+  const pooled = payment('1000.00', '1000.00');
+  const value = support(null, pooled, false);
+  blocked(value, 'SUPPORT_RECEIVED', { questions: { ...questions, supportReceived: true } });
+  blocked(support(pooled, null, false), 'SUPPORT_PAID', { questions: { ...questions, supportPaid: true } });
+  // One person paying each way is a separate comparison in each direction.
+  const { amount } = estimate(support(payment('500.00', '1000.00'), payment('500.00')));
+  expect(amount('12800')).toBe(50000);
+  expect(amount('22000')).toBe(0);
 });
 
 test('prior support reported despite a shortfall does not enter income twice', () => {

@@ -99,6 +99,7 @@ export const DEDUCTION_QUESTIONS = {
       '- Support paid to a third party or for a specific expense. Ignore payments through an agency collecting support.',
       '- A court-ordered repayment of support you received.',
       '- Legal or accounting fees you can deduct as a support recipient.',
+      '- Only if you paid more than one person, did one get less than the child support due to them while another got more than theirs? Count zero if no child support was due.',
     ].join('\n'),
     message: 'These deductions need a separate review. You can leave the deductions out of this estimate. Still report all taxable support you received.',
   },

@@ -1,9 +1,9 @@
 // T1 E (25) rows 15 and 45. CRA support pages and Folio S1-F3-C3 in docs/support-payments-2025.md.
 import federal from '../../../data/2025/federal.json';
 import { floorAtZero, formatDollars, parseDollars, subtract, type Cents } from '../../money';
-import type { Warning } from '../types';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
+import type { Warning } from '../types';
 
 const firstDay = new Date(federal.values.childSupportRuleStart.date);
 const start = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(firstDay);
@@ -45,11 +45,15 @@ export function supportAmount(payment: Payment): Cents {
 }
 
 // A shortfall still needs the checks, even when the deduction or taxable amount is zero.
+function needsConditions(paid: Payment | null, received: Payment | null): boolean {
+  return paid?.total !== paid?.childSupport || received?.total !== received?.childSupport;
+}
+
 export function supportConditionsQuestion(paid: Payment | null, received: Payment | null): string | null {
-  if (paid?.total === paid?.childSupport && received?.total === received?.childSupport) return null;
+  if (!needsConditions(paid, received)) return null;
   const points = [
     'Is all of this true for the support you entered? Answer no if unsure.',
-    '- You lived apart from the other person because your relationship had broken down. If you were never a couple, a court order set the support.',
+    "- If you were a couple, you lived apart because your relationship had broken down. Otherwise, the payer was a legal parent of the recipient's child and a court order set the support.",
     '- The order or agreement set regular payments, or a court order set support for a past period. It said how much was only for the living costs of the former partner or other parent.',
     '- The money went to the recipient, a support enforcement office or a province, and the recipient could spend it freely.',
     '- Any lump sum caught up overdue regular payments without cancelling any, or covered a past period set by a court order.',
@@ -58,7 +62,6 @@ export function supportConditionsQuestion(paid: Payment | null, received: Paymen
   ];
   if (paid?.childSupport || received?.childSupport) points.push(
     `- Any child support came from an order or agreement made on or after ${start}, or you checked that it is not taxable.`,
-    '- If you paid several people, nobody got less than their child support due while someone else got more than theirs. The same is true if several people paid you.',
   );
   if (paid && supportAmount(paid)) points.push(
     '- You are not also claiming the spouse or common-law partner amount for the person you paid.',
@@ -92,8 +95,10 @@ export const supportPayments: Section<Support | null> = {
     if (!obj) return undefined;
     const paid = readSide(reader, reader.get(obj, 'paid'), path + '.paid', false);
     const received = readSide(reader, reader.get(obj, 'received'), path + '.received', true);
-    const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
-    if (paid === undefined || received === undefined || meetsConditions === undefined) return undefined;
+    if (paid === undefined || received === undefined) return undefined;
+    const meetsConditions = !needsConditions(paid, received) && reader.get(obj, 'meetsConditions') == null
+      ? false : reader.boolean(obj, 'meetsConditions', path);
+    if (meetsConditions === undefined) return undefined;
     return { paid: paid && { total: paid.total, childSupport: paid.childSupport }, received, meetsConditions };
   },
   reasons(value, path) {
@@ -105,7 +110,7 @@ export const supportPayments: Section<Support | null> = {
         message: 'CRA guidance disagrees about how much support to report when child support was not fully paid and support was also due for you. Ask the CRA how much to report on line 12800.',
       })];
     }
-    return !value.meetsConditions && supportConditionsQuestion(paid, received) ? [reasonAt(path + '.meetsConditions', {
+    return !value.meetsConditions && needsConditions(paid, received) ? [reasonAt(path + '.meetsConditions', {
       code: 'SUPPORT_CONDITIONS', cra: 'T1 lines 12799, 12800, 21999 and 22000',
       message: 'Check these support payments with the CRA. If you paid the support, you can leave your payments out and get an estimate without the deduction. If you received it, do not leave out taxable support.',
     })] : [];

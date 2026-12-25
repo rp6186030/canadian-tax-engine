@@ -278,6 +278,7 @@ export const INCOME_QUESTIONS = {
       '- You left out other support that may be taxable. Money under only a verbal agreement is not taxable.',
       '- You received a court-ordered refund of support you deducted this year or earlier.',
       '- Money meant only for you under the order or agreement went to someone else, such as your landlord, or had to be spent a certain way. Ignore child support and payments through a support enforcement office.',
+      '- Only if more than one person paid you, did one pay less than the child support they owed while another paid more than theirs? Count zero if no child support was due.',
     ].join('\n'),
     message: 'Ask the CRA how to report these payments. Do not leave out taxable income. A court-ordered reimbursement of support you deducted can also be taxable.',
   },
