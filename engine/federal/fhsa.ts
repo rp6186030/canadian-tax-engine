@@ -1,4 +1,4 @@
-// Schedule 15, 5000-S15 E (25), Steps 2–3. Checked 2026-12-23.
+// Schedule 15, 5000-S15 E (25), Steps 2–4. Checked 2026-12-25.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf
 import type { Draft } from '../draft';
 import type { SupportedTaxInput } from '../input/types';
@@ -8,9 +8,23 @@ import { federalRates, show, worksheet, type LineAmount, type Source } from './w
 
 export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) => (draft: Draft): LineAmount | null => {
   const claim = input.fhsa;
+  if (!claim) return null;
+  const withdrawals = claim.withdrawals;
+  function step4() {
+    // 68965 is a tick recorded by sameAddress, never an amount or a stored address.
+    const boxes = withdrawals?.slips.flatMap((slip, i) => slip.box20
+      ? [{ amount: slip.box20, input: `fhsa.withdrawals.slips[${i}].box20` }] : []) ?? [];
+    if (!boxes.length) return;
+    worksheet(draft.taxYear, 'Schedule 15', 'Step 4', draft.lines).money('68960',
+      'Total amount of qualifying withdrawals made in 2025 (box 20 of your 2025 T4FHSA slips)',
+      add(...boxes.map(b => b.amount)), `T4FHSA box 20: ${boxes.map(b => show(b.amount)).join(' + ')}`, boxes);
+  }
   // Step 1 box 68930 is a tick, recorded by openedFirstIn2025, not an amount line.
   // Page 1 requires Steps 2–3 only for contributions, unused contributions, or unsupported activity.
-  if (claim === null || (claim.contributions2025 === ZERO && (claim.statement?.unusedContributions ?? ZERO) === ZERO)) return null;
+  if (!claim.contributions2025 && !claim.statement?.unusedContributions) {
+    step4();
+    return null;
+  }
   const rates = federalRates(rateFiles.federal, draft.taxYear);
   const annual = rates.amount('fhsaAnnualAmount');
   const lifetime = rates.amount('fhsaLifetimeLimit');
@@ -34,14 +48,24 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
   // Use each printed five-digit code; other lines keep their printed row number.
   const l1 = s.money('68935', 'Total contributions made to your FHSAs in 2025 (box 18 of your 2025 T4FHSA slips)',
     claim.contributions2025, 'Total of your 2025 T4FHSA box 18 contributions', [{ input: 'fhsa.contributions2025' }]);
-  const l2 = zero('68940', 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal', 'No qualifying withdrawal in any year');
+  const label2 = 'Total contributions made to your FHSAs in 2025 after your first qualifying withdrawal';
+  const qualifying = withdrawals && (withdrawals.firstQualifyingIn2024 || withdrawals.slips.some(slip => slip.box20));
+  const l2 = qualifying ? s.money('68940', label2, withdrawals.contributionsAfterFirstQualifying,
+    'From your 2025 contribution records after your first qualifying withdrawal', [{ input: 'fhsa.withdrawals.contributionsAfterFirstQualifying' }])
+    : zero('68940', label2, 'No qualifying withdrawal in any year');
   const l3 = minus('3', 'Line 1 minus line 2', l1, l2);
   const l4 = entered('4', 'Variable "B" amount of your annual FHSA limit for 2024 (from your 2025 FHSA participation room statement)', 'variableB2024');
   const l5 = sum('5', 'Line 3 plus line 4', l3, l4);
   const l6 = zero('68945', 'Total designated withdrawals from your FHSAs in 2025 (box 38 of your 2025 T4FHSA slips)', 'No designated withdrawal in any year');
-  // Rows 7 and 8 are equal without any qualifying withdrawal. Their individual amounts
-  // are not in the entry, so do not invent them; only their known difference is written.
-  const l9 = zero('9', 'Line 7 minus line 8', 'No qualifying withdrawal in any year, so all 2024 contributions were before a first qualifying withdrawal and lines 7 and 8 are equal');
+  // Without a qualifying withdrawal before 2025, the difference is known even without the two amounts.
+  const l9 = claim.statement?.contributions2024 != null
+    ? minus('9', 'Line 7 minus line 8',
+      entered('7', 'Total contributions made to your FHSAs in 2024 (from your 2025 FHSA participation room statement)', 'contributions2024'),
+      entered('8', 'Contributions to your FHSAs in 2024 before your first qualifying withdrawal (from your 2025 FHSA participation room statement)', 'contributionsBeforeFirstQualifying2024'))
+    : qualifying
+      ? s.money('9', 'Line 7 minus line 8', ZERO, 'No qualifying withdrawal before 2025, so lines 7 and 8 are equal',
+        [{ input: claim.openedFirstIn2025 ? 'fhsa.openedFirstIn2025' : 'fhsa.withdrawals.firstQualifyingIn2024' }])
+      : zero('9', 'Line 7 minus line 8', 'No qualifying withdrawal in any year, so all 2024 contributions were before a first qualifying withdrawal and lines 7 and 8 are equal');
   const l10 = copy('10', 'Amount from line 2', l2);
   const l11 = sum('11', 'Line 9 plus line 10', l9, l10);
   const l12 = minus('12', 'Line 6 minus line 11 (if negative, enter "0")', l6, l11, true);
@@ -96,6 +120,7 @@ export const fhsaDeduction = (input: SupportedTaxInput, rateFiles: RateFiles) =>
   const l57 = s.money('57', 'FHSA deduction for 2025', chosen,
     claim.amountToDeduct === null ? 'The lesser of lines 51 and 56' : 'Your chosen deduction, no more than either line 51 or line 56', basis);
   minus('58', 'Your unused FHSA contributions available to deduct in future years', l56, l57);
+  step4();
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('20805',
     'FHSA deduction (complete Schedule 15 and attach receipts)', l57.amount, 'Schedule 15 Step 3 line 57', [l57]);
 };

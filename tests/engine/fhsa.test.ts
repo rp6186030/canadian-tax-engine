@@ -170,7 +170,7 @@ test('a return owing minimum tax still has no number after the FHSA deduction', 
 test('entry questions name the form rows and the safe answer when uncertain', () => {
   expect(FHSA_ENTRY_QUESTIONS.openedFirstIn2025).toBe('Did you open your first FHSA in 2025? Answer yes even if you made no contribution. This records the tick in Schedule 15 box 68930.');
   expect(FHSA_ENTRY_QUESTIONS.contributions2025).toBe('Enter the total in box 18 of all your 2025 T4FHSA slips. Include only your own contributions made from January 1 to December 31, 2025. Do not include contributions made in 2026. Enter "0.00" if there were none.');
-  expect(FHSA_ENTRY_QUESTIONS.statement).toBe('If you opened your first FHSA before 2025, use your 2025 FHSA participation room statement to fill Schedule 15 rows 4, 15, 42, 44 and 52. Use the statement for 2025, including any reassessment. If you opened your first FHSA in 2025, leave the statement blank. If you are unsure which statement or amounts to use, answer yes to the FHSA activity question.');
+  expect(FHSA_ENTRY_QUESTIONS.statement).toBe('If you opened your first FHSA before 2025, use your 2025 FHSA participation room statement to fill Schedule 15 rows 4, 15, 42, 44 and 52. Use the statement for 2025, including any reassessment. Leave the statement blank for a first opening in 2025 or if you have only withdrawals and no contributions left to deduct. If you are unsure which statement or amounts to use, answer yes to the FHSA activity question.');
   expect(FHSA_ENTRY_QUESTIONS.amountToDeduct).toBe('How much do you want to deduct for 2025? Leave this blank to deduct the most allowed. Enter "0.00" to carry all available contributions forward. Your choice cannot exceed either Schedule 15 row 51 or row 56.');
   expect(QUESTIONS.fhsaActivity.ask).toBe(FHSA_ACTIVITY_QUESTION);
   expect(getLine(estimate(claim()).result, { form: 'T1', line: '20805' }).label).toBe('FHSA deduction (complete Schedule 15 and attach receipts)');
@@ -267,18 +267,17 @@ test('every alternative wording and source: a statement and an explicit deductio
 
 test('every activity sentence is preserved, including prior years and the answer when unsure', () => {
   expect(FHSA_ACTIVITY_QUESTION.split('\n')).toEqual([
-    'Does any of this apply to your FHSAs? Answer yes if any sentence applies or you are unsure.',
-    '- You made a withdrawal in 2025 or an earlier year, including a qualifying, taxable or designated withdrawal.',
-    '- You transferred property from an RRSP to an FHSA in 2025 or an earlier year.',
-    '- You made a transfer out of an FHSA in 2025 or an earlier year, including a designated transfer or a transfer to another FHSA.',
-    '- You became a successor holder in 2025 or an earlier year.',
-    '- Your maximum participation period ended in 2025 or an earlier year. It ends on December 31 of the earliest of the year of the fifteenth anniversary of opening your first FHSA, the year you turn 71, or the year after your first qualifying withdrawal.',
-    '- Your contributions and RRSP transfers exceeded your FHSA participation room in 2025 or an earlier year.',
-    '- You have FHSA activity or a T4FHSA amount for 2025 that these entries do not cover. Opening your first FHSA, your own box 18 contributions and claiming an unused contribution are covered.',
-    '- You opened your first FHSA before you turned 18, or you were older than 71 at the end of that year.',
-    '- You were not a resident of Canada when you opened your first FHSA.',
-    '- Before opening your first FHSA, you lived as your principal residence in a home you owned or jointly owned in that calendar year or the four preceding calendar years. This includes a home outside Canada.',
-    '- You had a spouse or common-law partner when you opened your first FHSA, and you lived as your principal residence in a home they owned or jointly owned in that calendar year before opening or the four preceding calendar years. This includes a home outside Canada.',
+    'Did any of these apply to you in 2025 or earlier? Answer yes if any apply or you are unsure.',
+    '- You made a designated withdrawal (box 38) or a designated transfer (box 36).',
+    '- You transferred money or property into or out of an FHSA. Leave out direct transfers between your own FHSAs and withdrawals reported separately.',
+    '- You became a successor holder or received or became entitled to FHSA property after a death (including box 24 or a beneficiary’s box 26).',
+    '- You had an FHSA and your participation period ended before 2025. This includes turning 71 before 2025 or making your first qualifying withdrawal in 2023.',
+    '- You had an excess FHSA amount at any time, even if you later removed it.',
+    '- You want to deduct an amount in brackets in box 28 on line 23200.',
+    '- You have other FHSA amounts to report that you have not entered here.',
+    '- You opened your first FHSA before age 18, when you were not a Canadian resident or when you were over 71 at the end of that year.',
+    '- Before opening your first FHSA, you lived in a home you owned or jointly owned as your main home. Count the opening year and the four previous calendar years, including homes outside Canada.',
+    '- During that same period, your main home belonged to the spouse or common-law partner you had when you opened your first FHSA. Include homes they jointly owned.',
   ]);
 });
 
