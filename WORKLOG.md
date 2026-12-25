@@ -575,3 +575,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the Canada workers benefit with children at 54fba62, with child care joined in from main, and approved it. Both reworded sentences match Schedule 6 pages 1 and 4 and subsection 122.7(10).
 - Tested: 844 returns with child care and the benefit match my own calculator, 405 with both amounts. 2,114 returns, 89 entry checks and 1,140 entries without child care are identical to b9b2556. npm test passes (3,957).
 - Left or unclear: Two optional wording notes are in the issue. Raj may want to ask the CRA about full-time students whose only child counts for the other parent.
+### 2026-12-24 - #136 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan business vehicle returns through the refund or balance owing. Covered running costs, both passenger vehicle interest limits, business parking and insurance, a loss against wages, a lower home-office limit, and truck interest on a married filer's return.
+- Tested: A separate exact-arithmetic script matched 822 money entries, 18 counts, and all six minimum tax calculations. npm ci, both type checks, and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the fixtures with the vehicle calculation after integration.
