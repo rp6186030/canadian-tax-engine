@@ -960,3 +960,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
+
+### 2026-12-24 23:08 - #166 - Codex - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered a capped passenger car, a smaller claim on an older van, an electric car, both Chart C limits and a short year with vehicle and equipment CCA. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script matched all 920 amounts, 20 counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
