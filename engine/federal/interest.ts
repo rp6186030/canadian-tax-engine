@@ -26,23 +26,18 @@ export function interestLine(input: SupportedTaxInput): LineCalculation {
     }
 
     const other = input.otherInterest;
-    if (other !== null) {
-      const entered = (line: string, label: string, name: keyof typeof other): void => {
-        rows.push(sheet.money(line, label, other[name], 'The amount entered', [{ input: `otherInterest.${name}` }]));
-      };
-      entered('4', 'Amounts credited to you that you did not receive (such as reinvestments)', 'creditedNotReceived');
-      entered('5', 'Interest on any tax refund you received in 2025 as shown on your notice of assessment or reassessment', 'onTaxRefund');
-    }
+    const entered = (line: string, label: string, name: keyof NonNullable<typeof other>): void => {
+      if (other) rows.push(sheet.money(line, label, other[name], 'The amount entered', [{ input: `otherInterest.${name}` }]));
+    };
+    entered('4', 'Amounts credited to you that you did not receive (such as reinvestments)', 'creditedNotReceived');
+    entered('5', 'Interest on any tax refund you received in 2025 as shown on your notice of assessment or reassessment', 'onTaxRefund');
     const foreign = input.foreignIncome.flatMap((item, i) => (['interest', 'dividends'] as const).flatMap(key =>
       item[key] ? [{ input: `foreignIncome[${i}].${key}`, amount: item[key] }] : []));
     if (foreign.length) {
       rows.push(sheet.money('6', 'Income from foreign sources, including foreign dividends, in Canadian dollars',
         add(...foreign.map(x => x.amount)), foreign.map(x => show(x.amount)).join(' + '), foreign));
     }
-    if (other !== null) {
-      rows.push(sheet.money('7', 'Interest or income earned from bank accounts, term deposits, guaranteed investment certificates (GICs), and other similar investments, treasury bills or life insurance policies not reported on any information slip',
-        other.noSlip, 'The amount entered', [{ input: 'otherInterest.noSlip' }]));
-    }
+    entered('7', 'Interest or income earned from bank accounts, term deposits, guaranteed investment certificates (GICs), and other similar investments, treasury bills or life insurance policies not reported on any information slip', 'noSlip');
     if (rows.length === 0) return null;
 
     const row9 = addLines(sheet, '9', 'Add lines 1 to 8.', rows);

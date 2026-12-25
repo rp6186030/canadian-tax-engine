@@ -13,15 +13,16 @@ type ForeignIncome = {
 
 export const FOREIGN_INCOME_QUESTION = [
   'Do your foreign interest and dividends meet all the conditions that apply? Answer no if unsure. Skip this question if you have none.',
-  '- Include only your own taxable interest and dividends for 2025 outside registered plans. Leave out joint accounts.',
+  '- Include only your own taxable interest and dividends for 2025 outside registered plans. Answer no for joint accounts, even if you know your share.',
   '- Enter the full income before foreign tax. Enter the foreign income tax separately, including tax withheld. Enter zero if none.',
   '- Use Canadian dollars. For foreign amounts, generally use the Bank of Canada rate on the day the income arose. Use the same rate for the tax. For payments at different times, you can use the annual average where allowed.',
-  '- Enter T5 boxes 15 and 16 on the slip. Enter income without a Canadian slip in the foreign income list. Count each amount once.',
+  '- Enter foreign income in T5 box 15 and foreign tax in box 16 only if shown on that slip. Enter income without a Canadian slip in the foreign income list. Count each amount once.',
   '- Use the three capital letters for the source country. Use VARIOUS only for several countries on one statement. If total foreign tax paid exceeds $200, split those amounts by country using the statement notes.',
-  '- The credit counts tax up to 15% of income from each investment. Enter the full tax even if it is higher. Separate investments if combining them would hide excess tax on one of them.',
-  '- If you paid foreign tax, include only tax you owed for 2025 on that income. Leave out refunds. Answer no if someone else is entitled to any of that tax.',
+  '- The credit counts tax up to 15% of income from each investment. Enter the full tax even if it is higher. Use separate entries if one investment is above 15% and another is below. When splitting a T5, enter its other boxes only once.',
+  '- If you paid foreign tax, include only tax you owed for 2025 on that income. Leave out refunds. Answer no if someone else received or can recover any of that tax, or if the tax is for a different country.',
   '- Answer no if you claim any expense for this income, including interest on borrowed money or investment fees. Expenses only for Canadian income are fine.',
-  '- If you paid foreign tax, answer no if foreign capital gains or losses must enter your foreign credit calculation. A sale in Canadian dollars alone does not tell you the source.',
+  '- If you paid foreign tax, answer no if foreign capital gains or losses must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
+  '- If claiming a credit, answer no if a treaty exempts any of this income in the source country. Check even amounts with no withholding.',
   '- BrightTax leaves out the optional deduction for foreign tax on line 23200. Check that deduction before filing.',
 ].join('\n');
 

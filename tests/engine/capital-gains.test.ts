@@ -265,7 +265,7 @@ describe('entries and refusals', () => {
 
   test.each([
     ['capitalGains', 'CAPITAL_GAINS'], ['capitalGainsSplitIncome', 'CAPITAL_GAINS_SPLIT_INCOME'],
-     ['splitIncome', 'SPLIT_INCOME'],
+    ['splitIncome', 'SPLIT_INCOME'],
     ['lossesOfOtherYears', 'LOSSES_OF_OTHER_YEARS'],
   ])('%s stops even when a sale or T5 was entered', (id, code) => {
     for (const birthYear of [2008, 2007]) {
