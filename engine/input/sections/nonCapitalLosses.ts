@@ -12,7 +12,7 @@ export const NON_CAPITAL_LOSS_QUESTIONS = {
     'How much do you have in unused non-capital losses from before 2025?',
     '- This is usually a loss from your own business, farm, rental property or job that was more than your other income that year.',
     '- Leave out losses from selling investments such as shares or crypto-assets. Net capital losses go in the line 25300 section.',
-    '- Enter the total non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
+    '- Leave out restricted farm losses. Enter the ordinary non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
     '- ' + expiry + ' Check with the CRA if a loss is close to expiring.',
     '- Leave this section blank if you have no such losses. If unsure of the balance, leave it blank for now and ask the CRA. Your estimate will not include the loss until you enter it.',
   ].join('\n'),
@@ -25,7 +25,7 @@ export const NON_CAPITAL_LOSS_QUESTIONS = {
     'Do the losses you want to claim meet all these conditions? Answer no if unsure.',
     '- If you claim 0.00, you can answer no and still get an estimate.',
     '- None are net capital losses, limited partnership losses or fishing losses.',
-    '- None are restricted farm losses. This is the part of a farm loss you could not deduct that year because farming was not your main source of income.',
+    '- None are restricted farm losses. Enter those in the separate restricted farm loss section.',
     '- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.',
   ].join('\n'),
   rentalOrResource: [
@@ -43,7 +43,7 @@ export const nonCapitalLosses: Section<NonCapitalLosses | null> = {
   reasons: (value, path) => value?.claimed && !value.meetsConditions
     ? [reasonAt(path + '.meetsConditions', {
       code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200',
-      message: 'BrightTax covers only ordinary business, property, employment and farm losses on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
+      message: 'Enter ordinary business, property, employment and farm losses here. Enter restricted farm losses separately on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
     })] : [],
   warnings: () => [],
   feeds: () => [],

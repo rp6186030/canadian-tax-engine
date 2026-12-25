@@ -132,6 +132,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const priorLoss = input.nonCapitalLosses?.claimed || input.restrictedFarmLosses?.claimed;
   const business = input.selfEmployment || input.farming;
   const { eligible, other, annuities } = pensionAmounts(input, file);
   const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
@@ -177,7 +178,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const supports = input.disabilitySupports;
   const due = input.deferredSecurityOptions?.benefitsNoLongerDeferred;
   const newDeductions = input.t4Slips.some(s => s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
-  if (!due && !newDeductions && !northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  if (!due && !newDeductions && !northern && !supports && !priorLoss && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -245,7 +246,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (due || northern || supports || fhsa.length || support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);

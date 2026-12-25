@@ -6,7 +6,9 @@ import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { farmLossQuestion } from '../../engine/input/sections/farming';
+import { RESTRICTED_FARM_LOSS_QUESTIONS } from '../../engine/input/sections/restrictedFarmLosses';
 import { expenseKeys } from '../../engine/input/sections/rentalIncome';
+import { parseDollars, ZERO } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt, type FormId } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
@@ -217,4 +219,135 @@ test('T691 note 4 excludes sole owners. Part 5 line 11 still stops at one cent',
   const refused = run(f, extra('373022.44', '367172.44'));
   expect(refused).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
   expect(refused).not.toHaveProperty('result');
+});
+
+const earlier = (restrictedFarmLosses: unknown) => ({ restrictedFarmLosses });
+const field = 'restrictedFarmLosses.claimed';
+test('T4002 prior balances, oldest first and T691 note 9', () => {
+  expect(RESTRICTED_FARM_LOSS_QUESTIONS).toEqual({
+    available: `How much do you have in unused restricted farm losses from before 2025?
+- This is the part of a farm loss you could not deduct because farming was not your main source of income.
+- Use the balance the CRA shows after earlier claims, carrybacks and expired losses. Keep a record for each year.
+- Leave out any amount you entered as an ordinary non-capital loss. If unsure, leave this blank and ask the CRA.`,
+    claimed: `How much of your restricted farm losses do you want to deduct on line 25200?
+- Use the oldest first. You can claim up to your unused balance or your net farming income on line 14100, whichever is less.
+- Enter 0.00 if you have no farm profit, want to save the losses or are unsure.`,
+    meetsConditions: `Can you confirm these points for the losses you want to claim? Answer no if unsure. You can answer no with a zero claim.
+- These are my unused restricted farm losses from 2006 to 2024.
+- I checked that they are still available and did not count them in any other claim.`,
+    rentalOrResource: `Did any part of the losses you want to claim come from one of these? Leave this blank if unsure.
+- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.
+- Depreciation or carrying charges on a certified feature film or certified production.
+- Resource expenditures or depletion allowances.
+- Answer no if the only depreciation was on ordinary business equipment, such as a laptop or shop fixtures you used yourself.`,
+  });
+  const { restrictedFarmLosses, ...old } = base;
+  for (const entry of [restrictedFarmLosses, claim(z), { ...claim(z, z, false), rentalOrResource: false }]) {
+    expect(run(null, earlier(entry))).toEqual(calculateReturn(old, files));
+  }
+  expect(run(profit('1.00'), earlier(claim('0.01', '1.00', false)))).toEqual({
+    status: 'unsupported', reasons: [{ code: 'RESTRICTED_FARM_LOSS_CONDITIONS', field: 'restrictedFarmLosses.meetsConditions',
+      cra: 'Guide T4002, Chapter 5 and T1 line 25200', message: 'Check your unused restricted farm losses with the CRA. Confirm the years and the balance or enter 0.00 to continue without this claim.' }],
+  });
+  for (const key of ['claimed', 'available', 'meetsConditions', 'rentalOrResource', 'private-entry']) {
+    const a = run(null, earlier({ ...claim(z), [key]: 'private-entry' }));
+    expect(a).toMatchObject({ status: 'invalid', problems: [{ field: key === 'private-entry' ? 'restrictedFarmLosses' : 'restrictedFarmLosses.' + key }] });
+    expect(JSON.stringify(a)).not.toContain('private-entry');
+  }
+  for (const value of ['-0.01', '90071992547409.92', null, undefined, 1]) {
+    expect(run(null, earlier({ ...claim(z), claimed: value }))).toMatchObject({ status: 'invalid', problems: [{ field }] });
+  }
+});
+
+test('prior restricted losses stop at both the CRA balance and this year’s positive 14100', () => {
+  // A $1 balance and $1 farm income allow 99 cents or a dollar. Neither allows $1.01.
+  for (const value of ['0.99', '1.00']) {
+    expect(estimate(profit('1.00'), earlier(claim(value, '1.00'))).amount('25200')).toBe(parseDollars(value));
+  }
+  expect(run(profit('2.00'), earlier(claim('1.01', '1.00')))).toEqual({ status: 'invalid', problems: [{
+    field, message: 'The claim exceeds your unused restricted farm losses. Check your CRA balance.',
+  }] });
+  for (const f of [null, profit('1.00'), { ...profit('1.00'), expenses: { 9811: '1.00' } }, loss('9200.00'), loss('1.00', 'main')]) {
+    expect(run(f, { ...interest('6000.00'), ...earlier(claim('1.01')) })).toEqual({
+      status: 'invalid', problems: [{ field, message: 'Your claim exceeds your net farming income on line 14100. Enter a smaller amount or zero. Enter zero if you had no farm profit in 2025.' }],
+    });
+  }
+  // Together at the safe cent limit or one cent over. T1A excludes 25200.
+  const a = earlier(claim('0.01'));
+  expect(estimate(profit('1.00'), { ...a, nonCapitalLosses: claim('90071992547409.90') }).amount('25200')).toBe(Number.MAX_SAFE_INTEGER);
+  expect(run(profit('1.00'), { ...a, nonCapitalLosses: claim(max) })).toEqual({ status: 'invalid', problems: [{
+    field, message: 'The deductions on lines 25000, 25200 and 25300 are too large together. Check the entries.',
+  }] });
+  // A negative actual 9946 cannot mask one cent too much on T1 row 21.
+  expect(run(loss(max), { t5Slips: [{ box13: max, box18: '0.02', hasOtherBoxesOrCodes: false }] }))
+    .toMatchObject({ status: 'invalid', problems: [{ field: 'capitalGains' }] });
+});
+
+test('one line 25200 adds both claims with separate limits and sources', () => {
+  // $1,500 farm profit + $29,500 interest. $400 ordinary + $600 restricted reduces taxable income to $30,000.
+  // Same first brackets and basic credits as above, saving $250 on the balance.
+  const f = profit('1500.00');
+  const changes = { ...interest('29500.00'), ...earlier(claim('600.00', '700.00')) };
+  const a = estimate(f, { ...changes, nonCapitalLosses: claim('400.00', '500.00') });
+  const working = 'You chose $600.00 in restricted farm losses. The limit is the lesser of your unused balance ($700.00) and line 14100 ($1,500.00).';
+  const sources = (key: string) => ['claimed', 'available', 'meetsConditions'].map(id => ({ kind: 'input', name: key + '.' + id }));
+  const basis = [...sources('restrictedFarmLosses'), { kind: 'line', ref: { form: 'T1', line: '14100' } }];
+  const row = { ref: { form: 'T1', line: '25200' }, label: 'Non-capital losses of other years' };
+  expect(a.row('25200')).toEqual({ ...row, value: { kind: 'money', amount: 100000 },
+    working: 'You chose $400.00 from your unused non-capital losses of $500.00. ' + working,
+    basis: [...sources('nonCapitalLosses'), ...basis] });
+  expect(estimate(f, changes).row('25200')).toEqual({ ...row, value: { kind: 'money', amount: 60000 }, working, basis });
+  expect([a.amount('23600'), a.amount('25700'), a.amount('26000')]).toEqual([3100000, 100000, 3000000]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
+  expect(estimate(f, interest('29500.00')).outcome).toEqual({ kind: 'balanceOwing', amount: 336473 });
+  expect(a.note('RESTRICTED_FARM_LOSS_CARRYFORWARD')).toBe('Keep your unused restricted farm losses by year. You can use them only against net farming income. Check with the CRA before a loss expires.');
+  expect(a.note('RESTRICTED_FARM_LOSS_ROOM')).toBe('You have farm profit, taxable income and unused restricted farm losses. You can choose to claim more on line 25200.');
+});
+
+test('loss reminders distinguish no tax, no room and a choice to leave the balance', () => {
+  const reminder = ' A claim can still change unused tuition or the credits your spouse or common-law partner can use.';
+  const key = 'RESTRICTED_FARM_LOSS_ZERO_TAX';
+  expect(estimate(null, earlier(claim(z, '1.00', false))).note('RESTRICTED_FARM_LOSS_UNCONFIRMED')).toBe('You claimed no restricted farm losses. Check the balance and expiry with the CRA before claiming any.');
+  expect(estimate(profit('1.00'), earlier(claim(z, '1.00'))).note(key))
+    .toBe('Your federal and Saskatchewan income tax is already zero. A claim would not lower it.' + reminder);
+  const a = estimate(profit('1.00'), { ...earlier(claim('1.00', '2.00')), nonCapitalLosses: claim(z, '1.00', false) });
+  expect(a.note('RESTRICTED_FARM_LOSS_ROOM')).toBeUndefined();
+  expect(a.note('NON_CAPITAL_LOSS_UNCONFIRMED')).toBe('You claimed no ordinary non-capital losses. Keep your records for each year and check the loss type and expiry with the CRA before claiming it.');
+  expect(a.note(key)).toBe('Your federal and Saskatchewan income tax would be zero without this restricted farm loss claim. You could save it for a later year.' + reminder);
+  // Profit $1,000 + interest $16,000 before 25200. Removing the $1,000 creates federal tax.
+  const b = { ...earlier(claim('1000.00')), ...interest('16000.00') };
+  expect(estimate(profit('1000.00'), b).note(key)).toBe('Your federal and Saskatchewan income tax is zero. You could save restricted farm losses for another year if a smaller claim gives the same result.' + reminder);
+  expect(estimate(profit('1000.00'), { ...b, nonCapitalLosses: claim('1.00') }).note('NON_CAPITAL_LOSS_ZERO_TAX'))
+    .toBe('Your federal and Saskatchewan income tax would be zero even without the ordinary loss claim on line 25200. You could save these losses until they expire.' + reminder);
+  expect(estimate(profit('1.00'), { ...earlier(claim('1.00')), nonCapitalLosses: claim('1.00') })
+    .note('RESTRICTED_FARM_LOSS_EXCESS')).toBe('Part of your restricted farm loss claim gives no further reduction in taxable income. A smaller claim can save that part for later.');
+});
+
+test('T691 adds back only the uncertain part of 25200 at row 41', () => {
+  // Over age 70, no CPP. $400,000 profit with no age amount. At $187,315.88 claimed,
+  // Part 2 tax = 36,495.57 + 29% × (212,684.12 − 177,882) − 2,108.01 = 44,480.17.
+  // Fully restored on 41, 20.5% × (400,000 − 177,882) − 1,054.01 = 44,480.18.
+  const f = profit('400000.00');
+  const senior = { birthYear: 1950 };
+  const full = claim('187315.88');
+  for (const answer of [{}, { rentalOrResource: true }, { rentalOrResource: null }]) {
+    expect(run(f, { ...senior, ...earlier({ ...full, ...answer }) })).toEqual({ status: 'unsupported', reasons: [{
+      code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', field: 'restrictedFarmLosses.rentalOrResource', cra: 'Form T691 row 41; T1 line 41700',
+      message: 'Alternative minimum tax may apply. Check whether any losses you claimed on line 25200 came from rental or leasing property, certified films, resource expenditures or depletion allowances. Answer no for each claim where none did. If unsure, check Form T691 or leave out the affected claim.',
+    }] });
+  }
+  expect(estimate(f, { ...senior, ...earlier({ ...full, rentalOrResource: false }) }).amount('42000')).toBe(4448017);
+  // Only $100,000 uncertain. Row 50 is $87,315.88, row 80 half of that. Reversing the sources also clears the check.
+  const certain = { ...claim('87315.88'), rentalOrResource: false };
+  const uncertain = claim('100000.00');
+  for (const [ordinary, restricted] of [[certain, uncertain], [uncertain, certain]] as const) {
+    const a = estimate(f, { ...senior, nonCapitalLosses: ordinary, ...earlier(restricted) });
+    expect(checkMinimumTax(a.draft, rates, false, ZERO, ZERO, parseDollars('100000.00')).part1)
+      .toMatchObject({ 1: 21268412, 41: 10000000, 48: 18731588, 49: 10000000, 50: 8731588, 80: 4365794 });
+  }
+  // Both uncertain amounts together must still stop. At $311,895.81 even the half add-back exceeds regular tax.
+  expect(run(f, { ...senior, nonCapitalLosses: uncertain, ...earlier(claim('87315.88')) }))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'NON_CAPITAL_LOSS_MINIMUM_TAX' }] });
+  expect(run(f, { ...senior, ...earlier(claim('311895.81')) }))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
 });

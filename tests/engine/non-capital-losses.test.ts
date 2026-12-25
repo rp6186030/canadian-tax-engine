@@ -103,7 +103,7 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
       'How much do you have in unused non-capital losses from before 2025?',
       '- This is usually a loss from your own business, farm, rental property or job that was more than your other income that year.',
       '- Leave out losses from selling investments such as shares or crypto-assets. Net capital losses go in the line 25300 section.',
-      '- Enter the total non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
+      '- Leave out restricted farm losses. Enter the ordinary non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
       '- For losses from tax years ending after 2005, you can generally carry the unused amount forward up to 20 years. Check with the CRA if a loss is close to expiring.',
       '- Leave this section blank if you have no such losses. If unsure of the balance, leave it blank for now and ask the CRA. Your estimate will not include the loss until you enter it.',
     ].join('\n'),
@@ -116,7 +116,7 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
       'Do the losses you want to claim meet all these conditions? Answer no if unsure.',
       '- If you claim 0.00, you can answer no and still get an estimate.',
       '- None are net capital losses, limited partnership losses or fishing losses.',
-      '- None are restricted farm losses. This is the part of a farm loss you could not deduct that year because farming was not your main source of income.',
+      '- None are restricted farm losses. Enter those in the separate restricted farm loss section.',
       '- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.',
     ].join('\n'),
     rentalOrResource: [
@@ -129,11 +129,11 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
   });
   expect(run(claim('0.01', '0.01', false))).toEqual({ status: 'unsupported', reasons: [{
     field: 'nonCapitalLosses.meetsConditions', code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200',
-    message: 'BrightTax covers only ordinary business, property, employment and farm losses on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
+    message: 'Enter ordinary business, property, employment and farm losses here. Enter restricted farm losses separately on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
   }] });
   expect(run(null, { questions: { ...questions, lossesOfOtherYears: true } })).toEqual({ status: 'unsupported', reasons: [{
     field: 'questions.lossesOfOtherYears', code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
-    message: 'BrightTax does not cover these losses yet. Restricted farm losses can be used only against net farming income. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no.',
+    message: 'BrightTax does not cover these losses yet. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no.',
   }] });
 });
 

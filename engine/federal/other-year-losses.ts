@@ -5,15 +5,16 @@ import type { LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
 import { expiry } from '../input/sections/nonCapitalLosses';
 import type { SupportedTaxInput } from '../input/types';
-import { subtract, ZERO } from '../money';
+import { add, subtract, ZERO } from '../money';
 import { moneyAt, type Result } from '../result';
 import type { TaxReturn } from '../return';
 import { UnsupportedError } from '../unsupported-error';
 import { farmCarry } from './farm-loss';
 import { beforeLossClaims } from './security-options';
-import { show, worksheet } from './worksheet';
+import { show, worksheet, type Source } from './worksheet';
 
 const field = 'netCapitalLosses.claimed';
+const farmField = 'restrictedFarmLosses.claimed';
 const nonCapitalField = 'nonCapitalLosses.claimed';
 
 // T1 page 5 row 62. T1A Part 2 does not include 25200 in B or E.
@@ -21,18 +22,32 @@ const nonCapitalField = 'nonCapitalLosses.claimed';
 export function nonCapitalLosses(input: SupportedTaxInput): LineCalculation {
   return draft => {
     const loss = input.nonCapitalLosses;
-    if (!loss?.claimed) return null;
+    const farm = input.restrictedFarmLosses;
+    if (!loss?.claimed && !farm?.claimed) return null;
+    const profit = farm?.claimed ? draft.find('T1', '14100') : null;
+    if (farm?.claimed && (!profit || farm.claimed > profit.amount)) {
+      throw new EntryError(farmField, 'Your claim exceeds your net farming income on line 14100. Enter a smaller amount or zero. Enter zero if you had no farm profit in 2025.');
+    }
     const payments = beforeLossClaims(draft);
     const employment = payments > (draft.find('T1', '25000')?.amount ?? ZERO);
-    const total = BigInt(payments) + BigInt(loss.claimed) + BigInt(input.netCapitalLosses?.claimed ?? ZERO);
+    const total = BigInt(payments) + BigInt(loss?.claimed ?? ZERO) + BigInt(farm?.claimed ?? ZERO) + BigInt(input.netCapitalLosses?.claimed ?? ZERO);
     if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
-      throw new EntryError(nonCapitalField, employment
+      throw new EntryError(farm?.claimed ? farmField : nonCapitalField, employment
         ? 'The deductions on lines 24400, 24900, 25000, 25200 and 25300 are too large together. Check the entries.'
         : 'The deductions on lines 25000, 25200 and 25300 are too large together. Check the entries.');
     }
+    const working: string[] = [];
+    const sources: Source[] = [];
+    if (loss?.claimed) {
+      working.push(`You chose ${show(loss.claimed)} from your unused non-capital losses of ${show(loss.available)}.`);
+      sources.push({ input: nonCapitalField }, { input: 'nonCapitalLosses.available' }, { input: 'nonCapitalLosses.meetsConditions' });
+    }
+    if (farm?.claimed && profit) {
+      working.push(`You chose ${show(farm.claimed)} in restricted farm losses. The limit is the lesser of your unused balance (${show(farm.available)}) and line 14100 (${show(profit.amount)}).`);
+      sources.push({ input: farmField }, { input: 'restrictedFarmLosses.available' }, { input: 'restrictedFarmLosses.meetsConditions' }, profit);
+    }
     return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25200', 'Non-capital losses of other years',
-      loss.claimed, `You chose ${show(loss.claimed)} from your unused non-capital losses of ${show(loss.available)}.`,
-      [{ input: nonCapitalField }, { input: 'nonCapitalLosses.available' }, { input: 'nonCapitalLosses.meetsConditions' }]);
+      add(loss?.claimed ?? ZERO, farm?.claimed ?? ZERO), working.join(' '), sources);
   };
 }
 
@@ -81,26 +96,43 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
 const zeroTax = (result: Result) => moneyAt(result, { form: 'T1', line: '41700' }) === ZERO
   && moneyAt(result, { form: 'SK428', line: '82' }) === ZERO;
 
-type LossKey = 'nonCapitalLosses' | 'netCapitalLosses';
+type LossKey = 'restrictedFarmLosses' | 'nonCapitalLosses' | 'netCapitalLosses';
 
 export function lossChecklist(input: SupportedTaxInput, result: Result,
   withoutClaim: (key: LossKey) => TaxReturn): ChecklistItem[] {
   const items: ChecklistItem[] = [];
-  const { nonCapitalLosses: ordinary, netCapitalLosses: capital } = input;
+  const { nonCapitalLosses: ordinary, netCapitalLosses: capital, restrictedFarmLosses: farm } = input;
   const note = (code: string, message: string, cra = 'T1 line 25300') => items.push({ code, message, cra, field });
   const ordinaryNote = (code: string, message: string, cra = 'T1 line 25200') =>
     items.push({ code, message, cra, field: nonCapitalField });
   const taxable = moneyAt(result, { form: 'T1', line: '26000' });
   const net = moneyAt(result, { form: 'T1', line: '23600' });
-  const total = ordinary?.claimed || capital?.claimed ? moneyAt(result, { form: 'T1', line: '25700' }) : ZERO;
+  const claimed25200 = add(ordinary?.claimed ?? ZERO, farm?.claimed ?? ZERO);
+  const total = claimed25200 || capital?.claimed ? moneyAt(result, { form: 'T1', line: '25700' }) : ZERO;
   const gains = result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '12700')?.value;
   const ordinaryRoom = ordinary?.meetsConditions && ordinary.available > ordinary.claimed && taxable > ZERO;
   const capitalRoom = capital?.meetsConditions && capital.available > capital.claimed
     && gains?.kind === 'money' && gains.amount > capital.claimed;
 
+  const profit = farm?.available && input.farming ? moneyAt(result, { form: 'T1', line: '14100' }) : ZERO;
+  const farmRoom = farm?.meetsConditions && farm.available > farm.claimed && taxable > ZERO && profit > farm.claimed;
+  const farmNote = (code: string, message: string) => items.push({ code, message, cra: 'T1 line 25200', field: farmField });
+  if (farm?.available) {
+    if (!farm.meetsConditions) farmNote('RESTRICTED_FARM_LOSS_UNCONFIRMED',
+      'You claimed no restricted farm losses. Check the balance and expiry with the CRA before claiming any.');
+    else {
+      if (farm.available > farm.claimed) farmNote('RESTRICTED_FARM_LOSS_CARRYFORWARD',
+        'Keep your unused restricted farm losses by year. You can use them only against net farming income. Check with the CRA before a loss expires.');
+      if (farmRoom) farmNote('RESTRICTED_FARM_LOSS_ROOM',
+        'You have farm profit, taxable income and unused restricted farm losses. You can choose to claim more on line 25200.');
+      if (farm.claimed && total > net) farmNote('RESTRICTED_FARM_LOSS_EXCESS',
+        'Part of your restricted farm loss claim gives no further reduction in taxable income. A smaller claim can save that part for later.');
+    }
+  }
+
   if (ordinary?.available) {
     if (!ordinary.meetsConditions) ordinaryNote('NON_CAPITAL_LOSS_UNCONFIRMED',
-      'Line 25200 is blank. Keep your records for each year and check the loss type and expiry with the CRA before claiming it.');
+      (farm?.claimed ? 'You claimed no ordinary non-capital losses.' : 'Line 25200 is blank.') + ' Keep your records for each year and check the loss type and expiry with the CRA before claiming it.');
     else {
       if (ordinary.available > ordinary.claimed) ordinaryNote('NON_CAPITAL_LOSS_CARRYFORWARD',
         expiry + ' Keep a record for each year and check with the CRA if a loss is close to expiring.');
@@ -122,11 +154,11 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
       if (capitalRoom) note('CAPITAL_LOSS_ROOM',
         'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
       // T1A E (25) Part 2 excludes both 25200 and 25500 from B and E.
-      const withoutOrdinary = subtract(total, ordinary?.claimed ?? ZERO);
+      const without25200 = subtract(total, claimed25200);
       const northern = input.northernResidents?.qualifies ? moneyAt(result, { form: 'T1', line: '25500' }) : ZERO;
-      if (capital.claimed && withoutOrdinary > net && subtract(withoutOrdinary, northern) <= net) {
+      if (capital.claimed && without25200 > net && subtract(without25200, northern) <= net) {
         note('CAPITAL_LOSS_NORTHERN', 'With your northern residents deductions, part of your net capital loss claim gives no further reduction in taxable income. You could save that part for later.');
-      } else if (capital.claimed && subtract(withoutOrdinary, northern) > net) note('CAPITAL_LOSS_EXCESS',
+      } else if (capital.claimed && subtract(without25200, northern) > net) note('CAPITAL_LOSS_EXCESS',
         'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
         'T1 line 25300 and Form T1A Part 2');
     }
@@ -135,24 +167,30 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
   // Give one zero-tax reminder. Remove only the claim being compared, leaving the other choice intact.
   if (!zeroTax(result)) return items;
   const reminder = ' A claim can still change unused tuition or the credits your spouse or common-law partner can use.';
-  for (const key of ['nonCapitalLosses', 'netCapitalLosses'] as const) {
+  for (const key of ['restrictedFarmLosses', 'nonCapitalLosses', 'netCapitalLosses'] as const) {
     if (!input[key]?.claimed) continue;
     const other = withoutClaim(key);
     if (other.status !== 'estimate' || !zeroTax(other.result)) continue;
-    if (key === 'nonCapitalLosses') ordinaryNote('NON_CAPITAL_LOSS_ZERO_TAX',
-      'Your federal and Saskatchewan income tax would be zero even without the claim on line 25200. You could save these losses until they expire.' + reminder);
+    if (key === 'restrictedFarmLosses') farmNote('RESTRICTED_FARM_LOSS_ZERO_TAX',
+      'Your federal and Saskatchewan income tax would be zero without this restricted farm loss claim. You could save it for a later year.' + reminder);
+    else if (key === 'nonCapitalLosses') ordinaryNote('NON_CAPITAL_LOSS_ZERO_TAX',
+      `Your federal and Saskatchewan income tax would be zero even without the ${farm?.claimed ? 'ordinary loss ' : ''}claim on line 25200. You could save these losses until they expire.` + reminder);
     else note('CAPITAL_LOSS_ZERO_TAX',
       'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.' + reminder);
     return items;
   }
-  if (ordinary?.claimed && total <= net) {
+  if (farm?.claimed && total <= net) {
+    farmNote('RESTRICTED_FARM_LOSS_ZERO_TAX',
+      'Your federal and Saskatchewan income tax is zero. You could save restricted farm losses for another year if a smaller claim gives the same result.' + reminder);
+  } else if (ordinary?.claimed && total <= net) {
     ordinaryNote('NON_CAPITAL_LOSS_ZERO_TAX',
       'Your federal and Saskatchewan income tax is zero with this claim. A smaller claim may give the same result and save more of the loss.' + reminder);
-  } else if (ordinaryRoom || capitalRoom) {
-    const message = ordinary?.claimed || capital?.claimed
+  } else if (ordinaryRoom || capitalRoom || farmRoom) {
+    const message = claimed25200 || capital?.claimed
       ? 'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.'
       : 'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.';
     if (ordinaryRoom) ordinaryNote('NON_CAPITAL_LOSS_ZERO_TAX', message + reminder);
+    else if (farmRoom) farmNote('RESTRICTED_FARM_LOSS_ZERO_TAX', message + reminder);
     else note('CAPITAL_LOSS_ZERO_TAX', message + reminder);
   }
   return items;
