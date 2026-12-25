@@ -25,7 +25,7 @@ Income alone can reduce the first amount to zero without removing eligibility. F
 
 ## Split income on another return
 
-Keep the person’s actual income entries, including line 23600. Check [Form T1206 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf), pages 1, 4, 5 and 7, checked 2026-12-24. Answer `questions.otherPersonSplitIncome` once for the claims below. Skip each person’s unclaimed or zero amounts. Answer yes if unsure about a remaining claim. BrightTax checks the amounts after Step 6 and gives no estimate if an adjustment could affect a positive claim.
+Keep the person’s actual income entries, including line 23600. Check [Form T1206 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf), pages 1, 4, 5 and 7, checked 2026-12-24. Answer `questions.otherPersonSplitIncome` once for the claims below. Skip each person’s unclaimed or zero amounts. Answer yes if unsure about a remaining claim. BrightTax checks federal credits before reporting minimum tax because an adjustment can change whether it is owed. It checks all claims after Step 6 and gives no estimate if an adjustment could affect a positive claim.
 
 **Chart A, page 4.** Check for a split income deduction on the other person’s line 23200. Page 7 adds it back on line 6. Folio paragraph 2.16 explains the exception for personal credits.
 
