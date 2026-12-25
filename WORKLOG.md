@@ -406,3 +406,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed the Canada workers benefit with a partner at 46243d9 against the 2025 Schedule 6 and CRA pages. Approved it. No wrong number or misleading question was found.
 - Tested: My own calculator matched all 1,526 returns, including one cent either side of each limit, and all seven hand-worked returns. 700 returns without a partner or without a claim have the same amounts as main at 3167d0d. Both type checks and all 3,616 tests pass. The tests caught all 12 deliberate breaks.
 - Left or unclear: Two optional changes. Partner exempt income and UCCB or RDSP amounts need not stop a claim when the partner is not an eligible spouse. Hide the partner supplement reminder when their working income is $1,150 or less.
+
+### 2026-12-24 19:21 - #126 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan pension splitting returns through their refunds or balances. The README shows both receiving couples' elections and the T691 rows that give zero minimum tax on all seven returns.
+- Tested: A separate exact-arithmetic check matched 763 fixture amounts, the month count, 44 joint-election values, 35 T691 values and all seven settlements. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the fixtures against the pension splitting calculation after integration.
