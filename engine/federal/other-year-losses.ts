@@ -1,9 +1,12 @@
 // T1 E (25) page 5, T4037 chapter 5 and T1A E (25) Part 2. Checked 2026-12-24.
 // See docs/other-year-losses-2025.md. Schedule 3 already applied the inclusion rate.
+import type { ChecklistItem } from '../checklist';
 import type { LineCalculation } from '../draft';
 import { EntryError } from '../entry-error';
 import type { SupportedTaxInput } from '../input/types';
 import { ZERO } from '../money';
+import { moneyAt, type Result } from '../result';
+import type { TaxReturn } from '../return';
 import { UnsupportedError } from '../unsupported-error';
 import { show, worksheet } from './worksheet';
 
@@ -41,4 +44,35 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
       loss.claimed, `You chose ${show(loss.claimed)}. The limit is the lesser of your unused losses (${show(loss.available)}) and line 12700 (${show(gains.amount)}).`,
       [{ input: field }, { input: 'netCapitalLosses.available' }, { input: 'netCapitalLosses.meetsConditions' }, gains]);
   };
+}
+
+// Check tax before ACWB, CPP, repayments and withholding. A refund alone says nothing about tax saved.
+const zeroTax = (result: Result) => moneyAt(result, { form: 'T1', line: '41700' }) === ZERO
+  && moneyAt(result, { form: 'SK428', line: '82' }) === ZERO;
+
+export function lossChecklist(loss: NonNullable<SupportedTaxInput['netCapitalLosses']>, result: Result,
+  withoutClaim: () => TaxReturn): ChecklistItem[] {
+  const items: ChecklistItem[] = [];
+  const note = (code: string, message: string, cra = 'T1 line 25300') => items.push({ code, message, cra, field });
+  const gains = result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '12700')?.value;
+  const room = gains?.kind === 'money' && gains.amount > loss.claimed && loss.available > loss.claimed;
+  if (loss.available > loss.claimed) note('CAPITAL_LOSS_CARRYFORWARD',
+    'You can carry unused net capital losses forward indefinitely against future taxable capital gains. Keep a separate balance for each year.');
+  if (room) note('CAPITAL_LOSS_ROOM',
+    'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
+  if (loss.claimed && moneyAt(result, { form: 'T1', line: '25700' }) > moneyAt(result, { form: 'T1', line: '23600' })) {
+    note('CAPITAL_LOSS_EXCESS',
+      'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
+      'T1 line 25300 and Form T1A Part 2');
+  }
+  if ((loss.claimed || room) && zeroTax(result)) {
+    if (!loss.claimed) note('CAPITAL_LOSS_ZERO_TAX',
+      'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.');
+    else {
+      const other = withoutClaim();
+      if (other.status === 'estimate' && zeroTax(other.result)) note('CAPITAL_LOSS_ZERO_TAX',
+        'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.');
+    }
+  }
+  return items;
 }

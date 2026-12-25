@@ -10,7 +10,8 @@ const rate = federal.values.capitalGainsInclusionRate.rate;
 export const NET_CAPITAL_LOSS_QUESTIONS = {
   available: [
     'How much do you have in unused net capital losses from years before 2025?',
-    '- Check your latest CRA notice of assessment or reassessment or CRA My Account. Use only your own balance.',
+    '- Use only your own balance from your latest CRA notice of assessment or reassessment or from CRA My Account.',
+    '- Leave this section blank if you have no losses to enter.',
     '- Leave out losses already used or carried back. The CRA amount already reflects the inclusion rate. Do not halve it again.',
     '- Keep a separate balance for each year. If unsure, check with the CRA before entering an amount.',
   ].join('\n'),
@@ -23,7 +24,7 @@ export const NET_CAPITAL_LOSS_QUESTIONS = {
   meetsConditions: [
     'Do your losses meet all these conditions? Answer no if unsure or if you have no losses.',
     `- Losses from 2001 to 2024 meet the ${rate} inclusion rate test.`,
-    `- For earlier losses, confirm the rate was ${rate}. No loss or sale agreement dates from before ${cutoff}, even for a later sale.`,
+    `- For earlier losses, confirm the rate was ${rate}. Answer no for any loss or sale agreement before ${cutoff}.`,
     '- These are ordinary net capital losses. They exclude listed personal property, business investment, farm, limited partnership and non-capital losses.',
     '- None came from a mortgage foreclosure or conditional sale repossession.',
   ].join('\n'),

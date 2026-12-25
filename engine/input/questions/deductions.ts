@@ -135,9 +135,9 @@ export const DEDUCTION_QUESTIONS = {
     code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
     lines: ['T1 25200'],
     ask: [
-      'Do you want to claim any of these losses from an earlier year? Answer yes if you are unsure.',
-      '- A non-capital loss, including a farm loss or restricted farm loss.',
-      '- Leave out net capital losses entered separately for line 25300.',
+      'Do you want to claim a non-capital loss from an earlier year? Answer yes if you are unsure.',
+      '- Include farm losses and restricted farm losses.',
+      '- Answer no if you only want to claim net capital losses on line 25300.',
     ].join('\n'),
     message: 'Non-capital losses from earlier years, including farm losses and restricted farm losses, need a separate calculation.',
   },
