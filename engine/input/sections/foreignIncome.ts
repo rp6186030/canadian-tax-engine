@@ -20,12 +20,12 @@ export const FOREIGN_INCOME_QUESTION = [
 ].join('\n');
 
 export const FOREIGN_TAX_QUESTION = [
-  'You entered foreign tax. Is all of this true? Answer no if unsure.',
+  'You entered foreign tax from a T5 or without a Canadian slip. Is all of this true for it? Answer no if unsure.',
   '- The country the income came from, or one of its regional or local governments, charged the tax on this income.',
   '- You left out any tax that was or can be refunded to you, and any tax above the limit in the tax treaty. For U.S. dividends, the limit is generally 15%. Nobody else received or can recover any of the tax you entered.',
-  '- If any one investment on a T5 or without a Canadian slip was charged more than 15%, you entered it on its own line. For a T3, enter box 34 in full. Answer no if it includes refundable tax or tax above a treaty limit.',
-  '- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T3 or T5 mixes them, split the affected boxes between entries. Match any T3 foreign gain footnote with its share of box 21. Enter the other boxes only once.',
-  '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax is $200 or less.',
+  '- If any one investment was charged more than 15%, you entered it on its own line.',
+  '- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T5 mixes them, enter it as two slips and enter its other boxes only once.',
+  '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax, including T3 box 34, is $200 or less.',
   '- Leave out gains reported in T3 footnotes for this point. You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.',
 ].join('\n');
 
@@ -78,6 +78,10 @@ function hasForeignIncome(input: TaxInput): boolean {
   return input.foreignIncome.some(x => x.interest || x.dividends) || input.t5Slips.some(slip => slip.box15);
 }
 
+function hasDirectTax(input: TaxInput): boolean {
+  return input.t5Slips.some(slip => slip.box16) || input.foreignIncome.some(entry => entry.taxPaid);
+}
+
 export function taxedCountries(input: TaxInput): Set<string> {
   const countries = new Set<string>();
   for (const slip of input.t3Slips) if (slip.box34 && slip.foreignCountry) countries.add(slip.foreignCountry);
@@ -92,8 +96,8 @@ export function checkForeignIncome(reader: Reader, input: TaxInput): void {
     reader.fail('foreignIncomeConditions', 'Answer the foreign interest and dividends question, including for a T5.');
   }
   const countries = taxedCountries(input);
-  if (countries.size && input.foreignTaxConditions === null) {
-    reader.fail('foreignTaxConditions', 'Answer the foreign tax question, including for a T3 or T5.');
+  if (hasDirectTax(input) && input.foreignTaxConditions === null) {
+    reader.fail('foreignTaxConditions', 'Answer the foreign tax question, including for a T5.');
   }
   let total = 0n;
   function check(path: string, country: string, tax: Cents, exempt: boolean | null) {
@@ -122,6 +126,6 @@ export function foreignReasons(input: TaxInput) {
   } as const;
   const reasons = [];
   if (hasForeignIncome(input) && input.foreignIncomeConditions === false) reasons.push(reasonAt('foreignIncomeConditions', reason));
-  if (input.foreignTaxConditions === false && taxedCountries(input).size) reasons.push(reasonAt('foreignTaxConditions', reason));
+  if (input.foreignTaxConditions === false && hasDirectTax(input)) reasons.push(reasonAt('foreignTaxConditions', reason));
   return reasons;
 }

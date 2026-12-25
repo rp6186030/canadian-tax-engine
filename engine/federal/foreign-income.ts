@@ -39,10 +39,14 @@ function properties(input: SupportedTaxInput) {
 // T691 Part 4 row 2 needs the income that bore tax, before T2209's net income ceiling.
 export function foreignTotals(input: SupportedTaxInput) {
   const taxed = properties(input).filter(item => item.tax);
+  // Folio S5-F2-C1, paras 1.66–1.67 and 1.71: row 3 uses the same countries
+  // and treaty exclusions as 43300, even if another entry bore the tax.
+  const countries = taxedCountries(input);
   // At the 2025 inclusion rate the other half equals the taxable footnote, up to
   // rounding. It cannot exceed the amount actually left in that slip's box 21.
-  const gains = input.t3Slips.flatMap(({ box21, foreignCapitalGains }) => box21 && foreignCapitalGains
-    ? [minCents(foreignCapitalGains, subtract(box21, foreignCapitalGains))] : []);
+  const gains = input.t3Slips.flatMap(({ box21, foreignCapitalGains, foreignCountry, treatyExempt }) =>
+    box21 && foreignCapitalGains && foreignCountry && countries.has(foreignCountry) && !treatyExempt
+      ? [minCents(foreignCapitalGains, subtract(box21, foreignCapitalGains))] : []);
   return {
     income: add(...taxed.map(item => item.income)), paid: add(...taxed.map(item => item.tax)),
     nonTaxableGains: add(...gains), hasDirectTax: taxed.some(item => !item.allocated),
@@ -79,7 +83,7 @@ export function federalForeignCredit(input: SupportedTaxInput, files: RateFiles)
       if (paid > threshold.amount && item.country === 'VARIOUS') {
         throw new UnsupportedError({
           field: item.source, code: 'FOREIGN_COUNTRY_SPLIT', cra: 'Forms T2209 and T2036',
-          message: `Total foreign tax paid exceeds ${show(threshold.amount)}. Use the notes with your slip to split the income and tax by country before entering them.`,
+          message: `Your total foreign tax is more than ${show(threshold.amount)}, so Form T2209 needs the income and tax for each country. Enter one line for each country instead of VARIOUS. If your slip does not show the countries, ask the fund company or payer.`,
         });
       }
       // T2209 page 3 and note 2 apply before any pooling at or below the threshold.

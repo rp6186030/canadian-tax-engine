@@ -15,17 +15,19 @@ export function t3ConditionsQuestion(slips: readonly T3Slip[]): string {
     'Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all these points are true. Answer no if unsure.',
     '- Each slip is in your name. You were the only owner. The units were not in a registered plan or a joint account.',
     '- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in. You do not have to share the income with anyone else.',
-    '- You used only the latest valid slips. You entered each amount once in Canadian dollars, including reinvested amounts.',
+    '- You used only the latest valid slips. You entered each amount once in Canadian dollars. Do not add reinvested distributions again if they are already on the slip.',
   ];
   if (slips.some(s => s.box21)) points.push(
     '- Enter box 21 only on the T3. For foreign gains, copy the taxable amount printed in the footnote. It is already half the foreign gain. Do not halve it again.');
   if (slips.some(s => s.box26)) points.push(
     '- Box 26 has no special instructions for rental or self-employment income.');
   if (slips.some(s => s.box42)) points.push(
-    '- You checked the cost of your units using the box 42 notes, including for any sale. The adjusted cost base never went below zero.');
+    '- Box 42 did not bring the cost of your units below zero in 2025. If you sold any of them, you first adjusted their cost using box 42 from every year you owned them.');
   if (slips.some(s => s.box25 || s.foreignCapitalGains)) points.push(
     '- Enter the source country in three capital letters. You are not claiming expenses for this foreign income, such as fees or loan interest.',
-    `- Use VARIOUS for several countries or an unnamed country only when total foreign tax is ${countryLimit} or less. Otherwise split the amounts by country using the slip notes.`);
+    `- Use VARIOUS for several countries or an unnamed country while your total foreign tax from all slips and investments is ${countryLimit} or less. Above that, ask the fund company for the income and tax for each country and enter one line for each. If box 21 has a foreign gain footnote, put each country’s share of box 21 on its line. Enter everything else on the slip only once.`);
+  if (slips.some(s => s.box34)) points.push(
+    '- Outside registered plans, you did not sell anything on a stock exchange outside Canada and the United States in 2025.');
   return points.join('\n');
 }
 
@@ -45,7 +47,7 @@ const excluded = {
 const excludedKeys = Object.keys(excluded) as (keyof typeof excluded)[];
 const keys = [...boxes, ...excludedKeys];
 type Amounts = Readonly<Record<typeof keys[number], Cents | null>>;
-export type T3Slip = Amounts & { readonly foreignCountry: string | null; readonly treatyExempt: boolean | null; readonly hasOtherBoxesOrCodes: boolean };
+export type T3Slip = Amounts & { readonly foreignCountry: string | null; readonly treatyExempt: boolean; readonly hasOtherBoxesOrCodes: boolean };
 
 function readSlip(reader: Reader, raw: unknown, path: string): T3Slip | undefined {
   const obj = reader.object(raw, path, [...keys, 'foreignCountry', 'treatyExempt', 'hasOtherBoxesOrCodes']);
@@ -60,7 +62,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T3Slip | undefine
   if (box34 && !box25 && !foreignCapitalGains) {
     reader.fail(join(path, 'box34'), 'Check box 25 and the foreign income in the box 21 footnote for this tax.');
   }
-  const treatyExempt = reader.get(obj, 'treatyExempt') == null ? null : reader.boolean(obj, 'treatyExempt', path) ?? null;
+  const treatyExempt = reader.get(obj, 'treatyExempt') == null ? false : reader.boolean(obj, 'treatyExempt', path) ?? false;
   return { ...amounts, foreignCountry, treatyExempt, hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false };
 }
 
@@ -116,6 +118,6 @@ export function checkT3(reader: Reader, input: TaxInput): void {
 export function t3Reasons(input: TaxInput) {
   return hasAmounts(input) && input.t3Conditions === false ? [reasonAt('t3Conditions', {
     code: 'T3_CONDITIONS', cra: 'T3 slip, Schedule 3 and Form T2209',
-    message: 'Check the T3 ownership, trust, cost base and foreign income conditions. BrightTax needs all applicable conditions confirmed to estimate this return.',
+    message: 'BrightTax cannot cover T3 slips from joint accounts. Check the ownership, trust, cost base and foreign income conditions. All applicable conditions must be met for an estimate.',
   })] : [];
 }

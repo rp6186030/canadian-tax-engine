@@ -882,3 +882,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added T3 slips to the existing worksheets and a cost base reminder. Merged #152 at 9c214df, including #153. Applied the revised country and treaty checks and added the foreign tax answer to the two T3 returns that required it. No amount changed.
 - Tested: Both type checks and all 4,400 tests passed. All six T3 returns match to the cent. Checked mixed slips, prior losses, benefits, partner credits, large totals, refunds and one cent of minimum tax.
 - Left or unclear: Independent review remains. Check Income Tax Act subsections 104(22) to (22.4) for the treatment of box 34. The Justice site was unavailable.
+
+### 2026-12-24 22:48 - #154 - Codex GPT-6.3 Astra - builder
+- Did: Merged main with #152 and #156. T3 slips no longer require the T5 tax question or a treaty answer. Clarified country splits, box 42, reinvested amounts and joint accounts. T691 row 67940 now excludes exempt gains and gains from countries that charged no tax.
+- Tested: Nine focused tests failed before the fixes. Both type checks and all 4,405 tests now pass. Covered $1.23 of tax, two funds with only one taxed, an unsold ETF and the difference between zero and one cent of minimum tax.
+- Left or unclear: Ready for review. The reviewer verified section 104 for box 34. The Justice site was still unavailable to me.
