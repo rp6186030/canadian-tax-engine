@@ -6,7 +6,7 @@ import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { checkInput } from '../../engine/input/check-input';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
-import { rentalCcaConditionsQuestion } from '../../engine/input/sections/rentalCca';
+import { rentalCcaConditionsQuestion, rentalCcaFieldHelp } from '../../engine/input/sections/rentalCca';
 import { parseDollars as dollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt, type Basis, type FormId } from '../../engine/result';
@@ -223,7 +223,7 @@ test('unconfirmed entries and excluded rentals stop without amounts', () => {
     expect(run(rent(cca([property('1', '8675309.00', z, z), property('6', '8675309.00', z, claim)], z, false))))
       .toEqual({ status: 'unsupported', reasons: [{
         code: 'RENTAL_CCA_CONDITIONS', field: path + '.meetsConditions', cra: 'Form T776, Area A and Guide T4036, Chapter 4',
-        message: 'Check your rental classes, balances and purchases with the CRA. You can leave out this claim or choose zero for each class.',
+        message: 'Check your rental CCA conditions with the CRA. If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.',
       }] });
   }
   for (const claim of [null, cca([old])]) {
@@ -362,48 +362,86 @@ test('questions for each entry follow T4036 definitions and Chapters 4–5, and 
     if (check.status !== 'supported' || !check.input.rentalIncome?.cca) throw new Error('Expected a CCA entry');
     return rentalCcaConditionsQuestion(check.input.rentalIncome.cca);
   }
-  const ask = 'Are these statements true for the rental property you entered for CCA? Answer no if any applicable statement is false or you are unsure. You can leave out an item and claim the rest. Include any omitted item on Form T776. Its cost will be missing from the balances here.';
+  const ask = 'Do these statements apply to the property in your CCA claim? If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.';
   const common = `
+- CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.
+- If you lease equipment on its own or charge separately for it, check with the CRA to see whether you need a separate leasing-income limit. I confirm that the rental income used for this claim does not include a separately calculated leasing operation. If unsure, leave this whole CCA section blank and continue with your rental income and expenses.
 - My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.
 - I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.
 - I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.`;
   const opening = `
-- I used the same class and closing balance as in Area A, column 21 of my 2024 Form T776.
-- I subtracted any investment tax credit for that property that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.
-- I still owned property in each of those classes at year-end. My rental share did not change.`;
+- I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.
+- If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.`;
   const building = `
-- I used a separate row for each rental building I acquired after 1971 that cost $50,000.00 or more without land. I grouped the rest by class.
 - I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.
-- If I rent out part of my home, I understand that claiming CCA on the building could cost me part of my principal residence exemption when I sell.`;
+- Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.
+- I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.`;
   const equipment = '\n- I grouped equipment by class. I did not choose a separate class for any of it.';
   const purchases = `
-- I bought each addition in 2025, new or used. A previous owner may have rented it out.
-- I bought from someone unrelated to me who was acting independently. I never owned the item before.
-- As far as I know, no relative or other person or business connected to me owned it before.
-- I did not get it through a transfer that postponed tax on the gain.
+- I bought the items or paid for the eligible improvements in 2025. For purchases, the seller was independent of me. A previous landlord can have claimed CCA.
+- For purchases, I left out property I or someone connected to me previously owned and property transferred to me under rules that postponed tax.
 - I subtracted any government grants, subsidies, rebates and taxes I claimed back before calculating my rental share. I left out my own labour.`;
-  const land = `
-- I included any purchase costs such as legal fees and land transfer tax. I entered any land cost separately on line 9923.
-- If I bought land and a building together, I split the price and shared costs in proportion to their values.`;
+  const land = '\n- I included the land share of any purchase costs such as legal fees and land transfer tax on line 9923.';
   const acquired = `
-- Each building I added was complete or at least 90% rented by year-end. I checked this separately for each addition or renovation.
+- I entered buildings and improvements complete or at least 90% rented by the end of 2025. I checked improvements separately.
+- If you were earning rent during unfinished construction or renovations, Guide T4036 explains when the CRA may allow a claim. Leave out work that was not complete and less than 90% rented by the end of 2025.
 - If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.`;
   const used = '\n- I first used each equipment purchase to earn rent in 2025.';
-  const details = {
-    '1': '\n- Class 1 includes most buildings I acquired after 1987, even if built earlier.',
-    '3': '\n- I used Class 3 for eligible work on older buildings, usually acquired before 1988 and outside Class 6. I checked the limits in Guide T4036.',
-    '6': '\n- Class 6 includes certain frame, log or metal buildings, usually acquired before 1979 or without below-ground supports. I checked the materials and dates in Guide T4036.',
-    '8': '\n- Class 8 includes furniture, appliances, phones, tools costing $500.00 or more each and other equipment without its own class.',
-    '12': '\n- Class 12 includes tools and kitchen utensils costing less than $500.00 each, china, cutlery and linens. I left out phones and computers whatever they cost.',
-  };
   const buy = (n: string) => property(n, z, '8675309.00');
   expect(question([], '8675309.00')).toBe(ask + land);
   expect(question([old, property('8')])).toBe(ask + common + opening + building);
   expect(question([property('12', '100.00'), property('1')])).toBe(ask + common + opening + equipment);
-  for (const n of ['1', '3', '6'] as const) expect(question([buy(n)])).toBe(ask + common + building + purchases + land + acquired + details[n]);
-  for (const n of ['8', '12'] as const) expect(question([buy(n)])).toBe(ask + common + equipment + purchases + used + details[n]);
-  expect(question([old, ...Object.keys(details).map(buy)], '1.00')).toBe(ask + common + opening + building + equipment +
-    purchases + land + acquired + details['1'] + details['3'] + details['6'] + used + details['8'] + details['12']);
+  expect(question([{ ...old, claim: z }, buy('8')])).toBe(ask + common + opening + equipment + purchases + used);
+  for (const n of ['1', '3', '6']) expect(question([buy(n)])).toBe(ask + common + building + purchases + acquired);
+  for (const n of ['8', '12']) expect(question([buy(n)])).toBe(ask + common + equipment + purchases + used);
+  expect(question([old, buy('3'), buy('8')], '1.00')).toBe(ask + common + opening + building + equipment +
+    purchases + land + acquired + used);
+});
+
+test('class and opening help appears at the relevant field, before the conditions', () => {
+  const opening = 'For property you already rented before 2025, enter the confirmed rental-only opening balance in BrightTax. Use the rental-only closing balance from Area A, column 21 of your 2024 T776 if available. If that column is blank because you never claimed CCA, check the opening balance before entering it.';
+  const first = ' For a building always used only as a rental, with no earlier CCA or other adjustments, use its cost without land, including eligible capital costs from before 2025.';
+  const mixed = ' If use was mixed or changed, leave out this class unless you confirmed the rental-only balance separately. Never enter a pre-2025 cost as a 2025 addition.';
+  const separate = ' Use a separate row for each rental building acquired after 1971 with a building capital cost of $50,000.00 or more. Include costs of buying the building, such as its share of legal fees. Leave land out of that test. Group smaller buildings in the same class.';
+  const details = {
+    '1': "Class 1 includes most buildings acquired after 1987, including older buildings bought later. A condo unit normally uses the building's class. Check the condo's class before choosing it.",
+    '3': 'Class 3 covers certain older buildings and eligible improvements. See the dates and limits in Guide T4036.',
+    '6': 'Class 6 includes certain frame, log or metal buildings, usually acquired before 1979 or without below-ground supports. Check the materials and dates in Guide T4036.',
+    '8': "Class 8 includes freestanding appliances such as stoves and fridges, furniture, phones and tools costing $500.00 or more each. Central heating such as a furnace, plumbing and wiring generally go in the building's class.",
+    '12': 'Class 12 includes tools and kitchen utensils costing less than $500.00 each, china, cutlery and linens. Leave out phones and computers whatever they cost.',
+  };
+  for (const n of ['1', '3', '6'] as const) expect(rentalCcaFieldHelp(n)).toEqual({
+    class: details[n] + separate, openingUcc: opening + first + mixed,
+    additions: 'Keep the additions field for 2025 purchases and eligible improvements only. Split the purchase price and shared costs in proportion to the building and land values. Include the land share that comes with a condo. Enter only the rental part of the building under additions. Enter the land cost separately on line 9923.',
+  });
+  for (const n of ['8', '12'] as const) expect(rentalCcaFieldHelp(n)).toEqual({
+    class: details[n], openingUcc: opening + mixed, additions: 'Enter only the rental part of equipment bought in 2025.',
+  });
+});
+
+test('older buildings, rental-only balances and improvements use different bases', () => {
+  // T776 columns 2 and 19: a first claim on an older building uses 4% of 192,000.
+  // A separately confirmed 25% share is 48,000. Neither gets the 50% purchase adjustment.
+  const older = estimate(rent(cca([property('1', '192000.00')])));
+  expect(older.amount('9936')).toBe(768000);
+  const mixed = estimate(rent(cca([property('1', '48000.00')])));
+  expect(mixed.amount('9936')).toBe(192000);
+  // A qualifying 5,000 central heating improvement versus freestanding appliances:
+  // columns 17 and 19 give 2,500 and 7,500. Class 1 uses 4%, Class 8 uses 20%.
+  const additions = estimate(rent(cca([property('1', z, '5000.00'), property('8', z, '5000.00')])));
+  expect(additions.column('1', '23')).toBe(30000);
+  expect(additions.column('8', '23')).toBe(150000);
+});
+
+test('an unconfirmed combined limit stops even a building-only claim, but the rental can stand alone', () => {
+  // IT-195R4 paragraphs 11–13: equipment earning zero under a separate limit cannot use
+  // the building's 10,000. Omit the whole deduction and retain every dollar of net rent.
+  for (const rows of [[old], [property('8', z, '1000.00')], [old, property('8', z, '1000.00')]]) {
+    expect(run(rent(cca(rows, z, false), '10000.00'))).toMatchObject({
+      status: 'unsupported', reasons: [{ code: 'RENTAL_CCA_CONDITIONS', field: path + '.meetsConditions' }],
+    });
+  }
+  expect(estimate(rent(null, '10000.00')).t1('12600')).toBe(1000000);
 });
 
 test('the business and rental checklists distinguish the two lines numbered 9936', () => {

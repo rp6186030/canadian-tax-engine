@@ -2,7 +2,7 @@
 // See docs/rental-2025.md for the sources and scope, checked 2026-12-23.
 import federal from '../../../data/2025/federal.json';
 import { ZERO, type Cents } from '../../money';
-import { readRentalCca, type RentalCca } from './rentalCca';
+import { omitRentalCca, readRentalCca, type RentalCca } from './rentalCca';
 import { join } from '../reader';
 import { reasonAt, type Section } from '../section';
 
@@ -133,7 +133,7 @@ export const rentalIncome: Section<Rental | null> = {
     message: 'Check ownership, rental income and eligible expenses against Guide T4036. BrightTax needs the rental conditions confirmed before it can show an estimate.',
   })] : entry?.cca && !entry.cca.meetsConditions ? [reasonAt(join(path, 'cca.meetsConditions'), {
     code: 'RENTAL_CCA_CONDITIONS', cra: 'Form T776, Area A and Guide T4036, Chapter 4',
-    message: 'Check your rental classes, balances and purchases with the CRA. You can leave out this claim or choose zero for each class.',
+    message: 'Check your rental CCA conditions with the CRA. ' + omitRentalCca,
   })] : [],
   warnings: (entry, field) => entry && !entry.cca?.classes.some(c => c.openingUcc || c.additions) ? [{
     field, code: 'RENTAL_NO_CCA',
