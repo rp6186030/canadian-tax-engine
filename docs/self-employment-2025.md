@@ -1,6 +1,6 @@
 # Self-employment for a sole owner, 2025
 
-Checked 2026-12-24 against the 2025 CRA forms and Guide T4002. Use `selfEmployment: null` for no business. An all-zero entry has the same effect unless you claim [business vehicle expenses](business-vehicle-2025.md).
+Checked 2026-12-24 against the 2025 CRA forms and Guide T4002. Use `selfEmployment: null` for no business. An all-zero entry has the same effect unless you enter [business vehicle expenses](business-vehicle-2025.md) or [equipment CCA](business-cca-2025.md).
 
 ## What to enter
 
@@ -11,7 +11,7 @@ Use one [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2
 - [Chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html) covers expenses. Enter the full ordinary business meal cost. Line 8523 allows 50% of the lesser of actual and reasonable cost. An unreasonable cost or another limit stops the estimate. Part 7 deducts personal use and adds eligible unused home expenses from 2024. Line 7P cannot exceed positive income at 5D. Keep 7O for next year.
 - A loss reduces income. Stop if 15000 is negative or 23400 is less than 23500 plus 25000. With a business loss, [T1A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) Part 2 amount C is positive and D − E − C below zero gives a possible non-capital loss under [Chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html).
 
-BrightTax excludes partnerships, additional businesses, farming, fishing, previous reserves, quick method GST/HST, tax shelters, sales or changes of use of capital property, flips, short-term rentals, optional EI and CCA. Enter costs for one vehicle separately on Chart A. The checklist flags potential savings from omitted costs. Missing amounts or uncertain conditions stop the estimate.
+BrightTax excludes partnerships, additional businesses, farming, fishing, previous reserves, quick method GST/HST, tax shelters, sales of capital property, flips, short-term rentals, optional EI and CCA outside the covered equipment classes. Enter costs for one vehicle separately on Chart A and equipment CCA in Area A. Check the [rules for changes of use and discarded or lost property](business-cca-2025.md#when-property-changes-hands-or-use) even if you claim no CCA. The checklist flags potential savings from omitted costs. Missing amounts or uncertain conditions stop the estimate.
 
 A business that stopped in 2025 may have a short year. Separate checks apply if an ongoing business has a different year-end or if the owner filed Form T1139 for 2024 (T4002 Chapter 1). The federal credits question already covers Form T1206.
 
