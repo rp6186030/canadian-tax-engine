@@ -1,0 +1,243 @@
+// Invented entries. Expected cents worked from the 2025 forms in docs/t3-slips-2025.md.
+import { expect, test } from 'vitest';
+import federal from '../../data/2025/federal.json';
+import sk from '../../data/2025/saskatchewan.json';
+import { createDraft } from '../../engine/draft';
+import { foreignTotals } from '../../engine/federal/foreign-income';
+import { checkMinimumTax } from '../../engine/federal/minimum-tax';
+import { checkInput } from '../../engine/input/check-input';
+import { QUESTIONS } from '../../engine/input/scope';
+import { NO_ENTRIES } from '../../engine/input/sections';
+import { T3_OTHER_BOX_QUESTION, T3_QUESTION } from '../../engine/input/sections/t3';
+import { parseRateFile } from '../../engine/rate-file';
+import { moneyAt, type FormId } from '../../engine/result';
+import { calculateReturn } from '../../engine/return';
+
+const files = { federal: parseRateFile(federal), saskatchewan: parseRateFile(sk) };
+const questions = Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false]));
+type Fields = Record<string, unknown>;
+const base = { ...NO_ENTRIES, taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single',
+  hasDependants: false, residentOfSaskatchewanAllYear: true, questions, t3Conditions: true };
+const zero = '0.00';
+const slip = (values: Fields = {}) => ({ hasOtherBoxesOrCodes: false, ...values });
+const one = (values: Fields) => ({ t3Slips: [slip(values)] });
+const sale = (adjustedCostBase: string) => ({ capitalGains: { meetsConditions: true,
+  dispositions: [{ type: 'shares', proceeds: zero, adjustedCostBase, outlaysAndExpenses: zero }] } });
+const run = (changes: Fields) => calculateReturn({ ...base, ...changes }, files);
+const ref = (form: FormId, line: string, part?: string) => ({ form, line, ...(part ? { part } : {}) });
+const input = (name: string) => ({ kind: 'input', name });
+const box = (key: string, index = 0) => input(`t3Slips[${index}].${key}`);
+const rate = (id: string) => ({ kind: 'rate', year: 2025, jurisdiction: 'federal', id });
+const prior = (form: FormId, line: string, part?: string) => ({ kind: 'line', ref: ref(form, line, part) });
+const div = 'Lines 12000 and 12010 worksheet';
+const credit = 'Line 40425 worksheet';
+const interest = 'Line 12100 worksheet';
+function estimate(changes: Fields) {
+  const answer = run(changes);
+  if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
+  const amount = (line: string, form: FormId = 'T1', part?: string) => moneyAt(answer.result, ref(form, line, part));
+  const check = (form: FormId, part: string | undefined, line: string, value: number, label: string, working: string, ...basis: object[]) =>
+    expect(answer.result.lines).toContainEqual({ ref: ref(form, line, part), label, value: { kind: 'money', amount: value }, working, basis });
+  const minimum = () => {
+    const checked = checkInput({ ...base, ...changes });
+    if (checked.status !== 'supported') throw new Error(checked.status);
+    const draft = createDraft(2025);
+    draft.lines.push(...answer.result.lines);
+    const foreign = foreignTotals(checked.input);
+    return checkMinimumTax(draft, files.federal, false, foreign.income, foreign.nonTaxableGains);
+  };
+  return { ...answer, amount, check, minimum };
+}
+function invalid(changes: Fields, field: string) {
+  const answer = run(changes);
+  expect(answer).toEqual({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ field })]) });
+  expect(JSON.stringify(answer)).not.toContain('PrivateText');
+}
+function blocked(changes: Fields, code: string) {
+  const answer = run(changes);
+  expect(answer).toEqual({ status: 'unsupported', reasons: expect.arrayContaining([expect.objectContaining({ code })]) });
+  expect(JSON.stringify(answer)).not.toContain('987654321');
+}
+
+const other = { box23: '100.00', box32: '115.00', box39: '10.38' };
+const eligible = { box49: '100.00', box50: '138.00', box51: '20.73' };
+const fund = { ...other, ...eligible, box21: '2000.00', box25: '900.00', box26: '47847.00', box34: '175.00',
+  foreignCapitalGains: '100.00', foreignCountry: 'VARIOUS', box42: '-5.00' };
+
+test('all supported boxes through the worksheets, T1, SK428 and final payment', () => {
+  // T1 p3: 115 + 138 + 900 + 1,000 + 47,847 = 50,000. The footnote is already in 1,000.
+  // T1 pp5–7: 7,250 - round(16,129 x 14.5%) = 4,911.29 before the two slip credits.
+  // SK428: 5,250 - round(19,491 x 10.5%) - round(115 x 2.519%) - round(138 x 11%) = 3,185.36.
+  // T2209 and T2036: 2% of 4,911.29 and 3,185.36 = 98.23 and 63.71, below the $175 paid.
+  // 4,911.29 - 31.11 - 98.23 + 3,185.36 - 63.71 = 7,903.60. Paying 8,000 leaves 96.40.
+  const { check, amount, outcome, checklist, minimum } = estimate(one(fund));
+  check('5000-D1', div, '1', 11500, 'Box 32 of all T3 slips', 'Sum of slips: $115.00', box('box32'));
+  check('5000-D1', div, '6', 25300, 'Boxes 32 and 50 of all T3 slips', 'Sum of slips: $115.00 + $138.00', box('box32'), box('box50'));
+  check('5000-D1', credit, '1', 3111, 'Boxes 39 and 51 of all T3 slips', 'Sum of slips: $10.38 + $20.73', box('box39'), box('box51'));
+  check('5000-D1', interest, '1', 90000, 'Box 25 of all T3 slips', 'Sum of slips: $900.00', box('box25'));
+  check('Schedule 3', undefined, '17600', 200000, 'Capital gains or losses from your T3 slips', 'T3 box 21 amounts: $2,000.00', box('box21'));
+  check('T1', undefined, '13000', 4784700, 'Other income (specify):', 'Sum of slips: $47,847.00', box('box26'));
+  const fields = [box('foreignCountry'), box('box25'), box('foreignCapitalGains')];
+  check('T2209', undefined, '43100', 17500, 'Non-business income tax paid to a foreign country (1)',
+    'T3 box 34: $175.00', ...fields, box('box34'), rate('foreignTaxCountryThreshold'));
+  check('T2209', undefined, '43300', 100000, 'Net foreign non-business income (2)',
+    'Lesser of $1,000.00 and net income after deductions, $50,000.00', ...fields, prior('T1', '23600'));
+  expect(['12010', '12000', '12100', '12700', '15000', '40425', '40500'].map(x => amount(x)))
+    .toEqual([11500, 25300, 90000, 100000, 5000000, 3111, 9823]);
+  expect(['61520', '69', '70'].map(x => amount(x, 'SK428'))).toEqual([1808, 318536, 6371]);
+  expect(outcome).toEqual({ kind: 'balanceOwing', amount: 790360 });
+  expect(estimate({ ...one(fund), taxInstalments: '8000.00' }).outcome).toEqual({ kind: 'refund', amount: 9640 });
+  expect(checklist.some(x => x.message.includes('23200'))).toBe(false);
+  // T691 p5 removes 13.0435% of 115 and 27.5362% of 138. Part 4 adds the
+  // $100 non-taxable foreign part. $1,100 x 20.5%, $175 x 66.6666%.
+  const amt = minimum();
+  expect(amt.part1).toMatchObject({ 15: 200000, 21: 100000, 23: 100000, 84: 1500, 85: 3800, 93: 5094700 });
+  expect(amt.part2[3]).toBe(3111);
+  expect(amt.part3[7]).toBe(9823);
+  expect(amt.part4).toEqual({ 1: 0, 2: 100000, 3: 10000, 4: 110000, 6: 22550, 7: 11667, 8: 0, 9: 11667, 10: 11667, 11: 11667 });
+});
+
+test('three T3 slips, one T5, direct holdings and a sale use the same printed totals', () => {
+  // Schedule 3: -5 + 1 + 2 + 3 = 1. D1: 115 + 138 + 115, credits 10.38 + 20.73 + 10.38.
+  // 12100 = 100 + 200 + 300. T2209 = full $20 + min(40,30) + min(60,45).
+  const { check, amount, checklist } = estimate({ ...sale('5.00'), foreignIncomeConditions: true,
+    t3Slips: [slip({ ...other, box21: '2.00' }), slip({ box21: '3.00', box25: '100.00', box34: '20.00', foreignCountry: 'USA' }), slip(eligible)],
+    t5Slips: [slip({ box10: '100.00', box11: '115.00', box12: '10.38', box18: '1.00', box15: '200.00', box16: '40.00', foreignCountry: 'USA' })],
+    foreignIncome: [{ country: 'USA', interest: '300.00', dividends: zero, taxPaid: '60.00' }] });
+  check('Schedule 3', undefined, '17600', 500, 'Capital gains or losses from your T3 slips',
+    'T3 box 21 amounts: $2.00 + $3.00', box('box21'), box('box21', 1));
+  check('5000-D1', div, '10', 36800, 'Add lines 6 to 9. Enter this amount on line 12000 of your return.',
+    '$253.00 + $115.00. Any other line in this total is blank', prior('5000-D1', '6', div), prior('5000-D1', '8', div));
+  check('T2209', undefined, '43100', 9500, 'Non-business income tax paid to a foreign country (1)',
+    'T3 box 34: $20.00 + Lesser of $40.00 and 15% of $200.00 + Lesser of $60.00 and 15% of $300.00',
+    box('foreignCountry', 1), box('box25', 1), input('t5Slips[0].foreignCountry'), input('t5Slips[0].box15'),
+    input('foreignIncome[0].country'), input('foreignIncome[0].interest'), input('foreignIncome[0].dividends'),
+    box('box34', 1), input('t5Slips[0].box16'), input('foreignIncome[0].taxPaid'), rate('foreignPropertyTaxRate'), rate('foreignTaxCountryThreshold'));
+  expect(['12010', '12000', '12100', '12700', '40425'].map(x => amount(x))).toEqual([23000, 36800, 60000, 50, 4149]);
+  expect(checklist).toContainEqual({ code: 'FOREIGN_TAX_UNUSED', field: 'foreignIncome', cra: 'T1 line 23200 and Form T2209',
+    message: 'Some foreign tax was left out of your credits. Check whether you can deduct any unused tax from T5 slips or direct investments on line 23200. Exclude tax in T3 box 34. BrightTax did not claim this deduction.' });
+});
+
+test('optional keys, blanks, printed zeros and negative cost adjustments', () => {
+  const old: Fields = { ...base };
+  delete old.t3Slips;
+  delete old.t3Conditions;
+  const empty = calculateReturn(old, files);
+  expect(empty.status).toBe('estimate');
+  expect(run({ t3Conditions: false })).toEqual(empty);
+  const keys = ['box21', 'box23', 'box25', 'box26', 'box32', 'box34', 'box39', 'box42', 'box49', 'box50', 'box51', 'foreignCapitalGains'];
+  const all = (value: unknown) => one(Object.fromEntries(keys.map(key => [key, value])));
+  expect(run({ ...all(null), t3Conditions: false })).toEqual(empty);
+  const printed = estimate({ ...all(zero), t3Conditions: false, foreignIncomeConditions: false, birthYear: 2008 });
+  for (const line of ['12010', '12000', '12100', '13000', '40425']) expect(printed.amount(line)).toBe(0);
+  expect(printed.amount('17600', 'Schedule 3')).toBe(0);
+  expect(printed.result.lines.some(x => x.ref.form === 'T2209' || x.ref.line === '12700')).toBe(false);
+  expect(printed.checklist.some(x => x.code === 'T3_COST_BASE')).toBe(false);
+  for (const box42 of ['-0.01', '0.01']) {
+    const answer = estimate(one({ box42 }));
+    expect(answer.result).toEqual(estimate({}).result);
+    expect(answer.checklist).toContainEqual({ field: 't3Slips[0].box42', code: 'T3_COST_BASE', cra: null,
+      message: 'Check the adjusted cost base of these units against the T3 notes before reporting a sale. Subtract a positive box 42 amount or add the size of a negative amount, once only. Keep the adjusted cost for a later sale. If it went below zero, you have a gain to report this year.' });
+    blocked({ ...one({ box42 }), t3Conditions: false }, 'T3_CONDITIONS');
+  }
+});
+
+test.each([22, 24, 30, 31, 33, 35, 37, 38, 40, 41, 43, 45, 46, 47, 48, 55, 57])('T3 box %i stops only for a non-zero amount', number => {
+  const key = 'box' + number;
+  for (const value of [null, zero]) expect(run({ ...one({ [key]: value }), t3Conditions: false })).toEqual(run({}));
+  const answer = run(one({ [key]: number === 37 ? '-987654321.00' : '987654321.00' }));
+  expect(answer).toEqual({ status: 'unsupported', reasons: [{ code: 'T3_BOX_' + number, field: 't3Slips[0].' + key,
+    cra: 'T3 box ' + number, message: expect.stringContaining('T3 box ' + number) }] });
+  expect(JSON.stringify(answer)).not.toContain('987654321');
+});
+
+test('incorrect types, missing answers, identifiers and income without a country', () => {
+  invalid({ t3Slips: null }, 't3Slips');
+  invalid({ t3Slips: new Array(1) }, 't3Slips[0]');
+  invalid({ t3Slips: [{}] }, 't3Slips[0].hasOtherBoxesOrCodes');
+  invalid({ ...one({ box26: '1.00' }), t3Conditions: undefined }, 't3Conditions');
+  invalid({ t3Conditions: 'PrivateText' }, 't3Conditions');
+  for (const key of ['box12', 'box14', 'box99']) invalid(one({ [key]: 'PrivateText' }), 't3Slips[0].' + key);
+  invalid(one({ PrivateText: 'PrivateText' }), 't3Slips[0]');
+  for (const key of ['box21', 'box23', 'box25', 'box26', 'box32', 'box34', 'box39', 'box49', 'box50', 'box51', 'foreignCapitalGains']) {
+    invalid(one({ [key]: '-0.01' }), 't3Slips[0].' + key);
+  }
+  invalid(one({ box42: '-0.001' }), 't3Slips[0].box42');
+  invalid(one({ box26: 10 }), 't3Slips[0].box26');
+  for (const foreignCountry of [undefined, null, 'usa', 'CAN', 'PrivateText', 'US', 123]) {
+    invalid(one({ box25: '1.00', foreignCountry }), 't3Slips[0].foreignCountry');
+  }
+  invalid(one({ box21: '1.00', foreignCapitalGains: '0.50' }), 't3Slips[0].foreignCountry');
+  invalid(one({ box34: '0.01', foreignCountry: 'USA' }), 't3Slips[0].box34');
+  blocked(one({ hasOtherBoxesOrCodes: true }), 'T3_OTHER_BOX');
+  blocked({ ...one({ box26: '987654321.00' }), t3Conditions: false }, 'T3_CONDITIONS');
+  for (const id of ['dividends', 'otherInvestmentIncome', 'foreignIncomeTax', 'capitalGains'] as const) {
+    blocked({ ...one(fund), questions: { ...questions, [id]: true } }, QUESTIONS[id].code);
+  }
+});
+
+test.each([['box23', 'box32', 'box39'], ['box49', 'box50', 'box51']])('check the whole %s group without repricing it', (a, t, c) => {
+  const group = { [a]: '100.00', [t]: a === 'box23' ? '115.01' : '137.99', [c]: a === 'box23' ? '10.39' : '20.72' };
+  for (const field of [a, t, c]) invalid(one({ ...group, [field]: null }), 't3Slips[0].' + field);
+  for (const value of [zero, '99.99', '200.01']) invalid(one({ ...group, [t]: value }), 't3Slips[0].' + t);
+  invalid(one({ ...group, [a]: zero }), 't3Slips[0].' + t);
+  invalid(one({ ...group, [t]: '101.00', [c]: '1.01' }), 't3Slips[0].' + c);
+  // Issuer rounding stands, including a one-cent payment with no gross-up or credit.
+  const answer = estimate({ ...one(group), birthYear: 2007 });
+  expect(answer.amount('12000')).toBe(a === 'box23' ? 11501 : 13799);
+  expect(answer.amount('40425')).toBe(a === 'box23' ? 1039 : 2072);
+  expect(estimate(one({ [a]: '0.01', [t]: '0.01', [c]: zero })).amount('40425')).toBe(0);
+  blocked({ ...one(group), birthYear: 2008 }, 'DIVIDENDS_UNDER_18');
+  expect(estimate({ ...one({ box26: '1.00' }), birthYear: 2008 }).amount('13000')).toBe(100);
+});
+
+test('footnote already taxable, with a cent of rounding tolerance and no second inclusion', () => {
+  // T4013 box 21: $10 x 50% = $5. T2209 gets the printed amount, not half of it.
+  const note = (foreignCapitalGains: string, box21 = '10.00') => one({ box21, foreignCapitalGains, foreignCountry: 'USA',
+    box34: '1.00', box26: '100.00' });
+  for (const [value, cents] of [['4.99', 499], ['5.00', 500], ['5.01', 501]] as const) {
+    const { result, amount } = estimate(note(value));
+    expect(amount('43300', 'T2209')).toBe(cents);
+    expect(amount('15000')).toBe(10500);
+    expect(result.lines.some(x => x.ref.line === '12100')).toBe(false);
+  }
+  invalid(note('5.02'), 't3Slips[0].foreignCapitalGains');
+  invalid(note('0.01', zero), 't3Slips[0].foreignCapitalGains');
+  invalid(note('0.02', '0.01'), 't3Slips[0].foreignCapitalGains');
+  const noTax = estimate(one({ box25: '1.00', foreignCountry: 'USA' }));
+  expect(noTax.amount('12100')).toBe(100);
+  expect(noTax.result.lines.some(x => x.ref.form === 'T2209')).toBe(false);
+});
+
+test('T2209 and T2036 use tax before credits to test the $200 boundary', () => {
+  const income = (box34: string, foreignCountry = 'VARIOUS') => slip({ box25: '1000.00', box34, foreignCountry });
+  // T3 is not capped at $150.00. At $200.01, even a penny on another slip forces a split.
+  for (const [tax, cents] of [['149.99', 14999], ['150.00', 15000], ['150.01', 15001], ['200.00', 20000]] as const) {
+    expect(estimate({ t3Slips: [income(tax)] }).amount('43100', 'T2209')).toBe(cents);
+  }
+  expect(run({ t3Slips: [income('200.00'), income('0.01', 'USA')] })).toEqual({ status: 'unsupported', reasons: [{
+    field: 't3Slips[0].foreignCountry', code: 'FOREIGN_COUNTRY_SPLIT', cra: 'Forms T2209 and T2036',
+    message: 'Total foreign tax paid exceeds $200.00. Use the notes with your slip to split the income and tax by country before entering them.',
+  }] });
+  const { amount } = estimate({ t3Slips: [income('200.00', 'USA'), income('0.01', 'GBR')] });
+  expect(amount('43100', 'T2209', 'Country 1')).toBe(20000);
+  expect(amount('1', 'T2036', 'Country 2')).toBe(1);
+});
+
+test('T3 questions cover the ordinary case, conditional checks and what to do when unsure', () => {
+  expect(T3_QUESTION).toBe([
+    'Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all the points that apply are true. Answer no if unsure.',
+    '- You were the only owner. The units were outside a registered plan and not in a joint account. Each slip is in your name. Leave out cancelled slips and use only the latest version of each slip.',
+    '- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in. No amount belongs on someone else’s return or needs a split income calculation.',
+    '- Enter all amounts once in Canadian dollars. Include reinvested amounts. Do not enter box 21 again as a sale. Answer no if box 26 has special instructions for rental or self-employment income.',
+    '- For box 42, follow the slip notes when checking the cost of your units, including for any sale. Answer no if the adjusted cost base went below zero at any time.',
+    '- For foreign income, enter box 25 and the full tax in box 34 as printed. For foreign capital gains, copy the taxable amount in the box 21 footnote. It is already half the foreign gain. Do not halve it again.',
+    '- For foreign amounts, enter the source country in three capital letters. Use VARIOUS for several countries only if total foreign tax on all investments is $200 or less.',
+    '- For foreign amounts, use the slip notes to split amounts by country when required. Separate income that bore foreign tax from income that did not. Divide the affected boxes between entries and enter the other boxes only once.',
+    '- Answer no if you claim costs for this foreign income, including fees or loan interest. Expenses only for Canadian income are fine.',
+    '- Count only 2025 tax owed to the source country or its local or regional government. Answer no if you or anyone else can recover it or received a refund.',
+    '- If you paid foreign tax, answer no if gains or losses outside the T3 footnotes affect your foreign credit. Check the country of sale and any treaty exemption.',
+    '- If you paid foreign tax, answer no for income a treaty exempts in a country you paid tax to. If you paid some foreign tax but no more than $200 in total, also answer no for such income in countries where you paid no tax.',
+  ].join('\n'));
+  expect(T3_OTHER_BOX_QUESTION).toBe('Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you as an individual. Answer yes if unsure.');
+});
