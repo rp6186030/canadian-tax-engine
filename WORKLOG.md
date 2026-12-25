@@ -907,3 +907,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the T3 fixes again at 9a4a335 and approved them. People with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42 now get an estimate. The advice for foreign tax above $200 can be followed. The minimum tax check now leaves out foreign gains from countries that were paid no tax.
 - Tested: 1,441 returns on the minimum tax change against my own calculator, with no differences. The 7 extreme returns now stop. The 2,400 earlier random returns keep their amounts. 4,550 returns without T3 slips match main apart from three reworded messages. Tests caught all 6 deliberate breaks. npm test passed all 4,405.
 - Left or unclear: app screens were not checked. Joint accounts and a fund cost that fell below zero in 2025 still stop, as planned.
+
+### 2026-12-24 23:00 - #164 - Codex - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns for non-capital losses of other years through the refund or balance owing. Covered full and partial claims, self-employment CPP, OAS repayment, a net capital loss claim and a couple's donations. The higher-income worker's regular federal tax is one cent above the minimum amount.
+- Tested: A separate exact-arithmetic script checked all 761 listed amounts, four CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
