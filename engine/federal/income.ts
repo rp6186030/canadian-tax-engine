@@ -58,7 +58,8 @@ export function calculateIncome(
   const rental = draft.find('T1', '12600')?.amount ?? ZERO;
   checkRentalLoss(rental, l15000.amount);
   const business = row27[0]?.amount ?? ZERO;
-  checkBusinessLoss(business, l15000.amount);
+  const cca = input.businessCca ? draft.get('T2125', '9936').amount : ZERO;
+  checkBusinessLoss(business, l15000.amount, ZERO, ZERO, cca);
   const employmentCpp = typeof enhancedCpp === 'function' ? enhancedCpp(draft.get('T1', '27')) : enhancedCpp;
 
   // --- Step 3: net income ---
@@ -118,7 +119,7 @@ export function calculateIncome(
   }
 
   checkRentalLoss(rental, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
-  checkBusinessLoss(business, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
+  checkBusinessLoss(business, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount, cca);
   return {
     lines,
     employmentIncome: l10100,

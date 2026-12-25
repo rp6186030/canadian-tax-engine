@@ -71,7 +71,7 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
   const costs = costKeys.filter(key => entry.expenses[key]);
   if ((goods && Object.values(goods).some(Boolean)) || costs.length || home) statements.push(
     'I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.',
-    'I excluded capital costs and any GST/HST remitted or claimed as an input tax credit.',
+    'I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.',
     'I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.',
     'I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.',
     'I put any vehicle expenses only in Chart A and any home workspace costs only in Part 7. Elsewhere I entered only the business share.',
@@ -157,14 +157,21 @@ export const selfEmployment: Section<Business | null> = {
   feeds: () => [],
 };
 
-// A vehicle can be the only cost, even in a year with no sales.
-export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle }: Pick<TaxInput, 'selfEmployment' | 'businessVehicle'>) {
+// Vehicle costs or CCA can be the only expense, even in a year with no sales.
+export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle, businessCca }:
+  Pick<TaxInput, 'selfEmployment' | 'businessVehicle' | 'businessCca'>) {
+  if (businessCca && !entry) reader.fail('businessCca', 'Enter your business details before claiming equipment depreciation.');
   if (businessVehicle && !entry) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
-  if (!entry || businessVehicle || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
+  if (!entry || businessVehicle || businessCca || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
   return Object.values(entry.expenses).some(Boolean) || Object.values(entry.goodsSold ?? {}).some(Boolean) ? entry : null;
 }
 
-export function businessCostWarnings({ selfEmployment, businessVehicle }: TaxInput) {
+export function businessCostWarnings({ selfEmployment, businessVehicle, businessCca }: TaxInput) {
+  if (businessCca) return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
+    message: businessVehicle
+      ? 'This estimate leaves out vehicle lease costs and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.'
+      : 'This estimate leaves out motor vehicle expenses and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.',
+  }];
   return selfEmployment ? [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: businessVehicle
       ? 'This estimate leaves out capital cost allowance (CCA). If you leased the vehicle, it also leaves out lease costs. Check whether claiming eligible costs would reduce your tax.'

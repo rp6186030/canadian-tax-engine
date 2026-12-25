@@ -36,6 +36,8 @@ export const T691_T1_LINES = {
   // via 35000 (including any 34990 top-up). SK428 line 58640 does not enter T691.
   // Partner (#113): 30300 enters Part 1 row 98 via 33800 and Part 2 row 2
   // via 35000 (including any top-up). Neither 58120 nor 45200 is used.
+  // T2125 #159: 9936 reduces profit through 9368 and 9946. Equipment CCA does
+  // not enter rows 2–4 (certified film) or 5–7 (line 12600). See docs/business-cca-2025.md.
   // T2125 (#104, #136): 9281 reduces profit. Chart B interest is not a 22100
   // property expense. 13500/13700/13900 enter row 1 via taxable income. 22200/22215
   // enter rows 57/58. 30800/31000 feed 33800 and 35000. See docs/self-employment-2025.md.
@@ -154,7 +156,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   // --- Part 1 ---
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
-  // T691 E (25) p1 notes 2–3. No CCA or dispositions. For signed rent N
+  // T691 E (25) p1 notes 2–3. No rental CCA or dispositions. For signed rent N
   // and qualifying charges C, row 7 = max(0, C - max(0, N + C))
   // = min(C, max(0, -N)). T4036 also lists interest under 9270 (phone
   // equipment, vacant land). Neither 8710 nor the combined personal share

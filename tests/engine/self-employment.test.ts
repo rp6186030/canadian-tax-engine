@@ -395,7 +395,7 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
     '\n- I already included the full amount of every T4A box 020 in sales before GST/HST.');
   const costs = `
 - I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.
-- I excluded capital costs and any GST/HST remitted or claimed as an input tax credit.
+- I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.
 - I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.
 - I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.
 - I put any vehicle expenses only in Chart A and any home workspace costs only in Part 7. Elsewhere I entered only the business share.`;
