@@ -715,3 +715,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Added the default mixed check for tuition transferred by other dependants and their medical expenses, including the provincial copy, refundable medical expense supplement and minimum-tax effects. Worked the oracle from the saved 2025 forms before comparing with the public engine.
 - Checked all 395 hand-worked returns and 37,388 values. Seeds 777051 and 777052 on `8d50f65` both exited 0, covering 24,000 random returns, 5,550 directed returns and 2,400 couples without discrepancies. The pairs included 545 couples where both partners claimed for different other dependants.
 - The $5,000 student ceiling, the $2,834 threshold ceiling, the medical supplement and the one-cent minimum-tax boundaries all agreed. Both type checks and all 4,106 repository tests passed.
+
+### 2026-12-24 21:28 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for business vehicles, children with a disability and other dependants (#136, #139, #142, #145).
+- Tested: My own seed 777061 gave no differences on 395 hand-worked returns, 12,000 random returns, 2,722 directed returns and 1,200 couples.
+- Left or unclear: The check does not know #144 yet, so the six adult dependant returns show as differences on main until that is added next.
