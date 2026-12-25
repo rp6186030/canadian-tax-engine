@@ -937,6 +937,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for T3 slips (#154).
 - Tested: My own seed 777141 gave no differences on 425 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4,405 tests passed.
 - Left or unclear: Equipment depreciation (#159) is the next part.
+
 ### 2026-12-24 22:38 - #159 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns for business equipment CCA through T1 row 167. Covered new purchases, opening balances, a 214-day fiscal period, a partial claim, the home office limit and CPP just above the exemption. The README shows why no minimum tax is owed.
 - Tested: A separate exact-arithmetic script confirmed all 906 listed amounts, six month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
@@ -971,6 +972,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined main through fdab2b7. Applied all nine review changes and the optional items. Child-only entries skip the conditions. Separate questions still catch a shortfall hidden by another person’s payment. Earlier support already reported counts, and Form T1198 now gives reminders.
 - Tested: Both type checks and all 4,484 tests passed. In separate copies the tests caught a missing registration reminder for receipts alone and both missing RRSP overflow checks, with support and with T3 income. The support and equipment returns match their original files.
 - Left or unclear: Ready for review. As agreed, the CRA’s conflicting example still stops an estimate for a recipient owed personal support when child support fell short. No tax calculation changed.
+
 ### 2026-12-24 23:27 - #159 - Codex - reviewer
 - Did: Added equipment CCA to the default independent oracle and mixed generator from the saved 2025 forms. Worked all three classes, short fiscal periods, chosen amounts, CCA class order and interactions with business profit, CPP, other income and credits.
 - Tested: Seeds 777151 and 777152 against fdab2b7 each passed 431 fixtures, 12,000 random returns, 3,320 directed cases and 1,200 couples. There were zero final discrepancies. npm test passed all 4,452 tests.
@@ -980,3 +982,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for equipment depreciation (#159).
 - Tested: My own seed 777161 gave no differences on 431 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4452 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-24 23:17 - #162 - Opus 5.6 - reviewer
+- Did: Reviewed support payments at 1c8df11 and requested changes. The amounts are right. The questions refuse parents who were never a couple, people who caught up with one payment of $3,000 or more, and recipients unsure if child support is taxable. They can also tax a recipient twice on support reported last year, count a settlement as support, and allow both 22000 and 30300 for one partner. Gave replacement wording.
+- Tested: 1,500 random, 448 boundary and 468 minimum tax returns against my own calculator, with no differences. Six hand-worked returns match. 1,625 returns without support are identical to main at 29af0e6. Tests caught 13 of 16 deliberate breaks. All 4,432 tests passed, and all 4,479 in a trial merge with main.
+- Left or unclear: Nine must-fix points, tried only in a scratch copy. App screens, Guide P102 and Form T1198 itself were not checked. The stop for a recipient when child support was not fully paid is right.
+
+### 2026-12-24 23:27 - #162 - Opus 5.6 - reviewer
+- Did: Checked the support payment fixes at 73acd9c and approved them. All nine must-fix points are fixed. The two wordings that differ from mine follow folio 3.10, 3.34 and 3.35.
+- Tested: 2,416 earlier returns run again, with no differences from my own calculator. 1,625 returns without support are identical to main at fdab2b7. Tests caught all six deliberate breaks. All 4,484 tests passed.
+- Left or unclear: One optional wording change in supportPaid. App screens, Guide P102 and Form T1198 itself were not checked.
