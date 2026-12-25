@@ -97,7 +97,7 @@ async function compareReturns() {
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
     'T1||12100', '5000-D1|Line 12100 worksheet|6', 'T1||25200', 'T1||25300', 'T1||25700', 'T1||26000',
     'T1||12799', 'T1||12800', 'T1||21999', 'T1||22000',
-    'T1||10100', 'T1||10105', 'T1||10120', 'T1||10130', 'T1||22900',
+    'T1||10100', 'T1||10105', 'T1||10120', 'T1||10130', 'T1||10400', 'T1||22900', 'T1||23100',
     'T1||40500', 'SK428||70', 'Schedule 3||17600',
     '5000-D1|Lines 12000 and 12010 worksheet|1', '5000-D1|Lines 12000 and 12010 worksheet|6',
     '5000-D1|Line 12100 worksheet|1', '5000-D1|Line 40425 worksheet|1',
@@ -119,7 +119,7 @@ async function compareReturns() {
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
     key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
-    key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' ||
+    key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
     key === 'T1A|Part 4|P' ||
     /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
