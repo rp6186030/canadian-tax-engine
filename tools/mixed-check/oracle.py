@@ -440,7 +440,27 @@ def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out):
             sum(tax for _, tax in claims.values()), foreign_gains)
 
 
-def schedule_3(data, t5, out, *, t3=()):
+def business_investment_loss(entry, out):
+    """T1436 line 21700 worksheet, after the filer has worked rows 1–7 and 8–14."""
+    gross, prior, used = (money(entry, field) for field in ("grossLoss", "priorDeductions", "priorReductions"))
+    if used > prior:
+        raise Refusal("business investment loss prior reductions")
+    if not gross:
+        return {}, 0
+    if not entry.get("meetsConditions"):
+        raise Refusal("business investment loss conditions")
+    remaining_reduction = prior - used
+    capital_loss = min(gross, remaining_reduction)
+    adjusted_loss = gross - capital_loss
+    allowable = times(adjusted_loss, LIMITS["capital_inclusion"])
+    rows = {15: remaining_reduction, 16: gross, 17: capital_loss, 18: adjusted_loss, 20: allowable}
+    if prior:
+        rows.update({7: prior, 14: used})
+    out.rows("T1436", rows, "Line 21700")
+    return {21699: gross, 21700: allowable}, capital_loss
+
+
+def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0):
     entry = data.get("capitalGains") or {}
     dispositions = entry.get("dispositions", [])
     if dispositions and not entry.get("meetsConditions"):
@@ -458,14 +478,17 @@ def schedule_3(data, t5, out, *, t3=()):
             subtotal += net
     distributed = boxes(t5, "box18")
     trust_gain = boxes(t3, "box21")
-    total = subtotal + distributed + trust_gain
+    before_reduction = subtotal + distributed + trust_gain
+    total = before_reduction - business_loss_reduction
     taxable = times(total, LIMITS["capital_inclusion"])
-    if dispositions or distributed or trust_gain:
+    if dispositions or distributed or trust_gain or business_loss_reduction:
         amounts.update({11: subtotal, 12: subtotal, 14: subtotal, "17400": distributed,
-                        17: total, "19100": total, 22: total, "19700": total,
+                        17: before_reduction, "19100": total, 22: total, "19700": total,
                         24: taxable, "19900": taxable})
         if trust_gain:
             amounts["17600"] = trust_gain
+        if business_loss_reduction:
+            amounts["17800"] = business_loss_reduction
         out.rows("Schedule 3", amounts)
     return total, positive(taxable)
 
@@ -826,7 +849,8 @@ def noncapital_loss(t1):
                *(t1[line] for line in (13500, 13700, 13900, 14100)),
                sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 12905, 12906, 13000, 13010)))
     income = sum(map(positive, sources))
-    losses = sum(positive(-source) for source in sources) + sum(t1[line] for line in (24400, 24900, 25000)) + t1.get(25300, 0)
+    losses = (sum(positive(-source) for source in sources) + sum(t1[line] for line in (24400, 24900, 25000))
+              + sum(t1.get(line, 0) for line in (21700, 25300)))
     deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21500, 21900, 22000, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
@@ -2479,7 +2503,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     foreign_entries = read_foreign_income(data, t5, t3, foreign_income) if t3 or foreign_income else ()
     t1[12000], t1[12010], t1[12100], t1[40425], sk_dividend = income_investments(
         data, t5, out, foreign_entries, t3=t3)
-    gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3)
+    abil_lines, reduction = business_investment_loss(data.get("businessInvestmentLoss"), out)
+    t1.update(abil_lines)
+    allowable_loss = abil_lines.get(21700, 0)
+    gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction)
     t1[20800], t1[12900] = net_rrsp(data, out)
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
     t1[12900] += withdrawals
@@ -2608,7 +2635,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                     t1[22215], t1[22900], min(fees, money(job_costs, "legalFees")) + repaid,
                     t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
-    t1[23300] = sum(t1[row] for row in (
+    t1[23300] = allowable_loss + sum(t1[row] for row in (
         20700, 20800, 20805, 21000, 21200, 21900, 22000, 22100, 22200, 22215, 22900, 23200))
     care_earned = pay + exempt + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
     def care_and_repayment(income_rows, rows):
@@ -2636,15 +2663,34 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[24900] = listed_options + private_options + deferred_options
     t1[25000] = other_payments_deduction(t1, out)
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
+    if loss_claim:
+        t1[25300] = loss_claim
+    carry_reasons = ()
+    if (t1[12600] < 0 or business < 0 or allowable_loss) and noncapital_loss(t1):
+        if farm_profit < 0:
+            carry_reasons = ("farm loss carry",)
+        elif allowable_loss:
+            # These losses share T1A Part 2 B and produce the same
+            # non-capital balance at L when G is positive and K is zero.
+            other_sources = tuple(reason for amount, reason in (
+                (t1[12600], "rental non-capital loss"), (business, "business non-capital loss")) if amount < 0)
+            carry_reasons = ("business investment loss carry", *other_sources)
+        else:
+            carry_reasons = ("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss",)
     prior_loss_entry = data.get("nonCapitalLosses") or {}
     earlier_farm = data.get("restrictedFarmLosses") or {}
-    ordinary_claim = prior_noncapital_loss(prior_loss_entry, non_capital_losses)
-    restricted_claim = prior_restricted_farm_loss(earlier_farm, farm_profit)
+    try:
+        ordinary_claim = prior_noncapital_loss(prior_loss_entry, non_capital_losses)
+        restricted_claim = prior_restricted_farm_loss(earlier_farm, farm_profit)
+    except Refusal as error:
+        # Line 25200 is outside T1A Part 2. A bad claim can coexist
+        # with a current-year carryover that already requires review.
+        if carry_reasons:
+            raise Refusal(str(error), *carry_reasons) from None
+        raise
     prior_loss = ordinary_claim + restricted_claim
     prior_loss_bound = (ordinary_claim if prior_loss_entry.get("rentalOrResource") is not False else 0) + (
         restricted_claim if earlier_farm.get("rentalOrResource") is not False else 0)
-    if loss_claim:
-        t1[25300] = loss_claim
     if prior_loss:
         t1[25200] = prior_loss
     northern = northern_residents(data.get("northernResidents"), t4, t4a, t1[23600], out)
@@ -2653,10 +2699,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     payment_deductions = sum(t1[line] for line in (24400, 24900, 25000))
     out.step4_payments_excess = payment_deductions > t1[23600] and bool(t1[24400] or t1[24900])
     t1[25700] = payment_deductions + loss_claim + prior_loss + northern
-    if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
-        if farm_profit < 0:
-            raise Refusal("farm loss carry")
-        raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
+    if carry_reasons:
+        raise Refusal(*carry_reasons)
     t1[26000] = positive(t1[23600] - t1[25700])
     net, taxable = t1[23600], t1[26000]
     t1[76] = t1[119] = t1[40400] = brackets(taxable, out, "T1", 70, LIMITS["federal_brackets"])
