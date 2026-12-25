@@ -5,7 +5,7 @@ const q = CHILD_QUESTIONS.disability;
 
 test('Schedule 5 and RC4064 permit a caregiver claim without an approved disability tax credit', () => {
   expect(q.disability).toBe([
-    'Was this child under 18 at the end of 2025 and eligible for the disability tax credit or the Canada caregiver amount?',
+    'For a child under 18 at the end of 2025, do they qualify for the disability tax credit or do you want to claim the Canada caregiver amount?',
     '- If they turned 18 in 2025, leave this section blank. Use the adult care section under other dependants for their caregiver or disability claims.',
     '- Leave this section blank if neither applies. If your partner claims the caregiver amount for this child, answer no to that amount. You may still be able to claim the disability transfer.',
     '- If the CRA approved the child’s disability tax credit for 2025, you may qualify for both amounts.',

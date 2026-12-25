@@ -278,8 +278,11 @@ test('a positive claim needs its own confirmation even when the transfer entries
       }],
     });
   }
+  expect(run([adult(both)], { hasDependants: true })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({
+    code: 'DEPENDANTS', field: 'hasDependants',
+    message: 'BrightTax cannot estimate this dependant claim. If you are single and live with an adult you support, check lines 30400 and 58160. BrightTax cannot work out an eligible dependant claim for an infirm adult or split a claim.',
+  })] });
   for (const [changes, code] of [
-    [{ hasDependants: true }, 'DEPENDANTS'],
     [{ questions: { ...questions, childInfirmity: true } }, 'CHILD_INFIRMITY'],
     [{ ...couple, questions: { ...questions, partnerInfirmity: true } }, 'PARTNER_INFIRMITY'],
     [{ questions: { ...questions, childCareDisability: true }, dependentChildren: [{ claim: 'none', netIncome: z }],

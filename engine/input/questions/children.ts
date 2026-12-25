@@ -4,7 +4,7 @@ import type { Question } from '../reason';
 export const CHILD_SCOPE = {
   childInfirmity: {
     code: 'CHILD_INFIRMITY', cra: 'Schedule 5 and T1 lines 30500 and 31800', lines: [],
-    ask: 'For any child who turned 18 in 2025, did you fill in the child disability section or claim them as an eligible dependant because of an infirmity? Answer yes if unsure. Answer no if neither applies, including when you entered their care claims only under other dependants.',
+    ask: 'For any child who turned 18 in 2025, did you fill in the child disability section or claim them on line 30400 or 58160 when they depended on you because of an infirmity? Answer yes if unsure. Answer no if neither applies, including when you entered their care claims only under other dependants.',
     message: 'Use only the adult care section under other dependants for caregiver or disability claims at age 18. BrightTax cannot estimate an eligible dependant claim for an infirm adult.',
   },
   childSupportPayable: {

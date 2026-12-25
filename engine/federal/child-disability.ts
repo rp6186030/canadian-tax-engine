@@ -33,7 +33,7 @@ function allowance(s: Worksheet, rates: Rates, person: ChildTransfer | Omit<Chil
     s.money(row, `Line ${a.ref.line} minus line ${b.ref.line} (if negative, enter "0")`,
       floorAtZero(subtract(a.amount, b.amount)), `${show(a.amount)} minus ${show(b.amount)}, not below zero`, [a, b]);
   const base = printed('1', 'Base amount', 'Base');
-  const under18 = 'careExpenses' in person;
+  const under18 = Object.hasOwn(person, 'careExpenses') && 'careExpenses' in person;
   const who = under18 ? 'Child' : 'Dependant';
   const ageRule = 'If the dependant was under 18 years of age on December 31, 2025, enter the amount from line 6. If the dependant was 18 years of age or older, enter "0".';
   const less = 'Line 2 minus line 5 (if negative, enter "0")';
@@ -73,7 +73,7 @@ function allowance(s: Worksheet, rates: Rates, person: ChildTransfer | Omit<Chil
     person.taxableIncome, `${who}’s T1 line 26000`, [entry('taxableIncome')]);
   const unused = difference(federal ? '12' : '11', total, income);
   return s.money(federal ? '13' : '12', 'Allowable amount for this dependant', minCents(full.amount, unused.amount),
-    `Lesser of ${show(full.amount)} and ${show(unused.amount)}`, [full, unused, { input: field + '.meetsConditions' }]);
+    `Lesser of ${show(full.amount)} and ${show(unused.amount)}`, [full, unused, conditions]);
 }
 
 export const disabilityTransfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, files) => draft => {

@@ -6,7 +6,7 @@ test('T1 rows 104, 107 and 111 separate partner transfers, tuition and medical e
   expect(prompts.otherDependants.split('\n')).toEqual([
     'Are you claiming tuition from a child or grandchild on line 32400, medical expenses for another dependant on line 33199 or any adult dependant amounts?',
     '- Check the adult care section for a relative aged 18 or older who depended on you because of a mental or physical infirmity.',
-    `- A parent or grandparent of yours or your partner’s born in 1960 or earlier may qualify even if healthy. Check line 58400 if they lived with you in a home you kept and their net income was below $33,094.`,
+    `- Check both your family and your partner’s. A parent or grandparent born in 1960 or earlier may qualify even if healthy. Check line 58400 if they lived with you in a home you kept and their net income was below $33,094.`,
     '- List each person once, even if you make several claims for them. Leave the list empty if you have no claims.',
     '- Include tuition from a child already on your dependent children list. Enter tuition from your spouse or common-law partner separately on Schedule 2.',
     '- For a dependent child of yours or your partner’s who was under 18 at the end of 2025, put medical expenses on line 33099 instead.',
