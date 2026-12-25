@@ -174,7 +174,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
   if (business) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
-    const net = BigInt(businessForm(business, file).result.amount);
+    const net = BigInt(businessForm(business, file, input.businessVehicle).result.amount);
     const self = { field: 'selfEmployment', amount: net };
     const isT4e = (entry: Entry) => entry.field.startsWith('t4eSlips[');
     const t4e = benefits.filter(isT4e);

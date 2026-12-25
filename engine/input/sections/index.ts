@@ -25,6 +25,7 @@ import { otherDues } from './otherDues';
 import { otherEmploymentIncome } from './otherEmploymentIncome';
 import { politicalContributions } from './politicalContributions';
 import { selfEmployment } from './selfEmployment';
+import { businessVehicle } from './businessVehicle';
 import { rentalIncome } from './rentalIncome';
 import { rrspRepayments } from './rrspRepayments';
 import { rrsp } from './rrsp';
@@ -45,7 +46,7 @@ import { volunteer } from './volunteer';
 export const SECTIONS = {
   partner, statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren,
   eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,
-  selfEmployment, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
+  selfEmployment, businessVehicle, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
   t5007Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
   fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
