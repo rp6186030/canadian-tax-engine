@@ -1,10 +1,12 @@
 // Schedule 5 pages 2–4 and SK428 rows 14–18 (25). See docs/children-2025.md.
+import { CHILD_DISABILITY_QUESTIONS, disabilityReasons, readChildDisability, type ChildDisability } from './childDisability';
 import sk from '../../../data/2025/saskatchewan.json';
 import { parseDollars, type Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput, UnsupportedReason } from '../types';
 
 export const CHILD_QUESTIONS = {
+  disability: CHILD_DISABILITY_QUESTIONS,
   dependentChildren: [
     'Which dependent children did you have in 2025?',
     '- List each child born in 2007 or later once, including a child who turned 18 in 2025 or was born in December 2025.',
@@ -37,7 +39,7 @@ export const CHILD_QUESTIONS = {
 };
 
 const choices = ['eligibleDependant', 'childAmount', 'none'] as const;
-type Child = { readonly netIncome: Cents; readonly claim: typeof choices[number] };
+type Child = { readonly netIncome: Cents; readonly claim: typeof choices[number]; readonly disability: ChildDisability | null };
 
 export const eligibleDependantConditions: Section<boolean> = {
   none: false,
@@ -53,7 +55,7 @@ export const dependentChildren: Section<readonly Child[]> = {
     let eligible = false;
     for (let i = 0; i < raw.length; i++) {
       const field = `${path}[${i}]`;
-      const child = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, ['netIncome', 'claim']);
+      const child = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, field, ['netIncome', 'claim', 'disability']);
       if (!child) return undefined;
       const netIncome = reader.requiredMoney(child, 'netIncome', field);
       const claim = reader.choice(child, 'claim', field, choices);
@@ -61,12 +63,25 @@ export const dependentChildren: Section<readonly Child[]> = {
         if (eligible) reader.fail(field + '.claim', 'Choose only one eligible dependant.');
         eligible = true;
       }
-      if (netIncome !== undefined && claim !== undefined) children.push({ netIncome, claim });
+      const disability = readChildDisability(reader, child, field, netIncome, otherYear);
+      if (netIncome !== undefined && claim !== undefined && disability !== undefined) children.push({ netIncome, claim, disability });
     }
     return children;
   },
-  reasons: () => [],
+  reasons: (children, field) => children.flatMap((child, i) => disabilityReasons(child.disability, `${field}[${i}].disability`)),
   warnings: (children, field) => children.length === 0 ? [] : [
+    ...children.flatMap(({ disability }, i) => disability && (!disability.caregiverAmount || !disability.transfer) ? [{
+      field: `${field}[${i}].disability`, code: 'CHILD_DISABILITY_CHECK',
+      message: 'Check any child amounts you left out. The caregiver amount on line 30500 and an unused disability amount on lines 31800 and 58480 have different rules. You may be able to lower your tax.',
+    }] : []),
+    ...(children.some(child => child.disability?.transfer) ? [{
+      field, code: 'CHILD_DISABILITY_TRANSFER',
+      message: 'These credits can only reduce tax to zero. If you cannot use the full transfer, check whether another eligible person could claim some of it. If you claim line 30400 for the child, only you can claim their unused disability amount.',
+    }] : []),
+    ...(children.some(child => child.disability?.caregiverAmount) ? [{
+      field, code: 'CHILD_CAREGIVER_PROOF',
+      message: 'Unless the CRA has approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner. It should describe when the infirmity began, how long it is expected to last and the extra help the child needs.',
+    }] : []),
     { field, code: 'CHILD_CARE_OMITTED', message: 'Child care expenses are left out. Check Form T778 and line 21400. A deduction could lower your tax.' },
     { field, code: 'ACTIVE_FAMILIES_OMITTED', message: 'The Saskatchewan active families benefit is left out. Check your activity receipts and Form SK479, line 59800.' },
     { field, code: 'CANADA_CHILD_BENEFIT', message: 'File on time for the Canada child benefit, even with no income. Your spouse or common-law partner must file too if you have one.' },

@@ -31,9 +31,9 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   // Disability amount for self (T1 31600, SK428 58440) is in sections/disabilityAmount.ts.
   disabilityAmount: {
     code: 'DISABILITY_AMOUNT', cra: 'T1 line 31800; SK428 line 58480; Form T2201',
-    lines: ['T1 31800', 'SK428 58480'],
-    ask: 'Do you want to claim a disability amount transferred from a dependant?',
-    message: 'Disability amounts transferred from a dependant are not covered yet.',
+    lines: [],
+    ask: 'Do you want to claim a disability transfer on line 31800 or 58480 from a dependant other than a listed child under 18 at the end of 2025? Leave out transfers from your spouse or common-law partner. Answer no if none. Answer yes if unsure.',
+    message: 'BrightTax can only estimate a disability transfer from a listed child under 18 at year-end.',
   },
   tuitionTransferredToYou: {
     code: 'TUITION_TRANSFER', cra: 'T1 line 32400',

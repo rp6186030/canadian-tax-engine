@@ -9,9 +9,12 @@ const incomeLimit = formatDollars(parseDollars(federal.values.childCareDependant
 
 export const CHILD_CARE_QUESTIONS = {
   children: [
-    'How many eligible children were born in 2019 or later? How many were born from 2009 to 2018?',
+    'How many eligible children belong in each group on Form T778?',
+    '- Line 2 first. Count every child who qualifies for the disability amount, even if nobody claims it. Leave these children out of lines 1 and 3.',
+    '- Line 1. Count the remaining children born in 2019 or later.',
+    '- Line 3. Count the remaining children born from 2009 to 2018. Include eligible children born in 2008 with an infirmity here too.',
     '- Count each eligible child once, even if you paid nothing for that child. Include them in your list of dependent children.',
-    '- The child must have been under 16 at some time in 2025.',
+    '- The child must have been under 16 at some time in 2025 unless they had a mental or physical infirmity and depended on you or your partner.',
     '- Count your children and those of your spouse or common-law partner regardless of their income.',
     `- Count another child only if they depended on you or your partner and their 2025 net income was ${incomeLimit} or less.`,
     '- Enter zero for an empty group. If unsure, check with the CRA before continuing.',
@@ -85,6 +88,7 @@ type Other = {
   readonly situation: { readonly weeks: number; readonly partTimeMonths: number };
 };
 type Care = {
+  readonly childrenWithDisability: number;
   readonly childrenBorn2019OrLater: number;
   readonly childrenBorn2009To2018: number;
   readonly expenses: Cents;
@@ -117,17 +121,18 @@ export const childCare: Section<Care | null> = {
   none: null,
   read(reader, raw, path) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['childrenBorn2019OrLater', 'childrenBorn2009To2018', 'expenses', 'otherPerson', 'meetsConditions']);
+    const obj = reader.object(raw, path, ['childrenBorn2019OrLater', 'childrenBorn2009To2018', 'childrenWithDisability', 'expenses', 'otherPerson', 'meetsConditions']);
     if (!obj) return undefined;
     const count = (key: string) => reader.integer(obj, key, 0, Number.MAX_SAFE_INTEGER, 'Enter a whole number of children, zero or more.', path);
     const childrenBorn2019OrLater = count('childrenBorn2019OrLater');
     const childrenBorn2009To2018 = count('childrenBorn2009To2018');
+    const childrenWithDisability = Object.hasOwn(obj, 'childrenWithDisability') ? count('childrenWithDisability') : 0;
     const expenses = reader.requiredMoney(obj, 'expenses', path);
     const otherPerson = readOther(reader, reader.get(obj, 'otherPerson'), path + '.otherPerson');
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
-    if (childrenBorn2019OrLater === undefined || childrenBorn2009To2018 === undefined || expenses === undefined
+    if (childrenWithDisability === undefined || childrenBorn2019OrLater === undefined || childrenBorn2009To2018 === undefined || expenses === undefined
       || otherPerson === undefined || meetsConditions === undefined) return undefined;
-    return { childrenBorn2019OrLater, childrenBorn2009To2018, expenses, otherPerson, meetsConditions };
+    return { childrenWithDisability, childrenBorn2019OrLater, childrenBorn2009To2018, expenses, otherPerson, meetsConditions };
   },
   reasons: (care, field) => care?.expenses && !care.meetsConditions ? [reasonAt(field + '.meetsConditions', {
     code: 'CHILD_CARE_CONDITIONS', cra: 'Form T778, pages 1 and 2',
@@ -136,18 +141,27 @@ export const childCare: Section<Care | null> = {
   warnings: (care, field) => !care?.expenses ? [] : [{
     code: 'CHILD_CARE_RECEIPTS', field,
     message: 'Keep receipts and get the SIN of any individual caregiver for Form T778. Do not enter it here. Attach the form if filing on paper. Check employer duties for care in your home.',
-  }, ...(care.childrenBorn2019OrLater ? [{
+  }, ...(care.childrenBorn2019OrLater || care.childrenWithDisability ? [{
     code: 'CHILD_CARE_67954', field,
     message: 'Fill in box 67954 on Form T778 for costs incurred while a child aged 6 or younger at year-end lived with you.',
+  }] : []), ...(care.childrenWithDisability ? [{
+    code: 'CHILD_CARE_T2201', field,
+    message: 'For line 67960, attach Form T2201. If already filed, attach a note to your paper return with the filer’s name, SIN and tax year. Do not enter personal details here. Check for any unclaimed amounts on lines 30500, 31800 and 58480.',
   }] : [])],
   feeds: () => [],
 };
 
 export function checkChildCare(reader: Reader, { childCare: care, dependentChildren, taxYear }: TaxInput) {
   if (!care || taxYear !== 2025) return;
-  const count = care.childrenBorn2019OrLater + care.childrenBorn2009To2018;
+  const count = care.childrenBorn2019OrLater + care.childrenBorn2009To2018 + care.childrenWithDisability;
   if (count > dependentChildren.length || (!count && care.expenses)) {
     reader.fail('childCare', 'Count at least one eligible child for a claim and list every counted child in your dependent children.');
+  }
+  // A transfer confirms eligibility for the disability amount, but does not by itself
+  // establish eligibility for T778. Such a child cannot be in the other two groups.
+  if (count <= dependentChildren.length && care.expenses && count - care.childrenWithDisability >
+    dependentChildren.filter(child => !child.disability?.transfer).length) {
+    reader.fail('childCare.childrenWithDisability', 'Count eligible children with a disability amount only on line 67960. Leave them out of both age groups.');
   }
   if (care.otherPerson && care.otherPerson.claimed > care.expenses) {
     reader.fail('childCare.otherPerson.claimed', 'The other person’s claim cannot exceed the total eligible expenses. Check both amounts.');
