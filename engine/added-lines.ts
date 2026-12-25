@@ -1,6 +1,5 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
-import { pensionCredit, pensionIncome, skPensionCredit } from './federal/pensions';
 import { federalDependant, skDependant, skChildren } from './federal/children';
 import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
 import { pensionIncome, skPensionCredit } from './federal/pensions';

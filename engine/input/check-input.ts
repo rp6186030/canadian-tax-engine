@@ -80,7 +80,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
   if (!input.dependentChildren.length) found.push(...cwbPartnerReasons(input));
-  found.push(...cwbPartnerReasons(input), ...splitReasons(input));
+  found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input), ...childReasons(input));
 
