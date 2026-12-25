@@ -11,6 +11,7 @@ export const PARTNER_QUESTIONS = {
   hasDependants: 'Did you have any other dependants? Leave out your spouse or common-law partner and the children you listed. Leave out a child living only with the other parent if neither you nor your current partner claims the child. Answer yes if you are unsure.',
   netIncome: [
     'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
+    'If you are splitting pension income, use their line 23600 after the split.',
     'Use the whole year even if you married, became common-law or got back together during the year.',
     'If they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.',
     'Enter "0.00" for zero. If unsure, check their return or ask the CRA before continuing.',

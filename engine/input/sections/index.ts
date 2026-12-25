@@ -1,4 +1,5 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
+import { pensionSplit } from './pensionSplit';
 import { dependentChildren, eligibleDependantConditions } from './dependentChildren';
 import { partnerTransfers } from './partnerTransfers';
 import { partner, statusChangedIn2025 } from './partner';
@@ -42,11 +43,11 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
-  partner, statusChangedIn2025, partnerTransfers, dependentChildren, eligibleDependantConditions,
-  t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath, selfEmployment, rentalIncome,
-  rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips, t5007Slips, rrsp, t5Slips,
-  otherInterest, dividendsWithoutSlip, politicalContributions, volunteer, fhsa, tuition,
-  studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
+  partner, statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren,
+  eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,
+  selfEmployment, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
+  t5007Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
+  fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
   movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains,

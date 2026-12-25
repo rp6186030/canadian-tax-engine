@@ -1,7 +1,15 @@
 // T4RIF (25), pages 1–2. See docs/pensions-2025.md for the box 22 conflict.
 import { ZERO, type Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
+import type { TaxInput } from '../types';
 import { seniorBirthYear } from './seniors';
+
+// Use the same #107 partition for 11500, T1032 line 35 and the mixed-slip check.
+export const T4A_PENSION_BOXES = ['box016', 'box018', 'box024'] as const;
+type T4a = TaxInput['t4aSlips'][number];
+export function eligibleT4a(slip: T4a, box: typeof T4A_PENSION_BOXES[number], senior: boolean) {
+  return box === 'box016' || (senior && (box === 'box024' || slip.box018Plan === 'yes'));
+}
 
 export const SPOUSE_DEATH_QUESTION =
   'Did you receive any pension, lump sum, RRIF payment or annuity on a T4A, T4RIF or T4RSP because your spouse or common-law partner died? Answer yes if you are unsure.';

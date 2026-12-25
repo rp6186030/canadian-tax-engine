@@ -1,5 +1,7 @@
 // 5000-G retirement income table, 5000-D1 p. 5 and SK428 p. 2 (25). See docs/pensions-2025.md.
 import type { AddedLine } from '../added-lines';
+import type { Draft } from '../draft';
+import { eligibleT4a, T4A_PENSION_BOXES } from '../input/sections/pensions';
 import type { SupportedTaxInput } from '../input/types';
 import { add, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
@@ -9,23 +11,27 @@ import { addLines, ratesFor, show, worksheet, type Source } from './worksheet';
 const ageSources = [{ input: 'birthYear' }, { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }] as const;
 type Payment = { amount: Cents; input: string; plan?: string };
 
-// Keep the same partition for Step 2, the worksheet and the overflow checks.
-export function pensionAmounts(input: SupportedTaxInput, federal: RateFile) {
+export function pensionSenior(input: SupportedTaxInput, federal: RateFile) {
   ratesFor('federal', federal, input.taxYear);
   const date = federal.values['seniorLatestBirthDate'];
   if (date?.kind !== 'date') throw new Error('seniorLatestBirthDate must be a date.');
-  const senior = input.birthYear <= Number(date.date.slice(0, 4));
+  return input.birthYear <= Number(date.date.slice(0, 4));
+}
+
+// Keep the same partition for Step 2, the worksheet and the overflow checks.
+export function pensionAmounts(input: SupportedTaxInput, federal: RateFile) {
+  const senior = pensionSenior(input, federal);
   const eligible: Payment[] = [];
   const other: Payment[] = [];
   const byAge = senior ? eligible : other;
   input.t4aSlips.forEach((slip, i) => {
     const path = `t4aSlips[${i}]`;
-    if (slip.box016) eligible.push({ amount: slip.box016, input: path + '.box016' });
-    if (slip.box018) {
-      const group = slip.box018Plan === 'yes' ? byAge : other;
-      group.push({ amount: slip.box018, input: path + '.box018', plan: path + '.box018Plan' });
+    for (const box of T4A_PENSION_BOXES) {
+      const amount = slip[box];
+      if (!amount) continue;
+      const group = eligibleT4a(slip, box, senior) ? eligible : other;
+      group.push({ amount, input: path + '.' + box, ...(box === 'box018' ? { plan: path + '.box018Plan' } : {}) });
     }
-    if (slip.box024) byAge.push({ amount: slip.box024, input: path + '.box024' });
   });
   input.t4rifSlips.forEach((slip, i) => {
     if (slip.box16) byAge.push({ amount: slip.box16, input: `t4rifSlips[${i}].box16` });
@@ -52,10 +58,10 @@ export const pensionIncome = (line: '11500' | '13000'): AddedLine => (input, fil
     `Sum of slips: ${entries.map(e => show(e.amount)).join(' + ')}`, sources);
 };
 
-export const pensionCredit: AddedLine = (input, files) => draft => {
+export function pensionWorksheet(input: SupportedTaxInput, federal: RateFile, draft: Draft) {
   const pension = draft.find('T1', '11500');
-  const { senior, annuities } = pensionAmounts(input, files.federal);
-  if (!pension && !annuities.length) return null;
+  const { senior, annuities } = pensionAmounts(input, federal);
+  if (!pension && !annuities.length && !input.pensionSplit?.splitAmount) return null;
   const w = worksheet(input.taxYear, '5000-D1', 'Line 31400 worksheet', draft.lines);
   const one = w.money('1', 'Amount from line 11500 of your return', pension?.amount ?? ZERO,
     pension ? 'T1 line 11500' : 'Line 11500 is blank', pension ? [pension] : [{ input: 't4aSlips' }, { input: 't4rifSlips' }]);
@@ -74,14 +80,9 @@ export const pensionCredit: AddedLine = (input, files) => draft => {
     add(...annuities.map(a => a.amount)), annuities.length ? `T4RSP box 16: ${annuities.map(a => show(a.amount)).join(' + ')}`
       : senior ? 'No T4RSP box 16 payments' : 'Under 65 and no payments because a spouse or common-law partner died',
     [...ageSources, { input: 'pensionFromSpouseDeath' }, ...(rrsp ? [rrsp] : []), ...(annuities.length ? annuities : [{ input: 't4rspSlips' }])]);
-  const eight = w.money('8', 'Line 6 plus line 7', add(six.amount, seven.amount),
+  return w.money('8', 'Line 6 plus line 7', add(six.amount, seven.amount),
     `${show(six.amount)} + ${show(seven.amount)}`, [six, seven]);
-  const max = ratesFor('federal', files.federal, input.taxYear).amount('pensionIncomeMaximum');
-  return worksheet(input.taxYear, 'T1', undefined, draft.lines).money('31400',
-    `Pension income amount (use Federal Worksheet) (maximum ${show(max.amount).replace(/\.00$/, '')})`,
-    minCents(eight.amount, max.amount), `Lesser of line 8 (${show(eight.amount)}) and ${show(max.amount)}`,
-    [eight, max, { input: 'questions.pensionSplitting' }]);
-};
+}
 
 export const skPensionCredit: AddedLine = (input, files) => draft => {
   const federal = draft.find('T1', '31400');

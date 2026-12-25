@@ -89,6 +89,15 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     { field: 't4aOas.box18', amount: BigInt(input.t4aOas?.box18 ?? ZERO) },
     { field: 't4aP.box20', amount: BigInt(input.t4aP?.box20 ?? ZERO) },
   ];
+  const split = input.pensionSplit;
+  if (split?.role === 'receiving' && split.splitAmount) {
+    pensions.push({ field: 'pensionSplit.splitAmount', amount: BigInt(split.splitAmount) });
+    // A loss could hide an oversized T1032 line 34 even when total income fits.
+    const problem = sumProblem([...eligible, ...annuities].map(entry).concat({
+      field: 'pensionSplit.pensionAmountFromSplit', amount: BigInt(split.pensionAmountFromSplit),
+    }));
+    if (problem) return problem;
+  }
   const supplement = input.t4aOas?.box21 ?? ZERO;
   const hasBenefits = supplement > ZERO || other.length > 0 || pensions.some(entry => entry.amount > 0n);
   const t4es = t4esWithAmounts(input.t4eSlips);
