@@ -1,7 +1,12 @@
 // Schedule 8 (5000-S8 E (25)), Parts 2, 3, 3a and 3b: CPP on employment income.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf
 // Lines the form tells you to skip are left out of the result.
-import { hasEmployment } from './employment';
+import { cppWithoutMonths, part4, part5 } from './self-cpp';
+import { UnsupportedError } from '../unsupported-error';
+import { QUESTIONS } from '../input/scope';
+import { reasonAt } from '../input/section';
+import { hasPay, selfCppReason, turningSeventy } from '../input/sections/seniors';
+import { hasEmploymentCpp } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -18,7 +23,7 @@ export type CppResult = {
   readonly overpayment: LineAmount | null; // T1 line 44800; null when there is none
 };
 
-// Part 2, line A. Conditions (b) to (e) and (h) are refused before this point.
+// Part 2, line A. Conditions (b) with pay and (h) are refused before this point.
 function contributionMonths(input: TaxInput): { months: number; why: string } {
   const age = input.taxYear - input.birthYear; // at the end of the year
   if (age < 18) {
@@ -27,8 +32,19 @@ function contributionMonths(input: TaxInput): { months: number; why: string } {
     return { months: 0, why: 'Under 18 all year, so CPP did not apply, and no CPP was deducted' };
   }
   if (age === 18) return { months: 12 - input.birthMonth, why: 'Condition a): months after the month of turning 18' };
-  if (age === 70) return { months: input.birthMonth, why: 'Condition f): months up to and including the month of turning 70' };
-  if (age > 70) return { months: 0, why: 'Condition g): 70 or older all year' };
+  const election = input.cppElection;
+  if (election?.status === 'electedBefore2025') return { months: 0, why: 'Condition d): the earlier election stayed in effect' };
+  if (election?.status === 'electedIn2025' && election.month) {
+    return { months: election.month, why: 'Condition c): months up to and including the election month' };
+  }
+  if (election?.status === 'revokedIn2025' && election.month) {
+    const turns70 = input.birthYear === turningSeventy;
+    return { months: (turns70 ? input.birthMonth : 12) - election.month, why: turns70
+      ? 'Conditions e) and f): months after revocation through the month of turning 70'
+      : 'Condition e): months after the revocation month' };
+  }
+  if (input.birthYear === turningSeventy) return { months: input.birthMonth, why: 'Condition f): months up to and including the month of turning 70' };
+  if (input.birthYear < turningSeventy) return { months: 0, why: 'Condition g): 70 or older all year' };
   return { months: 12, why: 'No condition applies' };
 }
 
@@ -37,21 +53,41 @@ const lesser = (a: LineAmount, b: LineAmount): string => `Lesser of ${show(a.amo
 const minus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} minus ${show(b.amount)}`;
 const plus = (a: LineAmount, b: LineAmount): string => `${show(a.amount)} plus ${show(b.amount)}`;
 
-export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
+export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAmount): CppResult {
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
-  if (!hasEmployment(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
+  if (input.selfEmployment && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
+  if (!net && !hasEmploymentCpp(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
+  if (net) {
+    const reason = selfCppReason(input, net.amount);
+    // A new pension can change E independently of the number of months.
+    if (reason?.code === 'CPP_PENSION_STARTED') throw new UnsupportedError(reason);
+    const missing = input.questions.cpt30ElectionOrRevocation
+      ? reasonAt('questions.cpt30ElectionOrRevocation', QUESTIONS.cpt30ElectionOrRevocation) : reason;
+    if (missing) {
+      const certain = !hasPay(input) && cppWithoutMonths(input, net, rates, missing.field);
+      if (certain) return certain;
+      throw new UnsupportedError(missing);
+    }
+  }
   const lines: ResultLine[] = [];
 
   // --- Part 2 ---
   const p2 = worksheet(input.taxYear, 'S8', 'Part 2', lines);
   const { months, why } = contributionMonths(input);
-  const lineA = p2.count('A', 'Number of months that CPP applied in 2025', months, why, [{ input: 'birthYear' }, { input: 'birthMonth' }]);
+  const sources: Source[] = [{ input: 'birthYear' }, { input: 'birthMonth' }];
+  if (input.cppElection) sources.push({ input: 't4aP.box14' }, { input: 'cppElection.receivedRetirementPensionAllYear' },
+    { input: 'cppElection.status' }, { input: 'cppElection.month' }, { input: 'questions.cppPensionStarted' },
+    { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }, { rateId: 'cppTurningSeventy', jurisdiction: 'federal' });
+  if (net && net.amount > ZERO && input.cppElection) sources.push({ input: 'questions.cpt30ElectionOrRevocation' });
+  const lineA = p2.count('A', 'Number of months that CPP applied in 2025', months, why, sources);
   const row = rates.monthRow('cppMonthlyProrationTable', [
     'maxPensionableEarnings', 'maxSecondAdditionalEarnings', 'additionalMaxPensionableEarnings', 'maxBasicExemption',
   ], months);
   const [maxEarnings = ZERO, maxSecond = ZERO, additionalMax = ZERO, exemption = ZERO] = row.amounts;
-  const zeroWhy = input.taxYear - input.birthYear >= 70
+  const zeroWhy = input.cppElection
+    ? 'the election leaves no contributory months, so the zero-month table amounts are used'
+    : input.birthYear < turningSeventy
     ? '$0.00 is a project decision for people 70 or older all year (DECISIONS.md)'
     : '$0.00 is used because no CPP was deducted, so nothing carried to the return depends on it';
   const rowWhy = months === 0
@@ -59,9 +95,12 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
     : `Monthly proration table, row ${months}`;
   const fromTable: readonly Source[] = [lineA, row];
   const lineB = p2.money('B', 'Maximum pensionable earnings', maxEarnings, rowWhy, fromTable);
-  p2.money('C', 'Maximum amount subject to second additional contributions', maxSecond, rowWhy, fromTable);
+  const lineC = p2.money('C', 'Maximum amount subject to second additional contributions', maxSecond, rowWhy, fromTable);
   const lineD = p2.money('D', 'Additional maximum pensionable earnings', additionalMax, rowWhy, fromTable);
   const lineE = p2.money('E', 'Maximum basic exemption', exemption, rowWhy, fromTable);
+
+  const limits = { months, lineA, lineB, lineC, lineD, lineE };
+  if (net && !hasEmploymentCpp(input)) return part4(lines, rateFile, limits, net);
 
   // --- Part 3 ---
   const p3 = worksheet(input.taxYear, 'S8', 'Part 3', lines);
@@ -125,6 +164,11 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile): CppResult {
   const l23 = difference('23', 'Line 21 minus line 22', l21, l22);
   const l24 = total('24', 'Line 20 plus line 23', l20, l23);
 
+  // A loss cannot create negative CPP2 in Part 5. See the reading of pages 1 and 9 in #104.
+  if (net && net.amount > ZERO) {
+    const mixed = part5(lines, rateFile, limits, net, { l1, l2, l8, l9, l10, l11, l12, l16, l19, l20, l21, l22, l23, l24 });
+    if (mixed) return mixed;
+  }
   if (l24.amount > 0) {
     // --- Part 3a ---
     const p3a = worksheet(input.taxYear, 'S8', 'Part 3a', lines);

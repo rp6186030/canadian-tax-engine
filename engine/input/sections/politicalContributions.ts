@@ -1,5 +1,5 @@
 // Political contributions for T1 line 40900 and SK428 line 63554: the eligible amounts on official
-// receipts for 2025. Only single people are supported, so there are no spouse's receipts to add.
+// receipts for 2025. Federal receipts can be from either partner. SK uses only the contributor’s receipts.
 import { cents, ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import type { Section } from '../section';

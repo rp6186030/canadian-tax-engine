@@ -11,14 +11,23 @@ It is not a filing tool: no NETFILE or EFILE, and no claim of CRA certification.
 ## Version 1 scope
 
 - Tax year 2025
-- Saskatchewan resident for the whole year
-- Single, no dependants
-- Employment income from one or more T4 slips
-- RRSP deduction, union dues and registered pension contributions
-- Basic personal amount, CPP, EI and Canada employment amount
-- CPP and EI overpayments
+- Saskatchewan resident for the whole year, and on December 31, 2024
+- Single, no dependants, any age
+- **Income:** T4 slips or no T4 at all, Canadian interest, and Canadian dividends
+- **Deductions:** RRSP, first home savings account, registered pension contributions on a T4, union and professional dues, and investment expenses
+- **Repayments:** Home Buyers' Plan and Lifelong Learning Plan
+- **Credits:** basic personal amount, CPP, EI, Canada employment amount, disability, medical expenses, tuition, training credit, student loan interest, donations, political contributions, volunteers, educator supplies, home buyers, home accessibility, multigenerational renovation and adoption
+- **Benefit:** Canada workers benefit
+- **Saskatchewan:** home renovation, fertility, volunteer and political credits
+- CPP and EI overpayments, and tax paid by instalments
 
-**Not in version 1:** Quebec, other provinces, self-employment, rentals, investments, capital gains, tuition, medical, donations, spouses, dependants, refundable benefits such as the Canada Workers Benefit, and electronic filing. If a person's situation needs one of these, the tool must say so clearly instead of showing a number that looks final.
+Each item has its own limits. The [README](README.md) lists what is covered today.
+- Added on December 23, 2026: moving expenses, EI, workers' compensation and social assistance, tips, capital gains on shares, funds, bonds and crypto, student T4A slips, and employment expenses of a salaried employee. The README table gives the limits of each
+- Added on December 24, 2026: RRSP withdrawals and retiring allowances, rental income of a sole owner, people 65 or older with OAS and CPP benefits, private pensions, RRIFs and annuities, self-employment income of a sole owner with its CPP, and the GST/HST rebate for employees. The README table gives the limits of each
+
+**Not covered yet:** Quebec, other provinces, partnerships, farming and fishing, vehicle costs and depreciation of a business, sales of real estate, pension splitting, foreign income, child care, commission employees, spouses (being built, #113 and #120) and dependants. Step 5 adds these. If a person's situation needs one of them, the tool must say so clearly instead of showing a number that looks final.
+
+**Never:** electronic filing.
 
 ## Steps
 

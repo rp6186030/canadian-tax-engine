@@ -343,7 +343,7 @@ describe('entries, conditions and privacy', () => {
     expect(QUESTIONS.donations.lines).toEqual([]);
     expect(QUESTIONS.donations.ask).toContain('capital property or depreciable property in 2025, including ecological land, cultural property or securities');
     expect(QUESTIONS.donations.ask).toContain('charities in the United States');
-    expect(QUESTIONS.donations.ask).toContain('share a claim with a spouse or partner');
+    expect(QUESTIONS.donations.ask).toContain('claim any amount already claimed by someone else');
     expect(QUESTIONS.donations.ask).toContain('Answer yes if any condition is not met or you are unsure.');
     expect(QUESTIONS.donations.ask).toContain(DONATIONS_QUESTION);
     expect(QUESTIONS.donations.ask).toContain(ECOLOGICAL_AND_CULTURAL_QUESTION);
@@ -351,7 +351,7 @@ describe('entries, conditions and privacy', () => {
   // Whole instructions, not keywords: removing "not" or "must", or reversing the date rule,
   // must fail even when the same condition names are still present.
   test('the entry instructions prohibit prior claims and repeating box 46', () => {
-    expect(DONATIONS_QUESTION).toBe('Enter the eligible amounts you choose to claim for 2025 from your official receipts, slips or certificates, after any benefit you received in return. These must be your own gifts to the eligible recipients described above. Include unused gifts from the previous five years, or ten years for ecological gifts, only while they are still eligible. Use older gifts before current gifts. Do not include anything already claimed, including January or February 2025 gifts claimed on your 2024 return. Do not enter T4 box 46 again: it is added automatically.');
+    expect(DONATIONS_QUESTION).toBe('Enter the eligible amounts you choose to claim for 2025 from official receipts, slips or certificates, after any benefit received in return. Include gifts you or your spouse or common-law partner made to the eligible recipients described above. Claim each amount only once across both returns. Include unused gifts from the previous five years, or ten years for ecological gifts, only while they are still eligible. Use older gifts before current gifts. Do not include anything already claimed, including January or February 2025 gifts claimed on your 2024 return. Do not enter your own T4 box 46 again. It is added automatically.');
   });
 
   test('the old ecological instruction excludes 2014 gifts from 2025', () => {
@@ -386,7 +386,7 @@ describe('entries, conditions and privacy', () => {
       `Before answering, check who received your gifts:\n${DONATION_RECIPIENTS_QUESTION}`,
       `Ecological and cultural carryforwards:\n${ECOLOGICAL_AND_CULTURAL_QUESTION}`,
       `Entry instructions:\n${DONATIONS_QUESTION}`,
-      'Stop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Do you want to claim gifts to charities in the United States, share a claim with a spouse or partner, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.',
+      'Stop question: Did you give capital property or depreciable property in 2025, including ecological land, cultural property or securities? Are you claiming such a 2025 gift from your partner? Do you want to claim gifts to charities in the United States, claim any amount already claimed by someone else, or claim gifts that do not meet the conditions above? Answer yes if any condition is not met or you are unsure. Otherwise, answer no.',
     ]);
   });
 });

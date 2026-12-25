@@ -1,5 +1,14 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { childCareDeduction } from './federal/child-care';
+import { federalDependant, skDependant, skChildren } from './federal/children';
+import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
+import { pensionIncome, skPensionCredit } from './federal/pensions';
+import { federalPartnerTransfer, skPartnerTransfer } from './federal/partner-transfers';
+import { federalPartner, skPartner } from './federal/partner';
+import { federalAge, skAge, skSenior } from './federal/age';
+import { cppBenefits, supplements, socialRepayment, otherPaymentsDeduction } from './federal/seniors';
+import { eiBenefits } from './federal/ei-social-benefits';
 import { federalMedicalExpenses, refundableMedicalSupplement } from './federal/medical';
 import { hbpLlpIncome } from './federal/hbp-llp';
 import { skMedicalExpenses } from './saskatchewan/medical';
@@ -7,17 +16,26 @@ import { multigenerationalCredit } from './federal/multigenerational';
 import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit } from './federal/tuition';
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
+import { taxableCapitalGains } from './federal/capital-gains';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
 import { federalDonations } from './federal/donations';
 import { federalDisabilityAmount } from './federal/disability';
 import { advancedWorkersBenefit, workersBenefit } from './federal/workers-benefit';
+import { employeeRebate } from './federal/employee-gst';
 import { educatorSupplyCredit } from './federal/educator';
 import { fhsaDeduction } from './federal/fhsa';
 import { adoptionExpenses, federalHomeBuyersAmount, homeAccessibilityExpenses } from './federal/home-adoption';
 import { instalmentsPaid } from './federal/instalments';
+import { scholarshipIncome } from './federal/scholarships';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
+import { employmentDeduction } from './federal/employment-expenses';
+import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
+import { businessNet } from './federal/self-employment';
+import { selfCpp, skSelfCpp } from './federal/self-cpp';
+import { rentalNet } from './federal/rental';
+import { tipsIncome } from './federal/tips';
 import { federalPoliticalCredit } from './federal/political';
 import { firefighterAmount, searchAndRescueAmount } from './federal/volunteer';
 import type { SupportedTaxInput } from './input/types';
@@ -34,10 +52,46 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 11500': pensionIncome('11500'),
+  'T1 13000': pensionIncome('13000'),
+  'T1 11600': splitIncome,
+  'T1 21000': splitDeduction,
+  'T1 43700': taxDeducted,
+  'T1 31400': pensionCredit,
+  'SK428 58360': skPensionCredit,
+  'T1 30100': federalAge,
+  'T1 30300': federalPartner,
+  'T1 30400': federalDependant,
+  'SK428 58160': skDependant,
+  'SK428 58210': skChildren,
+  'T1 32600': federalPartnerTransfer,
+  'SK428 58640': skPartnerTransfer,
+  'SK428 58120': skPartner,
+  'SK428 58080': skAge,
+  'SK428 58220': skSenior,
+  'T1 10400': tipsIncome,
+  'T1 11900': eiBenefits,
+  'T1 11400': cppBenefits,
+  'T1 14600': supplements,
+  'T1 23500': socialRepayment,
+  'T1 25000': otherPaymentsDeduction,
+  'T1 21400': childCareDeduction,
+  'T1 21900': movingDeduction,
+  'T1 22900': employmentDeduction,
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,
+  'T1 13010': scholarshipIncome,
   'T1 12900': hbpLlpIncome,
+  'T1 12600': rentalNet,
+  'T1 13500': businessNet('business'),
+  'T1 13700': businessNet('professional'),
+  'T1 13900': businessNet('commission'),
+  'T1 22200': selfCpp('22200'),
+  'T1 31000': selfCpp('31000'),
+  'T1 42100': selfCpp('42100'),
+  'SK428 58280': skSelfCpp,
+  'T1 12700': taxableCapitalGains,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,
   'SK428 58769': skMedicalExpenses,
@@ -60,6 +114,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 31285': homeAccessibilityExpenses,
   'T1 31300': adoptionExpenses,
   'T1 31600': federalDisabilityAmount,
+  'T1 45700': employeeRebate,
   'T1 46900': educatorSupplyCredit,
   'T1 47600': instalmentsPaid,
   'T1 47900': skFertilityCredit,

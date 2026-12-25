@@ -209,7 +209,7 @@ describe('excluded dividends give a reason and no number', () => {
     expect(DIVIDENDS_WITHOUT_SLIP_QUESTION).toBe('Enter the actual eligible and other than eligible dividends you received from taxable Canadian corporations in 2025 without an information slip. Do not enter a taxable or grossed-up amount. Do not enter dividends already on a slip. If you do not know the dividend type, ask the payer before entering it.');
   });
 
-  test.each(['box15', 'box16', 'box18'])('unsupported T5 %s still stops even alongside supported dividend boxes', box => {
+  test.each(['box15', 'box16'])('unsupported T5 %s still stops even alongside supported dividend boxes', box => {
     const answer = calculateReturn(entries({ t5Slips: [t5({ box10: '100.00', box11: '115.00', box12: '10.38', [box]: '1.00' })] }), rateFiles);
     expect(answer.status).toBe('unsupported');
     expect(answer).not.toHaveProperty('outcome');
@@ -219,15 +219,15 @@ describe('excluded dividends give a reason and no number', () => {
 describe('each complete dividend screening question', () => {
   // Exact sentences protect exclusions, inclusions and yes/no direction, not just topic keywords.
   const questions = {
-    dividends: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive foreign dividends or capital gains dividends? Answer yes if either applies.',
-    dividendType: 'Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
+    dividends: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive foreign dividends or capital gains dividends outside T5 box 18? Answer yes if either applies or you are unsure.',
+    dividendType: 'Leave out T5 box 18 for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
     familyDividendTransfers: 'Did any dividends come from money or property a family member lent or gave you? Did any dividends come from money or property you lent or gave a family member? Include transfers through a trust. Answer yes if either applies.',
     relatedBusinessDividends: 'Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange.',
     sharedDividends: 'Did you receive dividends from an investment you own jointly with someone else? Did you receive dividends that must be shared or allocated to someone else? Include dividends received without a slip. Answer yes if either applies.',
     minorT5Dividends: 'Were you under 18 at the end of 2025, and did any amount in box 13 or box 14 of a T5 include dividends? Count dividends from a credit union or a mortgage investment corporation. Do not count ordinary interest. Answer no if you were 18 or older, or if these boxes contain no dividends.',
     splitIncomeReserve: 'Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.',
     interestFromPrivateDebtor: 'Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.',
-    otherInvestmentIncome: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest and Canadian dividends you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply.',
+    otherInvestmentIncome: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest, Canadian dividends and Schedule 3 amounts you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply or you are unsure.',
   } as const;
 
   test.each(Object.keys(questions) as (keyof typeof questions)[])('%s keeps every sentence and stops uncovered answers', key => {

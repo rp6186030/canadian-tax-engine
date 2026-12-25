@@ -2,6 +2,160 @@
   "year": 2025,
   "jurisdiction": "saskatchewan",
   "values": {
+    "partnerTransferThreshold": {
+      "kind": "amount",
+      "description": "Partner taxable income threshold for line 7",
+      "amount": "53463.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf",
+        "form": "5008-S2 E (25)",
+        "location": "Page 1, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerTransferRate": {
+      "kind": "rate",
+      "description": "Divisor for tax above the partner transfer threshold",
+      "rate": "10.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf",
+        "form": "5008-S2 E (25)",
+        "location": "Page 1, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Largest disability amount for a partner under 18",
+      "amount": "27972.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 2, line 58440, row 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "eligibleDependantBase": {
+      "kind": "amount",
+      "description": "Base amount for an eligible dependant",
+      "amount": "21440.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58160, row 14",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "eligibleDependantMaximum": {
+      "kind": "amount",
+      "description": "Maximum amount for an eligible dependant",
+      "amount": "19491.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58160, row 16",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "dependentChildAmount": {
+      "kind": "amount",
+      "description": "Amount for each dependent child born in 2007 or later",
+      "amount": "7704.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58210, row 18",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerBase": {
+      "kind": "amount",
+      "description": "Base amount for the spouse or common-law partner amount",
+      "amount": "21440.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58120, row 11",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerMaximum": {
+      "kind": "amount",
+      "description": "Maximum for the spouse or common-law partner amount",
+      "amount": "19491.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58120, row 13",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "pensionIncomeMaximum": {
+      "kind": "amount",
+      "description": "Maximum pension income amount on line 58360",
+      "amount": "1000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 2, line 58360, row 33",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageMaximum": {
+      "kind": "amount",
+      "description": "Maximum age amount",
+      "amount": "5785.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageThreshold": {
+      "kind": "amount",
+      "description": "Income threshold for the age amount",
+      "amount": "43066.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageReductionRate": {
+      "kind": "rate",
+      "description": "Age amount reduction rate",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, row 5",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageCutoff": {
+      "kind": "amount",
+      "description": "Net income at or above which the age amount is zero",
+      "amount": "81633.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58080, second bullet",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "seniorSupplement": {
+      "kind": "amount",
+      "description": "Senior supplementary amount",
+      "amount": "2028.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 1, line 58220",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "taxBrackets": {
       "kind": "brackets",
       "description": "Form SK428 Part A, lines 2 to 8: 2025 Saskatchewan tax brackets and printed cumulative constants",

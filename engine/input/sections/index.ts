@@ -1,4 +1,13 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
+import { childCare } from './childCare';
+import { pensionSplit } from './pensionSplit';
+import { dependentChildren, eligibleDependantConditions } from './dependentChildren';
+import { partnerTransfers } from './partnerTransfers';
+import { partner, statusChangedIn2025 } from './partner';
+import { cppElection, t4aOas, t4aP } from './seniors';
+import { employeeGstRebate } from './employeeGstRebate';
+import { employmentExpenses } from './employmentExpenses';
+import { movingExpenses } from './movingExpenses';
 import { medicalExpenses } from './medicalExpenses';
 import type { Feed, Section } from '../section';
 import { dividendsWithoutSlip } from './dividends';
@@ -6,6 +15,7 @@ import { donations } from './donations';
 import { multigenerationalRenovations } from './multigenerationalRenovations';
 import { adoptions } from './adoptions';
 import { canadaWorkersBenefit } from './canadaWorkersBenefit';
+import { capitalGains } from './capitalGains';
 import { disabilityAmount } from './disabilityAmount';
 import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
@@ -13,12 +23,19 @@ import { homeBuyers } from './homeBuyers';
 import { otherInterest } from './other-interest';
 import { investmentExpenses } from './investmentExpenses';
 import { otherDues } from './otherDues';
+import { otherEmploymentIncome } from './otherEmploymentIncome';
 import { politicalContributions } from './politicalContributions';
+import { selfEmployment } from './selfEmployment';
+import { rentalIncome } from './rentalIncome';
 import { rrspRepayments } from './rrspRepayments';
 import { rrsp } from './rrsp';
 import { fhsa } from './fhsa';
 import { skFertility } from './skFertility';
 import { skHomeRenovation } from './skHomeRenovation';
+import { t4eSlips, t5007Slips } from './eiSocialBenefits';
+import { t4aSlips, scholarships } from './t4a';
+import { pensionFromSpouseDeath, t4rifSlips } from './pensions';
+import { t4rspSlips } from './t4rsp';
 import { t4Slips } from './t4';
 import { t5Slips } from './t5';
 import { taxInstalments } from './taxInstalments';
@@ -27,10 +44,14 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
-  rrspRepayments, t4Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions,
-  volunteer, fhsa, tuition, studentLoanInterest, educatorSupplies, taxInstalments, homeBuyers,
+  partner, statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare,
+  eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,
+  selfEmployment, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
+  t5007Slips, rrsp, t5Slips, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
+  fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
+  movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };

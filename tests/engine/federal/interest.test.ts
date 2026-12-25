@@ -133,14 +133,14 @@ describe('what gets no number', () => {
 
   test.each([
     ['box15', 'T5_FOREIGN_INCOME'], ['box16', 'T5_FOREIGN_INCOME'], ['box17', 'T5_ROYALTIES'],
-    ['box18', 'T5_CAPITAL_GAINS_DIVIDENDS'], ['box19', 'T5_ACCRUED_ANNUITY'],
+    ['box19', 'T5_ACCRUED_ANNUITY'],
   ])('T5 %s with an amount', (box, code) => {
     expect(codes({ t5Slips: [t5({ [box]: '0.01' })] })).toEqual([`${code} t5Slips[0].${box}`]);
     expect(estimate({ t5Slips: [t5({ [box]: '0.00' })] }).status).toBe('estimate');
   });
 
   test.each<[string, string, string]>([
-    ['box21', 'C', 'T5_CANCELLED_SLIP'], ['box23', '2', 'T5_JOINT_ACCOUNT'], ['box23', '3', 'T5_NOT_AN_INDIVIDUAL'],
+    ['box21', 'C', 'T5_CANCELLED_SLIP'], ['box23', '3', 'T5_NOT_AN_INDIVIDUAL'],
     ['box23', '4', 'T5_NOT_AN_INDIVIDUAL'], ['box23', '5', 'T5_NOT_AN_INDIVIDUAL'], ['box27', 'USD', 'T5_FOREIGN_CURRENCY'],
   ])('T5 %s showing %s', (box, value, code) => {
     expect(codes({ t5Slips: [t5({ [box]: value })] })).toEqual([`${code} t5Slips[0].${box}`]);
@@ -165,6 +165,8 @@ describe('what gets no number', () => {
       return answer.warnings.map(warning => `${warning.code} ${warning.field}`);
     };
     expect(notes({ box21: 'O', box23: '1' })).toEqual([]);
+    expect(notes({ box23: '2' })).toEqual([]);
+    expect(notes({ box23: '2', box13: '1.00' })).toEqual(['JOINT_INTEREST_SHARE t5Slips[0].box13']);
     expect(notes({ box21: 'A' })).toEqual(['T5_AMENDED t5Slips[0].box21']);
   });
 
@@ -191,12 +193,12 @@ describe('what the questions ask', () => {
   });
 
   test('the interest being entered does not count as other investment income', () => {
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('any investment income other than the interest and Canadian dividends you enter here?');
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('any investment income other than the interest, Canadian dividends and Schedule 3 amounts you enter here?');
   });
 
   test('amounts already reported in an earlier year are asked about', () => {
     expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Is any amount you are entering already reported on an earlier year\'s return?');
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Answer yes if any of these apply.');
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('Answer yes if any of these apply or you are unsure.');
   });
 });
 

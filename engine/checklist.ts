@@ -1,4 +1,6 @@
 // What to check or add before relying on the estimate. Nothing here changes a number.
+import { seniorBirthYear, turningSeventyOne } from './input/sections/seniors';
+import { hasRrspAmount } from './input/sections/t4rsp';
 import type { SupportedTaxInput, Warning } from './input/types';
 import { formatDollars, ZERO, type Cents } from './money';
 
@@ -13,12 +15,33 @@ type ChecklistInputs = {
   readonly input: SupportedTaxInput;
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
+  readonly childCareDeduction?: Cents | undefined;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
+  readonly businessCarryforward?: Cents; // T2125 amount 7O
+  readonly homeOfficeCarryforward: Cents | null; // T777 line 55
+  readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
+  readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
   readonly owes: boolean;
 };
 
-export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rrspCarryforward, owes }: ChecklistInputs): readonly ChecklistItem[] {
+export function buildChecklist({
+  input, warnings, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+}: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
+
+  if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {
+    const other = input.childCare.otherPerson;
+    const higher = other && netIncomeBeforeAdjustments + childCareDeduction > other.netIncome;
+    let message = 'The deduction is less than the costs entered. Check the child counts and earned income on Form T778. Check line 8 only if you entered someone with higher net income.';
+    if (higher && !other.situation.weeks && !other.situation.partTimeMonths) {
+      message = 'You have the higher net income and no qualifying weeks or months in Part C. Your deduction is zero. Did the person you entered live with you at some point in 2025 and again in the first 60 days of 2026? If yes, they may be able to claim. If no, remove them and check your costs.';
+    } else if (!higher && other?.claimed && !childCareDeduction) {
+      message = 'The claim on line 8 of Form T778 already uses your limit. Your deduction is zero. Check that the person you entered lived with you at some point in 2025 and again in the first 60 days of 2026.';
+    } else if (higher) {
+      message = 'Part C allows less than the costs entered. Check that you lived together at some point in 2025 and again in the first 60 days of 2026. If so, check both copies of Form T778. The other person may be able to claim some of the rest.';
+    }
+    items.push({ code: 'CHILD_CARE_LIMIT', field: 'childCare', cra: 'Form T778', message });
+  }
 
   input.t4Slips.forEach((slip, index) => {
     if (slip.box14 > ZERO && slip.box22 === ZERO) {
@@ -32,16 +55,74 @@ export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rr
     code: 'ALL_T4_SLIPS', cra: 'T1 line 10100', field: 't4Slips',
     message: 'Check that you entered a T4 from every employer you had in 2025.',
   });
-  if (input.rrsp === null) {
+  if (scholarshipBasic !== null && !input.scholarships?.fullTimeExempt && !input.scholarships?.partTimeAwards) {
+    items.push({
+      code: 'SCHOLARSHIP_EXEMPTION', cra: 'T1 line 13010', field: 'scholarships',
+      message: `Only the basic ${formatDollars(scholarshipBasic)} exemption was used for your box 105 awards. If an award supported your studies as a qualifying student in 2024, 2025 or 2026, more of it may be exempt. Enter any full-time and part-time award amounts.`,
+    });
+  }
+  if (input.rrspRepayments?.hbpRequired && input.t4rspSlips.some(s => s.box27)) {
+    items.push({
+      code: 'HBP_WITHDRAWAL_AND_REPAYMENT', cra: 'Schedule 7 Parts B and E', field: 'rrspRepayments.hbpRequired',
+      message: 'Check your HBP withdrawal and required repayment. To participate again in 2025, your HBP balance had to be zero on January 1, 2025.',
+    });
+  }
+  if (input.rrspRepayments?.llpRequired && input.t4rspSlips.some(s => s.box25)) {
+    items.push({
+      code: 'LLP_WITHDRAWAL_AND_REPAYMENT', cra: 'Schedule 7 Parts B and E', field: 'rrspRepayments.llpRequired',
+      message: 'Check your LLP withdrawal and required repayment. You cannot make another withdrawal for the same period of participation once repayments are due.',
+    });
+  }
+  if (input.birthYear <= seniorBirthYear) items.push({
+    code: 'GIS_RENEWAL', cra: '5000-G, Who has to file a return', field: null,
+    message: 'File a 2025 return if you want to begin or continue receiving the Guaranteed Income Supplement (GIS).',
+  });
+  if (input.rrsp === null && input.birthYear <= turningSeventyOne) {
     items.push({
       code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',
-      message: 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.',
+      message: input.birthYear === turningSeventyOne
+        ? 'Check for unused contributions and contributions from March 4 to December 31, 2025. You cannot contribute to your own RRSP after the year you turn 71.'
+        : 'Check for unused contributions from earlier years. You may still be able to deduct them within your RRSP deduction limit.',
+    });
+  } else if (input.rrsp === null) {
+    items.push({
+      code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',
+      message: input.t4rspSlips.some(hasRrspAmount)
+        ? 'No RRSP contributions are entered. Add any contributions from March 4, 2025, to March 2, 2026, or unused contributions from earlier years.'
+        : 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.',
     });
   }
   if (rrspCarryforward !== null && rrspCarryforward > ZERO) {
     items.push({
       code: 'RRSP_CARRYFORWARD', cra: 'Schedule 7 line 23', field: null,
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
+    });
+  }
+  if (businessCarryforward) items.push({
+    code: 'BUSINESS_HOME_CARRYFORWARD', cra: 'T2125 amount 7O', field: 'selfEmployment.homeOffice',
+    message: `Keep a record of ${formatDollars(businessCarryforward)} in unused business-use-of-home expenses. You can carry them forward for this business if your workspace still qualifies.`,
+  });
+  if (homeOfficeCarryforward !== null && homeOfficeCarryforward > ZERO) {
+    items.push({
+      code: 'HOME_OFFICE_CARRYFORWARD', cra: 'T777 line 55', field: 'employmentExpenses.homeOffice',
+      message: `Keep a record of ${formatDollars(homeOfficeCarryforward)} in unused home office expenses. You can deduct them in a later year only against income from the same employer, without creating or increasing a loss.`,
+    });
+  }
+  if (input.employeeGstRebate) {
+    items.push({
+      code: 'EMPLOYEE_GST_REBATE', cra: 'T1 lines 45700 and 10400, Form GST370', field: 'employeeGstRebate',
+      message: 'Missing eligible expenses could reduce your rebate. Check them before you send Form GST370 with your return. You can apply only once for 2025. Keep your receipts. When you receive the rebate, include it in your income for the year you received it. Report it on line 10400.',
+    });
+  } else if (input.employmentExpenses || input.otherDues?.amount || input.t4Slips.some(slip => slip.box44 > ZERO)) {
+    items.push({
+      code: 'CHECK_EMPLOYEE_GST', cra: 'T1 line 45700, Form GST370', field: 'employeeGstRebate',
+      message: 'No employee GST/HST rebate is included. If you paid GST or HST on deductible employment expenses or professional dues, check Form GST370. You may get more back. Trade-union dues do not qualify.',
+    });
+  }
+  if (hasNetCapitalLoss) {
+    items.push({
+      code: 'NET_CAPITAL_LOSS', cra: 'Schedule 3 line 19900', field: null,
+      message: 'You can carry the net capital loss on Schedule 3 line 19900 forward indefinitely against future taxable capital gains.',
     });
   }
   if (netIncomeBeforeAdjustments < ZERO) {
@@ -52,7 +133,11 @@ export function buildChecklist({ input, warnings, netIncomeBeforeAdjustments, rr
   }
   if (input.canadaWorkersBenefit?.claimBasic !== true && input.canadaWorkersBenefit?.claimDisabilitySupplement !== true) items.push({
     code: 'CANADA_WORKERS_BENEFIT', cra: 'T1 line 45300; Schedule 6', field: null,
-    message: 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.',
+    message: input.dependentChildren.length
+      ? 'The Canada workers benefit is not included. If you worked, check Schedule 6. You may qualify even if you studied full time or were under 19. Only one person can claim the basic benefit for the same child.'
+      : input.partner
+        ? 'The Canada workers benefit is not included. If neither of you claims it, check Schedule 6. One of you may qualify.'
+        : 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.',
   });
   items.push({
     code: 'CREDITS_AFTER_FILING', cra: 'GST/HST credit; Saskatchewan low-income tax credit', field: null,

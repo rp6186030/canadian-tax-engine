@@ -34,6 +34,8 @@ export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
   readonly box46: Cents;
   readonly box52: Cents;
   readonly box55: Cents;
+  readonly box66: Cents | null;
+  readonly box67: Cents | null;
   readonly box85: Cents; // reminder only; medical expenses are entered separately
   // The answer to OTHER_BOX_QUESTION: the slip shows something that was not entered.
   readonly hasOtherBoxesOrCodes: boolean;
@@ -67,10 +69,6 @@ const SECURITY_OPTIONS: Reason = {
   code: 'SECURITY_OPTIONS', cra: 'T1 line 24900', lines: ['T1 24900'],
   message: 'Security options deductions are not covered yet.',
 };
-const RETIRING_ALLOWANCE: Reason = {
-  code: 'RETIRING_ALLOWANCE', cra: 'T1 line 13000', lines: ['T1 13000'],
-  message: 'Retiring allowances are not covered yet.',
-};
 const INDIAN_ACT: Reason = {
   code: 'INDIAN_ACT_EXEMPT_INCOME', cra: 'Form T90',
   message: 'Income exempt under the Indian Act is not covered yet.',
@@ -92,8 +90,6 @@ export const OUT_OF_SCOPE_BOXES = {
   box41: SECURITY_OPTIONS,
   box42: { code: 'COMMISSIONS', cra: 'T1 lines 10120 and 22900', lines: ['T1 10120'], message: 'Employment commissions are not covered yet.' },
   box43: { code: 'FORCES_POLICE_DEDUCTION', cra: 'T1 line 24400', lines: ['T1 24400'], message: 'The Canadian Armed Forces and police deduction is not covered yet.' },
-  box66: RETIRING_ALLOWANCE,
-  box67: RETIRING_ALLOWANCE,
   box69: INDIAN_ACT,
   box71: INDIAN_ACT,
   box74: PAST_SERVICE,
@@ -146,7 +142,7 @@ const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_BOXES) as OutOfScopeBox[];
 const OPTIONAL_MONEY_BOXES: readonly (InfoBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OUT_BOX_IDS];
 const SLIP_KEYS = [
   'box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box28',
-  'box44', 'box45', 'box46', 'box52', 'box55', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
+  'box44', 'box45', 'box46', 'box52', 'box55', 'box66', 'box67', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
 ];
 const BOX28_KEYS = ['cppQpp', 'ei', 'ppip'];
 
@@ -184,6 +180,8 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
     box46: reader.optionalMoney(obj, 'box46', path) ?? ZERO,
     box52: blankAsZero('box52'),
     box55: blankAsZero('box55'),
+    box66: reader.optionalMoney(obj, 'box66', path) ?? null,
+    box67: reader.optionalMoney(obj, 'box67', path) ?? null,
     box85: reader.optionalMoney(obj, 'box85', path) ?? ZERO,
     hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false,
   };
@@ -247,7 +245,7 @@ function warningsFor(slip: T4Slip, path: string): Warning[] {
   return found;
 }
 
-const FEEDS = [['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22']] as const;
+const FEEDS = [['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'], ['13000', 'box66'], ['13000', 'box67']] as const;
 
 const at = (path: string, index: number): string => `${path}[${index}]`;
 
@@ -274,5 +272,8 @@ export const t4Slips: Section<readonly T4Slip[]> = {
     slips.flatMap((slip, index) => reasonsFor(slip, at(path, index), person.taxYear - person.birthYear, person.birthMonth)),
   warnings: (slips, path) => slips.flatMap((slip, index) => warningsFor(slip, at(path, index))),
   feeds: (slips, path) => FEEDS.flatMap(([line, box]): Feed[] =>
-    slips.map((slip, index) => ({ line, input: `${at(path, index)}.${box}`, amount: slip[box] }))),
+    slips.flatMap((slip, index) => {
+      const amount = slip[box];
+      return amount === null ? [] : [{ line, input: `${at(path, index)}.${box}`, amount }];
+    })),
 };

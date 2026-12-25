@@ -20,6 +20,9 @@ function check(lines: Record<string, string>) {
   const t1 = worksheet(2025, 'T1', undefined, draft.lines);
   const all = { '10100': '0.00', '30800': '0.00', '31200': '0.00', '31260': '0.00', '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
   for (const [line, amount] of Object.entries(all)) t1.money(line, 'Invented', parseDollars(amount), 'Invented', [{ input: 'test' }]);
+  // The used-line probe below supplies $1,234.00 on 12700, from $2,468.00 on Schedule 3.
+  if (lines['12700'] !== undefined) worksheet(2025, 'Schedule 3', undefined, draft.lines)
+    .money('19700', 'Total capital gains or losses', parseDollars('2468.00'), 'Invented', [{ input: 'test' }]);
   return checkMinimumTax(draft, federal);
 }
 const $ = parseDollars;
@@ -132,8 +135,13 @@ describe('the list of T1 lines that Form T691 names', () => {
       expect(() => check({ [line]: '0.00' })).toThrow(`T1 line ${line}`);
     });
 
+  test.each(['0.00', '1.00'])('line 23200 without an OAS box 20 source stops even at %s', amount => {
+    expect(() => check({ '23200': amount })).toThrow('T1 line 23200 outside T4A(OAS) box 20');
+  });
+
+  // Line 23200 is restricted to a recovery already taken off at 23400, with no add-back.
   // Lines 23600 and 26000 are rebuilt by row 1 without their floors, so they are not read.
-  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23600' && line !== '26000').map(([line]) => line))(
+  test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23200' && line !== '23600' && line !== '26000').map(([line]) => line))(
     'line %s is used', line => {
       const lines = { '23400': '300000.00', '40400': '9000.00' };
       expect(check({ ...lines, [line]: '1234.00' })).not.toEqual(check(lines));
@@ -202,4 +210,22 @@ describe('whole returns', () => {
   test('minimum tax can be owed on negative income', () => {
     expect(withDues('1000000.00', '1100000.00')).toEqual(refused);
   });
+});
+
+test('T691 Part 1 row 2 and Part 9 row 1 exclude OAS recovery alone and no other 23200 source', () => {
+  // The recovery of 100 is already deducted on line 23400. No film or resource costs.
+  function withRecovery(field: string, amount: string, extra = false) {
+    const draft = createDraft(2025, [{ line: '23200', input: field, amount: $('100.00') },
+      ...(extra ? [{ line: '23200' as const, input: 'unrelated', amount: $('0.00') }] : [])]);
+    const t1 = worksheet(2025, 'T1', undefined, draft.lines);
+    t1.money('23200', 'Other deductions (specify):', $(amount), 'Recovery', [{ input: 't4aOas.box20' }]);
+    for (const line of ['23400', '23500', '33800', '35000', '40400']) {
+      t1.money(line, 'Invented', $(line === '23400' ? '299900.00' : '0.00'), 'Invented', [{ input: 'test' }]);
+    }
+    return checkMinimumTax(draft, federal, false);
+  }
+  expect(withRecovery('t4aOas.box20', '100.00').part1).toMatchObject({ 1: 29990000, 12: 29990000, 27: 29990000, 93: 29990000 });
+  expect(() => withRecovery('unrelated', '100.00')).toThrow('T1 line 23200');
+  expect(() => withRecovery('t4aOas.box20', '100.01')).toThrow('T1 line 23200');
+  expect(() => withRecovery('t4aOas.box20', '100.00', true)).toThrow('T1 line 23200');
 });

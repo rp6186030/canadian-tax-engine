@@ -1,0 +1,666 @@
+{
+  "description": "The spouse with higher net income claims for ten weeks and three separate months when the lower-income spouse attended school.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1988,
+    "birthMonth": 6,
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "68000.00",
+        "box16": "3837.75",
+        "box18": "1077.48",
+        "box22": "10500.00",
+        "box24": "65700.00",
+        "box26": "68000.00"
+      }
+    ],
+    "rrsp": null,
+    "partner": {
+      "netIncome": "39780.00",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "hasDependants": false,
+    "dependentChildren": [
+      {
+        "netIncome": "0.00",
+        "claim": "none"
+      },
+      {
+        "netIncome": "0.00",
+        "claim": "none"
+      }
+    ],
+    "partnerTransfers": null,
+    "childCare": {
+      "childrenBorn2019OrLater": 1,
+      "childrenBorn2009To2018": 1,
+      "expenses": "12000.00",
+      "otherPerson": {
+        "netIncome": "47555.00",
+        "claimed": "7775.00",
+        "situation": {
+          "weeks": 10,
+          "partTimeMonths": 3
+        }
+      },
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "68000.00",
+      "working": "Carry T4 box 14 = 68000.00."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "68000.00",
+      "working": "Employment income is the only amount in rows 1 to 20 = 68000.00."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "68000.00",
+      "working": "Carry row 21 = 68000.00."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "68000.00",
+      "working": "Carry row 28 with no other payments at row 32 = 68000.00."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "68000.00",
+      "working": "Carry line 15000 = 68000.00."
+    },
+    {
+      "form": "T778",
+      "line": "67950",
+      "amount": "12000.00",
+      "working": "Total eligible child care expenses from the receipts = 12000.00."
+    },
+    {
+      "form": "T778",
+      "line": "1",
+      "amount": "8000.00",
+      "working": "1 × 8000.00 for eligible children born in 2019 or later = 8000.00."
+    },
+    {
+      "form": "T778",
+      "line": "3",
+      "amount": "5000.00",
+      "working": "1 × 5000.00 for eligible children born from 2009 through 2018 = 5000.00."
+    },
+    {
+      "form": "T778",
+      "line": "4",
+      "amount": "13000.00",
+      "working": "Add the applicable annual child limits from rows 1 and 3 = 13000.00."
+    },
+    {
+      "form": "T778",
+      "line": "5",
+      "amount": "12000.00",
+      "working": "Carry eligible expenses from line 67950 = 12000.00."
+    },
+    {
+      "form": "T778",
+      "line": "6",
+      "amount": "45333.33",
+      "working": "Two-thirds of 68000.00 from T1 line 10100 wages, rounded to cents = 45333.33."
+    },
+    {
+      "form": "T778",
+      "line": "7",
+      "amount": "12000.00",
+      "working": "The least of row 4 (13000.00), row 5 (12000.00), and row 6 (45333.33) = 12000.00."
+    },
+    {
+      "form": "T778",
+      "line": "10",
+      "amount": "325.00",
+      "working": "Row 4 of 13000.00 × 2.5% = 325.00."
+    },
+    {
+      "form": "T778",
+      "line": "11",
+      "amount": "3250.00",
+      "working": "325.00 × 10 weeks of the other spouse’s full-time study = 3250.00."
+    },
+    {
+      "form": "T778",
+      "line": "12",
+      "amount": "975.00",
+      "working": "325.00 × 3 months of the other spouse’s part-time study with no weeks used on row 11 = 975.00."
+    },
+    {
+      "form": "T778",
+      "line": "67980",
+      "amount": "4225.00",
+      "working": "Row 11 of 3250.00 plus row 12 of 975.00 = 4225.00."
+    },
+    {
+      "form": "T778",
+      "line": "14",
+      "amount": "4225.00",
+      "working": "The lesser of row 7 (12000.00) and row 13, line 67980 (4225.00) = 4225.00."
+    },
+    {
+      "form": "T1",
+      "line": "21400",
+      "amount": "4225.00",
+      "working": "Carry allowable deduction from T778 row 14 = 4225.00."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "645.00",
+      "working": "Schedule 8 Part 3b row 48 takes the first additional contribution on 64500.00 at 1%, with no CPP2 = 645.00."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "4870.00",
+      "working": "Child care of 4225.00 plus CPP deduction of 645.00 = 4870.00."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "63130.00",
+      "working": "Row 34 of 68000.00 minus line 23300 of 4870.00 = 63130.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "There were no EI benefits, OAS or net federal supplements, so the form directs a zero = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "63130.00",
+      "working": "Carry line 23400 after zero social benefits repayment = 63130.00."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "63130.00",
+      "working": "Carry line 23600 = 63130.00."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "63130.00",
+      "working": "Carry row 57 with no additional deductions = 63130.00."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "63130.00",
+      "working": "Carry taxable income = 63130.00."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Printed bracket lower limit = 57375.00."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "5755.00",
+      "working": "63130.00 minus 57375.00 = 5755.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "1179.78",
+      "working": "5755.00 × 20.500% = 1179.78."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Printed tax at the bracket lower limit = 8319.38."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "9499.16",
+      "working": "1179.78 plus 8319.38 = 9499.16."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Printed basic personal amount for net income at or below 177882.00 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Line 30000 is the only amount in rows 77 to 83 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry row 84 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "3192.75",
+      "working": "Schedule 8 Part 3b row 36 takes the base contribution on 64500.00 at 4.95% = 3192.75."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "1077.48",
+      "working": "T4 box 18 equals the required premium on 65700.00 of insurable earnings at 1.64% = 1077.48."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Wages on line 10100 exceed the 1471.00 Canada employment amount limit = 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "5741.23",
+      "working": "Add the CPP, EI and Canada employment amounts = 5741.23."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "21870.23",
+      "working": "Add row 85 of 16129.00 and row 96 of 5741.23 = 21870.23."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "21870.23",
+      "working": "Carry row 98 with no disability amounts = 21870.23."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "21870.23",
+      "working": "Carry row 101 with no tuition, student loan interest or transfers = 21870.23."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21870.23",
+      "working": "Carry row 106 with no medical expenses = 21870.23."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3171.18",
+      "working": "21870.23 × 14.5% = 3171.18."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3171.18",
+      "working": "Carry T1 line 33800 = 3171.18."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3171.18",
+      "working": "Carry row 1 with no Schedule 9 amount = 3171.18."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up threshold = 8319.38."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "3171.18 minus 8319.38, floored at zero = 0.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Zero on row 5 × 3.45% = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Carry row 7 of the Federal Worksheet for line 34990 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3171.18",
+      "working": "Add line 33800 and zero on line 34990, with no donations = 3171.18."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "9499.16",
+      "working": "Carry row 76 = 9499.16."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "9499.16",
+      "working": "Carry row 119 with no tax on split income = 9499.16."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3171.18",
+      "working": "Carry line 35000 = 3171.18."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3171.18",
+      "working": "Carry row 122 with no dividend credit or minimum tax carryover = 3171.18."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "6327.98",
+      "working": "9499.16 on line 40400 minus 3171.18 on row 125, floored at zero = 6327.98."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "6327.98",
+      "working": "Carry line 42900 with no federal surtax = 6327.98."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "6327.98",
+      "working": "Carry row 128 with no federal foreign tax credit = 6327.98."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "6327.98",
+      "working": "Carry row 130 with no recapture = 6327.98."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "6327.98",
+      "working": "Carry row 132 with no federal logging tax credit = 6327.98."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "6327.98",
+      "working": "Carry line 40600 with no further credit = 6327.98."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "6327.98",
+      "working": "Carry line 41700 with no advanced workers benefit or special taxes = 6327.98."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "63130.00",
+      "working": "Carry T1 line 26000 = 63130.00."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "63130.00",
+      "working": "Carry taxable income = 63130.00."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Printed bracket lower limit = 53463.00."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "9667.00",
+      "working": "63130.00 minus 53463.00 = 9667.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "1208.38",
+      "working": "9667.00 × 12.500% = 1208.38."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Printed tax at the bracket lower limit = 5613.62."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "6822.00",
+      "working": "1208.38 plus 5613.62 = 6822.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add the Saskatchewan personal amounts entered on page 1 = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20 = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "3192.75",
+      "working": "Carry T1 line 30800 = 3192.75."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "1077.48",
+      "working": "Carry T1 line 31200 = 1077.48."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "4270.23",
+      "working": "Add the Saskatchewan CPP and EI amounts = 4270.23."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "23761.23",
+      "working": "Row 21 of 19491.00 plus row 31 of 4270.23 = 23761.23."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "23761.23",
+      "working": "Carry row 32 with no pension income or caregiver amount = 23761.23."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "23761.23",
+      "working": "Carry row 35 with no disability amounts = 23761.23."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "23761.23",
+      "working": "Carry row 38 with no student loan interest, tuition or transfers = 23761.23."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "23761.23",
+      "working": "Carry row 42 with no medical expenses = 23761.23."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2494.93",
+      "working": "23761.23 × 10.5% = 2494.93."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2494.93",
+      "working": "Carry line 58840 with no donations = 2494.93."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "6822.00",
+      "working": "Carry row 8 = 6822.00."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "6822.00",
+      "working": "Carry row 58 with no farm or small business capital gains credit = 6822.00."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "6822.00",
+      "working": "Carry row 60 with no tax on split income = 6822.00."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2494.93",
+      "working": "Carry line 61500 = 2494.93."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2494.93",
+      "working": "Carry row 63 with no dividend credit or minimum tax carryover = 2494.93."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "4327.07",
+      "working": "6822.00 on row 62 minus 2494.93 on row 66, floored at zero = 4327.07."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "4327.07",
+      "working": "Carry row 67 with no additional minimum tax = 4327.07."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "4327.07",
+      "working": "Carry row 69 with no foreign tax credit = 4327.07."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "4327.07",
+      "working": "Carry row 71 with no political contribution credit = 4327.07."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "4327.07",
+      "working": "Carry row 74 with no labour-sponsored funds credit = 4327.07."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "4327.07",
+      "working": "Carry row 78 with no mineral exploration credit = 4327.07."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "4327.07",
+      "working": "Carry row 80 with no graduate tuition credit = 4327.07."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "6327.98",
+      "working": "Carry line 42000 = 6327.98."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "4327.07",
+      "working": "Carry SK428 row 82 = 4327.07."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "10655.05",
+      "working": "Add federal and Saskatchewan tax = 10655.05."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "10655.05",
+      "working": "Carry line 43500 = 10655.05."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "10500.00",
+      "working": "Carry income tax deducted in T4 box 22 = 10500.00."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "10500.00",
+      "working": "Line 43700 is the only settlement credit = 10500.00."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "155.05",
+      "working": "10655.05 from row 149 minus 10500.00 from line 48200 = 155.05."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "155.05",
+      "working": "Carry the balance owing from row 167 = 155.05."
+    }
+  ]
+}

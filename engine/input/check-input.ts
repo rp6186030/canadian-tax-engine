@@ -1,12 +1,22 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkChildCare } from './sections/childCare';
+import { childReasons } from './sections/dependentChildren';
+import { splitReasons } from './sections/pensionSplit';
+import { checkPartnerTransfers } from './sections/partnerTransfers';
+import { checkPartner } from './sections/partner';
+import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
+import { businessSlipReasons } from './sections/selfEmployment';
+import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
-import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
+import {
+  checkCwbFamily, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
+} from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
-  AGE_REASON, DEPENDANTS_REASON, MARITAL_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON, UNSUPPORTED_FROM_AGE,
+  DEPENDANTS_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON,
   type QuestionId,
 } from './scope';
 import { reasonAt, type Section } from './section';
@@ -69,22 +79,33 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     add('taxYear', TAX_YEAR_REASON);
     return found;
   }
-  // Age at the end of the tax year.
-  const age = input.taxYear - input.birthYear;
-
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  if (input.maritalStatus !== 'single') add('maritalStatus', MARITAL_REASON);
+  found.push(...cwbPartnerReasons(input));
+  found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
-  if (age >= UNSUPPORTED_FROM_AGE) add('birthYear', AGE_REASON);
+  found.push(...pensionReasons(input), ...childReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
+  // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
+  // The conditions answer confirms this. Keep every other check for parents.
+  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input))
+    .filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
+  found.push(...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
     add('canadaWorkersBenefit', CWB_EXEMPT_ALLOWANCE_REASON);
   }
   for (const id of QUESTION_IDS) {
-    if (input.questions[id]) add(`questions.${id}`, QUESTIONS[id]);
+    if (!input.questions[id]) continue;
+    if (id === 'childCareStudy') continue; // Part D needs T778 lines 6 and 7.
+    if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
+    if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
+    if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
+    if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
+    // Schedule 8 can settle a business with zero CPP for every possible month count.
+    if (id === 'cpt30ElectionOrRevocation' && input.selfEmployment && !hasPay(input)) continue;
+    if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
+    add(`questions.${id}`, QUESTIONS[id]);
   }
   return found;
 }
@@ -93,6 +114,9 @@ function findWarnings(input: TaxInput): Warning[] {
   return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
+    .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
+    .filter(warning => warning.code !== 'PENSION_SPLIT_OMITTED' || !input.pensionSplit?.splitAmount)
+    .filter(warning => warning.code !== 'PARTNER_TRANSFERS_OMITTED' || !input.partnerTransfers)
     .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
 }
 
@@ -112,8 +136,14 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkT4aTotals(reader, input);
   if (input === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }

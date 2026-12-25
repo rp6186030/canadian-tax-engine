@@ -5,15 +5,17 @@
 import { addedLinesFor } from './added-lines';
 import { buildChecklist, type ChecklistItem } from './checklist';
 import { createDraft, type Draft } from './draft';
+import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
-import { calculateCpp } from './federal/cpp';
+import { calculateCpp, type CppResult } from './federal/cpp';
+import { writePartnerDetails } from './federal/partner';
 import { medicalSupplementReasons } from './federal/medical';
-import { calculateEi } from './federal/ei';
-import { employmentTotal, hasEmployment } from './federal/employment';
+import { calculateEi, type EiResult } from './federal/ei';
+import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/employment';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { calculateFederalTax } from './federal/tax';
-import { addLines, show, worksheet, type LineAmount } from './federal/worksheet';
+import { addLines, federalRates, show, worksheet, type LineAmount } from './federal/worksheet';
 import { checkInput } from './input/check-input';
 import { checkDividendTotals } from './input/dividend-totals';
 import { reasonAt } from './input/section';
@@ -54,6 +56,17 @@ type Step6Inputs = {
   readonly eiOverpayment: LineAmount | null; // T2204 line 15
 };
 
+// Line 43700 accepts every kind of Canadian slip. Check both sums before narrowing to cents.
+function checkCreditTotal(parts: readonly { amount: Cents; input?: string }[]): void {
+  let total = 0n;
+  for (const part of parts) {
+    total += BigInt(part.amount);
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new EntryError(part.input ?? 'input', 'The total tax deducted and credits are too large. Check the slips and payments.');
+    }
+  }
+}
+
 function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
 
@@ -66,6 +79,7 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
   const l43500 = addLines(t1, '43500', 'Total payable', [...payable, l42800]);
   const row149 = t1.money('149', 'Enter the amount from line 148 of the previous page.', l43500.amount, 'Line 43500', [l43500]);
 
+  checkCreditTotal(draft.fed('43700'));
   const credits = [...draft.askEach('T1', ['43700'])];
   if (from.cppOverpayment !== null) {
     credits.push(t1.money('44800', 'CPP or QPP overpayment', from.cppOverpayment.amount,
@@ -78,6 +92,7 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
   credits.push(...draft.askEach('T1', [
     '45200', '45300', '45350', '45355', '45400', '45600', '45700', '46900', '47555', '47556', '47600', '47900',
   ]));
+  checkCreditTotal(credits);
   const l48200 = employmentTotal(from.hasEmployment, t1, '48200', 'Total credits', credits);
 
   const row167 = t1.money('167', 'Refund or balance owing', subtract(row149.amount, l48200.amount),
@@ -98,6 +113,7 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   try {
     return calculateCheckedReturn(entries, rateFiles);
   } catch (error) {
+    if (error instanceof UnsupportedError) return { status: 'unsupported', reasons: [error.reason] };
     if (!(error instanceof EntryError)) throw error;
     return { status: 'invalid', problems: [{ field: error.field, message: error.message }] };
   }
@@ -113,19 +129,33 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   if (dividendProblem !== undefined) return { status: 'invalid', problems: [dividendProblem] };
 
   const draft = createDraft(taxYear, feedsOf(input), addedLinesFor(input, rateFiles));
-  const cpp = calculateCpp(check, rateFiles.federal);
-  const ei = calculateEi(check, rateFiles.federal);
-  draft.lines.push(...cpp.lines, ...ei.lines);
-  const income = calculateIncome(input, cpp.enhancedDeduction, rateFiles.federal, draft);
+  writePartnerDetails(input, draft);
+  let ei: EiResult | undefined;
+  let cpp: CppResult | undefined;
+  const contributionsFor = (net?: LineAmount) => {
+    cpp = calculateCpp(check, rateFiles.federal, net);
+    ei = calculateEi(check, rateFiles.federal, net);
+    draft.lines.push(...cpp.lines, ...ei.lines);
+    return cpp.enhancedDeduction;
+  };
+  const income = calculateIncome(input, input.selfEmployment ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
-  const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input) };
+  const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input),
+    hasEmploymentCpp: hasEmploymentCpp(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
-  if (checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment).owed) {
+  const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment);
+  if (minimum.owed) {
+    if (minimum.part1[7]) return { status: 'unsupported', reasons: [reasonAt('rentalIncome', {
+      code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 line 67830; T1 line 41700',
+      message: 'Alternative minimum tax may apply. BrightTax checked the full rental loss because the exact carrying charges are unknown. Check Form T691 before relying on an estimate.',
+    })] };
     return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
   }
   const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);
   if (medicalReasons.length > 0) return { status: 'unsupported', reasons: medicalReasons };
-  const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions }, rateFiles.saskatchewan, draft);
+  const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions,
+    baseCpp: contributions.hasEmployment && !contributions.hasEmploymentCpp ? draft.get('T1', '30800') : contributions.baseCpp }, rateFiles.saskatchewan, draft);
   const outcome = calculateStep6({
     hasEmployment: contributions.hasEmployment,
     netFederalTax: federal.netFederalTax,
@@ -135,6 +165,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     eiOverpayment: ei.overpayment,
   }, draft);
   draft.finish();
+  const capitalResult = draft.lines.find(({ ref }) => ref.form === 'Schedule 3' && ref.line === '19900')?.value;
 
   return {
     status: 'estimate',
@@ -146,8 +177,15 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
     checklist: buildChecklist({
       input,
       warnings: check.warnings,
+      // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
+      scholarshipBasic: draft.find('T1', '13010') === null ? null
+        : federalRates(rateFiles.federal, taxYear).amount('scholarshipBasicExemption').amount,
+      hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
+      childCareDeduction: draft.find('T1', '21400')?.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
+      businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount : ZERO,
+      homeOfficeCarryforward: input.employmentExpenses?.homeOffice ? draft.get('T777', '55').amount : null,
       owes: outcome.kind === 'balanceOwing',
     }),
   };

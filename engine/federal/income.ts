@@ -7,9 +7,11 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
+import { checkBusinessLoss } from './self-employment';
+import { checkRentalLoss } from './rental';
 import { calculateRrsp } from './rrsp';
 import { checkDeductionTotal } from './deduction-total';
-import { employmentLine, employmentTotal, hasEmployment } from './employment';
+import { employmentLine, employmentTotal, hasEmployment, hasEmploymentCpp, zeroEmploymentCpp } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 export type IncomeResult = {
@@ -24,9 +26,9 @@ export type IncomeResult = {
   readonly rrspCarryforward: LineAmount | null; // Schedule 7 Part D line 23
 };
 
-// enhancedCpp is Schedule 8 line 28 or line 48.
+// A sole owner's employment deduction must wait for Schedule 8 Part 5 after row 27.
 export function calculateIncome(
-  input: SupportedTaxInput, enhancedCpp: LineAmount | null, rateFile: RateFile,
+  input: SupportedTaxInput, enhancedCpp: LineAmount | null | ((net: LineAmount) => LineAmount | null), rateFile: RateFile,
   draft: Draft = createDraft(input.taxYear, feedsOf(input)),
 ): IncomeResult {
   const rates = federalRates(rateFile, input.taxYear);
@@ -52,6 +54,13 @@ export function calculateIncome(
   const l14700 = benefits.length === 0 ? [] : [addLines(t1, '14700', 'Add lines 29 to 31 (see line 25000 in Step 4).', benefits)];
   const l15000 = addLines(t1, '15000', 'Total income', [row28, ...l14700]);
 
+  // Refuse before subtracting deductions from an already negative total.
+  const rental = draft.find('T1', '12600')?.amount ?? ZERO;
+  checkRentalLoss(rental, l15000.amount);
+  const business = row27[0]?.amount ?? ZERO;
+  checkBusinessLoss(business, l15000.amount);
+  const employmentCpp = typeof enhancedCpp === 'function' ? enhancedCpp(draft.get('T1', '27')) : enhancedCpp;
+
   // --- Step 3: net income ---
   const row34 = t1.money('34', 'Enter the amount from line 33 of the previous page.', l15000.amount, 'Line 15000', [l15000]);
   draft.ask('T1', '20600'); // for information: not deducted
@@ -59,15 +68,30 @@ export function calculateIncome(
   // added to Schedule 7 and here together.
   const l20700 = given('20700');
   const l20800 = t1.money('20800', 'RRSP deduction (complete Schedule 7 and attach receipts)', rrsp.deduction.amount, rrsp.deduction.working, rrsp.deduction.sources);
-  const before22215 = draft.askEach('T1', [
-    '20805', '21000', '21200', '21300', '21400', '21500', '21700', '21900', '22000', '22100', '22200',
-  ]);
+  // T1-M line 28 needs 22215 early. Restore printed order before totalling.
+  const cppIndex = lines.length;
   const cppMax = rates.amount('cppMaxEnhancedDeduction');
-  const l22215 = employmentLine(employed, enhancedCpp, '22215', source =>
-    t1.money('22215', 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)',
+  const label = 'Deduction for CPP or QPP enhanced contributions on employment income (complete Schedule 8 or Form RC381, whichever applies)';
+  const l22215 = employed && !hasEmploymentCpp(input) ? zeroEmploymentCpp(t1, '22215', label)
+    : employmentLine(employed, employmentCpp, '22215', source => t1.money('22215', label,
       minCents(source.amount, cppMax.amount),
       `${show(source.amount)} from Schedule 8, maximum ${show(cppMax.amount)}`, [source, cppMax]));
-  const deductions = [l20700, l20800, ...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])];
+  const beforeCare = draft.askEach('T1', ['20805', '21000', '21200', '21300']);
+  const before22215 = draft.askEach('T1', ['21500', '21700', '21900', '22000', '22100', '22200']);
+  if (l22215) lines.push(...lines.splice(cppIndex, 1));
+  const afterCare = [...before22215, l22215, ...draft.askEach('T1', ['22400', '22900', '23100', '23200'])];
+  // T778 compares incomes after all other deductions. Leave their worksheets in place
+  // so T778 can cite them, then restore printed order on T1 and in the 23300 addition.
+  const l21400 = draft.ask('T1', '21400');
+  if (l21400) {
+    for (const line of afterCare) {
+      if (!line) continue;
+      const index = lines.findIndex(({ ref }) => ref.form === 'T1' && !ref.part && ref.line === line.ref.line);
+      if (index < 0) throw new Error('Missing T1 deduction ' + line.ref.line);
+      lines.push(...lines.splice(index, 1));
+    }
+  }
+  const deductions = [l20700, l20800, ...beforeCare, l21400, ...afterCare];
   checkDeductionTotal(deductions);
   const l23300 = employmentTotal(employed, t1, '23300', 'Add lines 35 to 52.', deductions);
   const l23400 = t1.money('23400', 'Net income before adjustments', subtract(row34.amount, l23300.amount),
@@ -93,6 +117,8 @@ export function calculateIncome(
       `${show(row57.amount)} minus ${show(l25700.amount)}, not below zero`, [row57, l25700]);
   }
 
+  checkRentalLoss(rental, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
+  checkBusinessLoss(business, l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
   return {
     lines,
     employmentIncome: l10100,
@@ -111,5 +137,5 @@ function noRepayment(draft: Draft, t1: Worksheet): LineAmount {
   const benefits = ['11300', '11900', '14600'].filter(line => draft.find('T1', line) !== null);
   if (benefits.length > 0) throw new Error(`T1 line 23500 must be worked out when line ${benefits.join(', ')} is not blank.`);
   return t1.money('23500', 'Social benefits repayment', ZERO, 'No EI benefits, OAS pension or federal supplements, so zero',
-    [{ input: 'questions.oldAgeSecurity' }, { input: 'questions.employmentInsuranceBenefits' }]);
+    [{ input: 'questions.oldAgeSecurity' }, { input: 't4eSlips' }]);
 }

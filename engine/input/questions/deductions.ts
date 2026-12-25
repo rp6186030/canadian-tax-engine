@@ -14,8 +14,8 @@ export const DEDUCTION_QUESTIONS = {
   hbpOrLlpActivity: {
     code: 'HBP_OR_LLP', cra: 'Schedule 7 lines 24600 and 24620; T1 line 12900',
     lines: [],
-    ask: 'For 2025, does any of this apply to your Home Buyers\' Plan or Lifelong Learning Plan? Answer yes if any item applies or you are unsure.\n- You withdrew money under either plan in 2025.\n- Your participation ended or was cancelled. Do not count simply paying off the remaining balance.\n- You took over a deceased participant’s balance.\nOrdinary repayments are entered separately.',
-    message: 'HBP and LLP withdrawals, ended or cancelled participation, and taking over a deceased participant’s balance need rules that are not covered yet.',
+    ask: 'For 2025, does any of this apply to your Home Buyers\' Plan or Lifelong Learning Plan? Answer yes if any item applies or you are unsure.\n- You made a 2025 withdrawal under either plan that you have not entered on a T4RSP.\n- Your participation ended or was cancelled. Do not count simply paying off the remaining balance.\n- You took over a deceased participant’s balance.\nOrdinary repayments are entered separately.',
+    message: 'Unreported HBP or LLP withdrawals, ended or cancelled participation, and taking over a deceased participant’s balance need rules that are not covered yet.',
   },
   hbpLlpRepaymentDetails: {
     code: 'HBP_LLP_REPAYMENT_DETAILS', cra: 'Schedule 7 Part B, lines 24600 and 24620', lines: [],
@@ -25,8 +25,14 @@ export const DEDUCTION_QUESTIONS = {
   rrspTransfer: {
     code: 'RRSP_TRANSFER', cra: 'Schedule 7 line 24640',
     lines: [],
-    ask: 'Did you transfer any income, such as a retiring allowance or pension payment, to an RRSP, PRPP or SPP?',
-    message: 'Transfers to an RRSP, PRPP or SPP are not covered yet.',
+    ask: [
+      'Do any of these transfers apply to your 2025 return? Answer yes if you are unsure.',
+      'Leave out ordinary RRSP contributions within your limit, even if the money came from severance. Enter them in the RRSP section.',
+      '- You transferred a pension payment or other income apart from a retiring allowance to an RRSP, PRPP or SPP.',
+      '- You moved money from T4 box 66 to your RRSP, PRPP or SPP and want to deduct it on top of your normal RRSP limit.',
+      '- You moved any part of a retiring allowance to a registered pension plan.',
+    ].join('\n'),
+    message: 'BrightTax cannot calculate these transfers. Ordinary RRSP contributions within your limit are covered, even if the money came from severance.',
   },
   employerPrpp: {
     code: 'EMPLOYER_PRPP', cra: 'T1 line 20810; Schedule 7 line 12',
@@ -48,11 +54,29 @@ export const DEDUCTION_QUESTIONS = {
     ask: 'Do you want to deduct registered pension plan contributions that are not in box 20 of a T4?',
     message: 'Pension plan contributions that are not in T4 box 20 are not covered yet.',
   },
-  childCare: {
-    code: 'CHILD_CARE', cra: 'T1 line 21400; Form T778',
-    lines: ['T1 21400'],
-    ask: 'Do you want to claim child care expenses?',
-    message: 'Child care expenses are not covered yet.',
+  childCareOvernight: {
+    code: 'CHILD_CARE_OVERNIGHT', cra: 'Form T778, Part A, note 1', lines: [],
+    ask: 'Are you claiming boarding school, overnight camp or overnight sports school costs? Answer no without a child care claim. Answer yes if unsure.',
+    message: 'BrightTax cannot apply the weekly limits for boarding schools or overnight camps and sports schools.',
+  },
+  childCareDisability: {
+    code: 'CHILD_CARE_DISABILITY', cra: 'Form T778, Part B, lines 2 and 3', lines: [],
+    ask: 'Could anyone claim the disability amount for a child on your Form T778, or did a child depend on you or your partner because of a mental or physical infirmity? Leave out minor or temporary illnesses and injuries. Answer no without a child care claim. Answer yes if unsure.',
+    message: 'A child with a disability amount or infirmity needs a separate check of age and expense limits on Form T778.',
+  },
+  childCareAbroad: {
+    code: 'CHILD_CARE_ABROAD', cra: 'Form T778, page 2', lines: [],
+    ask: 'Did you live outside Canada for any part of 2025? Answer no without a child care claim. Answer yes if unsure.',
+    message: 'Living outside Canada in 2025 requires a separate review of child care costs and residency.',
+  },
+  childCareStudy: {
+    code: 'CHILD_CARE_PART_D', cra: 'Form T778, Part D', lines: [],
+    ask: [
+      'Did either situation apply in 2025? Answer no without a child care claim. Answer yes if unsure.',
+      '- You chose no other person and were enrolled in a qualifying educational program at some time in 2025.',
+      '- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.',
+    ].join('\n'),
+    message: 'Your study period may allow a further child care deduction. BrightTax cannot calculate Part D of Form T778.',
   },
   disabilitySupports: {
     code: 'DISABILITY_SUPPORTS', cra: 'T1 line 21500; Form T929',
@@ -66,17 +90,11 @@ export const DEDUCTION_QUESTIONS = {
     ask: 'Do you want to claim a business investment loss?',
     message: 'Business investment losses are not covered yet.',
   },
-  movingExpenses: {
-    code: 'MOVING_EXPENSES', cra: 'T1 line 21900; Form T1-M',
-    lines: ['T1 21900'],
-    ask: 'Do you want to claim moving expenses?',
-    message: 'Moving expenses are not covered yet.',
-  },
   supportPaid: {
     code: 'SUPPORT_PAID', cra: 'T1 lines 21999 and 22000',
     lines: ['T1 21999', 'T1 22000'],
-    ask: 'Did you pay support that you want to deduct?',
-    message: 'Support payments made are not covered yet.',
+    ask: 'Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.',
+    message: 'Deductions for support payments are not covered yet.',
   },
   explorationExpenses: {
     code: 'EXPLORATION_EXPENSES', cra: 'T1 line 22400; Form T1229',
@@ -86,9 +104,20 @@ export const DEDUCTION_QUESTIONS = {
   },
   employmentExpenses: {
     code: 'EMPLOYMENT_EXPENSES', cra: 'T1 line 22900; Form T777',
-    lines: ['T1 22900'],
-    ask: 'Do you want to claim employment expenses, such as home office, vehicle or tools?',
-    message: 'Employment expenses are not covered yet.',
+    lines: [],
+    ask: [
+      'Does your employment expense claim involve any of these? Answer yes if unsure.',
+      '- Commission employees or transport employees using Form TL2.',
+      '- Advertising or promotion, meals, beverages or entertainment.',
+      '- Capital cost allowance, vehicle interest or leasing, or more than one vehicle.',
+      '- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.',
+      '- Musical instruments or artists’ employment expenses.',
+      '- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.',
+      '- Workers’ compensation repaid to your employer (T4 box 77).',
+      '- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.',
+      '- Any other employment expense outside the salaried employee question.',
+    ].join('\n'),
+    message: 'BrightTax cannot cover these employment expenses. Check the claim with the CRA before using an estimate.',
   },
   clergyResidence: {
     code: 'CLERGY_RESIDENCE', cra: 'T1 line 23100; Form T1223',
@@ -122,8 +151,8 @@ export const DEDUCTION_QUESTIONS = {
   },
   otherDeductions: {
     code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',
-    lines: ['T1 23200', 'T1 25600'],
-    ask: 'Do you want to claim any other deduction that these questions do not name?',
+    lines: ['T1 25600'],
+    ask: 'Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.',
     message: 'That deduction is not covered yet.',
   },
 } as const satisfies Readonly<Record<string, Question>>;

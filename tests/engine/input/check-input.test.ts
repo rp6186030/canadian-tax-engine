@@ -10,14 +10,16 @@ type Loose = Record<string, unknown>;
 // One name on each line, so that items built side by side rarely touch the same line.
 const QUESTION_NAMES = [
   // Income
-  'selfEmployment',
+  'selfEmployment', // narrowed to cases outside a single T2125 and optional EI
   'employmentIncomeNotOnT4',
+  'wageLossReplacement',
+  'otherLine10400Income',
   'oldAgeSecurity',
   'cppBenefits',
   'pensionIncome',
-  'pensionSplitting',
+  'rrifExceptions',
   'universalChildCareBenefit',
-  'employmentInsuranceBenefits',
+  'benefitsOutsideSlips',
   'dividends', // narrowed to unsupported dividends; T5 and no-slip Canadian dividends have their own sections
   'dividendType',
   'familyDividendTransfers',
@@ -29,14 +31,13 @@ const QUESTION_NAMES = [
   'familyTransferInterest',
   'limitedPartnership',
   'rdspIncome',
-  'rentalIncome',
+  'rentalExceptions',
   'capitalGains',
+  'capitalGainsSplitIncome',
   'supportReceived',
   'rrspWithdrawals',
   'scholarships',
   'otherIncome',
-  'workersCompensation',
-  'socialAssistance',
   'indianActExemptIncome',
   // Deductions
   'hbpOrLlpActivity',
@@ -46,13 +47,15 @@ const QUESTION_NAMES = [
   'employerPrpp',
   'fhsaActivity',
   'pensionContributionsNotInBox20',
-  'childCare',
+  'childCareOvernight',
+  'childCareDisability',
+  'childCareAbroad',
+  'childCareStudy',
   'disabilitySupports',
   'businessInvestmentLoss',
-  'movingExpenses',
   'supportPaid',
   'explorationExpenses',
-  'employmentExpenses',
+  'employmentExpenses', // narrowed to cases outside the salaried T777 section
   'clergyResidence',
   'securityOptions',
   'lossesOfOtherYears',
@@ -60,6 +63,9 @@ const QUESTION_NAMES = [
   'northernResidents',
   'otherDeductions',
   // Federal credits, taxes and payments
+  'cwbPartnerDied',
+  'cwbPartnerExemptIncome',
+  'cwbBox10Choice',
   'disabilityAmount',
   'tuitionTransferredToYou',
   'medicalExpensesForOthers',
@@ -73,7 +79,7 @@ const QUESTION_NAMES = [
   'excessRrspContributions',
   'specialTaxes',
   'partXii2Credit',
-  'gstHstRebate',
+  'gstHstRebate', // narrowed to claims outside the employee GST370 section
   'journalismLabour',
   'farmersFuelCharge',
   'otherFederalCredits',
@@ -85,10 +91,28 @@ const QUESTION_NAMES = [
   'livedOutsideSaskatchewanAtEndOf2024',
   'tuitionEligibilityUncertain',
   'foreignPropertyReporting',
+  'cppPensionStarted',
   'cppDisabilityPension',
   'cpt30ElectionOrRevocation',
   'cpt20Election',
   'diedIn2025',
+  'bankruptcy',
+  'partnerApart',
+  'partnerNonResident',
+  'partnerInfirmity',
+  'partnerTransferProvince',
+  'partnerTransferSplitIncome',
+  'partnerTransferChildren',
+  'partnerMedicalAdjustments',
+  'partnerSocialAssistance',
+  'partnerPlanContributions',
+  'spousalPlanIncome',
+  'partnerInvestments',
+  'partnerReceipts',
+  'childInfirmity',
+  'childSupportPayable',
+  'sharedCustodyDisagreement',
+  'childAmountExceptions',
 ];
 
 function slip(changes: Loose = {}): Loose {
@@ -197,7 +221,7 @@ describe('supported entries', () => {
 describe('required fields', () => {
   test.each([
     'taxYear', 'birthYear', 'birthMonth', 'maritalStatus', 'hasDependants',
-    'residentOfSaskatchewanAllYear', 't4Slips', 'rrsp', 't5Slips', 'otherInterest', 'questions',
+    'residentOfSaskatchewanAllYear', 'partner', 'statusChangedIn2025', 't4Slips', 'rrsp', 't5Slips', 'otherInterest', 'questions',
   ])('%s', key => {
     const raw = entry();
     delete raw[key];
@@ -362,13 +386,8 @@ describe('privacy', () => {
 describe('unsupported entries', () => {
   test.each([
     [{ residentOfSaskatchewanAllYear: false }, 'NOT_SASKATCHEWAN_ALL_YEAR', 'residentOfSaskatchewanAllYear'],
-    [{ maritalStatus: 'married' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'commonLaw' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'widowed' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'divorced' }, 'NOT_SINGLE', 'maritalStatus'],
-    [{ maritalStatus: 'separated' }, 'NOT_SINGLE', 'maritalStatus'],
+    [{ maritalStatus: 'widowed', statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED', 'statusChangedIn2025'],
     [{ hasDependants: true }, 'DEPENDANTS', 'hasDependants'],
-    [{ birthYear: 1960 }, 'AGE_65_OR_OLDER', 'birthYear'],
   ])('%j', (changes, code, field) => {
     expect(reasons(entry(changes))).toEqual([[code, field]]);
   });
@@ -392,8 +411,7 @@ describe('unsupported entries', () => {
   test.each([
     ['17', 'QUEBEC_QPP'], ['17A', 'QUEBEC_QPP'], ['39', 'SECURITY_OPTIONS'], ['41', 'SECURITY_OPTIONS'],
     ['91', 'SECURITY_OPTIONS'], ['92', 'SECURITY_OPTIONS'], ['42', 'COMMISSIONS'],
-    ['43', 'FORCES_POLICE_DEDUCTION'], ['66', 'RETIRING_ALLOWANCE'],
-    ['67', 'RETIRING_ALLOWANCE'], ['69', 'INDIAN_ACT_EXEMPT_INCOME'], ['71', 'INDIAN_ACT_EXEMPT_INCOME'],
+    ['43', 'FORCES_POLICE_DEDUCTION'], ['69', 'INDIAN_ACT_EXEMPT_INCOME'], ['71', 'INDIAN_ACT_EXEMPT_INCOME'],
     ['88', 'INDIAN_ACT_EXEMPT_INCOME'], ['94', 'INDIAN_ACT_EXEMPT_INCOME'], ['95', 'INDIAN_ACT_EXEMPT_INCOME'],
     ['74', 'PAST_SERVICE_PENSION'], ['75', 'PAST_SERVICE_PENSION'], ['77', 'WORKERS_COMPENSATION_REPAID'],
     ['78', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['79', 'SELF_EMPLOYMENT_SLIP_INCOME'],
@@ -424,7 +442,7 @@ describe('unsupported entries', () => {
   test('lists every reason, and still carries the parsed entry', () => {
     const raw = entry({ hasDependants: true, birthYear: 1950, t4Slips: [slip(), slip({ box10: 'QC', box17: '5.00' })] });
     expect(reasons(raw)).toEqual([
-      ['DEPENDANTS', 'hasDependants'], ['AGE_65_OR_OLDER', 'birthYear'],
+      ['DEPENDANTS', 'hasDependants'],
       ['QUEBEC_EMPLOYMENT', 't4Slips[1].box10'], ['QUEBEC_QPP', 't4Slips[1].box17'],
     ]);
     const result = checkInput(raw);
@@ -465,15 +483,13 @@ describe('another tax year', () => {
 
 describe('ages, from year and month of birth', () => {
   test('65 at the end of 2025 starts with 1960', () => {
-    expect(reasons(entry({ birthYear: 1960, birthMonth: 12 }))).toEqual([['AGE_65_OR_OLDER', 'birthYear']]);
+    supported(entry({ birthYear: 1960, birthMonth: 12 }));
     supported(entry({ birthYear: 1961, birthMonth: 1 }));
   });
 
   // Schedule 8 Part 2 (f) and (g) need the month, so it must survive for the calculation.
   test.each([[1954, 12], [1955, 1], [1955, 12], [1956, 1]])('around 70: born %i-%i', (birthYear, birthMonth) => {
-    const result = checkInput(entry({ birthYear, birthMonth }));
-    if (result.status !== 'unsupported') throw new Error('expected unsupported');
-    expect(result.unsupportedInput).toMatchObject({ birthYear, birthMonth });
+    expect(supported(entry({ birthYear, birthMonth })).input).toMatchObject({ birthYear, birthMonth });
   });
 
   test('under 18 all year with box 16 or 16A (DECISIONS.md)', () => {

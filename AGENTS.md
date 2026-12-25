@@ -29,6 +29,8 @@ Never take a `status:in-progress` task unless Raj says so.
 
 After each meaningful piece of work: commit, push, and comment on the issue with what changed and what comes next. You can be cut off without warning, so the last checkpoint must be enough for another agent to continue. Never leave work only on the local computer.
 
+Before you finish a task, add an entry to `WORKLOG.md` saying what you did, what you tested and what is left. Raj asked for this.
+
 ## Stop routine
 
 Every time you stop, finished or not, push everything and post this on the issue:

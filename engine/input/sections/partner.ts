@@ -1,0 +1,80 @@
+// T1 page 1, Schedule 5 page 2 and SK428 rows 11–13 (25). See docs/partner-2025.md.
+import sk from '../../../data/2025/saskatchewan.json';
+import { parseDollars, type Cents } from '../../money';
+import type { Reader } from '../reader';
+import { reasonAt, type Section } from '../section';
+import type { TaxInput } from '../types';
+
+export const PARTNER_QUESTIONS = {
+  maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
+  statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
+  hasDependants: 'Did you have any other dependants? Leave out your spouse or common-law partner and the children you listed. Leave out a child living only with the other parent if neither you nor your current partner claims the child. Answer yes if you are unsure.',
+  netIncome: [
+    'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
+    'If you are splitting pension income, use their line 23600 after the split.',
+    'Use the whole year even if you married, became common-law or got back together during the year.',
+    'If they did not file, use what they would have reported. Include worldwide income if they were temporarily abroad but still resident in Canada.',
+    'Enter "0.00" for zero. If unsure, check their return or ask the CRA before continuing.',
+  ].join('\n'),
+  claimPartnerAmount: 'Do you want to claim the spouse or common-law partner amount on lines 30300 and 58120 where eligible? If unsure, check the conditions before choosing.',
+  meetsConditions: [
+    'Are both statements true? Answer no if you are unsure or are making no claim.',
+    '- At some point in 2025 you supported your spouse or common-law partner by contributing to living expenses or other financial needs.',
+    '- They are not claiming the spouse or common-law partner amount for you this year.',
+  ].join('\n'),
+};
+
+type Partner = { readonly netIncome: Cents; readonly claimPartnerAmount: boolean; readonly meetsConditions: boolean };
+export const statusChangedIn2025: Section<boolean> = {
+  none: false,
+  read: (reader, raw, path) => typeof raw === 'boolean' ? raw : reader.fail(path, 'Answer yes or no.'),
+  reasons: (changed, field) => changed ? [reasonAt(field, {
+    code: 'PARTNER_STATUS_CHANGED', cra: 'Schedule 5 page 2, box 55220',
+    message: 'This change needs a review of dates and income. A divorce alone after a full year apart because of a relationship breakdown does not require this review.',
+  })] : [],
+  warnings: () => [], feeds: () => [],
+};
+
+// Validation has no supplied rate file. At or above the higher limit both claims are zero.
+const limit = parseDollars(sk.values.partnerBase.amount);
+export const partner: Section<Partner | null> = {
+  none: null,
+  read: (reader, raw, path) => {
+    if (raw === null) return null;
+    const obj = reader.object(raw, path, ['netIncome', 'claimPartnerAmount', 'meetsConditions']);
+    if (!obj) return undefined;
+    const netIncome = reader.requiredMoney(obj, 'netIncome', path);
+    const claimPartnerAmount = reader.boolean(obj, 'claimPartnerAmount', path);
+    const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
+    return netIncome === undefined || claimPartnerAmount === undefined || meetsConditions === undefined
+      ? undefined : { netIncome, claimPartnerAmount, meetsConditions };
+  },
+  reasons: (value, path) => value?.claimPartnerAmount && value.netIncome < limit && !value.meetsConditions
+    ? [reasonAt(`${path}.meetsConditions`, {
+      code: 'PARTNER_CONDITIONS', cra: 'Schedule 5 line 30300 and SK428 line 58120',
+      message: 'To claim the partner amount, confirm that you supported your partner and they are not claiming it for you. Otherwise leave the claim out.',
+    })] : [],
+  warnings: (value, field) => !value ? [] : [
+    ...(!value.claimPartnerAmount && value.netIncome < limit ? [{
+      field: 'partner.claimPartnerAmount', code: 'PARTNER_AMOUNT_OMITTED',
+      message: 'You left out the spouse or common-law partner amount. Check lines 30300 and 58120. If you qualify, you may pay less tax.',
+    }] : []),
+    { field, code: 'PARTNER_TRANSFERS_OMITTED',
+      message: 'Check Schedule 2 and Schedule SK(S2). If your spouse or common-law partner can reduce their tax to zero without using all their credits, you may be able to claim some unused amounts. This estimate leaves them out.' },
+    { field, code: 'PENSION_SPLIT_OMITTED',
+      message: 'You and your spouse or common-law partner may be able to jointly elect to split eligible pension income on Form T1032. This estimate leaves that choice out.' },
+    { field, code: 'PARTNER_DIVIDENDS_OMITTED',
+      message: 'If your partner’s taxable Canadian dividends reduce your spouse or common-law partner amount, reporting all of those dividends on your return may reduce your tax. Check line 12000. This estimate leaves that choice out.' },
+    { field, code: 'PARTNER_RC210',
+      message: 'If either of you received an RC210, check Schedule 6, Step 4. The person claiming the basic benefit reports both box 10 totals. If neither claims it, one of you must report both. Each reports their own box 11.' },
+  ],
+  feeds: () => [],
+};
+
+export function checkPartner(reader: Reader, input: TaxInput) {
+  if (input.taxYear !== 2025) return;
+  const coupled = input.maritalStatus === 'married' || input.maritalStatus === 'commonLaw';
+  if (coupled !== (input.partner !== null)) reader.fail('partner', coupled
+    ? 'Enter your spouse or common-law partner’s details, even if you make no claim.'
+    : 'Leave partner details blank unless married or living common-law.');
+}

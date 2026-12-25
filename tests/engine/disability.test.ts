@@ -155,11 +155,10 @@ describe('age boundaries on December 31, 2025', () => {
     expect(find(result, 'SK428', '58440')).toBeUndefined();
   });
 
-  test('age 65 on December 31, 2025 (born 1960) stays blocked', () => {
-    expect(calculateReturn(entries(CLAIM, {}, { birthYear: 1960, birthMonth: 12 }), rateFiles)).toEqual({
-      status: 'unsupported',
-      reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER', field: 'birthYear' })],
-    });
+  test('age 65 on December 31, 2025 gets both adult disability amounts', () => {
+    const { result } = estimate(CLAIM, {}, { birthYear: 1960, birthMonth: 12 });
+    expect(money(result, 'T1', '31600')).toBe('$10,138.00');
+    expect(money(result, 'SK428', '58440')).toBe('$13,986.00');
   });
 });
 
@@ -204,7 +203,7 @@ describe('blocked cases and questions', () => {
   });
 
   test.each([
-    ['married', { maritalStatus: 'married' }, 'NOT_SINGLE'],
+    ['newly widowed', { maritalStatus: 'widowed', statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED'],
     ['dependants', { hasDependants: true }, 'DEPENDANTS'],
     ['not Saskatchewan all year', { residentOfSaskatchewanAllYear: false }, 'NOT_SASKATCHEWAN_ALL_YEAR'],
     ['died in 2025', { questions: baseQuestions({ diedIn2025: true }) }, 'DEATH_IN_YEAR'],
