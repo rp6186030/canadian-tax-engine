@@ -38,7 +38,9 @@ All links were checked 2026-12-24. Dates beside web pages are CRA modification d
 
 [CRA amounts and eight examples](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) (2026-10-22). Recalculate each month.
 Rows 1–3 use $8,157 through the sixth birthday month and $6,883 thereafter through the
-18th birthday month. Rows 4–13 apply one reduction and set a negative result to zero.
+18th birthday month. Above the second threshold, row 7 uses the fixed amount and row 11
+uses only the percentage of the excess. Row 12 adds the two reductions. Row 13
+subtracts the total from row 3, with a minimum result of zero.
 
 | Eligible children | Income over $38,237 through $82,847 | Income above $82,847 |
 | --- | --- | --- |
@@ -48,14 +50,14 @@ Rows 1–3 use $8,157 through the sixth birthday month and $6,883 thereafter thr
 | 4 or more | 23% | $10,260 plus 9.5% |
 
 Rows 14–19 start at $3,480 per approved child. Reduce by 3.2% of income over $82,847
-for one approved child, or 5.7% for two or more, down to zero. Row 20 adds both amounts.
-If all eligible children are in shared custody, take 50% of this household’s amount. Mixed custody stops the CCB
-because the page does not allocate the family reduction between children.
+for one approved child, or 5.7% for two or more, down to zero. Row 20 adds rows 13 and 19 at full custody.
+Mixed custody stops the CCB because the page does not allocate the family reduction between children.
 
-Row 21 divides by 12. The CRA examples drop fractional cents in reductions and monthly
-amounts, including $548.896 shown as $548.89. We also drop fractional cents in the shared
-amount and the average of the 12 row 20 amounts. Below $240 for the year, pay once in
-July. See [2026 CCB dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html) (2026-10-22).
+Row 21 divides row 20 by 12. Annual averages all 12 row 20 amounts. For shared custody,
+take this parent’s 50% share in each calculation and drop fractional cents only at the end.
+Truncating each half before averaging can lose a cent when a child turns six. The CRA
+examples drop fractional cents in reductions and monthly amounts, including $548.896
+shown as $548.89. Below $240 for the year, pay once in July. See [2026 CCB dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html) (2026-10-22).
 
 ## Canada Groceries and Essentials Benefit (CGEB)
 

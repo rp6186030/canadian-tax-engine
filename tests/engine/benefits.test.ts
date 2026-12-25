@@ -316,8 +316,8 @@ test('complete household ledger, including cross-return sources, yearly totals a
         money('Income over threshold', 0, '$50,000.00 minus $82,847.00, not below zero', p(15), p(16)),
         money('Child disability benefit reduction', 0, '3.2% of line 17, dropping fractions of a cent', p(14), p(17), rate('cdb202627One')),
         money('Annual child disability benefit', 348000, '$3,480.00 minus $0.00, not below zero', p(14), p(18)),
-        money('Annual Canada child benefit including the child disability benefit', 1693200, 'Add lines 13 and 19', p(13), p(19), children),
-        money('Monthly Canada child benefit', 141100, 'Line 20 divided by 12, dropping fractions of a cent', p(20)),
+        money('Annual Canada child benefit including the child disability benefit', 1693200, 'Add lines 13 and 19 at full custody', p(13), p(19)),
+        money('Monthly Canada child benefit', 141100, 'Line 20 divided by 12, dropping fractions of a cent', p(20), children),
       ] : [
         money('Amount for an eligible individual', 44500, 'Eligible for this quarter', rate('cgeb202627Base'), age,
           status, children, input('birthYear'), input('birthMonth'), conditions),
@@ -343,7 +343,7 @@ test('complete household ledger, including cross-return sources, yearly totals a
     const annual = { ref: { form, line: 'Annual' }, ...money('July 2026 to June 2027 entitlement', monthly ? 1693200 : 117960,
       monthly ? 'Average the 12 annual amounts on line 20, dropping fractions of a cent'
         : 'Average the four annual amounts on line 14, rounding to the nearest cent',
-      ...calendar.map(date => prior(form, monthly ? '20' : '14', date.slice(0, 7)))) };
+      ...calendar.map(date => prior(form, monthly ? '20' : '14', date.slice(0, 7))), ...(monthly ? [children] : [])) };
     const payments = calendar.map((date, i) => ({ ref: { form, line: date },
       ...money(form + ' payment', monthly ? 141100 : 29490, 'Scheduled payment for ' + date.slice(0, 7),
         prior(form, monthly ? '21' : '15', date.slice(0, 7)), rate(form.toLowerCase() + '202627Date' + (i + 1)),
@@ -380,15 +380,23 @@ test('other workings and sources for single people, parents, high incomes, share
   check(parent, 'CGEB', '3', money('Amount for the first eligible child in a single parent family', 44500,
     'One child at the single parent amount', rate('cgeb202627FirstChild'), status, children, rate('cgeb202627Age')));
   check(parent, 'CGEB', '8', money('Additional amount for single individual', 23400, 'Full additional amount for a single parent', ...extra));
-  check(parent, 'CCB', '7', money('Reduction in the first income range', 0,
-    'No eligible children or income above the second threshold', p(1), p(2), p(6), rate('ccb202627Second')));
-  // 6022 + 17153 × 5.7% = 6999.721
-  check(parent, 'CCB', '11', money('Reduction above the second threshold', 699972,
-    '$6,022.00 plus 5.7% of line 10, dropping fractions of a cent', p(1), p(2), p(10), rate('ccb202627Fixed2'), rate('ccb202627High2')));
+  check(single, 'CCB', '7', money('Reduction in the first income range', 0,
+    'No eligible children', p(1), p(2), p(6), rate('ccb202627Second')));
+  // Fixed $6,022 on row 7, then 17153 × 5.7% = 977.721 on row 11.
+  check(parent, 'CCB', '7', money('Reduction in the first income range', 602200,
+    'Fixed reduction of $6,022.00 because income exceeds $82,847.00', p(1), p(2), p(4), rate('ccb202627Second'), rate('ccb202627Fixed2')));
+  check(parent, 'CCB', '11', money('Reduction above the second threshold', 97772,
+    '5.7% of line 10, dropping fractions of a cent', p(1), p(2), p(10), rate('ccb202627High2')));
+  check(parent, 'CCB', '12', money('Total benefit reduction', 699972, 'Add lines 7 and 11', p(7), p(11)));
   const shared = tax({ benefits: request([child(2020, 1, true)]) }).benefits;
   if (shared?.status !== 'estimate') throw new Error('Expected shared CCB');
-  check(shared.result, 'CCB', '20', money('Annual Canada child benefit including the child disability benefit', 344150,
-    '50% of lines 13 and 19 combined for shared custody, dropping fractions of a cent', p(13), p(19), children, rate('ccb202627Shared')));
+  check(shared.result, 'CCB', '20', money('Annual Canada child benefit including the child disability benefit', 688300,
+    'Add lines 13 and 19 at full custody', p(13), p(19)));
+  check(shared.result, 'CCB', '21', money('Monthly Canada child benefit', 28679,
+    'Your shared custody amount is 50% of line 20 divided by 12, dropping fractions of a cent once', p(20), children, rate('ccb202627Shared')));
+  check(shared.result, 'CCB', 'Annual', money('July 2026 to June 2027 entitlement', 344150,
+    'Your shared custody amount is 50% of the average of the 12 line 20 amounts, dropping fractions of a cent once',
+    ...dates.map(date => prior('CCB', '20', date.slice(0, 7))), children, rate('ccb202627Shared')));
   check(estimate('232659.82', [child()]).result, 'CCB', dates[0]!, money('CCB payment', 23999,
     'One July payment because the yearly amount is below $240.00', prior('CCB', 'Annual'), rate('ccb202627Date1'), rate('ccb202627Lump')));
   check(estimate('56012.20').result, 'CGEB', quarters[0]!, money('CGEB payment', 19999,
@@ -431,4 +439,18 @@ test('income around the lump sum cutoffs, including the fractional cents before 
   const cgeb = ['56011.00','56011.99','56012.00','56012.01','56013.00'].map(n => estimate(n).cgeb);
   expect(cgeb.map(b => b.annual)).toEqual([20005,20000,20000,20000,19995]);
   expect(cgeb.map(b => b.payments.length)).toEqual([4,4,4,4,1]);
+});
+
+test('the shared annual entitlement keeps half cents across an August sixth birthday', () => {
+  // $45,000 AFNI gives a $473.41 reduction. The two full-custody amounts are $7,683.59 and $6,409.59.
+  // (2 × 768359 + 10 × 640959) / 24 gives 331096 cents. Truncating each half first gives 331095.
+  const b = tax({ otherInterest: interest('45000.00'), benefits: request([child(2020, 8, true)]) }).benefits;
+  if (b?.status !== 'estimate') throw new Error('Expected shared CCB');
+  expect(row(b.result, 'CCB', '20', '2026-08')).toBe(768359);
+  expect(row(b.result, 'CCB', '20', '2026-09')).toBe(640959);
+  expect(b.ccb).toEqual({ status: 'estimate', annual: 331096,
+    payments: dates.map((date, i) => ({ date, amount: i < 2 ? 32014 : 26706 })) });
+  // Turning 18 in December leaves six full-custody rows of $6,883 and six zero rows.
+  const adult = tax({ benefits: request([child(2008, 12, true)]) }).benefits;
+  expect(adult).toMatchObject({ ccb: { annual: 172075, payments: dates.slice(0, 6).map(date => ({ date, amount: 28679 })) } });
 });

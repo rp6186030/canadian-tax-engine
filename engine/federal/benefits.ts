@@ -18,7 +18,7 @@ export type BenefitResult = Stop | {
 };
 
 type Family = { income: Cents; partner: boolean; sources: Source[] };
-type Period = { annual: LineAmount; payment: LineAmount };
+type Period = { annual: LineAmount; payment: LineAmount; share?: ReturnType<Rates['rate']> };
 const children = { input: 'benefits.children' };
 const status = { input: 'maritalStatus' };
 const source = (rateId: string) => ({ jurisdiction: 'federal' as const, rateId });
@@ -61,6 +61,12 @@ function truncate(amount: Cents, rate: Rate) {
   return cents(Number(BigInt(amount) * rate.numerator / rate.denominator));
 }
 
+// Apply the parent's share before dividing. Keep fractional cents until the last step.
+function ccbPortion(total: bigint, share: Period['share']) {
+  const rate = share?.rate;
+  return cents(Number(rate ? total * rate.numerator / (12n * rate.denominator) : total / 12n));
+}
+
 function ccbMonth(s: Worksheet, family: Family, rates: Rates, list: readonly BenefitChild[], young: number): Period {
   const maximum = (line: string, label: string, count: number, id: string, criteria: Source[]) => {
     const item = rates.amount(id);
@@ -76,19 +82,22 @@ function ccbMonth(s: Worksheet, family: Family, rates: Rates, list: readonly Ben
   const six = excess(s, '6', four, five);
   const upper = rates.amount('ccb202627Second');
   const count = Math.min(4, list.length);
-  const low = count && family.income <= upper.amount ? rates.rate('ccb202627Low' + count) : null;
-  const seven = s.money('7', 'Reduction in the first income range', low ? truncate(six.amount, low.rate) : ZERO,
-    low ? `${low.rate.text} of line 6, dropping fractions of a cent` : 'No eligible children or income above the second threshold',
-    [one, two, six, upper, ...(low ? [low] : [])]);
+  const fixed = count && family.income > upper.amount ? rates.amount('ccb202627Fixed' + count) : null;
+  const low = count && !fixed ? rates.rate('ccb202627Low' + count) : null;
+  const seven = s.money('7', 'Reduction in the first income range',
+    fixed ? fixed.amount : low ? truncate(six.amount, low.rate) : ZERO,
+    fixed ? `Fixed reduction of ${show(fixed.amount)} because income exceeds ${show(upper.amount)}`
+      : low ? `${low.rate.text} of line 6, dropping fractions of a cent` : 'No eligible children',
+    fixed ? [one, two, four, upper, fixed] : [one, two, six, upper, ...(low ? [low] : [])]);
   const eight = income(s, '8', family);
   const nine = threshold(s, '9', 'Base amount', upper);
   const ten = excess(s, '10', eight, nine);
-  const high = count && ten.amount ? { fixed: rates.amount('ccb202627Fixed' + count), rate: rates.rate('ccb202627High' + count) } : null;
+  const high = count && ten.amount ? rates.rate('ccb202627High' + count) : null;
   const eleven = s.money('11', 'Reduction above the second threshold',
-    high ? add(high.fixed.amount, truncate(ten.amount, high.rate.rate)) : ZERO,
-    high ? `${show(high.fixed.amount)} plus ${high.rate.rate.text} of line 10, dropping fractions of a cent`
+    high ? truncate(ten.amount, high.rate) : ZERO,
+    high ? `${high.rate.text} of line 10, dropping fractions of a cent`
       : 'No eligible children or no income above the second threshold',
-    [one, two, ten, ...(high ? [high.fixed, high.rate] : [])]);
+    [one, two, ten, ...(high ? [high] : [])]);
   const twelve = s.money('12', 'Total benefit reduction', add(seven.amount, eleven.amount), 'Add lines 7 and 11', [seven, eleven]);
   const thirteen = reduced(s, '13', 'Annual CCB', three, twelve);
 
@@ -102,15 +111,13 @@ function ccbMonth(s: Worksheet, family: Family, rates: Rates, list: readonly Ben
     rate ? `${rate.rate.text} of line 17, dropping fractions of a cent` : 'No child with an approved Form T2201',
     [fourteen, seventeen, ...(rate ? [rate] : [])]);
   const nineteen = reduced(s, '19', 'Annual child disability benefit', fourteen, eighteen);
-  const combined = add(thirteen.amount, nineteen.amount);
-  const share = list[0]?.sharedCustody ? rates.rate('ccb202627Shared') : null;
   const annual = s.money('20', 'Annual Canada child benefit including the child disability benefit',
-    share ? truncate(combined, share.rate) : combined,
-    share ? `${share.rate.text} of lines 13 and 19 combined for shared custody, dropping fractions of a cent` : 'Add lines 13 and 19',
-    [thirteen, nineteen, children, ...(share ? [share] : [])]);
-  const payment = s.money('21', 'Monthly Canada child benefit', cents(Number(BigInt(annual.amount) / 12n)),
-    'Line 20 divided by 12, dropping fractions of a cent', [annual]);
-  return { annual, payment };
+    add(thirteen.amount, nineteen.amount), 'Add lines 13 and 19 at full custody', [thirteen, nineteen]);
+  const share = list[0]?.sharedCustody ? rates.rate('ccb202627Shared') : undefined;
+  const payment = s.money('21', 'Monthly Canada child benefit', ccbPortion(BigInt(annual.amount), share),
+    share ? `Your shared custody amount is ${share.rate.text} of line 20 divided by 12, dropping fractions of a cent once`
+      : 'Line 20 divided by 12, dropping fractions of a cent', [annual, children, ...(share ? [share] : [])]);
+  return { annual, payment, ...(share && { share }) };
 }
 
 function cgebQuarter(s: Worksheet, family: Family, rates: Rates, count: number, eligible: boolean): Period {
@@ -167,12 +174,16 @@ function schedule(form: 'CCB' | 'CGEB', file: RateFile, rates: Rates, lines: Res
   });
   const sheet = worksheet(file.year, form, undefined, lines);
   const total = periods.reduce((sum, p) => sum + BigInt(p.annual.amount), 0n);
-  const annual = sheet.money('Annual', 'July 2026 to June 2027 entitlement',
-    cents(Number(monthly ? total / 12n : (total + 2n) / 4n)),
-    monthly ? 'Average the 12 annual amounts on line 20, dropping fractions of a cent'
-      : 'Average the four annual amounts on line 14, rounding to the nearest cent', periods.map(p => p.annual));
-  const limit = rates.amount(prefix + 'Lump');
   const july = periods[0]!;
+  // July establishes custody for the year, even if the last child later turns 18.
+  const { share } = july;
+  const annual = sheet.money('Annual', 'July 2026 to June 2027 entitlement',
+    monthly ? ccbPortion(total, share) : cents(Number((total + 2n) / 4n)),
+    share ? `Your shared custody amount is ${share.rate.text} of the average of the 12 line 20 amounts, dropping fractions of a cent once`
+      : monthly ? 'Average the 12 annual amounts on line 20, dropping fractions of a cent'
+        : 'Average the four annual amounts on line 14, rounding to the nearest cent',
+    [...periods.map(p => p.annual), ...(monthly ? [children] : []), ...(share ? [share] : [])]);
+  const limit = rates.amount(prefix + 'Lump');
   const lump = monthly ? annual.amount < limit.amount : july.annual.amount > ZERO && july.annual.amount < limit.amount * 4;
   const payments: Payment[] = [];
   for (const { date, id, payment } of lump ? [july] : periods) {

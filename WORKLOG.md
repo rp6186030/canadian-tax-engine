@@ -1052,3 +1052,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked vehicle CCA and lease costs at b0c21f9 and approved it. All three must-fix points and three optional ones are in.
 - Tested: 549 earlier returns run again with no wrong amounts. 310 returns without a claim are identical to main at 091f4f0. The realtor, own car and pickup cases give the right amounts. Both type checks and all 4,569 tests passed.
 - Left or unclear: GST claimed back on a lease stays outside until someone decides. App screens, the remote work site rules for pickups and the PST-18 link were not checked.
+
+### 2026-12-24 23:44 - #171 - Codex GPT-6.3 Astra - builder
+- Did: finished the main merge, kept both sets of rates and work logs, and moved the fixed CCB reduction to row 7. Row 20 shows full custody. Row 21 and Annual each apply the parent’s share once.
+- Tested: npm test passed both type checks and all 4,635 tests, including every row of the six unchanged benefit cases. For a shared child turning six in August at $45,000 family income, keeping half cents until the end gives $3,310.96. Dropping them each month would lose one cent.
+- Left or unclear: independent review is pending.
