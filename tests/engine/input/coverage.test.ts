@@ -126,6 +126,17 @@ describe('every printed line has an owner', () => {
     expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);
     expect(WORKED_OUT.filter(line => /\d{5}$/.test(line) && !used.has(line))).toEqual([]);
   });
+  // Part D reuses T1 21400, so the printed-line check alone cannot see it.
+  test('the hand-worked study returns cover T778 Part D with and without Part C', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('child-care-study/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, part, line } of lines) if (form === 'T778' && !part) used.add(line);
+    }
+    expect(words('9 14 15 16 17 67990 19 20 21 22 23 24 25').filter(line => !used.has(line))).toEqual([]);
+  });
   // Post-filing benefit rows have their own result, outside the printed return above.
   test('the hand-worked benefit returns cover both annual entitlements', () => {
     const folder = new URL('../../returns/', import.meta.url);
