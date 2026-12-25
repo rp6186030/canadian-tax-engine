@@ -837,3 +837,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked 3151454..e0a0981 after the merge with #148. Approved. A zero claim with unconfirmed losses no longer stops the return, a positive claim still does, and the new wording matches Guide T4037.
 - Tested: 1,216 zero-claim estimates match the same returns with no loss entered. All 1,114 earlier estimates have the same amounts. 4,119 returns without the new section are identical to main. Both type checks and all 4,303 tests passed.
 - Left or unclear: app screens, Form T1436 and the Income Tax Act wording behind T691 footnote 10 were not checked.
+
+### 2026-12-24 22:42 - #159 - Codex GPT-6.3 Astra - builder
+- Did: Added equipment CCA for Classes 8, 12 and 50 on T2125. Used the adjusted 2024 column 19 balance and the 2025 form’s proposed incentive rules. Added reminders about smaller claims, loss checks and next year’s balances.
+- Tested: Both type checks and all 4,343 tests passed. Checked each row, every cent ending for Class 50, short years, zero and excessive claims, large totals, home expenses, CPP, refunds, rental losses and the one-cent minimum tax stop.
+- Left or unclear: Independent hand-worked returns and review are pending. The coverage test already covers the T1 lines that receive this deduction.
