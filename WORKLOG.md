@@ -1151,3 +1151,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Approved 0404628 after reviewing all three minimum-tax branches. Tightened the independent checker for affected federal claims and added zero and Saskatchewan-only controls.
 - Tested: Both arms of the new test caught the old order on the parent. Both mixed seeds exited 0 with no differences, and both type checks and all 4,699 tests passed.
 - Left or unclear: Review complete.
+
+### 2026-12-25 00:59 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for child and groceries benefits (#171).
+- Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
+- Left or unclear: Nothing.
