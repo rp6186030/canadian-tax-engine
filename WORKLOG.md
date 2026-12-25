@@ -581,6 +581,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the caregiver amount, federal and Saskatchewan disability transfers for children under 18, the partner’s Schedule 2 entry and the disability limit on Form T778. Added questions, checklist notes and a guide.
 - Tested: Checked the printed 2025 forms and RC4064. Tested every worksheet row, care and income limits to the cent, two children, shared care, invalid entries, refunds, balances and a one-cent minimum tax refusal. npm test passed 4,004 tests.
 - Left or unclear: The one expected coverage test needs independent returns for 30499, 30500, 31800 and 58480. Independent review is pending. Where only some children have worksheets, the person must confirm each child’s share of care expenses.
+
 ### 2026-12-24 - #132, #134 - Codex - reviewer
 - Enabled child care and family CWB in the mixed checker against engine revision `13612cd3bde2d0ee960698c75e8142dc88bcf392`. Added paired T778 claims that use the other return's actual deduction on row 8 and check the shared costs and annual limit.
 - All 377 hand-worked returns and 35,237 values matched. Seeds 777004, 777005 and 777006 compared 51,099 base returns across 17,075,958 shared rows. All amounts, statuses, slip checks and 3,600 couples agreed. Both type checks and all 3,957 repository tests passed.
@@ -590,6 +591,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the changes at 2ce09bc. Only the checker, its notes and this log changed. The #132 and #134 checks are now on by default.
 - Tested: Reran with my own seed, 777011. All 377 hand-checked returns (35,237 values), 12,000 random returns, 2,589 chosen cases and 1,200 couples agreed, with no differences in amounts or refusals. All 3,957 tests pass.
 - Left or unclear: Vehicle costs (#136) and children with a disability (#139) join the check when they reach main. Receipts, where a child lived and enrolment are facts the check cannot test.
+
 ### 2026-12-24 20:35 - #139 - Codex gpt-6.2-sol - hand-worked returns
 - Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered the caregiver amount, both disability transfers, child care in T778 Parts B and C, and the partner transfer on Schedule 2. The fixture README shows the T691 workings for all six returns.
 - A separate exact-arithmetic calculation matched all 706 monetary amounts, five counts and six minimum-tax proofs. npm ci, both type checks and all 29 format tests passed.
@@ -629,3 +631,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Allowed partners to claim different amounts for the same child. Clarified shared custody, remarriage, extra care, costs and the credit totals for a child who does not file. The amounts in the questions come from the rate files.
 - Tested: All 4,067 tests passed. Checked the combined claims with $5,000 of child income and the duplicate 30500 refusal. Removing the caregiver reminder in a temporary copy failed its new test. The hand-worked returns are unchanged from ddb1b5b.
 - Left or unclear: Ready for re-check. The questions qualify the basic amounts because high net income can reduce the federal amount and part-year residence can reduce both. No rates or calculations changed.
+
+### 2026-12-24 20:49 - #139 - Opus 5.6 - reviewer
+- Did: reviewed `f910703`, then confirmed the same results on `ddb1b5b`, against the 2025 forms and RC4064. Requested changes to one entry check and five pieces of wording: partners who claim different amounts for one child, rows 98 and 35 for a child who files no return, blended families, "solely" and shared custody.
+- Tested: 1,376 returns against my own calculator with no differences, 700 returns without the new keys equal to `origin/main`, entry errors and refusals, six hand-worked returns, 13 of 14 deliberate breaks caught, `npm test` 4,064 passed on `ddb1b5b`.
+- Left or unclear: the fixes need a short re-check. The calculations need no change.
+
+### 2026-12-24 20:55 - #139 - Opus 5.6 - reviewer
+- Did: Re-checked bf8f7f2 after the five must-fix points. Approved. Read every changed sentence as five kinds of family against Schedule 5, RC4064, 5000-D1 and 5008-D.
+- Tested: 400 new couples splitting 30500 and 31800/58480 for the same child match my own calculator to the cent, including one minimum tax stop. 2,076 earlier returns are unchanged. Of 53 entry checks, only the intended refusal and its message changed. npm test: 4,067 passed.
+- Left or unclear: Optional: tell newcomers and emigrants in the two credit questions that the basic amounts may be lower. App screens not checked.
