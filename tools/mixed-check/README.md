@@ -227,6 +227,21 @@ partner test only when the corresponding calculation uses the
 partner's income.
 [T1206 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
 
+### Net capital losses of other years
+
+The #153 check runs by default. Use `--no-net-capital-losses` before
+#153. Line 25300 uses the chosen assessed loss amount, limited by
+the unused balance and line 12700. T5 box 18 reaches that limit
+through Schedule 3. A zero claim is compared with no loss entry
+with both confirmation answers.
+
+The checker carries the deduction into 25700 and 26000, tests T1A
+Part 2 when a rental or business loss is present, and carries the
+deduction through minimum tax without an add-back for covered losses.
+Mixed cases include OAS repayment, donations and partners claiming
+their own assessed balances.
+[T4037 (25), chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [T1A (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T691 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

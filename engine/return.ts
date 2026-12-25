@@ -159,7 +159,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   // A T1206 adjustment to a federal credit could reverse a positive T691 Part 5 row 11.
   const federalSplitIncome = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
   const foreign = foreignTotals(input);
-  const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment, foreign.income);
+  const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment, foreign.income, foreign.nonTaxableGains);
   if (minimum.owed) {
     if (minimum.part1[7]) return { status: 'unsupported', reasons: [reasonAt('rentalIncome', {
       code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 line 67830; T1 line 41700',
@@ -194,7 +194,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     checklist: buildChecklist({
       input,
       warnings: check.warnings,
-      unusedForeignTax: foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
+      unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null
         : federalRates(rateFiles.federal, taxYear).amount('scholarshipBasicExemption').amount,

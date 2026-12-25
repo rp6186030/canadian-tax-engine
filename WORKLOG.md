@@ -853,6 +853,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,216 zero-claim estimates match the same returns with no loss entered. All 1,114 earlier estimates have the same amounts. 4,119 returns without the new section are identical to main. Both type checks and all 4,303 tests passed.
 - Left or unclear: app screens, Form T1436 and the Income Tax Act wording behind T691 footnote 10 were not checked.
 
+### 2026-12-24 22:40 - #153 - Codex - reviewer
+- Added the default check for line 25300, the T1A carryover boundary and the T691 flow from the 2025 forms. Included zero claims with both confirmation answers and mixed gains, T5 box 18, OAS repayment, donations and couples.
+- Matched 39,304 values in 413 hand-worked returns. Seeds 777101, 777102 and 777103 on `2d9d055` all exited 0, covering 36,000 random returns, 9,156 directed returns and 3,600 couples. Seed 777101 repeated a seed from #148, so 777103 supplied the second new seed.
+- All compared amounts, statuses and invariants agreed. Both type checks and all 4,303 tests passed.
+
 ### 2026-12-24 22:15 - #152 - Opus 5.6 - reviewer
 - Did: Reviewed foreign interest, dividends and the foreign tax credits at 62b2e92 and requested changes. At $200 or less of foreign tax, income from countries that charged no tax raises the credit. The questions also wrongly stop people with US bank interest beside taxed dividends, US share sales, a joint foreign savings account or a T5 in US dollars. Gave replacement wording that splits the long question in two.
 - Tested: 1,200 random, 744 boundary and 450 minimum tax returns against my own calculator, using the branch's reading of the $200 rule. One differed, on worksheet rows only. Six hand-worked returns match and 1,701 older returns are unchanged. Tests caught 13 of 14 deliberate breaks. npm test passed all 4,208.
@@ -877,3 +882,33 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added support received and paid on 12799, 12800, 21999 and 22000. Explained child support priority and earlier years. Stopped estimates when the CRA gives conflicting answers for a recipient.
 - Tested: Both type checks and 4,372 tests passed, including 21 support tests and the first cent of minimum tax. Against 4fa5f67, 1,000 returns without support matched in full and 1,000 with support matched the expected amounts and outcomes at the same net income.
 - Left or unclear: Only the coverage test awaits the four lines in the independent returns. Guide P102 was unavailable. Used the CRA support pages and folio. The separate review and joining the newer T3 work are still ahead.
+
+### 2026-12-24 - #154 - Codex - hand-worked returns
+- Did: Worked six Saskatchewan T3 returns from the saved 2025 CRA forms through refund or balance owing. They cover a fund with all supported boxes, multiple slips with a T5, a share loss, an OAS repayment and reduced age amount, foreign tax credits for one spouse, and a slip with boxes 26 and 42.
+- Tested: A separate exact-arithmetic script checked all 638 listed amounts and 54 T691 values. All six have zero minimum tax. npm ci, both type checks and all 29 tests in the return format file passed. The format file covers the top-level returns, so the separate script also checked the six nested fixtures.
+- Left or unclear: Compare these returns with the builder's implementation during integration.
+
+### 2026-12-24 22:28 - #154 - Codex GPT-6.3 Astra - builder
+- Did: Added T3 slips to the existing worksheets and a cost base reminder. Merged #152 at 9c214df, including #153. Applied the revised country and treaty checks and added the foreign tax answer to the two T3 returns that required it. No amount changed.
+- Tested: Both type checks and all 4,400 tests passed. All six T3 returns match to the cent. Checked mixed slips, prior losses, benefits, partner credits, large totals, refunds and one cent of minimum tax.
+- Left or unclear: Independent review remains. Check Income Tax Act subsections 104(22) to (22.4) for the treatment of box 34. The Justice site was unavailable.
+
+### 2026-12-24 22:48 - #154 - Codex GPT-6.3 Astra - builder
+- Did: Merged main with #152 and #156. T3 slips no longer require the T5 tax question or a treaty answer. Clarified country splits, box 42, reinvested amounts and joint accounts. T691 row 67940 now excludes exempt gains and gains from countries that charged no tax.
+- Tested: Nine focused tests failed before the fixes. Both type checks and all 4,405 tests now pass. Covered $1.23 of tax, two funds with only one taxed, an unsold ETF and the difference between zero and one cent of minimum tax.
+- Left or unclear: Ready for review. The reviewer verified section 104 for box 34. The Justice site was still unavailable to me.
+
+### 2026-12-24 22:44 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for net capital losses of other years (#153).
+- Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
+- Left or unclear: Foreign income (#152) is the next part.
+
+### 2026-12-24 22:41 - #154 - Opus 5.6 - reviewer
+- Did: reviewed T3 slips at 05494d2 and requested changes. The amounts are right, and box 34 in full is confirmed by subsections 104(22) to (22.4). The questions wrongly stop people with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42. The advice for foreign tax above $200 often cannot be followed. Gave replacement wording for all four.
+- Tested: 2,400 random, 409 boundary and 1,180 minimum tax returns against my own calculator, with no differences in the amounts compared. Six hand-worked returns match. 2,919 returns without T3 slips keep their amounts. Tests caught all 15 deliberate breaks. npm test passed all 4,400.
+- Left or unclear: four must-fix points, tried only in a scratch copy. In extreme returns, minimum tax row 3 counts foreign gains that had no foreign tax. App screens were not checked.
+
+### 2026-12-24 22:51 - #154 - Opus 5.6 - reviewer
+- Did: checked the T3 fixes again at 9a4a335 and approved them. People with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42 now get an estimate. The advice for foreign tax above $200 can be followed. The minimum tax check now leaves out foreign gains from countries that were paid no tax.
+- Tested: 1,441 returns on the minimum tax change against my own calculator, with no differences. The 7 extreme returns now stop. The 2,400 earlier random returns keep their amounts. 4,550 returns without T3 slips match main apart from three reworded messages. Tests caught all 6 deliberate breaks. npm test passed all 4,405.
+- Left or unclear: app screens were not checked. Joint accounts and a fund cost that fell below zero in 2025 still stop, as planned.

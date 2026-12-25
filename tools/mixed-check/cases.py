@@ -5,14 +5,14 @@ from random import Random
 
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, Ledger, Refusal, boxes, calculate, cents, cpp_months,
-                    eligible_pension_withholding, money, pension_split_limit, t777, times)
+                    eligible_pension_withholding, money, pension_split_limit, schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
 PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
-         "infirm adults")
+         "infirm adults", "net capital losses")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -302,6 +302,26 @@ def sample_eligible_adult(random, inputs, parts):
     parts.append("infirm adults")
 
 
+def net_capital_loss(available, claimed, confirmed=True):
+    return {**amounts(available=available, claimed=claimed), "meetsConditions": confirmed}
+
+
+def sample_net_capital_losses(inputs, parts, index, enabled):
+    if not enabled or index % 7 >= 4:
+        return
+    slips = inputs.get("t5Slips") or []
+    if not inputs.get("capitalGains") and index % 9 == 0 and inputs["birthYear"] <= 2007:
+        slips = [*slips, dividends(0, 0, gain=100001 + index % 16 * 200000)]
+        inputs["t5Slips"] = slips
+        if "gains" not in parts:
+            parts.append("gains")
+    _, gain = schedule_3(inputs, slips, Ledger())
+    claimed = (gain, gain // 2, min(gain, 123401), 0)[index // 7 % 4]
+    available = claimed if claimed and index % 2 == 0 else max(gain, 300000)
+    inputs["netCapitalLosses"] = net_capital_loss(available, claimed, confirmed=bool(claimed or index % 2))
+    parts.append("net capital losses")
+
+
 def disability_claim(*, caregiver=True, costs=0, taxable=0, transfer=True, confirmed=True):
     return {"caregiverAmount": caregiver, "meetsConditions": confirmed, "transfer": amounts(
         careExpenses=costs, line98=1612900, saskatchewanRow35=1949100, taxableIncome=taxable) if transfer else None}
@@ -381,7 +401,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
-                   other_dependants=True, adult_dependants=True, infirm_adults=True):
+                   other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -403,6 +423,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             sample_eligible_adult(random, inputs, parts)
         if infirm_adults and index % 41 == 0:
             inputs.setdefault("questions", {})["otherPersonSplitIncome"] = True
+        sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
                          1612901, 2143999, 2144000, 2144001, random.randrange(8500001)))
@@ -452,6 +473,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
     if infirm_adults and index % 41 == 0:
         inputs.setdefault("questions", {})["otherPersonSplitIncome"] = True
+    sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
 
@@ -1782,6 +1804,111 @@ def split_income_boundaries():
     }, ["infirm adults", "child disability"]
 
 
+def share_sale(gain):
+    disposition = {"type": "shares", **amounts(proceeds=max(0, gain), adjustedCostBase=max(0, -gain),
+                                                 outlaysAndExpenses=0)}
+    return {"meetsConditions": True, "dispositions": [disposition]}
+
+
+def net_capital_loss_boundaries():
+    parts = ["gains", "net capital losses"]
+    base = {"birthYear": 1988, "birthMonth": 6, "t5Slips": [dividends(0, 0, 5200000)]}
+    for source in ("shares", "T5 box 18"):
+        filed = base | ({"capitalGains": share_sale(400000)} if source == "shares"
+                        else {"t5Slips": [dividends(0, 0, 5200000, gain=400000)]})
+        for delta in (-1, 0, 1):
+            yield f"{source} 25300 within a cent of 12700, delta {delta:+d}", filed | {
+                "netCapitalLosses": net_capital_loss(400000, 200000 + delta),
+            }, parts
+            yield f"{source} 25300 within a cent of assessed balance, delta {delta:+d}", filed | {
+                "netCapitalLosses": net_capital_loss(100000, 100000 + delta),
+            }, parts
+        yield f"{source} a positive 25300 without confirmation", filed | {
+            "netCapitalLosses": net_capital_loss(200000, 1, confirmed=False),
+        }, parts
+
+    current_loss = base | {"capitalGains": share_sale(-200)}
+    yield "Current-year net loss with a positive 25300", current_loss | {
+        "netCapitalLosses": net_capital_loss(300000, 1),
+    }, parts
+    # Test T1A with and without a rental or business loss.
+    for label, losses in (
+        ("rental", {"rentalIncome": rental(100000, repairs=475000)}),
+        ("business", {"selfEmployment": business(100000, insurance=475000)}),
+        ("both", {"rentalIncome": rental(100000, repairs=275000),
+                  "selfEmployment": business(100000, insurance=300000)}),
+        ("investment only", {"investmentExpenses": confirmation(carryingCharges=375000, interestExpenses=0,
+                                                                  otherExpenses=0)}),
+    ):
+        for delta in (-1, 0, 1):
+            yield f"T1A Part 2 near zero with {label}, delta {delta:+d}", base | losses | {
+                "t5Slips": [dividends(0, 0, gain=1000000)],
+                "netCapitalLosses": net_capital_loss(500000, 125000 + delta),
+            }, parts
+
+    thresholds = sorted({row[0] for table in ("federal_brackets", "sk_brackets")
+                         for row in LIMITS[table][1:]})
+    for target in thresholds:
+        for delta in (-1, 0, 1):
+            yield f"25300 takes taxable income to {target + delta}", base | {
+                "t5Slips": [dividends(0, 0, target - 500000 + 100000 + delta, gain=1000000)],
+                "netCapitalLosses": net_capital_loss(500000, 100000),
+            }, parts
+
+    oas_threshold = LIMITS["oas_repayment"][0]
+    for before in (oas_threshold - 1, oas_threshold, oas_threshold + 1, oas_threshold + 454600):
+        for claimed in (0, 1100000):
+            yield f"OAS net income before adjustments {before}, 25300 {claimed}", base | {
+                "birthYear": 1958, "t4aOas": oas(800000),
+                "t5Slips": [dividends(0, 0, before - 2800000, gain=4000000)],
+                "netCapitalLosses": net_capital_loss(1800000, claimed),
+            }, [*parts, "OAS"]
+
+    donation = amounts(charities=1250000, governments=0, foreignUniversities=0, unitedNationsAndForeignCharities=0,
+                       ecologicalAndCultural=0, ecologicalFeb2014To2015=0)
+    for claimed in (0, 2200000):
+        yield f"Couple with donations and a 25300 claim of {claimed}", base | {
+            "maritalStatus": "married", "partner": partner(5600000, claim=False), "donations": donation,
+            "t5Slips": [dividends(0, 0, 22100000, gain=12000000)],
+            "netCapitalLosses": net_capital_loss(3000000, claimed),
+        }, [*parts, "partner"]
+
+    gain = 50000000
+    available = times(gain, LIMITS["capital_inclusion"])
+    for source in ("shares", "T5 box 18"):
+        inputs = base | {"t5Slips": [dividends(0, 0, 14992600, gain=gain if source == "T5 box 18" else 0)]}
+        if source == "shares":
+            inputs["capitalGains"] = share_sale(gain)
+        low, high = 0, available
+        while high - low > 1:
+            mid = (low + high) // 2
+            inputs["netCapitalLosses"] = net_capital_loss(available, mid)
+            if minimum_tax_delta(inputs) > 0:
+                high = mid
+            else:
+                low = mid
+        found = set()
+        for claimed in range(high - 15, high + 16):
+            inputs["netCapitalLosses"] = net_capital_loss(available, claimed)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"{source} 25300 minimum tax difference {delta:+d} cents", deepcopy(inputs), parts
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Minimum tax sweep missed a cent boundary for {source}")
+
+
+def zero_capital_loss_variants():
+    for label, gain in (("positive gain", 200000), ("no gain", 0), ("current loss", -200000)):
+        base = {"birthYear": 1988, "birthMonth": 6, "t5Slips": [dividends(0, 0, 5200000)]}
+        if gain:
+            base["capitalGains"] = share_sale(gain)
+        yield f"Zero line 25300 with {label}", base, {
+            "zero 25300 confirmed": base | {"netCapitalLosses": net_capital_loss(300000, 0)},
+            "zero 25300 unconfirmed": base | {"netCapitalLosses": net_capital_loss(300000, 0, confirmed=False)},
+        }
+
+
 def credits_from_partner(rows):
     federal = {"ageAmount": "30100", "pensionIncomeAmount": "31400", "disabilityAmount": "31600",
                "basicPersonalAmount": "30000", "line96": "96", "tuitionUsed": "32300"}
@@ -1836,7 +1963,7 @@ def cwb_work(rows):
 
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
                            business_vehicle=False, child_disability=False, other_dependants=True,
-                           adult_dependants=True, infirm_adults=True):
+                           adult_dependants=True, infirm_adults=True, net_capital_losses=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -1907,6 +2034,11 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                       random.randrange(200001 if index % 4 < 2 else 5200001))])
         if index % 7 == i:
             data["tuition"] = tuition(200001, 0, 0, 0)
+        if net_capital_losses and index % 4 == 1:
+            gross_gain = 300001 + (index // 4 % 4 + i) * 200000
+            data["t5Slips"][0]["box18"] = dollars(gross_gain)
+            taxable_gain = times(gross_gain, LIMITS["capital_inclusion"])
+            data["netCapitalLosses"] = net_capital_loss(taxable_gain, taxable_gain // 2 if i else taxable_gain)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
     if with_other_claims or with_adult_claims:

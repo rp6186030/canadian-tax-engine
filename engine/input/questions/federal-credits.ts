@@ -77,7 +77,7 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     lines: [],
     ask: [
       'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
-      '- You paid foreign tax on Canadian income or on anything other than the foreign interest and dividends entered here.',
+      '- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here.',
       '- A tax treaty exempted your foreign income from Canadian tax.',
       '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
     ].join('\n'),

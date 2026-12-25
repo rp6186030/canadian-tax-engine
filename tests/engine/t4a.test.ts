@@ -209,7 +209,7 @@ If you have a T2202, check box 24 for part-time months and box 25 for full-time 
   expect(QUESTIONS.scholarships.message).toBe('BrightTax cannot handle these awards yet. An award for attending elementary or secondary school may not be taxable. The part-time cost limit may not apply if you qualify for the disability tax credit or an impairment prevents full-time study.');
   expect(QUESTIONS.otherIncome.ask).toBe(`Did you have any other income that you have not entered here? Answer yes if you are unsure.
 - Include RESP accumulated income payments (T4A box 040) and death benefits.
-- Leave out support entered under support payments, retiring allowances in T4 boxes 66 and 67 and other income in T4A box 028.
+- Leave out support entered under support payments, retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028 or T3 box 26.
 - Include any other income or slip that these questions do not cover.`);
 });
 

@@ -17,9 +17,11 @@ sys.dont_write_bytecode = True
 
 from cases import (adult_dependant_boundaries, allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
-                   cpp_routing_boundaries, family_cwb_boundaries, infirm_adult_boundaries, other_dependant_boundaries,
+                   cpp_routing_boundaries, family_cwb_boundaries, infirm_adult_boundaries, net_capital_loss_boundaries,
+                   other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
-                   sampled_return, split_income_boundaries, targeted, targeted_variants, variants)
+                   sampled_return, split_income_boundaries, targeted, targeted_variants, variants,
+                   zero_capital_loss_variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
 
 
@@ -79,6 +81,7 @@ REFUSALS = {
     "partner apart": {"PARTNER_APART"},
     "partner caregiver": {"PARTNER_INFIRMITY"},
     "other person split income": {"OTHER_PERSON_SPLIT_INCOME"},
+    "net capital loss conditions": {"NET_CAPITAL_LOSS_CONDITIONS"},
     "partner nonresident": {"PARTNER_NON_RESIDENT"},
     "partner social assistance": {"PARTNER_SOCIAL_ASSISTANCE"},
     "partner medical adjustments": {"PARTNER_MEDICAL_ADJUSTMENTS"},
@@ -237,6 +240,22 @@ def prepare(case, invariant_stride, **features):
             "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
             "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
         }
+        if loss_entry := inputs.get("netCapitalLosses"):
+            loss_claim = ledger.get(("T1", "", "25300"), 0)
+            threshold_signals.update({
+                "positive 25300": loss_claim > 0,
+                "25300 equals taxable gain": loss_claim > 0 and loss_claim == ledger["T1", "", "12700"],
+                "25300 equals assessed balance": loss_claim > 0 and loss_claim == money(loss_entry, "available"),
+                "25300 with gains only from T5 box 18": loss_claim > 0 and not inputs.get("capitalGains")
+                    and boxes(inputs.get("t5Slips") or [], "box18") > 0,
+                "25300 with OAS repayment": loss_claim > 0 and oas_chart > 0,
+                "25300 with donations credit": loss_claim > 0 and ledger["T1", "", "34900"] > 0,
+                "25300 with partner": loss_claim > 0 and partner is not None,
+                "25300 with partner transfer": loss_claim > 0 and ledger["T1", "", "32600"] > 0,
+                "25300 with zero taxable income": loss_claim > 0 and not ledger["T1", "", "26000"],
+                "zero 25300 with confirmed conditions": not loss_claim and loss_entry["meetsConditions"],
+                "zero 25300 with unconfirmed conditions": not loss_claim and not loss_entry["meetsConditions"],
+            })
         spouse_caregiver = ledger.get(("Schedule 5", "Line 30300", "51090"), 0) > 0
         adult_caregiver = ledger.get(("Schedule 5", "Line 30400", "51100"), 0) > 0
         if spouse_caregiver or adult_caregiver:
@@ -353,6 +372,8 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "net capital loss exceeds balance": {"netCapitalLosses.claimed"},
+    "net capital loss exceeds gains": {"netCapitalLosses.claimed"},
     "partner caregiver without partner claim": {"partner.caregiver"},
     "child disability care expenses below claims for the child": {"dependentChildren"},
     "other dependant medical wage-loss entry": {"medicalExpenses"},
@@ -494,6 +515,8 @@ def main():
                         help="include #144 on a supporting engine revision")
     parser.add_argument("--infirm-adults", action=argparse.BooleanOptionalAction, default=True,
                         help="include #148 on a supporting engine revision")
+    parser.add_argument("--net-capital-losses", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #153 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -506,7 +529,7 @@ def main():
                 "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb,
                 "business_vehicle": args.business_vehicle, "child_disability": args.child_disability,
                 "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants,
-                "infirm_adults": args.infirm_adults}
+                "infirm_adults": args.infirm_adults, "net_capital_losses": args.net_capital_losses}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -545,6 +568,10 @@ def main():
         cases.extend(("split income", *case) for case in split_income_boundaries())
         if args.adult_dependants:
             cases.extend(("targeted", *case) for case in infirm_adult_boundaries())
+    if args.net_capital_losses:
+        cases.extend(("targeted", *case) for case in net_capital_loss_boundaries())
+        cases.extend(("property", name, inputs, ["net capital losses"], transformed)
+                     for name, inputs, transformed in zero_capital_loss_variants())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -555,13 +582,15 @@ def main():
             children=args.children, child_care=args.child_care, family_cwb=args.family_cwb,
             business_vehicle=args.business_vehicle, child_disability=args.child_disability,
             other_dependants=args.other_dependants, adult_dependants=args.adult_dependants,
-            infirm_adults=args.infirm_adults)
+            infirm_adults=args.infirm_adults, net_capital_losses=args.net_capital_losses)
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
             if inputs.get("otherDependants"):
                 parts.append("other dependants")
                 if any(entry.get("care") for entry in inputs["otherDependants"]):
                     parts.append("adult dependants")
+            if inputs.get("netCapitalLosses"):
+                parts.append("net capital losses")
             cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
@@ -619,12 +648,15 @@ def main():
                         else:
                             pair_checks["both estimates available"] += 1
                             for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
-                                        "T1||32400", "T1||33199", "T1||30425", "T1||30450", "SK428||58200", "SK428||58400",
+                                        "T1||25300", "T1||32400", "T1||33199", "T1||30425", "T1||30450",
+                                        "SK428||58200", "SK428||58400",
                                         "T1||41500", "T1||45300", "T1||23500",
                                         "SK428||58210", "Schedule SK(S2)||59010", "Schedule 2||35300"):
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
+                            if all(rows.get("T1||25300", 0) for rows in pair_rows):
+                                pair_checks["both partners claim their own net capital losses"] += 1
                             if all(rows.get("T1||32400", 0) or rows.get("T1||33199", 0) for rows in pair_rows):
                                 pair_checks["both partners claim for different other dependants"] += 1
                             if any(
