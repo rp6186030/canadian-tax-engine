@@ -495,3 +495,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Matched all 752 recorded values on seven #132 fixtures and all 778 on six #134 fixtures. Ran 58 child-care and 41 family CWB oracle boundary returns plus two T778 Part D scope controls.
 - Rechecked engine revision `8ceb779c29e87f1eac4f276484d28b9ddb8775ff` with both switches off at seed 777004. All 16,933 base returns and 5,546,303 shared rows agreed.
 - Engine comparisons for the new features, their questions and refusal wording remain pending. The review records the official form rows and fixture commits.
+
+### 2026-12-24 - Mixed check, pensions, couples and children - Opus 5.6 - coordinator
+- Did: Read the changes at af37ed1 and confirmed that only the checker, its review notes and this log changed. T1A Part 2 supports counting line 11600 as income, so the engine was right in the three disputed returns.
+- Tested: Reran the mixed check with my own seed, 777007. All 364 hand-checked returns and 33,707 values matched, with no differences in amounts, refusals, slips or couples. All 3,796 tests pass.
+- Left or unclear: The #132 and #134 checks stay switched off until those items are on main. Then a full run is needed.
