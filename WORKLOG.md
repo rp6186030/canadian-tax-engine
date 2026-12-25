@@ -375,3 +375,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the one wording change left from the re-check. The living-apart question now also covers school, health and prison, as the CRA page does. Approved a631b6e.
 - Tested: Read the whole change; no calculation is in it. Both type checks and all 3,509 tests pass.
 - Left or unclear: Nothing for this item. The Canada workers benefit with a partner is #120 and transferred credits are #122.
+
+### 2026-12-24 19:09 - #120 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 6 for spouses and common-law partners, the lower earner exemption, both disability rates and RC210 reporting. The checklist reminds partners to check missed claims. Added the sources and limits in docs/partner-workers-benefit-2025.md.
+- Tested: Checked the 2025 CRA forms and pages. Both type checks and all 3,609 tests passed, including cent boundaries, questions, line sources, excessive totals, refunds, balances and minimum tax refusal.
+- Left or unclear: Compare the seven independent partner returns and review the calculations. Existing single returns already cover both T1 line numbers, so the coverage test passed.

@@ -66,6 +66,9 @@ test('partner claims basic, filer claims only their supplement', () => {
   expect(amount('41500')).toBe(20000);
   expect(amount('45300')).toBe(84300);
   expect(outcome).toEqual({ kind: 'refund', amount: 64300 });
+  expect(checklist).toContainEqual({ field: 'canadaWorkersBenefit.partner.hasDisabilityTaxCredit',
+    code: 'CWB_PARTNER_SUPPLEMENT_CHECK', cra: null,
+    message: 'Your partner may qualify for their own disability supplement. Ask them to check Step 3 on a separate Schedule 6. This estimate covers only your return.' });
   expect(checklist).toContainEqual({ field: 'canadaWorkersBenefit.claimBasic', code: 'CWB_BASIC_AMOUNT_CHECK', cra: null,
     message: 'Only your disability supplement is included. If neither of you claims the basic Canada workers benefit, check Schedule 6. One of you may qualify.' });
 });
@@ -428,7 +431,7 @@ test('partner prompts cover Schedule 6 pages 1 and 2 without requiring partner e
     '- Add profits from lines 13500, 13700, 13900, 14100 and 14300. Leave out each business loss, even if another business on the same line made a profit.',
     '- Leave out social assistance. If unsure, check their return and Schedule 6 before continuing.',
   ]);
-  expect(CWB_PARTNER_QUESTIONS.hasDisabilityTaxCredit).toBe('Did your partner qualify for the disability tax credit for themselves in 2025? Answer no if they are not an eligible spouse. If unsure, check with the CRA before continuing.');
+  expect(CWB_PARTNER_QUESTIONS.hasDisabilityTaxCredit).toBe('Is your partner an eligible spouse for this benefit who also qualified for the disability tax credit for themselves in 2025? If unsure, check with the CRA before continuing.');
   expect(QUESTIONS.cwbPartnerDied.ask).toBe('Did your spouse or common-law partner die in 2025? Answer no if you had no partner in 2025 or are not completing Schedule 6. Answer yes if you are unsure.');
   expect(QUESTIONS.cwbPartnerExemptIncome.ask.split('\n')).toEqual([
     'Did your spouse or common-law partner have either of these amounts in 2025? Answer no if you have no partner or are not claiming the Canada workers benefit. Answer yes if you are unsure.',

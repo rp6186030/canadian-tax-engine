@@ -57,7 +57,7 @@ export const CWB_PARTNER_QUESTIONS = {
     '- Add profits from lines 13500, 13700, 13900, 14100 and 14300. Leave out each business loss, even if another business on the same line made a profit.',
     '- Leave out social assistance. If unsure, check their return and Schedule 6 before continuing.',
   ].join('\n'),
-  hasDisabilityTaxCredit: 'Did your partner qualify for the disability tax credit for themselves in 2025? Answer no if they are not an eligible spouse. If unsure, check with the CRA before continuing.',
+  hasDisabilityTaxCredit: 'Is your partner an eligible spouse for this benefit who also qualified for the disability tax credit for themselves in 2025? If unsure, check with the CRA before continuing.',
   claimDisabilitySupplement: 'Are you claiming your own Canada workers benefit disability supplement? If unsure, check your eligibility and Form T2201 approval with the CRA before choosing.',
   advancedBasic: 'Enter the total from box 10 of all your partner’s 2025 RC210 slips, even if they are not an eligible spouse or neither of you claims the benefit. Leave it blank if none. They report their own box 11. If unsure, check their slips before continuing.',
   claimBasic: [
@@ -199,11 +199,19 @@ export const canadaWorkersBenefit: Section<CanadaWorkersBenefitInput | null> = {
     ...(value?.meetsConditions === false ? [reasonAt(join(path, 'meetsConditions'), CWB_CONDITIONS_REASON)] : []),
     ...(!value?.partner && person.birthYear > Number(federal.values.cwbLatestBirthDate.date.slice(0, 4)) ? [reasonAt(path, CWB_AGE_REASON)] : []),
   ],
-  warnings: value => value?.claimDisabilitySupplement && !value.claimBasic ? [{
-    code: 'CWB_BASIC_AMOUNT_CHECK', field: 'canadaWorkersBenefit.claimBasic',
-    message: value.partner
-      ? 'Only your disability supplement is included. If neither of you claims the basic Canada workers benefit, check Schedule 6. One of you may qualify.'
-      : 'You are claiming only the Canada workers benefit disability supplement. Check whether you also qualify for the basic amount in Schedule 6, Step 2. It is not included in this estimate.',
-  }] : [],
+  warnings: value => {
+    const warnings: Warning[] = [];
+    if (value?.claimDisabilitySupplement && !value.claimBasic) warnings.push({
+      code: 'CWB_BASIC_AMOUNT_CHECK', field: 'canadaWorkersBenefit.claimBasic',
+      message: value.partner
+        ? 'Only your disability supplement is included. If neither of you claims the basic Canada workers benefit, check Schedule 6. One of you may qualify.'
+        : 'You are claiming only the Canada workers benefit disability supplement. Check whether you also qualify for the basic amount in Schedule 6, Step 2. It is not included in this estimate.',
+    });
+    if (value?.partner?.isEligibleSpouse && value.partner.hasDisabilityTaxCredit) warnings.push({
+      code: 'CWB_PARTNER_SUPPLEMENT_CHECK', field: 'canadaWorkersBenefit.partner.hasDisabilityTaxCredit',
+      message: 'Your partner may qualify for their own disability supplement. Ask them to check Step 3 on a separate Schedule 6. This estimate covers only your return.',
+    });
+    return warnings;
+  },
   feeds: () => [],
 };
