@@ -19,24 +19,31 @@ Use `businessCca: null` to skip capital cost allowance (CCA). For a [sole owner]
 ## What to enter
 
 - For column 2 use the class balance from **column 19 of the 2024 form**. Subtract any applicable investment tax credits claimed or refunded in 2024 and 2024 credits carried back to earlier years. Enter the adjusted amount. Use zero for a new class.
-- For column 3 use the business part from Area B column 5. Remove GST/HST claimed back, rebates, grants and assistance before subtracting personal use once. Use the regular method for a constant business share. Keep purchases out of current expenses. Report additions on the CRA form even if you skip the deduction here.
-- Use only equipment bought in 2025 and available for use in the fiscal period. It can be second-hand. Check the CRA’s [accelerated investment incentive restrictions](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/accelerated-investment-incentive.html). BrightTax requires an independent purchase at arm’s length, no earlier ownership by you or a non-arm’s length party and no tax-deferred rollover. If unsure, answer no. An unconfirmed claim of zero in every class is omitted.
-- Skip vehicle CCA (including Classes 10, 10.1 and 54), buildings, the home workspace itself, leasehold improvements, goodwill, Class 43 and other classes. Keep separate elections apart. Leave out additions bought before 2025 or outside the incentive. Partnerships need another calculation.
-- A sale, trade-in, loss, destruction or change of use must be checked even without CCA. Proceeds above the class balance can put earlier deductions back into income as recapture on 8230. A positive balance in an empty class can give a terminal loss on 9270. BrightTax stops for these events.
+- For column 3 use the business part from Area B column 5. Remove GST/HST claimed back, rebates, grants and assistance before subtracting personal use once. Enter only the business share, such as 70% of the cost of a laptop used 70% for business. For equipment brought forward, confirm that the share has stayed the same and you still owned equipment in that class at year-end.
+- For additions, use only equipment bought in 2025 and available for use in the fiscal period. It can be second-hand. Check the CRA’s [accelerated investment incentive restrictions](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/accelerated-investment-incentive.html). BrightTax requires an independent purchase at arm’s length, no earlier ownership by you or a non-arm’s length party and no tax-deferred rollover. If unsure, answer no. You can leave out that item and claim the rest. Show the omitted item on Form T2125 and account for it separately when working out next year’s balance. An unconfirmed claim of zero in every class is omitted.
+- Skip vehicle CCA (including Classes 10, 10.1 and 54), buildings, the home workspace itself, leasehold improvements, goodwill, Class 43 and other classes. Leave out equipment you elected to put in a separate class. Leave out additions bought before 2025 or outside the incentive. Partnerships need another calculation.
+
+## When property changes hands or use
+
+- If you started using a personal item in the business, compare its value then with what you paid. If it was worth the same or less, you can continue without CCA on it. A higher value can mean a capital gain and stops the estimate. See T4002 Chapter 4, “Changing from personal to business use”.
+- Answer yes for a sale, trade-in, gift, payment such as insurance proceeds, or a switch to personal use. Proceeds above the class balance can put earlier deductions back into income as recapture on 8230. BrightTax also stops if you increased just the personal share, even without a claim. T4002 discusses changing shares under “Personal use of property”.
+- If you got nothing for a discarded, lost, stolen or destroyed item, check the class at year-end. A positive balance in an empty class can give a terminal loss on 9270 and stops the estimate. If you still own something in that class or there is no balance left, you can continue.
 
 ## How it works
 
 The [T4002 rate chart](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html) gives column 20. T2125 endnotes 6 and 8 use **proposed changes** for reaccelerated investment incentive property (RIIP). BrightTax follows the 2025 form.
 
-| Class | Examples from Chapter 4 | Column 17 factor | Column 20 rate |
+| Class | Examples | Column 17 factor | Column 20 rate |
 | --- | --- | ---: | ---: |
-| 8 | Furniture, photocopiers, electronic telephones and ordinary tools costing at least $500 each | 1/2 | 20% |
-| 12 | Ordinary tools under $500 each and computer software other than systems software. Excludes computer hardware and electronic communication devices | 0 | 100% |
-| 50 | General-purpose computers, their systems software and ancillary data processing equipment. New network infrastructure belongs in Class 46 | 9/11 | 55% |
+| 8 | Furniture, printers, photocopiers and phones including cell phones. Ordinary tools go here at $500 or more each | 1/2 | 20% |
+| 12 | Tools, kitchen utensils and medical or dental instruments under $500 each, plus outright purchases of software other than systems software | 0 | 100% |
+| 50 | Laptops, desktops and their operating systems. Network equipment such as routers belongs in Class 46 | 9/11 | 55% |
 
-Area B 9925 totals the entered additions. Column 7 adds 2 and 3. There are no dispositions, pre-2025 additions or immediate expensing (endnote 1). Columns 10 and 12 equal 3, column 13 equals 7, and 14, 16 and 18 are zero. Round column 12 times the factor to cents at 17. Add 13 and 17 for 19.
+The [class table in Guide T4012, Chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4012/t2-corporation-income-tax-guide-chapter-3-page-3-t2-return.html) lists printers in Class 8. T4002 does not name printers. T4002 includes electronic telephone equipment in Class 8, and T4012 lists cell phones as office equipment excluded from Class 46. Keep monthly or annual software subscription fees out of equipment purchases. See [T4002, Chapter 3, current or capital expenses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html). Both guides checked 2026-12-24.
 
-Multiply 19 by the rate and days divided by 365. Round once to cents and cap at 7. Count the entire fiscal period, shorter only if the business started or stopped in 2025. For column 21 choose the maximum with `null` or enter any amount from zero to that limit. Keep **2025 column 22** (7 less 21) for next year. The example gives $510.00 of CCA and $1,590.00 left.
+Area B 9925 totals the entered additions. Column 7 adds 2 and 3. Column 5 has no proceeds to subtract. There are no pre-2025 additions or immediate expensing (endnote 1). Columns 10 and 12 equal 3, column 13 equals 7, and 14, 16 and 18 are zero. Round column 12 times the factor to cents at 17. Add 13 and 17 for 19.
+
+Multiply 19 by the rate and days divided by 365. Round once to cents and cap at 7. Count the entire fiscal period, including the first and last day. Use 365 only if the business ran all year. For example, June 1 to December 31 is 214 days even for a laptop bought in December. For column 21 choose the maximum with `null` or enter any amount from zero to that limit. Keep **2025 column 22** (7 less 21) for next year. The full-year Class 8 example above gives $510.00 of CCA and $1,590.00 left.
 
 Area A amount ii totals column 21. Line 9936 takes that total to 9368, 9369 and 5D before the home expense limit at 7N. A loss is allowed. If the existing [T1A Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) check stops the estimate, a smaller claim may avoid the loss.
 

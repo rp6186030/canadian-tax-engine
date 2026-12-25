@@ -169,8 +169,8 @@ export function businessEntry(reader: Reader, { selfEmployment: entry, businessV
 export function businessCostWarnings({ selfEmployment, businessVehicle, businessCca }: TaxInput) {
   if (businessCca) return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: businessVehicle
-      ? 'This estimate leaves out vehicle lease costs and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.'
-      : 'This estimate leaves out motor vehicle expenses and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.',
+      ? 'This estimate leaves out vehicle lease costs and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.'
+      : 'This estimate leaves out motor vehicle expenses and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.',
   }];
   return selfEmployment ? [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: businessVehicle

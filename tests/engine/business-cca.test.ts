@@ -138,17 +138,21 @@ function question(claim: unknown) {
   return businessCcaConditionsQuestion(check.input.businessCca);
 }
 
-test('an opening balance alone needs no 2025 purchase', () => {
-  expect(question(cca([equipment('8', '10.00', z)]))).toBe(`Can you confirm these statements for your equipment claim? Answer no if unsure. Check Guide T4002, Chapter 4.
-Choose the maximum or enter a lower amount for each class. If you choose zero for every class, answering no leaves out the claim.
-- I included only equipment I own to earn income from this business. I kept the cost out of my other expenses.
-- I used only the business share. For any shared use, I used the regular method in Guide T4002 with the same business share each year.
-- I combined amounts only within the same class. I kept separate any equipment I elected to put in its own class.
-- I counted all days of my business fiscal period, even if I bought equipment partway through it.
-- I took each opening balance from column 19 of my 2024 Form T2125, Area A.
-- I subtracted any investment tax credits for that class claimed or refunded in 2024 and any 2024 credits carried back to earlier years.
-- I used Class 8 for equipment that belongs in no other class, such as furniture and appliances. Ordinary tools go here if each costs $500.00 or more.
-- Class 8 also includes photocopiers, fax machines and electronic telephone equipment. General-purpose computers bought in 2025 belong in Class 50.`);
+const base = `Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form T2125, and the balance shown here for next year will not include it.
+- I own this equipment and use it in my business. I did not also claim its cost as another expense.
+- I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.
+- I did not file an election to put any of it in a separate class.`;
+const fullYear = '\n- My business ran from January 1 to December 31, 2025.';
+const shortYear = '\n- My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.';
+const opening = `
+- Each opening balance comes from column 19 of Area A on my 2024 Form T2125. I still owned equipment in that class when my 2025 business year ended.
+- I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.
+- My business share of anything I also use personally has not changed.`;
+
+test('an opening balance alone needs no purchase or class confirmation', () => {
+  for (const number of ['8', '12', '50']) {
+    expect(question(cca([equipment(number, '10.00', z)]))).toBe(base + fullYear + opening);
+  }
 });
 
 const ref = (line: string, part?: string) => part ? { form: 'T2125', line, part } : { form: 'T2125', line };
@@ -234,35 +238,44 @@ test('opening only, empty class, additions only and multiple sources', () => {
   ]);
 });
 
-test('short year purchases require only the applicable statements', () => {
-  const base = `Can you confirm these statements for your equipment claim? Answer no if unsure. Check Guide T4002, Chapter 4.
-Choose the maximum or enter a lower amount for each class. If you choose zero for every class, answering no leaves out the claim.
-- I included only equipment I own to earn income from this business. I kept the cost out of my other expenses.
-- I used only the business share. For any shared use, I used the regular method in Guide T4002 with the same business share each year.
-- I combined amounts only within the same class. I kept separate any equipment I elected to put in its own class.
-- I counted all days of my business fiscal period, even if I bought equipment partway through it.`;
+test('ask about the fiscal period and only the classes with additions', () => {
   const purchases = `
-- I bought each addition in 2025. By the end of my fiscal period I had used it to earn income or it was available and ready to provide a product or service.
-- I bought from an independent seller at arm’s length. I left out purchases from relatives.
-- I never owned the item before. Neither did a relative, a business I control or anyone else connected to me in a non-arm’s length relationship.
-- None of these purchases was a rollover that deferred tax on the transfer.
-- I removed any GST/HST claimed back, rebates, grants and other assistance from the cost before subtracting the personal share once.
-- I entered the business part from Area B, column 5, for each class.`;
-  const small = `
-- I checked Class 12 in Guide T4002. Examples include ordinary tools costing less than $500.00 each and computer software other than systems software.
-- I left computer hardware and electronic communication devices out of Class 12, even at a low cost.`;
-  const computers = `
-- I used Class 50 for general-purpose computer hardware, its systems software and related data processing equipment.
-- I left out network infrastructure and equipment mainly for process control or monitoring, communications control or unrelated data handling. I also left out their systems software.`;
+- I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.
+- I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.
+- I took off any GST/HST I claimed back and any rebate or grant before working out the business share.`;
+  const general = '\n- Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing $500.00 or more each, or other equipment that has no class of its own.';
+  const small = '\n- Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than $500.00 each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.';
+  const computers = '\n- Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.';
+  const printer = equipment('8', z, '200.00');
   const tools = equipment('12', z, '499.99');
   const laptop = equipment('50', z, '499.99');
-  expect(question(cca([tools, laptop], 214))).toBe(base +
-    '\n- My fiscal period was short because the business started or stopped in 2025.' + purchases + small + computers);
-  expect(question(cca([tools]))).toBe(base + purchases + small);
-  expect(question(cca([laptop, equipment('8', z, z)]))).toBe(base + purchases + computers);
+  expect(question(cca([tools, laptop], 214))).toBe(base + shortYear + purchases + small + computers);
+  expect(question(cca([tools]))).toBe(base + fullYear + purchases + small);
+  expect(question(cca([laptop, equipment('8', z, z)]))).toBe(base + fullYear + purchases + computers);
+  expect(question(cca([printer, laptop]))).toBe(base + fullYear + purchases + general + computers);
+  expect(question(cca([eight, twelve, fifty]))).toBe(base + fullYear + opening + purchases + general + small + computers);
+  expect(question(cca([equipment('50', '10.00', z), printer], 364))).toBe(base + shortYear + opening + purchases + general);
+  // T2125: Class 8 adds half of $200, then $300 × 20% = $60.
+  expect(estimate(cca([printer])).amount('9936')).toBe(6000);
 });
 
-test('only eligible confirmed claims get an estimate, and a disposal is never optional', () => {
+test('a zero choice cannot hide an unconfirmed positive claim in a different class', () => {
+  const saved = equipment('8', '100.00', z, z);
+  const claimed = equipment('12', z, '90.00', '0.01');
+  for (const classes of [[saved, claimed], [claimed, saved]]) {
+    expect(run(cca(classes, 365, false))).toEqual({ status: 'unsupported', reasons: [
+      expect.objectContaining({ code: 'BUSINESS_CCA_CONDITIONS', field: 'businessCca.meetsConditions' }),
+    ] });
+  }
+});
+
+test('raising personal use of a business item needs a check even without CCA', () => {
+  expect(QUESTIONS.selfEmployment.ask.split('\n')).toContain('- You increased the personal share of an item you were already using for business. Answer yes even if you still use it partly for business and claim no CCA.');
+  expect(run(null, { questions: { ...questions, selfEmployment: true } })).toEqual({ status: 'unsupported',
+    reasons: [expect.objectContaining({ code: 'SELF_EMPLOYMENT', field: 'questions.selfEmployment' })] });
+});
+
+test('unconfirmed positive claims and reported self-employment exceptions stop the estimate', () => {
   for (const claim of ['0.01', null]) {
     expect(run(cca([equipment('8', '1.00', z, claim)], 365, false))).toEqual({ status: 'unsupported', reasons: [{
       code: 'BUSINESS_CCA_CONDITIONS', field: 'businessCca.meetsConditions', cra: 'Form T2125, Area A and Guide T4002, Chapter 4',
@@ -291,10 +304,10 @@ test('checklist identifies omitted costs, unused room and closing balances', () 
   for (const claim of [null, z, '0.01']) {
     const entry = software('1.00', claim);
     expect(notes(entry)).toEqual([
-      balances, 'This estimate leaves out motor vehicle expenses and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.',
+      balances, 'This estimate leaves out motor vehicle expenses and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.',
     ]);
     expect(notes(entry, { businessVehicle: vehicle })).toEqual([
-      balances, 'This estimate leaves out vehicle lease costs and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.',
+      balances, 'This estimate leaves out vehicle lease costs and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.',
     ]);
   }
   expect(notes(null)).toEqual(['This estimate leaves out capital cost allowance (CCA) and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.']);

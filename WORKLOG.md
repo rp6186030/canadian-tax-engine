@@ -917,3 +917,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added equipment CCA for Classes 8, 12 and 50 on T2125. Used the adjusted 2024 column 19 balance and the 2025 form’s proposed incentive rules. Added reminders about smaller claims, loss checks and next year’s balances.
 - Tested: Both type checks and all 4,343 tests passed. Checked each row, every cent ending for Class 50, short years, zero and excessive claims, large totals, home expenses, CPP, refunds, rental losses and the one-cent minimum tax stop.
 - Left or unclear: Independent hand-worked returns and review are pending. The coverage test already covers the T1 lines that receive this deduction.
+
+### 2026-12-24 22:56 - #159 - Codex GPT-6.3 Astra - builder
+- Did: Merged main through #154 with the six equipment returns. Applied the five review fixes and both optional points. Clarified printer and software classes, days, previously owned items, discarded equipment and increased personal use. Cited T4012 for printers because T4002 does not name them.
+- Tested: Both type checks and all 4,453 tests passed. Five wording tests failed before the changes. The new mixed-claim test caught a deliberate change that silently dropped a positive claim beside a zero claim. Restored the code before the full run.
+- Left or unclear: Ready for another review. No calculation or hand-worked amount changed.

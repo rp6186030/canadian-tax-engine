@@ -65,38 +65,33 @@ export const businessCca: Section<BusinessCca | null> = {
 
 export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCca, 'meetsConditions'>): string {
   const statements = [
-    'I included only equipment I own to earn income from this business. I kept the cost out of my other expenses.',
-    'I used only the business share. For any shared use, I used the regular method in Guide T4002 with the same business share each year.',
-    'I combined amounts only within the same class. I kept separate any equipment I elected to put in its own class.',
-    'I counted all days of my business fiscal period, even if I bought equipment partway through it.',
+    'I own this equipment and use it in my business. I did not also claim its cost as another expense.',
+    'I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.',
+    'I did not file an election to put any of it in a separate class.',
+    days === year
+      ? 'My business ran from January 1 to December 31, 2025.'
+      : 'My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.',
   ];
-  if (days < year) statements.push('My fiscal period was short because the business started or stopped in 2025.');
   if (classes.some(c => c.openingUcc)) statements.push(
-    'I took each opening balance from column 19 of my 2024 Form T2125, Area A.',
-    'I subtracted any investment tax credits for that class claimed or refunded in 2024 and any 2024 credits carried back to earlier years.',
+    'Each opening balance comes from column 19 of Area A on my 2024 Form T2125. I still owned equipment in that class when my 2025 business year ended.',
+    'I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.',
+    'My business share of anything I also use personally has not changed.',
   );
   if (classes.some(c => c.additions)) statements.push(
-    'I bought each addition in 2025. By the end of my fiscal period I had used it to earn income or it was available and ready to provide a product or service.',
-    'I bought from an independent seller at arm’s length. I left out purchases from relatives.',
-    'I never owned the item before. Neither did a relative, a business I control or anyone else connected to me in a non-arm’s length relationship.',
-    'None of these purchases was a rollover that deferred tax on the transfer.',
-    'I removed any GST/HST claimed back, rebates, grants and other assistance from the cost before subtracting the personal share once.',
-    'I entered the business part from Area B, column 5, for each class.',
+    'I bought each new entry in 2025, new or second-hand. It was ready to use in my business before my 2025 business year ended.',
+    'I bought it from a store or someone who is not a relative or otherwise connected to me. As far as I know, no relative or connected business owned it before. I did not own it before either.',
+    'I took off any GST/HST I claimed back and any rebate or grant before working out the business share.',
   );
-  const has = (number: string) => classes.some(c => c.class === number && (c.additions || c.openingUcc));
-  if (has('8')) statements.push(
-    `I used Class 8 for equipment that belongs in no other class, such as furniture and appliances. Ordinary tools go here if each costs ${tool} or more.`,
-    'Class 8 also includes photocopiers, fax machines and electronic telephone equipment. General-purpose computers bought in 2025 belong in Class 50.',
+  const added = (number: Equipment['class']) => classes.some(c => c.class === number && c.additions);
+  if (added('8')) statements.push(
+    `Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing ${tool} or more each, or other equipment that has no class of its own.`,
   );
-  if (has('12')) statements.push(
-    `I checked Class 12 in Guide T4002. Examples include ordinary tools costing less than ${tool} each and computer software other than systems software.`,
-    'I left computer hardware and electronic communication devices out of Class 12, even at a low cost.',
+  if (added('12')) statements.push(
+    `Class 12: I entered tools, kitchen utensils or medical or dental instruments costing less than ${tool} each, or software I bought outright. I left out monthly or yearly software fees, which are not equipment. I also left out computers, phones and operating systems, whatever they cost.`,
   );
-  if (has('50')) statements.push(
-    'I used Class 50 for general-purpose computer hardware, its systems software and related data processing equipment.',
-    'I left out network infrastructure and equipment mainly for process control or monitoring, communications control or unrelated data handling. I also left out their systems software.',
+  if (added('50')) statements.push(
+    'Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.',
   );
-  return ['Can you confirm these statements for your equipment claim? Answer no if unsure. Check Guide T4002, Chapter 4.',
-    'Choose the maximum or enter a lower amount for each class. If you choose zero for every class, answering no leaves out the claim.',
+  return ['Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form T2125, and the balance shown here for next year will not include it.',
     ...statements.map(s => '- ' + s)].join('\n');
 }
