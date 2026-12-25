@@ -25,14 +25,16 @@ export type CanadaWorkersBenefitInput = {
   readonly advancedDisability: Cents;
 };
 
-// Schedule 6 page 1 defines the child. Step 2 limits the basic claim, not the definition.
+// Schedule 6 pages 1 and 4 and Income Tax Act 122.7(10). The choice of who
+// counts the child applies to both amounts. See docs/family-workers-benefit-2025.md.
 export const CWB_DEPENDANT_QUESTION = [
   'Did at least one child meet all these conditions for the Canada workers benefit? If unsure, check with the CRA before answering.',
   '- They were your child or your spouse’s or common-law partner’s child. Include a child in your custody and control who depended entirely on you for support.',
   '- They were under 19 and lived with you on December 31, 2025. If they died after June 30, 2025, they must have lived with you when they died and would have been under 19 on December 31.',
   '- They did not qualify for their own Canada workers benefit for 2025. A child who qualified but chose not to claim it cannot count.',
+  '- If the child could also count for someone who is not your spouse or common-law partner, such as the other parent, you all agreed the child counts for you, or the CRA chose you.',
   'A child you lived with and cared for under a federal, provincial, territorial or Indigenous government kinship or close relationship program can qualify. Payments under the program are allowed unless they were a children’s special allowance for that child.',
-  'Only one person can claim the basic benefit for the same child, even with shared custody or if you live together and are not a couple. Agree on who will claim. If you cannot agree, the CRA will decide. Report a disputed claim in the shared custody question.',
+  'Use the same answer for the basic benefit and the disability supplement, even in shared custody. If the child counts for that other person, answer no unless another child qualifies for you. You can still claim the single amount if eligible. If you cannot agree, the CRA will decide. Until then, answer yes to the shared custody question.',
 ].join('\n');
 
 // Page 1 conditions, the Step 2 single claimant rule and the DTC condition from CRA's eligibility

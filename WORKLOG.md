@@ -510,3 +510,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six 2025 Saskatchewan family Canada workers benefit returns from the CRA forms through the refund or balance owing. Covered the full benefit, the reduction, a full-time student parent, the disability supplement, a two-earner couple, and RC210 advances. The fixture README shows the T691 rows that give zero minimum tax in every case.
 - Tested: A separate exact-arithmetic script matched 775 amounts, three counts, all listed row identities, all six settlements and the T691 proofs. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare the fixtures with the engine after the #134 calculation is ready.
+
+### 2026-12-24 20:18 - #134 - Codex GPT-6.3 Astra - builder
+- Did: Clarified which parent counts a shared child for both parts of the Canada workers benefit. The dispute question now covers this benefit even when neither parent claims line 30400 or 58210. No calculations changed.
+- Tested: Both type checks and all 3,894 tests passed. At $20,000 each, the two parents get $2,813.00 and $1,633.00. Complete results for all 370 hand-worked returns matched 33ba7e4, including all six family cases.
+- Left or unclear: The reviewer will recheck the questions. Schedule 6 does not settle the single amount for a full-time student whose only qualifying child counts for the other parent. BrightTax stops that claim.

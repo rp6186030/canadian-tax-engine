@@ -39,7 +39,7 @@ test('Schedule 5 requires simultaneous support, residence and partner conditions
   ].join('\n'));
   expect(QUESTIONS.childInfirmity.ask).toBe('Did any listed child depend on others in 2025 because of a mental or physical infirmity? Count it only if it is likely to last for a long and indefinite period and the child needs much more help with personal needs and care than others of the same age. Also answer yes if the child is eligible for the disability tax credit. Leave out temporary illnesses and injuries. Answer yes if you are unsure. Answer no if you listed no children.');
   expect(QUESTIONS.childSupportPayable.ask).toBe('Did you have to pay child support in 2025 for the child you are claiming as an eligible dependant on line 30400 or 58160? Include non-deductible support. Answer yes if you are unsure. Answer no if you are making no such claim.');
-  expect(QUESTIONS.sharedCustodyDisagreement.ask).toBe('Is it still undecided or disputed who will claim a child you selected? Include shared custody. Answer yes if you are unsure. Answer no if you are making no claim.');
+  expect(QUESTIONS.sharedCustodyDisagreement.ask).toBe('Is it still undecided or disputed who will claim a child you selected? Include shared custody. Also answer yes if it is still undecided or disputed who counts a child for the Canada workers benefit, even if neither line 30400 nor line 58210 is claimed. Answer yes if you are unsure. Answer no if there is nothing to decide or everyone agrees who will claim.');
 });
 
 test('5008-PC distinguishes the initial claimant from the recipient of the transfer', () => {
