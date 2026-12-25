@@ -1208,6 +1208,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 217 returns one cent either side of T929 row 11, 453 with both an FHSA withdrawal and this claim, and the earlier 1,212 random and 1,708 boundary estimates matched my calculator. 2,567 returns without a claim equal main. The hand-worked files are unchanged and all 4,787 tests passed.
 - Left or unclear: A student aged 65 or older with federal supplements and income just above $93,454 is stopped when the claim brings it back under. That is optional. No CRA sentence found on whether workers' compensation or social assistance counts as earned income here.
 
+### 2026-12-25 11:28 - #189 - Claude Opus 5.6 - coordinator
+- Did: Fixed a wrong refusal for a student with federal supplements whose disability supports claim brings income to $93,454 or less. The temporary income for T929 row 5 now leaves out the deductions after line 23600.
+- Tested: The new test fails without the fix and checks $93,454.00 and $93,454.01. Both type checks and all 4,788 tests passed.
+- Left or unclear: The mixed checker needs to review it and rerun its two seeds.
+
 ### 2026-12-25 11:16 - #186 - Codex GPT-6.3 Astra - builder
 - Did: Added Form T2222 and line 25500 for northern residency and travel. Used the T4 and T4A amounts once. Kept 25500 out of the loss carryback check.
 - Tested: Checked the printed 2025 forms, both zones, shared trips, questions, all worksheet rows, large totals, refunds and a one-cent minimum tax bill. Both type checks and 4,786 tests passed.
@@ -1237,3 +1242,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the northern residents wording changes at 403333c and approved. Read the changed questions again as each person.
 - Tested: Only the questions, their test, the doc and the work log changed since 048b71b. No calculation, rate or hand-worked file changed. Both type checks and all 4,828 tests passed.
 - Left or unclear: No CRA page found on how to count days at home between shifts, so the question sends people to the CRA. This claim was not compared together with disability supports or FHSA withdrawals.
+
+### 2026-12-25 11:33 - #189 - Codex gpt-6.2-sol - reviewer
+- Did: Verified the T929 row 5 and filed line 25000 calculations on e4ad718 against the CRA forms.
+- Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
+- Left or unclear: Review complete.
