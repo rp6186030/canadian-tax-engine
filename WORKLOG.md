@@ -1341,3 +1341,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T1212, T1 lines 10100, 24400 and 24900, and T691 checks. Mixed the deductions with farm inventory, home office, vehicle expenses and CCA, and checked the Form T1A boundary and reminder.
 - Tested: Seeds 777281 and 777282 on 646c316 exited 0 in 30.09 and 27.25 seconds, with 18,706 base returns each. All 491 hand-worked returns agreed on 51,602 values, including the six new fixtures. Both type checks and all 4,904 tests passed.
 - Left or unclear: No differences remain in the mixed checks.
+
+### 2026-12-25 12:33 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for stock options and Forces or police deductions (#193).
+- Tested: My own seed 777291 gave no differences on 491 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4904 tests passed.
+- Left or unclear: Nothing.
