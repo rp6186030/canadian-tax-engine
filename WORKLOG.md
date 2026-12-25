@@ -353,3 +353,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined main at d75868c. Clarified joint ownership and wages paid to a spouse or common-law partner on T2125 lines 8340 and 9060.
 - Tested: Ran npm ci and npm test. Both type checks and all 3,509 tests passed. Checked 30300, 58120 and 45200 with a profit and a loss, the earned-income cutoff, CPP, the final refund or balance, and the employee GST rebate with a partner.
 - Left or unclear: The independent reviewer still needs to re-check the fixes and the merged branch.
+
+### 2026-12-24 18:56 - #113 - Codex gpt-6.3-astra - builder
+- Did: Clarified the living-apart question, message and notes for couples apart involuntarily without a relationship breakdown. No calculation changed.
+- Tested: Checked the CRA marital status page for 2025 and tested both full sentences. Both type checks and all 3,509 tests passed.
+- Left or unclear: The wording is ready for the reviewer to re-check.

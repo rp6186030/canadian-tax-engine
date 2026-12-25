@@ -23,7 +23,8 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
     ].join('\n'),
   });
   expect(QUESTIONS.bankruptcy.ask).toBe('Were you bankrupt at any time in 2025? Answer yes if you are unsure.');
-  expect(QUESTIONS.partnerApart.ask).toBe('If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer no if you were apart only for work or care. Answer yes if you are unsure.');
+  expect(QUESTIONS.partnerApart.ask).toBe('If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship. Answer yes if you are unsure.');
+  expect(QUESTIONS.partnerApart.message).toBe('BrightTax cannot give an estimate if you were living apart at year-end because of a relationship breakdown or are unsure. Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship.');
   expect(QUESTIONS.partnerNonResident.ask).toBe('Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure.');
   expect(QUESTIONS.partnerInfirmity.ask).toBe('At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.');
   expect(QUESTIONS.partnerTransfers.ask).toBe('Do you want to claim unused amounts transferred from your spouse or common-law partner on line 32600 or Saskatchewan line 58640? Answer no if you are unsure. The checklist will remind you to check these transfers.');

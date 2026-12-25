@@ -9,8 +9,8 @@ export const PARTNER_SCOPE = {
   },
   partnerApart: {
     code: 'PARTNER_APART', cra: 'Schedule 5 page 2, note 1', lines: [],
-    ask: 'If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer no if you were apart only for work or care. Answer yes if you are unsure.',
-    message: 'Living apart at year-end needs a separate review unless it was only for work or care.',
+    ask: 'If married or living common-law at year-end, were you living apart from your partner on December 31, 2025? Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship. Answer yes if you are unsure.',
+    message: 'BrightTax cannot give an estimate if you were living apart at year-end because of a relationship breakdown or are unsure. Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship.',
   },
   partnerNonResident: {
     code: 'PARTNER_NON_RESIDENT', cra: 'Schedule 5 page 2, note 1', lines: [],

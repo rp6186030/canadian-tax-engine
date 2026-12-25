@@ -4,7 +4,7 @@ BrightTax estimates one Saskatchewan return. The CRA sources below were checked 
 
 ## Who can use it
 
-Use the [T1 page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) status on December 31. Time apart only for work or care does not count as living apart. Enter the partner’s whole-year line 23600, including zero, even for a marriage, new common-law relationship or reconciliation during 2025. Use what they would have reported if they did not file. Never enter their name or SIN. Their income does not go into this person’s line 15000.
+Use the [T1 page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) status on December 31. Under the [CRA’s marital status rules](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-address-information/marital-status.html) (checked 2026-12-24), you still have a partner if you were apart involuntarily for reasons such as work, school, health or being in prison, without a breakdown in your relationship. Answer no to the living-apart question in that case. Enter the partner’s whole-year line 23600, including zero, even for a marriage, new common-law relationship or reconciliation during 2025. Use what they would have reported if they did not file. Never enter their name or SIN. Their income does not go into this person’s line 15000.
 
 For example, `"partner": { "netIncome": "0.00", "claimPartnerAmount": true, "meetsConditions": true }` requests both credits for a supported partner who is not claiming the reciprocal amount.
 
@@ -12,7 +12,7 @@ Without a partner, enter `partner: null`. A prior-year separation, divorce or wi
 
 Set `statusChangedIn2025` for a separation, divorce or widowhood in 2025 that needs dates and pre-change income. Answer no for a divorce finalized after being separated all year because of a relationship breakdown. Keep the divorced box. Schedule 5 pages 1–2 require dependency solely due to infirmity for a considerable period. An illness alone does not stop the estimate.
 
-[CRA lines 21999 and 22000](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-21999-22000-support-payments-made.html) require a check when claiming a deduction. Non-deductible child support alone is fine. Leave out a child living with the other parent for whom you claim nothing. Other dependants, support received or repaid, bankruptcy, non-resident partners and couples living apart for reasons other than work or care still stop the estimate.
+[CRA lines 21999 and 22000](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-21999-22000-support-payments-made.html) require a check when claiming a deduction. Non-deductible child support alone is fine. Leave out a child living with the other parent for whom you claim nothing. Other dependants, support received or repaid, bankruptcy, non-resident partners and couples living apart at year-end because of a relationship breakdown still stop the estimate. If you are unsure about the living-apart question, answer yes.
 
 ## Amounts
 
