@@ -2,6 +2,39 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "deferredOptionsAfter": {
+      "kind": "date",
+      "description": "Exercise must be after this date",
+      "date": "2000-02-27",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf",
+        "form": "T1212 E (25)",
+        "location": "Opening instructions, first paragraph",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "deferredOptionsUntil": {
+      "kind": "date",
+      "description": "Last exercise date, up to 4 pm Eastern time",
+      "date": "2010-03-04",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf",
+        "form": "T1212 E (25)",
+        "location": "Opening instructions, first paragraph",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "deferredOptionsRate": {
+      "kind": "rate",
+      "description": "Deductible share of deferred benefits on disposition",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf",
+        "form": "T1212 E (25)",
+        "location": "Footnote (1), line 2 to T1 line 24900",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "northernDayA": {
       "kind": "amount",
       "description": "Zone A daily basic and additional amounts",

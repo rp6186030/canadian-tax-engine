@@ -11,7 +11,7 @@ const input = (key: string) => ({ input: 'movingExpenses.' + key });
 const km = (n: number) => `${Math.trunc(n / 10)}.${n % 10} km`;
 const total = (lines: readonly (LineAmount | null)[]) => lines.reduce((sum, line) => sum + BigInt(line?.amount ?? 0), 0n);
 
-export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExpenses, otherEmploymentIncome }, files) => draft => {
+export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExpenses, otherEmploymentIncome, deferredSecurityOptions }, files) => draft => {
   if (!move) return null;
   const { taxYear, lines } = draft;
   const limit = federalRates(files.federal, taxYear).amount('movingVacantHomeMaximum');
@@ -60,7 +60,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
 
   // T1-M row 28 uses slip income. The supported amounts on line 10400 are without a slip.
   const pay = draft.find('T1', '10100');
-  const t4Income = pay?.amount ?? ZERO;
+  const t4Income = subtract(pay?.amount ?? ZERO, deferredSecurityOptions?.benefitsNoLongerDeferred ?? ZERO);
   const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200')];
   const { newWorkIncome: income, newWorkDeductions: expenses } = move;
   if (income > t4Income) throw new EntryError(input('newWorkIncome').input,

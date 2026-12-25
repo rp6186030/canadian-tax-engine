@@ -87,10 +87,13 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   const deducted = add(...deductions.map(line => line.amount));
   const minimum = rates.amount('medicalSupplementEarnedMinimum');
   // Can we prove eligibility even without any T4 pay?
-  const uncertainPay = input.medicalExpenses?.wageLossPlanIncome ?? !!pay?.amount;
+  const deferred = input.deferredSecurityOptions?.benefitsNoLongerDeferred
+    ? draft.get('T1212', '65210') : null;
+  const uncertainPay = deferred && deferred.amount === pay?.amount ? false
+    : input.medicalExpenses?.wageLossPlanIncome ?? !!pay?.amount;
   const payMayBeExcluded = uncertainPay
-    && add(floorAtZero(subtract(other?.amount ?? ZERO, deducted)), profit) >= minimum.amount;
-  const employment = [payMayBeExcluded ? null : pay, other].filter(line => line !== null);
+    && add(floorAtZero(subtract(add(other?.amount ?? ZERO, deferred?.amount ?? ZERO), deducted)), profit) >= minimum.amount;
+  const employment = [payMayBeExcluded ? deferred : pay, other].filter(line => line !== null);
   const earned = add(floorAtZero(subtract(add(...employment.map(line => line.amount)), deducted)), profit);
   if (business) sources.push(business);
   sources.push(...employment, ...deductions, minimum);
