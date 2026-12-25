@@ -23,7 +23,7 @@ function shown(costs: Record<string, unknown>) {
 
 // T4044 chapter 1, T2200 C1 and D. A requirement to pay can be implied.
 const everyone = ['Everyone',
-  'These are salaried employee expenses paid in 2025 to earn employment income. I included sales taxes, kept records and receipts, and claimed each cost once.',
+  'These are employee expenses paid in 2025 to earn employment income. I included sales taxes, kept records and receipts, and claimed each cost once.',
   'Only if you own shares in the employer — I can show I incurred these costs as an employee and had to pay them for my job.',
   'Only if you own shares in the employer — I can show comparable costs for similar work here or at a similar business. Those employees do not own shares and are unrelated to shareholders.',
 ];
@@ -48,7 +48,7 @@ test('one confirmation for the visible groups, none for zero costs even with inc
 test('legal fees alone have no T2200 requirement under CRA line 22900', () => {
   expect(shown({ legalFees: '0.01' })).toEqual([everyone, ['Legal or accounting fees',
     'If I included legal fees, I paid them to collect salary, wages or other reportable employment income, or to establish my right to collect it. I subtracted any awards or reimbursements for the fees.',
-    'If I included accounting fees, I confirmed they qualify under Guide T4044. Legal and accounting fees do not require Form T2200.',
+    'If I included accounting fees, I confirmed they qualify under Guide T4044. I entered each fee once. I kept accounting fees separate from legal fees for the commission method.',
   ]]);
 });
 
@@ -71,7 +71,7 @@ test('home alone includes formal telework, T2200 C4, T4044 chapters 3 and 8 and 
     ['Home office amounts',
       'For the qualifying periods I included electricity, heat, water and reasonable monthly home Internet access. I counted only utilities from condo fees.',
       'For maintenance I counted only eligible costs such as cleaning or minor repairs. I excluded work on unrelated rooms. Any rent is for the home I live in.',
-      'I excluded mortgage payments and interest, property taxes, home insurance, improvements, furniture, electronics, Internet setup and modem or router rental.',
+      'I included property taxes and home insurance only for the commission method. I excluded mortgage payments and interest, improvements, furniture, electronics, Internet setup and modem or router rental.',
       'I divided my share of the work area by the total finished area, including halls, bathrooms and kitchen. For a work-only room I used that percentage.',
       'For common space I also multiplied by weekly work hours divided by 168. The T777 example uses 40 ÷ 168 × 12% to give 2.9%.',
       'I entered a percentage from 0 to 100 with up to two decimals. It applies to all my home costs. Answer no for upkeep of the work space alone or if any cost needs a different share.',
@@ -105,15 +105,15 @@ test('T4044 chapter 3 and T2200 C3 and C5 distinguish supplies from other expens
 test('T777 omissions and T691 rows 70 and 72–75 remain covered even without a claim entry', () => {
   expect(QUESTIONS.employmentExpenses.ask.split('\n')).toEqual([
     'Does your employment expense claim involve any of these? Answer yes if unsure.',
-    '- Commission employees or transport employees using Form TL2.',
-    '- Advertising or promotion, meals, beverages or entertainment.',
+    '- Expenses for more than one commission job, or a mix of the commission and salaried methods.',
+    '- Transport expenses on Form TL2 or a claim for leased equipment.',
     '- Capital cost allowance, vehicle interest or leasing, or more than one vehicle.',
     '- Tradesperson’s tools, apprentice mechanic’s tools or the labour mobility deduction.',
     '- Musical instruments or artists’ employment expenses.',
     '- More than one home office, upkeep of the work space alone or unused home office expenses from an earlier year.',
-    '- Workers’ compensation repaid to your employer (T4 box 77).',
+    '- Repayments outside T4 box 77. Leave out workers’ compensation in that box.',
     '- Salary or wage repayments, disability top-up repayments, employee profit-sharing plan amounts or forfeited deferred pay.',
-    '- Any other employment expense outside the salaried employee question.',
+    '- Other costs outside the employment expense questions. Leave out amounts you are not claiming.',
   ]);
   expect(QUESTIONS.employmentExpenses.message).toBe('BrightTax cannot cover these employment expenses. Check the claim with the CRA before using an estimate.');
   expect(QUESTIONS.gstHstRebate.ask).toBe(`Does your GST/HST rebate claim include any of these? Answer yes if unsure. Answer no if you have no claim.

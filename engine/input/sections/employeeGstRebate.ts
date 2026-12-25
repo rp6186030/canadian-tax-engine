@@ -14,6 +14,8 @@ export const EMPLOYEE_GST_AMOUNTS = [
   '- Enter the expenses including tax, not just the tax. Enter zero for each unused rate.',
   '- Use Form GST370, Chart 1. Subtract ineligible costs in column 2 from the costs in column 1.',
   `- Enter the totals for 3A (${employeeGst3A.rate} GST), 3B (${employeeGst3B.rate} HST), 3C (${employeeGst3C.rate} HST) and 3D (${employeeGst3D.rate} HST). Count each expense once.`,
+  '- Leave out T4 box 77. For commission expenses, count only the part you deducted after the commission limit.',
+  '- For meals and entertainment, use the reduced amount from T777 line 4. Do not reduce it again.',
   '- If you deducted only dues, skip the charts. Enter eligible dues by rate directly from your receipts.',
 ].join('\n');
 

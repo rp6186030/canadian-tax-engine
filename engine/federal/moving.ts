@@ -20,7 +20,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   const sum = costs.reduce((n, key) => n + BigInt(key === 'vacantHomeCosts' ? vacant : move[key]), 0n);
   if (sum > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError('movingExpenses', 'The moving costs total more than this calculator can handle. Check the costs.');
 
-  const expenses22900 = employmentExpenses ? employmentExpenseTotal(employmentExpenses, draft) : null;
+  const expenses22900 = employmentExpenses ? employmentExpenseTotal(employmentExpenses, draft, files.federal) : null;
   const form = worksheet(taxYear, 'T1-M', undefined, lines);
   const old = move.oldHomeToNewWorkKm;
   const current = move.newHomeToNewWorkKm;
@@ -68,7 +68,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined. BrightTax handles lines 22215 and 22900.');
   const cpp = income > ZERO && pay !== null ? draft.get('T1', '22215').amount : ZERO;
   const { newWorkExpenses, newWorkTips } = move;
-  const { amount: allExpenses, repayments } = employmentCosts(draft, expenses22900);
+  const { amount: allExpenses, repayments, limit: commission } = employmentCosts(draft, expenses22900, employmentExpenses);
   const tips = otherEmploymentIncome?.tips ?? ZERO;
   if (newWorkExpenses !== null && newWorkExpenses > allExpenses) throw new EntryError(input('newWorkExpenses').input,
     'New workplace expenses cannot exceed the employment expenses claimed on line 22900.');
@@ -85,7 +85,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   // all T4 pay here, fees can relate to a former job and other work can have costs.
   const otherPay = !expensesKnown && employment > ZERO && !split ? draft.find('T1', '10400') : null;
   const fees = !expensesKnown && employment > ZERO && !split && !otherPay?.amount && expenses22900 && !repayments.length ? draft.get('T777', '1') : null;
-  const certain = expensesKnown ? employment : fees ? subtract(employment, fees.amount) : ZERO;
+  const certain = expensesKnown ? employment : fees ? subtract(employment, minCents(employment, fees.amount)) : ZERO;
   const uncertain = subtract(employment, certain);
   // Check before subtracting so two large deductions cannot overflow safe cents.
   const afterCpp = before < ZERO ? ZERO : subtract(before, cpp);
@@ -108,7 +108,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   // Line 22215 prints later. Cite its earlier Schedule 8 source and limit directly.
   const sources: Source[] = [input('newWorkIncome'), input('newWorkDeductions'),
     ...repayments.map(p => ({ input: p.input })),
-    ...[pay, ...deductions, expenses22900, otherPay, fees].filter((line): line is LineAmount => line !== null)];
+    ...[pay, ...deductions, expenses22900, commission, otherPay, fees].filter((line): line is LineAmount => line !== null)];
   if (expensesKnown) sources.push(input('newWorkExpenses'));
   if (tipsKnown) sources.push(input('newWorkTips'), { input: 'otherEmploymentIncome.tips' });
   const cppLine = income === ZERO ? undefined : lines.find(line => line.ref.form === 'T1' && line.ref.line === '22215');

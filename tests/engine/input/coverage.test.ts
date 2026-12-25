@@ -48,7 +48,7 @@ const WORKED_OUT = [
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities
   'T1 11300', 'T1 11400', 'T1 11410', 'T1 14600', 'T1 23200', 'T1 30100', 'SK428 58080', 'SK428 58220',
   'T1 12599', 'T1 12600', // Form T776, sole owner
-  'T1 22900', // salaried T777
+  'T1 22900', // T777 and T4 box 77
   'T1 45700', // employee GST370
   'T1 13000', 'T1 13010', // T4As and retiring allowances
   'T1 12700', // Schedule 3, including T5 box 18

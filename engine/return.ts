@@ -212,7 +212,11 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     checklist: buildChecklist({
       estimatedCgeb: benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate',
       input,
-      warnings: [...check.warnings, ...optionWarnings(input, draft), ...rentalCcaWarnings(draft.lines)],
+      warnings: [...check.warnings, ...optionWarnings(input, draft), ...rentalCcaWarnings(draft.lines),
+        ...(input.employmentExpenses?.method === 'commission' && draft.get('T777', '17').amount > draft.get('T1', '10120').amount ? [{
+          code: 'COMMISSION_LIMIT', field: 'employmentExpenses.method',
+          message: 'Your commissions limit this deduction. The salaried method may allow more because it has no commission limit. Compare both methods using only the costs each allows.',
+        }] : [])],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null
