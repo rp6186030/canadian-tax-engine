@@ -385,6 +385,8 @@ test('row 3 covers this person’s own claim and asks about the other person’s
   const reminder = (r: ReturnType<typeof estimate>) => r.checklist.find(item => item.code === 'CHILD_DISABILITY_CARE');
   // This parent's own 9000 covers listed children only, so a smaller row 3 is an entry error.
   invalid([withCare('8999.99')], 'dependentChildren', { ...pay, childCare: one });
+  expect(() => estimate([withCare('8999.99')], { ...pay, childCare: one })).toThrow(
+    'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 9 or 14 of Form T778.');
   // The other 2000 may be for a child who is not listed here. 5000-D1: 5914 - (9000 - 3464) + 10138. 5008-D: 27972 - (9000 - 3277).
   const own = estimate([withCare('9000.00')], { ...pay, childCare: one });
   expect(moneyAt(own.result, t('21400'))).toBe(900000);
@@ -392,7 +394,7 @@ test('row 3 covers this person’s own claim and asks about the other person’s
   expect(moneyAt(own.result, p('58480'))).toBe(2224900);
   expect(reminder(own)).toEqual({
     code: 'CHILD_DISABILITY_CARE', cra: '5000-D1 page 6, row 3', field: 'dependentChildren',
-    message: 'The other person claimed child care too. If any of their claim on line 21400 is for a child listed here, add that part to the child’s care expenses. Leave out amounts for other children.',
+    message: 'The person you entered for child care made a claim on line 21400. Check that each child’s care expenses here include any part of that claim for that child, counted once. Leave out amounts for other children.',
   });
   expect(reminder(estimate([withCare('10999.99')], { ...pay, childCare: one }))).toBeDefined();
   // Both claims are for this child: 27972 - (11000 - 3277), and the federal supplement is used up.

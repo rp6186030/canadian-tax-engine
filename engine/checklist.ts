@@ -50,7 +50,7 @@ export function buildChecklist({
     && transfers.reduce((sum, t) => sum + BigInt(t!.careExpenses), 0n) < BigInt(childCareDeduction) + BigInt(otherCare)) {
     items.push({
       code: 'CHILD_DISABILITY_CARE', cra: '5000-D1 page 6, row 3', field: 'dependentChildren',
-      message: 'The other person claimed child care too. If any of their claim on line 21400 is for a child listed here, add that part to the child’s care expenses. Leave out amounts for other children.',
+      message: 'The person you entered for child care made a claim on line 21400. Check that each child’s care expenses here include any part of that claim for that child, counted once. Leave out amounts for other children.',
     });
   }
 
