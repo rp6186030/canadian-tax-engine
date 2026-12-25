@@ -99,10 +99,24 @@ test('T4002 ch 3, 9899 loss needs stock before the remaining loss can be judged'
   for (const [choice, net] of [['4.00', 0], ['4.01', 1], ['5.99', 199], ['6.00', 200]] as const) {
     const a = estimate(withChoice(choice));
     expect([a.amount('9942'), a.amount('4C'), a.t1('14100')]).toEqual([600, net, net]);
-    expect(a.note('FARM_INVENTORY')).toBeDefined();
+    expect(a.note('FARM_INVENTORY')?.message).toBe('Keep your inventory records. Deduct any amounts included on lines 9942 and 9941 this year on lines 9937 and 9938 respectively in your next farm year.');
   }
   expect(run(withChoice('6.01'))).toMatchObject({ status: 'invalid', problems: [{ field: 'farming.inventory.optional' }] });
 });
+test('9899 at zero needs no inventory and Part 7 cannot create a loss', () => {
+  // Cash rent $1.00. A one-cent loss requires stock. At $0 or above, no MIA.
+  const cash = (sales: string) => farm(sales, { expenses: { 9811: '1.00' } });
+  expect(run(cash('0.99'))).toMatchObject({ status: 'invalid', problems: [{ field: 'farming.inventory',
+    message: 'Line 9899 shows a loss. Enter the purchased stock you still held at year-end and the value of all farm stock. Enter zero if none.' }] });
+  expect(estimate(cash('1.00')).t1('14100')).toBe(0);
+  expect(estimate(cash('1.01')).t1('14100')).toBe(1);
+  // 7N = $1.00. 7P is the smaller of current costs and $1.00. Carry any excess on 7O.
+  for (const [heat, allowed, carry, net] of [['0.99', 99, 0, 1], ['1.00', 100, 0, 0], ['1.01', 100, 1, 0]] as const) {
+    const a = estimate({ ...cash('2.00'), homeOffice: { ...home, heat } });
+    expect([a.amount('7P'), a.amount('7O'), a.t1('14100')]).toEqual([allowed, carry, net]);
+  }
+});
+
 test('overflow on each printed subtotal and on total income is a field error', () => {
   for (const [field, changes] of [
     ['income', { income: { 9370: max, 9420: '0.01' } }], ['expenses', { expenses: { 9661: max, 9662: '0.01' } }],
@@ -325,7 +339,7 @@ If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before cont
 - For purchased stock, count items you bought and paid for in any year and still held at year-end. Use the lower of cash cost and market value for each item or group, then add them. Enter zero if none.
 - For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.
 - Enter any optional amount to add to income, or zero. The mandatory amount comes first. Together they cannot exceed the total market value.
-- If you need special values for horses or cattle designated as specified animals, or you are unsure, answer no to the farm conditions.`);
+- If 9899 is a loss, answer no to the farm conditions if purchased stock includes horses or cattle you chose to treat as specified animals. Answer no if unsure.`);
   const ask = (value: Fields) => {
     const checked = checkInput(entries(value));
     if (checked.status !== 'supported' || !checked.input.farming || checked.input.farming.agriPrograms) throw new Error('Expected a farm');
@@ -335,23 +349,24 @@ If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before cont
 - I ran one farm in Saskatchewan for profit as its only owner. I can show how I intended to make a profit. My farm year ended on December 31, 2025.
 - `;
   const cash = 'I counted income when received and costs when paid. I checked any prepaid costs and post-dated cheques. I put any 2024 amount from 9942 on 9937 and any 2024 amount from 9941 on 9938.';
-  const accrual = 'I counted income when earned and expenses when incurred, even if paid later. I included any changes in stock using a consistent method from Guide T4002.';
+  const accrual = 'I counted income when earned and expenses when incurred, even if paid later. I checked any prepaid costs. I worked out the cost of goods sold separately, including changes in stock, using Guide T4002.';
   const common = `
-- I used one method throughout. If I farmed last year, I used the same method then. I included all taxable farm income once, even small payments with no AGR-1 slip.
-- I included the market value of any farm products I gave away or traded as required by Guide T4002. If I rented land to others, I reported the rent separately as rental income, even if paid in crops.
+- I used one method for farm income tax throughout. If I farmed last year, I used the same method then. I included all taxable farm income once, even small payments with no AGR-1 slip.
+- If I gave away or traded products I normally sell, I included their market value. If I rented land to another farmer, I reported rent separately as rental income, even if paid in crops.
 - If I paid rent with a share of my crop, I included its market value in both income and rent or left it out of both.
-- I confirmed the year for any deferred grain tickets. If I am unsure, I will answer no. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.
-- I left out any loans on unsold crops. I excluded any sales taxes from income. I first applied any rebates or assistance to related costs. I put any remainder on 9570.`;
+- I checked the reporting year for any deferred grain tickets. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.
+- I left out any loans on unsold crops. I excluded any sales taxes from income. For line 9570, I applied any rebates, grants or assistance to the related expense or asset first. I included only the remainder.`;
   expect(ask(farm('1.00', { method: 'accrual' }))).toBe(start + accrual + common);
   expect(ask(farm('1.00', { expenses: { 9820: z }, homeOffice: home }))).toBe(start + cash + common);
   expect(ask(all)).toBe(start + cash + common + `
+- I used 9470 only for livestock and animal products with no separate line, including any beekeeping income.
 - I used 9542 only for government crop loss insurance.
-- I used 9540 for other taxable program payments such as disaster aid. I left out any dairy subsidies and government crop insurance from that line.
+- I used 9540 for other taxable program payments such as disaster aid or compensation for destroying livestock. I left out any dairy subsidies and government crop insurance from that line.
 - Any custom work or machine rentals on 9601 were a side activity of this farm. I did not run a separate business for them.
-- I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property repaired promptly with the full payment. I received no payment to replace depreciable property.
+- I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property. For damage to depreciable property, I spent the full payment on repairs within a reasonable time. I received no payment to replace depreciable property.
 - I included only taxable farm patronage dividends on 9605. I checked any tax-deferred shares and left out dividends on personal purchases.
 - Other income on 9600 is farm income with no separate line. I checked any timber, mineral or surface payments for capital amounts.
-- I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock includes no horses or cattle designated as specified animals.
+- I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock at year-end included neither horses nor cattle I chose to treat as specified animals.
 - I claimed only reasonable costs to earn farm income, once each. I removed any GST/HST I claimed back. I left out capital purchases and improvements. Outside the home section I entered only the farm share.
 - I kept any farm machinery costs separate from road vehicle costs. I used the vehicle section for any road vehicle claim and the home section for any farmhouse claim.
 - I bought any feed, supplements, straw or bedding I claimed. I left out anything I grew myself.
@@ -363,7 +378,7 @@ If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before cont
 - I claimed only farm interest and bank charges. I checked any vacant land limit and excluded loan principal, personal borrowing and vehicle interest.
 - I excluded any land drainage loan payments from property taxes.
 - Rent was for land, buildings or pasture used on this farm.
-- I excluded my own pay and unpaid work. Any family wages were reasonable for necessary work, paid, documented and reported on a T4. I excluded board and lodging for my partner or dependent children.
+- I excluded my own pay and unpaid work. Any wages for my children or spouse or common-law partner were reasonable for necessary work, paid, documented and reported on a T4. I excluded board and lodging for my spouse or common-law partner and dependent children.
 - Each tool on 9820 cost less than $500.00. I did not also claim depreciation on it.
 - I used 9790 only for other eligible costs with no separate line. I applied the limits in Guide T4002 first.
 - Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.
@@ -412,6 +427,7 @@ test('T2042 pp. 3, 5, 7–8. Shared equipment and vehicle charts use the farm fo
   expect(ccaText.split('\n')).toContain('- Each opening balance comes from column 19 of Area A on my 2024 Form T2042. I still owned equipment in that class when my 2025 business year ended.');
   const carText = businessVehicleConditionsQuestion(businessVehicle, 'T2042');
   expect(carText.split('\n')).toContain('- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2042. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.');
+  expect(carText.split('\n')).toContain('- I excluded personal trips and commuting. If I lived off the farm, I left out trips between home and the farm. Trips to get farm supplies or parts or to deliver grain count.');
   expect(carText.split('\n')).toContain('- I used only farm trips for business kilometres. I left farm machinery out of this chart and did not count any vehicle costs again on lines 9760 or 9764.');
   expect(businessVehicleConditionsQuestion({ ...businessVehicle, cca: null }, 'T2042').split('\n')[0])
     .toBe('Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9819.');

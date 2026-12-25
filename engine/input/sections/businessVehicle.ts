@@ -90,7 +90,9 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
 export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, 'meetsConditions'>, form: 'T2125' | 'T2042' = 'T2125'): string {
   const statements = [
     'I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.',
-    'I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.',
+    form === 'T2042'
+      ? 'I excluded personal trips and commuting. If I lived off the farm, I left out trips between home and the farm. Trips to get farm supplies or parts or to deliver grain count.'
+      : 'I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.',
     'I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.',
   ];
   if (form === 'T2042') statements.push('I used only farm trips for business kilometres. I left farm machinery out of this chart and did not count any vehicle costs again on lines 9760 or 9764.');
