@@ -47,15 +47,21 @@ included and unused rows are blank.
   for recapture. This return follows the printed line 9575 and T1175
   endnote 3.
 - **03.** Unused seed cost $3,300.70 and was worth $2,980.50 at year-end.
-  Round the lower amount to $2,981.00 for line 9942. The dedicated
-  workspace is the farm's principal place of business. The $1,219.00
-  current share goes to line 9896 and the $362.00 prior-year carryforward
+  The lower amount goes in `purchasedValue`. The seed is the only stock
+  on hand, so `fairMarketValue` is also $2,980.50. That value is below
+  the $5,969.00 loss on line 9969 and rounds to $2,981.00 for line 9942.
+  The dedicated workspace is the farm's principal place of business. The
+  $1,219.00 current share goes to line 9896 and the $362.00 prior-year carryforward
   goes to line 9940. Line 9944 shows a $3,350.00 loss. Line 9934 adds
   back all $1,581.00 of eligible workspace costs, which can carry
   forward. The $1,769.00 remaining loss is fully deductible because
   farming is the main source of income. Bank interest absorbs the loss.
 - **04.** The cattle farm is run for profit and does not qualify as the
   main source of income, alone or together with a subordinate source.
+  The cash-method loss on line 9969 requires an inventory entry. The
+  farm held no stock at year-end, so all three input fields are zero.
+  Line 9942 is blank because there is no purchased stock to adjust.
+  Subtotal B is calculated as $0.00.
   The filer would write “Section 31” beside T1 line 14099. The $6,000.50
   on T1A Part 4 row P is available for carryback, and the filer requests
   none. Schedule 8 Part 5 rows 30 and 42 are both zero, so Part 3b

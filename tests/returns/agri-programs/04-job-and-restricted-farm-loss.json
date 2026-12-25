@@ -30,7 +30,11 @@
         "9795": "1355.65",
         "9811": "12199.13"
       },
-      "inventory": null,
+    "inventory": {
+      "purchasedValue": "0.00",
+      "fairMarketValue": "0.00",
+      "optional": "0.00"
+    },
       "homeOffice": null,
       "meetsConditions": true,
       "lossType": "restricted"
