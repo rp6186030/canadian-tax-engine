@@ -3,6 +3,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
+process.chdir(import.meta.dirname);
+process.chdir('../..');
+
 test('every engine section and question is mapped and current', () => {
   execFileSync(process.execPath, ['ui/design/generate.mjs', '--check'], { stdio: 'inherit' });
   const map = readFileSync('ui/design/README.md', 'utf8');

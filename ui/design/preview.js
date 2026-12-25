@@ -1956,8 +1956,8 @@ const preview = {
   },
   "examples": [
     {
-      "title": "One T4",
       "path": "04-middle",
+      "title": "One T4",
       "input": {
         "birthYear": 1990,
         "birthMonth": 6,
@@ -2870,11 +2870,43 @@ const preview = {
           "amount": "7004.09",
           "working": "Row 167 positive (7004.09); balance owing. Leave refund blank."
         }
+      ],
+      "checklist": [
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        },
+        {
+          "code": "PAYMENT_DUE",
+          "cra": "T1 line 48500",
+          "field": null,
+          "message": "The due date for a 2025 balance owing is April 30, 2026."
+        }
       ]
     },
     {
-      "title": "Couple with three children and benefits",
       "path": "benefits/03-couple-three-children",
+      "title": "Couple with three children and benefits",
       "input": {
         "birthYear": 1990,
         "birthMonth": 6,
@@ -6100,11 +6132,85 @@ const preview = {
           "amount": "163.58",
           "working": "The quarterly amount is below 50.00. Pay the annual amount on the July payment date."
         }
+      ],
+      "checklist": [
+        {
+          "code": "PARTNER_TRANSFERS_OMITTED",
+          "message": "Check Schedule 2 and Schedule SK(S2). If your spouse or common-law partner can reduce their tax to zero without using all their credits, you may be able to claim some unused amounts. This estimate leaves them out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PENSION_SPLIT_OMITTED",
+          "message": "You and your spouse or common-law partner may be able to jointly elect to split eligible pension income on Form T1032. This estimate leaves that choice out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PARTNER_DIVIDENDS_OMITTED",
+          "message": "If your partner’s taxable Canadian dividends reduce your spouse or common-law partner amount, reporting all of those dividends on your return may reduce your tax. Check line 12000. This estimate leaves that choice out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PARTNER_RC210",
+          "message": "If either of you received an RC210, check Schedule 6, Step 4. The person claiming the basic benefit reports both box 10 totals. If neither claims it, one of you must report both. Each reports their own box 11.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "CHILD_CARE_OMITTED",
+          "message": "Child care expenses are left out. Check Form T778 and line 21400. A deduction could lower your tax.",
+          "field": "dependentChildren",
+          "cra": null
+        },
+        {
+          "code": "ACTIVE_FAMILIES_OMITTED",
+          "message": "The Saskatchewan active families benefit is left out. Check your activity receipts and Form SK479, line 59800.",
+          "field": "dependentChildren",
+          "cra": null
+        },
+        {
+          "code": "CANADA_CHILD_BENEFIT",
+          "message": "File on time for the Canada child benefit, even with no income. Your spouse or common-law partner must file too if you have one.",
+          "field": "dependentChildren",
+          "cra": null
+        },
+        {
+          "code": "CHILD_CLAIMS_CHECK",
+          "message": "Check for missed child amounts. If you had no partner at year-end, compare lines 30400 and 58160 with line 58210 for each qualifying child. A different choice may lower your tax. Complete the child chart on SK428 for line 58210.",
+          "field": "dependentChildren",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked, check Schedule 6. You may qualify even if you studied full time or were under 19. Only one person can claim the basic benefit for the same child."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit is shown separately. The Saskatchewan low-income tax credit is left out. The CRA works out both after you file."
+        }
       ]
     },
     {
-      "title": "Freelancer with a vehicle",
       "path": "business-vehicle/01-freelancer-running-costs",
+      "title": "Freelancer with a vehicle",
       "input": {
         "birthYear": 1990,
         "birthMonth": 6,
@@ -6961,11 +7067,55 @@ const preview = {
           "amount": "2406.19",
           "working": "Row 80 less any graduate tuition credit on row 81, which is blank. Transfer to T1 line 42800 = 2406.19."
         }
+      ],
+      "checklist": [
+        {
+          "code": "BUSINESS_COSTS_OMITTED",
+          "message": "This estimate leaves out capital cost allowance (CCA). If you leased the vehicle, it also leaves out lease costs. Check whether claiming eligible costs would reduce your tax.",
+          "field": "selfEmployment",
+          "cra": null
+        },
+        {
+          "code": "BUSINESS_DEADLINES",
+          "message": "File your 2025 return by June 15, 2026. Pay any balance by April 30, 2026.",
+          "field": "selfEmployment",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        },
+        {
+          "code": "PAYMENT_DUE",
+          "cra": "T1 line 48500",
+          "field": null,
+          "message": "The due date for a 2025 balance owing is April 30, 2026."
+        }
       ]
     },
     {
-      "title": "Landlord with one property",
       "path": "rental/01-single-property-profit",
+      "title": "Landlord with one property",
       "input": {
         "birthYear": 1990,
         "birthMonth": 6,
@@ -7663,11 +7813,43 @@ const preview = {
           "amount": "834.50",
           "working": "Report the refund as the positive magnitude of the negative result at row 167."
         }
+      ],
+      "checklist": [
+        {
+          "code": "RENTAL_NO_CCA",
+          "message": "This estimate leaves out capital cost allowance (CCA). You can claim any amount from zero to the maximum allowed for the year. You cannot use CCA to create or increase a rental loss.",
+          "field": "rentalIncome",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        }
       ]
     },
     {
-      "title": "Retired couple splitting pension income",
       "path": "pension-split/01-age-70-maximum",
+      "title": "Retired couple splitting pension income",
       "input": {
         "birthYear": 1955,
         "birthMonth": 6,
@@ -8441,11 +8623,79 @@ const preview = {
           "amount": "2366.72",
           "working": "Enter the positive magnitude of the refund from row 167."
         }
+      ],
+      "checklist": [
+        {
+          "code": "PARTNER_TRANSFERS_OMITTED",
+          "message": "Check Schedule 2 and Schedule SK(S2). If your spouse or common-law partner can reduce their tax to zero without using all their credits, you may be able to claim some unused amounts. This estimate leaves them out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PARTNER_DIVIDENDS_OMITTED",
+          "message": "If your partner’s taxable Canadian dividends reduce your spouse or common-law partner amount, reporting all of those dividends on your return may reduce your tax. Check line 12000. This estimate leaves that choice out.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PARTNER_RC210",
+          "message": "If either of you received an RC210, check Schedule 6, Step 4. The person claiming the basic benefit reports both box 10 totals. If neither claims it, one of you must report both. Each reports their own box 11.",
+          "field": "partner",
+          "cra": null
+        },
+        {
+          "code": "PENSION_SPLIT_INCOME",
+          "message": "Use your partner’s line 23600 after the split. BrightTax does not choose the best split. You can compare estimates for both returns using different amounts.",
+          "field": "partner.netIncome",
+          "cra": null
+        },
+        {
+          "code": "PENSION_SPLIT_SIGN",
+          "message": "Both of you must sign Form T1032 by the filing due date. Keep it if filing electronically. Attach identical signed copies to both paper returns.",
+          "field": "pensionSplit",
+          "cra": null
+        },
+        {
+          "code": "RRIF_UNUSED_REFUND",
+          "message": "Box 16 already includes T4RIF box 24. If box 24 includes a refund of RRSP contributions you could not deduct, check Form T746. You may be able to claim a deduction on line 23200. This estimate includes no such deduction.",
+          "field": "t4rifSlips[0].box16",
+          "cra": null
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "GIS_RENEWAL",
+          "cra": "5000-G, Who has to file a return",
+          "field": null,
+          "message": "File a 2025 return if you want to begin or continue receiving the Guaranteed Income Supplement (GIS)."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If neither of you claims it, check Schedule 6. One of you may qualify."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        }
       ]
     },
     {
-      "title": "Why an estimate stops",
       "path": "minimum-tax/02-600k-first-owed",
+      "title": "Why an estimate stops",
       "input": {
         "birthYear": 1990,
         "birthMonth": 6,
@@ -8468,8 +8718,8 @@ const preview = {
       "stop": "You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown."
     },
     {
-      "title": "T4 and RRSP contributions",
       "path": "14-rrsp-partial",
+      "title": "T4 and RRSP contributions",
       "input": {
         "birthYear": 1990,
         "birthMonth": 6,
@@ -9541,11 +9791,37 @@ const preview = {
           "amount": "1351.63",
           "working": "Row 167 negative (-1351.63); refund magnitude 1351.63. Leave balance owing blank."
         }
+      ],
+      "checklist": [
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "RRSP_CARRYFORWARD",
+          "cra": "Schedule 7 line 23",
+          "field": null,
+          "message": "$3,999.88 of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
+        }
       ]
     },
     {
-      "title": "No refund or balance owing",
       "path": "11-ei-one-dollar",
+      "title": "No refund or balance owing",
       "input": {
         "birthYear": 1990,
         "birthMonth": 6,
@@ -10451,6 +10727,38 @@ const preview = {
           "line": "167",
           "amount": "0.00",
           "working": "Row 149 - row 166 = 0.00 - 0.00; retain sign."
+        }
+      ],
+      "checklist": [
+        {
+          "code": "NO_TAX_DEDUCTED",
+          "cra": "T1 line 43700",
+          "field": "t4Slips[0].box22",
+          "message": "No income tax is entered for this slip. Check box 22."
+        },
+        {
+          "code": "ALL_T4_SLIPS",
+          "cra": "T1 line 10100",
+          "field": "t4Slips",
+          "message": "Check that you entered a T4 from every employer you had in 2025."
+        },
+        {
+          "code": "NO_RRSP",
+          "cra": "Schedule 7; T1 line 20800",
+          "field": "rrsp",
+          "message": "No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years."
+        },
+        {
+          "code": "CANADA_WORKERS_BENEFIT",
+          "cra": "T1 line 45300; Schedule 6",
+          "field": null,
+          "message": "The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown."
+        },
+        {
+          "code": "CREDITS_AFTER_FILING",
+          "cra": "Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit",
+          "field": null,
+          "message": "The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file."
         }
       ]
     }

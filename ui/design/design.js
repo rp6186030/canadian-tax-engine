@@ -609,19 +609,9 @@ function workings(lines) {
     .join('');
 }
 function result() {
-  const { lines, benefitLines, title, input } = sample;
+  const { lines, benefitLines, title, checklist } = sample;
   const amount = (id) => lines.find((l) => l.form === 'T1' && l.line === id)?.amount;
   const balance = amount('167');
-  const checklist = [
-    'Check each slip and receipt against the original.',
-    input.partner && 'Compare both partners’ entries with their returns.',
-    input.businessVehicle && 'Check the vehicle costs against your trip log.',
-    input.rentalIncome && 'Check gross rents and the personal share of expenses.',
-    input.pensionSplit && 'Compare both copies of Form T1032.',
-    benefitLines && 'Check the children and custody details for each benefit.',
-    input.rrsp && 'Check your deduction limit on your notice of assessment.',
-    'Review the workings before using these figures.',
-  ];
   return (
     `<div class="kicker">Fixed example · ${title}</div>` +
     heading(
@@ -644,8 +634,7 @@ function result() {
       : '') +
     '<h2>Checklist</h2>' +
     checklist
-      .filter(Boolean)
-      .map((s, i) => tick('result.' + i, s))
+      .map(({message}, i) => tick('result.' + i, escapeText(message)))
       .join('') +
     `<section class="screen print-options"><h2>Print your estimate</h2>${tick('full', 'Include full line-by-line workings')}${btn('Print', 'print', 'outline')}</section><div class="workings"><h2>Line by line</h2>${workings(lines)}</div>`
   );

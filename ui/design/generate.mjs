@@ -1,8 +1,11 @@
 import { createServer } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
-import { groups, attached, samples } from './catalog.mjs';
-import { fields } from './fields.mjs';
+import { groups, attached } from './catalog.mjs';
+import { snapshotExamples } from './fixtures.mjs';
+import { resolve } from 'node:path';
+process.chdir(resolve(import.meta.dirname, '../..'));
+const { fields } = await import('./fields.mjs');
 const server = await createServer({
   configFile: false,
   server: { middlewareMode: true, hmr: false, watch: null },
@@ -30,6 +33,7 @@ for (const file of readdirSync('engine/input/questions').sort()) {
   for (const set of Object.values(await load('input/questions/' + group)))
     for (const [key, q] of Object.entries(set)) checks[key] = { group, ask: q.ask, message: q.message };
 }
+const examples = await snapshotExamples(load);
 await server.close();
 const titles = Object.assign({ about: 'About you' }, ...Object.values(groups));
 assert.deepEqual([...SECTION_IDS].sort(), [...Object.keys(titles).slice(1), ...Object.keys(attached)].sort());
@@ -177,10 +181,6 @@ add(
   'supportConditionsQuestion',
   modules.supportPayments.supportConditionsQuestion(payment, payment),
 );
-const examples = Object.entries(samples).map(([path, title]) => {
-  const { input, lines, benefitLines, expect } = JSON.parse(readFileSync('tests/returns/' + path + '.json'));
-  return { title, path, input, lines: expect ? [] : lines, benefitLines, stop: expect && reasons[expect].message };
-});
 const excluded = {
   t4Slips: [...Object.keys(modules.t4.OUT_OF_SCOPE_BOXES), 'box55'],
   t5Slips: Object.keys(modules.t5.OUT_OF_SCOPE_T5_BOXES),
