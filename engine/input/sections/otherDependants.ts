@@ -1,14 +1,22 @@
+import sk from '../../../data/2025/saskatchewan.json';
+import { seniorBirthYear } from './seniors';
 // Schedule 11 p2, T2202 p2 and 5000-D1 p7 (25). See docs/other-dependants-2025.md.
 import { ADULT_CARE_QUESTIONS, careReasons, careWarnings, readAdultCare, type AdultCare } from './adultCare';
 import federal from '../../../data/2025/federal.json';
-import { parseDollars, type Cents } from '../../money';
+import { formatDollars, parseDollars, type Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
+
+const thresholdLimit = parseDollars(federal.values.medicalIncomeMaximum.amount);
+const caregiverBase = formatDollars(parseDollars(sk.values.caregiverBase.amount)).replace(/\.00$/, '');
+const medicalLimit = formatDollars(thresholdLimit).replace(/\.00$/, '');
 
 export const OTHER_DEPENDANT_QUESTIONS = {
   care: ADULT_CARE_QUESTIONS,
   otherDependants: [
     'Are you claiming tuition from a child or grandchild on line 32400, medical expenses for another dependant on line 33199 or any adult dependant amounts?',
+    '- Check the adult care section for a relative aged 18 or older who depended on you because of a mental or physical infirmity.',
+    `- A parent or grandparent of yours or your partner’s born in ${seniorBirthYear} or earlier may qualify even if healthy. Check line 58400 if they lived with you in a home you kept and their net income was below ${caregiverBase}.`,
     '- List each person once, even if you make several claims for them. Leave the list empty if you have no claims.',
     '- Include tuition from a child already on your dependent children list. Enter tuition from your spouse or common-law partner separately on Schedule 2.',
     '- For a dependent child of yours or your partner’s who was under 18 at the end of 2025, put medical expenses on line 33099 instead.',
@@ -18,13 +26,14 @@ export const OTHER_DEPENDANT_QUESTIONS = {
   medicalExpenses: 'How much did you or your spouse or common-law partner pay in eligible medical expenses for this person? Enter only the part you are claiming, before subtracting their income threshold. If unsure, check the CRA list of eligible expenses.',
   line109: [
     'What amount goes on row 2 of the line 33199 worksheet for this person?',
-    '- Use line 109 of their 2025 return, or line 113 if they lived in Quebec. Use what it would show if blank or they did not file.',
-    '- Enter 0.00 if you are not claiming medical expenses for this person. If unsure, check their return or ask the CRA.',
+    `- Enter the lesser of ${medicalLimit} and ${federal.values.medicalIncomeRate.rate} of their net income for 2025 (line 23600 of their return). Work it out even if they did not file or claimed no medical expenses.`,
+    '- This is line 109 of their return, or line 113 if they lived in Quebec.',
+    '- Enter 0.00 if they had no net income or you are not claiming medical expenses for them. If unsure, check their return or ask the CRA.',
   ].join('\n'),
   otherDependantsConditions: [
     'Is every statement for your tuition and medical claims true? Skip any group you are not claiming. Answer no if unsure or if you have neither claim.',
     'For each tuition transfer on line 32400',
-    '- You are a parent or grandparent of the student or of their spouse or common-law partner.',
+    '- You are a parent or grandparent of the student or of their spouse or common-law partner. This includes a step-parent, an adoptive parent and the spouse or common-law partner of the student’s grandparent.',
     '- The student signed the transfer on their tuition certificate, such as Form T2202. You are the only person designated and the only one claiming the transfer.',
     '- The amount you entered matches the signed transfer and line 32700 of the student’s 2025 Schedule 11. It is no more than line 23 of that schedule.',
     '- The transfer includes only unused 2025 tuition. It excludes any fees carried forward from earlier years.',
@@ -35,7 +44,7 @@ export const OTHER_DEPENDANT_QUESTIONS = {
     '- The person belongs to at least one of these groups.',
     '  1. A child of either of you aged 18 or older at the end of 2025, or a grandchild of either of you of any age.',
     '  2. A parent, grandparent, sibling, aunt, uncle, niece or nephew of either of you who was resident in Canada at some point in 2025.',
-    '- You or your partner paid the expenses in one 12-month period ending in 2025. You used the same period for everyone, including any claim on line 33099.',
+    '- You or your partner paid the expenses in one 12-month period ending in 2025. You used the same period for everyone, including your own claim on line 33099.',
     '- Nobody claimed these expenses for 2024. No one else is claiming them for 2025. You counted each expense only once.',
     '- You left out amounts anyone has been or will be reimbursed for, unless the reimbursement is included in income and is not deducted elsewhere on the return.',
     '- Each expense meets the CRA rules. You have the required records and any required prescription, written certification or approved Form T2201.',
@@ -46,7 +55,6 @@ export const OTHER_DEPENDANT_QUESTIONS = {
 
 type Dependant = { readonly tuitionTransferred: Cents; readonly medicalExpenses: Cents; readonly line109: Cents; readonly care: AdultCare | null };
 const tuitionLimit = parseDollars(federal.values.tuitionTransferMaximum.amount);
-const thresholdLimit = parseDollars(federal.values.medicalIncomeMaximum.amount);
 
 export const otherDependantsConditions: Section<boolean> = {
   none: false,
@@ -82,7 +90,7 @@ export const otherDependants: Section<readonly Dependant[]> = {
     { field, code: 'OTHER_DEPENDANT_CREDITS',
       message: people.some(p => p.care)
         ? 'Check any amounts you left out on lines 30450, 58200, 58400, 31800 and 58480. They can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims or estimate line 30425.'
-        : 'Check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves them out.' },
+        : 'Check whether you can claim someone outside your dependent children list on line 30400 or 58160. Also check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves those claims out.' },
     ...people.flatMap(({ care }, i) => careWarnings(care, `${field}[${i}].care`)),
     ...(people.some(p => p.care?.federalCaregiver || p.care?.saskatchewanAmount === 'infirmDependant') ? [{
       field, code: 'ADULT_CARE_PROOF',

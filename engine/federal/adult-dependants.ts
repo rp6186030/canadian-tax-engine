@@ -6,7 +6,7 @@ import { addLines, ratesFor, show, worksheet } from './worksheet';
 const claims = {
   '30450': { key: 'adultCaregiver', label: 'Canada caregiver amount for other infirm dependants age 18 or older (complete Schedule 5)' },
   '58200': { key: 'infirmDependant', label: 'Amount for infirm dependants age 18 or older (use Worksheet SK428)' },
-  '58400': { key: 'adultCaregiver', label: 'Caregiver amount (use Worksheet SK428)' },
+  '58400': { key: 'caregiver', label: 'Caregiver amount (use Worksheet SK428)' },
 };
 
 export const adultAmount = (line: keyof typeof claims): AddedLine => (input, files) => draft => {
@@ -16,7 +16,7 @@ export const adultAmount = (line: keyof typeof claims): AddedLine => (input, fil
   const { key, label } = claims[line];
   const part = federal ? 'Line 30450' : `Line ${line} worksheet`;
   const amounts = input.otherDependants.flatMap(({ care }, i) => {
-    if (!care || !(federal ? care.federalCaregiver : care.saskatchewanAmount === (line === '58200' ? 'infirmDependant' : 'caregiver'))) return [];
+    if (!care || (federal ? !care.federalCaregiver : care.saskatchewanAmount !== key)) return [];
     const field = `otherDependants[${i}].care.`;
     const sheet = worksheet(draft.taxYear, federal ? 'Schedule 5' : '5008-D', `${part}, Dependant ${i + 1}`, draft.lines);
     const base = rates.amount(key + 'Base');

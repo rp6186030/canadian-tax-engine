@@ -5,6 +5,7 @@ import { formatDollars, parseDollars, subtract, type Cents } from '../../money';
 import type { Obj, Reader } from '../reader';
 import { reasonAt } from '../section';
 import type { Warning } from '../types';
+import { seniorBirthYear } from './seniors';
 import type { ChildTransfer } from './childDisability';
 
 const dollars = (value: string) => formatDollars(parseDollars(value)).replace(/\.00$/, '');
@@ -71,7 +72,7 @@ export const ADULT_CARE_QUESTIONS = {
     '- Nobody else claims line 58160 for them.',
     '- At least one of these applies.',
     '  - They depended on you because of an impairment in physical or mental functions.',
-    '  - They are your or your partner’s parent or grandparent born in 1960 or earlier. They do not need an impairment.',
+    `  - They are your or your partner’s parent or grandparent born in ${seniorBirthYear} or earlier. They do not need an impairment.`,
     'For the disability transfer on lines 31800 and 58480',
     '- A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201. CRA approval covers 2025.',
     '- They were a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end.',
@@ -126,7 +127,7 @@ export function readAdultCare(reader: Reader, person: Obj, field: string, otherY
 
 const federalLimit = parseDollars(federal.values.adultCaregiverBase.amount);
 const infirmLimit = parseDollars(sk.values.infirmDependantBase.amount);
-const caregiverLimit = parseDollars(sk.values.adultCaregiverBase.amount);
+const caregiverLimit = parseDollars(sk.values.caregiverBase.amount);
 const infirmPlateau = subtract(infirmLimit, parseDollars(sk.values.infirmDependantMaximum.amount));
 const fedBase = parseDollars(federal.values.childDisabilityBase.amount);
 const skBase = parseDollars(sk.values.childDisabilityBase.amount);

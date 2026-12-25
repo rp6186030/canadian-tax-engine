@@ -70,7 +70,7 @@ test('5008-D page 1 keeps two choices apart and leaves row 4 blank even with ano
   expect(moneyAt(result, p('58160'))).toBe(1949100);
   for (const [line, i, key, label, base, text, net, dollars, allowed] of [
     ['58200', 1, 'infirmDependant', 'Amount for infirm dependants age 18 or older', 2192400, '$21,924.00', 1000000, '$10,000.00', 1192400],
-    ['58400', 2, 'adultCaregiver', 'Caregiver amount', 3309400, '$33,094.00', 2100000, '$21,000.00', 1209400],
+    ['58400', 2, 'caregiver', 'Caregiver amount', 3309400, '$33,094.00', 2100000, '$21,000.00', 1209400],
   ] as const) {
     const part = 'Line ' + line + ' worksheet';
     const row = (n: string) => s(n, part + ', Dependant ' + i);

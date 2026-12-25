@@ -164,7 +164,7 @@ test('the wage-loss answer is required only if it can affect 45200', () => {
   // At 4390, excluding even a cent can remove the full 1504 supplement.
   const wages = pay('4390.00');
   expect(run([large], wages)).toEqual({ status: 'invalid', problems: [{ field: 'medicalExpenses',
-    message: 'Enter medicalExpenses with expenses of 0.00 and answer the wage-loss replacement plan question. Your answer can change the refundable medical expense supplement on line 45200.' }] });
+    message: 'Enter 0.00 for your own medical expenses on line 33099, then answer the wage-loss replacement plan question. Your answer can change the refundable medical expense supplement on line 45200.' }] });
   expect(run([large], { ...wages, medicalExpenses: own(z, true) })).toEqual({ status: 'unsupported',
     reasons: [expect.objectContaining({ field: 'medicalExpenses.wageLossPlanIncome', code: 'MEDICAL_WAGE_LOSS_PLAN' })] });
   expect(estimate([large], { ...wages, medicalExpenses: own() }).outcome).toEqual({ kind: 'refund', amount: 150400 });
@@ -199,7 +199,7 @@ test('old entries, an empty list and zero claims do not change tax or trigger a 
     const zero = estimate([p], { otherDependantsConditions: false });
     expect(zero.result).toEqual(estimate([]).result);
     expect(zero.checklist).toContainEqual(expect.objectContaining({ code: 'OTHER_DEPENDANT_CREDITS',
-      message: 'Check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves them out.' }));
+      message: 'Check whether you can claim someone outside your dependent children list on line 30400 or 58160. Also check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves those claims out.' }));
   }
   for (const key of ['otherDependants', 'otherDependantsConditions']) {
     const raw: Record<string, unknown> = { ...base };

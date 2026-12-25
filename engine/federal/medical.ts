@@ -105,7 +105,7 @@ export function medicalSupplementReasons(input: SupportedTaxInput, files: RateFi
   // If the supplement is already zero, excluding wage-loss income cannot create entitlement.
   if (beforeReduction <= applyRate(excess, rates.rate('medicalSupplementReductionRate').rate)) return [];
   if (!input.medicalExpenses && eligibility.wageLossMayAffect) throw new EntryError('medicalExpenses',
-    'Enter medicalExpenses with expenses of 0.00 and answer the wage-loss replacement plan question. Your answer can change the refundable medical expense supplement on line 45200.');
+    'Enter 0.00 for your own medical expenses on line 33099, then answer the wage-loss replacement plan question. Your answer can change the refundable medical expense supplement on line 45200.');
   if (adjustments) return [reasonAt('questions.partnerMedicalAdjustments', QUESTIONS.partnerMedicalAdjustments)];
   return [reasonAt('medicalExpenses.wageLossPlanIncome', MEDICAL_REASONS.wageLoss)];
 }

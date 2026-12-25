@@ -24,18 +24,7 @@
         "dateChecked": "2026-12-24"
       }
     },
-    "adultCaregiverBase": {
-      "kind": "amount",
-      "description": "Caregiver amount - base per dependant",
-      "amount": "33094.00",
-      "source": {
-        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
-        "form": "5008-D E (25)",
-        "location": "Page 1, line 58400, row 1",
-        "dateChecked": "2026-12-24"
-      }
-    },
-    "adultCaregiverMaximum": {
+    "caregiverMaximum": {
       "kind": "amount",
       "description": "Caregiver amount - maximum per dependant",
       "amount": "13986.00",
@@ -120,6 +109,17 @@
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
         "form": "5008-D E (25)",
         "location": "Page 2, line 58440, row 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "caregiverBase": {
+      "kind": "amount",
+      "description": "Base amount for the Saskatchewan caregiver amount",
+      "amount": "33094.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 1, line 58400, row 1",
         "dateChecked": "2026-12-24"
       }
     },
