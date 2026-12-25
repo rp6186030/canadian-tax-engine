@@ -2,6 +2,39 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "partnerTransferThreshold": {
+      "kind": "amount",
+      "description": "Partner taxable income threshold for line 7",
+      "amount": "57375.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf",
+        "form": "5000-S2 E (25)",
+        "location": "Page 1, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerTransferRate": {
+      "kind": "rate",
+      "description": "Divisor for tax above the partner transfer threshold",
+      "rate": "14.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf",
+        "form": "5000-S2 E (25)",
+        "location": "Page 1, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Largest disability amount for a partner under 18",
+      "amount": "16052.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 5, line 31600, row 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "employeeGst3A": {
       "kind": "rate",
       "description": "Employee rebate, tax included in column 3A expenses (5/105)",
