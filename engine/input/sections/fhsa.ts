@@ -23,6 +23,7 @@ export type FhsaInput = {
 const annual = parseDollars(federal2025.values.fhsaAnnualAmount.amount);
 const carryforwardMax = parseDollars(federal2025.values.fhsaCarryforwardMaximum.amount);
 const priorMax = parseDollars(federal2025.values.fhsaPriorAnnualLimitsMaximum.amount);
+const earliestBirthYear = Number(federal2025.values.fhsaEarliestBirthDate.date.slice(0, 4));
 const latestBirthYear = Number(federal2025.values.fhsaLatestBirthDate.date.slice(0, 4));
 
 export const FHSA_ENTRY_QUESTIONS = {
@@ -120,6 +121,10 @@ export const fhsa: Section<FhsaInput | null> = {
   read,
   reasons: (value, path, person) => value === null || (!value.openedFirstIn2025 && value.contributions2025 === ZERO
     && (value.amountToDeduct ?? ZERO) === ZERO && Object.values(value.statement ?? {}).every(amount => amount === ZERO)) ? [] : [
+    ...(person.birthYear < earliestBirthYear ? [reasonAt(path, {
+      code: 'FHSA_END', cra: 'Schedule 15, Step 2',
+      message: 'Your FHSA participation period ended before 2025. BrightTax cannot handle this return.',
+    })] : []),
     ...(person.birthYear > latestBirthYear ? [reasonAt(path, FHSA_AGE_REASON)] : []),
     ...(hasExcess(value) ? [reasonAt(path, FHSA_EXCESS_REASON)] : []),
   ],

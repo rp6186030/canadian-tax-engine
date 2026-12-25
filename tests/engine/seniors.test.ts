@@ -462,7 +462,9 @@ describe('other forms', () => {
     blocked({ birthYear: 1954, rrsp: next }, 'RRSP_AFTER_71');
     expect(moneyAt(estimate({ birthYear: 1955, rrsp: next }).result, t1('20800'))).toBe(100);
     const fhsa = { openedFirstIn2025: true, contributions2025: '0.00', amountToDeduct: null, statement: null };
-    blocked({ birthYear: 1954, fhsa }, 'FHSA_END');
+    // Schedule 15 Step 2 only skips a period that ended in a prior year (#183).
+    blocked({ birthYear: 1953, fhsa }, 'FHSA_END');
+    expect(estimate({ birthYear: 1954, fhsa }).status).toBe('estimate');
     expect(estimate({ birthYear: 1955, fhsa }).status).toBe('estimate');
     for (const [birthYear, message] of [
       [1954, 'Check for unused contributions and contributions from March 4 to December 31, 2025. You cannot contribute to your own RRSP after the year you turn 71.'],
