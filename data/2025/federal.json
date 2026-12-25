@@ -123,6 +123,28 @@
         "dateChecked": "2026-12-25"
       }
     },
+    "disabilitySupportsWeekly": {
+      "kind": "amount",
+      "description": "Disability supports amount for each week of attendance",
+      "amount": "375.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf",
+        "form": "T929 E (24)",
+        "location": "Page 1, Step 2, line 9",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "disabilitySupportsMaximum": {
+      "kind": "amount",
+      "description": "Maximum addition for school attendance",
+      "amount": "15000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf",
+        "form": "T929 E (24)",
+        "location": "Page 1, Step 2, line 10",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "ccb202627Young": {
       "kind": "amount",
       "description": "Annual maximum under 6",

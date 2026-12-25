@@ -78,12 +78,6 @@ export const DEDUCTION_QUESTIONS = {
     ].join('\n'),
     message: 'Your study period may allow a further child care deduction. BrightTax cannot calculate Part D of Form T778.',
   },
-  disabilitySupports: {
-    code: 'DISABILITY_SUPPORTS', cra: 'T1 line 21500; Form T929',
-    lines: ['T1 21500'],
-    ask: 'Do you want to claim the disability supports deduction?',
-    message: 'The disability supports deduction is not covered yet.',
-  },
   businessInvestmentLoss: {
     code: 'BUSINESS_INVESTMENT_LOSS', cra: 'T1 lines 21699 and 21700',
     lines: ['T1 21699', 'T1 21700'],

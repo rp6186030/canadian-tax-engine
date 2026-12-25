@@ -1183,6 +1183,31 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 2,000 random and 468 boundary returns match an independent calculator. Estimates without withdrawals match main. The hand-worked files are unchanged and all 4,752 tests passed.
 - Left or unclear: Someone with qualifying withdrawals in both 2024 and 2025 could get a clearer closing note. That is optional.
 
+### 2026-12-25 10:49 - #184 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T929, line 21500 and its share of the refundable medical expense supplement. The student limit uses a second income calculation without the deduction. Documented attendant care and the CRA’s current form, printed (24).
+- Tested: Both type checks and 4,722 tests passed. Checked the school limits, EI and OAS repayments, child care, expense splits, refunds and the first cent of minimum tax. Used 10 CRA web lookups including repeat visits.
+- Left or unclear: Only the expected coverage test for 21500 failed. The independent returns and review are still pending.
+
+### 2026-12-25 10:41 - #184 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the CRA forms, including a student with an EI repayment, a worker with the medical supplement and CWB, and an attendant care claim with the adult disability amount. Recorded the T691 addbacks and why no minimum tax applies.
+- Tested: A separate exact-arithmetic script matched 752 monetary rows, four counts and 48 T691 table entries. npm ci, both typechecks and all 29 format tests passed.
+- Left or unclear: Compare the fixtures with the engine after the item is built.
+
+### 2026-12-25 11:05 - #184 - Codex GPT-6.3 Astra - builder
+- Did: Applied the review changes for split medical costs and program income. Uncertain income stops the estimate only when net costs exceed T929 row 11. Merged #183 and kept both income checks in dividend-totals.ts.
+- Tested: Both type checks and all 4,787 tests passed. Checked one cent below, at and above the limit with and without school, zero costs, a split bill and both taxable FHSA lines. The hand-worked files are unchanged. Used two CRA web lookups.
+- Left or unclear: The reviewer still needs to recheck the changes.
+
+### 2026-12-25 11:01 - #184 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the disability supports deduction at cdc22f7. Asked for changes to the medical expense statement about split costs, the question about other earned income and when that answer stops the estimate.
+- Tested: My own calculator matched 1,201 random and 1,708 boundary estimates on every T929 row and through T1 row 167, and 216 returns at the minimum tax boundary. 2,561 returns without a claim equal main. The tests caught all 16 deliberate mistakes. All 4,729 tests passed.
+- Left or unclear: The three fixes, with 3b waiting on the coordinator. No CRA sentence found on whether workers' compensation or social assistance counts as earned income here.
+
+### 2026-12-25 11:09 - #184 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the disability supports deduction at d090c7b and approved. Read the changed wording as each person again and checked the merge with FHSA withdrawals.
+- Tested: 217 returns one cent either side of T929 row 11, 453 with both an FHSA withdrawal and this claim, and the earlier 1,212 random and 1,708 boundary estimates matched my calculator. 2,567 returns without a claim equal main. The hand-worked files are unchanged and all 4,787 tests passed.
+- Left or unclear: A student aged 65 or older with federal supplements and income just above $93,454 is stopped when the claim brings it back under. That is optional. No CRA sentence found on whether workers' compensation or social assistance counts as earned income here.
+
 ### 2026-12-25 11:16 - #186 - Codex GPT-6.3 Astra - builder
 - Did: Added Form T2222 and line 25500 for northern residency and travel. Used the T4 and T4A amounts once. Kept 25500 out of the loss carryback check.
 - Tested: Checked the printed 2025 forms, both zones, shared trips, questions, all worksheet rows, large totals, refunds and a one-cent minimum tax bill. Both type checks and 4,786 tests passed.
