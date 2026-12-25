@@ -155,12 +155,6 @@ export const DEDUCTION_QUESTIONS = {
     ask: 'Do you want to claim a capital gains deduction?',
     message: 'The capital gains deduction is not covered yet.',
   },
-  northernResidents: {
-    code: 'NORTHERN_RESIDENTS', cra: 'T1 line 25500; Form T2222',
-    lines: ['T1 25500'],
-    ask: 'Do you want to claim the northern residents deductions?',
-    message: 'The northern residents deductions are not covered yet.',
-  },
   otherDeductions: {
     code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',
     lines: ['T1 25600'],
