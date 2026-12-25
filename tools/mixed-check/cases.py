@@ -1375,6 +1375,25 @@ def refusal_probes():
     }, list(PARTS)
 
 
+def split_t5_dividends(slip, left, right):
+    """Keep whole dividend groups when independently rounded splits don't add up."""
+    for eligible, keys in ((False, ("box10", "box11", "box12")), (True, ("box24", "box25", "box26"))):
+        actual, taxable, credit = (money(slip, box) for box in keys)
+        midpoint = actual // 2
+        for first in range(max(1, midpoint - 8), min(actual, midpoint + 9)):
+            shares = (dividends(amount, 0) if eligible else dividends(0, amount)
+                      for amount in (first, actual - first))
+            first_slip, second_slip = ({box: share[box] for box in keys} for share in shares)
+            if boxes((first_slip, second_slip), keys[1]) == taxable and boxes(
+                    (first_slip, second_slip), keys[2]) == credit:
+                left.update(first_slip)
+                right.update(second_slip)
+                break
+        else:
+            left.update({box: slip.get(box) for box in keys})
+            right.update({box: "0.00" if slip.get(box) is not None else None for box in keys})
+
+
 def variants(inputs, *, partner_transfers=False):
     reordered = deepcopy(inputs)
     for key in SLIP_KEYS:
@@ -1430,6 +1449,11 @@ def variants(inputs, *, partner_transfers=False):
                     amount = cents(value)
                     left[box] = dollars(amount // 2)
                     right[box] = dollars(amount - amount // 2)
+            if key == "t5Slips":
+                split_t5_dividends(slip, left, right)
+                if not all(any(money(half, box) for box in (
+                        "box10", "box13", "box14", "box18", "box24", "box30")) for half in (left, right)):
+                    continue
             split[key][index:index + 1] = [left, right]
             # T1032 row 35 rounds per slip. A changed row 35 is a new
             # calculation input, so look for another equivalent split.

@@ -484,3 +484,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Matched 33,707 values on all 364 main fixtures and all 625 values on the seven pre-merge #129 fixtures. Compared 12,000 random returns, 2,533 directed cases and both returns of 1,200 couples across 5,548,247 shared rows in 67.07 seconds. All amounts, refusal statuses and slip properties agreed.
 - Reconciled all 1,200 joint elections and combined tax deducted. In 240 couples the initial SK child claim matched the transfer input on the other return. Both type checks and all 3,796 repository tests passed.
 - The review records the preliminary checker corrections and the refusal judgments. Full T691 workings, actual signatures and underlying child eligibility facts were outside the check.
+
+### 2026-12-24 - Mixed-check seed follow-up - Codex - reviewer
+- Placed lines 11600 and 21000 on the T1A Part 2 income and deduction rows. Corrected split T5 rounding and recognized a CPP pension-start refusal when negative total income is independently established.
+- Replayed all five reported cases and ran seeds 777004, 777005 and 777006 at engine revision `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`. All 364 fixtures and 50,799 base returns agreed on amounts, status, slip invariants and paired returns.
+- The review records the form rows, exact T5 split and the accepted refusal causes. The engine and fixture files remain as on main.

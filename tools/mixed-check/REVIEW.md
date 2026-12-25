@@ -1,5 +1,45 @@
 # Independent mixed-return review
 
+## December 24, 2026 · seed 777004 follow-up
+
+Checked engine and rates at `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`.
+
+- **6389, 8129 and 8295.** T1 line 11600 belongs in “Income from other
+  sources” in T1A Part 2. It reaches amount A on page 1 and D on page 2.
+  Line 21000 belongs in amount E. The oracle omitted both. The received
+  amounts are $4,000.00, $1,999.99 and $2,000.01. After restoring them,
+  amount L is $0.00 in all three returns. The engine correctly gave
+  estimates. Their refunds are $11,671.64, $1,021.08 and $2,662.59.
+  [T1A (25), Part 2, pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- **2130.** The original T5 boxes 10, 11 and 12 are $0.07, $0.08
+  and $0.01. Halving each box independently puts $0.04, $0.04 and
+  $0.01 on the second slip. Box 12 should be $0.00 at $0.04 in box
+  11 under either CRA method. For reported whole-cent actual amounts,
+  the rounded 15% and 38% gross-ups bound both rounded credit methods.
+  The percentage method uses the amount entered in box 11 or 25.
+  The split now finds two independently rounded slips that preserve the
+  reported totals. The corrected non-eligible triples are $0.01/$0.01/$0.00
+  and $0.06/$0.07/$0.01. If no equivalent split is found near the midpoint,
+  the checker keeps that dividend group together.
+  [T4015 (25), chapter 4, boxes 10–12 and 24–26](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4015/t4015-25e.pdf)
+- **2141.** T1 line 12600 is −$7,856.95 and line 15000 is −$958.38.
+  CPP retirement benefits also started in the first eligible year, with
+  pensionable pay on the return. The note below Schedule 8 Part 2 gives
+  a separate basis for the engine's CPP pension-start refusal. The
+  checker accepts either reason only when both conditions are established.
+  [T1 (25), rows 21–34](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [Schedule 8 (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+Each seed covered 12,000 random returns, 2,533 directed returns and
+1,200 two-return couples. The 364 hand-worked returns matched in each run.
+All three commands exited 0. No amount, status, slip invariant or couple
+reconciliation differences remained.
+
+| Seed | Shared rows | Seconds |
+| --- | ---: | ---: |
+| 777004 | 5,546,303 | 97.37 |
+| 777005 | 5,566,544 | 81.73 |
+| 777006 | 5,563,744 | 62.56 |
+
 ## December 24, 2026 · pension splitting and children
 
 Checked engine and rates at `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`

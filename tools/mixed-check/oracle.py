@@ -40,7 +40,9 @@ def boxes(slips, *fields):
 
 
 class Refusal(ValueError):
-    pass
+    def __init__(self, reason, *alternatives):
+        super().__init__(reason)
+        self.alternatives = alternatives
 
 
 class Ledger(dict):
@@ -531,10 +533,10 @@ def noncapital_loss(t1):
     sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
                *(t1[line] for line in (13500, 13700, 13900)),
-               sum(t1[line] for line in (11300, 11400, 11500, 11900, 12900, 13000, 13010)))
+               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12900, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = sum(positive(-source) for source in sources) + t1[25000]
-    deductions = sum(t1[line] for line in (20800, 20805, 21900, 22200, 22215, 23200, 23500))
+    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21900, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
 
@@ -1339,11 +1341,21 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
     t1[28] = t1[21] + business
     t1[34] = t1[15000] = t1[28] + t1[14700]
+    pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
+                          for slip in t4)
+    pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
+                       or election.get("receivedRetirementPensionAllYear") is False
+                       or questions.get("cppPensionStarted"))
+    cpp_retirement_start = (birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007))
+                            and pension_started)
     if t1[15000] < 0:
+        # T1 total income and the Schedule 8 exemption can independently
+        # stop the same return. Either check can run first.
+        also = ("CPP retirement start",) if cpp_retirement_start else ()
         if t1[12600] < 0:
-            raise Refusal("rental negative total income")
+            raise Refusal("rental negative total income", *also)
         if business < 0:
-            raise Refusal("business negative total income")
+            raise Refusal("business negative total income", *also)
 
     t1[20600] = boxes(t4, "box52")
     t1[20700] = boxes(t4, "box20")
@@ -1355,17 +1367,12 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         out.worksheet("22100", {1: money(investment, "carryingCharges"),
                                2: money(investment, "interestExpenses"),
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
-    pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
-                          for slip in t4)
     cpp_deducted = boxes(t4, "box16", "box16A")
     cpp_employment = bool(t1[10100] or pensionable_pay or cpp_deducted)
     has_business = ("T2125", "", "9946") in out
     if (t1[10100] or pensionable_pay) and t1[11410]:
         raise Refusal("CPP disability with pay")
-    pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
-                       or election.get("receivedRetirementPensionAllYear") is False
-                       or questions.get("cppPensionStarted"))
-    if birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007)) and pension_started:
+    if cpp_retirement_start:
         raise Refusal("CPP retirement start")
     employee = payroll(t4, months, out, business)
     if has_business and not cpp_employment:

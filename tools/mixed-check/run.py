@@ -108,10 +108,12 @@ def prepare(case, invariant_stride, **features):
         actual, _ = calculate(inputs, new_work_expenses=allocated_expenses)
         if actual["T1", "", "167"] != expected_balance:
             raise ValueError(f"Check the known workplace balance for {name}")
+    alternatives = ()
     try:
         ledger, refusal = calculate(inputs, **features)
     except Refusal as error:
         ledger, refusal = {}, str(error)
+        alternatives = error.alternatives
     expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
                                      if key[0] != "T691" and not isinstance(amount, Fraction)}
     rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
@@ -252,6 +254,8 @@ def prepare(case, invariant_stride, **features):
         amt, threshold_signals = None, {}
     metadata = {"kind": kind, "name": name, "input": inputs, "parts": parts, "refusal": refusal,
                 "amt_delta": amt, "thresholds": [key for key, active in threshold_signals.items() if active]}
+    if alternatives:
+        metadata["alternative_refusals"] = alternatives
     if kind == "allocation":
         metadata["new_work_expenses"] = allocated_expenses
     if kind == "couple":
@@ -299,12 +303,13 @@ INVALID_FIELDS = {
 }
 
 
-def match_refusal(oracle, answer):
+def match_refusal(oracle, answer, alternatives=()):
     if oracle is None:
         return answer["status"] == "estimate"
     if oracle in REFUSALS:
+        allowed = set().union(*(REFUSALS[reason] for reason in (oracle, *alternatives)))
         return answer["status"] == "unsupported" and bool(
-            REFUSALS[oracle] & {reason.get("code") for reason in answer.get("reasons", ())})
+            allowed & {reason.get("code") for reason in answer.get("reasons", ())})
     if oracle in INVALID_FIELDS:
         return answer["status"] == "invalid" and bool(
             INVALID_FIELDS[oracle] & {reason.get("field") for reason in answer.get("reasons", ())})
@@ -440,7 +445,7 @@ def main():
                     code = reason.get("code") or reason["message"]
                     refusals[code] += 1
                     refusal_judgments[f"{case['refusal']} -> {code}"] += 1
-                mismatch = not match_refusal(case["refusal"], answer)
+                mismatch = not match_refusal(case["refusal"], answer, case.get("alternative_refusals", ()))
                 counts["status discrepancies"] += mismatch
                 counts["numeric discrepancies"] += bool(answer["differences"])
                 counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
