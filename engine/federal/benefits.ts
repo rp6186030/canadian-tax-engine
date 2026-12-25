@@ -1,6 +1,6 @@
 // CRA July 2026 to June 2027 payment pages, 2025 base year. See docs/benefits-2025.md.
 import { benefitIncomeProblem } from '../input/dividend-totals';
-import type { BenefitChild, Benefits } from '../input/sections/benefits';
+import type { BenefitChild, BenefitRequest, Benefits } from '../input/sections/benefits';
 import type { SupportedTaxInput, UnsupportedReason } from '../input/types';
 import { add, cents, floorAtZero, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { applyRate, type Rate } from '../rate';
@@ -135,7 +135,8 @@ function cgebQuarter(s: Worksheet, family: Family, rates: Rates, count: number, 
     [base, ageRule, status, { input: 'birthYear' }, { input: 'birthMonth' }, { input: 'benefits.cgeb' },
       ...(family.under19Exception ? [{ input: 'benefits.under19Exception' }] : [])]);
   const two = s.money('2', 'Amount for an eligible spouse', family.partner ? spouse.amount : ZERO,
-    family.partner ? 'One spouse or common-law partner' : 'No spouse or common-law partner', [spouse, status]);
+    family.partner ? 'One spouse or common-law partner' : 'No spouse or common-law partner',
+    [spouse, status, ...(family.partner ? [{ input: 'benefits.cgebPartner' }] : [])]);
   const three = s.money('3', 'Amount for the first eligible child in a single parent family', parent ? first.amount : ZERO,
     parent ? 'One child at the single parent amount' : 'No single parent amount', [first, one, status, children, ageRule]);
   const four = s.money('4', 'Amount for each eligible child under 19', cents(others * child.amount),
@@ -218,7 +219,7 @@ function stop(code: string, field: string, cra: string, message: string): Stop {
 const childBenefit = 'Canada child benefit';
 const groceries = 'Canada Groceries and Essentials Benefit';
 
-function conditions(entry: Benefits, key: 'ccb' | 'cgeb') {
+function conditions(entry: BenefitRequest, key: 'ccb' | 'cgeb') {
   if (entry[key] === 'skip') return skipped;
   if (entry[key] === 'yes') return;
   const name = key === 'ccb' ? childBenefit : groceries;
@@ -226,25 +227,32 @@ function conditions(entry: Benefits, key: 'ccb' | 'cgeb') {
     `BrightTax cannot estimate the ${name} with these answers. Check the CRA’s eligibility rules for that benefit. You can still see your tax estimate.`);
 }
 
-function filingNote(entry: Benefits, partner: boolean, child: boolean, cgeb: boolean, register: boolean) {
+function filingNote(entry: BenefitRequest, partner: boolean, child: BenefitChild | undefined, cgeb: boolean, register: boolean) {
   const notes = ['File your 2025 return even if you had no income.'];
   if (child) {
-    if (partner) notes.push('For the child benefit, your spouse or common-law partner also needs to file.');
-    notes.push('Apply for the child benefit if you haven’t already.');
+    if (partner) {
+      notes.push('For the child benefit, your spouse or common-law partner also needs to file.');
+      notes.push('If you and your partner live with the child, one parent applies. If your household has yet to apply, check which parent should apply.');
+    }
+    if (child.sharedCustody) notes.push('In shared custody, each eligible caregiver should apply.');
+    else if (!partner) notes.push('Apply for the child benefit if you haven’t already.');
   }
   if (cgeb) {
     if (partner) notes.push('Report your partner’s information and income on your return.');
     notes.push('The CRA usually considers the groceries benefit when you file.');
-    if (entry.newcomerInfo) notes.push('Newcomers may need to apply using Form RC151.');
+    if (entry.newcomerInfo) notes.push('New to Canada and filing your first Canadian return later? You can apply for the groceries benefit before you file. If you apply for the child benefit using Form RC66, that application also covers the groceries benefit. Otherwise, use Form RC151.');
     if (register) notes.push('You may need to register children who aren’t covered by the child benefit.');
   }
   return notes.join(' ');
 }
 
-export function calculateBenefits(entry: Benefits, input: SupportedTaxInput, file: RateFile, tax: Result,
+export function calculateBenefits(request: Benefits, input: SupportedTaxInput, file: RateFile, tax: Result,
   net: LineAmount, partner: LineAmount | null): BenefitResult {
-  if (entry.ccb === 'skip' && entry.cgeb === 'skip') return skipped;
   const both = childBenefit + ' and ' + groceries;
+  if (request.stable !== true) return stop('BENEFITS_CONDITIONS', 'benefits.stable', both,
+    'BrightTax estimates benefits for a household whose circumstances stay the same. Tell the CRA about changes such as a separation. You can still see your tax estimate.');
+  const entry = request;
+  if (entry.ccb === 'skip' && entry.cgeb === 'skip') return skipped;
   function common(code: string, field: string, message: string) {
     const name = entry.ccb === 'skip' ? groceries : entry.cgeb === 'skip' ? childBenefit : both;
     const issue = stop(code, field, name, message);
@@ -254,9 +262,7 @@ export function calculateBenefits(entry: Benefits, input: SupportedTaxInput, fil
   }
   const later = entry.children.findIndex(c => c.birthYear > input.taxYear);
   if (later >= 0) return common('BENEFITS_LATER_BIRTH', `benefits.children[${later}].birthYear`,
-    'BrightTax cannot estimate these benefits if a child joins your family after 2025. You can still see your tax estimate. Ask the CRA about applying for child benefits when the child is born.');
-  if (!entry.stable) return common('BENEFITS_CONDITIONS', 'benefits.stable',
-    'BrightTax can only estimate benefits for a household that stays the same. Tell the CRA about changes such as a separation. You can still see your tax estimate.');
+    'BrightTax cannot estimate these benefits for a household with a child born after 2025. You can still see your tax estimate. Check with the CRA about applying for child benefits when the child is born.');
   if (partner && entry.partnerSplitIncome !== 'no' && (entry.ccb === 'yes' || entry.cgeb === 'yes')) {
     return common('BENEFITS_SPLIT_INCOME', 'benefits.partnerSplitIncome',
       'BrightTax needs your partner’s adjusted income from Form T1206 to estimate these benefits. Check with the CRA. You can still see your tax estimate.');
@@ -298,10 +304,12 @@ export function calculateBenefits(entry: Benefits, input: SupportedTaxInput, fil
   const firstQuarter = [1, 2, 3, 4].map(n => paymentDate(file, 'cgeb202627Date' + n)).find(eligible);
   const cgebChildren = firstQuarter ? entry.children.filter(c => counts(c, firstQuarter)) : [];
   function estimateCgeb(): Benefit {
+    if (partner && entry.cgebPartner !== 'yes') return stop('CGEB_PARTNER', 'benefits.cgebPartner', groceries,
+      'You may still qualify if your partner cannot be included. BrightTax cannot estimate this household’s groceries benefit. Check with the CRA. You can still see your tax estimate.');
     if (entry.under19Exception === 'unsure') return stop('CGEB_AGE', 'benefits.under19Exception', groceries,
       'Check with the CRA whether you qualify for the groceries benefit before you turn 19. You can still see your tax estimate.');
-    const first = entry.children.findIndex(c => c.cgeb && c.birthdayOnFirst === 'unsure');
-    if (first >= 0) return stop('CGEB_BIRTHDAY', `benefits.children[${first}].birthdayOnFirst`, groceries,
+    const uncertain = cgebChildren.find(c => c.birthdayOnFirst === 'unsure');
+    if (uncertain) return stop('CGEB_BIRTHDAY', `benefits.children[${entry.children.indexOf(uncertain)}].birthdayOnFirst`, groceries,
       'Check whether this child turns 19 on the first day of the payment month. BrightTax needs that answer to estimate the groceries benefit.');
     if (cgebChildren.some(c => c.sharedCustody)) {
       return stop('CGEB_SHARED_CUSTODY', 'benefits.children', groceries,
@@ -321,7 +329,7 @@ export function calculateBenefits(entry: Benefits, input: SupportedTaxInput, fil
   }
   if (ccb.status === 'unsupported' && cgeb.status === 'not requested') return { ...ccb, ccb, cgeb };
   if (cgeb.status === 'unsupported' && ccb.status === 'not requested') return { ...cgeb, ccb, cgeb };
-  const child = ccb.status === 'estimate' && initial.length > 0;
+  const child = ccb.status === 'estimate' ? initial[0] : undefined;
   const register = cgebChildren.some(c => !child || !c.ccb);
   return { status: 'estimate', notice, filingNote: filingNote(entry, !!partner, child, cgeb.status === 'estimate', register),
     ccb, cgeb, result: createBenefitResult(tax, lines) };

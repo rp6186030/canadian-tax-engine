@@ -2,13 +2,20 @@
 // to decide which answers to collect. The checklists apply only to the requested benefit.
 export const BENEFIT_QUESTIONS = {
   stable: [
-    'Are both statements true? Answer no if unsure. You can skip benefits and still see your tax estimate.',
+    'Are both statements true? Choose Yes, No or Unsure. You can skip benefits and still see your tax estimate.',
     'My marital status has stayed the same since December 31, 2025 and I expect no change through June 2027. A separation counts as a change.',
     'From July 2026 through June 2027, there are no past or expected changes in the children I care for, custody, residence or other benefits.',
   ],
   partnerSplitIncome: [
     'Did your spouse or common-law partner deduct split income from Form T1206 on line 23200 of their 2025 return?',
     'Check even if you claim no tax credits for your partner. Choose Unsure if you cannot tell.',
+  ],
+  cgebPartner: [
+    'Can your spouse or common-law partner be included in the groceries benefit payment? Choose Yes, No or Unsure.',
+    'My partner is a Canadian resident for tax purposes at the end of the previous month and the start of each payment month.',
+    'At the start of each payment month, my partner is alive.',
+    'At that time, my partner is not exempt from Canadian tax as a foreign official, a member of their family or their employee.',
+    'At that time, my partner is not confined to a prison or similar institution for at least 90 days in a row.',
   ],
   newcomerInfo: 'Would you like information about applying for the groceries benefit as a newcomer to Canada? Choose yes if unsure.',
   children: [
@@ -26,11 +33,10 @@ export const BENEFIT_QUESTIONS = {
     'If you are unsure or the arrangement is temporary, check with the CRA first.',
   ],
   disabilityTaxCredit: [
-    'Which months does the CRA’s disability tax credit approval on Form T2201 cover for this child?',
-    'Count only months when the child qualifies for the child benefit from July 2026 through June 2027.',
-    'Choose All, Some or None. Check the CRA approval and choose Unsure if you cannot tell.',
+    'Does the CRA’s approval cover all, some or none of the months this child qualifies for the child benefit?',
+    'Check the disability tax credit approval on Form T2201 for July 2026 through June 2027. Choose Unsure if you cannot tell.',
   ],
-  birthdayOnFirst: 'Does this child turn 19 on the first day of the month? Choose Unsure if you cannot tell.',
+  birthdayOnFirst: 'If this child turns 19 in a month when you could receive the groceries benefit, is their birthday on the first day of that month? Choose Unsure if you cannot tell.',
   under19Exception: [
     'Before July 2026, did you ever have a spouse or common-law partner or live with your own child as a parent?',
     'Either can qualify you for the groceries benefit before you turn 19. Choose Unsure if you cannot tell.',
@@ -65,16 +71,17 @@ export function ccbChildConditions(partner: boolean) {
 }
 
 export function cgebConditions(partner: boolean, children: boolean) {
-  const who = partner ? 'yourself and your spouse or common-law partner' : 'yourself';
+  const who = partner ? 'Check these conditions for yourself first. Then check whether your spouse or common-law partner meets the CRA’s conditions to be included in the payment.'
+    : 'Check these conditions for yourself.';
   return [
     'Do you meet the groceries benefit conditions? Choose Yes, No or Unsure. Choose Skip to leave out this estimate.',
     'I have filed or will file my 2025 return, even if I had no income.',
     ...(partner ? ['My return includes or will include my partner’s information and income.'] : []),
-    'Check these conditions for ' + who + '.' + (children ? ' Check each child you count too.' : ''),
+    who + (children ? ' Check each child you count too.' : ''),
     'Check the end of the previous month and the start of each payment month. Payments are in July, October, January and April.',
-    'Each person is alive and a Canadian resident for tax purposes.',
-    'Nobody is exempt from Canadian tax as a foreign official, a member of their family or their employee.',
-    'Nobody is confined to a prison or similar institution for at least 90 days in a row.',
+    'I am alive and a Canadian resident for tax purposes.',
+    'I am not exempt from Canadian tax as a foreign official, a member of their family or their employee.',
+    'I am not confined to a prison or similar institution for at least 90 days in a row.',
   ];
 }
 
@@ -84,6 +91,9 @@ export function cgebChildConditions(partner: boolean) {
     'The child lives with me and is under 19 both at the end of the previous month and at the start of the payment month. Count only those quarters.',
     partner ? 'This is my child or a child who depends on me or my partner for support.'
       : 'This is my child or a child who depends on me for support.',
+    'At those times the child is alive and a Canadian resident for tax purposes.',
+    'The child is not exempt from Canadian tax as a foreign official, a member of their family or their employee.',
+    'The child is not confined to a prison or similar institution for at least 90 days in a row.',
     'The child has never had a spouse or common-law partner.',
     'The child has never lived with their own child as a parent.',
     'Leave out foster children. Kinship or close relationship care can qualify even if an agency is involved.',

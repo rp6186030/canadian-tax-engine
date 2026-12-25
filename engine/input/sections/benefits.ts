@@ -18,12 +18,14 @@ export type BenefitChild = Birth & {
   readonly disabilityTaxCredit?: typeof approvals[number];
   readonly birthdayOnFirst?: Answer;
 };
-export type Benefits = {
-  readonly stable: boolean;
+export type Benefits = { readonly stable: false | 'unsure' } | BenefitRequest;
+export type BenefitRequest = {
+  readonly stable: true;
   readonly ccb: Request;
   readonly cgeb: Request;
   readonly newcomerInfo?: boolean;
   readonly partnerSplitIncome?: Answer;
+  readonly cgebPartner?: Answer;
   readonly under19Exception?: Answer;
   readonly children: readonly BenefitChild[];
 };
@@ -36,8 +38,10 @@ const birthday = (person: Birth, age: number) => (person.birthYear + age) * 100 
 const paymentMonths = quarters.map(q => Number(q.date.slice(0, 4)) * 100 + Number(q.date.slice(5, 7)));
 const july = paymentMonths[0]!;
 
-// Use the same conditions to present questions and to check the answers.
-export function childQuestions(child: Birth & { ccb?: boolean; cgeb?: boolean }, request: Pick<Benefits, 'ccb' | 'cgeb'>) {
+type Child = Birth & { ccb?: boolean; cgeb?: boolean };
+type Claimant = Pick<TaxInput, 'maritalStatus' | 'birthYear' | 'birthMonth'>;
+
+function childFields(child: Child, request: Pick<BenefitRequest, 'ccb' | 'cgeb'>) {
   const ccb = request.ccb === 'yes' && birthday(child, end) >= july;
   const cgeb = request.cgeb === 'yes' && birthday(child, adult) >= july;
   return {
@@ -47,32 +51,56 @@ export function childQuestions(child: Birth & { ccb?: boolean; cgeb?: boolean },
   };
 }
 
-export function householdQuestions(input: Pick<TaxInput, 'partner' | 'maritalStatus' | 'birthYear' | 'birthMonth'>,
-  entry: Pick<Benefits, 'stable' | 'ccb' | 'cgeb'>) {
+// RC4210 tests the claimant's age in the month before the payment. Only ask about
+// a child's first-day birthday if the claimant could receive that quarter.
+export function childQuestions(child: Child,
+  request: Pick<BenefitRequest, 'ccb' | 'cgeb' | 'under19Exception' | 'cgebPartner'>, person: Claimant) {
+  const fields = childFields(child, request);
+  const first = paymentMonths.find(month => person.maritalStatus !== 'single'
+    || request.under19Exception === 'yes' || birthday(person, adult) < month);
+  return { ...fields, birthdayOnFirst: fields.birthdayOnFirst && first !== undefined && birthday(child, adult) >= first
+    && request.under19Exception !== 'unsure' && (!request.cgebPartner || request.cgebPartner === 'yes') };
+}
+
+export function householdQuestions(input: Claimant & Pick<TaxInput, 'partner'>,
+  entry: Pick<BenefitRequest, 'stable' | 'ccb' | 'cgeb'> | { stable: false | 'unsure' }) {
+  const groceries = entry.stable === true && entry.cgeb === 'yes';
   return {
-    partnerSplitIncome: entry.stable && !!input.partner && (entry.ccb === 'yes' || entry.cgeb === 'yes'),
-    under19Exception: entry.stable && entry.cgeb === 'yes' && input.maritalStatus === 'single' && birthday(input, adult) >= july,
+    partnerSplitIncome: entry.stable === true && !!input.partner && (entry.ccb === 'yes' || groceries),
+    cgebPartner: groceries && !!input.partner,
+    under19Exception: groceries && input.maritalStatus === 'single' && birthday(input, adult) >= july,
   };
 }
 
 export function checkBenefitAnswers(reader: Reader, input: TaxInput) {
   const entry = input.benefits;
-  if (!entry) return;
+  if (entry?.stable !== true) return;
   const required = householdQuestions(input, entry);
-  for (const key of ['partnerSplitIncome', 'under19Exception'] as const) {
+  for (const key of ['partnerSplitIncome', 'cgebPartner', 'under19Exception'] as const) {
     if (required[key] !== (entry[key] !== undefined)) {
       reader.fail('benefits.' + key, required[key] ? 'Choose yes, no or unsure.' : 'Leave this answer out. It does not apply.');
     }
   }
+  entry.children.forEach((child, i) => {
+    if (child.birthdayOnFirst === undefined && childQuestions(child, entry, input).birthdayOnFirst) {
+      reader.fail(`benefits.children[${i}].birthdayOnFirst`, 'Choose yes, no or unsure.');
+    }
+  });
 }
 
 export const benefits: Section<Benefits | null> = {
   none: null,
   read(reader, raw, path) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['stable', 'ccb', 'cgeb', 'newcomerInfo', 'partnerSplitIncome', 'under19Exception', 'children']);
+    // A scope stop discards the entire remainder, including stale or unknown keys.
+    if (typeof raw === 'object' && !Array.isArray(raw) && Object.hasOwn(raw, 'stable') && 'stable' in raw) {
+      const { stable } = raw;
+      if (stable === false || stable === 'unsure') return { stable };
+    }
+    const obj = reader.object(raw, path, ['stable', 'ccb', 'cgeb', 'newcomerInfo', 'partnerSplitIncome',
+      'cgebPartner', 'under19Exception', 'children']);
     if (!obj) return undefined;
-    const stable = reader.boolean(obj, 'stable', path);
+    if (reader.get(obj, 'stable') !== true) return reader.fail(path + '.stable', 'Choose yes, no or unsure.');
     const ccb = reader.choice(obj, 'ccb', path, requests);
     const cgeb = reader.choice(obj, 'cgeb', path, requests);
     const newcomerInfo = Object.hasOwn(obj, 'newcomerInfo') && reader.boolean(obj, 'newcomerInfo', path);
@@ -80,10 +108,11 @@ export const benefits: Section<Benefits | null> = {
       reader.fail(path + '.newcomerInfo', 'Ask for newcomer information only with a groceries benefit estimate.');
     }
     const partnerSplitIncome = Object.hasOwn(obj, 'partnerSplitIncome') && reader.choice(obj, 'partnerSplitIncome', path, answers);
+    const cgebPartner = Object.hasOwn(obj, 'cgebPartner') && reader.choice(obj, 'cgebPartner', path, answers);
     const under19Exception = Object.hasOwn(obj, 'under19Exception') && reader.choice(obj, 'under19Exception', path, answers);
     const list = reader.get(obj, 'children');
     if (!Array.isArray(list)) return reader.fail(path + '.children', 'List the children or enter an empty list if you have none.');
-    if (stable === undefined || !ccb || !cgeb) return undefined;
+    if (!ccb || !cgeb) return undefined;
     const children: BenefitChild[] = [];
     for (let i = 0; i < list.length; i++) {
       const field = `${path}.children[${i}]`;
@@ -95,7 +124,7 @@ export const benefits: Section<Benefits | null> = {
       const sharedCustody = reader.boolean(child, 'sharedCustody', field);
       if (birthYear === undefined || birthMonth === undefined || sharedCustody === undefined) return undefined;
       const birth = { birthYear, birthMonth };
-      const applicable = childQuestions(birth, { ccb, cgeb });
+      const applicable = childFields(birth, { ccb, cgeb });
       const counts = (key: 'ccb' | 'cgeb') => {
         if (!applicable[key] && !Object.hasOwn(child, key)) return false;
         const value = reader.boolean(child, key, field);
@@ -106,15 +135,17 @@ export const benefits: Section<Benefits | null> = {
       const forCgeb = counts('cgeb');
       if (forCcb === undefined || forCgeb === undefined) return undefined;
       const info = { ...birth, sharedCustody, ccb: forCcb, cgeb: forCgeb };
-      const ask = childQuestions(info, { ccb, cgeb });
+      const ask = childFields(info, { ccb, cgeb });
       for (const key of ['disabilityTaxCredit', 'birthdayOnFirst'] as const) {
         if (!ask[key] && Object.hasOwn(child, key)) reader.fail(field + '.' + key, 'Leave this answer out. It does not apply.');
       }
       const disabilityTaxCredit = ask.disabilityTaxCredit && reader.choice(child, 'disabilityTaxCredit', field, approvals);
-      const birthdayOnFirst = ask.birthdayOnFirst && reader.choice(child, 'birthdayOnFirst', field, answers);
+      // The claimant's age is available only in checkBenefitAnswers.
+      const birthdayOnFirst = ask.birthdayOnFirst && Object.hasOwn(child, 'birthdayOnFirst')
+        && reader.choice(child, 'birthdayOnFirst', field, answers);
       children.push({ ...info, ...(disabilityTaxCredit && { disabilityTaxCredit }), ...(birthdayOnFirst && { birthdayOnFirst }) });
     }
-    return { stable, ccb, cgeb, children, ...(newcomerInfo && { newcomerInfo }),
+    return { stable: true, ccb, cgeb, children, ...(newcomerInfo && { newcomerInfo }), ...(cgebPartner && { cgebPartner }),
       ...(partnerSplitIncome && { partnerSplitIncome }), ...(under19Exception && { under19Exception }) };
   },
   reasons: () => [], warnings: () => [], feeds: () => [],

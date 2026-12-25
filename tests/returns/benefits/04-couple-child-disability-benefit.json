@@ -29,6 +29,7 @@
       "ccb": "yes",
       "cgeb": "yes",
       "partnerSplitIncome": "no",
+      "cgebPartner": "yes",
       "children": [
         {
           "birthYear": 2022,

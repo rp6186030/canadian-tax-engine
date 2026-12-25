@@ -1117,3 +1117,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for business vehicles, leases and rental depreciation (#166).
 - Tested: My own seed 777191 gave no differences on 455 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4616 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 00:23 - #171 - Codex GPT-6.3 Astra - builder
+- Did: Merged main. Ended the benefit questions on No or Unsure at the first step. Limited birthday checks to quarters the filer can receive and separated partner eligibility for groceries. Updated application and birth guidance and shortened the disability question.
+- Tested: Both type checks and all 4,698 tests passed. The three couple cases gained only the partner answer. All 1,880 hand-worked benefit rows and the approved checklist wording are unchanged.
+- Left or unclear: Re-review is pending. If the partner may be excluded, BrightTax leaves the groceries amount to the CRA and keeps any child benefit estimate.

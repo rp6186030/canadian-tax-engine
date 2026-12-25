@@ -5,13 +5,18 @@ Omit it or enter `null` to skip both. A single adult with no children who meets 
 groceries benefit conditions can enter
 `{ "stable": true, "ccb": "skip", "cgeb": "yes", "children": [] }`.
 
-- Ask `stable` first. Answer false if the household has changed or may change as described
-  in [the questions](../engine/input/sections/benefit-questions.ts), including a separation.
-  This stops both estimates, as does a child born after 2025.
+- Ask `stable` first. Answer false for changes such as a separation, or `"unsure"` if uncertain.
+  Either answer ends the questions and ignores all remaining benefit fields. Only true
+  continues to [the other questions](../engine/input/sections/benefit-questions.ts).
+  A child born after 2025 also stops both estimates. A child born in 2025 who came
+  to live with the filer before July 2026 can still count.
 - For `ccb` and `cgeb`, use `yes` to confirm that benefit’s conditions, `no` or `unsure` to
   stop just that estimate, or `skip` for `not requested`. With no eligible children a
   requested CCB is zero. No CCB status or disability questions are needed.
 - On a stable request with at least one yes, a couple must answer `partnerSplitIncome`.
+  If they request the CGEB, they must also answer `cgebPartner` separately from
+  the filer’s own eligibility. A no or unsure stops only the CGEB. The filer might
+  still qualify, but BrightTax cannot estimate it when a partner may be excluded.
   A single person under 19 at the end of June 2026 requesting the CGEB must answer
   `under19Exception`. Each takes `yes`, `no` or `unsure`. Omit inapplicable answers.
   Set the optional `newcomerInfo` to true for CGEB application guidance. It affects only the filing note.
@@ -21,8 +26,10 @@ groceries benefit conditions can enter
   its own children. A child in kinship care may count even if an agency is involved.
 - For each CCB child, enter `disabilityTaxCredit` as `all` or `none` for their eligible months.
   `some` or `unsure` stops the combined CCB and disability estimate. For each CGEB child
-  turning 19 in a payment month, enter `birthdayOnFirst` as `yes`, `no` or `unsure`.
-  Uncertainty here or about the claimant’s age exception stops only the CGEB.
+  turning 19 in a payment month the claimant could receive, enter `birthdayOnFirst`
+  as `yes`, `no` or `unsure`. An earlier birthday needs no answer and cannot stop a
+  later payment. Uncertainty about an applicable birthday or the claimant’s age exception
+  stops only the CGEB.
 
 If BrightTax cannot estimate tax, it shows no benefits. Benefit refusals leave tax intact.
 An estimate has its own `benefits.result.lines`, filing note, yearly amounts and dated payments in cents.
@@ -34,6 +41,11 @@ or other benefits through June 2027. One-time payments and provincial credits ar
 The original links were checked 2026-12-24. Dates beside web pages are CRA modification dates.
 The review checked T1206, RC4210, CCB eligibility and payment dates, and disability eligibility again on December 24–25, 2026.
 
+- [CCB applications](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-apply.html)
+  (2026-12-08) and [CGEB applications](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/get-benefit.html)
+  (2026-06-08), checked 2026-12-25. One parent applies for the household. In shared
+  custody, each eligible caregiver applies. Newcomers applying before their first
+  return can use RC66 for both benefits or RC151 for the groceries benefit alone.
 - [2025 T1206, pages 4 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
   and RC4210 require adjusted income for split income. Part 1 lines 4–6 add back split income
   deducted on line 23200. A partner’s yes or unsure stops both estimates even when the
