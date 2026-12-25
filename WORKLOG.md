@@ -1498,3 +1498,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main and kept both farm and investment losses. Clarified which losses qualify, where to enter ordinary sales and how to check a 1994 claim. Linked Form T1436 and explained why the company must still be bankrupt at disposition for that exception.
 - Tested: Both type checks and all 5,040 tests passed. Checked main and restricted farm losses, earlier restricted losses and the one-cent Form T1A boundary. The new tests caught both deliberate omissions in a separate copy, line 23500 and the RRSP shortfall check.
 - Left or unclear: Ready for re-check. No calculation changed.
+
+### 2026-12-25 13:40 - #208 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the business investment loss at 7a0fbb5 and asked for three wording changes: say who the section is for and send ordinary stock losses to capital gains, state the guarantee and debt rules in the conditions question, and help people recognise an old capital gains deduction. The arithmetic needs no change.
+- Tested: 2,153 random and 853 boundary estimates matched my own calculator through T1 row 167, and 1,738 stops agreed. 3,003 returns without this loss equal main at ee3e8e4 exactly. All six hand-worked returns matched. Tests caught 14 of 16 deliberate breaks. All 4,990 tests passed.
+- Left or unclear: The three wording changes need a re-check. Join main (now 5715aae) and check this loss beside a farm loss (#204). Not checked: the Income Tax Act, the app screens and T691 row by row beside this loss.
+
+### 2026-12-25 13:52 - #208 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the business investment loss at 198b727 and approved it. The three wording changes are in, the "still bankrupt" sentence follows folio 1.11, 1.12, 1.20 and 1.23, and the join with main keeps both sides.
+- Tested: 4,997 random farm estimates (1,625 main, 1,835 restricted, 1,493 with earlier restricted losses, 44 with none of these), 1,986 from the full mix and 1,134 at the Form T1A edge matched my own calculator. The stops agreed, except that 21 returns with two problems named a different one first. 3,781 returns without this loss equal main at 5715aae exactly. All 515 hand-worked returns matched my calculator. The new tests catch both earlier missed breaks. All 5,040 tests passed.
+- Left or unclear: One optional clearer layout for the winding-up sentence. Not checked: the Income Tax Act, the app screens, T691 row by row beside this loss and a couple's linked returns.
