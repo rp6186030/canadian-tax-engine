@@ -6,7 +6,7 @@ import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { checkInput } from '../../engine/input/check-input';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
-import { selfEmploymentConditionsQuestion } from '../../engine/input/sections/selfEmployment';
+import { commissionMethodQuestion, selfEmploymentConditionsQuestion, t4aReportedEarlierQuestion } from '../../engine/input/sections/selfEmployment';
 import { parseDollars as dollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt, type FormId } from '../../engine/result';
@@ -108,6 +108,60 @@ test('scope, unconfirmed amounts and mismatched or oversized slip totals are ref
     expect(answer).not.toHaveProperty('result');
   }
 });
+const letter = { code: 'T4A_REPORTED_EARLIER', field: 't4aSlips', cra: 'T4002 page 13',
+  message: 'Write a letter for the CRA showing the amount and the year you reported it. Identify the T4A slip for each amount. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.' };
+
+test.each(['business', 'professional', 'commission', 'farm'])('T4002 p. 13, late %s slip alone or with employment', kind => {
+  const box = kind === 'commission' ? 'box020' : 'box048';
+  const details = kind === 'farm'
+    ? { farming: { agriPrograms: false, method: 'accrual', income: {}, expenses: {}, inventory: null, homeOffice: null,
+      t4aReportedEarlier: '6000.00', meetsConditions: true } }
+    : { selfEmployment: business(z, {}, { kind, commissionMethod: kind === 'commission' ? 'accrual' : null, t4aReportedEarlier: '6000.00' }) };
+  for (const t4Slips of [[], [t4('4500.00', '59.50')]]) {
+    // Everything was reported earlier. Only box 022 enters this return, just like a withholding-only slip.
+    const paid = { box022: '123.45' };
+    const base = estimate(null, { t4Slips, t4aSlips: [slip(paid)] });
+    const a = estimate(null, { ...details, t4Slips, t4aSlips: [slip({ ...paid, [box]: '6000.00' })] });
+    expect(a.result).toEqual(base.result);
+    expect(a.outcome).toEqual(base.outcome);
+    expect(a.amount('43700')).toBe(12345);
+    expect(a.result.lines.some(row => ['T2125', 'T2042'].includes(row.ref.form))).toBe(false);
+    expect(a.checklist.filter(n => n.code === letter.code)).toEqual([letter]);
+    expect(a.checklist.filter(n => n.code !== letter.code)).toEqual(base.checklist);
+  }
+});
+
+test.each(['business', 'professional', 'commission'])('T2125 %s, check the slip balance without changing line 8000', kind => {
+  const commission = kind === 'commission';
+  const box = commission ? 'box020' : 'box048';
+  const data = { t4aSlips: [slip({ [box]: '1200.01' }), slip({ [box]: '4799.99' })] };
+  const fields = { kind, commissionMethod: commission ? 'accrual' : null };
+  const claim = (t4aReportedEarlier: unknown) => business('4500.00', {}, { ...fields, t4aReportedEarlier });
+  const base = estimate(business('4500.00', {}, fields));
+  // $6,000 paid. $1,500 earned earlier puts the remaining fees exactly at $4,500.
+  for (const earlier of ['1500.00', '1500.01', '5999.99', '6000.00']) {
+    const a = estimate(claim(earlier), data);
+    expect(a.result).toEqual(base.result);
+    expect(a.amount('8000', 'T2125')).toBe(450000);
+    expect(a.checklist).toContainEqual(letter);
+  }
+  for (const earlier of [undefined, null, z, '1499.99']) {
+    expect(run(claim(earlier), data)).toMatchObject({ status: 'unsupported', reasons: [{
+      code: commission ? 'T4A_020_SALES' : 'T4A_048_SALES',
+      message: 'Check your T4A slips and sales on line 8000 before GST/HST. If you count income when earned, include all ' +
+        (commission ? 'commissions' : 'fees') + ' earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.',
+    }] });
+  }
+  // Some income earned in 2025 will appear on a later slip.
+  expect(estimate(claim(null), { t4aSlips: [slip({ [box]: '4499.99' })] }).result).toEqual(base.result);
+  const field = 'selfEmployment.t4aReportedEarlier';
+  expect(run(claim('6000.01'), data)).toEqual({ status: 'invalid', problems: [{ field,
+    message: `The amount reported earlier cannot exceed the total of box ${commission ? '020' : '048'} on your T4A slips.` }] });
+  expect(run(claim('0.01'), { t4aSlips: [slip({ [commission ? 'box048' : 'box020']: '1.00' })] })).toEqual({
+    status: 'invalid', problems: [{ field, message: commission ? 'Enter the T4A slip showing box 020 before entering commissions reported earlier.'
+      : 'Enter the T4A slip showing box 048 before entering fees reported earlier.' }] });
+});
+
 test.each(['box020', 'box048'])('invalid %s never echoes the entry', box => {
   const answer = run(null, { t4aSlips: [slip({ [box]: 'private-string' })] });
   expect(answer).toMatchObject({ status: 'invalid', problems: [{ field: 't4aSlips[0].' + box }] });
@@ -387,13 +441,24 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
 - I counted income when earned and costs when incurred, even if payment came later.
 - I included all sales, fees or commissions on line 8000 after removing GST/HST, provincial sales tax, returns, allowances, discounts and GST/HST adjustments.`;
   expect(ask(business('1.00', {}, { goodsSold: stock, homeOffice: home }), { box048: z })).toBe(basic);
-  const fees = '\n- I already included the full amount of every T4A box 048 in sales before GST/HST.';
+  const fees = '\n- My T4A box 048 fees were for this business. In sales before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.';
   expect(ask(business('2.00', {}, { kind: 'professional' }), { box048: '1.00' })).toBe(
     basic + '\n- I accounted for work in progress under Guide T4002, Chapter 2.' + fees);
-  expect(ask(business('2.00', {}, { kind: 'commission' }), { box020: '1.00' })).toBe(
-    basic.replace('I counted income when earned and costs when incurred, even if payment came later.',
-      'I earned commissions on my own account. I used either cash or accrual consistently for income and costs.') +
-    '\n- I already included the full amount of every T4A box 020 in sales before GST/HST.');
+  const earlier = '\n- I checked the amount I reported earlier against my previous returns.';
+  expect(ask(business('2.00', {}, { t4aReportedEarlier: '1.00' }), { box048: '3.00' })).toBe(basic + fees + earlier);
+  const commissions = basic.replace('I counted income when earned and costs when incurred, even if payment came later.',
+    'I earned commissions on my own account. I used either cash or accrual consistently for income and costs.') +
+    '\n- My T4A box 020 commissions were for this business.';
+  const cash = '\n- If I count income when received, I included all commissions received in 2025 in sales before GST/HST.';
+  const accrual = '\n- If I count income when earned, I included all commissions earned in 2025 before GST/HST, even if unpaid, and left out any I reported in an earlier year.';
+  const commission = business('2.00', {}, { kind: 'commission' });
+  expect(ask(commission, { box020: '1.00' })).toBe(commissions + cash + accrual);
+  expect(ask({ ...commission, commissionMethod: 'cash' }, { box020: '1.00' })).toBe(commissions + cash);
+  expect(ask({ ...commission, commissionMethod: 'accrual', t4aReportedEarlier: '1.00' }, { box020: '3.00' })).toBe(commissions + accrual + earlier);
+  expect(commissionMethodQuestion).toBe('Do you count commissions when you receive them (cash) or when you earn them (accrual)?');
+  const help = ' Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure.';
+  expect(t4aReportedEarlierQuestion(false)).toBe('How much of the fees in box 048 on your 2025 T4A slips did you report in an earlier year?' + help);
+  expect(t4aReportedEarlierQuestion(true)).toBe('How much of the commissions in box 020 on your 2025 T4A slips did you report in an earlier year?' + help);
   const costs = `
 - I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.
 - I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.

@@ -545,7 +545,7 @@ test('T4A box 048 totals must fit either incidental farm work on 9601 or T2125 s
     if (amount === '400.01') {
       const a = run(f, slips);
       expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'T4A_048_SALES', cra: 'T4A box 048 and T2042 line 9601',
-        message: 'T4A box 048 is for work you did for others. If it was a side activity of this farm, such as custom work or hauling, include the full amount before GST/HST on line 9601. BrightTax cannot combine a farm with a separate business.' }] });
+        message: 'Check your T4A slips and farm work on line 9601 before GST/HST. BrightTax cannot combine a farm with a separate business. Check all fees received in 2025.' }] });
       expect(a).not.toHaveProperty('result');
       expect(run(null, { ...slips, selfEmployment: sole })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'T4A_048_SALES' }] });
     } else {

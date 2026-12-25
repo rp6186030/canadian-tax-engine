@@ -162,6 +162,11 @@ export function buildChecklist({
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
     });
   }
+  if (input.lateT4a || input.selfEmployment?.t4aReportedEarlier ||
+      (input.farming && 'method' in input.farming && input.farming.t4aReportedEarlier)) items.push({
+    code: 'T4A_REPORTED_EARLIER', cra: 'T4002 page 13', field: 't4aSlips',
+    message: 'Write a letter for the CRA showing the amount and the year you reported it. Identify the T4A slip for each amount. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.',
+  });
   if (input.farming?.agriPrograms && 'method' in input.farming && input.farming.method === 'accrual'
     && input.t4aSlips.some(s => s.box048)) items.push({
     code: 'FARM_ACCRUED_FEES', cra: 'RC4060 page 10', field: 't4aSlips',
