@@ -8,7 +8,7 @@ import { createDraft } from '../../engine/draft';
 import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
-import { CLERGY_QUESTIONS } from '../../engine/input/sections/clergyResidence';
+import { CLERGY_QUESTIONS, clergyFollowUpQuestions } from '../../engine/input/sections/clergyResidence';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt, type FormId } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
@@ -148,6 +148,46 @@ test('part months can affect row 4 without affecting row 10', () => {
   expect(estimate(own({ qualifyingMonths: 0, partMonths: 1 })).money('23100')).toBe(933333);
 });
 
+// T1223 lines 2–10. September 15: 10,500 / 3 beats 3 × 1,000 but not 4 × 1,000.
+// December 10: 2,100 / 3 beats zero. With one month the rent caps 1,000 at 900.
+test.each([
+  ['September 15', '10500.00', '5250.00', 3, 350000, 400000],
+  ['December 10', '2100.00', '900.00', 0, 70000, 90000],
+] as const)('hired %s, with or without a CRA answer about line 3', (_, qualifyingIncome, rentOrValue, qualifyingMonths, no, yes) => {
+  const details = { qualifyingIncome, rentOrValue, qualifyingMonths, partMonths: 1, otherClaims: z };
+  for (const claim of [own(details), own({ ...details, partMonthsCount: null })]) {
+    expect(run(claim)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CLERGY_PART_MONTHS',
+      field: 'clergyResidence.ownedOrRented.partMonthsCount', message: 'Counting your part months changes the deduction on line 10, and Form T1223 does not say how to count them. Ask the CRA, then answer the question about part months.' }] });
+  }
+  for (const partMonthsCount of [true, false]) {
+    const ret = estimate(own({ ...details, partMonthsCount }));
+    const n = qualifyingMonths + Number(partMonthsCount);
+    expect(ret.rows).toContainEqual(row('3', n, 'Number of months in qualifying employment',
+      partMonthsCount ? 'Full months plus part months, as the CRA told you' : 'Full months without part months, as the CRA told you',
+      b('qualifyingMonths'), b('partMonths'), b('partMonthsCount')));
+    expect(ret.rows).toContainEqual(row('4', n * 100000, 'Line 3 multiplied by $1,000 (maximum $10,000)',
+      n + ' × $1,000.00, maximum $10,000.00', prior('3'), rate('Monthly'), rate('Maximum')));
+    expect(ret.money('10', 'T1223')).toBe(partMonthsCount ? yes : no);
+    expect(ret.money('23100')).toBe(partMonthsCount ? yes : no);
+  }
+});
+
+test('line 10 can change without changing (C)', () => {
+  // A = 7,000. Both 7,000 + 3,500 and 7,000 + 4,000 reach the 10,500 limit.
+  // At 6,999.99 the first falls a cent short, so the CRA answer matters.
+  const both = { ...own({ qualifyingIncome: '10500.00', rentOrValue: '5250.00', qualifyingMonths: 3, partMonths: 1, otherClaims: z }),
+    clergyBox30: '7000.00', providedBenefit: '7000.00' };
+  const ret = estimate(both);
+  expect(ret.rows).toContainEqual(months(3, 'Full months only. Counting the part months would give the same amount on line 23100'));
+  expect(ret.money('10', 'T1223')).toBe(350000);
+  expect(ret.money('C', 'T1223')).toBe(1050000);
+  expect(ret.money('23100')).toBe(1050000);
+  const counted = estimate({ ...both, ownedOrRented: { ...both.ownedOrRented, partMonthsCount: true } });
+  expect(counted.money('10', 'T1223')).toBe(400000);
+  expect(counted.money('23100')).toBe(1050000);
+  expect(run({ ...both, providedBenefit: '6999.99' })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CLERGY_PART_MONTHS' }] });
+});
+
 test('T691 Part 1 row 60 tips a one-cent boundary. Owing minimum tax leaves no estimate', () => {
   // T4 and A both 1,000. S3 rounds both half gains to 169,118.09.
   // Regular = 20,081.25 + 26% × (169,118.09 − 114,750) − 14.5% × (16,129 + 1,000)
@@ -182,32 +222,34 @@ test('Part B questions 1 and 3 are alternatives within each group. Part C and no
       '- You worked exclusively in full-time administration by appointment of a religious order or religious denomination.',
     ],
     amountsConfirmed: [
-      'Can you confirm each point that applies to your pay and housing? Answer no if unsure.',
-      '- I combined all qualifying jobs on one Form T1223 calculation.',
-      '- I entered all clergy housing and eligible utilities shown in both box 30 and box 14 of my T4 slips. I left out unrelated board and lodging.',
-      '- I included only electricity, heating, water and sewer as utilities.',
-      '- For a home my employer provided that I did not own or rent, I entered its share of that total, including any eligible utility allowance.',
-      '- For a home I owned or rented, I used section (B), even if I received a housing or utility allowance.',
-      '- If I used both sections, they cover different periods with no overlap.',
-      '- All my pay from qualifying jobs is on my T4 slips. Pay from other jobs does not matter here.',
-      'Enter zero for an amount you did not receive. Do not enter box 30 again as tips or occasional earnings.',
-      'A deduction for a vow of perpetual poverty belongs under other deductions on line 25600.',
+      'Is all of this true for your pay and housing? Skip points that do not apply. Answer no if unsure.',
+      '- All my pay from qualifying jobs is on my T4 slips, and I combined those jobs in one claim.',
+      '- I entered all clergy housing and utilities that are in both box 30 and box 14. I left out other board and lodging.',
+      '- The only utilities I counted are electricity, heating, water and sewer.',
+      '- I entered the part for a home my employer provided that I did not own or rent, including any eligible utility allowance. If I owned or rented the home, I used section (B), even with an allowance.',
+      '- If I used both sections, the periods do not overlap.',
+      'Enter zero for amounts you did not receive. Do not enter box 30 again as tips or occasional earnings. A deduction for a vow of perpetual poverty belongs under other deductions on line 25600.',
     ],
     costsConfirmed: [
-      'Can you confirm each point that applies to your owned or rented home? Answer no if unsure.',
-      '- I entered all box 14 pay from qualifying jobs, including taxable benefits and allowances once. I left out other jobs, wage-loss payments and CPP or QPP disability benefits.',
+      'Is all of this true for your pay, months and home? Skip points that do not apply. Answer no if unsure.',
+      '- Line 1 is all box 14 pay from qualifying jobs, with taxable benefits and allowances counted once. It leaves out other jobs, wage-loss payments and CPP or QPP disability benefits.',
       '- This was my main home. I entered the months I normally lived there separately from my months in qualifying work.',
-      '- I counted each calendar month of qualifying work once across all jobs. I entered full months and part months separately.',
-      '- A part month is one where I held qualifying jobs for only part of the month. I entered zero if there were none.',
-      '- For line 6 I counted only time I lived there and was in qualifying work.',
-      '- For a rental I used actual rent and eligible utilities paid.',
-      '- If I or my spouse or common-law partner owned the home, I entered what it would rent for unfurnished, including eligible utilities.',
-      '- I counted only electricity, heating, water and sewer as utilities. I counted each cost once.',
-      '- If my spouse or common-law partner is also a clergy member, I entered the full rent or rental value on line 6. My partner should do the same if claiming.',
-      '- On line 7 I included all other job or business deductions anyone claimed for this home for the same period. I entered zero for none.',
-      '- This includes home office amounts actually deducted on T777, T2125 or T2042. I left out costs carried to another year and my own clergy deduction.',
-      '- If we both claim clergy deductions, the person with the higher salary goes first. Answer no if the order is unsettled.',
-      '- If I claim second, I included my partner’s clergy deduction for this home and period on line 7. If I claim first, I left theirs out.',
+      '- I counted each calendar month of qualifying work once, even with two jobs.',
+      '- A part month is one where I held qualifying jobs for only part of the month. I entered part months separately, or zero if there were none.',
+      '- Line 6 covers only time I lived there and was in qualifying work.',
+      '- If I rented, line 6 is the rent and utilities I paid. If I or my spouse or common-law partner owned the home, it is what the home would rent for unfurnished, including utilities.',
+      '- The only utilities I counted are electricity, heating, water and sewer, each counted once.',
+      '- Line 7 includes every other job or business deduction anyone claimed for this home for the same period, including home office amounts deducted on T777, T2125 or T2042. It is zero if there were none.',
+      '- Line 7 leaves out home office costs carried to another year and my own clergy deduction.',
+      '- If my spouse or common-law partner is also a clergy member, line 6 is still the full rent or rental value.',
+      '- If we both claim, the person with the higher salary goes first. Answer no if you have not settled the order.',
+      '- If I go second, line 7 includes my partner\'s clergy deduction for the same period. If I go first, it leaves theirs out.',
+    ],
+    homeOfficeOtherJob: [
+      'Does your home office serve only a job that is not part of this clergy claim? Answer no if it also serves a qualifying job, or if you are unsure.',
+    ],
+    partMonthsCount: [
+      'Did the CRA tell you that your part months count as months on line 3? Answer yes if they count and no if they do not. If only some count, add those to your full months, take them out of your part months, and answer no. Leave this blank if you have not asked the CRA.',
     ],
     newWorkplaceDeduction: [
       'How much of line 23100 relates to your new workplace?',
@@ -228,6 +270,10 @@ function invalid(claim: unknown, field: string, changes = {}) {
 test('blank section is required, no estimate for wrong types, missing entries, unknown fields or unsafe sums', () => {
   const root = 'clergyResidence';
   invalid(undefined, root);
+  for (const bad of [secret, 1, []]) {
+    invalid({ ...supplied, homeOfficeOtherJob: bad }, root + '.homeOfficeOtherJob');
+    invalid(own({ partMonthsCount: bad }), root + '.ownedOrRented.partMonthsCount');
+  }
   invalid([], root);
   invalid({ ...supplied, [secret]: secret }, root);
   invalid(own({ [secret]: secret }), root + '.ownedOrRented');
@@ -276,6 +322,7 @@ test('unsupported claims and unconfirmed conditions give reasons without numbers
     [{ ...supplied, functionConfirmed: false }, 'CLERGY_FUNCTION', {}],
     [{ ...supplied, ownedOrRented: home, amountsConfirmed: false }, 'CLERGY_AMOUNTS', {}],
     [own({ costsConfirmed: false }), 'CLERGY_COSTS', {}],
+    [{ ...supplied, ownedOrRented: { ...home, otherClaims: '13000.01' } }, 'CLERGY_NO_REMAINDER', {}],
     [own({ otherClaims: '13000.01' }), 'CLERGY_NO_REMAINDER', {}],
     [supplied, 'OTHER_LINE_10400_INCOME', { questions: { ...questions, otherLine10400Income: true } }],
     [supplied, 'OTHER_DEDUCTIONS', { questions: { ...questions, otherDeductions: true } }],
@@ -284,8 +331,12 @@ test('unsupported claims and unconfirmed conditions give reasons without numbers
     expect(answer).toMatchObject({ status: 'unsupported', reasons: [{ code }] });
     expect(answer).not.toHaveProperty('result');
     expect(answer).not.toHaveProperty('outcome');
+    if (code === 'CLERGY_STATUS') expect(answer).toMatchObject({ reasons: [{ message:
+      'Check your status in question 1 and the signed Part B with each employer. If you do not meet the conditions, remove this claim to continue.' }] });
+    if (code === 'CLERGY_FUNCTION') expect(answer).toMatchObject({ reasons: [{ message:
+      'Check your duties in question 3 of Part B with each employer. If you do not meet the conditions, remove this claim to continue.' }] });
     if (code === 'CLERGY_NO_REMAINDER') expect(answer).toMatchObject({ reasons: [{ message:
-      'Other claims exceed the housing amount on line 6. Nothing is left for this home. Remove this claim.' }] });
+      'Other claims exceed the housing amount on line 6, so nothing is left for this home. If your employer provided a home for another part of the year, keep that claim and remove only this home. Otherwise remove the whole clergy claim.' }] });
   }
 });
 
@@ -326,13 +377,53 @@ test('T1-M line 28 subtracts only the new workplace share and keeps slip pay fro
   expect(run(split, move('3999.99'))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_NEGATIVE_INCOME' }] });
 });
 
+const office = (relatedIncome: string, costs = {}) => ({ employmentExpenses: {
+  legalFees: z, lodging: z, parking: z, officeSupplies: z, otherExpenses: z, vehicle: null, meetsConditions: true,
+  homeOffice: { utilities: '5000.00', maintenance: z, other: z, employmentUsePercent: '10', relatedIncome, relatedDeductions: z, ...costs },
+} });
+
+test('ask the two extra questions only for the relevant entries', () => {
+  const ask = (clergyResidence: unknown, extra = {}) => {
+    const checked = checkInput({ ...base, clergyResidence, ...extra });
+    if (checked.status !== 'supported') throw new Error('Expected valid claims');
+    return clergyFollowUpQuestions(checked.input);
+  };
+  const both = office('15000.00');
+  const part = own({ qualifyingMonths: 3, partMonths: 1 });
+  const { homeOfficeOtherJob, partMonthsCount } = CLERGY_QUESTIONS;
+  expect(ask(null, both)).toEqual({});
+  expect(ask(own())).toEqual({});
+  expect(ask(supplied, both)).toEqual({ homeOfficeOtherJob });
+  expect(ask(part)).toEqual({ partMonthsCount });
+  expect(ask(part, both)).toEqual({ homeOfficeOtherJob, partMonthsCount });
+  expect(run(own({ partMonthsCount: true }))).toEqual(run(own()));
+});
+
+test('a pastor uses the home office only for a second job', () => {
+  // T4044: that job pays 15,000. T777 deducts 6.25% of 16,000 rent = 1,000.
+  // T1223: 45,000 / 3 = 15,000, equal to 16,000 less 1,000 on line 7.
+  // S8 splits 3,153.50 CPP into 2,623.50 base and 530 enhanced. Taxable = 60,000 − 1,000 − 15,000 − 530.
+  // Federal: 14.5% × 43,470 less rounded 14.5% × (17,600 + 2,623.50 + 984) = 3,228.06.
+  // SK: 10.5% × 43,470 less rounded 10.5% × (19,491 + 2,623.50 + 984) = 2,139.01.
+  const job = (pay: string, box16: string, box18: string) => ({ ...slip(pay, z), box16, box18, box22: null, box24: pay, box26: pay });
+  const extra = { t4Slips: [job('45000.00', '2469.25', '738.00'), job('15000.00', '684.25', '246.00')],
+    ...office('15000.00', { utilities: z, other: '16000.00', employmentUsePercent: '6.25' }) };
+  const claim = own({ qualifyingIncome: '45000.00', monthsOccupied: 12, rentOrValue: '16000.00', otherClaims: '1000.00' });
+  for (const entry of [claim, { ...claim, homeOfficeOtherJob: null }, { ...claim, homeOfficeOtherJob: false }]) {
+    expect(run(entry, extra)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CLERGY_HOME_OFFICE',
+      message: 'The clergy deduction could change the home office limit, and the CRA forms do not say which comes first. If your home office serves only a job outside this clergy claim, answer yes to that question. Otherwise check with the CRA. To continue without the home office, remove it. If you included it on Form T1223 line 7, take it off there too.' }] });
+  }
+  const ret = estimate({ ...claim, homeOfficeOtherJob: true }, extra);
+  expect(ret.money('22900')).toBe(100000);
+  expect(ret.money('7', 'T1223')).toBe(100000);
+  expect(ret.money('23100')).toBe(1500000);
+  expect(ret.money('26000')).toBe(4347000);
+  expect(ret.outcome).toEqual({ kind: 'balanceOwing', amount: 536707 });
+});
+
 test('T777 home office limit in both orders, at equality and one cent short', () => {
   // 10% × 5,000 = 500 claimed once. Line 7 reduces 10,500 to 10,000.
   // 10,500 − 10,000 still covers 500, but 10,499.99 − 10,000 does not.
-  const office = (relatedIncome: string) => ({ employmentExpenses: {
-    legalFees: z, lodging: z, parking: z, officeSupplies: z, otherExpenses: z, vehicle: null, meetsConditions: true,
-    homeOffice: { utilities: '5000.00', maintenance: z, other: z, employmentUsePercent: '10', relatedIncome, relatedDeductions: z },
-  } });
   const claim = { ...own({ rentOrValue: '10500.00' }), clergyBox30: '5000.00' };
   for (const income of ['10500.00', '50000.00']) {
     const ret = estimate(claim, office(income));
@@ -357,10 +448,30 @@ test('T1223 notes 2–4, partner goes first and business or farm workspace enter
   const farm = { agriPrograms: false, method: 'cash', income: { 9371: '500.00' }, expenses: {}, inventory: null, homeOffice, meetsConditions: true };
   const partner = { maritalStatus: 'married', partner: { netIncome: '60000.00', claimPartnerAmount: false, meetsConditions: false } };
   for (const [form, extra] of [['T2125', { selfEmployment: business }], ['T2042', { farming: farm }]] as const) {
-    const ret = estimate(own({ otherClaims: '8500.00' }), { ...partner, ...extra });
+    const claim = own({ otherClaims: '8500.00' });
+    const ret = estimate(claim, { ...partner, ...extra });
+    expect(run({ ...claim, homeOfficeOtherJob: true }, { ...partner, ...extra })).toEqual(run(claim, { ...partner, ...extra }));
     expect(ret.money('9945', form)).toBe(50000);
     expect(ret.money('23100')).toBe(450000);
   }
+});
+
+// T4002 chapter 5: deduct the whole 9,200 or 2,500 + half of 6,700 = 5,850.
+// From 50,000 less that loss and 10,000 in (A), tax the remainder at 14.5% and 10.5%.
+// Federal credits = 14.5% × 17,600. SK credits = 10.5% × 19,491 rounded to 2,046.56.
+// Refund = 7,800 − (1,914 + 1,187.44) or 7,800 − (2,399.75 + 1,539.19).
+test.each([
+  ['main', -920000, 3080000, 469856],
+  ['restricted', -585000, 3415000, 386106],
+] as const)('a clergy home beside a %s farm loss', (lossType, allowed, taxable, refund) => {
+  const farming = { agriPrograms: false, method: 'accrual', income: {}, expenses: { 9811: '9200.00' },
+    inventory: null, homeOffice: null, meetsConditions: true, lossType };
+  const ret = estimate(supplied, { farming });
+  expect(ret.money('9946', 'T2042')).toBe(-920000);
+  expect(ret.money('14100')).toBe(allowed);
+  expect(ret.money('23100')).toBe(1000000);
+  expect(ret.money('26000')).toBe(taxable);
+  expect(ret.outcome).toEqual({ kind: 'refund', amount: refund });
 });
 
 const medical = (wageLossPlanIncome: boolean) => ({ medicalExpenses: { expenses: '10000.00', meetsConditions: true,

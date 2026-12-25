@@ -20,32 +20,34 @@ export const CLERGY_QUESTIONS = {
     '- You worked exclusively in full-time administration by appointment of a religious order or religious denomination.',
   ],
   amountsConfirmed: [
-    'Can you confirm each point that applies to your pay and housing? Answer no if unsure.',
-    '- I combined all qualifying jobs on one Form T1223 calculation.',
-    '- I entered all clergy housing and eligible utilities shown in both box 30 and box 14 of my T4 slips. I left out unrelated board and lodging.',
-    '- I included only electricity, heating, water and sewer as utilities.',
-    '- For a home my employer provided that I did not own or rent, I entered its share of that total, including any eligible utility allowance.',
-    '- For a home I owned or rented, I used section (B), even if I received a housing or utility allowance.',
-    '- If I used both sections, they cover different periods with no overlap.',
-    '- All my pay from qualifying jobs is on my T4 slips. Pay from other jobs does not matter here.',
-    'Enter zero for an amount you did not receive. Do not enter box 30 again as tips or occasional earnings.',
-    'A deduction for a vow of perpetual poverty belongs under other deductions on line 25600.',
+    'Is all of this true for your pay and housing? Skip points that do not apply. Answer no if unsure.',
+    '- All my pay from qualifying jobs is on my T4 slips, and I combined those jobs in one claim.',
+    '- I entered all clergy housing and utilities that are in both box 30 and box 14. I left out other board and lodging.',
+    '- The only utilities I counted are electricity, heating, water and sewer.',
+    '- I entered the part for a home my employer provided that I did not own or rent, including any eligible utility allowance. If I owned or rented the home, I used section (B), even with an allowance.',
+    '- If I used both sections, the periods do not overlap.',
+    'Enter zero for amounts you did not receive. Do not enter box 30 again as tips or occasional earnings. A deduction for a vow of perpetual poverty belongs under other deductions on line 25600.',
   ],
   costsConfirmed: [
-    'Can you confirm each point that applies to your owned or rented home? Answer no if unsure.',
-    '- I entered all box 14 pay from qualifying jobs, including taxable benefits and allowances once. I left out other jobs, wage-loss payments and CPP or QPP disability benefits.',
+    'Is all of this true for your pay, months and home? Skip points that do not apply. Answer no if unsure.',
+    '- Line 1 is all box 14 pay from qualifying jobs, with taxable benefits and allowances counted once. It leaves out other jobs, wage-loss payments and CPP or QPP disability benefits.',
     '- This was my main home. I entered the months I normally lived there separately from my months in qualifying work.',
-    '- I counted each calendar month of qualifying work once across all jobs. I entered full months and part months separately.',
-    '- A part month is one where I held qualifying jobs for only part of the month. I entered zero if there were none.',
-    '- For line 6 I counted only time I lived there and was in qualifying work.',
-    '- For a rental I used actual rent and eligible utilities paid.',
-    '- If I or my spouse or common-law partner owned the home, I entered what it would rent for unfurnished, including eligible utilities.',
-    '- I counted only electricity, heating, water and sewer as utilities. I counted each cost once.',
-    '- If my spouse or common-law partner is also a clergy member, I entered the full rent or rental value on line 6. My partner should do the same if claiming.',
-    '- On line 7 I included all other job or business deductions anyone claimed for this home for the same period. I entered zero for none.',
-    '- This includes home office amounts actually deducted on T777, T2125 or T2042. I left out costs carried to another year and my own clergy deduction.',
-    '- If we both claim clergy deductions, the person with the higher salary goes first. Answer no if the order is unsettled.',
-    '- If I claim second, I included my partner’s clergy deduction for this home and period on line 7. If I claim first, I left theirs out.',
+    '- I counted each calendar month of qualifying work once, even with two jobs.',
+    '- A part month is one where I held qualifying jobs for only part of the month. I entered part months separately, or zero if there were none.',
+    '- Line 6 covers only time I lived there and was in qualifying work.',
+    '- If I rented, line 6 is the rent and utilities I paid. If I or my spouse or common-law partner owned the home, it is what the home would rent for unfurnished, including utilities.',
+    '- The only utilities I counted are electricity, heating, water and sewer, each counted once.',
+    '- Line 7 includes every other job or business deduction anyone claimed for this home for the same period, including home office amounts deducted on T777, T2125 or T2042. It is zero if there were none.',
+    '- Line 7 leaves out home office costs carried to another year and my own clergy deduction.',
+    '- If my spouse or common-law partner is also a clergy member, line 6 is still the full rent or rental value.',
+    '- If we both claim, the person with the higher salary goes first. Answer no if you have not settled the order.',
+    '- If I go second, line 7 includes my partner\'s clergy deduction for the same period. If I go first, it leaves theirs out.',
+  ],
+  homeOfficeOtherJob: [
+    'Does your home office serve only a job that is not part of this clergy claim? Answer no if it also serves a qualifying job, or if you are unsure.',
+  ],
+  partMonthsCount: [
+    'Did the CRA tell you that your part months count as months on line 3? Answer yes if they count and no if they do not. If only some count, add those to your full months, take them out of your part months, and answer no. Leave this blank if you have not asked the CRA.',
   ],
   newWorkplaceDeduction: [
     'How much of line 23100 relates to your new workplace?',
@@ -54,24 +56,32 @@ export const CLERGY_QUESTIONS = {
   ],
 };
 
+export function clergyFollowUpQuestions({ clergyResidence, employmentExpenses }: Pick<TaxInput, 'clergyResidence' | 'employmentExpenses'>) {
+  return {
+    ...(clergyResidence && employmentExpenses?.homeOffice ? { homeOfficeOtherJob: CLERGY_QUESTIONS.homeOfficeOtherJob } : {}),
+    ...(clergyResidence?.ownedOrRented?.partMonths ? { partMonthsCount: CLERGY_QUESTIONS.partMonthsCount } : {}),
+  };
+}
+
 type Home = {
-  qualifyingIncome: Cents; monthsOccupied: number; qualifyingMonths: number; partMonths: number;
+  qualifyingIncome: Cents; monthsOccupied: number; qualifyingMonths: number; partMonths: number; partMonthsCount: boolean | null;
   rentOrValue: Cents; otherClaims: Cents; costsConfirmed: boolean;
 };
 export type ClergyClaim = {
-  statusConfirmed: boolean; functionConfirmed: boolean; amountsConfirmed: boolean;
+  statusConfirmed: boolean; functionConfirmed: boolean; amountsConfirmed: boolean; homeOfficeOtherJob: boolean;
   clergyBox30: Cents; providedBenefit: Cents; ownedOrRented: Home | null; newWorkplaceDeduction: Cents | null;
 };
 
 const months = Number(federal.values.clergyYearMonths.multiplier);
 function readHome(reader: Reader, raw: unknown, path: string, otherYear: boolean): Home | null | undefined {
   if (raw === null) return null;
-  const obj = reader.object(raw, path, ['qualifyingIncome', 'monthsOccupied', 'qualifyingMonths', 'partMonths', 'rentOrValue', 'otherClaims', 'costsConfirmed']);
+  const obj = reader.object(raw, path, ['qualifyingIncome', 'monthsOccupied', 'qualifyingMonths', 'partMonths', 'partMonthsCount', 'rentOrValue', 'otherClaims', 'costsConfirmed']);
   if (!obj) return undefined;
   const count = (key: string) => reader.integer(obj, key, 0, otherYear ? Number.MAX_SAFE_INTEGER : months,
     `Enter a whole number of months from 0 to ${months}.`, path) ?? 0;
   const home = {
     monthsOccupied: count('monthsOccupied'), qualifyingMonths: count('qualifyingMonths'), partMonths: count('partMonths'),
+    partMonthsCount: reader.get(obj, 'partMonthsCount') == null ? null : reader.boolean(obj, 'partMonthsCount', path) ?? null,
     qualifyingIncome: reader.requiredMoney(obj, 'qualifyingIncome', path) ?? ZERO,
     rentOrValue: reader.requiredMoney(obj, 'rentOrValue', path) ?? ZERO,
     otherClaims: reader.requiredMoney(obj, 'otherClaims', path) ?? ZERO,
@@ -86,33 +96,34 @@ export const clergyResidence: Section<ClergyClaim | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['statusConfirmed', 'functionConfirmed', 'amountsConfirmed', 'clergyBox30', 'providedBenefit', 'ownedOrRented', 'newWorkplaceDeduction']);
+    const obj = reader.object(raw, path, ['statusConfirmed', 'functionConfirmed', 'amountsConfirmed', 'clergyBox30', 'providedBenefit', 'ownedOrRented', 'newWorkplaceDeduction', 'homeOfficeOtherJob']);
     if (!obj) return undefined;
     const statusConfirmed = reader.boolean(obj, 'statusConfirmed', path);
     const functionConfirmed = reader.boolean(obj, 'functionConfirmed', path);
     const amountsConfirmed = reader.boolean(obj, 'amountsConfirmed', path);
     const clergyBox30 = reader.requiredMoney(obj, 'clergyBox30', path);
     const providedBenefit = reader.requiredMoney(obj, 'providedBenefit', path);
+    const homeOfficeOtherJob = reader.get(obj, 'homeOfficeOtherJob') == null ? false : reader.boolean(obj, 'homeOfficeOtherJob', path) ?? false;
     const newWorkplaceDeduction = reader.optionalMoney(obj, 'newWorkplaceDeduction', path);
     const ownedOrRented = readHome(reader, reader.get(obj, 'ownedOrRented'), path + '.ownedOrRented', otherYear);
     if (statusConfirmed === undefined || functionConfirmed === undefined || amountsConfirmed === undefined ||
         clergyBox30 === undefined || providedBenefit === undefined || ownedOrRented === undefined || newWorkplaceDeduction === undefined) return undefined;
     if (!providedBenefit && !clergyBox30 && !ownedOrRented?.rentOrValue && !ownedOrRented?.otherClaims &&
         !ownedOrRented?.qualifyingIncome && !newWorkplaceDeduction) return null;
-    return { statusConfirmed, functionConfirmed, amountsConfirmed, clergyBox30, providedBenefit, ownedOrRented, newWorkplaceDeduction };
+    return { statusConfirmed, functionConfirmed, amountsConfirmed, clergyBox30, providedBenefit, ownedOrRented, newWorkplaceDeduction, homeOfficeOtherJob };
   },
   reasons(claim, path) {
     if (!claim) return [];
     const reasons: UnsupportedReason[] = [];
     const stop = (key: string, code: string, message: string) => reasons.push(reasonAt(path + '.' + key,
       { code, message, cra: 'Form T1223' }));
-    if (!claim.statusConfirmed) stop('statusConfirmed', 'CLERGY_STATUS', 'Check your status in question 1 and the signed Part B with each employer.');
-    if (!claim.functionConfirmed) stop('functionConfirmed', 'CLERGY_FUNCTION', 'Check your duties in question 3 of Part B with each employer.');
+    if (!claim.statusConfirmed) stop('statusConfirmed', 'CLERGY_STATUS', 'Check your status in question 1 and the signed Part B with each employer. If you do not meet the conditions, remove this claim to continue.');
+    if (!claim.functionConfirmed) stop('functionConfirmed', 'CLERGY_FUNCTION', 'Check your duties in question 3 of Part B with each employer. If you do not meet the conditions, remove this claim to continue.');
     if (!claim.amountsConfirmed) stop('amountsConfirmed', 'CLERGY_AMOUNTS', 'Check your qualifying T4 pay and housing amounts. BrightTax cannot cover overlapping housing periods or qualifying pay outside a T4.');
     const home = claim.ownedOrRented;
     if (home && !home.costsConfirmed) stop('ownedOrRented.costsConfirmed', 'CLERGY_COSTS', 'Check the months, pay, housing costs and other claims for the same period. If you cannot tell who should claim first, ask the CRA.');
     if (home && home.otherClaims > home.rentOrValue) stop('ownedOrRented.otherClaims', 'CLERGY_NO_REMAINDER',
-      'Other claims exceed the housing amount on line 6. Nothing is left for this home. Remove this claim.');
+      'Other claims exceed the housing amount on line 6, so nothing is left for this home. If your employer provided a home for another part of the year, keep that claim and remove only this home. Otherwise remove the whole clergy claim.');
     return reasons;
   },
   warnings: (claim, field) => claim ? [{ field, code: 'CLERGY_RECORDS',

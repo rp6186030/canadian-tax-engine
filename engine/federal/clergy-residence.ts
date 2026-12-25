@@ -41,9 +41,14 @@ export function clergyForm(claim: ClergyClaim, input: SupportedTaxInput, draft: 
   const fraction = `${numerator.value}/${denominator.value}`;
   const two = form.money('2', 'Amount from line 1 multiplied by ' + fraction,
     multiplyDivide(one.amount, numerator.value, denominator.value), `${show(one.amount)} × ${fraction}, rounded once to cents`, [one, numerator, denominator]);
-  const three = form.count('3', 'Number of months in qualifying employment', b.qualifyingMonths,
-    b.partMonths ? 'Full months only. Counting the part months would give the same amount on line 10' : 'Full months in all qualifying jobs, counting each month once',
-    [home('qualifyingMonths'), home('partMonths')]);
+  const answer = b.partMonths ? b.partMonthsCount : null;
+  const months = b.qualifyingMonths + (answer ? b.partMonths : 0);
+  const working = !b.partMonths ? 'Full months in all qualifying jobs, counting each month once'
+    : answer === true ? 'Full months plus part months, as the CRA told you'
+    : answer === false ? 'Full months without part months, as the CRA told you'
+    : 'Full months only. Counting the part months would give the same amount on ' + (a ? 'line 23100' : 'line 10');
+  const three = form.count('3', 'Number of months in qualifying employment', months, working,
+    [home('qualifyingMonths'), home('partMonths'), ...(answer === null ? [] : [home('partMonthsCount')])]);
   const rates = federalRates(file, draft.taxYear);
   const monthly = rates.amount('clergyMonthly');
   const maximum = rates.amount('clergyMaximum');
@@ -52,7 +57,7 @@ export function clergyForm(claim: ClergyClaim, input: SupportedTaxInput, draft: 
     return product > BigInt(maximum.amount) ? maximum.amount : cents(Number(product));
   };
   const four = form.money('4', `Line 3 multiplied by ${show(monthly.amount).replace(/\.00$/, '')} (maximum ${show(maximum.amount).replace(/\.00$/, '')})`,
-    limit(b.qualifyingMonths), `${b.qualifyingMonths} × ${show(monthly.amount)}, maximum ${show(maximum.amount)}`, [three, monthly, maximum]);
+    limit(months), `${months} × ${show(monthly.amount)}, maximum ${show(maximum.amount)}`, [three, monthly, maximum]);
   const five = form.money('5', 'Enter whichever is more: line 2 or line 4.', maxCents(two.amount, four.amount),
     `Greater of ${show(two.amount)} and ${show(four.amount)}`, [two, four]);
   const six = form.money('6', 'Actual rent and eligible utilities paid or, if residence is owned, fair rental value including eligible utilities for the total period in the year that the residence was owned or rented and you were in qualifying employment (see note 2 and note 3)',
@@ -65,13 +70,15 @@ export function clergyForm(claim: ClergyClaim, input: SupportedTaxInput, draft: 
     `Lesser of ${show(five.amount)} and ${show(eight.amount)}`, [five, eight]);
   const ten = form.money('10', 'Enter whichever is less: Line 1 or line 9. Enter this amount on line 23100 of your return.',
     minCents(one.amount, nine.amount), `Lesser of ${show(one.amount)} and ${show(nine.amount)}`, [one, nine]);
-  if (b.partMonths && minCents(one.amount, eight.amount, maxCents(two.amount, limit(b.qualifyingMonths + b.partMonths))) !== ten.amount) {
-    throw new UnsupportedError({ code: 'CLERGY_PART_MONTHS', field: home('partMonths').input, cra: 'Form T1223 line 3',
-      message: 'Counting part months changes the deduction on line 10. Check with the CRA how to count them before claiming.' });
+  // Counting more months can only increase line 10. Once (C) reaches line 1, that increase has no effect.
+  const room = subtract(one.amount, providedBenefit);
+  if (b.partMonths && answer === null && ten.amount < room &&
+      minCents(eight.amount, maxCents(two.amount, limit(months + b.partMonths))) > ten.amount) {
+    throw new UnsupportedError({ code: 'CLERGY_PART_MONTHS', field: home('partMonthsCount').input, cra: 'Form T1223 line 3',
+      message: 'Counting your part months changes the deduction on line 10, and Form T1223 does not say how to count them. Ask the CRA, then answer the question about part months.' });
   }
   if (!a) return ten;
   // Apply the income limit before narrowing the combined amount to safe cents.
-  const room = subtract(one.amount, a.amount);
   return form.money('C', '(C)', add(a.amount, minCents(ten.amount, room)),
     `${show(a.amount)} plus ${show(ten.amount)}, limited to qualifying income of ${show(one.amount)}`, [a, ten, one]);
 }
@@ -81,11 +88,11 @@ export const clergyDeduction: AddedLine = (input, files) => draft => {
   if (!claim) return null;
   const last = !claim.ownedOrRented ? 'A' : claim.providedBenefit ? 'C' : '10';
   const amount = input.movingExpenses ? draft.get('T1223', last) : clergyForm(claim, input, draft, files.federal);
-  // T777 p3 does not name 23100. Check both orders before accepting the home office amount.
-  if (input.employmentExpenses?.homeOffice && draft.get('T777', '54').amount > ZERO &&
+  // T4044 limits a home office to the related job. T777 line 52 does not settle the order for the same job.
+  if (!claim.homeOfficeOtherJob && input.employmentExpenses?.homeOffice && draft.get('T777', '54').amount > ZERO &&
       subtract(draft.get('T777', '53').amount, draft.get('T777', '54').amount) < amount.amount) {
     throw new UnsupportedError({ code: 'CLERGY_HOME_OFFICE', field: 'employmentExpenses.homeOffice', cra: 'T777 lines 51 to 54 and T1223 line 7',
-      message: 'The clergy deduction could change the home office limit. Check with the CRA which deduction to apply first.' });
+      message: 'The clergy deduction could change the home office limit, and the CRA forms do not say which comes first. If your home office serves only a job outside this clergy claim, answer yes to that question. Otherwise check with the CRA. To continue without the home office, remove it. If you included it on Form T1223 line 7, take it off there too.' });
   }
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('23100',
     'Clergy residence deduction (complete Form T1223)', amount.amount, 'Form T1223, ' + (last === '10' ? 'line 10' : `(${last})`), [amount]);
