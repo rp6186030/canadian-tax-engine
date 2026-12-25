@@ -417,6 +417,25 @@ someone who does not yet qualify and that deferring the claim
 leaves every tax line unchanged.
 [T2222 (25), pages 1 and 7–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf) · [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+### Farming income
+
+The default run checks one sole-owner farm on T2042. It works the
+receipt and expense lines, vehicle and equipment claims, both cash
+inventory adjustments and the limit on business use of the home.
+It carries gross income to T1 line 14099 and net income to line
+14100 and T1 row 27. T4A box 048 for incidental custom work is
+included once on T2042 line 9601, with any withholding on T1
+line 43700. All six farming fixtures run through both calculators.
+[T2042 (25), pages 2–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Guide T4002, income and expenses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-4.html)
+
+Farm cases mix wages and farm CPP with T2222, disability supports,
+child care, the workers benefit, OAS repayment, prior losses, couples
+and benefits. Directed cases check the optional inventory ceiling,
+the break-even point and the minimum-tax decision. Cases also verify
+the refusal for a loss remaining after inventory adjustments and
+the request for missing inventory on a cash-method loss.
+[Guide T4002, expenses and inventory](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html) · [Guide T4002, farm losses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html) · [Schedule 8, Parts 4 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

@@ -1292,3 +1292,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the farming fixes and the join with northern residents and disability supports. Approved 0258806. All six must-fix items are right, including the grain ticket conditions from IT-184R.
 - Tested: Independent calculator, now with T2222, matched 528 random and 1,055 boundary farm estimates through T1 row 167. The minimum tax stop matched at each cent across the edge. 1,979 outputs without a farm equal origin/main. No hand-worked return changed. npm ci, type checks and 4,880 tests pass.
 - Left or unclear: Withdrawals from an old AgriInvest account still need CRA guidance and stop for now. Not checked: the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
+
+### 2026-12-25 12:20 - #187 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2042 calculations and mixed farm cases with job CPP, T2222, T929, child care, the workers benefit, OAS, couples, benefits, prior losses, home costs, vehicle costs and minimum tax.
+- Tested: Seeds 777261 and 777262 on 52d52af each checked 18,662 base returns and exited 0. All 485 hand-worked returns agreed on 50,707 values, including the six farm fixtures. Both type checks and all 4,880 tests passed.
+- Left or unclear: The initial differences were checker assumptions about concurrent CPP and farm-loss referrals and unknown CPP months on a break-even farm. Both are covered by directed cases and the re-runs found no engine discrepancy.
