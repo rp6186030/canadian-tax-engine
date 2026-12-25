@@ -78,9 +78,11 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const supplement = input.t4aOas?.box21 ?? ZERO;
   const hasBenefits = supplement > ZERO || other.length > 0 || pensions.some(entry => entry.amount > 0n);
   const t4es = t4esWithAmounts(input.t4eSlips);
-  if (!business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  const cwb = input.canadaWorkersBenefit;
+  const spouse = claimsCwb(cwb) && cwb?.partner?.isEligibleSpouse ? cwb.partner : null;
+  if (!spouse && !business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
-  // Partner net income is never part of this person’s 15000. Check the family sum at 45200.
+  // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
   const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
   const otherIncome: Entry[] = [
@@ -141,6 +143,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     const net = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
     if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
   }
+  // Schedule 6 row 6 counts both working incomes, including taxable awards
+  // and business profits. Neither partner income nor a business loss belongs in this person's row 5.
+  const working = [...wages, ...tips];
+  if (claimsCwb(cwb)) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
+  const familyWorking = () => sumProblem(spouse ? [...working,
+    { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
   if (business) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
     const net = BigInt(businessForm(business, file).result.amount);
@@ -152,11 +160,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
       field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]),
     })));
     // A rental loss can mask an oversized earned-income test, including Schedule 6 row 5.
-    const working = [...wages, ...tips];
     if (net > 0n) working.push(self);
-    if (claimsCwb(input.canadaWorkersBenefit)) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
-    return sumProblem(cpp) ?? sumProblem(working) ?? sumProblem(late)
+    return sumProblem(cpp) ?? familyWorking() ?? sumProblem(late)
       ?? sumProblem([...combined, ...t4e, ...withdrawals, ...allowances, ...t4aIncome, self, ...late]);
+  }
+  if (spouse) {
+    const problem = familyWorking();
+    if (problem) return problem;
   }
   return sumProblem([...combined, ...benefits, ...withdrawals, ...allowances, ...t4aIncome]);
 }

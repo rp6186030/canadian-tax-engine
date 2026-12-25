@@ -4,7 +4,6 @@ import { parseDollars, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
-import { claimsCwb } from './canadaWorkersBenefit';
 
 export const PARTNER_QUESTIONS = {
   maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
@@ -77,11 +76,4 @@ export function checkPartner(reader: Reader, input: TaxInput) {
   if (coupled !== (input.partner !== null)) reader.fail('partner', coupled
     ? 'Enter your spouse or common-law partner’s details, even if you make no claim.'
     : 'Leave partner details blank unless married or living common-law.');
-}
-
-export function partnerReasons(input: TaxInput) {
-  return input.partner && claimsCwb(input.canadaWorkersBenefit) ? [reasonAt('canadaWorkersBenefit', {
-    code: 'PARTNER_CWB', cra: 'Schedule 6 pages 1 to 4',
-    message: 'A Canada workers benefit claim with a partner needs their eligibility, working income and adjusted income. Leave out both parts to estimate without this benefit.',
-  })] : [];
 }

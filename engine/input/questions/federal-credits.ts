@@ -4,6 +4,30 @@ import type { Question } from '../reason';
 import { DONATION_RECIPIENTS_QUESTION, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTURAL_QUESTION } from '../sections/donations';
 
 export const FEDERAL_CREDIT_QUESTIONS = {
+  cwbPartnerDied: {
+    code: 'CWB_PARTNER_DIED', cra: 'Schedule 6 page 1', lines: [],
+    ask: 'Did your spouse or common-law partner die in 2025? Answer no if you had no partner in 2025 or are not completing Schedule 6. Answer yes if you are unsure.',
+    message: 'A partner’s death in 2025 needs a check of the date of death and your circumstances at year-end before completing Schedule 6.',
+  },
+  cwbPartnerExemptIncome: {
+    code: 'CWB_PARTNER_EXEMPT_INCOME', cra: 'Schedule 6 lines 4 and 8', lines: [],
+    ask: [
+      'Did your spouse or common-law partner have either of these amounts in 2025? Answer no if you have no partner or are not claiming the Canada workers benefit. Answer yes if you are unsure.',
+      '- Tax-exempt income earned on a reserve on Form T90, line 10000 or 10026.',
+      '- The tax-exempt part of an emergency volunteer allowance on line 10105.',
+    ].join('\n'),
+    message: 'Schedule 6 has a choice about including exempt income on lines 4 and 8 for both partners. BrightTax cannot estimate that choice.',
+  },
+  cwbBox10Choice: {
+    code: 'CWB_BOX_10_CHOICE', cra: 'Schedule 6 lines 44 to 46', lines: [],
+    ask: [
+      'Do all these statements apply? Answer no if you have no partner, no claim or no box 10 amounts between you. Answer yes if you are unsure.',
+      '- You are claiming only the Canada workers benefit disability supplement.',
+      '- Neither you nor your spouse or common-law partner is claiming the basic benefit.',
+      '- At least one of you received a 2025 RC210 slip with an amount in box 10.',
+    ].join('\n'),
+    message: 'If neither of you claims the basic benefit, you must first choose who reports both RC210 box 10 totals. BrightTax cannot allocate them for a supplement-only claim in this case.',
+  },
   // Disability amount for self (T1 31600, SK428 58440) is in sections/disabilityAmount.ts.
   disabilityAmount: {
     code: 'DISABILITY_AMOUNT', cra: 'T1 line 31800; SK428 line 58480; Form T2201',

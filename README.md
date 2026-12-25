@@ -46,7 +46,7 @@ See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) f
 | Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Attendant care and care home costs, caregiver amounts and transfers from a partner |
 | Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
 | Donations, political contributions, medical expenses for you and your partner, and the refundable medical expense supplement | Foreign tax credits and investment tax credits |
-| Disability amount for yourself if you are 18 or older, and the Canada workers benefit for people without a partner | Disability amounts transferred from someone else and Canada workers benefit claims with a partner |
+| Disability amount for yourself if you are 18 or older, and the [Canada workers benefit with or without a partner](docs/partner-workers-benefit-2025.md) | Transferred disability amounts, CWB with dependants or exempt income, partner UCCB or RDSP adjustments, and supplement-only claims with RC210 box 10 when neither claims the basic benefit |
 | Home buyers', home accessibility, multigenerational renovation and adoption credits | |
 | Volunteer firefighter and search and rescue amounts, educator supplies, and tax instalments | |
 | Saskatchewan home renovation and fertility credits, and volunteer amounts, including for medical first responders | Other Saskatchewan credits, such as the graduate tuition credit |
