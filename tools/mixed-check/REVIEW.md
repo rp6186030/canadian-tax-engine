@@ -1,5 +1,97 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #154 T3 slips
+
+The oracle was worked from the saved 2025 CRA forms before comparison
+with engine `92fcb44eb07b2c2e63a52cfe55ded76b7e43e58d`. It matched
+40,539 entries across 425 hand-worked returns, including 638 in the
+six T3 fixtures.
+
+- Federal Worksheet page 1 rows 1 and 6 use boxes 32 and 50 for
+  taxable Canadian dividends. The line 40425 worksheet row 1 uses
+  boxes 39 and 51. Saskatchewan applies its own rates to the same
+  taxable amounts. Box 25 goes on the line 12100 worksheet row 1
+  and box 26 on T1 line 13000. Box 42 only changes the unit cost.
+  [Federal Worksheet (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Saskatchewan Worksheet (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+- Schedule 3 adds box 21 in full on 17600 beside the signed sales
+  and T5 amounts. The 50% inclusion applies once to the total.
+  The loss fixture leaves a $517.51 current capital loss on 19900.
+  A positive 12700 may be reduced by an assessed loss on 25300,
+  which also reduces the T2209 note 3 denominator. It leaves OAS
+  repayment and the age amount based on net income.
+  [Schedule 3 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [T2209 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+- T2209 row 1 takes all of box 34. The 15% limit continues to apply
+  to amounts held directly. Line 43300 takes box 25 and the taxable
+  amount in the foreign-gain footnote from the claim countries.
+  T2036 starts from the same eligible tax and subtracts T2209 row 3.
+  [T4013, boxes 21 and 34](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf)
+- T691 Part 4 row 2 takes foreign income on the taxed entries.
+  Row 3 takes the remaining gain up to Part 1 row 23 from
+  countries that charged tax, excluding treaty-exempt gains.
+  Directed cases put the foreign gain on a separate slip from
+  the tax, then test it for the same country, another country and
+  a treaty exemption. Each tests Part 5 at one cent below, exactly
+  at and one cent above regular federal tax. The public comparison
+  checks the resulting minimum-tax decision.
+  [T691 (25), pages 7–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [CRA Folio S5-F2-C1, paragraphs 1.66–1.71](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-5-international-residency/folio-2-foreign-tax-credits-deductions/income-tax-folio-s5-f2-c1-foreign-tax-credit.html)
+
+The smoke run initially reported one reason-order difference. Two T4s
+with $3,500.49 at the new workplace and $0.01 at the other one yield
+$0.01 of enhanced CPP on 22215. With $3,500.49 of moving costs,
+T1-M rows 28–29 can be $3,500.48 or $3,500.49 depending on the
+new-workplace share of the deduction. On the same return, $200.00 in T5 box 16
+marked `VARIOUS` and $0.01 in US T3 box 34 independently require a
+country breakdown. Removing the move leaves the T2209 stop. Removing
+the T3 leaves the T1-M stop. The engine correctly stops at the
+moving calculation first, and the oracle now checks country detail
+when filling the credit worksheets. [T1-M (25), rows 28–29](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf) · [T2209 (25), pages 1 and 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+
+Both full runs used eight worker processes and the default invariant
+stride of 10. Both exited 0.
+
+| Check | Seed 777141 | Seed 777142 |
+| --- | ---: | ---: |
+| Random returns | 12,000 | 12,000 |
+| Random returns with T3 slips | 7,200 | 7,200 |
+| Random scope refusals | 1,983 | 1,966 |
+| Directed cases, including 52 new T3 cases | 3,090 | 3,090 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared engine and oracle rows | 6,122,443 | 6,130,689 |
+| Slip reorderings | 988 | 964 |
+| Equivalent slip splits | 989 | 965 |
+| T3 cost-base reminders | 7,313 | 7,338 |
+| Amount, status, reminder, couple or invariant discrepancies | 0 | 0 |
+| Wall time in seconds | 117.34 | 125.37 |
+
+Each run included 480 couples with T3s on both returns and 480 with
+T3s on one return. Across checked cases with a ledger, the two runs
+covered T3s beside T5s in 7,228 and 7,254 cases, T5 or direct foreign
+income in 5,118 and 5,134, sales losses in 1,612 and 1,688, positive
+25300 in 2,496 and 2,509, OAS repayment in 949 and 909, positive
+federal age amounts in 2,877 and 2,908 and donations in 5,881 and
+5,901. All nine T3 minimum-tax boundaries agreed. In the one-cent
+same-country case, T691 Part 4 rows 2 and 3 are $1,000.00 and $7,500.00
+and row 6 is $1,742.50. Part 5 row 3 is $255.96 against $255.95 on
+row 4, so the correct stop is $0.01 on row 11. [T691 (25), pages 7–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The new scope stops matched the independent checks. T2209 pages 1 and 3
+require the breakdown when the combined tax is $200.01 and a country
+is unknown. The two excessive-footnote cases per run exceeded the
+taxable half of box 21 by two cents. The one-cent tolerance accepted
+the smaller excess. The other-box flag, unconfirmed T3 conditions and
+under-18 Canadian dividends each stopped in the directed cases. A
+17-year-old's T3 gain alone gave an estimate. [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [T1206 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
+
+With seed 777141 and `--count 2000 --couples 200 --workers 8`, the same
+workload took 37.04 seconds with threads and 29.15 seconds with
+processes, about 21% less wall time. Both reports matched apart
+from the timing and worker mode. The fixture suite, directed
+counts and invariant stride were identical between the two runs.
+
+`npm test` passed all 4,405 tests. The mixed comparison covers the public
+lines, refusals and cost-base reminders. The T691 workings are derived
+independently and compared through the minimum-tax decision.
+
 ## December 24, 2026 · #152 foreign interest, dividends and foreign tax credits
 
 The Python calculation was worked from the saved 2025 CRA forms before
