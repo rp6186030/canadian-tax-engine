@@ -208,6 +208,25 @@ and care for the same person, claims on both returns of a couple and
 the minimum-tax boundary.
 [Schedule 5 (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
 
+### Infirm partners and adult eligible dependants
+
+The #148 check runs by default. Use `--no-infirm-adults` on an engine
+revision before #148. It covers Schedule 5 lines 51090 and 51100,
+the ordinary partner or eligible-dependant amount using the actual
+line 30000, and the separate caregiver amount on line 30425.
+On the Saskatchewan worksheets for lines 58200 and 58400, row 4
+reduces the selected amount only by line 58160 for that same adult.
+[Schedule 5 (25), pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [SK428 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Worksheet SK428 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
+The checker compares stops from `otherPersonSplitIncome` against
+positive claims that use the other person's income or transfers in
+T1206 charts A and B. A tuition designation or medical expenses
+for a dependant can still be claimed when those are the only
+amounts. A positive medical supplement or workers benefit uses the
+partner test only when the corresponding calculation uses the
+partner's income.
+[T1206 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
