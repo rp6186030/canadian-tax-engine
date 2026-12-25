@@ -1,20 +1,43 @@
 # Federal benefits for July 2026 to June 2027
 
 The optional `benefits` entry asks for a household estimate after filing the 2025 return.
-Omit it or enter `null` to skip both estimates. For someone without children, use
-`{ "children": [], "meetsConditions": true }` if the conditions apply. Each child needs
-`birthYear`, `birthMonth`, `sharedCustody` and `disabilityTaxCredit`. The list is separate
-from dependent children claimed on the 2025 return.
+Omit it or enter `null` to skip both. A single adult with no children who meets the
+groceries benefit conditions can enter
+`{ "stable": true, "ccb": "skip", "cgeb": "yes", "children": [] }`.
 
-If BrightTax cannot estimate tax, it shows no benefits. A failed household condition or a
-birth after 2025 stops both benefits and leaves the tax estimate intact. Other limits apply separately. An estimate has its own
-`benefits.result.lines`, yearly entitlements and dated payments in cents.
+- Ask `stable` first. Answer false if the household has changed or may change as described
+  in [the questions](../engine/input/sections/benefit-questions.ts), including a separation.
+  This stops both estimates, as does a child born after 2025.
+- For `ccb` and `cgeb`, use `yes` to confirm that benefit’s conditions, `no` or `unsure` to
+  stop just that estimate, or `skip` for `not requested`. With no eligible children a
+  requested CCB is zero. No CCB status or disability questions are needed.
+- On a stable request with at least one yes, a couple must answer `partnerSplitIncome`.
+  A single person under 19 at the end of June 2026 requesting the CGEB must answer
+  `under19Exception`. Each takes `yes`, `no` or `unsure`. Omit inapplicable answers.
+  Set the optional `newcomerInfo` to true for CGEB application guidance. It affects only the filing note.
+- List each child once, separately from 2025 tax claims. Enter `birthYear`, `birthMonth`,
+  `sharedCustody` and a boolean `ccb` and `cgeb` for each requested benefit the child
+  is young enough for. Otherwise omit that flag or enter false. Each estimate uses only
+  its own children. A child in kinship care may count even if an agency is involved.
+- For each CCB child, enter `disabilityTaxCredit` as `all` or `none` for their eligible months.
+  `some` or `unsure` stops the combined CCB and disability estimate. For each CGEB child
+  turning 19 in a payment month, enter `birthdayOnFirst` as `yes`, `no` or `unsure`.
+  Uncertainty here or about the claimant’s age exception stops only the CGEB.
+
+If BrightTax cannot estimate tax, it shows no benefits. Benefit refusals leave tax intact.
+An estimate has its own `benefits.result.lines`, filing note, yearly amounts and dated payments in cents.
 The CRA decides what to pay. We assume no changes in marital status, residence, custody
 or other benefits through June 2027. One-time payments and provincial credits are excluded.
 
 ## Income and eligibility
 
-All links were checked 2026-12-24. Dates beside web pages are CRA modification dates.
+The original links were checked 2026-12-24. Dates beside web pages are CRA modification dates.
+The review checked T1206, RC4210, CCB eligibility and payment dates, and disability eligibility again on December 24–25, 2026.
+
+- [2025 T1206, pages 4 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
+  and RC4210 require adjusted income for split income. Part 1 lines 4–6 add back split income
+  deducted on line 23200. A partner’s yes or unsure stops both estimates even when the
+  filer claims no partner credits.
 
 - [T1 pages 1 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
   and [line 23600](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23600-net-income.html)
@@ -29,10 +52,12 @@ All links were checked 2026-12-24. Dates beside web pages are CRA modification d
 - [RC4210](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/gst-hst-credit.html)
   (2026-07-02) and [CGEB eligibility](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/who-eligible.html) (2026-03-02) cover residence at the
   month boundary, foreign officials, confinement, death, foster care and the child’s own
-  relationship and parent history. The next quarter after turning 19 is the first as an
-  individual and the first excluded as a child. People who have or had a spouse or partner can qualify earlier.
-  So can parents who live or lived with their child. For single filers under 19 the conditions
-  confirm whether the list reflects that exception. If it cannot, answer no.
+  relationship and parent history. A child must be under 19 at the end of the preceding
+  month and the start of the payment month. A July 1 birthday already excludes July.
+  A claimant must reach 19 in the preceding month or earlier unless they have or had
+  a spouse or common-law partner or lived with their own child as a parent. The list
+  alone cannot establish this. RC4210 also covers partner information, Form RC151
+  for newcomers and registering children not covered by the CCB.
 
 ## Canada child benefit (CCB)
 
@@ -77,7 +102,10 @@ person without children. ($493.72 − $445) ÷ ($14,000 − $11,564) gives 2%.
 
 Row 15 divides by four. Round half up for percentages, quarters and the average of
 four row 14 amounts. RC4210 describes a single July payment below $50 per quarter.
-We compare the positive July entitlement with that limit before rounding the instalment. Scheduled payments can
+We compare the positive July entitlement with that limit before rounding the instalment.
+For either benefit, if a later birthday changes the amount used for a July lump sum,
+we keep the yearly estimate and return an empty payment list with a `timingNote`.
+The CRA pages do not settle the July payment or later adjustment. Scheduled payments can
 differ from either annual estimate by cents. See [2026 CGEB dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html)
 (2026-06-08) and [2027 dates for both benefits](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html) (2026-12-18).
 

@@ -32,9 +32,9 @@ const values = federal.values;
 const quarters = [values.cgeb202627Date1, values.cgeb202627Date2, values.cgeb202627Date3, values.cgeb202627Date4];
 const adult = Number(values.cgeb202627Age.multiplier);
 const end = Number(values.ccb202627AgeEnd.multiplier);
-const birthday = (person: Birth, age: number) =>
-  String(person.birthYear + age) + '-' + String(person.birthMonth).padStart(2, '0');
-const july = quarters[0]!.date.slice(0, 7);
+const birthday = (person: Birth, age: number) => (person.birthYear + age) * 100 + person.birthMonth;
+const paymentMonths = quarters.map(q => Number(q.date.slice(0, 4)) * 100 + Number(q.date.slice(5, 7)));
+const july = paymentMonths[0]!;
 
 // Use the same conditions to present questions and to check the answers.
 export function childQuestions(child: Birth & { ccb?: boolean; cgeb?: boolean }, request: Pick<Benefits, 'ccb' | 'cgeb'>) {
@@ -43,7 +43,7 @@ export function childQuestions(child: Birth & { ccb?: boolean; cgeb?: boolean },
   return {
     ccb, cgeb,
     disabilityTaxCredit: ccb && child.ccb === true,
-    birthdayOnFirst: cgeb && child.cgeb === true && quarters.some(q => q.date.startsWith(birthday(child, adult))),
+    birthdayOnFirst: cgeb && child.cgeb === true && paymentMonths.includes(birthday(child, adult)),
   };
 }
 
@@ -76,7 +76,9 @@ export const benefits: Section<Benefits | null> = {
     const ccb = reader.choice(obj, 'ccb', path, requests);
     const cgeb = reader.choice(obj, 'cgeb', path, requests);
     const newcomerInfo = Object.hasOwn(obj, 'newcomerInfo') && reader.boolean(obj, 'newcomerInfo', path);
-    if (Object.hasOwn(obj, 'newcomerInfo') && cgeb !== 'yes') reader.fail(path + '.newcomerInfo', 'Ask for newcomer information only with a groceries benefit estimate.');
+    if (Object.hasOwn(obj, 'newcomerInfo') && cgeb !== 'yes') {
+      reader.fail(path + '.newcomerInfo', 'Ask for newcomer information only with a groceries benefit estimate.');
+    }
     const partnerSplitIncome = Object.hasOwn(obj, 'partnerSplitIncome') && reader.choice(obj, 'partnerSplitIncome', path, answers);
     const under19Exception = Object.hasOwn(obj, 'under19Exception') && reader.choice(obj, 'under19Exception', path, answers);
     const list = reader.get(obj, 'children');
@@ -112,7 +114,8 @@ export const benefits: Section<Benefits | null> = {
       const birthdayOnFirst = ask.birthdayOnFirst && reader.choice(child, 'birthdayOnFirst', field, answers);
       children.push({ ...info, ...(disabilityTaxCredit && { disabilityTaxCredit }), ...(birthdayOnFirst && { birthdayOnFirst }) });
     }
-    return { stable, ccb, cgeb, children, ...(newcomerInfo && { newcomerInfo }), ...(partnerSplitIncome && { partnerSplitIncome }), ...(under19Exception && { under19Exception }) };
+    return { stable, ccb, cgeb, children, ...(newcomerInfo && { newcomerInfo }),
+      ...(partnerSplitIncome && { partnerSplitIncome }), ...(under19Exception && { under19Exception }) };
   },
   reasons: () => [], warnings: () => [], feeds: () => [],
 };

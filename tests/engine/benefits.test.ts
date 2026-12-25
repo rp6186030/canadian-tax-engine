@@ -229,7 +229,7 @@ test('partner adjustments, oversize AFNI and post-2025 births stop benefits only
     'These amounts make a total too large to calculate safely. Check the entries.');
   // Safe maximum combined, no rounding overflow even in a percentage product.
   expect(estimate('0.00', [child()], partner('90071992547409.91')).ccb.annual).toBe(0);
-  for (const c of [child(2026), child(2027, 3)]) reason({ benefits: request([child(), c]) },
+  for (const c of [child(2026), child(2027, 3), child(9999)]) reason({ benefits: request([child(), c]) },
     'BENEFITS_LATER_BIRTH', 'benefits.children[1].birthYear',
     'BrightTax cannot estimate these benefits if a child joins your family after 2025. You can still see your tax estimate. Ask the CRA about applying for child benefits when the child is born.');
   expect(estimate('0.00', [child(2025, 12)]).ccb.annual).toBe(815700);
@@ -296,7 +296,7 @@ test('complete household ledger, including cross-return sources, yearly totals a
   expect(b.notice).toBe('The CRA decides what you receive, and this estimate assumes your marital status, custody, residence and other benefits stay the same through June 2027. One-time payments are excluded. Rounding can make payments differ from the yearly amount and the CRA’s figures by a few cents.');
   const afni = money('Adjusted family net income', 5000000, 'Both amounts on line 23600, with no UCCB or RDSP adjustments', ...net);
   const age = rate('cgeb202627Age');
-  const band = [children, rate('ccb202627AgeEnd'), rate('ccb202627AgeChange')];
+  const band = [children, input('benefits.ccb'), rate('ccb202627AgeEnd'), rate('ccb202627AgeChange')];
   for (const form of ['CCB', 'CGEB'] as const) {
     const monthly = form === 'CCB';
     const calendar = monthly ? dates : quarters;
@@ -318,7 +318,7 @@ test('complete household ledger, including cross-return sources, yearly totals a
         money('Reduction above the second threshold', 0, 'No eligible children or no income above the second threshold', p(1), p(2), p(10)),
         money('Total benefit reduction', 158800, 'Add lines 7 and 11', p(7), p(11)),
         money('Annual CCB', 1345200, '$15,040.00 minus $1,588.00, not below zero', p(3), p(12)),
-        money('Maximum child disability benefit', 348000, '1 times $3,480.00', children, rate('ccb202627AgeEnd'), rate('cdb202627Maximum')),
+        money('Maximum child disability benefit', 348000, '1 times $3,480.00', children, input('benefits.ccb'), rate('ccb202627AgeEnd'), rate('cdb202627Maximum')),
         afni,
         money('Base amount', 8284700, '2025 base year', rate('cdb202627Threshold')),
         money('Income over threshold', 0, '$50,000.00 minus $82,847.00, not below zero', p(15), p(16)),
@@ -331,7 +331,7 @@ test('complete household ledger, including cross-return sources, yearly totals a
           status, input('birthYear'), input('birthMonth'), input('benefits.cgeb')),
         money('Amount for an eligible spouse', 44500, 'One spouse or common-law partner', rate('cgeb202627Partner'), status),
         money('Amount for the first eligible child in a single parent family', 0, 'No single parent amount',
-          rate('cgeb202627FirstChild'), status, children, age),
+          rate('cgeb202627FirstChild'), p(1), status, children, age),
         money('Amount for each eligible child under 19', 46800, '2 times $234.00, excluding line 3', p(3), children, age, rate('cgeb202627Child')),
         afni,
         money('Phase-in threshold for the additional amount for single individual without children', 1156400, '2025 base year', rate('cgeb202627Start')),
@@ -386,7 +386,7 @@ test('other workings and sources for single people, parents, high incomes, share
     rate('cgeb202627Base'), rate('cgeb202627Age'), status, input('birthYear'), input('birthMonth'), input('benefits.cgeb'), input('benefits.under19Exception')));
   const parent = estimate('100000.00', [child(), child()]).result;
   check(parent, 'CGEB', '3', money('Amount for the first eligible child in a single parent family', 44500,
-    'One child at the single parent amount', rate('cgeb202627FirstChild'), status, children, rate('cgeb202627Age')));
+    'One child at the single parent amount', rate('cgeb202627FirstChild'), q(1), status, children, rate('cgeb202627Age')));
   check(parent, 'CGEB', '8', money('Additional amount for single individual', 23400, 'Full additional amount for a single parent', ...extra));
   check(single, 'CCB', '7', money('Reduction in the first income range', 0,
     'No eligible children', p(1), p(2), p(6), rate('ccb202627Second')));
@@ -461,4 +461,191 @@ test('the shared annual entitlement keeps half cents across an August sixth birt
   // Turning 18 in December leaves six full-custody rows of $6,883 and six zero rows.
   const adult = tax({ benefits: request([child(2008, 12, true)]) }).benefits;
   expect(adult).toMatchObject({ ccb: { annual: 172075, payments: dates.slice(0, 6).map(date => ({ date, amount: 28679 })) } });
+});
+
+const fileReturn = 'File your 2025 return even if you had no income.';
+const apply = 'Apply for the child benefit if you haven’t already.';
+const groceries = 'The CRA usually considers the groceries benefit when you file.';
+const register = 'You may need to register children who aren’t covered by the child benefit.';
+const notRequested = { status: 'not requested' };
+
+test('T1206 Part 1, lines 4–6 matter even without a partner credit. Yes and unsure keep the tax estimate', () => {
+  const fields = { ...partner('15000.00'), otherInterest: interest('25000.00') };
+  const before = tax(fields);
+  const calculate = (partnerSplitIncome: string) => tax({ ...fields, benefits: { ...request([child()]), partnerSplitIncome } });
+  // No adjustment: $8,157 − 7% × ($40,000 − $38,237) = $8,033.59. CGEB $445 + $445 + $234.
+  expect(calculate('no').benefits).toMatchObject({
+    ccb: { annual: 803359 }, cgeb: { annual: 112400 },
+    filingNote: `${fileReturn} For the child benefit, your spouse or common-law partner also needs to file. ${apply} Report your partner’s information and income on your return. ${groceries}`,
+  });
+  // A $20,000 split deduction would instead mean AFNI $60,000, CCB $6,633.59,
+  // CGEB $1,124 − 5% × $13,568 = $445.60. We do not know the deduction.
+  for (const answer of ['yes', 'unsure']) {
+    const withSplit = calculate(answer);
+    expect(withSplit.result).toEqual(before.result);
+    expect(withSplit.outcome).toEqual(before.outcome);
+    expect(withSplit.benefits).toEqual({ status: 'unsupported', reasons: [{
+      code: 'BENEFITS_SPLIT_INCOME', field: 'benefits.partnerSplitIncome', cra: 'Canada child benefit and Canada Groceries and Essentials Benefit',
+      message: 'BrightTax needs your partner’s adjusted income from Form T1206 to estimate these benefits. Check with the CRA. You can still see your tax estimate.',
+    }] });
+  }
+});
+
+test('a household can decline either estimate or fail only one set of conditions', () => {
+  const onlyGroceries = { birthYear: 2023, birthMonth: 5, sharedCustody: false, cgeb: true };
+  const onlyChild = { ...child(), cgeb: false };
+  for (const answer of ['no', 'unsure', 'skip']) {
+    const ccb = tax({ benefits: { ...request([onlyChild]), cgeb: answer } });
+    const cgeb = tax({ benefits: { ...request(), ccb: answer, children: [onlyGroceries], newcomerInfo: true } });
+    // Zero AFNI. Under six gives $8,157. A single parent gets $445 + $445 + $234.
+    expect(ccb.benefits).toMatchObject({ ccb: { annual: 815700 }, filingNote: fileReturn + ' ' + apply });
+    expect(cgeb.benefits).toMatchObject({ cgeb: { annual: 112400 },
+      filingNote: `${fileReturn} ${groceries} Newcomers may need to apply using Form RC151. ${register}` });
+    expect(after(ccb)).toBe(omitted);
+    expect(after(cgeb)).toBe(shown);
+    for (const [result, key, name] of [[ccb, 'cgeb', 'Canada Groceries and Essentials Benefit'], [cgeb, 'ccb', 'Canada child benefit']] as const) {
+      const b = result.benefits;
+      if (b?.status !== 'estimate') throw new Error('Expected a partial estimate');
+      expect(b.result.lines.some(line => line.ref.form === key.toUpperCase())).toBe(false);
+      expect(b[key]).toEqual(answer === 'skip' ? notRequested : { status: 'unsupported', reasons: [{
+        code: key.toUpperCase() + '_CONDITIONS', field: 'benefits.' + key, cra: name,
+        message: `BrightTax cannot estimate the ${name} with these answers. Check the CRA’s eligibility rules for that benefit. You can still see your tax estimate.`,
+      }] });
+    }
+  }
+  // An unfiled partner return can prevent a CCB estimate without disqualifying CGEB.
+  expect(tax({ ...partner(), benefits: { ...request(), ccb: 'no', partnerSplitIncome: 'no', children: [onlyGroceries] } }).benefits)
+    .toMatchObject({ ccb: { status: 'unsupported' }, cgeb: { annual: 112400 },
+      filingNote: `${fileReturn} Report your partner’s information and income on your return. ${groceries} ${register}` });
+  expect(tax({ benefits: { ...request(), ccb: 'skip', cgeb: 'skip' } }).benefits).toEqual(notRequested);
+  expect(tax({ benefits: { ...request(), ccb: 'skip', cgeb: 'unsure' } }).benefits)
+    .toMatchObject({ status: 'unsupported', ccb: notRequested, cgeb: { status: 'unsupported' } });
+  expect(tax({ benefits: { ...request(), ccb: 'no', cgeb: 'skip' } }).benefits)
+    .toMatchObject({ status: 'unsupported', ccb: { status: 'unsupported' }, cgeb: notRequested });
+  expect(tax({ benefits: { ...request(), ccb: 'skip', stable: false } }).benefits)
+    .toMatchObject({ status: 'unsupported', ccb: notRequested, cgeb: { status: 'unsupported' } });
+  expect(tax({ benefits: { ...request(), cgeb: 'skip', stable: false } }).benefits)
+    .toMatchObject({ status: 'unsupported', cgeb: notRequested, ccb: { status: 'unsupported' } });
+  expect(tax({ benefits: request() }).benefits).toMatchObject({ filingNote: fileReturn + ' ' + groceries });
+});
+
+test('custody and eligibility follow each child’s separate selections', () => {
+  const sharedCcb = { ...child(2023, 1, true), cgeb: false };
+  const groceriesOnly = { birthYear: 2014, birthMonth: 2, sharedCustody: false, ccb: false, cgeb: true };
+  // $8,157 × 50% and a single parent with one other child, $1,124.
+  expect(tax({ benefits: { ...request(), children: [sharedCcb, groceriesOnly] } }).benefits)
+    .toMatchObject({ ccb: { annual: 407850 }, cgeb: { annual: 112400 } });
+  // Only the older child has a shared CGEB claim. Full CCB stays $8,157.
+  expect(tax({ benefits: { ...request(), children: [child(), { ...groceriesOnly, sharedCustody: true }] } }).benefits)
+    .toMatchObject({ ccb: { annual: 815700 }, cgeb: { status: 'unsupported' } });
+  // A child who has lived with their own child can still qualify for CCB. No CGEB parent increment.
+  expect(estimate('0.00', [{ ...child(2010), cgeb: false }])).toMatchObject({
+    ccb: { annual: 688300 }, cgeb: { annual: 44500 }, filingNote: `${fileReturn} ${apply} ${groceries}`,
+  });
+});
+
+test('RC4210 claimant age exception is independent of the child list and changes no CCB amount', () => {
+  const young = { birthYear: 2008, birthMonth: 1 };
+  const evaluate = (under19Exception: string, children: ReturnType<typeof child>[]) =>
+    tax({ ...young, benefits: { ...request(children), under19Exception } }).benefits;
+  // A former partner or a parent who lived with their child already qualifies for $445 / 4 each quarter.
+  expect(evaluate('yes', [])).toMatchObject({ cgeb: { annual: 44500, payments: quarters.map(date => ({ date, amount: 11125 })) } });
+  // Without the exception only April counts, even with a dependent child. ($445 + $445 + $234) / 4.
+  const b = evaluate('no', [child()]);
+  expect(b).toMatchObject({ ccb: { annual: 815700 }, cgeb: { annual: 28100, payments: [{ date: '2027-04-05', amount: 28100 }] } });
+  if (b?.status !== 'estimate') throw new Error('Expected CCB and CGEB');
+  for (const line of ['1', '3', '4', '8', '14']) expect(row(b.result, 'CGEB', line)).toBe(0);
+  // The shared child turns 19 in August, well before April. Only the filer's quarter of $445 remains.
+  expect(evaluate('no', [child(2007, 8, true)])).toMatchObject({ cgeb: { annual: 11125 } });
+  expect(evaluate('unsure', [child()])).toMatchObject({ ccb: { annual: 815700 }, cgeb: { status: 'unsupported', reasons: [{
+    code: 'CGEB_AGE', field: 'benefits.under19Exception', cra: 'Canada Groceries and Essentials Benefit',
+    message: 'Check with the CRA whether you qualify for the groceries benefit before you turn 19. You can still see your tax estimate.',
+  }] } });
+  expect(tax({ ...young, benefits: { ...request(), cgeb: 'skip' } }).benefits).toMatchObject({ cgeb: notRequested });
+});
+
+test('Form T2201 approval must cover all or none of the eligible months', () => {
+  const calculate = (disabilityTaxCredit: string) =>
+    tax({ benefits: request([{ ...child(), disabilityTaxCredit }]) }).benefits;
+  // $8,157 + $3,480 for all twelve months. Six months would add $1,740 and cannot be estimated here.
+  expect(calculate('all')).toMatchObject({ ccb: { annual: 1163700 } });
+  expect(calculate('none')).toMatchObject({ ccb: { annual: 815700 } });
+  for (const answer of ['some', 'unsure']) {
+    const b = calculate(answer);
+    if (b?.status !== 'estimate') throw new Error('Expected CGEB');
+    expect(b.ccb).toEqual({ status: 'unsupported', reasons: [{
+      code: 'CCB_APPROVAL', field: 'benefits.children[0].disabilityTaxCredit', cra: 'Canada child benefit',
+      message: 'BrightTax cannot estimate the child disability benefit with the approval dates given. Check the months covered by your CRA approval. You can still see your tax estimate and any groceries benefit estimate.',
+    }] });
+    expect(b.result.lines.every(line => line.ref.form === 'CGEB')).toBe(true);
+    expect(b.cgeb).toMatchObject({ annual: 112400 });
+  }
+});
+
+test('RC4210 children must be under 19 at both month boundaries for every payment', () => {
+  // With a child ($445 + $445 + $234) / 4 = $281. Without a child $445 / 4 = $111.25.
+  for (const [i, month] of [7, 10, 1, 4].entries()) {
+    const c = child(month < 7 ? 2008 : 2007, month);
+    for (const birthdayOnFirst of ['yes', 'no']) {
+      const payments = i + (birthdayOnFirst === 'yes' ? 0 : 1);
+      const b = estimate('0.00', [{ ...c, birthdayOnFirst }]);
+      expect(b.cgeb.payments).toEqual(quarters.map((date, q) => ({ date, amount: q < payments ? 28100 : 11125 })));
+      expect(b.cgeb.annual).toBe(payments * 28100 + (4 - payments) * 11125);
+    }
+  }
+  // A shared child who turned 19 on July 1 is already out, so no shared payment has to be split.
+  expect(estimate('0.00', [{ ...child(2007, 7, true), birthdayOnFirst: 'yes' }]).cgeb.annual).toBe(44500);
+  expect(tax({ benefits: request([child(), { ...child(2007, 7), birthdayOnFirst: 'unsure' }]) }).benefits)
+    .toMatchObject({ ccb: { annual: 815700 }, cgeb: { status: 'unsupported', reasons: [{
+      code: 'CGEB_BIRTHDAY', field: 'benefits.children[1].birthdayOnFirst', cra: 'Canada Groceries and Essentials Benefit',
+      message: 'Check whether this child turns 19 on the first day of the payment month. BrightTax needs that answer to estimate the groceries benefit.',
+    }] } });
+});
+
+test('a change after the July lump sum keeps the annual entitlement without a dated promise', () => {
+  // $1,124 − 5% × ($66,000 − $46,432) = $145.60 in July, zero after August. $145.60 / 4 = $36.40.
+  const g = estimate('66000.00', [child(2007, 8)]);
+  // $8,157 − $3,123 − truncated 3.2% × ($232,659.82 − $82,847) = $239.99.
+  // A sixth birthday in December leaves six months at zero, so truncate $239.99 / 2 to $119.99.
+  const b = estimate('232659.82', [child(2020, 12)]);
+  for (const [form, estimate, result, annual, birthday] of [
+    ['CGEB', g.cgeb, g.result, 3640, '19th birthday'], ['CCB', b.ccb, b.result, 11999, 'birthday'],
+  ] as const) {
+    expect(estimate).toEqual({ status: 'estimate', annual, payments: [],
+      timingNote: `This yearly estimate accounts for your child’s ${birthday}. The CRA may make a July lump payment and adjust it later. Use your CRA notice for the payment amounts and dates.` });
+    expect(result.lines.filter(l => l.ref.form === form && !l.ref.part).map(l => l.ref.line)).toEqual(['Annual']);
+    expect(moneyAt(result, { form, line: 'Annual' })).toBe(annual);
+  }
+  // A birthday outside the period leaves all four quarters at $36.40. July pays $145.60.
+  expect(estimate('66000.00', [child(2008, 6)]).cgeb).toEqual({ status: 'estimate', annual: 14560,
+    payments: [{ date: '2026-07-03', amount: 14560 }] });
+});
+
+test('missing, unexpected and unrecognised conditional answers are field errors without private input', () => {
+  const bad = (benefits: unknown, field: string, changes: Fields = {}) => {
+    const answer = run({ benefits, ...changes });
+    expect(answer).toMatchObject({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ field: 'benefits.' + field })]) });
+    expect(JSON.stringify(answer)).not.toContain('PrivateMarker');
+  };
+  const young = { birthYear: 2008, birthMonth: 1 };
+  bad(request(), 'partnerSplitIncome', partner());
+  bad(request(), 'under19Exception', young);
+  bad({ ...request(), partnerSplitIncome: 'no' }, 'partnerSplitIncome');
+  bad({ ...request(), under19Exception: 'yes' }, 'under19Exception');
+  bad({ ...request(), cgeb: 'skip', newcomerInfo: true }, 'newcomerInfo');
+  bad({ ...request([child()]), ccb: 'skip' }, 'children[0].ccb');
+  bad({ ...request([child()]), cgeb: 'skip' }, 'children[0].cgeb');
+  bad(request([{ ...child(), ccb: false }]), 'children[0].disabilityTaxCredit');
+  bad(request([{ ...child(2008, 6), ccb: true }]), 'children[0].ccb');
+  bad(request([{ ...child(2007, 6), cgeb: true }]), 'children[0].cgeb');
+  for (const c of [child(), child(2007, 8), { ...child(2007, 7), cgeb: false }]) {
+    bad(request([{ ...c, birthdayOnFirst: 'no' }]), 'children[0].birthdayOnFirst');
+  }
+  for (const value of [undefined, null, 1, 'PrivateMarker']) {
+    for (const key of ['ccb', 'cgeb', 'newcomerInfo']) bad({ ...request(), [key]: value }, key);
+    bad({ ...request(), partnerSplitIncome: value }, 'partnerSplitIncome', partner());
+    bad({ ...request(), under19Exception: value }, 'under19Exception', young);
+    bad({ ...request(), children: [{ ...child(2007, 7), birthdayOnFirst: value }] }, 'children[0].birthdayOnFirst');
+  }
+  bad({ ...request(), children: [{ birthYear: 2007, birthMonth: 7, sharedCustody: false, cgeb: true }] }, 'children[0].birthdayOnFirst');
 });

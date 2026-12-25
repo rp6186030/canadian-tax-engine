@@ -6,9 +6,9 @@ import { childQuestions, householdQuestions } from '../../engine/input/sections/
 test('scope first, then separate questions about T1206, the claimant and individual children', () => {
   expect(BENEFIT_QUESTIONS).toEqual({
     stable: [
-      'Will both statements stay true? Answer no if unsure. You can skip benefits and still see your tax estimate.',
-      'My marital status stays the same from December 31, 2025 through June 2027. A separation counts as a change.',
-      'From July 2026 through June 2027, I expect no changes in the children I care for, custody, residence or other benefits.',
+      'Are both statements true? Answer no if unsure. You can skip benefits and still see your tax estimate.',
+      'My marital status has stayed the same since December 31, 2025 and I expect no change through June 2027. A separation counts as a change.',
+      'From July 2026 through June 2027, there are no past or expected changes in the children I care for, custody, residence or other benefits.',
     ],
     partnerSplitIncome: [
       'Did your spouse or common-law partner deduct split income from Form T1206 on line 23200 of their 2025 return?',
@@ -55,7 +55,7 @@ test('CCB Who can apply, protected status, temporary permits, primary care and k
       'Protected person with a positive decision. A refugee claim alone does not count.',
       'Registered or entitled to register under the Indian Act.',
       'Temporary resident who lived in Canada for the previous 18 months and has a valid permit in month 19.',
-      'The permit cannot say “does not confer status” or “does not confer temporary resident status”.',
+      'A temporary resident’s permit cannot say “does not confer status” or “does not confer temporary resident status”.',
     ]);
     expect(ccbChildConditions(couple)).toEqual([
       'Does this child count for the child benefit? If unsure, choose Unsure for the child benefit.',
@@ -70,15 +70,15 @@ test('CCB Who can apply, protected status, temporary permits, primary care and k
 
 test('RC4210 checks both dates, partner information, children’s history and kinship separately from CCB', () => {
   for (const [couple, kids, who] of [
-    [false, false, 'Check the following for yourself.'],
-    [true, false, 'Check the following for me and my spouse or common-law partner.'],
-    [false, true, 'Check the following for me and each child I count.'],
-    [true, true, 'Check the following for me and my spouse or common-law partner and each child I count.'],
+    [false, false, 'Check these conditions for yourself.'],
+    [true, false, 'Check these conditions for yourself and your spouse or common-law partner.'],
+    [false, true, 'Check these conditions for yourself. Check each child you count too.'],
+    [true, true, 'Check these conditions for yourself and your spouse or common-law partner. Check each child you count too.'],
   ] as const) {
     expect(cgebConditions(couple, kids)).toEqual([
       'Do you meet the groceries benefit conditions? Choose Yes, No or Unsure. Choose Skip to leave out this estimate.',
       'I have filed or will file my 2025 return, even if I had no income.',
-      ...(couple ? ['I will include my partner’s information and income on my return.'] : []),
+      ...(couple ? ['My return includes or will include my partner’s information and income.'] : []),
       who,
       'Check the end of the previous month and the start of each payment month. Payments are in July, October, January and April.',
       'Each person is alive and a Canadian resident for tax purposes.',
@@ -87,7 +87,7 @@ test('RC4210 checks both dates, partner information, children’s history and ki
     ]);
     expect(cgebChildConditions(couple)).toEqual([
       'Does this child count for the groceries benefit? If unsure, choose Unsure for the groceries benefit.',
-      'The child lives with me and is under 19 at the end of the previous month and the start of the payment month. Count only those quarters.',
+      'The child lives with me and is under 19 both at the end of the previous month and at the start of the payment month. Count only those quarters.',
       couple ? 'This is my child or a child who depends on me or my partner for support.'
         : 'This is my child or a child who depends on me for support.',
       'The child has never had a spouse or common-law partner.',

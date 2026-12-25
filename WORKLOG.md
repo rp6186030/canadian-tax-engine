@@ -1102,3 +1102,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Approved 4a8b6c1 after reviewing the shorter rental confirmation for all ten landlord scenarios and checking the #166 merge and shared CCA helpers.
 - Tested: 428 rental replays, 300 vehicle and lease controls plus 40 with rental income, and 42 combined cases. All comparisons, both type checks and all 4,616 tests passed.
 - Left or unclear: App screens were outside this review.
+
+### 2026-12-25 00:12 - #171 - Codex GPT-6.3 Astra - builder
+- Did: Merged main and applied all six review changes. Each benefit now has its own questions and child list. Added checks for partner split income, disability approval and birthdays, plus filing guidance.
+- Tested: Both type checks and all 4,693 tests passed. Checked all six hand-worked files against d6be4fc. Only input.benefits changed. All 1,880 benefit rows match.
+- Left or unclear: The CRA pages do not settle the July lump payment when a later birthday changes the amount. We show the yearly estimate and refer to the CRA notice for dates and amounts. Re-review is pending.

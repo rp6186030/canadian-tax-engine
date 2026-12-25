@@ -12,7 +12,7 @@ const notice = 'The CRA decides what you receive, and this estimate assumes your
 type Stop = { readonly status: 'unsupported'; readonly reasons: readonly UnsupportedReason[] };
 type Payment = { readonly date: string; readonly amount: Cents };
 type Estimate = { readonly status: 'estimate'; readonly annual: Cents; readonly payments: readonly Payment[]; readonly timingNote?: string };
-const skipped = { status: 'not requested' } as const;
+const skipped = Object.freeze({ status: 'not requested' } as const);
 type Benefit = Estimate | Stop | typeof skipped;
 export type BenefitResult = (Stop & { readonly ccb?: Benefit; readonly cgeb?: Benefit }) | typeof skipped | {
   readonly status: 'estimate'; readonly notice: string; readonly filingNote: string; readonly ccb: Benefit; readonly cgeb: Benefit;
@@ -73,7 +73,7 @@ function ccbMonth(s: Worksheet, family: Family, rates: Rates, list: readonly Ben
   const maximum = (line: string, label: string, count: number, id: string, criteria: Source[]) => {
     const item = rates.amount(id);
     return s.money(line, label, cents(count * item.amount), `${count} times ${show(item.amount)}`,
-      [children, source('ccb202627AgeEnd'), ...criteria, item]);
+      [children, { input: 'benefits.ccb' }, source('ccb202627AgeEnd'), ...criteria, item]);
   };
   const band = [source('ccb202627AgeChange')];
   const one = maximum('1', 'For each qualified dependant under age 6', young, 'ccb202627Young', band);
@@ -137,7 +137,7 @@ function cgebQuarter(s: Worksheet, family: Family, rates: Rates, count: number, 
   const two = s.money('2', 'Amount for an eligible spouse', family.partner ? spouse.amount : ZERO,
     family.partner ? 'One spouse or common-law partner' : 'No spouse or common-law partner', [spouse, status]);
   const three = s.money('3', 'Amount for the first eligible child in a single parent family', parent ? first.amount : ZERO,
-    parent ? 'One child at the single parent amount' : 'No single parent amount', [first, status, children, ageRule]);
+    parent ? 'One child at the single parent amount' : 'No single parent amount', [first, one, status, children, ageRule]);
   const four = s.money('4', 'Amount for each eligible child under 19', cents(others * child.amount),
     `${others} times ${show(child.amount)}, excluding line 3`, [three, children, ageRule, child]);
   const five = income(s, '5', family);
@@ -164,15 +164,19 @@ function cgebQuarter(s: Worksheet, family: Family, rates: Rates, count: number, 
   return { annual, payment };
 }
 
+function paymentDate(file: RateFile, id: string) {
+  const entry = file.values[id];
+  if (entry?.kind !== 'date') throw new Error(`Expected payment date for ${id}.`);
+  return entry.date;
+}
+
 function schedule(form: 'CCB' | 'CGEB', file: RateFile, rates: Rates, lines: ResultLine[],
   calculate: (sheet: Worksheet, date: string) => Period): Estimate {
   const monthly = form === 'CCB';
   const prefix = monthly ? 'ccb202627' : 'cgeb202627';
   const periods = Array.from({ length: monthly ? 12 : 4 }, (_, i) => {
     const id = prefix + 'Date' + (i + 1);
-    const entry = file.values[id];
-    if (entry?.kind !== 'date') throw new Error(`Expected payment date for ${id}.`);
-    const { date } = entry;
+    const date = paymentDate(file, id);
     return { date, id, ...calculate(worksheet(file.year, form, date.slice(0, 7), lines), date) };
   });
   const sheet = worksheet(file.year, form, undefined, lines);
@@ -271,7 +275,8 @@ export function calculateBenefits(entry: Benefits, input: SupportedTaxInput, fil
   const change = age(file, 'ccb202627AgeChange');
   const end = age(file, 'ccb202627AgeEnd');
   const adult = age(file, 'cgeb202627Age');
-  const initial = entry.children.filter(c => c.ccb && under(c, end, '2026-07'));
+  const july = paymentDate(file, 'ccb202627Date1');
+  const initial = entry.children.filter(c => c.ccb && under(c, end, july));
   function estimateCcb(): Benefit {
     const approval = entry.children.findIndex(c => c.ccb && (c.disabilityTaxCredit === 'some' || c.disabilityTaxCredit === 'unsure'));
     if (approval >= 0) return stop('CCB_APPROVAL', `benefits.children[${approval}].disabilityTaxCredit`, childBenefit,
@@ -288,33 +293,36 @@ export function calculateBenefits(entry: Benefits, input: SupportedTaxInput, fil
   // RC4210 tests children again on the first day of the payment month.
   const counts = (c: BenefitChild, date: string) => c.cgeb && under(c, adult, date)
     && !(c.birthdayOnFirst === 'yes' && c.birthYear + adult === Number(date.slice(0, 4)) && c.birthMonth === Number(date.slice(5, 7)));
+  const eligible = (date: string) => input.maritalStatus !== 'single' || entry.under19Exception === 'yes' || !under(input, adult, date);
+  // A child who ages out before the claimant qualifies contributes nothing, even in shared custody.
+  const firstQuarter = [1, 2, 3, 4].map(n => paymentDate(file, 'cgeb202627Date' + n)).find(eligible);
+  const cgebChildren = firstQuarter ? entry.children.filter(c => counts(c, firstQuarter)) : [];
   function estimateCgeb(): Benefit {
     if (entry.under19Exception === 'unsure') return stop('CGEB_AGE', 'benefits.under19Exception', groceries,
       'Check with the CRA whether you qualify for the groceries benefit before you turn 19. You can still see your tax estimate.');
     const first = entry.children.findIndex(c => c.cgeb && c.birthdayOnFirst === 'unsure');
     if (first >= 0) return stop('CGEB_BIRTHDAY', `benefits.children[${first}].birthdayOnFirst`, groceries,
       'Check whether this child turns 19 on the first day of the payment month. BrightTax needs that answer to estimate the groceries benefit.');
-    if (entry.children.some(c => c.sharedCustody && counts(c, '2026-07'))) {
+    if (cgebChildren.some(c => c.sharedCustody)) {
       return stop('CGEB_SHARED_CUSTODY', 'benefits.children', groceries,
         'BrightTax cannot work out your share of the Canada Groceries and Essentials Benefit for a child in shared custody. Check with the CRA.');
     }
     const household = { ...family, ...(entry.under19Exception && { under19Exception: entry.under19Exception }) };
     return schedule('CGEB', file, rates, lines, (sheet, date) => {
-      const eligible = input.maritalStatus !== 'single' || entry.under19Exception === 'yes' || !under(input, adult, date);
-      const count = eligible ? entry.children.filter(c => counts(c, date)).length : 0;
-      return cgebQuarter(sheet, household, rates, count, eligible);
+      const qualifies = eligible(date);
+      const count = qualifies ? cgebChildren.filter(c => counts(c, date)).length : 0;
+      return cgebQuarter(sheet, household, rates, count, qualifies);
     });
   }
   const ccb = conditions(entry, 'ccb') ?? estimateCcb();
   const cgeb = conditions(entry, 'cgeb') ?? estimateCgeb();
-  if (ccb.status !== 'estimate' && cgeb.status !== 'estimate') {
-    if (ccb.status === 'unsupported' && cgeb.status === 'unsupported') {
-      return { status: 'unsupported', reasons: [...ccb.reasons, ...cgeb.reasons] };
-    }
-    return { status: 'unsupported', reasons: ccb.status === 'unsupported' ? ccb.reasons : cgeb.status === 'unsupported' ? cgeb.reasons : [], ccb, cgeb };
+  if (ccb.status === 'unsupported' && cgeb.status === 'unsupported') {
+    return { status: 'unsupported', reasons: [...ccb.reasons, ...cgeb.reasons] };
   }
+  if (ccb.status === 'unsupported' && cgeb.status === 'not requested') return { ...ccb, ccb, cgeb };
+  if (cgeb.status === 'unsupported' && ccb.status === 'not requested') return { ...cgeb, ccb, cgeb };
   const child = ccb.status === 'estimate' && initial.length > 0;
-  const register = entry.children.some(c => counts(c, '2026-07') && (!child || !c.ccb));
+  const register = cgebChildren.some(c => !child || !c.ccb);
   return { status: 'estimate', notice, filingNote: filingNote(entry, !!partner, child, cgeb.status === 'estimate', register),
     ccb, cgeb, result: createBenefitResult(tax, lines) };
 }

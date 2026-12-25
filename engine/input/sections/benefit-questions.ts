@@ -2,9 +2,9 @@
 // to decide which answers to collect. The checklists apply only to the requested benefit.
 export const BENEFIT_QUESTIONS = {
   stable: [
-    'Will both statements stay true? Answer no if unsure. You can skip benefits and still see your tax estimate.',
-    'My marital status stays the same from December 31, 2025 through June 2027. A separation counts as a change.',
-    'From July 2026 through June 2027, I expect no changes in the children I care for, custody, residence or other benefits.',
+    'Are both statements true? Answer no if unsure. You can skip benefits and still see your tax estimate.',
+    'My marital status has stayed the same since December 31, 2025 and I expect no change through June 2027. A separation counts as a change.',
+    'From July 2026 through June 2027, there are no past or expected changes in the children I care for, custody, residence or other benefits.',
   ],
   partnerSplitIncome: [
     'Did your spouse or common-law partner deduct split income from Form T1206 on line 23200 of their 2025 return?',
@@ -49,7 +49,7 @@ export function ccbConditions(partner: boolean, children: boolean) {
     'Protected person with a positive decision. A refugee claim alone does not count.',
     'Registered or entitled to register under the Indian Act.',
     'Temporary resident who lived in Canada for the previous 18 months and has a valid permit in month 19.',
-    'The permit cannot say “does not confer status” or “does not confer temporary resident status”.',
+    'A temporary resident’s permit cannot say “does not confer status” or “does not confer temporary resident status”.',
   ];
 }
 
@@ -65,12 +65,12 @@ export function ccbChildConditions(partner: boolean) {
 }
 
 export function cgebConditions(partner: boolean, children: boolean) {
-  const who = ['me', ...(partner ? ['my spouse or common-law partner'] : []), ...(children ? ['each child I count'] : [])];
+  const who = partner ? 'yourself and your spouse or common-law partner' : 'yourself';
   return [
     'Do you meet the groceries benefit conditions? Choose Yes, No or Unsure. Choose Skip to leave out this estimate.',
     'I have filed or will file my 2025 return, even if I had no income.',
-    ...(partner ? ['I will include my partner’s information and income on my return.'] : []),
-    who.length === 1 ? 'Check the following for yourself.' : 'Check the following for ' + who.join(' and ') + '.',
+    ...(partner ? ['My return includes or will include my partner’s information and income.'] : []),
+    'Check these conditions for ' + who + '.' + (children ? ' Check each child you count too.' : ''),
     'Check the end of the previous month and the start of each payment month. Payments are in July, October, January and April.',
     'Each person is alive and a Canadian resident for tax purposes.',
     'Nobody is exempt from Canadian tax as a foreign official, a member of their family or their employee.',
@@ -81,7 +81,7 @@ export function cgebConditions(partner: boolean, children: boolean) {
 export function cgebChildConditions(partner: boolean) {
   return [
     'Does this child count for the groceries benefit? If unsure, choose Unsure for the groceries benefit.',
-    'The child lives with me and is under 19 at the end of the previous month and the start of the payment month. Count only those quarters.',
+    'The child lives with me and is under 19 both at the end of the previous month and at the start of the payment month. Count only those quarters.',
     partner ? 'This is my child or a child who depends on me or my partner for support.'
       : 'This is my child or a child who depends on me for support.',
     'The child has never had a spouse or common-law partner.',
