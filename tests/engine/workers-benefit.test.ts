@@ -421,12 +421,9 @@ describe('entries and reasons', () => {
     expect(estimate(cwb(), {}, { birthYear: 2006, birthMonth: 12 }).status).toBe('estimate');
     expect(estimate(cwb({ claimBasic: false, meetsConditions: false, advancedBasic: '50.00' }), {}, { birthYear: 2007 }).status).toBe('estimate');
   });
-  test('box 87 has its existing blocker and a reason explaining the missing CWB election', () => {
+  test('box 87 needs the Schedule 6 choice unless it is zero', () => {
     const answer = calculateReturn(entries(cwb(), { box87: '100.00' }), rateFiles);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [
-      expect.objectContaining({ code: 'EMERGENCY_VOLUNTEER' }),
-      expect.objectContaining({ code: 'CWB_EXEMPT_ALLOWANCE', message: expect.stringContaining('optional choice') }),
-    ] });
+    expect(answer).toMatchObject({ status: 'invalid', problems: [{ field: 'canadaWorkersBenefit.includeExemptIncome' }] });
     expect(estimate(cwb(), { box87: '0.00' }).status).toBe('estimate');
   });
   test.each(['scholarships', 'selfEmployment', 'indianActExemptIncome', 'rdspIncome', 'universalChildCareBenefit'])('%s stays blocked', question => {

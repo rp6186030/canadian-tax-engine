@@ -252,7 +252,7 @@ test('medical questions are complete, plain sentence lists with an unsure answer
     '- Otherwise, enter "0.00" if zero or say you have no claim. If unsure, check the conditions below.',
   ].join('\n'));
   expect(MEDICAL_CARE_QUESTION).toBe('Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.');
-  expect(MEDICAL_WAGE_LOSS_QUESTION).toBe('Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. BrightTax gives no estimate if excluding that income could affect the refundable medical expense supplement.');
+  expect(MEDICAL_WAGE_LOSS_QUESTION).toBe('Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. Enter the plan payments and contributions in the wage-loss section so BrightTax can exclude that income from the refundable medical expense supplement test.');
 });
 
 test('simplified medical travel can be confirmed without detailed meal or vehicle receipts', () => {

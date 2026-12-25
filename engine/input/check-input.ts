@@ -1,5 +1,7 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkVolunteer, VOLUNTEER_EXEMPT_PAY_REASON } from './sections/volunteer';
+import { checkPlan } from './sections/wageLossReplacement';
 import { checkNorthern } from './sections/northernResidents';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
@@ -19,7 +21,7 @@ import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import {
-  checkCwbFamily, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
+  checkCwbFamily, cwbPartnerReasons, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons,
 } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
@@ -124,8 +126,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
-  if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
-    add('canadaWorkersBenefit', CWB_EXEMPT_ALLOWANCE_REASON);
+  if (input.volunteer?.receivedExemptPay && !input.t4Slips.some(slip => slip.box87)) {
+    add('volunteer.receivedExemptPay', VOLUNTEER_EXEMPT_PAY_REASON);
   }
   for (const id of QUESTION_IDS) {
     if (!input.questions[id]) continue;
@@ -176,6 +178,8 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkVolunteer(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPlan(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkNorthern(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);

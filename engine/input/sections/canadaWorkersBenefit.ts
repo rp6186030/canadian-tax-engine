@@ -1,5 +1,6 @@
 // 5000-S6 E (25), pages 1 to 5; CRA CWB eligibility and RC210 pages. Checked 2026-12-24.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf
+import { claimsVolunteerCredit } from './volunteer';
 import federal from '../../../data/2025/federal.json';
 import { add, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
@@ -18,6 +19,7 @@ type CwbPartner = {
 export type CanadaWorkersBenefitInput = {
   readonly partner: CwbPartner | null;
   readonly hasEligibleDependant?: boolean;
+  readonly includeExemptIncome?: boolean;
   readonly claimBasic: boolean;
   readonly claimDisabilitySupplement: boolean;
   readonly meetsConditions: boolean;
@@ -93,10 +95,11 @@ export const CWB_AGE_REASON: Reason = {
   code: 'CWB_UNDER_19', cra: 'Schedule 6 page 1',
   message: 'A person without a partner or dependants must be at least 19 at the end of 2025 to claim the Canada workers benefit. Say that you are not claiming either part, but still enter any RC210 advance payments.',
 };
-export const CWB_EXEMPT_ALLOWANCE_REASON: Reason = {
-  code: 'CWB_EXEMPT_ALLOWANCE', cra: 'Schedule 6 page 2, footnote 1; T1 line 10105; T4 box 87',
-  message: 'Schedule 6 has an optional choice to include tax-exempt emergency volunteer pay in both working income and adjusted net income. That choice is not covered yet, so a Canada workers benefit claim with T4 box 87 cannot be estimated.',
-};
+export const CWB_EXEMPT_QUESTION = [
+  'Do you want to include your exempt emergency volunteer pay when calculating the Canada workers benefit?',
+  '- Yes adds line 10105 to both working income and adjusted net income on Schedule 6. It stays tax-exempt.',
+  '- No leaves it out of both. If unsure, compare both choices before deciding.',
+].join('\n');
 
 export const claimsCwb = (value: CanadaWorkersBenefitInput | null): boolean =>
   value !== null && (value.claimBasic || value.claimDisabilitySupplement);
@@ -160,7 +163,7 @@ function readPartner(reader: Reader, raw: unknown, path: string): CwbPartner | n
 function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitInput | null | undefined {
   if (raw === null) return null;
   if (raw === undefined) return reader.fail(path, 'This is required. Say that there is none if you have no claim and no RC210 advance payments.');
-  const obj = reader.object(raw, path, ['claimBasic', 'claimDisabilitySupplement', 'meetsConditions', 'advancedBasic', 'advancedDisability', 'partner', 'hasEligibleDependant']);
+  const obj = reader.object(raw, path, ['claimBasic', 'claimDisabilitySupplement', 'meetsConditions', 'advancedBasic', 'advancedDisability', 'partner', 'hasEligibleDependant', 'includeExemptIncome']);
   if (obj === undefined) return undefined;
   const partner = readPartner(reader, reader.get(obj, 'partner'), join(path, 'partner'));
   // Older entries without children omit box 38100. Require it when it affects a claim.
@@ -179,6 +182,7 @@ function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitI
   } catch { return reader.fail(path, 'The total RC210 advance payments are too large. Check the amounts in both boxes.'); }
   return {
     partner, claimBasic, claimDisabilitySupplement, meetsConditions,
+    ...(Object.hasOwn(obj, 'includeExemptIncome') ? { includeExemptIncome: reader.boolean(obj, 'includeExemptIncome', path) ?? false } : {}),
     ...(hasEligibleDependant === null ? {} : { hasEligibleDependant }),
     advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO,
   };
@@ -187,6 +191,9 @@ function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitI
 export function checkCwbFamily(reader: Reader, input: TaxInput) {
   if (input.taxYear !== 2025) return;
   const cwb = input.canadaWorkersBenefit;
+  if (claimsCwb(cwb) && !claimsVolunteerCredit(input) && input.t4Slips.some(s => s.box87) && cwb?.includeExemptIncome === undefined) {
+    reader.fail('canadaWorkersBenefit.includeExemptIncome', 'Choose whether to include your exempt volunteer pay on Schedule 6.');
+  }
   const field = 'canadaWorkersBenefit.hasEligibleDependant';
   if (cwb?.hasEligibleDependant && !input.dependentChildren.length) {
     reader.fail(field, 'List the child who qualifies for the Canada workers benefit or correct your answer.');

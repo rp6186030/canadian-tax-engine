@@ -232,10 +232,8 @@ test('unconfirmed positive claims and excluded situations stop even without a su
       });
     }
   }
-  for (const [box, code] of [['box42', 'COMMISSIONS'], ['box77', 'WORKERS_COMPENSATION_REPAID']] as const) {
-    expect(run(null, { t4Slips: [slip({ [box]: '123.45' })] })).toEqual({
-      status: 'unsupported', reasons: [expect.objectContaining({ code, field: 't4Slips[0].' + box })],
-    });
+  for (const box of ['box42', 'box77']) {
+    expect(run(null, { t4Slips: [slip({ [box]: '123.45' })] }).status).toBe('estimate');
   }
 });
 

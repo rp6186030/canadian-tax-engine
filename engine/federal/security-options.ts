@@ -2,6 +2,7 @@
 import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import type { SupportedTaxInput, Warning } from '../input/types';
+import { claimsVolunteerCredit } from '../input/sections/volunteer';
 import type { Feed } from '../input/section';
 import { add, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -22,10 +23,19 @@ function statement(draft: Draft, opening: Cents, due: Cents) {
 }
 
 function write(draft: Draft, line: '10100' | '24900', slips: readonly Feed[], benefit?: LineAmount,
-  rate?: ReturnType<Rates['rate']>) {
+  rate?: ReturnType<Rates['rate']>, plan?: SupportedTaxInput['wageLossReplacement']) {
   const sources: Source[] = slips.map(({ input }) => ({ input }));
   const terms = slips.length ? ['Sum of slips: ' + slips.map(slip => show(slip.amount)).join(' + ')] : [];
   const amounts = slips.map(slip => slip.amount);
+  if (plan?.unusedContributions) {
+    sources.push({ input: 'wageLossReplacement.unusedContributions' }, { input: 'wageLossReplacement.payments' });
+    terms[0] += ' minus unused wage-loss contributions of ' + show(plan.unusedContributions);
+    amounts.push(subtract(ZERO, plan.unusedContributions));
+  }
+  if (slips.some(s => s.input.endsWith('.box87'))) {
+    terms[0] += ' (including box 87 because you claimed a federal volunteer amount)';
+    sources.push({ input: 'volunteer.claim' });
+  }
   if (benefit?.amount) {
     sources.push(benefit);
     if (rate) sources.push(rate);
@@ -37,9 +47,28 @@ function write(draft: Draft, line: '10100' | '24900', slips: readonly Feed[], be
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money(line, FED_LINES[line], total, terms.join(' plus '), sources);
 }
 
-export const employmentIncome: AddedLine = ({ deferredSecurityOptions: entry }) => draft => {
+const volunteerPay = (input: SupportedTaxInput) => input.t4Slips.flatMap((s, i) =>
+  s.box87 ? [{ line: '10100' as const, input: `t4Slips[${i}].box87`, amount: s.box87 }] : []);
+
+export const exemptPay: AddedLine = input => draft => {
+  const pay = volunteerPay(input);
+  if (!pay.length || claimsVolunteerCredit(input)) return null;
+  return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('10105', 'Tax-exempt income for emergency services volunteers',
+    add(...pay.map(p => p.amount)), 'Exempt T4 box 87 amounts: ' + pay.map(p => show(p.amount)).join(' + '),
+    [...pay.map(p => ({ input: p.input })), { input: 'volunteer' }]);
+};
+
+export const planContributions: AddedLine = ({ wageLossReplacement: plan }) => draft => {
+  if (!plan?.contributions) return null;
+  return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('10130', 'Wage-loss replacement contributions',
+    plan.contributions, 'Total employee contributions shown on the plan records', [{ input: 'wageLossReplacement.contributions' }]);
+};
+
+export const employmentIncome: AddedLine = input => draft => {
+  const entry = input.deferredSecurityOptions;
   const benefit = entry ? statement(draft, entry.openingBalance, entry.benefitsNoLongerDeferred) : undefined;
-  return write(draft, '10100', draft.fed('10100'), benefit);
+  const taxable = claimsVolunteerCredit(input) ? volunteerPay(input) : [];
+  return write(draft, '10100', [...draft.fed('10100'), ...taxable], benefit, undefined, input.wageLossReplacement);
 };
 
 export const securityOptionsDeduction: AddedLine = ({ deferredSecurityOptions: entry }, files) => draft => {

@@ -110,9 +110,9 @@ describe('volunteer amounts', () => {
     }
   });
 
-  test('pay in T4 box 87 stays blocked and names only line 10105', () => {
+  test('T4 box 87 conflicts with an answer of no to exempt pay', () => {
     const answer = calculateReturn(entries(volunteer('firefighter'), { box87: '500.00' }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'EMERGENCY_VOLUNTEER', cra: 'T1 line 10105' })] });
+    expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field: 'volunteer.receivedExemptPay' })] });
   });
 
   test('the questions list the conditions of each claim', () => {

@@ -23,7 +23,7 @@ import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskat
 import type { AddedLines } from './draft';
 import { taxableCapitalGains } from './federal/capital-gains';
 import { supportPayments } from './federal/support-payments';
-import { employmentIncome, securityOptionsDeduction } from './federal/security-options';
+import { employmentIncome, exemptPay, planContributions, securityOptionsDeduction } from './federal/security-options';
 import { northernDeduction } from './federal/northern-residents';
 import { nonCapitalLosses, otherYearLosses } from './federal/other-year-losses';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
@@ -65,6 +65,8 @@ export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => Adde
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 10100': employmentIncome,
+  'T1 10105': exemptPay,
+  'T1 10130': planContributions,
   'T1 24900': securityOptionsDeduction,
   'T1 11500': pensionIncome('11500'),
   'T1 13000': pensionIncome('13000'),

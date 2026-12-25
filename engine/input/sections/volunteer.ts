@@ -4,6 +4,7 @@
 // https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31220-volunteer-firefighters-amount-line-31240-search-rescue-volunteers-amount.html
 // 5008-PC, "Line 58315, Line 58316 and Line 58317"
 // https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html
+import type { TaxInput } from '../types';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Section } from '../section';
@@ -29,8 +30,22 @@ export const VOLUNTEER_HOURS_QUESTIONS: Readonly<Record<VolunteerClaim, string>>
     'Answer yes only if all of this is true. You cannot claim the volunteer firefighters\' amount or the search and rescue volunteers\' amount. In 2025 you did at least 200 hours of eligible volunteer emergency medical first responder service. You provided that service to the provincial health authority. It was responding to and being on call for medical first responder and related emergency calls, attending meetings held by the provincial health authority, and required training. You did not go bankrupt in 2025.',
 };
 // The yes or no question behind receivedExemptPay.
-export const VOLUNTEER_EXEMPT_PAY_QUESTION =
-  'Were you paid for emergency volunteer work in 2025, where some of the pay is tax-exempt or is shown in box 87 of a T4?';
+export const VOLUNTEER_EXEMPT_PAY_QUESTION = [
+  'Do any of your T4 slips show an amount in box 87? Answer no if you volunteered without pay. If unsure, check with your employer.',
+  '- Enter one T4 per employer. If it shows only exempt pay, enter 0.00 in box 14.',
+  '- To keep the exemption, leave the federal volunteer credit blank. This includes volunteers with too few hours.',
+  '- If you claim the firefighter or search and rescue amount, all box 87 pay becomes taxable. Saskatchewan follows your federal choice.',
+  '- The Saskatchewan emergency medical first responder amount can go with the exemption.',
+].join('\n');
+
+export const claimsVolunteerCredit = (input: TaxInput) =>
+  input.volunteer?.claim === 'firefighter' || input.volunteer?.claim === 'searchAndRescue';
+
+export function checkVolunteer(reader: Reader, input: TaxInput) {
+  if (input.taxYear === 2025 && input.volunteer && !input.volunteer.receivedExemptPay && input.t4Slips.some(s => s.box87)) {
+    reader.fail('volunteer.receivedExemptPay', 'A T4 shows box 87. Answer yes or correct the slip.');
+  }
+}
 
 export const VOLUNTEER_HOURS_REASON: Reason = {
   code: 'VOLUNTEER_CONDITIONS_NOT_MET', cra: 'T1 lines 31220 and 31240; SK428 lines 58315 to 58317',
@@ -38,7 +53,7 @@ export const VOLUNTEER_HOURS_REASON: Reason = {
 };
 export const VOLUNTEER_EXEMPT_PAY_REASON: Reason = {
   code: 'VOLUNTEER_EXEMPT_PAY', cra: 'T1 line 10105; T4 box 87',
-  message: 'Tax-exempt pay for emergency volunteer work is not covered yet.',
+  message: 'Enter the T4 showing box 87 or check with your employer before claiming the volunteer amount.',
 };
 
 const KEYS = ['claim', 'had200EligibleHours', 'receivedExemptPay'];
@@ -60,7 +75,6 @@ export const volunteer: Section<VolunteerInput | null> = {
   read,
   reasons: (value, path) => [
     ...(value?.had200EligibleHours === false ? [reasonAt(join(path, 'had200EligibleHours'), VOLUNTEER_HOURS_REASON)] : []),
-    ...(value?.receivedExemptPay === true ? [reasonAt(join(path, 'receivedExemptPay'), VOLUNTEER_EXEMPT_PAY_REASON)] : []),
   ],
   warnings: () => [],
   feeds: () => [], // added calculations work out the lines

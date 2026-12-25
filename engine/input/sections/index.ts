@@ -1,4 +1,5 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
+import { wageLossReplacement } from './wageLossReplacement';
 import { deferredSecurityOptions } from './deferredSecurityOptions';
 import { northernResidents } from './northernResidents';
 import { benefits } from './benefits';
@@ -57,7 +58,7 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
-  benefits, northernResidents, deferredSecurityOptions,
+  benefits, northernResidents, deferredSecurityOptions, wageLossReplacement,
   partner, statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare,
   otherDependants, otherDependantsConditions,
   eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,

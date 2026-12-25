@@ -4,13 +4,14 @@ import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import type { EmploymentExpenses } from '../input/sections/employmentExpenses';
-import { add, cents, floorAtZero, minCents, multiplyDivide, subtract } from '../money';
+import { add, cents, type Cents, floorAtZero, minCents, multiplyDivide, subtract } from '../money';
 import { applyRate } from '../rate';
 import { UnsupportedError } from '../unsupported-error';
+import { FED_LINES } from './fed-lines';
 import { addLines, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 const input = (key: string) => ({ input: 'employmentExpenses.' + key });
-const total = (parts: readonly LineAmount[]) => parts.reduce((n, p) => n + BigInt(p.amount), 0n);
+const total = (parts: readonly { amount: Cents }[]) => parts.reduce((n, p) => n + BigInt(p.amount), 0n);
 function sum(form: Worksheet, line: string, label: string, parts: LineAmount[]) {
   if (total(parts) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('employmentExpenses', 'The expenses total more than this calculator can handle. Check the amounts.');
@@ -101,9 +102,22 @@ export function employmentExpenseTotal(claim: EmploymentExpenses, draft: Draft) 
   return sum(form, '17', 'Total expenses', [r15, ...r16]);
 }
 
+export function employmentCosts(draft: Draft, r17: LineAmount | null) {
+  const repayments = draft.fed('22900');
+  const amount = r17?.amount ?? cents(0);
+  if (BigInt(amount) + total(repayments) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('t4Slips', 'Box 77 amounts and employment expenses are too large together. Check the entries.');
+  }
+  return { amount: add(amount, ...repayments.map(p => p.amount)), repayments };
+}
+
 export const employmentDeduction: AddedLine = ({ employmentExpenses: claim, movingExpenses }) => draft => {
-  if (!claim) return null;
-  const r17 = movingExpenses ? draft.get('T777', '17') : employmentExpenseTotal(claim, draft);
-  return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('22900', 'Other employment expenses (see Guide T4044)',
-    r17.amount, 'Form T777 line 17', [r17]);
+  const r17 = claim ? movingExpenses ? draft.get('T777', '17') : employmentExpenseTotal(claim, draft) : null;
+  const { amount, repayments } = employmentCosts(draft, r17);
+  if (!r17 && !repayments.length) return null;
+  const terms = r17 ? ['Form T777 line 17'] : [];
+  const sources = r17 ? [r17] : [];
+  if (repayments.length) terms.push('T4 box 77: ' + repayments.map(p => show(p.amount)).join(' + '));
+  return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('22900', FED_LINES['22900'],
+    amount, terms.join(' plus '), [...sources, ...repayments.map(p => ({ input: p.input }))]);
 };

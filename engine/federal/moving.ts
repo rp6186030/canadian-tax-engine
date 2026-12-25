@@ -4,7 +4,7 @@ import { EntryError } from '../entry-error';
 import { costs } from '../input/sections/movingExpenses';
 import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import { UnsupportedError } from '../unsupported-error';
-import { employmentExpenseTotal } from './employment-expenses';
+import { employmentCosts, employmentExpenseTotal } from './employment-expenses';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
 
 const input = (key: string) => ({ input: 'movingExpenses.' + key });
@@ -68,7 +68,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   if (BigInt(expenses) > total(deductions)) throw new EntryError(input('newWorkDeductions').input, 'New workplace deductions cannot exceed lines 20700 and 21200 combined. BrightTax handles lines 22215 and 22900.');
   const cpp = income > ZERO && pay !== null ? draft.get('T1', '22215').amount : ZERO;
   const { newWorkExpenses, newWorkTips } = move;
-  const allExpenses = expenses22900?.amount ?? ZERO;
+  const { amount: allExpenses, repayments } = employmentCosts(draft, expenses22900);
   const tips = otherEmploymentIncome?.tips ?? ZERO;
   if (newWorkExpenses !== null && newWorkExpenses > allExpenses) throw new EntryError(input('newWorkExpenses').input,
     'New workplace expenses cannot exceed the employment expenses claimed on line 22900.');
@@ -84,7 +84,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   // T1-M p. 6 uses only deductions for this workplace. Under #103, even with
   // all T4 pay here, fees can relate to a former job and other work can have costs.
   const otherPay = !expensesKnown && employment > ZERO && !split ? draft.find('T1', '10400') : null;
-  const fees = !expensesKnown && employment > ZERO && !split && !otherPay?.amount ? draft.get('T777', '1') : null;
+  const fees = !expensesKnown && employment > ZERO && !split && !otherPay?.amount && expenses22900 && !repayments.length ? draft.get('T777', '1') : null;
   const certain = expensesKnown ? employment : fees ? subtract(employment, fees.amount) : ZERO;
   const uncertain = subtract(employment, certain);
   // Check before subtracting so two large deductions cannot overflow safe cents.
@@ -107,6 +107,7 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   }
   // Line 22215 prints later. Cite its earlier Schedule 8 source and limit directly.
   const sources: Source[] = [input('newWorkIncome'), input('newWorkDeductions'),
+    ...repayments.map(p => ({ input: p.input })),
     ...[pay, ...deductions, expenses22900, otherPay, fees].filter((line): line is LineAmount => line !== null)];
   if (expensesKnown) sources.push(input('newWorkExpenses'));
   if (tipsKnown) sources.push(input('newWorkTips'), { input: 'otherEmploymentIncome.tips' });
@@ -117,13 +118,13 @@ export const movingDeduction: AddedLine = ({ movingExpenses: move, employmentExp
   }
   const range = low !== high;
   if (range) sources.push(r27);
-  const automatic = expenses22900 ? 'lines 22215 and 22900' : 'line 22215';
+  const automatic = expenses22900 || repayments.length ? 'lines 22215 and 22900' : 'line 22215';
   const why = expensesKnown && income === ZERO
     ? 'With no T4 pay from the new workplace, the moving claim is zero. The full employment expense deduction stays on line 22900'
     : expensesKnown ? 'Only the entered share of line 22900 applies to the new workplace'
     : income === ZERO ? `There was no ${tipsKnown ? 'T4 ' : ''}pay from the new workplace, so none of ${automatic} applies`
     : split ? 'No enhanced CPP or employment expenses apply' : 'All T4 pay is from the new workplace';
-  const employmentStep = expenses22900 ? ` minus ${show(employment)} from line 22900` : '';
+  const employmentStep = expenses22900 || repayments.length ? ` minus ${show(employment)} from line 22900` : '';
   const calculation = `${show(income)} minus ${show(expenses)} minus ${show(cpp)} from line 22215${employmentStep}`;
   const tipNote = tipsKnown ? `New workplace tips of ${show(newWorkTips)} are outside T4 slips and excluded here. ` : '';
   const r28 = form.money('28', range ? 'Net eligible income (lower bound)' : 'Net eligible income', low,

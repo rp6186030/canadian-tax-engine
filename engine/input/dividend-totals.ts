@@ -10,6 +10,7 @@ import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { t4esWithAmounts } from './sections/eiSocialBenefits';
+import { claimsVolunteerCredit } from './sections/volunteer';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { supportAmount } from './sections/supportPayments';
 import { withdrawalFeeds } from './sections/t4fhsa';
@@ -177,13 +178,18 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const supports = input.disabilitySupports;
   const due = input.deferredSecurityOptions?.benefitsNoLongerDeferred;
   const newDeductions = input.t4Slips.some(s => s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
-  if (!due && !newDeductions && !northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
+  const unused = input.wageLossReplacement?.unusedContributions;
+  if (!volunteerPay.length && !unused && !due && !newDeductions && !northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
   const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
+  if (unused) wages.push({ field: 'wageLossReplacement.unusedContributions', amount: -BigInt(unused) });
+  const exempt = !claimsVolunteerCredit(input);
+  if (!exempt) wages.push(...volunteerPay);
   if (due) wages.push({ field: 'deferredSecurityOptions.benefitsNoLongerDeferred', amount: BigInt(due) });
-  if (due || newDeductions) {
+  if (due || newDeductions || volunteerPay.length || unused) {
     // Step 4 is separate from income. Neither a loss nor box 14 can offset an oversized total.
     const amounts = input.t4Slips.flatMap((s, i) => (['box43', 'box39', 'box41', 'box91', 'box92'] as const)
       .map(box => ({ field: `t4Slips[${i}].${box}`, amount: BigInt(s[box]) })));
@@ -271,8 +277,10 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     { field: 't4aP.box16', amount: BigInt(input.t4aP?.box16 ?? ZERO) },
     ...t4aIncome.filter(a => a.field.endsWith('.box130')),
   );
-  const familyWorking = () => sumProblem(spouse ? [...working,
-    { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
+  const include = exempt && claimsCwb(cwb) && cwb?.includeExemptIncome;
+  const familyWorking = () => sumProblem([...working, ...(exempt && input.childCare?.expenses ? volunteerPay : [])])
+    ?? sumProblem([...working, ...(include ? volunteerPay : []), ...(spouse ? [
+    { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : [])]);
   const farm = input.farming;
   // Reuse each complete calculation, including the vehicle and equipment charts.
   const statement = farm && !farm.agriPrograms ? farmForm(farm, file, input.businessVehicle, input.businessCca)
@@ -292,7 +300,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     return sumProblem(cpp) ?? familyWorking() ?? sumProblem(late)
       ?? sumProblem([...combined, ...t4e, ...withdrawals, ...allowances, ...t4aIncome, self, ...late]);
   }
-  if (supports || spouse || input.childCare?.expenses) {
+  if (supports || spouse || include || input.childCare?.expenses) {
     const problem = familyWorking();
     if (problem) return problem;
   }

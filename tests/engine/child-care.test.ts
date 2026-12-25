@@ -354,10 +354,11 @@ test.each([
   blocked(care, { questions: { ...questions, [key]: true } }, code);
 });
 
-test('conditions, separation and tax-exempt emergency volunteer pay stop a claim', () => {
+test('conditions and separation stop a claim, exempt volunteer pay counts as earnings', () => {
   blocked({ ...care, meetsConditions: false }, {}, 'CHILD_CARE_CONDITIONS');
   blocked(care, { statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED');
-  blocked(care, { t4Slips: [t4({ box87: '1.00' })] }, 'EMERGENCY_VOLUNTEER');
+  // T778 page 2 includes the exemption. Two thirds of 1.50 = 1.00.
+  expect(estimate(care, { otherEmploymentIncome: null, t4Slips: [t4({ box14: z, box87: '1.50' })] }).row('6')).toBe(100);
 });
 
 test('Part D requires line 7 = line 6 and study with no other person or concurrent study as the higher earner', () => {
