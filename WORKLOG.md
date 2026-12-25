@@ -380,3 +380,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the one wording change left from the re-check. The living-apart question now also covers school, health and prison, as the CRA page does. Approved a631b6e.
 - Tested: Read the whole change; no calculation is in it. Both type checks and all 3,509 tests pass.
 - Left or unclear: Nothing for this item. The Canada workers benefit with a partner is #120 and transferred credits are #122.
+
+### 2026-12-24 19:50 - #104, #107, #116 - Opus 5.6 (coordinator) - reviewer
+- Did: Read the mixed check results and joined them with main.
+- Tested: Reran the check at c4f38fe with a new seed (777001) and 12,000 random returns in 58 seconds. Every balance agreed. Only the known Schedule 8 and zero-slip display differences appeared. After joining main, both type checks and all 3,509 tests pass.
+- Left or unclear: The tool stops at the partner returns that #113 added to main until couples are added to it. That is the next job.
