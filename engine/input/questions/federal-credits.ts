@@ -6,13 +6,13 @@ import { DONATION_RECIPIENTS_QUESTION, DONATIONS_QUESTION, ECOLOGICAL_AND_CULTUR
 export const FEDERAL_CREDIT_QUESTIONS = {
   cwbPartnerDied: {
     code: 'CWB_PARTNER_DIED', cra: 'Schedule 6 page 1', lines: [],
-    ask: 'Did a spouse or common-law partner die in 2025 and are you completing Schedule 6? Answer no if you had no partner or are not completing Schedule 6. Answer yes if you are unsure.',
+    ask: 'Did your spouse or common-law partner die in 2025? Answer no if you had no partner in 2025 or are not completing Schedule 6. Answer yes if you are unsure.',
     message: 'A partner’s death in 2025 needs a check of the date of death and your circumstances at year-end before completing Schedule 6.',
   },
   cwbPartnerExemptIncome: {
     code: 'CWB_PARTNER_EXEMPT_INCOME', cra: 'Schedule 6 lines 4 and 8', lines: [],
     ask: [
-      'Are you claiming the Canada workers benefit with a partner who had either of these amounts in 2025? Answer no if you have no partner or are not claiming the benefit. Answer yes if you are unsure.',
+      'Did your spouse or common-law partner have either of these amounts in 2025? Answer no if you have no partner or are not claiming the Canada workers benefit. Answer yes if you are unsure.',
       '- Tax-exempt income earned on a reserve on Form T90, line 10000 or 10026.',
       '- The tax-exempt part of an emergency volunteer allowance on line 10105.',
     ].join('\n'),

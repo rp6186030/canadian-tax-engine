@@ -4,6 +4,7 @@ import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
+import { CWB_PARTNER_QUESTIONS } from '../../engine/input/sections/canadaWorkersBenefit';
 import { costKeys } from '../../engine/input/sections/selfEmployment';
 import { parseDollars as dollars } from '../../engine/money';
 import { parseRateFile } from '../../engine/rate-file';
@@ -266,9 +267,14 @@ test('neither claiming basic with a supplement and either box 10 needs a reporti
         cra: 'Schedule 6 lines 44 to 46',
         message: 'If neither of you claims the basic benefit, you must first choose who reports both RC210 box 10 totals. BrightTax cannot allocate them for a supplement-only claim in this case.' }],
     });
-    expect(run({ ...input, spouse: { ...input.spouse, isEligibleSpouse: false } })).toMatchObject({
-      status: 'unsupported', reasons: [{ code: 'CWB_BOX_10_CONFLICT' }],
-    });
+    // A no would imply the partner is claiming basic, which requires page 1 eligibility and work.
+    for (const conflict of [{ isEligibleSpouse: false }, { workingIncome: zero }]) {
+      expect(run({ ...input, spouse: { ...input.spouse, ...conflict } })).toEqual({
+        status: 'unsupported', reasons: [{ code: 'CWB_BOX_10_CONFLICT', field: 'questions.cwbBox10Choice',
+          cra: 'Schedule 6 lines 44 to 46',
+          message: 'Your answers suggest your partner is claiming the basic benefit. Check that they are an eligible spouse with working income and confirm who reports both RC210 box 10 totals.' }],
+      });
+    }
   }
   // Box 11 alone needs no allocation, even if the partner cannot claim.
   expect(estimate({ claim: { ...supplement, advancedDisability: '2.00' }, spouse: { isEligibleSpouse: false } }).amount('41500')).toBe(200);
@@ -316,4 +322,134 @@ test('Schedule 6 rows 6, 13, 46 and 48 have field errors one cent beyond safe ce
   expect(estimate({ spouse: { advancedBasic: safe }, claim: { advancedBasic: '10000.00' } }).amount('48')).toBe(Number.MAX_SAFE_INTEGER);
   invalid({ spouse: { advancedBasic: large }, claim: { advancedBasic: '10000.00' } }, 'canadaWorkersBenefit');
   invalid({ spouse: { advancedBasic: safe }, claim: { advancedBasic: '10000.00', advancedDisability: '0.01' } }, 'canadaWorkersBenefit');
+});
+
+const input = (name: string) => ({ kind: 'input', name });
+const rate = (id: string) => ({ kind: 'rate', jurisdiction: 'federal', year: 2025, id });
+const line = (line: string, part?: string, form = 'Schedule 6') =>
+  ({ kind: 'line', ref: part ? { form, line, part } : { form, line } });
+const detail = (label: string, amount: number, working: string, ...basis: unknown[]) =>
+  ({ label, value: { kind: 'money', amount }, working, basis });
+const col = 'Column 2';
+const partnerNet = line('Partner net income', 'Step 1 – Identification and other information', 'T1');
+const adjustments = [input('questions.cwbPartnerExemptIncome'), input('questions.partnerMedicalAdjustments')];
+const eligible = input('canadaWorkersBenefit.partner.isEligibleSpouse');
+const dtc = input('canadaWorkersBenefit.partner.hasDisabilityTaxCredit');
+const claims = [input('canadaWorkersBenefit.claimBasic'), input('canadaWorkersBenefit.claimDisabilitySupplement')];
+const basicAdvance = input('canadaWorkersBenefit.partner.advancedBasic');
+const adjustedLabel = 'Line 10 minus line 11 (if negative, enter "0")';
+const rateLabel = 'Line 37 multiplied by the percentage from line 38';
+const exemption = 'Secondary earner exemption';
+
+test('Schedule 6 column 2 and all changed rows show their complete amounts, labels, workings and sources', () => {
+  // Working and net are 10,000 and 5,000 as in the refund test. Neither reduction applies.
+  const { row } = estimate({ claim: { claimDisabilitySupplement: true, advancedBasic: '100.00' },
+    spouse: { advancedBasic: '150.00', hasDisabilityTaxCredit: true } });
+  expect(row('38108', col)).toMatchObject(detail('Working income', 500000, 'Partner’s total from lines 1 to 4 in column 2',
+    eligible, input('canadaWorkersBenefit.partner.workingIncome')));
+  expect(row('6')).toMatchObject(detail('Family working income', 1500000,
+    '$10,000.00 + $5,000.00. Any other line in this total is blank', line('5'), line('38108', col)));
+  expect(row('7', col)).toMatchObject(detail('Net income from line 23600 of the return (or the amount you would have entered if the instructions on line 23600 said "if negative, show in brackets")',
+    500000, 'Partner’s net income from T1 page 1', partnerNet));
+  expect(row('10', col)).toMatchObject(detail('Add lines 7 to 9.', 500000,
+    'Line 7. Any other line in this total is blank', line('7', col)));
+  expect(row('38110', col)).toMatchObject(detail(adjustedLabel, 500000, 'Line 10, not below zero. Line 11 is blank',
+    line('10', col), ...adjustments));
+  expect(row('13')).toMatchObject(detail('Add the amounts from line 12 in columns 1 and 2.', 1500000,
+    '$10,000.00 + $5,000.00. Any other line in this total is blank', line('12'), line('38110', col)));
+  expect(row('14')).toMatchObject(detail(exemption, 500000,
+    'Use the lower earner’s column (column 2 for a tie), here column 2. Least of $5,000.00, $5,000.00 and $16,386.00',
+    line('5'), line('38108', col), line('38110', col), rate('familyCwbSecondaryMaximum')));
+  expect(row('15')).toMatchObject(detail('Adjusted family net income', 1000000,
+    '$15,000.00 minus $5,000.00', line('13'), line('14')));
+  expect(row('21')).toMatchObject(detail('Maximum benefit', 281300, 'Printed amount: $2,813.00', rate('familyCwbBasicMaximum')));
+  expect(row('24')).toMatchObject(detail('Base amount', 3063900, 'Printed amount: $30,639.00', rate('familyCwbBasicReductionBase')));
+  expect(row('36')).toMatchObject(detail('Base amount', 4938900, 'Printed amount: $49,389.00', rate('familyCwbDisabilityReductionBase')));
+  expect(row('39')).toMatchObject(detail(rateLabel, 0, '$0.00 times 7.5%', line('37'), rate('familyCwbBothReductionRate'), dtc));
+  expect(row('38121')).toMatchObject(detail('Total basic ACWB paid to your spouse or common-law partner (box 10 of their RC210 slip)',
+    15000, 'Total from your partner’s RC210 box 10', basicAdvance, claims[0]));
+  expect(row('46')).toMatchObject(detail('Line 44 plus line 45', 25000,
+    '$100.00 + $150.00. Any other line in this total is blank', line('38120'), line('38121')));
+});
+
+test('signed partner net unknown, filer is lower earner, no advances', () => {
+  // 23600 could hide a loss. Row 12 is always zero and the filer earns less.
+  const { row } = estimate({ net: zero, pay: '2000.00' });
+  expect(row('7', col)).toBeUndefined();
+  expect(row('10', col)).toBeUndefined();
+  expect(row('38110', col)).toMatchObject(detail(adjustedLabel, 0,
+    'Partner’s line 23600 is zero. With no adjustments, zero or a loss gives zero on line 12', partnerNet, ...adjustments));
+  expect(row('14')).toMatchObject(detail(exemption, 200000,
+    'Use the lower earner’s column (column 2 for a tie), here column 1. Least of $2,000.00, $2,000.00 and $16,386.00',
+    line('5'), line('38108', col), line('12'), rate('familyCwbSecondaryMaximum')));
+  expect(row('49')).toMatchObject(detail('Advanced Canada workers benefit', 0, 'No RC210 advance payments, so zero',
+    input('canadaWorkersBenefit.advancedBasic'), input('canadaWorkersBenefit.advancedDisability'), basicAdvance));
+});
+
+test('no eligible spouse, and supplement-only working with one DTC', () => {
+  expect(estimate({ spouse: { isEligibleSpouse: false } }).row('15')).toMatchObject(detail('Adjusted family net income',
+    1000000, 'Line 13. Line 14 is blank because there is no eligible spouse', line('13'), eligible));
+  // Net 50,000 gives (50,000 - 49,389) x 15% = 91.65. Only box 11 was paid.
+  const { row } = estimate({ net: '40000.00', claim: { ...supplement, advancedDisability: '250.00' }, spouse: { workingIncome: zero } });
+  expect(row('39')).toMatchObject(detail(rateLabel, 9165, '$611.00 times 15%', line('37'), rate('cwbReductionRate'), dtc));
+  expect(row('46')).toMatchObject(detail('Line 44 plus line 45', 0,
+    'Supplement only. Any box 10 amounts are reported by your partner',
+    ...claims, input('questions.cwbBox10Choice'), input('maritalStatus')));
+});
+
+test.each([true, false])('family limits explain a zero benefit, both DTC %s', hasDisabilityTaxCredit => {
+  // 10,000 + 70,000 - 5,000 exceeds all three income limits.
+  const { row } = estimate({ net: '70000.00', spouse: { hasDisabilityTaxCredit, advancedBasic: '1.00' },
+    claim: { claimDisabilitySupplement: true } });
+  const basis = [line('5'), line('15'), ...claims, line('6'), dtc, rate('cwbBasicWorkingBase'),
+    rate('familyCwbBasicNetLimit'), rate('cwbDisabilityWorkingBase'),
+    rate(hasDisabilityTaxCredit ? 'familyCwbBothNetLimit' : 'familyCwbDisabilityNetLimit')];
+  const working = 'No requested part meets the Schedule 6 working-income and adjusted-net-income limits, so zero';
+  expect(row('43')).toMatchObject(detail('Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".',
+    0, working, ...basis));
+  expect(row('45300', undefined, 'T1')).toMatchObject(detail('Canada workers benefit (CWB) (complete Schedule 6)', 0, working, ...basis));
+});
+
+test('partner prompts cover Schedule 6 pages 1 and 2 without requiring partner earnings or an age test', () => {
+  // No dependants or year-of-death claims. A no selects different rates, so check uncertainty first.
+  expect(CWB_PARTNER_QUESTIONS.isEligibleSpouse.split('\n')).toEqual([
+    'Do all these statements apply to your spouse or common-law partner? If unsure, check with the CRA before answering.',
+    '- They were your cohabiting spouse or common-law partner on December 31, 2025.',
+    '- Count them as cohabiting unless you lived apart because of a relationship breakdown for at least 90 days in a row including December 31.',
+    '- They were a resident of Canada throughout 2025.',
+    '- They were not enrolled full-time at a designated educational institution for more than 13 weeks in total in 2025.',
+    '- They were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
+    '- They were never exempt from Canadian income tax in 2025 as an officer or servant of another country while residing in Canada, such as a diplomat.',
+    '- They were never exempt from Canadian income tax in 2025 as a family member living with such a person or as their employee.',
+  ]);
+  expect(CWB_PARTNER_QUESTIONS.workingIncome.split('\n')).toEqual([
+    'Enter your eligible partner’s working income from Schedule 6, line 5, column 2. Enter "0.00" if the amount is zero or your partner is not an eligible spouse.',
+    '- Add their employment income from lines 10100 and 10400 and taxable awards from line 13010.',
+    '- Add profits from lines 13500, 13700, 13900, 14100 and 14300. Leave out each business loss, even if another business on the same line made a profit.',
+    '- Leave out social assistance. If unsure, check their return and Schedule 6 before continuing.',
+  ]);
+  expect(CWB_PARTNER_QUESTIONS.hasDisabilityTaxCredit).toBe('Did your partner qualify for the disability tax credit for themselves in 2025? Answer no if they are not an eligible spouse. If unsure, check with the CRA before continuing.');
+  expect(QUESTIONS.cwbPartnerDied.ask).toBe('Did your spouse or common-law partner die in 2025? Answer no if you had no partner in 2025 or are not completing Schedule 6. Answer yes if you are unsure.');
+  expect(QUESTIONS.cwbPartnerExemptIncome.ask.split('\n')).toEqual([
+    'Did your spouse or common-law partner have either of these amounts in 2025? Answer no if you have no partner or are not claiming the Canada workers benefit. Answer yes if you are unsure.',
+    '- Tax-exempt income earned on a reserve on Form T90, line 10000 or 10026.',
+    '- The tax-exempt part of an emergency volunteer allowance on line 10105.',
+  ]);
+});
+
+test('Steps 2 to 4 distinguish reporting advances from claiming a benefit', () => {
+  expect(CWB_PARTNER_QUESTIONS.claimBasic.split('\n')).toEqual([
+    'Are you claiming the basic Canada workers benefit? Only one of you can claim it. If unsure, check with your partner or the CRA before choosing.',
+    '- If you have an eligible spouse and only one of you qualifies for the disability tax credit, the CRA recommends that person claim both parts if eligible.',
+    '- If you and your eligible spouse both qualify for the disability tax credit, claim your supplements on separate copies of Schedule 6. This estimate covers only your claim.',
+    '- Whoever claims the basic benefit reports both box 10 totals. If neither claims it, choose one person to report both.',
+  ]);
+  expect(CWB_PARTNER_QUESTIONS.claimDisabilitySupplement).toBe('Are you claiming your own Canada workers benefit disability supplement? If unsure, check your eligibility and Form T2201 approval with the CRA before choosing.');
+  expect(CWB_PARTNER_QUESTIONS.advancedBasic).toBe('Enter the total from box 10 of all your partner’s 2025 RC210 slips, even if they are not an eligible spouse or neither of you claims the benefit. Leave it blank if none. They report their own box 11. If unsure, check their slips before continuing.');
+  expect(QUESTIONS.cwbBox10Choice.ask.split('\n')).toEqual([
+    'Do all these statements apply? Answer no if you have no partner, no claim or no box 10 amounts between you. Answer yes if you are unsure.',
+    '- You are claiming only the Canada workers benefit disability supplement.',
+    '- Neither you nor your spouse or common-law partner is claiming the basic benefit.',
+    '- At least one of you received a 2025 RC210 slip with an amount in box 10.',
+  ]);
 });

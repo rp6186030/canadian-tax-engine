@@ -1,4 +1,4 @@
-// 5000-S6 E (25), pages 1 and 2; CRA CWB eligibility and RC210 pages. Checked 2026-12-24.
+// 5000-S6 E (25), pages 1 to 5; CRA CWB eligibility and RC210 pages. Checked 2026-12-24.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf
 import federal from '../../../data/2025/federal.json';
 import { add, ZERO, type Cents } from '../../money';
@@ -48,21 +48,22 @@ export const CWB_PARTNER_QUESTIONS = {
     '- They were a resident of Canada throughout 2025.',
     '- They were not enrolled full-time at a designated educational institution for more than 13 weeks in total in 2025.',
     '- They were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
-    '- They were never exempt from Canadian income tax in 2025 as an officer or servant of another country living in Canada, such as a diplomat.',
+    '- They were never exempt from Canadian income tax in 2025 as an officer or servant of another country while residing in Canada, such as a diplomat.',
     '- They were never exempt from Canadian income tax in 2025 as a family member living with such a person or as their employee.',
   ].join('\n'),
   workingIncome: [
-    'Enter your eligible partner’s working income from Schedule 6, line 5, column 2. Enter "0.00" if zero or they are not an eligible spouse.',
+    'Enter your eligible partner’s working income from Schedule 6, line 5, column 2. Enter "0.00" if the amount is zero or your partner is not an eligible spouse.',
     '- Add their employment income from lines 10100 and 10400 and taxable awards from line 13010.',
     '- Add profits from lines 13500, 13700, 13900, 14100 and 14300. Leave out each business loss, even if another business on the same line made a profit.',
     '- Leave out social assistance. If unsure, check their return and Schedule 6 before continuing.',
   ].join('\n'),
-  hasDisabilityTaxCredit: 'Was your eligible partner eligible for the disability tax credit for themselves in 2025? Answer no if they are not an eligible spouse. If unsure, check with the CRA before continuing.',
+  hasDisabilityTaxCredit: 'Did your partner qualify for the disability tax credit for themselves in 2025? Answer no if they are not an eligible spouse. If unsure, check with the CRA before continuing.',
+  claimDisabilitySupplement: 'Are you claiming your own Canada workers benefit disability supplement? If unsure, check your eligibility and Form T2201 approval with the CRA before choosing.',
   advancedBasic: 'Enter the total from box 10 of all your partner’s 2025 RC210 slips, even if they are not an eligible spouse or neither of you claims the benefit. Leave it blank if none. They report their own box 11. If unsure, check their slips before continuing.',
   claimBasic: [
     'Are you claiming the basic Canada workers benefit? Only one of you can claim it. If unsure, check with your partner or the CRA before choosing.',
-    '- If only one of you qualifies for the disability tax credit, the CRA recommends that person claim both parts if eligible.',
-    '- If you both qualify for the disability tax credit, each must claim their own supplement on a separate Schedule 6. This estimate covers only your claim.',
+    '- If you have an eligible spouse and only one of you qualifies for the disability tax credit, the CRA recommends that person claim both parts if eligible.',
+    '- If you and your eligible spouse both qualify for the disability tax credit, claim your supplements on separate copies of Schedule 6. This estimate covers only your claim.',
     '- Whoever claims the basic benefit reports both box 10 totals. If neither claims it, choose one person to report both.',
   ].join('\n'),
 };
@@ -158,8 +159,7 @@ function read(reader: Reader, raw: unknown, path: string): CanadaWorkersBenefitI
   // Only the basic claimant combines both box 10 totals and their own box 11 here.
   try {
     if (!partner || claimBasic) add(advancedBasic ?? ZERO, partner?.advancedBasic ?? ZERO, advancedDisability ?? ZERO);
-  }
-  catch { return reader.fail(path, 'The total RC210 advance payments are too large. Check the amounts in both boxes.'); }
+  } catch { return reader.fail(path, 'The total RC210 advance payments are too large. Check the amounts in both boxes.'); }
   return { partner, claimBasic, claimDisabilitySupplement, meetsConditions, advancedBasic: advancedBasic ?? ZERO, advancedDisability: advancedDisability ?? ZERO };
 }
 
@@ -181,12 +181,12 @@ export function cwbPartnerReasons(input: TaxInput) {
     message: 'Your partner’s universal child care benefit or registered disability savings plan amounts or repayments need a separate calculation on Schedule 6.',
   })];
   // A no to the box 10 question implies the partner claims basic if there are
-  // advances and only the supplement is requested. An ineligible spouse cannot do so.
-  if (!cwb.claimBasic && !cwb.partner.isEligibleSpouse && !input.questions.cwbBox10Choice
+  // advances and only the supplement is requested. Page 1 requires eligibility and personal work.
+  if (!cwb.claimBasic && !input.questions.cwbBox10Choice && (!cwb.partner.isEligibleSpouse || cwb.partner.workingIncome === ZERO)
     && (cwb.advancedBasic > ZERO || cwb.partner.advancedBasic > ZERO)) {
-    return [reasonAt('canadaWorkersBenefit.partner.isEligibleSpouse', {
+    return [reasonAt('questions.cwbBox10Choice', {
       code: 'CWB_BOX_10_CONFLICT', cra: 'Schedule 6 lines 44 to 46',
-      message: 'Your answers suggest an ineligible partner is claiming the basic benefit. Check who is eligible and who will report both RC210 box 10 totals.',
+      message: 'Your answers suggest your partner is claiming the basic benefit. Check that they are an eligible spouse with working income and confirm who reports both RC210 box 10 totals.',
     })];
   }
   return [];

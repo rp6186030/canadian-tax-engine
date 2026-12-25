@@ -7,7 +7,9 @@ import { businessSlipReasons } from './sections/selfEmployment';
 import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
-import { checkCwbPartner, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
+import {
+  checkCwbPartner, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
+} from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
   DEPENDANTS_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON,
@@ -78,8 +80,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) =>
-    section.reasons(value, id, input)));
+  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
   found.push(...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));

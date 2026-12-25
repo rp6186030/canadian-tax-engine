@@ -44,6 +44,7 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   const entry = input.canadaWorkersBenefit;
   if (entry === null || !claimsCwb(entry)) return;
   const rates = federalRates(rateFiles.federal, draft.taxYear);
+  const spouse = entry.partner?.isEligibleSpouse ? entry.partner : null;
   const s6 = worksheet(draft.taxYear, 'Schedule 6', undefined, draft.lines);
   const copy = (line: string, label: string, from: LineAmount) =>
     s6.money(line, label, from.amount, `${from.ref.form}, line ${from.ref.line}`, [from]);
@@ -55,7 +56,8 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     s6.money(line, label, floorAtZero(subtract(a.amount, b.amount)), `${show(a.amount)} minus ${show(b.amount)}, not below zero`, [a, b]);
   const percentage = (line: string, from: LineAmount, id: string, label: string) => {
     const rate = rates.rate(id);
-    return s6.money(line, label, applyRate(from.amount, rate.rate), `${show(from.amount)} times ${rate.rate.text}`, line === '39' && spouse ? [from, rate, dtc] : [from, rate]);
+    return s6.money(line, label, applyRate(from.amount, rate.rate), `${show(from.amount)} times ${rate.rate.text}`,
+      line === '39' && spouse ? [from, rate, dtc] : [from, rate]);
   };
   // Row 4 stays blank. Row 3 excludes a loss even though it reduces net income.
   // T4 box 87 also stays blocked: its inclusion on both rows 4 and 8 is an optional choice.
@@ -76,7 +78,6 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     code: 'CWB_NO_WORKING_INCOME', field: 'canadaWorkersBenefit.claimBasic', cra: 'Schedule 6 page 1 and line 5',
     message: 'You need working income of your own to claim the basic Canada workers benefit. The partner with working income should claim if eligible. Leave out your claim to get an estimate.',
   });
-  const spouse = entry.partner?.isEligibleSpouse ? entry.partner : null;
   const [basicLimit, supplementLimit] = netLimits(entry.partner);
   const second = spouse ? worksheet(draft.taxYear, 'Schedule 6', 'Column 2', draft.lines).money('38108',
     'Working income', spouse.workingIncome, 'Partner’s total from lines 1 to 4 in column 2',
@@ -103,7 +104,7 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     const net = first ? l12 : adjusted;
     const maximum = rates.amount('familyCwbSecondaryMaximum');
     const l14 = s6.money('14', 'Secondary earner exemption', minCents(work.amount, net.amount, maximum.amount),
-      `Use column ${first ? 1 : 2} for the lower working income, using column 2 for a tie. Least of ${show(work.amount)}, ${show(net.amount)} and ${show(maximum.amount)}`,
+      `Use the lower earner’s column (column 2 for a tie), here column ${first ? 1 : 2}. Least of ${show(work.amount)}, ${show(net.amount)} and ${show(maximum.amount)}`,
       [l5, second, net, maximum]);
     l15 = s6.money('15', 'Adjusted family net income', subtract(l13.amount, l14.amount),
       `${show(l13.amount)} minus ${show(l14.amount)}`, [l13, l14]);
