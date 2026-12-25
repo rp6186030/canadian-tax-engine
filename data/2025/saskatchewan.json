@@ -2,6 +2,50 @@
   "year": 2025,
   "jurisdiction": "saskatchewan",
   "values": {
+    "childDisabilityBase": {
+      "kind": "amount",
+      "description": "Base amount for a transfer from a child under 18",
+      "amount": "13986.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 2, line 58480, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilitySupplement": {
+      "kind": "amount",
+      "description": "Maximum supplement for a transfer from a child under 18",
+      "amount": "13986.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 2, line 58480, row 2",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityThreshold": {
+      "kind": "amount",
+      "description": "Care expense threshold for a transfer from a child under 18",
+      "amount": "3277.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 2, line 58480, row 4",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Maximum disability amount for a transfer from a child under 18",
+      "amount": "27972.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf",
+        "form": "5008-D E (25)",
+        "location": "Page 2, line 58480, row 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "partnerTransferThreshold": {
       "kind": "amount",
       "description": "Partner taxable income threshold for line 7",

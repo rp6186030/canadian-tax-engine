@@ -2,6 +2,72 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "childCaregiver": {
+      "kind": "amount",
+      "description": "Canada caregiver amount per infirm child under 18",
+      "amount": "2687.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 5, line 30500, row 83",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareDisability": {
+      "kind": "amount",
+      "description": "Annual limit per eligible child who qualifies for the disability amount",
+      "amount": "11000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 2 (67960)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityBase": {
+      "kind": "amount",
+      "description": "Base amount for a transfer from a child under 18",
+      "amount": "10138.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilitySupplement": {
+      "kind": "amount",
+      "description": "Maximum supplement for a transfer from a child under 18",
+      "amount": "5914.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 2",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityThreshold": {
+      "kind": "amount",
+      "description": "Care expense threshold for a transfer from a child under 18",
+      "amount": "3464.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 4",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Maximum disability amount for a transfer from a child under 18",
+      "amount": "16052.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 8",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "childCareDependantIncome": {
       "kind": "amount",
       "description": "Maximum net income for a dependent child who is not a child of either partner",

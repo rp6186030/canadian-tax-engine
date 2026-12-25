@@ -5,9 +5,12 @@ import { CHILD_CARE_QUESTIONS as care } from '../../engine/input/sections/childC
 
 test('page 2 eligible child, Part A all children, Part B lines 1 and 3', () => {
   expect(care.children).toBe([
-    'How many eligible children were born in 2019 or later? How many were born from 2009 to 2018?',
+    'How many eligible children belong in each group on Form T778?',
+    '- Line 2 first. Count every child who qualifies for the disability amount, even if nobody claims it. Leave these children out of lines 1 and 3.',
+    '- Line 1. Count the remaining children born in 2019 or later.',
+    '- Line 3. Count the remaining children born from 2009 to 2018. Include eligible children born in 2008 with an infirmity here too.',
     '- Count each eligible child once, even if you paid nothing for that child. Include them in your list of dependent children.',
-    '- The child must have been under 16 at some time in 2025.',
+    '- The child must have been under 16 at some time in 2025 unless they had a mental or physical infirmity and depended on you or your partner.',
     '- Count your children and those of your spouse or common-law partner regardless of their income.',
     '- Count another child only if they depended on you or your partner and their 2025 net income was $16,129.00 or less.',
     '- Enter zero for an empty group. If unsure, check with the CRA before continuing.',
@@ -94,6 +97,6 @@ test('page 2 educational program, page 4 Part C periods without overlap and Part
 
 test('page 2 other situations, disability and overnight stays from Part A note 1', () => {
   expect(QUESTIONS.childCareAbroad.ask).toBe('Did you live outside Canada for any part of 2025? Answer no without a child care claim. Answer yes if unsure.');
-  expect(QUESTIONS.childCareDisability.ask).toBe('Could anyone claim the disability amount for a child on your Form T778, or did a child depend on you or your partner because of a mental or physical infirmity? Leave out minor or temporary illnesses and injuries. Answer no without a child care claim. Answer yes if unsure.');
+  expect(QUESTIONS.childCareDisability.ask).toBe('Did you include a child aged 18 or older at the end of 2025 on Form T778? Answer no without a child care claim or if all the children on the form were under 18. Answer yes if unsure.');
   expect(QUESTIONS.childCareOvernight.ask).toBe('Are you claiming boarding school, overnight camp or overnight sports school costs? Answer no without a child care claim. Answer yes if unsure.');
 });

@@ -53,11 +53,12 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const entered = (code: string, label: string, key: string, amount: Cents, from: string) =>
     s.money(code, label, amount, `Partner’s ${form} line ${from}`, [{ input: `partnerTransfers.${region}.${key}` }]);
 
-  // Federal row 2 stays blank. Infirm children are outside this estimate.
   const children = !federal && claim.saskatchewan.dependentChildren ? [entered('59010',
     'Amount for dependent children born in 2007 or later:', 'dependentChildren', claim.saskatchewan.dependentChildren, '58210')] : [];
   const age = entered(federal ? '35200' : '59020', `Age amount (if your spouse or common-law partner was born in ${seniorBirthYear} or earlier):`,
     'ageAmount', amounts.ageAmount, federal ? '30100' : '58080');
+  const caregiver = federal && claim.federal.childCaregiver ? [entered('35300',
+    'Canada caregiver amount for infirm children under 18 years of age:', 'childCaregiver', claim.federal.childCaregiver, '30500')] : [];
   const senior = federal ? [] : [entered('59030', 'Senior supplementary amount:', 'seniorSupplementary',
     claim.saskatchewan.seniorSupplementary, '58220')];
   const maximum = rates.amount('pensionIncomeMaximum');
@@ -69,7 +70,7 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const tuition = federal ? [s.money('36000', 'Tuition amount:', claim.federal.tuitionTransferred,
     'Current-year amount designated to you on T2202, TL11A or TL11C, up to Schedule 11 line 23',
     [{ input: 'partnerTransfers.federal.tuitionTransferred' }, rates.amount('tuitionTransferMaximum')])] : [];
-  const six = addLines(s, '6', 'Add lines 1 to 5.', [...children, age, ...senior, pension, disability, ...tuition]);
+  const six = addLines(s, '6', 'Add lines 1 to 5.', [...children, age, ...caregiver, ...senior, pension, disability, ...tuition]);
   const seven = line7(s, claim.taxableIncome, rates, federal);
   const copied = (row: string, key: string, amount: Cents, from: string) =>
     entered(row, `Amount from line ${from} of their ${federal ? 'return' : 'Form SK428'}`, key, amount, from);

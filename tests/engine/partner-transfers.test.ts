@@ -202,6 +202,7 @@ test('the claim questions identify whose lines to copy and what to do when unsur
     ].join('\n'),
     taxableIncome: 'What is your partner’s taxable income on line 26000?',
     federal: {
+      childCaregiver: 'What is your partner’s full caregiver amount for children on line 30500? List those children and do not claim the caregiver amount for them yourself. Enter 0.00 for a blank line. If unsure, check Schedule 5 and both returns.',
       ageAmount: 'What is their age amount on line 30100?',
       pensionIncomeAmount: 'What is their pension income amount on line 31400?',
       disabilityAmount: 'What is their disability amount for themselves on line 31600?',
@@ -235,8 +236,8 @@ test.each([
     'For this transfer, did your partner complete or need to complete Form T1206 for tax on split income in 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
     'Your partner’s Form T1206 changes the income used on line 7 of both transfer schedules. BrightTax cannot include that adjustment.'],
   ['partnerTransferChildren', 'PARTNER_TRANSFER_CHILDREN', 'Schedule 2 row 2',
-    'For this transfer, does your partner qualify for the caregiver amount for infirm children on federal line 30500? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
-    'BrightTax cannot include the caregiver amount for infirm children on Schedule 2.'],
+    'For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim that line? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure.',
+    'Only one person can claim line 30500 for each child. Agree who claims each child before using Schedule 2.'],
 ] as const)('%s gives its own reason only for a transfer', (key, code, cra, ask, message) => {
   expect(QUESTIONS[key].ask).toBe(ask);
   const changes = { questions: { ...questions, [key]: true } };
