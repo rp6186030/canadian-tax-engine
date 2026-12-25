@@ -345,3 +345,75 @@ test('T1A B includes lines 24400 and 24900, and the option checklist avoids a du
     'If you sold or exchanged option shares or units, enter the sale separately on Schedule 3. Leave out sales already included in your business investment loss. The cost is what you paid plus the full taxable benefit for the ones you sold, even if you claimed a deduction. If you sold only some, leave out the price and benefit of those you kept. Count the benefit only once, and check whether your broker’s cost already includes it. If you own others of the same kind, check the identical property rules in Guide T4037.');
   expect(run(claim('140.01'), changes)).toEqual(carry);
 });
+
+const farm = { agriPrograms: false, method: 'accrual', income: {}, expenses: {}, inventory: null,
+  homeOffice: null, meetsConditions: true };
+
+// T4002 chapter 5: deduct 9200 in full or 2500 + (9200 - 2500) / 2 = 5850.
+// Only the latter leaves 3350 on T1A Part 4 P. Neither P nor the gross ABIL goes in Part 2 B.
+// T1436 sends 500 to Schedule 3, leaving (1500 - 500) / 2 = 500 on 12700.
+// Interest plus 500 less 14100's loss leaves exactly (2500 - 500) / 2 = 1000 for 21700.
+test.each([
+  ['main', '9700.00', -920000, 0],
+  ['restricted', '6350.00', -585000, 335000],
+] as const)('T1A Part 2 with an ABIL and a %s farm loss', (lossType, interest, allowed, remainder) => {
+  const changes = { ...t5('1500.00', interest), farming: { ...farm, expenses: { 9811: '9200.00' }, lossType } };
+  const { amount, result, minimum, checklist } = estimate(claim('2500.00', '500.00'), changes);
+  expect(amount('14100')).toBe(allowed);
+  expect(amount('12700')).toBe(50000);
+  expect(amount('15000')).toBe(100000);
+  expect(amount('21700')).toBe(100000);
+  expect(amount('23600')).toBe(0);
+  expect(minimum.part1).toMatchObject({ 1: 0, 15: 100000, 21: 50000, 23: 50000 });
+  if (remainder) expect(moneyAt(result, { form: 'T1A', part: 'Part 4', line: 'P' })).toBe(remainder);
+  else expect(result.lines.some(row => row.ref.form === 'T1A')).toBe(false);
+  expect(checklist.some(item => item.code === 'RESTRICTED_FARM_LOSS')).toBe(Boolean(remainder));
+
+  // Two cents more on row 16 add one cent to B, so G and K are one cent.
+  expect(run(claim('2500.02', '500.00'), changes)).toEqual({ status: 'unsupported', reasons: [{
+    code: 'FARM_LOSS_CARRY', field: 'farming', cra: 'Form T1A Parts 2 and 3',
+    message: 'Your farm loss may leave a farm or non-capital loss to carry to another year. Check Parts 2 and 3 of Form T1A before estimating your tax.',
+  }] });
+});
+
+test('earlier restricted losses use 14100 before the ABIL and stay outside T1A Part 2', () => {
+  // 3000 farm profit less 2000 / 2 leaves 2000 on 23600. The limit for 25200
+  // is still min(5000, 3000). T691 starts at -1000 and adds back half of 3000.
+  const changes = (claimed: string) => ({ farming: { ...farm, income: { 9371: '3000.00' } },
+    restrictedFarmLosses: { available: '5000.00', claimed, meetsConditions: true, rentalOrResource: false } });
+  const loss = claim('2000.00');
+  const { amount, minimum } = estimate(loss, changes('3000.00'));
+  expect(amount('14100')).toBe(300000);
+  expect(amount('21700')).toBe(100000);
+  expect(amount('23600')).toBe(200000);
+  expect(amount('25200')).toBe(300000);
+  expect(amount('26000')).toBe(0);
+  expect(minimum.part1).toMatchObject({ 1: -100000, 48: 300000, 50: 300000, 80: 150000 });
+  expect(run(loss, changes('3000.01'))).toMatchObject({
+    status: 'invalid', problems: [{ field: 'restrictedFarmLosses.claimed' }],
+  });
+});
+
+test('T1A Part 2 includes the OAS repayment on line 23500', () => {
+  // 8800 + 200000 / 2 - 15289.64 / 2 = 101155.18. D1 p2 takes 15% above
+  // 93454 = 1155.18. Exactly 100000 remains for 25300. One more cent on
+  // T1436 rounds the ABIL up a cent, leaving 23500 unchanged and G positive.
+  const changes = { ...t5('200000.00'), birthYear: 1950,
+    t4aOas: { box18: '8800.00', box20: null, box21: null, box22: null },
+    netCapitalLosses: { available: '100000.00', claimed: '100000.00', meetsConditions: true } };
+  const { amount } = estimate(claim('15289.64'), changes);
+  expect(amount('23500')).toBe(115518);
+  expect(amount('23600')).toBe(10000000);
+  expect(amount('26000')).toBe(0);
+  expect(run(claim('15289.65'), changes)).toEqual(carry);
+});
+
+test('an HBP shortfall still counts toward total income before the ABIL', () => {
+  // Interest plus the cent on 12900 reaches the largest safe total. The
+  // taxable half of the two-cent gain exceeds it before 21700 can apply.
+  const rrspRepayments = { hbpRequired: '0.01', hbpDesignated: z, llpRequired: z, llpDesignated: z };
+  expect(run(claim('0.02'), { ...t5('0.02', '90071992547409.90'), rrspRepayments })).toEqual({
+    status: 'invalid', problems: [{ field: 'capitalGains',
+      message: 'These amounts make a total too large to calculate safely. Check the entries.' }],
+  });
+});
