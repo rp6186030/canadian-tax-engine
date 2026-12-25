@@ -1589,6 +1589,15 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 452 cash estimates at or one cent below the T4A limit and 586 accrual estimates with mixed signs on Totals A and C matched my own calculator. All 320 farms one cent over the limit stopped. 3,698 other returns equal b5f47f9 exactly. Tests noticed all five deliberate breaks. Both type checks and 5,125 tests passed.
 - Left or unclear: T4A box 048 on T2042 and T2125 needs its own task. Not checked: the app screens, the 2024 T1175, child care Part D, some clergy housing and investment loss cases beside a T1163 farm, and commodity classification.
 
+### 2026-12-25 14:36 - #211 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1163, T1175 and AGR-1 comparisons, with inventory, whole-dollar rounding, farm losses, and accrued versus cash T4A fees in mixed and coupled returns.
+- Tested: Seeds 777411 and 777412 passed against f6ebe00 in 30.51 and 33.57 seconds. Each checked 527 fixtures, 12,000 random returns, 4,675 directed returns, 1,200 reconciled couples and 11 separate setup stops. Both type checks and all 5,125 tests passed.
+- Left or unclear: No differences remain. The oracle now rounds the exact vehicle-financing share once on 9829. The live comparison checks the minimum-tax decision and leaves program benefits and commodity eligibility outside scope.
+
+### 2026-12-25 14:37 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for AgriStability and AgriInvest farms (#211).
+- Tested: My own seed 777421 gave no differences on 527 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5125 tests passed.
+- Left or unclear: Nothing.
 ### 2026-12-25 14:11 - #215 - Codex GPT-6.3 Astra - builder
 - Did: Added Form T778 Part D for parents in school. Line 25 now goes to 21400. Missing school dates stop the estimate only when they could raise the deduction.
 - Tested: Both type checks and 5,109 tests passed, including one cent of minimum tax. A separate calculation matched 2,400 study cases. Another 2,400 returns without Part D matched 9c180ce exactly.

@@ -4,7 +4,8 @@ from copy import deepcopy
 from random import Random
 
 from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
-from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
+from oracle import (AGRI_ALLOWABLE_LINES, AGRI_INCOME_LINES, AGRI_OTHER_LINES,
+                    BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
                     GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, business_investment_loss,
                     calculate, cents, clergy_residence, cpp_months,
@@ -21,7 +22,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "disability supports", "northern residents", "farming", "security options", "Forces or police",
          "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
          "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
-         "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes")
+         "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
+         "farm programs", "AgriInvest Fund 2")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -95,6 +97,160 @@ def farm(income=None, expenses=None, *, method="cash", stock=None, home=None, co
     return {"agriPrograms": False, "method": method, "income": amounts(**(income or {})),
             "expenses": amounts(**(expenses or {})), "inventory": stock, "homeOffice": home,
             "meetsConditions": confirmed} | ({"lossType": loss_type} if loss_type is not None else {})
+
+
+def agri_farm(income=None, expenses=None, **options):
+    return farm(income, expenses, **options) | {"agriPrograms": True}
+
+
+def agri_home(**costs):
+    return dict.fromkeys((*BUSINESS_HOME_COSTS, "carriedForward"), "0.00") | amounts(**costs)
+
+
+def sample_agri_programs(inputs, parts, index):
+    if index % 19 in (1, 3, 6, 10):
+        inputs["agriInvest"] = amounts(fund2=(1, 10049, 84351, 273703)[index // 19 % 4])
+        parts.append("AgriInvest Fund 2")
+    farm_entry = inputs.get("farming")
+    if not farm_entry or index // 9 % 4 == 1:
+        return
+    # Move the same invented commodity sales and farm costs to the
+    # corresponding groups on T1163. The separate crop rent stays on T776.
+    income, expenses = farm_entry["income"], farm_entry["expenses"]
+    agri_income = {code: cents(value) for code, value in income.items() if code in AGRI_INCOME_LINES}
+    agri_income["9950"] = sum(cents(value) for code, value in income.items() if code not in AGRI_INCOME_LINES)
+    agri_expenses = {code: cents(value) for code, value in expenses.items()
+                     if code in (*AGRI_ALLOWABLE_LINES, *AGRI_OTHER_LINES)}
+    agri_expenses["9896"] = agri_expenses.get("9896", 0) + sum(
+        cents(value) for code, value in expenses.items() if code not in agri_expenses)
+    method = farm_entry["method"]
+    profile = index // 7
+    if method == "accrual":
+        if profile % 3 == 0:
+            agri_income["9544"] = agri_income.get("9544", 0) + agri_income["9950"] + 12049
+            agri_income["9950"] = -12049
+        if profile % 4 in (0, 1):
+            agri_expenses["9960"] = -9049
+            agri_expenses["9896"] += 9049
+    elif profile % 3 == 1:
+        # Custom feeding is a commodity-list amount, including when paid
+        # on a T4A. Move the full invented charge out of farm contract work.
+        agri_income["9950"] += agri_income.pop("9601", 0)
+    home = farm_entry.get("homeOffice")
+    if home:
+        current = money(home, *BUSINESS_HOME_COSTS)
+        farm_share = positive(current - money(home, "personalPart"))
+        home = agri_home(**{field: times(money(home, field), farm_share, current) if current else 0
+                            for field in BUSINESS_HOME_COSTS}, carriedForward=money(home, "carriedForward"))
+    inputs["farming"] = agri_farm(agri_income, agri_expenses, method=method, stock=farm_entry.get("inventory"),
+                                  loss_type=farm_entry.get("lossType") or "main", home=home)
+    parts.append("farm programs")
+
+
+def agri_boundaries():
+    parts = ["farm programs"]
+    base = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(4100000)]}
+    yield "Agri program status unsure", base | {"farming": {"agriPrograms": True}}, parts
+    yield "Agri program operating conditions unconfirmed", base | {
+        "farming": agri_farm({"9950": 2800000}, confirmed=False)}, parts
+    yield "T1163 has a separate business", base | {
+        "farming": agri_farm({"9950": 2800000}), "selfEmployment": business(350001)}, [*parts, "self-employment"]
+
+    for program_farm in (None, farm({"9371": 1900000}), agri_farm({"9950": 1900000})):
+        for fund2 in (-1, 0, 1, 178347):
+            label = "T1163" if (program_farm or {}).get("agriPrograms") else "T2042" if program_farm else "no farm"
+            yield f"AGR-1 Fund 2 {fund2} cents with {label}", base | {
+                "farming": program_farm, "agriInvest": amounts(fund2=fund2),
+                "otherInterest": amounts(noSlip=21201, onTaxRefund=0, creditedNotReceived=0)}, [
+                    "AgriInvest Fund 2", *(parts if label == "T1163" else ())]
+
+    for total_a in (0, 1000000):
+        lines = {"9950": total_a, "9601": 110000, "9611": 25000, "9614": 12500, "9600": 70000}
+        ceiling = sum(lines.values()) + (LIMITS["agri_custom_feeding_rounding"] if total_a else 0)
+        for delta in (-1, 0, 1):
+            yield f"T1163 box 048 at cash limit, Total A {total_a}, delta {delta:+d}", base | {
+                "farming": agri_farm(lines),
+                "t4aSlips": [t4a(**amounts(box048=ceiling + delta))]}, [*parts, "T4A"]
+    # Fees already reported when earned are excluded under accrual.
+    for earnings in (0, 249, 250, 251, 2740049):
+        for expenses in (-251, -250, -249, 249, 250, 251):
+            for sign in (-1, 1):
+                yield f"T1163 accrual Totals A {sign * earnings} and C {expenses}", base | {
+                    "farming": agri_farm({"9950": sign * earnings, "9544": 5000001},
+                                         {"9960": expenses, "9662": 1621051},
+                                         method="accrual", loss_type="main"),
+                    "t4aSlips": [t4a(**amounts(box048=6000000))]}, [*parts, "T4A"]
+    for field in ("9950", "9960"):
+        yield f"Cash T1163 refuses a negative {field}", base | {
+            "farming": agri_farm({"9950": -50 if field == "9950" else 500000},
+                                 {"9960": -50} if field == "9960" else None)}, parts
+
+    for purchase in (298049, 298050, 298051):
+        # T1175 row 9 turns $600 of pre-office profit into a loss.
+        # Row 10 is carried separately after the mandatory inventory base.
+        yield f"T1163 home expense and inventory, purchased stock {purchase}", base | {
+            "farming": agri_farm({"9950": 1800000}, {"9960": 1740000},
+                                 stock=farm_stock(purchase, 530050, 142051),
+                                 home=agri_home(heat=320149, other=41550, carriedForward=99950), loss_type="main")}, parts
+    for loss in (249900, 250000, 250100, 3249900, 3250000, 3250100):
+        yield f"T1163 restricted loss before T1 at {loss} cents", base | {
+            "farming": agri_farm({"9950": 1000000}, {"9960": 1000000 + loss},
+                                 stock=farm_stock(), loss_type="restricted")}, parts
+    yield "T1163 prior restricted loss with positive farm result", base | {
+        "farming": agri_farm({"9950": 835001}, {"9960": 335050}),
+        "restrictedFarmLosses": non_capital_loss(540001, 125050)}, [*parts, "earlier restricted farm loss"]
+
+    for financing in ("lease", "loan"):
+        for delta in (-1, 0, 1):
+            vehicle = vehicle_claim(14000, 21000, fuel=220001, parking=2949 + delta)
+            if financing == "lease":
+                vehicle["lease"] = vehicle_lease(310051, 4353001, year=2024, days=156)
+            else:
+                vehicle["interest"] = {"amount": dollars(169999 + delta), "days": 116, "vehicle": "passengerAfter2023"}
+            yield f"T1163 vehicle {financing}, rounding delta {delta:+d}", base | {
+                "farming": agri_farm({"9950": 2900000}), "businessVehicle": vehicle}, [*parts, "business vehicle"]
+    for financing in (99, 100, 101):
+        yield f"T1163 line 9829 at half a dollar, loan interest {financing} cents", base | {
+            "farming": agri_farm({"9950": 2900000}),
+            "businessVehicle": vehicle_claim(1, 2, interest={
+                "amount": dollars(financing), "days": 365, "vehicle": "notPassenger"})}, [*parts, "business vehicle"]
+    for delta in (-1, 0, 1):
+        classes = (farm_cca_class("8", 600050, sales=((7100000, 820050 + delta, 20000),), retained=False),
+                   farm_cca_class("50", 245550, sales=((685000, 50149 + delta, 0),), retained=False),
+                   farm_cca_class("10", additions=1680450 + delta))
+        yield f"T1175 recapture and terminal loss, sale delta {delta:+d}", base | {
+            "farming": agri_farm({"9950": 4500000}, {"9896": 53750}),
+            "farmCca": cca_entry(*classes, days=319)}, [*parts, "farm machinery"]
+
+    inputs = base | {
+        "farming": agri_farm({"9950": 2100000, "9544": 800051}, {"9960": 930051}, home=agri_home(heat=96549)),
+        "rentalIncome": rental(450003, insurance=55001),
+        "agriInvest": amounts(fund2=53701),
+        "clergyResidence": clergy_claim(0, owned=clergy_owned(4100000, 920005)),
+        "businessInvestmentLoss": investment_loss(270005, 160003, 31003),
+        "disabilitySupports": disability_support_claim(150051, weeks=8),
+        "medicalExpenses": medical_claim(750030),
+        "dependentChildren": [dependent_child(claim="none")],
+        "childCare": care_claim(120003, other=care_other_person(800000, weeks=8)),
+        "maritalStatus": "married", "partner": partner(800000, claim=False),
+        "canadaWorkersBenefit": worker() | {"partner": cwb_partner(800000)},
+    }
+    inputs["benefits"] = benefit_request(inputs, [benefit_child(2021, 3)])
+    yield "T1163 with crop-share rent, clergy, T1436 and family benefits", inputs, [
+        *parts, "rental", "clergy residence", "business investment loss", "child care", "partner", "benefits"]
+
+    inputs, mixed = minimum_tax_profile(13)
+    inputs["farming"] = agri_farm({"9950": 1250450}, {"9662": 450051}, home=agri_home(heat=53051))
+    inputs["agriInvest"] = amounts(fund2=10051)
+    found = set()
+    for expense in minimum_tax_sweep(inputs, 13):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        delta = minimum_tax_delta(inputs)
+        if abs(delta) <= 1 and delta not in found:
+            found.add(delta)
+            yield f"T1163 and Fund 2 at minimum tax {delta:+d} cents", deepcopy(inputs), mixed + parts
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing minimum tax boundaries for T1163: {found}")
 
 
 def sample_farm(inputs, parts, index, *, paired=False):
@@ -960,6 +1116,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
     sample_farm_machinery(inputs, parts, index)
     sample_t4_other_amounts(inputs, parts, index)
     sample_farm_losses(inputs, parts, index)
+    sample_agri_programs(inputs, parts, index)
     sample_business_investment_loss(inputs, parts, index)
     sample_clergy_residence(inputs, parts, index)
     if child_disability and inputs.get("dependentChildren") and index % 4 != 3:
@@ -4276,6 +4433,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_farm_machinery(data, [], index * 2 + i, paired=True)
         sample_t4_other_amounts(data, [], index * 2 + i, paired=True)
         sample_farm_losses(data, [], index * 2 + i, paired=True)
+        sample_agri_programs(data, [], index * 2 + i)
         sample_business_investment_loss(data, [], index * 2 + i, paired=True)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
@@ -4512,6 +4670,9 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
         result["split T4FHSA slips"] = split
     empty = deepcopy(inputs)
     zero = deepcopy(inputs)
+    if not inputs.get("agriInvest"):
+        empty["agriInvest"] = None
+        zero["agriInvest"] = amounts(fund2=0)
     if not inputs.get("clergyResidence"):
         empty["clergyResidence"] = None
         zero["clergyResidence"] = clergy_claim(statusConfirmed=False, functionConfirmed=False, amountsConfirmed=False)
