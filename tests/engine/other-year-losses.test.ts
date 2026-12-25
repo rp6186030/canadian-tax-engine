@@ -124,6 +124,9 @@ test('zero income tax before a claim, distinct from a refund or tax reduced to z
     'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.')]);
   expect(estimate(claim('1.00'), t5('10000.00')).notes).toEqual([noSaving]);
   expect(estimate(claim('18000.00'), t5('36000.00')).notes).toEqual([]);
+  // 18,000 less 2,000 is below both basic amounts. Another dollar cannot lower tax.
+  expect(estimate(claim('2000.00', '2001.00'), t5('36000.00')).notes).toEqual([carry, room, note('CAPITAL_LOSS_ZERO_TAX',
+    'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.')]);
   expect(estimate(claim('100.00'), { ...t5('60000.00'), taxInstalments: '6000.00' }).notes).toEqual([]);
 });
 
@@ -233,6 +236,12 @@ test('T1A loss outside business and rental gives a warning, never a cap at taxab
 test('one cent over the safe total is a field error even when a loss offsets income', () => {
   // A penny of gain and a penny of rental loss cancel at 15000 but 25000 + 25300 exceeds MAX.
   const changes = { ...t5('0.02'), ...payments(max) };
+  // Without a claim the existing guard at 12900 reports the combined-income error.
+  // A positive claim checks 12700 with the later income in dividend-totals first.
+  const before = run(null, changes);
+  expect(before).toMatchObject({ status: 'invalid', problems: [{ field: 'capitalGains' }] });
+  expect(run(claim(zero, zero, false), changes)).toEqual(before);
+  expect(run(claim(zero, '0.01'), changes)).toEqual(before);
   expect(run(claim('0.01'), changes)).toMatchObject({ status: 'invalid', problems: [{ field: 't5007Slips[0].box10' }] });
   expect(run(claim('0.01'), { ...changes, ...rental('0.01') })).toEqual({ status: 'invalid', problems: [{
     field: 'netCapitalLosses.claimed', message: 'The deductions on lines 25000 and 25300 are too large together. Check both entries.',

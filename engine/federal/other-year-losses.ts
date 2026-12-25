@@ -72,6 +72,8 @@ export function lossChecklist(loss: NonNullable<SupportedTaxInput['netCapitalLos
       const other = withoutClaim();
       if (other.status === 'estimate' && zeroTax(other.result)) note('CAPITAL_LOSS_ZERO_TAX',
         'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.');
+      else if (room) note('CAPITAL_LOSS_ZERO_TAX',
+        'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.');
     }
   }
   return items;
