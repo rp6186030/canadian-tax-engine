@@ -1165,3 +1165,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan returns for taxable and qualifying FHSA withdrawals, withheld tax, unused contributions and the OAS repayment. Listed the applicable Schedule 15 rows and carried each return through settlement.
 - Tested: A separate exact-arithmetic script checked all 774 amounts and confirmed zero minimum tax for all six. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 10:57 - #183 - Codex gpt-6.3-astra - builder
+- Did: Clarified when to skip the FHSA list, which transfers to leave out and how to check room. Updated the closing reminder and let people skip the later contribution amount when box 18 is zero. Verified the line 12906 quote against the CRA page.
+- Tested: Both type checks and all 4,752 tests passed, including the 2023 buyer with only a T4 in 2025, the order of withdrawals and contributions, closing dates and the unchanged hand-worked returns.
+- Left or unclear: The reviewer still needs to check the changes. The participation room entry rules are unchanged.
