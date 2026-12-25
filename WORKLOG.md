@@ -1552,3 +1552,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Form T778 Part D for parents in school. Line 25 now goes to 21400. Missing school dates stop the estimate only when they could raise the deduction.
 - Tested: Both type checks and 5,109 tests passed, including one cent of minimum tax. A separate calculation matched 2,400 study cases. Another 2,400 returns without Part D matched 9c180ce exactly.
 - Left or unclear: Only the coverage check for the separate hand-worked returns failed. Those returns and an independent review are pending.
+### 2026-12-25 14:12 - #215 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan child care returns from the printed 2025 forms. Covered full-time and part-time students, two couples with overlapping study, a child approved for the disability tax credit, and a Part B claim with the workers benefit and child and family benefits.
+- Tested: A separate integer-cent calculation matched 1,471 amounts, nine counts and all 48 T691 table values. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison awaits integration.
