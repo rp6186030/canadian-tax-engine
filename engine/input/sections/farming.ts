@@ -63,6 +63,13 @@ function readLines(reader: Reader, raw: unknown, path: string, rows: readonly (r
   return result;
 }
 
+export function farmOmissions(hasFarmCca: boolean) {
+  const check = hasFarmCca
+    ? 'Check for vehicle costs or depreciation you left out, including any whole classes you skipped.'
+    : 'Check for costs you left out, including vehicle costs and depreciation on tractors, combines, buildings or quota.';
+  return check + ' Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.';
+}
+
 export const farming: Section<Entry> = {
   none: null,
   read(reader, raw, path, otherYear) {
@@ -98,7 +105,7 @@ export const farming: Section<Entry> = {
   },
   warnings: (entry, field) => entry ? [businessDeadlines(field), {
     field, code: 'FARM_OMISSIONS',
-    message: 'Check for costs you left out, including vehicle costs and depreciation on tractors, combines, buildings or quota. Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.',
+    message: farmOmissions(false),
   }, {
     field, code: 'FARM_RRSP',
     message: 'Use your CRA deduction limit for 2025 on Schedule 7. Do not add this year’s farm profit to that limit.',

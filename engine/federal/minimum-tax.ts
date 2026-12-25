@@ -83,6 +83,8 @@ export const T691_T1_LINES = {
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
   '12200': 'stops',
+  // #197: T2042 9600, 9790 and 9936 affect 14100. Farm machinery is neither
+  // rental property (rows 5–7) nor a prior loss (row 41). See docs/farm-cca-2025.md.
   // T2042 (sole owner only). 14100 enters signed row 1 through 23400. Row 8
   // note 4 only adds back partnership tax shelter losses. See docs/farming-2025.md.
   '14100': 'used',
