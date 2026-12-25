@@ -28,7 +28,7 @@ from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundar
                    rental_depreciation_boundaries,
                    sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
-                   targeted_variants, variants, vehicle_cca_lease_boundaries,
+                   t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
 
@@ -59,6 +59,7 @@ REFUSALS = {
     "security options outside scope": {"SECURITY_OPTIONS"},
     "T1212 conditions": {"DEFERRED_OPTIONS_CONDITIONS"},
     "medical wage-loss income": {"MEDICAL_WAGE_LOSS_PLAN"},
+    "commission legal fees above cap": {"COMMISSION_LEGAL_FEES"},
     "minimum tax owed": {"MINIMUM_TAX_OWED"},
     "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
     "moving deduction allocation": {"MOVING_CPP_ALLOCATION", "MOVING_EXPENSE_ALLOCATION"},
@@ -667,6 +668,41 @@ def prepare(case, invariant_stride, **features):
                 ("options or mission pay with partner", inputs.get("partner")),
                 ("options or mission pay near minimum tax payable", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
             ) if present)
+        t4 = inputs.get("t4Slips", ())
+        commission, repaid, volunteer_pay = (boxes(t4, box) for box in ("box42", "box77", "box87"))
+        plan = inputs.get("wageLossReplacement")
+        if commission or repaid or volunteer_pay or plan:
+            t777_total = ledger.get(("T777", "", "17"), 0)
+            commission_method = (inputs.get("employmentExpenses") or {}).get("method") == "commission"
+            deducted = ledger["T1", "", "22900"] - repaid
+            metadata["thresholds"].extend(f"T4 amounts with {label}" for label, present in (
+                ("commissions and no costs", commission and not t777_total),
+                ("commission method", commission_method and deducted),
+                ("salary method and commissions", commission and not commission_method and deducted),
+                ("commission cap binds", commission_method and t777_total > deducted),
+                ("commission cap within one cent", commission_method and abs(t777_total - commission) <= 1),
+                ("home office", ledger.get(("T777", "", "54"), 0)),
+                ("job vehicle", ledger.get(("T777", "", "32"), 0)),
+                ("meals or entertainment", ledger.get(("T777", "", "4"), 0)),
+                ("workers compensation repayment", repaid),
+                ("volunteer exemption", ledger.get(("T1", "", "10105"), 0)),
+                ("federal volunteer credit and taxable pay", volunteer_pay and (
+                    ledger["T1", "", "31220"] or ledger["T1", "", "31240"])),
+                ("provincial first responder and exemption", ledger.get(("T1", "", "10105"), 0)
+                 and ledger["SK428", "", "58317"]),
+                ("CWB includes exempt pay", ledger.get(("Schedule 6", "", "38105")) == 1),
+                ("CWB excludes exempt pay", ledger.get(("Schedule 6", "", "38105")) == 2),
+                ("wage-loss contributions", ledger.get(("T1", "", "10130"), 0)),
+                ("wage-loss contributions and medical supplement", plan and ledger["T1", "", "45200"]),
+                ("farm machinery", inputs.get("farmCca") and ("T2042", "", "9936") in ledger),
+                ("stock options", options),
+                ("northern deduction", ledger.get(("T1", "", "25500"), 0)),
+                ("T929 row 4", has_supports), ("T929 row 5", ("T929", "", "5") in ledger),
+                ("child care", ledger["T1", "", "21400"]),
+                ("workers benefit", ledger["T1", "", "45300"]), ("OAS repayment", oas_chart),
+                ("partner", inputs.get("partner")),
+                ("minimum tax within one cent", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
+            ) if present)
     expected_benefits = None
     if not refusal and inputs.get("benefits") is not None:
         expected_benefits = estimate_benefits(inputs, ledger["T1", "", "23600"], money(inputs.get("partner"), "netIncome"))
@@ -683,7 +719,8 @@ def prepare(case, invariant_stride, **features):
                 ("benefits with prior losses", any(ledger.get(("T1", "", row), 0) > 0 for row in ("25200", "25300"))),
             ) if present)
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
-              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100", "T929||8",
+              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20",
+              "Schedule 6||38100", "Schedule 6||38105", "T929||8",
               "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T2042||Chart A 1", "T2042||Chart A 2",
               "T2042|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
@@ -748,6 +785,7 @@ INVALID_FIELDS = {
     "partner caregiver without partner claim": {"partner.caregiver"},
     "child disability care expenses below claims for the child": {"dependentChildren"},
     "medical wage-loss entry": {"medicalExpenses"},
+    "CWB volunteer income choice": {"canadaWorkersBenefit.includeExemptIncome"},
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
@@ -784,7 +822,7 @@ def match_refusal(oracle, answer, alternatives=()):
     if answer["status"] == "invalid":
         return any(
             reason.get("field") in INVALID_FIELDS.get(expected, ())
-            or (expected.startswith(("otherDependants[", "farmCca.classes[")) and reason.get("field") == expected)
+            or (expected.startswith(("otherDependants[", "farmCca.classes[", "t4Slips[")) and reason.get("field") == expected)
             for reason in answer.get("reasons", ()) for expected in reasons
         )
     return False
@@ -879,8 +917,9 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in farming_boundaries())
     yield from (("targeted", *case) for case in security_options_boundaries())
     yield from (("targeted", *case) for case in farm_machinery_boundaries())
+    yield from (("targeted", *case) for case in t4_amount_boundaries())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
-                      "farm-cca"):
+                      "farm-cca", "t4-amounts"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -974,6 +1013,16 @@ def generated_cases(args, features):
                 parts.append("security options")
             if boxes(inputs.get("t4Slips", ()), "box43"):
                 parts.append("Forces or police")
+            if boxes(inputs.get("t4Slips", ()), "box42"):
+                parts.append("T4 commissions")
+            if (inputs.get("employmentExpenses") or {}).get("method") == "commission":
+                parts.append("commission expenses")
+            if boxes(inputs.get("t4Slips", ()), "box77"):
+                parts.append("workers compensation repayment")
+            if boxes(inputs.get("t4Slips", ()), "box87"):
+                parts.append("emergency volunteer pay")
+            if inputs.get("wageLossReplacement"):
+                parts.append("wage-loss replacement")
             yield ("couple", index, inputs, parts, tax)
 
 

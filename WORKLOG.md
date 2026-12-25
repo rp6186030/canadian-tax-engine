@@ -1412,3 +1412,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the wording fixes and the join with main at 213af0f. Asked for one more sentence change: say what a lasting benefit is, so a seller with a yearly required course is not stopped. No calculation or hand-worked file changed.
 - Tested: 907 estimates with farm machinery and these amounts, and 346 others, matched my own calculator through T1 row 167. 645 stops agreed. 1,697 returns without these amounts equal main at 6234d58. The new firefighter example is right. All 4,965 tests passed.
 - Left or unclear: The one sentence needs a re-check. Not checked: the app screens and T691 rows with an older non-capital loss.
+
+### 2026-12-25 13:10 - #200 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the training statement and the IT-357R2 source note, and approved a5037c1. Nothing else changed since 213af0f except the builder's log entry.
+- Tested: Both type checks and all 4,965 tests passed. The calculator runs were not repeated because no calculation changed.
+- Left or unclear: Not checked: the app screens and T691 rows with an older non-capital loss.
+
+### 2026-12-25 13:20 - #200 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent checks for commissions, T777 methods, workers’ compensation repayments, the emergency volunteer exemption and wage-loss plans. Covered farm machinery, T778, T929, Schedule 6 and the T691 cent boundary with prior non-capital losses.
+- Tested: Seeds 777321 and 777322 on f55e8b3 each passed 18,861 base returns and reconciled 1,200 couples in 27.46 and 27.81 seconds. All 503 hand-worked returns agreed on 53,428 values. Both type checks and all 4,965 tests passed.
+- Left or unclear: No calculation differences remain. The input cannot identify multiple T4 slips from the same volunteer employer.
