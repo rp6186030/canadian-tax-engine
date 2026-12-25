@@ -2,6 +2,28 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "pensionSplitYearMonths": {
+      "kind": "multiplier",
+      "description": "Number of months in the tax year for a living transferring partner",
+      "multiplier": "12",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf",
+        "form": "T1032 E (25)",
+        "location": "Page 2, line 18, denominator and note 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "pensionSplitMaximumRate": {
+      "kind": "rate",
+      "description": "Maximum share of adjusted eligible pension income",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf",
+        "form": "T1032 E (25)",
+        "location": "Page 2, line 20",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "employeeGst3A": {
       "kind": "rate",
       "description": "Employee rebate, tax included in column 3A expenses (5/105)",
