@@ -1222,3 +1222,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main with disability supports, then the six northern residents returns. Kept both rate sets, forms, income checks, minimum tax rows and work logs.
 - Tested: All six matched on the first run. Checked 730 money amounts, one child count and 48 minimum tax table entries. Both type checks and all 4,828 tests passed, including coverage.
 - Left or unclear: Independent review is pending. The hand-worked returns are unchanged.
+
+### 2026-12-25 11:32 - #186 - Codex GPT-6.3 Astra - builder
+- Did: Explained basic and additional days, special work sites, returning home between shifts and shared trip costs. Added help for no trips, a single trip and CRA meal and vehicle rates. Updated the guide and prompt tests.
+- Tested: Checked the saved 2025 form and three CRA pages. Both type checks and all 4,828 tests passed. Removing each of 24 statements or details separately broke the expected prompt test. Calculations and hand-worked files are unchanged.
+- Left or unclear: The reviewer needs to recheck the wording. People returning home between shifts should ask the CRA which days count before claiming.
