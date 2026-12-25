@@ -189,7 +189,7 @@ describe('what the questions ask', () => {
   });
 
   test('asks about unentered income and amounts reported earlier, including foreign income', () => {
-    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('besides the foreign interest, dividends and Schedule 3 amounts entered here.');
+    expect(QUESTIONS.otherInvestmentIncome.ask).toContain('besides the T3 amounts, foreign interest, dividends and Schedule 3 amounts entered here.');
     expect(QUESTIONS.otherInvestmentIncome.ask).toContain('You already reported an amount you are entering on an earlier return.');
   });
 });

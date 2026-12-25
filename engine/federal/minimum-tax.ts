@@ -17,6 +17,9 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // T3 (#154): 12100 and 13000 via row 1, 19700 and 12700 via rows 15–23,
+  // 12000/12010 on rows 84–85, 40425 in Part 2, 40500 in Parts 3–5.
+  // T3 foreign income and box 34 also reach Part 4 rows 2, 3 and 7.
   // #148: 51090 and 51100 change 30300 or 30400. Those and 30425 reach Part 1
   // row 98 via 33800 and Part 2 row 2 via 35000 (including 34990). No SK428 adjustment.
   // Adult dependants (#144): 30450 and 31800 reach Part 1 row 98 through 33800 and
@@ -128,7 +131,7 @@ export type MinimumTaxCheck = {
 };
 
 // Run after the federal tax lines are written.
-export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome?: Cents): MinimumTaxCheck {
+export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -246,13 +249,17 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const tax14 = add(amount('41000'), tax12, amount('41400'));
   const tax15 = floorAtZero(subtract(tax10, tax14));
 
-  // --- Part 4. T691 E (25) page 7, checked 2026-12-24. No foreign business or
-  // gains in this credit. Note 12 uses the same tax as T2209 note 1, before row 3.
-  const foreign4 = taxedForeignIncome ?? ZERO;
+  // --- Part 4. T691 E (25) page 7. Line 67940 cannot exceed the actual
+  // gain added back on Part 1 row 23 after losses. Note 12 uses T2209 note 1.
+  const foreign3 = minCents(nonTaxableForeignGains, row23);
+  if (BigInt(taxedForeignIncome) + BigInt(foreign3) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('t3Slips', 'The foreign income and gains are too large for the minimum tax check. Check the slips.');
+  }
+  const foreign4 = add(taxedForeignIncome, foreign3);
   const foreign6 = applyRate(foreign4, rates.rate('minimumTaxForeignIncomeRate').rate);
   const paid = add(...draft.lines.flatMap(({ ref }) => ref.form === 'T2209' && ref.line === '43100'
     ? [draft.get('T2209', '43100', ref.part).amount] : []));
-  if (paid && !foreign4) throw new Error('Form T691 Part 4 needs the income on which foreign tax was paid.');
+  if (paid && !taxedForeignIncome) throw new Error('Form T691 Part 4 needs the income on which foreign tax was paid.');
   const foreign7 = applyRate(paid, rates.rate('minimumTaxForeignTaxRate').rate);
   const foreign10 = minCents(foreign6, foreign7);
   const foreign11 = maxCents(tax7, foreign10);
@@ -274,7 +281,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
     part3: { 7: tax7, 9: tax7, 10: tax10, 14: tax14, 15: tax15 },
-    part4: { 1: ZERO, 2: foreign4, 3: ZERO, 4: foreign4, 6: foreign6, 7: foreign7,
+    part4: { 1: ZERO, 2: taxedForeignIncome, 3: foreign3, 4: foreign4, 6: foreign6, 7: foreign7,
       8: ZERO, 9: foreign7, 10: foreign10, 11: foreign11 },
     part5: { 1: row103, 2: foreign11, 3: net3, 4: tax15, 6: tax15, 7: net7, 10: net10, 11: net11 },
   };
