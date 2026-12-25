@@ -567,6 +567,24 @@ child care, benefit repayments, the workers benefit and the separate
 family benefit estimates in both single and coupled returns.
 [T1223 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf) · [CRA line 10400](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html) · [CRA line 23100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23100-clergy-residence-deduction.html)
 
+## AgriStability and AgriInvest farm income
+
+The default check covers T1163 and the T1175 tax worksheets for a
+Saskatchewan sole owner. It includes cash and accrual entries, including
+negative accrual Totals A and C, and checks both income and expense groups.
+It rounds each printed amount to whole dollars. The vehicle charts retain
+cents until running costs go to 9819 and financing goes to 9829.
+
+T1175 current home expenses enter 9896 before the cash inventory adjustment.
+Carried-in expenses enter 9940. If 9944 still shows a loss, the applicable
+home expenses carry forward through 9934. Machinery recapture goes to 9575
+and terminal loss to 9896. The ordinary farm loss restrictions then apply
+to T1 line 14100. Fund 2 is checked separately on line 13000, with and without
+a farm. The directed cases cover the cash box 048 bound and the accrual
+reminder for fees reported in an earlier year. The program pages and payment
+calculations are outside this check.
+[T1163 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [AGR-1 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/agr-1/agr-1-fill-25e.pdf) · [Guide RC4060, chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

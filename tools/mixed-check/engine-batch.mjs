@@ -35,6 +35,7 @@ async function compareReturns() {
       return { status: answer.status, disabilityIncomeReminder: answer.checklist.some(item => item.code === 'DISABILITY_SUPPORTS_INCOME'),
         northernLaterReminder: answer.checklist.some(item => item.code === 'NORTHERN_LATER'),
         step4LossReminder: answer.checklist.some(item => item.code === 'EMPLOYMENT_DEDUCTION_LOSS'),
+        agriAccruedFeesReminder: answer.checklist.some(item => item.code === 'FARM_ACCRUED_FEES'),
         t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
         childDisabilityCareReminder: answer.checklist.some(
         item => item.code === 'CHILD_DISABILITY_CARE',
@@ -110,7 +111,7 @@ async function compareReturns() {
     'SK428||58280', 'SK428||58360',
     'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
-  const worksheetPrefixes = ['T776|', 'T2125|', 'T2042|', 'Schedule 15|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
+  const worksheetPrefixes = ['T776|', 'T2125|', 'T2042|', 'T1163|', 'T1175|', 'Schedule 15|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
     'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|',
     'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|',
     '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet',
@@ -122,6 +123,8 @@ async function compareReturns() {
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
     key === 'T1A|Part 4|P' ||
+    /^T1163\|\|(?:9950|Total [BDE]|9959|996[089]|[ABC]|994[46])$/.test(key) ||
+    /^T1175\|\|(?:9|10|Total)$/.test(key) ||
     /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
   const otherT4Rows = key => /^(?:T1\|\|101(?:05|20|30)|Schedule 6\|\|(?:38105|4|8)|T777\|\|(?:1|2|4|44|45))$/.test(key);
 
@@ -175,9 +178,11 @@ async function compareReturns() {
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
       const deferralWithoutSlip = expected['T1212||65210'] > 0 && !input.t4Slips?.length;
       const machineryParts = new Set((input.farmCca?.classes ?? []).map(({ class: number }) => `Area A, Class ${number}`));
+      const farmForm = input.farming?.agriPrograms ? 'T1163' : 'T2042';
+      const machineryForm = input.farming?.agriPrograms ? 'T1175' : 'T2042';
       const requiredMachineryRow = key => machineryParts.size > 0 &&
-        (key === 'T2042||9936' || key === 'T2042|Area A|ii' ||
-          (/^T2042\|.*\|(?:7|21|22)$/.test(key) && machineryParts.has(key.split('|')[1])));
+        (key === `${farmForm}||9936` || key === `${machineryForm}|Area A|ii` ||
+          (key.startsWith(`${machineryForm}|`) && /\|(?:7|21|22)$/.test(key) && machineryParts.has(key.split('|')[1])));
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {
           shared++;
@@ -260,6 +265,7 @@ async function compareReturns() {
       t3CostBaseReminder: result.t3CostBaseReminder ?? false,
       northernLaterReminder: result.northernLaterReminder ?? false,
       step4LossReminder: result.step4LossReminder ?? false,
+      agriAccruedFeesReminder: result.agriAccruedFeesReminder ?? false,
     })}\n`);
   }
 }
