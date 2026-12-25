@@ -907,6 +907,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for foreign income (#152).
 - Tested: My own seed 777131 gave no differences on 419 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4,352 tests passed.
 - Left or unclear: T3 slips (#154) are the next part. Correction to my 22:49 entry: seed 777122 stopped at the unlearned foreign income returns, so its random part never ran. Seed 777131 now covers that.
+
 ### 2026-12-24 22:41 - #154 - Opus 5.6 - reviewer
 - Did: reviewed T3 slips at 05494d2 and requested changes. The amounts are right, and box 34 in full is confirmed by subsections 104(22) to (22.4). The questions wrongly stop people with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42. The advice for foreign tax above $200 often cannot be followed. Gave replacement wording for all four.
 - Tested: 2,400 random, 409 boundary and 1,180 minimum tax returns against my own calculator, with no differences in the amounts compared. Six hand-worked returns match. 2,919 returns without T3 slips keep their amounts. Tests caught all 15 deliberate breaks. npm test passed all 4,400.
@@ -931,3 +932,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main through #154 with the six equipment returns. Applied the five review fixes and both optional points. Clarified printer and software classes, days, previously owned items, discarded equipment and increased personal use. Cited T4012 for printers because T4002 does not name them.
 - Tested: Both type checks and all 4,453 tests passed. Five wording tests failed before the changes. The new mixed-claim test caught a deliberate change that silently dropped a positive claim beside a zero claim. Restored the code before the full run.
 - Left or unclear: Ready for another review. No calculation or hand-worked amount changed.
+
+### 2026-12-24 22:53 - #159 - Opus 5.6 - reviewer
+- Did: Reviewed equipment CCA at 8f3a500 and requested changes. The amounts are right. The questions can put printers in the wrong class and wrongly stop people who already owned a laptop, threw out an old computer or don't know the tax terms. Gave shorter replacement wording.
+- Tested: 3,500 random, 1,053 boundary and 300 minimum tax returns against my own calculator, with no differences. 1,500 returns without CCA are identical to main. Tests caught 12 of 14 deliberate breaks, and one of the other two changes nothing. All 4,398 tests passed.
+- Left or unclear: Five must-fix points. The new wording was tried only in a scratch copy. App screens were not checked.
+
+### 2026-12-24 22:59 - #159 - Opus 5.6 - reviewer
+- Did: Re-checked equipment CCA at 5f53d02. All five must-fix points are fixed and the merge kept both sides. Requested one more change: the new line about a larger personal share, from my own optional point, refuses ordinary people who claim nothing.
+- Tested: 2,655 earlier returns run again, with no differences from my own calculator. 1,500 returns without CCA are identical to main at 0f7ad6c. Both type checks and all 4,453 tests passed.
+- Left or unclear: Delete that line and update one passage in the docs. T3 slips together with CCA were not in my random returns. App screens were not checked.
+
+### 2026-12-24 23:01 - #159 - Opus 5.6 (coordinator) - reviewer
+- Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
+- Tested: Joined with main, both type checks and all 4,452 tests passed.
+- Left or unclear: App screens were not checked.
