@@ -17,7 +17,8 @@ sys.dont_write_bytecode = True
 
 from cases import (adult_dependant_boundaries, allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
-                   cpp_routing_boundaries, family_cwb_boundaries, infirm_adult_boundaries, net_capital_loss_boundaries,
+                   cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
+                   net_capital_loss_boundaries,
                    other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    sampled_return, split_income_boundaries, targeted, targeted_variants, variants,
@@ -82,6 +83,8 @@ REFUSALS = {
     "partner caregiver": {"PARTNER_INFIRMITY"},
     "other person split income": {"OTHER_PERSON_SPLIT_INCOME"},
     "net capital loss conditions": {"NET_CAPITAL_LOSS_CONDITIONS"},
+    "foreign income conditions": {"FOREIGN_INCOME_CONDITIONS"},
+    "foreign country breakdown": {"FOREIGN_COUNTRY_SPLIT"},
     "partner nonresident": {"PARTNER_NON_RESIDENT"},
     "partner social assistance": {"PARTNER_SOCIAL_ASSISTANCE"},
     "partner medical adjustments": {"PARTNER_MEDICAL_ADJUSTMENTS"},
@@ -132,11 +135,12 @@ def prepare(case, invariant_stride, **features):
             raise ValueError(f"Check the exact and upper-bound results for {name}")
     check_properties = (invariant_stride and kind == "random" and name % invariant_stride == 0
                         and refusal is None)
-    transformed = variants(inputs, partner_transfers=features.get("partner_transfers", True)) if check_properties else {}
+    transformed = variants(inputs, partner_transfers=features.get("partner_transfers", True),
+                           foreign_income=features.get("foreign_income", True)) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
     if ledger:
-        amt = ledger[(*amt_part, "1")] - ledger[(*amt_part, "4")]
+        amt = ledger[(*amt_part, "3")] - ledger[(*amt_part, "4")]
         repayment = inputs.get("rrspRepayments")
         shortfall = any(money(repayment, f"{plan}Required") > money(repayment, f"{plan}Designated")
                         for plan in ("hbp", "llp"))
@@ -240,6 +244,32 @@ def prepare(case, invariant_stride, **features):
             "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
             "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
         }
+        foreign_slip_tax = boxes(inputs.get("t5Slips", []), "box16")
+        foreign_direct_tax = boxes(inputs.get("foreignIncome", []), "taxPaid")
+        if foreign_slip_tax or foreign_direct_tax or boxes(inputs.get("t5Slips", []), "box15") or any(
+                money(entry, "interest", "dividends") for entry in inputs.get("foreignIncome", [])):
+            paid_foreign_tax = foreign_slip_tax + foreign_direct_tax
+            federal_foreign = ledger.get(("T1", "", "40500"), 0)
+            provincial_foreign = ledger.get(("SK428", "", "70"), 0)
+            threshold_signals.update({
+                "foreign income on T5": boxes(inputs.get("t5Slips", []), "box15") > 0,
+                "foreign income without T5": bool(inputs.get("foreignIncome")),
+                "foreign income with T5 box 18": boxes(inputs.get("t5Slips", []), "box18") > 0,
+                "foreign income with positive 25300": ledger.get(("T1", "", "25300"), 0) > 0,
+                "foreign income with OAS repayment": oas_chart > 0,
+                "foreign income with donations": ledger["T1", "", "34900"] > 0,
+                "foreign income with partner transfer": ledger["T1", "", "32600"] > 0
+                    or ledger["SK428", "", "58640"] > 0,
+                "foreign tax, no basic federal tax": paid_foreign_tax > 0 and ledger["T1", "", "42900"] == 0,
+                "foreign tax $200.00": paid_foreign_tax == 20000,
+                "foreign tax $200.01": paid_foreign_tax == 20001,
+                "foreign tax with separate country sheets": ("T2209", "Country 2", "43100") in ledger,
+                "positive federal foreign tax credit": federal_foreign > 0,
+                "positive Saskatchewan foreign tax credit": provincial_foreign > 0,
+                "special foreign tax credit exceeds 40500": ledger[(*amt_part, "2")] > federal_foreign,
+                "foreign tax and minimum tax within one cent": paid_foreign_tax > 0
+                    and threshold_signals["minimum tax within one cent"],
+            })
         if loss_entry := inputs.get("netCapitalLosses"):
             loss_claim = ledger.get(("T1", "", "25300"), 0)
             threshold_signals.update({
@@ -372,6 +402,7 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "foreign treaty answer": {"foreignIncome[0].treatyExempt", "t5Slips[0].treatyExempt"},
     "net capital loss exceeds balance": {"netCapitalLosses.claimed"},
     "net capital loss exceeds gains": {"netCapitalLosses.claimed"},
     "partner caregiver without partner claim": {"partner.caregiver"},
@@ -517,6 +548,8 @@ def main():
                         help="include #148 on a supporting engine revision")
     parser.add_argument("--net-capital-losses", action=argparse.BooleanOptionalAction, default=True,
                         help="include #153 on a supporting engine revision")
+    parser.add_argument("--foreign-income", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #152 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -529,7 +562,8 @@ def main():
                 "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb,
                 "business_vehicle": args.business_vehicle, "child_disability": args.child_disability,
                 "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants,
-                "infirm_adults": args.infirm_adults, "net_capital_losses": args.net_capital_losses}
+                "infirm_adults": args.infirm_adults, "net_capital_losses": args.net_capital_losses,
+                "foreign_income": args.foreign_income}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -572,17 +606,14 @@ def main():
         cases.extend(("targeted", *case) for case in net_capital_loss_boundaries())
         cases.extend(("property", name, inputs, ["net capital losses"], transformed)
                      for name, inputs, transformed in zero_capital_loss_variants())
+    if args.foreign_income:
+        cases.extend(("targeted", *case) for case in foreign_income_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
     cases.append(("rental bound", *rental_carrying_case()))
     for index in range(args.couples):
-        give, receive, tax = paired_pension_returns(
-            split_rng, index, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers,
-            children=args.children, child_care=args.child_care, family_cwb=args.family_cwb,
-            business_vehicle=args.business_vehicle, child_disability=args.child_disability,
-            other_dependants=args.other_dependants, adult_dependants=args.adult_dependants,
-            infirm_adults=args.infirm_adults, net_capital_losses=args.net_capital_losses)
+        give, receive, tax = paired_pension_returns(split_rng, index, **features)
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
             if inputs.get("otherDependants"):
@@ -591,6 +622,8 @@ def main():
                     parts.append("adult dependants")
             if inputs.get("netCapitalLosses"):
                 parts.append("net capital losses")
+            if inputs.get("foreignIncomeConditions"):
+                parts.append("foreign income")
             cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()

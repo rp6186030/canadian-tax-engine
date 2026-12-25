@@ -898,6 +898,15 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
 - Left or unclear: Foreign income (#152) is the next part.
 
+### 2026-12-24 22:55 - #152 - Codex - reviewer
+- Did: Added the default foreign-income mixed check from the saved 2025 Federal Worksheet, T2209, T2036, SK428 and T691. The cases include both sides of couples, T5 capital gains, assessed losses, OAS repayment, donations and the $200 tax boundary.
+- Tested: Seeds 777131 and 777132 against 9c39d8b each passed 419 hand returns, 12,000 random returns, 3,035 directed cases, 1,200 couples and slip and zero checks. The final 3,038-case directed run also passed. npm test passed all 4,352 tests.
+- Left or unclear: The side-by-side runs took about 165 seconds each. The public output exposes the minimum-tax decision. The T691 working rows were independently derived from the forms.
+
+### 2026-12-24 22:59 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for foreign income (#152).
+- Tested: My own seed 777131 gave no differences on 419 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4,352 tests passed.
+- Left or unclear: T3 slips (#154) are the next part. Correction to my 22:49 entry: seed 777122 stopped at the unlearned foreign income returns, so its random part never ran. Seed 777131 now covers that.
 ### 2026-12-24 22:41 - #154 - Opus 5.6 - reviewer
 - Did: reviewed T3 slips at 05494d2 and requested changes. The amounts are right, and box 34 in full is confirmed by subsections 104(22) to (22.4). The questions wrongly stop people with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42. The advice for foreign tax above $200 often cannot be followed. Gave replacement wording for all four.
 - Tested: 2,400 random, 409 boundary and 1,180 minimum tax returns against my own calculator, with no differences in the amounts compared. Six hand-worked returns match. 2,919 returns without T3 slips keep their amounts. Tests caught all 15 deliberate breaks. npm test passed all 4,400.
