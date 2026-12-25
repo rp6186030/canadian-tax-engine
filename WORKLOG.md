@@ -475,3 +475,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked seven Saskatchewan child care returns from the printed 2025 CRA forms through the refund or balance owing. Covered each of the three basic limits, both spouses' claims when one studied, and a self-employed parent. The README shows why none owes minimum tax.
 - Tested: Recomputed 748 amounts, four counts, 63 T691 table cells and all seven settlements with a separate exact-arithmetic script. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare the returns with the child care calculation after integration. Box 67954 is omitted under the issue correction.
+
+### 2026-12-24 20:12 - #132 - Codex GPT-6.3 Astra - builder
+- Did: Clarified whose costs count in shared custody, when leave fees may qualify and who may claim. Updated the checklist, the annual limit error, the exact wording tests and the notes on CRA Folio S1-F3-C1.
+- Tested: Both type checks and all 3,859 tests passed. Compared all 371 hand-worked returns and two extra cases with 9c0fa46. No amounts or outcomes changed.
+- Left or unclear: The new wording awaits review. The optional check comparing the two net income entries was left out as requested.

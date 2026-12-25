@@ -49,7 +49,7 @@ const eight = 'Enter the amount that the other person with the higher net income
 const compare = [field('otherPerson.netIncome'), prior(t('15000')), prior(t('20800'))];
 const net = 'Net income before lines 21400 and 23500 is $50,000.00 minus $0.00, not below zero. $50,000.00 is ';
 
-test('Parts A and B, two age groups, sole supporter and tax after the claim', () => {
+test('Parts A and B, two age groups, no other person and tax after the claim', () => {
   // 8000 + 5000 = 13000. 50000 × 2/3 = 33333.33. Expenses of 10000 are least.
   const { ledger, amount, outcome, note } = estimate(care);
   expect(ledger).toEqual([
@@ -67,7 +67,7 @@ test('Parts A and B, two age groups, sole supporter and tax after the claim', ()
     money(f('6'), 'Enter your earned income.', 3333333, '($50,000.00) times 2/3. Exclude business losses', prior(t('10400')), ...sixSources),
     money(f('7'), 'Enter whichever amount is the least: line 4, line 5 or line 6.', 1000000,
       'Least of $13,000.00, $10,000.00 and $33,333.33', prior(f('4')), prior(f('5')), prior(f('6'))),
-    money(f('8'), eight, 0, 'Only one supporter, so zero', field('otherPerson')),
+    money(f('8'), eight, 0, 'You chose no other person for this claim, so zero', field('otherPerson')),
     money(f('9'), 'Allowable deduction', 1000000, '$10,000.00 minus $0.00, not below zero', prior(f('7')), prior(f('8'))),
     finish('9', 1000000),
   ]);
@@ -95,7 +95,7 @@ test('the other person earns one cent more, or exactly the same', () => {
     money(f('9'), 'Allowable deduction', 987655, '$10,000.00 minus $123.45, not below zero', prior(f('7')), prior(f('8'))),
     finish('9', 987655),
   ]);
-  expect(lower.note('CHILD_CARE_LIMIT')).toBe('The deduction is less than the costs entered. Check the child counts, earned income and any shared claim on Form T778.');
+  expect(lower.note('CHILD_CARE_LIMIT')).toBe('The deduction is less than the costs entered. Check the child counts and earned income on Form T778. Check line 8 only if you entered someone with higher net income.');
   const equal = estimate({ ...care, otherPerson: other('50000.00') });
   expect(equal.ledger[8]).toEqual(money(f('8'), eight, 0, net + 'equal to $50,000.00. You agreed to claim, so the other claim is zero', ...compare, field('otherPerson.claimed')));
   expect(equal.amount('21400')).toBe(1000000);
@@ -115,7 +115,7 @@ test('one cent higher skips 8 and 9 and uses Part C', () => {
     money(f('14'), 'Allowable deduction', 162500, 'Lesser of $10,000.00 and $1,625.00', prior(f('7')), prior(f('67980'))),
     finish('14', 162500),
   ]);
-  expect(answer.note('CHILD_CARE_LIMIT')).toBe('Part C allows less than the costs entered. The other person may be able to claim some of the rest. Check both copies of Form T778.');
+  expect(answer.note('CHILD_CARE_LIMIT')).toBe('Part C allows less than the costs entered. Check that you lived together at some point in 2025 and again in the first 60 days of 2026. If so, check both copies of Form T778. The other person may be able to claim some of the rest.');
 });
 
 // At $325 per period line 14 is capped by $10,000 on line 7.
@@ -123,7 +123,7 @@ test.each([[0, 0, 0], [0, 1, 32500], [0, 12, 390000], [1, 0, 32500], [30, 0, 975
   'Part C with %i weeks and %i months', (weeks, months, claim) => {
     const answer = estimate({ ...care, otherPerson: other(z, z, weeks, months) });
     expect(answer.amount('21400')).toBe(claim);
-    if (!claim) expect(answer.note('CHILD_CARE_LIMIT')).toBe('You have the higher net income and no qualifying weeks or months in Part C. Your deduction is zero. Check whether the other person can claim.');
+    if (!claim) expect(answer.note('CHILD_CARE_LIMIT')).toBe('You have the higher net income and no qualifying weeks or months in Part C. Your deduction is zero. Did the person you entered live with you at some point in 2025 and again in the first 60 days of 2026? If yes, they may be able to claim. If no, remove them and check your costs.');
   });
 
 // Lines 4, 5, 6 and 7. A cent either side of $12,000 changes 2/3 by a rounded cent.
@@ -147,7 +147,7 @@ test('row 9 never deducts a negative amount, even when the other claim exceeds t
   for (const [claimed, expected] of [['199.99', 1], ['200.00', 0], ['200.01', 0]] as const) {
     const answer = estimate({ ...care, otherPerson: other('70000.00', claimed) }, { otherEmploymentIncome: tips('300.00') });
     expect(answer.amount('21400')).toBe(expected);
-    if (!expected) expect(answer.note('CHILD_CARE_LIMIT')).toBe('The other person’s claim already uses your limit on Form T778. Your deduction is zero.');
+    if (!expected) expect(answer.note('CHILD_CARE_LIMIT')).toBe('The claim on line 8 of Form T778 already uses your limit. Your deduction is zero. Check that the person you entered lived with you at some point in 2025 and again in the first 60 days of 2026.');
   }
 });
 
@@ -333,9 +333,15 @@ test('impossible counts, overlapping periods or claims exceeding the available a
     invalid({ ...care, otherPerson: other(z, z, w, m) }, 'childCare.otherPerson.situation');
   }
   const field = 'childCare.otherPerson.claimed';
-  invalid({ ...care, otherPerson: other('50000.00', '0.01') }, field);
+  expect(run({ ...care, otherPerson: other('50000.00', '0.01') })).toEqual({ status: 'invalid', problems: [
+    { field, message: 'Only one person can claim with equal incomes. Agree who will claim before continuing.' },
+  ] });
   invalid({ ...care, otherPerson: other('50000.01', '10000.01') }, field);
-  invalid({ ...care, expenses: '14000.00', otherPerson: other('50000.01', '13000.01') }, field);
+  for (const income of ['50000.00', '50000.01']) {
+    expect(run({ ...care, expenses: '14000.00', otherPerson: other(income, '13000.01') })).toEqual({ status: 'invalid', problems: [
+      { field, message: 'The other person’s claim cannot exceed the annual limit.' },
+    ] });
+  }
   // $325 for one week, leaving at most $9675.
   invalid({ ...care, otherPerson: other('30000.00', '9675.01', 1) }, field);
   expect(estimate({ ...care, otherPerson: other('30000.00', '9675.00', 1) }).amount('21400')).toBe(32500);
@@ -354,7 +360,7 @@ test('conditions, separation and tax-exempt emergency volunteer pay stop a claim
   blocked(care, { t4Slips: [t4({ box87: '1.00' })] }, 'EMERGENCY_VOLUNTEER');
 });
 
-test('Part D requires line 7 = line 6 and either sole support or concurrent study as the higher earner', () => {
+test('Part D requires line 7 = line 6 and study with no other person or concurrent study as the higher earner', () => {
   // $15,000 × 2/3 = $10,000. A tie still goes to Part D, one cent more of pay rounds to $10,000.01.
   const study = { questions: { ...questions, childCareStudy: true }, otherEmploymentIncome: tips('15000.00') };
   // Keep the other income below even the lower pay case, so both examples test the higher earner.

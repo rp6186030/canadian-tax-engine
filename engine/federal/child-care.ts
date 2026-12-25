@@ -84,14 +84,16 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
     throw new UnsupportedError(reasonAt('questions.childCareStudy', QUESTIONS.childCareStudy));
   }
   if (other && compare && other.claimed && (compare.own === other.netIncome || other.claimed > four.amount)) {
-    throw new EntryError('childCare.otherPerson.claimed', 'Only one person can claim with equal incomes. The other person’s claim cannot exceed the annual limit.');
+    throw new EntryError('childCare.otherPerson.claimed', other.claimed > four.amount
+      ? 'The other person’s claim cannot exceed the annual limit.'
+      : 'Only one person can claim with equal incomes. Agree who will claim before continuing.');
   }
 
   const finish = (row: typeof seven) => worksheet(taxYear, 'T1', undefined, lines).money('21400',
     'Child care expenses (complete Form T778)', row.amount, `Form T778, line ${row.ref.line}`, [row, { input: 'questions.childCareStudy' }]);
   if (!higher || !other || !compare) {
     const eight = form.money('8', 'Enter the amount that the other person with the higher net income entered on line 21400 of their 2025 return.',
-      other?.claimed ?? ZERO, !compare || !other ? 'Only one supporter, so zero'
+      other?.claimed ?? ZERO, !compare || !other ? 'You chose no other person for this claim, so zero'
         : compare.working + (compare.own === other.netIncome ? '. You agreed to claim, so the other claim is zero' : '. Use the other person’s claim'),
       compare ? [...compare.sources, entry('otherPerson.claimed')] : [entry('otherPerson')]);
     const nine = form.money('9', 'Allowable deduction', floorAtZero(subtract(seven.amount, eight.amount)),

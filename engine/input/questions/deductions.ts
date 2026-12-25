@@ -73,8 +73,8 @@ export const DEDUCTION_QUESTIONS = {
     code: 'CHILD_CARE_PART_D', cra: 'Form T778, Part D', lines: [],
     ask: [
       'Did either situation apply in 2025? Answer no without a child care claim. Answer yes if unsure.',
-      '- You were the only person supporting the child and were enrolled in a qualifying educational program at some time in 2025.',
-      '- You had the higher net income and both of you were enrolled in qualifying educational programs at the same time.',
+      '- You chose no other person and were enrolled in a qualifying educational program at some time in 2025.',
+      '- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.',
     ].join('\n'),
     message: 'Your study period may allow a further child care deduction. BrightTax cannot calculate Part D of Form T778.',
   },
