@@ -54,6 +54,11 @@ export function lossChecklist(loss: NonNullable<SupportedTaxInput['netCapitalLos
   withoutClaim: () => TaxReturn): ChecklistItem[] {
   const items: ChecklistItem[] = [];
   const note = (code: string, message: string, cra = 'T1 line 25300') => items.push({ code, message, cra, field });
+  if (!loss.meetsConditions) {
+    note('CAPITAL_LOSS_UNCONFIRMED',
+      'You claimed none of these losses, so line 25300 is blank. Keep your records for each year. How and when you can use a loss depends on its type and year. Check with the CRA before you claim it.');
+    return items;
+  }
   const gains = result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '12700')?.value;
   const room = gains?.kind === 'money' && gains.amount > loss.claimed && loss.available > loss.claimed;
   if (loss.available > loss.claimed) note('CAPITAL_LOSS_CARRYFORWARD',
@@ -66,14 +71,15 @@ export function lossChecklist(loss: NonNullable<SupportedTaxInput['netCapitalLos
       'T1 line 25300 and Form T1A Part 2');
   }
   if ((loss.claimed || room) && zeroTax(result)) {
+    const reminder = ' A claim can still change unused tuition or the credits your spouse or common-law partner can use.';
     if (!loss.claimed) note('CAPITAL_LOSS_ZERO_TAX',
-      'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.');
+      'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.' + reminder);
     else {
       const other = withoutClaim();
       if (other.status === 'estimate' && zeroTax(other.result)) note('CAPITAL_LOSS_ZERO_TAX',
-        'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.');
+        'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.' + reminder);
       else if (room) note('CAPITAL_LOSS_ZERO_TAX',
-        'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.');
+        'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.' + reminder);
     }
   }
   return items;

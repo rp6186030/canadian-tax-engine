@@ -13,7 +13,8 @@ export const NET_CAPITAL_LOSS_QUESTIONS = {
     '- Use only your own balance from your latest CRA notice of assessment or reassessment or from CRA My Account.',
     '- Leave this section blank if you have no losses to enter.',
     '- Leave out losses already used or carried back. The CRA amount already reflects the inclusion rate. Do not halve it again.',
-    '- Keep a separate balance for each year. If unsure, check with the CRA before entering an amount.',
+    '- Enter the total for all years. Keep your own record of each year’s balance.',
+    '- If unsure, check with the CRA before entering an amount.',
   ].join('\n'),
   claimed: [
     'How much do you choose to deduct on line 25300 for 2025?',
@@ -23,7 +24,10 @@ export const NET_CAPITAL_LOSS_QUESTIONS = {
   ].join('\n'),
   meetsConditions: [
     'Do your losses meet all these conditions? Answer no if unsure or if you have no losses.',
+    '- If you claim 0.00, answering no does not stop your estimate.',
     `- Losses from 2001 to 2024 meet the ${rate} inclusion rate test.`,
+    `- For a loss from 2000, confirm the ${rate} rate on your 2000 notice of assessment or latest reassessment.`,
+    `- Answer no if any of these losses are from 1988 to 1999. The rate was not ${rate} in those years.`,
     `- For earlier losses, confirm the rate was ${rate}. Answer no for any loss or sale agreement before ${cutoff}.`,
     '- These are ordinary net capital losses. They exclude listed personal property, business investment, farm, limited partnership and non-capital losses.',
     '- None came from a mortgage foreclosure or conditional sale repossession.',
@@ -47,10 +51,10 @@ export const netCapitalLosses: Section<Losses | null> = {
     }
     return { available, claimed, meetsConditions };
   },
-  reasons: (value, path) => value && value.available > ZERO && !value.meetsConditions
+  reasons: (value, path) => value && value.claimed > ZERO && !value.meetsConditions
     ? [reasonAt(path + '.meetsConditions', {
       code: 'NET_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25300 and Form T691 line 67922',
-      message: 'Check the loss type, dates, inclusion rate and any foreclosure or repossession with the CRA. BrightTax cannot apply these losses without confirmation.',
+      message: 'Check the loss type, dates, inclusion rate and any foreclosure or repossession with the CRA. BrightTax cannot apply these losses without confirmation. To continue without them, enter 0.00 as your claim on line 25300.',
     })] : [],
   warnings: () => [],
   feeds: () => [],

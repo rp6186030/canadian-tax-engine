@@ -812,3 +812,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered partial and gain-limited loss claims, T5 box 18, OAS and the age amount, a couple's donations, and a high-income return with regular federal tax one cent above the minimum amount.
 - Tested: A separate exact-arithmetic script matched all 626 listed amounts and all six T691 proofs. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare the fixtures with the engine when the calculation is ready.
+
+### 2026-12-24 22:15 - #153 - Codex GPT-6.3 Astra - builder
+- Did: Merged #148. A zero claim with unconfirmed losses now leaves 25300 blank and gives one records reminder. Clarified what to enter for several years and how a claim can affect a couple. Checked older rates and the business investment loss limit against T4037 in one web lookup.
+- Tested: Both type checks and all 4,303 tests passed. Covered zero claims with and without gains. The new tests caught both the old refusal and a skipped Saskatchewan tax check in a separate copy.
+- Left or unclear: Ready for another review. A positive claim still needs confirmation.

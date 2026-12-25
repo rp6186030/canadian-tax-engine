@@ -46,7 +46,7 @@ const carry = note('CAPITAL_LOSS_CARRYFORWARD',
 const room = note('CAPITAL_LOSS_ROOM',
   'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
 const noSaving = note('CAPITAL_LOSS_ZERO_TAX',
-  'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.');
+  'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year. A claim can still change unused tuition or the credits your spouse or common-law partner can use.');
 const excess = note('CAPITAL_LOSS_EXCESS',
   'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
   'T1 line 25300 and Form T1A Part 2');
@@ -56,6 +56,19 @@ test('omission, blank and all zero with either answer leave the whole return unc
   const before = calculateReturn({ ...original, ...t5('60000.00') }, files);
   expect(before.status).toBe('estimate');
   for (const value of [netCapitalLosses, claim(zero), claim(zero, zero, false)]) expect(run(value, t5('60000.00'))).toEqual(before);
+});
+
+test('unconfirmed losses with a zero claim give only the records note, with or without gains', () => {
+  // T1 row 63 stays blank even when Schedule 3 sends 1,000 or 30,000 to 12700.
+  for (const changes of [{}, t5('2000.00'), t5('60000.00')]) {
+    const before = estimate(null, changes);
+    const saved = estimate(claim(zero, '3000.00', false), changes);
+    expect(saved.result.lines.some(r => r.ref.line === '25300')).toBe(false);
+    expect(saved.result).toEqual(before.result);
+    expect(saved.outcome).toEqual(before.outcome);
+    expect(saved.checklist).toEqual([...before.checklist, note('CAPITAL_LOSS_UNCONFIRMED',
+      'You claimed none of these losses, so line 25300 is blank. Keep your records for each year. How and when you can use a loss depends on its type and year. Check with the CRA before you claim it.')]);
+  }
 });
 
 test('T5 box 18 alone, complete T1 row 63, Step 4 and final balance or refund', () => {
@@ -121,12 +134,12 @@ test('no 12700 for a 2025 loss, break-even sale or no gains, and no automatic us
 test('zero income tax before a claim, distinct from a refund or tax reduced to zero by the claim', () => {
   // 10,000 x 50% is below both basic amounts. 36,000 x 50% exceeds the federal one only.
   expect(estimate(claim(zero, '1.00'), t5('10000.00')).notes).toEqual([carry, room, note('CAPITAL_LOSS_ZERO_TAX',
-    'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.')]);
+    'Your federal and Saskatchewan income tax is already zero. A claim would not lower it. A claim can still change unused tuition or the credits your spouse or common-law partner can use.')]);
   expect(estimate(claim('1.00'), t5('10000.00')).notes).toEqual([noSaving]);
   expect(estimate(claim('18000.00'), t5('36000.00')).notes).toEqual([]);
   // 18,000 less 2,000 is below both basic amounts. Another dollar cannot lower tax.
   expect(estimate(claim('2000.00', '2001.00'), t5('36000.00')).notes).toEqual([carry, room, note('CAPITAL_LOSS_ZERO_TAX',
-    'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.')]);
+    'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it. A claim can still change unused tuition or the credits your spouse or common-law partner can use.')]);
   expect(estimate(claim('100.00'), { ...t5('60000.00'), taxInstalments: '6000.00' }).notes).toEqual([]);
 });
 
@@ -137,7 +150,8 @@ test('T4037 chapter 5, T691 note 10 and the remaining 25200 question', () => {
       '- Use only your own balance from your latest CRA notice of assessment or reassessment or from CRA My Account.',
       '- Leave this section blank if you have no losses to enter.',
       '- Leave out losses already used or carried back. The CRA amount already reflects the inclusion rate. Do not halve it again.',
-      '- Keep a separate balance for each year. If unsure, check with the CRA before entering an amount.',
+      '- Enter the total for all years. Keep your own record of each year’s balance.',
+      '- If unsure, check with the CRA before entering an amount.',
     ].join('\n'),
     claimed: [
       'How much do you choose to deduct on line 25300 for 2025?',
@@ -147,7 +161,10 @@ test('T4037 chapter 5, T691 note 10 and the remaining 25200 question', () => {
     ].join('\n'),
     meetsConditions: [
       'Do your losses meet all these conditions? Answer no if unsure or if you have no losses.',
+      '- If you claim 0.00, answering no does not stop your estimate.',
       '- Losses from 2001 to 2024 meet the 50% inclusion rate test.',
+      '- For a loss from 2000, confirm the 50% rate on your 2000 notice of assessment or latest reassessment.',
+      '- Answer no if any of these losses are from 1988 to 1999. The rate was not 50% in those years.',
       '- For earlier losses, confirm the rate was 50%. Answer no for any loss or sale agreement before May 23, 1985.',
       '- These are ordinary net capital losses. They exclude listed personal property, business investment, farm, limited partnership and non-capital losses.',
       '- None came from a mortgage foreclosure or conditional sale repossession.',
@@ -163,7 +180,7 @@ test('T4037 chapter 5, T691 note 10 and the remaining 25200 question', () => {
 test('unconfirmed losses and the separate exclusions each return reasons alone', () => {
   expect(run(claim('1.00', '1.00', false), t5('2.00'))).toEqual({ status: 'unsupported', reasons: [{
     field: 'netCapitalLosses.meetsConditions', code: 'NET_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25300 and Form T691 line 67922',
-    message: 'Check the loss type, dates, inclusion rate and any foreclosure or repossession with the CRA. BrightTax cannot apply these losses without confirmation.',
+    message: 'Check the loss type, dates, inclusion rate and any foreclosure or repossession with the CRA. BrightTax cannot apply these losses without confirmation. To continue without them, enter 0.00 as your claim on line 25300.',
   }] });
   for (const id of ['lossesOfOtherYears', 'limitedPartnership', 'capitalGains', 'diedIn2025'] as const) {
     const { code, message, cra } = QUESTIONS[id];
@@ -323,14 +340,27 @@ test('Schedule 9 keeps the net income limit but switches rates at row 17, includ
   }
 });
 
+const tuition = {
+  canadianFees: zero, foreignFees: zero, unusedFederal: '5000.00', unusedSaskatchewan: '5000.00',
+  trainingCreditLimit: zero, trainingCreditClaimed: zero, transferredOut: zero, monthsPartTime: 0,
+  monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
+};
+
+test('zero federal tax alone does not give a zero-tax note while Saskatchewan tax remains', () => {
+  // 42,000 x 50% less 1,000 = 20,000. Federal tuition covers 20,000 - 16,129.
+  // SK428 row 82 = 20,000 x 10.5% less 2,046.56, with no provincial tuition.
+  const { amount, notes } = estimate(claim('1000.00', '2000.00'), {
+    ...t5('42000.00'), tuition: { ...tuition, unusedSaskatchewan: zero },
+  });
+  expect(amount('41700')).toBe(0);
+  expect(amount('82', 'SK428')).toBe(dollars('53.44'));
+  expect(notes).toEqual([carry, room]);
+});
+
 test('Schedule 11 and SK(S11) use the reduced taxable income and leave more unused tuition', () => {
   // Lines 11 and 2 take 20,000 directly. Subtract 16,129 and 19,491 respectively.
   // Both taxes are zero even without the claim. The claim preserves tuition.
-  const { amount, notes } = estimate(claim('1000.00'), { ...t5('42000.00'), tuition: {
-    canadianFees: zero, foreignFees: zero, unusedFederal: '5000.00', unusedSaskatchewan: '5000.00',
-    trainingCreditLimit: zero, trainingCreditClaimed: zero, transferredOut: zero, monthsPartTime: 0,
-    monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
-  } });
+  const { amount, notes } = estimate(claim('1000.00'), { ...t5('42000.00'), tuition });
   expect(amount('32300')).toBe(dollars('3871.00'));
   expect(amount('58560', 'SK428')).toBe(dollars('509.00'));
   expect(amount('20', 'Schedule 11')).toBe(dollars('1129.00'));
