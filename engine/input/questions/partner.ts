@@ -34,8 +34,8 @@ export const PARTNER_SCOPE = {
   },
   partnerTransferChildren: {
     code: 'PARTNER_TRANSFER_CHILDREN', cra: 'Schedule 2 row 2', lines: [],
-    ask: 'For this transfer, does your partner qualify for the caregiver amount for infirm children on federal line 30500? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
-    message: 'BrightTax cannot include the caregiver amount for infirm children on Schedule 2.',
+    ask: 'For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure.',
+    message: 'Only one person can claim line 30500 for each child. Agree who claims each child before using Schedule 2.',
   },
   partnerMedicalAdjustments: {
     code: 'PARTNER_MEDICAL_ADJUSTMENTS', cra: '5000-D1 line 45200, column 2, rows 2 and 4', lines: [],

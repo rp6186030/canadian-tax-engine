@@ -16,6 +16,7 @@ export const PARTNER_TRANSFER_QUESTIONS = {
   ].join('\n'),
   taxableIncome: 'What is your partner’s taxable income on line 26000?',
   federal: {
+    childCaregiver: 'What is your partner’s full caregiver amount for children on line 30500? List those children and leave their disability section blank. Enter 0.00 for a blank line. If unsure, check Schedule 5 and both returns.',
     ageAmount: 'What is their age amount on line 30100?',
     pensionIncomeAmount: 'What is their pension income amount on line 31400?',
     disabilityAmount: 'What is their disability amount for themselves on line 31600?',
@@ -52,8 +53,13 @@ function readAmounts<T extends Record<string, string>>(reader: Reader, raw: unkn
   const obj = reader.object(raw, path, keys);
   if (!obj) return undefined;
   // Older transfers without children had no row 1 entry. Check this omission against the list below.
-  const entries = keys.map(key => [key, key === 'dependentChildren' && !Object.hasOwn(obj, key)
-    ? null : reader.requiredMoney(obj, key, path)] as const);
+  const entries = keys.map(key => {
+    if (!Object.hasOwn(obj, key)) {
+      if (key === 'dependentChildren') return [key, null] as const;
+      if (key === 'childCaregiver') return [key, ZERO] as const;
+    }
+    return [key, reader.requiredMoney(obj, key, path)] as const;
+  });
   if (entries.some(([, amount]) => amount === undefined)) return undefined;
   return Object.fromEntries(entries) as Amounts<T>;
 }
@@ -85,6 +91,15 @@ export function checkPartnerTransfers(reader: Reader, input: TaxInput) {
   if (!input.partner) return reader.fail('partnerTransfers', 'Only claim a transfer if you had a spouse or common-law partner on December 31, 2025.');
   if (claim.taxableIncome > input.partner.netIncome) {
     reader.fail('partnerTransfers.taxableIncome', 'Your partner’s taxable income cannot exceed their net income. Check lines 26000 and 23600.');
+  }
+
+  const caregiver = claim.federal.childCaregiver;
+  if (caregiver) {
+    const perChild = parseDollars(federal.values.childCaregiver.amount);
+    const available = input.dependentChildren.filter(child => !child.disability?.caregiverAmount).length;
+    if (caregiver % perChild !== 0 || caregiver / perChild > available) {
+      reader.fail('partnerTransfers.federal.childCaregiver', 'Copy the full amount on line 30500. List each child once and count only whole child amounts. Both partners cannot claim the same child on that line.');
+    }
   }
 
   const children = claim.saskatchewan.dependentChildren;

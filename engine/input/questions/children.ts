@@ -4,8 +4,8 @@ import type { Question } from '../reason';
 export const CHILD_SCOPE = {
   childInfirmity: {
     code: 'CHILD_INFIRMITY', cra: 'Schedule 5 and T1 lines 30500 and 31800', lines: [],
-    ask: 'Did any listed child depend on others in 2025 because of a mental or physical infirmity? Count it only if it is likely to last for a long and indefinite period and the child needs much more help with personal needs and care than others of the same age. Also answer yes if the child is eligible for the disability tax credit. Leave out temporary illnesses and injuries. Answer yes if you are unsure. Answer no if you listed no children.',
-    message: 'A child with an infirmity needs a separate check of caregiver and disability amounts, including lines 30500 and 31800.',
+    ask: 'Did any listed child who was 18 at the end of 2025 depend on others because of a mental or physical infirmity or qualify for the disability tax credit? Leave out temporary illnesses and injuries. Answer no if you listed no children or all were under 18. Answer yes if unsure.',
+    message: 'An infirmity or disability tax credit at age 18 needs a separate review of the adult dependant rules.',
   },
   childSupportPayable: {
     code: 'CHILD_SUPPORT_PAYABLE', cra: 'Schedule 5 page 3, child support', lines: [],

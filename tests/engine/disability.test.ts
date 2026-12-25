@@ -186,8 +186,8 @@ describe('blocked cases and questions', () => {
   });
 
   test('disability transferred from a dependant stays blocked on the narrowed question', () => {
-    expect(QUESTIONS.disabilityAmount.lines).toEqual(['T1 31800', 'SK428 58480']);
-    expect(QUESTIONS.disabilityAmount.ask).toBe('Do you want to claim a disability amount transferred from a dependant?');
+    expect(QUESTIONS.disabilityAmount.lines).toEqual([]);
+    expect(QUESTIONS.disabilityAmount.ask).toBe('Do you want to claim a disability transfer from anyone other than a listed child under 18 at the end of 2025? Answer no if you have no transfer. Answer yes if unsure.');
     expect(calculateReturn(entries(CLAIM, {}, { questions: baseQuestions({ disabilityAmount: true }) }), rateFiles)).toEqual({
       status: 'unsupported',
       reasons: [expect.objectContaining({ code: 'DISABILITY_AMOUNT', field: 'questions.disabilityAmount' })],
