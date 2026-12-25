@@ -2,6 +2,7 @@
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
 import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
 import { pensionIncome, skPensionCredit } from './federal/pensions';
+import { federalPartnerTransfer, skPartnerTransfer } from './federal/partner-transfers';
 import { federalPartner, skPartner } from './federal/partner';
 import { federalAge, skAge, skSenior } from './federal/age';
 import { cppBenefits, supplements, socialRepayment, otherPaymentsDeduction } from './federal/seniors';
@@ -58,6 +59,8 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58360': skPensionCredit,
   'T1 30100': federalAge,
   'T1 30300': federalPartner,
+  'T1 32600': federalPartnerTransfer,
+  'SK428 58640': skPartnerTransfer,
   'SK428 58120': skPartner,
   'SK428 58080': skAge,
   'SK428 58220': skSenior,

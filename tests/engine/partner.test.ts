@@ -222,7 +222,9 @@ test('unknown adjustments and wage-loss pay stop only a possible supplement', ()
 test('a partner does not prevent RC210 reporting without a benefit claim', () => {
   const cwb = { claimBasic: false, claimDisabilitySupplement: false, meetsConditions: false, advancedBasic: '500.00', advancedDisability: '100.00' };
   for (const key of ['claimBasic', 'claimDisabilitySupplement']) {
-    blocked({ canadaWorkersBenefit: { ...cwb, [key]: true, meetsConditions: true } }, 'PARTNER_CWB');
+    expect(run({ canadaWorkersBenefit: { ...cwb, [key]: true, meetsConditions: true } })).toMatchObject({
+      status: 'invalid', problems: [{ field: 'canadaWorkersBenefit.partner' }],
+    });
   }
   // S6 Step 4, 43 = 0 so 49 = min(0, advances) = 0 regardless of box 10 allocation.
   const { result } = estimate({ canadaWorkersBenefit: cwb });
@@ -272,7 +274,7 @@ test('separated since 2023, divorce final in 2025 uses the divorced box and no s
 
 test('retired couple, arthritis without dependency, unsure about transfers and pension splitting', () => {
   const { result, checklist } = estimate({ birthYear: 1950, questions: { ...questions,
-    partnerInfirmity: false, partnerTransfers: false, partnerApart: false } });
+    partnerInfirmity: false, partnerApart: false } });
   // S5 row 1 less zero. No caregiver addition.
   expect(moneyAt(result, t1('30300'))).toBe(1612900);
   expect(checklist.map(item => item.code)).toEqual(expect.arrayContaining(['PARTNER_TRANSFERS_OMITTED', 'PENSION_SPLIT_OMITTED']));
@@ -335,7 +337,6 @@ test.each([
   ['partnerApart', 'PARTNER_APART'], ['partnerNonResident', 'PARTNER_NON_RESIDENT'],
   ['partnerInfirmity', 'PARTNER_INFIRMITY'], ['bankruptcy', 'BANKRUPTCY'],
   ['supportReceived', 'SUPPORT_RECEIVED'], ['supportPaid', 'SUPPORT_PAID'],
-  ['partnerTransfers', 'PARTNER_TRANSFERS'],
   ['partnerSocialAssistance', 'PARTNER_SOCIAL_ASSISTANCE'], ['spousalPlanIncome', 'SPOUSAL_PLAN_INCOME'],
   ['partnerInvestments', 'PARTNER_INVESTMENTS'], ['partnerReceipts', 'PARTNER_RECEIPTS'],
   ['medicalExpensesForOthers', 'MEDICAL_EXPENSES_FOR_OTHERS'], ['fhsaActivity', 'FHSA_ACTIVITY'],

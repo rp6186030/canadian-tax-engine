@@ -434,8 +434,8 @@ describe('entries and reasons', () => {
     raw.questions[question] = true;
     expect(calculateReturn(raw, rateFiles).status).toBe('unsupported');
   });
-  test('spouses, dependants, nonresidents and deceased returns stay blocked', () => {
-    for (const changes of [{ maritalStatus: 'married', partner: { netIncome: '0.00', claimPartnerAmount: false, meetsConditions: false } }, { hasDependants: true }, { residentOfSaskatchewanAllYear: false }]) {
+  test('dependants, nonresidents and deceased returns stay blocked', () => {
+    for (const changes of [{ hasDependants: true }, { residentOfSaskatchewanAllYear: false }]) {
       expect(calculateReturn(entries(cwb(), {}, changes), rateFiles).status).toBe('unsupported');
     }
     const raw = entries(); raw.questions.diedIn2025 = true;
@@ -460,7 +460,7 @@ describe('plain questions checked sentence by sentence', () => {
       // Page 1 positive conditions: residence, working income, and age (family exception is out of scope).
       '- You were a resident of Canada throughout 2025.',
       '- You earned working income in 2025.',
-      '- You were at least 19 years old on December 31, 2025. BrightTax covers this claim only if you had no partner or dependants at year-end.',
+      '- On December 31, 2025, you were at least 19 years old or lived with your spouse or common-law partner.',
       // Page 1 exclusions: >13 weeks, a period >=90 days, tax-exempt foreign official/family/employee.
       '- You were not enrolled as a full-time student at a designated educational institution for a total of more than 13 weeks in 2025.',
       '- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.',

@@ -21,6 +21,8 @@ export const T691_T1_LINES = {
   // T1032 (#126): 11600 and 21000 flow into Part 1 row 1 via 23400, 23500
   // and 25700. No separate add-back. Updated 31400 reaches 33800 and 35000,
   // donations reach 34900, and ordinary tax reaches 40400. See docs/pension-split-2025.md.
+  // Schedule 2 (#122): 32600 reaches Part 1 row 98 via 33800 and Part 2 row 2
+  // via 35000 (including any 34990 top-up). SK428 line 58640 does not enter T691.
   // Partner (#113): 30300 enters Part 1 row 98 via 33800 and Part 2 row 2
   // via 35000 (including any top-up). Neither 58120 nor 45200 is used.
   // T2125 (#104): 13500/13700/13900 enter row 1 via taxable income. 22200/22215
