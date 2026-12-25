@@ -947,3 +947,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
+
+### 2026-12-24 23:18 - #169 - Codex gpt-6.3-astra - builder
+- Did: Added rental CCA for five classes on Form T776. Shared the equipment calculation with T2125, kept land separate and limited claims to combined net rent. The checklist shows each closing balance.
+- Tested: Both type checks and all 4,490 tests passed. Checked claim limits to the cent, mixed business and rental claims, the workers benefit, refunds and minimum tax.
+- Left or unclear: Independent returns and review are pending. The 2025 form calls the purchase factors proposed changes. The separate proposed rate for new purpose-built rental housing is outside this estimate.
