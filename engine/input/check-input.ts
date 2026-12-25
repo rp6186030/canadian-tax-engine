@@ -1,6 +1,7 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
 import { checkEligibleAdults } from './sections/adultCare';
+import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
 import { otherDependantReasons } from './sections/otherDependants';
 import { checkChildCare } from './sections/childCare';
 import { childReasons } from './sections/dependentChildren';
@@ -97,7 +98,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   // The conditions answer confirms this. Keep every other check for parents.
   found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input))
     .filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
-  found.push(...awardReasons(input), ...businessSlipReasons(input));
+  found.push(...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
@@ -105,6 +106,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   }
   for (const id of QUESTION_IDS) {
     if (!input.questions[id]) continue;
+    if (id === 'foreignPropertyReporting') continue; // T1 26600 is a filing reminder only.
     if (id === 'childCareStudy') continue; // Part D needs T778 lines 6 and 7.
     if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferChildren')) continue;
@@ -146,6 +148,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);

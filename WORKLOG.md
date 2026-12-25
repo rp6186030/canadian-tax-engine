@@ -803,6 +803,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: npm test passed all 4,268 tests. 1,799 random and boundary returns give results identical to a1adac7.
 - Left or unclear: Nothing from this review. App screens were not checked.
 
+### 2026-12-24 22:01 - #152 - Codex GPT-6.3 Astra - builder
+- Did: Added foreign interest and dividends to 12100, both foreign tax credits, the T691 check and reminders for T1135 and unused tax. Recorded sources in docs/foreign-income-2025.md.
+- Tested: Both type checks and 4,201 tests passed. Checked each worksheet row, the $200 and 15% limits, invalid entries and one cent either side of minimum tax. A separate Python calculation matched 750 invented returns.
+- Left or unclear: Only the expected 40500 coverage test failed. Independent returns and review are pending. The estimate leaves out optional foreign tax deductions on 23200.
+
+### 2026-12-24 21:55 - #152 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered both foreign tax credits, the $200 cutoff for separate country calculations, foreign interest with no tax or slip, Canadian dividends with an RRSP deduction, and a married filer whose T5 tax is a cent over the limit. The README shows why none owes minimum tax.
+- Tested: A separate exact-arithmetic script checked 596 amounts, one ratio and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare these returns with the engine when #152 is ready.
+
+### 2026-12-24 22:23 - #152 - Codex GPT-6.3 Astra - builder
+- Did: Merged #148 and fixed all six review points. Only countries that charged tax count toward the credit. Split the questions and covered treaty exemptions, US share sales, joint interest without a T5 and converted slips.
+- Tested: Both type checks and all 4,315 tests passed, including the six hand-worked returns. The $22,000 pay example gives $38.97 federal and $20.53 Saskatchewan credits, leaving $1,476.57 owing. Tests caught removal of the country filter, treaty exemption and line 42900 limit.
+- Left or unclear: The forms and folio give no rule for sharing the 42900 limit among countries. Each T2036 still uses its own T2209 row 3. The docs explain when those amounts can add up to more than 40500.
+
 ### 2026-12-24 22:00 - #153 - Codex GPT-6.3 Astra - builder
 - Did: Added the chosen deduction for unused net capital losses on line 25300. Checked the 2025 forms, including T1A and T691. Added reminders about unused losses, zero tax and claims above the amount needed.
 - Tested: Both type checks and 4,194 tests passed. Checked both claim limits, every federal and Saskatchewan bracket, T5 box 18, a couple, OAS, tuition, gifts, carryovers and one cent of minimum tax. Used nine web lookups counting repeat requests.
@@ -837,3 +852,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked 3151454..e0a0981 after the merge with #148. Approved. A zero claim with unconfirmed losses no longer stops the return, a positive claim still does, and the new wording matches Guide T4037.
 - Tested: 1,216 zero-claim estimates match the same returns with no loss entered. All 1,114 earlier estimates have the same amounts. 4,119 returns without the new section are identical to main. Both type checks and all 4,303 tests passed.
 - Left or unclear: app screens, Form T1436 and the Income Tax Act wording behind T691 footnote 10 were not checked.
+
+### 2026-12-24 22:15 - #152 - Opus 5.6 - reviewer
+- Did: Reviewed foreign interest, dividends and the foreign tax credits at 62b2e92 and requested changes. At $200 or less of foreign tax, income from countries that charged no tax raises the credit. The questions also wrongly stop people with US bank interest beside taxed dividends, US share sales, a joint foreign savings account or a T5 in US dollars. Gave replacement wording that splits the long question in two.
+- Tested: 1,200 random, 744 boundary and 450 minimum tax returns against my own calculator, using the branch's reading of the $200 rule. One differed, on worksheet rows only. Six hand-worked returns match and 1,701 older returns are unchanged. Tests caught 13 of 14 deliberate breaks. npm test passed all 4,208.
+- Left or unclear: Six must-fix points. Only the first was tried in code. The form does not say how several countries share the line 42900 limit. App screens and guide T4015 were not checked.
+
+### 2026-12-24 22:35 - #152 - Opus 5.6 - reviewer
+- Did: re-checked the six points and the merge with #153 at 9c214df. Approved. No stop needed when T2209 row 3 amounts total more than 42900.
+- Tested: 2,700 random returns with foreign income, about half with 25300, 725 at the limits, 450 near minimum tax, 12 hand-worked returns, 1,713 returns against main, 6 deliberate breaks, npm test (4,350 pass).
+- Left or unclear: add a test for 25300 in T2209 note 3 and a docs sentence on the lower Saskatchewan credit. Confirm s. 35(3) of the Saskatchewan Act in the current version.
