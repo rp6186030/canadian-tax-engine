@@ -8,6 +8,9 @@ import type { TaxInput, Warning } from '../types';
 import { seniorBirthYear } from './seniors';
 import type { ChildTransfer } from './childDisability';
 
+const eligibleLimit = parseDollars(sk.values.eligibleDependantBase.amount);
+// Both provincial worksheets have the same ceiling. At this income 58160 still covers all of it.
+const skCaregiverStart = subtract(eligibleLimit, parseDollars(sk.values.caregiverMaximum.amount));
 const dollars = (value: string) => formatDollars(parseDollars(value)).replace(/\.00$/, '');
 const noReturn = '- If they had no taxable income, you can enter 0.00 and skip the rest of this question. Otherwise use what the row would show if they filed.';
 const abroad = '- The amount may be lower if they moved to or left Canada in 2025. If unsure, check with the CRA before continuing.';
@@ -58,7 +61,7 @@ export const ADULT_CARE_QUESTIONS = {
     'Which Saskatchewan amount do you want to claim for this person?',
     '- Choose the infirm dependant amount on line 58200, the caregiver amount on line 58400 or neither.',
     `- Their net income must be below ${dollars(sk.values.infirmDependantBase.amount)} for line 58200 or below ${dollars(sk.values.caregiverBase.amount)} for line 58400.`,
-    '- BrightTax subtracts any amount on line 58160 for this person from the Saskatchewan amount you choose here.',
+    `- BrightTax subtracts any amount on line 58160 for this person. If you claim them on that line and their net income was ${formatDollars(skCaregiverStart).replace(/\.00$/, '')} or less, choose neither. Both choices would give zero.`,
     '- If you lived together, check line 58400. It may give you more. If unsure, choose neither and check the Saskatchewan guide before filing.',
   ].join('\n'),
   transfer: 'Do you want to claim their unused disability amount on lines 31800 and 58480? If no, skip the next three amounts. If unsure, check their 2025 return and CRA approval before continuing.',
@@ -183,8 +186,6 @@ export function checkEligibleAdults(reader: Reader, input: TaxInput) {
   });
 }
 
-const eligibleLimit = parseDollars(sk.values.eligibleDependantBase.amount);
-const skCaregiverStart = subtract(eligibleLimit, parseDollars(sk.values.caregiverMaximum.amount));
 const infirmAdultLimit = parseDollars(federal.values.infirmAdultBase.amount);
 const federalLimit = parseDollars(federal.values.adultCaregiverBase.amount);
 const infirmLimit = parseDollars(sk.values.infirmDependantBase.amount);

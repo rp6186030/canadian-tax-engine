@@ -709,3 +709,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Applied the reviewer's two wording fixes, for a child under 18 in `hasDependants` and for a dependant who died in 2025. Also reworded "single", named lines 30400 and 58160 in the checklist and added a refusal test at $30,000.
 - Tested: Both type checks and all tests pass. No calculation changed.
 - Left or unclear: The reviewer checks these texts.
+
+### 2026-12-24 21:32 - #148 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 5 lines 51090, 51100 and 30425 and adult eligible dependants. Both Saskatchewan worksheets subtract 58160 only for the same adult. Merged the reviewed #144 wording at 485250a.
+- Tested: Income limits to the cent, reduced basic amount, questions, sources, transfers, oversized totals, refunds and balances. A cent of minimum tax stops both claims. Both type checks and 4,235 tests passed.
+- Left or unclear: Only the expected coverage test for 30425 failed. Independent returns and review are pending. The worksheet stays blank at the two income endpoints, where no additional amount is possible.
