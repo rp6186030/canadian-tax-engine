@@ -680,7 +680,29 @@ def political(amount, out, federal):
     return increment + base
 
 
-def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False, partner_claims_basic=None):
+def check_couple_cwb(data, enabled):
+    entry = data.get("canadaWorkersBenefit") or {}
+    partner_cwb = entry.get("partner")
+    if not (data.get("partner") and (entry.get("claimBasic") or entry.get("claimDisabilitySupplement"))):
+        return
+    if not enabled:
+        raise Refusal("couple CWB unavailable")
+    if partner_cwb is None:
+        raise Refusal("missing CWB partner details")
+    questions = data.get("questions") or {}
+    for field, reason in (("cwbPartnerDied", "CWB partner death"),
+                          ("cwbPartnerExemptIncome", "CWB partner exempt income"),
+                          ("cwbBox10Choice", "couple RC210 allocation")):
+        if questions.get(field):
+            raise Refusal(reason)
+    # A no to the box 10 question means the partner claims the basic
+    # amount. Schedule 6 page 1 requires that they qualify and work.
+    if (not entry.get("claimBasic") and (money(entry, "advancedBasic") or money(partner_cwb, "advancedBasic"))
+            and not (partner_cwb.get("isEligibleSpouse") and money(partner_cwb, "workingIncome"))):
+        raise Refusal("couple RC210 claimant conflict")
+
+
+def schedule_6(data, pay, scholarship, business, net, out):
     entry = data.get("canadaWorkersBenefit")
     if not entry:
         return 0, 0
@@ -691,16 +713,13 @@ def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False, 
     advanced_basic, advanced_disability = (money(entry, field) for field in
                                            ("advancedBasic", "advancedDisability"))
     advanced_partner = money(partner_cwb, "advancedBasic")
-    if (basic or disability) and partner:
-        if not couple_cwb:
-            raise Refusal("couple CWB unavailable")
-        if partner_cwb is None:
-            raise Refusal("missing CWB partner details")
     if (basic or disability) and not partner and data.get("birthYear", 1990) > 2006:
         raise Refusal("workers benefit under 19")
     if (basic or disability) and not entry.get("meetsConditions"):
         raise Refusal("workers benefit conditions")
     working = pay + scholarship + positive(business)
+    if partner and basic and not working:
+        raise Refusal("CWB basic without personal work")
     main_base, main_max, main_threshold, dtc_base, dtc_max, dtc_threshold = LIMITS["cwb"]
     # Schedule 6 p. 3 skips the benefit calculation once net income equals
     # the printed cut-off. The previous cent can already round to zero.
@@ -722,9 +741,10 @@ def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False, 
         family_working += partner_working
         exemption = min(exemption_cap, working, adjusted) if working < partner_working else min(
             exemption_cap, partner_working, partner_adjusted)
-        out.rows("Schedule 6", {5: partner_working, "38108": partner_working}, "Part A, column 2")
-        out.rows("Schedule 6", {7: partner_net, 10: partner_net, 12: partner_adjusted,
-                                 "38110": partner_adjusted}, "Part B, column 2")
+        column = {"38108": partner_working, "38110": partner_adjusted}
+        if partner_net:
+            column.update({7: partner_net, 10: partner_net})
+        out.rows("Schedule 6", column, "Column 2")
         adjusted += partner_adjusted
         rows[14] = exemption
     family_net = adjusted - exemption
@@ -750,12 +770,6 @@ def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False, 
                      34: min(phase_in, dtc_max), 35: family_net, 36: dtc_threshold,
                      37: positive(family_net - dtc_threshold), 39: phase_out, 40: disability_credit,
                      41: basic_credit, 42: basic_credit + disability_credit})
-    if partner and disability and not basic and (advanced_basic or advanced_partner):
-        # Step 4 depends on who actually claims, which cannot be inferred
-        # from the other person's working income and eligibility alone.
-        # A form witness may state the fact separately from the wire entry.
-        if not partner_claims_basic or not (partner_cwb or {}).get("isEligibleSpouse"):
-            raise Refusal("couple RC210 allocation")
     credit = basic_credit + disability_credit
     if partner and not basic:
         # When the eligible spouse claims basic CWB, this filer's supplement
@@ -769,9 +783,9 @@ def schedule_6(data, pay, scholarship, business, net, out, *, couple_cwb=False, 
         rows.update({43: credit, "38122": advanced_disability, 48: advance_on_basic + advanced_disability,
                      49: advanced})
         if basic or not partner:
-            rows.update({44: advanced_basic, "38120": advanced_basic, 46: advance_on_basic})
+            rows.update({"38120": advanced_basic, 46: advance_on_basic})
         if partner and basic:
-            rows.update({45: advanced_partner, "38121": advanced_partner})
+            rows["38121"] = advanced_partner
         if partner and disability and not basic:
             rows[46] = 0
     rows[49] = advanced
@@ -1122,6 +1136,13 @@ def transferred_amounts(data, partner_net, out, enabled):
             basis = times(gross, 1000, bracket_table[0][1])
         used = {8: money(amounts, "basicPersonalAmount"), 9: money(amounts, "line96" if federal_form else "line31"),
                 10: money(amounts, "tuitionUsed")}
+        # Schedule 11 rows 11–16 / SK(S11) rows 2–5 use the same bracket
+        # threshold as the transfer schedules before subtracting prior credits.
+        prior_credits = used[8] + used[9] + sum(
+            money(amounts, key) for key in ("ageAmount", "pensionIncomeAmount", "disabilityAmount",
+                                           "seniorSupplementary"))
+        if used[10] > positive(basis - prior_credits):
+            raise Refusal("partner federal tuition room" if federal_form else "partner SK tuition room")
         pool = sum(eligible.values())
         offset = positive(basis - sum(used.values()))
         transfer = positive(pool - offset)
@@ -1130,8 +1151,7 @@ def transferred_amounts(data, partner_net, out, enabled):
     return tuple(results)
 
 
-def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=False, partner_transfers=False,
-              partner_claims_basic=None):
+def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1146,9 +1166,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         raise Refusal("T4A stopping boxes")
     questions = data.get("questions") or {}
     partner_net = partner_net_income(data, partner_transfers=partner_transfers)
-    cwb = data.get("canadaWorkersBenefit") or {}
-    if partner_net is not None and not couple_cwb and (cwb.get("claimBasic") or cwb.get("claimDisabilitySupplement")):
-        raise Refusal("couple CWB unavailable")
+    check_couple_cwb(data, couple_cwb)
     if questions.get("selfEmployment") and boxes(t4a, "box028"):
         raise Refusal("T4A self-employment")
     if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
@@ -1218,10 +1236,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
     pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
                           for slip in t4)
-    if ("T2125", "", "9946") in out and not (t1[10100] or pensionable_pay) and election.get("month"):
-        # Without employee pay a change belongs on 50372 or 50374. The
-        # public election month represents employer delivery of CPT30.
-        raise Refusal("separate business CPP month")
+    cpp_deducted = boxes(t4, "box16", "box16A")
+    cpp_employment = bool(t1[10100] or pensionable_pay or cpp_deducted)
+    has_business = ("T2125", "", "9946") in out
     if (t1[10100] or pensionable_pay) and t1[11410]:
         raise Refusal("CPP disability with pay")
     pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
@@ -1230,22 +1247,40 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     if birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007)) and pension_started:
         raise Refusal("CPP retirement start")
     employee = payroll(t4, months, out, business)
+    if has_business and not cpp_employment:
+        for key in tuple(out):
+            if key[0] == "S8":
+                del out[key]
     self_cpp = (0, 0, 0)
-    if business > 0:
-        missing_disability = t1[11410] or questions.get("cppDisabilityPension")
-        missing_election = (1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14") and not election)
-        if months and (missing_disability or missing_election):
-            if business > LIMITS["cpp"][2] or t1[10100] or pensionable_pay:
-                raise Refusal("business CPP disability" if missing_disability else "business CPP election")
-            for key in list(out):
-                if key[0] == "S8":
-                    del out[key]
-        elif t1[10100] or pensionable_pay:
+    missing_disability = months and (t1[11410] or questions.get("cppDisabilityPension"))
+    missing_election = months and (1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14") and not election)
+    separate_month = has_business and not (t1[10100] or pensionable_pay) and election.get("month")
+    if business > 0 and (missing_disability or missing_election or separate_month):
+        # Part 4 rounds the base and first contributions separately. Check
+        # every possible Part 2 count, including zero, without assuming one.
+        if t1[10100] or pensionable_pay or (cpp_deducted and business > LIMITS["cpp"][2]) or any(
+                cpp_part4(business, count, Ledger())[2] for count in range(13)):
+            if missing_disability:
+                raise Refusal("business CPP disability")
+            if missing_election:
+                raise Refusal("business CPP election")
+            raise Refusal("separate business CPP month")
+        for key in tuple(out):
+            if key[0] == "S8":
+                del out[key]
+        if cpp_deducted:
+            employee = (0, 0, cpp_deducted, *employee[3:])
+            out.rows("S8", {30: 0, 42: 0}, "Part 5")
+            out.rows("S8", {25: 0, 28: 0, 29: cpp_deducted}, "Part 3a")
+        else:
+            out.rows("S8", {14: 0, 15: 0, 16: 0, 17: 0}, "Part 4")
+    elif business > 0:
+        if cpp_employment:
             combined = cpp_part5(business, months, out, employee)
             employee, self_cpp = combined[:5], combined[5:]
         else:
             self_cpp = cpp_part4(business, months, out)
-    elif ("T2125", "", "9946") in out and not (t1[10100] or pensionable_pay):
+    elif has_business and not cpp_employment:
         self_cpp = cpp_part4(business, months, out)
     t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = employee
     t1[31000], t1[22200], t1[42100] = self_cpp
@@ -1361,8 +1396,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[40900] = money(data.get("politicalContributions"), "federal")
     t1[41600] = t1[41000] = political(t1[40900], out, True)
     t1[41700] = positive(t1[40600] - t1[41000])
-    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out,
-                                     couple_cwb=couple_cwb, partner_claims_basic=partner_claims_basic)
+    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out)
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
     earned = positive(pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
@@ -1460,8 +1494,8 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser(description="Compare form arithmetic with hand-worked returns.")
     parser.add_argument("--fixtures", type=Path)
-    parser.add_argument("--couple-cwb", action="store_true")
-    parser.add_argument("--partner-transfers", action="store_true")
+    parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers)

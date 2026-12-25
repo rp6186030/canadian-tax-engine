@@ -163,7 +163,7 @@ def transfers(taxable=0, federal=None, sk=None):
             "saskatchewan": dict.fromkeys(sk_fields, "0.00") | amounts(**(sk or {}))}
 
 
-def sampled_return(random, index, *, couple_cwb=False, partner_transfers=False):
+def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -832,7 +832,41 @@ def targeted():
             yield f"minimum tax profile {profile}, expense {dollars(amount)}", deepcopy(inputs), profile_parts
 
 
-def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
+def cpp_routing_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6, "selfEmployment": business(350025)}
+    parts = ["self-employment"]
+    for box in ("box66", "box67"):
+        for deducted in (0, 1):
+            slip = t4(0) | amounts(**{box: 1, "box16": deducted})
+            yield f"Schedule 8 {box} only, CPP deducted {deducted}", base | {"t4Slips": [slip]}, parts
+        yield f"Schedule 8 {box} only, CPP and CPP2 to refund", base | {
+            "selfEmployment": business(350000), "t4Slips": [t4(0) | amounts(
+                **{box: 1, "box16": 1, "box16A": 1})]}, parts
+    yield "Schedule 8 paid employee, explicit zero box 26", base | {
+        "t4Slips": [t4(100000, taxable_cpp=False)]}, parts
+    yield "Schedule 8 business loss and severance", base | {
+        "selfEmployment": business(100, supplies=101), "t4Slips": [t4(0) | amounts(box67=1)]}, parts
+    for age in (17, 18, *range(59, 72)):
+        yield f"Schedule 8 business only, age {age}", base | {"birthYear": 2025 - age}, parts
+    profiles = {
+        "full year": {},
+        "unknown election": {"birthYear": 1959, "t4aP": cpp(retirement=100)},
+        "partial year": {"birthYear": 1955},
+        "business election month only": {"birthYear": 1959, "t4aP": cpp(retirement=100),
+                                         "cppElection": cpp_election("electedIn2025", 6)},
+        "disability pension": {"t4aP": cpp(disability=100)},
+    }
+    for label, fields in profiles.items():
+        for profit in range(350000, 350101):
+            yield f"Schedule 8 {label}, profit {dollars(profit)}", base | fields | {
+                "selfEmployment": business(profit)}, parts
+    yield "Schedule 8 employer election month with business", base | {
+        **profiles["business election month only"], "t4Slips": [t4(1200000, cpp_month_count=6)]}, parts
+    yield "Schedule 8 disability pension with no earnings above exemption", base | {
+        **profiles["disability pension"], "selfEmployment": business(350005)}, parts
+
+
+def couple_boundaries(*, couple_cwb=True, partner_transfers=True):
     for pay, base in ((2500000, 1612900), (21000000, None), (28500000, 1453800)):
         for threshold in (194900, 2144000, base):
             for delta in (-1, 0, 1):
@@ -900,6 +934,9 @@ def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
                           canadaWorkersBenefit=worker(advanced=1, disability_advance=40, disability=True, basic=False)
                           | {"partner": cwb_partner(other_earner)})
             yield f"disability-only RC210, partner working income {other_earner}", inputs, ["partner", "couple CWB"]
+        yield "disability-only RC210, neither claims basic", {
+            **inputs, "questions": {"cwbBox10Choice": True},
+        }, ["partner", "couple CWB"]
     else:
         for basic, disability in ((True, False), (False, True)):
             inputs = deepcopy(base)
@@ -908,16 +945,39 @@ def couple_boundaries(*, couple_cwb=False, partner_transfers=False):
                 inputs["disabilityAmount"] = {"meetsConditions": True}
             yield f"couple CWB awaiting column 2, basic {basic}", inputs, ["partner"]
     if partner_transfers:
+        for both_dtc in ((False, True) if couple_cwb else ()):
+            inputs = deepcopy(base)
+            inputs.update(partner=partner(1000000, claim=False),
+                          canadaWorkersBenefit=worker(disability=both_dtc) | {
+                              "partner": cwb_partner(800000, dtc=both_dtc, advanced=8000)},
+                          disabilityAmount={"meetsConditions": True} if both_dtc else None,
+                          partnerTransfers=transfers(
+                              1000000, {"basicPersonalAmount": 1612900, "pensionIncomeAmount": 50000},
+                              {"basicPersonalAmount": 1949100, "pensionIncomeAmount": 50000}))
+            yield f"CWB and transfer, both DTC {both_dtc}", inputs, [
+                "partner", "couple CWB", "partner transfers"]
+        inputs = edge_seed(1200000)
+        inputs.update(maritalStatus="married", partner=partner(1000000, claim=False),
+                      canadaWorkersBenefit=None, partnerTransfers=transfers(
+                          1000000, {"basicPersonalAmount": 1612900, "pensionIncomeAmount": 50000},
+                          {"basicPersonalAmount": 1949100, "pensionIncomeAmount": 50000}))
+        yield "medical supplement and transfer", inputs, ["partner", "partner transfers"]
         for threshold in (5346300, 5737500):
             for delta in (-1, 0, 1):
                 taxable = threshold + delta
                 inputs = deepcopy(base)
                 inputs["partner"] = partner(taxable, claim=False)
                 inputs["partnerTransfers"] = transfers(
-                    taxable, {"pensionIncomeAmount": 200000, "tuitionTransferred": 500000,
-                              "basicPersonalAmount": 1612900, "tuitionUsed": taxable - 1612900},
+                    taxable, {"pensionIncomeAmount": 200000, "basicPersonalAmount": 1612900,
+                              "tuitionUsed": taxable - 1812900 - 1},
                     {"pensionIncomeAmount": 100000, "basicPersonalAmount": 1949100})
                 yield f"transfers around taxable income {taxable}", inputs, ["partner", "partner transfers"]
+        inputs = deepcopy(base)
+        inputs["partner"] = partner(5346300, claim=False)
+        inputs["partnerTransfers"] = transfers(
+            5346300, {"pensionIncomeAmount": 200000, "basicPersonalAmount": 1612900,
+                      "tuitionUsed": 3533401}, {"basicPersonalAmount": 1949100})
+        yield "partner federal tuition exceeds room", inputs, ["partner", "partner transfers"]
         inputs, parts = minimum_tax_profile(12)
         inputs.update(maritalStatus="married", partner=partner(0), canadaWorkersBenefit=None,
                       t5007Slips=[t5007(100)], partnerTransfers=transfers(

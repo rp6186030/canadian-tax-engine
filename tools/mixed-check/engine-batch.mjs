@@ -81,7 +81,8 @@ try {
     'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
   const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
-    'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|']
+    'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|',
+    'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|']
     .some(prefix => key.startsWith(prefix));
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
@@ -92,6 +93,8 @@ try {
     const onlyEngine = [];
     const onlyOracle = [];
     if (result.status === 'estimate' && expected !== null) {
+      const hasPart4 = Object.hasOwn(expected, 'S8|Part 4|14');
+      const requiresCppRoute = input.selfEmployment != null && hasPart4;
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {
           shared++;
@@ -102,13 +105,18 @@ try {
           }
         } else {
           onlyEngine.push([key, amount]);
-          if (amount !== 0 && newWorksheet(key)) differences.push([key, null, amount]);
+          if (key.startsWith('Schedule 6|Column 2|') || (amount !== 0 && newWorksheet(key)) ||
+              (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
+            differences.push([key, null, amount]);
+          }
         }
       }
       for (const [key, amount] of Object.entries(expected)) {
         if (Object.hasOwn(result.rows, key)) continue;
         if (amount !== 0) onlyOracle.push([key, amount]);
-        if (key === 'T1||167' || (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
+        if (key === 'T1||167' || key.startsWith('Schedule 6|Column 2|') ||
+            (requiresCppRoute && key === 'S8|Part 4|14') ||
+            (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);
         }
       }

@@ -426,3 +426,9 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked Schedule 2, Schedule SK(S2), the questions, the entry limits and the minimum tax check at 55be8cd against the 2025 CRA forms. Approved.
 - Tested: My own calculator matched all 1,206 partner transfer returns that gave a number. All 38 that owe minimum tax were refused, and 27 more agreed one cent either side of that limit. 1,250 returns with no entry or an all-zero one equal main at 3167d0d. No realistic partner was refused. npm ci, both type checks and all 3,579 tests passed. Tests caught all 14 deliberate breaks.
 - Left or unclear: The engine cannot check the tuition entered against row 23 of the partner's Schedule 11, so the question asks the person to. Two optional wording and layout notes are in the issue.
+
+### 2026-12-24 - #120, #122, #125 - Codex - reviewer
+- Enabled couple CWB and partner transfers by default. Checked engine and rates at `9d80aa652d16eb9b444812fc895320c82517eb1e` in a detached worktree. The published checker branch contains main through `40c7c65`.
+- Matched 32,319 values on all 350 hand-worked returns. The independent run compared 12,000 random and 2,351 directed returns across 5,059,791 shared rows in 89 seconds. All amounts, refusal statuses and slip properties agreed. Both type checks and all 3,697 repository tests passed.
+- #125 passed. Schedule 8 Part 4 now gives $0.02 on 22200 and the former one-cent balance witness owes $0.04. Unknown CPP months give zero through $3,500.05 of business profit. The all-zero OAS slip no longer fills the line 23500 worksheet.
+- Recorded the checked amounts, part pairs, refusal judgments and preliminary checker corrections in `tools/mixed-check/REVIEW.md`. The check uses the public T691 decision, entered eligibility facts and the supplied tuition designation.

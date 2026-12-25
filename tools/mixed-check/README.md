@@ -15,12 +15,14 @@ count and ratio in `tests/returns/`. The second checks those fixtures again and
 then sends invented returns to the public BrightTax calculation entry point. It
 compares shared monetary rows and counts, requires T1 row 167 and the applicable
 refund or balance field, and checks refusals. It also requires nonzero T776,
-Schedule 7 Part E, T2125, Schedule 8 Parts 4–5 and GST370 amounts, plus
-specified T1 transfers and provincial credits. The default fourteen parts are moving,
+Schedule 7 Part E, T2125, Schedule 8 Parts 4–5, GST370 and partner transfer
+worksheet amounts, plus the applicable Schedule 6 column 2 rows and specified
+T1 and provincial credits. The default sixteen parts are moving,
 EI, T5007 workers' compensation and social
 assistance, tips, gains, student T4As, employment expenses, RRSP withdrawals and
 retiring allowances, rental income, OAS, self-employment, private pensions and
-annuities, the employee GST/HST rebate, and partner calculations. CPP retirement benefits can appear
+annuities, the employee GST/HST rebate, partner amounts, couple CWB and partner
+transfers. CPP retirement benefits can appear
 independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
@@ -49,29 +51,40 @@ including business CPP with T4 pay, business profits with EI or OAS repayment,
 both pension and age credits, and GST370 with deductions. See [the review](REVIEW.md) for tested
 commits and findings.
 
-## Couple follow-ups
+## Couple calculations
 
-The default comparison exercises #113 on main. Enable `--couple-cwb` for #120
-and `--partner-transfers` for #122 independently once the corresponding
-engine change is available on the revision being checked. Each switch enables
-the new entries and cases for that part. While the changes are pending, the
-oracle can compare their hand-worked returns on its own:
-
-```sh
-mixed_fixture_dir=$(mktemp -d)
-git archive origin/codex/returns-120 tests/returns/partner-workers-benefit | tar -x -C "$mixed_fixture_dir"
-git archive origin/codex/returns-122 tests/returns/partner-transfers | tar -x -C "$mixed_fixture_dir"
-python3 tools/mixed-check/oracle.py --couple-cwb --fixtures "$mixed_fixture_dir/tests/returns/partner-workers-benefit"
-python3 tools/mixed-check/oracle.py --partner-transfers --fixtures "$mixed_fixture_dir/tests/returns/partner-transfers"
-```
+The default comparison includes #113, #120 and #122. When reviewing an older
+checkout whose fixtures predate one of the follow-ups, use `--no-couple-cwb`
+or `--no-partner-transfers` to disable that part independently.
 
 Schedule 6 uses the lower working-income column for the secondary earner
 exemption, using the partner's column when working incomes are equal. It keeps
 the basic claim and the filer's disability supplement separate for RC210
-allocation. The two transfer schedules independently calculate the partner's
+allocation. Column 2 reports 38108 and 38110. Rows 7 and 10 stay blank when
+the partner's reported line 23600 is zero and could represent a loss. The
+two transfer schedules independently calculate the partner's
 remaining federal and Saskatchewan amounts. The oracle uses the designated
 current-year tuition transfer as supplied. Total tuition used does not
 identify how much of it was from the current year.
+
+## Reviewing an engine revision separately
+
+Use a detached disposable worktree when the engine revision is separate
+from the checker branch. For the #125 review, run from the checker checkout
+with its dependencies already installed.
+
+```sh
+mixed_review_dir=$(mktemp -d)
+git worktree add --detach "$mixed_review_dir/engine" 9d80aa652d16eb9b444812fc895320c82517eb1e
+ln -s "$PWD/node_modules" "$mixed_review_dir/engine/node_modules"
+cp tools/mixed-check/{2025-sk.json,cases.py,engine-batch.mjs,oracle.py,run.py} "$mixed_review_dir/engine/tools/mixed-check/"
+(cd "$mixed_review_dir/engine" && python3 tools/mixed-check/run.py --engine-ref HEAD --report "$mixed_review_dir/report.json")
+```
+
+The Schedule 8 controls check the form part for severance-only T4s, withheld
+CPP, explicit zero box 26 and a business loss. Five one-cent sweeps span
+$3,500.00 through $3,501.00 with a full or partial year, or with a missing
+election, a separate business election month or a disability pension.
 
 ## Workplace allocation and slip checks
 

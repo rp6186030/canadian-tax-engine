@@ -15,7 +15,7 @@ from time import monotonic
 
 sys.dont_write_bytecode = True
 
-from cases import (allocation_cases, couple_boundaries, refusal_probes, rental_carrying_case, sampled_return,
+from cases import (allocation_cases, couple_boundaries, cpp_routing_boundaries, refusal_probes, rental_carrying_case, sampled_return,
                    targeted, targeted_variants, variants)
 from oracle import LIMITS, ROOT, Refusal, boxes, calculate, check_fixtures, money
 
@@ -66,6 +66,11 @@ REFUSALS = {
     "pension after death": {"PENSION_SPOUSE_DEATH"},
     "employee GST conditions": {"EMPLOYEE_GST_CONDITIONS"},
     "couple CWB unavailable": {"PARTNER_CWB"},
+    "CWB basic without personal work": {"CWB_NO_WORKING_INCOME"},
+    "CWB partner death": {"CWB_PARTNER_DIED"},
+    "CWB partner exempt income": {"CWB_PARTNER_EXEMPT_INCOME"},
+    "couple RC210 allocation": {"CWB_BOX_10_CHOICE"},
+    "couple RC210 claimant conflict": {"CWB_BOX_10_CONFLICT"},
     "marital change in 2025": {"PARTNER_STATUS_CHANGED"},
     "partner amount conditions": {"PARTNER_CONDITIONS"},
     "partner apart": {"PARTNER_APART"},
@@ -109,7 +114,7 @@ def prepare(case, invariant_stride, **features):
             raise ValueError(f"Check the exact and upper-bound results for {name}")
     check_properties = (invariant_stride and kind == "random" and name % invariant_stride == 0
                         and refusal is None)
-    transformed = variants(inputs, partner_transfers=features.get("partner_transfers", False)) if check_properties else {}
+    transformed = variants(inputs, partner_transfers=features.get("partner_transfers", True)) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
     if ledger:
@@ -204,6 +209,14 @@ def prepare(case, invariant_stride, **features):
             "partner medical credit": bool(partner) and ledger["T1", "", "33200"] > 0,
             "partner both age and federal partner amounts": ledger["T1", "", "30300"] > 0 and ledger["T1", "", "30100"] > 0,
             "partner minimum tax within one cent": bool(partner) and abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            "positive couple CWB": bool(partner) and ledger["T1", "", "45300"] > 0,
+            "positive couple CWB advance": bool(partner) and ledger["T1", "", "41500"] > 0,
+            "positive federal transfer": ledger["T1", "", "32600"] > 0,
+            "positive SK transfer": ledger["SK428", "", "58640"] > 0,
+            "couple CWB and transfer": bool(partner) and ledger["T1", "", "45300"] > 0
+                and (ledger["T1", "", "32600"] > 0 or ledger["SK428", "", "58640"] > 0),
+            "medical supplement and transfer": ledger["T1", "", "45200"] > 0
+                and (ledger["T1", "", "32600"] > 0 or ledger["SK428", "", "58640"] > 0),
         }
         if months is not None and 65 <= age <= 70:
             threshold_signals[f"CPP months {months}, age 65–70"] = True
@@ -237,6 +250,9 @@ def run_batch(cases, invariant_stride, features=None):
 
 INVALID_FIELDS = {
     "missing partner": {"partner"},
+    "missing CWB partner details": {"canadaWorkersBenefit.partner"},
+    "partner federal tuition room": {"partnerTransfers.federal.tuitionUsed"},
+    "partner SK tuition room": {"partnerTransfers.saskatchewan.tuitionUsed"},
     "unexpected partner": {"partner"},
     "employee GST exceeds deduction": {"employeeGstRebate"},
     "business home personal part": {"selfEmployment.homeOffice.personalPart"},
@@ -274,8 +290,8 @@ def main():
     parser.add_argument("--report", type=Path, help="write summary and reproducible discrepancy inputs to JSON")
     parser.add_argument("--invariant-stride", type=int, default=10,
                         help="check slip and empty-part properties every N random returns (0 skips them)")
-    parser.add_argument("--couple-cwb", action="store_true", help="enable #120 in the oracle and generated cases")
-    parser.add_argument("--partner-transfers", action="store_true", help="enable #122 in the oracle and generated cases")
+    parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0:
         parser.error("Count and invariant stride must be non-negative. Workers and batch size must be positive.")
@@ -295,6 +311,7 @@ def main():
     rng = Random(args.seed)
     cases = [("random", index, *sampled_return(rng, index, **features)) for index in range(args.count)]
     cases.extend(("targeted", *case) for case in targeted())
+    cases.extend(("targeted", *case) for case in cpp_routing_boundaries())
     cases.extend(("targeted", *case) for case in couple_boundaries(**features))
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
