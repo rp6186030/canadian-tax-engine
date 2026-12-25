@@ -16,13 +16,14 @@ import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/empl
 import { foreignTotals } from './federal/foreign-income';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
+import { lossChecklist } from './federal/other-year-losses';
 import { calculateFederalTax } from './federal/tax';
 import { addLines, federalRates, show, worksheet, type LineAmount } from './federal/worksheet';
 import { checkInput } from './input/check-input';
 import { checkDividendTotals } from './input/dividend-totals';
 import { reasonAt } from './input/section';
 import { feedsOf } from './input/sections/index';
-import type { Problem, UnsupportedReason } from './input/types';
+import type { InputCheck, Problem, UnsupportedReason } from './input/types';
 import { add, subtract, ZERO, type Cents } from './money';
 import type { RateFiles } from './rate-file';
 import { createResult, type Result } from './result';
@@ -112,8 +113,18 @@ function calculateStep6(from: Step6Inputs, draft: Draft): Outcome {
 
 // entries is whatever the person typed. It is checked here, so nothing unchecked is calculated.
 export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxReturn {
+  const check = checkInput(entries);
+  const answer = calculateCheckedReturn(check, rateFiles);
+  if (answer.status !== 'estimate' || check.status !== 'supported' || !check.input.netCapitalLosses?.available) return answer;
+  // Compare only if needed. Reuse the checked entries and the same worksheets, including minimum tax.
+  const notes = lossChecklist(check.input.netCapitalLosses, answer.result, () =>
+    calculateCheckedReturn({ ...check, input: { ...check.input, netCapitalLosses: null } }, rateFiles));
+  return { ...answer, checklist: [...answer.checklist, ...notes] };
+}
+
+function calculateCheckedReturn(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   try {
-    return calculateCheckedReturn(entries, rateFiles);
+    return workThroughForms(check, rateFiles);
   } catch (error) {
     if (error instanceof UnsupportedError) return { status: 'unsupported', reasons: [error.reason] };
     if (!(error instanceof EntryError)) throw error;
@@ -121,8 +132,7 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   }
 }
 
-function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxReturn {
-  const check = checkInput(entries);
+function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   if (check.status === 'invalid') return { status: 'invalid', problems: check.problems };
   if (check.status === 'unsupported') return { status: 'unsupported', reasons: check.reasons };
   const { input } = check;

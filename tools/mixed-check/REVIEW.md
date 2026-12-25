@@ -1,5 +1,107 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #148 infirm partners and adult eligible dependants
+
+The amounts were derived from the saved 2025 forms before comparing with
+the public engine. All 407 hand-worked returns matched 38,678 listed
+values, including 670 in the six new fixtures.
+
+- Schedule 5 uses actual T1 line 30000 and adds $2,687 on 51090 or
+  51100. It then subtracts the other person's net income for line
+  30300 or 30400. Page 4 derives 30425 from the capped $28,798
+  difference and subtracts the ordinary amount on row 4. Return 02
+  has $0.00 on line 30300 and $6,897.47 on 30425. Return 06 uses the
+  reduced basic personal amount of $15,752.56, giving $1,439.37 on
+  30300 and $7,161.63 on 30425.
+  [Schedule 5 (25), pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Federal Worksheet (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- Saskatchewan still uses the $21,440 base and $19,491 cap on rows
+  11–16. The worksheet subtracts line 58160 only for the same
+  adult. Return 03 has $8,539.75 on row 4 of the 58400 worksheet,
+  reducing row 3 from $13,986.00 to $5,446.25 on row 5. Return 05
+  has $12,089.35 on row 4 of the 58200 worksheet, leaving $484.00
+  on row 5.
+  [SK428 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Worksheet SK428 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+- The directed cases span one cent on both sides of $8,624, $10,215,
+  $18,816, $21,440 and $28,798 with full, reduced and minimum line
+  30000. They include a child who turned 18 retaining line 58210
+  when their Saskatchewan eligible-dependant amount is zero, and
+  four minimum-tax sweeps with and without an ordinary caregiver
+  claim. T691 Part 1 row 98 takes half of 33800. Part 2 row 2 takes
+  line 35000.
+  [Schedule 5 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [T691 (25), pages 5–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- T1206 chart A substitutes the other person's adjusted net income.
+  Chart B adjusts taxable income for the specified transfers. The
+  directed checks include positive federal-only and Saskatchewan-only
+  disability and partner transfers, the zero-claim boundaries, and
+  the supplement and workers benefit with and without an affected
+  partner. A tuition designation and 33199 alone still give an
+  estimate when `otherPersonSplitIncome` is true.
+  [T1206 (25), pages 4–5 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
+
+The final seeds ran sequentially against main
+`0e3c1b63e31931cfb04a4485a21d642a10174b61` and both exited 0. Each ran
+12,000 random returns, 2,988 directed returns and 1,200 couples.
+Amounts, statuses, reminders, slip invariants and paired results
+agreed. Both type checks and all 4,268 tests passed.
+
+| Seed | Random returns with an infirm partner or adult eligible dependant claim | Random estimates | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 777091 | 3,214 | 10,295 | 5,988,722 | 77.78 |
+| 777092 | 3,214 | 10,358 | 6,038,959 | 89.78 |
+
+| Coverage across random, directed and paired returns | 777091 | 777092 |
+| --- | ---: | ---: |
+| Positive 30425 with zero ordinary amount | 1,108 | 1,089 |
+| Caregiver addition with a reduced line 30000 | 483 | 474 |
+| Infirm spouse with a positive Schedule 2 transfer | 458 | 462 |
+| Provincial row 4 reduces the same adult's claim | 591 | 563 |
+| Estimate with an affirmative T1206 answer | 70 | 73 |
+| Stop for another person's T1206 adjustment | 204 | 206 |
+
+### When two reasons can stop the same return
+
+The first run of each seed found case 5002 with a positive affected
+claim and a minimum-tax reason. The checker now accepts the minimum-tax
+reason when it remains valid after removing every affected federal
+claim and recalculating 33800, 34990 and 35000. Restoring those credits
+reduces regular tax by at least as much as minimum tax until regular
+tax is zero. The rental check uses the same full-loss bound as the
+existing rental warning.
+
+- Seed 777091 has $0.01 on line 30425 and no other affected federal
+  credit. Clearing the cent leaves T691 Part 5 row 11 at $199.05.
+- Seed 777092 has $8,601.00 on line 30425 and a $14,500.00 rental loss
+  with unknown carrying charges. At the full-loss bound, clearing
+  the claim leaves $199.07 on T691 Part 5 row 11. At zero carrying charges
+  that row is $0.00. The engine's rental minimum-tax warning is valid.
+  [T691 (25), pages 1 and 5–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Separate finding when the minimum tax can change
+
+Run the directed input named `Infirm adult with only 30425 and minimum
+tax delta +1` from `infirm_adult_boundaries()` with
+`questions.otherPersonSplitIncome` set to true. The engine reports
+`MINIMUM_TAX_OWED` before the split-income check. The oracle expects the
+T1206 reason because the engine has yet to establish an AMT liability.
+The public engine stops in both cases. The difference is its message
+that the filer owes minimum tax.
+
+| Row | With $22,000.00 on T1 line 23600 of the adult's return | With $29,000.00 on T1206 line 6 |
+| --- | ---: | ---: |
+| T1 30425 | $6,798.00 | $0.00 |
+| T1 33800 | $4,756.97 | $3,771.26 |
+| T1 35000 | $4,785.97 | $3,800.26 |
+| T691 Part 5 row 1 | $75,806.40 | $76,299.26 |
+| T691 Part 5 row 4 | $75,806.39 | $76,792.10 |
+| T691 Part 5 row 11 | $0.01 | $0.00 |
+
+The adjusted column adds a possible $7,000.00 on T1206 line 4 to
+the adult's $22,000.00 on line 23600, as required by T1206 chart A
+and Part 1 row 6. At $29,000.00, Schedule 5 page 4 falls above the
+caregiver limit. The engine cannot tell from the original input
+which column applies.
+[T1206 (25), pages 4 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) · [Schedule 5 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [T691 (25), page 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
 ## December 24, 2026 · #144 adult dependants
 
 The oracle was worked from the saved 2025 forms before comparing with
