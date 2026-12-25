@@ -7,7 +7,7 @@ from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
                     GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, calculate, cents, cpp_months,
-                    cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit,
+                    cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit, positive,
                     schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
@@ -17,7 +17,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
          "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits", "FHSA withdrawals",
-         "disability supports", "northern residents", "farming", "security options", "Forces or police")
+         "disability supports", "northern residents", "farming", "security options", "Forces or police",
+         "farm machinery")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -135,6 +136,57 @@ def cca_class(class_number, opening=0, additions=0, claim=None):
 
 def cca_entry(*classes, days=365, confirmed=True):
     return {"days": days, "classes": list(classes), "meetsConditions": confirmed}
+
+
+def farm_cca_class(class_number, opening=0, additions=0, claim=None, *, sales=(), retained=True):
+    return cca_class(class_number, opening, additions, claim) | {
+        "dispositions": [amounts(capitalCost=cost, proceeds=proceeds, sellingExpenses=expenses)
+                         for cost, proceeds, expenses in sales],
+        "hasPropertyAtYearEnd": retained,
+    }
+
+
+def sample_farm_machinery(inputs, parts, index, *, paired=False):
+    if not inputs.get("farming") or (index // 9 + index) % 5 == 4:
+        return
+    equipment = inputs.get("businessCca") or {}
+    vehicle = (inputs.get("businessVehicle") or {}).get("cca") or {}
+    occupied = {item["class"] for item in equipment.get("classes", [])} | {vehicle.get("class")}
+    available = [number for number in LIMITS["farm_cca"] if number not in occupied]
+    profile = index // 9 + 13 * (index % 9)
+    days = vehicle.get("days", equipment.get("days", (1, 180, 364, 365, 365)[profile % 5]))
+    classes = []
+    for offset in range(min(len(available), 1 + profile % 3)):
+        number = available[(profile // 3 + offset) % len(available)]
+        amount = (index * 337 + offset * 331) % (35000 if paired else 220000) + 1100
+        opening = amount if profile % 7 else 0
+        additions = 2 * amount + 1 if profile % 3 != 1 else 0
+        mode = (profile // 5 + offset) % 6
+        sales = ()
+        retained = True
+        if number != "6":
+            if mode == 1:  # Continuing class or trade-in, including two sales.
+                sales = ((amount, amount // 3 + 5, 5), (2 * amount, amount // 3, 0))
+            elif mode == 2:  # Recapture with a retained item.
+                sales = ((5 * amount, opening + additions + amount, 0),)
+            elif mode == 3:  # Empty class with a terminal loss.
+                opening, additions = amount, 0
+                sales = ((2 * amount, amount // 2, 1),)
+                retained = False
+            elif mode == 4:  # Scrapped property with no proceeds.
+                sales = ((3 * amount, 1, 1),)
+        if not (opening or additions or sales):
+            opening = amount
+        claim = 0 if profile % 11 == 0 else None
+        if claim is None and profile % 11 == 1 and retained:
+            rate, numerator, denominator = LIMITS["farm_cca"][number]
+            net_sales = sum(proceeds - expenses for _, proceeds, expenses in sales)
+            balance = positive(opening + additions - net_sales)
+            base = balance + times(positive(additions - net_sales), numerator, denominator)
+            claim = min(balance, times(base, rate * days, 36500)) // 2
+        classes.append(farm_cca_class(number, opening, additions, claim, sales=sales, retained=retained))
+    inputs["farmCca"] = cca_entry(*classes, days=days)
+    parts.append("farm machinery")
 
 
 def sample_equipment_cca(inputs, index, enabled, *, paired=False):
@@ -643,6 +695,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
                 interest={"amount": "1400.01", "days": 105, "vehicle": "passengerAfter2023"})
         parts.append("business vehicle")
     sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation)
+    sample_farm_machinery(inputs, parts, index)
     if child_disability and inputs.get("dependentChildren") and index % 4 != 3:
         child = inputs["dependentChildren"][0]
         care = inputs.get("childCare")
@@ -1023,6 +1076,110 @@ def farming_boundaries():
                 *parts, *mixed_parts, "northern residents", "disability supports"]
     if found != {-1, 0, 1}:
         raise ValueError(f"Missing farming minimum tax boundaries: {found}")
+
+
+def farm_machinery_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6, "farming": farm({"9371": 805000}, {"9790": 3})}
+    parts = ["farming", "farm machinery"]
+    for number, (rate, numerator, denominator) in LIMITS["farm_cca"].items():
+        for days in (1, 181, 365):
+            # An odd purchase cost tests incentive rounding before the daily limit.
+            cost = 220003
+            added = times(cost, numerator, denominator)
+            maximum = min(cost, times(cost + added, days * rate, 36500))
+            for claim in (None, maximum - 1, maximum, maximum + 1):
+                yield f"Farm Class {number}, {days} days, chosen CCA {claim}", base | {
+                    "farmCca": cca_entry(farm_cca_class(number, additions=cost, claim=claim), days=days)}, parts
+
+    for delta in (-1, 0, 1):
+        for retained in (False, True):
+            yield f"Farm Class 10 UCC {delta:+d} cents, property stays {retained}", base | {
+                "farming": farm({"9371": 805000, "9600": 7003}, {"9790": 3001}),
+                "farmCca": cca_entry(farm_cca_class(
+                    "10", opening=45001 + delta, sales=((50007, 35007, 6), (20000, 10000, 0)),
+                    retained=retained))}, parts
+        yield f"Trade-in sold at original cost {delta:+d} cents", base | {
+            "farmCca": cca_entry(farm_cca_class(
+                "10", opening=260009, additions=600003, sales=((200000, 202001 + delta, 2001),)))}, parts
+        yield f"Farm scrap price less selling costs {delta:+d} cents", base | {
+            "farmCca": cca_entry(farm_cca_class(
+                "8", opening=100001, sales=((300007, 11000 + delta, 11000),), retained=False))}, parts
+        inputs = base | {"farming": farm({"9471": 350000 + delta}, {"9711": 300000},
+                                        stock=farm_stock(52000, 60003)),
+                         "farmCca": cca_entry(farm_cca_class("12", additions=102000))}
+        yield f"T2042 cash loss after CCA and inventory {delta:+d} cents", inputs, parts
+        yield f"Equipment terminal loss brings farm CPP to exemption {delta:+d} cents", base | {
+            "farming": farm({"9471": 400000 + delta}),
+            "farmCca": cca_entry(farm_cca_class("8", opening=55000, sales=((60000, 5000, 0),), retained=False)),
+        }, parts
+
+    for label, fields in (
+        ("unconfirmed sale with zero claim", {"farmCca": cca_entry(farm_cca_class(
+            "8", opening=300007, claim=0, sales=((400000, 230003, 0),)), confirmed=False)}),
+        ("unconfirmed purchase with zero claim", {"farmCca": cca_entry(farm_cca_class(
+            "8", additions=100003, claim=0), confirmed=False)}),
+        ("building sold", {"farmCca": cca_entry(farm_cca_class(
+            "6", opening=300007, sales=((500007, 200003, 0),), retained=False))}),
+        ("duplicate Class 8", {"farmCca": cca_entry(farm_cca_class("8", additions=30301)),
+                               "businessCca": cca_entry(cca_class("8", opening=230005))}),
+        ("days disagree by one", {"farmCca": cca_entry(farm_cca_class("8", additions=30301), days=364),
+                                  "businessVehicle": vehicle_claim() | {
+                                      "cca": vehicle_cca("10", passenger=False, opening=120003)}}),
+        ("no farm statement", {"farming": None, "farmCca": cca_entry(farm_cca_class("10", opening=30301))}),
+        ("retained class without amounts", {"farmCca": cca_entry(farm_cca_class("10", claim=0))}),
+        ("zero CCA at break-even", {"farming": farm(),
+                                    "farmCca": cca_entry(farm_cca_class("10", opening=30301, claim=0))}),
+    ):
+        yield f"Farm machinery {label}", base | fields, parts
+
+    yield "Farm machinery loss before inventory and employment CPP pension start", base | {
+        "birthYear": 1965, "t4Slips": [t4(100)], "t4aP": cpp(retirement=1),
+        "farming": farm({"9371": 1}), "farmCca": cca_entry(farm_cca_class("12", additions=2)),
+    }, parts
+
+    # Mix a building, a trade-in with retained property, and a second class
+    # sold before the cash inventory, farm home and other return calculations.
+    home = dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00") | amounts(
+        heat=120001, electricity=100003, personalPart=200007)
+    for senior in (False, True):
+        inputs = base | {
+            "birthYear": 1958 if senior else 1990,
+            "farming": farm({"9371": 1300000}, {"9764": 1200000}, stock=farm_stock(360000, 500000, 90001), home=home),
+            "farmCca": cca_entry(farm_cca_class("6", additions=100002, claim=7201),
+                                 farm_cca_class("10", opening=50003, additions=190001, sales=((60000, 40001, 1),)),
+                                 farm_cca_class("8", opening=140007, sales=((150003, 80001, 0),), retained=False)),
+            "businessVehicle": vehicle_claim(9000, 15000, fuel=93003, parking=12301) | {
+                "cca": vehicle_cca("10.1", opening=143003, claim=10001)},
+            "businessCca": cca_entry(cca_class("50", additions=160003, claim=18001)),
+            "t4Slips": [t4(6000000 if senior else 1500000) | amounts(box38=140003, box39=70002, box43=180003)],
+            "rentalIncome": rental(510005, repairs=570003), "northernResidents": northern_claim(365),
+            "disabilitySupports": disability_support_claim(85001, weeks=12), "childCare": care_claim(55003),
+            "dependentChildren": [dependent_child(claim="childAmount")],
+            "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True},
+        }
+        if senior:
+            inputs.update(t4aOas=oas(720003), t4eSlips=[ei(850001, 850001, rate="30%")],
+                          otherInterest=amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0))
+            aim_with_interest(inputs, 9500001, "23400", business_vehicle=True)
+        yield f"Farm trade-in with inventory, home office and deductions, senior {senior}", inputs, [
+            *parts, "business vehicle", "vehicle CCA", "equipment CCA", "security options", "rental",
+            "child care", "northern residents", "disability supports",
+        ]
+
+    inputs, mixed_parts = minimum_tax_profile(13)
+    inputs.pop("selfEmployment", None)
+    inputs.update(farming=farm({"9371": 1450007}),
+                  farmCca=cca_entry(farm_cca_class("8", opening=145007, additions=89003, sales=((90000, 67001, 1),))),
+                  northernResidents=northern_claim(365), disabilitySupports=disability_support_claim(240001, weeks=8))
+    found = set()
+    for expense in minimum_tax_sweep(inputs, 13):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        delta = minimum_tax_delta(inputs)
+        if abs(delta) <= 1 and delta not in found:
+            found.add(delta)
+            yield f"Farm machinery at minimum tax threshold {delta:+d} cents", deepcopy(inputs), [*parts, *mixed_parts]
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing farm machinery minimum tax boundaries: {found}")
 
 
 def security_options_boundaries():
@@ -3356,8 +3513,10 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 data["t4eSlips"] = [ei(320003, 320003, rate="30%")]
         if with_children and business_vehicle:
             pay = max(pay, 950000)
+            # Keep T2125 profitable after vehicle costs so both returns
+            # can supply the filed net incomes for T778 and the transfers.
             data["selfEmployment"] = business(
-                (180001, 960005)[i], home={"heat": 100003, "personalPart": 75001, "carriedForward": 60007})
+                (300001, 960005)[i], home={"heat": 100003, "personalPart": 75001, "carriedForward": 60007})
             costs = dict(fuel=318007, maintenance=30001, insurance=76003, licence=9011, other=8005)
             data["businessVehicle"] = vehicle_claim(8000, 18000, parking=16007, **costs)
             data["employmentExpenses"] = employment(vehicle={
@@ -3390,6 +3549,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_security_options(data, [], index * 2 + i)
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
         sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
+        sample_farm_machinery(data, [], index * 2 + i, paired=True)
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
         sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
@@ -3635,6 +3795,16 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
         zero["northernResidents"] = northern_claim()
     if not inputs.get("farming"):
         empty["farming"] = None
+    machinery = inputs.get("farmCca")
+    if not machinery:
+        empty["farmCca"] = None
+        zero["farmCca"] = cca_entry(farm_cca_class("16", claim=0, retained=False), confirmed=False)
+    elif len(machinery["classes"]) > 1 or any(len(item["dispositions"]) > 1 for item in machinery["classes"]):
+        ordered = deepcopy(inputs)
+        ordered["farmCca"]["classes"].reverse()
+        for item in ordered["farmCca"]["classes"]:
+            item["dispositions"].reverse()
+        result["farm machinery order"] = ordered
     if not inputs.get("selfEmployment"):
         empty["selfEmployment"] = None
         if not inputs.get("farming"):

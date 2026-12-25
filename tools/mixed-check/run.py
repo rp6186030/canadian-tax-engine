@@ -20,7 +20,8 @@ from benefits import estimate_benefits
 from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   equipment_cca_boundaries, farming_boundaries, fhsa_support_boundaries, net_capital_loss_boundaries,
+                   equipment_cca_boundaries, farm_machinery_boundaries, farming_boundaries, fhsa_support_boundaries,
+                   net_capital_loss_boundaries,
                    non_capital_loss_boundaries,
                    northern_boundaries, other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
@@ -51,6 +52,10 @@ REFUSALS = {
     "farming with another business": {"MULTIPLE_BUSINESSES"},
     "farming loss after inventory": {"FARM_LOSS"},
     "farming T4A custom work": {"T4A_048_SALES"},
+    "farm CCA conditions": {"FARM_CCA_CONDITIONS"},
+    "farm building disposition": {"FARM_BUILDING_SALE"},
+    "farm equipment capital gain": {"FARM_CAPITAL_GAIN"},
+    "farm equipment selling expenses": {"FARM_SALE_COSTS"},
     "security options outside scope": {"SECURITY_OPTIONS"},
     "T1212 conditions": {"DEFERRED_OPTIONS_CONDITIONS"},
     "medical wage-loss income": {"MEDICAL_WAGE_LOSS_PLAN"},
@@ -602,6 +607,40 @@ def prepare(case, invariant_stride, **features):
                 ("farm breaks even after inventory", ledger["T2042", "", "9899"] < 0 and ledger["T2042", "", "4C"] == 0),
                 ("farm near minimum tax payable", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
             ) if present)
+        machinery = (inputs.get("farmCca") or {}).get("classes", [])
+        if machinery:
+            classes = {item["class"]: ledger.get(("T2042", f'Area A, Class {item["class"]}', "21"), 0)
+                       for item in machinery}
+            modeled = any(("T2042", f"Area A, Class {number}", "7") in ledger for number in classes)
+            if modeled:
+                if any(classes.values()):
+                    metadata["thresholds"].append("positive farm machinery CCA")
+                farm = inputs.get("farming") or {}
+                metadata["thresholds"].extend(f"farm machinery Class {number} with positive CCA"
+                                              for number, claim in classes.items() if claim)
+                metadata["thresholds"].extend(f"farm machinery with {label}" for label, present in (
+                    ("several classes", len(classes) > 1),
+                    ("sale or trade-in", any(row["dispositions"] for row in machinery)),
+                    ("trade-in basis", any(money(row, "additions") and row["dispositions"] for row in machinery)),
+                    ("recapture", ledger.get(("T2042", "", "9600"), 0) > money(farm.get("income"), "9600")),
+                    ("terminal loss", ledger.get(("T2042", "", "9790"), 0) > money(farm.get("expenses"), "9790")),
+                    ("short year and positive CCA", inputs["farmCca"]["days"] < 365 and any(classes.values())),
+                    ("positive chosen CCA", any(money(row, "claim") for row in machinery)),
+                    ("farm vehicle", ledger.get(("T2042", "", "9819"), 0)),
+                    ("farm vehicle CCA", (inputs.get("businessVehicle") or {}).get("cca")),
+                    ("equipment CCA", inputs.get("businessCca")),
+                    ("farm home office", ledger.get(("T2042", "", "9945"), 0)),
+                    ("inventory adjustment", any(ledger.get(("T2042", "", row), 0) for row in ("9941", "9942"))),
+                    ("rental loss", rental_loss),
+                    ("stock options", ledger.get(("T1", "", "24900"), 0)),
+                    ("northern deduction", ledger.get(("T1", "", "25500"), 0)),
+                    ("T929 row 4", has_supports), ("T929 row 5", ("T929", "", "5") in ledger),
+                    ("child care", ledger["T1", "", "21400"] > 0),
+                    ("CWB", ledger["T1", "", "45300"] > 0),
+                    ("OAS repayment", oas_chart > 0),
+                    ("partner", inputs.get("partner")),
+                    ("near minimum tax payable", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
+                ) if present)
         mission = ledger.get(("T1", "", "24400"), 0)
         options = ledger.get(("T1", "", "24900"), 0)
         deferred_options = ledger.get(("T1212", "", "65210"), 0)
@@ -689,6 +728,8 @@ INVALID_FIELDS = {
     "farming optional inventory limit": {"farming.inventory.optional"},
     "farming accrual inventory": {"farming"},
     "farming costs need a statement": {"farming"},
+    "farm CCA without farm": {"farmCca"},
+    "farm CCA fiscal periods differ": {"farmCca.days"},
     "T1212 benefits exceed opening balance": {"deferredSecurityOptions.benefitsNoLongerDeferred"},
     "T4 option deduction exceeds benefit": {"t4Slips[0].box39"},
     "T4 mission deduction exceeds pay": {"t4Slips[0].box43"},
@@ -736,16 +777,16 @@ INVALID_FIELDS = {
 def match_refusal(oracle, answer, alternatives=()):
     if oracle is None:
         return answer["status"] == "estimate"
-    if oracle in REFUSALS:
-        allowed = set().union(*(REFUSALS[reason] for reason in (oracle, *alternatives)))
-        return answer["status"] == "unsupported" and bool(
-            allowed & {reason.get("code") for reason in answer.get("reasons", ())})
-    if oracle in INVALID_FIELDS:
-        return answer["status"] == "invalid" and bool(
-            INVALID_FIELDS[oracle] & {reason.get("field") for reason in answer.get("reasons", ())})
-    if oracle.startswith("otherDependants["):
-        return answer["status"] == "invalid" and any(
-            reason.get("field") == oracle for reason in answer.get("reasons", ()))
+    reasons = (oracle, *alternatives)
+    if answer["status"] == "unsupported":
+        return any(reason.get("code") in REFUSALS.get(expected, ())
+                   for reason in answer.get("reasons", ()) for expected in reasons)
+    if answer["status"] == "invalid":
+        return any(
+            reason.get("field") in INVALID_FIELDS.get(expected, ())
+            or (expected.startswith(("otherDependants[", "farmCca.classes[")) and reason.get("field") == expected)
+            for reason in answer.get("reasons", ()) for expected in reasons
+        )
     return False
 
 
@@ -837,7 +878,9 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in northern_boundaries())
     yield from (("targeted", *case) for case in farming_boundaries())
     yield from (("targeted", *case) for case in security_options_boundaries())
-    for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options"):
+    yield from (("targeted", *case) for case in farm_machinery_boundaries())
+    for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
+                      "farm-cca"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -925,6 +968,8 @@ def generated_cases(args, features):
                 parts.append("northern residents")
             if inputs.get("farming"):
                 parts.append("farming")
+            if inputs.get("farmCca"):
+                parts.append("farm machinery")
             if inputs.get("deferredSecurityOptions") or boxes(inputs.get("t4Slips", ()), "box38", "box90"):
                 parts.append("security options")
             if boxes(inputs.get("t4Slips", ()), "box43"):
@@ -1104,10 +1149,13 @@ def main():
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
-                            for feature_name in ("vehicle CCA", "vehicle lease", "rental CCA"):
+                            for feature_name in ("vehicle CCA", "vehicle lease", "rental CCA", "farm machinery CCA"):
                                 if any(f"positive {feature_name}" in half_case["thresholds"]
                                        for half_case in (previous_half[0], half[0])):
                                     pair_checks[f"couples with positive {feature_name}"] += 1
+                            if all("positive farm machinery CCA" in half_case["thresholds"]
+                                   for half_case in (previous_half[0], half[0])):
+                                pair_checks["both partners claim their own farm machinery CCA"] += 1
                             if all(rows.get("T776||9936", 0) for rows in pair_rows):
                                 pair_checks["both partners claim their own rental CCA"] += 1
                             if all(rows.get("T1||25300", 0) for rows in pair_rows):
