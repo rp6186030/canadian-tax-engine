@@ -4,6 +4,7 @@ import { caregiver30425 } from './federal/infirm-adults';
 import { adultAmount } from './federal/adult-dependants';
 import { transferredTuition } from './federal/other-dependants';
 import { childCaregiver, disabilityTransfer } from './federal/child-disability';
+import { disabilitySupportsDeduction } from './federal/disability-supports';
 import { childCareDeduction } from './federal/child-care';
 import { federalDependant, skDependant, skChildren } from './federal/children';
 import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
@@ -22,6 +23,7 @@ import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskat
 import type { AddedLines } from './draft';
 import { taxableCapitalGains } from './federal/capital-gains';
 import { supportPayments } from './federal/support-payments';
+import { northernDeduction } from './federal/northern-residents';
 import { nonCapitalLosses, otherYearLosses } from './federal/other-year-losses';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
 import { federalDonations } from './federal/donations';
@@ -40,6 +42,7 @@ import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { employmentDeduction } from './federal/employment-expenses';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
+import { farmingNet } from './federal/farming';
 import { businessNet } from './federal/self-employment';
 import { selfCpp, skSelfCpp } from './federal/self-cpp';
 import { rentalNet } from './federal/rental';
@@ -91,6 +94,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 23500': socialRepayment,
   'T1 25000': otherPaymentsDeduction,
   'T1 21400': childCareDeduction,
+  'T1 21500': disabilitySupportsDeduction(addedLinesFor),
   'T1 21900': movingDeduction,
   'T1 22900': employmentDeduction,
   'T1 22100': investmentExpenseDeduction,
@@ -102,6 +106,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 13500': businessNet('business'),
   'T1 13700': businessNet('professional'),
   'T1 13900': businessNet('commission'),
+  'T1 14100': farmingNet,
   'T1 22200': selfCpp('22200'),
   'T1 31000': selfCpp('31000'),
   'T1 42100': selfCpp('42100'),
@@ -111,6 +116,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 12800': supportPayments('received'),
   'T1 22000': supportPayments('paid'),
   'T1 25300': otherYearLosses,
+  'T1 25500': northernDeduction,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,
   'SK428 58769': skMedicalExpenses,

@@ -15,7 +15,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
-         "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits")
+         "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits", "FHSA withdrawals",
+         "disability supports", "northern residents")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -619,12 +620,266 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
         parts.append("child disability")
 
 
+def fhsa_entry(*slips, contributed=0, statement=None, opened=False, after=None, first_2024=False, prior_taxable=False):
+    withdrawals = {"slips": list(slips), "firstQualifyingIn2024": first_2024,
+                   "priorTaxableWithdrawal": prior_taxable}
+    if any(money(slip, "box20") for slip in slips):
+        withdrawals["sameAddress"] = True
+    if after is not None:
+        withdrawals["contributionsAfterFirstQualifying"] = dollars(after)
+    return {"openedFirstIn2025": opened, "contributions2025": dollars(contributed), "statement": statement,
+            "amountToDeduct": None, "withdrawals": withdrawals}
+
+
+def fhsa_statement(**changes):
+    return amounts(variableB2024=0, carryforward2025=300000, annualLimitsPriorYears=500000,
+                   deductionsPriorYears=400000, unusedContributions=100000) | amounts(**changes)
+
+
+def disability_support_claim(paid, *, reimbursed=0, weeks=0, confirmed=True, uncertain=False):
+    return {**amounts(paid=paid, reimbursed=reimbursed), "schoolWeeks": weeks,
+            "meetsConditions": confirmed, "otherEarnedIncome": uncertain}
+
+
+def sample_fhsa_supports(inputs, parts, index):
+    profile, mode = divmod(index, 8)
+    if mode in (0, 1, 2) and 1954 <= inputs["birthYear"] <= 2007 and not inputs.get("fhsa"):
+        taxable = (1, 60003, 180001, 600000, 1200011)[profile % 5]
+        if profile % 4 == 0:
+            inputs["fhsa"] = fhsa_entry(amounts(box20=1800000), contributed=410001, opened=True, after=85001)
+        elif profile % 4 == 1:
+            statement = fhsa_statement(contributions2024=500000, contributionsBeforeFirstQualifying2024=450000)
+            inputs["fhsa"] = fhsa_entry(amounts(box26=taxable, box30=taxable // 10),
+                                         statement=statement, first_2024=True)
+        else:
+            inputs["fhsa"] = fhsa_entry(amounts(box22=taxable, box30=taxable // 5),
+                                         amounts(box28=(1, 97500, -32001)[profile % 3]))
+        parts.append("FHSA withdrawals")
+    if mode in (0, 2, 3):
+        weeks = (0, 1, 20, 40, 41, 53)[profile % 6]
+        paid = (1, 90001, 240000, 1500001, 2400007)[profile // 3 % 5]
+        inputs["disabilitySupports"] = disability_support_claim(paid, reimbursed=paid // 3, weeks=weeks)
+        inputs.setdefault("medicalExpenses", medical_claim())
+        if inputs["medicalExpenses"] is None:
+            inputs["medicalExpenses"] = medical_claim()
+        parts.append("disability supports")
+
+
+def fhsa_support_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6}
+    for delta in (-1, 0, 1):
+        for name, slips, contributions, statement, after in (
+            ("current taxable room", [amounts(box22=500001, box30=90000)], 1300001 + delta, None, None),
+            ("qualifying contributions", [amounts(box20=1000000)], 800000, None, 800000 + delta),
+            ("prior taxable statement", [amounts(box22=200001, box30=30000)], 1420001 + delta,
+             fhsa_statement(participationRoom2025=1220000, variableB2024=250001), None),
+        ):
+            yield f"FHSA {name} {delta:+d}", base | {
+                "fhsa": fhsa_entry(*slips, contributed=contributions, statement=statement, opened=statement is None,
+                                   after=after, prior_taxable=statement is not None),
+            }, ["FHSA withdrawals"]
+        for weeks in (0, 1, 39, 40, 41, 53):
+            # FHSA income is enough for the full student increment on row 10.
+            limit = 1000000 + min(weeks * 37500, 1500000)
+            for uncertain in (False, True):
+                data = base | {"t4Slips": [t4(1000000)], "medicalExpenses": medical_claim(),
+                               "fhsa": fhsa_entry(amounts(box22=1800000, box28=250001, box30=300000)),
+                               "disabilitySupports": disability_support_claim(limit + delta, weeks=weeks, uncertain=uncertain)}
+                yield f"T929 row 11 at {weeks} weeks {delta:+d}, uncertain {uncertain}", data, [
+                    "FHSA withdrawals", "disability supports"]
+    for year in (1953, 1954, 1955, 2007, 2008):
+        yield f"FHSA birth year {year}", base | {"birthYear": year, "fhsa": fhsa_entry(amounts(box22=65001))}, [
+            "FHSA withdrawals"]
+    for field in ("box24", "box32", "box34", "box36", "box38"):
+        yield f"Unsupported T4FHSA {field}", base | {"fhsa": fhsa_entry(amounts(**{field: 1}))}, ["FHSA withdrawals"]
+    for paid, reimbursed, confirmed in ((0, 0, False), (10001, 10001, False), (10001, 10002, True),
+                                        (10001, 10000, False), (10001, 10000, True)):
+        yield f"T929 paid {paid}, reimbursed {reimbursed}, confirmed {confirmed}", base | {
+            "t4Slips": [t4(1820000)], "disabilitySupports": disability_support_claim(
+                paid, reimbursed=reimbursed, confirmed=confirmed)}, ["disability supports"]
+    for birth, target in ((1990, 8212500), (1958, 9345400)):
+        for delta in (-1, 0, 1, 50000):
+            data = base | {"birthYear": birth, "t4Slips": [t4(6700000)],
+                           "t4eSlips": [ei(330001, 330001, rate="30%")], "otherInterest": amounts(
+                               creditedNotReceived=0, onTaxRefund=0, noSlip=0),
+                           "fhsa": fhsa_entry(amounts(box22=300001, box30=60001))}
+            if birth < 1960:
+                data["t4aOas"] = oas(720005)
+            aim_with_interest(data, target + delta, "23400")
+            data["disabilitySupports"] = disability_support_claim(150000, weeks=20)
+            yield f"T929 row 5 at repayment threshold {target} {delta:+d}", data, [
+                "FHSA withdrawals", "disability supports"]
+    yield "T929 uses line 23600 even when hypothetical line 25000 needs review", base | {
+        "birthYear": 1955, "t4aOas": oas(720000, supplement=10000),
+        "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=8615401),
+        "disabilitySupports": disability_support_claim(1, weeks=1),
+    }, ["disability supports", "OAS"]
+    data, parts = minimum_tax_profile(13)
+    data["disabilitySupports"] = disability_support_claim(1250001)
+    data["fhsa"] = fhsa_entry(amounts(box22=195001, box30=20001))
+    found = set()
+    for expense in minimum_tax_sweep(data, 13):
+        data["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        rows, _ = calculate(data)
+        delta = rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
+        if abs(delta) <= 1 and delta not in found:
+            assert rows["T691", "Part 1", "55"] == 1250001
+            found.add(delta)
+            yield f"T691 row 55 adjustment, minimum tax {delta:+d} cents", deepcopy(data), [
+                *parts, "FHSA withdrawals", "disability supports"]
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing T691 row 55 boundaries: {found}")
+
+
+def northern_trip(zone, amount, *, expenses=150007, airfare=110003, medical=False):
+    return dict(zone=zone, medical=medical, **amounts(amount=amount, expenses=expenses, airfare=airfare))
+
+
+def northern_traveller(*trips, person="you", method="standard", shared=0, other_trips=0, other_benefit=False):
+    return dict(person=person, method=method, othersStandard=dollars(shared), othersUsedBenefit=other_benefit,
+                othersNonMedicalTrips=other_trips, trips=list(trips))
+
+
+def northern_claim(days_a=0, days_b=0, *, extra_a=0, extra_b=0, board=None, travellers=(), **answers):
+    return dict(qualifies=True, daysA=days_a, additionalDaysA=extra_a, daysB=days_b, additionalDaysB=extra_b,
+                additionalEligible=bool(extra_a or extra_b), board=board, travellers=list(travellers),
+                travelEligible=True, benefitsEligible=True, noMedicalOverlap=True) | answers
+
+
+def sample_northern_residents(inputs, parts, index):
+    profile, mode = divmod(index, 7)
+    if mode >= 3:
+        return
+    zone = "A" if profile % 2 else "B"
+    travellers = []
+    if mode == 1:
+        trip = northern_trip(zone, 70003, expenses=73221, airfare=58971)
+        travellers.append(northern_traveller(trip, shared=49997, other_trips=1))
+    elif mode == 2:
+        # The information boxes describe part of income already reported in 14 or 028.
+        slip = next((slip for slip in inputs.get("t4Slips", []) if money(slip, "box14") >= 57003), None)
+        if slip is not None:
+            slip.update(amounts(box32=57003, box33=17001))
+        elif not (inputs.get("questions") or {}).get("selfEmployment"):
+            inputs.setdefault("t4aSlips", []).append(t4a(other=57003, **amounts(box116=17001)))
+        else:
+            return
+        travellers.append(northern_traveller(northern_trip(zone, 40002),
+                         northern_trip(zone, 17001, expenses=15002, medical=True), method="benefit"))
+    days_a = (0, 1, 90, 179, 275, 365)[profile % 6]
+    days_b = 365 - days_a if profile % 4 != 1 else 0
+    if not (days_a or days_b or travellers):
+        days_a = 1
+    extra = profile % 4 == 0
+    board = None
+    if profile % 5 == 0 and days_b:
+        inputs.setdefault("t4aSlips", []).append(t4a(**amounts(box124=17503)))
+        board = amounts(zoneA=0, zoneB=17503)
+    inputs["northernResidents"] = northern_claim(days_a, days_b, extra_a=days_a if extra else 0,
+                                                 extra_b=days_b if extra and not board else 0,
+                                                 travellers=travellers, board=board)
+    parts.append("northern residents")
+
+
+def northern_boundaries():
+    parts = ["northern residents"]
+    base = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(4200000)]}
+    yield "T2222 unqualified claim leaves the return available", base | {
+        "northernResidents": {"qualifies": False}}, parts
+    yield "T2222 empty qualified claim", base | {"northernResidents": northern_claim()}, parts
+    for delta in (-1, 0, 1):
+        yield f"T2222 total residency days 365{delta:+d}", base | {
+            "northernResidents": northern_claim(225, 140 + delta, extra_a=225)}, parts
+        yield f"T2222 additional days 180{delta:+d}", base | {
+            "northernResidents": northern_claim(180, 1, extra_a=180 + delta)}, parts
+        yield f"T2222 standard amount $1,200{delta:+d} cents", base | {
+            "northernResidents": northern_claim(travellers=[northern_traveller(
+                northern_trip("B", 40001 + delta), northern_trip("B", 40001, medical=True),
+                shared=39998, other_trips=1)])}, parts
+        board = amounts(zoneA=0, zoneB=49500 + delta)
+        yield f"T2222 board at Zone B residency amount {delta:+d} cents", base | {
+            "t4Slips": [t4(4200000) | amounts(box31=39501)], "t4aSlips": [t4a(**amounts(box124=10000))],
+            "northernResidents": northern_claim(275, 90, board=board)}, parts
+        yield f"T2222 board allocation at slip total {delta:+d} cents", base | {
+            "t4Slips": [t4(4200000) | amounts(box31=39501)], "t4aSlips": [t4a(**amounts(box124=10000))],
+            "northernResidents": northern_claim(275, 90, board=amounts(zoneA=10000, zoneB=39501 + delta))}, parts
+        yield f"T2222 taxable travel allocated at slip total {delta:+d} cents", base | {
+            "t4Slips": [t4(4200000) | amounts(box32=72003, box33=36003)],
+            "t4aSlips": [t4a(other=47997, **amounts(box116=23997))],
+            "northernResidents": northern_claim(travellers=[northern_traveller(
+                northern_trip("A", 60000 + delta), northern_trip("B", 60000, medical=True), method="benefit")])}, parts
+
+        # One Zone A day gives $11.00. Steps 2 and 3 make net income
+        # $54.95, $55.00 or $55.05 after taxable FHSA income and T929.
+        inputs = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(2000, taxable_cpp=False, premiums=False)],
+                  "fhsa": fhsa_entry(amounts(box22=5495 + 5 * (delta + 1))),
+                  "disabilitySupports": disability_support_claim(2000, weeks=1),
+                  "northernResidents": northern_claim(1)}
+        yield f"T2222 row 12 at row 11 after FHSA and T929 {delta:+d} cents", inputs, [
+            *parts, "FHSA withdrawals", "disability supports"]
+
+    for cap, senior in ((8212500, False), (9345400, True)):
+        for delta in (-1, 0, 1, 50000):
+            inputs = {"birthYear": 1958 if senior else 1990, "birthMonth": 6, "t4Slips": [t4(6700000)],
+                      "t4eSlips": [ei(330001, 330001, rate="30%")],
+                      "fhsa": fhsa_entry(amounts(box22=300001, box30=60001)),
+                      "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0),
+                      "northernResidents": northern_claim(153, 212, extra_a=153),
+                      "tuition": tuition(201001, 0, 0, 0)}
+            if senior:
+                inputs["t4aOas"] = oas(720005)
+            # With OAS the EI chart is already at its 30% repayment cap.
+            ei_cap = times(330001, 30) if senior else 0
+            aim_with_interest(inputs, cap + delta + 150000 + ei_cap, "23400")
+            inputs["disabilitySupports"] = disability_support_claim(150000, weeks=20)
+            yield f"T2222 after FHSA and T929 at repayment threshold {cap} {delta:+d}", inputs, [
+                *parts, "FHSA withdrawals", "disability supports", "EI", "tuition", *(["OAS"] if senior else [])]
+
+    personal = northern_traveller(northern_trip("A", 120000))
+    medical_trip = northern_traveller(northern_trip("B", 120000, medical=True))
+    with_benefit = northern_traveller(northern_trip("A", 600), method="benefit")
+    for label, claim in (
+        ("additional conditions", northern_claim(365, extra_a=1, additionalEligible=False)),
+        ("travel conditions", northern_claim(travellers=[personal], travelEligible=False)),
+        ("medical overlap", northern_claim(travellers=[medical_trip], noMedicalOverlap=False)),
+        ("benefit conditions", northern_claim(travellers=[with_benefit], benefitsEligible=False)),
+        ("duplicate claimant", northern_claim(travellers=[personal, personal])),
+        ("shared third personal trip", northern_claim(travellers=[personal | {"othersNonMedicalTrips": 2}])),
+        ("another claimant used a benefit", northern_claim(travellers=[personal | {"othersUsedBenefit": True}])),
+        ("empty traveller", northern_claim(travellers=[northern_traveller(northern_trip("A", 0, expenses=0, airfare=0))])),
+    ):
+        yield f"T2222 {label}", base | {"t4Slips": [t4(4200000) | amounts(box32=600)],
+                                        "northernResidents": claim}, parts
+    yield "T2222 missing board allocation", base | {"t4aSlips": [t4a(**amounts(box124=100))],
+                                                   "northernResidents": northern_claim(180)}, parts
+    yield "T2222 Zone B halves its total once", base | {"northernResidents": northern_claim(travellers=[
+        northern_traveller(northern_trip("B", 1), northern_trip("B", 1))])}, parts
+
+    inputs, mixed_parts = minimum_tax_profile(13)
+    inputs.update(northernResidents=northern_claim(365, extra_a=365),
+                  disabilitySupports=disability_support_claim(1250001, weeks=1),
+                  fhsa=fhsa_entry(amounts(box22=195001, box30=20000)))
+    found = set()
+    for expense in minimum_tax_sweep(inputs, 13):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        rows, _ = calculate(inputs)
+        delta = rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
+        if abs(delta) <= 1 and delta not in found:
+            assert rows["T691", "Part 1", "62"] == 803000
+            found.add(delta)
+            yield f"Northern minimum tax with T691 rows 55 and 62 {delta:+d} cents", deepcopy(inputs), [
+                *mixed_parts, *parts, "FHSA withdrawals", "disability supports"]
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing T691 row 62 boundaries: {found}")
+
+
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
                    other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
                    foreign_income=True, t3_slips=True, business_cca=True, support_payments=True, non_capital_losses=True,
                    vehicle_cca_lease=True, rental_depreciation=True):
     inputs, parts = sampled_person(random, index)
+    sample_fhsa_supports(inputs, parts, index)
     if sample_equipment_cca(inputs, index, business_cca):
         parts.append("equipment CCA")
     if sample_support_payments(inputs, index, support_payments):
@@ -2878,6 +3133,12 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["netCapitalLosses"] = net_capital_loss(taxable_gain, taxable_gain // 2 if i else taxable_gain)
         sample_foreign_income(data, index * 2 + i, foreign_income)
         sample_t3(data, index * 2 + i, t3_slips, paired=True)
+        sample_fhsa_supports(data, [], index * 2 + i)
+        if index % 4 == 0 or index % 4 == 1 and i == 0:
+            # Where both claim days, neither claims additional days. Each
+            # uses their own travel standard amount on their own trip.
+            data["northernResidents"] = northern_claim(0, 365, extra_b=365 if index % 4 == 1 else 0,
+                travellers=[northern_traveller(northern_trip("B", 70001 + i * 15007))])
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
         sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
@@ -3095,9 +3356,28 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     for key in SLIP_KEYS:
         if key in reordered:
             reordered[key].reverse()
-    result = {"slip order": reordered} if any(len(inputs.get(key, [])) > 1 for key in SLIP_KEYS) else {}
+    withdrawal = ((inputs.get("fhsa") or {}).get("withdrawals") or {})
+    fhsa_slips = withdrawal.get("slips") or []
+    if fhsa_slips:
+        reordered["fhsa"]["withdrawals"]["slips"].reverse()
+    result = {"slip order": reordered} if (len(fhsa_slips) > 1 or
+                                          any(len(inputs.get(key, [])) > 1 for key in SLIP_KEYS)) else {}
+    if fhsa_slips:
+        split = deepcopy(inputs)
+        left = {box: dollars(money(fhsa_slips[0], box) // 2) for box in fhsa_slips[0]}
+        right = {box: dollars(money(fhsa_slips[0], box) - money(left, box)) for box in left}
+        split["fhsa"]["withdrawals"]["slips"][:1] = [left, right]
+        result["split T4FHSA slips"] = split
     empty = deepcopy(inputs)
     zero = deepcopy(inputs)
+    if fhsa_slips:
+        zero["fhsa"]["withdrawals"]["slips"].append(amounts(box20=0, box22=0, box26=0, box28=0, box30=0))
+    if not inputs.get("disabilitySupports"):
+        empty["disabilitySupports"] = None
+        zero["disabilitySupports"] = disability_support_claim(0, confirmed=False, uncertain=True)
+    if not inputs.get("northernResidents"):
+        empty["northernResidents"] = None
+        zero["northernResidents"] = northern_claim()
     for key, blank in (("t4eSlips", ei(rate=None)), ("t5007Slips", t5007()), ("t4aSlips", t4a()),
                        ("t4rspSlips", t4rsp(False)), ("t4rifSlips", rif())):
         if not empty.get(key):
@@ -3260,6 +3540,9 @@ def allocation_cases():
 
 def targeted_variants():
     base = edge_seed()
+    yield "unqualified northern claim leaves tax unchanged", base, {
+        "northern eligibility deferred": {**base, "northernResidents": {"qualifies": False}},
+    }
     yield "zero split in both roles", base, {
         "empty parts": {**base, "pensionSplit": split_receiving(0, confirmed=False)},
         "all-zero parts": {**base, "pensionSplit": split_transferring(0, confirmed=False)},

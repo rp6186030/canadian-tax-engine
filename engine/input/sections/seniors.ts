@@ -111,13 +111,13 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
   const eligible = p?.box14 && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
   if (!election) {
     // With only a business, wait for T1 row 27. A loss does not need election details.
-    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment))
+    if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment || input.farming))
       && !q.cppBenefits && !q.cpt30ElectionOrRevocation && !q.cppDisabilityPension && !p?.box16) {
       reader.fail('cppElection', 'Enter the CPP retirement and election details. Choose none if you made no election.');
     }
     return;
   }
-  if (!eligible || (!hasPay(input) && !input.selfEmployment)) {
+  if (!eligible || (!hasPay(input) && !input.selfEmployment && !input.farming)) {
     reader.fail('cppElection', 'Only enter CPP election details with employment or self-employment income, a CPP retirement pension and time aged 65 to 69 in 2025.');
   }
   if (birthYear === seniorBirthYear && (election.status === 'electedBefore2025' || election.status === 'revokedIn2025')) {
@@ -130,7 +130,7 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
 }
 
 export function pensionReasons(input: TaxInput): UnsupportedReason[] {
-  const { birthYear, t4aP, rrsp, fhsa, cppElection } = input;
+  const { birthYear, t4aP, rrsp, cppElection } = input;
   const reasons: UnsupportedReason[] = [];
   if (hasPay(input) && t4aP?.box16 && !input.questions.cppDisabilityPension) reasons.push(reasonAt('t4aP.box16', {
     code: 'CPP_QPP_DISABILITY', cra: 'Schedule 8 Part 2, condition (b)',
@@ -154,12 +154,6 @@ export function pensionReasons(input: TaxInput): UnsupportedReason[] {
       reasons.push(reasonAt('rrsp', {
         code: 'RRSP_AFTER_71', cra: 'Schedule 7 lines 2 and 3',
         message: 'You cannot contribute to your own RRSP, PRPP or SPP after the year you turn 71. Check the contribution dates.',
-      }));
-    }
-    if (fhsa && (fhsa.openedFirstIn2025 || fhsa.contributions2025 || fhsa.amountToDeduct || Object.values(fhsa.statement ?? {}).some(Boolean))) {
-      reasons.push(reasonAt('fhsa', {
-        code: 'FHSA_END', cra: 'Schedule 15',
-        message: 'Your FHSA participation period ends no later than the year you turn 71. BrightTax cannot handle a period that ended in 2025 or earlier.',
       }));
     }
   }

@@ -10,7 +10,7 @@ type Loose = Record<string, unknown>;
 // One name on each line, so that items built side by side rarely touch the same line.
 const QUESTION_NAMES = [
   // Income
-  'selfEmployment', // narrowed to cases outside a single T2125 and optional EI
+  'selfEmployment', // narrowed to cases outside one T2125 or T2042 and optional EI
   'employmentIncomeNotOnT4',
   'wageLossReplacement',
   'otherLine10400Income',
@@ -51,7 +51,6 @@ const QUESTION_NAMES = [
   'childCareDisability',
   'childCareAbroad',
   'childCareStudy',
-  'disabilitySupports',
   'businessInvestmentLoss',
   'supportPaid',
   'explorationExpenses',
@@ -60,7 +59,6 @@ const QUESTION_NAMES = [
   'securityOptions',
   'lossesOfOtherYears', // special losses on line 25200
   'capitalGainsDeduction',
-  'northernResidents',
   'otherDeductions',
   // Federal credits, taxes and payments
   'cwbPartnerDied',
@@ -400,7 +398,7 @@ describe('unsupported entries', () => {
     ['cpt30ElectionOrRevocation', 'CPT30_ELECTION'], ['cpt20Election', 'CPT20_ELECTION'],
     ['diedIn2025', 'DEATH_IN_YEAR'], ['hbpOrLlpActivity', 'HBP_OR_LLP'], ['rrspTransfer', 'RRSP_TRANSFER'],
     ['employerPrpp', 'EMPLOYER_PRPP'],
-    // Uncovered FHSA activity still stops the return; opening and own contributions now have a section.
+    // Uncovered FHSA activity still stops the return; the same question now allows ordinary withdrawals.
     ['fhsaActivity', 'FHSA_ACTIVITY'],
   ])('yes to %s', (name, code) => {
     expect(reasons(entry({ questions: answers({ [name]: true }) }))).toEqual([[code, `questions.${name}`]]);

@@ -52,7 +52,7 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
     const before = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
     if (before >= BigInt(payments) && before < total) {
       const rental = draft.find('T1', '12600')?.amount ?? ZERO;
-      const business = input.selfEmployment ? draft.get('T1', '27').amount : ZERO;
+      const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
       if (rental < ZERO || business < ZERO) throw new UnsupportedError({
         code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
         message: 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. To get past this check, claim less on line 25300 so lines 25000 and 25300 together do not exceed your net income on line 23600.',
@@ -109,8 +109,12 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
         'You can carry unused net capital losses forward indefinitely against future taxable capital gains. Keep a separate balance for each year.');
       if (capitalRoom) note('CAPITAL_LOSS_ROOM',
         'Your unused losses and taxable gains on line 12700 allow a larger claim. You can choose how much to use this year.');
-      // Only 25000 and 25300 count here. A 25200 claim alone cannot create a new T1A loss.
-      if (capital.claimed && subtract(total, ordinary?.claimed ?? ZERO) > net) note('CAPITAL_LOSS_EXCESS',
+      // T1A E (25) Part 2 excludes both 25200 and 25500 from B and E.
+      const withoutOrdinary = subtract(total, ordinary?.claimed ?? ZERO);
+      const northern = input.northernResidents?.qualifies ? moneyAt(result, { form: 'T1', line: '25500' }) : ZERO;
+      if (capital.claimed && withoutOrdinary > net && subtract(withoutOrdinary, northern) <= net) {
+        note('CAPITAL_LOSS_NORTHERN', 'With your northern residents deductions, part of your net capital loss claim gives no further reduction in taxable income. You could save that part for later.');
+      } else if (capital.claimed && subtract(withoutOrdinary, northern) > net) note('CAPITAL_LOSS_EXCESS',
         'You claimed more than you needed to bring taxable income to zero. Claiming less keeps more net capital losses for later years. The excess may count as a non-capital loss. Check Part 2 of Form T1A.',
         'T1 line 25300 and Form T1A Part 2');
     }

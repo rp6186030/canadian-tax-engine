@@ -16,7 +16,7 @@ export function equipment9936(form: Worksheet, file: RateFile, cca: BusinessCca 
   const rates = federalRates(file, file.year);
   const purchases: LineAmount[] = [];
   const claims: LineAmount[] = [];
-  const area = (part: string) => worksheet(file.year, 'T2125', part, form.lines);
+  const area = (part: string) => worksheet(file.year, form.form, part, form.lines);
   function record(row: BusinessCca['classes'][number] | VehicleCca, field: string, days: number) {
     const car = 'passenger' in row;
     const group = car ? vehicleInput : input;

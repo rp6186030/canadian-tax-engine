@@ -1,4 +1,5 @@
 // Every kind of slip and claim a person can enter, by its name in the entries. Add new ones here.
+import { northernResidents } from './northernResidents';
 import { benefits } from './benefits';
 import { otherDependants, otherDependantsConditions } from './otherDependants';
 import { childCare } from './childCare';
@@ -20,6 +21,7 @@ import { canadaWorkersBenefit } from './canadaWorkersBenefit';
 import { capitalGains } from './capitalGains';
 import { nonCapitalLosses } from './nonCapitalLosses';
 import { netCapitalLosses } from './netCapitalLosses';
+import { disabilitySupports } from './disabilitySupports';
 import { disabilityAmount } from './disabilityAmount';
 import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
@@ -31,6 +33,7 @@ import { investmentExpenses } from './investmentExpenses';
 import { otherDues } from './otherDues';
 import { otherEmploymentIncome } from './otherEmploymentIncome';
 import { politicalContributions } from './politicalContributions';
+import { farming } from './farming';
 import { selfEmployment } from './selfEmployment';
 import { businessVehicle } from './businessVehicle';
 import { businessCca } from './businessCca';
@@ -53,15 +56,15 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
-  benefits,
+  benefits, northernResidents,
   partner, statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare,
   otherDependants, otherDependantsConditions,
   eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,
   businessCca,
-  selfEmployment, businessVehicle, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
+  selfEmployment, farming, businessVehicle, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
   t5007Slips, rrsp, t3Slips, t3Conditions, t5Slips, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
   fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
-  homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
+  homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
   movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, nonCapitalLosses, netCapitalLosses, supportPayments,
 } as const;

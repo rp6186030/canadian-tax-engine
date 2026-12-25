@@ -32,7 +32,9 @@ async function compareReturns() {
         if (value.kind === 'count') counts.add(key);
         rows[key] = value.kind === 'money' ? value.amount : value.count;
       }
-      return { status: answer.status, t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
+      return { status: answer.status, disabilityIncomeReminder: answer.checklist.some(item => item.code === 'DISABILITY_SUPPORTS_INCOME'),
+        northernLaterReminder: answer.checklist.some(item => item.code === 'NORTHERN_LATER'),
+        t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
         childDisabilityCareReminder: answer.checklist.some(
         item => item.code === 'CHILD_DISABILITY_CARE',
       ), counts, rows, taxLines: keepTaxLines ? answer.result.lines : undefined, benefits: answer.benefits ?? null };
@@ -88,7 +90,7 @@ async function compareReturns() {
   const zeroEquivalent = new Set(['empty parts', 'all-zero parts', 'zero 30% T4E', 'zero disposition']);
   const isBlankOrZero = value => value === null || value === 0;
   const requiredAmounts = new Set([
-    'T1||12599', 'T1||12600', 'T1||12900', 'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
+    'T1||12599', 'T1||12600', 'T1||12900', 'T1||12905', 'T1||12906', 'T1||20805', 'T1||21500', 'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
@@ -99,20 +101,22 @@ async function compareReturns() {
     '5000-D1|Line 12100 worksheet|1', '5000-D1|Line 40425 worksheet|1',
     'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'T1||30425', 'T1||30450', 'T1||30499',
     'T1||30500', 'T1||31800', 'Schedule 5|Line 30300|51090', 'Schedule 5|Line 30400|51100',
-    'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
+    'T1||25500', 'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
     'SK428||58160', 'SK428||58200', 'SK428||58209', 'SK428||58210', 'SK428||58400', 'SK428||58480',
     'SK428||58729', 'SK428||58769',
     'T1||22200', 'T1||31000', 'T1||31400', 'T1||42100', 'T1||45700',
     'SK428||58280', 'SK428||58360',
     'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
-  const worksheetPrefixes = ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
+  const worksheetPrefixes = ['T776|', 'T2125|', 'Schedule 15|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
     'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|',
     'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|',
     '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet',
     'Schedule 5|Line 30425|', 'Schedule 5|Line 30450', '5008-D|Line 58200 worksheet', '5008-D|Line 58400 worksheet',
     '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|'];
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
+  const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
+    key.startsWith('T929|') || key.startsWith('T2222|');
 
   const benefitReasons = reasons => reasons.map(reason => reason.code);
 
@@ -173,7 +177,7 @@ async function compareReturns() {
           }
         } else {
           onlyEngine.push([key, amount]);
-          if (key.startsWith('Schedule 6|Column 2|') || (amount !== 0 && newWorksheet(key)) ||
+          if (requiredRows(key) || (amount !== 0 && newWorksheet(key)) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
             differences.push([key, null, amount]);
           } else if (missingCppMonths && /^S8\|(Part 2|Part 4)\|/.test(key)) {
@@ -189,7 +193,7 @@ async function compareReturns() {
           const row3 = `T2036|${key.split('|', 2)[1]}|3`;
           if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
         }
-        if (key === 'T1||167' || key.startsWith('Schedule 6|Column 2|') ||
+        if (key === 'T1||167' || requiredRows(key) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
             (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);
@@ -237,7 +241,9 @@ async function compareReturns() {
       status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
       benefitCheck,
       childDisabilityCareReminder: result.childDisabilityCareReminder ?? false,
+      disabilityIncomeReminder: result.disabilityIncomeReminder ?? false,
       t3CostBaseReminder: result.t3CostBaseReminder ?? false,
+      northernLaterReminder: result.northernLaterReminder ?? false,
     })}\n`);
   }
 }

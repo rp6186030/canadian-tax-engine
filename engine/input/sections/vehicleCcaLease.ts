@@ -89,7 +89,7 @@ export function deferPurchaseCredit(cca: VehicleCca, businessKm: number, totalKm
   return cca.passenger && BigInt(businessKm) * rate.denominator < BigInt(totalKm) * rate.numerator;
 }
 
-export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, businessKm: number, totalKm: number) {
+export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, businessKm: number, totalKm: number, form: 'T2125' | 'T2042') {
   const use = values.vehiclePassengerUse.rate;
   const statements = [
     'I left vehicle depreciation and lease costs out of any job claim on Form T777, even if I also drove this vehicle for work.',
@@ -123,7 +123,7 @@ export function vehicleStatements(cca: VehicleCca | null, lease: Lease | null, b
   if (!cca.passenger) statements.push('My vehicle is outside the passenger vehicle group.');
   if (cca.openingUcc) {
     statements.push(
-      'I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2125. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.',
+      `I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form ${form}. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.`,
       'I subtracted any investment tax credit for it claimed or refunded in 2024 or carried back from 2024. I can confirm this if I had none.',
     );
     if (cca.passenger) statements.push(`If I used it less than ${use} for business in 2024, I also subtracted any GST/HST credit I received on the purchase in 2024.`);

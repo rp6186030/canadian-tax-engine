@@ -53,8 +53,8 @@ export type Business = {
   readonly meetsConditions: boolean;
 };
 
-type Boxes = readonly { readonly box020?: Cents | null; readonly box048?: Cents | null }[];
-export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsConditions'>, slips: Boxes): string {
+export type BusinessSlips = readonly { readonly box020?: Cents | null; readonly box048?: Cents | null }[];
+export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsConditions'>, slips: BusinessSlips): string {
   const statements = [
     'I am the sole owner of one unincorporated business. I intend to earn a profit and have evidence of that.',
     entry.kind === 'commission'
@@ -92,6 +92,13 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     'For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.',
     'If I paid a family member with business products, I included their value in both sales and wages.',
   );
+  statements.push(...homeStatements(home));
+  return ['Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.',
+    ...statements.map(s => '- ' + s)].join('\n');
+}
+
+export function homeStatements(home: Business['homeOffice']) {
+  const statements: string[] = [];
   if (home) {
     statements.push('Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.');
     if (homeKeys.some(k => k !== 'carriedForward' && home[k])) statements.push(
@@ -102,11 +109,10 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     if (home.other) statements.push('Other home costs, such as rent, relate to the workspace.');
     if (home.carriedForward) statements.push('I brought forward only unused eligible home costs from this business for 2024.');
   }
-  return ['Are these statements true? Answer no if any applicable statement is false or you are unsure. Check Guide T4002.',
-    ...statements.map(s => '- ' + s)].join('\n');
+  return statements;
 }
 
-function amounts<K extends string>(reader: Reader, raw: unknown, field: string, keys: readonly K[]) {
+export function amounts<K extends string>(reader: Reader, raw: unknown, field: string, keys: readonly K[]) {
   const obj = reader.object(raw, field, keys);
   if (!obj) return undefined;
   const values = {} as Record<K, Cents>;
@@ -118,8 +124,25 @@ function amounts<K extends string>(reader: Reader, raw: unknown, field: string, 
   return values;
 }
 
+export function readHome(reader: Reader, home: unknown, path: string, otherYear: boolean) {
+  if (home === null) return null;
+  const homeOffice = amounts(reader, home, join(path, 'homeOffice'), homeKeys);
+  if (!homeOffice) return undefined;
+  if (!otherYear) {
+    const total = homeKeys.reduce((sum, k) => k === 'personalPart' || k === 'carriedForward' ? sum : sum + BigInt(homeOffice[k]), 0n);
+    if (BigInt(homeOffice.personalPart) > total) return reader.fail(join(path, 'homeOffice.personalPart'), 'Personal use cannot exceed current home costs.');
+  }
+  return Object.values(homeOffice).some(Boolean) ? homeOffice : null;
+}
+
 function deadline(date: string) {
   return new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
+}
+
+export function businessDeadlines(field: string) {
+  return { field, code: 'BUSINESS_DEADLINES',
+    message: `File your 2025 return by ${deadline(federal.values.businessFilingDate.date)}. Pay any balance by ${deadline(federal.values.businessPaymentDate.date)}.`,
+  };
 }
 
 export const selfEmployment: Section<Business | null> = {
@@ -136,40 +159,34 @@ export const selfEmployment: Section<Business | null> = {
     const goods = reader.get(obj, 'goodsSold');
     const home = reader.get(obj, 'homeOffice');
     const goodsSold = goods === null ? null : amounts(reader, goods, join(path, 'goodsSold'), goodsKeys);
-    const homeOffice = home === null ? null : amounts(reader, home, join(path, 'homeOffice'), homeKeys);
+    const homeOffice = readHome(reader, home, path, otherYear);
     if (!kind || sales === undefined || otherIncome === undefined || meetsConditions === undefined ||
         !expenses || goodsSold === undefined || homeOffice === undefined) return undefined;
     if (goodsSold && kind !== 'business') return reader.fail(join(path, 'goodsSold'), 'Use Part 3D only for business income. Otherwise leave goods sold blank.');
-    if (!otherYear && homeOffice) {
-      const total = homeKeys.reduce((sum, k) => k === 'personalPart' || k === 'carriedForward' ? sum : sum + BigInt(homeOffice[k]), 0n);
-      if (BigInt(homeOffice.personalPart) > total) return reader.fail(join(path, 'homeOffice.personalPart'), 'Personal use cannot exceed current home costs.');
-    }
-    const active = (group: Amounts<string> | null) => group && Object.values(group).some(Boolean);
-    return { kind, sales, otherIncome, goodsSold, expenses, homeOffice: active(homeOffice) ? homeOffice : null, meetsConditions };
+    return { kind, sales, otherIncome, goodsSold, expenses, homeOffice, meetsConditions };
   },
   reasons: (entry, path) => entry && !entry.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
     code: 'BUSINESS_CONDITIONS', cra: 'Form T2125 and Guide T4002',
     message: 'Confirm the income, any T4A amounts in sales and each applicable expense condition. BrightTax only handles meals subject to the ordinary limit.',
   })] : [],
-  warnings: (entry, field) => entry ? [{ field, code: 'BUSINESS_DEADLINES',
-    message: `File your 2025 return by ${deadline(federal.values.businessFilingDate.date)}. Pay any balance by ${deadline(federal.values.businessPaymentDate.date)}.`,
-  }] : [],
+  warnings: (entry, field) => entry ? [businessDeadlines(field)] : [],
   feeds: () => [],
 };
 
 // Vehicle costs or CCA can be the only expense, even in a year with no sales.
-export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle, businessCca }:
-  Pick<TaxInput, 'selfEmployment' | 'businessVehicle' | 'businessCca'>) {
+export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle, businessCca, farming }:
+  Pick<TaxInput, 'selfEmployment' | 'businessVehicle' | 'businessCca' | 'farming'>) {
   if (businessVehicle?.cca && businessCca && businessVehicle.cca.days !== businessCca.days) {
     reader.fail('businessVehicle.cca.days', 'Use the same fiscal period for vehicle and equipment depreciation.');
   }
-  if (businessCca && !entry) reader.fail('businessCca', 'Enter your business details before claiming equipment depreciation.');
-  if (businessVehicle && !entry) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
-  if (!entry || businessVehicle || businessCca || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
+  if (businessCca && !entry && !farming) reader.fail('businessCca', 'Enter your business details before claiming equipment depreciation.');
+  if (businessVehicle && !entry && !farming) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
+  if (!entry || (!farming && (businessVehicle || businessCca)) || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
   return Object.values(entry.expenses).some(Boolean) || Object.values(entry.goodsSold ?? {}).some(Boolean) ? entry : null;
 }
 
 export function businessCostWarnings({ selfEmployment, businessVehicle, businessCca, rentalIncome }: TaxInput) {
+  if (!selfEmployment) return [];
   if (businessVehicle?.cca || businessVehicle?.lease) return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: 'Check for eligible costs you left out, including equipment depreciation. Claiming them may reduce your tax.',
   }];
@@ -179,18 +196,25 @@ export function businessCostWarnings({ selfEmployment, businessVehicle, business
       : 'This estimate leaves out motor vehicle expenses and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.',
   }];
   const cca = rentalIncome?.cca ? 'business CCA' : 'capital cost allowance (CCA)';
-  return selfEmployment ? [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
+  return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: businessVehicle
       ? `This estimate leaves out ${cca}. If you leased the vehicle, it also leaves out lease costs. Check whether claiming eligible costs would reduce your tax.`
       : `This estimate leaves out ${cca} and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.`,
-  }] : [];
+  }];
 }
 
-export function businessSlipReasons({ selfEmployment: entry, t4aSlips }: TaxInput) {
+export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }: TaxInput) {
   const reasons = [];
   for (const box of ['box020', 'box048'] as const) {
     const total = t4aSlips.reduce((sum, s) => sum + BigInt(s[box] ?? ZERO), 0n);
     if (!total) continue;
+    if (box === 'box048' && farming && !farming.agriPrograms) {
+      if (total > BigInt(farming.income['9601'] ?? ZERO)) reasons.push(reasonAt('t4aSlips', {
+        code: 'T4A_048_SALES', cra: 'T4A box 048 and T2042 line 9601',
+        message: 'T4A box 048 is for work you did for others. If it was a side activity of this farm, such as custom work or hauling, include the full amount before GST/HST on line 9601. BrightTax cannot combine a farm with a separate business.',
+      }));
+      continue;
+    }
     const commission = box === 'box020';
     const name = commission ? '020' : '048';
     const kind = commission ? 'commission' : 'business or professional';

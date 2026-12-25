@@ -1,5 +1,6 @@
 // What to check or add before relying on the estimate. Nothing here changes a number.
 import { QUESTIONS } from './input/scope';
+import { ADULT_AGE } from './input/sections/disabilityAmount';
 import { seniorBirthYear, turningSeventyOne } from './input/sections/seniors';
 import { hasRrspAmount } from './input/sections/t4rsp';
 import type { SupportedTaxInput, Warning } from './input/types';
@@ -16,9 +17,10 @@ type ChecklistInputs = {
   readonly input: SupportedTaxInput;
   readonly warnings: readonly Warning[];
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
+  readonly disabilitySupportsDeduction?: Cents | undefined;
   readonly childCareDeduction?: Cents | undefined;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
-  readonly businessCarryforward?: Cents; // T2125 amount 7O
+  readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
@@ -28,9 +30,21 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, estimatedCgeb, unusedForeignTax, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
   const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
+
+  const withdrawals = input.fhsa?.withdrawals;
+  if (withdrawals?.slips.some(slip => slip.box20)) {
+    // The age limit can end participation before the year following the first withdrawal.
+    const endsThisYear = input.birthYear === turningSeventyOne || withdrawals.firstQualifyingIn2024;
+    items.push({
+      code: 'FHSA_CLOSE', cra: 'Schedule 15, Step 4', field: 'fhsa.withdrawals.slips',
+      message: endsThisYear
+        ? 'Your FHSA participation period ended on December 31, 2025. The value of anything left in your FHSAs on that date counts as income. Check box 26.'
+        : 'If this was your first qualifying withdrawal, close your FHSAs by December 31, 2026. The value of anything left in them on that date counts as income.',
+    });
+  }
 
   if (unusedForeignTax) {
     items.push({
@@ -43,6 +57,24 @@ export function buildChecklist({
   if (input.questions.foreignPropertyReporting) {
     const { code, cra, message } = QUESTIONS.foreignPropertyReporting;
     items.push({ code, cra, message, field: 'questions.foreignPropertyReporting' });
+  }
+
+  const supports = input.disabilitySupports;
+  if (supports && disabilitySupportsDeduction !== undefined) {
+    items.push({ code: 'DISABILITY_SUPPORTS_RECORDS', field: 'disabilitySupports', cra: 'Form T929',
+      message: 'Keep Form T929 and your receipts. Compare a medical expense claim or a split if the costs qualify for both. Count each dollar once.' });
+    if (supports.otherEarnedIncome) {
+      items.push({ code: 'DISABILITY_SUPPORTS_INCOME', field: 'disabilitySupports.otherEarnedIncome', cra: 'Form T929, line 4',
+        message: 'Line 4 of your own Form T929 also needs any program support, earnings supplements or COVID-19 payments that count as earned income. Add them to line 4 and rework the lines that use it. Line 12 and your deduction stay the same, because your costs are already within the limit.' });
+    }
+    if (disabilitySupportsDeduction < supports.paid - supports.reimbursed) {
+      items.push({ code: 'DISABILITY_SUPPORTS_LIMIT', field: 'disabilitySupports', cra: 'Form T929, line 12',
+        message: 'The income limit left some disability support costs unused. You cannot carry them forward. Check whether the unused part qualifies as a medical expense.' });
+    }
+    if (disabilitySupportsDeduction && input.taxYear - input.birthYear < ADULT_AGE) {
+      items.push({ code: 'DISABILITY_SUPPORTS_CARE', field: 'disabilitySupports', cra: 'T1 lines 31600 and 31800',
+        message: 'If you deducted attendant care, tell anyone claiming your unused disability amount how much of line 21500 was for care after limits. It can reduce the supplement for children.' });
+    }
   }
 
   if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {
@@ -125,8 +157,14 @@ export function buildChecklist({
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
     });
   }
+  if (input.farming && !input.farming.agriPrograms && input.farming.inventory &&
+    (input.farming.inventory.optional || input.farming.inventory.purchasedValue)) items.push({
+    code: 'FARM_INVENTORY', cra: 'T2042 lines 9941 and 9942', field: 'farming.inventory',
+    message: 'Keep your inventory records. Deduct any amounts included on lines 9942 and 9941 this year on lines 9937 and 9938 respectively in your next farm year.',
+  });
   if (businessCarryforward) items.push({
-    code: 'BUSINESS_HOME_CARRYFORWARD', cra: 'T2125 amount 7O', field: 'selfEmployment.homeOffice',
+    code: 'BUSINESS_HOME_CARRYFORWARD', cra: input.farming ? 'T2042 amount 7O' : 'T2125 amount 7O',
+    field: input.farming ? 'farming.homeOffice' : 'selfEmployment.homeOffice',
     message: `Keep a record of ${formatDollars(businessCarryforward)} in unused business-use-of-home expenses. You can carry them forward for this business if your workspace still qualifies.`,
   });
   if (homeOfficeCarryforward !== null && homeOfficeCarryforward > ZERO) {

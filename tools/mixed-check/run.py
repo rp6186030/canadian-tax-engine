@@ -2,10 +2,10 @@
 """Run reproducible mixed 2025 returns through the Python oracle and BrightTax."""
 
 import argparse
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from fractions import Fraction
-from itertools import combinations, repeat
+from itertools import combinations, islice
 import json
 from pathlib import Path
 from random import Random
@@ -20,11 +20,12 @@ from benefits import estimate_benefits
 from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   equipment_cca_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
-                   other_dependant_boundaries,
+                   equipment_cca_boundaries, fhsa_support_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
+                   northern_boundaries, other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    rental_depreciation_boundaries,
-                   sample_benefits, sampled_return, split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
+                   sample_benefits, sample_northern_residents, sampled_return, split_income_boundaries,
+                   support_payment_boundaries, t3_boundaries, targeted,
                    targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
@@ -32,6 +33,19 @@ from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtur
 
 BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
 REFUSALS = {
+    "FHSA activity": {"FHSA_ACTIVITY"},
+    "FHSA withdrawal boxes": {"T4FHSA_OTHER"},
+    "FHSA participation ended": {"FHSA_END"},
+    "FHSA under 18": {"FHSA_UNDER_18"},
+    "FHSA excess": {"FHSA_EXCESS"},
+    "FHSA variable B": {"FHSA_EXCESS"},
+    "disability supports conditions": {"DISABILITY_SUPPORTS_CONDITIONS"},
+    "disability supports other income": {"DISABILITY_SUPPORTS_INCOME"},
+    "northern additional residence conditions": {"NORTHERN_ADDITIONAL"},
+    "northern travel conditions": {"NORTHERN_TRAVEL"},
+    "northern travel benefit conditions": {"NORTHERN_BENEFITS"},
+    "northern medical expense overlap": {"NORTHERN_MEDICAL"},
+    "medical wage-loss income": {"MEDICAL_WAGE_LOSS_PLAN"},
     "minimum tax owed": {"MINIMUM_TAX_OWED"},
     "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
     "moving deduction allocation": {"MOVING_CPP_ALLOCATION", "MOVING_EXPENSE_ALLOCATION"},
@@ -521,6 +535,45 @@ def prepare(case, invariant_stride, **features):
         metadata["new_work_expenses"] = allocated_expenses
     if kind == "couple":
         metadata["original_tax"] = facts[0]
+    supports = inputs.get("disabilitySupports") or {}
+    metadata["disability_income_reminder"] = bool(not refusal and supports.get("otherEarnedIncome")
+                                                 and ("T929", "", "12") in ledger)
+    metadata["northern_later_reminder"] = not refusal and (inputs.get("northernResidents") or {}).get("qualifies") is False
+    if not refusal and ledger:
+        has_fhsa = bool(ledger["T1", "", "12905"] or ledger["T1", "", "12906"] or
+                        ("Schedule 15", "Step 4", "68960") in ledger)
+        has_supports = ("T929", "", "12") in ledger
+        for title, active in (("FHSA withdrawal", has_fhsa), ("T929", has_supports)):
+            if active:
+                metadata["thresholds"].extend(f"{title} with {interaction}" for interaction, present in (
+                    ("partner", inputs.get("partner")), ("EI or OAS repayment", ledger["T1", "", "23500"] > 0),
+                    ("child care", ledger["T1", "", "21400"] > 0), ("benefits requested", inputs.get("benefits")),
+                    ("workers benefit", ledger["T1", "", "45300"] > 0), ("business loss", ledger["T1", "", "27"] < 0),
+                    ("tuition", inputs.get("tuition")), ("medical costs and supports",
+                                                       ledger["T1", "", "33200"] > 0 and ledger["T1", "", "21500"] > 0),
+                    ("student row 5", ("T929", "", "5") in ledger),
+                ) if present)
+        if has_fhsa and has_supports:
+            metadata["thresholds"].append("FHSA withdrawal and T929")
+        if ledger.get(("T1", "", "25500"), 0):
+            metadata["thresholds"].append("positive northern deduction")
+            metadata["thresholds"].extend(f"northern deduction with {interaction}" for interaction, present in (
+                ("FHSA withdrawals", has_fhsa), ("T929", has_supports), ("FHSA withdrawals and T929", has_fhsa and has_supports),
+                ("T929 student row 5", ("T929", "", "5") in ledger), ("OAS repayment", oas_chart > 0),
+                ("EI repayment", ei_chart > 0), ("CWB", ledger["T1", "", "45300"] > 0),
+                ("partner", inputs.get("partner")), ("rental loss", rental_loss), ("business loss", business < 0),
+                ("tuition", inputs.get("tuition")), ("benefits requested", inputs.get("benefits")),
+                ("minimum tax within one cent", abs(amt) <= 1 and ledger["T691", "Part 1", "1"] > 0),
+            ) if present)
+        if ("T2222", "", "19") in ledger:
+            metadata["thresholds"].extend(label for label, present in (
+                ("T2222 row 12 within one cent of row 11", abs(ledger["T2222", "", "12"] - ledger["T2222", "", "11"]) <= 1),
+                ("T2222 residency cap binds", ledger["T2222", "", "13"] < ledger["T2222", "", "11"]),
+                ("T2222 both zones", ledger["T2222", "", "67490"] > 0 and ledger["T2222", "", "67520"] > 0),
+                ("T2222 taxable travel allowance", any(t["method"] == "benefit" for t in inputs["northernResidents"]["travellers"])),
+                ("T2222 medical travel", any(trip["medical"] for traveller in inputs["northernResidents"]["travellers"]
+                                            for trip in traveller["trips"])),
+            ) if present)
     expected_benefits = None
     if not refusal and inputs.get("benefits") is not None:
         expected_benefits = estimate_benefits(inputs, ledger["T1", "", "23600"], money(inputs.get("partner"), "netIncome"))
@@ -537,7 +590,7 @@ def prepare(case, invariant_stride, **features):
                 ("benefits with prior losses", any(ledger.get(("T1", "", row), 0) > 0 for row in ("25200", "25300"))),
             ) if present)
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
-              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100",
+              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100", "T929||8",
               "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple", "expectedBenefits": expected_benefits}
@@ -565,6 +618,18 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "FHSA after qualifying": {"fhsa.withdrawals.contributionsAfterFirstQualifying"},
+    "FHSA deduction exceeds limit": {"fhsa.amountToDeduct"},
+    "disability supports reimbursement": {"disabilitySupports.reimbursed"},
+    "northern residence days": {"northernResidents.daysB", "northernResidents.additionalDaysA", "northernResidents.additionalDaysB"},
+    "northern board allocation missing": {"northernResidents.board"},
+    "northern board allocation exceeds benefit": {"northernResidents.board"},
+    "northern board without residency": {"northernResidents.board"},
+    "northern travel allocation exceeds benefit": {"northernResidents.travellers"},
+    "northern standard amount limit": {"northernResidents.travellers[0].othersStandard"},
+    "northern nonmedical trips": {"northernResidents.travellers[0].trips"},
+    "northern mixed travel methods": {"northernResidents.travellers[0].method"},
+    "northern duplicate traveller": {"northernResidents.travellers[1].person"},
     "vehicle claim exceeds maximum": {"businessVehicle.cca.claim"},
     "vehicle earlier lease deductions exceed limit": {"businessVehicle.lease.deductedBefore"},
     "rental CCA exceeds net rent": {"rentalIncome.cca.classes[0].claim"},
@@ -579,7 +644,7 @@ INVALID_FIELDS = {
     "net capital loss exceeds gains": {"netCapitalLosses.claimed"},
     "partner caregiver without partner claim": {"partner.caregiver"},
     "child disability care expenses below claims for the child": {"dependentChildren"},
-    "other dependant medical wage-loss entry": {"medicalExpenses"},
+    "medical wage-loss entry": {"medicalExpenses"},
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
@@ -693,6 +758,127 @@ def couple_differences(giver, receiver):
     return differences
 
 
+def generated_cases(args, features):
+    rng = Random(args.seed)
+    split_rng = Random(args.seed + 1)
+    for index in range(args.count):
+        inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
+        sample_northern_residents(inputs, parts, index)
+        if args.benefits:
+            sample_benefits(inputs, parts, index)
+        yield ("random", index, inputs, parts)
+    if args.benefits:
+        yield from (("targeted", *case) for case in benefit_boundaries())
+        for path in sorted((ROOT / "tests" / "returns" / "benefits").glob("*.json")):
+            yield ("benefit fixture", path.name, json.loads(path.read_text())["input"], ["benefits"])
+    yield from (("targeted", *case) for case in fhsa_support_boundaries())
+    yield from (("targeted", *case) for case in northern_boundaries())
+    for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents"):
+        for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
+            yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
+    yield from (("targeted", *case) for case in targeted())
+    yield from (("targeted", *case) for case in cpp_routing_boundaries())
+    yield from (("targeted", *case) for case in couple_boundaries(
+        couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, infirm_adults=args.infirm_adults))
+    yield from (("targeted", *case) for case in pension_split_boundaries())
+    if args.children:
+        yield from (("targeted", *case) for case in child_boundaries())
+    if args.child_care:
+        yield from (("targeted", *case) for case in child_care_boundaries())
+    if args.family_cwb:
+        yield from (("targeted", *case) for case in family_cwb_boundaries())
+    if args.business_vehicle:
+        yield from (("targeted", *case) for case in business_vehicle_boundaries())
+    if args.child_disability:
+        yield from (("targeted", *case) for case in child_disability_boundaries())
+    if args.child_disability and args.child_care:
+        yield from (("child disability care", *case) for case in child_disability_care_boundaries())
+    if args.other_dependants:
+        yield from (("targeted", *case) for case in other_dependant_boundaries())
+    if args.adult_dependants:
+        yield from (("targeted", *case) for case in adult_dependant_boundaries())
+    if args.infirm_adults:
+        yield from (("split income", *case) for case in split_income_boundaries())
+        if args.adult_dependants:
+            yield from (("targeted", *case) for case in infirm_adult_boundaries())
+    if args.net_capital_losses:
+        yield from (("targeted", *case) for case in net_capital_loss_boundaries())
+        yield from (("property", name, inputs, ["net capital losses"], transformed)
+                    for name, inputs, transformed in zero_capital_loss_variants())
+    if args.foreign_income:
+        yield from (("targeted", *case) for case in foreign_income_boundaries())
+    if args.t3_slips:
+        yield from (("targeted", *case) for case in t3_boundaries())
+    if args.business_cca:
+        yield from (("targeted", *case) for case in equipment_cca_boundaries())
+    if args.support_payments:
+        yield from (("targeted", *case) for case in support_payment_boundaries())
+    if args.non_capital_losses:
+        yield from (("targeted", *case) for case in non_capital_loss_boundaries())
+    if args.vehicle_cca_lease:
+        yield from (("targeted", *case) for case in vehicle_cca_lease_boundaries())
+    if args.rental_depreciation:
+        yield from (("targeted", *case) for case in rental_depreciation_boundaries(
+            vehicle_cca_lease=args.vehicle_cca_lease))
+    yield from (("probe", *case) for case in refusal_probes())
+    yield from (("allocation", *case) for case in allocation_cases())
+    yield from (("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
+    yield ("rental bound", *rental_carrying_case())
+    for index in range(args.couples):
+        give, receive, tax = paired_pension_returns(split_rng, index, **features)
+        for role, inputs in (("transferring", give), ("receiving", receive)):
+            parts = ["partner", f"pension split {role}"]
+            if inputs.get("otherDependants"):
+                parts.append("other dependants")
+                if any(entry.get("care") for entry in inputs["otherDependants"]):
+                    parts.append("adult dependants")
+            if inputs.get("netCapitalLosses"):
+                parts.append("net capital losses")
+            if inputs.get("foreignIncomeConditions"):
+                parts.append("foreign income")
+            if inputs.get("t3Slips"):
+                parts.append("T3")
+            if inputs.get("businessCca"):
+                parts.append("equipment CCA")
+            if inputs.get("supportPayments"):
+                parts.append("support payments")
+            if inputs.get("nonCapitalLosses"):
+                parts.append("non-capital losses")
+            vehicle = inputs.get("businessVehicle") or {}
+            if vehicle.get("cca"):
+                parts.append("vehicle CCA")
+            if vehicle.get("lease"):
+                parts.append("vehicle lease")
+            if (inputs.get("rentalIncome") or {}).get("cca"):
+                parts.append("rental CCA")
+            if args.benefits:
+                sample_benefits(inputs, parts, index)
+            if (inputs.get("fhsa") or {}).get("withdrawals"):
+                parts.append("FHSA withdrawals")
+            if inputs.get("disabilitySupports"):
+                parts.append("disability supports")
+            if inputs.get("northernResidents"):
+                parts.append("northern residents")
+            yield ("couple", index, inputs, parts, tax)
+
+
+def compared_batches(workers, cases, batch_size, worker_count, *batch_args):
+    """Generate cases while earlier batches run, keeping result order for couples."""
+    pending = deque()
+
+    def submit_next():
+        batch = list(islice(cases, batch_size))
+        if batch:
+            pending.append(workers.submit(run_batch, batch, *batch_args))
+
+    for _ in range(2 * worker_count):
+        submit_next()
+    while pending:
+        batch = pending.popleft().result()
+        submit_next()
+        yield batch
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--count", type=int, default=12000, help="number of random returns")
@@ -764,97 +950,6 @@ def main():
         print("Unimplemented fixture rows:", sorted(fixture_only))
         return 2
 
-    rng = Random(args.seed)
-    split_rng = Random(args.seed + 1)
-    cases = []
-    for index in range(args.count):
-        inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
-        if args.benefits:
-            sample_benefits(inputs, parts, index)
-        cases.append(("random", index, inputs, parts))
-    if args.benefits:
-        cases.extend(("targeted", *case) for case in benefit_boundaries())
-        for path in sorted((ROOT / "tests" / "returns" / "benefits").glob("*.json")):
-            cases.append(("benefit fixture", path.name, json.loads(path.read_text())["input"], ["benefits"]))
-    cases.extend(("targeted", *case) for case in targeted())
-    cases.extend(("targeted", *case) for case in cpp_routing_boundaries())
-    cases.extend(("targeted", *case) for case in couple_boundaries(
-        couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, infirm_adults=args.infirm_adults))
-    cases.extend(("targeted", *case) for case in pension_split_boundaries())
-    if args.children:
-        cases.extend(("targeted", *case) for case in child_boundaries())
-    if args.child_care:
-        cases.extend(("targeted", *case) for case in child_care_boundaries())
-    if args.family_cwb:
-        cases.extend(("targeted", *case) for case in family_cwb_boundaries())
-    if args.business_vehicle:
-        cases.extend(("targeted", *case) for case in business_vehicle_boundaries())
-    if args.child_disability:
-        cases.extend(("targeted", *case) for case in child_disability_boundaries())
-    if args.child_disability and args.child_care:
-        cases.extend(("child disability care", *case) for case in child_disability_care_boundaries())
-    if args.other_dependants:
-        cases.extend(("targeted", *case) for case in other_dependant_boundaries())
-    if args.adult_dependants:
-        cases.extend(("targeted", *case) for case in adult_dependant_boundaries())
-    if args.infirm_adults:
-        cases.extend(("split income", *case) for case in split_income_boundaries())
-        if args.adult_dependants:
-            cases.extend(("targeted", *case) for case in infirm_adult_boundaries())
-    if args.net_capital_losses:
-        cases.extend(("targeted", *case) for case in net_capital_loss_boundaries())
-        cases.extend(("property", name, inputs, ["net capital losses"], transformed)
-                     for name, inputs, transformed in zero_capital_loss_variants())
-    if args.foreign_income:
-        cases.extend(("targeted", *case) for case in foreign_income_boundaries())
-    if args.t3_slips:
-        cases.extend(("targeted", *case) for case in t3_boundaries())
-    if args.business_cca:
-        cases.extend(("targeted", *case) for case in equipment_cca_boundaries())
-    if args.support_payments:
-        cases.extend(("targeted", *case) for case in support_payment_boundaries())
-    if args.non_capital_losses:
-        cases.extend(("targeted", *case) for case in non_capital_loss_boundaries())
-    if args.vehicle_cca_lease:
-        cases.extend(("targeted", *case) for case in vehicle_cca_lease_boundaries())
-    if args.rental_depreciation:
-        cases.extend(("targeted", *case) for case in rental_depreciation_boundaries(
-            vehicle_cca_lease=args.vehicle_cca_lease))
-    cases.extend(("probe", *case) for case in refusal_probes())
-    cases.extend(("allocation", *case) for case in allocation_cases())
-    cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
-    cases.append(("rental bound", *rental_carrying_case()))
-    for index in range(args.couples):
-        give, receive, tax = paired_pension_returns(split_rng, index, **features)
-        for role, inputs in (("transferring", give), ("receiving", receive)):
-            parts = ["partner", f"pension split {role}"]
-            if inputs.get("otherDependants"):
-                parts.append("other dependants")
-                if any(entry.get("care") for entry in inputs["otherDependants"]):
-                    parts.append("adult dependants")
-            if inputs.get("netCapitalLosses"):
-                parts.append("net capital losses")
-            if inputs.get("foreignIncomeConditions"):
-                parts.append("foreign income")
-            if inputs.get("t3Slips"):
-                parts.append("T3")
-            if inputs.get("businessCca"):
-                parts.append("equipment CCA")
-            if inputs.get("supportPayments"):
-                parts.append("support payments")
-            if inputs.get("nonCapitalLosses"):
-                parts.append("non-capital losses")
-            vehicle = inputs.get("businessVehicle") or {}
-            if vehicle.get("cca"):
-                parts.append("vehicle CCA")
-            if vehicle.get("lease"):
-                parts.append("vehicle lease")
-            if (inputs.get("rentalIncome") or {}).get("cca"):
-                parts.append("rental CCA")
-            if args.benefits:
-                sample_benefits(inputs, parts, index)
-            cases.append(("couple", index, inputs, parts, tax))
-    batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
     statuses = Counter()
     refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
@@ -867,8 +962,8 @@ def main():
     executor = ProcessPoolExecutor if args.worker_mode == "process" else ThreadPoolExecutor
     with TemporaryDirectory(prefix="brighttax-mixed-") as directory, executor(max_workers=args.workers) as workers:
         batch_runner = build_batch_runner(directory, args.engine_node)
-        results = workers.map(run_batch, batches, repeat(args.invariant_stride), repeat(features), repeat(batch_runner),
-                              repeat(args.engine_node))
+        results = compared_batches(workers, generated_cases(args, features), args.batch_size, args.workers,
+                                   args.invariant_stride, features, batch_runner, args.engine_node)
         for batch in results:
             for case, answer in batch:
                 kind = case["kind"]
@@ -907,6 +1002,12 @@ def main():
                 t3_reminder_mismatch = case["t3_cost_base_reminder"] != answer["t3CostBaseReminder"]
                 counts["T3 cost base reminder discrepancies"] += t3_reminder_mismatch
                 counts["T3 cost base reminders"] += answer["t3CostBaseReminder"]
+                disability_mismatch = case["disability_income_reminder"] != answer["disabilityIncomeReminder"]
+                counts["T929 income reminder discrepancies"] += disability_mismatch
+                counts["T929 income reminders"] += answer["disabilityIncomeReminder"]
+                northern_mismatch = case["northern_later_reminder"] != answer["northernLaterReminder"]
+                counts["northern later reminder discrepancies"] += northern_mismatch
+                counts["northern later reminders"] += answer["northernLaterReminder"]
                 counts["numeric discrepancies"] += bool(answer["differences"])
                 counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
                 split_role = (case["input"].get("pensionSplit") or {}).get("role")
@@ -923,7 +1024,7 @@ def main():
                         else:
                             pair_checks["both estimates available"] += 1
                             for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
-                                        "T1||25300", "T1||32400", "T1||33199", "T1||30425", "T1||30450",
+                                        "T1||25300", "T1||25500", "T1||32400", "T1||33199", "T1||30425", "T1||30450",
                                         "SK428||58200", "SK428||58400",
                                         "T1||41500", "T1||45300", "T1||23500",
                                         "SK428||58210", "Schedule SK(S2)||59010", "Schedule 2||35300"):
@@ -938,6 +1039,8 @@ def main():
                                 pair_checks["both partners claim their own rental CCA"] += 1
                             if all(rows.get("T1||25300", 0) for rows in pair_rows):
                                 pair_checks["both partners claim their own net capital losses"] += 1
+                            if all(rows.get("T1||25500", 0) for rows in pair_rows):
+                                pair_checks["both partners claim northern deductions"] += 1
                             if all(rows.get("T1||32400", 0) or rows.get("T1||33199", 0) for rows in pair_rows):
                                 pair_checks["both partners claim for different other dependants"] += 1
                             if any(
@@ -970,7 +1073,7 @@ def main():
                 for name, changes in answer["checks"].items():
                     if changes:
                         check_failures[name] += 1
-                if (mismatch or reminder_mismatch or t3_reminder_mismatch or answer["differences"]
+                if (mismatch or reminder_mismatch or t3_reminder_mismatch or disability_mismatch or northern_mismatch or answer["differences"]
                         or benefit_check["differences"] or any(answer["checks"].values())):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()
@@ -983,7 +1086,7 @@ def main():
                 if kind == "random" and "minimum tax within one cent" in case["thresholds"]:
                     counts[f"random AMT delta {case['amt_delta']} cents"] += 1
             compared += len(batch)
-            print(f"Compared {compared}/{len(cases)} base returns", flush=True)
+            print(f"Compared {compared} base returns", flush=True)
 
     report = {"revision": revision, "seed": args.seed, "engine_node_version": node_version,
               "counts": dict(sorted(counts.items())),

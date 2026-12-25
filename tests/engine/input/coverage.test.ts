@@ -36,11 +36,13 @@ const WORKED_OUT = [
   'T1 30450', 'SK428 58200', 'SK428 58400', // adult dependants
   'T1 32400', 'T1 33199', 'SK428 58729', // other dependants
   'T1 21400', // Form T778
+  'T1 21500', // Form T929
   'T1 30499', 'T1 30500', 'T1 31800', 'SK428 58480', // children under 18 with a disability
   'T1 30400', 'SK428 58160', 'SK428 58209', 'SK428 58210', // children
   'T1 32600', 'SK428 58640', // Schedule 2 and Schedule SK(S2)
   'T1 30300', 'SK428 58120', // spouse or common-law partner
   'T1 13499', 'T1 13500', 'T1 13699', 'T1 13700', 'T1 13899', 'T1 13900', // T2125
+  'T1 14099', 'T1 14100', // T2042
   'T1 22200', 'T1 31000', 'T1 42100', 'SK428 58280', // Schedule 8 Parts 4 and 5
   'T1 11600', 'T1 21000', // T1032
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities
@@ -52,10 +54,12 @@ const WORKED_OUT = [
   'T1 12700', // Schedule 3, including T5 box 18
   'T1 12799', 'T1 12800', 'T1 21999', 'T1 22000', // support payments
   'T1 25200', // Non-capital losses of other years
+  'T1 25500', // Northern residents deductions
   'T1 25300', // Net capital losses of other years
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
   // T1 21200 below includes eligible otherDues receipts as well as T4 box 44 (#80).
+  'T1 12905', 'T1 12906', // T4FHSA
   'T1 20805', // Schedule 15, FHSA deduction
   'T1 12900', // T4RSP income and HBP and LLP repayment shortfalls
   'T1 33099', 'T1 33200', 'T1 45200', 'SK428 58689', 'SK428 58769', // medical expenses

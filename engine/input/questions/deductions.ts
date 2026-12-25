@@ -44,9 +44,9 @@ export const DEDUCTION_QUESTIONS = {
   // needed even when nothing is claimed, for example after only opening a first FHSA.
   fhsaActivity: {
     code: 'FHSA_ACTIVITY', cra: 'Schedule 15; T1 lines 20805, 12905 and 12906',
-    lines: ['T1 12905', 'T1 12906'],
+    lines: [],
     ask: FHSA_ACTIVITY_QUESTION,
-    message: 'FHSA withdrawals, transfers, successor holders, ended participation periods, excess contributions, unresolved opening conditions and other unlisted activity need a separate review. No estimate is shown.',
+    message: 'Check the FHSA opening and withdrawal details, transfers, excess amounts and any activity after a death. BrightTax cannot estimate a return with any of the listed situations.',
   },
   pensionContributionsNotInBox20: {
     code: 'RPP_NOT_IN_BOX_20', cra: 'T1 line 20700',
@@ -77,12 +77,6 @@ export const DEDUCTION_QUESTIONS = {
       '- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.',
     ].join('\n'),
     message: 'Your study period may allow a further child care deduction. BrightTax cannot calculate Part D of Form T778.',
-  },
-  disabilitySupports: {
-    code: 'DISABILITY_SUPPORTS', cra: 'T1 line 21500; Form T929',
-    lines: ['T1 21500'],
-    ask: 'Do you want to claim the disability supports deduction?',
-    message: 'The disability supports deduction is not covered yet.',
   },
   businessInvestmentLoss: {
     code: 'BUSINESS_INVESTMENT_LOSS', cra: 'T1 lines 21699 and 21700',
@@ -154,12 +148,6 @@ export const DEDUCTION_QUESTIONS = {
     lines: ['T1 25395', 'T1 25400'],
     ask: 'Do you want to claim a capital gains deduction?',
     message: 'The capital gains deduction is not covered yet.',
-  },
-  northernResidents: {
-    code: 'NORTHERN_RESIDENTS', cra: 'T1 line 25500; Form T2222',
-    lines: ['T1 25500'],
-    ask: 'Do you want to claim the northern residents deductions?',
-    message: 'The northern residents deductions are not covered yet.',
   },
   otherDeductions: {
     code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',

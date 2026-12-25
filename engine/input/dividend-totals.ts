@@ -1,5 +1,6 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { farmForm } from '../federal/farming';
 import { businessForm } from '../federal/self-employment';
 import { pensionAmounts } from '../federal/pensions';
 import { rentalForm } from '../federal/rental';
@@ -11,6 +12,7 @@ import type { RateFile } from '../rate-file';
 import { t4esWithAmounts } from './sections/eiSocialBenefits';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { supportAmount } from './sections/supportPayments';
+import { withdrawalFeeds } from './sections/t4fhsa';
 import { INCOME_BOXES } from './sections/t4rsp';
 import { INTEREST_BOXES } from './sections/t5';
 import type { Problem, SupportedTaxInput } from './types';
@@ -124,11 +126,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
     otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
   const rental = input.rentalIncome;
+  const fhsa = withdrawalFeeds(input.fhsa?.withdrawals?.slips ?? [], 'fhsa')
+    .filter(feed => feed.line !== '43700' && feed.amount > ZERO);
   const withdrawals = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
     ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
-  const business = input.selfEmployment;
+  const business = input.selfEmployment || input.farming;
   const { eligible, other, annuities } = pensionAmounts(input, file);
   const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
   const pensions: Entry[] = [
@@ -165,7 +169,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const hasForeign = foreign.some(entry => entry.amount > 0n) || input.t5Slips.some(slip => slip.box15);
   const received = input.supportPayments?.received;
   const support = received ? supportAmount(received) : ZERO;
-  if (!input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  // T2222 adds no income. Travel is already in T4 box 14 or T4A box 028.
+  // Check the full total before 25500 can reduce taxable income.
+  const northern = input.northernResidents?.qualifies;
+  // T929 reuses income. Its costs do not enter line 15000. A rental loss can
+  // mask excess wages, tips, taxable awards and positive business income on row 4.
+  const supports = input.disabilitySupports;
+  if (!northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -203,7 +213,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
   const rrspIncome: Entry[] = [];
-  if (plans && (support || hasT3 || hasForeign || business || hasBenefits || rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (supports || support || hasT3 || hasForeign || business || hasBenefits || rental || fhsa.length || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
@@ -223,12 +233,19 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (northern || supports || fhsa.length || support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
     const net = trustGains.reduce((sum, entry) => sum + entry.amount, withT5);
     if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
+  }
+  // A rental loss can mask an oversized line even when T1 row 21 fits.
+  for (const line of ['12905', '12906']) {
+    const amounts = fhsa.filter(feed => feed.line === line).map(entry);
+    const problem = rental && sumProblem(amounts);
+    if (problem) return problem;
+    combined.push(...amounts);
   }
   // Only the taxable part of support is income. It is not earned or working income.
   if (support) combined.push({ field: 'supportPayments.received.total', amount: BigInt(support) });
@@ -237,18 +254,21 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const working = [...wages, ...tips];
   // T778 line 6 also needs CPP disability and apprenticeship grants. Never add
   // child care costs or the other person's income to line 15000.
-  if (claimsCwb(cwb) || input.childCare?.expenses) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
+  if (supports || claimsCwb(cwb) || input.childCare?.expenses) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
   if (input.childCare?.expenses) working.push(
     { field: 't4aP.box16', amount: BigInt(input.t4aP?.box16 ?? ZERO) },
     ...t4aIncome.filter(a => a.field.endsWith('.box130')),
   );
   const familyWorking = () => sumProblem(spouse ? [...working,
     { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
-  if (business) {
-    // The same T2125 calculation includes Chart C via 9281 and vehicle and equipment CCA via 9936.
+  const farm = input.farming;
+  // Reuse each complete calculation, including the vehicle and equipment charts.
+  const statement = farm && !farm.agriPrograms ? farmForm(farm, file, input.businessVehicle, input.businessCca)
+    : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca) : null;
+  if (statement) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
-    const net = BigInt(businessForm(business, file, input.businessVehicle, input.businessCca).result.amount);
-    const self = { field: 'selfEmployment', amount: net };
+    const net = BigInt(statement.result.amount);
+    const self = { field: farm ? 'farming' : 'selfEmployment', amount: net };
     const isT4e = (entry: Entry) => entry.field.startsWith('t4eSlips[');
     const t4e = benefits.filter(isT4e);
     const late = benefits.filter(entry => !isT4e(entry));
@@ -260,7 +280,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     return sumProblem(cpp) ?? familyWorking() ?? sumProblem(late)
       ?? sumProblem([...combined, ...t4e, ...withdrawals, ...allowances, ...t4aIncome, self, ...late]);
   }
-  if (spouse || input.childCare?.expenses) {
+  if (supports || spouse || input.childCare?.expenses) {
     const problem = familyWorking();
     if (problem) return problem;
   }

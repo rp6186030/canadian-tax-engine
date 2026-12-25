@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkNorthern } from './sections/northernResidents';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
 import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
@@ -12,6 +13,7 @@ import { checkBenefitAnswers } from './sections/benefits';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
+import { farmEntry } from './sections/farming';
 import { businessCostWarnings, businessEntry, businessSlipReasons } from './sections/selfEmployment';
 import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
@@ -76,8 +78,17 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   }
   // Each value was just read by the section of the same name, and none is undefined.
   const values = Object.fromEntries(sections) as SectionValues;
+  // Empty groups cannot turn one active statement into two. If the shared
+  // costs are all we have, require an unambiguous choice of business.
+  const selfEmployment = businessEntry(reader, values);
+  const hasCosts = !!(values.businessCca || values.businessVehicle);
+  let farming = farmEntry(values.farming);
+  if (hasCosts && !selfEmployment && !farming && values.farming) {
+    if (values.selfEmployment) reader.fail('farming', 'Leave only the business or farm that used the vehicle or equipment.');
+    farming = values.farming;
+  }
   return {
-    ...values, selfEmployment: businessEntry(reader, values),
+    ...values, selfEmployment, farming,
     taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, questions,
   };
@@ -92,6 +103,11 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
+  if (input.farming?.agriPrograms) return [...SECTIONS.farming.reasons(input.farming, 'farming', input)];
+  if (input.farming && input.selfEmployment) add('farming', {
+    code: 'MULTIPLE_BUSINESSES', cra: 'Forms T2042 and T2125',
+    message: 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
+  });
   found.push(...cwbPartnerReasons(input));
   found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
@@ -99,8 +115,12 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 
   // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
   // The conditions answer confirms this. Keep every other check for parents.
-  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input))
-    .filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
+  found.push(...eachSection(input, (section, value, id) => {
+    const reasons = section.reasons(value, id, input);
+    if (!input.farming || (id !== 'businessVehicle' && id !== 'businessCca')) return reasons;
+    return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
+      ? 'Form T2042, lines 9819 and 9936 and Guide T4002' : 'Form T2042, Area A and Guide T4002, Chapter 4' }));
+  }).filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
   found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
@@ -117,7 +137,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 and separately for benefits.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
     // Schedule 8 can settle a business with zero CPP for every possible month count.
-    if (id === 'cpt30ElectionOrRevocation' && input.selfEmployment && !hasPay(input)) continue;
+    if (id === 'cpt30ElectionOrRevocation' && (input.selfEmployment || input.farming) && !hasPay(input)) continue;
     if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
     add(`questions.${id}`, QUESTIONS[id]);
   }
@@ -156,6 +176,7 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkNorthern(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);

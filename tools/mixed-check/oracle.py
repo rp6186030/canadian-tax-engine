@@ -768,11 +768,51 @@ def noncapital_loss(t1):
     sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
                *(t1[line] for line in (13500, 13700, 13900)),
-               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 13000, 13010)))
+               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 12905, 12906, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = sum(positive(-source) for source in sources) + t1[25000] + t1.get(25300, 0)
-    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21900, 22000, 22200, 22215, 23200, 23500))
+    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21500, 21900, 22000, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
+
+
+def fhsa_withdrawals(data, out):
+    if (data.get("questions") or {}).get("fhsaActivity"):
+        raise Refusal("FHSA activity")
+    entry = data.get("fhsa") or {}
+    withdrawal = entry.get("withdrawals") or {}
+    slips = withdrawal.get("slips") or []
+    if any(money(slip, field) for slip in slips for field in ("box24", "box32", "box34", "box36", "box38")):
+        raise Refusal("FHSA withdrawal boxes")
+    qualifying = boxes(slips, "box20")
+    if qualifying:
+        out.rows("Schedule 15", {68960: qualifying}, "Step 4")
+    return boxes(slips, "box22", "box26"), sum(positive(money(slip, "box28")) for slip in slips), boxes(slips, "box30")
+
+
+def disability_supports(entry, earned, net_without_claim, out):
+    paid, reimbursed = (money(entry, field) for field in ("paid", "reimbursed"))
+    balance = paid - reimbursed
+    if balance < 0:
+        raise Refusal("disability supports reimbursement")
+    if not balance:
+        return 0
+    if not entry.get("meetsConditions"):
+        raise Refusal("disability supports conditions")
+    weeks = entry["schoolWeeks"]
+    addition = 0
+    rows = {1: paid, 2: reimbursed, 3: balance, 4: earned}
+    if weeks:
+        excess = positive(net_without_claim - earned)
+        weekly, annual = LIMITS["disability_supports"]
+        school_limit = weeks * weekly
+        addition = min(excess, school_limit, annual)
+        rows.update({5: net_without_claim, 6: earned, 7: excess, 8: weeks, 9: school_limit})
+    limit = earned + addition
+    if entry.get("otherEarnedIncome") and balance > limit:
+        raise Refusal("disability supports other income")
+    claim = min(balance, limit)
+    out.rows("T929", rows | {10: addition, 11: limit, 12: claim})
+    return claim
 
 
 def fhsa_deduction(data, out):
@@ -785,25 +825,55 @@ def fhsa_deduction(data, out):
                                 ("carryforward2025", "deductionsPriorYears", "unusedContributions",
                                  "annualLimitsPriorYears", "variableB2024"))
     annual_initial, lifetime_limit = LIMITS["fhsa"]
-    annual = min(contributions + variable_b, annual_initial + carry)
+    withdrawal = entry.get("withdrawals") or {}
+    slips = withdrawal.get("slips") or []
+    active = (entry.get("openedFirstIn2025") or contributions or money(entry, "amountToDeduct")
+              or any(money(statement, field) for field in statement)
+              or withdrawal.get("firstQualifyingIn2024") or withdrawal.get("priorTaxableWithdrawal")
+              or any(money(slip, field) for slip in slips for field in slip))
+    if data.get("birthYear", 1990) > 2007 and active:
+        raise Refusal("FHSA under 18")
+    if data.get("birthYear", 1990) < 1954 and active:
+        raise Refusal("FHSA participation ended")
+    prior_taxable = withdrawal.get("priorTaxableWithdrawal")
+    if variable_b and not prior_taxable:
+        raise Refusal("FHSA variable B")
+    if not (contributions or unused):
+        if money(entry, "amountToDeduct"):
+            raise Refusal("FHSA deduction exceeds limit")
+        return 0
+    room = money(statement, "participationRoom2025") if prior_taxable else annual_initial + carry
+    after = money(withdrawal, "contributionsAfterFirstQualifying")
+    before = contributions - after
+    if before < 0 or (withdrawal.get("firstQualifyingIn2024") and before):
+        raise Refusal("FHSA after qualifying")
+    context = {}
+    for line, key in ((7, "contributions2024"), (8, "contributionsBeforeFirstQualifying2024")):
+        if key in statement:
+            context[line] = money(statement, key)
+    last_year_after = context.get(7, 0) - context.get(8, context.get(7, 0))
+    annual = min(before + variable_b, annual_initial + carry)
     cumulative_room = annual + prior_limits - lifetime
     lifetime_room = lifetime_limit - lifetime
-    limit = min(contributions + unused, cumulative_room, lifetime_room)
+    limit = min(before + unused, cumulative_room, lifetime_room)
     claim = cents(entry["amountToDeduct"]) if entry.get("amountToDeduct") is not None else limit
-    if contributions > annual_initial + carry or claim > limit:
-        raise Refusal("FHSA room or deduction")
-    out.rows("Schedule 15", {3: contributions, 4: variable_b, 5: contributions + variable_b, 9: 0, 10: 0, 11: 0, 12: 0,
-                             13: contributions + variable_b, 14: annual_initial, 15: carry, 16: annual_initial + carry,
+    if contributions - boxes(slips, "box22") > room:
+        raise Refusal("FHSA excess")
+    if claim > limit:
+        raise Refusal("FHSA deduction exceeds limit")
+    out.rows("Schedule 15", {**context, 3: before, 4: variable_b, 5: before + variable_b,
+                             9: last_year_after, 10: after, 11: last_year_after + after, 12: 0,
+                             13: before + variable_b, 14: annual_initial, 15: carry, 16: annual_initial + carry,
                              17: 0, 19: 0, 20: 0, 22: 0, 23: 0, 24: 0, 25: 0, 26: 0, 27: 0,
                              28: 0, 29: 0, 33: 0, 34: 0, 35: 0, 36: 0, 37: annual_initial + carry,
-                             38: 0, 39: annual_initial + carry, 40: annual, "68935": contributions,
-                             **{field: 0 for field in ("68940", "68945", "68950", "68955")}}, "Step 2")
+                             38: 0, 39: annual_initial + carry, 40: annual, "68935": contributions, "68940": after,
+                             **{field: 0 for field in ("68945", "68950", "68955")}}, "Step 2")
     out.rows("Schedule 15", {41: annual, 42: prior_limits, 43: annual + prior_limits, 44: lifetime,
                              45: cumulative_room, 46: lifetime_limit, 47: lifetime,
                              48: lifetime_limit - lifetime, 49: 0, 50: lifetime_limit - lifetime,
                              51: min(cumulative_room, lifetime_room),
-                             52: unused, 53: contributions, 54: unused + contributions, 55: 0,
-                             56: unused + contributions, 57: claim, 58: unused + contributions - claim},
+                             52: unused, 53: before, 54: unused + before, 55: 0,
+                             56: unused + before, 57: claim, 58: unused + before - claim},
              "Step 3")
     return claim
 
@@ -1040,11 +1110,105 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
     return basic_credit + disability_credit, advanced
 
 
+def northern_residents(entry, t4, t4a, net, out):
+    """T2222 (25), pages 7–8. The filer confirms dates, trip facts and allocations."""
+    if not entry or not entry.get("qualifies"):
+        return 0
+    limits = LIMITS["northern_residents"]
+    basic_days = [entry[key] for key in ("daysA", "daysB")]
+    extra_days = [entry[key] for key in ("additionalDaysA", "additionalDaysB")]
+    if sum(basic_days) > limits["days"] or any(extra > basic for basic, extra in zip(basic_days, extra_days)):
+        raise Refusal("northern residence days")
+    if any(extra_days) and not entry.get("additionalEligible"):
+        raise Refusal("northern additional residence conditions")
+    exempt_board = boxes(t4, "box31") + boxes(t4a, "box124")
+    board = entry.get("board")
+    board_a, board_b = (money(board, key) for key in ("zoneA", "zoneB"))
+    if exempt_board and any(basic_days) and board is None:
+        raise Refusal("northern board allocation missing")
+    if board_a + board_b > exempt_board:
+        raise Refusal("northern board allocation exceeds benefit")
+    if any(amount and not days for amount, days in zip((board_a, board_b), basic_days)):
+        raise Refusal("northern board without residency")
+
+    # An unused Chart B row does not describe a trip being claimed.
+    travellers = []
+    for traveller in entry.get("travellers") or []:
+        trips = [trip for trip in traveller["trips"] if money(trip, "amount", "expenses", "airfare")]
+        if trips:
+            travellers.append(traveller | {"trips": trips})
+        elif traveller["othersUsedBenefit"] or traveller["othersNonMedicalTrips"] or money(traveller, "othersStandard"):
+            raise Refusal("northern empty travel entry")
+    if not any(basic_days) and not travellers:
+        return 0
+    travel = dict(A=0, B=0)
+    benefit_claimed = 0
+    people = set()
+    if travellers and not entry.get("travelEligible"):
+        raise Refusal("northern travel conditions")
+    for number, traveller in enumerate(travellers, 1):
+        person = traveller["person"]
+        if person in people and person in ("you", "partner"):
+            raise Refusal("northern duplicate traveller")
+        people.add(person)
+        trips = traveller["trips"]
+        if sum(not trip["medical"] for trip in trips) + traveller["othersNonMedicalTrips"] > limits["other_trips"]:
+            raise Refusal("northern nonmedical trips")
+        if any(trip["medical"] for trip in trips) and not entry.get("noMedicalOverlap"):
+            raise Refusal("northern medical expense overlap")
+
+        allocated = boxes(trips, "amount")
+        other_standard = money(traveller, "othersStandard")
+        if traveller["method"] == "standard":
+            if (allocated or other_standard) and traveller["othersUsedBenefit"]:
+                raise Refusal("northern mixed travel methods")
+            if allocated + other_standard > limits["standard"]:
+                raise Refusal("northern standard amount limit")
+            own_standard = allocated
+        else:
+            if other_standard:
+                raise Refusal("northern mixed travel methods")
+            if not entry.get("benefitsEligible"):
+                raise Refusal("northern travel benefit conditions")
+            benefit_claimed += allocated
+            own_standard = 0
+        out.rows("T2222", {"B1": own_standard, "B2": other_standard, "C": own_standard + other_standard},
+                 f"Chart A - Individual {number}")
+        for trip_number, trip in enumerate(trips, 1):
+            zone = trip["zone"]
+            columns = {column: money(trip, field) for column, field in ((3, "amount"), (4, "expenses"), (5, "airfare"))}
+            allowed = min(columns.values())
+            travel[zone] += allowed
+            out.rows("T2222", columns | {zone: allowed}, f"Chart B - Individual {number} - Trip {trip_number}")
+    # Box 33 and box 116 describe medical amounts already included in
+    # box 32 and the travel part of 028. The trip confirmation covers where they go.
+    if benefit_claimed > boxes(t4, "box32") + boxes(t4a, "box028"):
+        raise Refusal("northern travel allocation exceeds benefit")
+    # Form T2222 Step 3 reads the two Chart B totals. An active
+    # residency-only claim carries a zero from each column.
+    out.rows("T2222", travel, "Chart B")
+
+    a_basic, b_basic = (days * limits[zone] for days, zone in zip(basic_days, "AB"))
+    a_extra, b_extra = (days * limits[zone] for days, zone in zip(extra_days, "AB"))
+    a_net = positive(a_basic + a_extra - board_a)
+    b_net = positive(b_basic + b_extra - board_b)
+    cap = times(positive(net), limits["residency_cap"])
+    residency = min(a_net + b_net, cap)
+    b_travel = times(travel["B"], limits["zone_b_travel"])
+    travel_deduction = travel["A"] + b_travel
+    deduction = residency + travel_deduction
+    out.rows("T2222", {1: a_basic, 2: a_extra, 67490: a_basic + a_extra, 67507: board_a, 5: a_net,
+                      6: b_basic, 7: b_extra, 67520: b_basic + b_extra, 67529: board_b, 10: b_net,
+                      11: a_net + b_net, 12: cap, 13: residency, 67540: travel["A"], 67560: travel["B"],
+                      15: b_travel, 16: travel_deduction, 17: residency, 18: travel_deduction, 19: deduction})
+    return deduction
+
+
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
-                child_care=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
-                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0):
+                child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
+                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
@@ -1061,7 +1225,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
     allowable_prior_loss = prior_loss - prior_loss_restriction
     losses_dues_and_care = allowable_prior_loss + dues + child_care
-    ordinary_deductions = losses_dues_and_care + moving + self_cpp + enhanced_cpp
+    ordinary_deductions = losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp + northern_deduction
     property_expenses = interest + counsel
     employment_addback = employment - legal
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
@@ -1091,7 +1255,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     difference = positive(net_minimum - normal_net)
     out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
             24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 42, 45, 46, 47,
-            55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            57, 59, 60, 61, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
     out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
                        12: after_property, 13: after_property,
@@ -1100,7 +1264,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                        41: prior_loss_restriction, 43: prior_loss_restriction, 44: after_restriction,
                        48: prior_loss, 49: prior_loss_restriction, 50: allowable_prior_loss,
                        51: dues, 52: child_care, 53: losses_dues_and_care, 54: losses_dues_and_care,
-                       56: moving, 57: self_cpp, 58: enhanced_cpp,
+                       55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp, 62: northern_deduction,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 71: legal, 76: legal, 77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
@@ -2012,6 +2176,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
     t1[12900] += withdrawals
     t1[43700] += rsp_withholding
+    t1[12905], t1[12906], fhsa_withholding = fhsa_withdrawals(data, out)
+    t1[43700] += fhsa_withholding
     t1[31400] = pension_split(data, own_eligible, senior, t1, out)
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028") + boxes(t3, "box26")
@@ -2034,7 +2200,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     business = t1[27] = t2125(entry, t1, out, vehicle=vehicle, cca=equipment_claim + vehicle_business_share)
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
-        10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12800, 12900, 13000, 13010))
+        10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12800, 12900, 12905, 12906, 13000, 13010))
     t1[28] = t1[21] + business
     t1[34] = t1[15000] = t1[28] + t1[14700]
     pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
@@ -2116,11 +2282,24 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[23300] = sum(t1[row] for row in (
         20700, 20800, 20805, 21000, 21200, 21900, 22000, 22100, 22200, 22215, 22900, 23200))
     care_earned = pay + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
-    t1[21400] = child_care_deduction(data, t1[15000] - t1[23300], care_earned, out,
-                                     enabled=child_care, part_d=child_care_part_d, child_disability=child_disability)
-    t1[23300] += t1[21400]
-    t1[23400] = t1[15000] - t1[23300]
-    t1[23500] = social_benefits_repayment(t1, t4e, out)
+    def care_and_repayment(income_rows, rows):
+        care = child_care_deduction(data, income_rows[15000] - income_rows[23300], care_earned, rows,
+                                    enabled=child_care, part_d=child_care_part_d, child_disability=child_disability)
+        income_rows[21400] = care
+        income_rows[23300] += care
+        income_rows[23400] = income_rows[15000] - income_rows[23300]
+        income_rows[23500] = social_benefits_repayment(income_rows, t4e, rows)
+
+    disability = data.get("disabilitySupports")
+    net_before_disability = 0
+    if (disability and disability["schoolWeeks"] and disability.get("meetsConditions")
+            and money(disability, "paid") > money(disability, "reimbursed")):
+        before = t1.copy()
+        care_and_repayment(before, Ledger())
+        net_before_disability = positive(before[23400] - before[23500])
+    t1[21500] = disability_supports(disability, pay + t1[13010] + positive(business), net_before_disability, out)
+    t1[23300] += t1[21500]
+    care_and_repayment(t1, out)
     t1[42200] = t1[23500]
     signed_net = t1[23400] - t1[23500]
     t1[57] = t1[23600] = positive(signed_net)
@@ -2132,7 +2311,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         t1[25300] = loss_claim
     if prior_loss:
         t1[25200] = prior_loss
-    t1[25700] = t1[25000] + loss_claim + prior_loss
+    northern = northern_residents(data.get("northernResidents"), t4, t4a, t1[23600], out)
+    if ("T2222", "", "19") in out:
+        t1[25500] = northern
+    t1[25700] = t1[25000] + loss_claim + prior_loss + northern
     if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
         raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -2270,22 +2452,25 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     earned = positive(pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
     family_net = net + (partner_net or 0)
     t1[45200] = 0
+    supplement_costs = t1[21500] + t1[33200]
     if (partner_net is not None and questions.get("partnerMedicalAdjustments") and net < med_income_limit
-            and t1[33200] and earned >= earned_minimum and birth_year <= 2007):
+            and supplement_costs and earned >= earned_minimum and birth_year <= 2007):
         raise Refusal("partner medical adjustments")
-    if medical.get("wageLossPlanIncome") and t1[33200] and earned >= earned_minimum and net < med_income_limit:
-        raise Refusal("medical wage-loss income")
-    if t1[33200] and earned >= earned_minimum and family_net < med_income_limit and data["birthYear"] <= 2007:
+    if supplement_costs and earned >= earned_minimum and family_net < med_income_limit and data["birthYear"] <= 2007:
         phase_income = positive(family_net - phase_start)
-        preliminary = times(t1[33200], 25)
+        preliminary = times(supplement_costs, 25)
         capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
-        if (t1[45200] and t1[33199] and t1[10100] and "wageLossPlanIncome" not in medical
-                and positive(t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business) < earned_minimum):
-            raise Refusal("other dependant medical wage-loss entry")
+        earned_without_t4 = positive(t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business)
+        if t1[45200] and t1[10100] and earned_without_t4 < earned_minimum:
+            if medical.get("wageLossPlanIncome"):
+                raise Refusal("medical wage-loss income")
+            if "wageLossPlanIncome" not in medical:
+                raise Refusal("medical wage-loss entry")
         out.worksheet("45200", {1: signed_net, 3: signed_net, 5: net, 6: family_net, 7: phase_start,
-                                8: phase_income, 10: t1[33200], 11: t1[33200], 13: preliminary,
+                                8: phase_income, **({9: t1[21500]} if t1[21500] else {}), **({10: t1[33200]} if t1[33200] else {}),
+                                11: supplement_costs, 13: preliminary,
                                 14: capped, 15: phase_out, 16: t1[45200]})
         if partner_net is not None:
             known_rows = {1: partner_net, 3: partner_net} if partner_net > 0 else {}
@@ -2335,10 +2520,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         return minimum_tax(
             signed_net - t1[25700], t1[12600], rental_carrying, gross_gain, t1[12700], t1[21200], t1[21900],
             t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
-            t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400],
+            t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
-            rental_depreciation=rental_claim)
+            rental_depreciation=rental_claim, northern_deduction=northern)
 
     amt_reason = None
     if work_minimum_tax(out):

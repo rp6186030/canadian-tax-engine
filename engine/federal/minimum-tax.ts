@@ -17,6 +17,8 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // #184: 21500 enters row 55 and changes signed income at row 1, credits at
+  // rows 98–99 and ordinary tax in Part 2. The 45200 supplement stays outside T691.
   // #171: CCB, CDB and CGEB only read completed returns. No T691 row changes.
   // Support: 12800 and 22000 reach row 1 through 23400 and benefit repayments.
   // 12799 and 21999 are information only. No 22000 add-back on page 4.
@@ -55,10 +57,11 @@ export const T691_T1_LINES = {
   // Tips (#87): T691 E (25) names neither 10400 nor 31260. Income reaches Part 1
   // row 1 via 23400/23600/26000. Changed tax and federal credits reach Part 1 row 98
   // and Part 2 rows 1-2 via 33800, 40400 and 35000. See docs/tips-2025.md.
-  // FHSA: T691 E (25) does not name 20805 or Schedule 15. The deduction reaches
+  // FHSA #183: T691 E (25) names none of 12905, 12906, 20805, 43700 or Schedule 15.
+  // Withholding and Step 4 do not enter T691. Income less the deduction reaches
   // Part 1 row 1 through 23400/23600/26000, all used below; it is not added back.
   // Changed income-based credits reach row 98 / Part 2 row 2 through 33800/35000.
-  // Regular tax reaches Part 2 row 1 through 40400. See docs/fhsa-2025.md.
+  // Regular tax reaches Part 2 row 1 through 40400. See docs/fhsa-withdrawals-2025.md.
   // T4RSP withdrawals, retiring allowances and T4A 028 follow the same 12900/13000
   // paths below. Part E lines 24700 and 26300 are information only. See docs/rrsp-income-2025.md.
   // HBP/LLP: T1 12900 and 20800 / Schedule 7 are not separately named in T691 E (25).
@@ -79,7 +82,10 @@ export const T691_T1_LINES = {
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
-  '12200': 'stops', '14100': 'stops', // row 8, footnote 4
+  '12200': 'stops',
+  // T2042 (sole owner only). 14100 enters signed row 1 through 23400. Row 8
+  // note 4 only adds back partnership tax shelter losses. See docs/farming-2025.md.
+  '14100': 'used',
   '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   // OAS and CPP enter row 1 via 23400, 23500 and 25700. The age credit reaches
   // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
@@ -168,10 +174,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   // --- Part 1 ---
   const row48 = amount('25200');
+  // T2222 line 19 enters signed row 1 through 25700, and row 62 in full before row 80.
+  const row62 = amount('25500');
   const limit = BigInt(Number.MAX_SAFE_INTEGER);
-  const tooLarge = () => new EntryError('nonCapitalLosses.claimed',
+  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : 'nonCapitalLosses.claimed',
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
-  if (row48 && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
+  if ((row48 || row62) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   // T691 E (25) p1 notes 2–3. For signed rent N after line 9936, and C
   // equal to rental CCA plus qualifying carrying charges, row 7 = max(0, C - max(0, N + C))
@@ -192,7 +200,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   if (BigInt(row1) + BigInt(row7) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('rentalIncome', 'The rental loss and other income make the minimum tax total too large. Check the entries.');
   }
-  const row12 = add(row1, row7); // rows 4 and 11 blank
+  // Note 4 names 14100 only for losses from tax shelter partnerships.
+  // A covered farm has neither a partnership loss nor other shelter costs.
+  const farming = written('14100');
+  if (farming && amount('14100') < ZERO) throw new Error('Form T691: check farming losses before row 8.');
+  const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
+  const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
   // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
   // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
   const row21 = amount('12700');
@@ -225,16 +238,17 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row52 = amount('21400');
   // Each subtotal is non-negative. Check before narrowing any sum to cents.
   function deductionTotal(...parts: Cents[]) {
-    if (row48 && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
+    if ((row48 || row62) && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
     return add(...parts);
   }
   const row53 = deductionTotal(row50, row51, row52); // 47 blank
   const row54 = row53;
+  const row55 = amount('21500'); // T929 line 12. T691 E (25) page 4, checked 2026-12-25.
   const row56 = amount('21900'); // T1-M line 29, T691 E (25) page 4, checked 2026-12-23
   const row57 = amount('22200');
   const row58 = hasEmployment ? must('22215') : amount('22215');
-  const row63 = deductionTotal(row54, amount('21500'), row56, row57, row58, amount('22300'),
-    amount('23100'), amount('24400'), amount('25500'));
+  const row63 = deductionTotal(row54, row55, row56, row57, row58, amount('22300'),
+    amount('23100'), amount('24400'), row62);
   // The three-field claim restricts row 1 to counsel fees and row 2 to borrowing interest.
   // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
   // in T691 rows 64-67. Preserve the existing check when no expense worksheet was written.
@@ -304,9 +318,9 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   return {
     owed: net11 > ZERO,
-    part1: { 1: row1, 5: row5, 6: row6, 7: row7, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
+    part1: { 1: row1, 5: row5, 6: row6, 7: row7, ...shelter, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
       27: row27, 33: row27, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
-      48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 56: row56, 57: row57, 58: row58, 63: row63, 68: row68,
+      48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,
       69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
