@@ -749,3 +749,12 @@ aside {
 .scope-group .conditions {
   color: var(--muted);
 }
+.claim-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 14px 0;
+  padding: 0 clamp(10px, 2vw, 20px) 16px;
+}
+.claim-card .claim-card {
+  border-left: 3px solid var(--green);
+}

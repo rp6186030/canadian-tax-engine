@@ -2,6 +2,9 @@
 const app = document.querySelector('main');
 const months = 'January February March April May June July August September October November December'.split(' ');
 const boxes = {
+  box31: 'Board and lodging',
+  box32: 'Travel in a prescribed zone',
+  box33: 'Medical travel',
   box14: 'Employment income',
   box16: 'CPP contributions',
   box16A: 'Second CPP contributions',
@@ -130,6 +133,8 @@ const steps = {
 };
 const route = () => ['about', 'pick', ...entries.filter((id) => selected.has(id)), 'scope', 'review', 'result'];
 const names = {
+  standard: 'Standard amount',
+  benefit: 'Taxable travel benefit',
   true: 'Yes',
   false: 'No',
   commonLaw: 'Common-law',
@@ -265,7 +270,10 @@ function picker() {
           group,
           Object.entries(items)
             .filter(([id]) => couple() || !['partner', 'partnerTransfers', 'pensionSplit'].includes(id))
-            .map(([id, title]) => `<div class="item">${tick(id, title, 'pick', selected.has(id))}</div>`)
+            .map(
+              ([id, title]) =>
+                `<div class="item">${tick(id, title, 'pick', selected.has(id))}${id === 'farming' ? '<small>' + escapeText(prompts.farming.farmIncomeHelp.split('\n')[0]) + '</small>' : id === 'disabilitySupports' ? '<small>' + escapeText(prompts.disabilitySupports['DISABILITY_SUPPORTS_QUESTIONS.paid'].split('\n')[3].slice(2)) + '</small>' : ''}</div>`,
+            )
             .join(''),
           (group === 'Work' && selected.size === 0) || Object.keys(items).some((id) => selected.has(id)),
         ),
@@ -290,7 +298,8 @@ function updatePicker() {
         .includes(search);
       item.querySelector('input').disabled =
         id === 'partner' ||
-        (id === 'selfEmployment' && (selected.has('businessVehicle') || selected.has('businessCca'))) ||
+        (id === 'selfEmployment' &&
+          (selected.has('farming') || selected.has('businessVehicle') || selected.has('businessCca'))) ||
         (id === 't4aSlips' && selected.has('scholarships'));
       item.querySelector('input').checked = selected.has(id);
     }
@@ -399,7 +408,6 @@ function applicable(path) {
     );
   if (page === 'otherDependants' && k === 'eligibleDependant' && couple()) return false;
   if (k === 'box018Plan') return hasAmount(values[path.replace('box018Plan', 'box018')]);
-  if (page === 'fhsa' && k === 'statement') return values['fhsa.openedFirstIn2025'] !== 'true';
   if (page === 'benefits') {
     const date = (prefix) =>
       values[prefix + 'birthYear'] + '-' + String(values[prefix + 'birthMonth']).padStart(2, '0');
@@ -469,12 +477,14 @@ const labelsByPath = {
   't4rifSlips.box16': 'Box 16 · Taxable amounts',
   't4rifSlips.box22': 'Box 22 · Other income or deductions',
   't4rifSlips.box28': 'Box 28 · Income tax deducted',
+  't4aSlips.box124': 'Box 124 · Board and lodging',
+  't4aSlips.box116': 'Box 116 · Medical travel',
   'rrsp.unusedContributions': 'Unused contributions from earlier years',
   'rrsp.deductionLimit': '2025 RRSP deduction limit',
 };
 const rare = {
   t4Slips: [...info, 'box28', 'box45', 'box46', 'box52', 'box66', 'box67', 'box85'],
-  t4aSlips: ['box020', 'box028', 'box042', 'box048', 'box105', 'box130'],
+  t4aSlips: ['box116', 'box124', 'box020', 'box028', 'box042', 'box048', 'box105', 'box130'],
   t4aOas: ['box20', 'box21'],
   'selfEmployment.expenses': ['badDebts', 'management', 'salaries', 'propertyTaxes', 'fuel', 'delivery', 'other'],
   donations: [
@@ -570,6 +580,8 @@ function renderFields(path, type) {
 }
 function entry() {
   used.clear();
+  conditions.length = 0;
+  if (claimScreens[page]) return heading(titles[page]) + claimScreens[page]();
   let body = renderFields(page, fields[page]);
   if (page === route().find((id) => ['t4aSlips', 't4rifSlips', 't4rspSlips'].includes(id)))
     body += renderFields('pensionFromSpouseDeath', 'boolean');
@@ -636,7 +648,7 @@ function visibleGroups() {
     Object.entries(values).some(
       ([path, v]) => path.startsWith(section + '.') && keys.includes(path.split('.').at(-1)) && hasAmount(v),
     );
-  if (any('selfEmployment', 't4Slips', 'otherEmploymentIncome')) active.add('work');
+  if (any('farming', 'selfEmployment', 't4Slips', 'otherEmploymentIncome')) active.add('work');
   if (
     any(
       't5Slips',
@@ -689,7 +701,7 @@ function scopePage() {
     visibleGroups()
       .map(
         ({ title, ids }) =>
-          `<section class="scope-group"><h2>${title}</h2>${ids.map((id) => field('scope.' + id, '', 'boolean', checks[id].ask)).join('')}${ids.length > 1 ? btn('None of these apply to me', 'none:' + ids[0], 'outline') : ''}</section>`,
+          `<section class="scope-group"><h2>${title}</h2>${ids.map((id) => (id === 'selfEmployment' ? businessChecks() : field('scope.' + id, '', 'boolean', checks[id].ask))).join('')}${ids.length > 1 ? btn('None of these apply to me', 'none:' + ids[0], 'outline') : ''}</section>`,
       )
       .join('')
   );
@@ -744,7 +756,13 @@ function review() {
                           ? escapeText(points(checks[key.slice(6)].ask)[0])
                           : key
                               .split('.')
-                              .map((k, i) => (/^\d+$/.test(k) ? '#' + (Number(k) + 1) : pretty(k)))
+                              .map((k, i) =>
+                                /^\d{4}$/.test(k) && id === 'farming'
+                                  ? 'Line ' + k
+                                  : /^\d+$/.test(k)
+                                    ? '#' + (Number(k) + 1)
+                                    : pretty(k),
+                              )
                               .join(' · '),
                         escapeText(key === 'birthMonth' ? months[v - 1] : pretty(v)),
                       ),
@@ -862,6 +880,17 @@ function draw(focus) {
   (app.querySelector('.mistakes') || app.querySelector('h1')).focus({ preventScroll: true });
 }
 function validate() {
+  const reason = claimStop();
+  if (reason) return reason;
+  if (claimScreens[page]) {
+    for (const input of app.querySelectorAll('input[type=radio][value=true],select')) {
+      if (input.closest('[hidden]') || values[input.name]) continue;
+      errors[input.name] =
+        'Choose an answer for “' +
+        escapeText((input.closest('fieldset')?.querySelector('legend') || input.labels[0]).textContent) +
+        '”.';
+    }
+  }
   if (page === 'about') {
     for (const [key, label] of Object.entries({
       birthYear: 'birth year',
@@ -996,13 +1025,15 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (op === 'add' || op === 'remove') {
-    const n = counts[id] ?? (id.endsWith('.children') ? 0 : 1);
+    const n = counts[id] ?? (/\.(children|travellers|slips)$/.test(id) ? 0 : 1);
     counts[id] = n + (op === 'add' ? 1 : -1);
     childrenShown[id] = Math.max(0, counts[id] - 1);
     if (op === 'remove')
-      for (const key of Object.keys(values)) if (key.startsWith(id + '.' + (n - 1) + '.')) delete values[key];
+      for (const source of [values, counts])
+        for (const key of Object.keys(source)) if (key.startsWith(id + '.' + (n - 1) + '.')) delete source[key];
     draw();
     const first = app.querySelector('[name^="' + id + '.' + (op === 'add' ? n : n - 2) + '."]');
+    if (!first) app.querySelector('[data-go="add:' + id + '"]')?.focus();
     if (first) {
       for (let p = first.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
       first.focus();
@@ -1052,16 +1083,19 @@ app.addEventListener('input', ({ target: t }) => {
   }
   if (t.dataset.kind === 'pick') {
     t.checked ? selected.add(t.id) : selected.delete(t.id);
-    if (selected.has('businessVehicle') || selected.has('businessCca')) selected.add('selfEmployment');
+    if (selected.has('farming')) selected.delete('selfEmployment');
+    else if (selected.has('businessVehicle') || selected.has('businessCca')) selected.add('selfEmployment');
     if (selected.has('scholarships')) selected.add('t4aSlips');
     return updatePicker();
   }
   if (t.name || t.id) values[t.name || t.id] = t.type === 'checkbox' ? String(t.checked) : t.value;
+  if (claimScreens[page]) updateConditions();
 });
 app.addEventListener('change', ({ target: t }) => {
   if (
     t.name &&
-    ((page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
+    ((claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||
+      (page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
       /\.(stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(
         t.name,
       ))

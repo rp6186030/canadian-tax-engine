@@ -1,10 +1,17 @@
 # BrightTax · Canadian design preview
 
-Open [index.html](index.html) directly. Choose **View samples** and try the couple with three children. Continue through their entries and open the benefit workings below the tax estimate. **Get started** opens a blank walkthrough. Use invented data only. Reload to clear it.
+Open [index.html](index.html) directly. Choose **View samples** and try **Grain farmer · Wheat and canola → Walk through**. Check the notes at 9542, 9797 and 9811. Change one amount to zero to see its note disappear. **Get started** opens a blank walkthrough. Use invented data only. Reload to clear it.
 
 The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12.
 
-See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The eight examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
+See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The ten examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
+
+## New walkthroughs
+
+- **Grain farmer** uses the wheat, canola and crop insurance return. Choose **More** in a populated group to see unused lines. The farm confirmation covers the statements beside the entries. The engine supplies the statements when the snapshot is built. The fixed balance owing is $27,439.79.
+- **Northern teacher** claims Zone A days with no trips. Continue directly for the fixed $1,924.37 refund, or choose **Add traveller** and **Add trip** to explore travel claims. Board and lodging entries depend on T4 box 31 or T4A box 124.
+- In **Savings and investments**, choose **FHSA opening, contributions and withdrawals**. Answer Yes to withdrawals to add T4FHSA slips. Earlier withdrawals can be entered without a 2025 slip.
+- In **Health**, choose **Disability supports** for Form T929. The picker and the first entry explain how to split expenses with a medical claim.
 
 ## One T4
 
@@ -18,7 +25,7 @@ Choose **View samples → One T4 → Walk through**. Confirm your selection in t
 | Changes during the year | Bankruptcy and a return for someone who died | `bankruptcy`, `diedIn2025` |
 | Your employer | Employer contributions to a pooled plan and pension deductions outside box 20 | `employerPrpp`, `pensionContributionsNotInBox20` |
 
-The December 31, 2024 residence question appears earlier in **About you**. Each remaining question requires Yes or No. **None of these apply to me** sets every answer in that group to No. Unanswered groups stop Continue. The picker’s additional topics open checks for situations without their own entry screens. The table below lists the triggers for all 99 scope questions.
+The December 31, 2024 residence question appears earlier in **About you**. Each remaining question requires Yes or No. **None of these apply to me** sets every answer in that group to No. Unanswered groups stop Continue. The picker’s additional topics open checks for situations without their own entry screens. The table below lists the triggers for all 97 scope questions.
 
 ## Coverage and verification
 
@@ -35,6 +42,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | Entry or question | Screen | When |
 | --- | --- | --- |
 | `benefits` | Child and groceries benefits | Government benefits selection |
+| `northernResidents` | Northern residents · T2222 | Home selection |
 | `partner` | Spouse or common-law partner | Married or common-law |
 | `statusChangedIn2025` | About you | Before the picker |
 | `partnerTransfers` | Transfers from your partner | Family selection |
@@ -51,6 +59,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `pensionFromSpouseDeath` | T4A, T4RIF or T4RSP | First selected pension slip |
 | `businessCca` | Equipment depreciation | Business and rental selection |
 | `selfEmployment` | Sole owner · T2125 | Business and rental selection |
+| `farming` | Farming · T2042 | Business and rental selection |
 | `businessVehicle` | Business vehicle | Business and rental selection |
 | `rentalIncome` | Rental income and depreciation · T776 | Business and rental selection |
 | `rrspRepayments` | HBP and LLP repayments | Savings and investments selection |
@@ -71,7 +80,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `dividendsWithoutSlip` | Dividends without a slip | Savings and investments selection |
 | `politicalContributions` | Political contributions | Giving selection |
 | `volunteer` | Volunteer service | Work selection |
-| `fhsa` | FHSA opening and contributions | Savings and investments selection |
+| `fhsa` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
 | `tuition` | Tuition and Canada training credit · T2202 | School selection |
 | `studentLoanInterest` | Student loan interest | School selection |
 | `educatorSupplies` | Educator supplies | Work selection |
@@ -83,6 +92,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `skHomeRenovation` | Saskatchewan home renovation | Home selection |
 | `skFertility` | Saskatchewan fertility credit | Health selection |
 | `disabilityAmount` | Disability amount for yourself | Health selection |
+| `disabilitySupports` | Disability supports · T929 | Health selection |
 | `donations` | Donations and gifts | Giving selection |
 | `multigenerationalRenovations` | Multigenerational renovations | Home selection |
 | `canadaWorkersBenefit` | Canada workers benefit · RC210 | Government benefits selection |
@@ -194,6 +204,12 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `CHILD_QUESTIONS.claim` | Dependent children | Family selection |
 | `CHILD_QUESTIONS.eligibleDependantConditions` | Dependent children | Family selection |
 | `DISABILITY_CONDITIONS_QUESTION` | Disability amount for yourself | Health selection |
+| `DISABILITY_SUPPORTS_HELP` | Disability supports · T929 | Health selection |
+| `DISABILITY_SUPPORTS_QUESTIONS.paid` | Disability supports · T929 | Health selection |
+| `DISABILITY_SUPPORTS_QUESTIONS.reimbursed` | Disability supports · T929 | Health selection |
+| `DISABILITY_SUPPORTS_QUESTIONS.schoolWeeks` | Disability supports · T929 | Health selection |
+| `DISABILITY_SUPPORTS_QUESTIONS.meetsConditions` | Disability supports · T929 | Health selection |
+| `DISABILITY_SUPPORTS_QUESTIONS.otherEarnedIncome` | Disability supports · T929 | Health selection |
 | `DIVIDENDS_WITHOUT_SLIP_QUESTION` | Dividends without a slip | Savings and investments selection |
 | `DONATION_RECIPIENTS_QUESTION` | Donations and gifts | Giving selection |
 | `DONATIONS_QUESTION` | Donations and gifts | Giving selection |
@@ -216,11 +232,20 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `EMPLOYMENT_EXPENSE_GROUPS.Other expenses` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Home office eligibility` | Employment expenses · T777 | Work selection |
 | `EMPLOYMENT_EXPENSE_GROUPS.Home office amounts` | Employment expenses · T777 | Work selection |
-| `FHSA_ENTRY_QUESTIONS.openedFirstIn2025` | FHSA opening and contributions | Savings and investments selection |
-| `FHSA_ENTRY_QUESTIONS.contributions2025` | FHSA opening and contributions | Savings and investments selection |
-| `FHSA_ENTRY_QUESTIONS.statement` | FHSA opening and contributions | Savings and investments selection |
-| `FHSA_ENTRY_QUESTIONS.amountToDeduct` | FHSA opening and contributions | Savings and investments selection |
-| `FHSA_ACTIVITY_QUESTION` | FHSA opening and contributions | Savings and investments selection |
+| `FHSA_ENTRY_QUESTIONS.openedFirstIn2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `FHSA_ENTRY_QUESTIONS.contributions2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `FHSA_ENTRY_QUESTIONS.statement` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening |
+| `FHSA_ENTRY_QUESTIONS.amountToDeduct` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `FHSA_WITHDRAWAL_QUESTIONS.slips` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `FHSA_WITHDRAWAL_QUESTIONS.firstQualifyingIn2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals with contributions |
+| `FHSA_WITHDRAWAL_QUESTIONS.priorTaxableWithdrawal` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals |
+| `FHSA_WITHDRAWAL_QUESTIONS.contributionsAfterFirstQualifying` | FHSA opening, contributions and withdrawals · T4FHSA | Qualifying withdrawal and contributions |
+| `FHSA_WITHDRAWAL_QUESTIONS.sameAddress` | FHSA opening, contributions and withdrawals · T4FHSA | Box 20 |
+| `FHSA_WITHDRAWAL_QUESTIONS.contributions2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
+| `FHSA_WITHDRAWAL_QUESTIONS.contributionsBeforeFirstQualifying2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
+| `FHSA_WITHDRAWAL_QUESTIONS.participationRoom2025` | FHSA opening, contributions and withdrawals · T4FHSA | Prior taxable withdrawal and contributions |
+| `FHSA_WITHDRAWAL_QUESTIONS.unsure` | FHSA opening, contributions and withdrawals · T4FHSA | Withdrawal guidance |
+| `FHSA_ACTIVITY_QUESTION` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
 | `FOREIGN_INCOME_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `FOREIGN_TAX_QUESTION` | Foreign income and tax | Savings and investments selection |
 | `TREATY_EXEMPT_QUESTION` | Foreign income and tax | Savings and investments selection |
@@ -250,6 +275,17 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `NON_CAPITAL_LOSS_QUESTIONS.claimed` | Non-capital losses of other years | Past years selection |
 | `NON_CAPITAL_LOSS_QUESTIONS.meetsConditions` | Non-capital losses of other years | Past years selection |
 | `NON_CAPITAL_LOSS_QUESTIONS.rentalOrResource` | Non-capital losses of other years | Past years selection |
+| `NORTHERN_QUESTIONS.qualifies` | Northern residents · T2222 | Before claiming days or travel |
+| `NORTHERN_QUESTIONS.days` | Northern residents · T2222 | Qualifying period |
+| `NORTHERN_QUESTIONS.additionalEligible` | Northern residents · T2222 | Additional days |
+| `NORTHERN_QUESTIONS.board` | Northern residents · T2222 | Days with T4 box 31 or T4A box 124 |
+| `NORTHERN_QUESTIONS.person` | Northern residents · T2222 | Adding a traveller |
+| `NORTHERN_QUESTIONS.method` | Northern residents · T2222 | Each traveller |
+| `NORTHERN_QUESTIONS.trip` | Northern residents · T2222 | Each trip |
+| `NORTHERN_QUESTIONS.attendant` | Northern residents · T2222 | Medical trip |
+| `NORTHERN_QUESTIONS.travelEligible` | Northern residents · T2222 | Trips claimed |
+| `NORTHERN_QUESTIONS.benefitsEligible` | Northern residents · T2222 | Taxable travel benefits |
+| `NORTHERN_QUESTIONS.noMedicalOverlap` | Northern residents · T2222 | Medical trips |
 | `OTHER_DUES_AMOUNT_QUESTION` | Dues outside a T4 | Work selection |
 | `OTHER_DUES_CONDITIONS_QUESTION` | Dues outside a T4 | Work selection |
 | `TIPS_CONDITIONS_QUESTION` | Tips and occasional earnings | Work selection |
@@ -373,6 +409,170 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `businessVehicleConditionsQuestion.Class 54 other opening` | Business vehicle | For Class 54 other opening |
 | `businessVehicleConditionsQuestion.Class 54 other purchase` | Business vehicle | For Class 54 other purchase |
 | `businessVehicleConditionsQuestion.example` | Business vehicle | Fixed example with these costs |
+| `farmProgramsQuestion` | Farming · T2042 | Before farm entry |
+| `farmIncomeHelp` | Farming · T2042 | Picker and income lines |
+| `grainHelp` | Farming · T2042 | Crops |
+| `farmInventoryHelp` | Farming · T2042 | Cash method |
+| `farmingConditionsQuestion.confirm` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farmingConditionsQuestion.farm` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farmingConditionsQuestion.accrual` | Farming · T2042 | Accrual method |
+| `farmingConditionsQuestion.cash` | Farming · T2042 | Cash method |
+| `farmingConditionsQuestion.sales` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farmingConditionsQuestion.payments` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farmingConditionsQuestion.costs` | Farming · T2042 | Farm or home costs |
+| `farmingConditionsQuestion.inventory` | Farming · T2042 | Inventory entered |
+| `farmingConditionsQuestion.box048` | Farming · T2042 | T4A box 048 |
+| `farmingConditionsQuestion.homeOffice` | Farming · T2042 | Farmhouse costs |
+| `farmingConditionsQuestion.current` | Farming · T2042 | Current farmhouse costs |
+| `farmingConditionsQuestion.carriedForward` | Farming · T2042 | Unused costs from 2024 |
+| `farmingConditionsQuestion.mortgageInterest` | Farming · T2042 | Mortgage interest |
+| `farmingConditionsQuestion.other` | Farming · T2042 | Other home costs |
+| `farmingConditionsQuestion.9470` | Farming · T2042 | Amount on line 9470 |
+| `farmingConditionsQuestion.9542` | Farming · T2042 | Amount on line 9542 |
+| `farmingConditionsQuestion.9540` | Farming · T2042 | Amount on line 9540 |
+| `farmingConditionsQuestion.9601` | Farming · T2042 | Amount on line 9601 |
+| `farmingConditionsQuestion.9604` | Farming · T2042 | Amount on line 9604 |
+| `farmingConditionsQuestion.9605` | Farming · T2042 | Amount on line 9605 |
+| `farmingConditionsQuestion.9600` | Farming · T2042 | Amount on line 9600 |
+| `farmingConditionsQuestion.9711` | Farming · T2042 | Amount on line 9711 |
+| `farmingConditionsQuestion.9795` | Farming · T2042 | Amount on line 9795 |
+| `farmingConditionsQuestion.9796` | Farming · T2042 | Amount on line 9796 |
+| `farmingConditionsQuestion.9797` | Farming · T2042 | Amount on line 9797 |
+| `farmingConditionsQuestion.9803` | Farming · T2042 | Amount on line 9803 |
+| `farmingConditionsQuestion.9804` | Farming · T2042 | Amount on line 9804 |
+| `farmingConditionsQuestion.9805` | Farming · T2042 | Amount on line 9805 |
+| `farmingConditionsQuestion.9808` | Farming · T2042 | Amount on line 9808 |
+| `farmingConditionsQuestion.9809` | Farming · T2042 | Amount on line 9809 |
+| `farmingConditionsQuestion.9810` | Farming · T2042 | Amount on line 9810 |
+| `farmingConditionsQuestion.9811` | Farming · T2042 | Amount on line 9811 |
+| `farmingConditionsQuestion.9814` | Farming · T2042 | Amount on line 9814 |
+| `farmingConditionsQuestion.9820` | Farming · T2042 | Amount on line 9820 |
+| `farmingConditionsQuestion.9790` | Farming · T2042 | Amount on line 9790 |
+| `farming.agriPrograms` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farming.method` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `farming.income.9370` | Farming · T2042 | Crops |
+| `farming.income.9371` | Farming · T2042 | Crops |
+| `farming.income.9372` | Farming · T2042 | Crops |
+| `farming.income.9373` | Farming · T2042 | Crops |
+| `farming.income.9374` | Farming · T2042 | Crops |
+| `farming.income.9375` | Farming · T2042 | Crops |
+| `farming.income.9376` | Farming · T2042 | Crops |
+| `farming.income.9377` | Farming · T2042 | Crops |
+| `farming.income.9378` | Farming · T2042 | Crops |
+| `farming.income.9420` | Farming · T2042 | Crops |
+| `farming.income.9421` | Farming · T2042 | Crops |
+| `farming.income.9422` | Farming · T2042 | Crops |
+| `farming.income.9423` | Farming · T2042 | Crops |
+| `farming.income.9424` | Farming · T2042 | Crops |
+| `farming.income.9425` | Farming · T2042 | Crops |
+| `farming.income.9426` | Farming · T2042 | Crops |
+| `farming.income.9470` | Farming · T2042 | Livestock |
+| `farming.income.9471` | Farming · T2042 | Livestock |
+| `farming.income.9472` | Farming · T2042 | Livestock |
+| `farming.income.9473` | Farming · T2042 | Livestock |
+| `farming.income.9474` | Farming · T2042 | Livestock |
+| `farming.income.9476` | Farming · T2042 | Livestock |
+| `farming.income.9477` | Farming · T2042 | Livestock |
+| `farming.income.9520` | Farming · T2042 | Livestock |
+| `farming.income.9540` | Farming · T2042 | Program payments |
+| `farming.income.9541` | Farming · T2042 | Program payments |
+| `farming.income.9542` | Farming · T2042 | Program payments |
+| `farming.income.9570` | Farming · T2042 | Other |
+| `farming.income.9600` | Farming · T2042 | Other |
+| `farming.income.9601` | Farming · T2042 | Other |
+| `farming.income.9604` | Farming · T2042 | Other |
+| `farming.income.9605` | Farming · T2042 | Other |
+| `farming.expenses.9661` | Farming · T2042 | Crops |
+| `farming.expenses.9662` | Farming · T2042 | Crops |
+| `farming.expenses.9663` | Farming · T2042 | Crops |
+| `farming.expenses.9664` | Farming · T2042 | Crops |
+| `farming.expenses.9711` | Farming · T2042 | Livestock |
+| `farming.expenses.9712` | Farming · T2042 | Livestock |
+| `farming.expenses.9713` | Farming · T2042 | Livestock |
+| `farming.expenses.9760` | Farming · T2042 | Machinery |
+| `farming.expenses.9764` | Farming · T2042 | Machinery |
+| `farming.expenses.9790` | Farming · T2042 | Other expenses |
+| `farming.expenses.9795` | Farming · T2042 | Buildings, land and insurance |
+| `farming.expenses.9796` | Farming · T2042 | Buildings, land and insurance |
+| `farming.expenses.9797` | Farming · T2042 | Buildings, land and insurance |
+| `farming.expenses.9798` | Farming · T2042 | Buildings, land and insurance |
+| `farming.expenses.9799` | Farming · T2042 | Buildings, land and insurance |
+| `farming.expenses.9802` | Farming · T2042 | Buildings, land and insurance |
+| `farming.expenses.9803` | Farming · T2042 | Buildings, land and insurance |
+| `farming.expenses.9804` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9805` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9808` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9809` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9810` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9811` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9814` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9820` | Farming · T2042 | Interest, office and other costs |
+| `farming.expenses.9937` | Farming · T2042 | Previous inventory adjustments · cash only |
+| `farming.expenses.9938` | Farming · T2042 | Previous inventory adjustments · cash only |
+| `farming.inventory.fairMarketValue` | Farming · T2042 | Cash method |
+| `farming.inventory.optional` | Farming · T2042 | Cash method |
+| `farming.inventory.purchasedValue` | Farming · T2042 | Cash method |
+| `farming.homeOffice.carriedForward` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.electricity` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.heat` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.insurance` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.maintenance` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.mortgageInterest` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.other` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.personalPart` | Farming · T2042 | Farmhouse costs |
+| `farming.homeOffice.propertyTaxes` | Farming · T2042 | Farmhouse costs |
+| `farming.meetsConditions` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
+| `northernResidents.qualifies` | Northern residents · T2222 | Before claiming days or travel |
+| `northernResidents.daysA` | Northern residents · T2222 | Home selection |
+| `northernResidents.daysB` | Northern residents · T2222 | Home selection |
+| `northernResidents.additionalDaysA` | Northern residents · T2222 | Home selection |
+| `northernResidents.additionalDaysB` | Northern residents · T2222 | Home selection |
+| `northernResidents.board.zoneA` | Northern residents · T2222 | Days with T4 box 31 or T4A box 124 |
+| `northernResidents.board.zoneB` | Northern residents · T2222 | Days with T4 box 31 or T4A box 124 |
+| `northernResidents.travellers.person` | Northern residents · T2222 | Adding a traveller |
+| `northernResidents.travellers.method` | Northern residents · T2222 | Adding a traveller |
+| `northernResidents.travellers.othersStandard` | Northern residents · T2222 | Adding a traveller |
+| `northernResidents.travellers.othersUsedBenefit` | Northern residents · T2222 | Adding a traveller |
+| `northernResidents.travellers.othersNonMedicalTrips` | Northern residents · T2222 | Adding a traveller |
+| `northernResidents.travellers.trips.zone` | Northern residents · T2222 | Each trip |
+| `northernResidents.travellers.trips.medical` | Northern residents · T2222 | Each trip |
+| `northernResidents.travellers.trips.amount` | Northern residents · T2222 | Each trip |
+| `northernResidents.travellers.trips.expenses` | Northern residents · T2222 | Each trip |
+| `northernResidents.travellers.trips.airfare` | Northern residents · T2222 | Each trip |
+| `northernResidents.additionalEligible` | Northern residents · T2222 | Additional days |
+| `northernResidents.travelEligible` | Northern residents · T2222 | Trips claimed |
+| `northernResidents.benefitsEligible` | Northern residents · T2222 | Taxable travel benefits |
+| `northernResidents.noMedicalOverlap` | Northern residents · T2222 | Medical trips |
+| `disabilitySupports.paid` | Disability supports · T929 | Health selection |
+| `disabilitySupports.reimbursed` | Disability supports · T929 | Health selection |
+| `disabilitySupports.schoolWeeks` | Disability supports · T929 | Health selection |
+| `disabilitySupports.meetsConditions` | Disability supports · T929 | Health selection |
+| `disabilitySupports.otherEarnedIncome` | Disability supports · T929 | Health selection |
+| `fhsa.openedFirstIn2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.contributions2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box20` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box22` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box24` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box26` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box28` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box30` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box32` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box34` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box36` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.slips.box38` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.withdrawals.firstQualifyingIn2024` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals with contributions |
+| `fhsa.withdrawals.priorTaxableWithdrawal` | FHSA opening, contributions and withdrawals · T4FHSA | Earlier opening and withdrawals |
+| `fhsa.withdrawals.contributionsAfterFirstQualifying` | FHSA opening, contributions and withdrawals · T4FHSA | Qualifying withdrawal and contributions |
+| `fhsa.withdrawals.sameAddress` | FHSA opening, contributions and withdrawals · T4FHSA | Box 20 |
+| `fhsa.statement.variableB2024` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.statement.carryforward2025` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.statement.annualLimitsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.statement.deductionsPriorYears` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.statement.unusedContributions` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
+| `fhsa.statement.contributions2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
+| `fhsa.statement.contributionsBeforeFirstQualifying2024` | FHSA opening, contributions and withdrawals · T4FHSA | First qualifying withdrawal in 2024 |
+| `fhsa.statement.participationRoom2025` | FHSA opening, contributions and withdrawals · T4FHSA | Prior taxable withdrawal and contributions |
+| `fhsa.amountToDeduct` | FHSA opening, contributions and withdrawals · T4FHSA | Savings and investments selection |
 | `questions.livedOutsideSaskatchewanAtEndOf2024` | About you | Before the picker |
 | `questions.employmentIncomeNotOnT4` | Remaining questions · Pay missing from slips | Everyone |
 | `questions.otherIncome` | Remaining questions · Other income | Everyone |
@@ -388,10 +588,9 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.otherLine10400Income` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings |
 | `questions.clergyResidence` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.securityOptions` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.northernResidents` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.employmentExpenses` | Remaining questions · Expenses for your job | Employment expenses · T777 |
 | `questions.gstHstRebate` | Remaining questions · GST/HST rebate | Employee GST/HST rebate |
-| `questions.selfEmployment` | Remaining questions · Business income | Sole owner · T2125 |
+| `questions.selfEmployment` | Remaining questions · Business income | Sole owner · T2125 or Farming · T2042 |
 | `questions.rentalExceptions` | Remaining questions · Rental income | Rental income and depreciation · T776 |
 | `questions.oldAgeSecurity` | Remaining questions · Old age security | T4A(OAS) · Old age security or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.cppBenefits` | Remaining questions · Canada Pension Plan | T4A(P) · CPP benefits or Other pensions, retirement plans, transfers or withdrawals |
@@ -401,7 +600,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.cppDisabilityPension` | Remaining questions · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
 | `questions.cpt30ElectionOrRevocation` | Remaining questions · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
 | `questions.cpt20Election` | Remaining questions · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
-| `questions.fhsaActivity` | Remaining questions · First home savings account | FHSA opening and contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.fhsaActivity` | Remaining questions · First home savings account | FHSA opening, contributions and withdrawals · T4FHSA or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.rrspTransfer` | Remaining questions · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.excessRrspContributions` | Remaining questions · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
 | `questions.rrspWithdrawals` | Remaining questions · RRSP withdrawals | T4RSP · RRSP income or RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
@@ -435,8 +634,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.minimumTax` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
 | `questions.specialTaxes` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
 | `questions.journalismLabour` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.farmersFuelCharge` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
-| `questions.disabilitySupports` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.farmersFuelCharge` | Remaining questions · Farm fuel charges | Farming · T2042 or Other deductions, losses or credits, including Saskatchewan credits |
 | `questions.benefitsOutsideSlips` | Remaining questions · Other benefit income | Other government payments or repayments or T4E · Employment insurance or T5007 · Workers’ compensation and social assistance |
 | `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property |
 | `questions.universalChildCareBenefit` | Remaining questions · Child payments | Dependent children |
@@ -472,5 +670,4 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `questions.cwbPartnerDied` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
 | `questions.cwbPartnerExemptIncome` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
 | `questions.cwbBox10Choice` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
-| `#183 FHSA withdrawals` | Entry screen to follow | After #183 lands on main |
-| `#184 Disability supports` | Entry screen to follow | After #184 lands on main |
+| `#193 Stock options, Forces and police` | In review | After #193 lands on main |

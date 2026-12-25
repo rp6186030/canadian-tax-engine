@@ -21,12 +21,13 @@ export const groups = {
     rrsp: 'RRSP contributions',
     rrspRepayments: 'HBP and LLP repayments',
     t4rspSlips: 'T4RSP · RRSP income',
-    fhsa: 'FHSA opening and contributions',
+    fhsa: 'FHSA opening, contributions and withdrawals · T4FHSA',
     t4aSlips: 'T4A · Pension, awards and other income',
     t4rifSlips: 'T4RIF · Retirement income',
     cppElection: 'CPP election',
   },
   'Business and rental': {
+    farming: 'Farming · T2042',
     selfEmployment: 'Sole owner · T2125',
     businessVehicle: 'Business vehicle',
     businessCca: 'Equipment depreciation',
@@ -43,11 +44,13 @@ export const groups = {
     supportPayments: 'Support paid or received',
   },
   Health: {
+    disabilitySupports: 'Disability supports · T929',
     medicalExpenses: 'Medical expenses',
     disabilityAmount: 'Disability amount for yourself',
     skFertility: 'Saskatchewan fertility credit',
   },
   Home: {
+    northernResidents: 'Northern residents · T2222',
     homeBuyers: 'Home buyers’ amounts',
     homeAccessibility: 'Home accessibility',
     multigenerationalRenovations: 'Multigenerational renovations',
@@ -91,4 +94,6 @@ export const samples = {
   'minimum-tax/02-600k-first-owed': 'Why an estimate stops',
   '14-rrsp-partial': 'T4 and RRSP contributions',
   '11-ei-one-dollar': 'No refund or balance owing',
+  'northern-residents/01-zone-a-teacher': 'Northern teacher · Zone A',
+  'farming/01-grain-and-crop-insurance': 'Grain farmer · Wheat and canola',
 };

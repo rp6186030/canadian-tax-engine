@@ -1,3 +1,4 @@
+import { farmCopy } from './farm.mjs';
 import { createServer } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
@@ -52,6 +53,8 @@ function add(screen, id, value) {
   }
 }
 const screens = {
+  northernQuestions: 'northernResidents',
+  t4fhsa: 'fhsa',
   adultCare: 'otherDependants',
   'benefit-questions': 'benefits',
   childDisability: 'dependentChildren',
@@ -317,7 +320,31 @@ for (const [path, keys] of Object.entries(order)) {
     path,
   );
 }
+const farmGroups = farmCopy(modules.farming, fields.farming, add);
+const northernStops = Object.fromEntries(
+  modules.northernResidents.northernResidents
+    .reasons(
+      {
+        qualifies: true,
+        additionalDaysA: 1,
+        travellers: [{ method: 'benefit', trips: [{ amount: 1, medical: true }] }],
+      },
+      'northernResidents',
+    )
+    .map((r) => [r.field, r.message]),
+);
 const data = {
+  farmGroups,
+  northernStops,
+  farmStops: [{ agriPrograms: true }, { meetsConditions: false }].map(
+    (entry) => modules.farming.farming.reasons(entry, 'farming')[0].message,
+  ),
+  withdrawalStop: modules.t4fhsa.withdrawalReasons([{ box24: 1 }], 'fhsa')[0].message,
+  supportsStop: modules.disabilitySupports.disabilitySupports.reasons(
+    { meetsConditions: false },
+    'disabilitySupports',
+  )[0].message,
+  homeKeys: s.homeKeys,
   order,
   sections,
   topics,
@@ -383,6 +410,58 @@ for (const id of [
 ])
   row(id, titles.about, id === 'taxYear' ? 'Fixed at 2025' : 'Before the picker');
 function trigger(page, key) {
+  const part = key.split('.')[1];
+  if (page === 'farming') {
+    if (/^\d+$/.test(part)) return 'Amount on line ' + part;
+    return (
+      {
+        farmProgramsQuestion: 'Before farm entry',
+        farmIncomeHelp: 'Picker and income lines',
+        grainHelp: 'Crops',
+        farmInventoryHelp: 'Cash method',
+        cash: 'Cash method',
+        accrual: 'Accrual method',
+        costs: 'Farm or home costs',
+        inventory: 'Inventory entered',
+        box048: 'T4A box 048',
+        homeOffice: 'Farmhouse costs',
+        current: 'Current farmhouse costs',
+        other: 'Other home costs',
+        carriedForward: 'Unused costs from 2024',
+        mortgageInterest: 'Mortgage interest',
+      }[part || key] || 'Farm outside AgriStability and AgriInvest'
+    );
+  }
+  if (page === 'northernResidents')
+    return (
+      {
+        qualifies: 'Before claiming days or travel',
+        days: 'Qualifying period',
+        board: 'Days with T4 box 31 or T4A box 124',
+        additionalEligible: 'Additional days',
+        person: 'Adding a traveller',
+        method: 'Each traveller',
+        trip: 'Each trip',
+        attendant: 'Medical trip',
+        travelEligible: 'Trips claimed',
+        benefitsEligible: 'Taxable travel benefits',
+        noMedicalOverlap: 'Medical trips',
+      }[part] || when(page)
+    );
+  if (page === 'fhsa')
+    return (
+      {
+        statement: 'Earlier opening',
+        firstQualifyingIn2024: 'Earlier opening and withdrawals with contributions',
+        priorTaxableWithdrawal: 'Earlier opening and withdrawals',
+        sameAddress: 'Box 20',
+        contributionsAfterFirstQualifying: 'Qualifying withdrawal and contributions',
+        contributions2024: 'First qualifying withdrawal in 2024',
+        contributionsBeforeFirstQualifying2024: 'First qualifying withdrawal in 2024',
+        participationRoom2025: 'Prior taxable withdrawal and contributions',
+        unsure: 'Withdrawal guidance',
+      }[part] || when(page)
+    );
   if (key.endsWith('.example')) return 'Fixed example with these costs';
   if (
     key.startsWith('businessVehicleConditionsQuestion.') ||
@@ -421,6 +500,38 @@ for (const [page, items] of Object.entries(prompts))
       key === 'SPOUSE_DEATH_QUESTION' ? 'T4A, T4RIF or T4RSP' : titles[page],
       key === 'SPOUSE_DEATH_QUESTION' ? 'First selected pension slip' : trigger(page, key),
     );
+function mapFields(page, type, path = page) {
+  for (const [key, value] of Object.entries(type)) {
+    const name = path + '.' + key;
+    if (typeof value === 'object' && !Array.isArray(value)) mapFields(page, value.repeat ?? value, name);
+    else {
+      const group = path.split('.').at(-1);
+      const label = Object.entries(farmGroups[group] || {}).find(([, rows]) => rows.some(([n]) => n === key))?.[0];
+      row(
+        name,
+        titles[page],
+        label
+          ? prettyGroup(label) + (key === '9937' || key === '9938' ? ' · cash only' : '')
+          : trigger(
+              page,
+              '.' +
+                ({
+                  travellers: 'person',
+                  trips: 'trip',
+                  board: 'board',
+                  slips: 'slips',
+                  inventory: 'farmInventoryHelp',
+                  homeOffice: 'homeOffice',
+                }[group] ?? key),
+            ),
+      );
+    }
+  }
+}
+function prettyGroup(s) {
+  return s === 'programPayments' ? 'Program payments' : s[0].toUpperCase() + s.slice(1);
+}
+for (const page of ['farming', 'northernResidents', 'disabilitySupports', 'fhsa']) mapFields(page, fields[page]);
 row('questions.' + personal, titles.about, 'Before the picker');
 const flags = {
   childDisability: 'child disability claim',
@@ -456,8 +567,7 @@ for (const { title, when, ids } of sections) {
     .join(' or ');
   for (const id of ids) row('questions.' + id, 'Remaining questions · ' + title, label);
 }
-row('#183 FHSA withdrawals', 'Entry screen to follow', 'After #183 lands on main');
-row('#184 Disability supports', 'Entry screen to follow', 'After #184 lands on main');
+row('#193 Stock options, Forces and police', 'In review', 'After #193 lands on main');
 const marker = '<!-- coverage -->';
 output(
   'README.md',
