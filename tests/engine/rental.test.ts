@@ -362,8 +362,10 @@ describe('entries, limits and privacy', () => {
 - You had a co-owner or rented through a partnership or trust.
 - You rented property outside Canada or used a tax shelter.
 - You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.
-- You sold rental property, changed its use or had a recapture of CCA or a terminal loss.
-- You want to claim capital cost allowance (CCA) or motor vehicle expenses.
+- Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.
+- Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Answer yes even if you claim no CCA.
+- You have to add past CCA back to income or deduct a terminal loss. Check this if you no longer own anything in a class that still has a balance.
+- You want to claim motor vehicle expenses for your rentals. Answer no for costs you leave out.
 - You rented part of your home and have yet to split shared costs between rental and personal use.
 - You had to account for GST/HST on your rental operations.`);
     for (const rent of [null, rental(), rental('8675309.00')]) {

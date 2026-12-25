@@ -2,7 +2,7 @@
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
 import { businessForm } from '../federal/self-employment';
 import { pensionAmounts } from '../federal/pensions';
-import { rentalAmount } from '../federal/rental';
+import { rentalForm } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
 import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
@@ -214,7 +214,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
     if (problem) return problem;
-    combined.push({ field: 'rentalIncome', amount: BigInt(rentalAmount(rental)) });
+    combined.push({ field: 'rentalIncome', amount: BigInt(rentalForm(rental, file).result.amount) });
   }
   // A business or rental loss can hide overflow on D1 line 23500 row 3.
   if ((business || rental) && BigInt(input.t4aOas?.box18 ?? ZERO) + BigInt(supplement) > LIMIT) {
