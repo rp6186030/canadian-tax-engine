@@ -16,13 +16,14 @@ then sends invented returns to the public BrightTax calculation entry point. It
 compares shared monetary rows and counts, requires T1 row 167 and the applicable
 refund or balance field, and checks refusals. It also requires nonzero T776,
 Schedule 7 Part E, T2125, Schedule 8 Parts 4–5, GST370 and partner transfer
-worksheet amounts, plus the applicable Schedule 6 column 2 rows and specified
-T1 and provincial credits. The default sixteen parts are moving,
+worksheet amounts, plus the applicable Schedule 6 column 2 rows, T1032
+and specified T1 and provincial credits. The default parts are moving,
 EI, T5007 workers' compensation and social
 assistance, tips, gains, student T4As, employment expenses, RRSP withdrawals and
 retiring allowances, rental income, OAS, self-employment, private pensions and
-annuities, the employee GST/HST rebate, partner amounts, couple CWB and partner
-transfers. CPP retirement benefits can appear
+annuities, the employee GST/HST rebate, partner amounts, couple CWB,
+partner transfers, pension splitting and dependent children. The report lists the two pension
+split roles separately. CPP retirement benefits can appear
 independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
@@ -43,7 +44,8 @@ return. `--engine-ref` defaults to `origin/main` and verifies that the checkout'
 engine and rates match that revision. The process exits with 0 when the checked
 amounts, types and statuses agree, 1 for a discrepancy and 2 if the hand-worked
 fixture check fails. The JSON report records coverage and includes the invented
-inputs for reproducing discrepancies. `--count 0` runs the directed cases alone.
+inputs for reproducing discrepancies. Use `--count 0 --couples 0` for the
+directed cases alone.
 It includes a random age histogram, all part pairs, separate EI and OAS
 repayment counts, and Schedule 8 month counts for workers aged 65 to 70 with
 and without CPP retirement benefits. The report also counts joint outcomes,
@@ -53,7 +55,7 @@ commits and findings.
 
 ## Couple calculations
 
-The default comparison includes #113, #120 and #122. When reviewing an older
+The default comparison includes #113, #120, #122, #126 and #129. When reviewing an older
 checkout whose fixtures predate one of the follow-ups, use `--no-couple-cwb`
 or `--no-partner-transfers` to disable that part independently.
 
@@ -67,15 +69,52 @@ remaining federal and Saskatchewan amounts. The oracle uses the designated
 current-year tuition transfer as supplied. Total tuition used does not
 identify how much of it was from the current year.
 
+### Pension splitting and two-return reconciliation
+
+For a transferor, the checker works T1032 from the eligible pension slips,
+rounds the withholding allocation once per slip on row 35 and applies the
+election ratio on row 36. For a recipient, it uses the entered rows 22,
+33 and 36. Both roles feed the ordinary T1 income lines, pension credits,
+benefit repayment and minimum-tax calculation.
+
+The default also works both returns of 1,200 separate couples from the same
+election. It reconciles 21000 with 11600, T1032 row 36 on both returns, and
+their combined 43700 to original withholding. It compares each person's
+entered partner information with the other's post-split lines, including the
+donor values on the credit transfer schedules and Schedule 6. Use `--couples`
+to set the number of two-return reconciliations.
+
+### Children
+
+The default comparison includes the child fixtures on main and mixed
+cases with and without a partner. Use `--no-children` on a checkout
+whose engine and fixtures predate #129. The separate original fixture
+set can also be checked directly.
+
+```sh
+mixed_fixture_dir=$(mktemp -d)
+git archive origin/codex/returns-129 tests/returns/children | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --children --fixtures "$mixed_fixture_dir/tests/returns/children"
+```
+
+The calculations cover T1 30400, SK428 58160 and 58210, and Schedule SK(S2)
+59010. The federal eligible dependant amount follows the filer's own basic
+personal amount. Saskatchewan counts each child once. The Saskatchewan
+guide assigns the initial claim to the eligible partner with lower taxable
+income and allows a transfer of the unused amount. If children are listed,
+an active partner transfer includes the partner's full 58210, including
+zero when they made no claim. The paired returns reconcile that entry even
+when only some or none of the amount reaches the other person's 58640.
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
-from the checker branch. For the #125 review, run from the checker checkout
-with its dependencies already installed.
+from the checker branch. Choose a revision that supports the enabled parts
+and run from the checker checkout with dependencies installed.
 
 ```sh
 mixed_review_dir=$(mktemp -d)
-git worktree add --detach "$mixed_review_dir/engine" 9d80aa652d16eb9b444812fc895320c82517eb1e
+git worktree add --detach "$mixed_review_dir/engine" origin/main
 ln -s "$PWD/node_modules" "$mixed_review_dir/engine/node_modules"
 cp tools/mixed-check/{2025-sk.json,cases.py,engine-batch.mjs,oracle.py,run.py} "$mixed_review_dir/engine/tools/mixed-check/"
 (cd "$mixed_review_dir/engine" && python3 tools/mixed-check/run.py --engine-ref HEAD --report "$mixed_review_dir/report.json")
@@ -85,11 +124,12 @@ The Schedule 8 controls check the form part for severance-only T4s, withheld
 CPP, explicit zero box 26 and a business loss. Five one-cent sweeps span
 $3,500.00 through $3,501.00 with a full or partial year, or with a missing
 election, a separate business election month or a disability pension.
+An employer election month without pay leaves the month-dependent rows
+blank when the business has a loss or breaks even and the CPP is certain.
 
 ## Workplace allocation and slip checks
 
-The command above checks the committed engine on the current branch. The
-checker applies the declared share of line 22900 to T1-M row 28, validates the
+The checker applies the declared share of line 22900 to T1-M row 28, validates the
 tip share against tips, and compares the allowable deduction across unresolved
 workplace shares of 22215 and 22900. Form T1-M row 28 uses slip income, so
 off-slip tips on 10400 never increase that row. The four known-workplace
@@ -101,8 +141,10 @@ Adding an empty 30% T4E leaves the amounts unchanged. With two nonempty 30%
 T4Es, the run checks the cases below, at and above $82,125 on T1 line 23400
 after deductions. OAS and CPP slips each have one entry, so only the list-based
 slips can be re-ordered or split. The split check includes two 30% T4Es at
-low income. RRIF slips also have their own split check, and the all-zero
-transformation covers the new business and GST370 sections. Blank and explicit zero
+low income. RRIF slips also have their own split check. A split of a mixed
+pension slip is equivalent only if its separately rounded T1032 row 35
+withholding is unchanged. The all-zero transformation also covers business,
+GST370 and pension splitting. Blank and explicit zero
 rows are equivalent when adding empty or all-zero sections, including a zero
 disposition. The report counts affected checks under `blank_zero_cases` and
 row occurrences under `blank_zero_rows`. Slip-order and equivalent split
@@ -130,9 +172,12 @@ the CRA pages below, checked on December 24, 2026.
 - Moving, employment expenses, gains and minimum tax. [T1-M](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf), [T777](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf), [T4044](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), [Schedule 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf), [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 - Saskatchewan tax and credits. [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf), [SK(S12)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf), [SK479](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf)
 - Partner amounts, CWB and transfers. [Schedule 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf), [Federal Worksheet for 45200](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf), [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+- Pension splitting and children, checked December 24, 2026 from the saved 2025 forms and Saskatchewan guide. [T1032](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf), [Schedule 5, pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf), [SK428 and 5008-PC](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan.html), [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
 
-The calculator assumes Saskatchewan residents with no dependants and
-uses the claim confirmations supplied by the cases. The scope covers invented
+The default run covers Saskatchewan residents with listed children or
+with no dependants. It uses the supplied claim confirmations. Child care,
+the active families benefit and the CWB claim with children are outside
+the estimate. The scope covers invented
 inputs, selected refusals and separate checks with known workplace allocation
 or rental carrying charges. T691 Part 1 row 7 is the lesser of deductible
 carrying charges and the rental loss. The project compares minimum tax at
