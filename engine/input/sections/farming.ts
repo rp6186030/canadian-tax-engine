@@ -35,7 +35,7 @@ export const farmExpenses = [
   ['9808', 'Office expenses'], ['9809', 'Professional fees (includes legal and accounting fees)'], ['9810', 'Property taxes'],
   ['9811', 'Rent (land, buildings, and pasture)'], ['9814', "Salaries, wages, and benefits (including employer's contributions)"],
   ['9820', 'Small tools'], ['9937', 'Mandatory inventory adjustment included in the previous year'],
-  ['9938', 'Optional inventory adjustment included in the previous year'], ['9790', 'Total other expenses'],
+  ['9938', 'Optional inventory adjustment included in the previous year'], ['9790', 'Total other expenses (see column 7 of Area A on page 5)'],
 ] as const;
 export const incomeRows = Object.values(farmIncome).flat();
 const stockKeys = ['purchasedValue', 'fairMarketValue', 'optional'] as const;

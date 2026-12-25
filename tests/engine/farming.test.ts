@@ -147,3 +147,53 @@ test.each([
   expect(checkMinimumTax(draft, rates, false).part1).toMatchObject({ 1: 0, 8: 0, 11: 0, 57: 6950, 58: 0, 97: gross, 98: 117294, 103: 0 });
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 11900 });
 });
+
+test('T929 row 4 counts profit and student row 5 recomputes CPP without taking the claim', () => {
+  // 5,000 - 500 = 4,500 earned. CPP deduction 69.50. With 500 interest, net before
+  // the claim is 4,930.50. One week adds min(430.50, 375) to 4,500 on row 11.
+  const f = farm('5000.00', { expenses: { 9811: '500.00' } });
+  for (const [schoolWeeks, claim] of [[0, 450000], [1, 487500]] as const) {
+    const a = estimate(f, { disabilitySupports: { paid: '5000.00', reimbursed: z, schoolWeeks, meetsConditions: true, otherEarnedIncome: false },
+      otherInterest: { noSlip: '500.00', creditedNotReceived: z, onTaxRefund: z } });
+    expect(a.result.lines.find(r => r.ref.form === 'T929' && r.ref.line === '4')).toEqual({
+      ref: { form: 'T929', line: '4' }, label: 'Enter your earned income', value: { kind: 'money', amount: 450000 },
+      working: '$4,500.00 from employment, taxable awards and business profits. Exclude business losses',
+      basis: [{ kind: 'line', ref: { form: 'T1', line: '14100' } }, { kind: 'input', name: 'disabilitySupports.otherEarnedIncome' }],
+    });
+    if (schoolWeeks) expect(a.amount('5', 'T929')).toBe(493050);
+    expect([a.amount('12', 'T929'), a.t1('21500')]).toEqual([claim, claim]);
+    const draft = createDraft(2025);
+    draft.lines.push(...a.result.lines);
+    expect(checkMinimumTax(draft, rates, false).part1[55]).toBe(claim);
+  }
+});
+
+test('T778 includes the farm and Schedule 7 still uses the CRA limit', () => {
+  // 2/3 × 4500 = 3000, under the child limit and expenses. Less 69.50 CPP and 200 RRSP.
+  const a = estimate(farm('4500.00'), {
+    dependentChildren: [{ netIncome: z, claim: 'none' }],
+    childCare: { childrenBorn2019OrLater: 1, childrenBorn2009To2018: 0, expenses: '4000.00', otherPerson: null, meetsConditions: true },
+    rrsp: { unusedContributions: z, contributionsMar4ToDec31of2025: '1000.00', contributionsJan1ToMar2of2026: z,
+      deductionLimit: '200.00', amountToDeduct: null },
+  });
+  expect([a.amount('6', 'T778'), a.t1('21400'), a.t1('20800'), a.t1('23600')]).toEqual([300000, 300000, 20000, 123050]);
+  expect(a.note('FARM_RRSP')?.message).toBe('Use your CRA deduction limit for 2025 on Schedule 7. Do not add this year’s farm profit to that limit.');
+});
+
+test('T1-M row 28 uses new job pay less 22215. Farm at the new location still stops', () => {
+  // CPP Part 5: 4,500 job less 3,500 leaves 1,000. 1% = 10. Farm profit adds 119 payable.
+  const movingExpenses = {
+    oldHomeToNewWorkKm: '60', newHomeToNewWorkKm: '10', transportationAndStorage: '5000.00',
+    travel: z, travelAccommodation: z, travelMeals: z, temporaryAccommodation: z, temporaryMeals: z, incidentalCosts: z,
+    leaseCancellation: z, vacantHomeCosts: z, realEstateCommission: z, sellingLegalFees: z, advertising: z, otherSellingCosts: z,
+    buyingLegalFees: z, transferTaxes: z, soldOldHomeBecauseOfMove: false, reimbursementNotInIncome: z, newWorkIncome: '4500.00',
+    newWorkDeductions: z, meetsConditions: true,
+  };
+  const t4Slips = [{ box10: 'SK', box14: '4500.00', box16: '59.50', box16A: z, box18: null, box20: null, box22: null,
+    box24: z, box26: '4500.00', box28: { cppQpp: false, ei: false, ppip: false }, box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }];
+  const f = farm('1000.00');
+  const a = estimate(f, { t4Slips, movingExpenses });
+  expect([a.amount('28', 'T1-M'), a.t1('21900'), a.t1('42100')]).toEqual([449000, 449000, 11900]);
+  expect(run(f, { t4Slips, movingExpenses: { ...movingExpenses, meetsConditions: false } }))
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_CONDITIONS' }] });
+});
