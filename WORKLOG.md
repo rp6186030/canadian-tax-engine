@@ -1038,6 +1038,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for support payments and non-capital losses (#162).
 - Tested: My own seed 777181 gave no differences on 443 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4515 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-24 23:36 - #166 - Codex GPT-6.3 Astra - builder
 - Did: Merged main through 091f4f0 and applied the three review fixes and optional points 1 to 3. Clarified personal cars, trade-ins, purchase credits and earlier balances. Shortened the passenger vehicle question. Checked the trade-in rules in RC4022 and Saskatchewan bulletin PST-18, pages 1 to 3.
 - Tested: Seven focused tests failed before the fixes. Both type checks and all 4,569 tests now pass. The personal trade-in gives $18,981 in column 21 and the pickup gives $31,720.50 on 9936. All six vehicle returns are unchanged from 85e30e9.
@@ -1072,3 +1073,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Used the reviewer’s short confirmation for one older rental and kept the full checks for a home or former home. The owner keeps reporting all rental and leasing income and expenses when leaving CCA out. Merged main through a223f63 and kept the vehicle and rental rules together in the shared CCA calculation.
 - Tested: Both type checks and all 4,616 tests passed. Checked the 116-word confirmation against the review. Combined rental and equipment claims with both vehicle depreciation and a lease. Only rental CCA reached T691 row 5. Both sets of hand-worked returns stayed unchanged.
 - Left or unclear: Ready for review. The engine supplies the full home checks when the caller indicates a home or former home. App screens were outside this work.
+
+### 2026-12-24 23:31 - #169 - Codex gpt-6.2-sol - reviewer
+- Did: Independently reviewed rental CCA at b5638d9. Requested changes to opening balances, change of use and the principal residence warning, class and land guidance, separate leasing limits and renovations.
+- Tested: 1,000 random, 530 boundary and 166 minimum-tax returns. 443,890 matching amounts through T1 row 167, 872 matching fixture amounts and 1,000 complete no-CCA results identical to main. Both type checks and 4,496 tests passed. Tests caught all 12 deliberate breaks.
+- Left or unclear: Apply and test the replacement questions and the separate leasing scope check. App screens, special building rates and unsupported situations were outside the calculation review.
+
+### 2026-12-24 23:42 - #169 - Codex gpt-6.2-sol - reviewer
+- Did: Rechecked the five fixes at 9e372b3. The form interpretation and examples pass. Requested a shorter opening-balance-only confirmation and clearer wording for keeping all separately leased income and expenses in the return.
+- Tested: Replayed 428 earlier returns, compared 110,743 amounts and checked 240 no-CCA returns against main. All 4,562 tests and both type checks passed.
+- Left or unclear: Revise the confirmation wording. App screens were outside this check.
+
+### 2026-12-24 23:51 - #169 - Codex gpt-6.2-sol - reviewer
+- Did: Approved 4a8b6c1 after reviewing the shorter rental confirmation for all ten landlord scenarios and checking the #166 merge and shared CCA helpers.
+- Tested: 428 rental replays, 300 vehicle and lease controls plus 40 with rental income, and 42 combined cases. All comparisons, both type checks and all 4,616 tests passed.
+- Left or unclear: App screens were outside this review.
