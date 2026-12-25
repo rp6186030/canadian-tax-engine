@@ -6,7 +6,8 @@ from random import Random
 from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
                     GST_FIELDS, LIMITS,
-                    RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, calculate, cents, cpp_months,
+                    RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, business_investment_loss,
+                    calculate, cents, cpp_months,
                     cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit, positive,
                     schedule_3, t777, times)
 
@@ -19,7 +20,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits", "FHSA withdrawals",
          "disability supports", "northern residents", "farming", "security options", "Forces or police",
          "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
-         "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss")
+         "emergency volunteer pay", "wage-loss replacement", "farm loss", "earlier restricted farm loss",
+         "business investment loss")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -513,6 +515,40 @@ def sample_non_capital_loss(inputs, index, enabled, *, paired=False):
     return True
 
 
+def investment_loss(gross, prior=0, reductions=0, *, confirmed=True, election=False):
+    return amounts(grossLoss=gross, priorDeductions=prior, priorReductions=reductions) | {
+        "meetsConditions": confirmed, "election": election}
+
+
+def sample_business_investment_loss(inputs, parts, index, *, paired=False):
+    profile, mode = divmod(index, 11)
+    if mode >= 6 or not paired and (index % 25 == 1 or index % 250 == 2):
+        return
+    gross = (1, 90001, 530003, 1100001, 3175001)[profile % 5]
+    if paired:
+        gross = (1, 29003, 87001, 20101)[profile % 4]
+    prior = used = 0
+    if mode in (1, 2):
+        used = 20507
+        prior = used + gross // 2 + (gross % 2 == 0)
+    elif mode in (3, 4):
+        used = 32003 if profile % 2 else 0
+        prior = used + gross + 13007
+    if paired and inputs.get("disabilitySupports") and money(inputs.get("netCapitalLosses"), "claimed"):
+        # Both returns need filed net incomes for the shared claims.
+        # Keep T1436 active through Schedule 3 in this low-net-income
+        # profile. The standalone cases test an unused allowable loss.
+        prior = used + gross
+    inputs["businessInvestmentLoss"] = investment_loss(gross, prior, used, election=mode % 2 == 0)
+    parts.append("business investment loss")
+
+
+def capital_gain_for_loss_claim(inputs, slips):
+    _, reduction = business_investment_loss(inputs.get("businessInvestmentLoss"), Ledger())
+    _, gain = schedule_3(inputs, slips, Ledger(), t3=inputs.get("t3Slips") or (), business_loss_reduction=reduction)
+    return gain
+
+
 def sample_net_capital_losses(inputs, parts, index, enabled):
     if not enabled or index % 7 >= 4:
         return
@@ -522,7 +558,7 @@ def sample_net_capital_losses(inputs, parts, index, enabled):
         inputs["t5Slips"] = slips
         if "gains" not in parts:
             parts.append("gains")
-    _, gain = schedule_3(inputs, slips, Ledger(), t3=inputs.get("t3Slips") or ())
+    gain = capital_gain_for_loss_claim(inputs, slips)
     claimed = (gain, gain // 2, min(gain, 123401), 0)[index // 7 % 4]
     available = claimed if claimed and index % 2 == 0 else max(gain, 300000)
     inputs["netCapitalLosses"] = net_capital_loss(available, claimed, confirmed=bool(claimed or index % 2))
@@ -730,6 +766,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
     sample_farm_machinery(inputs, parts, index)
     sample_t4_other_amounts(inputs, parts, index)
     sample_farm_losses(inputs, parts, index)
+    sample_business_investment_loss(inputs, parts, index)
     if child_disability and inputs.get("dependentChildren") and index % 4 != 3:
         child = inputs["dependentChildren"][0]
         care = inputs.get("childCare")
@@ -1372,6 +1409,134 @@ def security_options_boundaries():
             yield f"Stock options with T691 rows 28, 29, 35 and 61 {delta:+d} cents", deepcopy(inputs), [*mixed, *parts, "farming"]
     if found != {-1, 0, 1}:
         raise ValueError(f"Missing stock options minimum tax boundaries: {found}")
+
+
+def business_investment_loss_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6}
+    parts = ["business investment loss"]
+    interest = {"otherInterest": amounts(noSlip=500000, onTaxRefund=0, creditedNotReceived=0)}
+    for delta in (-1, 0, 1):
+        yield f"T1436 with no earlier deduction, odd-cent loss {delta:+d}", base | interest | {
+            "businessInvestmentLoss": investment_loss(100001 + delta, election=True),
+        }, parts
+        yield f"T1436 row 14 at row 7 {delta:+d}", base | interest | {
+            "businessInvestmentLoss": investment_loss(500001, 220007, 220007 + delta),
+        }, parts
+        for prior in (0, 100000, 300000):
+            used = 130007 if prior else 0
+            yield f"T1436 row 16 at the available reduction {prior} {delta:+d}", base | interest | {
+                "businessInvestmentLoss": investment_loss(max(0, prior + delta), used + prior, used),
+            }, parts
+        yield f"Schedule 3 reclassified loss equals combined gains {delta:+d}", base | interest | {
+            "businessInvestmentLoss": investment_loss(900001, 275007 + delta, 0),
+            "capitalGains": share_sale(-90007), "t3Slips": [trust_slip(gain=165013)], "t3Conditions": True,
+            "t5Slips": [dividends(0, 0, gain=200001)],
+        }, [*parts, "gains", "T3"]
+        yield f"Line 25300 cap after the T1436 reduction {delta:+d}", base | interest | {
+            "businessInvestmentLoss": investment_loss(220003, 140003, 90000),
+            "capitalGains": share_sale(150007), "t3Slips": [trust_slip(gain=50007)], "t3Conditions": True,
+            "t5Slips": [dividends(0, 0, gain=20003)],
+            "netCapitalLosses": net_capital_loss(110000, 85007 + delta),
+        }, [*parts, "gains", "T3", "net capital losses"]
+    yield "T1436 positive loss with conditions unconfirmed", base | interest | {
+        "businessInvestmentLoss": investment_loss(221005, confirmed=False),
+    }, parts
+    yield "T1436 prior reductions without earlier deductions", base | interest | {
+        "businessInvestmentLoss": investment_loss(101, reductions=1),
+    }, parts
+    yield "T1436 converts a loss to Schedule 3 without other income", base | {
+        "businessInvestmentLoss": investment_loss(100003, 170003, 10),
+    }, parts
+    yield "T1436 loss with no other income", base | {
+        "businessInvestmentLoss": investment_loss(1, election=True),
+    }, parts
+    yield "T1A carryover and earlier restricted farm claim each need review", base | {
+        "otherInterest": amounts(noSlip=100, onTaxRefund=0, creditedNotReceived=0),
+        "businessInvestmentLoss": investment_loss(201),
+        "farming": farm({"9371": 1}), "rentalIncome": rental(1, repairs=2),
+        "restrictedFarmLosses": non_capital_loss(3, 2),
+    }, [*parts, "rental", "farming", "earlier restricted farm loss"]
+
+    # The repayment belongs on T1A Part 2 E. Gross T1436 controls
+    # vary by cents while the 50% calculation is rounded once.
+    for loss in (1528963, 1528964, 1528965, 1528966):
+        yield f"T1A unused ABIL after OAS repayment, gross loss {loss}", base | {
+            "birthYear": 1950, "t4aOas": oas(880000), "t5Slips": [dividends(0, 0, gain=20000000)],
+            "netCapitalLosses": net_capital_loss(10000000, 10000000),
+            "businessInvestmentLoss": investment_loss(loss),
+        }, [*parts, "OAS", "net capital losses"]
+    for loss in (1453571, 1453572, 1453573, 1453574):
+        yield f"T1A unused ABIL after EI repayment, gross loss {loss}", base | {
+            "t4eSlips": [ei(850000, 850000, rate="30%")], "capitalGains": share_sale(17000000),
+            "netCapitalLosses": net_capital_loss(8500000, 8500000),
+            "businessInvestmentLoss": investment_loss(loss),
+        }, [*parts, "EI", "net capital losses"]
+    for source in ("main", "restricted", "business", "rental", "earlier restricted"):
+        inputs = base | {
+            "t4Slips": [t4(3500000) | amounts(box42=530003, box77=19001, box38=160003, box39=80002)],
+            "employmentExpenses": employment(method="commission", meals="750.01", advertising="2010.03"),
+            "nonCapitalLosses": non_capital_loss(400001, 240001, rental_or_resource=False),
+            "otherInterest": amounts(noSlip=73003, onTaxRefund=0, creditedNotReceived=0),
+            "northernResidents": northern_claim(365), "disabilitySupports": disability_support_claim(81007, weeks=7),
+            "dependentChildren": [dependent_child(claim="childAmount")], "childCare": care_claim(72003),
+            "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True},
+            "medicalExpenses": medical_claim(650003),
+        }
+        if source in ("main", "restricted"):
+            inputs["farming"] = farm({"9371": 220003}, {"9662": 910005},
+                                     stock=farm_stock(110003, 140003), loss_type=source)
+        elif source == "earlier restricted":
+            inputs["farming"] = farm({"9371": 510001})
+            inputs["restrictedFarmLosses"] = non_capital_loss(390005, 330003, rental_or_resource=False)
+        elif source == "business":
+            inputs["selfEmployment"] = business(620001, insurance=200001)
+        else:
+            inputs["rentalIncome"] = rental(65001, repairs=145003)
+        baseline, _ = calculate(inputs)
+        # T929 row 5 uses the signed net amount before the disability
+        # supports deduction, so the boundary must rework it with the ABIL.
+        low, high = 0, 14000000
+        while high - low > 1:
+            middle = (low + high) // 2
+            trial = inputs | {"businessInvestmentLoss": investment_loss(middle)}
+            try:
+                calculate(trial)
+            except Refusal as error:
+                if str(error) not in ("farm loss carry", "business investment loss carry"):
+                    raise
+                high = middle
+            else:
+                low = middle
+        assert baseline["T1", "", "23600"] > 0
+        for loss in range(high - 2, high + 2):
+            yield f"T1A boundary beside {source} and commission, gross ABIL {loss}", inputs | {
+                "businessInvestmentLoss": investment_loss(loss, election=True),
+            }, [*parts, "stock options", "commission expenses", "northern residents", "disability supports",
+                "child care", "family CWB", "non-capital losses"]
+
+    for reclassification in (0, 340009):
+        inputs, mixed_parts = minimum_tax_profile(13)
+        inputs.update(businessInvestmentLoss=investment_loss(1800003, reclassification),
+                      farming=farm({"9371": 550005}, {"9811": 1040007}, stock=farm_stock(), loss_type="restricted"))
+        sale = inputs["capitalGains"]["dispositions"][0]
+        low, high = 750005, 500000000
+        while high - low > 1:
+            middle = (low + high) // 2
+            sale["proceeds"] = dollars(middle)
+            if minimum_tax_delta(inputs) > 0:
+                high = middle
+            else:
+                low = middle
+        found = set()
+        for proceeds in range(high - 100, high + 40):
+            sale["proceeds"] = dollars(proceeds)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"T691 ABIL with reduction {reclassification}, delta {delta:+d}", deepcopy(inputs), [
+                    *parts, "farm loss", *mixed_parts]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Missing ABIL minimum-tax boundaries at reduction {reclassification}: {found}")
 
 
 def farm_loss_boundaries():
@@ -3762,6 +3927,24 @@ def before_child_care(rows):
     return max(0, rows["T1", "", "23400"] + rows["T1", "", "21400"])
 
 
+class LinkedReturnStop(Exception):
+    """An intermediate return cannot supply amounts for its partner."""
+
+    def __init__(self, inputs, reason):
+        super().__init__(reason)
+        self.inputs = inputs
+
+
+def linked_rows(inputs, **features):
+    try:
+        rows, refusal = calculate(inputs, **features)
+    except Refusal as error:
+        raise LinkedReturnStop(inputs, str(error)) from None
+    if refusal:
+        raise LinkedReturnStop(inputs, refusal)
+    return rows
+
+
 def paired_child_care(people, initial_rows, count, index, disabled=0, **features):
     """Work the higher earner first so the lower earner gets their actual row 8."""
     initial_net = [before_child_care(rows) for rows in initial_rows]
@@ -3770,7 +3953,7 @@ def paired_child_care(people, initial_rows, count, index, disabled=0, **features
         # Interest changes the comparison income without changing T778 row 6.
         slip = people[lower]["t5Slips"][0]
         slip["box13"] = dollars(money(slip, "box13") + abs(initial_net[0] - initial_net[1]))
-        initial_net = [before_child_care(calculate(data, **features)[0]) for data in people]
+        initial_net = [before_child_care(linked_rows(data, **features)) for data in people]
 
     higher = max(range(2), key=initial_net.__getitem__)
     lower = 1 - higher
@@ -3780,16 +3963,16 @@ def paired_child_care(people, initial_rows, count, index, disabled=0, **features
     if initial_net[0] == initial_net[1]:
         people[lower]["childCare"] = care_claim(
             costs, younger, older, care_other_person(initial_net[higher]), disabled=disabled)
-        return tuple(calculate(data, **features)[0] for data in people)
+        return tuple(linked_rows(data, **features) for data in people)
 
     weeks, months = ((0, 0), (9, 0), (0, 4), (10, 3))[index // 3 % 4]
     people[higher]["childCare"] = care_claim(
         costs, younger, older, care_other_person(initial_net[lower], weeks=weeks, months=months), disabled=disabled)
-    higher_rows, _ = calculate(people[higher], **features)
+    higher_rows = linked_rows(people[higher], **features)
     people[lower]["childCare"] = care_claim(
         costs, younger, older, care_other_person(initial_net[higher], claimed=higher_rows["T1", "", "21400"]),
         disabled=disabled)
-    return tuple(calculate(data, **features)[0] for data in people)
+    return tuple(linked_rows(data, **features) for data in people)
 
 
 def cwb_work(rows):
@@ -3898,6 +4081,9 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_farm_machinery(data, [], index * 2 + i, paired=True)
         sample_t4_other_amounts(data, [], index * 2 + i, paired=True)
         sample_farm_losses(data, [], index * 2 + i, paired=True)
+        sample_business_investment_loss(data, [], index * 2 + i, paired=True)
+        if claim := data.get("netCapitalLosses"):
+            claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
         sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
@@ -3917,8 +4103,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                     data["medicalExpenses"] = medical_claim(350035) | {
                         "wageLossPlanIncome": bool(money(data.get("wageLossReplacement"), "payments"))}
                 assign_other_dependants(data, claims)
-    giver_rows, _ = calculate(giver, **features)
-    receiver_rows, _ = calculate(receiver, **features)
+    giver_rows = linked_rows(giver, **features)
+    receiver_rows = linked_rows(receiver, **features)
     if with_children and child_care:
         giver_rows, receiver_rows = paired_child_care(
             (giver, receiver), (giver_rows, receiver_rows), child_count, index, disabled, **features)
@@ -3949,8 +4135,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 people[1 - transfer_owner]["dependentChildren"][child]["disability"] = disability_claim(transfer=False)
     if index % 3 == 0 or with_children:
         # Claiming Schedule 5 leaves less room for the donor's own tuition.
-        giver_rows, _ = calculate(giver, **features)
-        receiver_rows, _ = calculate(receiver, **features)
+        giver_rows = linked_rows(giver, **features)
+        receiver_rows = linked_rows(receiver, **features)
     for data, own_rows, other_rows in ((giver, giver_rows, receiver_rows), (receiver, receiver_rows, giver_rows)):
         if partner_transfers:
             data["partnerTransfers"] = credits_from_partner(other_rows)
@@ -4152,6 +4338,9 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     if not inputs.get("restrictedFarmLosses"):
         empty["restrictedFarmLosses"] = None
         zero["restrictedFarmLosses"] = non_capital_loss(0, 0, confirmed=False)
+    if not inputs.get("businessInvestmentLoss"):
+        empty["businessInvestmentLoss"] = None
+        zero["businessInvestmentLoss"] = investment_loss(0, 75001, 23001, confirmed=False, election=True)
     machinery = inputs.get("farmCca")
     if not machinery:
         empty["farmCca"] = None

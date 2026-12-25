@@ -91,7 +91,10 @@ election. It reconciles 21000 with 11600, T1032 row 36 on both returns, and
 their combined 43700 to original withholding. It compares each person's
 entered partner information with the other's post-split lines, including the
 donor values on the credit transfer schedules and Schedule 6. Use `--couples`
-to set the number of two-return reconciliations.
+to set the number of linked couples. If either return stops during setup,
+the checker compares that refusal with the engine, counts the reason and
+draws a replacement couple. The report also counts any stops after the
+linked entries have been filled in.
 
 ### Children
 
@@ -522,6 +525,26 @@ combine farm losses with box 77, box 87, wage-loss contributions,
 moving expenses, GST370 and the commission amounts on T691
 rows 69–77.
 [Guide T4002, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html) · [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [Schedule 8 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+## Allowable business investment loss
+
+The default run checks the 2025 T1436 worksheet for line 21700.
+It compares the gross loss on 21699, the unused prior deduction
+on row 15, the reduction on row 17 and the half-rate deduction
+on 21700, including a calculated zero for a full reduction.
+The row 17 amount goes to Schedule 3 line 17800 before the
+inclusion rate. Only taxable gains remaining on 12700 can
+support an earlier net capital loss claim on 25300.
+
+All six business investment loss fixtures run through both
+calculators. The mixed cases cover gains and losses from
+dispositions and T3 and T5 slips, current and earlier farm
+losses, business and rental income, stock options, commissions,
+northern residents, disability supports, child care, CWB and
+couples. The cent-boundary cases include OAS and EI repayments
+in T1A Part 2 and check T691 with and without a reclassified
+capital loss.
+[T1436 E (2025), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf) · [Schedule 3 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [Guide T4037, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
 
 ## Reviewing an engine revision separately
 
