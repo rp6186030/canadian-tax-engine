@@ -2,6 +2,7 @@
 import { t4esWithAmounts } from '../input/sections/eiSocialBenefits';
 import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
+import { EntryError } from '../entry-error';
 import { add, floorAtZero, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
 import { UnsupportedError } from '../unsupported-error';
@@ -102,6 +103,10 @@ export const otherPaymentsDeduction: AddedLine = (_, files) => draft => {
   const supplement = draft.find('T1', '14600');
   if (!supplement && !draft.find('T1', '14400') && !draft.find('T1', '14500')) return null;
   const payments = draft.get('T1', '14700');
+  const prior = BigInt(draft.find('T1', '24400')?.amount ?? ZERO) + BigInt(draft.find('T1', '24900')?.amount ?? ZERO);
+  if (prior + BigInt(payments.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('t4Slips', 'The deductions on lines 24400, 24900 and 25000 are too large together. Check your slips.');
+  }
   const t = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   const label = 'Other payments deduction (enter the amount from line 14700 if you did not enter an amount on line 14600; otherwise, use Federal Worksheet)';
   if (!supplement) return t.money('25000', label, payments.amount, 'Line 14700. Line 14600 is blank', [payments]);

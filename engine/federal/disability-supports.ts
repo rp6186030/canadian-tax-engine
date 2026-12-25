@@ -28,7 +28,8 @@ function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor
   // Row 5 stops at line 23600. A Step 4 deduction cannot change it, so its checks must not refuse
   // the return here. Line 25000 only has to be present when 14700 is. The real return runs them all.
   const added = Object.fromEntries(Object.entries(linesFor(input, files)).filter(([line]) => !STEP_4.has(line)));
-  const draft = createDraft(input.taxYear, feedsOf(input), { ...added, 'T1 25000': payments });
+  const feeds = feedsOf(input).filter(feed => !STEP_4.has('T1 ' + feed.line));
+  const draft = createDraft(input.taxYear, feeds, { ...added, 'T1 25000': payments });
   writePartnerDetails(input, draft);
   const contributions = (net?: LineAmount) => {
     const cpp = calculateCpp({ status: 'supported', input, warnings: [] }, files.federal, net);

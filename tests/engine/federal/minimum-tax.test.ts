@@ -16,7 +16,9 @@ const saskatchewan = parseRateFile(JSON.parse(readFileSync(fileURLToPath(new URL
 
 // Invented T1 lines, written straight into a draft.
 function check(lines: Record<string, string>) {
-  const draft = createDraft(2025);
+  // The 24900 probe supplies a matching paragraph 110(1)(d) deduction for row 28.
+  const draft = createDraft(2025, lines['24900']
+    ? [{ line: '24900', amount: parseDollars(lines['24900']), input: 't4Slips[0].box39' }] : []);
   const t1 = worksheet(2025, 'T1', undefined, draft.lines);
   const all = { '10100': '0.00', '30800': '0.00', '31200': '0.00', '31260': '0.00', '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
   for (const [line, amount] of Object.entries(all)) t1.money(line, 'Invented', parseDollars(amount), 'Invented', [{ input: 'test' }]);

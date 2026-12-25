@@ -128,9 +128,15 @@ export const DEDUCTION_QUESTIONS = {
   },
   securityOptions: {
     code: 'SECURITY_OPTIONS', cra: 'T1 line 24900; Form T1212',
-    lines: ['T1 24900'],
-    ask: 'Do you want to claim a security options deduction?',
-    message: 'Security options deductions are not covered yet.',
+    lines: [],
+    ask: [
+      'Did any of these apply to your employee stock options in 2025? Answer yes if unsure.',
+      '- You donated shares or mutual fund units acquired through the plan.',
+      '- You have a benefit or deduction from an employer outside Canada.',
+      '- You have a benefit to report or a deduction to claim that you did not enter on a T4 or Form T1212.',
+      '- You have an outstanding deferred benefit that you did not enter on Form T1212.',
+    ].join('\n'),
+    message: 'BrightTax cannot cover donated option securities, foreign employers or options outside the T4 and Form T1212 entries. Check missing amounts with your employer or the CRA. For gifts, see Guide P113 and Form T1170.',
   },
   lossesOfOtherYears: {
     code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',

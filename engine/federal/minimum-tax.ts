@@ -90,7 +90,7 @@ export const T691_T1_LINES = {
   '22400': 'stops', // Part 9, row 14
   '25600': 'stops', // row 17
   '12700': 'used', // row 21, paired with Schedule 3 line 19700 on row 15
-  '24900': 'stops', // rows 28 to 38
+  '24900': 'used', // rows 28–38. T1212 also enters 10100, hence row 1, credits and Part 2.
   '25100': 'stops', // rows 39–40 and 45–47
   '25200': 'used', // rows 41 and 48–50, signed row 1 via 25700. See docs/non-capital-losses-2025.md.
   '25300': 'used', // row 42 and signed row 1 via 25700. See docs/other-year-losses-2025.md.
@@ -173,10 +173,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row48 = amount('25200');
   // T2222 line 19 enters signed row 1 through 25700, and row 62 in full before row 80.
   const row62 = amount('25500');
+  const row61 = amount('24400');
+  const options = amount('24900');
   const limit = BigInt(Number.MAX_SAFE_INTEGER);
-  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : 'nonCapitalLosses.claimed',
+  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : row48 ? 'nonCapitalLosses.claimed' : 't4Slips',
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
-  if ((row48 || row62) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
+  if ((row48 || row62 || row61 || options) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   // T691 E (25) p1 notes 2–3. For signed rent N after line 9936, and C
   // equal to rental CCA plus qualifying carrying charges, row 7 = max(0, C - max(0, N + C))
@@ -213,24 +215,37 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
     throw new EntryError('input', 'Capital gains and other income make the minimum tax total too large. Check the entries.');
   }
   const row27 = add(row12, row23); // rows 14 and 26 are blank
+  // T691 E (25), pp. 2–3, note 7. Gifts, prospectors and profit-sharing plans
+  // are excluded. The two categories of option deductions are added back in full.
+  const boxes = draft.fed('24900');
+  const row28 = add(...boxes.filter(b => /\.box(39|91)$/.test(b.input)).map(b => b.amount));
+  const row29 = draft.lines.some(({ ref }) => ref.form === 'T1212')
+    ? applyRate(draft.get('T1212', '65210').amount, rates.rate('deferredOptionsRate').rate) : ZERO;
+  const row30 = add(row28, row29);
+  const row32 = row30; // row 31 blank
+  const row35 = add(...boxes.filter(b => /\.box(41|92)$/.test(b.input)).map(b => b.amount));
+  const row38 = row35; // rows 36–37 blank
+  if (add(row32, row38) !== options) throw new Error('Form T691: T1 line 24900 must match T4 deductions and Form T1212.');
+  if (BigInt(row27) + BigInt(options) > limit) throw tooLarge();
+  const row33 = add(row27, row32);
+  const row34 = row33;
   // T691 (25) p3 note 10. Only ordinary same-rate losses, no mortgage foreclosures
   // or conditional sale repossessions. The entire claim is deductible for AMT.
   // Note 9 and the half add-back through rows 45–53 do not apply to 25300.
-  const row34 = row27; // row 32 blank
   // T691 E (25) page 3 note 9. The prior-year adjustment is bounded by the claim.
   // Raising 41 raises 81 dollar for dollar and reduces 78 before the half add-back.
   const row41 = priorLossAdjustment === 'full' ? row48 : ZERO;
   const row42 = amount('25300') ? ZERO : undefined; // 67922: no difference
   const row43 = add(row41, row42 ?? ZERO); // rows 39–40 blank
-  if (row41 && BigInt(row34) + BigInt(row43) > limit) throw tooLarge();
-  const row44 = add(row34, row43); // row 38 blank
+  if (row41 && BigInt(row34) + BigInt(row38) + BigInt(row43) > limit) throw tooLarge();
+  const row44 = add(row34, row38, row43);
   const row49 = row41;
   const row50 = subtract(row48, row49);
   const row51 = amount('21200');
   const row52 = amount('21400');
   // Each subtotal is non-negative. Check before narrowing any sum to cents.
   function deductionTotal(...parts: Cents[]) {
-    if ((row48 || row62) && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
+    if ((row48 || row62 || row61 || options) && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
     return add(...parts);
   }
   const row53 = deductionTotal(row50, row51, row52); // 47 blank
@@ -240,7 +255,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row57 = amount('22200');
   const row58 = hasEmployment ? must('22215') : amount('22215');
   const row63 = deductionTotal(row54, row55, row56, row57, row58, amount('22300'),
-    amount('23100'), amount('24400'), row62);
+    amount('23100'), row61, row62);
   // The three-field claim restricts row 1 to counsel fees and row 2 to borrowing interest.
   // Other expenses (record-keeping, return preparation, refund-interest repayments) are not
   // in T691 rows 64-67. Preserve the existing check when no expense worksheet was written.
@@ -311,8 +326,9 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   return {
     owed: net11 > ZERO,
     part1: { 1: row1, 5: row5, 6: row6, 7: row7, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
-      27: row27, 33: row27, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
-      48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,
+      27: row27, ...(options ? { 28: row28, 29: row29, 30: row30, 32: row32, 35: row35, 38: row38 } : {}),
+      33: row33, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
+      48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(row61 ? { 61: row61 } : {}), ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,
       69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
