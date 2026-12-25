@@ -38,6 +38,16 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
 }
 
 export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+  // Partner amounts never enter 15000. Check each transfer schedule’s row 11 on its own.
+  const transfers = input.partnerTransfers;
+  if (transfers) {
+    for (const region of ['federal', 'saskatchewan'] as const) {
+      const parts = transfers[region];
+      const total = BigInt(parts.basicPersonalAmount) + BigInt('line96' in parts ? parts.line96 : parts.line31)
+        + BigInt(parts.tuitionUsed);
+      if (total > LIMIT) return tooLarge(`partnerTransfers.${region}`);
+    }
+  }
   const income: Entry[] = input.t5Slips.flatMap((slip, index) => ['box11', 'box25'].map(box => ({
     field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box as 'box11' | 'box25'] ?? ZERO),
   })));
