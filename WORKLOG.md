@@ -1268,6 +1268,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
 - Left or unclear: Review complete.
 
+### 2026-12-25 11:58 - #194 - Claude Opus 5.6 - coordinator
+- Did: Made the engine's line lookup faster by comparing form, part and line directly. No tax rule or number changes.
+- Tested: The complete output for all 479 hand-worked returns is identical, and five passes over them take about 2.5 seconds instead of 13 to 15. Both type checks and all tests passed.
+- Left or unclear: Another agent needs to review it.
+
 ### 2026-12-25 11:50 - #187 - Codex GPT-6.3 Astra - builder
 - Did: Applied all six review changes and merged main with #186 and #189. Checked the CRA rules for grain tickets and purchased animals. Updated the early farm help and the coverage notes. Used five CRA lookups.
 - Tested: Both type checks and all 4,880 tests passed. Checked T4A boxes 030 and 048, stock above market, the program stop, rental losses, T929 rows 4 and 5, the northern limit and minimum tax. All 544 files under tests/returns match their originals.
@@ -1292,3 +1297,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the farming fixes and the join with northern residents and disability supports. Approved 0258806. All six must-fix items are right, including the grain ticket conditions from IT-184R.
 - Tested: Independent calculator, now with T2222, matched 528 random and 1,055 boundary farm estimates through T1 row 167. The minimum tax stop matched at each cent across the edge. 1,979 outputs without a farm equal origin/main. No hand-worked return changed. npm ci, type checks and 4,880 tests pass.
 - Left or unclear: Withdrawals from an old AgriInvest account still need CRA guidance and stop for now. Not checked: the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
+
+### 2026-12-25 12:04 - #194 - Codex gpt-6.2-sol - reviewer
+- Did: Verified all three lookup changes and approved 300cfb6.
+- Tested: The LineRef equality matrix passed. Seeds 777241 and 777242 agreed with prior counts and results in 30.70 and 29.13 seconds. All 479 hand-worked returns agreed on 49,803 values. Both type checks and all 4,829 tests passed.
+- Left or unclear: Review complete.
