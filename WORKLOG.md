@@ -1093,3 +1093,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent 2025 checks for business vehicle CCA and leases, rental CCA and the rental minimum-tax adjustment. Added directed limits, both depreciation claims in the couples and one shared engine bundle per run.
 - Tested: At 6e0ddad, both seeds passed all 12,000 random returns, 3,680 directed cases and 1,200 couples each. The oracle matched 44,809 values in 455 fixtures. The engine fixture replay matched 43,521 public rows and all 11 expected refusals. Both type checks and all 4,616 tests passed.
 - Left or unclear: The five-worker runs took 126.37 and 125.16 seconds. T691 working rows were checked in the oracle. The public engine check uses the minimum-tax estimate or refusal.
+
+### 2026-12-25 00:17 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for business vehicles, leases and rental depreciation (#166).
+- Tested: My own seed 777191 gave no differences on 455 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4616 tests passed.
+- Left or unclear: Nothing.
