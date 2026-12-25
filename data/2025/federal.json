@@ -1245,6 +1245,61 @@
       },
       "amount": "100000.00"
     },
+    "nonCapitalLossCarryforwardYears": {
+      "kind": "multiplier",
+      "description": "Maximum years to carry forward ordinary non-capital losses after the extension",
+      "multiplier": "20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Non-capital losses",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "nonCapitalLossExtensionAfter": {
+      "kind": "date",
+      "description": "The extended carryforward applies to tax years ending after this date",
+      "date": "2005-12-31",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Non-capital losses",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "supportCatchUpPayment": {
+      "kind": "amount",
+      "description": "Minimum single catch-up payment for the payer to give Form T1198",
+      "amount": "3000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-21999-22000-support-payments-made.html",
+        "form": "CRA lines 21999 and 22000",
+        "location": "Retroactive lump-sum payments, first condition",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "supportPriorYears": {
+      "kind": "amount",
+      "description": "Minimum prior-year portion before interest for the recipient to request the special calculation",
+      "amount": "3000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/lines-12799-12800-support-payments-received.html",
+        "form": "CRA lines 12799 and 12800",
+        "location": "Retroactive lump-sum payment, first condition",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childSupportRuleStart": {
+      "kind": "date",
+      "description": "Start of the general non-taxable child support rules for new orders and agreements",
+      "date": "1997-05-01",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/support-payments/what-amount-claim-report.html",
+        "form": "CRA Support payments",
+        "location": "Amount you can claim or report, tax rules for orders and agreements made after April 1997",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "capitalLossSpecialRulesCutoff": {
       "kind": "date",
       "description": "Earlier losses and agreements of sale need the special line 25300 rules",

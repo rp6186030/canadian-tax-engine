@@ -1,5 +1,90 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #159 business equipment CCA
+
+The oracle was worked from the saved 2025 forms before comparison
+with engine `fdab2b7248654a7aaf1f95b2ebdec83e90d6e2d2`. All
+41,451 values in 431 hand-worked returns agree. The six equipment
+CCA fixtures contain 906 monetary amounts and six month counts.
+
+- T2125 Area A starts from adjusted opening UCC and the business
+  portion of acquisitions. The 2025 form describes the RIIP
+  factors as proposed. Under endnote 8, column 17 adds one half for
+  Class 8, zero for Class 12 and 9/11 for Class 50. Class rates are
+  20%, 100% and 55%. T4002 uses the 2024 ending amount from
+  column 19 for the 2025 opening column 2, after the guide's
+  investment tax credit adjustments.
+  [T2125 (25), pages 5 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [CCA class chart](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html)
+- Column 17 rounds to cents. Column 21 applies the rate and fiscal
+  period fraction to column 19, rounds once, and caps the maximum
+  at column 7. The definite claim can be lower. Column 22 subtracts
+  the chosen amount. The short-year Class 50 example has $1,208.86
+  on column 17, $2,686.35 on column 19 and $866.26 on column 21
+  after 214 days. The directed cases test one cent above each
+  maximum and the rounding of the 9/11 adjustment.
+  [T2125 (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [T4002, short fiscal periods](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+- Area B line 9925 totals additions. Area A amount ii carries
+  the claim to 9936, 9368, 9369 and 5D. The home-office fixture
+  reaches $1,190.13 at the 7N ceiling and retains $685.16 on 7O.
+  Another fixture leaves $3,500.25 of profit, with $0.25 on
+  Schedule 8 Part 4 row 9 and $0.03 on row 14. The directed cases
+  check both sides of the CPP exemption with and without job pay.
+  [T2125 (25), pages 3–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Schedule 8 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- Ordinary equipment CCA reaches T691 Part 1 row 1 through
+  line 9946 and taxable income. Part 1 rows 2–4 cover certified film,
+  and rows 5–7 cover rental and leasing property. CPP changes
+  flow separately through rows 57–58. In the $6,000 employment
+  profile with $768.40 of CCA, Part 5 rows 3 and 4 are $42,143.81
+  and $42,143.80 in the one-cent case. Row 11 is $0.01 and the
+  engine correctly stops.
+  [T691 (25), pages 1, 4 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The above-maximum selections are correctly rejected at Area A column 21.
+The no-business claim is an entry error. When one class was set to zero
+and another had a claim, the unconfirmed equipment conditions correctly
+stopped the return. An unconfirmed zero everywhere gave an estimate.
+With $1,000.00 of sales and $1,000.01 of CCA, line 9946 is −$0.01.
+The case without other income correctly stopped, and adding $3,500.00
+of employment income gave an estimate. [T2125 (25), pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+Both full runs used eight worker processes, 12,000 random returns and
+the default invariant stride of 10. Both exited 0.
+
+| Check | Seed 777151 | Seed 777152 |
+| --- | ---: | ---: |
+| Random returns with a CCA entry | 6,229 | 6,179 |
+| Random scope refusals | 1,959 | 1,927 |
+| Directed cases, including 230 for #159 | 3,320 | 3,320 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared engine and oracle rows | 6,257,846 | 6,254,551 |
+| CCA class reorderings | 408 | 400 |
+| Equivalent slip splits | 982 | 980 |
+| Amount, status, couple or invariant discrepancies | 0 | 0 |
+| Wall time in seconds | 116.59 | 156.52 |
+
+| Cases with positive CCA | Seed 777151 | Seed 777152 |
+| --- | ---: | ---: |
+| Class 8 | 2,725 | 2,719 |
+| Class 12 | 3,182 | 3,086 |
+| Class 50 | 3,377 | 3,334 |
+| All three classes | 769 | 728 |
+| Short fiscal period | 3,679 | 3,571 |
+| Chosen positive amount | 4,592 | 4,524 |
+| Business vehicle expenses | 3,798 | 3,730 |
+| Business home-office expenses | 1,669 | 1,648 |
+| Employment pay | 5,294 | 5,230 |
+| Earnings near $3,500 | 17 | 17 |
+| Business loss | 1,860 | 1,815 |
+| Partner | 2,798 | 2,760 |
+| Positive workers benefit | 606 | 597 |
+| Positive OAS repayment | 895 | 841 |
+| Minimum tax within one cent | 9 | 9 |
+| T3 slips | 4,176 | 4,078 |
+
+`npm test` passed all 4,452 tests. The mixed comparison checks the
+public lines and the minimum-tax decision. The underlying T691 rows
+are calculated independently from the form.
+
 ## December 24, 2026 · #154 T3 slips
 
 The oracle was worked from the saved 2025 CRA forms before comparison

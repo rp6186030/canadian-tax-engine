@@ -878,6 +878,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and all 4,352 tests passed. I did not repeat the builder's 1,000-return comparison with main.
 - Left or unclear: Nothing.
 
+### 2026-12-24 22:57 - #162 - Codex GPT-6.3 Astra - builder
+- Did: Added support received and paid on 12799, 12800, 21999 and 22000. Explained child support priority and earlier years. Stopped estimates when the CRA gives conflicting answers for a recipient.
+- Tested: Both type checks and 4,372 tests passed, including 21 support tests and the first cent of minimum tax. Against 4fa5f67, 1,000 returns without support matched in full and 1,000 with support matched the expected amounts and outcomes at the same net income.
+- Left or unclear: Only the coverage test awaits the four lines in the independent returns. Guide P102 was unavailable. Used the CRA support pages and folio. The separate review and joining the newer T3 work are still ahead.
+
 ### 2026-12-24 - #154 - Codex - hand-worked returns
 - Did: Worked six Saskatchewan T3 returns from the saved 2025 CRA forms through refund or balance owing. They cover a fund with all supported boxes, multiple slips with a T5, a share loss, an OAS repayment and reduced age amount, foreign tax credits for one spouse, and a slip with boxes 26 and 42.
 - Tested: A separate exact-arithmetic script checked all 638 listed amounts and 54 T691 values. All six have zero minimum tax. npm ci, both type checks and all 29 tests in the return format file passed. The format file covers the top-level returns, so the separate script also checked the six nested fixtures.
@@ -897,6 +902,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for net capital losses of other years (#153).
 - Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
 - Left or unclear: Foreign income (#152) is the next part.
+
+### 2026-12-24 23:01 - #164 - Codex GPT-6.3 Astra - builder
+- Did: Added the chosen non-capital loss on line 25200, the T691 check and reminders about unused losses and claims that save no tax. Documented the CRA’s conflicting expiry wording and the scope agreed in #164.
+- Tested: Both type checks and 4,373 tests passed. Checked both tax tables, T1A, foreign tax, CPP, partner transfers, tuition, donations, overflow and a one-cent minimum tax refusal.
+- Left or unclear: Only the coverage test for 25200 awaits the independent returns. The coordinator still needs to combine the branches and arrange review.
 
 ### 2026-12-24 22:55 - #152 - Codex - reviewer
 - Did: Added the default foreign-income mixed check from the saved 2025 Federal Worksheet, T2209, T2036, SK428 and T691. The cases include both sides of couples, T5 capital gains, assessed losses, OAS repayment, donations and the $200 tax boundary.
@@ -918,6 +928,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,441 returns on the minimum tax change against my own calculator, with no differences. The 7 extreme returns now stop. The 2,400 earlier random returns keep their amounts. 4,550 returns without T3 slips match main apart from three reworded messages. Tests caught all 6 deliberate breaks. npm test passed all 4,405.
 - Left or unclear: app screens were not checked. Joint accounts and a fund cost that fell below zero in 2025 still stop, as planned.
 
+### 2026-12-24 22:50 - #162 - Codex - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered full and partial support payments, prior child support arrears, a parent claiming the Canada workers benefit, reduced OAS repayment, interest and separate agreements for support paid and received. The README shows why no minimum tax is owed and records the conflict in CRA guidance on partial receipts.
+- Tested: A separate exact-arithmetic calculation checked all 774 listed amounts, four CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
 ### 2026-12-24 23:14 - #154 - Codex - reviewer
 - Did: Added T3 slips to the independent oracle and mixed generator from the saved 2025 forms. Covered Canadian dividends, capital gains, other income, foreign credits, minimum tax and the cost-base reminder. Set the runner to prepare batches in separate processes.
 - Tested: Seeds 777141 and 777142 against 92fcb44 each passed 425 hand returns, 12,000 random returns, 3,090 directed cases, 1,200 couples and the slip invariants. All 4,405 npm tests passed. The same 2,000-return benchmark took 29.15 seconds with processes and 37.04 seconds with threads, with identical results.
@@ -927,6 +942,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for T3 slips (#154).
 - Tested: My own seed 777141 gave no differences on 425 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4,405 tests passed.
 - Left or unclear: Equipment depreciation (#159) is the next part.
+
 ### 2026-12-24 22:38 - #159 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns for business equipment CCA through T1 row 167. Covered new purchases, opening balances, a 214-day fiscal period, a partial claim, the home office limit and CPP just above the exemption. The README shows why no minimum tax is owed.
 - Tested: A separate exact-arithmetic script confirmed all 906 listed amounts, six month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
@@ -961,3 +977,49 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: added separate Canada child benefit, child disability benefit and Canada Groceries and Essentials Benefit estimates for July 2026 to June 2027. They leave the tax return unchanged.
 - Tested: all eight CRA child benefit examples, all 135 groceries chart amounts, birthdays, custody, thresholds, payment dates, wording, sources, refund, balance and minimum tax. Type checks and 4,510 tests passed.
 - Left or unclear: one coverage test awaits the independent benefit returns. Review is pending. The CRA pages do not explain mixed custody for the child benefit or the shared first-child groceries amount, so these estimates stop as agreed in #171.
+
+### 2026-12-24 23:00 - #164 - Codex - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns for non-capital losses of other years through the refund or balance owing. Covered full and partial claims, self-employment CPP, OAS repayment, a net capital loss claim and a couple's donations. The higher-income worker's regular federal tax is one cent above the minimum amount.
+- Tested: A separate exact-arithmetic script checked all 761 listed amounts, four CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-24 23:25 - #164 - Codex GPT-6.3 Astra - builder
+- Did: Merged main through fdab2b7. Applied all four review fixes and both optional changes. The estimate now checks the full loss before asking about rental, film or resource amounts. The checklist flags when a smaller claim might keep tax at zero.
+- Tested: Both type checks and all 4,483 tests passed. Checked ordinary pay, both sides of the minimum tax boundary and large totals. The new test caught the missing income check in a scratch copy. Only the approved answer in return 06 changed. No expected amounts changed.
+- Left or unclear: Ready for review. Fishing losses still need a CRA check because the archived bulletin and current guide describe different uses.
+
+
+### 2026-12-24 23:24 - #162 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through fdab2b7. Applied all nine review changes and the optional items. Child-only entries skip the conditions. Separate questions still catch a shortfall hidden by another person’s payment. Earlier support already reported counts, and Form T1198 now gives reminders.
+- Tested: Both type checks and all 4,484 tests passed. In separate copies the tests caught a missing registration reminder for receipts alone and both missing RRSP overflow checks, with support and with T3 income. The support and equipment returns match their original files.
+- Left or unclear: Ready for review. As agreed, the CRA’s conflicting example still stops an estimate for a recipient owed personal support when child support fell short. No tax calculation changed.
+
+### 2026-12-24 23:27 - #159 - Codex - reviewer
+- Did: Added equipment CCA to the default independent oracle and mixed generator from the saved 2025 forms. Worked all three classes, short fiscal periods, chosen amounts, CCA class order and interactions with business profit, CPP, other income and credits.
+- Tested: Seeds 777151 and 777152 against fdab2b7 each passed 431 fixtures, 12,000 random returns, 3,320 directed cases and 1,200 couples. There were zero final discrepancies. npm test passed all 4,452 tests.
+- Left or unclear: The full runs took 116.59 and 156.52 seconds. The public comparison covers the minimum-tax decision, and the oracle works the T691 rows independently.
+
+### 2026-12-24 23:29 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for equipment depreciation (#159).
+- Tested: My own seed 777161 gave no differences on 431 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4452 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-24 23:17 - #162 - Opus 5.6 - reviewer
+- Did: Reviewed support payments at 1c8df11 and requested changes. The amounts are right. The questions refuse parents who were never a couple, people who caught up with one payment of $3,000 or more, and recipients unsure if child support is taxable. They can also tax a recipient twice on support reported last year, count a settlement as support, and allow both 22000 and 30300 for one partner. Gave replacement wording.
+- Tested: 1,500 random, 448 boundary and 468 minimum tax returns against my own calculator, with no differences. Six hand-worked returns match. 1,625 returns without support are identical to main at 29af0e6. Tests caught 13 of 16 deliberate breaks. All 4,432 tests passed, and all 4,479 in a trial merge with main.
+- Left or unclear: Nine must-fix points, tried only in a scratch copy. App screens, Guide P102 and Form T1198 itself were not checked. The stop for a recipient when child support was not fully paid is right.
+
+### 2026-12-24 23:27 - #162 - Opus 5.6 - reviewer
+- Did: Checked the support payment fixes at 73acd9c and approved them. All nine must-fix points are fixed. The two wordings that differ from mine follow folio 3.10, 3.34 and 3.35.
+- Tested: 2,416 earlier returns run again, with no differences from my own calculator. 1,625 returns without support are identical to main at fdab2b7. Tests caught all six deliberate breaks. All 4,484 tests passed.
+- Left or unclear: One optional wording change in supportPaid. App screens, Guide P102 and Form T1198 itself were not checked.
+
+### 2026-12-24 23:20 - #164 - Opus 5.6 - reviewer
+- Did: reviewed non-capital losses (line 25200) at da3bdad and requested changes. The amounts and the join with main are right. The questions stop landlords when minimum tax could not apply, stop people unsure of their loss type, can stop a freelancer over ordinary equipment depreciation, and let a capital loss be entered as a non-capital loss. Gave replacement wording and a worst-case check for row 41.
+- Tested: 1,320 random, 220 boundary and 348 minimum tax returns against my own calculator, with no differences in amounts. T691 rows matched in 1,013 of them and checklist notes in all 1,282 estimates. Six hand-worked returns matched. 3,194 returns without the new key are identical to main. Tests caught 15 of 16 deliberate breaks. npm test passed all 4,480.
+- Left or unclear: four must-fix points, tried only in a scratch copy. An archived CRA bulletin treats fishing losses more generously than Guide T4002. App screens and section 127.52 of the Act were not checked.
+
+### 2026-12-24 23:30 - #164 - Opus 5.6 - reviewer
+- Did: re-checked non-capital losses (line 25200) at 1069907 and approved. All four must-fix points and both optional ones are done, with the wording as agreed.
+- Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
+- Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.

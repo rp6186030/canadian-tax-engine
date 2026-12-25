@@ -58,7 +58,7 @@ const QUESTION_NAMES = [
   'employmentExpenses', // narrowed to cases outside the salaried T777 section
   'clergyResidence',
   'securityOptions',
-  'lossesOfOtherYears', // narrowed to non-capital losses on line 25200
+  'lossesOfOtherYears', // special losses on line 25200
   'capitalGainsDeduction',
   'northernResidents',
   'otherDeductions',
