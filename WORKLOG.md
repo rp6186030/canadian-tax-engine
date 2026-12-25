@@ -1207,3 +1207,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the disability supports deduction at d090c7b and approved. Read the changed wording as each person again and checked the merge with FHSA withdrawals.
 - Tested: 217 returns one cent either side of T929 row 11, 453 with both an FHSA withdrawal and this claim, and the earlier 1,212 random and 1,708 boundary estimates matched my calculator. 2,567 returns without a claim equal main. The hand-worked files are unchanged and all 4,787 tests passed.
 - Left or unclear: A student aged 65 or older with federal supplements and income just above $93,454 is stopped when the claim brings it back under. That is optional. No CRA sentence found on whether workers' compensation or social assistance counts as earned income here.
+
+### 2026-12-25 11:26 - #183 and #184 - Codex gpt-6.2-sol - reviewer
+- Did: Added the independent T4FHSA and T929 calculations and mixed the new parts with repayments, medical expenses, child care, couples, business losses, tuition and benefits. Added directed checks for the T691 row 55 boundary.
+- Tested: At ab5c2ca, both seeds compared 18,502 base returns. All 473 hand-worked returns and all 4,787 tests passed. Completed estimates, couples and invariants agreed. Both full seeds used five workers and took 117.47 and 112.22 seconds.
+- Left or unclear: Seeds 777221 and 777222 exited 1 with four and eight refusals from the same T929 row 5 pre-pass issue. The review records the correct form rows and the two T1206 referrals. Transport timing was close on repeat trials, and the full run remains above one minute.
