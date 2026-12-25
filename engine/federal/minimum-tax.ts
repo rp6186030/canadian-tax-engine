@@ -18,6 +18,8 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // Children (#129): 30400 reaches Part 1 row 98 through 33800 and Part 2 row 2
+  // through 35000 (including 34990). SK428 and SK(S2) do not enter T691.
   // T1032 (#126): 11600 and 21000 flow into Part 1 row 1 via 23400, 23500
   // and 25700. No separate add-back. Updated 31400 reaches 33800 and 35000,
   // donations reach 34900, and ordinary tax reaches 40400. See docs/pension-split-2025.md.
