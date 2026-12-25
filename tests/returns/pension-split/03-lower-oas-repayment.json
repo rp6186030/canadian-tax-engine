@@ -63,112 +63,96 @@
     },
     {
       "form": "T1032",
-      "part": "Step 2",
-      "line": "68020",
+      "line": "1",
       "amount": "105000.48",
       "working": "Copy row 8 of the filer's Federal Worksheet for line 31400."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "3",
       "amount": "105000.48",
       "working": "Subtract any T4A box 128 veterans benefits on row 2 from row 1. There are none."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "8",
       "amount": "0.00",
       "working": "Enter zero as directed because there are no qualifying RCA payments."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "16",
       "amount": "0.00",
       "working": "Enter zero as directed because there are no eligible veterans benefits."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "17",
       "amount": "105000.48",
       "working": "Add rows 3, 8 and 16."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "19",
       "amount": "105000.48",
       "working": "Copy row 17 because marital status did not change during 2025."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "21",
       "amount": "52500.24",
       "working": "Multiply row 19 of 105000.48 by 50%."
     },
     {
       "form": "T1032",
-      "part": "Step 3",
       "line": "22",
       "amount": "18000.00",
       "working": "Enter the couple's election, within the maximum on row 21."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "23",
       "amount": "105000.48",
       "working": "Copy row 1."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "30",
       "amount": "18000.00",
       "working": "Copy row 22 because row 8 has no qualifying RCA payments."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "31",
       "amount": "87000.48",
       "working": "Subtract row 30 of 18000.00 from row 23 of 105000.48."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
-      "line": "68040",
+      "line": "35",
       "amount": "23900.34",
       "working": "Copy T4A box 022. All pension income on the slip is eligible."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
-      "line": "68050",
+      "line": "36",
       "amount": "4097.18",
       "working": "Multiply row 35 of 23900.34 by 18000.00/105000.48, using the exact row 22 to row 17 ratio until rounding to cents."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "37",
       "amount": "24790.56",
       "working": "Add T4A box 022 and T4A(OAS) box 22."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "38",
       "amount": "4097.18",
       "working": "Copy row 36."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "39",
       "amount": "20693.38",
       "working": "Subtract row 38 of 4097.18 from row 37 of 24790.56."

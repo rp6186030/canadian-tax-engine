@@ -65,56 +65,48 @@
     },
     {
       "form": "T1032",
-      "part": "Step 3",
       "line": "22",
       "amount": "850.11",
       "working": "Copy the couple's elected split-pension amount."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "32",
       "amount": "1149.90",
       "working": "Copy row 8 of the filer's Federal Worksheet for line 31400."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "33",
       "amount": "850.11",
       "working": "Copy row 33 of the joint election, worked in the README."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "34",
       "amount": "2000.01",
       "working": "Add row 32 of 1149.90 and row 33 of 850.11."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
-      "line": "68050",
+      "line": "36",
       "amount": "145.53",
       "working": "Copy row 36 of the joint election, worked in the README."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "40",
       "amount": "34.56",
       "working": "Use withholding from the filer's own T4A box 022."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "41",
       "amount": "145.53",
       "working": "Copy row 36."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "42",
       "amount": "180.09",
       "working": "Add row 40 of 34.56 and row 41 of 145.53."

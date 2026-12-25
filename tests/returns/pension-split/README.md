@@ -76,3 +76,5 @@ The saved 2025 CRA PDF pages and their `(25)` marks were checked on December 24,
 - Provincial age, spouse and pension amounts, federal and Saskatchewan minimum tax. [SK428, pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Worksheet SK428, page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T691, pages 1–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
 A separate scratch calculation using integer cents and exact fractions checked the fixture structure, all 763 money entries, the month count, 44 joint-election values, 35 T691 values and the seven settlements. `npm ci`, both type checks and all 29 repository format tests passed. Engine comparison is pending.
+
+When these returns were joined with the engine the coordinator changed names only: Form T1032 rows use the printed row number without the step name (68020 is row 1, 68040 row 35, 68050 row 36), and the count in box 68030 of return 04 is left out because it is the entry `monthsTogether`. Return 07 gained the entry `box018Plan`, which has no effect before age 65. No amount changed.

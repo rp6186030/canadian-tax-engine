@@ -30,7 +30,8 @@
         "box018": "14500.29",
         "box024": "0.00",
         "box022": "10725.19",
-        "hasOtherBoxes": false
+        "hasOtherBoxes": false,
+        "box018Plan": "yes"
       }
     ]
   },
@@ -58,112 +59,96 @@
     },
     {
       "form": "T1032",
-      "part": "Step 2",
-      "line": "68020",
+      "line": "1",
       "amount": "49000.41",
       "working": "Copy row 8 of the filer's Federal Worksheet for line 31400."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "3",
       "amount": "49000.41",
       "working": "Subtract any T4A box 128 veterans benefits on row 2 from row 1. There are none."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "8",
       "amount": "0.00",
       "working": "Enter zero as directed because there are no qualifying RCA payments."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "16",
       "amount": "0.00",
       "working": "Enter zero as directed because there are no eligible veterans benefits."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "17",
       "amount": "49000.41",
       "working": "Add rows 3, 8 and 16."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "19",
       "amount": "49000.41",
       "working": "Copy row 17 because marital status did not change during 2025."
     },
     {
       "form": "T1032",
-      "part": "Step 2",
       "line": "21",
       "amount": "24500.21",
       "working": "Multiply row 19 of 49000.41 by 50%."
     },
     {
       "form": "T1032",
-      "part": "Step 3",
       "line": "22",
       "amount": "20100.47",
       "working": "Enter the couple's election, within the maximum on row 21."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "23",
       "amount": "49000.41",
       "working": "Copy row 1."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "30",
       "amount": "20100.47",
       "working": "Copy row 22 because row 8 has no qualifying RCA payments."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "31",
       "amount": "28899.94",
       "working": "Subtract row 30 of 20100.47 from row 23 of 49000.41."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
-      "line": "68040",
+      "line": "35",
       "amount": "8276.11",
       "working": "Round T4A box 022 of 10725.19 multiplied by 49000.41/(49000.41 + 14500.29) to cents for this slip."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
-      "line": "68050",
+      "line": "36",
       "amount": "3394.95",
       "working": "Multiply row 35 of 8276.11 by 20100.47/49000.41, using the exact row 22 to row 17 ratio until rounding to cents."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "37",
       "amount": "10725.19",
       "working": "Copy T4A box 022, the filer's total withholding before the election."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "38",
       "amount": "3394.95",
       "working": "Copy row 36."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "39",
       "amount": "7330.24",
       "working": "Subtract row 38 of 3394.95 from row 37 of 10725.19."

@@ -29,56 +29,48 @@
   "lines": [
     {
       "form": "T1032",
-      "part": "Step 3",
       "line": "22",
       "amount": "31000.03",
       "working": "Copy the couple's elected split-pension amount."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "32",
       "amount": "0.00",
       "working": "Enter zero as directed because T1 lines 11500 and 12900 are blank."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "33",
       "amount": "0.00",
       "working": "Copy row 33 of the joint election, worked in the README."
     },
     {
       "form": "T1032",
-      "part": "Step 4",
       "line": "34",
       "amount": "0.00",
       "working": "Add row 32 of 0.00 and row 33 of 0.00."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
-      "line": "68050",
+      "line": "36",
       "amount": "6756.43",
       "working": "Copy row 36 of the joint election, worked in the README."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "40",
       "amount": "0.00",
       "working": "The filer has no slips with tax withheld."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "41",
       "amount": "6756.43",
       "working": "Copy row 36."
     },
     {
       "form": "T1032",
-      "part": "Step 5",
       "line": "42",
       "amount": "6756.43",
       "working": "Add row 40 of 0.00 and row 41 of 6756.43."
