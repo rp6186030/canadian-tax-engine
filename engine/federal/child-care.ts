@@ -91,7 +91,8 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
     'Child care expenses (complete Form T778)', row.amount, `Form T778, line ${row.ref.line}`, [row, { input: 'questions.childCareStudy' }]);
   if (!higher || !other || !compare) {
     const eight = form.money('8', 'Enter the amount that the other person with the higher net income entered on line 21400 of their 2025 return.',
-      other?.claimed ?? ZERO, compare ? compare.working + '. Use the other person’s claim' : 'Only one supporter, so zero',
+      other?.claimed ?? ZERO, !compare || !other ? 'Only one supporter, so zero'
+        : compare.working + (compare.own === other.netIncome ? '. You agreed to claim, so the other claim is zero' : '. Use the other person’s claim'),
       compare ? [...compare.sources, entry('otherPerson.claimed')] : [entry('otherPerson')]);
     const nine = form.money('9', 'Allowable deduction', floorAtZero(subtract(seven.amount, eight.amount)),
       `${show(seven.amount)} minus ${show(eight.amount)}, not below zero`, [seven, eight]);
