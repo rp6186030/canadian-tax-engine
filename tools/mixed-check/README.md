@@ -106,11 +106,12 @@ an active partner transfer includes the partner's full 58210, including
 zero when they made no claim. The paired returns reconcile that entry even
 when only some or none of the amount reaches the other person's 58640.
 
-### Child care and family CWB fixture checks
+### Child care and family CWB
 
-`--child-care` enables #132 and `--family-cwb` enables #134. Both
-default to off. The standalone oracle can check their hand-worked
-fixtures before the engine changes reach main.
+The default comparison includes #132 and #134. Use `--no-child-care`
+or `--no-family-cwb` on a checkout whose engine and fixtures predate
+the corresponding feature. The standalone oracle can also check the
+original fixture branches.
 
 ```sh
 mixed_fixture_dir=$(mktemp -d)
@@ -124,15 +125,18 @@ T778 compares income before 21400 and 23500, limits the claim under Parts
 A–C, then sends the deduction into net income, social-benefit repayment,
 T1A Part 2 amount E and T691 Part 1 row 52. The oracle rounds the
 two-thirds earned-income limit and the 2.5% Part C amount on their printed
-rows. Part D needs separate facts about enrolment and overlapping periods.
+rows. The paired-return check compares the higher claimant's own line
+21400 with the lower claimant's row 8, checks the inputs against both
+pre-deduction incomes, and bounds the two claims by the annual maximum
+and the shared costs. Part D needs separate facts about enrolment and
+overlapping periods.
 
 Schedule 6 box 38100 selects family rates for an eligible dependant, and
 the family rates still apply through an eligible spouse. Column 2 and
 the secondary-earner exemption require an eligible spouse. The eligible
 child also supplies the full-time study exception when the conditions
-are met. RC210 still flows through rows 43–49. The two switches can be
-used together on a supporting engine revision to exercise both calculations
-in the same return.
+are met. RC210 still flows through rows 43–49. Mixed and paired returns
+check the family benefit after deducting child care.
 [T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
 
 ## Reviewing an engine revision separately
