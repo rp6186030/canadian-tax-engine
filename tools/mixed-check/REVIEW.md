@@ -1,5 +1,521 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #132 and #134 fixture readiness
+
+Worked both sets from the saved 2025 forms before comparing any
+calculation. Neither feature was on main at the reviewed revision.
+The `--child-care` and `--family-cwb` switches default to off.
+
+| Part | Fixture revision | Returns | Recorded values | Differences |
+| --- | --- | ---: | ---: | ---: |
+| T778 child care | `320878a5205620eea758de1684e93e77a6050c26` | 7 | 752 | 0 |
+| Schedule 6 family CWB | `612f9f9a8ff8fa12dd12008306a7d1972694861d` | 6 | 778 | 0 |
+
+- T778 Parts A–C carry the least of rows 4, 5 and 6 through row 7.
+  Compare income before 21400 and 23500. Row 8 subtracts the
+  higher-income person's claim from the lower-income person's limit.
+  In fixtures 05 and 06, the same $12,000.00 in expenses gives $4,225.00
+  through rows 10–14 and $7,775.00 through rows 8–9. A higher-income
+  filer without a Part C circumstance has a $0.00 deduction. The
+  calculator follows the project's floor at row 9. T1A amount E
+  includes 21400. T691 Part 1 rows 52–54 carry it through rows 63 and 78
+  before the 50% adjustment at row 80.
+  [T778, pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [T1A, Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T691, pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- Schedule 6 uses box 38100 to select the family amounts at rows 21,
+  24 and 36. A parent without an eligible spouse uses column 1 and
+  leaves row 14 blank. In the couple fixture, row 14 remains $16,386.00
+  and line 45300 is $352.25. The full-time student fixture qualifies
+  for $2,813.00. In the RC210 fixture, row 49 caps $1,106.41 of
+  advances at the $572.60 current benefit. Neither line 45300 nor line
+  41500 enters T691.
+  [Schedule 6, pages 1–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The draft cases cover the T778 caps, income comparison, mixed weeks and
+months, OAS and EI repayment thresholds and minimum tax one cent either
+side. Schedule 6 cases cover age 18, the full-time study exception, both
+disability credits, CWB income boundaries, advance caps and a listed
+child who does not qualify for CWB. The oracle-only boundaries covered
+58 T778 returns, including seven positive minimum-tax results, and
+41 family CWB returns, including one invalid eligible-dependant answer
+without a listed child. Two further Part D controls verified that the
+known enrolment facts stop the calculation only at the earned-income cap.
+The default engine rerun with both switches off used seed 777004 and
+matched 5,546,303 shared rows across 16,933 base returns, with zero
+discrepancies.
+
+The check uses the entered child care
+and dependant facts. The engine calculations, questions and refusal or
+checklist wording for these two features could not be checked against
+main. T778 Part D, boarding costs and special eligibility circumstances
+remain outside the implemented calculations.
+
+## December 24, 2026 · seed 777004 follow-up
+
+Checked engine and rates at `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`.
+
+- **6389, 8129 and 8295.** T1 line 11600 belongs in “Income from other
+  sources” in T1A Part 2. It reaches amount A on page 1 and D on page 2.
+  Line 21000 belongs in amount E. The oracle omitted both. The received
+  amounts are $4,000.00, $1,999.99 and $2,000.01. After restoring them,
+  amount L is $0.00 in all three returns. The engine correctly gave
+  estimates. Their refunds are $11,671.64, $1,021.08 and $2,662.59.
+  [T1A (25), Part 2, pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- **2130.** The original T5 boxes 10, 11 and 12 are $0.07, $0.08
+  and $0.01. Halving each box independently puts $0.04, $0.04 and
+  $0.01 on the second slip. Box 12 should be $0.00 at $0.04 in box
+  11 under either CRA method. For reported whole-cent actual amounts,
+  the rounded 15% and 38% gross-ups bound both rounded credit methods.
+  The percentage method uses the amount entered in box 11 or 25.
+  The split now finds two independently rounded slips that preserve the
+  reported totals. The corrected non-eligible triples are $0.01/$0.01/$0.00
+  and $0.06/$0.07/$0.01. If no equivalent split is found near the midpoint,
+  the checker keeps that dividend group together.
+  [T4015 (25), chapter 4, boxes 10–12 and 24–26](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4015/t4015-25e.pdf)
+- **2141.** T1 line 12600 is −$7,856.95 and line 15000 is −$958.38.
+  CPP retirement benefits also started in the first eligible year, with
+  pensionable pay on the return. The note below Schedule 8 Part 2 gives
+  a separate basis for the engine's CPP pension-start refusal. The
+  checker accepts either reason only when both conditions are established.
+  [T1 (25), rows 21–34](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [Schedule 8 (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+Each seed covered 12,000 random returns, 2,533 directed returns and
+1,200 two-return couples. The 364 hand-worked returns matched in each run.
+All three commands exited 0. No amount, status, slip invariant or couple
+reconciliation differences remained.
+
+| Seed | Shared rows | Seconds |
+| --- | ---: | ---: |
+| 777004 | 5,546,303 | 97.37 |
+| 777005 | 5,566,544 | 81.73 |
+| 777006 | 5,563,744 | 62.56 |
+
+## December 24, 2026 · pension splitting and children
+
+Checked engine and rates at `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`
+with #125, #126 and #129 on main. The oracle matched **33,707 recorded
+values** on all **364 hand-worked returns**, including the seven pension
+split returns and seven children returns. Both type checks and **3,796
+repository tests** passed. Before #129 merged, the separate check matched
+**625 values** on its **seven returns** from `origin/codex/returns-129`
+at `4af36df515e38a4a3feb96874dacdcbf3eb67094`. The pre-merge engine
+check at `42809bcbbbfd4abe656713b7100afe8ff20bf437` also passed, with
+5,593,116 shared rows across 16,889 returns and 1,200 reconciled couples.
+
+### Random and directed coverage
+
+The final run compared **16,933 base returns** and **5,548,247 shared
+rows** in **67.07 seconds** with eight 750-return workers. It exited 0
+with zero amount, status, slip invariant and couple reconciliation
+differences.
+
+The random sample used seed `777003`, with 12,000 returns, ages 17–90
+and at least three parts per return. Exactly 6,000 had a partner. The 3,000
+married returns gave 2,580 estimates and the 3,000 common-law returns
+gave 2,563. Single, divorced, separated and widowed each had 1,500
+returns, with 1,347, 1,340, 1,353 and 1,304 estimates respectively.
+
+| Pension split role | Random | Estimates | Unsupported |
+| --- | ---: | ---: | ---: |
+| Transferring | 2,500 | 2,177 | 323 |
+| Receiving | 2,500 | 2,102 | 398 |
+| All random returns | 12,000 | 10,487 | 1,513 |
+
+| Part entered | Random returns | With transferring split | With receiving split |
+| --- | ---: | ---: | ---: |
+| Moving | 7,233 | 1,534 | 1,484 |
+| EI | 7,711 | 1,621 | 1,588 |
+| T5007 | 7,569 | 1,545 | 1,591 |
+| Tips | 7,663 | 1,611 | 1,612 |
+| Capital gains | 7,187 | 1,461 | 1,501 |
+| Student T4A | 7,095 | 1,421 | 1,488 |
+| Employment expenses | 7,157 | 1,481 | 1,512 |
+| RRSP withdrawals and retiring allowances | 7,169 | 1,487 | 1,533 |
+| Rental | 7,168 | 1,491 | 1,497 |
+| OAS | 3,827 | 777 | 828 |
+| Self-employment | 7,687 | 1,584 | 1,598 |
+| Private pensions | 8,586 | 2,500 | 1,615 |
+| GST370 | 7,087 | 1,465 | 1,497 |
+| Partner | 6,000 | 2,500 | 2,500 |
+| Couple CWB entry | 3,529 | 1,451 | 1,528 |
+| Partner transfer entry | 4,500 | 2,500 | 1,250 |
+| Children | 4,000 | 875 | 750 |
+
+The 2,533 directed cases included 136 pension split probes, of which 93
+gave estimates, 18 were unsupported and 25 were invalid. The checks reached
+T1032 row 21 at the limit and a cent either side for 1, 5, 6, 7, 11 and
+12 months, and compared rows 31 and 34 around $2,000. They crossed
+the OAS threshold on $93,454 and the federal age amount's income limit.
+The split was excluded from working income and included in adjusted net
+income on Schedule 6.
+
+| Outcome across completed oracle ledgers | Transferring side | Receiving side |
+| --- | ---: | ---: |
+| Positive federal or SK partner credit transfer | 1,678 | 961 |
+| Positive Canada workers benefit | 194 | 343 |
+| Positive EI repayment | 471 | 341 |
+| Positive OAS repayment | 381 | 287 |
+| Minimum-tax comparison within one cent | 12 | 14 |
+
+All **1,200 couples** made up of 2,400 separate estimates reconciled.
+T1 21000 matched 11600, both T1032 row 36 amounts and rows 38 and 41
+agreed, and combined withholding on 43700 matched the original tax
+deducted. Both post-split incomes, the partner amounts on Schedule 6
+and the inputs and outputs of the transfer schedules agreed. At least
+one return had a positive federal transfer in 640 couples, a positive
+Saskatchewan transfer in 714, positive CWB in 62 and OAS repayment in
+25. In 240 couples the initial Saskatchewan child claim on 58210
+matched the other partner's Schedule SK(S2) 59010.
+
+All 1,062 slip-order checks, 1,062 empty-part checks, 1,063 all-zero part
+checks, 1,063 equivalent splits and 433 separate RRIF splits passed.
+The zero 30% T4E and zero disposition controls passed. The checker
+accepted 5,752 differences between blank and explicit zero rows.
+
+### Schedule 8 and preliminary checker differences
+
+- Replayed cases 1309 and 6391 from the previous seed-777003 generator.
+  They had no T4 pay, an election month entered for an employer and
+  business results of $0.00 and −$907.05. Part 2 A and E and Part 4
+  rows 1, 5 and 8 depend on the missing business months. Those rows stay
+  blank. Rows 14–17 are $0.00 for every count from 0 to 12. The old
+  oracle prorated on the employer's month. The revised oracle and engine
+  agree, including on the separate penny-loss and break-even controls.
+  [Schedule 8, Part 1 boxes 50372 and 50374, Part 2 A–E and Part 4 rows 1–17](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- In the first broad pass the oracle omitted T1032 row 20 on 3,438
+  estimated returns. The form prints **50%**. The engine reports it as
+  a count of 50, and the checker now compares that type and value.
+  For the $3,999.99 pension and one-month control, row 18 is $333.33
+  and row 21 is $166.67. An election of $166.68 is correctly rejected.
+  [T1032, rows 18–22](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf)
+- Four preliminary status disagreements had correct engine refusals.
+  The checker needed the public reason codes for no partner, unconfirmed
+  election conditions and two mixed non-pension withholding cases.
+  Three preliminary paired discrepancies came from copying the donor's
+  tuition used before applying their partner claim. With a partner claim
+  applied, those donors' Schedule 11 row 13 was $0.00, so row 17 and
+  T1 32300 were $0.00 instead of the $2,000.01 copied by the checker.
+  The pair generator now applies the single permitted partner claim and
+  works both donors' return lines before copying them to the other side.
+  [T1032, pages 1 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf) · [Schedule 5, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Schedule 11, rows 11–17](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf)
+- The first run after enabling #129 had 1,740 input rejections because
+  the checker left out an explicit partner child amount on 1,500 random
+  and 240 paired returns. The form source is the partner's SK428 line
+  58210, copied to SK(S2) 59010. A partner who claims none enters $0.00.
+  The directed omission control uses two children with $15,408.00 on the
+  partner's 58210. The engine correctly asks for that field in both cases.
+  [SK428 row 18](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Schedule SK(S2) row 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+
+### Refusals and limits
+
+| Pension split probe | Judgment |
+| --- | --- |
+| Election exceeds the maximum (24) | Correct input rejection. T1032 rows 18–21 prorate the eligible pension, then apply 50%. |
+| Reduced recipient pension amount of $2,000.01 (1) | Correct input rejection. Step 4 note 1 only reduces row 33 when the remaining eligible payments are below $4,000.00. After the 50% limit the most the reduced amount can be is $2,000.00. |
+| Missing partner or unconfirmed joint conditions (1 each) | Correct T1032 Step 1 refusals. |
+| Eligible pension plus non-pension income on a T4A with withholding (2) | Correct scope stop. One cent in box 042 or 105 with $10.00 of eligible pension and $0.01 withheld has no basis for allocating the tax under row 35's two-pension-income formula. The zero-withholding controls received estimates. |
+| Minimum tax with a rental loss (14) | Correct under the estimator's rental bound. The smallest payable amount in each role was $0.01 at T691 Part 5 row 11. For the transferor, rows 1 and 4 of Part 5 were $82,772.55 and $82,772.54. For the recipient, they were $82,177.82 and $82,177.81. Lines 21000 and 11600 feed Part 1 row 1 through 26000, and 31400 feeds Part 1 row 98 through 33800. |
+
+The child-specific stops also agreed. The eligible dependant claim with
+a partner, an unconfirmed claim, two selected eligible dependants,
+required child support and a disputed shared-custody claim were correctly
+refused under Schedule 5 pages 2–3 and the project scope. Claiming the
+CWB with children and reporting long-term infirmity correctly require
+the separate Schedule 6, 30500 or 31800 calculations. The SK claim
+exceptions were correctly refused under the 58210 guide. Missing child
+transfer entries and claiming three children on 59010 when only two are
+listed were correctly rejected. Each case was exercised once.
+[Schedule 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [5008-PC](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html)
+
+The other refusals follow the same source and scope judgments as the
+previous review. The engine still stops on the declared rental minimum-tax
+bound when exact eligible carrying charges are unknown. The public result
+exposes the T691 decision. Its full worksheet, actual signatures,
+part-month election eligibility and underlying slips or receipts were
+outside the available evidence.
+
+The saved Schedule 5 page 4 and SK428 rows 14–18 explain the child
+fixtures and mixed engine checks. The married couple's
+$15,408.00 on the donor's SK428 58210 becomes Schedule SK(S2) 59010. With
+$24,000.00 taxable income and $19,491.00 on SK(S2) row 8, row 12 is
+$4,509.00 and row 13 is $10,899.00. The 44 directed child cases
+included nine with positive minimum tax. The smallest excess was $0.01
+at T691 Part 5 row 11, where rows 1 and 4 gave $74,397.84 and $74,397.83.
+Across the completed oracle ledgers, 885 had positive 30400, 1,426 had
+positive 58160, 1,301 had positive 58210 and 241 had positive 59010.
+The calculation uses the entered claim choice and conditions. It does not
+establish the children's ages from birth dates, validate an actual custody
+agreement, or calculate child care, the Saskatchewan active families
+benefit or the CWB with children. [Schedule 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf) · [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+## December 24, 2026 · #125 and the sixteen-part couples check
+
+Reviewed engine and rates at `9d80aa652d16eb9b444812fc895320c82517eb1e`
+in a detached checkout. The checker branch includes main at `40c7c65`,
+including #120 and #122. Both are on by default. All **350 hand-worked
+returns** agreed across **32,319** recorded amounts, counts and ratios.
+Both type checks and **3,697 repository tests** passed on the reviewed
+engine revision.
+
+The final run used seed `20251223`, eight workers and 750-return batches.
+In **89.00 seconds**, it checked **12,000 random returns** and **2,351
+directed returns**, with **5,059,791 shared rows**. It exited **0** with
+zero amount, status or invariant discrepancies. The random sample produced
+10,476 estimates and 1,524 unsupported results. The directed returns gave
+1,764 estimates, 572 unsupported results and 15 invalid inputs.
+
+The random cases covered all ages 17 to 90 and used at least three parts.
+The 6,000 partnered returns split equally between married and common-law,
+with 2,539 and 2,541 estimates respectively. Each other status had 1,500
+returns. Single had 1,350 estimates, divorced 1,351, separated 1,372 and
+widowed 1,323.
+
+| Random part | Returns | Paired with couple CWB | Paired with partner transfers |
+| --- | ---: | ---: | ---: |
+| Moving | 7,208 | 3,327 | 2,726 |
+| EI | 7,720 | 3,583 | 2,951 |
+| T5007 | 7,657 | 3,564 | 2,889 |
+| Tips | 7,654 | 3,540 | 2,861 |
+| Capital gains | 7,258 | 3,319 | 2,708 |
+| Student T4A | 7,334 | 3,413 | 2,785 |
+| Employment expenses | 7,206 | 3,298 | 2,712 |
+| RRSP withdrawals and retiring allowances | 7,184 | 3,268 | 2,678 |
+| Rental | 7,268 | 3,326 | 2,718 |
+| OAS | 3,900 | 1,972 | 1,474 |
+| Self-employment | 7,678 | 3,524 | 2,871 |
+| Private pensions | 7,657 | 3,525 | 2,855 |
+| GST370 | 7,175 | 3,332 | 2,696 |
+| Partner | 6,000 | 5,535 | 4,500 |
+| Couple CWB entry | 5,535 | — | 4,158 |
+| Partner transfers entry | 4,500 | 4,158 | — |
+
+Across the completed oracle ledgers, 1,333 had positive couple CWB,
+2,332 positive federal transfers and 2,340 positive Saskatchewan transfers.
+652 had both CWB and a transfer, 462 had both the medical supplement and a
+transfer, and 62 partnered cases put the minimum-tax comparison within one
+cent. These outcome counts include directed cases.
+
+All 1,062 slip-order checks, 1,061 empty-part checks, 1,062 all-zero part
+checks, 1,063 equivalent split checks and 436 dedicated RRIF split checks
+passed. The zero 30% T4E and zero disposition controls also passed. The
+comparison accepted 5,564 blank-versus-zero row occurrences in 960
+transformations. None changed a nonzero worksheet amount.
+
+### #125 results
+
+- A one-cent retiring allowance in either T4 box 66 or 67 with no employee
+  pay or CPP now uses Part 4 alone. At $3,500.25 business profit, a full
+  year gives $0.25 on row 9, $0.02 and $0.01 on rows 10 and 11, $0.03 on
+  row 14 and $0.02 on row 17 and T1 line 22200. With $12,628.83 interest
+  and $16,129.00 of partner net income, T1 row 167 and line 48500 now show
+  the correct $0.04 owing. The same input at `40c7c65` shows $0.03.
+  The one-cent loss and severance use Part 4 row 1 at −$0.01 and row 14
+  at $0.00. [Schedule 8, page 1 and Part 4 rows 1–17](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- Adding $0.01 of CPP withholding to either severance-only slip keeps the
+  Part 3 overpayment calculation. With $3,500.25 of profit, Part 3 row 24
+  is $0.01 and Part 5 rows 48–50 apply the overpayment, leaving $0.01 on
+  T1 line 42100. At $3,500.00 profit, a cent each of CPP and CPP2 gives
+  $0.02 on Part 3a row 29 and T1 line 44800. Positive T4 pay with box 26
+  explicitly zero has $0.00 on Part 3 row 1 and still uses Part 5.
+  [Schedule 8, Parts 3 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- Five 101-case sweeps covered every cent from $3,500.00 to $3,501.00.
+  Full-year and six-month returns all gave estimates. Each of the
+  missing-election, business-only election-month and disability-pension
+  sweeps gave six estimates and 95 appropriate refusals. At $3,500.05,
+  Part 4 rows 10 and 11 both round to zero for all 13 possible counts.
+  Row 14 is $0.00 and month-dependent rows can stay blank. At $3,500.06,
+  row 14 is $0.01 for 11 and 12 months and $0.00 for all smaller counts.
+  The three $3,500.05 controls reproduced the old refusals at `40c7c65`
+  and now give estimates. The age controls covered 17, 18 and every age
+  from 59 to 71. The employer's election-month control used six months.
+  [Schedule 8, Part 1, Part 2 A–E and Part 4 rows 8–14](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- The $93,454.01 interest-only witness with a zero OAS slip now leaves the
+  line 23500 worksheet blank. At `40c7c65`, it displayed five rows
+  including a $0.01 excess on row 17. Without EI or OAS benefits the chart
+  heading excludes the return. Line 23500 is $0.00 on both revisions.
+  [Federal Worksheet line 23500, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+### Combined couple results
+
+The CWB and incoming pension-credit transfer control gives $2,813.00 on
+Schedule 6 row 28 and $500.00 on row 13 of each transfer schedule. When both
+people qualify for the DTC, row 40 gives this filer's $843.00 supplement,
+T1 line 45300 is $3,656.00 and line 41500 is $80.00. The medical
+supplement and transfer control gives $1,504.00 on T1 line 45200 and
+$500.00 each on 32600 and SK428 line 58640. The updated Schedule 6 column
+2 reports codes 38108 and 38110. Rows 7 and 10 are blank at zero partner
+net income, following the ledger's treatment of a possible loss.
+[Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf) · [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf) · [Federal Worksheet line 45200](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+### Refusals and preliminary checker differences
+
+| Refusal or input rejection | Judgment |
+| --- | --- |
+| Missing business CPP election (95), separate business election month (95), CPP disability (96), pension start (317) | Correct on the reviewed inputs. Schedule 8 Part 2 A or E can change CPP. The low-profit controls give estimates when row 14 is certain. |
+| RC210 claimant conflict (59), RC210 reporter choice (1), basic claimant without personal working income (8) | Correct. Schedule 6 page 1 requires the basic claimant to have working income. Rows 44–46 require both box 10 amounts to have one reporter. The control with an eligible partner who works and claims basic has $0.00 on row 46 and $0.40 on T1 41500 from the filer’s box 11. |
+| Partner tuition room (1) | Correct. At $53,463.00 taxable income, Schedule 11 row 11 is $53,463.00. Row 12 is $18,129.00 from basic and pension amounts, making row 13 $35,334.00. An entry of $35,334.01 on 32300 exceeds that room. |
+| Partner social assistance (240), partner medical adjustments (1), other partner scope stops and missing or unexpected partner entries | Correct for the supplied facts and scope. The partner rules in the previous review apply, including T5007 box 11 and Federal Worksheet line 45200 column 2 rows 2 and 4. |
+| Workplace expense or CPP allocation (614), negative new-work income (10), rental or business carryover (34) | Correct with the information supplied. T1-M rows 28–30 and T1A Part 2 need the applicable amount or carryover calculation. |
+| Minimum tax owed (68), rental minimum-tax upper bound (167), several 30% T4Es (119), high-income supplements (122) | Correct within the documented estimator scope. The existing rental bound can stop even when the proved exact carrying charges give zero AMT. The previous review records the T4E and supplement limits. |
+| Other slip, expense, study, pension, eligibility and amount checks | The same source and scope judgments as the earlier reviews apply. The other 12 invalid results checked workplace entries, business and rental personal use, GST370, HBP and LLP withdrawal limits, and scholarship allocations. |
+
+The first full pass had eight status disagreements from the checker.
+Five had valid RC210 claimant conflicts before an independent moving or
+supplement stop. The oracle now checks that conflict before calculation.
+In the smallest RC210 control, a one-cent box 10 amount with zero working
+income for the assumed basic claimant needs the page 1 eligibility check
+before allocating rows 44–46. The other three disagreements were the
+checker converting rounded bracket tax below $57,375 for Schedule 11
+row 11. At $53,462.99 taxable income, row 11 is $53,462.99 and the
+$18,129.00 of earlier credits leave $35,333.99 at row 13. The entered
+$35,333.98 is valid. The engine correctly accepted those controls and
+rejected the one-cent excess described above.
+[Schedule 6, pages 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [Schedule 11, rows 11–17](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf)
+
+The public result exposes the T691 decision without the complete worksheet.
+The checker uses the entered eligibility and allocation facts. It does not
+verify underlying receipts, actual donor tuition available at Schedule 11
+row 23, or every input shape and source sentence.
+
+## December 24, 2026 · couples after #113
+
+Reviewed engine and rates at `3167d0d125c8d12711024fd5d21af3ed4dcbf996`.
+The oracle matched all **30,787 recorded values** in **336 hand-worked
+returns** on main. The separate fixture-only checks matched **821 values**
+on seven #120 returns at `361c75c652997aadfc7dc7ea9d5f5c9ba3ed7fb5` and
+**713 values** on seven #122 returns at `40fcf194b934bfff6968e4ee4fc1f1190e032a8e`.
+The two follow-up switches were off for the engine comparison. The partner
+calculation code and the two builder branches were outside the review.
+Both type checks and all **3,509 repository tests** passed.
+
+The expanded run used eight 750-return workers with seed `20251223`.
+It compared **13,767 base returns** and **4,794,218 shared rows** in
+**60.14 seconds**. There were **zero status disagreements**. The tool
+exited **1** for four base cases with Schedule 8 differences and 228
+all-zero OAS display changes. Two of the four base cases had a one-cent
+deduction difference, and one also had a one-cent balance difference.
+
+| Random year-end status | Returns | Estimates | Unsupported |
+| --- | ---: | ---: | ---: |
+| Married | 3,000 | 2,547 | 453 |
+| Common-law | 3,000 | 2,504 | 496 |
+| Single | 1,500 | 1,347 | 153 |
+| Divorced | 1,500 | 1,319 | 181 |
+| Separated | 1,500 | 1,368 | 132 |
+| Widowed | 1,500 | 1,356 | 144 |
+| **Total** | **12,000** | **10,441** | **1,559** |
+
+The remaining 1,767 returns gave 1,470 estimates, 283 unsupported results
+and 14 invalid inputs. All random returns used at least three parts.
+
+| Part | Random returns | With partner |
+| --- | ---: | ---: |
+| Moving | 7,221 | 3,606 |
+| EI | 7,744 | 3,868 |
+| T5007 | 7,612 | 3,798 |
+| Tips | 7,618 | 3,769 |
+| Capital gains | 7,102 | 3,583 |
+| Student T4A | 7,103 | 3,621 |
+| Employment expenses | 7,151 | 3,593 |
+| RRSP withdrawals and retiring allowances | 7,211 | 3,591 |
+| Rental | 7,171 | 3,599 |
+| OAS | 3,912 | 1,971 |
+| Self-employment | 7,613 | 3,821 |
+| Private pensions | 7,610 | 3,806 |
+| GST370 | 7,153 | 3,586 |
+| Partner | 6,000 | — |
+
+The completed oracle ledgers had 2,280 positive federal partner amounts,
+274 with a reduced basic personal amount. Saskatchewan had 3,462 positive
+partner amounts, 1,107 at its cap and 1,182 after the federal partner amount
+was zero. The separate controls crossed the filer's basic personal amount
+and the Saskatchewan $1,949 and $21,440 endpoints one cent either side.
+There were 861 cases with both the federal age and partner amounts, 4,531
+with a federal medical expense credit and a partner, and 911 with a partner
+and a positive medical supplement. Directed cases crossed $4,390 earned and
+the family income limits at $33,294 and $63,374. The directed partner
+minimum-tax sweeps put T691 Part 5 row 1 one cent below regular tax 14
+times, at equality 13 times and one cent above 15 times.
+
+### Differences and smallest examples
+
+- **Severance-only T4 selects the wrong part of Schedule 8.** Four cases had
+  a T4 with a retiring allowance and zero employment income. Page 1 directs
+  these to Part 4. BrightTax uses the T4's presence to start Part 3 and for a
+  positive business profit proceeds to Part 5. In the one-cent profit and
+  loss controls, both with one cent of T4 box 66, Part 4 row 1 belongs at
+  $0.01 or −$0.01 respectively. Part 4 row 14 is $0.00 in both. The
+  engine's Part 5 or Part 3 display leaves the balance unchanged there.
+  [Schedule 8, pages 1 and 6–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- **The wrong part can change the deduction.** At $3,500.25 of profit, with
+  a full CPP year and one cent of T4 box 66, Part 4 row 9 is $0.25.
+  Rows 10 and 11 are $0.02 and $0.01. Row 14 gives $0.03 payable. Row 15
+  is $0.01 and row 17 gives **$0.02 on T1 22200**. Part 5 rounds half of
+  the $0.01 first additional amount to $0.01 at row 71 and carries one
+  cent into each of rows 81 and 83. With $12,628.83 of interest and
+  $16,129.00 of partner net income, the correct T1 26000 is $16,129.07 and
+  row 76 is $2,338.72. The engine's $0.03 deduction gives $16,129.06 and
+  $2,338.71. After credits, the correct row 167 and 48500 are **$0.04
+  owing**. BrightTax shows **$0.03 owing**. A widowed random filer with
+  $3,500.56 of business profit hit the same error. Part 4 row 17 gave
+  $0.04, the engine showed $0.05, and the resulting cent flowed through
+  T1 23300, 23400, 23600, 26000 and the net-income and taxable-income
+  worksheet bases. Their settlement was unchanged. [Schedule 8, Part 4
+  rows 9–17 and Part 5 rows 70–88](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- **Adding an all-zero OAS slip still changes the repayment worksheet.**
+  Of 228 display differences, 85 had no EI benefits, so the worksheet
+  should have stayed blank. The smallest example uses $93,454.01 of
+  interest. The worksheet spuriously shows $93,454.01 on rows 6, 11 and
+  15, $93,454.00 on row 16 and $0.01 on row 17. Repayment is $0.00.
+  The other 143 cases had EI benefits and used a different display path
+  to the same repayment. The checker accepted 7,883 blank-versus-zero
+  row occurrences. All 1,063 order checks, 1,062 empty checks, 1,064
+  equivalent splits and 446 dedicated RRIF splits passed.
+  [Federal Worksheet line 23500](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+### Refusal judgments
+
+| Refusal or invalid input | Judgment |
+| --- | --- |
+| Partner social assistance (228) | Appropriate scope stop. T5007 box 11 and T1 14500 need both incomes before adjustments to identify the claimant. The control with $0.01 paid before the couple lived together correctly reports $0.01 on 14500. |
+| Partner CWB (179) and incoming transfers requested (1) | Correct for current main. Schedule 6 column 2 and Schedules 2 and SK(S2) need inputs from both people. The controls leave ordinary partner credits available when neither calculation is requested. |
+| Partner medical adjustments (1) | Correct where 45200 could be payable. Worksheet column 2 needs the partner's UCCB or RDSP amounts at rows 2 and 4. The same flag with no qualifying expenses correctly permits an estimate. |
+| Marital change, unconfirmed support, living apart, partner infirmity, nonresidence, deductible support and bankruptcy (1 each) | Correct for the supplied facts. Schedule 5 requires support, the applicable time period and the correct net income. The infirmity claim also needs the separate caregiver determination. |
+| Pension splitting, partner plan contributions, spousal plan income, joint investments and duplicate receipts (1 each) | Correct scope stops for T1032, Schedule 7, T2205, attribution and claims already reported by the other partner. A joint-interest share with a known amount fits the existing interest entry. |
+| Missing partner or supplied with a yearly status that excludes one (1 each) | Correct input rejection. |
+| CPP pension start (329), disability (2), missing election (1), separate CPP month (4) | Matches scope. The previous review gives the exact small-profit exceptions where Part 4 row 14 is already $0.00. |
+| Moving allocation (605), negative moving income (9), business or rental loss carryover (36) | Correct under T1-M rows 28–30 and T1A Part 2 given the inputs. |
+| Minimum tax (60), rental AMT upper bound (159), EI with several 30% slips (66), high-income supplements (116) | Correct within the declared scope. The prior review records the cases where a known answer is still calculable, including the no-carrying-charge AMT witness, withholding-only T4E, and the extra line 25000 chart. |
+| Remaining slip, business, pension, expense and eligibility controls | Correct under the same CRA forms and project limits documented in the thirteen-part review. The 12 other invalid outcomes were the directed field checks on new-work expense, tips and pay, business-home and rental personal use, GST370 expenses, two RRSP withdrawal limits and scholarship allocation. |
+
+Seven random returns met two stop conditions. The engine reported both in
+the instances with a different first reason. Each stop was supported by
+the corresponding worksheet or scoped input condition.
+
+### Deferred couple calculations
+
+The fixture-only #120 check includes the $16,386 secondary earner cap,
+each person as lower earner, both disability credits, an ineligible spouse
+and both RC210 slips. A separate witness supplies the fact that the partner
+claims basic CWB. With $0.01 on the filer's box 10 and $0.40 on box 11,
+Schedule 6 row 46 is $0.00 and 41500 is $0.40. The issue's numeric fields
+alone do not identify the other person's actual claim. The checker leaves
+ambiguous disability-only advance allocations unresolved.
+[Schedule 6, pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+
+The fixture-only #122 check includes both first-bracket conversions, an
+unused carryforward where the full $5,000 current-year tuition transfer
+is allowed, a Saskatchewan transfer of zero with a federal amount, and
+credits larger than the recipient's payable tax. The oracle also found
+partner-transfer cases one cent either side of minimum tax. T1 32600 is
+included in 33500 and reaches T691 Part 1 row 98 through 33800. The
+Saskatchewan transfer enters SK428 row 42 through 58640.
+[Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf) · [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf) · [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+Engine outcomes for #120 and #122 remain unverified until their builds merge.
+The public result exposes the AMT decision without the complete T691 working.
+The comparison also leaves page 1 identity and marital-date text, actual
+receipt allocation and joint account ownership outside scope.
+
 ## December 24, 2026 · thirteen parts after #104, #107 and #116
 
 Engine and rates checked at `d75868c7c5b461e516161a635d40e0880a38657e`.

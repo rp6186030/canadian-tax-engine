@@ -76,20 +76,27 @@ try {
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
+    'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'SK428||58160', 'SK428||58209', 'SK428||58210',
     'T1||22200', 'T1||31000', 'T1||31400', 'T1||42100', 'T1||45700',
     'SK428||58280', 'SK428||58360',
+    'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
-  const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|']
+  const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
+    'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|',
+    'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|']
     .some(prefix => key.startsWith(prefix));
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
-    const { input, expected, counts, variants } = JSON.parse(line);
+    const { input, expected, counts, variants, joint } = JSON.parse(line);
     const result = safeRun(input);
     let shared = 0;
     const differences = [];
     const onlyEngine = [];
     const onlyOracle = [];
     if (result.status === 'estimate' && expected !== null) {
+      const hasPart4 = Object.hasOwn(expected, 'S8|Part 4|14');
+      const requiresCppRoute = input.selfEmployment != null && hasPart4;
+      const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {
           shared++;
@@ -100,13 +107,20 @@ try {
           }
         } else {
           onlyEngine.push([key, amount]);
-          if (amount !== 0 && newWorksheet(key)) differences.push([key, null, amount]);
+          if (key.startsWith('Schedule 6|Column 2|') || (amount !== 0 && newWorksheet(key)) ||
+              (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
+            differences.push([key, null, amount]);
+          } else if (missingCppMonths && /^S8\|(Part 2|Part 4)\|/.test(key)) {
+            differences.push([key, null, amount]);
+          }
         }
       }
       for (const [key, amount] of Object.entries(expected)) {
         if (Object.hasOwn(result.rows, key)) continue;
         if (amount !== 0) onlyOracle.push([key, amount]);
-        if (key === 'T1||167' || (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
+        if (key === 'T1||167' || key.startsWith('Schedule 6|Column 2|') ||
+            (requiresCppRoute && key === 'S8|Part 4|14') ||
+            (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);
         }
       }
@@ -131,8 +145,9 @@ try {
         }
       }
     }
+    const jointRows = joint && result.status === 'estimate' ? result.rows : undefined;
     process.stdout.write(`${JSON.stringify({
-      status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows,
+      status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
     })}\n`);
   }
 } finally {

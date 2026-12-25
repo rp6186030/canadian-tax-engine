@@ -40,7 +40,9 @@ def boxes(slips, *fields):
 
 
 class Refusal(ValueError):
-    pass
+    def __init__(self, reason, *alternatives):
+        super().__init__(reason)
+        self.alternatives = alternatives
 
 
 class Ledger(dict):
@@ -531,10 +533,10 @@ def noncapital_loss(t1):
     sources = (t1[10100] + t1[10400] - t1[20700] - t1[21200] - t1[22900],
                t1[12000] + t1[12100] - t1[22100], t1[12600], t1[12700], t1[14700],
                *(t1[line] for line in (13500, 13700, 13900)),
-               sum(t1[line] for line in (11300, 11400, 11500, 11900, 12900, 13000, 13010)))
+               sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12900, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = sum(positive(-source) for source in sources) + t1[25000]
-    deductions = sum(t1[line] for line in (20800, 20805, 21900, 22200, 22215, 23200, 23500))
+    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21900, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
 
@@ -680,49 +682,121 @@ def political(amount, out, federal):
     return increment + base
 
 
-def schedule_6(data, pay, scholarship, business, net, out):
+def check_couple_cwb(data, enabled):
+    entry = data.get("canadaWorkersBenefit") or {}
+    partner_cwb = entry.get("partner")
+    if not (data.get("partner") and (entry.get("claimBasic") or entry.get("claimDisabilitySupplement"))):
+        return
+    if not enabled:
+        raise Refusal("couple CWB unavailable")
+    if partner_cwb is None:
+        raise Refusal("missing CWB partner details")
+    questions = data.get("questions") or {}
+    for field, reason in (("cwbPartnerDied", "CWB partner death"),
+                          ("cwbPartnerExemptIncome", "CWB partner exempt income"),
+                          ("cwbBox10Choice", "couple RC210 allocation")):
+        if questions.get(field):
+            raise Refusal(reason)
+    # A no to the box 10 question means the partner claims the basic
+    # amount. Schedule 6 page 1 requires that they qualify and work.
+    if (not entry.get("claimBasic") and (money(entry, "advancedBasic") or money(partner_cwb, "advancedBasic"))
+            and not (partner_cwb.get("isEligibleSpouse") and money(partner_cwb, "workingIncome"))):
+        raise Refusal("couple RC210 claimant conflict")
+
+
+def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=False):
     entry = data.get("canadaWorkersBenefit")
     if not entry:
         return 0, 0
     basic = entry.get("claimBasic")
     disability = entry.get("claimDisabilitySupplement")
+    partner = data.get("partner")
+    partner_cwb = entry.get("partner")
+    eligible_dependant = family_cwb and entry.get("hasEligibleDependant", False)
+    eligible_spouse = (partner_cwb or {}).get("isEligibleSpouse")
+    if eligible_dependant and not data.get("dependentChildren"):
+        raise Refusal("CWB eligible dependant missing")
     advanced_basic, advanced_disability = (money(entry, field) for field in
                                            ("advancedBasic", "advancedDisability"))
+    advanced_partner = money(partner_cwb, "advancedBasic")
+    if (basic or disability) and not (partner or eligible_dependant) and data.get("birthYear", 1990) > 2006:
+        raise Refusal("workers benefit under 19")
     if (basic or disability) and not entry.get("meetsConditions"):
         raise Refusal("workers benefit conditions")
     working = pay + scholarship + positive(business)
+    if partner and basic and not working:
+        raise Refusal("CWB basic without personal work")
     main_base, main_max, main_threshold, dtc_base, dtc_max, dtc_threshold = LIMITS["cwb"]
     # Schedule 6 p. 3 skips the benefit calculation once net income equals
     # the printed cut-off. The previous cent can already round to zero.
     basic_cutoff, disability_cutoff = LIMITS["cwb_income_cutoffs"]
+    if eligible_dependant or eligible_spouse:
+        main_max, main_threshold, dtc_threshold, exemption_cap = LIMITS["cwb_family"]
+        basic_cutoff, disability_cutoff, both_cutoff = LIMITS["cwb_family_cutoffs"]
+    family_working = working
+    adjusted = positive(net)
+    exemption = 0
+    disability_rate = 150
     rows = {}
+    if (basic or disability) and eligible_spouse:
+        partner_working = money(partner_cwb, "workingIncome")
+        partner_net = money(partner, "netIncome")
+        partner_adjusted = positive(partner_net)
+        if partner_cwb.get("hasDisabilityTaxCredit"):
+            disability_rate = 75
+            disability_cutoff = both_cutoff
+        family_working += partner_working
+        exemption = min(exemption_cap, working, adjusted) if working < partner_working else min(
+            exemption_cap, partner_working, partner_adjusted)
+        column = {"38108": partner_working, "38110": partner_adjusted}
+        if partner_net:
+            column.update({7: partner_net, 10: partner_net})
+        out.rows("Schedule 6", column, "Column 2")
+        adjusted += partner_adjusted
+        rows[14] = exemption
+    family_net = adjusted - exemption
     full_time = (data.get("tuition") or {}).get("monthsFullTime", 0)
-    if full_time >= 8 and (basic or disability):
+    if full_time >= 8 and (basic or disability) and not eligible_dependant:
         raise Refusal("workers benefit full-time student")
     basic_credit = disability_credit = 0
     if basic or disability:
-        rows.update({1: pay, 2: scholarship, 3: positive(business), 5: working, 6: working, 7: net, 10: net,
-                     12: positive(net), 13: positive(net), 15: positive(net)})
-    if basic and working > main_base and net < basic_cutoff:
-        phase_in = times(working - main_base, 27)
-        phase_out = times(positive(net - main_threshold), 15)
+        if family_cwb and "hasEligibleDependant" in entry:
+            rows["38100"] = 1 if eligible_dependant else 2
+        rows.update({1: pay, 2: scholarship, 3: positive(business), 5: working, 6: family_working,
+                     7: net, 10: net, 12: positive(net), 13: adjusted, 15: family_net})
+    if basic and working > 0 and family_working > main_base and family_net < basic_cutoff:
+        phase_in = times(family_working - main_base, 27)
+        phase_out = times(positive(family_net - main_threshold), 15)
         basic_credit = positive(min(phase_in, main_max) - phase_out)
-        rows.update({16: working, 17: main_base, 18: working - main_base, 20: phase_in, 21: main_max,
-                     22: min(phase_in, main_max), 23: positive(net), 24: main_threshold,
-                     25: positive(net - main_threshold), 27: phase_out, 28: basic_credit})
-    if disability and working > dtc_base and net < disability_cutoff:
+        rows.update({16: family_working, 17: main_base, 18: family_working - main_base, 20: phase_in, 21: main_max,
+                     22: min(phase_in, main_max), 23: family_net, 24: main_threshold,
+                     25: positive(family_net - main_threshold), 27: phase_out, 28: basic_credit})
+    if disability and working > dtc_base and family_net < disability_cutoff:
         phase_in = times(working - dtc_base, 27)
-        phase_out = times(positive(net - dtc_threshold), 15)
+        phase_out = times(positive(family_net - dtc_threshold), disability_rate, 1000)
         disability_credit = positive(min(phase_in, dtc_max) - phase_out)
         rows.update({29: working, 30: dtc_base, 31: working - dtc_base, 33: phase_in,
-                     34: min(phase_in, dtc_max), 35: positive(net), 36: dtc_threshold,
-                     37: positive(net - dtc_threshold), 39: phase_out, 40: disability_credit,
+                     34: min(phase_in, dtc_max), 35: family_net, 36: dtc_threshold,
+                     37: positive(family_net - dtc_threshold), 39: phase_out, 40: disability_credit,
                      41: basic_credit, 42: basic_credit + disability_credit})
-    advanced = min(basic_credit + disability_credit, advanced_basic + advanced_disability)
-    if advanced_basic or advanced_disability:
-        rows.update({43: basic_credit + disability_credit, "38120": advanced_basic,
-                     "38122": advanced_disability, 46: advanced_basic,
-                     48: advanced_basic + advanced_disability, 49: advanced})
+    credit = basic_credit + disability_credit
+    if partner and not basic:
+        # When the eligible spouse claims basic CWB, this filer's supplement
+        # uses only box 11. Without either claim, line 43 is zero and which
+        # return reports box 10 cannot affect line 41500.
+        advance_on_basic = 0
+    else:
+        advance_on_basic = advanced_basic + advanced_partner
+    advanced = min(credit, advance_on_basic + advanced_disability)
+    if advanced_basic or advanced_disability or advanced_partner:
+        rows.update({43: credit, "38122": advanced_disability, 48: advance_on_basic + advanced_disability,
+                     49: advanced})
+        if basic or not partner:
+            rows.update({"38120": advanced_basic, 46: advance_on_basic})
+        if partner and basic:
+            rows["38121"] = advanced_partner
+        if partner and disability and not basic:
+            rows[46] = 0
     rows[49] = advanced
     out.rows("Schedule 6", rows)
     return basic_credit + disability_credit, advanced
@@ -730,7 +804,7 @@ def schedule_6(data, pay, scholarship, business, net, out):
 
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
-                donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out):
+                donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *, child_care=0):
     # Rows 5–7 and note 3: C - max(0, net rent + C), floored at zero.
     # The entry does not identify C. Row 7 is at most the loss, attained
     # when C equals the loss. Exact carrying charges can be supplied as a fact.
@@ -742,7 +816,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
     after_gains = after_property + gain_adjustment
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
-    ordinary_deductions = dues + moving + self_cpp + enhanced_cpp
+    ordinary_deductions = dues + child_care + moving + self_cpp + enhanced_cpp
     property_expenses = interest + counsel
     employment_addback = employment - legal
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
@@ -762,13 +836,14 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     difference = positive(minimum - normal_net)
     out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
             24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 41, 42, 43, 45, 46, 47, 48,
-            49, 50, 52, 55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            49, 50, 55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
     out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
                        12: after_property, 13: after_property,
                        15: gross_gain, 20: gross_gain, 21: taxable_gain, 22: abs(gross_gain - taxable_gain),
                        23: gain_adjustment, 27: after_gains, 33: after_gains, 34: after_gains,
-                       44: after_gains, 51: dues, 53: dues, 54: dues, 56: moving, 57: self_cpp, 58: enhanced_cpp,
+                       44: after_gains, 51: dues, 52: child_care, 53: dues + child_care, 54: dues + child_care,
+                       56: moving, 57: self_cpp, 58: enhanced_cpp,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 71: legal, 76: legal, 77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
@@ -957,7 +1032,79 @@ def private_pension(data, t4a, senior, t1, out):
     if eligible:
         out.worksheet("31400", {1: pension, 2: 0, 3: 0, 4: 0, 5: 0,
                                6: pension, 7: eligible_rsp, 8: eligible})
-    return min(eligible, LIMITS["pension_amount_caps"][0])
+    return eligible
+
+
+def pension_split_limit(eligible, months):
+    prorated = times(eligible, months, 12)
+    return prorated, times(prorated, LIMITS["pension_split_maximum_rate"])
+
+
+def eligible_pension_withholding(data, senior):
+    """T1032 row 35 rounds each eligible share before adding the slips."""
+    total = 0
+    groups = (("t4aSlips", "box022", ("box016", "box018", "box024"), ("box020", "box028", "box042",
+                                                                  "box048", "box105", "box130")),
+              ("t4rifSlips", "box28", ("box16", "box22"), ()),
+              ("t4rspSlips", "box30", ("box16", "box22", "box26", "box28"), ("box22", "box26", "box28")))
+    for field, tax_box, pension_boxes, other_boxes in groups:
+        for slip in data.get(field) or []:
+            tax = money(slip, tax_box)
+            if field == "t4aSlips":
+                eligible = money(slip, "box016")
+                if senior:
+                    eligible += money(slip, "box024")
+                    if slip.get("box018Plan") == "yes":
+                        eligible += money(slip, "box018")
+            else:
+                eligible = money(slip, "box16") if senior else 0
+            if tax and eligible:
+                if money(slip, *other_boxes):
+                    raise Refusal("split mixed non-pension withholding")
+                total += times(tax, eligible, money(slip, *pension_boxes))
+    return total
+
+
+def pension_split(data, own_eligible, senior, t1, out):
+    entry = data.get("pensionSplit") or {}
+    amount = money(entry, "splitAmount")
+    cap = LIMITS["pension_amount_caps"][0]
+    t1[11600] = t1[21000] = 0
+    if not amount:
+        return min(cap, own_eligible)
+    if not data.get("partner"):
+        raise Refusal("pension split without partner")
+    if not entry.get("meetsConditions"):
+        raise Refusal("pension split conditions")
+    total_tax = t1[43700]
+    if entry["role"] == "receiving":
+        pension = money(entry, "pensionAmountFromSplit")
+        tax = money(entry, "taxDeducted")
+        if pension > amount or (pension < amount and (senior or own_eligible >= cap or pension > cap)):
+            raise Refusal("split pension amount for recipient")
+        eligible = own_eligible + pension
+        t1[11600] = amount
+        t1[43700] += tax
+        out.rows("T1032", {22: amount, 32: own_eligible, 33: pension, 34: eligible,
+                           36: tax, 40: total_tax, 41: tax, 42: t1[43700]})
+    else:
+        months = entry["monthsTogether"]
+        prorated, maximum = pension_split_limit(own_eligible, months)
+        if amount > maximum:
+            raise Refusal("split exceeds election limit")
+        tax_on_eligible = eligible_pension_withholding(data, senior)
+        tax = times(tax_on_eligible, amount, own_eligible)
+        eligible = own_eligible - amount
+        t1[21000] = amount
+        t1[43700] -= tax
+        rows = {1: own_eligible, 3: own_eligible, 8: 0, 16: 0, 17: own_eligible, 19: prorated,
+                20: LIMITS["pension_split_maximum_rate"], 21: maximum, 22: amount, 23: own_eligible,
+                30: amount, 31: eligible,
+                35: tax_on_eligible, 36: tax, 37: total_tax, 38: tax, 39: t1[43700]}
+        if months != 12:
+            rows[18] = prorated
+        out.rows("T1032", rows)
+    return min(eligible, cap)
 
 
 def employee_gst_rebate(entry, employment, deductions, out):
@@ -990,7 +1137,197 @@ def employee_gst_rebate(entry, employment, deductions, out):
     return rows[15]
 
 
-def calculate(data, *, new_work_expenses=None, rental_carrying=None):
+def partner_net_income(data, *, partner_transfers):
+    status = data.get("maritalStatus", "single")
+    partner = data.get("partner")
+    questions = data.get("questions") or {}
+    if status in ("married", "commonLaw"):
+        if partner is None:
+            raise Refusal("missing partner")
+    elif partner is not None:
+        raise Refusal("unexpected partner")
+    if status in ("divorced", "separated", "widowed") and data.get("statusChangedIn2025"):
+        raise Refusal("marital change in 2025")
+    if partner and partner.get("claimPartnerAmount") and not partner.get("meetsConditions"):
+        raise Refusal("partner amount conditions")
+    for question, reason in (("partnerApart", "partner apart"), ("partnerInfirmity", "partner caregiver"),
+                             ("partnerNonResident", "partner nonresident"),
+                             ("partnerSocialAssistance", "partner social assistance"),
+                             ("partnerPlanContributions", "partner plan contributions"),
+                             ("spousalPlanIncome", "spousal plan income"),
+                             ("partnerInvestments", "partner investments"),
+                             ("partnerReceipts", "partner receipts"),
+                             ("bankruptcy", "bankruptcy"), ("supportPaid", "deductible support")):
+        if questions.get(question):
+            raise Refusal(reason)
+    if not partner_transfers and questions.get("partnerTransfers"):
+        raise Refusal("partner transfers unavailable")
+    return money(partner, "netIncome") if partner is not None else None
+
+
+def spouse_amounts(partner, bpa, out):
+    if not partner or not partner.get("claimPartnerAmount"):
+        return 0, {}
+    net = money(partner, "netIncome")
+    federal = positive(bpa - net)
+    sk_base, sk_cap = LIMITS["sk_partner"]
+    out.rows("Schedule 5", {1: bpa, 3: bpa, 4: net, 5: federal}, "Line 30300")
+    return federal, {11: sk_base, 12: net, "58120": min(sk_cap, positive(sk_base - net))}
+
+
+def child_care_deduction(data, income, earned, out, *, enabled, part_d):
+    entry = data.get("childCare") or {}
+    expenses = money(entry, "expenses")
+    if not expenses:
+        return 0
+    if not enabled:
+        raise Refusal("child care unavailable")
+    if not entry.get("meetsConditions"):
+        raise Refusal("child care conditions")
+    younger, older = (entry[field] for field in ("childrenBorn2019OrLater", "childrenBorn2009To2018"))
+    if min(younger, older) < 0 or not 0 < younger + older <= len(data.get("dependentChildren") or []):
+        raise Refusal("child care child counts")
+    young_limit, older_limit = LIMITS["child_care_annual"]
+    annual = younger * young_limit + older * older_limit
+    earned_limit = times(earned, 2, 3)
+    limit = min(annual, expenses, earned_limit)
+    rows = {"67950": expenses, 1: younger * young_limit, 3: older * older_limit,
+            4: annual, 5: expenses, 6: earned_limit, 7: limit}
+    other = entry.get("otherPerson")
+    other_net = money(other, "netIncome")
+    situation = (other or {}).get("situation") or {}
+    weeks, months = (situation.get(field, 0) for field in ("weeks", "partTimeMonths"))
+    if not (0 <= weeks <= 53 and 0 <= months <= 12):
+        raise Refusal("child care period limits")
+    income = positive(income)
+    higher = other is not None and income > other_net
+    if part_d and limit == earned_limit and (other is None or higher):
+        raise Refusal("child care Part D")
+    if higher:
+        if weeks or months:
+            period = times(annual, *LIMITS["child_care_period_rate"])
+            part_c = period * (weeks + months)
+            deduction = min(limit, part_c)
+            rows.update({10: period, 11: period * weeks, 12: period * months, "67980": part_c, 14: deduction})
+        else:
+            deduction = 0
+    else:
+        claimed = money(other, "claimed") if income < other_net else 0
+        deduction = positive(limit - claimed)
+        if claimed:
+            rows[8] = claimed
+        rows[9] = deduction
+    out.rows("T778", rows)
+    return deduction
+
+
+def children_amounts(data, bpa, out, enabled, family_cwb):
+    children = data.get("dependentChildren") or []
+    if not children:
+        return 0, {}
+    if not enabled:
+        raise Refusal("dependent children unavailable")
+    questions = data.get("questions") or {}
+    for field, reason in (("childInfirmity", "child infirmity"),
+                          ("childSupportPayable", "child support payable"),
+                          ("sharedCustodyDisagreement", "disputed child claim"),
+                          ("childAmountExceptions", "SK child claim exceptions")):
+        if questions.get(field):
+            raise Refusal(reason)
+    cwb = data.get("canadaWorkersBenefit") or {}
+    if not family_cwb and (cwb.get("claimBasic") or cwb.get("claimDisabilitySupplement")):
+        raise Refusal("workers benefit with children")
+    claims = [child for child in children if child["claim"] == "eligibleDependant"]
+    if len(claims) > 1:
+        raise Refusal("multiple eligible dependants")
+    federal = 0
+    sk = {}
+    if claims:
+        if data.get("partner"):
+            raise Refusal("eligible dependant with a partner")
+        if not data.get("eligibleDependantConditions"):
+            raise Refusal("eligible dependant conditions")
+        income = money(claims[0], "netIncome")
+        federal = positive(bpa - income)
+        base, cap = LIMITS["sk_partner"]
+        out.rows("Schedule 5", {1: bpa, 3: bpa, "51106": income, 5: federal}, "Line 30400")
+        sk.update({14: base, 15: income, "58160": min(cap, positive(base - income))})
+    count = sum(child["claim"] == "childAmount" for child in children)
+    if count:
+        sk.update({"58209": count, "58210": count * LIMITS["sk_amount_per_child"]})
+    return federal, sk
+
+
+def transferred_amounts(data, partner_net, out, enabled, children):
+    entry = data.get("partnerTransfers") or {}
+    federal, sk = (entry.get(key) or {} for key in ("federal", "saskatchewan"))
+    taxable = money(entry, "taxableIncome")
+    if not any((taxable, *map(cents, federal.values()), *map(cents, sk.values()))):
+        return 0, 0
+    if not enabled:
+        raise Refusal("partner transfers unavailable")
+    if partner_net is None:
+        raise Refusal("partner transfer without partner")
+    if children and data.get("dependentChildren") and "dependentChildren" not in sk:
+        raise Refusal("partner child transfer entries")
+    if not 0 <= taxable <= partner_net:
+        raise Refusal("partner transfer taxable income")
+    if not 0 <= money(federal, "tuitionTransferred") <= 500000:
+        raise Refusal("partner transfer tuition limit")
+    # Both forms first convert the printed tax to a first-rate equivalent.
+    # total tuition used includes carryforward, so it cannot establish the
+    # current tuition used for the donor's Schedule 11 row 23.
+    results = []
+    for tax_form, amounts, limit_set, line, start, keys in (
+        ("Schedule 2", federal, "federal_brackets", "36100", 70,
+         {"35200": "ageAmount", "35500": "pensionIncomeAmount", "35700": "disabilityAmount",
+          "36000": "tuitionTransferred"}),
+        ("Schedule SK(S2)", sk, "sk_brackets", "59120", 2,
+         {"59020": "ageAmount", "59030": "seniorSupplementary", "59050": "pensionIncomeAmount",
+          "59070": "disabilityAmount"}),
+    ):
+        federal_form = tax_form == "Schedule 2"
+        bracket_table = LIMITS[limit_set]
+        eligible = {row: money(amounts, field) for row, field in keys.items()}
+        child_amount = money(amounts, "dependentChildren") if not federal_form else 0
+        if child_amount and not children:
+            raise Refusal("dependent children unavailable")
+        if child_amount:
+            per_child = LIMITS["sk_amount_per_child"]
+            available = sum(child["claim"] == "none" for child in data.get("dependentChildren") or [])
+            if child_amount % per_child or child_amount > available * per_child:
+                raise Refusal("partner child transfer entries")
+            eligible["59010"] = child_amount
+        maximums = {"ageAmount": LIMITS["federal_age" if federal_form else "sk_age"][0],
+                    "pensionIncomeAmount": LIMITS["pension_amount_caps"][not federal_form],
+                    "disabilityAmount": LIMITS["disability"][not federal_form],
+                    "seniorSupplementary": LIMITS["sk_senior_supplement"],
+                    "tuitionTransferred": 500000}
+        if any(not 0 <= eligible[row] <= maximums[field] for row, field in keys.items()):
+            raise Refusal("partner transfer credit limit")
+        basis = taxable
+        if taxable > bracket_table[1][0]:
+            gross = brackets(taxable, Ledger(), "T1" if federal_form else "SK428", start, bracket_table)
+            basis = times(gross, 1000, bracket_table[0][1])
+        used = {8: money(amounts, "basicPersonalAmount"), 9: money(amounts, "line96" if federal_form else "line31"),
+                10: money(amounts, "tuitionUsed")}
+        # Schedule 11 rows 11–16 / SK(S11) rows 2–5 use the same bracket
+        # threshold as the transfer schedules before subtracting prior credits.
+        prior_credits = used[8] + used[9] + child_amount + sum(
+            money(amounts, key) for key in ("ageAmount", "pensionIncomeAmount", "disabilityAmount",
+                                           "seniorSupplementary"))
+        if used[10] > positive(basis - prior_credits):
+            raise Refusal("partner federal tuition room" if federal_form else "partner SK tuition room")
+        pool = sum(eligible.values())
+        offset = positive(basis - sum(used.values()))
+        transfer = positive(pool - offset)
+        out.rows(tax_form, eligible | used | {6: pool, 7: basis, 11: sum(used.values()), line: offset, 13: transfer})
+        results.append(transfer)
+    return tuple(results)
+
+
+def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
+              children=True, child_care=False, family_cwb=False, child_care_part_d=False):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1004,6 +1341,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     if any(slip.get("hasOtherBoxes") for slip in t4a):
         raise Refusal("T4A stopping boxes")
     questions = data.get("questions") or {}
+    partner_net = partner_net_income(data, partner_transfers=partner_transfers)
+    check_couple_cwb(data, couple_cwb)
     if questions.get("selfEmployment") and boxes(t4a, "box028"):
         raise Refusal("T4A self-employment")
     if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
@@ -1018,7 +1357,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     senior = birth_year <= 1960
     election = data.get("cppElection") or {}
     months = cpp_months(birth_year, birth_month, election)
-    t1[31400] = private_pension(data, t4a, senior, t1, out)
+    own_eligible = private_pension(data, t4a, senior, t1, out)
     tip_entry = data.get("otherEmploymentIncome")
     t1[10400] = money(tip_entry, "tips", "occasionalEarnings")
     if t1[10400] and not tip_entry.get("meetsConditions"):
@@ -1041,6 +1380,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
     t1[12900] += withdrawals
     t1[43700] += rsp_withholding
+    t1[31400] = pension_split(data, own_eligible, senior, t1, out)
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028")
     t1[12599], t1[12600] = t776(data.get("rentalIncome"), out)
@@ -1052,14 +1392,24 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     business = t1[27] = t2125(entry, t1, out)
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
-        10100, 10400, 11300, 11400, 11500, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
+        10100, 10400, 11300, 11400, 11500, 11600, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
     t1[28] = t1[21] + business
     t1[34] = t1[15000] = t1[28] + t1[14700]
+    pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
+                          for slip in t4)
+    pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
+                       or election.get("receivedRetirementPensionAllYear") is False
+                       or questions.get("cppPensionStarted"))
+    cpp_retirement_start = (birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007))
+                            and pension_started)
     if t1[15000] < 0:
+        # T1 total income and the Schedule 8 exemption can independently
+        # stop the same return. Either check can run first.
+        also = ("CPP retirement start",) if cpp_retirement_start else ()
         if t1[12600] < 0:
-            raise Refusal("rental negative total income")
+            raise Refusal("rental negative total income", *also)
         if business < 0:
-            raise Refusal("business negative total income")
+            raise Refusal("business negative total income", *also)
 
     t1[20600] = boxes(t4, "box52")
     t1[20700] = boxes(t4, "box20")
@@ -1071,36 +1421,49 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
         out.worksheet("22100", {1: money(investment, "carryingCharges"),
                                2: money(investment, "interestExpenses"),
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
-    pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
-                          for slip in t4)
-    if ("T2125", "", "9946") in out and not (t1[10100] or pensionable_pay) and election.get("month"):
-        # Without employee pay a change belongs on 50372 or 50374. The
-        # public election month represents employer delivery of CPT30.
-        raise Refusal("separate business CPP month")
+    cpp_deducted = boxes(t4, "box16", "box16A")
+    cpp_employment = bool(t1[10100] or pensionable_pay or cpp_deducted)
+    has_business = ("T2125", "", "9946") in out
     if (t1[10100] or pensionable_pay) and t1[11410]:
         raise Refusal("CPP disability with pay")
-    pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
-                       or election.get("receivedRetirementPensionAllYear") is False
-                       or questions.get("cppPensionStarted"))
-    if birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007)) and pension_started:
+    if cpp_retirement_start:
         raise Refusal("CPP retirement start")
     employee = payroll(t4, months, out, business)
+    if has_business and not cpp_employment:
+        for key in tuple(out):
+            if key[0] == "S8":
+                del out[key]
     self_cpp = (0, 0, 0)
-    if business > 0:
-        missing_disability = t1[11410] or questions.get("cppDisabilityPension")
-        missing_election = (1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14") and not election)
-        if months and (missing_disability or missing_election):
-            if business > LIMITS["cpp"][2] or t1[10100] or pensionable_pay:
-                raise Refusal("business CPP disability" if missing_disability else "business CPP election")
-            for key in list(out):
-                if key[0] == "S8":
-                    del out[key]
-        elif t1[10100] or pensionable_pay:
+    missing_disability = months and (t1[11410] or questions.get("cppDisabilityPension"))
+    missing_election = months and (1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14") and not election)
+    separate_month = has_business and not (t1[10100] or pensionable_pay) and election.get("month")
+    if separate_month or business > 0 and (missing_disability or missing_election):
+        # Part 4 rounds the base and first contributions separately. Check
+        # every possible Part 2 count, including zero, without assuming one.
+        if t1[10100] or pensionable_pay or (cpp_deducted and business > LIMITS["cpp"][2]) or any(
+                cpp_part4(business, count, Ledger())[2] for count in range(13)):
+            if missing_disability:
+                raise Refusal("business CPP disability")
+            if missing_election:
+                raise Refusal("business CPP election")
+            raise Refusal("separate business CPP month")
+        for key in tuple(out):
+            if key[0] == "S8":
+                del out[key]
+        if cpp_deducted:
+            employee = (0, 0, cpp_deducted, *employee[3:])
+            if business > 0:
+                out.rows("S8", {30: 0, 42: 0}, "Part 5")
+            out.rows("S8", {25: 0, 28: 0, 29: cpp_deducted}, "Part 3a")
+        else:
+            out.rows("S8", {14: 0, 15: 0, 16: 0, 17: 0}, "Part 4")
+    elif business > 0:
+        if cpp_employment:
             combined = cpp_part5(business, months, out, employee)
             employee, self_cpp = combined[:5], combined[5:]
         else:
             self_cpp = cpp_part4(business, months, out)
-    elif ("T2125", "", "9946") in out and not (t1[10100] or pensionable_pay):
+    elif has_business and not cpp_employment:
         self_cpp = cpp_part4(business, months, out)
     t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = employee
     t1[31000], t1[22200], t1[42100] = self_cpp
@@ -1108,7 +1471,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
                     t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
-    t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21200, 21900, 22100, 22200, 22215, 22900, 23200))
+    t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21000, 21200, 21900, 22100, 22200, 22215, 22900, 23200))
+    care_earned = pay + positive(business) + t1[13010] + t1[11410]
+    t1[21400] = child_care_deduction(data, t1[15000] - t1[23300], care_earned, out,
+                                     enabled=child_care, part_d=child_care_part_d)
+    t1[23300] += t1[21400]
     t1[23400] = t1[15000] - t1[23300]
     t1[23500] = social_benefits_repayment(t1, t4e, out)
     t1[42200] = t1[23500]
@@ -1123,7 +1490,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     sk_gross = brackets(taxable, out, "SK428", 2, LIMITS["sk_brackets"])
     t1[30000] = basic_personal(net, out)
     t1[30100] = age_amount(net, LIMITS["federal_age"], "30100", "5000-D1", out) if senior else 0
-    t1[84] = t1[85] = t1[30000] + t1[30100]
+    t1[30300], sk_spouse = spouse_amounts(data.get("partner"), t1[30000], out)
+    t1[30400], sk_children = children_amounts(data, t1[30000], out, children, family_cwb)
+    t1[84] = t1[85] = t1[30000] + t1[30100] + t1[30300] + t1[30400]
     t1[31260] = min(pay, LIMITS["employment_amount"])
     dis = (data.get("disabilityAmount") or {}).get("meetsConditions")
     t1[31600], sk_dis = LIMITS["disability"] if dis else (0, 0)
@@ -1164,7 +1533,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
           "58340": sk_reno, "58357": sk_buyer, "58440": sk_dis, "58520": t1[31900]}
     sk["58080"] = age_amount(net, LIMITS["sk_age"], "58080", "5008-D", out) if senior else 0
     sk["58220"] = LIMITS["sk_senior_supplement"] if senior else 0
-    sk[20] = sk[21] = sk["58040"] + sk["58080"] + sk["58220"]
+    sk.update(sk_spouse | sk_children)
+    sk[20] = sk[21] = sum(sk.get(row, 0) for row in ("58040", "58080", "58120", "58160", "58210", "58220"))
     sk["58280"] = t1[31000]
     sk["58360"] = min(t1[31400], LIMITS["pension_amount_caps"][1])
     sk[31] = sum(sk[str(row)] for row in (58240, 58280, 58300, 58315, 58316, 58317, 58340, 58357))
@@ -1173,8 +1543,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     sk[38] = sk[35] + sk_dis
     t1[32300], sk["58560"], t1[45350] = schedule_11(data.get("tuition"), taxable,
                                                    t1[76], t1[101], sk_gross, sk[38], out)
-    t1[106] = t1[101] + t1[31900] + t1[32300]
-    sk[42] = sk[38] + sk["58520"] + sk["58560"]
+    t1[32600], sk["58640"] = transferred_amounts(data, partner_net, out, partner_transfers, children)
+    t1[106] = t1[101] + t1[31900] + t1[32300] + t1[32600]
+    sk[42] = sk[38] + sk["58520"] + sk["58560"] + sk["58640"]
     medical = data.get("medicalExpenses") or {}
     t1[33099] = sk["58689"] = money(medical, "expenses")
     fed_med_cap, sk_med_cap, earned_minimum, med_income_limit, phase_start, med_max = LIMITS["medical"]
@@ -1213,22 +1584,29 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     t1[40900] = money(data.get("politicalContributions"), "federal")
     t1[41600] = t1[41000] = political(t1[40900], out, True)
     t1[41700] = positive(t1[40600] - t1[41000])
-    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out)
+    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out, family_cwb=family_cwb)
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
-    earned = pay - t1[20700] - t1[21200] - t1[22900] + positive(business)
+    earned = positive(pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
+    family_net = net + (partner_net or 0)
     t1[45200] = 0
+    if (partner_net is not None and questions.get("partnerMedicalAdjustments") and net < med_income_limit
+            and t1[33200] and earned >= earned_minimum and birth_year <= 2007):
+        raise Refusal("partner medical adjustments")
     if medical.get("wageLossPlanIncome") and t1[33200] and earned >= earned_minimum and net < med_income_limit:
         raise Refusal("medical wage-loss income")
-    if t1[33200] and earned >= earned_minimum and net < med_income_limit and data["birthYear"] <= 2007:
-        phase_income = positive(net - phase_start)
+    if t1[33200] and earned >= earned_minimum and family_net < med_income_limit and data["birthYear"] <= 2007:
+        phase_income = positive(family_net - phase_start)
         preliminary = times(t1[33200], 25)
         capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
-        out.worksheet("45200", {1: signed_net, 3: signed_net, 5: net, 6: net, 7: phase_start,
+        out.worksheet("45200", {1: signed_net, 3: signed_net, 5: net, 6: family_net, 7: phase_start,
                                 8: phase_income, 10: t1[33200], 11: t1[33200], 13: preliminary,
                                 14: capped, 15: phase_out, 16: t1[45200]})
+        if partner_net is not None:
+            known_rows = {1: partner_net, 3: partner_net} if partner_net > 0 else {}
+            out.rows("5000-D1", known_rows | {5: partner_net}, "Line 45200 worksheet, column 2")
     renovation_total = 0
     for index, claim in enumerate(data.get("multigenerationalRenovations") or [], 1):
         expenses, reimbursed, other = (money(claim, field) for field in ("expenses", "reimbursed", "claimedByOthers"))
@@ -1262,21 +1640,26 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     amt = minimum_tax(signed_net - t1[25700], t1[12600], rental_carrying, gross_gain,
                       t1[12700], t1[21200], t1[21900],
                       t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
-                      t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out)
+                      t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out, child_care=t1[21400])
     if not amt:
         return out, None
     return out, "rental minimum tax" if t1[12600] < 0 else "minimum tax owed"
 
 
-def check_fixtures():
+def check_fixtures(fixture_root=None, **features):
     compared = 0
     unimplemented = set()
     differences = []
-    fixture_paths = sorted((ROOT / "tests" / "returns").rglob("*.json"))
+    fixture_root = fixture_root or ROOT / "tests" / "returns"
+    fixture_paths = sorted(fixture_root.rglob("*.json"))
     for path in fixture_paths:
         fixture = json.loads(path.read_text())
-        rows, refusal = calculate(fixture["input"])
-        label = str(path.relative_to(ROOT / "tests" / "returns"))
+        label = str(path.relative_to(fixture_root))
+        try:
+            rows, refusal = calculate(fixture["input"], **features)
+        except Refusal as error:
+            differences.append((label, "refusal", fixture.get("expect"), str(error)))
+            continue
         expected_refusal = "minimum tax owed" if fixture.get("expect") == "MINIMUM_TAX_OWED" else None
         if refusal != expected_refusal:
             differences.append((label, "refusal", expected_refusal, refusal))
@@ -1295,7 +1678,19 @@ def check_fixtures():
 
 
 if __name__ == "__main__":
-    fixtures, compared, unimplemented, differences = check_fixtures()
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Compare form arithmetic with hand-worked returns.")
+    parser.add_argument("--fixtures", type=Path)
+    parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--child-care", action="store_true")
+    parser.add_argument("--family-cwb", action="store_true")
+    args = parser.parse_args()
+    fixtures, compared, unimplemented, differences = check_fixtures(
+        args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
+        child_care=args.child_care, family_cwb=args.family_cwb)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)

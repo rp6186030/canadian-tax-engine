@@ -4,10 +4,14 @@ from copy import deepcopy
 from random import Random
 
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
-                    RENTAL_EXPENSES, RRSP_BOXES, Ledger, boxes, calculate, cents, cpp_months, money, t777, times)
+                    RENTAL_EXPENSES, RRSP_BOXES, Ledger, boxes, calculate, cents, cpp_months,
+                    eligible_pension_withholding, money, pension_split_limit, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
-PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
+PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
+PARTS = (*PERSON_PARTS, "partner",
+         "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
+         "child care", "family CWB")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -143,7 +147,142 @@ def tuition(fees, old_fed, old_sk, training, part=0, full=0, disability=False):
             "livedInSaskatchewanAtEndOf2024": True}
 
 
-def sampled_return(random, index):
+def partner(net=0, claim=True, confirmed=True):
+    return {**amounts(netIncome=net), "claimPartnerAmount": claim, "meetsConditions": confirmed}
+
+
+def cwb_partner(working=0, eligible=True, dtc=False, advanced=0):
+    return {**amounts(workingIncome=working, advancedBasic=advanced), "isEligibleSpouse": eligible,
+            "hasDisabilityTaxCredit": dtc}
+
+
+def transfers(taxable=0, federal=None, sk=None):
+    fed_fields = ("ageAmount", "pensionIncomeAmount", "disabilityAmount", "tuitionTransferred",
+                  "basicPersonalAmount", "line96", "tuitionUsed")
+    sk_fields = ("ageAmount", "seniorSupplementary", "pensionIncomeAmount", "disabilityAmount",
+                 "basicPersonalAmount", "line31", "tuitionUsed")
+    return {**amounts(taxableIncome=taxable),
+            "federal": dict.fromkeys(fed_fields, "0.00") | amounts(**(federal or {})),
+            "saskatchewan": dict.fromkeys(sk_fields, "0.00") | amounts(**(sk or {}))}
+
+
+def split_transferring(amount, months=12, confirmed=True):
+    return {"role": "transferring", "monthsTogether": months,
+            "meetsConditions": confirmed, **amounts(splitAmount=amount)}
+
+
+def split_receiving(amount, tax=0, pension=None, confirmed=True):
+    return {"role": "receiving", "meetsConditions": confirmed,
+            **amounts(splitAmount=amount, taxDeducted=tax,
+                      pensionAmountFromSplit=amount if pension is None else pension)}
+
+
+def sampled_split(random, inputs, index, partner_net):
+    # Keep the split profiles reproducible independently of slip generation.
+    if index % 2 == 0:
+        life_pension = random.choice((400000, 1200000, 1900000, 4500000, 10000000))
+        inputs.setdefault("t4aSlips", []).append(t4a(
+            withholding=life_pension // 9, **amounts(box016=life_pension, box018=random.randrange(10000)),
+            box018Plan="no"))
+        months = random.choice((1, 6, 11, 12, 12, 12))
+        _, maximum = pension_split_limit(life_pension, months)
+        amount = random.choice((1, maximum - 1, maximum))
+        inputs["pensionSplit"] = split_transferring(amount, months)
+        return partner_net + amount
+    # This partner's split is from a qualifying life annuity. Its pension
+    # and tax can be entered directly on the receiving side of T1032.
+    amount = random.choice((1, 199999, 200000, 200001, 400000, random.randrange(1, 2400001)))
+    inputs["pensionSplit"] = split_receiving(amount, tax=times(amount, 12))
+    return max(partner_net, amount)
+
+
+def dependent_child(income=0, claim="eligibleDependant"):
+    return {**amounts(netIncome=income), "claim": claim}
+
+
+def care_claim(expenses, younger=1, older=0, other=None, confirmed=True):
+    return {"childrenBorn2019OrLater": younger, "childrenBorn2009To2018": older,
+            "otherPerson": other, "meetsConditions": confirmed, **amounts(expenses=expenses)}
+
+
+def care_other_person(net, claimed=0, weeks=0, months=0):
+    return {**amounts(netIncome=net, claimed=claimed), "situation": {"weeks": weeks, "partTimeMonths": months}}
+
+
+def sample_child_parts(inputs, parts, index, child_care, family_cwb):
+    if not inputs.get("dependentChildren"):
+        return
+    other = inputs.get("partner")
+    if child_care and index % 5 == 0:
+        support = care_other_person(money(other, "netIncome"), weeks=6) if other else None
+        inputs["childCare"] = care_claim(390001, other=support)
+        parts.append("child care")
+    if family_cwb and index % 5 < 3:
+        entry = worker(advanced=7501) | {"hasEligibleDependant": index % 7 != 0}
+        if other:
+            entry["partner"] = cwb_partner(min(650000, money(other, "netIncome")))
+        inputs["canadaWorkersBenefit"] = entry
+        parts.append("family CWB")
+
+
+def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
+                   child_care=False, family_cwb=False):
+    inputs, parts = sampled_person(random, index)
+    status = ("married", "married", "commonLaw", "commonLaw",
+              "single", "divorced", "separated", "widowed")[(index // 2) % 8]
+    inputs.update(maritalStatus=status, statusChangedIn2025=False, partner=None)
+    if status not in ("married", "commonLaw"):
+        if children and index % 3 == 0:
+            child_income = (0, 194899, 194900, 194901, 1612899, 1612900, 1612901,
+                            2143999, 2144000, 2144001)[index // 16 % 10]
+            listed = [dependent_child(child_income)]
+            listed.extend(dependent_child(claim="childAmount") for _ in range(index // 5 % 3))
+            inputs.update(dependentChildren=listed,
+                          eligibleDependantConditions=True, canadaWorkersBenefit=None)
+            parts.append("children")
+        sample_child_parts(inputs, parts, index, child_care, family_cwb)
+        return inputs, parts
+    net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
+                         1612901, 2143999, 2144000, 2144001, random.randrange(8500001)))
+    if split_random is not None and index // 16 % 6 != 5:
+        net = sampled_split(split_random, inputs, index, net)
+        if index % 2 == 0 and "private pensions" not in parts:
+            parts.append("private pensions")
+    inputs["partner"] = partner(net, claim=index % 7 != 0)
+    parts.append("partner")
+    if index % 17 and "T5007" in parts:
+        for slip in inputs.get("t5007Slips", []):
+            slip["box11"] = "0.00"
+    elif boxes(inputs.get("t5007Slips", []), "box11"):
+        inputs.setdefault("questions", {})["partnerSocialAssistance"] = True
+    if couple_cwb:
+        claim = inputs.get("canadaWorkersBenefit")
+        if claim:
+            claim["partner"] = cwb_partner(min(net, random.randrange(4500001)), eligible=index % 7 != 0)
+            parts.append("couple CWB")
+    elif index % 29 and inputs.get("canadaWorkersBenefit"):
+        inputs["canadaWorkersBenefit"].update(claimBasic=False, claimDisabilitySupplement=False)
+    if partner_transfers and index % 4 != 1:
+        inputs["partnerTransfers"] = transfers(
+            net, {"pensionIncomeAmount": min(net, 200000), "basicPersonalAmount": 1612900},
+            {"pensionIncomeAmount": min(net, 100000), "basicPersonalAmount": 1949100})
+        parts.append("partner transfers")
+    if inputs.get("pensionSplit"):
+        parts.append(f"pension split {inputs['pensionSplit']['role']}")
+    if children and index % 3 == 0:
+        # The other person's taxable income isn't known in these profiles.
+        # The directed returns cover the initial claim and the unused transfer.
+        inputs.update(dependentChildren=[dependent_child(claim="none")], canadaWorkersBenefit=None)
+        if "couple CWB" in parts:
+            parts.remove("couple CWB")
+        if inputs.get("partnerTransfers"):
+            inputs["partnerTransfers"]["saskatchewan"]["dependentChildren"] = "0.00"
+        parts.append("children")
+    sample_child_parts(inputs, parts, index, child_care, family_cwb and couple_cwb)
+    return inputs, sorted(parts, key=PARTS.index)
+
+
+def sampled_person(random, index):
     if index % 25 == 1:
         return sampled_senior_edge(random)
     if index % 250 == 2:
@@ -153,7 +292,7 @@ def sampled_return(random, index):
     age = 17 + index // 3 % 74 if index % 3 == 0 else random.choice(
         (17, 18, 24, 25, 35, 59, 60, 64, 65, 65, 66, 67, 68, 69, 70, 71, 72, 90))
     birth_year, birth_month = 2025 - age, random.randint(1, 12)
-    available = tuple(part for part in PARTS if part != "OAS" or age > 65 or age == 65 and birth_month < 12)
+    available = tuple(part for part in PERSON_PARTS if part != "OAS" or age > 65 or age == 65 and birth_month < 12)
     parts = set(random.sample(available, random.randint(3, len(available))))
     income_target = random.choice((115000, 199999, 200000, 300000, 439000, 800000, 1200000, 2685500,
         3329400, 3774200, 4306600, 4336000, 4552200, 5346300, 5737500, 6337400, 6570000,
@@ -442,10 +581,10 @@ def minimum_tax_seed(profile):
     return inputs
 
 
-def aim_with_interest(inputs, target, row, form="T1", part=""):
+def aim_with_interest(inputs, target, row, form="T1", part="", **features):
     """Adjust a free interest amount against a form row before sending the case."""
     for _ in range(15):
-        ledger, _ = calculate(inputs)
+        ledger, _ = calculate(inputs, **features)
         difference = target - ledger[form, part, row]
         if not difference:
             return
@@ -781,6 +920,453 @@ def targeted():
             yield f"minimum tax profile {profile}, expense {dollars(amount)}", deepcopy(inputs), profile_parts
 
 
+def cpp_routing_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6, "selfEmployment": business(350025)}
+    parts = ["self-employment"]
+    for box in ("box66", "box67"):
+        for deducted in (0, 1):
+            slip = t4(0) | amounts(**{box: 1, "box16": deducted})
+            yield f"Schedule 8 {box} only, CPP deducted {deducted}", base | {"t4Slips": [slip]}, parts
+        yield f"Schedule 8 {box} only, CPP and CPP2 to refund", base | {
+            "selfEmployment": business(350000), "t4Slips": [t4(0) | amounts(
+                **{box: 1, "box16": 1, "box16A": 1})]}, parts
+    yield "Schedule 8 paid employee, explicit zero box 26", base | {
+        "t4Slips": [t4(100000, taxable_cpp=False)]}, parts
+    yield "Schedule 8 business loss and severance", base | {
+        "selfEmployment": business(100, supplies=101), "t4Slips": [t4(0) | amounts(box67=1)]}, parts
+    for age in (17, 18, *range(59, 72)):
+        yield f"Schedule 8 business only, age {age}", base | {"birthYear": 2025 - age}, parts
+    profiles = {
+        "full year": {},
+        "unknown election": {"birthYear": 1959, "t4aP": cpp(retirement=100)},
+        "partial year": {"birthYear": 1955},
+        "business election month only": {"birthYear": 1959, "t4aP": cpp(retirement=100),
+                                         "cppElection": cpp_election("electedIn2025", 6)},
+        "disability pension": {"t4aP": cpp(disability=100)},
+    }
+    for label, fields in profiles.items():
+        for profit in range(350000, 350101):
+            yield f"Schedule 8 {label}, profit {dollars(profit)}", base | fields | {
+                "selfEmployment": business(profit)}, parts
+    yield "Schedule 8 employer election month with business", base | {
+        **profiles["business election month only"], "t4Slips": [t4(1200000, cpp_month_count=6)]}, parts
+    for profit in (0, -1):
+        yield f"Schedule 8 employer election month without pay, business result {dollars(profit)}", base | {
+            **profiles["business election month only"], "selfEmployment": business(100, supplies=100 - profit),
+        }, parts
+    yield "Schedule 8 disability pension with no earnings above exemption", base | {
+        **profiles["disability pension"], "selfEmployment": business(350005)}, parts
+
+
+def couple_boundaries(*, couple_cwb=True, partner_transfers=True):
+    for pay, base in ((2500000, 1612900), (21000000, None), (28500000, 1453800)):
+        for threshold in (194900, 2144000, base):
+            for delta in (-1, 0, 1):
+                inputs = edge_seed(pay)
+                inputs.update(birthYear=1959, maritalStatus="married", partner=partner(),
+                              canadaWorkersBenefit=None, t5007Slips=[t5007(100)])
+                cut = threshold if threshold is not None else calculate(inputs)[0]["T1", "", "30000"]
+                inputs["partner"] = partner(cut + delta)
+                yield f"partner amount {pay}, income {cut + delta}", inputs, ["partner"]
+    for family_cut in (3329400, 6337400):
+        for delta in (-1, 0, 1):
+            for partner_income in (0, 1000000):
+                inputs = edge_seed(1200000)
+                inputs.update(birthYear=1958, maritalStatus="commonLaw", partner=partner(partner_income),
+                              canadaWorkersBenefit=None, t5007Slips=[t5007(100)])
+                aim_with_interest(inputs, family_cut - partner_income + delta, "23600")
+                yield f"partner medical family income {family_cut + delta}, partner {partner_income}", inputs, ["partner"]
+    for pay in (438996, 438997, 438998):
+        for medical in (13170, 13171, 13172, 850000):
+            inputs = edge_seed(pay)
+            inputs.update(maritalStatus="married", partner=partner(1), canadaWorkersBenefit=None,
+                          t5007Slips=[t5007(100)])
+            inputs["medicalExpenses"]["expenses"] = dollars(medical)
+            yield f"partner medical earned {pay + 3}, expenses {medical}", inputs, ["partner"]
+
+    for profile in (0, 12, 14):
+        inputs, parts = minimum_tax_profile(profile)
+        inputs.update(maritalStatus="married", partner=partner(1000000), canadaWorkersBenefit=None,
+                      t5007Slips=[t5007(100)])
+        for expense in minimum_tax_sweep(inputs, profile):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            yield f"partner minimum tax {profile}, expense {expense}", deepcopy(inputs), [*parts, "partner"]
+
+    # Schedule 8 Part 4 rows 9–17. With no employment pay, the $0.01 of
+    # enhanced CPP is deducted once. The interest makes the extra cent
+    # from the inapplicable Part 5 flow through to the balance.
+    yield "partner zero-pay T4 CPP rounding changes balance", {
+        "birthYear": 1990, "birthMonth": 6, "maritalStatus": "married", "partner": partner(1612900),
+        "t4Slips": [{**t4(0), "box66": "0.01"}], "selfEmployment": business(350025),
+        "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=1262883),
+    }, ["partner", "self-employment"]
+
+    base = edge_seed(1800000)
+    base.update(maritalStatus="married", partner=partner(0), canadaWorkersBenefit=None, t5007Slips=[t5007(100)])
+    if couple_cwb:
+        for both_dtc in (False, True):
+            for income in (300000, 300001, 1638599, 1638600, 1638601, 4939299, 4939300,
+                           5500899, 5500900, 6062899, 6062900):
+                inputs = deepcopy(base)
+                inputs["partner"] = partner(income, claim=False)
+                inputs["canadaWorkersBenefit"] = worker(disability=both_dtc)
+                inputs["canadaWorkersBenefit"]["partner"] = cwb_partner(income, dtc=both_dtc, advanced=8000)
+                if both_dtc:
+                    inputs["disabilityAmount"] = {"meetsConditions": True}
+                yield f"couple CWB partner income {income}, both DTC {both_dtc}", inputs, ["partner", "couple CWB"]
+        for earned in (300000, 300001):
+            inputs = deepcopy(base)
+            inputs.update(birthYear=2007, t4Slips=[t4(earned, taxable_cpp=False, premiums=False)],
+                          otherEmploymentIncome=None)
+            inputs["canadaWorkersBenefit"] = worker() | {"partner": cwb_partner()}
+            yield f"married filer age 18, family working income {earned}", inputs, ["partner", "couple CWB"]
+        for other_earner in (0, 1200000):
+            inputs = deepcopy(base)
+            inputs.update(disabilityAmount={"meetsConditions": True}, partner=partner(other_earner, claim=False),
+                          canadaWorkersBenefit=worker(advanced=1, disability_advance=40, disability=True, basic=False)
+                          | {"partner": cwb_partner(other_earner)})
+            yield f"disability-only RC210, partner working income {other_earner}", inputs, ["partner", "couple CWB"]
+        yield "disability-only RC210, neither claims basic", {
+            **inputs, "questions": {"cwbBox10Choice": True},
+        }, ["partner", "couple CWB"]
+    else:
+        for basic, disability in ((True, False), (False, True)):
+            inputs = deepcopy(base)
+            inputs["canadaWorkersBenefit"] = worker(disability=disability, basic=basic)
+            if disability:
+                inputs["disabilityAmount"] = {"meetsConditions": True}
+            yield f"couple CWB awaiting column 2, basic {basic}", inputs, ["partner"]
+    if partner_transfers:
+        for both_dtc in ((False, True) if couple_cwb else ()):
+            inputs = deepcopy(base)
+            inputs.update(partner=partner(1000000, claim=False),
+                          canadaWorkersBenefit=worker(disability=both_dtc) | {
+                              "partner": cwb_partner(800000, dtc=both_dtc, advanced=8000)},
+                          disabilityAmount={"meetsConditions": True} if both_dtc else None,
+                          partnerTransfers=transfers(
+                              1000000, {"basicPersonalAmount": 1612900, "pensionIncomeAmount": 50000},
+                              {"basicPersonalAmount": 1949100, "pensionIncomeAmount": 50000}))
+            yield f"CWB and transfer, both DTC {both_dtc}", inputs, [
+                "partner", "couple CWB", "partner transfers"]
+        inputs = edge_seed(1200000)
+        inputs.update(maritalStatus="married", partner=partner(1000000, claim=False),
+                      canadaWorkersBenefit=None, partnerTransfers=transfers(
+                          1000000, {"basicPersonalAmount": 1612900, "pensionIncomeAmount": 50000},
+                          {"basicPersonalAmount": 1949100, "pensionIncomeAmount": 50000}))
+        yield "medical supplement and transfer", inputs, ["partner", "partner transfers"]
+        for threshold in (5346300, 5737500):
+            for delta in (-1, 0, 1):
+                taxable = threshold + delta
+                inputs = deepcopy(base)
+                inputs["partner"] = partner(taxable, claim=False)
+                inputs["partnerTransfers"] = transfers(
+                    taxable, {"pensionIncomeAmount": 200000, "basicPersonalAmount": 1612900,
+                              "tuitionUsed": taxable - 1812900 - 1},
+                    {"pensionIncomeAmount": 100000, "basicPersonalAmount": 1949100})
+                yield f"transfers around taxable income {taxable}", inputs, ["partner", "partner transfers"]
+        inputs = deepcopy(base)
+        inputs["partner"] = partner(5346300, claim=False)
+        inputs["partnerTransfers"] = transfers(
+            5346300, {"pensionIncomeAmount": 200000, "basicPersonalAmount": 1612900,
+                      "tuitionUsed": 3533401}, {"basicPersonalAmount": 1949100})
+        yield "partner federal tuition exceeds room", inputs, ["partner", "partner transfers"]
+        inputs, parts = minimum_tax_profile(12)
+        inputs.update(maritalStatus="married", partner=partner(0), canadaWorkersBenefit=None,
+                      t5007Slips=[t5007(100)], partnerTransfers=transfers(
+                          federal={"ageAmount": 902800, "basicPersonalAmount": 1612900},
+                          sk={"ageAmount": 578500, "seniorSupplementary": 202800, "basicPersonalAmount": 1949100}))
+        for expense in minimum_tax_sweep(inputs, 12, partner_transfers=True):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            yield f"partner transfers and minimum tax, expense {expense}", deepcopy(inputs), [
+                *parts, "partner", "partner transfers"]
+    else:
+        yield "partner transfers requested on main", {
+            **base, "questions": {"partnerTransfers": True}}, ["partner"]
+    yield "partner required when married", {**base, "partner": None}, ["partner"]
+    yield "partner entry with divorced status", {**base, "maritalStatus": "divorced"}, ["partner"]
+    yield "separated in the year", {**base, "partner": None, "maritalStatus": "separated",
+                                   "statusChangedIn2025": True}, ["partner"]
+    yield "unconfirmed spouse amount", {**base, "partner": partner(0, confirmed=False)}, ["partner"]
+    for question in ("partnerApart", "partnerInfirmity", "partnerNonResident", "supportPaid", "bankruptcy",
+                     "partnerPlanContributions", "spousalPlanIncome",
+                     "partnerInvestments", "partnerReceipts", "partnerMedicalAdjustments"):
+        yield question, {**base, "questions": {question: True}}, ["partner"]
+    yield "social assistance received while together", {
+        **base, "t5007Slips": [t5007(0, 1)], "questions": {"partnerSocialAssistance": True}}, ["partner", "T5007"]
+    yield "social assistance before the couple lived together", {
+        **base, "t5007Slips": [t5007(0, 1)]}, ["partner", "T5007"]
+    yield "partner adjustment with no qualifying medical expenses", {
+        **base, "medicalExpenses": None, "questions": {"partnerMedicalAdjustments": True}}, ["partner"]
+
+
+def pension_split_boundaries():
+    base = {"birthYear": 1959, "birthMonth": 6, "maritalStatus": "married", "partner": partner(3000000)}
+    for month in (1, 5, 6, 7, 11, 12):
+        for pension in (399999, 400000, 400001, 4800024):
+            _, maximum = pension_split_limit(pension, month)
+            for delta in (-1, 0, 1):
+                inputs = base | {"t4aSlips": [t4a(withholding=pension // 7, **amounts(box016=pension))],
+                                 "pensionSplit": split_transferring(maximum + delta, month)}
+                yield f"T1032 maximum {dollars(maximum + delta)}, {month} months and {dollars(pension)} pension", inputs, [
+                    "partner", "pension split transferring"]
+    for role in ("transferring", "receiving"):
+        for delta in (-1, 0, 1):
+            amount = 200000 + delta
+            inputs = base | {"t4aOas": oas(600000), "otherInterest": amounts(
+                creditedNotReceived=0, onTaxRefund=0, noSlip=5000000)}
+            if role == "transferring":
+                inputs["t4aSlips"] = [t4a(**amounts(box016=2 * amount))]
+                inputs["pensionSplit"] = split_transferring(amount)
+            else:
+                inputs["pensionSplit"] = split_receiving(amount)
+            for cut in (9345400, 10570900):
+                aim_with_interest(inputs, cut + delta, "23400" if cut == 9345400 else "23600")
+                yield f"T1032 {role} around {cut} with row 31 or 34 at {amount}", deepcopy(inputs), [
+                    "OAS", "partner", f"pension split {role}"]
+        inputs, parts = minimum_tax_profile(14)
+        inputs.update(maritalStatus="married", partner=partner(15000000, claim=False), canadaWorkersBenefit=None,
+                      t5007Slips=[t5007(100)], pensionSplit=split_receiving(1000000, tax=250000))
+        if role == "transferring":
+            inputs["t4aSlips"].append(t4a(withholding=770000, **amounts(box016=2400000)))
+            inputs["pensionSplit"] = split_transferring(1000000)
+        for expense in minimum_tax_sweep(inputs, 14):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            yield f"T1032 {role} minimum tax at expenses {expense}", deepcopy(inputs), [
+                *parts, "partner", f"pension split {role}"]
+    for income_field in ("box042", "box105"):
+        for withheld in (0, 1):
+            inputs = base | {"t4aSlips": [t4a(withholding=withheld, **amounts(box016=1000, **{income_field: 1}))],
+                             "pensionSplit": split_transferring(500)}
+            yield f"T1032 mixed non-pension T4A {income_field}, tax {withheld}", inputs, [
+                "partner", "pension split transferring"]
+    for pension in (0, 1, 199999, 200000, 200001, 300000):
+        inputs = base | {"birthYear": 1963, "pensionSplit": split_receiving(300000, 30000, pension)}
+        yield f"T1032 recipient under 65, row 33 at {pension}", inputs, ["partner", "pension split receiving"]
+    yield "T1032 receiving election without partner", base | {
+        "maritalStatus": "single", "partner": None, "pensionSplit": split_receiving(1),
+    }, ["pension split receiving"]
+    yield "T1032 election conditions unconfirmed", base | {
+        "pensionSplit": split_receiving(1, confirmed=False),
+    }, ["partner", "pension split receiving"]
+
+
+def child_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6, "t4Slips": [t4(5200000)],
+            "eligibleDependantConditions": True}
+    for income in (0, 194899, 194900, 194901, 1612899, 1612900, 1612901, 2143999, 2144000, 2144001):
+        inputs = base | {"dependentChildren": [dependent_child(income), dependent_child(claim="childAmount")]}
+        yield f"child line 23600 at {income}", inputs, ["children"]
+    for count in (1, 2, 3):
+        yield f"married lower-taxable-income parent with {count} children", {
+            "birthYear": 1990, "birthMonth": 6, "maritalStatus": "married", "partner": partner(7500000, claim=False),
+            "t5Slips": [dividends(0, 0, 2400000)],
+            "dependentChildren": [dependent_child(claim="childAmount") for _ in range(count)],
+        }, ["partner", "children"]
+    child_transfer = {
+        "birthYear": 1990, "birthMonth": 6, "maritalStatus": "married", "partner": partner(2400000, claim=False),
+        "t5Slips": [dividends(0, 0, 7500000)],
+        "dependentChildren": [dependent_child(claim="none"), dependent_child(claim="none")],
+        "partnerTransfers": transfers(2400000, sk={
+            "dependentChildren": 2 * LIMITS["sk_amount_per_child"], "basicPersonalAmount": LIMITS["sk_bpa"]}),
+    }
+    yield "married higher-taxable-income parent uses unused child amount", child_transfer, [
+        "partner", "partner transfers", "children"]
+    missing = deepcopy(child_transfer)
+    del missing["partnerTransfers"]["saskatchewan"]["dependentChildren"]
+    yield "partner SK428 child amount missing", missing, ["partner", "partner transfers", "children"]
+    extra = deepcopy(child_transfer)
+    extra["partnerTransfers"]["saskatchewan"]["dependentChildren"] = dollars(3 * LIMITS["sk_amount_per_child"])
+    yield "partner SK428 child amount exceeds the listed children", extra, ["partner", "partner transfers", "children"]
+    base = base | {"dependentChildren": [dependent_child()]}
+    for name, fields in (
+        ("eligible child with partner", {"maritalStatus": "married", "partner": partner(1000)}),
+        ("eligible child unconfirmed", {"eligibleDependantConditions": False}),
+        ("two eligible children", {"dependentChildren": [dependent_child(), dependent_child()]}),
+        ("CWB claim with children", {"canadaWorkersBenefit": worker()}),
+        ("listed child infirmity", {"questions": {"childInfirmity": True}}),
+        ("required support for eligible child", {"questions": {"childSupportPayable": True}}),
+        ("disputed child claim", {"questions": {"sharedCustodyDisagreement": True}}),
+        ("SK child claim exceptions", {"dependentChildren": [dependent_child(claim="childAmount")],
+                                        "questions": {"childAmountExceptions": True}}),
+    ):
+        yield name, base | fields, ["children"]
+    inputs, parts = minimum_tax_profile(12)
+    inputs.update(canadaWorkersBenefit=None, eligibleDependantConditions=True,
+                  dependentChildren=[dependent_child()])
+    for expense in minimum_tax_sweep(inputs, 12, children=True):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        yield f"eligible dependant minimum tax at expenses {expense}", deepcopy(inputs), [*parts, "children"]
+
+
+def child_care_boundaries():
+    parts = ["children", "child care"]
+    base = {"birthYear": 1990, "birthMonth": 6, "dependentChildren": [dependent_child(claim="none")]}
+    for pay in (1199999, 1200000, 1200001, 1500000):
+        for expenses in (799999, 800000, 800001):
+            yield f"T778 Parts A–B, pay {pay}, expenses {expenses}", base | {
+                "t4Slips": [t4(pay, taxable_cpp=False, premiums=False)], "childCare": care_claim(expenses)
+            }, parts
+    inputs = base | {"t4Slips": [t4(3000000, taxable_cpp=False, premiums=False)],
+                     "dependentChildren": [dependent_child(claim="none"), dependent_child(claim="none")]}
+    for other_net in (2999999, 3000000, 3000001):
+        for weeks, months in ((0, 0), (3, 0), (0, 2), (3, 2)):
+            yield f"T778 comparison net {other_net}, weeks {weeks}, months {months}", inputs | {
+                "childCare": care_claim(1200000, 1, 1, care_other_person(
+                    other_net, claimed=32500 if other_net > 3000000 else 0, weeks=weeks, months=months))
+            }, parts
+    yield "T778 row 9 floors below zero", inputs | {
+        "childCare": care_claim(100000, 1, 1, care_other_person(4000000, claimed=100001))}, parts
+    yield "T778 ignores a business loss when finding earned income", base | {
+        "t4Slips": [t4(1000000, taxable_cpp=False, premiums=False)],
+        "selfEmployment": business(100, supplies=101), "childCare": care_claim(800000),
+    }, [*parts, "self-employment"]
+    yield "T778 counts CPP disability in earned income", base | {
+        "t4aP": cpp(disability=100001), "childCare": care_claim(100000),
+    }, parts
+    yield "T778 counts tips and taxable scholarships in earned income", base | {
+        "otherEmploymentIncome": confirmation(tips=120001, occasionalEarnings=0),
+        "t4aSlips": [t4a(award=200000)], "childCare": care_claim(200000),
+    }, [*parts, "tips", "T4A"]
+    for threshold in (LIMITS["ei_repayment"][0], LIMITS["oas_repayment"][0]):
+        inputs = base | {"birthYear": 1958, "t4Slips": [t4(1200000, taxable_cpp=False, premiums=False)],
+                         "childCare": care_claim(100000), "otherInterest": amounts(
+                             creditedNotReceived=0, onTaxRefund=0, noSlip=9000000)}
+        if threshold == LIMITS["ei_repayment"][0]:
+            inputs["t4eSlips"] = [ei(500000, 500000, rate="30%")]
+        else:
+            inputs["t4aOas"] = oas(600000)
+        for delta in (-4, -1, 0, 1, 4):
+            aim_with_interest(inputs, threshold + delta, "23400", child_care=True)
+            yield f"T778 repayment base {threshold + delta}", deepcopy(inputs), parts
+    inputs, prior_parts = minimum_tax_profile(13)
+    inputs.update(dependentChildren=[dependent_child(claim="none")], childCare=care_claim(400000),
+                  canadaWorkersBenefit=None)
+    for expense in minimum_tax_sweep(inputs, 13, child_care=True):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        yield f"T778 minimum tax at expense {expense}", deepcopy(inputs), [*prior_parts, *parts]
+
+
+def family_cwb_boundaries():
+    parts = ["children", "family CWB"]
+    base = {"birthYear": 1990, "birthMonth": 6, "dependentChildren": [dependent_child(claim="none")]}
+    for target in (300000, 3063900, 4939300, 4938900, 5500900):
+        for delta in (-1, 0, 1):
+            for disability in (False, True):
+                yield f"family CWB at {target + delta}, disability {disability}", base | {
+                    "t4Slips": [t4(target + delta, taxable_cpp=False, premiums=False)],
+                    "canadaWorkersBenefit": worker(disability=disability) | {"hasEligibleDependant": True},
+                    "disabilityAmount": {"meetsConditions": True} if disability else None,
+                }, parts
+    for year, full in ((2007, 0), (1990, 12)):
+        yield f"family CWB parent born {year}, full-time months {full}", base | {
+            "birthYear": year, "t4Slips": [t4(1800000, taxable_cpp=False, premiums=False)],
+            "tuition": tuition(300000, 0, 0, 0, full=full),
+            "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True},
+        }, parts
+    for eligible in (False, True):
+        for advance in (1, 281300, 350000):
+            yield f"family CWB eligible child {eligible}, advance {advance}", base | {
+                "t4Slips": [t4(2500000, taxable_cpp=False, premiums=False)],
+                "canadaWorkersBenefit": worker(advanced=advance) | {"hasEligibleDependant": eligible},
+            }, parts
+    for with_child in (False, True):
+        yield f"family CWB two DTCs, eligible child {with_child}", base | {
+            "maritalStatus": "married", "partner": partner(5400000, claim=False),
+            "dependentChildren": base["dependentChildren"] if with_child else [],
+            "t4Slips": [t4(2200000, taxable_cpp=False, premiums=False)],
+            "canadaWorkersBenefit": worker(disability=True) | {
+                "hasEligibleDependant": with_child, "partner": cwb_partner(4500000, dtc=True)},
+            "disabilityAmount": {"meetsConditions": True},
+        }, ["partner", *parts] if with_child else ["partner", "couple CWB"]
+    yield "family CWB eligible dependant without a listed child", base | {
+        "dependentChildren": [], "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True},
+    }, ["family CWB"]
+
+
+def credits_from_partner(rows):
+    federal = {"ageAmount": "30100", "pensionIncomeAmount": "31400", "disabilityAmount": "31600",
+               "basicPersonalAmount": "30000", "line96": "96", "tuitionUsed": "32300"}
+    sk = {"ageAmount": "58080", "seniorSupplementary": "58220", "pensionIncomeAmount": "58360",
+          "disabilityAmount": "58440", "basicPersonalAmount": "58040", "line31": "31", "tuitionUsed": "58560"}
+    sk_values = {key: rows["SK428", "", row] for key, row in sk.items()}
+    if child_amount := rows.get(("SK428", "", "58210"), 0):
+        sk_values["dependentChildren"] = child_amount
+    return transfers(rows["T1", "", "26000"], {key: rows["T1", "", row] for key, row in federal.items()}, sk_values)
+
+
+def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children):
+    """Prepare one election using each person's independently worked slips."""
+    from_year = random.choice((1949, 1955, 1959, 1962))
+    to_year = random.choice((1950, 1959, 1961, 1966))
+    month = random.choice((1, 6, 11, 12, 12))
+    lifetime = random.choice((0, 399999, 400000, 400001, random.randrange(300000, 3600001)))
+    rr_income = random.randrange(40000, 9600001) if from_year <= 1960 else 0
+    if not (lifetime or rr_income):
+        lifetime = 800000
+    raw_eligible = lifetime + rr_income
+    _, limit = pension_split_limit(raw_eligible, month)
+    amount = random.choice((1, max(1, limit // 2), limit))
+    mixed_lump = random.randrange(850000) if lifetime else 0
+    tax_life = times(lifetime + mixed_lump, 18)
+    tax_rif = times(rr_income, 13)
+    tax_eligible = (times(tax_life, lifetime, lifetime + mixed_lump) if lifetime else 0) + tax_rif
+    allocated_tax = times(tax_eligible, amount, raw_eligible)
+    giver = {"birthYear": from_year, "birthMonth": 6,
+             "t4aSlips": [t4a(withholding=tax_life, **amounts(box016=lifetime, box018=mixed_lump),
+                              box018Plan="no")], "t4rifSlips": [rif(rr_income, withheld=tax_rif)],
+             "pensionSplit": split_transferring(amount, month)}
+    own = random.choice((0, 199999, 200000, 200001))
+    receiver_pension = amount
+    if rr_income and to_year > 1960 and own < LIMITS["pension_amount_caps"][0] and (
+            lifetime < LIMITS["pension_split_note_1_threshold"]):
+        # T1032 note 1. Rework row 21 without the specified RRIF payments.
+        _, limited = pension_split_limit(lifetime, month)
+        receiver_pension = min(amount, limited)
+    receiver = {"birthYear": to_year, "birthMonth": 6,
+                "t4aSlips": [t4a(withholding=times(own, 8), **amounts(box016=own))],
+                "pensionSplit": split_receiving(amount, allocated_tax, receiver_pension)}
+    status = "married" if index % 2 else "commonLaw"
+    for i, data in enumerate((giver, receiver)):
+        year = data["birthYear"]
+        pay = random.randrange(1, 1400001) if index % 3 == i else 0
+        if pay:
+            data["t4Slips"] = [t4(pay, withholding=times(pay, 12), cpp_month_count=cpp_months(year, 6, {}))]
+        if year <= 1960 and index % 4 == i:
+            data["t4aOas"] = oas(730000, withheld=37300)
+        data.update(maritalStatus=status, partner=partner(0, claim=False), t5Slips=[
+            dividends(random.randrange(80001), random.randrange(97001),
+                      random.randrange(200001 if index % 4 < 2 else 5200001))])
+        if index % 7 == i:
+            data["tuition"] = tuition(200001, 0, 0, 0)
+    giver_rows, _ = calculate(giver)
+    receiver_rows, _ = calculate(receiver)
+    giver_net, receiver_net = (rows["T1", "", "23600"] for rows in (giver_rows, receiver_rows))
+    # Schedule 5 page 2 permits only one claim per couple for the year.
+    giver["partner"] = partner(receiver_net, claim=index % 3 == 0 and giver_net >= receiver_net)
+    receiver["partner"] = partner(giver_net, claim=index % 3 == 0 and giver_net < receiver_net)
+    with_children = children and index % 5 == 3
+    if with_children:
+        lower, higher = (giver, receiver) if giver_rows["T1", "", "26000"] <= receiver_rows["T1", "", "26000"] else (
+            receiver, giver)
+        count = index // 5 % 3 + 1
+        lower["dependentChildren"] = [dependent_child(claim="childAmount") for _ in range(count)]
+        higher["dependentChildren"] = [dependent_child(claim="none") for _ in range(count)]
+    if index % 3 == 0 or with_children:
+        # Claiming Schedule 5 leaves less room for the donor's own tuition.
+        giver_rows, _ = calculate(giver)
+        receiver_rows, _ = calculate(receiver)
+    for data, own_rows, other_rows in ((giver, giver_rows, receiver_rows), (receiver, receiver_rows, giver_rows)):
+        if partner_transfers:
+            data["partnerTransfers"] = credits_from_partner(other_rows)
+            if with_children:
+                data["partnerTransfers"]["saskatchewan"].setdefault("dependentChildren", "0.00")
+        if couple_cwb and not with_children and index % 5 != 0 and own_rows["T1", "", "10100"] > 0:
+            data["canadaWorkersBenefit"] = worker(advanced=5300) | {
+                "partner": cwb_partner(other_rows["T1", "", "10100"], advanced=2300)}
+    original_tax = giver_rows["T1032", "", "37"] + receiver_rows["T1032", "", "40"]
+    return giver, receiver, original_tax
+
+
 def minimum_tax_profile(profile):
     inputs = minimum_tax_seed(profile)
     parts = list(ORIGINAL_PARTS[:-1])
@@ -796,18 +1382,18 @@ def minimum_tax_profile(profile):
     return inputs, parts
 
 
-def minimum_tax_delta(inputs):
-    rows, _ = calculate(inputs)
+def minimum_tax_delta(inputs, **features):
+    rows, _ = calculate(inputs, **features)
     return rows["T691", "Part 5", "1"] - rows["T691", "Part 5", "4"]
 
 
-def minimum_tax_sweep(inputs, profile):
+def minimum_tax_sweep(inputs, profile, **features):
     low, high = 0, 55000000 + 1000000 * profile
     while high - low > 1:
         middle = (low + high) // 2
         inputs["employmentExpenses"]["otherExpenses"] = dollars(middle)
         # Rounding can move a later cent back to zero. Search a range.
-        if minimum_tax_delta(inputs) > 0:
+        if minimum_tax_delta(inputs, **features) > 0:
             high = middle
         else:
             low = middle
@@ -903,7 +1489,26 @@ def refusal_probes():
     }, list(PARTS)
 
 
-def variants(inputs):
+def split_t5_dividends(slip, left, right):
+    """Keep whole dividend groups when independently rounded splits don't add up."""
+    for eligible, keys in ((False, ("box10", "box11", "box12")), (True, ("box24", "box25", "box26"))):
+        actual, taxable, credit = (money(slip, box) for box in keys)
+        midpoint = actual // 2
+        for first in range(max(1, midpoint - 8), min(actual, midpoint + 9)):
+            shares = (dividends(amount, 0) if eligible else dividends(0, amount)
+                      for amount in (first, actual - first))
+            first_slip, second_slip = ({box: share[box] for box in keys} for share in shares)
+            if boxes((first_slip, second_slip), keys[1]) == taxable and boxes(
+                    (first_slip, second_slip), keys[2]) == credit:
+                left.update(first_slip)
+                right.update(second_slip)
+                break
+        else:
+            left.update({box: slip.get(box) for box in keys})
+            right.update({box: "0.00" if slip.get(box) is not None else None for box in keys})
+
+
+def variants(inputs, *, partner_transfers=False):
     reordered = deepcopy(inputs)
     for key in SLIP_KEYS:
         if key in reordered:
@@ -930,8 +1535,18 @@ def variants(inputs):
         if not inputs.get(key):
             empty[key] = None
             zero[key] = blank
+    if partner_transfers and not inputs.get("partnerTransfers"):
+        empty["partnerTransfers"] = None
+        zero["partnerTransfers"] = transfers()
+    if not inputs.get("pensionSplit"):
+        empty["pensionSplit"] = None
+        zero["pensionSplit"] = split_receiving(0, confirmed=False)
     result.update({"empty parts": empty, "all-zero parts": zero})
     split = deepcopy(inputs)
+    election = inputs.get("pensionSplit") or {}
+    transferring = election.get("role") == "transferring" and money(election, "splitAmount") > 0
+    senior = inputs["birthYear"] <= 1960
+    eligible_tax = eligible_pension_withholding(inputs, senior) if transferring else 0
     changed = False
     for key in SLIP_KEYS:
         for index, slip in enumerate(split.get(key, [])):
@@ -948,7 +1563,17 @@ def variants(inputs):
                     amount = cents(value)
                     left[box] = dollars(amount // 2)
                     right[box] = dollars(amount - amount // 2)
+            if key == "t5Slips":
+                split_t5_dividends(slip, left, right)
+                if not all(any(money(half, box) for box in (
+                        "box10", "box13", "box14", "box18", "box24", "box30")) for half in (left, right)):
+                    continue
             split[key][index:index + 1] = [left, right]
+            # T1032 row 35 rounds per slip. A changed row 35 is a new
+            # calculation input, so look for another equivalent split.
+            if transferring and eligible_pension_withholding(split, senior) != eligible_tax:
+                split[key][index:index + 2] = [slip]
+                continue
             changed = True
             break
     if changed:
@@ -1001,6 +1626,10 @@ def allocation_cases():
 
 def targeted_variants():
     base = edge_seed()
+    yield "zero split in both roles", base, {
+        "empty parts": {**base, "pensionSplit": split_receiving(0, confirmed=False)},
+        "all-zero parts": {**base, "pensionSplit": split_transferring(0, confirmed=False)},
+    }
     yield "zero T4E with a repayment code", base, {
         "zero 30% T4E": {**deepcopy(base), "t4eSlips": [*base["t4eSlips"], ei(rate="30%")]},
     }
