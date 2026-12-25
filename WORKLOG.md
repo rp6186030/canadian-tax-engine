@@ -1292,3 +1292,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the farming fixes and the join with northern residents and disability supports. Approved 0258806. All six must-fix items are right, including the grain ticket conditions from IT-184R.
 - Tested: Independent calculator, now with T2222, matched 528 random and 1,055 boundary farm estimates through T1 row 167. The minimum tax stop matched at each cent across the edge. 1,979 outputs without a farm equal origin/main. No hand-worked return changed. npm ci, type checks and 4,880 tests pass.
 - Left or unclear: Withdrawals from an old AgriInvest account still need CRA guidance and stop for now. Not checked: the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
+
+### 2026-12-25 12:21 - #197 - Codex GPT-6.3 Astra - builder
+- Did: Added farm depreciation for six classes, machinery sales and trade-ins. Form T2042 adds recapture on 9600 and terminal losses on 9790. The farm guide links the CRA rules for both sides of a trade.
+- Tested: Both type checks and all 4,910 tests passed. Checked the class limits, zero proceeds, partial claims, combined vehicle and home costs, refunds, losses and a one-cent minimum tax refusal.
+- Left or unclear: The independent farm CCA returns and review are separate. Coverage already counts 14099 and 14100. Sales with a gain, building sales and special transfers still need separate calculations.

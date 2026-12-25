@@ -143,14 +143,14 @@ export const farmCcaHelp = [
   'For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.',
   'Leave recapture out of line 9600 and terminal losses out of line 9790. BrightTax adds them automatically.',
   'Leave out land, quota and property under the old Part XVII rules for purchases before 1972.',
-  'Skip a class here if you also used the machinery personally, bought it from a relative or bought it before 2025 but first had it ready to use in 2025.',
+  'Skip a class here if you also used the machinery personally. Skip purchases from relatives and items bought before 2025 but first ready for use in 2025. Leave out the whole affected class.',
   'You can skip a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.',
 ].join('\n');
 
 export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>) {
   const active = classes.filter(activeClass);
   const statements = [
-    'I included every item in each class I entered. I used these items only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
+    'I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
     'I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.',
     days === year ? 'My farm ran from January 1 to December 31, 2025.'
       : 'My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.',

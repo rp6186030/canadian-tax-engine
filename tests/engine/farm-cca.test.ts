@@ -370,7 +370,7 @@ For a trade-in, enter the full cost of the new machine before the trade-in. Ente
 For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.
 Leave recapture out of line 9600 and terminal losses out of line 9790. BrightTax adds them automatically.
 Leave out land, quota and property under the old Part XVII rules for purchases before 1972.
-Skip a class here if you also used the machinery personally, bought it from a relative or bought it before 2025 but first had it ready to use in 2025.
+Skip a class here if you also used the machinery personally. Skip purchases from relatives and items bought before 2025 but first ready for use in 2025. Leave out the whole affected class.
 You can skip a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.`);
 });
 
@@ -381,7 +381,7 @@ test('conditions use only the relevant T4002 checks and class examples, includin
     return farmCcaConditionsQuestion(parsed.input.farmCca);
   };
   const common = `Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.
-- I included every item in each class I entered. I used these items only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.
+- I included every item in each class I entered. These items were only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.
 - I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.`;
   const full = '- My farm ran from January 1 to December 31, 2025.';
   const short = '- My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.';
@@ -405,4 +405,27 @@ test('conditions use only the relevant T4002 checks and class examples, includin
       '- Class 16 here covers freight trucks rated above 11788 kg and acquired after December 6, 1991.',
       '- Class 50 includes general-purpose computers and their operating systems. Leave out network equipment and equipment used mainly to control machinery or communications.',
     ].join('\n'));
+});
+
+test('a rental loss can use the remaining profit, with a smaller farm claim suggested if it falls short', () => {
+  // T1 page 4, 22200 also reduces 23400. From Schedule 8 Part 4 the CPP deduction is
+  // ($4,500 - $3,500) × (9.9% / 2 + 2%) = $69.50. Room = $5,000 - $500 - $69.50 = $4,430.50.
+  const rent = (repairs: string) => ({ rentalIncome: { grossRents: '100.00', otherIncome: z, personalPortion: z, meetsConditions: true,
+    expenses: { advertising: z, insurance: z, interestAndBankCharges: z, office: z, professionalFees: z, management: z,
+      repairs, salaries: z, propertyTaxes: z, travel: z, utilities: z, other: z } } });
+  const entry = group([item('8', { openingUcc: '2500.00' })]);
+  const a = estimate(entry, rent('4530.50'));
+  expect([a.t1('15000'), a.t1('22200'), a.t1('23400')]).toEqual([6950, 6950, 0]);
+  expect(a.note('RENTAL_NO_CCA')).toBe('This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.');
+  for (const repairs of ['4530.51', '4600.00', '4600.01']) expect(run(entry, rent(repairs))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'RENTAL_LOSS_CARRY',
+    message: 'Your rental loss leaves total income below zero or may create a non-capital loss to carry to another year. BrightTax cannot calculate this. Check Form T1A. You can claim less CCA on farm property or choose zero. This may leave more income to cover the loss.' }] });
+});
+
+test('no sale has a separate column 19 explanation and the computer factor still comes from note 8', () => {
+  // Opening only, $100. Class 50 first-year bonus $110 × 9/11 = $90.
+  const b = 'Area A, Class 50';
+  const a = estimate(group([item(), item('50', { openingUcc: z, additions: '110.00' })]));
+  expect(a.result.lines).toContainEqual(row(A, '19', 10000, 'Base amount for CCA', 'Column 13. No additions', col('13')));
+  expect(a.result.lines).toContainEqual(row(b, '17', 9000, factorLabel, 'Column 12 times 9/11, rounded to cents', from(b, '12'),
+    rate('businessCcaFactor50Numerator'), rate('businessCcaFactor50Denominator')));
 });
