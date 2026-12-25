@@ -817,6 +817,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged #148. A zero claim with unconfirmed losses now leaves 25300 blank and gives one records reminder. Clarified what to enter for several years and how a claim can affect a couple. Checked older rates and the business investment loss limit against T4037 in one web lookup.
 - Tested: Both type checks and all 4,303 tests passed. Covered zero claims with and without gains. The new tests caught both the old refusal and a skipped Saskatchewan tax check in a separate copy.
 - Left or unclear: Ready for another review. A positive claim still needs confirmation.
+
 ### 2026-12-24 22:18 - #148 - Codex - reviewer
 - Added the default checks for infirm partners and adult eligible dependants, including Schedule 5, the Saskatchewan row 4 adjustment and the positive-claim T1206 stops. Worked the amounts from the saved 2025 forms.
 - Matched all 38,678 values in 407 hand-worked returns. Seeds 777091 and 777092 on `0e3c1b6` both exited 0 after comparing 24,000 random returns, 5,976 directed returns and 2,400 couples. Both type checks and all 4,268 tests passed.
@@ -826,3 +827,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for infirm partners and adult eligible dependants (#148).
 - Tested: My own seed 777101 gave no differences on all 407 hand-worked returns, 12,000 random returns, 2,916 directed returns and 1,200 couples.
 - Left or unclear: The order of the split income and minimum tax reasons is logged as its own issue.
+
+### 2026-12-24 22:11 - #153 - Opus 5.6 - reviewer
+- Did: reviewed net capital losses of other years at 3151454. The amounts are right. Asked for one change: a claim of 0.00 with "conditions not met" stops the whole return, and should not.
+- Tested: 1,387 returns against my own calculator. 1,114 matched through T1 row 167, 272 stopped or were refused as expected and one is the requested change. The six hand-worked returns matched. 4,119 old returns were identical to main. Tests caught 13 of 14 deliberate breaks. All 4,201 tests passed.
+- Left or unclear: app screens, Form T1436 and the Income Tax Act wording behind T691 footnote 10 were not checked.
+
+### 2026-12-24 22:22 - #153 - Opus 5.6 - reviewer
+- Did: re-checked 3151454..e0a0981 after the merge with #148. Approved. A zero claim with unconfirmed losses no longer stops the return, a positive claim still does, and the new wording matches Guide T4037.
+- Tested: 1,216 zero-claim estimates match the same returns with no loss entered. All 1,114 earlier estimates have the same amounts. 4,119 returns without the new section are identical to main. Both type checks and all 4,303 tests passed.
+- Left or unclear: app screens, Form T1436 and the Income Tax Act wording behind T691 footnote 10 were not checked.
