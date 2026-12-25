@@ -44,9 +44,9 @@ test('Schedule 6 and subsection 122.7(10) identify who counts the child for both
     '- They were your child or your spouse’s or common-law partner’s child. Include a child in your custody and control who depended entirely on you for support.',
     '- They were under 19 and lived with you on December 31, 2025. If they died after June 30, 2025, they must have lived with you when they died and would have been under 19 on December 31.',
     '- They did not qualify for their own Canada workers benefit for 2025. A child who qualified but chose not to claim it cannot count.',
-    '- If the child could also count for someone who is not your spouse or common-law partner, such as the other parent, you all agreed the child counts for you, or the CRA chose you.',
+    '- If the child also lived on December 31, 2025 with someone else who could count them, such as the other parent, and that person is not your spouse or common-law partner, you all agreed the child counts for you, or the CRA chose you. If the child died after June 30, 2025, use the date of death instead. If the child did not live with anyone else who could count them, you need no agreement. If you share custody and are unsure, check with the CRA.',
     'A child you lived with and cared for under a federal, provincial, territorial or Indigenous government kinship or close relationship program can qualify. Payments under the program are allowed unless they were a children’s special allowance for that child.',
-    'Use the same answer for the basic benefit and the disability supplement, even in shared custody. If the child counts for that other person, answer no unless another child qualifies for you. You can still claim the single amount if eligible. If you cannot agree, the CRA will decide. Until then, answer yes to the shared custody question.',
+    'Use the same answer for the basic benefit and the disability supplement, even in shared custody. If the child counts for that other person, answer no unless another child qualifies for you. You can still claim the single amount if eligible. If you cannot agree, the CRA will decide. Until then, answer yes to the shared custody question if you are claiming the benefit.',
   ]);
 });
 

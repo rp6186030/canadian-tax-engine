@@ -14,7 +14,7 @@ export const CHILD_SCOPE = {
   },
   sharedCustodyDisagreement: {
     code: 'SHARED_CUSTODY_DISAGREEMENT', cra: 'Schedule 5 page 3, shared custody', lines: [],
-    ask: 'Is it still undecided or disputed who will claim a child you selected? Include shared custody. Also answer yes if it is still undecided or disputed who counts a child for the Canada workers benefit, even if neither line 30400 nor line 58210 is claimed. Answer yes if you are unsure. Answer no if there is nothing to decide or everyone agrees who will claim.',
+    ask: 'Is it still undecided or disputed who will claim a child you selected? Include shared custody. If you are claiming the Canada workers benefit, also answer yes if it is still undecided or disputed who counts a child for that benefit, even if neither line 30400 nor line 58210 is claimed. Answer yes if you are unsure. Answer no if you are claiming none of these amounts, if there is nothing to decide, or if everyone agrees who will claim.',
     message: 'BrightTax cannot estimate a disputed child claim. Check who can claim the child and agree before claiming.',
   },
   childAmountExceptions: {

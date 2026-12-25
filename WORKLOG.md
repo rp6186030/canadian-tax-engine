@@ -550,3 +550,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the child care costs wording at a4f9d40 and approved it. Parents who share custody are now told to leave out the other parent's costs unless that parent is the person entered.
 - Tested: Both changed lines match CRA Folio S1-F3-C1 paragraphs 1.27 and 1.28. 777 returns and 78 entry checks are identical to 2ccdde5. npm test passes (3,859).
 - Left or unclear: Nothing open on the wording or the calculation.
+
+### 2026-12-24 20:23 - #134 - Codex GPT-6.3 Astra - builder
+- Did: Clarified when a child must also have lived with the other parent for an agreement to be needed. The dispute question now tells people claiming none of the listed amounts to answer no.
+- Tested: Checked both questions against Schedule 6 pages 1 and 4 for a parent whose child lives only with them, parents who agree or disagree, a couple and a parent making no claim. Both type checks and all 3,957 tests passed. Complete results for all 377 hand-worked returns matched aeef6c6, including the six family cases.
+- Left or unclear: The reviewer will check the wording. No calculations changed.
