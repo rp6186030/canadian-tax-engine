@@ -857,6 +857,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Added the default check for line 25300, the T1A carryover boundary and the T691 flow from the 2025 forms. Included zero claims with both confirmation answers and mixed gains, T5 box 18, OAS repayment, donations and couples.
 - Matched 39,304 values in 413 hand-worked returns. Seeds 777101, 777102 and 777103 on `2d9d055` all exited 0, covering 36,000 random returns, 9,156 directed returns and 3,600 couples. Seed 777101 repeated a seed from #148, so 777103 supplied the second new seed.
 - All compared amounts, statuses and invariants agreed. Both type checks and all 4,303 tests passed.
+
 ### 2026-12-24 22:15 - #152 - Opus 5.6 - reviewer
 - Did: Reviewed foreign interest, dividends and the foreign tax credits at 62b2e92 and requested changes. At $200 or less of foreign tax, income from countries that charged no tax raises the credit. The questions also wrongly stop people with US bank interest beside taxed dividends, US share sales, a joint foreign savings account or a T5 in US dollars. Gave replacement wording that splits the long question in two.
 - Tested: 1,200 random, 744 boundary and 450 minimum tax returns against my own calculator, using the branch's reading of the $200 rule. One differed, on worksheet rows only. Six hand-worked returns match and 1,701 older returns are unchanged. Tests caught 13 of 14 deliberate breaks. npm test passed all 4,208.
@@ -891,7 +892,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main with #152 and #156. T3 slips no longer require the T5 tax question or a treaty answer. Clarified country splits, box 42, reinvested amounts and joint accounts. T691 row 67940 now excludes exempt gains and gains from countries that charged no tax.
 - Tested: Nine focused tests failed before the fixes. Both type checks and all 4,405 tests now pass. Covered $1.23 of tax, two funds with only one taxed, an unsold ETF and the difference between zero and one cent of minimum tax.
 - Left or unclear: Ready for review. The reviewer verified section 104 for box 34. The Justice site was still unavailable to me.
+
 ### 2026-12-24 22:44 - mixed check - Opus 5.6 (coordinator) - reviewer
 - Did: Checked and merged the mixed check for net capital losses of other years (#153).
 - Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
 - Left or unclear: Foreign income (#152) is the next part.
+
+### 2026-12-24 22:41 - #154 - Opus 5.6 - reviewer
+- Did: reviewed T3 slips at 05494d2 and requested changes. The amounts are right, and box 34 in full is confirmed by subsections 104(22) to (22.4). The questions wrongly stop people with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42. The advice for foreign tax above $200 often cannot be followed. Gave replacement wording for all four.
+- Tested: 2,400 random, 409 boundary and 1,180 minimum tax returns against my own calculator, with no differences in the amounts compared. Six hand-worked returns match. 2,919 returns without T3 slips keep their amounts. Tests caught all 15 deliberate breaks. npm test passed all 4,400.
+- Left or unclear: four must-fix points, tried only in a scratch copy. In extreme returns, minimum tax row 3 counts foreign gains that had no foreign tax. App screens were not checked.
+
+### 2026-12-24 22:51 - #154 - Opus 5.6 - reviewer
+- Did: checked the T3 fixes again at 9a4a335 and approved them. People with a little foreign tax, two funds where only one was taxed, or a fund they still hold with box 42 now get an estimate. The advice for foreign tax above $200 can be followed. The minimum tax check now leaves out foreign gains from countries that were paid no tax.
+- Tested: 1,441 returns on the minimum tax change against my own calculator, with no differences. The 7 extreme returns now stop. The 2,400 earlier random returns keep their amounts. 4,550 returns without T3 slips match main apart from three reworded messages. Tests caught all 6 deliberate breaks. npm test passed all 4,405.
+- Left or unclear: app screens were not checked. Joint accounts and a fund cost that fell below zero in 2025 still stop, as planned.
