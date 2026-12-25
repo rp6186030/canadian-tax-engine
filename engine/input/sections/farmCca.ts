@@ -24,7 +24,8 @@ export type FarmCca = {
   readonly meetsConditions: boolean;
 };
 
-export const activeClass = (row: FarmClass) => !!(row.openingUcc || row.additions || row.dispositions.length);
+export const activeClass = (row: FarmClass) => !!(row.openingUcc || row.additions ||
+  row.dispositions.some(s => s.capitalCost || s.proceeds || s.sellingExpenses));
 
 function readClass(reader: Reader, raw: unknown, path: string): FarmClass | undefined {
   const obj = reader.object(raw, path, ['class', 'openingUcc', 'additions', 'dispositions', 'hasPropertyAtYearEnd', 'claim']);
@@ -85,6 +86,7 @@ export const farmCca: Section<FarmCca | null> = {
   reasons(entry, path) {
     if (!entry) return [];
     for (const [i, row] of entry.classes.entries()) {
+      if (!activeClass(row)) continue;
       const list = `${path}.classes[${i}].dispositions`;
       if (row.class === '6' && row.dispositions.length) return [reasonAt(list, { code: 'FARM_BUILDING_SALE', cra,
         message: 'A farm building sale can change the proceeds for both the building and the land. Check the special building rules in Chapter 4 of Guide T4002 before reporting the sale.' })];
@@ -100,7 +102,7 @@ export const farmCca: Section<FarmCca | null> = {
   },
   warnings: (entry, field) => entry ? [{ field, code: 'FARM_CCA_BALANCES',
     message: 'Keep column 22 for next year. Claiming less depreciation than allowed may mean paying more tax or CPP now and leaves more to claim later.'
-      + (entry.classes.some(c => c.dispositions.length) ? ' List the dispositions on Schedule 3. Check whether you can defer any recapture for replacement property.' : ''),
+      + (entry.classes.some(c => activeClass(c) && c.dispositions.length) ? ' List the dispositions on Schedule 3. Check whether you can defer any recapture for replacement property.' : ''),
   }] : [],
   feeds: () => [],
 };
@@ -126,7 +128,7 @@ const freightDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZo
   .format(new Date(federal.values.farmCcaFreightDate.date));
 const kg = federal.values.vehicleFreightRating.multiplier;
 const examples = {
-  '6': 'Class 6 covers wood-frame or galvanized corrugated steel grain storage buildings here. Leave out land, your home and silos.',
+  '6': 'Class 6 covers wood-frame or galvanized steel grain storage buildings here. Leave out land, your home and silos.',
   '8': `Class 8 includes drawn combines, drawn balers, drawn swathers, drills, plows, sprayers, grain dryers and ordinary tools costing ${tool} or more each.`,
   '10': `Class 10 includes tractors, self-propelled combines, self-propelled balers and swathers, trailers and ordinary farm trucks. Check Class 16 for freight trucks rated above ${kg} kg.`,
   '12': `Class 12 includes ordinary tools costing less than ${tool} each and purchased software other than operating systems. Leave out subscriptions and tools already on line 9820.`,
@@ -135,24 +137,26 @@ const examples = {
 };
 
 export const farmCcaHelp = [
-  'Use one row per class. Include all purchases and disposals in that class. Count fully depreciated items when deciding whether anything was left at year-end.',
+  'Use one row per class. Include all purchases and disposals in that class, even if you claim zero depreciation. Count fully depreciated items when deciding whether anything was left at year-end.',
   'For cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase.',
   'For a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.',
   'For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.',
   'Leave recapture out of line 9600 and terminal losses out of line 9790. BrightTax adds them automatically.',
-  'Leave out land, quota and property under the old Part XVII rules for purchases before 1972. You can skip a class if you disposed of nothing in it. If you sold something outside these rules or are unsure, answer yes to the self-employment exceptions and ask the CRA.',
+  'Leave out land, quota and property under the old Part XVII rules for purchases before 1972.',
+  'Skip a class here if you also used the machinery personally, bought it from a relative or bought it before 2025 but first had it ready to use in 2025.',
+  'You can skip a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.',
 ].join('\n');
 
 export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meetsConditions'>) {
   const active = classes.filter(activeClass);
   const statements = [
-    'I used these items only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
+    'I included every item in each class I entered. I used these items only for my farm business. I did not also claim them under vehicle or equipment depreciation, home costs or other expenses.',
     'I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.',
     days === year ? 'My farm ran from January 1 to December 31, 2025.'
       : 'My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.',
   ];
   if (active.some(c => c.openingUcc || c.dispositions.length)) statements.push(
-    'I took any opening balance from Area A, column 19 of my 2024 Form T2042. For a new class or one with no balance, I used zero.',
+    'For each existing class, I checked the opening balance against Area A, column 19 of my 2024 Form T2042. A new class starts at zero.',
     'I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.',
   );
   if (active.some(c => c.additions)) statements.push(
@@ -161,7 +165,7 @@ export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meet
   );
   if (active.some(c => c.dispositions.length)) statements.push(
     'I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.',
-    'Any sales or trades were with unrelated buyers. Any trade-in allowance was about what the old machine was worth.',
+    'Any sales or trades were with unrelated buyers. For any trade-in, the allowance was about what the old machine was worth.',
     'None of these disposals were gifts or insurance settlements. I am not deferring any gain or recapture.',
   );
   return ['Are these statements true for the farm classes you entered? Answer no if any is false or you are unsure.',
