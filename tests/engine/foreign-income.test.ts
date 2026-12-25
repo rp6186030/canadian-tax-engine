@@ -24,6 +24,10 @@ const base = { ...NO_ENTRIES, taxYear: 2025, birthYear: 1990, birthMonth: 6, mar
 const run = (changes: Fields) => calculateReturn({ ...base, foreignIncomeConditions: true, foreignTaxConditions: true, ...changes }, files);
 const entry = (interest: string, taxPaid = zero, country = 'USA', dividends = zero) => ({ country, interest, dividends, taxPaid });
 const slip = (fields: Fields = {}) => ({ hasOtherBoxesOrCodes: false, ...fields });
+const job = (box14: string, box16: string, box18: string) => ({
+  box10: 'SK', box14, box16, box16A: null, box18, box20: null, box22: zero, box24: null, box26: null,
+  box28: { cppQpp: false, ei: false, ppip: false }, box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false,
+});
 const domestic = (box13: string) => ({ t5Slips: [slip({ box13 })] });
 const rrsp = (amount: string) => ({ unusedContributions: amount, deductionLimit: amount,
   contributionsMar4ToDec31of2025: zero, contributionsJan1ToMar2of2026: zero });
@@ -109,9 +113,7 @@ test('only countries that charged tax enter the combined claim, including at $20
   // 26,000 - 185 = 25,815. Federal 14.5% less 14.5% of (16,129 + 1,471 + 915.75 + 360.80) = 1,006.08.
   // SK 10.5% less 10.5% of (19,491 + 915.75 + 360.80) = 529.99. The UK interest stays on 12100.
   // 1,000 / 25,815 times those taxes = 38.97 and 20.53. 1,006.08 + 529.99 - 38.97 - 20.53 = 1,476.57.
-  const t4Slips = [{ box10: 'SK', box14: '22000.00', box16: '1100.75', box16A: null, box18: '360.80',
-    box20: null, box22: zero, box24: null, box26: null, box28: { cppQpp: false, ei: false, ppip: false },
-    box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }];
+  const t4Slips = [job('22000.00', '1100.75', '360.80')];
   for (const [tax, paid, unpaid] of [['150.00', 'USA', 'GBR'], ['200.00', 'VARIOUS', 'GBR'], ['200.00', 'USA', 'VARIOUS']]) {
     const result = estimate({ t4Slips, foreignIncome: [entry(zero, tax, paid, '1000.00'), entry('3000.00', zero, unpaid)] });
     expect(result.amount('12100')).toBe(400000);
@@ -223,6 +225,29 @@ test('social assistance, RRSP and domestic-only interest charges change the rati
   check('T2036', '4', 30459, 'Line 4', '$4,850.00 divided by ($53,500.00 minus $5,000.00) times $3,045.94',
     fed('43300'), t1('23600'), t1('25000'), prior('SK428', '69'));
   expect(amount('70', 'SK428')).toBe(23062);
+});
+
+test('T2209 note 3 subtracts net capital losses claimed on 25300 from both credit denominators', () => {
+  // Schedule 3: (9,000 - 4,000 - 10) / 2 = 2,495. Schedule 8: 51,500 x 4.95% and 1% = 2,549.25 and 515.
+  // 23600 = 55,000 + 1,000 + 2,495 - 515 = 57,980. Note 3 deducts 2,000, leaving 55,980.
+  // Federal: 14.5% of 55,980 less 14.5% of (16,129 + 1,471 + 2,549.25 + 902) = 5,064.67.
+  // SK: 5,613.62 + 12.5% of (55,980 - 53,463) less 10.5% of (19,491 + 2,549.25 + 902) = 3,519.31.
+  // Multiply each by 1,000 / 55,980. T2036 takes the lesser of 62.87 and 150 - 90.47 = 59.53.
+  const { amount, check, outcome } = estimate({
+    t4Slips: [job('55000.00', '3064.25', '902.00')], foreignIncome: [entry('1000.00', '150.00')],
+    capitalGains: { meetsConditions: true, dispositions: [
+      { type: 'shares', proceeds: '9000.00', adjustedCostBase: '4000.00', outlaysAndExpenses: '10.00' },
+    ] },
+    netCapitalLosses: { claimed: '2000.00', available: '2000.00', meetsConditions: true },
+  });
+  expect(amount('25300')).toBe(200000);
+  check('T2209', '2', 9047, 'Line 2', '$1,000.00 divided by ($57,980.00 minus $2,000.00) times $5,064.67',
+    fed('43300'), t1('23600'), t1('25300'), t1('42900'));
+  check('T2036', '4', 6287, 'Line 4', '$1,000.00 divided by ($57,980.00 minus $2,000.00) times $3,519.31',
+    fed('43300'), t1('23600'), t1('25300'), prior('SK428', '69'));
+  expect(amount('40500')).toBe(9047);
+  expect(amount('70', 'SK428')).toBe(5953);
+  expect(outcome).toEqual({ kind: 'balanceOwing', amount: 843398 });
 });
 
 test('Canadian dividend credit is added back only to the T2209 ratio base. Both limits bind', () => {
