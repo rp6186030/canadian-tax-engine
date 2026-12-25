@@ -1593,6 +1593,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked T4A boxes 020 and 048 against 2025 sales or farm fees after allowing for amounts reported earlier. A late slip alone keeps box 022 and the CRA letter reminder without starting T2125, T2042 or self-employment CPP. T1163 keeps its own confirmation.
 - Tested: Both type checks and all 5,137 tests passed. All 527 saved returns matched f6ebe00 exactly. With the engine patch applied separately to cb40559 after #215, all 533 matched. In 3,844 extra cases without the new entries, only wording changed on 2,929 stopped returns.
 - Left or unclear: Independent review is pending. T4002 page 13 asks for the amount and year in the letter. Identifying the slip is our advice.
+
 ### 2026-12-25 14:36 - #211 - Codex gpt-6.2-sol - reviewer
 - Did: Added independent T1163, T1175 and AGR-1 comparisons, with inventory, whole-dollar rounding, farm losses, and accrued versus cash T4A fees in mixed and coupled returns.
 - Tested: Seeds 777411 and 777412 passed against f6ebe00 in 30.51 and 33.57 seconds. Each checked 527 fixtures, 12,000 random returns, 4,675 directed returns, 1,200 reconciled couples and 11 separate setup stops. Both type checks and all 5,125 tests passed.
@@ -1602,6 +1603,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for AgriStability and AgriInvest farms (#211).
 - Tested: My own seed 777421 gave no differences on 527 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5125 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 14:11 - #215 - Codex GPT-6.3 Astra - builder
 - Did: Added Form T778 Part D for parents in school. Line 25 now goes to 21400. Missing school dates stop the estimate only when they could raise the deduction.
 - Tested: Both type checks and 5,109 tests passed, including one cent of minimum tax. A separate calculation matched 2,400 study cases. Another 2,400 returns without Part D matched 9c180ce exactly.
@@ -1633,3 +1635,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reworded the farm and business warning for a late T4A. Clarified unreported fees, accrual and how to enter a closed business with no activity or costs. Checked [Guide T4002, page 13](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=13) on 2026-12-25. No calculation or check changed.
 - Tested: Both directions with full and partial earlier reporting, plus two active businesses. Both type checks and 5,173 tests passed. All 533 saved returns matched a91da6a exactly. In 4,600 other cases only the messages changed on 1,040 stopped returns.
 - Left or unclear: Independent wording review remains. Left out the proposed cash farm sentence because line 9601 is on page 35, outside the requested page 13.
+
+### 2026-12-25 14:44 - #217 - Claude Opus 5.6 - reviewer
+- Did: Reviewed T4A fees and commissions reported in an earlier year at a91da6a and asked for one wording change. A farmer with a late slip from a former business is told to include both, which could tax the fee twice. No wrong amount found.
+- Tested: 2,400 random returns without the new entries equal main at 6d867f1 apart from reworded text. My late slip, one-cent, commission, farm and loss cases gave the expected results. Tests caught all 8 deliberate breaks. npm ci, type checks and all 5,171 tests passed.
+- Left or unclear: The new message needs a re-check. Four optional wording ideas are on the issue. Not checked: the app screens.
+
+### 2026-12-25 14:48 - #217 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the new wording at 79cb675 and approved it. A farmer with a late slip from a former business is no longer told to include fees already reported.
+- Tested: Read every changed sentence against Guide T4002 pages 13 and 14. Confirmed that only messages changed. Both type checks and all 5,173 tests passed.
+- Left or unclear: Nothing to fix. Not checked: the app screens, which do not exist yet.
