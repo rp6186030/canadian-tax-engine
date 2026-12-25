@@ -1,4 +1,5 @@
 // T2042 E (25) pp. 5–6 and notes 3, 6, 8. See docs/farm-cca-2025.md.
+import { farmDollars } from './farm-dollars';
 import { EntryError } from '../entry-error';
 import { activeClass, type FarmCca, type FarmClass } from '../input/sections/farmCca';
 import { cents, minCents, subtract, ZERO, type Cents } from '../money';
@@ -12,8 +13,8 @@ const rates = {
   '6': 'rentalCcaRate6', '8': 'businessCcaRate8', '10': 'businessCcaRateVehicle',
   '12': 'businessCcaRate12', '16': 'farmCcaRate16', '50': 'businessCcaRate50',
 };
-function checked(amount: bigint, field: string) {
-  if (amount > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError(field, 'A total on Form T2042 is too large. Check the farm amounts.');
+function checked(amount: bigint, field: string, form: Worksheet) {
+  if (amount > BigInt(Number.MAX_SAFE_INTEGER)) throw new EntryError(field, 'A total on Form ' + form.form + ' is too large. Check the farm amounts.');
   return cents(Number(amount));
 }
 
@@ -24,9 +25,10 @@ function areaD(sheet: Worksheet, row: FarmClass, field: string) {
   for (const [i, sale] of row.dispositions.entries()) {
     const at = field + '.dispositions[' + i + '].';
     sources.push({ input: at + 'capitalCost' }, { input: at + 'proceeds' }, { input: at + 'sellingExpenses' });
-    sum += BigInt(minCents(sale.capitalCost, subtract(sale.proceeds, sale.sellingExpenses)));
+    const value = minCents(sale.capitalCost, subtract(sale.proceeds, sale.sellingExpenses));
+    sum += BigInt(sheet.form === 'T1175' ? farmDollars(value, at + 'proceeds') : value);
   }
-  const net = sheet.money('3', 'Proceeds of disposition (should not be more than the capital cost)', checked(sum, field + '.dispositions'),
+  const net = sheet.money('3', 'Proceeds of disposition (should not be more than the capital cost)', checked(sum, field + '.dispositions', sheet),
     'Add the lesser of capital cost and proceeds less selling expenses for each item', sources);
   return sheet.money('5', 'Business part (column 3 minus column 4)', net.amount, 'Column 3. No personal use', [net, conditions]);
 }
@@ -64,7 +66,9 @@ export function farmAreas(form: Worksheet, file: RateFile, entry: FarmCca) {
     if (negative || (!row.hasPropertyAtYearEnd && balance.amount > ZERO)) {
       if (row.claim) throw new EntryError(field + '.claim', 'You cannot claim depreciation in a class with recapture or a terminal loss. Choose zero.');
       (negative ? recapture : terminal).push({ balance, left });
-      const why = negative ? 'Recapture on line 9600' : 'No property left. Terminal loss on line 9790';
+      const agri = form.form === 'T1175';
+      const why = negative ? 'Recapture on line ' + (agri ? '9575' : '9600')
+        : 'No property left. Terminal loss on line ' + (agri ? '9896' : '9790');
       const sources = negative ? [balance] : [balance, left];
       claims.push(sheet.money('21', 'CCA for the year', ZERO, why, sources));
       sheet.money('22', 'UCC at the end of the year', ZERO, why, sources);
@@ -80,17 +84,23 @@ export function farmAreas(form: Worksheet, file: RateFile, entry: FarmCca) {
   return { purchases, claims, recapture, terminal };
 }
 
-// Keep the other amounts entered on 9600 and 9790. Write each printed line only once.
+// Keep the other amounts entered on the same line. Write each printed line only once.
 export function farmAdjustment(form: Worksheet, [line, label]: readonly [string, string], value: Cents,
-  entered: { input: string }, adjustments: Adjustment[]) {
+  entered: { input: string }, adjustments: Adjustment[], home?: LineAmount) {
+  const recapture = line === '9600' || line === '9575';
   const sources: Source[] = value ? [entered] : [];
   let sum = BigInt(value);
   for (const { balance, left } of adjustments) {
-    sum += BigInt(line === '9600' ? -balance.amount : balance.amount);
+    sum += BigInt(recapture ? -balance.amount : balance.amount);
     sources.push(balance);
-    if (line === '9790') sources.push(left);
+    if (!recapture) sources.push(left);
   }
-  const how = line === '9600' ? 'Recapture from negative amounts in Area A column 7'
+  if (home) {
+    sum += BigInt(home.amount);
+    sources.push(home);
+  }
+  const how = !adjustments.length ? 'Current home expenses from T1175 line 9' : recapture ? 'Recapture from negative amounts in Area A column 7'
     : 'Terminal losses from positive amounts in Area A column 7 with no property left';
-  return form.money(line, label, checked(sum, entered.input), how + (value ? ' plus the other amount entered' : ''), sources);
+  return form.money(line, label, checked(sum, entered.input, form), how
+    + (adjustments.length && home ? ' plus current home expenses from T1175 line 9' : '') + (value ? ' plus the other amount entered' : ''), sources);
 }
