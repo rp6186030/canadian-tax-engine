@@ -254,3 +254,98 @@ test.each([adult('12000.00'), couple('12000.00')])('T691 Part 5 row 11 crosses z
   }
   expect(run(gain('332255.25'))).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
 });
+
+test('missing optional keys equal false or null, including no claims with zero amounts', () => {
+  const partner = { netIncome: z, claimPartnerAmount: true, meetsConditions: true };
+  const old = { maritalStatus: 'commonLaw', partner };
+  expect(estimate(old)).toEqual(estimate({ ...old, partner: { ...partner, caregiver: false } }));
+  const care = { ...common, netIncome: z, meetsConditions: false };
+  const blank = estimate({ otherDependants: [{ ...empty, care }] });
+  expect(blank).toEqual(estimate({ otherDependants: [{ ...empty, care: { ...care, eligibleDependant: null } }] }));
+  expect(blank.result).toEqual(estimate({}).result);
+  expect(estimate(couple(z, { caregiver: false, claimPartnerAmount: false, meetsConditions: false })).result.lines
+    .some(({ ref }) => ref.form === 'Schedule 5')).toBe(false);
+});
+
+test('unconfirmed choices stop only when the income limit still allows something', () => {
+  for (const [caregiver, last, limit] of [[true, '28797.99', '28798.00'], [false, '21439.99', '21440.00']] as const) {
+    const choice = { caregiver, meetsConditions: false };
+    const unconfirmed = { eligibleDependant: choice };
+    expect(run(adult(last, caregiver, unconfirmed))).toEqual({ status: 'unsupported', reasons: [{
+      field: eligible + '.meetsConditions', code: 'ADULT_ELIGIBLE_CONDITIONS', cra: 'Schedule 5 pages 1 to 4 and SK428 line 58160',
+      message: 'Confirm the eligible dependant conditions for this adult. If unsure, check with the CRA or leave the claim out.',
+    }] });
+    expect(run(adult(last, caregiver, { meetsConditions: false }))).toEqual({ status: 'unsupported', reasons: [
+      expect.objectContaining({ field: path + 'meetsConditions', code: 'ADULT_CARE_CONDITIONS' }),
+    ] });
+    expect(run(couple(last, choice))).toEqual({ status: 'unsupported', reasons: [
+      expect.objectContaining({ field: 'partner.meetsConditions', code: 'PARTNER_CONDITIONS' }),
+    ] });
+    for (const input of [adult(limit, caregiver, { ...unconfirmed, meetsConditions: false }), couple(limit, choice)]) {
+      expect(estimate(input).outcome).toEqual(estimate({}).outcome);
+    }
+  }
+});
+
+test('competing claims, support and status changes give reasons without estimates', () => {
+  const child = adult('12000.00');
+  for (const [input, code] of [
+    [{ ...child, ...couple(z) }, 'ELIGIBLE_DEPENDANT_PARTNER'],
+    [{ ...child, ...couple(z, { claimPartnerAmount: false, caregiver: false }) }, 'ELIGIBLE_DEPENDANT_PARTNER'],
+    [{ ...child, maritalStatus: 'separated', statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED'],
+    [{ ...child, maritalStatus: 'widowed', statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED'],
+    [{ ...child, hasDependants: true }, 'DEPENDANTS'],
+    [{ ...child, questions: { ...questions, childSupportPayable: true } }, 'CHILD_SUPPORT_PAYABLE'],
+    [{ ...child, questions: { ...questions, sharedCustodyDisagreement: true } }, 'SHARED_CUSTODY_DISAGREEMENT'],
+    [{ ...child, questions: { ...questions, childInfirmity: true } }, 'CHILD_INFIRMITY'],
+    [{ ...couple('12000.00'), questions: { ...questions, partnerInfirmity: true } }, 'PARTNER_INFIRMITY'],
+    [{ ...couple('12000.00'), questions: { ...questions, supportPaid: true } }, 'SUPPORT_PAID'],
+  ] as const) expect(run(input)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code })] });
+  for (const maritalStatus of ['separated', 'widowed', 'divorced']) {
+    expect(estimate({ ...child, maritalStatus }).outcome).toEqual(estimate(child).outcome);
+  }
+});
+
+function invalid(changes: object, field: string) {
+  const answer = run(changes);
+  expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field })] });
+  expect(JSON.stringify(answer)).not.toMatch(/PrivateMarker|900719925|12345\.67/);
+}
+
+test('one eligible dependant across lists, 30450 for a different adult only, and no caregiver without the partner choice', () => {
+  invalid(couple(z, { claimPartnerAmount: false }), 'partner.caregiver');
+  invalid({ ...adult(z), dependentChildren: [{ netIncome: z, claim: 'eligibleDependant' }] }, eligible);
+  invalid({ otherDependants: [person(z, false), person(z)] }, 'otherDependants[1].care.eligibleDependant');
+  for (const caregiver of [true, false]) invalid(adult(z, caregiver, { federalCaregiver: true }), path + 'federalCaregiver');
+  // The household's one 30400 can be for an adult while 58210 is for a different child.
+  const { result } = estimate({ ...adult(z), dependentChildren: [{ netIncome: z, claim: 'childAmount' }] });
+  expect(moneyAt(result, p('58210'))).toBe(770400);
+  expect(moneyAt(result, t('30400'))).toBe(1881600);
+});
+
+test('malformed, missing and unknown fields never echo typed text or amounts', () => {
+  const group = (eligibleDependant: unknown) => adult('12345.67', true, { eligibleDependant });
+  for (const value of [undefined, false, 'PrivateMarker', 12345.67, []]) invalid(group(value), eligible);
+  invalid(group({ caregiver: true, meetsConditions: true, PrivateMarker: 'PrivateMarker' }), eligible);
+  invalid(group({ caregiver: true }), eligible + '.meetsConditions');
+  invalid(group({ meetsConditions: true }), eligible + '.caregiver');
+  invalid({ ...couple(z), partner: { ...couple(z).partner, PrivateMarker: 'PrivateMarker' } }, 'partner');
+  for (const value of [null, undefined, 'PrivateMarker', 12345.67, []]) {
+    invalid(couple(z, { caregiver: value }), 'partner.caregiver');
+    for (const key of ['caregiver', 'meetsConditions']) invalid(group({ caregiver: true, meetsConditions: true, [key]: value }), eligible + '.' + key);
+  }
+  for (const value of ['', 'PrivateMarker', '90071992547409.92', '-0.01', '0.001']) {
+    invalid(couple(value), 'partner.netIncome');
+    invalid(adult(value), path + 'netIncome');
+  }
+});
+
+test('SK428 row 42 or T1 row 106 exceeds safe cents by one with student loan interest', () => {
+  // SK row 38 = 19491 + 9440. T1 row 101 = 16129 + 8601. Subtract each from the safe cent limit.
+  for (const input of [couple('12000.00'), adult('12000.00')]) {
+    expect(moneyAt(estimate({ ...input, studentLoanInterest: '90071992518478.91' }).result, p('42'))).toBe(Number.MAX_SAFE_INTEGER);
+    for (const studentLoanInterest of ['90071992518478.92', '90071992522679.92']) {
+      invalid({ ...input, studentLoanInterest }, 'studentLoanInterest');
+    }
+  }
+});
