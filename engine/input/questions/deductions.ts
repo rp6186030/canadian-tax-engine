@@ -120,12 +120,6 @@ export const DEDUCTION_QUESTIONS = {
     ].join('\n'),
     message: 'BrightTax cannot cover these employment expenses. Check the claim with the CRA before using an estimate.',
   },
-  clergyResidence: {
-    code: 'CLERGY_RESIDENCE', cra: 'T1 line 23100; Form T1223',
-    lines: ['T1 23100'],
-    ask: 'Do you want to claim the clergy residence deduction?',
-    message: 'The clergy residence deduction is not covered yet.',
-  },
   securityOptions: {
     code: 'SECURITY_OPTIONS', cra: 'T1 line 24900; Form T1212',
     lines: [],

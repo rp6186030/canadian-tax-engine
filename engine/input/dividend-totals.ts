@@ -178,7 +178,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // mask excess wages, tips, taxable awards and positive business income on row 4.
   const supports = input.disabilitySupports;
   const due = input.deferredSecurityOptions?.benefitsNoLongerDeferred;
-  const checkSlips = input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
+  // T1223 moves part of box 14 from 10100 to 10400. Check both the original
+  // T4 total and the new 10400 subtotal. Combined income still uses box 14 once.
+  if (input.clergyResidence?.clergyBox30) {
+    const problem = sumProblem([...tips, { field: 'clergyResidence.clergyBox30', amount: BigInt(input.clergyResidence.clergyBox30) }]);
+    if (problem) return problem;
+  }
+  const checkSlips = input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
   if (!volunteerPay.length && !due && !checkSlips && !northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;

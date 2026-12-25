@@ -93,12 +93,18 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   const plan = input.wageLossReplacement;
   const excluded = plan ? subtract(plan.payments, planReduction(plan)) : ZERO;
   if (plan) sources.push({ input: 'wageLossReplacement.payments' }, { input: 'wageLossReplacement.unusedContributions' });
-  const uncertainPay = plan || (deferred && deferred.amount === pay?.amount) ? false
-    : input.medicalExpenses?.wageLossPlanIncome ?? !!pay?.amount;
+  const housing = input.clergyResidence?.clergyBox30 ?? ZERO;
+  const withoutSlip = subtract(other?.amount ?? ZERO, housing);
+  const t4Pay = add(pay?.amount ?? ZERO, housing);
+  const uncertainPay = plan || (deferred && deferred.amount === t4Pay) ? false
+    : input.medicalExpenses?.wageLossPlanIncome ?? !!t4Pay;
   const payMayBeExcluded = uncertainPay
-    && add(floorAtZero(subtract(add(other?.amount ?? ZERO, deferred?.amount ?? ZERO), deducted)), profit) >= minimum.amount;
+    && add(floorAtZero(subtract(add(withoutSlip, deferred?.amount ?? ZERO), deducted)), profit) >= minimum.amount;
   const employment = [payMayBeExcluded ? deferred : pay, other].filter(line => line !== null);
-  const earned = add(floorAtZero(subtract(subtract(add(...employment.map(line => line.amount)), excluded), deducted)), profit);
+  // Excluding all T4 pay also excludes its box 30 share on line 10400.
+  const omit = payMayBeExcluded ? housing : ZERO;
+  if (omit) sources.push({ input: 'clergyResidence.clergyBox30' });
+  const earned = add(floorAtZero(subtract(subtract(add(...employment.map(line => line.amount)), omit || excluded), deducted)), profit);
   if (business) sources.push(business);
   sources.push(...employment, ...deductions, minimum);
   if (input.medicalExpenses) sources.push({ input: 'medicalExpenses.wageLossPlanIncome' });
@@ -110,7 +116,7 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   }
   const note = !input.medicalExpenses && payMayBeExcluded ? 'Even excluding all T4 pay, the earned-income test is met. ' : '';
   return { reason: null, sources, wageLossMayAffect: uncertainPay && pay !== null && !payMayBeExcluded,
-    working: `${note}Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)}${excluded ? ` minus ${show(excluded)} of wage-loss payments still in line 10100` : ''} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
+    working: `${note}Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)}${omit ? ` minus ${show(omit)} of T4 pay on line 10400` : ''}${excluded ? ` minus ${show(excluded)} of wage-loss payments still in line 10100` : ''} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
 }
 
 // For unknown partner adjustments, test the best possible case (column 2 is zero).
