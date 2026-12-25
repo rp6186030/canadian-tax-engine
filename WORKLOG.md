@@ -1255,3 +1255,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Verified the T929 row 5 and filed line 25000 calculations on e4ad718 against the CRA forms.
 - Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
 - Left or unclear: Review complete.
+
+### 2026-12-25 11:53 - #193 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns covering T4 option deductions, share sales, T1212, an RRSP deduction, mission pay and a couple's Canada workers benefit. Documented the T691 rows through the exemption.
+- Tested: Checked the printed 2025 forms. A separate exact calculation matched 889 amounts, six counts and 198 T691 table cells. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the six returns with the engine after the item is built.
