@@ -26,7 +26,7 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `t4aP` | T4A(P) · CPP benefits | Government benefits selection |
 | `cppElection` | CPP election | Savings and investments selection |
 | `t4rifSlips` | T4RIF · Retirement income | Savings and investments selection |
-| `pensionFromSpouseDeath` | Pension after a partner’s death | Savings and investments selection |
+| `pensionFromSpouseDeath` | T4A, T4RIF or T4RSP | First selected pension slip |
 | `businessCca` | Equipment depreciation | Business and rental selection |
 | `selfEmployment` | Sole owner · T2125 | Business and rental selection |
 | `businessVehicle` | Business vehicle | Business and rental selection |
@@ -74,6 +74,12 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `nonCapitalLosses` | Non-capital losses of other years | Past years selection |
 | `netCapitalLosses` | Net capital losses of other years | Past years selection |
 | `supportPayments` | Support paid or received | Family selection |
+| `taxYear` | About you | Fixed at 2025 |
+| `birthYear` | About you | Before the picker |
+| `birthMonth` | About you | Before the picker |
+| `maritalStatus` | About you | Before the picker |
+| `hasDependants` | About you | Before the picker |
+| `residentOfSaskatchewanAllYear` | About you | Before the picker |
 | `ADOPTION_EXPENSES_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_REIMBURSED_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_CLAIMED_BY_OTHER_PARENT_QUESTION` | Adoption expenses | Family selection |
@@ -108,33 +114,33 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `OTHER_DEPENDANT_QUESTIONS.medicalExpenses` | Other dependants | Family selection |
 | `OTHER_DEPENDANT_QUESTIONS.line109` | Other dependants | Family selection |
 | `OTHER_DEPENDANT_QUESTIONS.otherDependantsConditions` | Other dependants | Family selection |
-| `BENEFIT_QUESTIONS.stable` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.partnerSplitIncome` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.cgebPartner` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.newcomerInfo` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.children` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.birthYear` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.birthMonth` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.sharedCustody` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.disabilityTaxCredit` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.birthdayOnFirst` | Child and groceries benefits | Government benefits selection |
-| `BENEFIT_QUESTIONS.under19Exception` | Child and groceries benefits | Government benefits selection |
-| `ccbConditions.couple` | Child and groceries benefits | Government benefits selection |
-| `cgebConditions.couple` | Child and groceries benefits | Government benefits selection |
-| `ccbChildConditions.couple` | Child and groceries benefits | Government benefits selection |
-| `cgebChildConditions.couple` | Child and groceries benefits | Government benefits selection |
-| `ccbConditions.single` | Child and groceries benefits | Government benefits selection |
-| `cgebConditions.single` | Child and groceries benefits | Government benefits selection |
-| `ccbChildConditions.single` | Child and groceries benefits | Government benefits selection |
-| `cgebChildConditions.single` | Child and groceries benefits | Government benefits selection |
+| `BENEFIT_QUESTIONS.stable` | Child and groceries benefits | First benefit question |
+| `BENEFIT_QUESTIONS.partnerSplitIncome` | Child and groceries benefits | Partner and either benefit |
+| `BENEFIT_QUESTIONS.cgebPartner` | Child and groceries benefits | Partner and groceries benefit |
+| `BENEFIT_QUESTIONS.newcomerInfo` | Child and groceries benefits | Groceries benefit requested |
+| `BENEFIT_QUESTIONS.children` | Child and groceries benefits | Either benefit requested |
+| `BENEFIT_QUESTIONS.birthYear` | Child and groceries benefits | For each listed child |
+| `BENEFIT_QUESTIONS.birthMonth` | Child and groceries benefits | For each listed child |
+| `BENEFIT_QUESTIONS.sharedCustody` | Child and groceries benefits | For each listed child |
+| `BENEFIT_QUESTIONS.disabilityTaxCredit` | Child and groceries benefits | Child included for child benefit |
+| `BENEFIT_QUESTIONS.birthdayOnFirst` | Child and groceries benefits | Child turning 19 in a payment month |
+| `BENEFIT_QUESTIONS.under19Exception` | Child and groceries benefits | Single, groceries benefit, age exception |
+| `ccbConditions.couple` | Child and groceries benefits | Stable household with partner |
+| `cgebConditions.couple` | Child and groceries benefits | Stable household with partner |
+| `ccbChildConditions.couple` | Child and groceries benefits | Stable household with partner |
+| `cgebChildConditions.couple` | Child and groceries benefits | Stable household with partner |
+| `ccbConditions.single` | Child and groceries benefits | Stable household without partner |
+| `cgebConditions.single` | Child and groceries benefits | Stable household without partner |
+| `ccbChildConditions.single` | Child and groceries benefits | Stable household without partner |
+| `cgebChildConditions.single` | Child and groceries benefits | Stable household without partner |
 | `CWB_DEPENDANT_QUESTION` | Canada workers benefit · RC210 | Government benefits selection |
 | `CWB_CONDITIONS_QUESTION` | Canada workers benefit · RC210 | Government benefits selection |
-| `CWB_PARTNER_QUESTIONS.isEligibleSpouse` | Canada workers benefit · RC210 | Government benefits selection |
-| `CWB_PARTNER_QUESTIONS.workingIncome` | Canada workers benefit · RC210 | Government benefits selection |
-| `CWB_PARTNER_QUESTIONS.hasDisabilityTaxCredit` | Canada workers benefit · RC210 | Government benefits selection |
-| `CWB_PARTNER_QUESTIONS.claimDisabilitySupplement` | Canada workers benefit · RC210 | Government benefits selection |
-| `CWB_PARTNER_QUESTIONS.advancedBasic` | Canada workers benefit · RC210 | Government benefits selection |
-| `CWB_PARTNER_QUESTIONS.claimBasic` | Canada workers benefit · RC210 | Government benefits selection |
+| `CWB_PARTNER_QUESTIONS.isEligibleSpouse` | Canada workers benefit · RC210 | Workers benefit with a partner |
+| `CWB_PARTNER_QUESTIONS.workingIncome` | Canada workers benefit · RC210 | Workers benefit with a partner |
+| `CWB_PARTNER_QUESTIONS.hasDisabilityTaxCredit` | Canada workers benefit · RC210 | Workers benefit with a partner |
+| `CWB_PARTNER_QUESTIONS.claimDisabilitySupplement` | Canada workers benefit · RC210 | Workers benefit with a partner |
+| `CWB_PARTNER_QUESTIONS.advancedBasic` | Canada workers benefit · RC210 | Workers benefit with a partner |
+| `CWB_PARTNER_QUESTIONS.claimBasic` | Canada workers benefit · RC210 | Workers benefit with a partner |
 | `CWB_ADVANCES_QUESTION` | Canada workers benefit · RC210 | Government benefits selection |
 | `CAPITAL_GAINS_QUESTION` | Capital gains and losses | Savings and investments selection |
 | `CHILD_CARE_QUESTIONS.children` | Child care expenses | Family selection |
@@ -252,38 +258,41 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `PARTNER_TRANSFER_QUESTIONS.saskatchewan.tuitionUsed` | Transfers from your partner | Family selection |
 | `PENSION_SPLIT_QUESTIONS.role` | Pension splitting · T1032 | Family selection |
 | `PENSION_SPLIT_QUESTIONS.splitAmount` | Pension splitting · T1032 | Family selection |
-| `PENSION_SPLIT_QUESTIONS.monthsTogether` | Pension splitting · T1032 | Family selection |
-| `PENSION_SPLIT_QUESTIONS.taxDeducted` | Pension splitting · T1032 | Family selection |
-| `PENSION_SPLIT_QUESTIONS.pensionAmountFromSplit` | Pension splitting · T1032 | Family selection |
+| `PENSION_SPLIT_QUESTIONS.monthsTogether` | Pension splitting · T1032 | Transferring partner |
+| `PENSION_SPLIT_QUESTIONS.taxDeducted` | Pension splitting · T1032 | Receiving partner |
+| `PENSION_SPLIT_QUESTIONS.pensionAmountFromSplit` | Pension splitting · T1032 | Receiving partner |
 | `PENSION_SPLIT_QUESTIONS.meetsConditions` | Pension splitting · T1032 | Family selection |
-| `SPOUSE_DEATH_QUESTION` | Pension after a partner’s death | Savings and investments selection |
+| `SPOUSE_DEATH_QUESTION` | T4A, T4RIF or T4RSP | First selected pension slip |
+| `OTHER_BOXES` | T4A · Pension, awards and other income | Savings and investments selection |
+| `BOX018_QUESTION` | T4A · Pension, awards and other income | Savings and investments selection |
 | `omitRentalCca` | Rental income and depreciation · T776 | Business and rental selection |
 | `rentalConditionsQuestion` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.1.calendarYear` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.1.ordinaryRate` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.1.class` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.1.openingUcc` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.1.additions` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.12.calendarYear` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.12.class` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.12.openingUcc` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.12.additions` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.3.calendarYear` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.3.ordinaryRate` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.3.class` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.3.openingUcc` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.3.additions` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.6.calendarYear` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.6.ordinaryRate` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.6.class` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.6.openingUcc` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.6.additions` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.8.calendarYear` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.8.class` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.8.openingUcc` | Rental income and depreciation · T776 | Business and rental selection |
-| `rentalCcaFieldHelp.8.additions` | Rental income and depreciation · T776 | Business and rental selection |
+| `rentalCcaFieldHelp.1.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.ordinaryRate` | Rental income and depreciation · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.class` | Rental income and depreciation · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.1.additions` | Rental income and depreciation · T776 | Rental instructions, class 1 |
+| `rentalCcaFieldHelp.12.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.12.class` | Rental income and depreciation · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.12.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.12.additions` | Rental income and depreciation · T776 | Rental instructions, class 12 |
+| `rentalCcaFieldHelp.3.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.ordinaryRate` | Rental income and depreciation · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.class` | Rental income and depreciation · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.3.additions` | Rental income and depreciation · T776 | Rental instructions, class 3 |
+| `rentalCcaFieldHelp.6.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.ordinaryRate` | Rental income and depreciation · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.class` | Rental income and depreciation · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.6.additions` | Rental income and depreciation · T776 | Rental instructions, class 6 |
+| `rentalCcaFieldHelp.8.calendarYear` | Rental income and depreciation · T776 | Rental instructions, class 8 |
+| `rentalCcaFieldHelp.8.class` | Rental income and depreciation · T776 | Rental instructions, class 8 |
+| `rentalCcaFieldHelp.8.openingUcc` | Rental income and depreciation · T776 | Rental instructions, class 8 |
+| `rentalCcaFieldHelp.8.additions` | Rental income and depreciation · T776 | Rental instructions, class 8 |
 | `rentalCcaConditionsQuestion` | Rental income and depreciation · T776 | Business and rental selection |
 | `rentalCcaConditionsQuestion.opening` | Rental income and depreciation · T776 | Business and rental selection |
+| `rentalConditionsQuestion.example` | Rental income and depreciation · T776 | Fixed example with these costs |
 | `RRSP_REPAYMENTS_QUESTION` | HBP and LLP repayments | Savings and investments selection |
 | `SELF_CPP_MONTH_HELP` | CPP election | Savings and investments selection |
 | `CPP_ELECTION_QUESTION` | CPP election | Savings and investments selection |
@@ -299,8 +308,6 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `T3_OTHER_BOX_QUESTION` | T3 · Trust income | Savings and investments selection |
 | `t3ConditionsQuestion` | T3 · Trust income | Savings and investments selection |
 | `OTHER_BOX_QUESTION` | T4 · Employment income | Work selection |
-| `OTHER_BOXES` | T4A · Pension, awards and other income | Savings and investments selection |
-| `BOX018_QUESTION` | T4A · Pension, awards and other income | Savings and investments selection |
 | `AWARD_CONDITIONS` | Scholarships and bursaries · T4A box 105 | School selection |
 | `OTHER_AMOUNTS` | T4RSP · RRSP income | Savings and investments selection |
 | `WITHDRAWAL_CONDITIONS` | T4RSP · RRSP income | Savings and investments selection |
@@ -318,30 +325,32 @@ From the repository root after npm ci, run `node ui/design/generate.mjs` to refr
 | `TUITION_ENROLMENT_QUESTIONS.monthsFullTime` | Tuition and Canada training credit · T2202 | School selection |
 | `TUITION_ENROLMENT_QUESTIONS.disabilityOrImpairment` | Tuition and Canada training credit · T2202 | School selection |
 | `TUITION_ENROLMENT_QUESTIONS.livedInSaskatchewanAtEndOf2024` | Tuition and Canada training credit · T2202 | School selection |
-| `VOLUNTEER_HOURS_QUESTIONS.firefighter` | Volunteer service | Work selection |
-| `VOLUNTEER_HOURS_QUESTIONS.searchAndRescue` | Volunteer service | Work selection |
-| `VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder` | Volunteer service | Work selection |
+| `VOLUNTEER_HOURS_QUESTIONS.firefighter` | Volunteer service | For firefighter |
+| `VOLUNTEER_HOURS_QUESTIONS.searchAndRescue` | Volunteer service | For searchAndRescue |
+| `VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder` | Volunteer service | For medicalFirstResponder |
 | `VOLUNTEER_EXEMPT_PAY_QUESTION` | Volunteer service | Work selection |
-| `selfEmploymentConditionsQuestion.business` | Sole owner · T2125 | Business and rental selection |
-| `selfEmploymentConditionsQuestion.commission` | Sole owner · T2125 | Business and rental selection |
-| `selfEmploymentConditionsQuestion.professional` | Sole owner · T2125 | Business and rental selection |
-| `businessCcaConditionsQuestion.full` | Equipment depreciation | Business and rental selection |
-| `businessCcaConditionsQuestion.partial` | Equipment depreciation | Business and rental selection |
-| `businessVehicleConditionsQuestion.running` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.lease` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.notPassenger` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.passenger2001To2023` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.passengerAfter2023` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 10 passenger opening` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 10 passenger purchase` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 10 other opening` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 10 other purchase` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 10.1 passenger opening` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 10.1 passenger purchase` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 54 passenger opening` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 54 passenger purchase` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 54 other opening` | Business vehicle | Business and rental selection |
-| `businessVehicleConditionsQuestion.Class 54 other purchase` | Business vehicle | Business and rental selection |
+| `selfEmploymentConditionsQuestion.business` | Sole owner · T2125 | For business |
+| `selfEmploymentConditionsQuestion.commission` | Sole owner · T2125 | For commission |
+| `selfEmploymentConditionsQuestion.professional` | Sole owner · T2125 | For professional |
+| `selfEmploymentConditionsQuestion.example` | Sole owner · T2125 | Fixed example with these costs |
+| `businessCcaConditionsQuestion.full` | Equipment depreciation | For full |
+| `businessCcaConditionsQuestion.partial` | Equipment depreciation | For partial |
+| `businessVehicleConditionsQuestion.running` | Business vehicle | For running |
+| `businessVehicleConditionsQuestion.lease` | Business vehicle | For lease |
+| `businessVehicleConditionsQuestion.notPassenger` | Business vehicle | For notPassenger |
+| `businessVehicleConditionsQuestion.passenger2001To2023` | Business vehicle | For passenger2001To2023 |
+| `businessVehicleConditionsQuestion.passengerAfter2023` | Business vehicle | For passengerAfter2023 |
+| `businessVehicleConditionsQuestion.Class 10 passenger opening` | Business vehicle | For Class 10 passenger opening |
+| `businessVehicleConditionsQuestion.Class 10 passenger purchase` | Business vehicle | For Class 10 passenger purchase |
+| `businessVehicleConditionsQuestion.Class 10 other opening` | Business vehicle | For Class 10 other opening |
+| `businessVehicleConditionsQuestion.Class 10 other purchase` | Business vehicle | For Class 10 other purchase |
+| `businessVehicleConditionsQuestion.Class 10.1 passenger opening` | Business vehicle | For Class 10.1 passenger opening |
+| `businessVehicleConditionsQuestion.Class 10.1 passenger purchase` | Business vehicle | For Class 10.1 passenger purchase |
+| `businessVehicleConditionsQuestion.Class 54 passenger opening` | Business vehicle | For Class 54 passenger opening |
+| `businessVehicleConditionsQuestion.Class 54 passenger purchase` | Business vehicle | For Class 54 passenger purchase |
+| `businessVehicleConditionsQuestion.Class 54 other opening` | Business vehicle | For Class 54 other opening |
+| `businessVehicleConditionsQuestion.Class 54 other purchase` | Business vehicle | For Class 54 other purchase |
+| `businessVehicleConditionsQuestion.example` | Business vehicle | Fixed example with these costs |
 | `questions.childInfirmity` | Remaining questions · children | After entries, expand group |
 | `questions.childSupportPayable` | Remaining questions · children | After entries, expand group |
 | `questions.sharedCustodyDisagreement` | Remaining questions · children | After entries, expand group |

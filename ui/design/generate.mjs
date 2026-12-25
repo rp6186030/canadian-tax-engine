@@ -31,7 +31,7 @@ function add(screen,id,value){
  ;(prompts[screen]??={})[id]=text
  }
 }
-const screens={adultCare:'otherDependants','benefit-questions':'benefits',childDisability:'dependentChildren',dividends:'dividendsWithoutSlip',eiSocialBenefits:'t4eSlips',pensions:'pensionFromSpouseDeath',rentalCca:'rentalIncome',seniors:'cppElection',t3:'t3Slips',t4:'t4Slips',t4a:'t4aSlips',t4rsp:'t4rspSlips',t5:'t5Slips'}
+const screens={adultCare:'otherDependants','benefit-questions':'benefits',childDisability:'dependentChildren',dividends:'dividendsWithoutSlip',eiSocialBenefits:'t4eSlips',pensions:'t4aSlips',rentalCca:'rentalIncome',seniors:'cppElection',t3:'t3Slips',t4:'t4Slips',t4a:'t4aSlips',t4rsp:'t4rspSlips',t5:'t5Slips'}
 for(const [file,m] of Object.entries(modules))for(const [id,v] of Object.entries(m)){
  if(id==='EMPLOYMENT_EXPENSE_GROUPS'){for(const g of v)add(file,id+'.'+g.title,g.statements);continue}
  if(!/QUESTIONS?$|HELP$|_CONDITIONS$|^EMPLOYEE_GST_AMOUNTS$|^OTHER_BOXES$|^OTHER_AMOUNTS$|^TURNED_18$|^omitRentalCca$/.test(id))continue
@@ -69,7 +69,37 @@ const examples=Object.entries(samples).map(([path,title])=>{
 })
 const excluded={t4Slips:[...Object.keys(modules.t4.OUT_OF_SCOPE_BOXES),'box55'],t5Slips:Object.keys(modules.t5.OUT_OF_SCOPE_T5_BOXES),t3Slips:Object.keys(fields.t3Slips.repeat).filter(k=>/^box/.test(k)&&!/^box(21|23|25|26|32|34|39|42|49|50|51)$/.test(k))}
 const stops=Object.fromEntries(Object.entries(reasons).filter(([,r])=>r?.message).map(([id,r])=>[id,r.message]))
-const data={statusReason:modules.partner.statusChangedIn2025.reasons(true,'statusChangedIn2025')[0].message,groups,titles,fields,prompts,checks,examples,excluded,stops,info:modules.t4.INFO_BOXES}
+// Fixed examples use the prompts for the costs actually shown, not every possible cost.
+function presence(value){
+ if(value && typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,presence(v)]))
+ return value==='0.00'?0:value
+}
+for(const example of examples){
+ const {selfEmployment,businessVehicle,rentalIncome}=presence(example.input)
+ if(selfEmployment)add('selfEmployment','selfEmploymentConditionsQuestion.example',s.selfEmploymentConditionsQuestion(selfEmployment,[]))
+ if(businessVehicle)add('businessVehicle','businessVehicleConditionsQuestion.example',modules.businessVehicle.businessVehicleConditionsQuestion(businessVehicle))
+ if(rentalIncome)add('rentalIncome','rentalConditionsQuestion.example',r.rentalConditionsQuestion(rentalIncome))
+}
+const federal=JSON.parse(readFileSync('data/2025/federal.json')).values
+fields.t4eSlips.repeat.box7=[federal.eiNoRepaymentRate.rate,federal.eiRepaymentRate.rate]
+// Precompute the dates for the two conditional benefit questions from the engine's question helpers.
+const dates=[]
+for(let year=2006;year<=2009;year++)for(let month=1;month<=12;month++){
+ const birth={birthYear:year,birthMonth:month}
+ const request={stable:true,cgeb:'yes',ccb:'yes'}
+ const person={...birth,maritalStatus:'single'}
+ const child=modules.benefits.childQuestions({...birth,cgeb:true,ccb:true},request,{...person,birthYear:1990})
+ const household=modules.benefits.householdQuestions(person,request)
+ dates.push({date:year+'-'+String(month).padStart(2,'0'),...child,...household})
+}
+const benefitDates={under19:dates.find(d=>d.under19Exception).date,ccb:dates.find(d=>d.ccb).date,cgeb:dates.find(d=>d.cgeb).date,first:dates.filter(d=>d.birthdayOnFirst).map(d=>d.date)}
+const deathReason=modules.pensions.pensionFromSpouseDeath.reasons(true,'pensionFromSpouseDeath')[0].message
+const cppDeath=modules.seniors.t4aP.reasons({box18:1},'t4aP')[0].message
+const slipStops={}
+for(const [file,key,flag] of [['t4a','t4aSlips','hasOtherBoxes'],['t3','t3Slips','hasOtherBoxesOrCodes'],['t4rsp','t4rspSlips','hasOtherAmounts'],['eiSocialBenefits','t4eSlips','hasStoppingBoxes'],['eiSocialBenefits','t5007Slips','box11NeedsReview']]){
+ slipStops[key]=modules[file][key].reasons([{[flag]:true}],key,{birthYear:1990})[0].message
+}
+const data={cppDeath,slipStops,benefitDates,deathReason,statusReason:modules.partner.statusChangedIn2025.reasons(true,'statusChangedIn2025')[0].message,groups,titles,fields,prompts,checks,examples,excluded,stops,info:modules.t4.INFO_BOXES}
 const output=(path,text)=>{
  const file='ui/design/'+path
  if(process.argv.includes('--check'))assert(readFileSync(file,'utf8')===text,'Stale '+file+' — run node ui/design/generate.mjs')
@@ -81,9 +111,24 @@ const row=(id,screen,when)=>rows.push('| `'+id+'` | '+screen+' | '+when+' |')
 const when=id=>id==='about'?'Before the picker':id==='partner'?'Married or common-law':Object.keys(groups).find(g=>id in groups[g])+' selection'
 for(const id of SECTION_IDS){
  const page=attached[id]??id
- row(id,titles[page],when(page))
+ row(id,id==='pensionFromSpouseDeath'?'T4A, T4RIF or T4RSP':titles[page],id==='pensionFromSpouseDeath'?'First selected pension slip':when(page))
 }
-for(const [page,items] of Object.entries(prompts))for(const key of Object.keys(items))row(key,titles[page],when(page))
+for(const id of ['taxYear','birthYear','birthMonth','maritalStatus','hasDependants','residentOfSaskatchewanAllYear'])row(id,titles.about,id==='taxYear'?'Fixed at 2025':'Before the picker')
+function trigger(page,key){
+ if(key.endsWith('.example'))return 'Fixed example with these costs'
+ if(key.startsWith('businessVehicleConditionsQuestion.')||key.startsWith('businessCcaConditionsQuestion.')||key.startsWith('selfEmploymentConditionsQuestion.'))return 'For '+key.slice(key.indexOf('.')+1)
+ if(key.startsWith('rentalCcaFieldHelp'))return 'Rental instructions, class '+key.split('.')[1]
+ if(key.startsWith('VOLUNTEER_HOURS'))return 'For '+key.split('.')[1]
+ if(key.startsWith('CWB_PARTNER'))return 'Workers benefit with a partner'
+ if(page==='pensionSplit'&&key.endsWith('.monthsTogether'))return 'Transferring partner'
+ if(page==='pensionSplit'&&/taxDeducted|pensionAmountFromSplit/.test(key))return 'Receiving partner'
+ if(page==='benefits'){
+ const field=key.split('.')[1]
+ return ({stable:'First benefit question',partnerSplitIncome:'Partner and either benefit',cgebPartner:'Partner and groceries benefit',newcomerInfo:'Groceries benefit requested',under19Exception:'Single, groceries benefit, age exception',children:'Either benefit requested',disabilityTaxCredit:'Child included for child benefit',birthdayOnFirst:'Child turning 19 in a payment month',couple:'Stable household with partner',single:'Stable household without partner'})[field]||'For each listed child'
+ }
+ return when(page)
+}
+for(const [page,items] of Object.entries(prompts))for(const key of Object.keys(items))row(key,key==='SPOUSE_DEATH_QUESTION'?'T4A, T4RIF or T4RSP':titles[page],key==='SPOUSE_DEATH_QUESTION'?'First selected pension slip':trigger(page,key))
 for(const [id,q] of Object.entries(checks))row('questions.'+id,id==='livedOutsideSaskatchewanAtEndOf2024'?titles.about:'Remaining questions · '+q.group,id==='livedOutsideSaskatchewanAtEndOf2024'?'Before the picker':'After entries, expand group')
 const marker='<!-- coverage -->'
 output('README.md',readFileSync('ui/design/README.md','utf8').split(marker)[0]+marker+'\n\n| Entry or question | Screen | When |\n| --- | --- | --- |\n'+rows.join('\n')+'\n')

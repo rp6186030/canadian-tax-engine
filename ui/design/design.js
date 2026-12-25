@@ -108,20 +108,28 @@ const names={true:'Yes',false:'No',commonLaw:'Common-law',cppQpp:'CPP/QPP',ei:'E
 const pretty=s=>names[s]||String(s).replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()).replace(/\b(Cpp|Hbp|Llp|Rrsp|Ei|Gst|Hst|Km)\b/g,m=>m==='Km'?'km':m.toUpperCase())
 const detail=(label,body,open=false)=>`<details ${open?'open':''}><summary>${label}</summary>${body}</details>`
 const tick=(path,label,kind='answer',checked=values[path]==='true')=>`<label class="check"><input type="checkbox" data-kind="${kind}" id="${escapeText(path)}" ${checked?'checked':''}>${label}</label>`
+// Keep the actual sentences (including decimal amounts and abbreviations) intact.
+const sentences=new Intl.Segmenter('en-CA',{granularity:'sentence'})
+function points(text){
+ return text.split('\n').flatMap(line=>line.length<170?[line]:[...sentences.segment(line)].map(part=>part.segment.trim()))
+}
+function guidance(path,items){
+ return items.length?detail('Read and check each point',items.map((s,i)=>tick('point.'+path+'.'+i,escapeText(s.replace(/^\s*-\s*/,'')))).join('')):''
+}
 function wording(path,text){
  if(!text)return ''
- const [lead,...points]=text.split('\n')
- return `<div class="guidance"><b>${escapeText(lead)}</b>${points.length?detail('Read and check each point',points.map((s,i)=>tick('point.'+path+'.'+i,escapeText(s.replace(/^\s*-\s*/,'')))).join('')):''}</div>`
+ const [lead,...items]=points(text)
+ return `<div class="guidance"><b>${escapeText(lead)}</b>${guidance(path,items)}</div>`
 }
 function field(path,label,type,text=''){
  const v=values[path]??'',err=errors[path]
  const attr=`name="${path}" id="${path}" ${err?'aria-invalid="true" aria-describedby="err-'+path+'"':''}`
- const title=escapeText(text?.split('\n')[0]||label)
- const help=text?.includes('\n')?wording(path,text):''
+ const [lead,...items]=points(text||label);const title=escapeText(lead)
+ const help=guidance(path,items)
  const control=type==='boolean'?`<fieldset><legend>${title}</legend>${['true','false'].map(a=>`<label class="choice"><input type="radio" ${attr.replace('id="'+path+'"','id="'+path+a+'"')} value="${a}" ${v===a?'checked':''}>${names[a]}</label>`).join('')}</fieldset>`:
  `<label class="field"><b>${title}</b>${Array.isArray(type)?`<select ${attr}><option value="">Choose…</option>${type.map(x=>`<option value="${x}" ${String(x)===v?'selected':''}>${path==='birthMonth'?months[x-1]:escapeText(pretty(x))}</option>`).join('')}</select>`:
  `<span class="input">${type==='money'?'$':''}<input ${attr} inputmode="${type==='string'?'text':type==='number'?'numeric':'decimal'}" value="${escapeText(v)}">${type==='percent'?'%':''}</span>`}</label>`
- return `<div class="control">${control}${help.slice(help.indexOf('<details'),help.lastIndexOf('</div>'))}${err?`<span class="error" id="err-${path}">${err}</span>`:''}</div>`
+ return `<div class="control">${control}${help}${err?`<span class="error" id="err-${path}">${err}</span>`:''}</div>`
 }
 function about(){
  const ask=k=>field(k,k,fields[k],prompts.about['PARTNER_QUESTIONS.'+k])
@@ -156,6 +164,14 @@ const aliases={
 }
 function promptFor(path){
  const k=path.split('.').at(-1),set=prompts[page]||{}
+ if(k==='receivedRetirementPensionAllYear')return set.CPP_ELECTION_QUESTION
+ if(k==='pensionFromSpouseDeath')return prompts.t4aSlips.SPOUSE_DEATH_QUESTION
+ if(k==='meetsConditions'&&sample?.input[page]&&!path.includes('.cca.')){
+ const fixed=set[page+'ConditionsQuestion.example']||set['rentalConditionsQuestion.example']
+ if(fixed)return fixed
+ }
+ if(page==='canadaWorkersBenefit'&&!couple()&&['claimBasic','claimDisabilitySupplement'].includes(k))return
+ if(k==='treatyExempt')return prompts.foreignIncome.TREATY_EXEMPT_QUESTION
  if(page==='benefits'&&['ccb','cgeb'].includes(k))return set[k+(path.includes('.children.')?'Child':'')+'Conditions.'+(couple()?'couple':'single')]
  if(page==='volunteer'&&k==='had200EligibleHours')return set['VOLUNTEER_HOURS_QUESTIONS.'+values['volunteer.claim']]
  if(page==='otherDependants'&&path.includes('.eligibleDependant.meetsConditions'))return set['ADULT_CARE_QUESTIONS.eligibleDependantConditions']
@@ -173,6 +189,7 @@ function promptFor(path){
 }
 
 
+const hasAmount=v=>v&&!/^0+(\.0+)?$/.test(v)
 function applicable(path){
  const k=path.split('.').at(-1)
  if(excluded[page]?.includes(k))return false
@@ -181,19 +198,23 @@ function applicable(path){
  if(k==='monthsTogether')return values['pensionSplit.role']==='transferring'
  if(['taxDeducted','pensionAmountFromSplit'].includes(k))return values['pensionSplit.role']==='receiving'
  }
+ if(k==='box018Plan')return hasAmount(values[path.replace('box018Plan','box018')])
+ if(page==='fhsa'&&k==='statement')return values['fhsa.openedFirstIn2025']!=='true'
  if(page==='benefits'){
+ const date=prefix=>values[prefix+'birthYear']+'-'+String(values[prefix+'birthMonth']).padStart(2,'0')
+ const birth=date(path.slice(0,-k.length)),dates=preview.benefitDates
  const ccb=values['benefits.ccb']==='yes',cgeb=values['benefits.cgeb']==='yes'
  if(k!=='stable'&&values['benefits.stable']!=='true')return false
  if(k==='partnerSplitIncome')return couple()&&(ccb||cgeb)
  if(k==='cgebPartner')return couple()&&cgeb
- if(k==='under19Exception')return values.maritalStatus==='single'&&cgeb
+ if(k==='under19Exception')return values.maritalStatus==='single'&&cgeb&&date('')>=dates.under19
  if(k==='newcomerInfo')return cgeb
  if(k==='children')return ccb||cgeb
  if(path.includes('.children.')){
- if(k==='ccb')return ccb
- if(k==='cgeb')return cgeb
- if(k==='disabilityTaxCredit')return ccb&&values[path.replace(k,'ccb')]==='true'
- if(k==='birthdayOnFirst')return cgeb&&values[path.replace(k,'cgeb')]==='true'
+ if(k==='ccb')return ccb&&birth>=dates.ccb
+ if(k==='cgeb')return cgeb&&birth>=dates.cgeb
+ if(k==='disabilityTaxCredit')return ccb&&birth>=dates.ccb&&values[path.replace(k,'ccb')]==='true'
+ if(k==='birthdayOnFirst')return cgeb&&dates.first.includes(birth)&&(!couple()||values['benefits.cgebPartner']==='yes')&&values[path.replace(k,'cgeb')]==='true'
  }
  }
  return true
@@ -206,7 +227,7 @@ function renderFields(path,type){
  if(prompt)used.add(prompt)
  if(typeof type==='string'||Array.isArray(type)){
  if(k==='claim'&&page==='dependentChildren'&&couple())type=type.filter(x=>x!=='eligibleDependant')
- const label=page==='t4Slips'&&boxes[k]?pretty(k)+' · '+boxes[k]:k===page?titles[k]||pretty(k):pretty(k)
+ const label=page==='t4Slips'&&k==='box10'?'Box 10 · Province of employment':page==='t4Slips'&&boxes[k]?pretty(k)+' · '+boxes[k]:k===page?titles[k]||pretty(k):pretty(k)
  return field(path,label,type,prompt)
  }
  if(type.repeat){
@@ -229,16 +250,18 @@ function renderFields(path,type){
 function entry(){
  used.clear()
  let body=renderFields(page,fields[page])
+ if(page===route().find(id=>['t4aSlips','t4rifSlips','t4rspSlips'].includes(id)))body+=renderFields('pensionFromSpouseDeath','boolean')
+ if(page==='t5Slips')for(const id of ['foreignIncomeConditions','foreignTaxConditions'])body+=field(id,pretty(id),'boolean',prompts.foreignIncome[id==='foreignIncomeConditions'?'FOREIGN_INCOME_QUESTION':'FOREIGN_TAX_QUESTION'])
  const linked={otherDependants:['otherDependantsConditions'],dependentChildren:['eligibleDependantConditions'],t3Slips:['t3Conditions'],foreignIncome:['foreignIncomeConditions','foreignTaxConditions']}
  for(const id of linked[page]||[])body+=renderFields(id,fields[id])
  const help=[]
  for(const [key,text] of Object.entries(prompts[page]||{})){
- if(used.has(text)||/^(selfEmployment|businessCca|businessVehicle)ConditionsQuestion/.test(key))continue
+ if(key==='SPOUSE_DEATH_QUESTION'||key.endsWith('.example')||key==='BOX018_QUESTION'||used.has(text)||/^(selfEmployment|businessCca|businessVehicle)ConditionsQuestion/.test(key))continue
  if(page==='benefits'||(key.startsWith('CWB_PARTNER')&&!couple()))continue
  if(page==='volunteer'&&key.startsWith('VOLUNTEER_HOURS')&&values['volunteer.claim'])continue
  used.add(text)
  const title=key.startsWith('rentalCcaFieldHelp.')?'Class '+key.split('.')[1]+' · '+pretty(key.split('.')[2]):key.startsWith('EMPLOYMENT_EXPENSE_GROUPS')?key.split('.')[1]:text.split('\n')[0]
- help.push(detail(escapeText(title),text.split('\n').map((s,i)=>tick('help.'+key+'.'+i,escapeText(s.replace(/^- /,'')))).join('')))
+ help.push(detail(escapeText(title),points(text).map((s,i)=>tick('help.'+key+'.'+i,escapeText(s.replace(/^- /,'')))).join('')))
  }
  return heading(titles[page])+(help.length?detail('Questions and instructions',help.join('')):'')+body
 }
@@ -307,6 +330,8 @@ function validate(){
  if(couple())selected.add('partner')
  else for(const id of ['partner','partnerTransfers','pensionSplit'])selected.delete(id)
  }
+ if(['t4aSlips','t4rifSlips','t4rspSlips'].includes(page)&&values.pensionFromSpouseDeath==='true')return preview.deathReason
+ if(page==='t4aP'&&hasAmount(values['t4aP.box18']))return preview.cppDeath
  if(page==='scope'){
  const deferred=['foreignPropertyReporting','childCareStudy','partnerMedicalAdjustments','otherPersonSplitIncome','cppPensionStarted','cpt30ElectionOrRevocation','cppDisabilityPension']
  for(const [id,q] of Object.entries(checks))if(values['scope.'+id]==='true'&&!deferred.includes(id))return q.message
@@ -314,9 +339,14 @@ function validate(){
  for(const input of app.querySelectorAll('input[inputmode=decimal]'))if(input.value&&!/^-?\d+(\.\d{1,2})?$/.test(input.value))errors[input.id]='Check the amount for '+input.closest('label').innerText.split('\n')[0]+'.'
  for(const [key,value] of Object.entries(values)){
  if(!key.startsWith(page+'.'))continue
+ if(page==='t5Slips'){
+ if(key.endsWith('.box21')&&value==='C')return stops.T5_CANCELLED_REASON
+ if(key.endsWith('.box23')&&['3','4','5'].includes(value))return stops.T5_NOT_INDIVIDUAL_REASON
+ if(key.endsWith('.box27')&&value==='true')return stops.T5_FOREIGN_CURRENCY_REASON
+ }
  if(page==='t4Slips'&&key.endsWith('.box10')&&['QC','US','ZZ'].includes(value))return value==='QC'?stops.QUEBEC_PROVINCE_REASON:stops.OUTSIDE_CANADA_REASON
- if(value==='true'&&/\.hasOtherBoxesOrCodes$/.test(key))return page==='t5Slips'?stops.T5_OTHER_BOX_REASON:stops.OTHER_BOX_REASON
- if(value==='true'&&/\.(hasOtherBoxes|hasOtherAmounts|hasStoppingBoxes|box11NeedsReview)$/.test(key))return 'Check the additional amounts on this slip before continuing.'
+ if(value==='true'&&/\.hasOtherBoxesOrCodes$/.test(key))return page==='t5Slips'?stops.T5_OTHER_BOX_REASON:page==='t3Slips'?preview.slipStops.t3Slips:stops.OTHER_BOX_REASON
+ if(value==='true'&&/\.(hasOtherBoxes|hasOtherAmounts|hasStoppingBoxes|box11NeedsReview)$/.test(key))return preview.slipStops[page]
  }
 }
 function go(id){
@@ -342,7 +372,7 @@ document.addEventListener('click',event=>{
  }
  if(op==='try'||op==='open'){reset(id);direct=op==='open';return go(direct?'result':'about')}
  if(op==='samples'||op==='0'){reset();return go(op)}
- if(op==='1')return go('about')
+ if(op==='1'){reset();return go('about')}
  if(op==='retry'||op==='back'&&stop)return go(page)
  if(op==='back'){editing=false;return go(page==='result'&&direct||page==='about'&&sample?'samples':path[i-1]||'0')}
  if(op==='next'){
@@ -365,7 +395,7 @@ app.addEventListener('input',({target:t})=>{
  if(t.name||t.id)values[t.name||t.id]=t.type==='checkbox'?String(t.checked):t.value
 })
 app.addEventListener('change',({target:t})=>{
- if(t.name&&/\.(stable|ccb|cgeb|role|kind|class|passenger|vehicle|year|openingUcc|days|claim)$/.test(t.name))draw(t.id)
+ if(t.name&&/\.(stable|ccb|cgeb|cgebPartner|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(t.name))draw(t.id)
 })
 let closed=[]
 window.addEventListener('beforeprint',()=>{
