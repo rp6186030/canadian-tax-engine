@@ -2,6 +2,72 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "childCareDependantIncome": {
+      "kind": "amount",
+      "description": "Maximum net income for a dependent child who is not a child of either partner",
+      "amount": "16129.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 2, Eligible child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareYounger": {
+      "kind": "amount",
+      "description": "Annual limit per eligible child born in 2019 or later without a disability amount",
+      "amount": "8000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareOlder": {
+      "kind": "amount",
+      "description": "Annual limit per eligible child born in 2009 to 2018 without a disability amount",
+      "amount": "5000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareEarnedNumerator": {
+      "kind": "multiplier",
+      "description": "Numerator of the earned income fraction",
+      "multiplier": "2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 6",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareEarnedDenominator": {
+      "kind": "multiplier",
+      "description": "Denominator of the earned income fraction",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 6",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCarePeriodRate": {
+      "kind": "rate",
+      "description": "Share of the annual limit per qualifying week or month",
+      "rate": "2.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part C, line 10",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "pensionSplitNoteThreshold": {
       "kind": "amount",
       "description": "Remaining pension income at which the receiving partner uses all of line 30",

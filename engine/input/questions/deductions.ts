@@ -54,11 +54,29 @@ export const DEDUCTION_QUESTIONS = {
     ask: 'Do you want to deduct registered pension plan contributions that are not in box 20 of a T4?',
     message: 'Pension plan contributions that are not in T4 box 20 are not covered yet.',
   },
-  childCare: {
-    code: 'CHILD_CARE', cra: 'T1 line 21400; Form T778',
-    lines: ['T1 21400'],
-    ask: 'Do you want to claim child care expenses? If you listed children, this estimate leaves the deduction out and reminds you to check Form T778. Answer yes if you are unsure.',
-    message: 'Child care expenses are not covered yet.',
+  childCareOvernight: {
+    code: 'CHILD_CARE_OVERNIGHT', cra: 'Form T778, Part A, note 1', lines: [],
+    ask: 'Are you claiming boarding school, overnight camp or overnight sports school costs? Answer no without a child care claim. Answer yes if unsure.',
+    message: 'BrightTax cannot apply the weekly limits for boarding schools or overnight camps and sports schools.',
+  },
+  childCareDisability: {
+    code: 'CHILD_CARE_DISABILITY', cra: 'Form T778, Part B, lines 2 and 3', lines: [],
+    ask: 'Could anyone claim the disability amount for a child on your Form T778, or did a child depend on you or your partner because of a mental or physical infirmity? Leave out minor or temporary illnesses and injuries. Answer no without a child care claim. Answer yes if unsure.',
+    message: 'A child with a disability amount or infirmity needs a separate check of age and expense limits on Form T778.',
+  },
+  childCareAbroad: {
+    code: 'CHILD_CARE_ABROAD', cra: 'Form T778, page 2', lines: [],
+    ask: 'Did you live outside Canada for any part of 2025? Answer no without a child care claim. Answer yes if unsure.',
+    message: 'Living outside Canada in 2025 requires a separate review of child care costs and residency.',
+  },
+  childCareStudy: {
+    code: 'CHILD_CARE_PART_D', cra: 'Form T778, Part D', lines: [],
+    ask: [
+      'Did either situation apply in 2025? Answer no without a child care claim. Answer yes if unsure.',
+      '- You chose no other person and were enrolled in a qualifying educational program at some time in 2025.',
+      '- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.',
+    ].join('\n'),
+    message: 'Your study period may allow a further child care deduction. BrightTax cannot calculate Part D of Form T778.',
   },
   disabilitySupports: {
     code: 'DISABILITY_SUPPORTS', cra: 'T1 line 21500; Form T929',

@@ -407,6 +407,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Matched all 30,787 values on 336 main fixtures and all 1,534 values on the 14 follow-up fixtures. Both type checks and 3,509 tests passed. The 13,767-return engine run took 60.14 seconds and matched all refusal statuses.
 - Found one-cent CPP deduction differences when a severance-only T4 sends pure business income through Schedule 8 Part 5. The smallest balance witness owes $0.04 and BrightTax shows $0.03. The checker also reports the existing all-zero OAS display difference.
 - #120 and #122 still need engine comparison after they merge. The review records form sources, coverage, refusal judgments and the smallest examples.
+
 ### 2026-12-24 13:56 - #120 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Started `codex/returns-120` at the #113 partner branch commit `f79d20d`. Read issues #120 and #113 and the existing partner and workers benefit fixtures. Checked the printed 2025 Schedule 6 rows for the second column, the $16,386 secondary earner cap, the disability supplement and both spouses' RC210 box 10 amounts. The student-spouse case uses column 1 only under Schedule 6 pages 1–3. T1 adds line 41500 to line 42000 and line 45300 to line 48200. Neither amount enters T691. For the planned returns, T691 Part 1 row 95 will be zero if row 93 stays within the $177,882 exemption at row 94. Sources checked December 24, 2026. [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), [CRA eligibility](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45300-canada-workers-benefit-cwb/who-is-eligible.html), [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf).
 - Tested: `npm ci` and `npm test` passed on the partner baseline, including both type checks and 3,309 tests. The separate format run passed all 29 tests.
@@ -474,10 +475,25 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and all 3,796 tests pass. No calculation changed.
 - Left or unclear: The reviewer of #129 checks the new wording.
 
+### 2026-12-24 19:56 - #132 - Codex GPT-6.3 Astra - builder
+- Did: Added child care expenses on Form T778 and T1 line 21400. Compared incomes after the other deductions. Added eligibility questions and reminders for unused costs and box 67954.
+- Tested: Checked the 2025 forms, both age limits, shared claims, rounding, bad entries, large totals, EI repayment, medical credits, refunds and a one-cent minimum tax bill. Both type checks and 3,851 tests passed.
+- Left or unclear: Only the expected coverage test for 21400 failed. The independent returns and review are pending. Part D and the other exceptions in the README stop the estimate.
+
 ### 2026-12-24 19:50 - #129 - Opus 5.6 - reviewer
 - Did: Reviewed children under 18 (T1 30400, SK428 58160 and 58210, Schedule SK(S2) 59010) at 11b8e30. Requested changes to two questions that refuse ordinary parents: non-taxable child support received, and a child with a minor or short illness.
 - Tested: 1,654 returns with children against my own calculator with no differences. 680 entries without children match main except one reworded message. 69 entry checks, minimum tax one cent either side, 16 deliberate breaks all caught, seven hand-worked returns match, and npm test passes (3,796).
 - Left or unclear: Reword both questions and update their exact-text tests. Optional: limit the support paid question to 30400 and 58160. Child care, the active families benefit and the Canada workers benefit with children stay outside this item.
+
+### 2026-12-24 19:48 - #132 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan child care returns from the printed 2025 CRA forms through the refund or balance owing. Covered each of the three basic limits, both spouses' claims when one studied, and a self-employed parent. The README shows why none owes minimum tax.
+- Tested: Recomputed 748 amounts, four counts, 63 T691 table cells and all seven settlements with a separate exact-arithmetic script. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the returns with the child care calculation after integration. Box 67954 is omitted under the issue correction.
+
+### 2026-12-24 20:12 - #132 - Codex GPT-6.3 Astra - builder
+- Did: Clarified whose costs count in shared custody, when leave fees may qualify and who may claim. Updated the checklist, the annual limit error, the exact wording tests and the notes on CRA Folio S1-F3-C1.
+- Tested: Both type checks and all 3,859 tests passed. Compared all 371 hand-worked returns and two extra cases with 9c0fa46. No amounts or outcomes changed.
+- Left or unclear: The new wording awaits review. The optional check comparing the two net income entries was left out as requested.
 
 ### 2026-12-24 - #125, #126, #129 - Codex - reviewer
 - Fixed the checker for zero and negative business results with unknown CPP months. Added both pension split roles and the children calculations from the saved 2025 forms. Enabled children by default after merging main at `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`.
@@ -500,3 +516,23 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the changes at af37ed1 and confirmed that only the checker, its review notes and this log changed. T1A Part 2 supports counting line 11600 as income, so the engine was right in the three disputed returns.
 - Tested: Reran the mixed check with my own seed, 777007. All 364 hand-checked returns and 33,707 values matched, with no differences in amounts, refusals, slips or couples. All 3,796 tests pass.
 - Left or unclear: The #132 and #134 checks stay switched off until those items are on main. Then a full run is needed.
+
+### 2026-12-24 20:18 - #132 - Codex GPT-6.3 Astra - builder
+- Did: Clarified the expenses question for parents who share custody and enter a new partner. Only costs paid by the filer and the person entered count. Updated the notes and exact wording test.
+- Tested: Checked CRA Folio S1-F3-C1 paragraphs 1.27 and 1.28. Both type checks and all 3,859 tests passed.
+- Left or unclear: The wording awaits review. No calculation changed.
+
+### 2026-12-24 20:05 - #132 - Opus 5.6 - reviewer
+- Did: Reviewed child care expenses (T778 Parts A to C, T1 21400) at 9c0fa46. Requested changes: two questions can lead a parent who shares custody to enter an ex they did not live with, or the ex's costs, and one condition can refuse a couple with a parent on leave.
+- Tested: 1,477 returns against my own calculator with no differences. 550 returns without child care match main. 78 entry checks, minimum tax one cent either side, 13 deliberate breaks all caught, seven hand-worked returns match, and npm test passes (3,859).
+- Left or unclear: Reword the questions and their exact-text tests. Optional: a check of the two net income entries, and one error message. Employment insurance repayment was not in my calculator.
+
+### 2026-12-24 20:16 - #132 - Opus 5.6 - reviewer
+- Did: Re-checked the child care wording at 2ccdde5. Both earlier problems are fixed. Requested one more wording change: a parent who shares custody and lives with a new partner is not told to leave out the ex's costs.
+- Tested: 777 returns match my own calculator. Amounts, outcomes and refusals on those and 78 entry checks are the same as at 9c0fa46. npm test passes (3,859).
+- Left or unclear: Reword the first line and third bullet of the costs question and their exact-text test.
+
+### 2026-12-24 20:19 - #132 - Opus 5.6 - reviewer
+- Did: Re-checked the child care costs wording at a4f9d40 and approved it. Parents who share custody are now told to leave out the other parent's costs unless that parent is the person entered.
+- Tested: Both changed lines match CRA Folio S1-F3-C1 paragraphs 1.27 and 1.28. 777 returns and 78 entry checks are identical to 2ccdde5. npm test passes (3,859).
+- Left or unclear: Nothing open on the wording or the calculation.

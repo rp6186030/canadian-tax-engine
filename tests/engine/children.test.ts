@@ -252,8 +252,7 @@ test('children exclude either CWB claim, including for a young parent, but RC210
 });
 
 test('listed children get reminders without adding child care or active families amounts', () => {
-  const { checklist, result } = estimate({ ...eligible, questions: { ...questions, childCare: true } });
-  expect(result).toEqual(estimate(eligible).result);
+  const { checklist, result } = estimate(eligible);
   expect(result.lines.some(({ ref }) => ['21400', '59800'].includes(ref.line))).toBe(false);
   expect(checklist.filter(item => item.field === 'dependentChildren').map(item => item.message)).toEqual([
     'Child care expenses are left out. Check Form T778 and line 21400. A deduction could lower your tax.',
@@ -264,7 +263,6 @@ test('listed children get reminders without adding child care or active families
   expect(checklist.find(item => item.code === 'CANADA_WORKERS_BENEFIT')?.message)
     .toBe('The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.');
   expect(estimate().checklist.some(item => item.field === 'dependentChildren')).toBe(false);
-  blocked({ questions: { ...questions, childCare: true } }, 'CHILD_CARE');
 });
 
 test('medical expenses of a child under 18 at year-end stay on 33099 and 58689', () => {
