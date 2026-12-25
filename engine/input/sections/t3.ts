@@ -1,4 +1,5 @@
 // T3 (25), pages 1–3 and T4013 (2025). Sources and scope in docs/t3-slips-2025.md.
+import federal from '../../../data/2025/federal.json';
 import type { Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
@@ -6,20 +7,31 @@ import type { TaxInput } from '../types';
 import { checkDividendGroups, dividendAgeReasons } from './dividends';
 import { readCountry } from './foreignIncome';
 
-export const T3_QUESTION = [
-  'Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all the points that apply are true. Answer no if unsure.',
-  '- You were the only owner. The units were outside a registered plan and not in a joint account. Each slip is in your name. Leave out cancelled slips and use only the latest version of each slip.',
-  '- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in. No amount belongs on someone else’s return or needs a split income calculation.',
-  '- Enter all amounts once in Canadian dollars. Include reinvested amounts. Do not enter box 21 again as a sale. Answer no if box 26 has special instructions for rental or self-employment income.',
-  '- For box 42, follow the slip notes when checking the cost of your units, including for any sale. Answer no if the adjusted cost base went below zero at any time.',
-  '- For foreign income, enter box 25 and the full tax in box 34 as printed. For foreign capital gains, copy the taxable amount in the box 21 footnote. It is already half the foreign gain. Do not halve it again.',
-  '- For foreign amounts, enter the source country in three capital letters. Use VARIOUS for several countries only if total foreign tax on all investments is $200 or less.',
-  '- For foreign amounts, use the slip notes to split amounts by country when required. Separate income that bore foreign tax from income that did not. Divide the affected boxes between entries and enter the other boxes only once.',
-  '- Answer no if you claim costs for this foreign income, including fees or loan interest. Expenses only for Canadian income are fine.',
-  '- Count only 2025 tax owed to the source country or its local or regional government. Answer no if you or anyone else can recover it or received a refund.',
-  '- If you paid foreign tax, answer no if gains or losses outside the T3 footnotes affect your foreign credit. Check the country of sale and any treaty exemption.',
-  '- If you paid foreign tax, answer no for income a treaty exempts in a country you paid tax to. If you paid some foreign tax but no more than $200 in total, also answer no for such income in countries where you paid no tax.',
-].join('\n');
+const countryLimit = '$' + federal.values.foreignTaxCountryThreshold.amount.replace(/\.00$/, '');
+
+// Show only the checks for boxes on these slips. One answer covers the whole list.
+export function t3ConditionsQuestion(slips: readonly T3Slip[]): string {
+  const points = [
+    'Are these your own 2025 T3 slips from Canadian mutual funds, exchange-traded funds or other Canadian investment trusts? Answer yes only if all these points are true. Answer no if unsure.',
+    '- Each slip is in your name. You were the only owner. The units were not in a registered plan or a joint account.',
+    '- None came from an estate, a family trust or a trust linked to a business that you or a relative own or take part in. You do not have to share the income with anyone else.',
+    '- You used only the latest valid slips. You entered each amount once in Canadian dollars, including reinvested amounts.',
+  ];
+  if (slips.some(s => s.box21)) points.push(
+    '- Enter box 21 only on the T3. For foreign gains, copy the taxable amount printed in the footnote. It is already half the foreign gain. Do not halve it again.');
+  if (slips.some(s => s.box26)) points.push(
+    '- Box 26 has no special instructions for rental or self-employment income.');
+  if (slips.some(s => s.box42)) points.push(
+    '- You checked the cost of your units using the box 42 notes, including for any sale. The adjusted cost base never went below zero.');
+  if (slips.some(s => s.box25 || s.foreignCapitalGains)) points.push(
+    '- Enter the source country in three capital letters. You are not claiming expenses for this foreign income, such as fees or loan interest.',
+    `- Use VARIOUS for several countries or an unnamed country only when total foreign tax is ${countryLimit} or less. Otherwise split the amounts by country using the slip notes.`);
+  if (slips.some(s => s.box34)) points.push(
+    '- Enter the full tax in box 34. Separate taxed and untaxed income. Split only the affected boxes between entries.',
+    '- Only 2025 tax owed to the source country or its local or regional government is included. Nobody received or can recover a refund of that tax.',
+    '- No other foreign gains or losses or treaty exemptions affect your credit.');
+  return points.join('\n');
+}
 
 export const T3_OTHER_BOX_QUESTION =
   'Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you as an individual. Answer yes if unsure.';

@@ -768,3 +768,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered both foreign tax credits, the $200 cutoff for separate country calculations, foreign interest with no tax or slip, Canadian dividends with an RRSP deduction, and a married filer whose T5 tax is a cent over the limit. The README shows why none owes minimum tax.
 - Tested: A separate exact-arithmetic script checked 596 amounts, one ratio and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare these returns with the engine when #152 is ready.
+
+### 2026-12-24 22:17 - #154 - Codex GPT-6.3 Astra - builder
+- Did: Added T3 slips to the existing income, dividend, capital gain, foreign tax and minimum tax worksheets. Added a cost base reminder and listed the limits in the README.
+- Tested: Both type checks and all 4,248 tests passed. Checked the printed rows, mixed slips, sales losses, large totals, benefits, partner credits, refunds and the one-cent minimum tax boundary.
+- Left or unclear: Join the #152 review changes when ready. Independent returns and review remain, including the check of subsections 104(22) to (22.4) for box 34.
