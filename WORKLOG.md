@@ -402,6 +402,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Reran the check at c4f38fe with a new seed (777001) and 12,000 random returns in 58 seconds. Every balance agreed. Only the known Schedule 8 and zero-slip display differences appeared. After joining main, both type checks and all 3,509 tests pass.
 - Left or unclear: The tool stops at the partner returns that #113 added to main until couples are added to it. That is the next job.
 
+### 2026-12-24 - #113, #120, #122 - Codex - reviewer
+- Extended the independent checker for partner credits and the family medical supplement. Added separate default-off switches for couple CWB and partner transfers. Reviewed engine and rates at `3167d0d125c8d12711024fd5d21af3ed4dcbf996`.
+- Matched all 30,787 values on 336 main fixtures and all 1,534 values on the 14 follow-up fixtures. Both type checks and 3,509 tests passed. The 13,767-return engine run took 60.14 seconds and matched all refusal statuses.
+- Found one-cent CPP deduction differences when a severance-only T4 sends pure business income through Schedule 8 Part 5. The smallest balance witness owes $0.04 and BrightTax shows $0.03. The checker also reports the existing all-zero OAS display difference.
+- #120 and #122 still need engine comparison after they merge. The review records form sources, coverage, refusal judgments and the smallest examples.
 ### 2026-12-24 13:56 - #120 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Started `codex/returns-120` at the #113 partner branch commit `f79d20d`. Read issues #120 and #113 and the existing partner and workers benefit fixtures. Checked the printed 2025 Schedule 6 rows for the second column, the $16,386 secondary earner cap, the disability supplement and both spouses' RC210 box 10 amounts. The student-spouse case uses column 1 only under Schedule 6 pages 1–3. T1 adds line 41500 to line 42000 and line 45300 to line 48200. Neither amount enters T691. For the planned returns, T691 Part 1 row 95 will be zero if row 93 stays within the $177,882 exemption at row 94. Sources checked December 24, 2026. [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), [CRA eligibility](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45300-canada-workers-benefit-cwb/who-is-eligible.html), [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf).
 - Tested: `npm ci` and `npm test` passed on the partner baseline, including both type checks and 3,309 tests. The separate format run passed all 29 tests.
@@ -426,6 +431,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked Schedule 2, Schedule SK(S2), the questions, the entry limits and the minimum tax check at 55be8cd against the 2025 CRA forms. Approved.
 - Tested: My own calculator matched all 1,206 partner transfer returns that gave a number. All 38 that owe minimum tax were refused, and 27 more agreed one cent either side of that limit. 1,250 returns with no entry or an all-zero one equal main at 3167d0d. No realistic partner was refused. npm ci, both type checks and all 3,579 tests passed. Tests caught all 14 deliberate breaks.
 - Left or unclear: The engine cannot check the tuition entered against row 23 of the partner's Schedule 11, so the question asks the person to. Two optional wording and layout notes are in the issue.
+
+### 2026-12-24 - #120, #122, #125 - Codex - reviewer
+- Enabled couple CWB and partner transfers by default. Checked engine and rates at `9d80aa652d16eb9b444812fc895320c82517eb1e` in a detached worktree. The published checker branch contains main through `40c7c65`.
+- Matched 32,319 values on all 350 hand-worked returns. The independent run compared 12,000 random and 2,351 directed returns across 5,059,791 shared rows in 89 seconds. All amounts, refusal statuses and slip properties agreed. Both type checks and all 3,697 repository tests passed.
+- #125 passed. Schedule 8 Part 4 now gives $0.02 on 22200 and the former one-cent balance witness owes $0.04. Unknown CPP months give zero through $3,500.05 of business profit. The all-zero OAS slip no longer fills the line 23500 worksheet.
+- Recorded the checked amounts, part pairs, refusal judgments and preliminary checker corrections in `tools/mixed-check/REVIEW.md`. The check uses the public T691 decision, entered eligibility facts and the supplied tuition designation.
 
 ### 2026-12-24 19:36 - #129 - Codex GPT-6.3 Astra - builder
 - Did: Added the eligible dependant amount, Saskatchewan child amounts and the transfer of unused child amounts between partners. Added questions, reminders and sources.
@@ -467,3 +478,25 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed children under 18 (T1 30400, SK428 58160 and 58210, Schedule SK(S2) 59010) at 11b8e30. Requested changes to two questions that refuse ordinary parents: non-taxable child support received, and a child with a minor or short illness.
 - Tested: 1,654 returns with children against my own calculator with no differences. 680 entries without children match main except one reworded message. 69 entry checks, minimum tax one cent either side, 16 deliberate breaks all caught, seven hand-worked returns match, and npm test passes (3,796).
 - Left or unclear: Reword both questions and update their exact-text tests. Optional: limit the support paid question to 30400 and 58160. Child care, the active families benefit and the Canada workers benefit with children stay outside this item.
+
+### 2026-12-24 - #125, #126, #129 - Codex - reviewer
+- Fixed the checker for zero and negative business results with unknown CPP months. Added both pension split roles and the children calculations from the saved 2025 forms. Enabled children by default after merging main at `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`.
+- Matched 33,707 values on all 364 main fixtures and all 625 values on the seven pre-merge #129 fixtures. Compared 12,000 random returns, 2,533 directed cases and both returns of 1,200 couples across 5,548,247 shared rows in 67.07 seconds. All amounts, refusal statuses and slip properties agreed.
+- Reconciled all 1,200 joint elections and combined tax deducted. In 240 couples the initial SK child claim matched the transfer input on the other return. Both type checks and all 3,796 repository tests passed.
+- The review records the preliminary checker corrections and the refusal judgments. Full T691 workings, actual signatures and underlying child eligibility facts were outside the check.
+
+### 2026-12-24 - Mixed-check seed follow-up - Codex - reviewer
+- Placed lines 11600 and 21000 on the T1A Part 2 income and deduction rows. Corrected split T5 rounding and recognized a CPP pension-start refusal when negative total income is independently established.
+- Replayed all five reported cases and ran seeds 777004, 777005 and 777006 at engine revision `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`. All 364 fixtures and 50,799 base returns agreed on amounts, status, slip invariants and paired returns.
+- The review records the form rows, exact T5 split and the accepted refusal causes. The engine and fixture files remain as on main.
+
+### 2026-12-24 - #132, #134 - Codex - reviewer
+- Added independent T778 Parts A–C and Schedule 6 eligible-dependant calculations from the saved 2025 forms. The two switches default to off pending integration on main.
+- Matched all 752 recorded values on seven #132 fixtures and all 778 on six #134 fixtures. Ran 58 child-care and 41 family CWB oracle boundary returns plus two T778 Part D scope controls.
+- Rechecked engine revision `8ceb779c29e87f1eac4f276484d28b9ddb8775ff` with both switches off at seed 777004. All 16,933 base returns and 5,546,303 shared rows agreed.
+- Engine comparisons for the new features, their questions and refusal wording remain pending. The review records the official form rows and fixture commits.
+
+### 2026-12-24 - Mixed check, pensions, couples and children - Opus 5.6 - coordinator
+- Did: Read the changes at af37ed1 and confirmed that only the checker, its review notes and this log changed. T1A Part 2 supports counting line 11600 as income, so the engine was right in the three disputed returns.
+- Tested: Reran the mixed check with my own seed, 777007. All 364 hand-checked returns and 33,707 values matched, with no differences in amounts, refusals, slips or couples. All 3,796 tests pass.
+- Left or unclear: The #132 and #134 checks stay switched off until those items are on main. Then a full run is needed.
