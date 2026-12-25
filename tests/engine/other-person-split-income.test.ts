@@ -111,6 +111,28 @@ test('the adjusted 30425 claim must be known before saying minimum tax is owed',
   check({ ...input, ...adult('29000.00', { eligibleDependant }) }, { 30425: null });
 });
 
+test('the adjusted claim comes before a possible minimum tax on a rental or prior loss', () => {
+  // Mixed-check seed 777201 found the rental warning ahead of Form T1206. The person's line 6 can clear
+  // 30425 (28,798 - 22,000 = 6,798) and with it the difference on T691 Part 5 row 11.
+  const care = { ...adult('22000.00', { eligibleDependant }), otherDependantsConditions: true };
+  const rent = { ...care,
+    t4Slips: [{ box10: 'SK', box14: '640000.00', box16: '4034.10', box16A: '396.00', box18: '1077.48',
+      box20: z, box22: z, box24: '640000.00', box26: '640000.00', box28: { cppQpp: false, ei: false, ppip: false },
+      box44: z, box46: z, box52: null, box55: null, box66: null, box67: null, hasOtherBoxesOrCodes: false }],
+    employmentExpenses: { legalFees: z, lodging: z, parking: z, officeSupplies: z, otherExpenses: '392472.68',
+      vehicle: null, homeOffice: null, meetsConditions: true },
+    rentalIncome: { grossRents: '100.00', personalPortion: z, otherIncome: z, meetsConditions: true,
+      expenses: { advertising: z, insurance: z, interestAndBankCharges: '100.10', office: z, professionalFees: z, management: z,
+        repairs: z, salaries: z, propertyTaxes: z, travel: z, utilities: z, other: z } } };
+  // From the $400,000 T691 example in non-capital-losses.test.ts, with a claim large enough for row 41 to matter.
+  const loss = { ...care, otherInterest: { creditedNotReceived: z, onTaxRefund: z, noSlip: '400000.00' },
+    nonCapitalLosses: { claimed: '250000.00', available: '250000.00', meetsConditions: true, rentalOrResource: true } };
+  for (const [input, code] of [[rent, 'RENTAL_MINIMUM_TAX'], [loss, 'NON_CAPITAL_LOSS_MINIMUM_TAX']] as const) {
+    expect(run(input, false)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code })] });
+    expect(run(input, true)).toEqual(blocked(net));
+  }
+});
+
 test('Chart A covers ordinary partner and child claims even when only Saskatchewan pays', () => {
   // Schedule 5 subtracts income from 16129. SK428 subtracts it from 21440.
   for (const [entry, first, second] of [
