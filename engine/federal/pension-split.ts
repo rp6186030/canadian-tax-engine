@@ -2,12 +2,12 @@
 import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
-import { eligibleT4a } from '../input/sections/pensionSplit';
+import { eligibleT4a, T4A_PENSION_BOXES } from '../input/sections/pensions';
 import type { SupportedTaxInput } from '../input/types';
 import { add, cents, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import { FED_LINES } from './fed-lines';
-import { pensionAmounts, pensionWorksheet } from './pensions';
+import { pensionSenior, pensionWorksheet } from './pensions';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
 
 const form = (draft: Draft) => worksheet(draft.taxYear, 'T1032', undefined, draft.lines);
@@ -53,6 +53,7 @@ export const splitDeduction: AddedLine = (input, { federal }) => draft => {
   const r19 = w.money('19', 'Enter the amount from line 18, if it applies. Otherwise, enter the amount from line 17.',
     (r18 ?? r17).amount, r18 ? 'Line 18' : 'Line 17 for the full year', r18 ? [r18] : [r17, ...period]);
   const rate = federalRates(federal, draft.taxYear).rate('pensionSplitMaximumRate');
+  // The result has money and counts. Show the printed whole percentage as a count.
   const r20 = w.count('20', 'Maximum rate', Number(rate.rate.text.slice(0, -1)), `Printed rate of ${rate.rate.text}`, [rate]);
   const r21 = w.money('21', 'Maximum split-pension amount', applyRate(r19.amount, rate.rate),
     `${show(r19.amount)} × ${rate.rate.text}`, [r19, r20]);
@@ -82,12 +83,23 @@ export const pensionCredit: AddedLine = (input, { federal }) => draft => {
       const r32 = w.money('32', "If there is an amount on line 11500 or line 12900 of the receiving spouse's or common-law partner's return, enter the amount from line 8 of their Federal Worksheet for line 31400. Otherwise, enter \"0\".",
         eight.amount, 'Federal Worksheet for line 31400, line 8', [eight]);
       // Without an RCA, line 30 equals line 22. Only note 1 can reduce line 33.
-      const { senior } = pensionAmounts(input, federal);
+      const senior = pensionSenior(input, federal);
       if ((senior || r32.amount >= max.amount) && split.pensionAmountFromSplit !== split.splitAmount) {
         throw new EntryError('pensionSplit.pensionAmountFromSplit',
           'Line 33 must equal line 22 when you are 65 or older or line 32 reaches the pension income limit. Check Step 4 of Form T1032.');
       }
-      const r33 = w.money('33', 'Otherwise, enter the amount from line 30', split.pensionAmountFromSplit,
+      const r33 = w.money('33', [
+        'If all of the following conditions apply, calculate line 33 according to the instructions in note 1:',
+        `the amount on line 32 is less than ${show(max.amount).replace(/\.00$/, '')}`,
+        'the receiving spouse or common-law partner was under age 65 on December 31, 2025',
+        'the transferring spouse or common-law partner was age 65 or older and received any of the following amounts in the year:',
+        'a) registered retirement income fund (RRIF), registered retirement savings plan (RRSP), or other annuity payments',
+        'b) payments (other than life annuity payments) from a money purchase provision of a registered pension plan (RPP) or a specified pension plan (SPP)',
+        'c) payments out of a pooled registered pension plan (PRPP)',
+        'd) payments out of an advanced life deferred annuity',
+        'e) eligible veterans benefits',
+        'Otherwise, enter the amount from line 30',
+      ].join(' '), split.pensionAmountFromSplit,
         'From your completed joint Form T1032, including note 1 if it applies',
         [{ input: 'pensionSplit.pensionAmountFromSplit' }, r32, draft.get('T1032', '22'), { input: 'birthYear' },
           { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }, max]);
@@ -110,14 +122,13 @@ function transferredTax(input: SupportedTaxInput, senior: boolean, draft: Draft)
   const workings: string[] = [];
   const sources: Source[] = [r17];
   function include(field: string, tax: Cents | null, eligible: Cents, total: Cents) {
-    if (!eligible) return;
     const share = multiplyDivide(tax ?? ZERO, eligible, total);
     amounts.push(share);
     workings.push(`${show(tax ?? ZERO)} × ${show(eligible)} / ${show(total)} = ${show(share)}`);
     sources.push({ input: field });
   }
   input.t4aSlips.forEach((s, i) => {
-    const boxes = (['box016', 'box018', 'box024'] as const).filter(box => s[box]);
+    const boxes = T4A_PENSION_BOXES.filter(box => s[box]);
     const eligible = add(...boxes.filter(box => eligibleT4a(s, box, senior)).map(box => s[box]!));
     if (!eligible) return;
     const path = `t4aSlips[${i}].`;
@@ -157,11 +168,12 @@ export const taxDeducted: AddedLine = (input, { federal }) => draft => {
   if (!split?.splitAmount) return entries.length ? t1(draft).money('43700', label, total, working, sources) : null;
   const w = form(draft);
   const giving = split.role === 'transferring';
-  const r36 = giving ? transferredTax(input, pensionAmounts(input, federal).senior, draft)
+  const r36 = giving ? transferredTax(input, pensionSenior(input, federal), draft)
     : w.money('36', 'Amount from line 35 × Amount from line 22 / Amount from line 17', split.taxDeducted,
       'From your completed joint Form T1032', [{ input: 'pensionSplit.taxDeducted' }, draft.get('T1032', '22')]);
-  const own = w.money(giving ? '37' : '40', `Total tax deducted from all of the ${split.role} spouse's or common-law partner's slips.`,
-    total, working, sources.length ? sources : [{ input: 'pensionSplit.role' }]);
+  const own = w.money(giving ? '37' : '40',
+    `Total tax deducted from all of the ${split.role} spouse's or common-law partner's slips. Enter the amount that you would have entered on line 43700 of your return if you did not choose to split your eligible pension income. If you were a resident of Quebec on December 31, 2025, do not include any of your Quebec provincial income tax deducted.`,
+    total, working, sources.length ? sources : ['t4aOas', 't4aP', 't4rifSlips', 't4Slips', 't4aSlips', 't4rspSlips', 't4eSlips'].map(input => ({ input })));
   const change = w.money(giving ? '38' : '41', 'Amount from line 36', r36.amount, 'Line 36', [r36]);
   if (!giving && BigInt(total) + BigInt(change.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('pensionSplit.taxDeducted', 'The total tax deducted is too large. Check your slips and Form T1032, line 36.');

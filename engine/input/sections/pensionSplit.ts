@@ -1,6 +1,7 @@
 // T1032 E (25), pages 1–4. See docs/pension-split-2025.md.
 import federal from '../../../data/2025/federal.json';
 import type { TaxInput } from '../types';
+import { eligibleT4a, T4A_PENSION_BOXES } from './pensions';
 import { seniorBirthYear } from './seniors';
 import type { Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
@@ -73,12 +74,6 @@ export const pensionSplit: Section<Split | null> = {
   feeds: () => [],
 };
 
-// Use the same #107 partition for 11500, T1032 line 35 and the mixed-slip check.
-type T4a = TaxInput['t4aSlips'][number];
-export function eligibleT4a(slip: T4a, box: 'box016' | 'box018' | 'box024', senior: boolean) {
-  return box === 'box016' || (senior && (box === 'box024' || slip.box018Plan === 'yes'));
-}
-
 export function splitReasons(input: TaxInput) {
   const split = input.pensionSplit;
   if (!split?.splitAmount) return [];
@@ -95,7 +90,7 @@ export function splitReasons(input: TaxInput) {
   const reasons = [];
   for (const [i, s] of input.t4aSlips.entries()) {
     if (s.box022 && (s.box020 || s.box028 || s.box042 || s.box048 || s.box105 || s.box130)
-      && (['box016', 'box018', 'box024'] as const).some(box => s[box] && eligibleT4a(s, box, senior))) {
+      && T4A_PENSION_BOXES.some(box => s[box] && eligibleT4a(s, box, senior))) {
       reasons.push(mixed(`t4aSlips[${i}].box022`));
     }
   }

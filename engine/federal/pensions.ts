@@ -1,7 +1,7 @@
 // 5000-G retirement income table, 5000-D1 p. 5 and SK428 p. 2 (25). See docs/pensions-2025.md.
 import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
-import { eligibleT4a } from '../input/sections/pensionSplit';
+import { eligibleT4a, T4A_PENSION_BOXES } from '../input/sections/pensions';
 import type { SupportedTaxInput } from '../input/types';
 import { add, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
@@ -11,18 +11,22 @@ import { addLines, ratesFor, show, worksheet, type Source } from './worksheet';
 const ageSources = [{ input: 'birthYear' }, { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }] as const;
 type Payment = { amount: Cents; input: string; plan?: string };
 
-// Keep the same partition for Step 2, the worksheet and the overflow checks.
-export function pensionAmounts(input: SupportedTaxInput, federal: RateFile) {
+export function pensionSenior(input: SupportedTaxInput, federal: RateFile) {
   ratesFor('federal', federal, input.taxYear);
   const date = federal.values['seniorLatestBirthDate'];
   if (date?.kind !== 'date') throw new Error('seniorLatestBirthDate must be a date.');
-  const senior = input.birthYear <= Number(date.date.slice(0, 4));
+  return input.birthYear <= Number(date.date.slice(0, 4));
+}
+
+// Keep the same partition for Step 2, the worksheet and the overflow checks.
+export function pensionAmounts(input: SupportedTaxInput, federal: RateFile) {
+  const senior = pensionSenior(input, federal);
   const eligible: Payment[] = [];
   const other: Payment[] = [];
   const byAge = senior ? eligible : other;
   input.t4aSlips.forEach((slip, i) => {
     const path = `t4aSlips[${i}]`;
-    for (const box of ['box016', 'box018', 'box024'] as const) {
+    for (const box of T4A_PENSION_BOXES) {
       const amount = slip[box];
       if (!amount) continue;
       const group = eligibleT4a(slip, box, senior) ? eligible : other;
