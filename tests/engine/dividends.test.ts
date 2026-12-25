@@ -219,8 +219,8 @@ describe('excluded dividends give a reason and no number', () => {
 describe('each complete dividend screening question', () => {
   // Exact sentences protect exclusions, inclusions and yes/no direction, not just topic keywords.
   const questions = {
-    dividends: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive capital gains dividends outside T5 box 18? Answer yes if either applies or you are unsure.',
-    dividendType: 'Leave out T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
+    dividends: 'Did you receive dividends on a T4PS or T5013 slip? Did you receive capital gains dividends outside T5 box 18? Leave out gains in T3 box 21. Answer yes if either applies or you are unsure.',
+    dividendType: 'Leave out T3 slips, T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
     familyDividendTransfers: 'Did any dividends come from money or property a family member lent or gave you? Did any dividends come from money or property you lent or gave a family member? Include transfers through a trust. Answer yes if either applies.',
     relatedBusinessDividends: 'Did any dividends come directly or indirectly from a business involving a relative? Answer yes only for shares that are neither listed on a designated stock exchange nor shares of a mutual fund corporation. Listed shares are shares traded on such a stock exchange.',
     sharedDividends: 'Did you receive dividends from an investment you own jointly with someone else? Did you receive dividends that must be shared or allocated to someone else? Include dividends received without a slip. Answer yes if either applies.',
@@ -229,9 +229,9 @@ describe('each complete dividend screening question', () => {
     interestFromPrivateDebtor: 'Was any amount you enter from a T5 slip or without a slip (interest, a dividend or other income) paid by a private company, a partnership or a trust (not a mutual fund)? Do not count bank or credit union deposits, government debt or publicly traded debt. If you were 18 or older at the end of 2025, answer yes only if a relative of yours is involved in that business or owns part of it.',
     otherInvestmentIncome: [
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.',
-      '- You received a T3 or T5013 slip, royalties or investment income outside the interest, dividends and Schedule 3 amounts entered here.',
+      '- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.',
       '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
-      '- You had other foreign income to report besides the foreign interest, dividends and Schedule 3 amounts entered here.',
+      '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends and Schedule 3 amounts entered here.',
       '- You already reported an amount you are entering on an earlier return.',
     ].join('\n'),
   } as const;
