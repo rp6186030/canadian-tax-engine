@@ -1,7 +1,7 @@
 // T4002 chapter 5, CRA line 25200 and T691 E (25) row 41. See docs/non-capital-losses-2025.md.
 import federal from '../../../data/2025/federal.json';
 import { reasonAt, type Section } from '../section';
-import { readLosses, type Losses } from './netCapitalLosses';
+import { readLosses, type NonCapitalLosses } from './netCapitalLosses';
 
 const years = federal.values.nonCapitalLossCarryforwardYears.multiplier;
 const cutoff = federal.values.nonCapitalLossExtensionAfter.date.slice(0, 4);
@@ -10,10 +10,11 @@ export const expiry = `For losses from tax years ending after ${cutoff}, you can
 export const NON_CAPITAL_LOSS_QUESTIONS = {
   available: [
     'How much do you have in unused non-capital losses from before 2025?',
-    '- Use your own balance from your latest CRA assessment, reassessment or My Account. Include unrestricted farm losses.',
-    '- Leave out amounts already used, carried back or expired. Leave this section blank if you have no losses to enter.',
-    '- ' + expiry,
-    '- Check with the CRA if you are unsure of the balance or a loss is close to expiring.',
+    '- This is usually a loss from your own business, farm, rental property or job that was more than your other income that year.',
+    '- Leave out losses from selling investments such as shares or crypto-assets. Net capital losses go in the line 25300 section.',
+    '- Enter the total non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
+    '- ' + expiry + ' Check with the CRA if a loss is close to expiring.',
+    '- Leave this section blank if you have no such losses. If unsure of the balance, leave it blank for now and ask the CRA. Your estimate will not include the loss until you enter it.',
   ].join('\n'),
   claimed: [
     'How much do you choose to deduct on line 25200 for 2025?',
@@ -23,22 +24,26 @@ export const NON_CAPITAL_LOSS_QUESTIONS = {
   meetsConditions: [
     'Do the losses you want to claim meet all these conditions? Answer no if unsure.',
     '- If you claim 0.00, you can answer no and still get an estimate.',
-    '- None are restricted farm losses, fishing losses or limited partnership losses.',
+    '- None are net capital losses, limited partnership losses or fishing losses.',
+    '- None are restricted farm losses. This is the part of a farm loss you could not deduct that year because farming was not your main source of income.',
     '- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.',
-    '- No part came from depreciation (capital cost allowance) or carrying charges such as interest on the following properties.',
-    '  - A multiple-unit residential building or any rental or leasing property.',
-    '  - A certified feature film or certified production.',
-    '- No part came from resource expenditures or depletion allowances.',
+  ].join('\n'),
+  rentalOrResource: [
+    'Did any part of the losses you want to claim come from one of these? Leave this blank if unsure.',
+    '- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.',
+    '- Depreciation or carrying charges on a certified feature film or certified production.',
+    '- Resource expenditures or depletion allowances.',
+    '- Answer no if the only depreciation was on ordinary business equipment, such as a laptop or shop fixtures you used yourself.',
   ].join('\n'),
 };
 
-export const nonCapitalLosses: Section<Losses | null> = {
+export const nonCapitalLosses: Section<NonCapitalLosses | null> = {
   none: null,
-  read: readLosses('The claim exceeds your unused non-capital losses. Check your CRA balance.'),
+  read: readLosses('The claim exceeds your unused non-capital losses. Check your CRA balance.', 'rentalOrResource'),
   reasons: (value, path) => value?.claimed && !value.meetsConditions
     ? [reasonAt(path + '.meetsConditions', {
-      code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200 and Form T691 row 41',
-      message: 'BrightTax cannot check special loss rules or adjust earlier depreciation, carrying charges, resource expenditures or depletion allowances for minimum tax. Check the original loss with the CRA or enter 0.00 to continue without this claim.',
+      code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200',
+      message: 'BrightTax covers only ordinary business, property, employment and farm losses on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
     })] : [],
   warnings: () => [],
   feeds: () => [],

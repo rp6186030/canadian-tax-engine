@@ -21,7 +21,8 @@
     "nonCapitalLosses": {
       "available": "325000.00",
       "claimed": "305788.06",
-      "meetsConditions": true
+      "meetsConditions": true,
+      "rentalOrResource": false
     }
   },
   "lines": [

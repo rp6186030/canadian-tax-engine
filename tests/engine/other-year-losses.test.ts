@@ -171,10 +171,10 @@ test('T4037 chapter 5, T691 note 10 and the remaining 25200 question', () => {
     ].join('\n'),
   });
   expect(QUESTIONS.lossesOfOtherYears.ask).toBe([
-    'Do you want to claim any of these losses from earlier years? Answer yes if unsure which kind you are claiming.',
-    '- A restricted farm loss or a fishing loss.',
-    '- A business investment loss. Look under Business investment loss on your earlier return for shares of a small business corporation or money it owed you.',
-    '- Answer no if you are claiming none of these. Ordinary business losses, unrestricted farm losses and ordinary net capital losses are separate.',
+    'Do you want to claim any of these losses from years before 2025? Answer no if unsure. The line 25200 section checks the type before any claim.',
+    '- A fishing loss or a restricted farm loss. A restricted farm loss is the part you could not deduct that year because farming was not your main source of income.',
+    '- A business investment loss on shares of a small business corporation or money it owed you. Look under Business investment loss on your earlier return.',
+    '- Answer no for any other loss. Business, rental, job and other farm losses go in the line 25200 section. Net capital losses go in the line 25300 section.',
   ].join('\n'));
 });
 

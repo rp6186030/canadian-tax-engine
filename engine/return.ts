@@ -160,13 +160,22 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   // A T1206 adjustment to a federal credit could reverse a positive T691 Part 5 row 11.
   const federalSplitIncome = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
   const foreign = foreignTotals(input);
-  const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment, foreign.income, foreign.nonTaxableGains);
+  const checkMinimum = (adjustment: 'none' | 'full') => checkMinimumTax(draft, rateFiles.federal,
+    contributions.hasEmployment, foreign.income, foreign.nonTaxableGains, adjustment);
+  const minimum = checkMinimum('none');
   if (minimum.owed) {
     if (minimum.part1[7]) return { status: 'unsupported', reasons: [reasonAt('rentalIncome', {
       code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 line 67830; T1 line 41700',
       message: 'Alternative minimum tax may apply. BrightTax checked the full rental loss because the exact carrying charges are unknown. Check Form T691 before relying on an estimate.',
     })] };
     return { status: 'unsupported', reasons: [federalSplitIncome ?? reasonAt('input', MINIMUM_TAX_OWED)] };
+  }
+  const loss = input.nonCapitalLosses;
+  if (loss?.claimed && loss.rentalOrResource !== false && checkMinimum('full').owed) {
+    return { status: 'unsupported', reasons: [reasonAt('nonCapitalLosses.rentalOrResource', {
+      code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', cra: 'Form T691 row 41; T1 line 41700',
+      message: 'Alternative minimum tax may apply. BrightTax tested your whole claim because losses from rental or leasing property, certified films, resource expenditures or depletion allowances can need an adjustment on Form T691. If none of your loss came from these, answer no to that question. Otherwise, check Form T691 or enter 0.00 on line 25200 to leave out this claim.',
+    })] };
   }
   const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);
   if (medicalReasons.length > 0) return { status: 'unsupported', reasons: medicalReasons };

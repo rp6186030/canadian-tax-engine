@@ -129,7 +129,10 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
       'Your federal and Saskatchewan income tax would be zero even without this claim. You could save these losses for a later year.' + reminder);
     return items;
   }
-  if (ordinaryRoom || capitalRoom) {
+  if (ordinary?.claimed && total <= net) {
+    ordinaryNote('NON_CAPITAL_LOSS_ZERO_TAX',
+      'Your federal and Saskatchewan income tax is zero with this claim. A smaller claim may give the same result and save more of the loss.' + reminder);
+  } else if (ordinaryRoom || capitalRoom) {
     const message = ordinary?.claimed || capital?.claimed
       ? 'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.'
       : 'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.';

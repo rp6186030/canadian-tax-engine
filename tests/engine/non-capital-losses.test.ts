@@ -88,6 +88,12 @@ test('invalid groups, amounts and confirmations give field errors without repeat
       bad({ ...claim(zero), [key]: value }, 'nonCapitalLosses.' + key);
     }
   }
+  for (const rentalOrResource of [secret, 1, '', [], {}]) {
+    bad({ ...claim('1.00'), rentalOrResource }, 'nonCapitalLosses.rentalOrResource');
+  }
+  expect(run(null, { netCapitalLosses: { ...claim(zero), rentalOrResource: false } })).toMatchObject({
+    status: 'invalid', problems: [{ field: 'netCapitalLosses' }],
+  });
   expect(run(claim('1.00', zero), { taxYear: 2024 })).toMatchObject({ status: 'unsupported', reasons: [{ field: 'taxYear' }] });
 });
 
@@ -95,10 +101,11 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
   expect(NON_CAPITAL_LOSS_QUESTIONS).toEqual({
     available: [
       'How much do you have in unused non-capital losses from before 2025?',
-      '- Use your own balance from your latest CRA assessment, reassessment or My Account. Include unrestricted farm losses.',
-      '- Leave out amounts already used, carried back or expired. Leave this section blank if you have no losses to enter.',
-      '- For losses from tax years ending after 2005, you can generally carry the unused amount forward up to 20 years.',
-      '- Check with the CRA if you are unsure of the balance or a loss is close to expiring.',
+      '- This is usually a loss from your own business, farm, rental property or job that was more than your other income that year.',
+      '- Leave out losses from selling investments such as shares or crypto-assets. Net capital losses go in the line 25300 section.',
+      '- Enter the total non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
+      '- For losses from tax years ending after 2005, you can generally carry the unused amount forward up to 20 years. Check with the CRA if a loss is close to expiring.',
+      '- Leave this section blank if you have no such losses. If unsure of the balance, leave it blank for now and ask the CRA. Your estimate will not include the loss until you enter it.',
     ].join('\n'),
     claimed: [
       'How much do you choose to deduct on line 25200 for 2025?',
@@ -108,21 +115,25 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
     meetsConditions: [
       'Do the losses you want to claim meet all these conditions? Answer no if unsure.',
       '- If you claim 0.00, you can answer no and still get an estimate.',
-      '- None are restricted farm losses, fishing losses or limited partnership losses.',
+      '- None are net capital losses, limited partnership losses or fishing losses.',
+      '- None are restricted farm losses. This is the part of a farm loss you could not deduct that year because farming was not your main source of income.',
       '- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.',
-      '- No part came from depreciation (capital cost allowance) or carrying charges such as interest on the following properties.',
-      '  - A multiple-unit residential building or any rental or leasing property.',
-      '  - A certified feature film or certified production.',
-      '- No part came from resource expenditures or depletion allowances.',
+    ].join('\n'),
+    rentalOrResource: [
+      'Did any part of the losses you want to claim come from one of these? Leave this blank if unsure.',
+      '- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.',
+      '- Depreciation or carrying charges on a certified feature film or certified production.',
+      '- Resource expenditures or depletion allowances.',
+      '- Answer no if the only depreciation was on ordinary business equipment, such as a laptop or shop fixtures you used yourself.',
     ].join('\n'),
   });
   expect(run(claim('0.01', '0.01', false))).toEqual({ status: 'unsupported', reasons: [{
-    field: 'nonCapitalLosses.meetsConditions', code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200 and Form T691 row 41',
-    message: 'BrightTax cannot check special loss rules or adjust earlier depreciation, carrying charges, resource expenditures or depletion allowances for minimum tax. Check the original loss with the CRA or enter 0.00 to continue without this claim.',
+    field: 'nonCapitalLosses.meetsConditions', code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200',
+    message: 'BrightTax covers only ordinary business, property, employment and farm losses on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
   }] });
   expect(run(null, { questions: { ...questions, lossesOfOtherYears: true } })).toEqual({ status: 'unsupported', reasons: [{
     field: 'questions.lossesOfOtherYears', code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
-    message: 'Restricted farm losses need net farming income. The CRA guide describes fishing losses against net fishing income, which BrightTax does not cover. Business investment losses have different carryforward rules.',
+    message: 'BrightTax does not cover these losses yet. Restricted farm losses can be used only against net farming income. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no.',
   }] });
 });
 
@@ -134,7 +145,7 @@ test.each([
   ['311895.71', '88104.29', '12510.87', '12510.87'],
   ['311895.80', '88104.20', '12510.86', '12510.86'],
 ])('T691 minimum at or a penny below regular tax, claim %s', (claimed, taxable, regular, amt) => {
-  const { amount, minimum } = estimate(claim(claimed), income('400000.00'));
+  const { amount, minimum } = estimate({ ...claim(claimed), rentalOrResource: false }, income('400000.00'));
   expect(T691_T1_LINES['25200']).toBe('used');
   expect(amount('26000')).toBe(dollars(taxable));
   expect(minimum.part1[103]).toBe(dollars(amt));
@@ -182,9 +193,12 @@ test('taxable income, remaining balance and tax before the claim give distinct r
   expect(estimate(claim(zero, '1.00'), income('18000.00')).notes).toEqual([carry, room]);
   expect(estimate(claim(zero, '1.00'), income('16000.00')).notes).toEqual([carry, room, note('NON_CAPITAL_LOSS_ZERO_TAX',
     'Your federal and Saskatchewan income tax is already zero. A claim would not lower it.' + reminder)]);
-  expect(estimate(claim('2000.00'), income('18000.00')).notes).toEqual([]);
-  expect(estimate(claim('2000.00', '2000.01'), income('18000.00')).notes).toEqual([carry, room, note('NON_CAPITAL_LOSS_ZERO_TAX',
-    'With your current claim, federal and Saskatchewan income tax is zero. Claiming more would not lower it.' + reminder)]);
+  const smaller = note('NON_CAPITAL_LOSS_ZERO_TAX',
+    'Your federal and Saskatchewan income tax is zero with this claim. A smaller claim may give the same result and save more of the loss.' + reminder);
+  expect(estimate(claim('2000.00'), income('18000.00')).notes).toEqual([smaller]);
+  // 40,000 less 30,000 leaves 10,000, below both basic amounts. Even 25,000 leaves only 15,000.
+  expect(estimate(claim('30000.00'), income('40000.00')).notes).toEqual([smaller]);
+  expect(estimate(claim('2000.00', '2000.01'), income('18000.00')).notes).toEqual([carry, room, smaller]);
   // 30,000 net leaves tax even with a refund from instalments.
   expect(estimate(claim('1000.00', '1000.01'), { ...income('31000.00'), taxInstalments: '4000.00' }).notes).toEqual([carry, room]);
 });
@@ -358,4 +372,64 @@ test('an excess on 25300 itself still warrants the T1A reminder beside 25200', (
     investmentExpenses: { carryingCharges: '60.00', interestExpenses: zero, otherExpenses: zero, meetsConditions: true } });
   expect(mixed.notes).toEqual([excess, choice, noSaving]);
   expect(mixed.checklist.filter(item => item.field === 'netCapitalLosses.claimed').map(i => i.code)).toEqual(['CAPITAL_LOSS_EXCESS']);
+});
+
+test('rental loss with ordinary pay passes even if all of it needs the row 41 adjustment', () => {
+  // T691 row 1 = 70,000 − 5,000. Even restoring 5,000 on row 41 leaves 93 below 177,882.
+  const pay = { t4Slips: [{ box10: 'SK', box14: '70000.00', box16: null, box16A: null, box18: null,
+    box20: null, box22: null, box24: zero, box26: zero, box28: { cppQpp: false, ei: false, ppip: false },
+    box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }] };
+  const loss = claim('5000.00');
+  const ordinary = run({ ...loss, rentalOrResource: false }, pay);
+  expect(ordinary).toMatchObject({ status: 'estimate' });
+  for (const answer of [{}, { rentalOrResource: true }, { rentalOrResource: null }]) {
+    expect(run({ ...loss, ...answer }, pay)).toEqual(ordinary);
+    expect(run({ ...claim(zero, zero, false), ...answer }, pay)).toEqual(run(null, pay));
+  }
+});
+
+test('T691 tests the full claim only when adjustment is possible and the first check passes', () => {
+  // 400,000 interest. Row 41 = row 48 restores the claim in full. Row 80 is zero.
+  // Row 103 = 20.5% × (400,000 − 177,882) − round(2,108.01 × 50%) = 44,480.18.
+  // T1 42000 = 36,495.57 + 29% × (400,000 − claim − 177,882) − 2,108.01.
+  const changes = income('400000.00');
+  for (const [claimed, regular] of [['187315.84', 4448019], ['187315.87', 4448018]] as const) {
+    const a = estimate({ ...claim(claimed), rentalOrResource: true }, changes);
+    const draft = createDraft(2025);
+    draft.lines.push(...a.result.lines);
+    const full = checkMinimumTax(draft, files.federal, false, dollars(zero), dollars(zero), 'full');
+    const amount = dollars(claimed);
+    expect(full.part1).toMatchObject({ 1: 40000000 - amount, 41: amount, 43: amount, 44: 40000000,
+      48: amount, 49: amount, 50: 0, 53: 0, 54: 0, 78: 0, 80: 0, 81: 40000000, 82: 40000000,
+      93: 40000000, 103: 4448018 });
+    expect(full.part3[15]).toBe(regular);
+    expect(full.part5[11]).toBe(0);
+  }
+  // A cent more reduces regular tax to 44,480.17. With 41 at zero only half is added back.
+  const loss = claim('187315.88');
+  expect(estimate({ ...loss, rentalOrResource: false }, changes).amount('42000')).toBe(4448017);
+  for (const answer of [{}, { rentalOrResource: true }, { rentalOrResource: null }]) {
+    expect(run({ ...loss, ...answer }, changes)).toEqual({ status: 'unsupported', reasons: [{
+      field: 'nonCapitalLosses.rentalOrResource', code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', cra: 'Form T691 row 41; T1 line 41700',
+      message: 'Alternative minimum tax may apply. BrightTax tested your whole claim because losses from rental or leasing property, certified films, resource expenditures or depletion allowances can need an adjustment on Form T691. If none of your loss came from these, answer no to that question. Otherwise, check Form T691 or enter 0.00 on line 25200 to leave out this claim.',
+    }] });
+    // At 311,895.81 even the first check is one cent over, so no follow-up question.
+    expect(run({ ...claim('311895.81'), ...answer }, changes)).toMatchObject({
+      status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }],
+    });
+  }
+});
+
+test('a claim alone activates the total-income check and cannot hide a cent over the limit', () => {
+  // Box 18 gives 1 cent on 12700. Line 25200 only reduces taxable income, after 15000.
+  expect(run(claim('0.01'), income(max, '0.02'))).toEqual({ status: 'invalid', problems: [{
+    field: 'capitalGains', message: 'These amounts make a total too large to calculate safely. Check the entries.',
+  }] });
+  // Interest MAX − 1 cent gives exactly MAX on 15000. Row 23 adds the other cent.
+  // With a 2-cent claim, row 34 is MAX − 1 and row 80 is 1. The full row 41 overflows row 44.
+  const changes = income('90071992547409.90', '0.02');
+  expect(estimate({ ...claim('0.02'), rentalOrResource: false }, changes).minimum.part1[82]).toBe(Number.MAX_SAFE_INTEGER);
+  expect(run(claim('0.02'), changes)).toEqual({ status: 'invalid', problems: [{
+    field, message: 'The claim and other amounts make the minimum tax calculation too large. Check the entries.',
+  }] });
 });

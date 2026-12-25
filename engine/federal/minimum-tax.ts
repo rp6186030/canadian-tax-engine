@@ -134,7 +134,8 @@ export type MinimumTaxCheck = {
 };
 
 // Run after the federal tax lines are written.
-export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO): MinimumTaxCheck {
+export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO,
+  priorLossAdjustment: 'none' | 'full' = 'none'): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -201,10 +202,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // or conditional sale repossessions. The entire claim is deductible for AMT.
   // Note 9 and the half add-back through rows 45–53 do not apply to 25300.
   const row34 = row27; // row 32 blank
-  // T691 E (25) page 3 note 9. Exclude losses needing the historical adjustments at entry.
-  const row41 = ZERO;
+  // T691 E (25) page 3 note 9. The prior-year adjustment is bounded by the claim.
+  // Raising 41 raises 81 dollar for dollar and reduces 78 before the half add-back.
+  const row41 = priorLossAdjustment === 'full' ? row48 : ZERO;
   const row42 = amount('25300') ? ZERO : undefined; // 67922: no difference
   const row43 = add(row41, row42 ?? ZERO); // rows 39–40 blank
+  if (row41 && BigInt(row34) + BigInt(row43) > limit) throw tooLarge();
   const row44 = add(row34, row43); // row 38 blank
   const row49 = row41;
   const row50 = subtract(row48, row49);

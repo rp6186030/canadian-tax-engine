@@ -36,17 +36,26 @@ export const NET_CAPITAL_LOSS_QUESTIONS = {
 
 export type Losses = { readonly available: Cents; readonly claimed: Cents; readonly meetsConditions: boolean };
 
-export function readLosses(excess: string): Section<Losses | null>['read'] {
+export type NonCapitalLosses = Losses & { readonly rentalOrResource?: boolean | null };
+
+export function readLosses(excess: string, extra?: 'rentalOrResource'): Section<NonCapitalLosses | null>['read'] {
   return (reader, raw, path, otherYear) => {
     if (raw === undefined || raw === null) return null;
-    const obj = reader.object(raw, path, ['available', 'claimed', 'meetsConditions']);
+    const keys = ['available', 'claimed', 'meetsConditions'];
+    if (extra) keys.push(extra);
+    const obj = reader.object(raw, path, keys);
     if (!obj) return undefined;
     const available = reader.requiredMoney(obj, 'available', path);
     const claimed = reader.requiredMoney(obj, 'claimed', path);
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     if (available === undefined || claimed === undefined || meetsConditions === undefined) return undefined;
     if (!otherYear && claimed > available) return reader.fail(path + '.claimed', excess);
-    return { available, claimed, meetsConditions };
+    const loss = { available, claimed, meetsConditions };
+    if (!extra) return loss;
+    const answer = reader.get(obj, extra);
+    if (answer === undefined || answer === null) return { ...loss, rentalOrResource: null };
+    const rentalOrResource = reader.boolean(obj, extra, path);
+    return rentalOrResource === undefined ? undefined : { ...loss, rentalOrResource };
   };
 }
 
