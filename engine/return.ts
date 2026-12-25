@@ -19,6 +19,7 @@ import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { t4Warnings } from './federal/t4-amounts';
 import { optionWarnings } from './federal/security-options';
+import { checkBusinessInvestmentCarry } from './federal/business-investment-loss';
 import { lossChecklist } from './federal/other-year-losses';
 import { rentalCcaWarnings } from './federal/rental-cca';
 import { calculateFederalTax } from './federal/tax';
@@ -157,6 +158,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     return cpp.enhancedDeduction;
   };
   const income = calculateIncome(input, input.selfEmployment || input.farming ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  if (input.businessInvestmentLoss) checkBusinessInvestmentCarry(draft);
   if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input),

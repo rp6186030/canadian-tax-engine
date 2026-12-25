@@ -6,6 +6,7 @@ import type { SupportedTaxInput } from '../input/types';
 import { cents, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
+import { businessInvestmentReduction } from './business-investment-loss';
 import { addLines, federalRates, show, worksheet, type LineAmount } from './worksheet';
 
 // Only narrow a completed amount. Opposite signs can cancel within a printed total.
@@ -26,7 +27,8 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const entries = input.capitalGains?.meetsConditions ? input.capitalGains.dispositions : [];
   const boxes = input.t5Slips.flatMap(({ box18 }, i) => box18 === null ? [] : [{ input: `t5Slips[${i}].box18`, amount: box18 }]);
   const trusts = input.t3Slips.flatMap(({ box21 }, i) => box21 === null ? [] : [{ input: `t3Slips[${i}].box21`, amount: box21 }]);
-  if (!entries.length && !boxes.length && !trusts.length) return null;
+  const reduction = businessInvestmentReduction(draft, input.businessInvestmentLoss);
+  if (!entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
   const field = entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
   const totals: LineAmount[] = [];
@@ -52,7 +54,7 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const row11 = totals.length ? addLines(sheet, '11', totalLabel, totals)
     : sheet.money('11', totalLabel, ZERO, 'No dispositions entered, so zero', [{ input: 'capitalGains' }]);
 
-  // Rows 13, 18, 20 and 25 stay blank. The scope questions refuse those cases.
+  // Rows 13, 20 and 25 stay blank. The scope questions refuse those cases.
   const row12 = sheet.money('12', 'Amount from line 11 of the previous page', row11.amount, 'Line 11', [row11]);
   const row14 = sheet.money('14', 'Line 12 minus line 13', row12.amount, 'Line 12. Line 13 is blank', [row12]);
   const parts = [row14];
@@ -69,8 +71,12 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
       `T3 box 21 amounts: ${trusts.map(b => show(b.amount)).join(' + ')}`, trusts));
   }
   const row17 = addLines(sheet, '17', 'Add lines 14 to 16.', parts);
-  const row19 = sheet.money('19100', 'Total gains or losses before reserves: line 17 minus line 18', row17.amount,
-    'Line 17. Line 18 is blank', [row17]);
+  const row18 = reduction?.amount ? sheet.money('17800', 'Capital loss from a reduction in your business investment loss',
+    reduction.amount, 'Form T1436, line 17', [reduction]) : null;
+  const row19 = sheet.money('19100', 'Total gains or losses before reserves: line 17 minus line 18',
+    row18 ? checked(BigInt(row17.amount) - BigInt(row18.amount), 'businessInvestmentLoss.grossLoss') : row17.amount,
+    row18 ? `${show(row17.amount)} minus ${show(row18.amount)}` : 'Line 17. Line 18 is blank',
+    row18 ? [row17, row18] : [row17]);
   const row21 = sheet.money('19700', 'Total capital gains or losses', row19.amount, 'Line 19. Line 20 is blank', [row19]);
 
   const row22 = sheet.money('22', 'Amount from line 21 above', row21.amount, 'Line 19700', [row21]);

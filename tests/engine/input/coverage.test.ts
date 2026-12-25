@@ -37,6 +37,7 @@ const WORKED_OUT = [
   'T1 32400', 'T1 33199', 'SK428 58729', // other dependants
   'T1 21400', // Form T778
   'T1 21500', // Form T929
+  'T1 21699', 'T1 21700', // Form T1436
   'T1 30499', 'T1 30500', 'T1 31800', 'SK428 58480', // children under 18 with a disability
   'T1 30400', 'SK428 58160', 'SK428 58209', 'SK428 58210', // children
   'T1 32600', 'SK428 58640', // Schedule 2 and Schedule SK(S2)

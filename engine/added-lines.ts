@@ -21,6 +21,7 @@ import { multigenerationalCredit } from './federal/multigenerational';
 import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit } from './federal/tuition';
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
+import { allowableBusinessInvestmentLoss } from './federal/business-investment-loss';
 import { taxableCapitalGains } from './federal/capital-gains';
 import { supportPayments } from './federal/support-payments';
 import { exemptPay, planContributions } from './federal/t4-amounts';
@@ -118,6 +119,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 42100': selfCpp('42100'),
   'SK428 58280': skSelfCpp,
   'T1 12700': taxableCapitalGains,
+  'T1 21700': allowableBusinessInvestmentLoss,
   'T1 25200': nonCapitalLosses,
   'T1 12800': supportPayments('received'),
   'T1 22000': supportPayments('paid'),
