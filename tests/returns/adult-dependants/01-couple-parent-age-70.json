@@ -384,28 +384,28 @@
     },
     {
       "form": "5008-D",
-      "part": "Line 58400 worksheet, dependant 1",
+      "part": "Line 58400 worksheet, Dependant 1",
       "line": "1",
       "amount": "33094.00",
       "working": "Use the printed Worksheet SK428 base amount for this claim."
     },
     {
       "form": "5008-D",
-      "part": "Line 58400 worksheet, dependant 1",
+      "part": "Line 58400 worksheet, Dependant 1",
       "line": "2",
       "amount": "19108.00",
       "working": "Copy the dependant's own T1 line 23600."
     },
     {
       "form": "5008-D",
-      "part": "Line 58400 worksheet, dependant 1",
+      "part": "Line 58400 worksheet, Dependant 1",
       "line": "3",
       "amount": "13986.00",
       "working": "Subtract row 2 from row 1, with a floor of zero and a maximum of 13,986.00."
     },
     {
       "form": "5008-D",
-      "part": "Line 58400 worksheet, dependant 1",
+      "part": "Line 58400 worksheet, Dependant 1",
       "line": "5",
       "amount": "13986.00",
       "working": "Carry row 3. Row 4 is blank because there is no line 58160 amount for this dependant."

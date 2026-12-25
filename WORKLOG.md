@@ -682,3 +682,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered the federal and Saskatchewan caregiver amounts, both adult disability transfers, tuition and medical expenses for the same dependant, and CPP for a self-employed filer. The README records the household facts and shows why each return owes no minimum tax.
 - Tested: A separate exact-arithmetic script matched all 614 monetary entries, six counts and six T691 proofs. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare the fixtures with the engine after #144 is ready.
+
+### 2026-12-24 22:00 - #144 - Opus 5.6 (coordinator) - builder
+- Did: Joined the six hand-worked returns, #142 and #145. Aligned worksheet and column names in the hand returns with no amount changed. Gave the $28,798 income limit in the line 30425 choice of `hasDependants`.
+- Tested: All six hand returns match the engine to the cent. Both type checks and all 4,168 tests pass.
+- Left or unclear: An independent review comes next.

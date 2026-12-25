@@ -161,29 +161,29 @@
       "working": "Claim the printed basic personal amount for net income at or below 177,882.00."
     },
     {
-      "form": "S5",
-      "part": "Line 30450 worksheet, dependant 1",
+      "form": "Schedule 5",
+      "part": "Line 30450, Dependant 1",
       "line": "1",
       "amount": "28798.00",
       "working": "Use the printed Schedule 5 base amount."
     },
     {
-      "form": "S5",
-      "part": "Line 30450 worksheet, dependant 1",
+      "form": "Schedule 5",
+      "part": "Line 30450, Dependant 1",
       "line": "2",
       "amount": "24900.25",
       "working": "Copy the dependant's own T1 line 23600."
     },
     {
-      "form": "S5",
-      "part": "Line 30450 worksheet, dependant 1",
+      "form": "Schedule 5",
+      "part": "Line 30450, Dependant 1",
       "line": "3",
       "amount": "3897.75",
       "working": "Subtract row 2 from row 1, with a floor of zero and a maximum of 8,601.00."
     },
     {
-      "form": "S5",
-      "part": "Line 30450 worksheet",
+      "form": "Schedule 5",
+      "part": "Line 30450",
       "line": "51120",
       "count": 1,
       "working": "Count the dependants with an allowable amount above zero on Schedule 5 row 3."
@@ -214,56 +214,56 @@
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "1",
       "amount": "10138.00",
       "working": "Use the printed disability base amount."
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "7",
       "amount": "0.00",
       "working": "Enter zero as directed for a dependant aged 18 or older."
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "8",
       "amount": "10138.00",
       "working": "Add row 1 and the zero on row 7."
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "9",
       "amount": "16129.00",
       "working": "Copy row 98 of the dependant's T1."
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "10",
       "amount": "26267.00",
       "working": "Add rows 8 and 9."
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "11",
       "amount": "24900.25",
       "working": "Copy the dependant's T1 line 26000."
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "12",
       "amount": "1366.75",
       "working": "Subtract row 11 from row 10, with a floor of zero."
     },
     {
       "form": "5000-D1",
-      "part": "Line 31800 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "13",
       "amount": "1366.75",
       "working": "Take the smaller of rows 8 and 12."
@@ -485,56 +485,56 @@
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "1",
       "amount": "13986.00",
       "working": "Use the printed disability base amount."
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "6",
       "amount": "0.00",
       "working": "Enter zero as directed for a dependant aged 18 or older."
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "7",
       "amount": "13986.00",
       "working": "Add row 1 and the zero on row 6."
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "8",
       "amount": "19491.00",
       "working": "Copy row 35 of the dependant's SK428."
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "9",
       "amount": "33477.00",
       "working": "Add rows 7 and 8."
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "10",
       "amount": "24900.25",
       "working": "Copy the dependant's T1 line 26000."
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "11",
       "amount": "8576.75",
       "working": "Subtract row 10 from row 9, with a floor of zero."
     },
     {
       "form": "5008-D",
-      "part": "Line 58480 worksheet, dependant 1",
+      "part": "Dependant 1",
       "line": "12",
       "amount": "8576.75",
       "working": "Take the smaller of rows 7 and 11."
