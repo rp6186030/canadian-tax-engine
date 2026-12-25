@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkChildCare } from './sections/childCare';
 import { childReasons } from './sections/dependentChildren';
 import { splitReasons } from './sections/pensionSplit';
 import { checkPartnerTransfers } from './sections/partnerTransfers';
@@ -11,7 +12,7 @@ import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import {
-  checkCwbPartner, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
+  checkCwbFamily, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
 } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
@@ -80,13 +81,15 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  if (!input.dependentChildren.length) found.push(...cwbPartnerReasons(input));
+  found.push(...cwbPartnerReasons(input));
   found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input), ...childReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) =>
-    id === 'canadaWorkersBenefit' && input.dependentChildren.length ? [] : section.reasons(value, id, input)));
+  // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
+  // The conditions answer confirms this. Keep every other check for parents.
+  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input))
+    .filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
   found.push(...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
@@ -95,7 +98,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   }
   for (const id of QUESTION_IDS) {
     if (!input.questions[id]) continue;
-    if (id === 'childCare' && input.dependentChildren.length) continue; // Checklist instead of a deduction.
+    if (id === 'childCareStudy') continue; // Part D needs T778 lines 6 and 7.
+    if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
@@ -112,6 +116,7 @@ function findWarnings(input: TaxInput): Warning[] {
     ? [...businessCostWarnings(input), ...section.warnings(value, id)] : section.warnings(value, id)),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
+    .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
     .filter(warning => warning.code !== 'PENSION_SPLIT_OMITTED' || !input.pensionSplit?.splitAmount)
     .filter(warning => warning.code !== 'PARTNER_TRANSFERS_OMITTED' || !input.partnerTransfers)
     .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
@@ -133,11 +138,10 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
-  // A benefit claim with listed children stops before any partner details are needed.
-  if (input !== undefined && reader.problems.length === 0
-    && !(input.dependentChildren.length && claimsCwb(input.canadaWorkersBenefit))) checkCwbPartner(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);

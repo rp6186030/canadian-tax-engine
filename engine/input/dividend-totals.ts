@@ -169,7 +169,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Schedule 6 row 6 counts both working incomes, including taxable awards
   // and business profits. Neither partner income nor a business loss belongs in this person's row 5.
   const working = [...wages, ...tips];
-  if (claimsCwb(cwb)) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
+  // T778 line 6 also needs CPP disability and apprenticeship grants. Never add
+  // child care costs or the other person's income to line 15000.
+  if (claimsCwb(cwb) || input.childCare?.expenses) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
+  if (input.childCare?.expenses) working.push(
+    { field: 't4aP.box16', amount: BigInt(input.t4aP?.box16 ?? ZERO) },
+    ...t4aIncome.filter(a => a.field.endsWith('.box130')),
+  );
   const familyWorking = () => sumProblem(spouse ? [...working,
     { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
   if (business) {
@@ -187,7 +193,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     return sumProblem(cpp) ?? familyWorking() ?? sumProblem(late)
       ?? sumProblem([...combined, ...t4e, ...withdrawals, ...allowances, ...t4aIncome, self, ...late]);
   }
-  if (spouse) {
+  if (spouse || input.childCare?.expenses) {
     const problem = familyWorking();
     if (problem) return problem;
   }
