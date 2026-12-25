@@ -273,6 +273,8 @@ test('oversized deductions or row 6 give field errors even if a rental loss hide
     t4aSlips: [{ box130: '0.01', hasOtherBoxes: false }] });
   invalid(care, 't4aSlips', { otherEmploymentIncome: tips(max), rentalIncome,
     t4aSlips: [{ box105: '500.01', hasOtherBoxes: false }] });
+  invalid(care, 't4aP.box16', { otherEmploymentIncome: tips(max), rentalIncome,
+    t4aP: { box14: null, box15: null, box16: '0.01', box18: null, box19: null, box20: '0.01', box22: null } });
   // Very large care costs are still limited on line 4. The other income is only compared.
   expect(estimate({ ...care, expenses: max, otherPerson: other(max) }).amount('21400')).toBe(1300000);
 });
@@ -369,4 +371,23 @@ test('Part D requires line 7 = line 6 and either sole support or concurrent stud
   // A partner at year-end alone does not prove the first-60-days condition.
   expect(estimate(care, partner).amount('21400')).toBe(1000000);
   expect(estimate({ ...care, otherPerson: other('49999.99', z, 1) }, partner).amount('21400')).toBe(32500);
+});
+test('Part C compares the period limit with expenses one cent below, at and above it', () => {
+  // Only an older child. Line 10 is 5000 × 2.5% = 125. One month and two weeks give 375.
+  for (const [expenses, expected] of [['374.99', 37499], ['375.00', 37500], ['375.01', 37500]] as const) {
+    const answer = estimate({ ...care, childrenBorn2019OrLater: 0, expenses, otherPerson: other(z, z, 2, 1) });
+    expect(answer.row('67980')).toBe(37500);
+    expect(answer.amount('21400')).toBe(expected);
+  }
+});
+
+test('a lower net income increases both medical expense credits', () => {
+  // T1 page 6 and SK428 page 2. Each subtracts 3% of net income below its cap.
+  // 2000 − 1500 before care. 2000 − 1200 after deducting 10000.
+  const medicalExpenses = { expenses: '2000.00', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false };
+  for (const [claim, amount] of [[null, 50000], [care, 80000]] as const) {
+    const answer = estimate(claim, { medicalExpenses });
+    expect(answer.amount('33200')).toBe(amount);
+    expect(moneyAt(answer.result, { form: 'SK428', line: '58769' })).toBe(amount);
+  }
 });

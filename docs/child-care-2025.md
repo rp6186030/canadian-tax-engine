@@ -1,0 +1,24 @@
+# Child care expenses for 2025
+
+Checked 2026-12-24 against [Form T778 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf), [5000-G](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html) and [CRA line 21400](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21400-child-care-expenses.html). [Issue #132](https://github.com/rp6186030/canadian-tax-engine/issues/132) records the scope decisions.
+
+## Who claims
+
+Enter `childCare: null` for no claim. Zero costs also leave the deduction blank and keep the reminder for listed children. Count all eligible children once, even those without costs. They must have been under 16 at some time in 2025. The $16,129 net income ceiling on page 2 applies only to a dependent child who is neither your child nor your partner’s. The counts cannot exceed the list of dependent children. The questions check age and relationship without collecting birth dates.
+
+Use pages 1 and 2 to identify the other person. A parent living with you can qualify without being your partner. Compare both full-year amounts on line 23600 after every deduction except 21400 and before 23500. The lower earner normally claims. For equal incomes, agree who claims. For shared claims the higher earner calculates first.
+
+## Form T778
+
+- Enter total eligible costs paid for 2025 services on 67950, before either claim. Leave out reimbursements and assistance, including entitlements. Check taxable help under [CRA Folio S1-F3-C1](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c1-child-care-expense-deduction.html), paragraph 1.29. Complete 67954 separately for care while a child aged six or younger at year-end lived with you. One combined total cannot establish this split.
+- Page 3, rows 1–7 take the least of the annual limit ($8,000 for each child born from 2019, $5,000 for each born in 2009–2018), total costs and exactly two thirds of earned income. Round once per money row.
+- Page 2 and folio paragraph 1.41 count T1 lines 10100, 10400, 11410, 13010, positive net business income on 13500, 13700 or 13900 and apprenticeship grants from [T4A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) box 130. Exclude business losses and the rest of 11400 and 13000. Extra earned income the engine cannot separate, including earnings supplements and COVID-19 payments, needs review. T4 box 87 still stops the return. Revisit exempt volunteer pay on 10105 when that changes.
+- Subtract the higher earner’s 21400 on row 8. Row 9 prints no floor. Under #132, a negative difference gives zero with a checklist note.
+- Higher earners skip rows 8–9. Page 4, rows 10–14 limit the deduction to the smaller of row 7 and 67980. Each qualifying week or separate part-time month adds 2.5% of row 4. Enter 0–53 weeks and 0–12 months. These are input bounds. Omit months containing a counted week. Totals alone cannot verify actual dates.
+- Part D stops the estimate when rows 7 and 6 tie and the sole supporter studied or both people studied concurrently with the higher earner claiming. Boarding and overnight costs need weekly limits, disability or infirmity cases need different eligibility checks, and living outside Canada needs residency review. Death and separation already stop the return.
+
+## Other forms
+
+[5000-R (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), page 4, adds 21400 once to 23300. This can reduce 23400, [benefit repayments](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) on 23500 and 42200, and net and taxable income. The tests check [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) Part 3b as a source of 22215, [T4E](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf) repayment and medical credits on both the T1 and [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf).
+
+[T691 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), Part 1, takes all of 21400 on row 52. Rows 53, 63 and 78 carry it to the combined 50% add-back at row 80. Row 1 uses 23400 less 23500 and 25700 before floors. Changed credits reach rows 98–99 through 33800 and 34900. Part 2 uses 40400 and 35000. No T778 box enters separately. The [Schedule 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) gain test verifies that even one cent on Part 5 row 11 stops the estimate.

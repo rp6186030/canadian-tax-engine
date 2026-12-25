@@ -460,3 +460,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reworded three questions after the review: support received now asks only about spousal support and taxable child support, the infirmity question leaves out short or minor illness, and the question about paying child support covers only an eligible dependant claim. Updated the README, notes and exact-text tests.
 - Tested: Both type checks and all 3,796 tests pass. No calculation changed.
 - Left or unclear: The reviewer of #129 checks the new wording.
+### 2026-12-24 19:56 - #132 - Codex GPT-6.3 Astra - builder
+- Did: Added child care expenses on Form T778 and T1 line 21400. Compared incomes after the other deductions. Added eligibility questions and reminders for unused costs and box 67954.
+- Tested: Checked the 2025 forms, both age limits, shared claims, rounding, bad entries, large totals, EI repayment, medical credits, refunds and a one-cent minimum tax bill. Both type checks and 3,851 tests passed.
+- Left or unclear: Only the expected coverage test for 21400 failed. The independent returns and review are pending. Part D and the other exceptions in the README stop the estimate.
