@@ -357,3 +357,13 @@ test.each([
   expect(check.part5[11]).toBe(0);
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 11900 });
 });
+
+test('T1 Step 6 includes changes to both income taxes and CPP', () => {
+  // S8: 26500 × 9.9% = 2623.50 and × 2% = 530. Deduct 1311.75 + 530, leaving 28158.25.
+  // T1: 14.5% on 28158.25 less 14.5% on 16129 + 1311.75, each rounded separately.
+  // SK428: 10.5% on 28158.25 less 10.5% on 19491 + 1311.75. Add both taxes and 3153.50 CPP.
+  const a = estimate({ totalKm: '2', fuel: '2000.00' }, { selfEmployment: { ...business, sales: '31000.00' } });
+  expect(a.amount('58280', 'SK428')).toBe(131175);
+  expect([a.t1('26000'), a.t1('42000'), a.t1('42800'), a.t1('42100')]).toEqual([2815825, 155404, 77233, 315350]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 547987 });
+});

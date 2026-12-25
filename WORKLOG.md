@@ -500,3 +500,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the changes at af37ed1 and confirmed that only the checker, its review notes and this log changed. T1A Part 2 supports counting line 11600 as income, so the engine was right in the three disputed returns.
 - Tested: Reran the mixed check with my own seed, 777007. All 364 hand-checked returns and 33,707 values matched, with no differences in amounts, refusals, slips or couples. All 3,796 tests pass.
 - Left or unclear: The #132 and #134 checks stay switched off until those items are on main. Then a full run is needed.
+
+### 2026-12-24 20:27 - #136 - Codex GPT-6.3 Astra - builder
+- Did: Added one business vehicle on T2125 line 9281. Chart B limits passenger vehicle interest before Chart A divides the costs. Parking and extra business insurance count in full.
+- Tested: Checked the printed 2025 forms and Guide T4002. Both type checks and all 3,842 tests passed, including the interest limits, shared trips, losses, home office, CPP, refund and a one-cent minimum tax bill.
+- Left or unclear: Independent returns and review are pending. The coverage test checks T1 and Saskatchewan lines and cannot flag missing T2125 charts. Lease costs, CCA, multiple vehicle claims and passenger vehicle interest before 2001 remain outside this item.
