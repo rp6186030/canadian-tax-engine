@@ -222,7 +222,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "31000.00",
       "working": "T4 box 26, capped at 81200.00 = 31000.00."
     },
@@ -271,7 +271,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "1636.25",
       "working": "Actual base and first additional CPP from box 16 = 1636.25."
     },
@@ -362,7 +362,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Actual second additional CPP from box 16A = 0.00."
     },
