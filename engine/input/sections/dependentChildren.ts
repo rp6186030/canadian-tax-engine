@@ -74,6 +74,14 @@ export const dependentChildren: Section<readonly Child[]> = {
       field: `${field}[${i}].disability`, code: 'CHILD_DISABILITY_CHECK',
       message: 'Check any child amounts you left out. The caregiver amount on line 30500 and an unused disability amount on lines 31800 and 58480 have different rules. You may be able to lower your tax.',
     }] : []),
+    ...(children.some(child => child.disability?.transfer) ? [{
+      field, code: 'CHILD_DISABILITY_TRANSFER',
+      message: 'These credits can only reduce tax to zero. If you cannot use the full transfer, check whether another eligible person could claim some of it. If you claim line 30400 for the child, only you can claim their unused disability amount.',
+    }] : []),
+    ...(children.some(child => child.disability?.caregiverAmount) ? [{
+      field, code: 'CHILD_CAREGIVER_PROOF',
+      message: 'Unless the CRA has approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner. It should describe when the infirmity began, how long it is expected to last and the extra help the child needs.',
+    }] : []),
     { field, code: 'CHILD_CARE_OMITTED', message: 'Child care expenses are left out. Check Form T778 and line 21400. A deduction could lower your tax.' },
     { field, code: 'ACTIVE_FAMILIES_OMITTED', message: 'The Saskatchewan active families benefit is left out. Check your activity receipts and Form SK479, line 59800.' },
     { field, code: 'CANADA_CHILD_BENEFIT', message: 'File on time for the Canada child benefit, even with no income. Your spouse or common-law partner must file too if you have one.' },

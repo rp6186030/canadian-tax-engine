@@ -32,7 +32,7 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   disabilityAmount: {
     code: 'DISABILITY_AMOUNT', cra: 'T1 line 31800; SK428 line 58480; Form T2201',
     lines: [],
-    ask: 'Do you want to claim a disability transfer from anyone other than a listed child under 18 at the end of 2025? Answer no if you have no transfer. Answer yes if unsure.',
+    ask: 'Do you want to claim a disability transfer on line 31800 or 58480 from a dependant other than a listed child under 18 at the end of 2025? Leave out transfers from your spouse or common-law partner. Answer no if none. Answer yes if unsure.',
     message: 'BrightTax can only estimate a disability transfer from a listed child under 18 at year-end.',
   },
   tuitionTransferredToYou: {

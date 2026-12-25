@@ -34,7 +34,7 @@ export const PARTNER_SCOPE = {
   },
   partnerTransferChildren: {
     code: 'PARTNER_TRANSFER_CHILDREN', cra: 'Schedule 2 row 2', lines: [],
-    ask: 'For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure.',
+    ask: 'For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim that line? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure.',
     message: 'Only one person can claim line 30500 for each child. Agree who claims each child before using Schedule 2.',
   },
   partnerMedicalAdjustments: {

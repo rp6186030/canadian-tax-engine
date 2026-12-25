@@ -236,7 +236,7 @@ test.each([
     'For this transfer, did your partner complete or need to complete Form T1206 for tax on split income in 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
     'Your partner’s Form T1206 changes the income used on line 7 of both transfer schedules. BrightTax cannot include that adjustment.'],
   ['partnerTransferChildren', 'PARTNER_TRANSFER_CHILDREN', 'Schedule 2 row 2',
-    'For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure.',
+    'For this transfer, are you and your partner both claiming the same child on line 30500, or is it undecided who will claim that line? Answer no if neither applies or you are making no transfer claim. Answer yes if unsure.',
     'Only one person can claim line 30500 for each child. Agree who claims each child before using Schedule 2.'],
 ] as const)('%s gives its own reason only for a transfer', (key, code, cra, ask, message) => {
   expect(QUESTIONS[key].ask).toBe(ask);

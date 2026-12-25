@@ -185,9 +185,9 @@ describe('blocked cases and questions', () => {
     });
   });
 
-  test('disability transferred from a dependant stays blocked on the narrowed question', () => {
+  test('transfers from other dependants stay blocked on the narrowed question', () => {
     expect(QUESTIONS.disabilityAmount.lines).toEqual([]);
-    expect(QUESTIONS.disabilityAmount.ask).toBe('Do you want to claim a disability transfer from anyone other than a listed child under 18 at the end of 2025? Answer no if you have no transfer. Answer yes if unsure.');
+    expect(QUESTIONS.disabilityAmount.ask).toBe('Do you want to claim a disability transfer on line 31800 or 58480 from a dependant other than a listed child under 18 at the end of 2025? Leave out transfers from your spouse or common-law partner. Answer no if none. Answer yes if unsure.');
     expect(calculateReturn(entries(CLAIM, {}, { questions: baseQuestions({ disabilityAmount: true }) }), rateFiles)).toEqual({
       status: 'unsupported',
       reasons: [expect.objectContaining({ code: 'DISABILITY_AMOUNT', field: 'questions.disabilityAmount' })],

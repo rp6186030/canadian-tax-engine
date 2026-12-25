@@ -96,9 +96,9 @@ export function checkPartnerTransfers(reader: Reader, input: TaxInput) {
   const caregiver = claim.federal.childCaregiver;
   if (caregiver) {
     const perChild = parseDollars(federal.values.childCaregiver.amount);
-    const available = input.dependentChildren.filter(child => !child.disability?.caregiverAmount).length;
-    if (caregiver % perChild !== 0 || caregiver / perChild > available) {
-      reader.fail('partnerTransfers.federal.childCaregiver', 'Copy the full amount on line 30500. List each child once and count only whole child amounts. Both partners cannot claim the same child on that line.');
+    const available = input.dependentChildren.filter(child => child.disability === null).length;
+    if (caregiver % perChild !== 0 || caregiver > available * perChild) {
+      reader.fail('partnerTransfers.federal.childCaregiver', 'Copy the full amount on line 30500. Count only whole child amounts. List each child your partner claimed with the disability section blank.');
     }
   }
 

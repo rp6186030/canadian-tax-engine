@@ -76,6 +76,14 @@ export const childTransfer = (region: 'federal' | 'saskatchewan'): AddedLine => 
     return [allowance(sheet, rates, disability.transfer, path(i))];
   });
   if (!claims.length) return null;
+  // If every listed child has a worksheet, row 3 across them must cover at least
+  // both known deductions. Other payers and attendant care can make it higher.
+  if (federal && input.childCare?.expenses && claims.length === input.dependentChildren.length) {
+    const claimed = BigInt(draft.get('T1', '21400').amount) + BigInt(input.childCare.otherPerson?.claimed ?? 0);
+    const reported = input.dependentChildren.reduce((sum, child) => sum + BigInt(child.disability!.transfer!.careExpenses), 0n);
+    if (reported < claimed) throw new EntryError('dependentChildren',
+      'Include all child care claimed on line 21400 for these children in their care expenses. Check both returns.');
+  }
   return addLines(worksheet(draft.taxYear, federal ? 'T1' : 'SK428', undefined, draft.lines), federal ? '31800' : '58480',
     `Disability amount transferred from a dependant (use ${federal ? 'Federal Worksheet' : 'Worksheet SK428'})`, claims);
 };

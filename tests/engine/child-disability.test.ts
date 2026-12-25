@@ -265,3 +265,95 @@ test('T778 annual and Part C limits use all three groups, including children wit
     expect(one.checklist.some(item => item.code === 'CHILD_CARE_67954')).toBe(true);
   }
 });
+
+test('omission, blank sections and zero choices stay distinct from a transfer with zero entries', () => {
+  expect(estimate([{ ...none, disability: null }])).toEqual(estimate([none]));
+  const empty = { caregiverAmount: false, transfer: null, meetsConditions: false };
+  for (const disability of [empty, { ...empty, meetsConditions: true }]) {
+    const unclaimed = estimate([{ ...none, disability }]);
+    expect(unclaimed.result).toEqual(estimate([none]).result);
+    expect(unclaimed.checklist.find(item => item.code === 'CHILD_DISABILITY_CHECK')).toEqual({
+      field: path, code: 'CHILD_DISABILITY_CHECK', cra: null,
+      message: 'Check any child amounts you left out. The caregiver amount on line 30500 and an unused disability amount on lines 31800 and 58480 have different rules. You may be able to lower your tax.',
+    });
+  }
+  const notes = estimate([child]).checklist;
+  expect(notes.some(item => item.code === 'CHILD_DISABILITY_CHECK')).toBe(false);
+  expect(notes.find(item => item.code === 'CHILD_DISABILITY_TRANSFER')?.message).toBe(
+    'These credits can only reduce tax to zero. If you cannot use the full transfer, check whether another eligible person could claim some of it. If you claim line 30400 for the child, only you can claim their unused disability amount.');
+  expect(notes.find(item => item.code === 'CHILD_CAREGIVER_PROOF')?.message).toBe(
+    'Unless the CRA has approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner. It should describe when the infirmity began, how long it is expected to last and the extra help the child needs.');
+  for (const disability of [{ ...empty, caregiverAmount: true }, { ...empty, transfer: full }, { ...both, meetsConditions: false }]) {
+    // Even with all four amounts zero a transfer claims 16052 and 27972. It needs confirmation.
+    expect(run([{ ...none, disability }])).toEqual({ status: 'unsupported', reasons: [{
+      field: path + '.meetsConditions', code: 'CHILD_DISABILITY_CONDITIONS', cra: 'Schedule 5 page 6, 5000-D1 page 6 and 5008-D page 2',
+      message: 'Check the conditions for each child claim you chose. BrightTax cannot estimate the claim without confirmation.',
+    }] });
+  }
+  const { childrenWithDisability, ...legacy } = care;
+  expect(childrenWithDisability).toBe(1);
+  expect(estimate([none], { childCare: { ...legacy, childrenWithDisability: 0 } })).toEqual(estimate([none], { childCare: legacy }));
+  expect(estimate([child], { childCare: { ...care, childrenBorn2019OrLater: 0, expenses: z, meetsConditions: false } }))
+    .toEqual(estimate([child]));
+  const coupled = partner(z);
+  const { childCaregiver, ...old } = coupled.partnerTransfers.federal;
+  expect(childCaregiver).toBe(z);
+  expect(estimate([none], coupled)).toEqual(estimate([none], { ...coupled, partnerTransfers: { ...coupled.partnerTransfers, federal: old } }));
+});
+
+test('wrong entries identify only the relevant field and never repeat typed information', () => {
+  for (const value of [undefined, false, [], 'PrivateMarker', { ...both, PrivateMarker: true }]) {
+    invalid([{ ...none, disability: value }], path);
+  }
+  for (const key of ['caregiverAmount', 'meetsConditions']) {
+    for (const value of [undefined, null, 0, 'PrivateMarker']) invalid([{ ...none, disability: { ...both, [key]: value } }], path + '.' + key);
+  }
+  const withTransfer = (transfer: unknown) => [{ ...none, disability: { ...both, transfer } }];
+  for (const value of [undefined, false, [], 'PrivateMarker', { ...full, PrivateMarker: true }]) {
+    invalid(withTransfer(value), path + '.transfer');
+  }
+  for (const key of Object.keys(full)) {
+    for (const value of [undefined, null, '', -1, '-0.01', '1.001', '90071992547409.92', 'PrivateMarker']) {
+      invalid(withTransfer({ ...full, [key]: value }), path + '.transfer.' + key);
+    }
+  }
+  invalid(withTransfer({ ...full, taxableIncome: '0.01' }), path + '.transfer.taxableIncome');
+  for (const value of [undefined, null, '', -1, 1.5, '1', 'PrivateMarker', Number.MAX_SAFE_INTEGER + 1]) {
+    invalid([none, none], 'childCare.childrenWithDisability', { childCare: { ...care, childrenWithDisability: value } });
+  }
+  invalid([none], 'childCare', { childCare: care });
+  invalid([none, none], 'childCare', { childCare: { ...care, childrenBorn2009To2018: 1 } });
+  invalid([none], 'childCare', { childCare: { ...care, childrenWithDisability: Number.MAX_SAFE_INTEGER } });
+  invalid([child], 'childCare.childrenWithDisability', { childCare: { ...care, childrenWithDisability: 0 } });
+  invalid([{ ...none, disability: { ...both, caregiverAmount: false } }], 'partnerTransfers.federal.childCaregiver', partner('2687.00'));
+});
+
+test('a single excess cent on either worksheet gives a field error, even if the other worksheet fits', () => {
+  // Maximum safe cents less 1605200 and 2797200 respectively. Accept the exact ceiling.
+  const exact = { ...full, line98: '90071992531357.91', saskatchewanRow35: '90071992519437.91' };
+  const withCredits = (transfer: Fields) => [{ ...none, disability: { ...both, transfer } }];
+  const { result } = estimate(withCredits(exact));
+  expect(moneyAt(result, f('10', 'Child 1'))).toBe(Number.MAX_SAFE_INTEGER);
+  expect(moneyAt(result, s('9', 'Child 1'))).toBe(Number.MAX_SAFE_INTEGER);
+  invalid(withCredits({ ...exact, line98: '90071992531357.92' }), path + '.transfer.line98');
+  invalid(withCredits({ ...exact, saskatchewanRow35: '90071992519437.92' }), path + '.transfer.saskatchewanRow35');
+  invalid([child], 'studentLoanInterest', { studentLoanInterest: '90071992547409.91' });
+});
+
+test('row 3 includes the amounts claimed after limits by both people without guessing how costs were split', () => {
+  // Row 4 = 11000. Of 20000 paid only 11000 is claimed. The other person used 2000 and this parent uses 9000.
+  const one = { ...care, childrenBorn2019OrLater: 0, otherPerson: {
+    netIncome: '55000.00', claimed: '2000.00', situation: { weeks: 0, partTimeMonths: 0 },
+  } };
+  const withCare = (careExpenses: string) => ({ ...none, disability: { ...both, transfer: { ...full, careExpenses } } });
+  invalid([withCare('10999.99')], 'dependentChildren', { ...pay, childCare: one });
+  const { result } = estimate([withCare('11000.00')], { ...pay, childCare: one });
+  expect(moneyAt(result, t('21400'))).toBe(900000);
+  expect(moneyAt(result, t('31800'))).toBe(1013800);
+  expect(moneyAt(result, p('58480'))).toBe(2024900); // 27972 - (11000 - 3277)
+  // More is possible with attendant care. Another child without a worksheet can account for all the costs.
+  expect(estimate([withCare('12345.67')], { ...pay, childCare: one }).status).toBe('estimate');
+  expect(estimate([child, none], { ...pay, childCare: care }).status).toBe('estimate');
+  expect(estimate([withCare('90071992547409.91'), withCare('90071992547409.91')],
+    { ...pay, childCare: { ...one, childrenWithDisability: 2 } }).status).toBe('estimate');
+});
