@@ -195,7 +195,10 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - You deducted a reserve last year.
 - You used the GST/HST quick method or a tax shelter.
 - Your business claimed carrying charges on certified film property covered by Form T691.
-- You want to claim motor vehicle costs or capital cost allowance (CCA).
+- You want to claim capital cost allowance (CCA).
+- You want to claim vehicle lease costs. BrightTax leaves these out. You can skip the lease claim and still enter separate running costs.
+- You want to claim costs for more than one business vehicle. Each needs a separate chart. You can leave out the extra claims.
+- You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.
 - You sold business capital property, changed its use, flipped a property or ran a short-term rental.
 - Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business. Customers or online sales elsewhere do not count by themselves.
 - You had an agreement for optional EI special benefits in 2025 (Schedule 13).

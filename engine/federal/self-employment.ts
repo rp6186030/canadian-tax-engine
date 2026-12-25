@@ -7,6 +7,7 @@ import { cents, floorAtZero, minCents, subtract, ZERO, type Cents } from '../mon
 import { applyRate } from '../rate';
 import type { RateFile, RateFiles } from '../rate-file';
 import { UnsupportedError } from '../unsupported-error';
+import { motorVehicle9281 } from './business-vehicle';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 const kinds = {
@@ -48,7 +49,8 @@ function checked(value: bigint, field: string): Cents {
 }
 
 // Also used by the combined income range check. Check every printed subtotal before narrowing.
-export function businessForm(entry: Business, file: RateFile, form: Worksheet = worksheet(file.year, 'T2125')) {
+export function businessForm(entry: Business, file: RateFile, vehicle: SupportedTaxInput['businessVehicle'],
+  form: Worksheet = worksheet(file.year, 'T2125')) {
   const input = (key: string) => ({ input: 'selfEmployment.' + key });
   const entered = ([line, label]: readonly [string, string], amount: Cents, key: string) =>
     form.money(line, label, amount, 'Entered on Form T2125', [input(key)]);
@@ -83,7 +85,8 @@ export function businessForm(entry: Business, file: RateFile, form: Worksheet = 
 
   const before = copy('4A', 'Gross business or professional income (line 8299 of Part 3C) or Gross profit (line 8519 of Part 3D)',
     profit, 'Line ' + profit.ref.line);
-  const costs = costKeys.flatMap(key => {
+  // Part 4 puts 9281 after delivery and before other expenses (9270).
+  const costs = costKeys.filter(key => key !== 'other').flatMap(key => {
     const amount = entry.expenses[key];
     if (!amount) return [];
     if (key !== 'meals') return [entered(expenses[key], amount, 'expenses.' + key)];
@@ -91,6 +94,8 @@ export function businessForm(entry: Business, file: RateFile, form: Worksheet = 
     return [form.money(...expenses.meals, applyRate(amount, limit.rate), `${show(amount)} times ${limit.rate.text}`,
       [input('expenses.meals'), limit, input('meetsConditions')])];
   });
+  if (vehicle) costs.push(motorVehicle9281(form, file, vehicle));
+  if (entry.expenses.other) costs.push(entered(expenses.other, entry.expenses.other, 'expenses.other'));
   const deductions = total('9368', 'Total expenses', costs, 'expenses');
   const net = minus('9369', 'Net income (loss) before adjustments', before, deductions, 'expenses');
   const share = form.money('5A', 'Your share of line 9369 or the amount from your T5013 slip, Statement of Partnership Income',
@@ -122,7 +127,7 @@ export function businessForm(entry: Business, file: RateFile, form: Worksheet = 
 export const businessNet = (kind: Business['kind']) => (input: SupportedTaxInput, files: RateFiles): LineCalculation => draft => {
   const entry = input.selfEmployment;
   if (entry?.kind !== kind) return null;
-  const { gross, result } = businessForm(entry, files.federal, worksheet(draft.taxYear, 'T2125', undefined, draft.lines));
+  const { gross, result } = businessForm(entry, files.federal, input.businessVehicle, worksheet(draft.taxYear, 'T2125', undefined, draft.lines));
   const t1 = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   const [grossLine, netLine, label] = kinds[kind];
   t1.money(grossLine, label + ' Gross', gross.amount, 'Form T2125, line 8299', [gross]);

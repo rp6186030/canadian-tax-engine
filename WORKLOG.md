@@ -517,6 +517,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Reran the mixed check with my own seed, 777007. All 364 hand-checked returns and 33,707 values matched, with no differences in amounts, refusals, slips or couples. All 3,796 tests pass.
 - Left or unclear: The #132 and #134 checks stay switched off until those items are on main. Then a full run is needed.
 
+### 2026-12-24 20:27 - #136 - Codex GPT-6.3 Astra - builder
+- Did: Added one business vehicle on T2125 line 9281. Chart B limits passenger vehicle interest before Chart A divides the costs. Parking and extra business insurance count in full.
+- Tested: Checked the printed 2025 forms and Guide T4002. Both type checks and all 3,842 tests passed, including the interest limits, shared trips, losses, home office, CPP, refund and a one-cent minimum tax bill.
+- Left or unclear: Independent returns and review are pending. The coverage test checks T1 and Saskatchewan lines and cannot flag missing T2125 charts. Lease costs, CCA, multiple vehicle claims and passenger vehicle interest before 2001 remain outside this item.
+
 ### 2026-12-24 20:00 - #134 - Codex GPT-6.3 Astra - builder
 - Did: Added Schedule 6 box 38100 for parents. Applied family amounts, the age and student rules, and a reminder for parents who make no claim.
 - Tested: Both type checks and all 3,887 tests passed. Checked the last cent of each benefit, advances, refunds, balances, errors and minimum tax. A separate calculation matched lines 15000, 41500 and 45300 on 2,000 family cases. All 1,440 checks without children matched the starting commit.
@@ -587,3 +592,27 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - All six vehicle fixtures matched 840 values. Five child-disability fixtures matched 623 values. The last omits the partner's SK428 line 58210 input for Schedule SK(S2) row 59010. Supplying the required zero in a scratch copy gave 711 matching values across all six.
 - At engine `4f94e1c`, seed 777012 with both flags off matched 377 fixtures, 12,000 random returns, 2,633 directed returns and 1,200 couples. The slip checks and both type checks passed, along with all 3,957 repository tests.
 - Both new flags remain off on the pre-integration checkout. The enabled engine comparisons are pending. Main integrated #136 while this review was in progress.
+### 2026-12-24 - #136 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan business vehicle returns through the refund or balance owing. Covered running costs, both passenger vehicle interest limits, business parking and insurance, a loss against wages, a lower home-office limit, and truck interest on a married filer's return.
+- Tested: A separate exact-arithmetic script matched 822 money entries, 18 counts, and all six minimum tax calculations. npm ci, both type checks, and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the fixtures with the vehicle calculation after integration.
+
+### 2026-12-24 20:40 - #136 - Codex GPT-6.3 Astra - builder
+- Did: Used the four suggested wording changes for this vehicle’s kilometres, trips from a home business, employer payments and GST/HST, and the vehicle type. Updated the guide and exact wording tests. The taxi threshold is used only in the question.
+- Tested: Checked T2125 pages 2 and 7, T777 line 31, T4002 and archived IT-521R paragraph 24. Both type checks and all 4,010 tests passed. The six hand-worked returns still match on all 840 listed rows. Their complete results, including 884 engine lines, outcomes and checklists, match bbbd61d byte for byte.
+- Left or unclear: The wording awaits re-check. No calculations or hand-worked returns changed.
+
+### 2026-12-24 20:50 - #136 - Opus 5.6 (coordinator) - builder
+- Did: Changed one sentence in the vehicle question to the reviewer's text. A contractor could read "driving to a job" as driving to a customer. It now says "driving to work for an employer".
+- Tested: npm test passes. No calculation changed.
+- Left or unclear: The reviewer confirms this commit.
+
+### 2026-12-24 20:38 - #136 - Opus 5.6 - reviewer
+- Did: reviewed `bbbd61d` against T2125, T4002 chapter 3, IT-521R and T691. Requested four wording changes: kilometres for this vehicle only, home as the base of the business, employer payments and GST/HST before the split, and how to choose the vehicle type.
+- Tested: 1,325 returns against my own calculator with no differences, 630 returns without a vehicle equal to `origin/main`, entry errors and refusals, six hand-worked returns, 15 of 15 deliberate breaks caught, `npm test` 4,009 passed.
+- Left or unclear: the four wording fixes need a short re-check. The calculation needs no further change.
+
+### 2026-12-24 20:43 - #136 - Opus 5.6 - reviewer
+- Did: re-checked the wording changes from `bbbd61d` to `cec8595` against T4002, T2125, T777 and IT-521R. Requested one change: "driving to a job" can mean a customer's site.
+- Tested: 1,325 returns, 630 returns without a vehicle and 89 entry checks gave the same results as `bbbd61d`. `npm test` 4,010 passed.
+- Left or unclear: that one sentence and its test text. Nothing else blocks.
