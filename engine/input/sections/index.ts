@@ -20,6 +20,7 @@ import { donations } from './donations';
 import { multigenerationalRenovations } from './multigenerationalRenovations';
 import { adoptions } from './adoptions';
 import { canadaWorkersBenefit } from './canadaWorkersBenefit';
+import { businessInvestmentLoss } from './businessInvestmentLoss';
 import { capitalGains } from './capitalGains';
 import { restrictedFarmLosses } from './restrictedFarmLosses';
 import { nonCapitalLosses } from './nonCapitalLosses';
@@ -70,7 +71,7 @@ export const SECTIONS = {
   fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
-  movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, nonCapitalLosses, restrictedFarmLosses, netCapitalLosses, supportPayments,
+  movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, businessInvestmentLoss, nonCapitalLosses, restrictedFarmLosses, netCapitalLosses, supportPayments,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };

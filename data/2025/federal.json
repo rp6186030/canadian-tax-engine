@@ -2048,6 +2048,50 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "businessInvestmentLossRate": {
+      "kind": "rate",
+      "description": "2025 allowable share of the business investment loss after reduction",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf",
+        "form": "T1436 E (2025)",
+        "location": "Page 2, Line 21700, row 19",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "smallBusinessAssetShare": {
+      "kind": "rate",
+      "description": "Minimum qualifying share of asset value for a small business corporation",
+      "rate": "90%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Definitions, Small business corporation",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "businessInvestmentLookbackMonths": {
+      "kind": "multiplier",
+      "description": "Small business corporation status before disposition, in months",
+      "multiplier": "12",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, What is a business investment loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "businessInvestmentRestartMonths": {
+      "kind": "multiplier",
+      "description": "Months after year-end to check for a business starting again after a share election",
+      "multiplier": "24",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, What is a business investment loss, note",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "capitalGainsInclusionRate": {
       "kind": "rate",
       "description": "2025 inclusion rate for total capital gains or losses",
