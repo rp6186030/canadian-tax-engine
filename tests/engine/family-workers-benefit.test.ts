@@ -92,3 +92,90 @@ test('an ineligible spouse cannot add income or lower the 15% reduction but thei
   expect(amount('45300')).toBe(82800);
   expect(amount('41500')).toBe(8000);
 });
+
+// Page 2 requires working income > 3,000. Row 22 caps 27% of the excess at
+// 2,813 (10,418.50 × 27% = 2,812.995). Row 27 takes 15% above 30,639.
+// At 49,392.29 the reduction rounds to 2,812.99, at 49,392.30 to 2,813.
+// Step 2 still applies through 49,392.99 under the page 3 chart.
+test.each([
+  [zero, false, 0], ['2999.99', false, 0], ['3000.00', false, 0], ['3000.01', true, 0], ['3000.02', true, 1],
+  ['13418.49', true, 281299], ['13418.50', true, 281300], ['13418.51', true, 281300],
+  ['30638.99', true, 281300], ['30639.00', true, 281300], ['30639.01', true, 281300], ['30639.04', true, 281299],
+  ['49392.29', true, 1], ['49392.30', true, 0], ['49392.31', true, 0],
+  ['49392.99', true, 0], ['49393.00', false, 0], ['49393.01', false, 0],
+] as const)('single parent, basic at %s', (pay, step, expected) => {
+  const { amount } = estimate(pay);
+  expect(amount('16') !== null).toBe(step);
+  expect(amount('28')).toBe(step ? expected : null);
+  expect(amount('45300')).toBe(expected);
+});
+
+// Step 3 caps 27% of excess over 1,150 at 843 (842.994 at 4,272.20).
+// Deduct 15% above 49,389. At 55,008.97 that rounds to 843.
+// The chart stops Step 3 at 55,009. No basic claim, so row 41 is zero.
+test.each([
+  ['1149.99', false, 0], ['1150.00', false, 0], ['1150.01', true, 0], ['1150.02', true, 1],
+  ['4272.20', true, 84299], ['4272.21', true, 84300], ['4272.22', true, 84300],
+  ['49388.99', true, 84300], ['49389.00', true, 84300], ['49389.01', true, 84300], ['49389.04', true, 84299],
+  ['55008.96', true, 1], ['55008.97', true, 0], ['55008.99', true, 0], ['55009.00', false, 0], ['55009.01', false, 0],
+] as const)('single parent, supplement at %s', (pay, step, expected) => {
+  const { amount, checklist } = estimate(pay, { claimBasic: false, ...both });
+  expect(amount('29') !== null).toBe(step);
+  expect(amount('41')).toBe(step ? 0 : null);
+  expect(amount('45300')).toBe(expected);
+  expect(checklist.map(item => item.code)).toContain('CWB_BASIC_AMOUNT_CHECK');
+});
+
+test.each([true, false])('the zero claim and advance cap cite the selected limits, 38100 = %s', hasEligibleDependant => {
+  // At 55,009 neither step applies in either chart row. No repayment of the advance.
+  const { row, amount } = estimate('55009.00', { ...both, advancedBasic: '500.00', hasEligibleDependant });
+  const basis = [line('5'), line('15'), input('claimBasic'), input('claimDisabilitySupplement'), line('38100'),
+    rate('cwbBasicWorkingBase'), rate(hasEligibleDependant ? 'familyCwbBasicNetLimit' : 'cwbBasicNetLimit'),
+    rate('cwbDisabilityWorkingBase'), rate(hasEligibleDependant ? 'familyCwbDisabilityNetLimit' : 'cwbDisabilityNetLimit')];
+  const working = 'No requested part meets the Schedule 6 working-income and adjusted-net-income limits, so zero';
+  for (const [number, label] of [
+    ['43', 'Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".'],
+    ['45300', 'Canada workers benefit (CWB) (complete Schedule 6)'],
+  ] as const) expect(row(number)).toMatchObject({ label, working, basis, value: { kind: 'money', amount: 0 } });
+  expect(amount('41500')).toBe(0);
+});
+
+// Row 14 takes the partner's 5,000 from row 13, so adjusted income = pay.
+// With two DTCs, line 39 uses 7.5% of excess over 49,389. At 60,628.93
+// this is 842.99475, one cent more income takes the last cent of benefit.
+// With or without children the page 3 limit is 60,629.
+test.each([
+  ['14000.00', 281300, 84300], ['49389.06', 49, 84300], ['49389.07', 49, 84299],
+  ['49489.00', null, 83550], ['60628.93', null, 1], ['60628.94', null, 0],
+  ['60628.99', null, 0], ['60629.00', null, null], ['60629.01', null, null],
+] as const)('both DTCs at %s, same Schedule 6 amounts with or without children', (pay, base, supplement) => {
+  const claim = { ...both, partner: spouse };
+  const family = estimate(pay, claim, couple);
+  const noChildren = estimate(pay, { ...claim, hasEligibleDependant: false }, { ...couple, dependentChildren: [] });
+  expect(family.amount('14')).toBe(500000);
+  expect(family.amount('28')).toBe(base);
+  expect(family.amount('40')).toBe(supplement);
+  expect(family.amount('45300')).toBe((base ?? 0) + (supplement ?? 0));
+  expect(family.result.lines.filter(r => r.ref.line !== '38100')).toEqual(noChildren.result.lines);
+  expect(family.outcome).toEqual(noChildren.outcome);
+});
+
+// 19,000 tips. T1 pages 5–6: (19,000 - 16,129 - 1,471) × 14.5% = 203.
+// SK428 page 1 basic amount alone exceeds income. Schedule 6 row 28 = 2,813.
+// Payable = 203 + min(advance, 2,813). Credits = 2,813. No withholding.
+test.each([
+  [null, 0, 'refund', 261000], [zero, 0, 'refund', 261000], ['2500.00', 250000, 'refund', 11000],
+  ['2700.00', 270000, 'balanceOwing', 9000], ['2812.99', 281299, 'balanceOwing', 20299],
+  ['2813.00', 281300, 'balanceOwing', 20300], ['2813.01', 281300, 'balanceOwing', 20300],
+] as const)('RC210 box 10 %s through the refund or balance', (advancedBasic, advance, kind, cents) => {
+  const { amount, row, outcome } = estimate('19000.00', { advancedBasic });
+  expect(row('41500')).toMatchObject({ label: 'Advanced Canada workers benefit (ACWB) (complete Schedule 6)',
+    working: 'Schedule 6, line 49', basis: [line('49')] });
+  expect(row('45300')).toMatchObject({ label: 'Canada workers benefit (CWB) (complete Schedule 6)',
+    working: 'Schedule 6, line 28', basis: [line('28')] });
+  for (const n of ['49', '41500']) expect(amount(n)).toBe(advance);
+  for (const n of ['42000', '43500']) expect(amount(n)).toBe(20300 + advance);
+  for (const n of ['45300', '48200']) expect(amount(n)).toBe(281300);
+  expect(amount(kind === 'refund' ? '48400' : '48500')).toBe(cents);
+  expect(outcome).toEqual({ kind, amount: cents });
+});
