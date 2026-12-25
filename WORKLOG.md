@@ -1023,3 +1023,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked non-capital losses (line 25200) at 1069907 and approved. All four must-fix points and both optional ones are done, with the wording as agreed.
 - Tested: 117 returns within four cents of where minimum tax starts, with each answer to the new question, including returns with a 2025 rental loss. 1,384 earlier returns keep their amounts and stop only where the worst case owes minimum tax. 1,481 returns without the new key are identical to main. Tests caught all 7 deliberate breaks. npm test passed all 4,483.
 - Left or unclear: app screens and section 127.52 of the Act were not checked. Fishing losses still stop until the CRA position is clear.
+### 2026-12-24 23:33 - #171 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns and the July 2026 to June 2027 federal benefits. Covered the CGEB phase-in and July lump sum, a child turning six, the CCB income thresholds, the child disability benefit and shared custody. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script checked 846 tax amounts, seven form counts, 1,880 benefit amounts, the eight CRA CCB examples and all 135 CGEB chart amounts. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration. The shared-custody case gives a CCB estimate only because the CRA guide leaves the first-child CGEB amount unspecified for shared custody.
