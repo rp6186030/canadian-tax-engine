@@ -1593,3 +1593,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T1163, T1175 and AGR-1 comparisons, with inventory, whole-dollar rounding, farm losses, and accrued versus cash T4A fees in mixed and coupled returns.
 - Tested: Seeds 777411 and 777412 passed against f6ebe00 in 30.51 and 33.57 seconds. Each checked 527 fixtures, 12,000 random returns, 4,675 directed returns, 1,200 reconciled couples and 11 separate setup stops. Both type checks and all 5,125 tests passed.
 - Left or unclear: No differences remain. The oracle now rounds the exact vehicle-financing share once on 9829. The live comparison checks the minimum-tax decision and leaves program benefits and commodity eligibility outside scope.
+
+### 2026-12-25 14:37 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for AgriStability and AgriInvest farms (#211).
+- Tested: My own seed 777421 gave no differences on 527 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5125 tests passed.
+- Left or unclear: Nothing.
