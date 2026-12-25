@@ -1,6 +1,6 @@
 # Rental income for a sole owner, 2025
 
-Checked 2026-12-23. The owner enters one set of totals for all Canadian rentals, without addresses. Use `null` for no rentals. An all-zero entry also leaves the return unchanged.
+Checked 2026-12-23. Rental CCA and changes of use checked 2026-12-24. The owner enters one set of totals for all Canadian rentals, without addresses. Use `null` for no rentals. An all-zero entry also leaves the return unchanged.
 
 ## What the owner confirms
 
@@ -10,7 +10,15 @@ Checked 2026-12-23. The owner enters one set of totals for all Canadian rentals,
 - Chapter 3 covers current and capital costs, partial use, losses and the individual expense categories. Enter full expenses, then the personal share once. Confirm only the groups used. For travel, line 9200 also requires the conditions under 9281. Vehicle claims themselves are outside this estimate.
 - Line 8710 gives the usual **20%** annual share for qualifying loan fees over five years. This rate appears in the question only. Enter the allowable 2025 amount after any short-period or early repayment adjustments. Chapter 4 allows a zero CCA claim and prohibits using CCA to create or increase a loss.
 
-Issue #99 limits coverage to sole owners without a business, short-term rentals (residential rentals offered or rented for fewer than 90 consecutive days), co-owners, partnerships, trusts, tax shelters, foreign rentals, sales, changes of use, recapture, terminal losses, unsplit home expenses or GST/HST rental operations. Rent is [split income](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) only through a partnership or trust (T1206 p. 1), which is already refused, so sole owners are not asked about it. These are scope limits. An uncertain answer also stops the estimate.
+BrightTax covers sole owners earning property income. It excludes rental businesses, short-term rentals (residential rentals offered or rented for fewer than 90 consecutive days), co-owners, partnerships, trusts, tax shelters, foreign rentals, sales, changes of use, recapture, terminal losses, unsplit home expenses or GST/HST rental operations. Rent is [split income](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) only through a partnership or trust (T1206 p. 1), which is already refused, so sole owners are not asked about it. These are scope limits. If you are unsure about these exclusions, check with the CRA.
+
+## Homes and changes of use
+
+Under T4036 Chapter 5, renting out a former home, moving into a rental or changing the use of part of a home can mean a deemed sale. Actual changes of use and dispositions stop the estimate even without CCA. This includes a sale, trade, gift or compensation reportable as proceeds for destroyed or stolen property.
+
+For a small rental use of your own home, answer no to the change-of-use point if you made no structural changes to rent it and claim no building CCA. Claiming building CCA can affect the principal residence exemption and require reporting a change of use. Leave the building out of the claim if a subsection 45(2) election is in effect.
+
+[Rental CCA](rental-cca-2025.md) is optional. Use a confirmed rental-only opening balance for older property. Check the building class for condos and capital improvements such as a furnace. Omit unfinished work that was not complete and less than 90% rented at year-end. If equipment income may need a separate leasing limit, leave the whole CCA section blank until confirmed. You can still enter rental income and expenses.
 
 ## Other expenses on line 9270
 

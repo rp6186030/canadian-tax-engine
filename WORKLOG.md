@@ -1028,3 +1028,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan rental CCA returns through the refund or balance owing. Covered opening balances, the net rent limit, separate buildings, new appliances, land, OAS repayment and a personal share. The README shows why each return owes no minimum tax.
 - Tested: A separate exact-arithmetic script confirmed all 872 amounts, three CPP month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-24 23:37 - #169 - Codex GPT-6.3 Astra - builder
+- Did: Merged main through 091f4f0. Applied all five review fixes. Added field help for older rentals, mixed use, condos and equipment. Clarified home elections, changes of use, separate leasing limits and unfinished improvements.
+- Tested: Both type checks and all 4,562 tests passed. Checked the full questions, opening balances, the furnace and appliance examples and the separate leasing stop. No calculation or hand-worked amount changed.
+- Left or unclear: The next review should check how BrightTax reads T4036 column 2 with Folio S3-F4-C1 paragraphs 1.64 to 1.66 for a first claim on an older rental. App screens were outside this review.
