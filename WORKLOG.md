@@ -513,3 +513,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the changes at af37ed1 and confirmed that only the checker, its review notes and this log changed. T1A Part 2 supports counting line 11600 as income, so the engine was right in the three disputed returns.
 - Tested: Reran the mixed check with my own seed, 777007. All 364 hand-checked returns and 33,707 values matched, with no differences in amounts, refusals, slips or couples. All 3,796 tests pass.
 - Left or unclear: The #132 and #134 checks stay switched off until those items are on main. Then a full run is needed.
+
+### 2026-12-24 20:18 - #132 - Codex GPT-6.3 Astra - builder
+- Did: Clarified the expenses question for parents who share custody and enter a new partner. Only costs paid by the filer and the person entered count. Updated the notes and exact wording test.
+- Tested: Checked CRA Folio S1-F3-C1 paragraphs 1.27 and 1.28. Both type checks and all 3,859 tests passed.
+- Left or unclear: The wording awaits review. No calculation changed.

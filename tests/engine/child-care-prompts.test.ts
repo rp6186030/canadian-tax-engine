@@ -16,9 +16,9 @@ test('page 2 eligible child, Part A all children, Part B lines 1 and 3', () => {
 
 test('pages 1 and 2, eligible services, exceptions, employer payments and Folio S1-F3-C1 ¶1.12, 1.27–1.29 and 1.34', () => {
   expect(care.expenses).toBe([
-    'How much was paid for eligible child care services provided in 2025? If you enter another person for this claim, include what they paid. If not, count only what you paid for care while the child lived with you.',
+    'How much did you pay for eligible child care services provided in 2025? If you enter another person for this claim, add what they paid. Count only care for the time the child lived with you or the person you entered.',
     '- Enter the total before the limits and before subtracting any claim by the person you entered. Include the whole year even if you married or became common-law during 2025.',
-    '- If you share custody and chose none, leave out the other parent’s costs. If one parent reimbursed the other or you are unsure what to count, check with the CRA.',
+    '- If you share custody, leave out the other parent’s costs unless they are the person you entered. If one parent reimbursed the other or you are unsure what to count, check with the CRA.',
     '- Include caregivers, nursery schools and daycare. For a school, count only the child care portion.',
     '- Count day camps and day sports schools mainly for child care. A sports study program does not qualify.',
     '- Include your share of CPP and EI paid for a caregiver in your home.',
