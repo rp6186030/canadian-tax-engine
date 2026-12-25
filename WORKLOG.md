@@ -1478,3 +1478,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan T1163 returns from the CRA forms through refund or balance owing. Covered whole-dollar rounding, program payments, equipment sales, inventory, home expenses, a restricted loss, a truck loan, an AgriInvest withdrawal and the family workers benefit. Showed how the order of deductions changes the first return compared with T2042.
 - Tested: A separate integer-cent calculation checked 901 return amounts, nine counts and 102 T691 amounts. None of the six owes minimum tax. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Compare the listed rows against the engine after integration.
+
+### 2026-12-25 14:02 - #211 - Codex gpt-6.2-sol - independent returns
+- Did: Used the lower seed value of $2,980.50 for the purchased inventory in return 03. Entered three inventory zeros in return 04 because the farm held no stock. The CRA guide and Form T1163 support a blank line 9942 and a $0.00 subtotal B for return 04.
+- Tested: All 29 format tests passed. The separate calculation agreed on 901 return amounts, nine counts and 102 T691 amounts. Every expected row in returns 03 and 04 is identical to the previous version.
+- Left or unclear: The two corrected entries are ready for the coordinator to compare with the engine.
