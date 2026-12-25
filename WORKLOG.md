@@ -631,6 +631,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added tuition transfers from children and grandchildren and medical expenses for other dependants. Checked the wage-loss answer when it can change the supplement.
 - Tested: Checked the printed 2025 forms, questions, limits, large totals, refunds, balances and a one-cent minimum tax refusal. Both type checks and 4,094 tests passed.
 - Left or unclear: The one expected coverage test needs independent returns for 32400, 33199 and 58729. Independent review is pending.
+
 ### 2026-12-24 20:53 - #139 - Codex GPT-6.3 Astra - builder, review fixes
 - Did: Allowed partners to claim different amounts for the same child. Clarified shared custody, remarriage, extra care, costs and the credit totals for a child who does not file. The amounts in the questions come from the rate files.
 - Tested: All 4,067 tests passed. Checked the combined claims with $5,000 of child income and the duplicate 30500 refusal. Removing the caregiver reminder in a temporary copy failed its new test. The hand-worked returns are unchanged from ddb1b5b.
@@ -660,6 +661,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the $28,798 income limit to the infirm dependant claims in `hasDependants`, with its Schedule 5 source in the rate file. The docs now say a yes stops the estimate.
 - Tested: Both type checks and all tests pass. No calculation changed.
 - Left or unclear: The reviewer checks this wording.
+
 ### 2026-12-24 21:15 - #145 - Opus 5.6 (coordinator) - builder
 - Did: Fixed a wrong refusal found by the mixed check. Row 3 of the disability worksheets is now compared only with this person's own line 21400. The other person's claim may be for a child who is not listed, so it gives a checklist reminder instead of a stop.
 - Tested: Both type checks and all tests pass, with expected amounts worked from 5000-D1 page 6 and 5008-D page 2 in the test. The old test held the wrong rule and was rewritten.
@@ -673,4 +675,19 @@ Work before this log is recorded in the GitHub issues and pull requests.
 ### 2026-12-24 21:10 - #145 - Opus 5.6 - reviewer
 - Did: Re-checked 883df56..169f672. Approved. Confirmed on T778 that line 9 or 14 is right for everyone who can see the error, because Part D stops first.
 - Tested: 900 returns with transfers and 2,529 older returns give the same amounts and refusals. Only the two texts changed. npm test: 4,067 passed.
+- Left or unclear: App screens not checked.
+
+### 2026-12-24 21:03 - #142 - Opus 5.6 - reviewer
+- Did: Reviewed 0b3a896 against Schedule 11, T2202, T1 page 6, 5000-D1 pages 7 and 9, SK428 page 2, T691, RC4065 and the CRA line pages. Requested changes to three question texts. No amount is wrong.
+- Tested: 1,426 returns match my own calculator through T1 row 167. 2,529 returns without the new keys are unchanged from bf8f7f2. About 65 entry checks, 14 deliberate breaks (12 caught, 2 without practical effect) and the six hand-worked returns. npm test: 4,104 passed.
+- Left or unclear: hasDependants must describe the claims for a live-in parent on lines 58400, 30400 and 58160, line109 must give the 3% and $2,834 rule, and the tuition condition must include step-parents. App screens not checked.
+
+### 2026-12-24 21:10 - #142 - Opus 5.6 - reviewer
+- Did: Re-checked 0b3a896..ce837dc and the merge from main. Requested one clause: the infirm dependant bullet needs its $28,798 income limit, which my own suggested text left out.
+- Tested: 1,426 returns and 66 entry checks give the same results as at 0b3a896, apart from two reworded texts. 2,529 older returns are identical to main. The six hand-worked returns match. npm test: 4,105 passed.
+- Left or unclear: Add $28,798 to data/ with its source and use it in the question. Optional docs sentence about what a yes does. App screens not checked.
+
+### 2026-12-24 21:14 - #142 - Opus 5.6 - reviewer
+- Did: Re-checked ce837dc..16c639a and the merge from main at 36fd85f. Approved. The $28,798 limit matches Schedule 5 page 5, line 30450, row 1.
+- Tested: 1,234 returns and 66 entry checks are identical to ce837dc, and 900 child care returns are identical to #145 at 169f672. npm test: 4,106 passed.
 - Left or unclear: App screens not checked.
