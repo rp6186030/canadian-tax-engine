@@ -83,7 +83,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
     'I took off any GST/HST I claimed back and any rebate or grant before working out the business share.',
   );
   const added = (number: Equipment['class']) => classes.some(c => c.class === number && c.additions);
-  if (form === 'T2042') statements.push('I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, grain storage buildings or classes with sales that I entered. I left out quota.');
+  if (form === 'T2042') statements.push('I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, Class 6 farm buildings, fences, dugouts or classes with sales that I entered. I left out quota.');
   if (added('8')) statements.push(
     `Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing ${tool} or more each, or other equipment that has no class of its own.`,
   );

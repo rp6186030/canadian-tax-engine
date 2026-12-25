@@ -195,7 +195,7 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - You deducted a reserve last year.
 - You used the GST/HST quick method or a tax shelter.
 - Your business claimed carrying charges on certified film property covered by Form T691.
-- You want to claim depreciation (CCA) on your home workspace, leasehold improvements, goodwill, farm quota, a building or anything outside Classes 8, 10, 10.1, 12, 50 and 54. Do not count Class 6 grain storage buildings or Class 16 freight trucks entered under farm depreciation. If you leave out the claim, answer no.
+- You want to claim depreciation (CCA) on your home workspace, leasehold improvements, goodwill, farm quota, a building or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. Do not count anything you entered under farm depreciation. If you leave out the claim, answer no.
 - You want to claim depreciation (CCA) on equipment you owned before using it in the business, bought from a relative, or bought before 2025 but first had ready to use in 2025. If you leave this claim out, answer no.
 - You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.
 - You want to claim costs for more than one business vehicle. Count only vehicles that need their own chart. Leave out trucks if you claim only farm depreciation on them. You can leave out the extra claims.

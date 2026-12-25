@@ -182,7 +182,7 @@ test('each machine is checked before pooling, even with no depreciation claim', 
   for (const [number, s, ok, code, message] of [
     ['10', sale('201.01', '200.00', '1.00'), true, 'FARM_CAPITAL_GAIN', 'After selling costs, you received more than the machine cost. Check the capital gain on Schedule 3 and any depreciation to add back on Form T2042, line 9600. Ask the CRA or a tax preparer about both before filing.'],
     ['8', sale('0.99', '2.00', '1.00'), true, 'FARM_SALE_COSTS', 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T2042.'],
-    ['6', sale('10.00'), true, 'FARM_BUILDING_SALE', 'A farm building sale can change the proceeds for both the building and the land. Check the special building rules in Chapter 4 of Guide T4002 before reporting the sale.'],
+    ['6', sale('10.00'), true, 'FARM_BUILDING_SALE', 'BrightTax cannot handle Class 6 disposals, including fences and dugouts. A farm building sale can change the proceeds for both the building and the land. Check Chapter 4 of Guide T4002 or ask the CRA how to report the disposal.'],
     ['16', sale(z), false, 'FARM_CCA_CONDITIONS', 'Check the class, costs and sales with the CRA. You can leave out a class if you disposed of nothing in it. A sale or trade-in still needs to be reported even if you claim no depreciation.'],
   ] as const) {
     const a = run(group([item(number, { claim: z, dispositions: [sale(z), s] })], 365, ok));
@@ -244,9 +244,10 @@ const vehicle = { businessKm: '1', totalKm: '2', fuel: z, insurance: z, licence:
   cca: { class: '10.1', passenger: true, cost: z, costBeforeTax: z, openingUcc: '4000.00', days: 365, claim: null } };
 test('use one year and one claim per class, including Class 10 vehicles', () => {
   const x = group([item()]);
-  const duplicate = 'This class also appears under equipment or vehicle depreciation. Enter the whole class once. If it includes personal use and a sale, ask the CRA how to report it.';
-  invalid(x, first + '.class', { businessVehicle: { ...vehicle, cca: { ...vehicle.cca, class: '10' } } }, duplicate);
-  invalid(group([item('8')]), first + '.class', { businessCca }, duplicate);
+  invalid(x, first + '.class', { businessVehicle: { ...vehicle, cca: { ...vehicle.cca, class: '10' } } },
+    'This class also appears under vehicle depreciation. If you used everything in it only for the farm, enter it all here and remove the vehicle depreciation. You can keep the vehicle’s running costs. If you used any of it personally and disposed of nothing in it, remove the class from both places. If you used any of it personally and disposed of something, ask the CRA how to report it.');
+  invalid(group([item('8')]), first + '.class', { businessCca },
+    'This class also appears under equipment depreciation. If you used everything in it only for the farm, enter it all here and remove it there. If you used any of it personally and disposed of nothing in it, enter the farm share of the whole class there and remove it here. If you used any of it personally and disposed of something, ask the CRA how to report it.');
   for (const changes of [{ businessVehicle: vehicle }, { businessCca }]) {
     invalid(group([item()], 364), 'farmCca.days', changes, 'Use the same farm year for every depreciation claim.');
   }
@@ -261,8 +262,16 @@ test('use one year and one claim per class, including Class 10 vehicles', () => 
   expect(a.note('FARM_OMISSIONS')).toBe('Check for vehicle costs or depreciation you left out, including any whole classes you skipped. Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.');
   const carry = 'Keep column 22 for next year. Claiming less depreciation than allowed may mean paying more tax or CPP now and leaves more to claim later.';
   expect(a.note('FARM_CCA_BALANCES')).toBe(carry);
-  expect(estimate(group([item('8', { dispositions: [sale(z)] })])).note('FARM_CCA_BALANCES'))
-    .toBe(carry + ' List the dispositions on Schedule 3. Check whether you can defer any recapture for replacement property.');
+  const sold = carry + ' List the dispositions on Schedule 3.';
+  // Area A column 7: $100 less net proceeds. Ordinary 9600 income cannot trigger the recapture note.
+  for (const [proceeds, hasPropertyAtYearEnd] of [[z, true], ['99.99', false], ['100.00', false]] as const) {
+    const entry = group([item('8', { dispositions: [sale(proceeds)], hasPropertyAtYearEnd })]);
+    expect(estimate(entry, { farming: { ...farm, income: { ...farm.income, 9600: '15.00' } } }).note('FARM_CCA_BALANCES')).toBe(sold);
+  }
+  for (const hasPropertyAtYearEnd of [false, true]) {
+    const entry = group([item('8', { dispositions: [sale('100.01')], hasPropertyAtYearEnd, claim: z })]);
+    expect(estimate(entry).note('FARM_CCA_BALANCES')).toBe(sold + ' Check whether you can defer any recapture for replacement property.');
+  }
 });
 
 const ref = (part: string, line: string) => ({ form: 'T2042', line, ...part ? { part } : {} });
@@ -364,17 +373,27 @@ test('note 3 ends depreciation and combines recapture and terminal losses with o
 });
 
 test('farm guidance before entry distinguishes trade-ins, taxes, grants and skipped classes', () => {
-  expect(farmCcaHelp).toBe(`Use one row per class. Include all purchases and disposals in that class, even if you claim zero depreciation. Count fully depreciated items when deciding whether anything was left at year-end.
-For cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase.
+  expect(farmCcaHelp).toBe(`Use one row per class. If you claimed depreciation before, use the class numbers on your 2024 Form T2042. Include all purchases and disposals in that class, even if you claim zero depreciation.
+Class 6 includes frame buildings such as wood-frame barns, as well as log, stucco on frame, galvanized iron or corrugated metal buildings. Include only buildings used to earn farm income. It also includes wood or galvanized steel grain bins, fences and dugouts. Check the CRA class chart for portable buildings, fruit and vegetable storage and greenhouses. Leave out land and your home. Silos are Class 8.
+Class 8 includes drawn combines, drawn balers, drawn swathers, seed drills, cultivators, plows, sprayers, grain loaders, grain dryers and ordinary tools costing $500.00 or more each.
+Class 10 includes tractors, self-propelled combines, self-propelled balers and swathers, trailers and ordinary farm trucks. Check Class 16 for freight trucks rated above 11788 kg. Class 10.1 is a separate class for costlier passenger vehicles, including some pickups. Those go in the vehicle section.
+Class 12 includes ordinary tools costing less than $500.00 each and purchased software other than operating systems. Leave out subscriptions and tools already on line 9820.
+Class 16 here covers freight trucks rated above 11788 kg and acquired after December 6, 1991.
+Class 50 includes general-purpose computers and their operating systems. Leave out network equipment and equipment used mainly to control machinery or communications.
+For Classes 8, 12 and 50, use this section if you used everything in the class only for the farm.
+The opening balance is in Area A, column 19 of your 2024 form. If you cannot find it, ask whoever prepared your return. Enter zero only if that form shows zero, the class was fully depreciated or you owned nothing in it before 2025.
+If you owned something in the class before 2025 but never claimed depreciation on it, do not enter zero. Leave out the class if you disposed of nothing in it. Otherwise ask the CRA for the opening balance.
+When deciding whether anything was left at year-end, count everything you still owned in the class. Include fully depreciated items and any truck or pickup in that class that you entered only for running costs.
+For cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase. If you built something, leave out the value of your own labour.
 For a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.
 For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.
 Leave recapture out of line 9600 and terminal losses out of line 9790. BrightTax adds them automatically.
 Leave out land, quota and property under the old Part XVII rules for purchases before 1972.
-Skip a class here if you also used the machinery personally. Skip purchases from relatives and items bought before 2025 but first ready for use in 2025. Leave out the whole affected class.
-You can skip a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.`);
+Leave out a whole class here if you used anything in it personally, bought something in it from a relative in 2025, or bought something in it before 2025 that was first ready to use in 2025. If you used Class 8, 12 or 50 items personally and disposed of nothing in the class, you can enter the farm share of the whole class under equipment depreciation instead.
+You can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.`);
 });
 
-test('conditions use only the relevant T4002 checks and class examples, including exact dates and boundaries', () => {
+test('always confirm the opening balance and check empty classes only when marked empty', () => {
   const ask = (rows: Fields[], days = 365) => {
     const parsed = checkInput(entries(group(rows, days)));
     if (parsed.status !== 'supported' || !parsed.input.farmCca) throw new Error('Expected a farm class');
@@ -385,26 +404,21 @@ test('conditions use only the relevant T4002 checks and class examples, includin
 - I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.`;
   const full = '- My farm ran from January 1 to December 31, 2025.';
   const short = '- My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.';
-  const opening = `- For each existing class, I checked the opening balance against Area A, column 19 of my 2024 Form T2042. A new class starts at zero.
-- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.`;
-  const purchases = `- I bought each addition new or used in 2025. It was ready for farm use by the end of my farm year.
-- I bought from unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.`;
+  const opening = '- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042, or from the CRA if I never claimed depreciation on that class. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.';
+  const credit = '- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.';
+  const empty = '- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.';
+  const purchases = `- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.
+- For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.`;
   const sales = `- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.
 - Any sales or trades were with unrelated buyers. For any trade-in, the allowance was about what the old machine was worth.
 - None of these disposals were gifts or insurance settlements. I am not deferring any gain or recapture.`;
-  const tractor = '- Class 10 includes tractors, self-propelled combines, self-propelled balers and swathers, trailers and ordinary farm trucks. Check Class 16 for freight trucks rated above 11788 kg.';
-  expect(ask([item()])).toBe([common, full, opening, tractor].join('\n'));
-  expect(ask([item('10', { openingUcc: z, additions: '50.00' })], 1)).toBe([common, short, purchases, tractor].join('\n'));
-  expect(ask([item('10', { dispositions: [sale(z)] })])).toBe([common, full, opening, sales, tractor].join('\n'));
-  expect(ask([item('6'), item('8'), item('10', { dispositions: [sale(z)], additions: '50.00' }), item('12'), item('16'), item('50')]))
-    .toBe([common, full, opening, purchases, sales,
-      '- Class 6 covers wood-frame or galvanized steel grain storage buildings here. Leave out land, your home and silos.',
-      '- Class 8 includes drawn combines, drawn balers, drawn swathers, drills, plows, sprayers, grain dryers and ordinary tools costing $500.00 or more each.',
-      tractor,
-      '- Class 12 includes ordinary tools costing less than $500.00 each and purchased software other than operating systems. Leave out subscriptions and tools already on line 9820.',
-      '- Class 16 here covers freight trucks rated above 11788 kg and acquired after December 6, 1991.',
-      '- Class 50 includes general-purpose computers and their operating systems. Leave out network equipment and equipment used mainly to control machinery or communications.',
-    ].join('\n'));
+  expect(ask([item()])).toBe([common, full, opening, credit].join('\n'));
+  expect(ask([item('6', { openingUcc: z, additions: '50.00' })], 1)).toBe([common, short, opening, purchases].join('\n'));
+  expect(ask([item('10', { dispositions: [sale(z)] })])).toBe([common, full, opening, credit, sales].join('\n'));
+  expect(ask([item('8', { openingUcc: z, hasPropertyAtYearEnd: false }), item()])).toBe([common, full, opening, credit].join('\n'));
+  expect(ask([item('6'), item('8'), item('10', { dispositions: [sale(z)], hasPropertyAtYearEnd: false }),
+    item('12', { additions: '50.00' }), item('16'), item('50')]))
+    .toBe([common, full, opening, credit, empty, purchases, sales].join('\n'));
 });
 
 test('a rental loss can use the remaining profit, with a smaller farm claim suggested if it falls short', () => {
@@ -428,4 +442,21 @@ test('no sale has a separate column 19 explanation and the computer factor still
   expect(a.result.lines).toContainEqual(row(A, '19', 10000, 'Base amount for CCA', 'Column 13. No additions', col('13')));
   expect(a.result.lines).toContainEqual(row(b, '17', 9000, factorLabel, 'Column 12 times 9/11, rounded to cents', from(b, '12'),
     rate('businessCcaFactor50Numerator'), rate('businessCcaFactor50Denominator')));
+});
+
+test('an unclaimed tractor and a fully depreciated pickup still count in Class 10', () => {
+  // T4002, column 7. With no prior claim, $50,000 cost less $30,000 proceeds leaves
+  // $20,000 on 9790 when the tractor was the last item. No recapture goes to 9600.
+  const farming = { ...farm, income: { 9371: '70000.00' } };
+  const sold = (openingUcc: string, hasPropertyAtYearEnd: boolean) => group([item('10', {
+    openingUcc, dispositions: [sale('30000.00', '50000.00')], hasPropertyAtYearEnd,
+  })]);
+  const last = estimate(sold('50000.00', false), { farming });
+  expect([last.amount('9790'), last.t1('14099'), last.t1('14100')]).toEqual([2000000, 7000000, 5000000]);
+  // With a pickup left, ($45,000 - $30,000) × 30% gives $4,500 CCA, not a terminal loss.
+  const pickup = { ...vehicle, businessKm: '2', fuel: '100.00', cca: null };
+  const kept = estimate(sold('45000.00', true), { farming, businessVehicle: pickup });
+  expect(kept.cols('10', '7', '21', '22')).toEqual([1500000, 450000, 1050000]);
+  expect(kept.t1('14100')).toBe(6540000);
+  expect(kept.result.lines.some(r => r.ref.form === 'T2042' && r.ref.line === '9790')).toBe(false);
 });

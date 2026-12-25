@@ -342,7 +342,7 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
-      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from those farm items, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
+      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from items reported under farm depreciation, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
     ].join('\n'));
   });
   test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {
