@@ -83,6 +83,7 @@ export const T691_T1_LINES = {
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
   '12200': 'stops',
+  // #204: use the deductible loss on 14100. T1A Part 4 P is for other years only.
   // #197: T2042 9600, 9790 and 9936 affect 14100. Farm machinery is neither
   // rental property (rows 5–7) nor a prior loss (row 41). See docs/farm-cca-2025.md.
   // T2042 (sole owner only). 14100 enters signed row 1 through 23400. Row 8
@@ -209,7 +210,6 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // Note 4 names 14100 only for losses from tax shelter partnerships.
   // A covered farm has neither a partnership loss nor other shelter costs.
   const farming = written('14100');
-  if (farming && amount('14100') < ZERO) throw new Error('Form T691: check farming losses before row 8.');
   const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
   const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
   // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and

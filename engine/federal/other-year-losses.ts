@@ -9,6 +9,7 @@ import { subtract, ZERO } from '../money';
 import { moneyAt, type Result } from '../result';
 import type { TaxReturn } from '../return';
 import { UnsupportedError } from '../unsupported-error';
+import { farmCarry } from './farm-loss';
 import { beforeLossClaims } from './security-options';
 import { show, worksheet } from './worksheet';
 
@@ -60,6 +61,8 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
     if (before >= BigInt(payments) && before < total) {
       const rental = draft.find('T1', '12600')?.amount ?? ZERO;
       const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
+      if (input.farming && business < ZERO) throw farmCarry(
+        ' You can claim less on line 25300 to keep your deductions on lines 24400, 24900, 25000 and 25300 within your net income.', field);
       if (rental < ZERO || business < ZERO) throw new UnsupportedError({
         code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
         message: employment

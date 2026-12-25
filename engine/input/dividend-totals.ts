@@ -275,11 +275,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
   const farm = input.farming;
   // Reuse each complete calculation, including the vehicle and equipment charts.
+  // Farm losses enter the total only to the extent deductible on 14100.
   const statement = farm && !farm.agriPrograms ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
-    : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca) : null;
+    : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca).result : null;
   if (statement) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
-    const net = BigInt(statement.result.amount);
+    const net = BigInt(statement.amount);
     const self = { field: farm ? 'farming' : 'selfEmployment', amount: net };
     const isT4e = (entry: Entry) => entry.field.startsWith('t4eSlips[');
     const t4e = benefits.filter(isT4e);

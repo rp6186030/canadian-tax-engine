@@ -87,7 +87,7 @@ test('T4002 ch 3, 9899 loss needs stock before the remaining loss can be judged'
   for (const value of [z, '9.99']) {
     const a = run({ ...f, inventory: stock(value) });
     expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_LOSS',
-      message: 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss.' }] });
+      message: 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html' }] });
     expect(a).not.toHaveProperty('result');
   }
   for (const value of ['10.00', '10.01']) {
@@ -526,7 +526,7 @@ test('T4002 line 9942 allows a purchased horse at cash cost even above market', 
 test('a cash loss only suggests more inventory when there is room on 9941', () => {
   // $10 paid, purchased stock $4 and total stock $5. MIA $4, optional room $1.
   const f = farm(z, { expenses: { 9711: '10.00' } });
-  const why = 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss.';
+  const why = 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html';
   const more = ' With the cash method, you can also choose to add inventory to income, up to its market value. You deduct that amount next year.';
   for (const [optional, hint] of [['0.99', more], ['1.00', '']] as const) {
     expect(run({ ...f, inventory: stock('4.00', '5.00', optional) })).toMatchObject({
@@ -600,7 +600,7 @@ test('northern farmer uses T929 before T2222 and the filed net income for the 20
   // D1 p. 9: $4,500 working income clears $4,390. No phaseout. 25% of 21500 less $119 CPP.
   expect([a.t1('45200'), a.t1('42100')]).toEqual([25000, 11900]);
   expect(a.outcome).toEqual({ kind: 'refund', amount: 13100 });
-  // A loss after stock is always refused before the T929 pre-pass or T2222 can use it.
+  // An unclassified loss after stock is refused before the T929 pre-pass or T2222 can use it.
   expect(run(farm('499.99', { expenses: { 9811: '500.00' }, inventory: stock() }), changes))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_LOSS' }] });
 });
@@ -616,7 +616,7 @@ test('farm profit and federal supplements keep the T929 row 5 calculation separa
     .toEqual([8700000, 9391810, 9300000, 0, 100000, 9200000]);
 });
 
-test('T1A checks use farm profit against rental losses but cannot absorb a remaining farm loss', () => {
+test('T1A checks use farm profit against rental losses but still need a loss classification', () => {
   // Rent $100 less $600 = -$500. Exactly $500 farm profit covers it, $499.99 falls short.
   const rent = (grossRents: string) => ({ rentalIncome: { grossRents, otherIncome: z, personalPortion: z, meetsConditions: true,
     expenses: { advertising: z, insurance: z, interestAndBankCharges: z, office: z, professionalFees: z, management: z,

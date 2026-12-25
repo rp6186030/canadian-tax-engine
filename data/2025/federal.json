@@ -1872,6 +1872,72 @@
       },
       "amount": "100000.00"
     },
+    "restrictedFarmLossBase": {
+      "kind": "amount",
+      "description": "Farm loss deductible in full before the percentage applies",
+      "amount": "2500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossRate": {
+      "kind": "rate",
+      "description": "Deductible share above the base for a restricted farm loss",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossThreshold": {
+      "kind": "amount",
+      "description": "Farm loss at which the annual maximum applies",
+      "amount": "32500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossMaximum": {
+      "kind": "amount",
+      "description": "Annual maximum deduction when farm losses are restricted",
+      "amount": "17500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossCarrybackYears": {
+      "kind": "multiplier",
+      "description": "Years a restricted farm loss may be carried back",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Applying your 2025 restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossCarryforwardYears": {
+      "kind": "multiplier",
+      "description": "Years a restricted farm loss may be carried forward",
+      "multiplier": "20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Applying your 2025 restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "nonCapitalLossCarryforwardYears": {
       "kind": "multiplier",
       "description": "Maximum years to carry forward ordinary non-capital losses after the extension",
