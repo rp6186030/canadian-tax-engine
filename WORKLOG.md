@@ -921,3 +921,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added T3 slips to the independent oracle and mixed generator from the saved 2025 forms. Covered Canadian dividends, capital gains, other income, foreign credits, minimum tax and the cost-base reminder. Set the runner to prepare batches in separate processes.
 - Tested: Seeds 777141 and 777142 against 92fcb44 each passed 425 hand returns, 12,000 random returns, 3,090 directed cases, 1,200 couples and the slip invariants. All 4,405 npm tests passed. The same 2,000-return benchmark took 29.15 seconds with processes and 37.04 seconds with threads, with identical results.
 - Left or unclear: No final discrepancies. The smoke run initially reported a reason-order difference where T1-M and T2209 independently required details. The public comparison covers the T691 decision, and the oracle works the underlying rows independently.
+
+### 2026-12-24 23:16 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T3 slips (#154).
+- Tested: My own seed 777141 gave no differences on 425 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4,405 tests passed.
+- Left or unclear: Equipment depreciation (#159) is the next part.
