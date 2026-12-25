@@ -40,9 +40,9 @@ test('pages 1 and 2, eligible services, exceptions, employer payments and Folio 
     '- No caregiver under 18 was related to you by blood, marriage, common-law partnership or adoption. This includes siblings, siblings-in-law and your or your partner’s children. Nieces, nephews, aunts and uncles do not count as relatives here.',
     '- If you chose no other person and lived with your year-end partner at any time in 2025, you did not live with that partner at any time in the first 60 days of 2026.',
     '- If you and the person you entered had equal net incomes, you both agreed that you would claim.',
-    'BrightTax counts T4 pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.',
+    'BrightTax counts T4 pay, including exempt emergency volunteer pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.',
     '- You had no additional earned income listed on page 2 of Form T778.',
-    '- Check for research grants, exempt pay and government COVID-19 payments on a T4A or T4E.',
+    '- Check for research grants, other exempt pay and government COVID-19 payments on a T4A or T4E.',
     '- Check for earnings supplements under federal employment projects, Part II of the Employment Insurance Act or similar programs.',
   ].join('\n'));
 });

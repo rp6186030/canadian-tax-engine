@@ -1,6 +1,7 @@
 // The T4 slip. Box numbers: docs/line-map-2025-sk.md section 5. What version 1 leaves out:
 // sections 5.3, 7 and 8 of that map, PLAN.md and DECISIONS.md.
-import { ZERO, type Cents } from '../../money';
+import federal from '../../../data/2025/federal.json';
+import { formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Feed, type Section } from '../section';
@@ -65,6 +66,17 @@ export type InfoBox = (typeof INFO_BOXES)[number];
 // Checklist notes from map 5.2. These do not block.
 export const NORTHERN_BOXES = ['box32', 'box33'] as const satisfies readonly InfoBox[];
 
+// T4 slip instructions. See docs/t4-amounts-2025.md.
+const exemptMaximum = formatDollars(parseDollars(federal.values.volunteerExemptMaximum.amount)).replace(/\.00$/, '');
+export const T4_AMOUNTS_HELP = [
+  'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank. The only exception is taxable volunteer pay in box 87.',
+  'Box 87 is taxable if the same employer also paid you as an employee for the same or similar duties. Add it to box 14 and leave box 87 blank. If box 24 or 26 is blank, enter the original box 14 amount there, or 0.00 if there was none.',
+  `The exemption is up to ${exemptMaximum} for each employer, even with two slips.`,
+  `If box 87 has an amount and you volunteered at least ${federal.values.volunteerHours.multiplier} hours, compare the exemption with the federal volunteer amount.`,
+  'Box 42 is already in box 14. BrightTax adds box 77 to line 22900 automatically. Leave it out of T777 and GST370.',
+  'If your slip shows only a repayment or exempt pay, enter 0.00 in box 14. If unsure, check with your employer.',
+].join('\n');
+
 // RC4120 Rev. 25, overflow slips and codes 38–43, 90–92. See docs/security-options-2025.md.
 export const T4_OPTIONS_HELP = [
   'Enter codes from an overflow T4 once on the main slip because the extra slip leaves box 14 blank.',
@@ -72,7 +84,7 @@ export const T4_OPTIONS_HELP = [
   'If unsure which slips go together, ask your employer.',
 ].join('\n');
 const OPTIONS = ['box39', 'box41', 'box91', 'box92'] as const;
-type DeductionBox = typeof OPTIONS[number] | 'box43';
+type DeductionBox = typeof OPTIONS[number] | 'box43' | 'box42' | 'box77' | 'box87';
 
 function checkDeductions(reader: Reader, slip: T4Slip, path: string) {
   const deductions = OPTIONS.reduce((n, box) => n + BigInt(slip[box]), 0n);
@@ -80,6 +92,10 @@ function checkDeductions(reader: Reader, slip: T4Slip, path: string) {
     reader.fail(join(path, OPTIONS.find(box => slip[box])!),
       'Check boxes 38 and 90, including any overflow slip. Together they must cover the deductions in boxes 39, 41, 91 and 92. Put codes from an overflow slip on the main T4. Ask your employer if a benefit is missing.');
   }
+  if (slip.box42 > slip.box14) reader.fail(join(path, 'box42'),
+    'Commissions in box 42 are already in box 14. Check both amounts and put overflow codes on the main slip.');
+  if (slip.box87 > parseDollars(federal.values.volunteerExemptMaximum.amount)) reader.fail(join(path, 'box87'),
+    'Box 87 exceeds the exemption for one employer. Enter each employer’s T4 separately or ask for a corrected slip.');
   if (slip.box43 > slip.box14) reader.fail(join(path, 'box43'),
     'Box 43 cannot exceed box 14. Put codes from an overflow slip on the main T4. If unsure, ask your employer.');
 }
@@ -101,19 +117,16 @@ const WORKER_INCOME: Reason = {
 export const OUT_OF_SCOPE_BOXES = {
   box17: QUEBEC_QPP,
   box17A: QUEBEC_QPP,
-  box42: { code: 'COMMISSIONS', cra: 'T1 lines 10120 and 22900', lines: ['T1 10120'], message: 'Employment commissions are not covered yet.' },
   box69: INDIAN_ACT,
   box71: INDIAN_ACT,
   box74: PAST_SERVICE,
   box75: PAST_SERVICE,
-  box77: { code: 'WORKERS_COMPENSATION_REPAID', cra: 'T1 line 22900', message: 'Workers\' compensation repaid to an employer is not covered yet.' },
   box78: WORKER_INCOME,
   box79: WORKER_INCOME,
   box80: WORKER_INCOME,
   box81: WORKER_INCOME,
   box82: WORKER_INCOME,
   box83: WORKER_INCOME,
-  box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 line 10105', lines: ['T1 10105'], message: 'Tax-exempt pay for emergency volunteer work is not covered yet.' },
   box88: INDIAN_ACT,
   box94: INDIAN_ACT,
   box95: INDIAN_ACT,
@@ -149,7 +162,7 @@ export const TURNED_18_IN_DECEMBER_CPP_REASON: Reason = {
 };
 
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_BOXES) as OutOfScopeBox[];
-const OPTIONAL_MONEY_BOXES: readonly (InfoBox | DeductionBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OPTIONS, 'box43', ...OUT_BOX_IDS];
+const OPTIONAL_MONEY_BOXES: readonly (InfoBox | DeductionBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OPTIONS, 'box42', 'box43', 'box77', 'box87', ...OUT_BOX_IDS];
 const SLIP_KEYS = [
   'box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box28',
   'box44', 'box45', 'box46', 'box52', 'box55', 'box66', 'box67', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
@@ -256,7 +269,7 @@ function warningsFor(slip: T4Slip, path: string): Warning[] {
 }
 
 const FEEDS = [
-  ['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'],
+  ['10100', 'box14'], ['10120', 'box42'], ['22900', 'box77'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'],
   ['13000', 'box66'], ['13000', 'box67'], ['24400', 'box43'], ...OPTIONS.map(box => ['24900', box] as const),
 ] as const;
 
@@ -288,6 +301,6 @@ export const t4Slips: Section<readonly T4Slip[]> = {
   feeds: (slips, path) => FEEDS.flatMap(([line, box]): Feed[] =>
     slips.flatMap((slip, index) => {
       const amount = slip[box];
-      return amount === null || (!amount && (line === '24400' || line === '24900')) ? [] : [{ line, input: `${at(path, index)}.${box}`, amount }];
+      return amount === null || (!amount && ['10120', '22900', '24400', '24900'].includes(line)) ? [] : [{ line, input: `${at(path, index)}.${box}`, amount }];
     })),
 };

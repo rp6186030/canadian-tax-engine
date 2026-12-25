@@ -107,7 +107,9 @@ export const T691_T1_LINES = {
   '21200': 'used', '21400': 'used', // rows 51 and 52
   '21500': 'used', '21900': 'used', '22200': 'used', '22215': 'used', '22300': 'used', // rows 55 to 59
   '23100': 'used', '24400': 'used', '25500': 'used', // rows 60 to 62
-  '22900': 'used', // row 69, less T777 line 1 at row 71
+  // #200: 10120 limits the deduction on 22900. Neither 10105 nor 10130 enters
+  // separately. Changes to 10100 affect row 1, credits and ordinary tax.
+  '22900': 'used', // rows 69–71. See docs/t4-amounts-2025.md for the box 77 bound.
   '12000': 'used', '12010': 'used', // rows 84 and 85
   '25400': 'stops', '25395': 'stops', // rows 87 to 91
   // Medical: 33099/33200 change row 98 through 33800 and Part 2 row 2 through
@@ -278,11 +280,15 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row68 = hasExpenseWorksheet
     ? add(draft.get('5000-D1', '1', 'Line 22100 worksheet').amount, draft.get('5000-D1', '2', 'Line 22100 worksheet').amount)
     : amount('22100');
-  // T691 E (25) p4, checked 2026-12-23. No commission expenses (70), repayments,
-  // EPSP or forfeitures (72–75) in the salaried claim. Exclude legal and accounting fees.
+  // T691 p4. T777 row 2 exists only under the commission method. Never exclude
+  // fees twice. Keep T4 box 77 in row 77 as a conservative bound (row 72 blank).
   const row69 = amount('22900');
-  const row71 = draft.lines.some(({ ref }) => ref.form === 'T777') ? draft.get('T777', '1').amount : ZERO;
-  const row76 = row71;
+  const commission = draft.lines.some(({ ref }) => ref.form === 'T777' && ref.line === '2');
+  const allowed = commission ? minCents(draft.get('T777', '17').amount, draft.get('T1', '10120').amount) : row69;
+  const fees = draft.lines.some(({ ref }) => ref.form === 'T777') ? draft.get('T777', '1').amount : ZERO;
+  const row71 = minCents(fees, allowed);
+  const row70 = commission ? subtract(allowed, row71) : ZERO;
+  const row76 = add(row70, row71);
   const row77 = subtract(row69, row76);
   const row78 = deductionTotal(row63, row68, row77);
   const row80 = applyRate(row78, rates.rate('minimumTaxAddBackRate').rate);
@@ -344,7 +350,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
       27: row27, ...(options ? { 28: row28, 29: row29, 30: row30, 32: row32, 35: row35, 38: row38 } : {}),
       33: row33, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
       48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(row61 ? { 61: row61 } : {}), ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,
-      69: row69, 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
+      69: row69, ...(commission ? { 70: row70 } : {}), 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },

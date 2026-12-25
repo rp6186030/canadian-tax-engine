@@ -18,6 +18,7 @@ import { foreignTotals } from './federal/foreign-income';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { farmLossWarnings } from './federal/farm-loss';
+import { t4Warnings } from './federal/t4-amounts';
 import { optionWarnings } from './federal/security-options';
 import { lossChecklist } from './federal/other-year-losses';
 import { rentalCcaWarnings } from './federal/rental-cca';
@@ -222,7 +223,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       // T2042 note 3. Other income on 9600 alone does not indicate recapture.
       hasFarmRecapture: !!input.farmCca && draft.lines.some(({ ref, value }) =>
         ref.form === 'T2042' && ref.part?.startsWith('Area A, Class ') && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
-      warnings: [...check.warnings, ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...rentalCcaWarnings(draft.lines)],
+      warnings: [...check.warnings, ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null

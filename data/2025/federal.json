@@ -2,6 +2,50 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "volunteerHours": {
+      "kind": "multiplier",
+      "description": "Minimum hours of eligible volunteer services",
+      "multiplier": "200",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31220-volunteer-firefighters-amount-line-31240-search-rescue-volunteers-amount.html",
+        "form": "Lines 31220 and 31240 (canada.ca)",
+        "location": "How to determine your eligible hours",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "volunteerExemptMaximum": {
+      "kind": "amount",
+      "description": "Maximum emergency volunteer exemption for each eligible employer",
+      "amount": "1000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10100-employment-income.html",
+        "form": "Line 10100 (canada.ca)",
+        "location": "Emergency services volunteers",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "employeeMealsRate": {
+      "kind": "rate",
+      "description": "Deductible share of eligible meals and entertainment",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf",
+        "form": "T777 E (25)",
+        "location": "Page 1, line 4",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "employeeMealHours": {
+      "kind": "multiplier",
+      "description": "Minimum consecutive hours away for employee travel meals",
+      "multiplier": "12",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html",
+        "form": "T4044 Rev. 25",
+        "location": "Chapters 2 and 3, food and beverages",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "deferredOptionsAfter": {
       "kind": "date",
       "description": "Exercise must be after this date",

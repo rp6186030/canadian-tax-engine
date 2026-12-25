@@ -407,14 +407,13 @@ describe('unsupported entries', () => {
   // Map 5.3, plus RC4120 codes 94 and 95.
   test.each([
     ['17', 'QUEBEC_QPP'], ['17A', 'QUEBEC_QPP'],
-    ['42', 'COMMISSIONS'],
     ['69', 'INDIAN_ACT_EXEMPT_INCOME'], ['71', 'INDIAN_ACT_EXEMPT_INCOME'],
     ['88', 'INDIAN_ACT_EXEMPT_INCOME'], ['94', 'INDIAN_ACT_EXEMPT_INCOME'], ['95', 'INDIAN_ACT_EXEMPT_INCOME'],
-    ['74', 'PAST_SERVICE_PENSION'], ['75', 'PAST_SERVICE_PENSION'], ['77', 'WORKERS_COMPENSATION_REPAID'],
+    ['74', 'PAST_SERVICE_PENSION'], ['75', 'PAST_SERVICE_PENSION'],
     ['78', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['79', 'SELF_EMPLOYMENT_SLIP_INCOME'],
     ['80', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['81', 'SELF_EMPLOYMENT_SLIP_INCOME'],
     ['82', 'SELF_EMPLOYMENT_SLIP_INCOME'], ['83', 'SELF_EMPLOYMENT_SLIP_INCOME'],
-    ['87', 'EMERGENCY_VOLUNTEER'], ['55', 'QUEBEC_PPIP'],
+    ['55', 'QUEBEC_PPIP'],
   ])('a non-zero box %s', (box, code) => {
     expect(reasons(oneSlip({ [`box${box}`]: '0.01' }))).toEqual([[code, `t4Slips[0].box${box}`]]);
     supported(oneSlip({ [`box${box}`]: '0.00' }));

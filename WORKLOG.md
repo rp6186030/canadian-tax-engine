@@ -1343,6 +1343,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,800 random returns, 560 at the Form T1A edge with a farm profit and rental loss, and 81 on the T2222 limit, board and lodging and travel agree with my own calculator. T691 Part 1 rows match on 350 returns. 1,285 returns without a claim equal main. No hand-worked file changed. All 4,904 tests passed.
 - Left or unclear: Not checked: the app screens, and farm inventory, home office, vehicle and depreciation together with these deductions.
 
+### 2026-12-25 12:45 - #200 - Codex gpt-6.3-astra - builder
+- Did: Added T4 commissions, workers’ compensation repaid, emergency volunteer pay and wage-loss contributions. The commission limit applies on line 22900. Unused contributions above plan payments stay available for that plan, as shown in IT-428 paragraph 25.
+- Tested: Checked both volunteer choices, Schedule 6, the two IT-428 examples, T777, moving costs, GST370, payroll, benefits and minimum tax. Type checks and 4,919 tests passed. Only the expected coverage check failed for 10105, 10120 and 10130.
+- Left or unclear: The independent returns and review are pending. Legal fees above the commission limit need CRA guidance. Keeping box 77 in the minimum tax check may stop an estimate unnecessarily.
+
 ### 2026-12-25 12:15 - #197 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six Saskatchewan farm machinery returns from the printed 2025 forms through refund or balance owing. Covered opening balances, a tractor trade-in, a combine sale, recapture, a terminal loss with a small tool purchase, and a partial claim for a computer.
 - Tested: A separate exact-arithmetic script matched all 913 amounts and six CPP month counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
@@ -1377,6 +1382,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Kept the actual farm loss on T2042 and put the deductible loss on line 14100. Added the restricted balance on T1A amount P and earlier restricted losses on 25200. Checked each earlier claim separately for minimum tax.
 - Tested: Both type checks and all 4,970 tests passed. Checked the CRA example, cents around both limits, home costs, depreciation, wages, benefits, CPP, child care, disability supports, northern residents, rentals, stock options and a cent of minimum tax owing.
 - Left or unclear: Personal farms, uncertain answers and carryovers from T1A Part 2 still stop the estimate. Chapter 5 gives 20 years for restricted farm losses. The general line page also mentions ten. Use the confirmed CRA balance. Independent returns and review are separate.
+
+### 2026-12-25 12:33 - #200 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Added six Saskatchewan returns covering commissions, employee expenses and the GST rebate, the firefighters’ choices, and a wage-loss plan with a workers’ compensation repayment. Recorded the T691 calculation for each return, including rows 69 to 71.
+- Tested: A second calculation in whole cents matched 900 amounts, seven counts and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Comparison with the engine is pending.
+
 ### 2026-12-25 12:53 - #197 - Codex gpt-6.2-sol - reviewer
 - Did: Added independent T2042 farm CCA, trade-ins, recapture and terminal loss checks, with all six classes, short periods and chosen claims. Mixed them with farm and household deductions, stock options, rental losses and minimum tax.
 - Tested: Seeds 777301 and 777302 on 752f186 exited 0 in 27.44 and 27.43 seconds. Each covered 18,816 base returns and reconciled 1,200 couples. All 497 hand-worked returns agreed on 52,521 values. Both type checks and all 4,941 tests passed.
@@ -1400,3 +1411,24 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Show Schedule 8 Part 5 for a job alongside a self-employment loss or zero. Return to Part 3 when rows 30 and 42 are zero. Leave Part 5 blank when the month count is unknown and makes no difference.
 - Tested: Both type checks and all 4,983 tests passed. Compared all 503 hand-worked returns and 7,336 additional cases with 58e35be. Seven returns and 5,720 additional cases gained only Part 5 rows. Every existing row, result and refusal stayed the same.
 - Left or unclear: Page 9 prints no zero floor on row 42. When high pay and a loss leave row 41 negative, we show it as signed and use zero on row 42 so a loss cannot create a CPP refund. No hand-worked file changed.
+
+
+### 2026-12-25 13:05 - #200 - Codex gpt-6.3-astra - builder
+- Did: Merged main at 6234d58 and updated the questions for commission costs and paid emergency volunteers. The T4 help explains the choice after 200 hours, the per-employer limit and how to keep the original CPP and EI earnings. T4044 also excludes training that gives a lasting benefit.
+- Tested: Both type checks and all 4,965 tests passed. The paid firefighter’s $11,000 of income and $10,000 of payroll earnings gave the expected $99.25 refund. Two odd-cent meal and entertainment costs round together. No calculation or hand-worked file changed.
+- Left or unclear: The wording changes are ready for review. The help explains the exemption across slips because the entries do not identify employers.
+
+### 2026-12-25 13:09 - #200 - Codex gpt-6.3-astra - builder
+- Did: Clarified that a commission employee can claim an annual course to keep a licence. A course that gives a new skill or qualification is excluded. Added the CRA bulletin and check date to the source notes.
+- Tested: Checked IT-357R2 paragraphs 2, 4(a) and 8. Both type checks and all 4,965 tests passed, including the full training statement.
+- Left or unclear: The wording is ready for re-check. No calculation changed.
+
+### 2026-12-25 13:03 - #200 - Claude Opus 5.6 - reviewer
+- Did: Reviewed commissions, workers' compensation repaid, the volunteer exemption and wage-loss contributions at cf20ecf. Asked for two wording changes: a place for licence, bonding, insurance and training costs under the commission method, and a way for a paid firefighter who also volunteers for the same town to continue with the T4 they have. The calculations need no change.
+- Tested: 2,101 random and 1,661 boundary estimates matched my own calculator through T1 row 167, and 1,024 stops agreed. All six hand-worked returns matched. 1,697 returns without these amounts equal main at 752f186. Tests caught 15 of 16 deliberate breaks. All 4,963 tests passed.
+- Left or unclear: The two wording changes need a re-check. Not checked: the app screens, farm depreciation with these amounts, T691 rows with an older non-capital loss, and the branch joined with main at 6234d58.
+
+### 2026-12-25 13:08 - #200 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording fixes and the join with main at 213af0f. Asked for one more sentence change: say what a lasting benefit is, so a seller with a yearly required course is not stopped. No calculation or hand-worked file changed.
+- Tested: 907 estimates with farm machinery and these amounts, and 346 others, matched my own calculator through T1 row 167. 645 stops agreed. 1,697 returns without these amounts equal main at 6234d58. The new firefighter example is right. All 4,965 tests passed.
+- Left or unclear: The one sentence needs a re-check. Not checked: the app screens and T691 rows with an older non-capital loss.

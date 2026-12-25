@@ -41,7 +41,7 @@ T1 asks for 41500 before 45300. The 41500 calculation writes Schedule 6 once; 45
 - Step 2/3 is completed only for a requested part meeting the page 2 working-income minimum and page 3 net-income limit. Otherwise that step stays blank. Row 41 is explicitly zero if Step 2 was not completed.
 - The printed percentage-only rows 19, 26, 32 and 38 are represented by the rate sources and workings on rows 20, 27, 33 and 39, as in the existing political worksheets. No percentage is presented as a money amount or a count.
 - Rows 2 and 3 stay blank because scholarships and self-employment are still blocked. Row 1 uses only T1 10100 and 10400; the existing question still blocks unsupported non-T4 employment income.
-- Rows 4 and 8 stay blank because tax-exempt income remains blocked. An active claim with T4 box 87 also gets a CWB-specific reason about the optional choice on page 2. **Coordinator-approved:** refuse that choice rather than assume an election. The existing T4 box 87 blocker remains in place even without a CWB claim.
+- With a claim and [exempt emergency volunteer pay](t4-amounts-2025.md), choose on 38105 whether to include 10105 on both rows 4 and 8. Other exempt income remains outside scope.
 - Row 7 is T1 23400 minus 23500, preserving a negative value; T1 23600 itself has already been floored. Row 12 applies Schedule 6's floor.
 - Rows 9 and 11 stay blank because UCCB and RDSP income/repayments remain blocked. A future implementation of those items must add the Schedule 6 adjustments too.
 - Spouse/dependant columns and row 14 stay blank under existing scope checks.

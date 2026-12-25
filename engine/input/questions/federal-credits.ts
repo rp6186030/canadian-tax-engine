@@ -16,7 +16,7 @@ export const FEDERAL_CREDIT_QUESTIONS = {
       '- Tax-exempt income earned on a reserve on Form T90, line 10000 or 10026.',
       '- The tax-exempt part of an emergency volunteer allowance on line 10105.',
     ].join('\n'),
-    message: 'Schedule 6 has a choice about including exempt income on lines 4 and 8 for both partners. BrightTax cannot estimate that choice.',
+    message: 'BrightTax cannot include a partner’s exempt income on Schedule 6. Check the choice for both partners on lines 4 and 8.',
   },
   cwbBox10Choice: {
     code: 'CWB_BOX_10_CHOICE', cra: 'Schedule 6 lines 44 to 46', lines: [],

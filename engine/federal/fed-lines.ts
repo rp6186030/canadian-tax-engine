@@ -3,6 +3,8 @@
 export const FED_LINES = {
   '24400': 'Canadian Armed Forces personnel and police deduction (box 43 of all T4 slips)',
   '24900': 'Security options deductions (boxes 39, 41, 91 and 92 of all T4 slips or see Form T1212)',
+  '10120': 'Commissions included on line 10100 (box 42 of all T4 slips)',
+  '22900': 'Other employment expenses (see Guide T4044)',
   '10100': 'Employment income (box 14 of all T4 slips)',
   '11300': 'Old age security (OAS) pension (box 18 of the T4A(OAS) slip)',
   '23200': 'Other deductions (specify):',
