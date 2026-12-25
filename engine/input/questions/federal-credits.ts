@@ -32,8 +32,8 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   disabilityAmount: {
     code: 'DISABILITY_AMOUNT', cra: 'T1 line 31800; SK428 line 58480; Form T2201',
     lines: [],
-    ask: 'Do you want to claim a disability transfer on line 31800 or 58480 from a dependant other than a listed child under 18 at the end of 2025? Leave out transfers from your spouse or common-law partner. Answer no if none. Answer yes if unsure.',
-    message: 'BrightTax can only estimate a disability transfer from a listed child under 18 at year-end.',
+    ask: 'Do you want to claim a disability transfer on line 31800 or 58480 from a dependant outside the child disability and adult care sections? Leave out your spouse or common-law partner. Use child disability for a listed child who was under 18 at year-end or died in 2025 before turning 18. Answer no if none. Answer yes if unsure.',
+    message: 'BrightTax can only estimate dependant disability transfers covered by child disability or adult care.',
   },
   tuitionTransferredToYou: {
     code: 'TUITION_TRANSFER', cra: 'T1 line 32400',

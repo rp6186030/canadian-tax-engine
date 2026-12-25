@@ -2,6 +2,61 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "infirmPartner": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for a spouse or common-law partner",
+      "amount": "2687.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 2, line 30300, row 2 (51090)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmEligibleDependant": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for an eligible dependant",
+      "amount": "2687.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, line 30400, row 2 (51100)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmAdultThreshold": {
+      "kind": "amount",
+      "description": "Lower income limit for completing the line 30425 calculation",
+      "amount": "8624.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, instructions above the line 30425 calculation",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmAdultBase": {
+      "kind": "amount",
+      "description": "Base amount for the caregiver calculation on line 30425",
+      "amount": "28798.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, line 30425, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmAdultMaximum": {
+      "kind": "amount",
+      "description": "Maximum before subtracting the partner or eligible dependant amount",
+      "amount": "8601.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, line 30425, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "adultCaregiverBase": {
       "kind": "amount",
       "description": "Canada caregiver amount for other infirm dependants aged 18 or older - base per dependant",
