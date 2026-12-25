@@ -83,7 +83,7 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   const awards = draft.find('T1', '13010');
   const l2 = awards === null ? null : copy('2',
     "Taxable scholarships, fellowships, bursaries, and artists' project grants from line 13010 of the return", awards);
-  const business = input.selfEmployment ? draft.get('T1', '27') : null;
+  const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27') : null;
   const l3 = business && business.amount > ZERO ? copy('3',
     'Total self-employment income from lines 13500, 13700, 13900, 14100, and 14300 of the return (excluding losses) (2)', business) : null;
   // Schedule 6 page 2 explicitly requires row 5 even when working income is zero.

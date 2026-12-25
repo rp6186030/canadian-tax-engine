@@ -17,7 +17,7 @@ function interest(form: Worksheet, file: RateFile, loan: NonNullable<BusinessVeh
   }
 
   const paid = form.money('Chart B 17', 'Total interest payable (accrual method) or paid (cash method) in the fiscal period',
-    loan.amount, 'Entered on Form T2125', [input('interest.amount')]);
+    loan.amount, 'Entered on Form ' + form.form, [input('interest.amount')]);
   const limit = federalRates(file, file.year).amount(loan.vehicle === 'passengerAfter2023'
     ? 'businessVehicleInterestAfter2023' : 'businessVehicleInterest2001To2023');
   const divisor = file.values['businessVehicleInterestDays'];
@@ -33,14 +33,15 @@ function interest(form: Worksheet, file: RateFile, loan: NonNullable<BusinessVeh
   return form.money('Chart A 4', label, allowed.amount, 'Chart B amount 19', [allowed]);
 }
 
-export function motorVehicle9281(form: Worksheet, file: RateFile, claim: BusinessVehicle) {
+export function motorVehicleExpenses(form: Worksheet, file: RateFile, claim: BusinessVehicle) {
   const { businessKm, totalKm } = claim;
-  const business = form.count('Chart A 1', 'Kilometres you drove in the fiscal period that was part of earning business income',
+  const farm = form.form === 'T2042';
+  const business = form.count('Chart A 1', farm ? 'Kilometres you drove in the tax year to earn farming income' : 'Kilometres you drove in the fiscal period that was part of earning business income',
     businessKm, 'Business kilometres', [input('businessKm')]);
-  const total = form.count('Chart A 2', 'Total kilometres you drove in the fiscal period',
+  const total = form.count('Chart A 2', farm ? 'Total kilometres you drove in the tax year' : 'Total kilometres you drove in the fiscal period',
     totalKm, 'Total kilometres', [input('totalKm')]);
   const cost = (line: string, label: string, key: VehicleCost) =>
-    form.money('Chart A ' + line, label, claim[key], 'Entered on Form T2125', [input(key)]);
+    form.money('Chart A ' + line, label, claim[key], 'Entered on Form ' + form.form, [input(key)]);
   const sum = (line: string, label: string, parts: LineAmount[]) => {
     if (parts.reduce((n, p) => n + BigInt(p.amount), 0n) > BigInt(Number.MAX_SAFE_INTEGER)) {
       throw new EntryError('businessVehicle', 'A total on Chart A is too large. Check the vehicle costs.');
@@ -66,6 +67,6 @@ export function motorVehicle9281(form: Worksheet, file: RateFile, claim: Busines
   const allowed = sum('16', 'Allowable motor vehicle expenses', [
     share, cost('14', 'Business parking fees', 'parking'), cost('15', 'Supplementary business insurance', 'supplementaryInsurance'),
   ]);
-  return form.money('9281', 'Motor vehicle expenses (not including CCA) (amount 16 of Chart A)',
+  return form.money(farm ? '9819' : '9281', 'Motor vehicle expenses (not including CCA) (amount 16 of Chart A)',
     allowed.amount, 'Chart A amount 16', [allowed, input('meetsConditions')]);
 }

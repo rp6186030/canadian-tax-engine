@@ -1,4 +1,4 @@
-// T2125 and T776 E (25), Area A. No dispositions, immediate expensing or pre-2025 purchases in column 3.
+// T2042, T2125 and T776 E (25), Area A. No dispositions, immediate expensing or pre-2025 purchases in column 3.
 import { EntryError } from '../entry-error';
 import type { VehicleCca } from '../input/sections/vehicleCcaLease';
 import { vehicleAddition, vehicleProduct } from './vehicle-cca-lease';
@@ -21,6 +21,7 @@ export function ccaTotal(parts: readonly LineAmount[], field: string): Cents {
     if (field.startsWith('rentalIncome.')) {
       throw new EntryError(field, 'A total on Form T776 is too large. Check the rental property amounts.');
     }
+    if (parts[0]?.ref.form === 'T2042') throw new EntryError(field, 'A total on Form T2042 is too large. Check vehicle and equipment costs.');
     if (field.startsWith('businessVehicle.')) {
       throw new EntryError(field, 'A total on Form T2125 is too large. Check vehicle and equipment costs.');
     }
@@ -36,7 +37,7 @@ function column17(sheet: Worksheet, file: RateFile, factorId: string, riip: Line
     const top = whole(file, factorId + 'Numerator');
     const bottom = whole(file, factorId + 'Denominator');
     const amount = factorId === 'businessCcaFactor54'
-      ? vehicleProduct(riip.amount, top.amount, bottom.amount, 'businessVehicle.cca.cost')
+      ? vehicleProduct(riip.amount, top.amount, bottom.amount, 'businessVehicle.cca.cost', sheet.form)
       : multiplyDivide(riip.amount, top.amount, bottom.amount);
     return sheet.money('17', label, amount,
       `Column 12 times ${top.amount}/${bottom.amount}, rounded to cents`, [riip, top, bottom]);

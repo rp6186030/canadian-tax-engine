@@ -35,7 +35,7 @@ function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor
     draft.lines.push(...cpp.lines);
     return cpp.enhancedDeduction;
   };
-  const income = calculateIncome(input, input.selfEmployment ? contributions : contributions(), files.federal, draft);
+  const income = calculateIncome(input, input.selfEmployment || input.farming ? contributions : contributions(), files.federal, draft);
 
   // Cite the shared earlier lines. Trace later rows back to their entries and
   // rates, since they may have different amounts in the real return.
@@ -70,7 +70,7 @@ export const disabilitySupportsDeduction = (linesFor: typeof addedLinesFor): Add
     'Non-taxable reimbursements and assistance received or due', [entry('reimbursed')]);
   const three = form.money('3', 'Subtract line 2 from line 1. This amount is your net disability supports expenses',
     subtract(paid, reimbursed), `${show(paid)} minus ${show(reimbursed)}`, [one, two]);
-  const earnings = ['10100', '10400', '13010', '13500', '13700', '13900']
+  const earnings = ['10100', '10400', '13010', '13500', '13700', '13900', '14100']
     .flatMap(id => draft.find('T1', id) ?? []).filter(line => line.amount > ZERO);
   const earned = add(...earnings.map(line => line.amount));
   const four = form.money('4', 'Enter your earned income', earned,

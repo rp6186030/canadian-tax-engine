@@ -10,7 +10,7 @@ type Loose = Record<string, unknown>;
 // One name on each line, so that items built side by side rarely touch the same line.
 const QUESTION_NAMES = [
   // Income
-  'selfEmployment', // narrowed to cases outside a single T2125 and optional EI
+  'selfEmployment', // narrowed to cases outside one T2125 or T2042 and optional EI
   'employmentIncomeNotOnT4',
   'wageLossReplacement',
   'otherLine10400Income',
