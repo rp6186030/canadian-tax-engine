@@ -78,10 +78,10 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: [
       'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
       '- You paid foreign tax on Canadian income or on anything other than the foreign interest and dividends entered here.',
-      '- A tax treaty exempted your foreign income in Canada, or you paid more tax than a treaty allowed.',
+      '- A tax treaty exempted your foreign income from Canadian tax.',
       '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
     ].join('\n'),
-    message: 'Foreign tax on other income, treaty exemptions or excess withholding, business credits, carryovers and tax deemed paid need a separate review.',
+    message: 'Foreign tax on other income, income exempt from Canadian tax under a treaty, business credits, carryovers and tax deemed paid need a separate review.',
   },
   investmentTaxCredit: {
     code: 'INVESTMENT_TAX_CREDIT', cra: 'T1 lines 41200 and 45400; Form T2038(IND)',

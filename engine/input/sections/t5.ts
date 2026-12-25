@@ -30,7 +30,7 @@ export type OutOfScopeT5Box = keyof typeof OUT_OF_SCOPE_T5_BOXES;
 
 export const T5_FOREIGN_CURRENCY_REASON: Reason = {
   code: 'T5_FOREIGN_CURRENCY', cra: 'T5 box 27',
-  message: 'A slip in a foreign currency is not covered yet.',
+  message: 'This slip is in a foreign currency. Convert each amount to Canadian dollars, generally at the Bank of Canada rate for the day the income arose. For several payments in the year, you can use the annual average rate. Then enter the converted amounts and leave box 27 blank.',
 };
 export const T5_CANCELLED_REASON: Reason = {
   code: 'T5_CANCELLED_SLIP', cra: 'T5 box 21',
@@ -45,7 +45,7 @@ export const T5_NOT_INDIVIDUAL_REASON: Reason = {
   message: 'Box 23 says this slip was not issued to an individual, which is not covered.',
 };
 export const T5_OTHER_BOX_QUESTION =
-  'Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 22), the transit number (box 28) and your account number (box 29).';
+  'Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 22), the transit number (box 28) and your account number (box 29). Also ignore box 27 if you converted every amount to Canadian dollars.';
 export const T5_OTHER_BOX_REASON: Reason = {
   code: 'T5_OTHER_BOX', cra: 'T5 slip',
   message: 'This slip has a box or code that was not entered and may not be covered yet.',
@@ -57,6 +57,7 @@ const RECIPIENT_TYPES = ['1', '2', '3', '4', '5'] as const;
 export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox | DividendBox, Cents | null>> & {
   readonly box16: Cents | null;
   readonly foreignCountry: string | null;
+  readonly treatyExempt: boolean | null;
   readonly box18: Cents | null; // T5 (25), page 2, Schedule 3 line 17400
   readonly box21: (typeof REPORT_CODES)[number] | null;
   readonly box23: (typeof RECIPIENT_TYPES)[number] | null;
@@ -68,7 +69,7 @@ export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_T5_BOXES) as OutOfScopeT5Box[];
 // These identify a person or account, so they are never taken.
 const PRIVATE_BOXES = ['box22', 'box28', 'box29'];
-const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box16', 'foreignCountry', 'box18', 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
+const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box16', 'foreignCountry', 'treatyExempt', 'box18', 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
 
 function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefined {
   const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
@@ -119,6 +120,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
 
   return {
     ...dividends, box15, box16, foreignCountry,
+    treatyExempt: given('treatyExempt') ? reader.boolean(obj, 'treatyExempt', path) ?? null : null,
     ...Object.fromEntries(OUT_BOX_IDS.map(box => [box, amount(box) ?? ZERO])) as Record<OutOfScopeT5Box, Cents>,
     box13: amount('box13'),
     box14: amount('box14'),

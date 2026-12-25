@@ -340,7 +340,7 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You gave or sold an investment to a family member, or sold one you received from a family member.',
       '- You had gains or losses on a T3, T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a loss from another year.',
-      '- You disposed of a partnership interest or had treaty-exempt gains or gains from a graduated rate estate.',
+      '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
       '- You have another disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets and T5 box 18 amounts are covered.',
     ].join('\n'));

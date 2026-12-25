@@ -9,27 +9,32 @@ type ForeignIncome = {
   readonly interest: Cents;
   readonly dividends: Cents;
   readonly taxPaid: Cents;
+  readonly treatyExempt: boolean | null;
 };
 
 export const FOREIGN_INCOME_QUESTION = [
-  'Do your foreign interest and dividends meet all the conditions that apply? Answer no if unsure. Skip this question if you have none.',
-  '- Include only your own taxable interest and dividends for 2025 outside registered plans. Answer no if any of this income was from a joint account, even if you know your share.',
-  '- Enter the full income before foreign tax. Enter the foreign income tax separately, including tax withheld. Enter zero if none.',
-  '- Use Canadian dollars. For foreign amounts, generally use the Bank of Canada rate on the day the income arose. Use the same rate for the tax. For payments at different times, you can use the annual average where allowed.',
-  '- Enter foreign income in T5 box 15 and foreign tax in box 16 only if shown on that slip. Enter income without a Canadian slip in the foreign income list. Count each amount once.',
-  '- Enter the source country code in three capital letters. Use VARIOUS only for several countries on one statement. If total foreign tax paid exceeds $200, split those amounts by country using the statement notes.',
-  '- The credit counts tax up to 15% of income from each investment. Enter the full tax even if it is higher. Use annual amounts for each investment.',
-  '- Separate taxed and untaxed income. Split investments with tax above 15% from those below it. When splitting a T5, enter its other boxes only once.',
-  '- If you paid foreign tax, include only tax you owed for 2025 on that income. Exclude tax refunded or refundable to you. Answer no if anyone else received or can recover any of that tax. The tax must have gone to the source country or one of its regional or local governments.',
-  '- Answer no if you claim any expense for this income, including interest on borrowed money or investment fees. Expenses only for Canadian income are fine.',
-  '- If you paid foreign tax, answer no if foreign capital gains or losses must enter your foreign credit calculation. Check the country where the sale took place and any treaty exemption. Ask the CRA if unsure.',
-  '- If you paid foreign tax, check for interest or dividends that a treaty exempts in the source country. Answer no for such income from any country you paid tax to. If total foreign tax was $200 or less, also check countries where you paid no tax and answer no for such income there.',
-  '- BrightTax leaves out the optional deduction for foreign tax on line 23200. Check that deduction before filing.',
+  'Is all of this true for the foreign interest and dividends you entered? Answer no if unsure. Skip this if you have none.',
+  '- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. If a joint account paid only interest and gave no T5, enter your share of the interest and foreign tax, generally based on how much you contributed.',
+  '- You entered each amount once, in Canadian dollars and before foreign tax. Generally use the Bank of Canada rate on the day the income arose, and the same rate for the tax. For several payments in the year, you can use the annual average rate.',
+  '- You are not claiming any expense for earning this income, such as interest on borrowed money or investment fees.',
 ].join('\n');
+
+export const FOREIGN_TAX_QUESTION = [
+  'You entered foreign tax. Is all of this true? Answer no if unsure.',
+  '- The country the income came from, or one of its regional or local governments, charged the tax on this income.',
+  '- You left out any tax that was or can be refunded to you, and any tax above the limit in the tax treaty. For U.S. dividends, the limit is generally 15%. Nobody else received or can recover any of the tax you entered.',
+  '- If any one investment was charged more than 15%, you entered it on its own line.',
+  '- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T5 mixes them, enter it as two slips and enter its other boxes only once.',
+  '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax is $200 or less.',
+  '- You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.',
+].join('\n');
+
+export const TREATY_EXEMPT_QUESTION =
+  'Does a tax treaty exempt this income from tax in the country it came from? Interest from a U.S. bank account is generally exempt there. Its income still counts on your Canadian return.';
 
 export function readCountry(reader: Reader, value: unknown, field: string): string | undefined {
   if (typeof value === 'string' && (/^[A-Z]{3}$/.test(value) || value === 'VARIOUS') && value !== 'CAN') return value;
-  return reader.fail(field, 'Enter a foreign country code in three capital letters, or VARIOUS for several countries.');
+  return reader.fail(field, 'Enter a foreign country code in three capital letters. Enter VARIOUS if the statement covers several countries or does not name the country.');
 }
 
 export const foreignIncome: Section<readonly ForeignIncome[]> = {
@@ -40,7 +45,7 @@ export const foreignIncome: Section<readonly ForeignIncome[]> = {
     const entries: ForeignIncome[] = [];
     for (let i = 0; i < raw.length; i++) {
       const at = `${path}[${i}]`;
-      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, at, ['country', 'interest', 'dividends', 'taxPaid']);
+      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, at, ['country', 'interest', 'dividends', 'taxPaid', 'treatyExempt']);
       if (!obj) continue;
       const country = readCountry(reader, reader.get(obj, 'country'), join(at, 'country'));
       const interest = reader.requiredMoney(obj, 'interest', at);
@@ -48,11 +53,17 @@ export const foreignIncome: Section<readonly ForeignIncome[]> = {
       const taxPaid = reader.requiredMoney(obj, 'taxPaid', at);
       if (!country || interest === undefined || dividends === undefined || taxPaid === undefined) continue;
       if (taxPaid && !interest && !dividends) reader.fail(join(at, 'taxPaid'), 'Enter the income this foreign tax was paid on.');
-      entries.push({ country, interest, dividends, taxPaid });
+      const treatyExempt = reader.get(obj, 'treatyExempt') == null ? null : reader.boolean(obj, 'treatyExempt', at) ?? null;
+      entries.push({ country, interest, dividends, taxPaid, treatyExempt });
     }
     return entries;
   },
-  reasons: () => [], warnings: () => [], feeds: () => [],
+  reasons: () => [],
+  warnings: (entries, path) => entries.flatMap((entry, i) => entry.interest ? [{
+    code: 'JOINT_INTEREST_SHARE', field: `${path}[${i}].interest`,
+    message: 'For a joint account or investment, enter only your share, generally based on how much you contributed.',
+  }] : []),
+  feeds: () => [],
 };
 
 export const foreignIncomeConditions: Section<boolean | null> = {
@@ -61,23 +72,50 @@ export const foreignIncomeConditions: Section<boolean | null> = {
   reasons: () => [], warnings: () => [], feeds: () => [],
 };
 
+export const foreignTaxConditions = foreignIncomeConditions;
+
 function hasForeignIncome(input: TaxInput): boolean {
   return input.foreignIncome.some(x => x.interest || x.dividends) || input.t5Slips.some(slip => slip.box15);
 }
 
+export function taxedCountries(input: TaxInput): Set<string> {
+  const countries = new Set<string>();
+  for (const slip of input.t5Slips) if (slip.box16 && slip.foreignCountry) countries.add(slip.foreignCountry);
+  for (const entry of input.foreignIncome) if (entry.taxPaid) countries.add(entry.country);
+  return countries;
+}
+
 export function checkForeignIncome(reader: Reader, input: TaxInput): void {
-  if (input.taxYear === 2025 && hasForeignIncome(input) && input.foreignIncomeConditions === null) {
+  if (input.taxYear !== 2025) return;
+  if (hasForeignIncome(input) && input.foreignIncomeConditions === null) {
     reader.fail('foreignIncomeConditions', 'Answer the foreign interest and dividends question, including for a T5.');
   }
+  const countries = taxedCountries(input);
+  if (countries.size && input.foreignTaxConditions === null) {
+    reader.fail('foreignTaxConditions', 'Answer the foreign tax question, including for a T5.');
+  }
   let total = 0n;
-  for (const slip of input.t5Slips) total += BigInt(slip.box16 ?? ZERO);
-  for (const entry of input.foreignIncome) total += BigInt(entry.taxPaid);
+  function check(path: string, country: string, tax: Cents, exempt: boolean | null) {
+    total += BigInt(tax);
+    if (tax && exempt) reader.fail(join(path, 'treatyExempt'), 'Check the foreign tax entered for income exempt in the source country.');
+    if (!tax && countries.has(country) && exempt === null) reader.fail(join(path, 'treatyExempt'), TREATY_EXEMPT_QUESTION);
+  }
+  input.t5Slips.forEach((slip, i) => {
+    if (slip.box15 && slip.foreignCountry) check(`t5Slips[${i}]`, slip.foreignCountry, slip.box16 ?? ZERO, slip.treatyExempt);
+  });
+  input.foreignIncome.forEach((entry, i) => {
+    if (entry.interest || entry.dividends) check(`foreignIncome[${i}]`, entry.country, entry.taxPaid, entry.treatyExempt);
+  });
   if (total > BigInt(Number.MAX_SAFE_INTEGER)) reader.fail('foreignIncome', 'Total foreign tax is too large. Check the slips and other foreign tax paid.');
 }
 
 export function foreignReasons(input: TaxInput) {
-  return hasForeignIncome(input) && input.foreignIncomeConditions === false ? [reasonAt('foreignIncomeConditions', {
+  const reason = {
     code: 'FOREIGN_INCOME_CONDITIONS', cra: 'T1 line 12100 and Form T2209',
-    message: 'Check the foreign income and tax conditions. Joint investments, expenses for foreign income and foreign gains or losses that affect the credit need a separate calculation.',
-  })] : [];
+    message: 'Check the conditions in the foreign income questions. Joint dividends, joint T5 slips, expenses for foreign income and foreign gains or losses that affect the credit need a separate calculation.',
+  } as const;
+  const reasons = [];
+  if (hasForeignIncome(input) && input.foreignIncomeConditions === false) reasons.push(reasonAt('foreignIncomeConditions', reason));
+  if (input.foreignTaxConditions === false && taxedCountries(input).size) reasons.push(reasonAt('foreignTaxConditions', reason));
+  return reasons;
 }
