@@ -2,6 +2,10 @@
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
+import { createDraft } from '../../engine/draft';
+import { otherPersonSplitIncomeReason } from '../../engine/federal/other-person-split-income';
+import { checkInput } from '../../engine/input/check-input';
+import { cents } from '../../engine/money';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { parseRateFile } from '../../engine/rate-file';
@@ -10,10 +14,11 @@ import { calculateReturn } from '../../engine/return';
 const files = { federal: parseRateFile(federal), saskatchewan: parseRateFile(sk) };
 const questions = Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false]));
 const z = '0.00';
-const run = (input: object, otherPersonSplitIncome: unknown) => calculateReturn({
+const entries = (input: object, otherPersonSplitIncome: unknown) => ({
   ...NO_ENTRIES, taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single', hasDependants: false,
   residentOfSaskatchewanAllYear: true, questions: { ...questions, otherPersonSplitIncome }, ...input,
-}, files);
+});
+const run = (input: object, answer: unknown) => calculateReturn(entries(input, answer), files);
 const net = 'The CRA uses this person’s adjusted net income from line 6 of Form T1206 for this claim. BrightTax cannot estimate this claim using line 23600 alone.';
 const transfer = 'Form T1206 adjusts the taxable income used for a transfer. BrightTax cannot estimate the transfer using line 26000 alone.';
 const blocked = (message: string) => ({ status: 'unsupported', reasons: [{
@@ -161,4 +166,24 @@ test('no affected claim, even with a partner or a Saskatchewan child amount', ()
   check({}, {});
   check(couple(z), { 30300: null, 58120: null });
   check({ dependentChildren: [{ netIncome: z, claim: 'childAmount' }] }, { 58210: 770400 });
+});
+
+// Some credits always occur together, so a missing federal check could hide behind
+// a positive SK amount. Exercise each chart entry by itself at zero and one cent.
+test.each([
+  '30300', '58120', '30400', '58160', '30425', '30450', '58200', '58400', '45200', '45300',
+  '31800', '58480', '32600', '58640',
+])('T1206 checks %s independently of its companion lines', line => {
+  const checked = checkInput(entries({ ...couple(z), ...pay, canadaWorkersBenefit: {
+    claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true,
+    partner: { isEligibleSpouse: true, workingIncome: z, hasDisabilityTaxCredit: false, advancedBasic: z },
+  } }, true));
+  if (checked.status !== 'supported') throw new Error(JSON.stringify(checked));
+  const form = line.startsWith('58') ? 'SK428' : 'T1';
+  const reason = (amount: number) => otherPersonSplitIncomeReason(checked.input, {
+    ...createDraft(2025),
+    find: (f, l) => f === form && l === line ? { ref: { form: f, line: l }, amount: cents(amount) } : null,
+  });
+  expect(reason(0)).toBeUndefined();
+  expect(reason(1)?.message).toBe(['31800', '58480', '32600', '58640'].includes(line) ? transfer : net);
 });

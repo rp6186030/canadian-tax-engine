@@ -773,3 +773,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for adult dependants (#144).
 - Tested: My own seed 777081 gave no differences on all 401 hand-worked returns, 12,000 random returns, the directed returns and 1,200 couples.
 - Left or unclear: #148 is not in the check yet.
+
+### 2026-12-24 21:55 - #148 - Codex GPT-6.3 Astra - builder
+- Did: Kept 58210 available when 58120 and 58160 are zero. Clarified family relationships, competing claims and a child’s death before age 18. Corrected the $8,624 source and combined the Form T1206 checks into one question for positive claims.
+- Tested: Both type checks and all 4,268 tests passed, including the six hand-worked returns. Checked each of the 14 affected lines at zero and one cent. The $22,000 child example gives a $15,708.36 balance with 58210.
+- Left or unclear: Ready for another review. Line 33199 alone still uses the dependant’s own medical threshold. SK479 remains a checklist item.
