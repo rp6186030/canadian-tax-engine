@@ -753,3 +753,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked 53967c2..485250a, including the new docs paragraph. Approved. Both wording fixes are right for each kind of person.
 - Tested: 1,463 adult dependant returns and 104 entry checks differ only in reworded messages. 2,529 older returns are identical. npm test: 4,168 passed.
 - Left or unclear: the child disability section could also mention a child who died in 2025 before turning 18 (text from #139). App screens were not checked.
+### 2026-12-24 21:25 - #148 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered infirm spouses, a spouse amount reduced to zero, the provincial offsets for a healthy parent and an infirm brother, both adult child disability transfers, and the reduced federal basic personal amount.
+- Tested: A separate exact-arithmetic script matched all 668 fixture amounts, the month count, the basic personal amount ratio and 46 T691 values. All six owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the listed rows and amounts with the engine after integration.
