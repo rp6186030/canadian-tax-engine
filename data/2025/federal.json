@@ -484,6 +484,50 @@
       },
       "multiplier": "2"
     },
+    "businessVehicleInterestAfter2023": {
+      "kind": "amount",
+      "description": "Interest limit per 30 days for passenger vehicles bought after 2023",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 7, Chart B amount 18 and footnote ***",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "350.00"
+    },
+    "businessVehicleInterest2001To2023": {
+      "kind": "amount",
+      "description": "Interest limit per 30 days for passenger vehicles bought after 2000 and before 2024",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 7, Chart B amount 18 and footnote ***",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "300.00"
+    },
+    "businessVehicleInterestDays": {
+      "kind": "multiplier",
+      "description": "Days in the denominator of the passenger vehicle interest limit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 7, Chart B amount 18 and footnote ***",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "30"
+    },
+    "businessVehicleYearDays": {
+      "kind": "multiplier",
+      "description": "Days in a full 2025 fiscal period",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, line 9281, Interest, full-year example",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "365"
+    },
     "businessMealsRate": {
       "kind": "rate",
       "description": "Ordinary meals and entertainment limit",
