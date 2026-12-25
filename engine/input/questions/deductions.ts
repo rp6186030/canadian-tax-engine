@@ -57,7 +57,7 @@ export const DEDUCTION_QUESTIONS = {
   childCare: {
     code: 'CHILD_CARE', cra: 'T1 line 21400; Form T778',
     lines: ['T1 21400'],
-    ask: 'Do you want to claim child care expenses?',
+    ask: 'Do you want to claim child care expenses? If you listed children, this estimate leaves the deduction out and reminds you to check Form T778. Answer yes if you are unsure.',
     message: 'Child care expenses are not covered yet.',
   },
   disabilitySupports: {

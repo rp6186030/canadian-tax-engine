@@ -427,6 +427,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own calculator matched all 1,206 partner transfer returns that gave a number. All 38 that owe minimum tax were refused, and 27 more agreed one cent either side of that limit. 1,250 returns with no entry or an all-zero one equal main at 3167d0d. No realistic partner was refused. npm ci, both type checks and all 3,579 tests passed. Tests caught all 14 deliberate breaks.
 - Left or unclear: The engine cannot check the tuition entered against row 23 of the partner's Schedule 11, so the question asks the person to. Two optional wording and layout notes are in the issue.
 
+### 2026-12-24 19:36 - #129 - Codex GPT-6.3 Astra - builder
+- Did: Added the eligible dependant amount, Saskatchewan child amounts and the transfer of unused child amounts between partners. Added questions, reminders and sources.
+- Tested: Checked the 2025 forms, income limits, claim choices, transfer room, large totals, refunds and a one-cent minimum tax refusal. Both type checks and 3,734 tests passed.
+- Left or unclear: Only the coverage test is waiting for the independent children returns. A separate review is still needed. Partners must compare taxable incomes when both qualify.
+
 ### 2026-12-24 19:24 - #126 - Codex GPT-6.3 Astra - builder
 - Did: Added both sides of the 2025 pension split on Form T1032. Adjusted income, pension credits and tax deducted. Added questions, filing reminders and a guide.
 - Tested: Both type checks and 3,541 tests passed. Checked the printed rows, limits, mixed slips, large amounts, OAS, age, medical and donation amounts, refunds and balances. A one-cent minimum tax bill stops either return.
@@ -443,7 +448,22 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own calculator matched all 1,490 returns in both roles and all seven hand-worked returns. All 666 couples add up. 1,300 returns with no split or a zero split match main at 40c7c65. Both type checks and all 3,729 tests pass. The tests caught all 13 deliberate breaks.
 - Left or unclear: Dividends, rent, tuition, EI and net federal supplements beside a split were not in the comparison. Two optional wording changes are in the review comment. Form T1032 does not fully explain the note 1 recalculation, so the engine relies on the row 33 amount the couple enters.
 
+### 2026-12-24 19:29 - #129 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan returns with children through the refund or balance owing using the printed 2025 CRA forms. Covered federal and Saskatchewan eligible dependant amounts, the Saskatchewan child amount, a transfer between spouses, and the reduced basic personal amount for a widowed parent. The fixture README shows why none owes minimum tax.
+- Tested: A separate exact-arithmetic script matched 622 monetary entries, two child counts, one ratio and all seven T691 proofs. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare these fixtures with the engine when the #129 calculation is ready.
+
 ### 2026-12-24 20:35 - #125 - Opus 5.6 (coordinator) - reviewer
 - Did: Reviewed the Schedule 8 fix for a T4 with only severance beside a business, the blank worksheet for an all-zero OAS slip and the zero CPP check for unknown months. Approved 9d80aa6.
 - Tested: The independent check found no difference in 14,351 returns. A second run with seed 777003 and 12,000 random returns agreed on every tax amount. All 3,740 tests pass after joining main.
 - Left or unclear: Two returns leave Part 4 rows 1, 5 and 8 blank because the months are unknown. CPP is zero there. The checker should expect that.
+
+### 2026-12-24 21:10 - #129 - Opus 5.6 (coordinator) - builder
+- Did: Reworded three questions after the review: support received now asks only about spousal support and taxable child support, the infirmity question leaves out short or minor illness, and the question about paying child support covers only an eligible dependant claim. Updated the README, notes and exact-text tests.
+- Tested: Both type checks and all 3,796 tests pass. No calculation changed.
+- Left or unclear: The reviewer of #129 checks the new wording.
+
+### 2026-12-24 19:50 - #129 - Opus 5.6 - reviewer
+- Did: Reviewed children under 18 (T1 30400, SK428 58160 and 58210, Schedule SK(S2) 59010) at 11b8e30. Requested changes to two questions that refuse ordinary parents: non-taxable child support received, and a child with a minor or short illness.
+- Tested: 1,654 returns with children against my own calculator with no differences. 680 entries without children match main except one reworded message. 69 entry checks, minimum tax one cent either side, 16 deliberate breaks all caught, seven hand-worked returns match, and npm test passes (3,796).
+- Left or unclear: Reword both questions and update their exact-text tests. Optional: limit the support paid question to 30400 and 58160. Child care, the active families benefit and the Canada workers benefit with children stay outside this item.

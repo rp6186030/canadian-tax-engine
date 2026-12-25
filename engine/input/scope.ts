@@ -4,6 +4,7 @@ import { DEDUCTION_QUESTIONS } from './questions/deductions';
 import { FEDERAL_CREDIT_QUESTIONS } from './questions/federal-credits';
 import { INCOME_QUESTIONS } from './questions/income';
 import { SASKATCHEWAN_QUESTIONS } from './questions/saskatchewan';
+import { CHILD_SCOPE } from './questions/children';
 import { PARTNER_SCOPE } from './questions/partner';
 import { SITUATION_QUESTIONS } from './questions/situation';
 import type { Reason } from './reason';
@@ -18,6 +19,7 @@ export const QUESTIONS = {
   ...SASKATCHEWAN_QUESTIONS,
   ...SITUATION_QUESTIONS,
   ...PARTNER_SCOPE,
+  ...CHILD_SCOPE,
 } as const;
 export type QuestionId = keyof typeof QUESTIONS;
 
@@ -32,6 +34,6 @@ export const RESIDENCY_REASON: Reason = {
 };
 export const DEPENDANTS_REASON: Reason = {
   code: 'DEPENDANTS', cra: 'Schedule 5; T1 lines 30400 to 30500',
-  lines: ['T1 30400', 'T1 30425', 'T1 30450', 'T1 30499', 'T1 30500', 'SK428 58160', 'SK428 58200', 'SK428 58209', 'SK428 58210', 'SK428 58400', 'SK479 59800'],
-  message: 'Returns with dependants are not covered yet.',
+  lines: ['T1 30425', 'T1 30450', 'T1 30499', 'T1 30500', 'SK428 58200', 'SK428 58400'],
+  message: 'BrightTax cannot estimate a return with dependants other than the children listed here and your spouse or common-law partner.',
 };

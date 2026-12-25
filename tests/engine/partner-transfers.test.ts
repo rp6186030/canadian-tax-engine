@@ -17,7 +17,7 @@ type Fields = Record<string, unknown>;
 const common = { ageAmount: '0.00', pensionIncomeAmount: '0.00', disabilityAmount: '0.00', basicPersonalAmount: '0.00', tuitionUsed: '0.00' };
 const claim = (taxableIncome = '0.00', f: Fields = {}, s: Fields = {}) => ({
   taxableIncome, federal: { ...common, tuitionTransferred: '0.00', line96: '0.00', ...f },
-  saskatchewan: { ...common, seniorSupplementary: '0.00', line31: '0.00', ...s },
+  saskatchewan: { ...common, dependentChildren: '0.00', seniorSupplementary: '0.00', line31: '0.00', ...s },
 });
 const partner = (netIncome: string, claimPartnerAmount = false) => ({ netIncome, claimPartnerAmount, meetsConditions: claimPartnerAmount });
 const run = (partnerTransfers: unknown, changes: Fields = {}) => calculateReturn({
@@ -215,6 +215,7 @@ test('the claim questions identify whose lines to copy and what to do when unsur
       tuitionUsed: 'What is their tuition amount on line 32300? Include any prior-year amount they used.',
     },
     saskatchewan: {
+      dependentChildren: 'What amount did your partner enter on SK428 line 58210? Copy the full amount before any transfer. List those children with no claim of your own. Enter 0.00 for a blank line. If unsure, check their SK428 first.',
       ageAmount: 'What is their age amount on SK428 line 58080?',
       seniorSupplementary: 'What is their senior supplementary amount on SK428 line 58220?',
       pensionIncomeAmount: 'What is their pension income amount on SK428 line 58360?',
@@ -233,9 +234,9 @@ test.each([
   ['partnerTransferSplitIncome', 'PARTNER_TRANSFER_SPLIT_INCOME', 'Form T1206 page 5, Charts B and C',
     'For this transfer, did your partner complete or need to complete Form T1206 for tax on split income in 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
     'Your partner’s Form T1206 changes the income used on line 7 of both transfer schedules. BrightTax cannot include that adjustment.'],
-  ['partnerTransferChildren', 'PARTNER_TRANSFER_CHILDREN', 'Schedule 2 row 2 and Schedule SK(S2) row 1',
-    'For this transfer, does your partner qualify for an amount for children on federal line 30500 or SK428 line 58210? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
-    'BrightTax cannot include the amounts for children on Schedule 2 or Schedule SK(S2).'],
+  ['partnerTransferChildren', 'PARTNER_TRANSFER_CHILDREN', 'Schedule 2 row 2',
+    'For this transfer, does your partner qualify for the caregiver amount for infirm children on federal line 30500? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
+    'BrightTax cannot include the caregiver amount for infirm children on Schedule 2.'],
 ] as const)('%s gives its own reason only for a transfer', (key, code, cra, ask, message) => {
   expect(QUESTIONS[key].ask).toBe(ask);
   const changes = { questions: { ...questions, [key]: true } };

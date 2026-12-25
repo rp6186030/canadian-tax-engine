@@ -29,9 +29,23 @@ function line7(sheet: Worksheet, income: Cents, rates: Rates, federal: boolean) 
 
 const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, files) => draft => {
   const claim = input.partnerTransfers;
-  if (!claim) return null;
   const federal = region === 'federal';
   const form = federal ? 'T1' : 'SK428';
+  // Child credits also reach T1 row 106 and SK428 row 42 without a transfer.
+  const checkTotal = (transfer: Cents) => {
+    const before = draft.get(form, federal ? '101' : '38');
+    const interest = draft.find(form, federal ? '31900' : '58520');
+    const fees = draft.find(form, federal ? '32300' : '58560');
+    if (BigInt(before.amount) + BigInt(interest?.amount ?? ZERO) + BigInt(fees?.amount ?? ZERO)
+      + BigInt(transfer) > BigInt(Number.MAX_SAFE_INTEGER)) {
+      if (!claim) throw new EntryError('studentLoanInterest', 'The interest makes the credit total too large. Check the amount.');
+      throw new EntryError('partnerTransfers', 'The transfer and your other credits make the total too large. Check both returns.');
+    }
+  };
+  if (!claim) {
+    if (input.dependentChildren.length && input.studentLoanInterest) checkTotal(ZERO);
+    return null;
+  }
   const line = federal ? '32600' : '58640';
   const rates = ratesFor(region, files[region], draft.taxYear);
   const s = worksheet(draft.taxYear, federal ? 'Schedule 2' : 'Schedule SK(S2)', undefined, draft.lines);
@@ -39,7 +53,9 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const entered = (code: string, label: string, key: string, amount: Cents, from: string) =>
     s.money(code, label, amount, `Partner’s ${form} line ${from}`, [{ input: `partnerTransfers.${region}.${key}` }]);
 
-  // Federal row 2 and Saskatchewan row 1 stay blank. Child amounts stop the claim.
+  // Federal row 2 stays blank. Infirm children are outside this estimate.
+  const children = !federal && claim.saskatchewan.dependentChildren ? [entered('59010',
+    'Amount for dependent children born in 2007 or later:', 'dependentChildren', claim.saskatchewan.dependentChildren, '58210')] : [];
   const age = entered(federal ? '35200' : '59020', `Age amount (if your spouse or common-law partner was born in ${seniorBirthYear} or earlier):`,
     'ageAmount', amounts.ageAmount, federal ? '30100' : '58080');
   const senior = federal ? [] : [entered('59030', 'Senior supplementary amount:', 'seniorSupplementary',
@@ -53,7 +69,7 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const tuition = federal ? [s.money('36000', 'Tuition amount:', claim.federal.tuitionTransferred,
     'Current-year amount designated to you on T2202, TL11A or TL11C, up to Schedule 11 line 23',
     [{ input: 'partnerTransfers.federal.tuitionTransferred' }, rates.amount('tuitionTransferMaximum')])] : [];
-  const six = addLines(s, '6', 'Add lines 1 to 5.', [age, ...senior, pension, disability, ...tuition]);
+  const six = addLines(s, '6', 'Add lines 1 to 5.', [...children, age, ...senior, pension, disability, ...tuition]);
   const seven = line7(s, claim.taxableIncome, rates, federal);
   const copied = (row: string, key: string, amount: Cents, from: string) =>
     entered(row, `Amount from line ${from} of their ${federal ? 'return' : 'Form SK428'}`, key, amount, from);
@@ -76,14 +92,7 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const thirteen = s.money('13', `${federal ? 'Federal' : 'Provincial'} amounts transferred from your spouse or common-law partner`,
     floorAtZero(subtract(six.amount, twelve.amount)), `${show(six.amount)} minus ${show(twelve.amount)}, not below zero`, [six, twelve]);
 
-  // A large student loan interest claim can leave too little room in T1 row 106 or SK428 row 42.
-  const before = draft.get(form, federal ? '101' : '38');
-  const interest = draft.find(form, federal ? '31900' : '58520');
-  const fees = draft.find(form, federal ? '32300' : '58560');
-  if (BigInt(before.amount) + BigInt(interest?.amount ?? ZERO) + BigInt(fees?.amount ?? ZERO)
-    + BigInt(thirteen.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new EntryError('partnerTransfers', 'The transfer and your other credits make the total too large. Check both returns.');
-  }
+  checkTotal(thirteen.amount);
   return worksheet(draft.taxYear, form, undefined, draft.lines).money(line,
     `Amounts transferred from your spouse or common-law partner (${federal ? 'complete' : 'attach'} ${s.form})`,
     thirteen.amount, `${s.form}, line 13`, [thirteen]);

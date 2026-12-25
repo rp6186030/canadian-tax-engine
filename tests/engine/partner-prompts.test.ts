@@ -8,7 +8,7 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
   expect(PARTNER_QUESTIONS).toEqual({
     maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
     statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
-    hasDependants: 'Did you have any dependants other than your spouse or common-law partner? Include dependent children. Answer no for a child who lives with the other parent and for whom you are claiming nothing. Answer yes if you are unsure.',
+    hasDependants: 'Did you have any other dependants? Leave out your spouse or common-law partner and the children you listed. Leave out a child living only with the other parent if neither you nor your current partner claims the child. Answer yes if you are unsure.',
     netIncome: [
       'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
       'If you are splitting pension income, use their line 23600 after the split.',
@@ -28,7 +28,7 @@ test('T1 page 1, Schedule 5 pages 1–2 and CRA line 30300, including note 1 and
   expect(QUESTIONS.partnerApart.message).toBe('BrightTax cannot give an estimate if you were living apart at year-end because of a relationship breakdown or are unsure. Answer no if you were apart only for reasons such as work, school, health or being in prison, and not because of a breakdown in your relationship.');
   expect(QUESTIONS.partnerNonResident.ask).toBe('Was your spouse or common-law partner a non-resident of Canada for tax purposes at any time in 2025? Answer yes if you are unsure.');
   expect(QUESTIONS.partnerInfirmity.ask).toBe('At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.');
-  expect(QUESTIONS.supportReceived.ask).toBe('Did you receive or repay child or spousal support in 2025? Answer yes if you are unsure.');
+  expect(QUESTIONS.supportReceived.ask).toBe('Did you receive or repay spousal support or taxable child support in 2025? Answer no if you received or repaid only non-taxable child support. Child support under a court order or written agreement made after April 1997 is generally not taxable. Answer yes if you are unsure.');
   expect(QUESTIONS.supportPaid.ask).toBe('Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.');
 });
 

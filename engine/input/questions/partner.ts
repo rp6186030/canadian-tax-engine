@@ -33,9 +33,9 @@ export const PARTNER_SCOPE = {
     message: 'Your partner’s Form T1206 changes the income used on line 7 of both transfer schedules. BrightTax cannot include that adjustment.',
   },
   partnerTransferChildren: {
-    code: 'PARTNER_TRANSFER_CHILDREN', cra: 'Schedule 2 row 2 and Schedule SK(S2) row 1', lines: [],
-    ask: 'For this transfer, does your partner qualify for an amount for children on federal line 30500 or SK428 line 58210? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
-    message: 'BrightTax cannot include the amounts for children on Schedule 2 or Schedule SK(S2).',
+    code: 'PARTNER_TRANSFER_CHILDREN', cra: 'Schedule 2 row 2', lines: [],
+    ask: 'For this transfer, does your partner qualify for the caregiver amount for infirm children on federal line 30500? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
+    message: 'BrightTax cannot include the caregiver amount for infirm children on Schedule 2.',
   },
   partnerMedicalAdjustments: {
     code: 'PARTNER_MEDICAL_ADJUSTMENTS', cra: '5000-D1 line 45200, column 2, rows 2 and 4', lines: [],
