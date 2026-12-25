@@ -2,6 +2,567 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "ccb202627Young": {
+      "kind": "amount",
+      "description": "Annual maximum under 6",
+      "amount": "8157.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, under 6",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Older": {
+      "kind": "amount",
+      "description": "Annual maximum from 6 to 17",
+      "amount": "6883.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, 6 to 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627AgeChange": {
+      "kind": "multiplier",
+      "description": "Birthday before the lower amount starts",
+      "multiplier": "6",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, examples",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627AgeEnd": {
+      "kind": "multiplier",
+      "description": "Birthday in the last eligible month",
+      "multiplier": "18",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, examples",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627First": {
+      "kind": "amount",
+      "description": "First reduction threshold",
+      "amount": "38237.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "CCB amounts are based on adjusted family net income",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Second": {
+      "kind": "amount",
+      "description": "Second reduction threshold",
+      "amount": "82847.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "CCB amounts are based on adjusted family net income",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Shared": {
+      "kind": "rate",
+      "description": "Share of the full custody amount",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Shared custody and your payments",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low1": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "7%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, one child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed1": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "3123.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, one child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High1": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "3.2%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, one child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low2": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "13.5%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, two children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed2": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "6022.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, two children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High2": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "5.7%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, two children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low3": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "19%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, three children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed3": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "8476.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, three children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High3": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "8%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, three children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low4": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "23%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, four children or more",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed4": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "10260.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, four children or more",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High4": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "9.5%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, four children or more",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627Maximum": {
+      "kind": "amount",
+      "description": "Maximum per approved child",
+      "amount": "3480.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Maximum per approved child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627Threshold": {
+      "kind": "amount",
+      "description": "Child disability benefit reduction threshold",
+      "amount": "82847.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Child disability benefit reduction threshold",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627One": {
+      "kind": "rate",
+      "description": "Reduction for one approved child",
+      "rate": "3.2%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Reduction for one approved child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627Several": {
+      "kind": "rate",
+      "description": "Reduction for two or more approved children",
+      "rate": "5.7%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Reduction for two or more approved children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Lump": {
+      "kind": "amount",
+      "description": "Annual amount below which July pays the whole benefit",
+      "amount": "240.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "Canada child benefit",
+        "location": "Payment dates for the CCB, lump sum payment",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Base": {
+      "kind": "amount",
+      "description": "Amount for an eligible individual",
+      "amount": "445.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for an eligible individual",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Partner": {
+      "kind": "amount",
+      "description": "Amount for an eligible spouse",
+      "amount": "445.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for an eligible spouse",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Child": {
+      "kind": "amount",
+      "description": "Amount for each eligible child under 19",
+      "amount": "234.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for each eligible child under 19",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627FirstChild": {
+      "kind": "amount",
+      "description": "Amount for the first eligible child in a single parent family",
+      "amount": "445.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for the first eligible child in a single parent family",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Additional": {
+      "kind": "amount",
+      "description": "Additional amount for single individual",
+      "amount": "234.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Additional amount for single individual",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Start": {
+      "kind": "amount",
+      "description": "Phase-in threshold",
+      "amount": "11564.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Phase-in threshold",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627End": {
+      "kind": "amount",
+      "description": "Phase-out threshold",
+      "amount": "46432.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Phase-out threshold",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Increase": {
+      "kind": "rate",
+      "description": "Phase-in of the additional amount",
+      "rate": "2%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, single without children, ($493.72 - $445) / ($14,000 - $11,564)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Decrease": {
+      "kind": "rate",
+      "description": "Reduction above the phase-out threshold",
+      "rate": "5%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, single without children, ($679 - $500.60) / ($50,000 - $46,432)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Age": {
+      "kind": "multiplier",
+      "description": "Age for individual payments without a spouse or child",
+      "multiplier": "19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/gst-hst-credit.html",
+        "form": "RC4210",
+        "location": "Eligibility criteria and children under 19",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Lump": {
+      "kind": "amount",
+      "description": "Quarterly amount below which July pays the whole benefit",
+      "amount": "50.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/gst-hst-credit.html",
+        "form": "RC4210",
+        "location": "When your CGEB is paid",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date1": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-07-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-07",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date2": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-08-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-08",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date3": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-09-18",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-09",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date4": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-10-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-10",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date5": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-11-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-11",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date6": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-12-11",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-12",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date7": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-01-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-01",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date8": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-02-19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-02",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date9": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-03-19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-03",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date10": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-04-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-04",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date11": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-05-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-05",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date12": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-06-18",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-06",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date1": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-07-03",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2026-07",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date2": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-10-05",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2026-10",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date3": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-01-05",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2027-01",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date4": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-04-05",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2027-04",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "businessCcaYearDays": {
       "kind": "multiplier",
       "description": "Days in a full year for prorating the CCA limit",
