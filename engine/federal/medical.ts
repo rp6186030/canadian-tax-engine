@@ -30,8 +30,9 @@ export const federalMedicalExpenses = (input: SupportedTaxInput, files: RateFile
     l107 ? `${show(expenses)} minus ${show(l109.amount)}, not below zero` : 'Line 107 is blank, so the difference cannot exceed zero',
     l107 ? [l107, l109] : [l109, { input: 'medicalExpenses' }]);
   const l111 = otherMedical(input, draft, t, rates);
-  try { add(draft.get('T1', '106').amount, l110.amount, l111?.amount ?? ZERO); }
-  catch { throw new EntryError(l111 ? 'otherDependants' : 'medicalExpenses.expenses', 'The medical expenses make the credit total too large. Check the amount.'); }
+  if (BigInt(draft.get('T1', '106').amount) + BigInt(l110.amount) + BigInt(l111?.amount ?? ZERO) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError(l111 ? 'otherDependants' : 'medicalExpenses.expenses', 'The medical expenses make the credit total too large. Check the amount.');
+  }
   return addLines(t, '33200', 'Line 110 plus line 111', l111 ? [l110, l111] : [l110]);
 };
 
@@ -86,8 +87,9 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
       : 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement';
     return { reason, sources };
   }
+  const note = !input.medicalExpenses && payMayBeExcluded ? 'Even excluding all T4 pay, the earned-income test is met. ' : '';
   return { reason: null, sources, wageLossMayAffect: uncertainPay && pay !== null && !payMayBeExcluded,
-    working: `Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
+    working: `${note}Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
 }
 
 // For unknown partner adjustments, test the best possible case (column 2 is zero).
@@ -102,9 +104,9 @@ export function medicalSupplementReasons(input: SupportedTaxInput, files: RateFi
   const excess = floorAtZero(subtract(familyNet(input, draft), rates.amount('medicalSupplementThreshold').amount));
   // If the supplement is already zero, excluding wage-loss income cannot create entitlement.
   if (beforeReduction <= applyRate(excess, rates.rate('medicalSupplementReductionRate').rate)) return [];
-  if (adjustments) return [reasonAt('questions.partnerMedicalAdjustments', QUESTIONS.partnerMedicalAdjustments)];
-  if (!input.medicalExpenses) throw new EntryError('medicalExpenses',
+  if (!input.medicalExpenses && eligibility.wageLossMayAffect) throw new EntryError('medicalExpenses',
     'Enter medicalExpenses with expenses of 0.00 and answer the wage-loss replacement plan question. Your answer can change the refundable medical expense supplement on line 45200.');
+  if (adjustments) return [reasonAt('questions.partnerMedicalAdjustments', QUESTIONS.partnerMedicalAdjustments)];
   return [reasonAt('medicalExpenses.wageLossPlanIncome', MEDICAL_REASONS.wageLoss)];
 }
 

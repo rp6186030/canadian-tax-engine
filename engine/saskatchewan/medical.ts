@@ -3,7 +3,7 @@ import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import { addLines, ratesFor, show, worksheet, type LineAmount } from '../federal/worksheet';
 import type { SupportedTaxInput } from '../input/types';
-import { add, floorAtZero, minCents, subtract, ZERO } from '../money';
+import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
 
@@ -25,7 +25,8 @@ export const skMedicalExpenses = (input: SupportedTaxInput, files: RateFiles) =>
     l43 ? [l43, l47] : [l47, { input: 'medicalExpenses' }]);
   const l49 = !other ? null : s.money('58729', 'Allowable amount of medical expenses for other dependants from line 33199 of your return',
     other.amount, 'T1 line 33199', [other]);
-  try { add(draft.get('SK428', '42').amount, l48.amount, l49?.amount ?? ZERO); }
-  catch { throw new EntryError(l49 ? 'otherDependants' : 'medicalExpenses.expenses', 'The medical expenses make the provincial credit total too large. Check the amount.'); }
+  if (BigInt(draft.get('SK428', '42').amount) + BigInt(l48.amount) + BigInt(l49?.amount ?? ZERO) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError(l49 ? 'otherDependants' : 'medicalExpenses.expenses', 'The medical expenses make the provincial credit total too large. Check the amount.');
+  }
   return addLines(s, '58769', 'Line 48 plus line 49', l49 ? [l48, l49] : [l48]);
 };

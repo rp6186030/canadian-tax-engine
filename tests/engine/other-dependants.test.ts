@@ -155,6 +155,7 @@ test('both partners count towards the supplement, including unknown adjustments'
     partner: { netIncome: '30000.00', claimPartnerAmount: false, meetsConditions: false } };
   expect(estimate([both], couple).outcome).toEqual({ kind: 'refund', amount: 53970 });
   const unknown = { ...couple, questions: { ...questions, partnerMedicalAdjustments: true } };
+  invalid([both], 'medicalExpenses', { ...unknown, medicalExpenses: null });
   expect(run([both], unknown)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'PARTNER_MEDICAL_ADJUSTMENTS' })] });
   expect(moneyAt(estimate([both], { ...unknown, ...pay('63374.00') }).result, t('45200'))).toBe(0);
 });
@@ -179,7 +180,13 @@ test('the wage-loss answer is required only if it can affect 45200', () => {
   for (const changes of [{ ...wages, otherEmploymentIncome }, { otherInterest: null, otherEmploymentIncome }]) {
     const { result, outcome } = estimate([large], changes);
     expect(outcome).toEqual({ kind: 'refund', amount: 150400 });
-    expect(result.lines.find(r => r.ref.line === '45200')?.basis).not.toContainEqual(src('medicalExpenses.wageLossPlanIncome'));
+    const hasT4 = 't4Slips' in changes;
+    const note = hasT4 ? 'Even excluding all T4 pay, the earned-income test is met. ' : '';
+    expect(result.lines).toContainEqual(money(t('45200'), 'Refundable medical expense supplement (use Federal Worksheet)', 150400,
+      `5000-D1, Line 45200 worksheet, line 16. ${note}Earned income: $4,390.00 minus $0.00 for lines 20700, 21200, 22900 and 23100, not below zero, is $4,390.00; at least $4,390.00. Age and full-year residence tests met`,
+      prev({ form: '5000-D1', part: 'Line 45200 worksheet', line: '16' }), src('birthYear'), src('residentOfSaskatchewanAllYear'),
+      rate('medicalSupplementBornBy'), prev(t('33200')), prev(t('23600')), rate('medicalSupplementNetLimit'), prev(t('10400')),
+      ...(hasT4 ? [prev(t('20700')), prev(t('21200'))] : []), rate('medicalSupplementEarnedMinimum')));
   }
 });
 
@@ -265,4 +272,15 @@ test('T691 Part 5 line 11 one cent below, level and one cent owing', () => {
   // At .86 gross is 31666.53, less 1785.61 = 29880.92 against unchanged regular tax of 29880.91.
   expect(run([both], gain('332352.86'))).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
   for (const p of [person('5000.00'), person(z, '3500.00')]) expect(estimate([p], gain('332352.86')).status).toBe('estimate');
+});
+
+test('T691 uses 33800 before the top-up and 35000 after it', () => {
+  // 16129 + 5000 + 38871 = 60000. 14.5% gives 8700. D1 p7 takes 3.45% of 8700 - 8319.38 = 13.13.
+  const { result } = estimate([person('5000.00', '38871.00')]);
+  expect(moneyAt(result, t('34990'))).toBe(1313);
+  const draft = createDraft(2025);
+  draft.lines.push(...result.lines);
+  const check = checkMinimumTax(draft, files.federal, false);
+  expect(check.part1[98]).toBe(435000);
+  expect(check.part2[2]).toBe(871313);
 });
