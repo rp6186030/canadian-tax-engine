@@ -862,3 +862,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the six points and the merge with #153 at 9c214df. Approved. No stop needed when T2209 row 3 amounts total more than 42900.
 - Tested: 2,700 random returns with foreign income, about half with 25300, 725 at the limits, 450 near minimum tax, 12 hand-worked returns, 1,713 returns against main, 6 deliberate breaks, npm test (4,350 pass).
 - Left or unclear: add a test for 25300 in T2209 note 3 and a docs sentence on the lower Saskatchewan credit. Confirm s. 35(3) of the Saskatchewan Act in the current version.
+
+### 2026-12-24 22:38 - #159 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns for business equipment CCA through T1 row 167. Covered new purchases, opening balances, a 214-day fiscal period, a partial claim, the home office limit and CPP just above the exemption. The README shows why no minimum tax is owed.
+- Tested: A separate exact-arithmetic script confirmed all 906 listed amounts, six month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
