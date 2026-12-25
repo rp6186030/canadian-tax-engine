@@ -1473,3 +1473,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the two replaced texts and the join with main at fa4036b. Approved.
 - Tested: Both texts match my review exactly. No engine or data file changed in the join. All 5,010 tests passed.
 - Left or unclear: Not checked: the app screens, T691 rows beside commission expenses, T4 box 77, box 87 or wage-loss plans beside a farm loss, and moving expenses or the GST/HST rebate beside commission expenses.
+
+### 2026-12-25 13:37 - #204 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2042, T1A, Schedule 8 and prior restricted farm loss checks. Mixed farm losses with T4 boxes 77 and 87, wage-loss contributions, moving, the employee GST rebate, and commission expenses at the T691 boundary.
+- Tested: Seeds 777341 and 777342 on 8efacf4 each passed 18,933 base returns and reconciled 1,200 couples in 31.71 and 35.82 seconds. All 509 hand-worked returns agreed on 54,499 values. Both type checks and all 5,010 tests passed.
+- Left or unclear: No calculation differences remain. The checker uses the supplied farm loss classification and earlier balance. Actual carryback requests and use of losses on a farmland disposition are outside this check.

@@ -119,6 +119,7 @@ async function compareReturns() {
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
     key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
+    key === 'T1A|Part 4|P' ||
     /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
   const otherT4Rows = key => /^(?:T1\|\|101(?:05|20|30)|Schedule 6\|\|(?:38105|4|8)|T777\|\|(?:1|2|4|44|45))$/.test(key);
 
@@ -205,6 +206,7 @@ async function compareReturns() {
           if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
         }
         if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) ||
+            (expected['S8|Part 5|1'] < 0 && (key === 'S8|Part 5|30' || key === 'S8|Part 5|42')) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
             (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);

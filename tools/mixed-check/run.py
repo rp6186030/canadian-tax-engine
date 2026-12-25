@@ -20,7 +20,8 @@ from benefits import estimate_benefits
 from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   equipment_cca_boundaries, farm_machinery_boundaries, farming_boundaries, fhsa_support_boundaries,
+                   equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
+                   fhsa_support_boundaries,
                    net_capital_loss_boundaries,
                    non_capital_loss_boundaries,
                    northern_boundaries, other_dependant_boundaries,
@@ -51,6 +52,9 @@ REFUSALS = {
     "farming conditions": {"FARM_CONDITIONS"},
     "farming with another business": {"MULTIPLE_BUSINESSES"},
     "farming loss after inventory": {"FARM_LOSS"},
+    "farm loss carry": {"FARM_LOSS_CARRY"},
+    "personal farm loss": {"FARM_PERSONAL"},
+    "restricted farm loss conditions": {"RESTRICTED_FARM_LOSS_CONDITIONS"},
     "farming T4A custom work": {"T4A_048_SALES"},
     "farm CCA conditions": {"FARM_CCA_CONDITIONS"},
     "farm building disposition": {"FARM_BUILDING_SALE"},
@@ -608,6 +612,32 @@ def prepare(case, invariant_stride, **features):
                 ("farm breaks even after inventory", ledger["T2042", "", "9899"] < 0 and ledger["T2042", "", "4C"] == 0),
                 ("farm near minimum tax payable", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
             ) if present)
+            if ledger["T1", "", "14100"] < 0:
+                loss_type = inputs["farming"].get("lossType")
+                metadata["thresholds"].append(f"current farm loss {loss_type}")
+                metadata["thresholds"].extend(f"current farm loss with {label}" for label, present in (
+                    ("restricted balance on T1A P", ledger.get(("T1A", "Part 4", "P"), 0)),
+                    ("wages and Part 5", ("S8", "Part 5", "1") in ledger),
+                    ("interest", ledger["T1", "", "12100"]), ("rental loss", rental_loss),
+                    ("machinery", inputs.get("farmCca")), ("home office", ("T2042", "", "7O") in ledger),
+                    ("inventory", any(ledger.get(("T2042", "", row), 0) for row in ("9941", "9942"))),
+                    ("stock option deduction", ledger.get(("T1", "", "24900"), 0)),
+                    ("northern deduction", ledger.get(("T1", "", "25500"), 0)),
+                    ("T929 row 4", has_supports), ("T929 row 5", ("T929", "", "5") in ledger),
+                    ("child care", ledger["T1", "", "21400"]), ("workers benefit", ledger["T1", "", "45300"]),
+                    ("OAS repayment", oas_chart), ("partner", inputs.get("partner")),
+                    ("box 77", boxes(inputs.get("t4Slips", ()), "box77")),
+                    ("box 87", boxes(inputs.get("t4Slips", ()), "box87")),
+                    ("wage-loss contributions", ledger.get(("T1", "", "10130"), 0)),
+                    ("moving deduction", ledger["T1", "", "21900"]),
+                    ("GST rebate", ledger["T1", "", "45700"]),
+                    ("deducted commission costs on T691 row 70", ledger["T691", "Part 1", "70"]),
+                    ("minimum tax within one cent", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
+                ) if present)
+        if money(inputs.get("restrictedFarmLosses"), "claimed"):
+            metadata["thresholds"].append("earlier restricted farm loss on line 25200")
+            if money(inputs.get("nonCapitalLosses"), "claimed"):
+                metadata["thresholds"].append("line 25200 with both kinds of earlier losses")
         machinery = (inputs.get("farmCca") or {}).get("classes", [])
         if machinery:
             classes = {item["class"]: ledger.get(("T2042", f'Area A, Class {item["class"]}', "21"), 0)
@@ -762,6 +792,8 @@ INVALID_FIELDS = {
     "northern mixed travel methods": {"northernResidents.travellers[0].method"},
     "northern duplicate traveller": {"northernResidents.travellers[1].person"},
     "farming inventory required": {"farming.inventory"},
+    "restricted farm loss exceeds balance": {"restrictedFarmLosses.claimed"},
+    "restricted farm loss exceeds profit": {"restrictedFarmLosses.claimed"},
     "farming optional inventory limit": {"farming.inventory.optional"},
     "farming accrual inventory": {"farming"},
     "farming costs need a statement": {"farming"},
@@ -917,9 +949,10 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in farming_boundaries())
     yield from (("targeted", *case) for case in security_options_boundaries())
     yield from (("targeted", *case) for case in farm_machinery_boundaries())
+    yield from (("targeted", *case) for case in farm_loss_boundaries())
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
-                      "farm-cca", "t4-amounts"):
+                      "farm-cca", "t4-amounts", "farm-loss"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1009,6 +1042,10 @@ def generated_cases(args, features):
                 parts.append("farming")
             if inputs.get("farmCca"):
                 parts.append("farm machinery")
+            if (inputs.get("farming") or {}).get("lossType"):
+                parts.append("farm loss")
+            if inputs.get("restrictedFarmLosses"):
+                parts.append("earlier restricted farm loss")
             if inputs.get("deferredSecurityOptions") or boxes(inputs.get("t4Slips", ()), "box38", "box90"):
                 parts.append("security options")
             if boxes(inputs.get("t4Slips", ()), "box43"):
