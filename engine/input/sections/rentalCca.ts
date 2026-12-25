@@ -57,6 +57,10 @@ const tool = formatDollars(parseDollars(federal.values.businessCcaToolLimit.amou
 const rented = federal.values.rentalCcaRented.rate;
 export const omitRentalCca = 'If unsure, leave out that property or leave the whole CCA section blank. You can still get an estimate without the claim. Keep your own balance for anything you leave out.';
 
+const combinedLimit = 'My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.';
+const calendarYear = 'My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.';
+const ordinaryRate = `I left out buildings with extra allowances, including the proposed ${federal.values.rentalCcaPurposeBuilt.rate} rate for new purpose-built rental housing and qualifying conversions from commercial use.`;
+
 // Show only the help for the selected class, before the owner enters amounts.
 const classHelp = {
   '1': "Class 1 includes most buildings acquired after 1987, including older buildings bought later. A condo unit normally uses the building's class. Check the condo's class before choosing it.",
@@ -70,6 +74,8 @@ export function rentalCcaFieldHelp(number: Property['class']) {
   const building = number !== '8' && number !== '12';
   const opening = 'For property you already rented before 2025, enter the confirmed rental-only opening balance in BrightTax. Use the rental-only closing balance from Area A, column 21 of your 2024 T776 if available. If that column is blank because you never claimed CCA, check the opening balance before entering it.';
   return {
+    calendarYear,
+    ordinaryRate: building ? ordinaryRate : null,
     class: classHelp[number] + (building
       ? ` Use a separate row for each rental building acquired after 1971 with a building capital cost of ${limit} or more. Include costs of buying the building, such as its share of legal fees. Leave land out of that test. Group smaller buildings in the same class.` : ''),
     openingUcc: opening + (building
@@ -81,14 +87,25 @@ export function rentalCcaFieldHelp(number: Property['class']) {
   };
 }
 
-export function rentalCcaConditionsQuestion({ classes, landAdditions }: Omit<RentalCca, 'meetsConditions'>): string {
+// Home use is a prompt choice. It cannot be inferred from this year's expenses.
+export function rentalCcaConditionsQuestion(
+  { classes, landAdditions }: Omit<RentalCca, 'meetsConditions'>, includesHome = false,
+): string {
   const active = classes.filter(c => c.openingUcc || c.additions);
   const buildings = active.filter(c => !equipment(c));
+  if (!includesHome && active.length === 1 && buildings[0] && !buildings[0].additions && !landAdditions) {
+    return [
+      'Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.',
+      '- I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits. I still owned it on December 31, 2025.',
+      '- I used the ordinary rate for this class and counted eligible costs only once. If I lived in this property, I checked the home and change-of-use rules before claiming.',
+      '- ' + combinedLimit,
+    ].join('\n');
+  }
   const statements = [];
   if (active.length) statements.push(
     'CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.',
-    'If you lease equipment on its own or charge separately for it, check with the CRA to see whether you need a separate leasing-income limit. I confirm that the rental income used for this claim does not include a separately calculated leasing operation. If unsure, leave this whole CCA section blank and continue with your rental income and expenses.',
-    'My tax year covers all of 2025. Buying a property or starting to rent it during the year does not shorten my tax year.',
+    combinedLimit,
+    calendarYear,
     'I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.',
     'I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.',
   );
@@ -97,7 +114,7 @@ export function rentalCcaConditionsQuestion({ classes, landAdditions }: Omit<Ren
     "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
   );
   if (buildings.some(c => c.claim !== ZERO)) statements.push(
-    `I left out buildings with extra allowances, including the proposed ${federal.values.rentalCcaPurposeBuilt.rate} rate for new purpose-built rental housing and qualifying conversions from commercial use.`,
+    ordinaryRate,
     'Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.',
     "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
   );

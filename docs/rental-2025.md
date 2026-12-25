@@ -18,7 +18,7 @@ Under T4036 Chapter 5, renting out a former home, moving into a rental or changi
 
 For a small rental use of your own home, answer no to the change-of-use point if you made no structural changes to rent it and claim no building CCA. Claiming building CCA can affect the principal residence exemption and require reporting a change of use. Leave the building out of the claim if a subsection 45(2) election is in effect.
 
-[Rental CCA](rental-cca-2025.md) is optional. Use a confirmed rental-only opening balance for older property. Check the building class for condos and capital improvements such as a furnace. Omit unfinished work that was not complete and less than 90% rented at year-end. If equipment income may need a separate leasing limit, leave the whole CCA section blank until confirmed. You can still enter rental income and expenses.
+[Rental CCA](rental-cca-2025.md) is optional. Use a confirmed rental-only opening balance for older property. Check the building class for condos and capital improvements such as a furnace. Omit unfinished work that was not complete and less than 90% rented at year-end. If equipment income may need a separate leasing limit, leave the whole CCA section blank until confirmed. Keep reporting all rental and leasing income and expenses.
 
 ## Other expenses on line 9270
 
