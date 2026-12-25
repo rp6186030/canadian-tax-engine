@@ -4,6 +4,7 @@ import type { Lease, VehicleCca } from '../input/sections/vehicleCcaLease';
 import { add, cents, maxCents, minCents, multiplyDivide, subtract, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
+import { UnsupportedError } from '../unsupported-error';
 import { federalRates, show, worksheet, type Rates, type Worksheet } from './worksheet';
 
 export const vehicleInput = (key: string) => ({ input: 'businessVehicle.' + key });
@@ -22,7 +23,7 @@ function taxed(rates: Rates, id: string) {
   const base = rates.amount(id);
   const gst = rates.rate('vehicleGst');
   const pst = rates.rate('vehiclePst');
-  return { amount: add(base.amount, applyRate(base.amount, gst.rate), applyRate(base.amount, pst.rate)),
+  return { beforeTax: base.amount, amount: add(base.amount, applyRate(base.amount, gst.rate), applyRate(base.amount, pst.rate)),
     sources: [base, gst, pst] };
 }
 
@@ -30,6 +31,14 @@ export function vehicleAddition(sheet: Worksheet, rates: Rates, car: VehicleCca,
   const sources = ['class', 'passenger', 'costBeforeTax', 'cost'].map(key => vehicleInput('cca.' + key));
   const cap = car.class === '10.1' ? taxed(rates, 'vehicleLimit2025')
     : car.passenger && car.class === '54' ? taxed(rates, 'vehicleLimit54') : null;
+  // The confirmation covers both taxes on the full price. Even the taxes on
+  // the lower prescribed limit must fit. Do not reconstruct tax on an invoice.
+  if (cap && car.costBeforeTax > cap.beforeTax && subtract(car.cost, car.costBeforeTax) < subtract(cap.amount, cap.beforeTax)) {
+    throw new UnsupportedError({
+      code: 'VEHICLE_CCA_TAXES', field: 'businessVehicle.cca.cost', cra: 'Guide T4002, Chapter 4, Classes 10.1 and 54',
+      message: 'The purchase taxes are below the GST and Saskatchewan PST on the vehicle limit. Check both prices or leave out vehicle depreciation.',
+    });
+  }
   return sheet.money('3', label, cap ? minCents(car.cost, cap.amount) : car.cost,
     cap ? `Whole vehicle from Area B, column 5. Lesser of cost and ${show(cap.amount)} including GST and PST`
       : 'Whole vehicle from Area B, column 5. No cost limit for this class and type',

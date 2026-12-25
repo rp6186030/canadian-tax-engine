@@ -458,3 +458,16 @@ test('the opening balance and lease questions skip inapplicable purchase conditi
       'Check for eligible costs you left out, including equipment depreciation. Claiming them may reduce your tax.');
   }
 });
+
+test('over-limit purchases need both taxes, without imposing a dealer tax rule on ordinary private purchases', () => {
+  // $50,000 plus only 6% gives $3,000, less than $4,180 on the cap alone.
+  // $70,000 plus 6% gives $4,200, less than $6,710. Both cost fields are still valid money.
+  for (const cca of [{ ...purchase, cost: '53000.00' }, { ...electric, cost: '74200.00' }]) {
+    expect(run({ cca }, high)).toEqual({ status: 'unsupported', reasons: [{
+      code: 'VEHICLE_CCA_TAXES', field: 'businessVehicle.cca.cost', cra: 'Guide T4002, Chapter 4, Classes 10.1 and 54',
+      message: 'The purchase taxes are below the GST and Saskatchewan PST on the vehicle limit. Check both prices or leave out vehicle depreciation.',
+    }] });
+  }
+  // Ordinary Class 10 at 10,000 plus 6% still allows the full 10,600 basis.
+  expect(estimate({ cca: { ...purchase, class: '10', cost: '10600.00', costBeforeTax: '10000.00' } }, high).columns('10', '3')).toEqual([1060000]);
+});

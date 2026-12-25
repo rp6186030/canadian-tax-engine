@@ -922,3 +922,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main through #154 with the six equipment returns. Applied the five review fixes and both optional points. Clarified printer and software classes, days, previously owned items, discarded equipment and increased personal use. Cited T4012 for printers because T4002 does not name them.
 - Tested: Both type checks and all 4,453 tests passed. Five wording tests failed before the changes. The new mixed-claim test caught a deliberate change that silently dropped a positive claim beside a zero claim. Restored the code before the full run.
 - Left or unclear: Ready for another review. No calculation or hand-worked amount changed.
+
+### 2026-12-24 23:14 - #166 - Codex GPT-6.3 Astra - builder
+- Did: Added vehicle depreciation for Classes 10, 10.1 and 54 and passenger vehicle leases to Form T2125. Used one Area A for equipment and the vehicle. Explained the tax limits, mileage split, earlier leases and the 2024 rounding difference.
+- Tested: Both type checks and all 4,498 tests passed. Checked each worksheet row, both sides of the limits, zero claims, large amounts, losses, the home office limit, CPP, refunds and a one-cent minimum tax refusal for each deduction.
+- Left or unclear: T4002 does not clearly show an over-limit purchase with only one sales tax. Leave that claim out. Independent returns and review are pending. The receiving T1 lines already have coverage.
