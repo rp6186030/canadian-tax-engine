@@ -1,5 +1,129 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #171 federal benefits after filing
+
+Engine and rates checked at `3e45c7dc8454cc26f91dbf35bdfa49e36f21b160`.
+The independent 2026–27 oracle uses 2025 line 23600 for each person.
+CCB rows 7 and 11 use the lower and upper income reductions. Row 19
+gives the disability amount and row 21 takes the monthly share after
+combining them. A child stays in the younger band through their sixth
+birthday month and stays eligible through their 18th birthday month.
+Both the monthly share and the period estimate drop fractional cents
+at their own final step.
+[CRA CCB calculations](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [Child disability benefit](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html)
+
+The CGEB chart gives a $48.72 increase over $2,436 between the start
+of the single supplement and $14,000, and a $178.40 decrease over
+$3,568 above the phase-out threshold. These give 2% and 5%. The
+checker rounds the CGEB calculations half up. It checks the rules
+for a claimant turning 19 and for a child turning 19 on the first
+day of a payable month. For a July lump whose calculation changes
+later, it checks the period amount and the payment timing note.
+[CGEB chart](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html) · [Guide RC4210](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html) · [CCB payment guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4114/canada-child-benefit.html) · [CRA payment dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html)
+
+All 47,542 values in 461 hand-worked returns agreed with the oracle,
+including all 1,880 benefit rows in the six benefit fixtures. Those
+six fixtures also enter the engine comparison. For every requested
+estimate, the runner checks the annual amount and dated payments
+as well as their displayed rows, and compares the whole tax ledger
+with the same return after removing the benefit request.
+
+### Runtime and equivalent coverage
+
+A profile of 500 random base returns with their applicable invariants
+spent 10,531 of 13,741 CPU samples in `lineKey`. The engine's draft
+looks for an already written line by scanning the ledger and
+serializing the candidate keys. Python generation and oracle
+preparation for the sample took 0.57 seconds. The hot part was inside
+the JavaScript calculation.
+
+The runner accepts a different Node executable and invokes the same
+engine bundle and comparisons. The before and after runs of seed 777201
+had identical case counts, line counts, invariant results and findings.
+Both used five workers and the default invariant stride. The newer
+runtime shortened the run by 38.86 seconds. The full run still exceeds
+one minute.
+
+| Seed 777201 | Node 22.22.2 | Node 26.10.0 |
+| --- | ---: | ---: |
+| Base returns | 18,409 | 18,409 |
+| Shared tax rows | 6,487,521 | 6,487,521 |
+| Benefit rows | 606,032 | 606,032 |
+| With/without-benefits tax comparisons | 3,134 | 3,134 |
+| Wall time in seconds | 140.09 | 101.23 |
+
+### Comparison on Node 26.10.0
+
+Both type checks and all 4,698 tests passed. Both mixed runs exited 1
+because of the tax refusal-reason differences below. Benefit amounts,
+statuses, payment dates and tax-with/without comparisons all agreed.
+
+| Check | Seed 777201 | Seed 777202 |
+| --- | ---: | ---: |
+| Random returns | 12,000 | 12,000 |
+| Directed cases, including 248 for benefits | 3,928 | 3,928 |
+| Couples reconciled | 1,200 | 1,200 |
+| Tax row comparisons | 6,487,521 | 6,463,362 |
+| Benefit rows | 606,032 | 604,738 |
+| CCB estimates / eligibility stops with a separate outcome | 1,820 / 380 | 1,814 / 375 |
+| CGEB estimates / eligibility stops with a separate outcome | 2,067 / 127 | 2,071 / 122 |
+| Whole benefit result withheld after a tax refusal | 457 | 459 |
+| Benefit requests with estimated amounts and EI or OAS repayment | 490 | 478 |
+| Benefit requests with estimated amounts and a business loss | 620 | 585 |
+| Benefit requests with estimated amounts and a rental loss | 1,025 | 983 |
+| Benefit requests with estimated amounts and a prior loss claim | 1,020 | 1,024 |
+| Benefit requests with estimated amounts and child care | 364 | 356 |
+| Benefit requests with estimated amounts and a partner | 1,449 | 1,444 |
+| Benefit and tax-with/without discrepancies | 0 | 0 |
+| Tax refusal-reason differences | 1 | 1 |
+| Wall time in seconds | 101.23 | 102.37 |
+
+The CRA's actual cash reconciliation after a changing July lump sum
+remains unverified. The checker verifies the held payment dates and the
+estimated entitlement for those cases.
+
+### Tax refusal reasons in both seeds
+
+Random return 5002 in each seed has no benefit request. It is an existing
+interaction between the rental minimum-tax check and the T1206
+adjustment for someone claimed as an infirm dependant. Both sides
+properly stop the tax estimate. The engine gives the rental
+minimum-tax warning before referring the filer to T1206.
+
+In seed 777201, T1 line 30425 is $7,358.01 and T691 Part 5 row 11
+is $469.21 at the rental bound. In seed 777202, T1 line 30400 is
+$5,913.99 and row 11 is $364.52. A T1206 line 6 of $29,000.00
+clears the affected credit and reduces row 11 to $0.00 in each
+case, keeping T691 Part 1 row 7 at $14,500.00.
+
+A reduced witness for line 30425 has $640,000.00 in T4 wages, $392,472.68 in eligible
+job expenses, $100.00 in rent, $100.10 in rental interest, and an
+eligible infirm adult with $22,000.00 on their line 23600. The filer
+answers yes to the other-person split-income question. T1206 page 4
+says the adult's adjusted line 6 applies to the caregiver amount.
+If that line is $29,000.00, the caregiver amount clears. T691
+Part 1 row 7 is $0.10 at the full-loss bound in both calculations.
+The credit change reverses the positive result on Part 5 row 11
+even at the same rental bound. The T1206 referral remains necessary.
+[T1206 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) · [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+| Row at the rental bound | Adult T1 23600 $22,000.00 | Adult T1206 line 6 $29,000.00 |
+| --- | ---: | ---: |
+| T1 30425 | $6,798.00 | $0.00 |
+| T1 33800 | $3,971.14 | $2,985.43 |
+| T691 Part 1 row 7 | $0.10 | $0.10 |
+| T691 Part 5 row 3 | $52,410.09 | $52,902.94 |
+| T691 Part 5 row 4 | $52,410.08 | $53,395.79 |
+| T691 Part 5 row 11 | $0.01 | $0.00 |
+
+For line 30400, keep the same wages, rent and interest. Change job
+expenses to $392,753.23 and the eligible adult's net income to
+$8,624.01, with no caregiver claim. Line 30400 is $6,066.52.
+T691 Part 5 rows 3 and 4 are $52,433.93 and $52,433.92, so row
+11 is $0.01. With T1206 line 6 at $29,000.00, line 30400 is
+$0.00, the two tax figures become $52,873.75 and $53,313.57,
+and row 11 is $0.00.
+
 ## December 25, 2026 · #166 business vehicles and #169 rental depreciation
 
 The independent oracle uses the saved 2025 forms checked December 24

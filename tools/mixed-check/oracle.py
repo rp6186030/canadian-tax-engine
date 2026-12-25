@@ -2376,6 +2376,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
 
 
 def check_fixtures(fixture_root=None, **features):
+    from benefits import estimate_benefits
+
     compared = 0
     unimplemented = set()
     differences = []
@@ -2403,11 +2405,23 @@ def check_fixtures(fixture_root=None, **features):
             compared += 1
             if rows[key] != expected:
                 differences.append((label, key, expected, rows[key]))
+        if "benefitLines" in fixture:
+            benefit = estimate_benefits(fixture["input"], rows["T1", "", "23600"],
+                                        money(fixture["input"].get("partner"), "netIncome"))
+            expected = {"|".join((line["form"], line.get("part", ""), line["line"])): cents(line["amount"])
+                        for line in fixture["benefitLines"]}
+            actual = benefit.get("rows", {})
+            compared += len(expected.keys() & actual.keys())
+            differences.extend((label, key, expected.get(key), actual.get(key))
+                               for key in sorted(expected.keys() | actual.keys()) if expected.get(key) != actual.get(key))
     return len(fixture_paths), compared, unimplemented, differences
 
 
 if __name__ == "__main__":
     import argparse
+    import sys
+
+    sys.dont_write_bytecode = True
 
     parser = argparse.ArgumentParser(description="Compare form arithmetic with hand-worked returns.")
     parser.add_argument("--fixtures", type=Path)

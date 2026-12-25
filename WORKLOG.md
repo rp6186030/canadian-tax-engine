@@ -1137,3 +1137,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Rechecked the four follow-up fixes at e11395f and approved the commit.
 - Tested: Replayed 7,305 households, checked the six benefit fixtures and ran all 4,698 tests. Compared tax outputs against main and confirmed the approved checklist wording difference.
 - Left or unclear: No open findings from this recheck. App screens and actual CRA disbursement were outside scope.
+
+### 2026-12-25 00:45 - #171 - Codex gpt-6.2-sol - reviewer
+- Did: Added the separate 2026–27 CCB, child disability and CGEB oracle and the tax neutrality comparison. Profiled the engine calculation and added the option to run the same checks on a newer Node.
+- Tested: At 3e45c7d, both seeds compared 18,409 base returns with zero benefit or tax-neutrality differences. All 461 fixtures and all 4,698 tests passed. Seed 777201 compared the same cases and lines in 140.09 seconds on Node 22 and 101.23 seconds on Node 26. Seed 777202 took 102.37 seconds on Node 26.
+- Left or unclear: Each seed exits 1 solely because the engine gives the rental minimum-tax reason before the T1206 check. The review gives the T1 and T691 rows for both examples. The full runs remain above one minute. The CRA's actual payment adjustment for a changing July lump remains unverified.

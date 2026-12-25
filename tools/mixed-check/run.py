@@ -16,14 +16,15 @@ from time import monotonic
 
 sys.dont_write_bytecode = True
 
-from cases import (adult_dependant_boundaries, allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
+from benefits import estimate_benefits
+from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    equipment_cca_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
                    other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    rental_depreciation_boundaries,
-                   sampled_return, split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
+                   sample_benefits, sampled_return, split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
@@ -520,25 +521,40 @@ def prepare(case, invariant_stride, **features):
         metadata["new_work_expenses"] = allocated_expenses
     if kind == "couple":
         metadata["original_tax"] = facts[0]
+    expected_benefits = None
+    if not refusal and inputs.get("benefits") is not None:
+        expected_benefits = estimate_benefits(inputs, ledger["T1", "", "23600"], money(inputs.get("partner"), "netIncome"))
+        metadata["benefit_outcomes"] = {
+            kind: item["status"] for kind in ("ccb", "cgeb") if (item := expected_benefits.get(kind))}
+        metadata["benefit_outcomes"]["overall"] = expected_benefits["status"]
+        if expected_benefits.get("rows"):
+            metadata["thresholds"].extend(label for label, present in (
+                ("benefits with partner", inputs.get("partner")),
+                ("benefits with EI or OAS repayment", ledger.get(("T1", "", "23500"), 0) > 0),
+                ("benefits with child care", ledger.get(("T1", "", "21400"), 0) > 0),
+                ("benefits with rental loss", rental_loss),
+                ("benefits with business loss", ledger.get(("T1", "", "27"), 0) < 0),
+                ("benefits with prior losses", any(ledger.get(("T1", "", row), 0) > 0 for row in ("25200", "25300"))),
+            ) if present)
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
               "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100",
               "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
-                      "joint": kind == "couple"}
+                      "joint": kind == "couple", "expectedBenefits": expected_benefits}
 
 
-def build_batch_runner(directory):
+def build_batch_runner(directory, engine_node="node"):
     vite = ROOT / "node_modules" / "vite" / "bin" / "vite.js"
-    subprocess.run(["node", str(vite), "build", "--ssr", str(BATCH_RUNNER), "--outDir", directory,
+    subprocess.run([engine_node, str(vite), "build", "--ssr", str(BATCH_RUNNER), "--outDir", directory,
                     "--logLevel", "error"], cwd=ROOT, check=True)
     bundle = Path(directory) / BATCH_RUNNER.with_suffix(".js").name
     return bundle.rename(bundle.with_suffix(".mjs"))
 
 
-def run_batch(cases, invariant_stride, features, batch_runner):
+def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node"):
     prepared = [prepare(case, invariant_stride, **features) for case in cases]
     stream = "".join(json.dumps(payload, separators=(",", ":")) + "\n" for _, payload in prepared)
-    response = subprocess.run(["node", str(batch_runner)], input=stream, capture_output=True, text=True,
+    response = subprocess.run([engine_node, str(batch_runner)], input=stream, capture_output=True, text=True,
                               cwd=ROOT)
     if response.returncode:
         raise RuntimeError(f"Node engine batch failed with exit {response.returncode}. {response.stderr}")
@@ -683,6 +699,8 @@ def main():
     parser.add_argument("--seed", type=int, default=20251223)
     parser.add_argument("--engine-ref", default="origin/main", help="revision whose engine is under review")
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--engine-node", default="node", help="Node executable for the engine bundle and comparisons")
+    parser.add_argument("--benefits", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--worker-mode", choices=("process", "thread"), default="process",
                         help="parallelize oracle preparation in processes or threads")
     parser.add_argument("--batch-size", type=int, default=750)
@@ -725,6 +743,7 @@ def main():
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
         parser.error("Return and couple counts and invariant stride must be non-negative. Workers and batch size must be positive.")
     start = monotonic()
+    node_version = subprocess.check_output([args.engine_node, "--version"], cwd=ROOT, text=True).strip()
     revision = subprocess.check_output(["git", "rev-parse", args.engine_ref], cwd=ROOT, text=True).strip()
     if subprocess.run(["git", "diff", "--quiet", revision, "--", "engine", "data"], cwd=ROOT).returncode:
         parser.error("the checked-out engine and data must match --engine-ref")
@@ -747,8 +766,16 @@ def main():
 
     rng = Random(args.seed)
     split_rng = Random(args.seed + 1)
-    cases = [("random", index, *sampled_return(rng, index, **features, split_random=split_rng))
-             for index in range(args.count)]
+    cases = []
+    for index in range(args.count):
+        inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
+        if args.benefits:
+            sample_benefits(inputs, parts, index)
+        cases.append(("random", index, inputs, parts))
+    if args.benefits:
+        cases.extend(("targeted", *case) for case in benefit_boundaries())
+        for path in sorted((ROOT / "tests" / "returns" / "benefits").glob("*.json")):
+            cases.append(("benefit fixture", path.name, json.loads(path.read_text())["input"], ["benefits"]))
     cases.extend(("targeted", *case) for case in targeted())
     cases.extend(("targeted", *case) for case in cpp_routing_boundaries())
     cases.extend(("targeted", *case) for case in couple_boundaries(
@@ -824,6 +851,8 @@ def main():
                 parts.append("vehicle lease")
             if (inputs.get("rentalIncome") or {}).get("cca"):
                 parts.append("rental CCA")
+            if args.benefits:
+                sample_benefits(inputs, parts, index)
             cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
@@ -837,14 +866,22 @@ def main():
     compared = 0
     executor = ProcessPoolExecutor if args.worker_mode == "process" else ThreadPoolExecutor
     with TemporaryDirectory(prefix="brighttax-mixed-") as directory, executor(max_workers=args.workers) as workers:
-        batch_runner = build_batch_runner(directory)
-        results = workers.map(run_batch, batches, repeat(args.invariant_stride), repeat(features), repeat(batch_runner))
+        batch_runner = build_batch_runner(directory, args.engine_node)
+        results = workers.map(run_batch, batches, repeat(args.invariant_stride), repeat(features), repeat(batch_runner),
+                              repeat(args.engine_node))
         for batch in results:
             for case, answer in batch:
                 kind = case["kind"]
                 counts[f"{kind} cases"] += 1
                 counts[f"{kind} {answer['status']}"] += 1
                 counts["shared rows"] += answer["shared"]
+                benefit_check = answer["benefitCheck"]
+                counts["benefit row comparisons"] += benefit_check["rowComparisons"]
+                counts["benefit discrepancies"] += bool(benefit_check["differences"])
+                if case["input"].get("benefits") is not None:
+                    counts["benefit requests"] += 1
+                    outcomes = case.get("benefit_outcomes", {"overall": "no tax estimate"})
+                    counts.update(f"benefits {section} {status}" for section, status in outcomes.items())
                 if (case["input"].get("questions") or {}).get("otherPersonSplitIncome"):
                     counts[f"T1206 other-person answer yes, {answer['status']}"] += 1
                 if kind == "random":
@@ -933,7 +970,8 @@ def main():
                 for name, changes in answer["checks"].items():
                     if changes:
                         check_failures[name] += 1
-                if mismatch or reminder_mismatch or t3_reminder_mismatch or answer["differences"] or any(answer["checks"].values()):
+                if (mismatch or reminder_mismatch or t3_reminder_mismatch or answer["differences"]
+                        or benefit_check["differences"] or any(answer["checks"].values())):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()
                               if key not in ("onlyEngine", "onlyOracle")}
@@ -947,10 +985,11 @@ def main():
             compared += len(batch)
             print(f"Compared {compared}/{len(cases)} base returns", flush=True)
 
-    report = {"revision": revision, "seed": args.seed, "counts": dict(sorted(counts.items())),
+    report = {"revision": revision, "seed": args.seed, "engine_node_version": node_version,
+              "counts": dict(sorted(counts.items())),
               "fixtures": {"returns": fixture_count, "values": fixture_rows},
               "parts": dict(parts), "pairs": dict(pairs), "random_ages": dict(ages), "thresholds": dict(thresholds),
-              "random_marital_statuses": dict(statuses), "features": features,
+              "random_marital_statuses": dict(statuses), "features": features | {"benefits": args.benefits},
               "coverage_examples": coverage_examples, "refusals": dict(refusals),
               "refusal_judgments": dict(refusal_judgments), "invariants": dict(checks),
               "blank_zero_cases": dict(zero_cases), "blank_zero_rows": dict(zero_rows),

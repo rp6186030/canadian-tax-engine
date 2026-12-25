@@ -3,6 +3,7 @@
 from copy import deepcopy
 from random import Random
 
+from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, calculate, cents, cpp_months,
                     cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit,
@@ -14,7 +15,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
-         "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA")
+         "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -995,6 +996,114 @@ def mixed_edge_seed(pay=1000000):
     inputs["rentalIncome"] = rental(9000, other_income=200, interestAndBankCharges=10300)
     # The $11 rental loss offsets $11 of taxable RRSP and other income.
     return inputs
+
+
+def benefit_child(year, month, *, ccb=True, cgeb=True, shared=False, approval="none", birthday=None):
+    child = {"birthYear": year, "birthMonth": month, "sharedCustody": shared, "ccb": ccb, "cgeb": cgeb}
+    if ccb:
+        child["disabilityTaxCredit"] = approval
+    if birthday is not None:
+        child["birthdayOnFirst"] = birthday
+    return child
+
+
+def benefit_request(inputs, children, *, ccb="yes", cgeb="yes"):
+    entry = {"stable": True, "ccb": ccb, "cgeb": cgeb, "children": children}
+    status = inputs.get("maritalStatus", "single")
+    if status in ("married", "commonLaw"):
+        if "yes" in (ccb, cgeb):
+            entry["partnerSplitIncome"] = "no"
+        if cgeb == "yes":
+            entry["cgebPartner"] = "yes"
+    if status == "single" and cgeb == "yes" and (inputs["birthYear"], inputs["birthMonth"]) > (2007, 6):
+        entry["under19Exception"] = "no"
+    return entry
+
+
+def sample_benefits(inputs, parts, index):
+    if index % 5:
+        return
+    profile = index // 5
+    ccb, cgeb = (("yes", "yes"), ("yes", "yes"), ("yes", "yes"),
+                 ("skip", "yes"), ("yes", "skip"), ("no", "yes"))[profile % 6]
+    children = [
+        benefit_child(2024 - (profile + offset * 3) % 15, (profile + offset) % 12 + 1,
+                      ccb=ccb == "yes", cgeb=cgeb == "yes", shared=profile % 13 == 0,
+                      approval="all" if (profile + offset) % 7 == 0 else "none")
+        for offset in range(profile // 6 % 6)
+    ]
+    entry = benefit_request(inputs, children, ccb=ccb, cgeb=cgeb)
+    if profile % 29 == 0:
+        entry = {"stable": "unsure"}
+    inputs["benefits"] = entry
+    parts.append("benefits")
+
+
+def benefit_boundaries():
+    # Vary settled line 23600, including the adjustments in the mixed seed.
+    thresholds = (CGEB_PHASE_IN, CGEB_PHASE_IN + 1170000, CCB_LOWER, CGEB_PHASE_OUT,
+                  CCB_UPPER, CCB_UPPER + 10875000)
+    for threshold in thresholds:
+        for delta in (-100, -1, 0, 1, 100):
+            for profile, count in enumerate((0, 1, 2, 3, 4, 5)):
+                data = mixed_edge_seed(150000)
+                if profile % 2:
+                    data.update(maritalStatus="married", partner=partner(100001, claim=False))
+                    data["canadaWorkersBenefit"]["partner"] = cwb_partner(100001)
+                target = threshold + delta - money(data.get("partner"), "netIncome")
+                aim_with_interest(data, target, "23600")
+                children = [benefit_child(2021 if i % 2 else 2015, 5, approval="all" if i < 2 else "none")
+                            for i in range(count)]
+                data["benefits"] = benefit_request(data, children)
+                yield f"Benefits AFNI {threshold} {delta:+d}, {count} children", data, ["benefits"]
+    for first in ("yes", "no", "unsure"):
+        for month in (7, 10, 1, 4):
+            for age_exception in ("yes", "no", "unsure"):
+                data = {"birthYear": 2008, "birthMonth": 2}
+                child = benefit_child(2007 if month >= 7 else 2008, month, ccb=False, birthday=first)
+                data["benefits"] = benefit_request(data, [child]) | {"under19Exception": age_exception}
+                yield f"Groceries claimant under 19, {age_exception}, child turning 19 in {month}, {first}", data, ["benefits"]
+    for net, year, month, approval, shared in (
+        (6600000, 2007, 8, "none", False),
+        (19659700, 2008, 8, "none", False),
+        (7800000, 2021, 1, "all", True),
+        (6300000, 2021, 2, "some", False),
+        (6300000, 2021, 2, "unsure", False),
+        (6300000, 2008, 7, "none", False),
+    ):
+        data = mixed_edge_seed(150000)
+        aim_with_interest(data, net, "23600")
+        data["benefits"] = benefit_request(data, [
+            benefit_child(year, month, ccb=year > 2008 or year == 2008 and month >= 7,
+                          approval=approval, shared=shared)])
+        yield f"Benefits changing age or disability {net}, {year}-{month}, {approval}, shared {shared}", data, ["benefits"]
+    for kind, cutoff, child in (
+        ("CCB", 19384700, benefit_child(2013, 1)),
+        ("CGEB", 6491200, benefit_child(2013, 1)),
+    ):
+        for delta in (-100, -20, -1, 0, 1, 20, 100):
+            data = mixed_edge_seed(150000)
+            aim_with_interest(data, cutoff + delta, "23600")
+            data["benefits"] = benefit_request(data, [child])
+            yield f"{kind} small-payment limit, AFNI {cutoff} {delta:+d}", data, ["benefits"]
+    for child in (benefit_child(2017, 10, shared=True), benefit_child(2026, 1, ccb=False, cgeb=False)):
+        data = {"birthYear": 1990, "birthMonth": 6}
+        data["benefits"] = benefit_request(data, [benefit_child(2022, 5), child])
+        yield f"Benefits mixed custody or later birth {child['birthYear']}", data, ["benefits"]
+    for changes in ({"stable": False}, {"stable": "unsure"}, {"ccb": "no", "cgeb": "unsure"},
+                    {"ccb": "skip", "cgeb": "skip"}, {"ccb": "skip", "cgeb": "no"},
+                    {"cgebPartner": "no"}, {"cgebPartner": "unsure"},
+                    {"partnerSplitIncome": "yes"}, {"partnerSplitIncome": "unsure"}, {}):
+        data = {"birthYear": 1990, "birthMonth": 6, "maritalStatus": "commonLaw",
+                "partner": partner(1500000, claim=False)}
+        if "stable" in changes:
+            entry = changes
+        else:
+            entry = benefit_request(data, [], ccb=changes.get("ccb", "yes"), cgeb=changes.get("cgeb", "yes")) | changes
+            if not changes:
+                data["questions"] = {"partnerMedicalAdjustments": True}
+        data["benefits"] = entry
+        yield f"Benefits scope {changes}", data, ["benefits"]
 
 
 def minimum_tax_seed(profile):
