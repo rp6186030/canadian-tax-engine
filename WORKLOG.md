@@ -1161,3 +1161,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Form T929, line 21500 and its share of the refundable medical expense supplement. The student limit uses a second income calculation without the deduction. Documented attendant care and the CRA’s current form, printed (24).
 - Tested: Both type checks and 4,722 tests passed. Checked the school limits, EI and OAS repayments, child care, expense splits, refunds and the first cent of minimum tax. Used 10 CRA web lookups including repeat visits.
 - Left or unclear: Only the expected coverage test for 21500 failed. The independent returns and review are still pending.
+### 2026-12-25 10:41 - #184 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the CRA forms, including a student with an EI repayment, a worker with the medical supplement and CWB, and an attendant care claim with the adult disability amount. Recorded the T691 addbacks and why no minimum tax applies.
+- Tested: A separate exact-arithmetic script matched 752 monetary rows, four counts and 48 T691 table entries. npm ci, both typechecks and all 29 format tests passed.
+- Left or unclear: Compare the fixtures with the engine after the item is built.
