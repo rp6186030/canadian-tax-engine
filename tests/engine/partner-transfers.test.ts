@@ -242,3 +242,85 @@ test.each([
   expect(estimate(claim(), changes)).toEqual(estimate(null));
   expect(estimate(null, changes)).toEqual(estimate(null));
 });
+
+test('null and all-zero entries are identical, including the reminder, with or without a partner', () => {
+  for (const changes of [{ otherInterest }, { otherInterest, maritalStatus: 'single', partner: null }]) {
+    expect(estimate(claim(), changes)).toEqual(estimate(null, changes));
+    expect(estimate(null, changes).checklist.some(item => item.code === 'PARTNER_TRANSFERS_OMITTED')).toBe(!changes.maritalStatus);
+  }
+  expect(estimate(null).result.lines.some(({ ref }) => [fed, prov].includes(ref.form) || ['32600', '58640'].includes(ref.line))).toBe(false);
+});
+
+function invalid(c: unknown, field: string, changes: Fields = {}, secret = 'PrivateMarker') {
+  const answer = run(c, changes);
+  expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field })] });
+  expect(JSON.stringify(answer)).not.toContain(secret);
+}
+
+test('each amount is required, private and non-negative, with no other personal details accepted', () => {
+  for (const value of [undefined, [], 'PrivateMarker', 1, { ...both, PrivateMarker: true }]) invalid(value, 'partnerTransfers');
+  for (const region of ['federal', 'saskatchewan'] as const) {
+    for (const value of [undefined, null, [], 'PrivateMarker', { ...both[region], PrivateMarker: 'PrivateMarker' }]) {
+      invalid({ ...both, [region]: value }, 'partnerTransfers.' + region);
+    }
+  }
+  for (const value of [undefined, null, '', 0, '-0.01', '0.001', '90071992547409.92', 'PrivateMarker']) {
+    invalid({ ...both, taxableIncome: value }, 'partnerTransfers.taxableIncome');
+    for (const region of ['federal', 'saskatchewan'] as const) {
+      for (const key of Object.keys(both[region])) {
+        invalid({ ...both, [region]: { ...both[region], [key]: value } }, `partnerTransfers.${region}.${key}`);
+      }
+    }
+  }
+});
+
+test('a claim requires a year-end partner, within the existing family scope', () => {
+  for (const maritalStatus of ['single', 'separated', 'divorced', 'widowed']) {
+    invalid(both, 'partnerTransfers', { maritalStatus, partner: null });
+  }
+  invalid({ ...both, taxableIncome: '21000.01' }, 'partnerTransfers.taxableIncome', {}, '21000.01');
+  for (const [changes, code] of [
+    [{ hasDependants: true }, 'DEPENDANTS'], [{ statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED'],
+    [{ questions: { ...questions, partnerApart: true } }, 'PARTNER_APART'],
+    [{ questions: { ...questions, partnerNonResident: true } }, 'PARTNER_NON_RESIDENT'],
+    [{ questions: { ...questions, partnerInfirmity: true } }, 'PARTNER_INFIRMITY'],
+  ] as const) {
+    expect(run(both, changes)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code })] });
+  }
+});
+
+// One cent above each maximum from 5000-R, 5008-C, S11 row 21 and both disability worksheets row 7.
+test.each([
+  ['federal', 'ageAmount', '9028.01'], ['federal', 'basicPersonalAmount', '16129.01'],
+  ['federal', 'pensionIncomeAmount', '2000.01'], ['federal', 'tuitionTransferred', '5000.01'],
+  ['federal', 'disabilityAmount', '16052.01'], ['saskatchewan', 'disabilityAmount', '27972.01'],
+  ['saskatchewan', 'basicPersonalAmount', '19491.01'], ['saskatchewan', 'ageAmount', '5785.01'],
+  ['saskatchewan', 'seniorSupplementary', '2028.01'], ['saskatchewan', 'pensionIncomeAmount', '1000.01'],
+] as const)('%s %s above the largest possible credit', (region, key, amount) => {
+  const c = claim();
+  invalid({ ...c, [region]: { ...c[region], [key]: amount } }, `partnerTransfers.${region}.${key}`, {}, amount);
+});
+
+test('the under-18 supplement cannot coexist with an age or senior amount on either schedule', () => {
+  for (const [f, s] of [[{ ageAmount: '1.00' }, {}], [{}, { ageAmount: '1.00' }], [{}, { seniorSupplementary: '2028.00' }]]) {
+    invalid(claim('0.00', { ...f, disabilityAmount: '10138.01' }, s), 'partnerTransfers.federal.disabilityAmount');
+    invalid(claim('0.00', f, { ...s, disabilityAmount: '13986.01' }), 'partnerTransfers.saskatchewan.disabilityAmount');
+  }
+});
+
+test('oversized schedule totals, divisions and combined credits give field errors, never a number', () => {
+  const huge = '90071992547409.91';
+  for (const [region, row] of [['federal', 'line96'], ['saskatchewan', 'line31']] as const) {
+    const c = claim();
+    const details = { ...c[region], [row]: huge };
+    expect(estimate({ ...c, [region]: details }).status).toBe('estimate');
+    for (const key of ['tuitionUsed', 'basicPersonalAmount']) {
+      invalid({ ...c, [region]: { ...details, [key]: '0.01' } }, 'partnerTransfers.' + region, {}, huge);
+    }
+  }
+  invalid(claim(huge), 'partnerTransfers.taxableIncome', { partner: partner(huge) }, huge);
+  // $20,000 of headroom covers both personal amounts alone. A $5,000 transfer on either side exceeds it.
+  const studentLoanInterest = '90071992527409.91';
+  invalid(claim('0.00', { tuitionTransferred: '5000.00' }), 'partnerTransfers', { studentLoanInterest }, studentLoanInterest);
+  invalid(claim('0.00', {}, { ageAmount: '5000.00' }), 'partnerTransfers', { studentLoanInterest }, studentLoanInterest);
+});
