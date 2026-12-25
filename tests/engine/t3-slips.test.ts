@@ -241,3 +241,92 @@ test('T3 questions cover the ordinary case, conditional checks and what to do wh
   ].join('\n'));
   expect(T3_OTHER_BOX_QUESTION).toBe('Does this T3 have any other amount, code or special instruction you have not covered here? Ignore identification and account numbers, dates, and the usual codes for an original or amended slip issued to you as an individual. Answer yes if unsure.');
 });
+
+test('T691 Part 4 row 3 follows the last cent left after Schedule 3 losses', () => {
+  // Box 21 is $100, all foreign. At $99.98 loss, 19700 is 2 cents, 12700 is
+  // 1 cent and Part 1 row 23 leaves 1 cent for 67940. A further cent of loss
+  // leaves the same rounded 12700 but nothing on row 23. A net loss also gives zero.
+  for (const [loss, gain, cap] of [['99.98', 2, 1], ['99.99', 1, 0], ['100.00', 0, 0], ['100.01', -1, 0]] as const) {
+    const answer = estimate({ ...sale(loss), ...one({ box21: '100.00', foreignCapitalGains: '50.00',
+      box34: '20.00', foreignCountry: 'USA', box26: '100.00' }) });
+    expect(answer.amount('19700', 'Schedule 3')).toBe(gain);
+    expect(answer.amount('43300', 'T2209')).toBe(5000);
+    const amt = answer.minimum();
+    expect(amt.part1[23]).toBe(cap);
+    expect(amt.part4).toMatchObject({ 2: 5000, 3: cap, 4: 5000 + cap, 6: 1025, 7: 1333, 10: 1025 });
+  }
+  // No loss: ($50 + $50) x 20.5% = $20.50. The $13.33 tax limit now binds.
+  expect(estimate(one({ box21: '100.00', foreignCapitalGains: '50.00', box34: '20.00', foreignCountry: 'USA' }))
+    .minimum().part4).toMatchObject({ 3: 5000, 6: 2050, 10: 1333 });
+});
+
+test('T3 gains alone or with dividends and foreign tax can put minimum tax one cent above regular tax', () => {
+  // Let G be 17600. T1 p5: 20,081.25 + 26% x (round(G/2) + 1,153 - 114,750).
+  // Subtract 2,338.71 basic, 31.11 dividend and 175 foreign credits. T691:
+  // (G + 1,100 - 177,882) x 20.5% - 1,169.36 - max(175,116.67).
+  // .04: 32,350.07 vs 32,350.06. .09: equal. .10: 32,350.07 vs 32,350.08.
+  const near = (box21: string) => one({ ...fund, box26: null, box21 });
+  for (const [gain, minimum] of [['341145.04', 3235006], ['341145.09', 3235007]] as const) {
+    const check = estimate(near(gain)).minimum();
+    expect(check.part5).toMatchObject({ 2: 17500, 3: minimum, 4: 3235007, 11: 0 });
+  }
+  blocked(near('341145.10'), 'MINIMUM_TAX_OWED');
+  // Without dividends or foreign income the same columns give 32,181.58 vs
+  // 32,181.58 at 340,569.53 and 32,181.58 vs 32,181.59 at 340,569.54.
+  expect(estimate(one({ box21: '340569.53' })).minimum().part5).toMatchObject({ 3: 3218158, 4: 3218158, 11: 0 });
+  blocked(one({ box21: '340569.54' }), 'MINIMUM_TAX_OWED');
+});
+
+test('taxable dividends reach OAS repayment and the age amount', () => {
+  // D1 pp2,4: 9,000 + 85,316 + 138 = 94,454. Repay (94,454 - 93,454) x 15%.
+  // 9,028 - (94,304 - 45,522) x 15% = 1,710.70.
+  const { amount } = estimate({ ...one({ ...eligible, box26: '85316.00' }), birthYear: 1958,
+    t4aOas: { box18: '9000.00', box20: null, box21: null, box22: null } });
+  expect(['23400', '23500', '42200', '23600', '30100'].map(x => amount(x))).toEqual([9445400, 15000, 15000, 9430400, 171070]);
+});
+
+test('T3 amounts change Schedule 6 adjusted income but not working income', () => {
+  // Schedule 6 pp2–4. Wages 20,000 plus 115 dividend, 1,000 taxable gain and
+  // 8,885 other income. 1,633 - (30,000 - 26,855) x 15% = 1,161.25.
+  const { amount } = estimate({ ...one({ ...other, box21: '2000.00', box26: '8885.00' }),
+    t4Slips: [slip({ box10: 'SK', box14: '20000.00', box16: null, box16A: null, box18: null, box20: null, box22: null,
+      box24: zero, box26: zero, box28: { cppQpp: false, ei: false, ppip: false }, box44: null, box52: null, box55: null })],
+    canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true,
+      advancedBasic: zero, advancedDisability: zero } });
+  expect(amount('5', 'Schedule 6')).toBe(2000000);
+  expect(amount('15', 'Schedule 6')).toBe(3000000);
+  expect(amount('45300')).toBe(116125);
+});
+
+test('partner credits and Canadian borrowing costs reduce the tax available on foreign income', () => {
+  // Deduct $100 domestic interest to reach $50,000. Partner has no income.
+  // Federal 7,250 - round(32,258 x 14.5%) = 2,572.59. SK 5,250 - round(38,982 x 10.5%) = 1,156.89.
+  // 2% of these limits the two credits to $51.45 and $23.14. T691 adds back $50.
+  const claim = { ...one({ box26: '49100.00', box25: '1000.00', box34: '150.00', foreignCountry: 'USA' }),
+    maritalStatus: 'married', partner: { netIncome: zero, meetsConditions: true, claimPartnerAmount: true },
+    investmentExpenses: { interestExpenses: '100.00', carryingCharges: zero, otherExpenses: zero, meetsConditions: true } };
+  const { amount, minimum } = estimate(claim);
+  expect(amount('40500')).toBe(5145);
+  expect(amount('70', 'SK428')).toBe(2314);
+  expect(minimum().part1).toMatchObject({ 68: 10000, 80: 5000 });
+  blocked({ ...claim, investmentExpenses: { ...claim.investmentExpenses, meetsConditions: false } }, 'INVESTMENT_EXPENSES_CONDITIONS_NOT_MET');
+  blocked({ ...claim, t3Conditions: false }, 'T3_CONDITIONS');
+});
+
+test('a cent above the safe range returns a field error, including when a loss hides a subtotal', () => {
+  const max = '90071992547409.91';
+  const penny = '0.01';
+  // Representation bounds only. Exactly MAX_SAFE_INTEGER cents fits on 13000.
+  expect(estimate(one({ box26: max })).amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
+  invalid({ t3Slips: [slip({ box26: max }), slip({ box26: penny })] }, 't3Slips[1].box26');
+  invalid({ ...one({ box21: penny, box26: max }) }, 't3Slips[0].box26');
+  invalid(one({ box25: max, foreignCountry: 'USA', box26: penny }), 't3Slips[0].box26');
+  invalid({ t3Slips: [slip({ box21: max }), slip({ box21: penny })], ...sale('1.00') }, 't3Slips');
+  invalid({ ...one({ box21: max }), t5Slips: [slip({ box18: penny })] }, 't3Slips');
+  invalid({ t3Slips: [slip({ box25: '1.00', box34: max, foreignCountry: 'USA' })],
+    t5Slips: [slip({ box15: '1.00', box16: penny, foreignCountry: 'USA' })], foreignIncomeConditions: true }, 'foreignIncome');
+  invalid({ ...one({ box21: '2.00', foreignCapitalGains: '1.00', box25: max, foreignCountry: 'USA' }),
+    ...sale('2.00') }, 't3Slips[0].foreignCapitalGains');
+  invalid({ t3Slips: [slip({ box23: max, box32: max, box39: zero }),
+    slip({ box49: penny, box50: penny, box51: zero })] }, 't3Slips[1].box50');
+});
