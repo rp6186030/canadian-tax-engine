@@ -887,8 +887,14 @@ test.each([
     expect(a.outcome).toEqual({ kind: 'zero' });
     if (field === 't4aP.box16') expect([a.amount('11400'), a.amount('11410')]).toEqual([100000, 100000]);
   }
-  // Apply the annual exemption cutoff before rounding any contribution.
-  for (const sales of ['3500.01', '3600.00']) {
+  // At most five cents above E after proration. Both 9.9% and 2% round to zero.
+  // At six cents, 12 months gives one cent of base CPP while zero months gives none.
+  for (const sales of ['3500.01', '3500.02', '3500.03', '3500.04', '3500.05']) {
+    const a = estimate(business(sales), detail);
+    expect(monthsOnA(a)).toBeUndefined();
+    expect(['22200', '31000', '42100'].map(k => a.amount(k))).toEqual([0, 0, 0]);
+  }
+  for (const sales of ['3500.06', '3600.00']) {
     expect(run(business(sales), detail)).toMatchObject({ status: 'unsupported', reasons: [{ field, code }] });
   }
 });
@@ -902,20 +908,24 @@ test('a T4 using the exemption still needs months, a T4 with no pay does not', (
     // Part 5 rows 30/42 = zero. Part 3 has no earnings. Any deduction is all excess.
     const a = estimate(self, { ...disability, t4Slips: [t4(z, paid)] });
     expect(monthsOnA(a)).toBeUndefined();
+    if (paid === z) {
+      expect([a.cpp('14', 'Part 4'), a.cpp('15', 'Part 4'), a.amount('22215'), a.amount('30800')]).toEqual([0, 0, 0, 0]);
+      expect(a.outcome).toEqual({ kind: 'zero' });
+      continue;
+    }
     expect([a.cpp('30'), a.cpp('42'), a.amount('22215'), a.amount('30800')]).toEqual([0, 0, 0, 0]);
     const sources = 'T1/27 %cppBasicExemption @t4Slips @t4aP.box16 @questions.cppPensionStarted';
     ledger(a, 'S8', 'Part 5', [
       ['30', 0, 'Self-employment income and other earnings subject to base and first additional contributions', unknownWhy, sources],
       ['42', 0, 'Self-employment income and other earnings subject to second additional contributions', unknownWhy, sources],
     ]);
-    const employment: Row[] = [
-      [paid === z ? '36' : '25', 0, 'Base CPP contributions through employment income', unknownWhy, sources],
-      [paid === z ? '48' : '28', 0, 'Deduction for CPP enhanced contributions on employment income', unknownWhy, sources],
-    ];
-    if (paid !== z) employment.push(['29', 500, 'CPP overpayment', 'No T4 pay. All CPP in boxes 16 and 16A is excess.',
-      '@t4Slips[0].box16 @t4Slips[0].box16A']);
-    ledger(a, 'S8', paid === z ? 'Part 3b' : 'Part 3a', employment);
-    expect(a.outcome).toEqual(paid === z ? { kind: 'zero' } : { kind: 'refund', amount: 500 });
+    ledger(a, 'S8', 'Part 3a', [
+      ['25', 0, 'Base CPP contributions through employment income', unknownWhy, sources],
+      ['28', 0, 'Deduction for CPP enhanced contributions on employment income', unknownWhy, sources],
+      ['29', 500, 'CPP overpayment', 'No T4 pay. All CPP in boxes 16 and 16A is excess.',
+        '@t4Slips[0].box16 @t4Slips[0].box16A'],
+    ]);
+    expect(a.outcome).toEqual({ kind: 'refund', amount: 500 });
   }
 });
 
@@ -995,4 +1005,49 @@ test.each([
   const answer = run(business(z, { office: '0.01' }), changes);
   expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field })] });
   expect(JSON.stringify(answer)).not.toContain(max);
+});
+
+const allowance = t4(z, z, z, { box66: '0.01' });
+test('Schedule 8 page 1 excludes a retiring allowance from employment income', () => {
+  // Part 4 row 9 = 3500.25 - 3500. Rows 10 and 11 round 25 cents × 9.9% and 2%
+  // to 2 and 1 cents. Row 14 = 3, row 15 = 2 / 2 = 1, row 17 = 1 + 1 = 2.
+  // 3500.25 + .01 + 12628.83 - .02 = 16129.07. At 14.5%, tax 2338.72
+  // less credit on 16129.01 (2338.71) leaves .01 plus .03 CPP. SK tax is zero.
+  const a = estimate(business('3500.25'), { t4Slips: [allowance], ...interest('12628.83'),
+    maritalStatus: 'married', partner: { ...household.partner, netIncome: '16129.00' } });
+  expect(['22200', '31000', '42100', '48500'].map(k => a.amount(k))).toEqual([2, 1, 3, 4]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 4 });
+  expect(['9', '10', '11', '14', '15', '17'].map(k => a.cpp(k, 'Part 4'))).toEqual([25, 2, 1, 3, 1, 2]);
+});
+
+test.each([['0.00', 1], ['0.02', -1]] as const)('Part 4 with a retiring allowance and %s expenses', (office, net) => {
+  // Row 1 keeps the sign. Row 3 floors losses and row 9 is zero below the exemption.
+  const a = estimate(business('0.01', { office }), { t4Slips: [allowance] });
+  expect([a.cpp('1', 'Part 4'), a.cpp('14', 'Part 4')]).toEqual([net, 0]);
+  expect(a.result.lines.some(l => l.ref.form === 'S8' && !['Part 2', 'Part 4'].includes(l.ref.part!))).toBe(false);
+});
+
+test.each(['box16', 'box16A'])('CPP in %s beside a retiring allowance still reaches Part 3a', box => {
+  // No pensionable earnings. Part 5 rows 30 and 42 are zero, so Part 3a row 29 refunds all CPP.
+  const a = estimate(business('0.01'), { t4Slips: [{ ...allowance, [box]: '5.00' }] });
+  expect([a.cpp('24', 'Part 3'), a.cpp('29', 'Part 3a'), a.amount('44800')]).toEqual([500, 500, 500]);
+});
+
+test.each([[z, 0, 25], ['1.00', 100, 125]] as const)('T4 pay with box 26 of %s still uses Part 5', (box26, pay, excess) => {
+  // Rows 25 and 29 leave 3500 or 3499 of exemption. Row 30 subtracts it from 3500.25.
+  const a = estimate(business('3500.25'), { t4Slips: [t4('1.00', z, z, { box26 })] });
+  expect([a.cpp('1', 'Part 3'), a.cpp('30')]).toEqual([pay, excess]);
+});
+
+test.each([
+  { cppElection: election('electedIn2025', 3) },
+  { cppElection: election('revokedIn2025', 3) },
+  { questions: { ...questions, cpt30ElectionOrRevocation: true } },
+])('a separate election month is unnecessary only for certain zero CPP %#', details => {
+  // For 50372 or 50374, even the full cent of profit is below E in every nonzero month.
+  const owner = { ...retiredOwner, ...details, t4Slips: [allowance] };
+  const a = estimate(business('0.01'), owner);
+  expect(monthsOnA(a)).toBeUndefined();
+  expect(a.cpp('14', 'Part 4')).toBe(0);
+  expect(run(business('3500.06'), owner).status).toBe('unsupported');
 });

@@ -417,6 +417,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own calculator matched all 1,526 returns, including one cent either side of each limit, and all seven hand-worked returns. 700 returns without a partner or without a claim have the same amounts as main at 3167d0d. Both type checks and all 3,616 tests pass. The tests caught all 12 deliberate breaks.
 - Left or unclear: Two optional changes. Partner exempt income and UCCB or RDSP amounts need not stop a claim when the partner is not an eligible spouse. Hide the partner supplement reminder when their working income is $1,150 or less.
 
+### 2026-12-24 19:25 - #125 - Codex GPT-6.3 Astra - builder
+- Did: checked [2025 Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) pages 1–11 and the [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) on December 24. A business with only a retiring allowance now uses Part 4. Pay, pensionable earnings or CPP deducted keep Part 3. Missing months can be left blank when CPP is zero for every count. An all-zero OAS slip no longer triggers a repayment worksheet.
+- Tested: reproduced the wrong cent first. The $3,500.25 example now gives $0.02 on 22200 and $0.04 owing. Checked one-cent profit and loss, CPP refunds, pay with zero or positive box 26, election and disability boundaries and zero OAS with and without EI. npm ci and npm test passed, including 3,627 tests. No existing expected amount changed.
+- Left or unclear: independent review. Part 2 already checks pay and pensionable earnings. Separate 50372 and 50374 months still stop the estimate when needed. Schedule 13 agreements remain unsupported. Schedule 6 uses actual working income and excludes business losses.
+
 ### 2026-12-24 19:21 - #122 - Opus 5.6 - reviewer
 - Did: Checked Schedule 2, Schedule SK(S2), the questions, the entry limits and the minimum tax check at 55be8cd against the 2025 CRA forms. Approved.
 - Tested: My own calculator matched all 1,206 partner transfer returns that gave a number. All 38 that owe minimum tax were refused, and 27 more agreed one cent either side of that limit. 1,250 returns with no entry or an all-zero one equal main at 3167d0d. No realistic partner was refused. npm ci, both type checks and all 3,579 tests passed. Tests caught all 14 deliberate breaks.
@@ -445,3 +450,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked seven Saskatchewan returns with children through the refund or balance owing using the printed 2025 CRA forms. Covered federal and Saskatchewan eligible dependant amounts, the Saskatchewan child amount, a transfer between spouses, and the reduced basic personal amount for a widowed parent. The fixture README shows why none owes minimum tax.
 - Tested: A separate exact-arithmetic script matched 622 monetary entries, two child counts, one ratio and all seven T691 proofs. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare these fixtures with the engine when the #129 calculation is ready.
+
+### 2026-12-24 20:35 - #125 - Opus 5.6 (coordinator) - reviewer
+- Did: Reviewed the Schedule 8 fix for a T4 with only severance beside a business, the blank worksheet for an all-zero OAS slip and the zero CPP check for unknown months. Approved 9d80aa6.
+- Tested: The independent check found no difference in 14,351 returns. A second run with seed 777003 and 12,000 random returns agreed on every tax amount. All 3,740 tests pass after joining main.
+- Left or unclear: Two returns leave Part 4 rows 1, 5 and 8 blank because the months are unknown. CPP is zero there. The checker should expect that.
