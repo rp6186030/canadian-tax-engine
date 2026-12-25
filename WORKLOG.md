@@ -1629,3 +1629,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T778 Part D calculations, study and calendar controls, and reconciliation of the higher claimant’s Part C and Part D amounts with the other return.
 - Tested: Seeds 777431 and 777432 passed against cb40559 in 29.64 and 35.17 seconds. Each checked 533 hand-worked returns, 12,000 random returns, 4,757 directed returns, 1,200 reconciled couples and 12 setup stops. Both type checks and all 5,159 tests passed.
 - Left or unclear: No differences remain. The comparison uses the entered school periods and checks the minimum-tax decision through line 21400.
+
+### 2026-12-25 14:50 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for child care costs of a parent in school (#215).
+- Tested: My own seed 777441 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5159 tests passed.
+- Left or unclear: Nothing.
