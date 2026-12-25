@@ -1431,3 +1431,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for the remaining T4 amounts (#200) (#200).
 - Tested: My own seed 777331 gave no differences on 503 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4965 tests passed.
 - Left or unclear: Nothing.
+### 2026-12-25 13:24 - #207 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the printed 2025 forms through the refund or balance owing. Covered a provided home, rent below one third of pay, eight qualifying months, the higher-paid spouse’s claim, a move from a provided home to an owned home, and a second job with medical expenses.
+- Tested: A separate exact-arithmetic calculation matched 929 amounts, 17 counts and all six T691 calculations. Each return had zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Comparison with the engine is pending integration.
