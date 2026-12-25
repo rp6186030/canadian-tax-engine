@@ -36,7 +36,7 @@ export const NORTHERN_QUESTIONS = {
   person: [
     'Whose travel are you claiming? Make one entry per person, without names. Put all their trips together.',
     '- Choose yourself, your spouse or common-law partner, a child or another eligible person. Family members must have lived with you at the time of their trips.',
-    `- A child must be yours or your partner’s and under ${v.northernChildAge.multiplier} at the time of travel.`,
+    `- Choose child for your child or your partner’s child if they were under ${v.northernChildAge.multiplier} at the time of travel.`,
     '- For a parent or grandparent of yours or your partner’s, choose another person only if they depended entirely on you, your partner or both for support.',
     '- Also use that choice for someone related to you who depended entirely on you, your partner or both because of a physical or mental infirmity.',
     '- If unsure, leave the person out and check with the CRA.',
@@ -51,8 +51,8 @@ export const NORTHERN_QUESTIONS = {
     'For each trip, choose the zone where you lived when it began. Was the trip for medical reasons?',
     '- Enter the share of the standard amount or the taxable benefit for that trip in column 3. Check who else is claiming travel before you allocate it.',
     '- In column 4 include travel assistance from your employer and expenses you paid. Count each cost once.',
-    '- Include fares, vehicle costs, meals, hotels, motels, camping and incidentals such as taxis and tolls.',
-    '- For meals and vehicle costs use actual costs with receipts or work out the simplified amounts first using 2025 CRA rates. Use the vehicle rate where the trip began.',
+    '- Include air, train and bus fares, vehicle costs, meals, hotels, motels, camping and incidentals such as taxis and tolls.',
+    '- For meals and vehicle costs use actual costs with receipts or work out the simplified amounts first using 2025 CRA rates. Keep a record of kilometres driven. Use the rate for the province or territory where the trip began.',
     '- In column 5 use the lowest return airfare from the airport closest to your home to its nearest designated city, even if you travelled elsewhere or did not fly.',
     '- Use the CRA tables or the regular commercial fare available on the departure date. Include sales and airport taxes. Exclude special discounts, cancellation insurance, meals and baggage charges.',
     '- For help see https://www.canada.ca/lowest-return-airfare and notes 2 and 3 on Form T2222. Leave out a trip until you can confirm the amounts.',
@@ -76,7 +76,7 @@ export const NORTHERN_QUESTIONS = {
     '- I used only T4 box 32 or the travel part of T4A box 028. T4 box 32 includes medical travel in box 33. T4A box 028 includes medical travel in box 116.',
     '- If I used a medical travel benefit, the trip was for me or an eligible family member to get medical services unavailable where we lived.',
     '- I assigned each benefit to its trip. If a benefit was for no particular trip, I split it reasonably among the trips claimed.',
-    '- I included only benefits taxable in the year the trip began, even for a trip ending the next year. I left out reimbursements taxable the following year.',
+    '- If a trip ended in 2026, I used only benefits included in 2025 income. I left out any reimbursement I received in 2026 for a trip that ended in 2025.',
   ].join('\n'),
   noMedicalOverlap: 'Can you confirm that nobody, including you, is claiming these medical trip costs as medical expenses on a return? Answer no if unsure.',
 };

@@ -326,12 +326,34 @@ test('unsafe totals fail at a field before narrowing to cents', () => {
   const cent = { ...trip, amount: '0.01' };
   const claim = { ...travel, travellers: [{ ...paid, trips: [big] }], benefitsEligible: true };
   const slips = { t4Slips: [{ ...t4, box32: max, box31: max }, { ...t4, box32: '0.01', box31: '0.01' }] };
-  invalid({ ...claim, travellers: [{ ...paid, trips: [big, cent] }] }, '', slips); // Chart B, A total
-  invalid({ ...claim, travellers: [{ ...paid, trips: [big, { ...cent, zone: 'B' }] }] }, '', slips); // row 16
+  invalid({ ...claim, travellers: [{ ...paid, trips: [big, cent] }] }, 'travellers', slips); // combined allocations
+  invalid({ ...empty, daysA: 1, daysB: 1, board: { zoneA: max, zoneB: '0.01' } }, 'board', slips);
+  const extra = { ...traveller, person: 'child', trips: [cent] };
+  invalid({ ...claim, travellers: [...claim.travellers, extra] }, '', slips); // Chart B, A total
+  invalid({ ...claim, travellers: [...claim.travellers, { ...extra, trips: [{ ...cent, zone: 'B' }] }] }, '', slips); // row 16
   invalid({ ...claim, daysA: 1, board: { zoneA: zero, zoneB: zero } }, '', slips); // row 19
   invalid(travel, '', { nonCapitalLosses: { claimed: max, available: max, meetsConditions: true } }); // 25700
   invalid({ ...travel, travellers: [{ ...traveller, trips: [big, cent] }] }, 'travellers[0].othersStandard');
   const income = run(travel, { ...t4a(max), ...gain('0.02') });
   expect(income.status).toBe('invalid');
   expect(JSON.stringify(income)).not.toContain(max);
+});
+
+// T691 starts with a signed amount. All of 25500 also joins line 22100 at row 78.
+test('T691 rejects unsafe signed income and add-backs before returning an estimate', () => {
+  const fees = { investmentExpenses: { carryingCharges: max, interestExpenses: zero, otherExpenses: zero, meetsConditions: true } };
+  // At zero income row 1 is below -MAX. At $500 row 1 fits but row 78 is MAX + 400.
+  for (const changes of [fees, { ...fees, ...t4a('500.00') }]) {
+    expect(run(travel, changes)).toEqual({ status: 'invalid', problems: [{ field: 'northernResidents',
+      message: 'The claim and other amounts make the minimum tax calculation too large. Check the entries.' }] });
+  }
+});
+
+test('a negative amount before the 23600 floor leaves row 12 zero and travel unchanged', () => {
+  // 23400 = -$10, 23600 = 0. Residency is nil, but 25500 still includes $400.
+  const fees = { investmentExpenses: { carryingCharges: '10.00', interestExpenses: zero, otherExpenses: zero, meetsConditions: true } };
+  const { amount, t1, minimum, checklist } = estimate({ ...travel, daysB: 365 }, fees);
+  expect([t1('23400'), t1('23600'), amount('12'), amount('13'), t1('25500'), minimum.part1[1]]).toEqual([-1000, 0, 0, 0, 40000, -41000]);
+  expect(checklist).toContainEqual({ field: 'northernResidents', code: 'NORTHERN_CHECK', cra: null,
+    message: 'Check who can use the basic and additional days in your household. For each traveller, compare benefits with the standard amount. You may be able to claim more by dividing the standard amount differently between trips. Keep your Form T2222 records, including airfare evidence.' });
 });

@@ -1,4 +1,5 @@
 // T2222 E (25), pages 7–8. Checked 2026-12-25. See docs/northern-residents-2025.md.
+import federal from '../../data/2025/federal.json';
 import type { AddedLine } from '../added-lines';
 import { EntryError } from '../entry-error';
 import type { SupportedTaxInput } from '../input/types';
@@ -26,6 +27,8 @@ function slipSources(input: SupportedTaxInput, board: boolean) {
 
 function residency(form: Worksheet, rates: Rates, claim: NorthernClaim, input: SupportedTaxInput, net: LineAmount) {
   const slips = slipSources(input, true);
+  const km = federal.values.northernSiteKm.multiplier;
+  const population = Number(federal.values.northernPopulation.multiplier).toLocaleString('en-CA');
   function zone(z: 'A' | 'B', first: number, subtotal: string, reduction: string) {
     const daily = rates.amount('northernDay' + z);
     function days(extra: boolean) {
@@ -38,7 +41,7 @@ function residency(form: Worksheet, rates: Rates, claim: NorthernClaim, input: S
     const gross = addLines(form, subtotal, `Line ${first} plus line ${first + 1}`, [days(false), days(true)]);
     const key = `zone${z}` as const;
     const board = form.money(reduction,
-      'If you worked at a special work site, enter the amount from box 31 of your T4 slip or box 124 of your T4A slip that represents the non-taxable benefits for board and lodging at the special work site. The special work site must be located within 30 kilometres from the nearest point on the boundary of any population centre that has a population of at least 40,000 individuals.',
+      `If you worked at a special work site, enter the amount from box 31 of your T4 slip or box 124 of your T4A slip that represents the non-taxable benefits for board and lodging at the special work site. The special work site must be located within ${km} kilometres from the nearest point on the boundary of any population centre that has a population of at least ${population} individuals.`,
       claim.board?.[key] ?? ZERO, `Zone ${z} share of board and lodging subject to the reduction`,
       [entry(claim.board ? 'board.' + key : 'board'), ...slips]);
     return form.money(String(first + 4), `Line ${first + 2} minus line ${first + 3} (if negative, enter "0")`,
@@ -72,7 +75,7 @@ function travel(form: Worksheet, rates: Rates, claim: NorthernClaim, input: Supp
     for (const [j, trip] of traveller.trips.entries()) {
       const b = part(`Chart B - ${id} - Trip ${j + 1}`);
       const field = (key: string) => entry(`${person}.trips[${j}].${key}`);
-      const col3 = b.money('3', "Enter either the taxable travel benefit or the portion of the individual's $1,200 standard amount for the trip.",
+      const col3 = b.money('3', `Enter either the taxable travel benefit or the portion of the individual's ${show(standard.amount).replace(/\.00$/, '')} standard amount for the trip.`,
         trip.amount, benefit ? 'Taxable travel benefit for this trip' : 'Standard amount allocated to this trip',
         [field('amount'), c, ...(benefit && activeTrip(trip) ? [entry('benefitsEligible'), ...slips] : [])]);
       const col4 = b.money('4', 'Enter the amount of travel expenses for each trip taken.', trip.expenses, 'Travel expenses for this trip', [field('expenses')]);

@@ -127,7 +127,7 @@ export const northernResidents: Section<Entry> = {
     if (!claim.qualifies) return [{ field, code: 'NORTHERN_LATER',
       message: 'This estimate leaves out the northern residents deductions. If you qualify after filing, you can ask the CRA to change your 2025 return.' }];
     const notes: Warning[] = [{ field, code: 'NORTHERN_CHECK',
-      message: 'Check whether your household could claim more by changing who claims the basic and additional days or by comparing travel benefits with the standard amount. Keep Form T2222 records, including airfare evidence for trips.' }];
+      message: 'Check who can use the basic and additional days in your household. For each traveller, compare benefits with the standard amount. You may be able to claim more by dividing the standard amount differently between trips. Keep your Form T2222 records, including airfare evidence.' }];
     if (claim.travellers.some(t => t.method === 'standard' && !t.othersUsedBenefit && t.trips.some(trip => trip.amount < trip.expenses && trip.amount < trip.airfare)
         && t.trips.reduce((n, trip) => n + BigInt(trip.amount), BigInt(t.othersStandard)) < BigInt(standard))) {
       notes.push({ field, code: 'NORTHERN_UNUSED', message: 'A traveller has unused standard amount. Allocating more to a trip could increase your travel deduction. Check other claims first.' });
@@ -143,10 +143,13 @@ export function checkNorthern(reader: Reader, input: TaxInput) {
   const { board, daysA, daysB } = claim;
   const total = (t4: 'box31' | 'box32', t4a: 'box124' | 'box028') =>
     input.t4Slips.reduce((n, s) => n + BigInt(s[t4]), 0n) + input.t4aSlips.reduce((n, s) => n + BigInt(s[t4a] ?? ZERO), 0n);
+  const max = BigInt(Number.MAX_SAFE_INTEGER);
   const lodging = total('box31', 'box124');
   if ((daysA || daysB) && lodging && !board) reader.fail('northernResidents.board',
     'Split the board and lodging reduction between zones. Enter 0.00 for a zone with no reduction.');
-  if (board && BigInt(board.zoneA) + BigInt(board.zoneB) > lodging) reader.fail('northernResidents.board',
+  if (board && BigInt(board.zoneA) + BigInt(board.zoneB) > max) reader.fail('northernResidents.board',
+    'The board and lodging amounts are too large together. Check both zones.');
+  else if (board && BigInt(board.zoneA) + BigInt(board.zoneB) > lodging) reader.fail('northernResidents.board',
     'The reduction cannot exceed T4 box 31 and T4A box 124 combined.');
   if (board && ((!daysA && board.zoneA) || (!daysB && board.zoneB))) reader.fail('northernResidents.board',
     'Enter a reduction only for a zone where you claim residency days.');
@@ -169,6 +172,7 @@ export function checkNorthern(reader: Reader, input: TaxInput) {
     if (shared && (t.othersUsedBenefit || t.method === 'benefit')) reader.fail(field + '.method',
       'If anyone uses a travel benefit for this person, nobody can use this person’s standard amount for 2025.');
   }
-  if (benefits > total('box32', 'box028')) reader.fail('northernResidents.travellers',
+  if (benefits > max) reader.fail('northernResidents.travellers', 'The travel benefits are too large together. Check the allocations.');
+  else if (benefits > total('box32', 'box028')) reader.fail('northernResidents.travellers',
     'Travel benefits allocated to trips cannot exceed T4 box 32 and the travel part of T4A box 028 together.');
 }
