@@ -18,7 +18,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
          "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits", "FHSA withdrawals",
          "disability supports", "northern residents", "farming", "security options", "Forces or police",
-         "farm machinery")
+         "farm machinery", "T4 commissions", "commission expenses", "workers compensation repayment",
+         "emergency volunteer pay", "wage-loss replacement")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -696,6 +697,7 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
         parts.append("business vehicle")
     sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation)
     sample_farm_machinery(inputs, parts, index)
+    sample_t4_other_amounts(inputs, parts, index)
     if child_disability and inputs.get("dependentChildren") and index % 4 != 3:
         child = inputs["dependentChildren"][0]
         care = inputs.get("childCare")
@@ -742,6 +744,71 @@ def disability_support_claim(paid, *, reimbursed=0, weeks=0, confirmed=True, unc
 
 def deferred_options(opening=0, released=0, *, confirmed=True):
     return amounts(openingBalance=opening, benefitsNoLongerDeferred=released) | {"meetsConditions": confirmed}
+
+
+def wage_replacement(payments=0, total=0, unused=0, *, confirmed=True):
+    return amounts(payments=payments, contributions=total, unusedContributions=unused) | {
+        "meetsConditions": confirmed}
+
+
+def sample_t4_other_amounts(inputs, parts, index, *, paired=False):
+    if not paired and index % 25 in (1, 2):
+        return
+    profile, mode = divmod(index, 13)
+    slips = inputs.get("t4Slips") or []
+    slip = max(slips, key=lambda row: money(row, "box14"), default=None)
+    pay = boxes(slips, "box14")
+    if mode < 7 and pay:
+        commission = min(money(slip, "box14"), (30001, 75003, 310007, 990001)[profile % 4])
+        slip["box42"] = dollars(commission)
+        parts.append("T4 commissions")
+        if mode < 6 and not inputs.get("movingExpenses") and not inputs.get("employeeGstRebate"):
+            costs = inputs.get("employmentExpenses") or employment()
+            use_commission = mode < 4
+            meal_cost = (30001, 110003, 910001, 50007)[profile // 3 % 4] if not paired else 23001
+            costs.update(method="commission" if use_commission else "salary", meals=dollars(meal_cost))
+            if use_commission:
+                if not paired and profile % 8:
+                    # Save cases with a legal fee for the boundary checks. Here
+                    # accounting, meals and the other costs can use the cap.
+                    costs["legalFees"] = "0.00"
+                costs.update(amounts(advertising=21001 if paired else 120003,
+                                     accountingFees=10001, entertainment=15001))
+                if costs.get("homeOffice"):
+                    costs["homeOffice"].update(amounts(insurance=40001, propertyTaxes=83003))
+                parts.append("commission expenses")
+            inputs["employmentExpenses"] = costs
+    if mode in (2, 6, 8, 10) and not inputs.get("movingExpenses"):
+        repay = (1, 21001, 125003, 221005)[profile % 4] if not paired else 19001
+        if slip is None:
+            inputs["t4Slips"] = slips = [t4(0)]
+            slip = slips[0]
+        slip["box77"] = dollars(repay)
+        parts.append("workers compensation repayment")
+    if mode in (0, 3, 5, 7, 9, 11):
+        exempt = LIMITS["emergency_volunteer_exemption"]
+        amounts_by_employer = (73003, exempt) if profile % 2 else (min(exempt, 81707 + profile),)
+        inputs.setdefault("t4Slips", []).extend(t4(0) | amounts(box87=amount) for amount in amounts_by_employer)
+        choice = (inputs.get("volunteer") or {}).get("claim")
+        if not paired:
+            if profile % 5 in (0, 1, 2):
+                choice = ("firefighter", "searchAndRescue", "medicalFirstResponder")[profile % 5]
+                inputs["volunteer"] = {"claim": choice, "had200EligibleHours": True, "receivedExemptPay": True}
+            elif choice:
+                inputs["volunteer"]["receivedExemptPay"] = True
+        if inputs.get("canadaWorkersBenefit") and choice not in ("firefighter", "searchAndRescue"):
+            inputs["canadaWorkersBenefit"]["includeExemptIncome"] = profile % 3 != 1
+        parts.append("emergency volunteer pay")
+    if mode in (1, 2, 5, 10, 12) and pay and not inputs.get("movingExpenses"):
+        payments = min(pay // 5, (150001, 360005, 125007, 870001)[profile % 4])
+        if paired:
+            payments = min(payments, 23007)
+        if payments:
+            unused = (0, payments // 5, payments, payments + 1)[profile // 4 % 4]
+            inputs["wageLossReplacement"] = wage_replacement(payments, unused + 50003, unused)
+            if inputs.get("medicalExpenses"):
+                inputs["medicalExpenses"]["wageLossPlanIncome"] = True
+            parts.append("wage-loss replacement")
 
 
 def sample_security_options(inputs, parts, index):
@@ -1273,6 +1340,118 @@ def security_options_boundaries():
             yield f"Stock options with T691 rows 28, 29, 35 and 61 {delta:+d} cents", deepcopy(inputs), [*mixed, *parts, "farming"]
     if found != {-1, 0, 1}:
         raise ValueError(f"Missing stock options minimum tax boundaries: {found}")
+
+
+def t4_amount_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6}
+    for delta in (-1, 0, 1):
+        for method in ("salary", "commission"):
+            # Round the sum of the two odd-cent costs, then apply the cap
+            # only on transfer to T1. Box 77 bypasses the transfer limit.
+            extras = (amounts(advertising=10000, entertainment=1) if method == "commission" else {})
+            expenses = employment(method=method, meals="600.01", **extras)
+            total = 40001 if method == "commission" else 30001
+            yield f"T777 {method} at commission ceiling {delta:+d}", base | {
+                "t4Slips": [t4(1200000) | amounts(box42=total + delta, box77=101)], "employmentExpenses": expenses,
+            }, ["T4 commissions", "workers compensation repayment"]
+        yield f"Commission with legal and accounting fees at ceiling {delta:+d}", base | {
+            "t4Slips": [t4(1200000) | amounts(box42=30003 + delta)],
+            "employmentExpenses": employment(method="commission", legalFees="100.02",
+                                             accountingFees="100.01", advertising="100.00"),
+        }, ["T4 commissions", "commission expenses"]
+        yield f"Volunteer exemption per slip {delta:+d}", base | {
+            "t4Slips": [t4(0) | amounts(box87=100000 + delta), t4(0) | amounts(box87=79003)],
+        }, ["emergency volunteer pay"]
+        yield f"Wage-loss contributions at payments {delta:+d}", base | {
+            "t4Slips": [t4(950003) | amounts(box77=125001)],
+            "wageLossReplacement": wage_replacement(510000, 600007, 510000 + delta),
+        }, ["wage-loss replacement", "workers compensation repayment"]
+        yield f"Medical supplement excluding plan benefits at earnings floor {delta:+d}", base | {
+            "t4Slips": [t4(125000 + 439000 + 2150000 + delta) | amounts(box77=125000)],
+            "wageLossReplacement": wage_replacement(2150000, 150003, 100001),
+            "medicalExpenses": medical_claim(830005) | {"wageLossPlanIncome": True},
+        }, ["wage-loss replacement", "workers compensation repayment"]
+        yield f"GST expense base with capped commission and compensation repayment {delta:+d}", base | {
+            "t4Slips": [t4(1500000) | amounts(box42=95000, box77=180001)],
+            "employmentExpenses": employment(method="commission", advertising="1250.03"),
+            "employeeGstRebate": gst(95000 + delta),
+        }, ["commission expenses", "workers compensation repayment", "GST370"]
+
+    for volunteer in (None, "firefighter", "searchAndRescue", "medicalFirstResponder"):
+        for include in (False, True):
+            claim = {"claim": volunteer, "had200EligibleHours": True, "receivedExemptPay": True} if volunteer else None
+            inputs = base | {
+                "t4Slips": [t4(420000) | amounts(box87=89001), t4(0) | amounts(box87=77003)],
+                "volunteer": claim, "disabilitySupports": disability_support_claim(780001, weeks=9),
+                "dependentChildren": [dependent_child(claim="childAmount")], "childCare": care_claim(520001),
+                "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True, "includeExemptIncome": include},
+            }
+            sample_benefits(inputs, [], 0)
+            yield f"Two volunteer employers with claim {volunteer}, CWB choice {include}", inputs, [
+                "emergency volunteer pay", "child care", "disability supports", "family CWB", "benefits"]
+    yield "Compensation repayment from a former job with no current pay", base | {
+        "t4Slips": [t4(0) | amounts(box77=100003)], "t5Slips": [dividends(0, 0, 1850000)],
+    }, ["workers compensation repayment"]
+    yield "Volunteer exemption with a workers-benefit claim but no choice", base | {
+        "t4Slips": [t4(620001) | amounts(box87=20001)], "canadaWorkersBenefit": worker(),
+    }, ["emergency volunteer pay"]
+
+    # Exercise the T777 home-income ceiling separately from the commission
+    # ceiling, plus the printed vehicle allocation and GST treatment.
+    home = amounts(utilities=90007, maintenance=0, other=0, insurance=30001, propertyTaxes=100003,
+                   relatedIncome=980005, relatedDeductions=20001, employmentUsePercent=2400)
+    costs = employment(method="commission", advertising="900.01", accountingFees="120.03",
+                       meals="380.07", entertainment="210.05", homeOffice=home,
+                       vehicle={"workKm": "4507", "totalKm": "12000",
+                                **amounts(fuel=300007, maintenance=0, other=0, licence=10501,
+                                          insurance=89009, reimbursements=53003)})
+    for senior in (False, True):
+        inputs = base | {
+            "birthYear": 1958 if senior else 1990, "farming": farm({"9371": 710005}),
+            "farmCca": cca_entry(farm_cca_class("10", opening=180003, additions=55007,
+                                                sales=((110007, 90007, 18003),))),
+            "t4Slips": [t4(9500000 if senior else 1550000, rpp=20001) | amounts(
+                box42=540003 if senior else 210007, box77=90303, box87=79001, box38=67003, box39=33502)],
+            "employmentExpenses": costs, "wageLossReplacement": wage_replacement(130007, 80001, 43001),
+            "northernResidents": northern_claim(0, 365), "disabilitySupports": disability_support_claim(97003, weeks=12),
+            "dependentChildren": [dependent_child(claim="childAmount")], "childCare": care_claim(58003),
+            "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True, "includeExemptIncome": True},
+        }
+        if senior:
+            inputs["t4aOas"] = oas(650003)
+        yield f"Commission with farm machinery and earlier deductions, senior {senior}", inputs, [
+            "T4 commissions", "commission expenses", "emergency volunteer pay", "farm machinery", "wage-loss replacement",
+            "northern residents", "disability supports", "workers compensation repayment", "child care"]
+
+    for cap_binds in (False, True):
+        inputs, parts = minimum_tax_profile(13)
+        inputs.pop("selfEmployment", None)
+        inputs.pop("movingExpenses", None)
+        inputs.update(farming=farm({"9376": 1111003}), farmCca=cca_entry(farm_cca_class("8", opening=670003)),
+                      nonCapitalLosses=non_capital_loss(1500007, 530003, rental_or_resource=False))
+        first = inputs["t4Slips"][0]
+        first.update(amounts(box42=190001 if cap_binds else money(first, "box14"), box77=230003))
+        inputs["employmentExpenses"] = employment(method="commission", advertising="1800.03",
+                                                  accountingFees="250.01", otherExpenses="2300.00")
+        sale = inputs["capitalGains"]["dispositions"][0]
+        low, high = 120322, 500000000
+        while high - low > 1:
+            middle = (low + high) // 2
+            sale["proceeds"] = dollars(middle)
+            if minimum_tax_delta(inputs) > 0:
+                high = middle
+            else:
+                low = middle
+        found = set()
+        for proceeds in range(high - 80, high + 20):
+            sale["proceeds"] = dollars(proceeds)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"Commission expenses and prior losses at AMT {delta:+d}, cap {cap_binds}", deepcopy(inputs), [
+                    *parts, "commission expenses", "farm machinery", "non-capital losses"]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Missing commission minimum-tax boundaries {cap_binds}: {found}")
 
 
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
@@ -3550,6 +3729,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
         sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
         sample_farm_machinery(data, [], index * 2 + i, paired=True)
+        sample_t4_other_amounts(data, [], index * 2 + i, paired=True)
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
         sample_non_capital_loss(data, index * 2 + i, non_capital_losses, paired=True)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
@@ -3566,7 +3746,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             claims = household[(index + i) % 2::2]
             if claims:
                 if (index + i) % 4 == 1:
-                    data["medicalExpenses"] = medical_claim(350035)
+                    data["medicalExpenses"] = medical_claim(350035) | {
+                        "wageLossPlanIncome": bool(money(data.get("wageLossReplacement"), "payments"))}
                 assign_other_dependants(data, claims)
     giver_rows, _ = calculate(giver, **features)
     receiver_rows, _ = calculate(receiver, **features)
@@ -3611,6 +3792,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             if with_children and not (family_cwb and data is lower):
                 continue
             entry = worker(advanced=5300) | {"partner": cwb_partner(cwb_work(other_rows), advanced=2300)}
+            if own_rows.get(("T1", "", "10105")):
+                entry["includeExemptIncome"] = False
             if with_children:
                 entry["hasEligibleDependant"] = True
             data["canadaWorkersBenefit"] = entry
@@ -3788,8 +3971,11 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
         empty["deferredSecurityOptions"] = None
         zero["deferredSecurityOptions"] = deferred_options(confirmed=False)
     for slip in zero.get("t4Slips", ()):
-        for code in ("box38", "box39", "box41", "box43", "box90", "box91", "box92"):
+        for code in ("box38", "box39", "box41", "box42", "box43", "box77", "box87", "box90", "box91", "box92"):
             slip.setdefault(code, "0.00")
+    if not inputs.get("wageLossReplacement"):
+        empty["wageLossReplacement"] = None
+        zero["wageLossReplacement"] = wage_replacement(confirmed=False)
     if not inputs.get("northernResidents"):
         empty["northernResidents"] = None
         zero["northernResidents"] = northern_claim()
@@ -3878,6 +4064,8 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     for key in SLIP_KEYS:
         for index, slip in enumerate(split.get(key, [])):
             if key == "t4Slips" and (money(slip, "box14") > 8120000 or
+                                     (money(slip, "box42") and
+                                      (inputs.get("employmentExpenses") or {}).get("method") == "commission") or
                                      slip.get("box24") is None or slip.get("box26") is None):
                 continue
             if key == "t4eSlips" and slip["box7"] == "30%":

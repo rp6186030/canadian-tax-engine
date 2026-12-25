@@ -528,22 +528,32 @@ def support_lines(data, enabled):
     return lines
 
 
-def t777(entry, pay, rpp, dues, out):
+def t777(entry, pay, rpp, dues, out, *, commissions=0):
     entry = entry or {}
     vehicle = entry.get("vehicle") or {}
     home = entry.get("homeOffice") or {}
+    commission_method = entry.get("method") == "commission"
+    legal, accounting, advertising, meals, entertainment = (
+        money(entry, field) for field in ("legalFees", "accountingFees", "advertising", "meals", "entertainment"))
     expenses = {row: money(entry, key) for row, key in
-                {1: "legalFees", 5: "lodging", 6: "parking", 7: "officeSupplies",
+                {5: "lodging", 6: "parking", 7: "officeSupplies",
                  8: "otherExpenses"}.items()}
+    expenses.update({1: legal + accounting, 2: advertising, 4: times(meals + entertainment, 50)})
     rows = expenses.copy()
     operating = {row: money(vehicle, key) for row, key in
                  {21: "fuel", 22: "maintenance", 23: "insurance", 24: "licence", 28: "other"}.items()}
     cost = sum(operating.values())
     vehicle_repaid = money(vehicle, "reimbursements")
     occupancy = {42: money(home, "utilities"), 43: money(home, "maintenance"), 46: money(home, "other")}
+    occupancy.update({44: money(home, "insurance"), 45: money(home, "propertyTaxes")})
     home_cost = sum(occupancy.values())
-    if not (sum(expenses.values()) or cost or vehicle_repaid or home_cost):
+    commission_costs = advertising or entertainment or occupancy[44] or occupancy[45]
+    if not (sum(expenses.values()) or cost or vehicle_repaid or home_cost or commission_costs):
         return 0, 0
+    if commission_costs and not commission_method:
+        raise Refusal("commission costs on salary method")
+    if commission_method and not commissions:
+        raise Refusal("commission method without commissions")
     if not entry.get("meetsConditions"):
         raise Refusal("employment expenses conditions")
     if cost or vehicle_repaid:
@@ -578,7 +588,39 @@ def t777(entry, pay, rpp, dues, out):
                      52: subtotal + deductions, 53: eligible, 54: claimed, 55: allocated - claimed})
     rows.update({15: subtotal, 16: claimed, 17: subtotal + claimed})
     out.rows("T777", rows)
-    return subtotal + claimed, expenses[1]
+    deduction = subtotal + claimed
+    if commission_method and deduction > commissions:
+        if legal:
+            raise Refusal("commission legal fees above cap")
+        deduction = commissions
+    return deduction, min(deduction, expenses[1])
+
+
+def t4_other_amounts(data, t4, basic_pay):
+    """T1 information lines and taxable adjustments supported by the T4 entries."""
+    exempt = boxes(t4, "box87")
+    for index, slip in enumerate(t4):
+        if money(slip, "box87") > LIMITS["emergency_volunteer_exemption"]:
+            raise Refusal(f"t4Slips[{index}].box87")
+    federal_credit = (data.get("volunteer") or {}).get("claim") in ("firefighter", "searchAndRescue")
+    volunteer_pay = exempt if federal_credit else 0
+    if volunteer_pay:
+        exempt = 0
+    plan = data.get("wageLossReplacement") or {}
+    payments, contributions, unused = (money(plan, field) for field in (
+        "payments", "contributions", "unusedContributions"))
+    if payments > basic_pay:
+        raise Refusal("wage loss payments above T4 pay")
+    if unused > contributions:
+        raise Refusal("wage loss unused contributions")
+    if (payments or contributions or unused) and not plan.get("meetsConditions"):
+        raise Refusal("wage loss conditions")
+    offset = min(payments, unused)
+    information = {
+        line: amount for line, amount in ((10105, exempt), (10120, boxes(t4, "box42")), (10130, contributions))
+        if amount
+    }
+    return information, volunteer_pay, offset, payments - offset
 
 
 def t1m(entry, t4_pay, rpp, dues, cpp_extra, expenses, legal, other_pay, tips, out,
@@ -1010,7 +1052,7 @@ def check_couple_cwb(data, enabled):
         raise Refusal("couple RC210 claimant conflict")
 
 
-def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
+def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True, exempt=0):
     entry = data.get("canadaWorkersBenefit")
     if not entry:
         return 0, 0
@@ -1032,7 +1074,19 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
         raise Refusal("workers benefit under 19")
     if (basic or disability) and not entry.get("meetsConditions"):
         raise Refusal("workers benefit conditions")
-    working = pay + scholarship + positive(business)
+    rows = {}
+    if exempt and (basic or disability):
+        include = entry.get("includeExemptIncome")
+        if include is None:
+            raise Refusal("CWB volunteer income choice")
+        rows["38105"] = 1 if include else 2
+        if include:
+            rows.update({4: exempt, 8: exempt})
+        else:
+            exempt = 0
+    else:
+        exempt = 0
+    working = pay + scholarship + positive(business) + exempt
     if partner and basic and not working:
         raise Refusal("CWB basic without personal work")
     main_base, main_max, main_threshold, dtc_base, dtc_max, dtc_threshold = LIMITS["cwb"]
@@ -1043,10 +1097,9 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
         main_max, main_threshold, dtc_threshold, exemption_cap = LIMITS["cwb_family"]
         basic_cutoff, disability_cutoff, both_cutoff = LIMITS["cwb_family_cutoffs"]
     family_working = working
-    adjusted = positive(net)
+    adjusted = positive(net + exempt)
     exemption = 0
     disability_rate = 150
-    rows = {}
     if (basic or disability) and eligible_spouse:
         partner_working = money(partner_cwb, "workingIncome")
         partner_net = money(partner, "netIncome")
@@ -1072,7 +1125,7 @@ def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=True):
         if family_cwb and "hasEligibleDependant" in entry:
             rows["38100"] = 1 if eligible_dependant else 2
         rows.update({1: pay, 2: scholarship, 3: positive(business), 5: working, 6: family_working,
-                     7: net, 10: net, 12: positive(net), 13: adjusted, 15: family_net})
+                     7: net, 10: net + exempt, 12: positive(net + exempt), 13: adjusted, 15: family_net})
     if basic and working > 0 and family_working > main_base and family_net < basic_cutoff:
         phase_in = times(family_working - main_base, 27)
         phase_out = times(positive(family_net - main_threshold), 15)
@@ -1231,7 +1284,8 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
                 child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
                 prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0,
-                listed_option_deduction=0, deferred_option_deduction=0, private_option_deduction=0, mission_deduction=0):
+                listed_option_deduction=0, deferred_option_deduction=0, private_option_deduction=0, mission_deduction=0,
+                commission_expenses=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
@@ -1254,7 +1308,8 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     ordinary_deductions = (losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp
                            + mission_deduction + northern_deduction)
     property_expenses = interest + counsel
-    employment_addback = employment - legal
+    employment_exclusions = legal + commission_expenses
+    employment_addback = employment - employment_exclusions
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
     after_restriction = after_listed_options + private_option_deduction + prior_loss_restriction
     before_dividends = after_restriction + half_addback
@@ -1297,7 +1352,8 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                        55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp,
                        61: mission_deduction, 62: northern_deduction,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
-                       69: employment, 71: legal, 76: legal, 77: employment_addback,
+                       69: employment, 70: commission_expenses, 71: legal, 76: employment_exclusions,
+                       77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
                        80: half_addback, 81: after_restriction, 82: before_dividends, 83: before_dividends,
                        84: other_adjustment, 85: eligible_adjustment, 86: total_dividends,
@@ -1911,6 +1967,11 @@ def employee_gst_rebate(entry, employment, deductions, out):
                                 // int(vehicle["totalKm"]) - money(vehicle, "reimbursements"))
         else:
             excluded = out.get(("T777", "", "32"), 0)
+    home = (employment or {}).get("homeOffice") or {}
+    if home:
+        home_excluded = times(money(home, "insurance", "propertyTaxes"),
+                              money(home, "employmentUsePercent"), 10000)
+        excluded += min(home_excluded, out.get(("T777", "", "54"), 0))
     if sum(claimed) > deductions - excluded:
         raise Refusal("employee GST exceeds deduction")
     rebates = [times(amount, rate, 100 + rate) for amount, rate in zip(claimed, LIMITS["gst_rebate_rates"])]
@@ -2353,11 +2414,14 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
 
     released, deferred_options, listed_options, private_options, mission_deduction = security_options(data, t4, out)
     t4_pay = boxes(t4, "box14")
-    t1 = {10100: t4_pay + released, 11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
+    information, volunteer_pay, wage_loss_offset, taxable_plan = t4_other_amounts(data, t4, t4_pay)
+    exempt = information.get(10105, 0)
+    t1 = {10100: t4_pay + released + volunteer_pay - wage_loss_offset,
+          11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
           13000: boxes(t4a, "box042", "box130"),
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
-    t1.update(support)
+    t1.update(support | information)
     public_pension_lines(data, t1)
     birth_year, birth_month = data.get("birthYear", 1990), data.get("birthMonth", 6)
     senior = birth_year <= 1960
@@ -2508,13 +2572,18 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         self_cpp = cpp_part4(business, months, out)
     t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = employee
     t1[31000], t1[22200], t1[42100] = self_cpp
-    t1[22900], legal = t777(data.get("employmentExpenses"), pay, t1[20700], t1[21200], out)
-    t1[21900] = t1m(data.get("movingExpenses"), t4_pay, t1[20700], t1[21200],
-                    t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
+    job_costs = data.get("employmentExpenses") or {}
+    employment, fees = t777(job_costs, pay, t1[20700], t1[21200], out, commissions=information.get(10120, 0))
+    commission_expenses = employment - fees if job_costs.get("method") == "commission" else 0
+    repaid = boxes(t4, "box77")
+    t1[22900] = employment + repaid
+    t1[21900] = t1m(data.get("movingExpenses"), t4_pay + volunteer_pay - wage_loss_offset, t1[20700], t1[21200],
+                    t1[22215], t1[22900], min(fees, money(job_costs, "legalFees")) + repaid,
+                    t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
     t1[23300] = sum(t1[row] for row in (
         20700, 20800, 20805, 21000, 21200, 21900, 22000, 22100, 22200, 22215, 22900, 23200))
-    care_earned = pay + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
+    care_earned = pay + exempt + positive(business) + t1[13010] + t1[11410] + boxes(t4a, "box130")
     def care_and_repayment(income_rows, rows):
         care = child_care_deduction(data, income_rows[15000] - income_rows[23300], care_earned, rows,
                                     enabled=child_care, part_d=child_care_part_d, child_disability=child_disability)
@@ -2683,10 +2752,11 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[40900] = money(data.get("politicalContributions"), "federal")
     t1[41600] = t1[41000] = political(t1[40900], out, True)
     t1[41700] = positive(t1[40600] - t1[41000])
-    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out, family_cwb=family_cwb)
+    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out,
+                                     family_cwb=family_cwb, exempt=exempt)
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
-    earned = positive(pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
+    earned = positive(pay - taxable_plan - t1[20700] - t1[21200] - t1[22900]) + positive(business)
     family_net = net + (partner_net or 0)
     t1[45200] = 0
     supplement_costs = t1[21500] + t1[33200]
@@ -2701,7 +2771,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         t1[45200] = positive(capped - phase_out)
         earned_without_t4 = positive(released + t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business)
         if t1[45200] and t4_pay and earned_without_t4 < earned_minimum:
-            if medical.get("wageLossPlanIncome"):
+            if medical.get("wageLossPlanIncome") and not data.get("wageLossReplacement"):
                 raise Refusal("medical wage-loss income")
             if "wageLossPlanIncome" not in medical:
                 raise Refusal("medical wage-loss entry")
@@ -2743,8 +2813,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     if fertility:
         out.rows("SK479", {"61268": fertility, 9: t1[47900], 10: t1[47900]})
     t1[47600] = money(data, "taxInstalments")
-    t1[45700] = employee_gst_rebate(data.get("employeeGstRebate"), data.get("employmentExpenses"),
-                                    t1[21200] + t1[22900], out)
+    t1[45700] = employee_gst_rebate(data.get("employeeGstRebate"), job_costs, t1[21200] + employment, out)
     t1[48200] = sum(t1[row] for row in (43700, 44800, 45000, 45200, 45300, 45350, 45355,
                                         45700, 46900, 47600, 47900))
     t1[167] = t1[43500] - t1[48200]
@@ -2756,12 +2825,13 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     def work_minimum_tax(ledger, restriction=0):
         return minimum_tax(
             signed_net - t1[25700], t1[12600], rental_carrying, gross_gain, t1[12700], t1[21200], t1[21900],
-            t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
+            t1[22200], t1[22215], investment, t1[22900], fees, t1[12000], t1[12010], t1[33800],
             t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
             rental_depreciation=rental_claim, northern_deduction=northern, listed_option_deduction=listed_options,
-            deferred_option_deduction=deferred_options, private_option_deduction=private_options, mission_deduction=mission_deduction)
+            deferred_option_deduction=deferred_options, private_option_deduction=private_options,
+            mission_deduction=mission_deduction, commission_expenses=commission_expenses)
 
     amt_reason = None
     if work_minimum_tax(out):

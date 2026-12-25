@@ -1,5 +1,74 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #200 remaining T4 amounts
+
+The oracle uses the saved T1, T777, Schedule 6, T778, the federal
+worksheet and T691, plus CRA guidance checked December 25, 2026.
+Box 42 stays within box 14. Box 77 goes directly to 22900. The
+commission cap applies after T777 row 17. In the one-cent-below
+case, $600.01 of meals and $0.01 of entertainment give $300.01 on
+row 4 and $400.01 on row 17 with $100.00 of advertising. A
+$400.00 commission limit and a $1.01 repayment give $401.01
+on line 22900. The salary control has no commission cap.
+[T777 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) · [Guide T4044, chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html)
+
+- Two volunteer employers pay $1,660.04 in total. Keeping the
+  exemption leaves that amount on line 10105. Electing to count it
+  for CWB puts it on Schedule 6 rows 4 and 8 and sets line 38105 to
+  1. Answering no sets it to 2. For the same inputs, T778 includes
+  $1,660.04 in earned income and T929 row 4 stays at $4,200.00.
+  A federal firefighter or rescue claim transfers the pay to 10100.
+  The Saskatchewan medical first responder claim can coexist with
+  the exemption. [Line 10100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10100-employment-income.html) · [Schedule 6 (25), pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+- In the medical supplement control, the plan pays $21,500.00 and
+  $1,000.01 of unused contributions offset those payments. At the
+  boundary, 10100 is $26,139.99. Excluding $20,499.99 of taxable
+  plan payments and deducting $1,250.00 on 22900 leaves $4,390.00
+  for the separate federal worksheet earnings test. One cent below
+  produces no supplement. Excess unused contributions floor the
+  taxable plan amount at zero. [Federal Worksheet (25), line 45200](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [CRA line 10130](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10130-wage-loss-replacement-contributions.html) · [IT-428, paragraph 25](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/it428/archived-wage-loss-replacement-plans.html)
+- T691 row 48 is $5,300.03 in both minimum-tax profiles. In the
+  capped profile, row 69 is $4,200.04. Rows 70 and 71 exclude
+  $1,650.00 of commission expenses and $250.01 of fees, leaving
+  $2,300.03 on row 77. In the uncapped profile, rows 69 and 70 are
+  $6,650.07 and $4,100.03, and row 77 stays at $2,300.03. In these
+  cases, Part 5 row 11 is positive only when row 3 exceeds row 4. The public
+  return comparison checks this decision. [T691 (25), Part 1 page 4 and Part 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `f55e8b364e75bdbf9db5e9b4d6ff25a9b44739e7`.
+All 503 hand-worked returns agreed on 53,428 values, including
+907 values in the six new fixtures. Both type checks and all
+4,965 tests passed.
+
+| Check | Seed 777321 | Seed 777322 |
+| --- | ---: | ---: |
+| Base returns | 18,861 | 18,861 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,327 | 4,327 |
+| Shared tax rows | 6,822,964 | 6,778,410 |
+| Benefit rows | 581,141 | 575,606 |
+| Commission method / cap binds | 753 / 411 | 779 / 453 |
+| Salaried method with commissions | 2,896 | 2,878 |
+| Home office / job vehicle / meals or entertainment | 3,601 / 1,853 / 1,161 | 3,563 / 1,868 / 1,182 |
+| Workers’ compensation repayments | 1,770 | 1,698 |
+| Volunteer exemption / pay taxed for a federal volunteer credit | 3,201 / 1,862 | 3,192 / 1,837 |
+| Provincial first responder credit with the exemption | 916 | 882 |
+| Schedule 6 election yes / no | 984 / 1,013 | 980 / 994 |
+| Wage-loss contributions / with medical supplement | 1,597 / 213 | 1,615 / 220 |
+| With farm machinery / stock options | 3,790 / 2,789 | 3,743 / 2,751 |
+| With northern deduction / child care | 3,769 / 1,725 | 3,745 / 1,722 |
+| With T929 row 4 / row 5 | 3,499 / 2,912 | 3,485 / 2,917 |
+| With workers benefit / OAS repayment | 1,080 / 861 | 1,117 / 866 |
+| Couples reconciled | 1,200 | 1,200 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 27.46 s | 27.81 s |
+
+These comparisons cover one job’s commission expenses and one wage-loss
+plan. The inputs identify individual T4 slips, so the checker cannot
+identify several slips from the same volunteer employer.
+
 ## December 25, 2026 · #197 farm machinery, sales and trade-ins
 
 The oracle uses the saved T2042 E (25) and Guide T4002 chapter 4,
