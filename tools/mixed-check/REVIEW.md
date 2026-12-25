@@ -1,5 +1,43 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #145 child disability care reminder
+
+Issue #145 and PR #146 fixed the refusal reproduced below. Federal
+Worksheet 5000-D1 page 6 row 3 includes care claimed by anyone for that
+child. When all listed children have worksheets, their combined row 3
+amounts must cover the filer's own T1 line 21400. T778 row 8 gives only
+the other person's total line 21400, so the engine cannot determine
+their share for these children from the form. Between the filer's
+deduction and both deductions combined, the estimate uses the supplied
+row 3 amounts and prompts the filer to check the other person's share.
+[Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T778 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+| Worksheet row 3 | Filer's line 21400 | T778 row 8 | Expected and observed result |
+| ---: | ---: | ---: | --- |
+| $99.99 | $100.00 | $200.00 | Invalid, no reminder |
+| $100.00 | $100.00 | $200.00 | Estimate with `CHILD_DISABILITY_CARE` |
+| $299.99 | $100.00 | $200.00 | Estimate with `CHILD_DISABILITY_CARE` |
+| $300.00 | $100.00 | $200.00 | Estimate, no reminder |
+| $300.01 | $100.00 | $200.00 | Estimate, no reminder |
+| $0.00 | $0.00 | $0.01 for another child | Estimate with `CHILD_DISABILITY_CARE` |
+
+With no other claim, $99.99 still gives an invalid entry against the
+filer's $100.00 deduction. Both $100.00 and $100.01 give an estimate
+without the reminder. The nine directed comparisons check the outcome
+and reminder separately from the amounts.
+
+Both seeds ran side by side against main
+`f465db020f6974644217d2fb6024d1286b538ca8` and exited 0. Each matched
+36,788 values in 389 fixtures and covered 12,000 random returns, 2,734
+directed returns and 1,200 couples. Each found three expected reminders.
+Amounts, statuses, reminders, slip invariants and paired returns all
+agreed. Both type checks and all 4,067 repository tests passed.
+
+| Seed | Random estimates | Random scope stops | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 777032 | 10,522 | 1,478 | 5,866,399 | 118.42 |
+| 777033 | 10,466 | 1,534 | 5,857,439 | 119.72 |
+
 ## December 24, 2026 · business vehicles and child disability on main
 
 Both checks default to enabled at engine
@@ -60,10 +98,10 @@ directed refusal below. All 4,064 repository tests passed on that engine.
 
 Federal Worksheet 5000-D1 page 6 row 3 takes the child care and attendant
 care claimed by anyone **for that child**. Two one-cent boundary sweeps
-cover a $100.00 claim on the current return and then the same $100.00
+covered a $100.00 claim on the current return and then the same $100.00
 claim plus $200.00 on the other return for the same child. The #139
-engine correctly rejects $99.99 and $299.99 respectively, and accepts
-each exact amount and one cent above it.
+engine refused $99.99 and $299.99 respectively. The first refusal was
+correct. Under #145 the second case gives an estimate with a reminder.
 [5000-D1 (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
 
 T778 row 8 takes the higher earner's full T1 line 21400. It gives no
@@ -75,11 +113,11 @@ pays $0.01 for their own child and includes it on T778 row 5. On that
 return, T778 row 8 is $0.01, line 21400 is $0.00 and worksheet
 row 3 is correctly $0.00. With no taxable income for the child, the
 form gives $16,052.00 on T1 line 31800 and $27,972.00 on SK428 line
-58480. The #139 engine instead stops on `dependentChildren`, asking for
-the full line 21400 claims from both returns. The stop can wrongly block
-a real return because the higher earner's deduction can cover a different
-child. The directed check preserves this mismatch.
-The same refusal occurs with $300.00 of expenses for the lower earner's
+58480. The #139 engine stopped on `dependentChildren`, asking for
+the full line 21400 claims from both returns. That wrongly blocked the
+return because the higher earner's deduction covered a different child.
+Issue #145 fixed the refusal.
+The same refusal occurred with $300.00 of expenses for the lower earner's
 child and $200.00 on row 8 for the other child. T778 row 9 and the
 disability worksheet row 3 then both come to $100.00.
 [T778 (25), pages 1, 3 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [5008-D (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)

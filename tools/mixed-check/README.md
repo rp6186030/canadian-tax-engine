@@ -166,6 +166,16 @@ taking both disability-related claims and parents splitting the
 caregiver amount and disability transfer for the same child.
 [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T778](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
 
+When every listed child has a disability transfer worksheet, the #145
+check requires their combined row 3 care costs to cover the filer's own
+line 21400. T778 row 8 carries the other person's full deduction and
+gives no amount per child. The checker compares the
+`CHILD_DISABILITY_CARE` reminder separately from the dollar amounts.
+From the filer's own claim up to one cent below both claims combined,
+the result is an estimate with the reminder. At or above the combined
+claims, the estimate has no reminder.
+[Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T778 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

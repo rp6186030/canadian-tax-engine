@@ -33,7 +33,9 @@ try {
       t4Slips: t4Slips.map(slip => ({ ...blankT4, ...slip })), ...input,
     }, rates);
     if (answer.status === 'estimate') {
-      return { status: answer.status, counts: answer.result.lines.filter(line => line.value.kind === 'count').map(
+      return { status: answer.status, childDisabilityCareReminder: answer.checklist.some(
+        item => item.code === 'CHILD_DISABILITY_CARE',
+      ), counts: answer.result.lines.filter(line => line.value.kind === 'count').map(
         ({ ref }) => [ref.form, ref.part ?? '', ref.line].join('|'),
       ), rows: Object.fromEntries(answer.result.lines.map(({ ref, value }) => [
         [ref.form, ref.part ?? '', ref.line].join('|'),
@@ -150,6 +152,7 @@ try {
     const jointRows = joint && result.status === 'estimate' ? result.rows : undefined;
     process.stdout.write(`${JSON.stringify({
       status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
+      childDisabilityCareReminder: result.childDisabilityCareReminder ?? false,
     })}\n`);
   }
 } finally {

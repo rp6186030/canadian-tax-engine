@@ -46,6 +46,10 @@ class Refusal(ValueError):
 
 
 class Ledger(dict):
+    def __init__(self):
+        super().__init__()
+        self.child_disability_care_reminder = False
+
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
 
@@ -1347,6 +1351,18 @@ def child_disability_credits(data, out, enabled):
     return count, federal, provincial
 
 
+def check_child_disability_care(children, own_claim, out):
+    costs = [out.get(("5000-D1", f"Child {index}", "3")) for index in range(1, len(children) + 1)]
+    if not costs or None in costs:
+        return
+    total = sum(costs)
+    if total < own_claim:
+        raise Refusal("child disability care expenses below claims for the child")
+    # T778 row 8 carries the other return's whole deduction. Only the
+    # person entering the worksheet knows how much belongs to these children.
+    out.child_disability_care_reminder = total < own_claim + out.get(("T778", "", "8"), 0)
+
+
 def transferred_amounts(data, partner_net, out, enabled, children, *, child_disability=False):
     entry = data.get("partnerTransfers") or {}
     federal, sk = (entry.get(key) or {} for key in ("federal", "saskatchewan"))
@@ -1591,6 +1607,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[30300], sk_spouse = spouse_amounts(data.get("partner"), t1[30000], out)
     t1[30400], sk_children = children_amounts(data, t1[30000], out, children, family_cwb)
     count, t1[31800], sk_child_disability = child_disability_credits(data, out, child_disability)
+    if child_disability:
+        check_child_disability_care(data.get("dependentChildren") or [], t1[21400], out)
     if count:
         t1[30499] = count
     t1[30500] = count * LIMITS["child_caregiver"]

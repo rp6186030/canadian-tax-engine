@@ -671,3 +671,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked 883df56..169f672. Approved. Confirmed on T778 that line 9 or 14 is right for everyone who can see the error, because Part D stops first.
 - Tested: 900 returns with transfers and 2,529 older returns give the same amounts and refusals. Only the two texts changed. npm test: 4,067 passed.
 - Left or unclear: App screens not checked.
+
+### 2026-12-24 - #145 - Codex - reviewer
+- Updated the mixed oracle using Federal Worksheet 5000-D1 page 6 row 3 and T778 row 8. The worksheet sum is tested against the filer's own claim, and the runner checks the reminder when the total falls short of both claims combined.
+- Verified nine directed cases, including one cent below and at the filer's claim with a positive other claim, the combined-claim boundary and the separate-child case that #145 fixed.
+- Seeds 777032 and 777033 on `f465db0` both exited 0. The runs matched 389 fixtures, 24,000 random returns, 5,468 directed returns and 2,400 couples with all statuses, reminders and slip checks agreeing. Both type checks and all 4,067 tests passed.

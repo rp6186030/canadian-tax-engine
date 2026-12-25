@@ -1425,18 +1425,24 @@ def child_disability_boundaries():
 def child_disability_care_boundaries():
     parts = ["children", "child disability", "child care"]
     base = {"birthYear": 1988, "birthMonth": 6, "t4Slips": [t4(3500000)]}
+    own_claim = 10000
     for other_claim in (0, 20000):
-        for delta in (-1, 0, 1):
-            total = 10000 + other_claim
+        total = own_claim + other_claim
+        boundaries = [(total, delta) for delta in (-1, 0, 1)]
+        if other_claim:
+            boundaries.extend((own_claim, delta) for delta in (-1, 0))
+        for threshold, delta in boundaries:
             inputs = base | {
                 "dependentChildren": [dependent_child(claim="none") | {
-                    "disability": disability_claim(costs=total + delta)}],
+                    "disability": disability_claim(costs=threshold + delta)}],
                 "childCare": care_claim(total, younger=0, disabled=1),
             }
             if other_claim:
                 inputs.update(maritalStatus="married", partner=partner(6000000, claim=False))
                 inputs["childCare"]["otherPerson"] = care_other_person(6000000, claimed=other_claim)
-            yield f"Child disability row 3 with same-child claims {total}, delta {delta:+d}", inputs, parts, other_claim
+            name = (f"Child disability row 3 at {threshold}, delta {delta:+d}, "
+                    f"own claim {own_claim}, other claim {other_claim}")
+            yield name, inputs, parts
     # The parents of the child with a disability share a home without
     # being partners. Only the higher earner has the other eligible child.
     lower_net = before_child_care(calculate(base)[0])
@@ -1450,7 +1456,7 @@ def child_disability_care_boundaries():
         "dependentChildren": [dependent_child(claim="none") | {"disability": disability_claim()}],
         "childCare": care_claim(1, younger=0, disabled=1,
                                 other=care_other_person(before_child_care(rows), claimed=rows["T1", "", "21400"])),
-    }, parts, 0
+    }, parts
 
 
 def credits_from_partner(rows):

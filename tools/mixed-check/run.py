@@ -116,13 +116,6 @@ def prepare(case, invariant_stride, **features):
     except Refusal as error:
         ledger, refusal = {}, str(error)
         alternatives = error.alternatives
-    if kind == "child disability care":
-        # Row 8 is an aggregate from the other return. For these scenarios
-        # the portion claimed for this child is specified separately.
-        other_care, = facts
-        claimed = ledger["T1", "", "21400"] + other_care
-        if ledger["5000-D1", "Child 1", "3"] < claimed:
-            refusal = "child disability care expenses below claims for the child"
     expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
                                      if key[0] != "T691" and not isinstance(amount, Fraction)}
     rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
@@ -262,7 +255,8 @@ def prepare(case, invariant_stride, **features):
     else:
         amt, threshold_signals = None, {}
     metadata = {"kind": kind, "name": name, "input": inputs, "parts": parts, "refusal": refusal,
-                "amt_delta": amt, "thresholds": [key for key, active in threshold_signals.items() if active]}
+                "amt_delta": amt, "thresholds": [key for key, active in threshold_signals.items() if active],
+                "child_disability_care_reminder": not refusal and ledger.child_disability_care_reminder}
     if alternatives:
         metadata["alternative_refusals"] = alternatives
     if kind == "allocation":
@@ -507,6 +501,9 @@ def main():
                     refusal_judgments[f"{case['refusal']} -> {code}"] += 1
                 mismatch = not match_refusal(case["refusal"], answer, case.get("alternative_refusals", ()))
                 counts["status discrepancies"] += mismatch
+                reminder_mismatch = case["child_disability_care_reminder"] != answer["childDisabilityCareReminder"]
+                counts["child disability care reminder discrepancies"] += reminder_mismatch
+                counts["child disability care reminders"] += answer["childDisabilityCareReminder"]
                 counts["numeric discrepancies"] += bool(answer["differences"])
                 counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
                 split_role = (case["input"].get("pensionSplit") or {}).get("role")
@@ -558,7 +555,7 @@ def main():
                 for name, changes in answer["checks"].items():
                     if changes:
                         check_failures[name] += 1
-                if mismatch or answer["differences"] or any(answer["checks"].values()):
+                if mismatch or reminder_mismatch or answer["differences"] or any(answer["checks"].values()):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()
                               if key not in ("onlyEngine", "onlyOracle")}
