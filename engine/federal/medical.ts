@@ -104,7 +104,8 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   // Excluding all T4 pay also excludes its box 30 share on line 10400.
   const omit = payMayBeExcluded ? housing : ZERO;
   if (omit) sources.push({ input: 'clergyResidence.clergyBox30' });
-  const earned = add(floorAtZero(subtract(subtract(add(...employment.map(line => line.amount)), omit || excluded), deducted)), profit);
+  const included = subtract(add(...employment.map(line => line.amount)), payMayBeExcluded ? omit : excluded);
+  const earned = add(floorAtZero(subtract(included, deducted)), profit);
   if (business) sources.push(business);
   sources.push(...employment, ...deductions, minimum);
   if (input.medicalExpenses) sources.push({ input: 'medicalExpenses.wageLossPlanIncome' });

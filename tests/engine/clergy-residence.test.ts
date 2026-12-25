@@ -196,17 +196,17 @@ test('Part B questions 1 and 3 are alternatives within each group. Part C and no
     costsConfirmed: [
       'Can you confirm each point that applies to your owned or rented home? Answer no if unsure.',
       '- I entered all box 14 pay from qualifying jobs, including taxable benefits and allowances once. I left out other jobs, wage-loss payments and CPP or QPP disability benefits.',
-      '- I entered how many months I normally lived in this main home separately from my months in qualifying work.',
+      '- This was my main home. I entered the months I normally lived there separately from my months in qualifying work.',
       '- I counted each calendar month of qualifying work once across all jobs. I entered full months and part months separately.',
       '- A part month is one where I held qualifying jobs for only part of the month. I entered zero if there were none.',
       '- For line 6 I counted only time I lived there and was in qualifying work.',
       '- For a rental I used actual rent and eligible utilities paid.',
       '- If I or my spouse or common-law partner owned the home, I entered what it would rent for unfurnished, including eligible utilities.',
-      '- I counted electricity, heating, water and sewer only, without counting anything twice.',
-      '- If we are both clergy, we each used the full rent or rental value on line 6.',
+      '- I counted only electricity, heating, water and sewer as utilities. I counted each cost once.',
+      '- If my spouse or common-law partner is also a clergy member, I entered the full rent or rental value on line 6. My partner should do the same if claiming.',
       '- On line 7 I included all other job or business deductions anyone claimed for this home for the same period. I entered zero for none.',
       '- This includes home office amounts actually deducted on T777, T2125 or T2042. I left out costs carried to another year and my own clergy deduction.',
-      '- If my spouse or common-law partner and I both claim, the person with the higher salary calculated their deduction first. Answer no if the order is unsettled.',
+      '- If we both claim clergy deductions, the person with the higher salary goes first. Answer no if the order is unsettled.',
       '- If I claim second, I included my partner’s clergy deduction for this home and period on line 7. If I claim first, I left theirs out.',
     ],
     newWorkplaceDeduction: [
@@ -285,7 +285,7 @@ test('unsupported claims and unconfirmed conditions give reasons without numbers
     expect(answer).not.toHaveProperty('result');
     expect(answer).not.toHaveProperty('outcome');
     if (code === 'CLERGY_NO_REMAINDER') expect(answer).toMatchObject({ reasons: [{ message:
-      'Other claims exceed the housing amount on line 6. Nothing is left for this home. Remove this part of the claim.' }] });
+      'Other claims exceed the housing amount on line 6. Nothing is left for this home. Remove this claim.' }] });
   }
 });
 

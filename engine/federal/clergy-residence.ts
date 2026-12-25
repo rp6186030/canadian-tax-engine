@@ -3,7 +3,7 @@ import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import type { ClergyClaim } from '../input/sections/clergyResidence';
 import type { SupportedTaxInput } from '../input/types';
-import { cents, maxCents, minCents, multiplyDivide, subtract, ZERO } from '../money';
+import { add, cents, maxCents, minCents, multiplyDivide, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import { UnsupportedError } from '../unsupported-error';
 import { federalRates, show, worksheet } from './worksheet';
@@ -22,11 +22,14 @@ function factor(file: RateFile, rateId: string) {
 export function clergyForm(claim: ClergyClaim, input: SupportedTaxInput, draft: Draft, file: RateFile) {
   const { providedBenefit, ownedOrRented: b } = claim;
   const form = worksheet(draft.taxYear, 'T1223', undefined, draft.lines);
-  const pay = input.t4Slips.map((_, i) => ({ input: `t4Slips[${i}].box14` }));
   const a = providedBenefit ? form.money('A', '(A)', providedBenefit,
     'Employer-provided home and eligible utilities included in T4 box 30',
     [entry('providedBenefit'), entry('clergyBox30'), ...confirmed]) : null;
-  if (!b) return a!;
+  if (!b) {
+    if (!a) throw new Error('T1223 needs a provided home or an owned or rented home.');
+    return a;
+  }
+  const pay = input.t4Slips.map((_, i) => ({ input: `t4Slips[${i}].box14` }));
   form.count('monthsOccupied', 'How many months did you ordinarily occupy this residence during the year?',
     b.monthsOccupied, 'Months ordinarily occupied, separate from months in qualifying employment', [home('monthsOccupied')]);
   const one = form.money('1', 'Income from qualifying employment from all eligible employers (see note 1)',
@@ -69,7 +72,7 @@ export function clergyForm(claim: ClergyClaim, input: SupportedTaxInput, draft: 
   if (!a) return ten;
   // Apply the income limit before narrowing the combined amount to safe cents.
   const room = subtract(one.amount, a.amount);
-  return form.money('C', '(C)', cents(a.amount + minCents(ten.amount, room)),
+  return form.money('C', '(C)', add(a.amount, minCents(ten.amount, room)),
     `${show(a.amount)} plus ${show(ten.amount)}, limited to qualifying income of ${show(one.amount)}`, [a, ten, one]);
 }
 
