@@ -1260,3 +1260,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the Forces and police deduction, both T4 option code sets and Form T1212. Checked their effects on income, credits, loss carryovers and minimum tax. Added entry guidance and reminders.
 - Tested: Both type checks and 4,842 tests passed. The new tests cover full form lines, refunds, balances, a one-cent minimum tax bill, oversized totals and the questions. Used eight CRA web lookups and the saved forms.
 - Left or unclear: The one expected coverage test needs independent returns for 24400 and 24900. Independent review is still due.
+### 2026-12-25 11:53 - #193 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns covering T4 option deductions, share sales, T1212, an RRSP deduction, mission pay and a couple's Canada workers benefit. Documented the T691 rows through the exemption.
+- Tested: Checked the printed 2025 forms. A separate exact calculation matched 889 amounts, six counts and 198 T691 table cells. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the six returns with the engine after the item is built.
