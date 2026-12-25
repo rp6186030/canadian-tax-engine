@@ -521,6 +521,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added one business vehicle on T2125 line 9281. Chart B limits passenger vehicle interest before Chart A divides the costs. Parking and extra business insurance count in full.
 - Tested: Checked the printed 2025 forms and Guide T4002. Both type checks and all 3,842 tests passed, including the interest limits, shared trips, losses, home office, CPP, refund and a one-cent minimum tax bill.
 - Left or unclear: Independent returns and review are pending. The coverage test checks T1 and Saskatchewan lines and cannot flag missing T2125 charts. Lease costs, CCA, multiple vehicle claims and passenger vehicle interest before 2001 remain outside this item.
+
 ### 2026-12-24 20:00 - #134 - Codex GPT-6.3 Astra - builder
 - Did: Added Schedule 6 box 38100 for parents. Applied family amounts, the age and student rules, and a reminder for parents who make no claim.
 - Tested: Both type checks and all 3,887 tests passed. Checked the last cent of each benefit, advances, refunds, balances, errors and minimum tax. A separate calculation matched lines 15000, 41500 and 45300 on 2,000 family cases. All 1,440 checks without children matched the starting commit.
@@ -600,3 +601,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Changed one sentence in the vehicle question to the reviewer's text. A contractor could read "driving to a job" as driving to a customer. It now says "driving to work for an employer".
 - Tested: npm test passes. No calculation changed.
 - Left or unclear: The reviewer confirms this commit.
+
+### 2026-12-24 20:38 - #136 - Opus 5.6 - reviewer
+- Did: reviewed `bbbd61d` against T2125, T4002 chapter 3, IT-521R and T691. Requested four wording changes: kilometres for this vehicle only, home as the base of the business, employer payments and GST/HST before the split, and how to choose the vehicle type.
+- Tested: 1,325 returns against my own calculator with no differences, 630 returns without a vehicle equal to `origin/main`, entry errors and refusals, six hand-worked returns, 15 of 15 deliberate breaks caught, `npm test` 4,009 passed.
+- Left or unclear: the four wording fixes need a short re-check. The calculation needs no further change.
+
+### 2026-12-24 20:43 - #136 - Opus 5.6 - reviewer
+- Did: re-checked the wording changes from `bbbd61d` to `cec8595` against T4002, T2125, T777 and IT-521R. Requested one change: "driving to a job" can mean a customer's site.
+- Tested: 1,325 returns, 630 returns without a vehicle and 89 entry checks gave the same results as `bbbd61d`. `npm test` 4,010 passed.
+- Left or unclear: that one sentence and its test text. Nothing else blocks.
