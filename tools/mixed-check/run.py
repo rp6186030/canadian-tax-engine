@@ -17,7 +17,7 @@ sys.dont_write_bytecode = True
 
 from cases import (allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
-                   cpp_routing_boundaries, family_cwb_boundaries,
+                   cpp_routing_boundaries, family_cwb_boundaries, other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    sampled_return, targeted, targeted_variants, variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
@@ -236,6 +236,27 @@ def prepare(case, invariant_stride, **features):
             "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
             "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
         }
+        if inputs.get("otherDependants"):
+            receiving_tuition = ledger["T1", "", "32400"] > 0
+            dependant_medical = ledger["T1", "", "33199"] > 0
+            own_medical = ledger.get(("T1", "", "33099"), 0)
+            threshold_signals.update({
+                f"{len(inputs['otherDependants'])} other dependants": True,
+                "32400 at least one student designation at the cap": any(
+                    money(claim, "tuitionTransferred") == LIMITS["federal_tuition_transfer_cap"]
+                    for claim in inputs["otherDependants"]),
+                "32400 with own tuition 32300": receiving_tuition and ledger["T1", "", "32300"] > 0,
+                "32400 with partner transfer 32600": receiving_tuition and ledger["T1", "", "32600"] > 0,
+                "33199 with own expenses 33099": dependant_medical and own_medical > 0,
+                "33199 without own expenses 33099": dependant_medical and not own_medical,
+                "33199 with positive medical supplement": dependant_medical and ledger["T1", "", "45200"] > 0,
+                "other dependant credit with child care": (receiving_tuition or dependant_medical)
+                    and ledger["T1", "", "21400"] > 0,
+                "other dependant credit with child disability transfer": (receiving_tuition or dependant_medical)
+                    and ledger["T1", "", "31800"] > 0,
+                "other dependant credit with donations": (receiving_tuition or dependant_medical)
+                    and ledger["T1", "", "34900"] > 0,
+            })
         if split := inputs.get("pensionSplit"):
             role = split["role"]
             threshold_signals.update({
@@ -285,6 +306,7 @@ def run_batch(cases, invariant_stride, features=None):
 
 INVALID_FIELDS = {
     "child disability care expenses below claims for the child": {"dependentChildren"},
+    "other dependant medical wage-loss entry": {"medicalExpenses"},
     "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
@@ -321,6 +343,9 @@ def match_refusal(oracle, answer, alternatives=()):
     if oracle in INVALID_FIELDS:
         return answer["status"] == "invalid" and bool(
             INVALID_FIELDS[oracle] & {reason.get("field") for reason in answer.get("reasons", ())})
+    if oracle.startswith("otherDependants["):
+        return answer["status"] == "invalid" and any(
+            reason.get("field") == oracle for reason in answer.get("reasons", ()))
     return False
 
 
@@ -414,6 +439,8 @@ def main():
                         help="include #136 on a supporting engine revision")
     parser.add_argument("--child-disability", action=argparse.BooleanOptionalAction, default=True,
                         help="include #139 on a supporting engine revision")
+    parser.add_argument("--other-dependants", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #142 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -424,7 +451,8 @@ def main():
         parser.error("the checked-out engine and data must match --engine-ref")
     features = {"couple_cwb": args.couple_cwb, "partner_transfers": args.partner_transfers,
                 "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb,
-                "business_vehicle": args.business_vehicle, "child_disability": args.child_disability}
+                "business_vehicle": args.business_vehicle, "child_disability": args.child_disability,
+                "other_dependants": args.other_dependants}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -455,6 +483,8 @@ def main():
         cases.extend(("targeted", *case) for case in child_disability_boundaries())
     if args.child_disability and args.child_care:
         cases.extend(("child disability care", *case) for case in child_disability_care_boundaries())
+    if args.other_dependants:
+        cases.extend(("targeted", *case) for case in other_dependant_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -463,9 +493,13 @@ def main():
         give, receive, tax = paired_pension_returns(
             split_rng, index, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers,
             children=args.children, child_care=args.child_care, family_cwb=args.family_cwb,
-            business_vehicle=args.business_vehicle, child_disability=args.child_disability)
-        cases.extend(("couple", index, inputs, ["partner", f"pension split {role}"], tax)
-                     for role, inputs in (("transferring", give), ("receiving", receive)))
+            business_vehicle=args.business_vehicle, child_disability=args.child_disability,
+            other_dependants=args.other_dependants)
+        for role, inputs in (("transferring", give), ("receiving", receive)):
+            parts = ["partner", f"pension split {role}"]
+            if inputs.get("otherDependants"):
+                parts.append("other dependants")
+            cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
     statuses = Counter()
@@ -520,11 +554,14 @@ def main():
                         else:
                             pair_checks["both estimates available"] += 1
                             for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
+                                        "T1||32400", "T1||33199",
                                         "T1||41500", "T1||45300", "T1||23500",
                                         "SK428||58210", "Schedule SK(S2)||59010", "Schedule 2||35300"):
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
+                            if all(rows.get("T1||32400", 0) or rows.get("T1||33199", 0) for rows in pair_rows):
+                                pair_checks["both partners claim for different other dependants"] += 1
                             if any(
                                 ledger.get(f"5000-D1|Child {index}|13", 0) > 0
                                 and (child.get("disability") or {}).get("caregiverAmount")

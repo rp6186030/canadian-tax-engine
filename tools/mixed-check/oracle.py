@@ -620,7 +620,7 @@ def schedule_11(entry, taxable, fed_tax, fed_before, sk_tax, sk_before, out):
     current_used = min(current, current_room)
     used = old_used + current_used
     carrying = old_fed + current - used
-    transfer_cap = min(current, 500000)
+    transfer_cap = min(current, LIMITS["federal_tuition_transfer_cap"])
     available = positive(transfer_cap - current_used)
     if transfer > available:
         raise Refusal("tuition transfer limit")
@@ -1363,6 +1363,33 @@ def check_child_disability_care(children, own_claim, out):
     out.child_disability_care_reminder = total < own_claim + out.get(("T778", "", "8"), 0)
 
 
+def other_dependant_claims(data, out, enabled):
+    tuition = medical = 0
+    has_medical = False
+    for index, dependant in enumerate(data.get("otherDependants") or []):
+        transfer, expense, threshold = (money(dependant, field) for field in
+                                        ("tuitionTransferred", "medicalExpenses", "line109"))
+        if transfer > LIMITS["federal_tuition_transfer_cap"]:
+            raise Refusal(f"otherDependants[{index}].tuitionTransferred")
+        if threshold > LIMITS["medical"][0]:
+            raise Refusal(f"otherDependants[{index}].line109")
+        if transfer or expense:
+            if not enabled:
+                raise Refusal("other dependants unavailable")
+            if not data.get("otherDependantsConditions"):
+                raise Refusal("other dependant conditions")
+        tuition += transfer
+        if expense:
+            has_medical = True
+            allowable = positive(expense - threshold)
+            medical += allowable
+            out.rows("5000-D1", {1: expense, 2: threshold, 3: allowable},
+                     f"Line 33199 worksheet, dependant {index + 1}")
+    if has_medical:
+        out.worksheet("33199", {4: medical})
+    return tuition, medical
+
+
 def transferred_amounts(data, partner_net, out, enabled, children, *, child_disability=False):
     entry = data.get("partnerTransfers") or {}
     federal, sk = (entry.get(key) or {} for key in ("federal", "saskatchewan"))
@@ -1440,7 +1467,7 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
 
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True, child_care_part_d=False,
-              business_vehicle=False, child_disability=False):
+              business_vehicle=False, child_disability=False, other_dependants=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1663,18 +1690,24 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     sk[38] = sk[35] + sk_dis + sk_child_disability
     t1[32300], sk["58560"], t1[45350] = schedule_11(data.get("tuition"), taxable,
                                                    t1[76], t1[101], sk_gross, sk[38], out)
+    t1[32400], t1[33199] = other_dependant_claims(data, out, other_dependants)
     t1[32600], sk["58640"] = transferred_amounts(
         data, partner_net, out, partner_transfers, children, child_disability=child_disability)
-    t1[106] = t1[101] + t1[31900] + t1[32300] + t1[32600]
+    t1[106] = sum(t1[row] for row in (101, 31900, 32300, 32400, 32600))
     sk[42] = sk[38] + sk["58520"] + sk["58560"] + sk["58640"]
     medical = data.get("medicalExpenses") or {}
-    t1[33099] = sk["58689"] = money(medical, "expenses")
+    family_expense = money(medical, "expenses")
+    if family_expense:
+        t1[33099] = sk["58689"] = family_expense
     fed_med_cap, sk_med_cap, earned_minimum, med_income_limit, phase_start, med_max = LIMITS["medical"]
     t1[108] = sk[46] = times(net, 3)
     t1[109], sk[47] = min(fed_med_cap, t1[108]), min(sk_med_cap, sk[46])
-    t1[110] = t1[33200] = positive(t1[33099] - t1[109])
+    t1[110] = positive(family_expense - t1[109])
+    t1[33200] = t1[110] + t1[33199]
     sk[44] = net
-    sk[48] = sk["58769"] = positive(sk["58689"] - sk[47])
+    sk[48] = positive(family_expense - sk[47])
+    sk["58729"] = t1[33199]
+    sk["58769"] = sk[48] + sk["58729"]
     t1[33500] = t1[106] + t1[33200]
     t1[33800] = times(t1[33500], 145, 1000)
     t1[34900], donation_first, sk[54], sk[55] = schedule_9(data.get("donations"), boxes(t4, "box46"),
@@ -1722,6 +1755,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
+        if (t1[45200] and t1[33199] and t1[10100] and "wageLossPlanIncome" not in medical
+                and positive(t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business) < earned_minimum):
+            raise Refusal("other dependant medical wage-loss entry")
         out.worksheet("45200", {1: signed_net, 3: signed_net, 5: net, 6: family_net, 7: phase_start,
                                 8: phase_income, 10: t1[33200], 11: t1[33200], 13: preliminary,
                                 14: capped, 15: phase_out, 16: t1[45200]})
@@ -1810,11 +1846,12 @@ if __name__ == "__main__":
     parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--business-vehicle", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--child-disability", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--other-dependants", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
         child_care=args.child_care, family_cwb=args.family_cwb, business_vehicle=args.business_vehicle,
-        child_disability=args.child_disability)
+        child_disability=args.child_disability, other_dependants=args.other_dependants)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)

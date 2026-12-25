@@ -11,7 +11,7 @@ ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment",
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
 PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
-         "child care", "family CWB", "business vehicle", "child disability")
+         "child care", "family CWB", "business vehicle", "child disability", "other dependants")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -200,6 +200,45 @@ def dependent_child(income=0, claim="eligibleDependant"):
     return {**amounts(netIncome=income), "claim": claim}
 
 
+def other_dependant(tuition=0, medical=0, threshold=0):
+    return amounts(tuitionTransferred=tuition, medicalExpenses=medical, line109=threshold)
+
+
+def medical_claim(expense=0):
+    return {**confirmation(expenses=expense), "wageLossPlanIncome": False, "attendantOrFacilityCare": False}
+
+
+def sampled_other_dependants(random, count):
+    tuition_cap = LIMITS["federal_tuition_transfer_cap"]
+    medical_cap = LIMITS["medical"][0]
+    for _ in range(count):
+        transfer = random.choice((0, tuition_cap - 1, tuition_cap, random.randrange(1, tuition_cap)))
+        if transfer and random.randrange(3) == 0:
+            yield other_dependant(tuition=transfer)
+            continue
+        net = random.choice((0, 2200000, 9446633, 9446667, random.randrange(17000001)))
+        threshold = min(medical_cap, times(net, 3))
+        expense = max(1, threshold + random.choice((-1, 0, 1, random.randrange(10000, 650001))))
+        yield other_dependant(transfer, expense, threshold)
+
+
+def assign_other_dependants(inputs, claims):
+    inputs.update(otherDependants=claims, otherDependantsConditions=True)
+    if (inputs.get("t4Slips") and not inputs.get("medicalExpenses")
+            and any(money(claim, "medicalExpenses") for claim in claims)):
+        inputs["medicalExpenses"] = medical_claim()
+
+
+def sample_other_dependant_claims(random, inputs, parts, index, enabled):
+    if not enabled or index % 7 >= 3:
+        return
+    claims = list(sampled_other_dependants(random, 1 + index // 7 % 3))
+    assign_other_dependants(inputs, claims)
+    if index % 5 == 0 and any(money(claim, "medicalExpenses") for claim in claims):
+        inputs["medicalExpenses"] = medical_claim()
+    parts.append("other dependants")
+
+
 def disability_claim(*, caregiver=True, costs=0, taxable=0, transfer=True, confirmed=True):
     return {"caregiverAmount": caregiver, "meetsConditions": confirmed, "transfer": amounts(
         careExpenses=costs, line98=1612900, saskatchewanRow35=1949100, taxableIncome=taxable) if transfer else None}
@@ -278,7 +317,8 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 
 
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
-                   child_care=True, family_cwb=True, business_vehicle=False, child_disability=False):
+                   child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
+                   other_dependants=True):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -294,6 +334,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             parts.append("children")
         sample_child_parts(inputs, parts, index, child_care, family_cwb)
         sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
+        sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
                          1612901, 2143999, 2144000, 2144001, random.randrange(8500001)))
@@ -333,6 +374,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         parts.append("children")
     sample_child_parts(inputs, parts, index, child_care, family_cwb and couple_cwb)
     sample_pending_parts(inputs, parts, index, business_vehicle, child_disability)
+    sample_other_dependant_claims(random, inputs, parts, index, other_dependants)
     return inputs, sorted(parts, key=PARTS.index)
 
 
@@ -1459,6 +1501,56 @@ def child_disability_care_boundaries():
     }, parts
 
 
+def other_dependant_boundaries():
+    parts = ["other dependants"]
+    tuition_cap = LIMITS["federal_tuition_transfer_cap"]
+    med_cap, _, earned_minimum, income_limit, phase_start, _ = LIMITS["medical"]
+    base = {"birthYear": 1988, "birthMonth": 6, "otherDependantsConditions": True}
+    interest = base | {"t5Slips": [dividends(0, 0, 8500000)], "medicalExpenses": medical_claim(350035),
+                       "tuition": tuition(275005, 10105, 80505, 0),
+                       "donations": amounts(charities=82555, governments=0, foreignUniversities=0,
+                                            unitedNationsAndForeignCharities=0, ecologicalAndCultural=0,
+                                            ecologicalFeb2014To2015=0)}
+    for count in (1, 2, 3):
+        earlier = [other_dependant(tuition_cap, 60000, 60001) for _ in range(count - 1)]
+        for delta in (-1, 0, 1):
+            yield f"Student {count} designation at {tuition_cap + delta}", interest | {
+                "otherDependants": [*earlier, other_dependant(tuition_cap + delta, 320040, 42000)],
+            }, parts
+    for threshold in (60001, med_cap - 1, med_cap, med_cap + 1):
+        for delta in (-1, 0, 1):
+            yield f"Dependant threshold {threshold} with expenses {threshold + delta}", interest | {
+                "otherDependants": [other_dependant(medical=threshold + delta, threshold=threshold),
+                                    other_dependant(medical=402002, threshold=75000),
+                                    other_dependant(tuition=150025)],
+            }, parts
+
+    for boundary in (earned_minimum, phase_start, income_limit):
+        for delta in (-1, 0, 1):
+            yield f"Other dependant medical supplement with earnings and net income {boundary + delta}", base | {
+                "t4Slips": [t4(boundary + delta, taxable_cpp=False, premiums=False)],
+                "medicalExpenses": medical_claim(), "otherDependants": [other_dependant(medical=650003)],
+            }, parts
+    for expense in (520003, 1000):
+        yield f"Other dependant costs {expense} without a wage-loss answer", base | {
+            "t4Slips": [t4(4200000)], "otherDependants": [other_dependant(medical=expense, threshold=600)],
+        }, parts
+    for label, claim in (("tuition", other_dependant(tuition=420025)),
+                         ("medical", other_dependant(medical=320040, threshold=42000)),
+                         ("both", other_dependant(tuition=420025, medical=320040, threshold=42000))):
+        inputs, prior_parts = minimum_tax_profile(13)
+        assign_other_dependants(inputs, [claim])
+        found = set()
+        for expense in minimum_tax_sweep(inputs, 13):
+            inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"Other dependant {label} and minimum tax delta {delta:+d}", deepcopy(inputs), [*prior_parts, *parts]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Minimum tax sweep missed a cent boundary for other dependant {label}")
+
+
 def credits_from_partner(rows):
     federal = {"ageAmount": "30100", "pensionIncomeAmount": "31400", "disabilityAmount": "31600",
                "basicPersonalAmount": "30000", "line96": "96", "tuitionUsed": "32300"}
@@ -1512,7 +1604,7 @@ def cwb_work(rows):
 
 
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
-                           business_vehicle=False, child_disability=False):
+                           business_vehicle=False, child_disability=False, other_dependants=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -1583,6 +1675,16 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                       random.randrange(200001 if index % 4 < 2 else 5200001))])
         if index % 7 == i:
             data["tuition"] = tuition(200001, 0, 0, 0)
+    if other_dependants and (with_children or index % 4 == 1):
+        household = list(sampled_other_dependants(random, profile % 3 + 1))
+        for i, data in enumerate((giver, receiver)):
+            # Each roster position describes a different person. The
+            # designated tuition and the costs go on one return only.
+            claims = household[(index + i) % 2::2]
+            if claims:
+                if (index + i) % 4 == 1:
+                    data["medicalExpenses"] = medical_claim(350035)
+                assign_other_dependants(data, claims)
     giver_rows, _ = calculate(giver, **features)
     receiver_rows, _ = calculate(receiver, **features)
     if with_children and child_care:

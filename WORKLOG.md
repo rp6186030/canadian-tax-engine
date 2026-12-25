@@ -710,3 +710,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked ce837dc..16c639a and the merge from main at 36fd85f. Approved. The $28,798 limit matches Schedule 5 page 5, line 30450, row 1.
 - Tested: 1,234 returns and 66 entry checks are identical to ce837dc, and 900 child care returns are identical to #145 at 169f672. npm test: 4,106 passed.
 - Left or unclear: App screens not checked.
+
+### 2026-12-24 - #142 - Codex - reviewer
+- Added the default mixed check for tuition transferred by other dependants and their medical expenses, including the provincial copy, refundable medical expense supplement and minimum-tax effects. Worked the oracle from the saved 2025 forms before comparing with the public engine.
+- Checked all 395 hand-worked returns and 37,388 values. Seeds 777051 and 777052 on `8d50f65` both exited 0, covering 24,000 random returns, 5,550 directed returns and 2,400 couples without discrepancies. The pairs included 545 couples where both partners claimed for different other dependants.
+- The $5,000 student ceiling, the $2,834 threshold ceiling, the medical supplement and the one-cent minimum-tax boundaries all agreed. Both type checks and all 4,106 repository tests passed.

@@ -176,6 +176,23 @@ the result is an estimate with the reminder. At or above the combined
 claims, the estimate has no reminder.
 [Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T778 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
 
+### Other dependants
+
+The #142 check runs by default. It covers tuition transferred from a
+child or grandchild on T1 line 32400, other dependant medical expenses
+on T1 line 33199 and SK428 line 58729, and their effects on the medical
+supplement and minimum tax. Use `--no-other-dependants` on a revision
+before #142.
+
+The oracle checks the $5,000 tuition ceiling for each student before
+adding their designated amounts. It subtracts each dependant's own
+line 109 threshold, or Quebec line 113, from their expenses and floors
+each result at zero before adding them. The paired generator assigns
+each student or expense to one return. The worksheet, main return and
+provincial rows are compared with the public engine for every estimate.
+`--invariant-stride` samples only the slip and empty-part checks.
+[Schedule 11 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) · [Federal Worksheet (25), pages 7 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

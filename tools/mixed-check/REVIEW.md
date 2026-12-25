@@ -1,5 +1,60 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #142 other dependants
+
+The oracle was worked from the saved 2025 forms before running the public
+engine comparison. All 395 hand-worked returns matched 37,388 values,
+including 600 in the six #142 returns.
+
+- Schedule 11 page 2 rows 21–24 limit each student's designation to
+  $5,000 of current-year tuition less what they must use. Add the amounts
+  actually designated on line 32700 at T1 row 104 (32400). Return 02
+  adds $5,000.00 and $4,500.00 for two students. The recipient's own
+  tuition at row 103 is calculated first. T2202 page 2 note 2 excludes
+  Saskatchewan residents from the provincial designation.
+  [Schedule 11 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) · [T2202 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2202/t2202-fill-25e.pdf) · [T1 (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+- Federal Worksheet page 7 subtracts each dependant's line 109 threshold
+  from that person's costs and floors each column at zero before adding
+  row 4. Return 04 floors $600.00 less $600.01 to zero in the first
+  column, then carries the second column's $3,270.02 to T1 line 33199
+  and SK428 line 58729. The directed cases check the $2,834 threshold
+  cap and the one-cent boundaries in each column.
+  [Federal Worksheet (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+- T1 line 33200 carries both medical amounts to Federal Worksheet page 9
+  row 10. Return 05 has $0.00 of own costs and $4,600.03 from the dependant.
+  The $1,150.01 on row 13 and $416.05 reduction on row 15 produce $733.96
+  on row 16 (45200). The cases check when a wage-loss answer can affect
+  that result, including an entry with a zero own claim.
+  [Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- T691 Part 1 row 98 uses half of T1 line 33800, and Part 2 row 2 uses
+  line 35000. The directed cases exercise minimum tax at one cent below,
+  at and one cent above the regular federal tax with tuition, medical
+  expenses and both.
+  [T691 (25), pages 5–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+Both seeds ran sequentially against main
+`8d50f654b9878794271bb32c1c53320bf1e46d74` and exited 0. Each checked
+12,000 random returns, 2,775 directed returns and 1,200 couples. All
+amounts, statuses, reminders, slip invariants and paired results agreed.
+Both type checks and all 4,106 repository tests passed.
+
+| Seed | Random returns with other dependants | Random estimates | Random scope stops | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777051 | 5,144 | 10,517 | 1,483 | 5,928,853 | 67.61 |
+| 777052 | 5,144 | 10,473 | 1,527 | 5,908,392 | 78.22 |
+
+| Coverage | 777051 | 777052 |
+| --- | ---: | ---: |
+| Transferred tuition with own Schedule 11 tuition | 2,123 | 2,094 |
+| Transferred tuition with a positive Schedule 2 transfer | 969 | 1,008 |
+| Other dependant medical expenses with own medical expenses | 2,511 | 2,421 |
+| Other dependant medical expenses without own medical expenses | 861 | 871 |
+| Other dependant medical expenses with a positive supplement | 559 | 587 |
+| Other dependant claim with child care deduction | 1,077 | 1,064 |
+| Other dependant claim with child disability transfer | 1,424 | 1,400 |
+| Other dependant claim with donations credit | 4,277 | 4,254 |
+| Couples where both claim for different other dependants | 266 | 279 |
+
 ## December 24, 2026 · #145 child disability care reminder
 
 Issue #145 and PR #146 fixed the refusal reproduced below. Federal
