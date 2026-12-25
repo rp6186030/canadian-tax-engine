@@ -1,5 +1,72 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #193 stock options and mission pay
+
+The oracle uses the saved 2025 T1212, T1, T691 and payroll forms
+and the CRA instructions checked December 25. T1212 adds the full
+release to line 10100 and half to line 24900. T4 box 14 already
+contains any options benefit shown in box 38 or 90. Line 24900
+also adds the four printed T4 deduction amounts, and line 24400
+takes box 43. Both reduce taxable income after line 23600. T2209
+note 3 subtracts both deductions from net income for its credit
+ratio.
+[T1212 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf) · [CRA line 24900](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-24900-security-options-deductions.html) · [CRA line 24400](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-24400-canadian-forces-personnel-police-deduction.html) · [T2209 (25), note 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+
+- The mixed farm case has $4,923.57 of mandatory inventory
+  adjustment, $1,418.61 of vehicle expenses, $3,004.91 of CCA and
+  $1,110.02 of business-use-of-home costs. T2042 line 9946 is
+  $1,490.01. With a $2,500.05 deferred release, T929 row 4 is
+  $25,490.06 and row 5 is $23,606.47. The filed line 23600 is
+  $19,106.46, giving a $3,821.29 cap on T2222 row 12 before any
+  travel deduction. [T2042 (25), pages 3–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T929 E (24)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf) · [T2222 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf)
+- In the Form T1A control, $10,020.01 of employment income and
+  $800.00 of farm profit give $10,820.01 at A. The $1,700.00
+  rental loss and $610.01 options deduction give $2,310.01
+  toward B. With $8,510.00 on line 24400, B equals A. One cent
+  more gives a $0.01 loss to review. A separate control with no
+  rental or business loss checks the reminder when the Step 4
+  employment deductions exceed line 23600 by one cent.
+  [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- At the positive minimum-tax boundary, T691 rows 28, 29 and 35
+  are $1,750.00, $1,600.01 and $4,250.03. Their deductions are
+  restored in full through rows 32 and 38. Row 61 takes $4,900.07
+  of mission pay before the combined half add-back on row 80.
+  Part 5 rows 3 and 4 are $77,904.51 and $77,904.50. At that one-cent
+  difference the engine refers the filer for minimum tax. The
+  adjacent cases with zero or negative difference give estimates.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 on engine `646c31635bc5fc4ffbd68d4d3bae1e5fac5fc694`.
+All 491 hand-worked returns agreed on 51,602 values. The six new
+fixtures contributed 895. Both type checks and all 4,904 tests
+passed. The farm combinations below count cases that reached the
+calculation with line 24400, 24900 or a T1212 entry.
+
+| Check | Seed 777281 | Seed 777282 |
+| --- | ---: | ---: |
+| Base returns | 18,706 | 18,706 |
+| Random returns | 12,000 | 12,000 |
+| Random returns with security options | 4,364 | 4,364 |
+| Random returns with Forces or police pay | 3,273 | 3,273 |
+| Directed returns | 4,184 | 4,184 |
+| Shared tax rows | 6,795,704 | 6,792,310 |
+| Benefit rows | 588,835 | 589,235 |
+| With a farm inventory adjustment | 873 | 893 |
+| With farm home office / vehicle costs | 534 / 1,084 | 524 / 1,104 |
+| With farm CCA | 1,767 | 1,783 |
+| With northern deduction | 2,018 | 2,045 |
+| With T929 row 4 / row 5 | 1,865 / 1,555 | 1,856 / 1,538 |
+| With the workers benefit | 582 | 553 |
+| With OAS repayment / EI repayment | 545 / 772 | 588 / 730 |
+| With foreign tax credit / prior losses | 1,740 / 2,172 | 1,738 / 2,212 |
+| T1212 release without T4 pay | 356 | 365 |
+| Form T1A employment deduction reminders | 5 | 7 |
+| Couples reconciled | 1,200 | 1,200 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 30.09 s | 27.25 s |
+
 ## December 25, 2026 · #187 farming income
 
 The oracle uses T2042 E (25), Schedule 8 and Guide T4002 checked

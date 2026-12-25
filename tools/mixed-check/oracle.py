@@ -51,6 +51,7 @@ class Ledger(dict):
         super().__init__()
         self.child_disability_care_reminder = False
         self.prior_loss_amt_upper_delta = None
+        self.step4_payments_excess = False
 
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
@@ -770,7 +771,7 @@ def noncapital_loss(t1):
                *(t1[line] for line in (13500, 13700, 13900, 14100)),
                sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12800, 12900, 12905, 12906, 13000, 13010)))
     income = sum(map(positive, sources))
-    losses = sum(positive(-source) for source in sources) + t1[25000] + t1.get(25300, 0)
+    losses = sum(positive(-source) for source in sources) + sum(t1[line] for line in (24400, 24900, 25000)) + t1.get(25300, 0)
     deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21500, 21900, 22000, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
@@ -1204,11 +1205,33 @@ def northern_residents(entry, t4, t4a, net, out):
     return deduction
 
 
+def security_options(data, t4, out):
+    """T1212 rows 1–3 and the T4 amounts entering 24400, 24900 and T691."""
+    for slip in t4:
+        if money(slip, "box39", "box41", "box91", "box92") > money(slip, "box38", "box90"):
+            raise Refusal("T4 option deduction exceeds benefit")
+        if money(slip, "box43") > money(slip, "box14"):
+            raise Refusal("T4 mission deduction exceeds pay")
+    if (data.get("questions") or {}).get("securityOptions"):
+        raise Refusal("security options outside scope")
+    deferred = data.get("deferredSecurityOptions")
+    opening = money(deferred, "openingBalance")
+    released = money(deferred, "benefitsNoLongerDeferred")
+    if released > opening:
+        raise Refusal("T1212 benefits exceed opening balance")
+    if opening and not deferred.get("meetsConditions"):
+        raise Refusal("T1212 conditions")
+    if opening:
+        out.rows("T1212", {1: opening, 65210: released, 65220: opening - released})
+    return released, times(released, 50), boxes(t4, "box39", "box91"), boxes(t4, "box41", "box92"), boxes(t4, "box43")
+
+
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
                 donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *,
                 child_care=0, disability_deduction=0, fed_foreign=0, taxed_foreign_income=0, eligible_foreign_tax=0, foreign_gain_half=0,
-                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0):
+                prior_loss=0, prior_loss_restriction=0, rental_depreciation=0, northern_deduction=0,
+                listed_option_deduction=0, deferred_option_deduction=0, private_option_deduction=0, mission_deduction=0):
     # T691 row 5 names rental CCA and carrying charges. Positive CCA
     # requires nonnegative net rent, so the unknown charges then leave
     # row 7 at zero. With a loss, CCA is zero and the loss bounds row 7.
@@ -1222,14 +1245,18 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     # agree for covered net capital losses, so row 42 is zero.
     gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
     after_gains = after_property + gain_adjustment
+    # Part 1 restores option deductions in full at rows 32 and 38.
+    listed_and_deferred = listed_option_deduction + deferred_option_deduction
+    after_listed_options = after_gains + listed_and_deferred
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
     allowable_prior_loss = prior_loss - prior_loss_restriction
     losses_dues_and_care = allowable_prior_loss + dues + child_care
-    ordinary_deductions = losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp + northern_deduction
+    ordinary_deductions = (losses_dues_and_care + disability_deduction + moving + self_cpp + enhanced_cpp
+                           + mission_deduction + northern_deduction)
     property_expenses = interest + counsel
     employment_addback = employment - legal
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
-    after_restriction = after_gains + prior_loss_restriction
+    after_restriction = after_listed_options + private_option_deduction + prior_loss_restriction
     before_dividends = after_restriction + half_addback
     other_adjustment = times(other_dividends, 130435, 1000000)
     eligible_adjustment = times(dividends - other_dividends, 275362, 1000000)
@@ -1254,17 +1281,21 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     net_minimum = positive(minimum - special_foreign)
     difference = positive(net_minimum - normal_net)
     out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
-            24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 42, 45, 46, 47,
-            57, 59, 60, 61, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            24, 25, 26, 31, 36, 37, 42, 45, 46, 47,
+            57, 59, 60, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
     out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
                        12: after_property, 13: after_property,
                        15: gross_gain, 20: gross_gain, 21: taxable_gain, 22: abs(gross_gain - taxable_gain),
-                       23: gain_adjustment, 27: after_gains, 33: after_gains, 34: after_gains,
+                       23: gain_adjustment, 27: after_gains,
+                       28: listed_option_deduction, 29: deferred_option_deduction, 30: listed_and_deferred,
+                       32: listed_and_deferred, 33: after_listed_options, 34: after_listed_options,
+                       35: private_option_deduction, 38: private_option_deduction,
                        41: prior_loss_restriction, 43: prior_loss_restriction, 44: after_restriction,
                        48: prior_loss, 49: prior_loss_restriction, 50: allowable_prior_loss,
                        51: dues, 52: child_care, 53: losses_dues_and_care, 54: losses_dues_and_care,
-                       55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp, 62: northern_deduction,
+                       55: disability_deduction, 56: moving, 57: self_cpp, 58: enhanced_cpp,
+                       61: mission_deduction, 62: northern_deduction,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 71: legal, 76: legal, 77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
@@ -2218,7 +2249,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     if questions.get("rrspTransfer") and boxes(t4, "box66", "box67"):
         raise Refusal("retiring allowance transfer")
 
-    t1 = {10100: boxes(t4, "box14"), 11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
+    released, deferred_options, listed_options, private_options, mission_deduction = security_options(data, t4, out)
+    t4_pay = boxes(t4, "box14")
+    t1 = {10100: t4_pay + released, 11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
           13000: boxes(t4a, "box042", "box130"),
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
@@ -2323,9 +2356,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                                2: money(investment, "interestExpenses"),
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
     cpp_deducted = boxes(t4, "box16", "box16A")
-    cpp_employment = bool(t1[10100] or pensionable_pay or cpp_deducted)
+    cpp_employment = bool(t4_pay or pensionable_pay or cpp_deducted)
     has_business = (business_form, "", "9946") in out
-    if (t1[10100] or pensionable_pay) and t1[11410]:
+    if (t4_pay or pensionable_pay) and t1[11410]:
         raise Refusal("CPP disability with pay")
     if cpp_retirement_start:
         raise Refusal("CPP retirement start")
@@ -2337,7 +2370,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     self_cpp = (0, 0, 0)
     missing_disability = months and (t1[11410] or questions.get("cppDisabilityPension"))
     missing_election = months and (1955 <= birth_year <= 1960 and money(data.get("t4aP"), "box14") and not election)
-    has_pay = t1[10100] or pensionable_pay
+    has_pay = t4_pay or pensionable_pay
     separate_month = has_business and not has_pay and election.get("month")
     unknown_business_months = has_business and (business > 0 or not has_pay) and (missing_disability or missing_election)
     if separate_month or unknown_business_months:
@@ -2371,7 +2404,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[30800], t1[22215], t1[44800], t1[31200], t1[45000] = employee
     t1[31000], t1[22200], t1[42100] = self_cpp
     t1[22900], legal = t777(data.get("employmentExpenses"), pay, t1[20700], t1[21200], out)
-    t1[21900] = t1m(data.get("movingExpenses"), t1[10100], t1[20700], t1[21200],
+    t1[21900] = t1m(data.get("movingExpenses"), t4_pay, t1[20700], t1[21200],
                     t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
     t1[23300] = sum(t1[row] for row in (
@@ -2398,6 +2431,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[42200] = t1[23500]
     signed_net = t1[23400] - t1[23500]
     t1[57] = t1[23600] = positive(signed_net)
+    t1[24400] = mission_deduction
+    t1[24900] = listed_options + private_options + deferred_options
     t1[25000] = other_payments_deduction(t1, out)
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
     prior_loss_entry = data.get("nonCapitalLosses") or {}
@@ -2409,7 +2444,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     northern = northern_residents(data.get("northernResidents"), t4, t4a, t1[23600], out)
     if ("T2222", "", "19") in out:
         t1[25500] = northern
-    t1[25700] = t1[25000] + loss_claim + prior_loss + northern
+    payment_deductions = sum(t1[line] for line in (24400, 24900, 25000))
+    out.step4_payments_excess = payment_deductions > t1[23600] and bool(t1[24400] or t1[24900])
+    t1[25700] = payment_deductions + loss_claim + prior_loss + northern
     if (t1[12600] < 0 or business < 0) and noncapital_loss(t1):
         raise Refusal("rental non-capital loss" if t1[12600] < 0 else "business non-capital loss")
     t1[26000] = positive(t1[23600] - t1[25700])
@@ -2557,8 +2594,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         capped = min(preliminary, med_max)
         phase_out = times(phase_income, 5)
         t1[45200] = positive(capped - phase_out)
-        earned_without_t4 = positive(t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business)
-        if t1[45200] and t1[10100] and earned_without_t4 < earned_minimum:
+        earned_without_t4 = positive(released + t1[10400] - t1[20700] - t1[21200] - t1[22900]) + positive(business)
+        if t1[45200] and t4_pay and earned_without_t4 < earned_minimum:
             if medical.get("wageLossPlanIncome"):
                 raise Refusal("medical wage-loss income")
             if "wageLossPlanIncome" not in medical:
@@ -2618,7 +2655,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
             fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
             foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
-            rental_depreciation=rental_claim, northern_deduction=northern)
+            rental_depreciation=rental_claim, northern_deduction=northern, listed_option_deduction=listed_options,
+            deferred_option_deduction=deferred_options, private_option_deduction=private_options, mission_deduction=mission_deduction)
 
     amt_reason = None
     if work_minimum_tax(out):

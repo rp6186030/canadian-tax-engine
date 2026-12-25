@@ -17,7 +17,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
          "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits", "FHSA withdrawals",
-         "disability supports", "northern residents", "farming")
+         "disability supports", "northern residents", "farming", "security options", "Forces or police")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -687,6 +687,32 @@ def disability_support_claim(paid, *, reimbursed=0, weeks=0, confirmed=True, unc
             "meetsConditions": confirmed, "otherEarnedIncome": uncertain}
 
 
+def deferred_options(opening=0, released=0, *, confirmed=True):
+    return amounts(openingBalance=opening, benefitsNoLongerDeferred=released) | {"meetsConditions": confirmed}
+
+
+def sample_security_options(inputs, parts, index):
+    profile, mode = divmod(index, 11)
+    if mode >= 5:
+        return
+    slip = next((slip for slip in inputs.get("t4Slips", []) if money(slip, "box14") >= 100), None)
+    if slip and mode in (0, 1, 4):
+        benefit_box, deduction_box = (("box38", "box39"), ("box38", "box41"),
+                                      ("box90", "box91"), ("box90", "box92"))[profile % 4]
+        benefit = min((101, 45007, 650003, 1500031)[profile // 4 % 4], money(slip, "box14") // 4)
+        deduction = times(benefit, 50) if profile % 5 != 0 else 0
+        slip.update(amounts(**{benefit_box: benefit, deduction_box: deduction}))
+        parts.append("security options")
+    if mode in (2, 4) or (mode == 0 and not slip):
+        released = (0, 1, 150003, 650007, 1800005)[profile // 3 % 5]
+        inputs["deferredSecurityOptions"] = deferred_options(released + 850007, released)
+        if "security options" not in parts:
+            parts.append("security options")
+    if slip and mode in (1, 3, 4):
+        slip.update(amounts(box43=min(1750005, money(slip, "box14") // 3)))
+        parts.append("Forces or police")
+
+
 def sample_fhsa_supports(inputs, parts, index):
     profile, mode = divmod(index, 8)
     if mode in (0, 1, 2) and 1954 <= inputs["birthYear"] <= 2007 and not inputs.get("fhsa"):
@@ -999,6 +1025,99 @@ def farming_boundaries():
         raise ValueError(f"Missing farming minimum tax boundaries: {found}")
 
 
+def security_options_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6}
+    parts = ["security options", "Forces or police"]
+    for released in (0, 1, 499999, 500000, 500001):
+        for with_pay in (False, True):
+            inputs = base | {"deferredSecurityOptions": deferred_options(500000, released)}
+            if with_pay:
+                inputs["t4Slips"] = [t4(750005) | amounts(box90=65003, box92=32502, box43=120005)]
+            yield f"T1212 release {released} with T4 {with_pay}", inputs, parts
+    yield "T1212 conditions", base | {"deferredSecurityOptions": deferred_options(10005, 1, confirmed=False)}, parts
+    yield "Unreported option benefit or donated option securities", base | {"questions": {"securityOptions": True}}, parts
+    yield "T1212 employment amount, workers benefit and medical supplement with no slip", base | {
+        "deferredSecurityOptions": deferred_options(850003, 750005), "canadaWorkersBenefit": worker(),
+        "medicalExpenses": medical_claim(600003)}, parts
+    for delta in (-1, 0, 1):
+        yield f"T4 option deductions at the aggregate slip ceiling {delta:+d}", base | {
+            "t4Slips": [t4(2000000) | amounts(box38=120000, box90=80000, box39=50000, box41=50000,
+                                           box91=60000, box92=40000 + delta)]}, parts
+        yield f"T4 mission deduction at box 14 {delta:+d}", base | {
+            "t4Slips": [t4(1600000) | amounts(box43=1600000 + delta)]}, parts
+        yield f"T1A reminder with no rental or business loss {delta:+d} cents", base | {
+            "t4Slips": [t4(350000, rpp=1) | amounts(box43=350000)],
+            "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=1 + delta),
+        }, parts
+        yield f"T1A Part 2 after farm inventory and rental loss {delta:+d} cents", {
+            "birthYear": 1945, "birthMonth": 6, "t4Slips": [t4(1000000, False, False) | amounts(
+                box38=120000, box39=60000, box43=851000 + delta)],
+            "deferredSecurityOptions": deferred_options(2001, 2001),
+            "farming": farm({"9471": 1600000}, {"9711": 1700000}, stock=farm_stock(150000, 250000, 80000)),
+            "rentalIncome": rental(100000, repairs=270000),
+        }, [*parts, "farming", "rental"]
+
+    home = dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00") | amounts(
+        heat=170001, maintenance=250003, personalPart=330009, carriedForward=21007)
+    # Include stock reversals, a cash loss cleared by inventory, and the
+    # home expense limit after operating costs and CCA have been deducted.
+    farm_costs = {"farming": farm({"9376": 1250000}, {"9662": 1100000, "9937": 200005},
+                                   stock=farm_stock(700000, 1050000, 260003), home=home),
+                  "businessVehicle": vehicle_claim(12001, 19000, parking=25003, fuel=140003, insurance=45007) | {
+                      "cca": vehicle_cca("10", opening=1750000, claim=300001, passenger=False)},
+                  "businessCca": cca_entry(cca_class("8", opening=180001, additions=250003))}
+    for travel in (False, True):
+        inputs = base | deepcopy(farm_costs) | {
+            "t4Slips": [t4(2150000) | amounts(box38=175003, box39=87502, box43=280003)],
+            "deferredSecurityOptions": deferred_options(900001, 250005),
+            "disabilitySupports": disability_support_claim(450001, weeks=12),
+            "childCare": care_claim(160003), "medicalExpenses": medical_claim(410007),
+            "dependentChildren": [dependent_child(claim="childAmount")],
+            "canadaWorkersBenefit": worker(advanced=8501) | {"hasEligibleDependant": True},
+            "northernResidents": northern_claim(128, 237, extra_a=128, travellers=[
+                northern_traveller(northern_trip("B", 105003))] if travel else []),
+        }
+        sample_benefits(inputs, [], 0)
+        yield f"Stock options and mission pay with farm costs and northern travel {travel}", inputs, [
+            *parts, "farming", "business vehicle", "equipment CCA", "northern residents", "disability supports", "benefits"]
+
+    for senior, repayment_limit in ((False, 8212500), (True, 9345400)):
+        for delta in (-1, 0, 1, 50000):
+            inputs = base | {"birthYear": 1958 if senior else 1990,
+                             "t4Slips": [t4(5600000) | amounts(box90=360005, box91=180003, box43=450005)],
+                             "t4eSlips": [ei(330001, 330001, rate="30%")],
+                             "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0),
+                             "northernResidents": northern_claim(200, 165),
+                             "t5Slips": [foreign_position("USA", income=230000, tax=20000, slip=True)],
+                             "foreignIncomeConditions": True, "foreignTaxConditions": True}
+            if senior:
+                inputs["t4aOas"] = oas(670003)
+            # OAS worksheet row 15 follows the EI repayment. At this
+            # income EI is capped at 30% of the regular benefit.
+            ei_repayment = times(330001, 30) if senior else 0
+            aim_with_interest(inputs, repayment_limit + ei_repayment + delta - 190001, "23400")
+            inputs["deferredSecurityOptions"] = deferred_options(400003, 190001)
+            yield f"Deferred benefit near repayment threshold {repayment_limit} {delta:+d}", inputs, parts
+
+    inputs, mixed = minimum_tax_profile(13)
+    inputs.pop("selfEmployment", None)
+    inputs.update(deepcopy(farm_costs))
+    inputs["t4Slips"][0].update(amounts(box38=350000, box39=175000, box90=850006, box92=425003, box43=490007))
+    inputs.update(deferredSecurityOptions=deferred_options(550003, 320001),
+                  northernResidents=northern_claim(365, extra_a=365),
+                  disabilitySupports=disability_support_claim(450007, weeks=1))
+    found = set()
+    for expense in minimum_tax_sweep(inputs, 13, business_vehicle=True):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        rows, _ = calculate(inputs, business_vehicle=True)
+        delta = rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
+        if abs(delta) <= 1 and delta not in found:
+            found.add(delta)
+            yield f"Stock options with T691 rows 28, 29, 35 and 61 {delta:+d} cents", deepcopy(inputs), [*mixed, *parts, "farming"]
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing stock options minimum tax boundaries: {found}")
+
+
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
                    other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
@@ -1007,6 +1126,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     inputs, parts = sampled_person(random, index)
     sample_fhsa_supports(inputs, parts, index)
     sample_farm(inputs, parts, index)
+    sample_security_options(inputs, parts, index)
     if sample_equipment_cca(inputs, index, business_cca):
         parts.append("equipment CCA")
     if sample_support_payments(inputs, index, support_payments):
@@ -3267,6 +3387,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["northernResidents"] = northern_claim(0, 365, extra_b=365 if index % 4 == 1 else 0,
                 travellers=[northern_traveller(northern_trip("B", 70001 + i * 15007))])
         sample_farm(data, [], index * 2 + i, paired=True)
+        sample_security_options(data, [], index * 2 + i)
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
         sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
@@ -3503,6 +3624,12 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     if not inputs.get("disabilitySupports"):
         empty["disabilitySupports"] = None
         zero["disabilitySupports"] = disability_support_claim(0, confirmed=False, uncertain=True)
+    if not inputs.get("deferredSecurityOptions"):
+        empty["deferredSecurityOptions"] = None
+        zero["deferredSecurityOptions"] = deferred_options(confirmed=False)
+    for slip in zero.get("t4Slips", ()):
+        for code in ("box38", "box39", "box41", "box43", "box90", "box91", "box92"):
+            slip.setdefault(code, "0.00")
     if not inputs.get("northernResidents"):
         empty["northernResidents"] = None
         zero["northernResidents"] = northern_claim()
@@ -3597,6 +3724,10 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
                     amount = cents(value)
                     left[box] = dollars(amount // 2)
                     right[box] = dollars(amount - amount // 2)
+            if key == "t4Slips" and any(
+                    money(half, "box39", "box41", "box91", "box92") > money(half, "box38", "box90")
+                    or money(half, "box43") > money(half, "box14") for half in (left, right)):
+                continue
             if key == "t5Slips":
                 split_t5_dividends(slip, left, right)
                 if not all(any(money(half, box) for box in (
