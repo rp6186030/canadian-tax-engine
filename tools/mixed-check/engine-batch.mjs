@@ -33,7 +33,8 @@ try {
       t4Slips: t4Slips.map(slip => ({ ...blankT4, ...slip })), ...input,
     }, rates);
     if (answer.status === 'estimate') {
-      return { status: answer.status, childDisabilityCareReminder: answer.checklist.some(
+      return { status: answer.status, t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
+        childDisabilityCareReminder: answer.checklist.some(
         item => item.code === 'CHILD_DISABILITY_CARE',
       ), counts: answer.result.lines.filter(line => line.value.kind === 'count').map(
         ({ ref }) => [ref.form, ref.part ?? '', ref.line].join('|'),
@@ -58,7 +59,18 @@ try {
     }
   }
 
-  function changes(base, variant) {
+  function countryWorksheets(rows) {
+    const countries = new Map();
+    for (const [key, value] of Object.entries(rows)) {
+      if (!key.startsWith('T2209|Country ') && !key.startsWith('T2036|Country ')) continue;
+      const [form, part, line] = key.split('|');
+      if (!countries.has(part)) countries.set(part, []);
+      countries.get(part).push([form, line, value]);
+    }
+    return [...countries.values()].map(sheet => JSON.stringify(sheet.sort())).sort();
+  }
+
+  function changes(base, variant, name) {
     if (base.status !== 'estimate' || variant.status !== 'estimate') {
       const signatures = result => (result.reasons ?? []).map(
         reason => reason.code ?? reason.message,
@@ -66,9 +78,16 @@ try {
       return base.status === variant.status && signatures(base) === signatures(variant)
         ? [] : [[base.status, variant.status, base.reasons, variant.reasons]];
     }
-    return [...new Set([...Object.keys(base.rows), ...Object.keys(variant.rows)])]
+    const renumbered = name === 'slip order' &&
+      JSON.stringify(countryWorksheets(base.rows)) === JSON.stringify(countryWorksheets(variant.rows));
+    const rows = [...new Set([...Object.keys(base.rows), ...Object.keys(variant.rows)])]
+      .filter(key => !renumbered || !/^(T2209|T2036)\|Country \d+\|/.test(key))
       .filter(key => base.rows[key] !== variant.rows[key])
       .map(key => [key, base.rows[key] ?? null, variant.rows[key] ?? null]);
+    if (base.t3CostBaseReminder !== variant.t3CostBaseReminder) {
+      rows.push(['T3_COST_BASE', base.t3CostBaseReminder, variant.t3CostBaseReminder]);
+    }
+    return rows;
   }
 
   const zeroEquivalent = new Set(['empty parts', 'all-zero parts', 'zero 30% T4E', 'zero disposition']);
@@ -78,7 +97,10 @@ try {
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
-    'T1||25300', 'T1||25700', 'T1||26000',
+    'T1||12100', '5000-D1|Line 12100 worksheet|6', 'T1||25300', 'T1||25700', 'T1||26000',
+    'T1||40500', 'SK428||70', 'Schedule 3||17600',
+    '5000-D1|Lines 12000 and 12010 worksheet|1', '5000-D1|Lines 12000 and 12010 worksheet|6',
+    '5000-D1|Line 12100 worksheet|1', '5000-D1|Line 40425 worksheet|1',
     'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'T1||30425', 'T1||30450', 'T1||30499',
     'T1||30500', 'T1||31800', 'Schedule 5|Line 30300|51090', 'Schedule 5|Line 30400|51100',
     'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
@@ -93,7 +115,7 @@ try {
     'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|',
     '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet',
     'Schedule 5|Line 30425|', 'Schedule 5|Line 30450', '5008-D|Line 58200 worksheet', '5008-D|Line 58400 worksheet',
-    '5000-D1|Dependant ', '5008-D|Dependant ']
+    '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|']
     .some(prefix => key.startsWith(prefix));
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
@@ -128,6 +150,11 @@ try {
       for (const [key, amount] of Object.entries(expected)) {
         if (Object.hasOwn(result.rows, key)) continue;
         if (amount !== 0) onlyOracle.push([key, amount]);
+        // T2036 page 1 permits omitting a sheet when all eligible tax was used federally.
+        if (key.startsWith('T2036|')) {
+          const row3 = `T2036|${key.split('|', 2)[1]}|3`;
+          if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
+        }
         if (key === 'T1||167' || key.startsWith('Schedule 6|Column 2|') ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
             (amount !== 0 && (newWorksheet(key) || requiredAmounts.has(key)))) {
@@ -151,7 +178,7 @@ try {
     const checks = {};
     const zeroRows = {};
     for (const [name, variant] of Object.entries(variants)) {
-      const differences = changes(result, safeRun(variant));
+      const differences = changes(result, safeRun(variant), name);
       checks[name] = [];
       for (const change of differences) {
         if (zeroEquivalent.has(name) && change.length === 3 &&
@@ -167,6 +194,7 @@ try {
     process.stdout.write(`${JSON.stringify({
       status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
       childDisabilityCareReminder: result.childDisabilityCareReminder ?? false,
+      t3CostBaseReminder: result.t3CostBaseReminder ?? false,
     })}\n`);
   }
 } finally {
