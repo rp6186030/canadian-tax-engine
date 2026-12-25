@@ -25,7 +25,7 @@ function interest(form: Worksheet, file: RateFile, loan: NonNullable<BusinessVeh
   }
   const days = divisor.multiplier.numerator;
   const maximum = form.money('Chart B 18', 'Line 18', multiplyDivide(limit.amount, cents(loan.days), days),
-    `${show(limit.amount)} divided by ${days} times ${loan.days} days, rounded once to cents`,
+    `(${show(limit.amount)} ÷ ${days}) × ${loan.days} ${loan.days === 1 ? 'day' : 'days'}, rounded once to cents`,
     [type, limit, { rateId: 'businessVehicleInterestDays', jurisdiction: 'federal' }, input('interest.days')]);
   const allowed = form.money('Chart B 19', 'Available interest expense', minCents(paid.amount, maximum.amount),
     `Lesser of ${show(paid.amount)} and ${show(maximum.amount)}`, [paid, maximum]);

@@ -68,10 +68,10 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
 
 export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, 'meetsConditions'>): string {
   const statements = [
-    'I am claiming costs for just one vehicle used to earn business income. I kept records of my reasonable costs for this fiscal period.',
+    'I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.',
     'I excluded personal trips and commuting from business use. I counted each trip only once, even if I also used the vehicle for a job.',
-    'I claimed each cost only once. I removed any reimbursements, rebates, grants, other assistance and GST/HST claimed as input tax credits.',
-    'I left out the purchase price, improvements, capital cost allowance and lease costs, including anything bundled into lease payments.',
+    'I never deducted the same share of a cost twice. I removed any reimbursements, rebates, grants, other assistance and GST/HST claimed as input tax credits.',
+    'I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.',
   ];
   if (claim.interest || shared.some(k => claim[k])) statements.push(
     'My records show business kilometres and total kilometres for the same period. The total includes any personal and job travel.',
@@ -81,11 +81,12 @@ export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, '
   if (claim.other) statements.push('Other costs are eligible running expenses with no separate line on Chart A.');
   if (claim.interest) {
     statements.push(
-      'I included only interest on money borrowed to buy this vehicle. I left out loan principal.',
+      'I included only interest on money borrowed to buy this vehicle.',
       'I checked the vehicle type in Guide T4002. A zero-emission passenger vehicle counts as a passenger vehicle.',
       'I used interest payable for the fiscal period with the accrual method or interest paid with the cash method.',
     );
-    if (claim.interest.vehicle !== 'notPassenger') statements.push(
+    if (claim.interest.vehicle === 'notPassenger') statements.push('The vehicle is a motor vehicle other than a passenger vehicle.');
+    else statements.push(
       claim.interest.vehicle === 'passengerAfter2023' ? 'I bought this passenger vehicle after 2023.' : 'I bought this passenger vehicle from 2001 through 2023.',
       'I counted the days in the period for which that interest was payable or paid under my method.',
       'If I share ownership, all owners together stay within the interest limit for one owner.',

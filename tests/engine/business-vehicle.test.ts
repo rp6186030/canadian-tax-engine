@@ -58,7 +58,7 @@ test('T2125 p. 7 and Part 4, complete labels, workings and sources in printed or
       working: 'Total kilometres', basis: [input('totalKm')] },
     cost('Chart A 3', 10001, 'Fuel and oil', 'fuel'),
     cost('Chart B 17', 40000, 'Total interest payable (accrual method) or paid (cash method) in the fiscal period', 'interest.amount'),
-    row('Chart B 18', 35000, 'Line 18', '$350.00 divided by 30 times 30 days, rounded once to cents',
+    row('Chart B 18', 35000, 'Line 18', '($350.00 ÷ 30) × 30 days, rounded once to cents',
       input('interest.vehicle'), rate('businessVehicleInterestAfter2023'), rate('businessVehicleInterestDays'), input('interest.days')),
     row('Chart B 19', 35000, 'Available interest expense', 'Lesser of $400.00 and $350.00', source('Chart B 17'), source('Chart B 18')),
     row('Chart A 4', 35000, 'Interest (use Chart B below)', 'Chart B amount 19', source('Chart B 19')),
@@ -100,9 +100,17 @@ test.each([
   }
 });
 
+test('finish Chart B before applying the business fraction on Chart A', () => {
+  // 350 / 30 for one day gives 11.67. Half is 5.835, which rounds up to 5.84.
+  const a = estimate({ interest: { ...loan, days: 1, amount: '12.00' }, totalKm: '2' });
+  expect(chart(a)).toContainEqual(row('Chart B 18', 1167, 'Line 18', '($350.00 ÷ 30) × 1 day, rounded once to cents',
+    input('interest.vehicle'), rate('businessVehicleInterestAfter2023'), rate('businessVehicleInterestDays'), input('interest.days')));
+  expect(a.amount('9281')).toBe(584);
+});
+
 test('the earlier passenger limit has its own source and non-passenger interest skips Chart B entirely', () => {
   const earlier = estimate({ interest: { ...loan, vehicle: 'passenger2001To2023' } });
-  expect(chart(earlier)).toContainEqual(row('Chart B 18', 30000, 'Line 18', '$300.00 divided by 30 times 30 days, rounded once to cents',
+  expect(chart(earlier)).toContainEqual(row('Chart B 18', 30000, 'Line 18', '($300.00 ÷ 30) × 30 days, rounded once to cents',
     input('interest.vehicle'), rate('businessVehicleInterest2001To2023'), rate('businessVehicleInterestDays'), input('interest.days')));
   const truck = estimate({ interest: { ...loan, vehicle: 'notPassenger', days: 1 } });
   expect(chart(truck).some(r => r.ref.line.startsWith('Chart B'))).toBe(false);
@@ -223,15 +231,15 @@ test('T4002 chapter 3 and Charts A and B, only relevant statements and both purc
     return businessVehicleConditionsQuestion(answer.input.businessVehicle);
   };
   const basic = `Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.
-- I am claiming costs for just one vehicle used to earn business income. I kept records of my reasonable costs for this fiscal period.
+- I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.
 - I excluded personal trips and commuting from business use. I counted each trip only once, even if I also used the vehicle for a job.
-- I claimed each cost only once. I removed any reimbursements, rebates, grants, other assistance and GST/HST claimed as input tax credits.
-- I left out the purchase price, improvements, capital cost allowance and lease costs, including anything bundled into lease payments.`;
+- I never deducted the same share of a cost twice. I removed any reimbursements, rebates, grants, other assistance and GST/HST claimed as input tax credits.
+- I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.`;
   const shared = `
 - My records show business kilometres and total kilometres for the same period. The total includes any personal and job travel.
 - I entered the full running costs before dividing them by use. BrightTax works out the business share.`;
   const interest = `
-- I included only interest on money borrowed to buy this vehicle. I left out loan principal.
+- I included only interest on money borrowed to buy this vehicle.
 - I checked the vehicle type in Guide T4002. A zero-emission passenger vehicle counts as a passenger vehicle.
 - I used interest payable for the fiscal period with the accrual method or interest paid with the cash method.`;
   const passenger = `
@@ -246,7 +254,8 @@ test('T4002 chapter 3 and Charts A and B, only relevant statements and both purc
   for (const key of ['fuel', 'licence', 'maintenance', 'insurance']) expect(ask({ [key]: '1.00' })).toBe(basic + shared);
   expect(ask({ electricity: '1.00' })).toBe(basic + shared + electricity);
   expect(ask({ other: '1.00' })).toBe(basic + shared + other);
-  expect(ask({ interest: { ...loan, vehicle: 'notPassenger' } })).toBe(basic + shared + interest);
+  expect(ask({ interest: { ...loan, vehicle: 'notPassenger' } })).toBe(
+    basic + shared + interest + '\n- The vehicle is a motor vehicle other than a passenger vehicle.');
   expect(ask({ interest: { ...loan, vehicle: 'passenger2001To2023' } })).toBe(
     basic + shared + interest + '\n- I bought this passenger vehicle from 2001 through 2023.' + passenger);
   expect(ask({ interest: loan, electricity: '1.00', other: '1.00', parking: '1.00', supplementaryInsurance: '1.00' })).toBe(
