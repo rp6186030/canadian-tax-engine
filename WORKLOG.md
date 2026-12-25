@@ -961,3 +961,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added equipment CCA to the default independent oracle and mixed generator from the saved 2025 forms. Worked all three classes, short fiscal periods, chosen amounts, CCA class order and interactions with business profit, CPP, other income and credits.
 - Tested: Seeds 777151 and 777152 against fdab2b7 each passed 431 fixtures, 12,000 random returns, 3,320 directed cases and 1,200 couples. There were zero final discrepancies. npm test passed all 4,452 tests.
 - Left or unclear: The full runs took 116.59 and 156.52 seconds. The public comparison covers the minimum-tax decision, and the oracle works the T691 rows independently.
+
+### 2026-12-24 23:29 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for equipment depreciation (#159).
+- Tested: My own seed 777161 gave no differences on 431 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4452 tests passed.
+- Left or unclear: Nothing.
