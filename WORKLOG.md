@@ -1156,3 +1156,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for child and groceries benefits (#171).
 - Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 10:41 - #184 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the CRA forms, including a student with an EI repayment, a worker with the medical supplement and CWB, and an attendant care claim with the adult disability amount. Recorded the T691 addbacks and why no minimum tax applies.
+- Tested: A separate exact-arithmetic script matched 752 monetary rows, four counts and 48 T691 table entries. npm ci, both typechecks and all 29 format tests passed.
+- Left or unclear: Compare the fixtures with the engine after the item is built.
