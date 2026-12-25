@@ -585,6 +585,28 @@
       },
       "amount": "100000.00"
     },
+    "supportCatchUpPayment": {
+      "kind": "amount",
+      "description": "Minimum single catch-up payment for the payer to give Form T1198",
+      "amount": "3000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-21999-22000-support-payments-made.html",
+        "form": "CRA lines 21999 and 22000",
+        "location": "Retroactive lump-sum payments, first condition",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "supportPriorYears": {
+      "kind": "amount",
+      "description": "Minimum prior-year portion before interest for the recipient to request the special calculation",
+      "amount": "3000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/lines-12799-12800-support-payments-received.html",
+        "form": "CRA lines 12799 and 12800",
+        "location": "Retroactive lump-sum payment, first condition",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "childSupportRuleStart": {
       "kind": "date",
       "description": "Start of the general non-taxable child support rules for new orders and agreements",

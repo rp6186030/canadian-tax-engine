@@ -98,7 +98,7 @@ export const DEDUCTION_QUESTIONS = {
       '- Support outside the support payments section, including deductible child support under older rules.',
       '- Support paid to a third party or for a specific expense. Ignore payments through an agency collecting support.',
       '- A court-ordered repayment of support you received or a retroactive support payment covered by Form T1198.',
-      '- Legal or accounting fees for support.',
+      '- Legal or accounting fees you can deduct as a support recipient.',
     ].join('\n'),
     message: 'These deductions need a separate review. You can leave the deductions out of this estimate. Still report all taxable support you received.',
   },
