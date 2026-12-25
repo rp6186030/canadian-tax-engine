@@ -2,6 +2,7 @@
 // See docs/rental-2025.md for the sources and scope, checked 2026-12-23.
 import federal from '../../../data/2025/federal.json';
 import { ZERO, type Cents } from '../../money';
+import { readRentalCca, type RentalCca } from './rentalCca';
 import { join } from '../reader';
 import { reasonAt, type Section } from '../section';
 
@@ -48,6 +49,7 @@ type Rental = {
   readonly personalPortion: Cents;
   readonly expenses: Readonly<Record<Expense, Cents>>;
   readonly meetsConditions: boolean;
+  readonly cca: RentalCca | null;
 };
 
 export function rentalConditionsQuestion(entry: Omit<Rental, 'meetsConditions'>): string {
@@ -96,8 +98,10 @@ export const rentalIncome: Section<Rental | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['grossRents', 'otherIncome', 'expenses', 'personalPortion', 'meetsConditions']);
+    const obj = reader.object(raw, path, ['grossRents', 'otherIncome', 'expenses', 'personalPortion', 'meetsConditions', 'cca']);
     if (!obj) return undefined;
+    const cca = Object.hasOwn(obj, 'cca') ? readRentalCca(reader, obj.cca, join(path, 'cca')) : null;
+    if (cca === undefined) return undefined;
     const grossRents = reader.requiredMoney(obj, 'grossRents', path);
     const otherIncome = reader.requiredMoney(obj, 'otherIncome', path);
     const personalPortion = reader.requiredMoney(obj, 'personalPortion', path);
@@ -121,14 +125,17 @@ export const rentalIncome: Section<Rental | null> = {
     if (!otherYear && BigInt(personalPortion) > total) {
       return reader.fail(join(path, 'personalPortion'), 'The personal portion cannot exceed total rental expenses.');
     }
-    if (grossRents === ZERO && otherIncome === ZERO && total === 0n && personalPortion === ZERO) return null;
-    return { grossRents, otherIncome, personalPortion, expenses, meetsConditions };
+    if (!cca && grossRents === ZERO && otherIncome === ZERO && total === 0n && personalPortion === ZERO) return null;
+    return { grossRents, otherIncome, personalPortion, expenses, meetsConditions, cca };
   },
   reasons: (entry, path) => entry && !entry.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
     code: 'RENTAL_CONDITIONS', cra: 'Form T776; Guide T4036',
     message: 'Check ownership, rental income and eligible expenses against Guide T4036. BrightTax needs the rental conditions confirmed before it can show an estimate.',
+  })] : entry?.cca && !entry.cca.meetsConditions ? [reasonAt(join(path, 'cca.meetsConditions'), {
+    code: 'RENTAL_CCA_CONDITIONS', cra: 'Form T776, Area A and Guide T4036, Chapter 4',
+    message: 'Check your rental classes, balances and purchases with the CRA. You can leave out this claim or choose zero for each class.',
   })] : [],
-  warnings: (entry, field) => entry ? [{
+  warnings: (entry, field) => entry && !entry.cca?.classes.some(c => c.openingUcc || c.additions) ? [{
     field, code: 'RENTAL_NO_CCA',
     message: 'This estimate leaves out capital cost allowance (CCA). You can claim any amount from zero to the maximum allowed for the year. You cannot use CCA to create or increase a rental loss.',
   }] : [],

@@ -26,6 +26,8 @@ test('T4036 separate classes and excluded rate, T4002 per-tool limit', () => {
   const guide = { form: 'T4036 (2025)', dateChecked, url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html' };
   expect(values['rentalCcaSeparateBuilding']).toMatchObject({ kind: 'amount', amount: 5000000,
     source: { ...guide, location: 'Chapter 4, Area A, column 1' } });
+  expect(values['rentalCcaRented']).toMatchObject({ kind: 'rate', rate: { text: '90%' },
+    source: { ...guide, location: 'Definitions, Available for use' } });
   expect(values['rentalCcaPurposeBuilt']).toMatchObject({ kind: 'rate', rate: { text: '10%' },
     source: { ...guide, location: 'Chapter 4, Class 1' } });
   expect(values['businessCcaToolLimit']).toMatchObject({ kind: 'amount', amount: 50000,

@@ -68,6 +68,17 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "rentalCcaRented": {
+      "kind": "rate",
+      "description": "Share rented for a building to become available for use before completion",
+      "rate": "90%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036 (2025)",
+        "location": "Definitions, Available for use",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "rentalCcaPurposeBuilt": {
       "kind": "rate",
       "description": "Proposed accelerated rate for new purpose-built residential rentals (screen only)",

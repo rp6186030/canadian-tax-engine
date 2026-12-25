@@ -363,7 +363,7 @@ describe('entries, limits and privacy', () => {
 - You rented property outside Canada or used a tax shelter.
 - You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.
 - You sold rental property, changed its use or had a recapture of CCA or a terminal loss.
-- You want to claim capital cost allowance (CCA) or motor vehicle expenses.
+- You want to claim motor vehicle expenses for your rentals.
 - You rented part of your home and have yet to split shared costs between rental and personal use.
 - You had to account for GST/HST on your rental operations.`);
     for (const rent of [null, rental(), rental('8675309.00')]) {
