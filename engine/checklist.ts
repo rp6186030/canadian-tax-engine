@@ -20,7 +20,7 @@ type ChecklistInputs = {
   readonly disabilitySupportsDeduction?: Cents | undefined;
   readonly childCareDeduction?: Cents | undefined;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
-  readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O
+  readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O, or T1163 line 9934
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
   readonly hasFarmRecapture?: boolean;
@@ -162,6 +162,11 @@ export function buildChecklist({
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
     });
   }
+  if (input.farming?.agriPrograms && 'method' in input.farming && input.farming.method === 'accrual'
+    && input.t4aSlips.some(s => s.box048)) items.push({
+    code: 'FARM_ACCRUED_FEES', cra: 'RC4060 page 10', field: 't4aSlips',
+    message: 'If your T4A includes fees you reported in an earlier year, write a letter giving the amount and the year you reported it. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.',
+  });
   if (input.farming && 'method' in input.farming && input.farming.inventory &&
     (input.farming.inventory.optional || input.farming.inventory.purchasedValue)) items.push({
     code: 'FARM_INVENTORY', cra: input.farming.agriPrograms ? 'T1163 lines 9941 and 9942' : 'T2042 lines 9941 and 9942', field: 'farming.inventory',

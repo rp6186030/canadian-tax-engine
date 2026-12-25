@@ -152,6 +152,8 @@ export const farming: Section<Entry> = {
 
 export function farmEntry(entry: Entry) {
   if (!entry || !('method' in entry) || entry.homeOffice || entry.inventory?.optional) return entry;
+  // Confirmed participants still have program forms to complete in a zero year.
+  if (entry.agriPrograms && entry.meetsConditions) return entry;
   return Object.keys(entry.income).length || Object.keys(entry.expenses).length ? entry : null;
 }
 

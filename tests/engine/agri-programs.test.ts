@@ -363,13 +363,13 @@ test('RC4060 chapter 3. Only ask about the entries present. A cash farm with all
 - I included the market value of any products I normally sell that I traded, gave away or paid as wages. If I farmed as a crop-share tenant, I counted only my share of income and expenses.
 - I did not defer any livestock sales or compensation for destroyed animals. I had none deferred from earlier years.`;
   expect(checked(farm('1.00', { method: 'accrual' })).question).toBe(`${start}
-- I counted income when earned and costs when incurred. I listed any changes in opening and closing stock separately under the commodity codes in Total A.
+- I counted income when earned and costs when incurred. I worked out the cost of goods sold separately. I listed any changes in opening and closing stock separately under the commodity codes in Total A.
 ${common}`);
   const homeOffice = { ...home, mortgageInterest: '1.00', other: '2.00', carriedForward: '1.00' };
   expect(checked({ ...all, homeOffice, inventory: stock() }, fees('1.00')).question).toBe(`${start}
 - I counted income when received and costs when paid. I checked any prepaid costs, post-dated cheques and deferred grain tickets. I put any previous 9942 on 9937 and previous 9941 on 9938.
 ${common}
-- I counted all T4A box 048 fees before GST/HST as incidental farm work on 9601 or farm trucking on 9611.
+- I included all my T4A box 048 fees before GST/HST. I used 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals and 9600 for other farm work with no separate line.
 - I kept payments with a program code and disaster or business risk payments off 9540.
 - I left crop insurance off 9544. I included any AgriStability advances only once.
 - My contract work was a side activity of this farm. I put any machine rentals on 9614.
@@ -627,7 +627,7 @@ test('Incidental custom work and trucking can share a T4A. Never add the slip a 
   const f = farm(z, { income: { 9601: '5.51', 9611: '4.52' } });
   expect(estimate(f, fees('10.03')).amount('15000')).toBe(1100);
   expect(estimate(f, fees('10.02')).amount('15000')).toBe(1100);
-  expect(blocked(f, 'T4A_048_SALES', fees('10.04'))?.message).toBe('Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work or 9611 for farm trucking. BrightTax cannot combine a farm with a separate business.');
+  expect(blocked(f, 'T4A_048_SALES', fees('10.04'))?.message).toBe('Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals or 9600 for other farm work with no separate line. BrightTax cannot combine a farm with a separate business.');
 });
 
 test('Earlier restricted losses are still limited to positive 14100, never Fund 2, and reach T691 row 48', () => {
@@ -667,4 +667,38 @@ test('Overflow is a field error, even when an offsetting amount would hide it la
   const f = farm('-50000.00', { method: 'accrual', lossType: 'restricted' });
   expect(estimate(f, extra('17500.00')).amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
   invalid(f, 't5007Slips[0].box10', extra('17500.01'));
+});
+
+test('Cash box 048 compares all four T1163 categories before rounding. Machine rentals can be the only work', () => {
+  // Four $1.49 amounts cover 5.96 in fees although only $4 is printed.
+  const f = farm(z, { income: { 9601: '1.49', 9611: '1.49', 9614: '1.49', 9600: '1.49' } });
+  const slips = { t4aSlips: [...fees('2.98').t4aSlips, ...fees('2.98').t4aSlips] };
+  const a = estimate(f, slips);
+  expect(a.amount('14100')).toBe(400);
+  expect(note(a, 'FARM_ACCRUED_FEES')).toBeUndefined();
+  expect(blocked(f, 'T4A_048_SALES', fees('5.97'))?.cra).toBe('T4A box 048 and T1163 lines 9601, 9611, 9614 and 9600');
+  for (const line of ['9601', '9611', '9614', '9600']) {
+    expect(estimate(farm(z, { income: { [line]: '1.49' } }), fees('1.49')).amount('14100')).toBe(100);
+  }
+});
+
+test('RC4060 p. 10. Box 048 on an accrual farm may already have been reported, in part or in full', () => {
+  const f = farm(z, { method: 'accrual' });
+  // Of $6,000 paid this year, $1,500 was earned and reported last year. Only $4,500 enters CPP.
+  const partial = { ...f, income: { 9601: '4500.00' } };
+  const slip = fees('6000.00');
+  const a = estimate(partial, slip);
+  expect([a.amount('14099'), a.amount('14100'), a.amount('42100')]).toEqual([450000, 450000, 11900]);
+  expect(note(a, 'FARM_ACCRUED_FEES')).toEqual({ code: 'FARM_ACCRUED_FEES', cra: 'RC4060 page 10', field: 't4aSlips',
+    message: 'If your T4A includes fees you reported in an earlier year, write a letter giving the amount and the year you reported it. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.' });
+  const b = estimate(f, slip);
+  expect([b.amount('14099'), b.amount('14100'), b.amount('15000')]).toEqual([0, 0, 0]);
+  expect(note(b, 'AGRI_PROGRAMS')).toBeDefined();
+  expect(checked(f, slip).question).toBe(checked(f).question + '\n- My T4A box 048 fees were for this farm. I included all fees earned in 2025 before GST/HST, even if unpaid. I left out any fees I reported in an earlier year.');
+  expect(note(estimate(partial, fees(z)), 'FARM_ACCRUED_FEES')).toBeUndefined();
+  blocked({ ...partial, meetsConditions: false }, 'AGRI_CONDITIONS', slip);
+  // Existing T2042 refuses the smaller line. If the fees fit, the slip adds nothing on top of 9601.
+  const old = plain(z, { method: 'accrual', income: { 9601: '4500.00' } });
+  blocked(old, 'T4A_048_SALES', slip);
+  expect(estimate(old, fees('4500.00')).amount('14100')).toBe(450000);
 });

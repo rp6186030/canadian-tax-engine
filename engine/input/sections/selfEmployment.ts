@@ -211,9 +211,12 @@ export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }
     if (!total) continue;
     if (box === 'box048' && farming && 'method' in farming) {
       if (farming.agriPrograms) {
-        if (total > BigInt(farming.income['9601'] ?? ZERO) + BigInt(farming.income['9611'] ?? ZERO)) reasons.push(reasonAt('t4aSlips', {
-          code: 'T4A_048_SALES', cra: 'T4A box 048 and T1163 lines 9601 and 9611',
-          message: 'Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work or 9611 for farm trucking. BrightTax cannot combine a farm with a separate business.',
+        // RC4060 p. 10. An accrual farm can have reported the entire slip in a prior year.
+        if (farming.method === 'accrual') continue;
+        const received = ['9601', '9611', '9614', '9600'].reduce((sum, line) => sum + BigInt(farming.income[line] ?? ZERO), 0n);
+        if (total > received) reasons.push(reasonAt('t4aSlips', {
+          code: 'T4A_048_SALES', cra: 'T4A box 048 and T1163 lines 9601, 9611, 9614 and 9600',
+          message: 'Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals or 9600 for other farm work with no separate line. BrightTax cannot combine a farm with a separate business.',
         }));
         continue;
       }

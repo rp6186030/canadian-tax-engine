@@ -63,12 +63,14 @@ export function agriConditionsQuestion({ income, expenses, method, inventory, ho
     'I checked any codes and totals on my lists. I included taxable amounts once, even without a slip. I left out loans on unsold crops and sales taxes collected.',
     method === 'cash'
       ? 'I counted income when received and costs when paid. I checked any prepaid costs, post-dated cheques and deferred grain tickets. I put any previous 9942 on 9937 and previous 9941 on 9938.'
-      : 'I counted income when earned and costs when incurred. I listed any changes in opening and closing stock separately under the commodity codes in Total A.',
+      : 'I counted income when earned and costs when incurred. I worked out the cost of goods sold separately. I listed any changes in opening and closing stock separately under the commodity codes in Total A.',
     'I used the same method for tax and the programs. If I farmed last year, I kept the same tax method.',
     'I included the market value of any products I normally sell that I traded, gave away or paid as wages. If I farmed as a crop-share tenant, I counted only my share of income and expenses.',
     'I did not defer any livestock sales or compensation for destroyed animals. I had none deferred from earlier years.',
   ];
-  if (slips.some(s => s.box048)) statements.push('I counted all T4A box 048 fees before GST/HST as incidental farm work on 9601 or farm trucking on 9611.');
+  if (slips.some(s => s.box048)) statements.push(method === 'cash'
+    ? 'I included all my T4A box 048 fees before GST/HST. I used 9601 for farm contract work, 9611 for farm trucking, 9614 for machine rentals and 9600 for other farm work with no separate line.'
+    : 'My T4A box 048 fees were for this farm. I included all fees earned in 2025 before GST/HST, even if unpaid. I left out any fees I reported in an earlier year.');
   const incomeChecks: Record<string, string> = {
     '9540': 'I kept payments with a program code and disaster or business risk payments off 9540.',
     '9544': 'I left crop insurance off 9544. I included any AgriStability advances only once.',
