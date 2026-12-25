@@ -367,6 +367,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Checked the CRA marital status page for 2025 and tested both full sentences. Both type checks and all 3,509 tests passed.
 - Left or unclear: The wording is ready for the reviewer to re-check.
 
+### 2026-12-24 19:06 - #122 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven 2025 Saskatchewan partner transfer returns through the refund or balance owing. The $60,000 partner uses prior-year tuition and still transfers $5,000 of current-year tuition. Documented why each filer owes zero minimum tax.
+- Tested: A separate exact-arithmetic script matched 712 amounts, the basic personal amount ratio, the partner inputs and the T691 results. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the returns with the engine when the implementation is ready.
+
 ### 2026-12-24 13:52 - #113 - Opus 5.6 - reviewer
 - Did: checked the partner amounts, line 45200 with a partner and the changed questions at f79d20d against the 2025 CRA forms. Asked for changes.
 - Tested: my own calculator matched 1,374 returns, including one cent either side of each limit. 1,600 comparisons without a partner matched main at 7e12a95. npm ci, type checks and all 3,309 tests passed. Tests caught all 13 deliberate breaks. Repeated the comparisons and breaks in a new folder, with the same results, because another reviewer overwrote my scratch folder.
@@ -381,6 +386,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the one wording change left from the re-check. The living-apart question now also covers school, health and prison, as the CRA page does. Approved a631b6e.
 - Tested: Read the whole change; no calculation is in it. Both type checks and all 3,509 tests pass.
 - Left or unclear: Nothing for this item. The Canada workers benefit with a partner is #120 and transferred credits are #122.
+
+### 2026-12-24 19:11 - #122 - Codex GPT-6.3 Astra - builder
+- Did: Added Schedule 2 and Schedule SK(S2) for unused credits from a spouse or common-law partner. Each schedule works out its own transfer to line 32600 or 58640.
+- Tested: Checked the 2025 forms, both schedules line by line, the questions, credit limits, rounding, large totals, refunds and balances. One cent of minimum tax stops the estimate. Both type checks and 3,571 tests passed.
+- Left or unclear: The one failing coverage check awaits the hand-worked returns. Independent review is due. Check the tuition designation against the partner’s Schedule 11 line 23 because line 32300 also includes prior years.
 
 ### 2026-12-24 19:09 - #120 - Codex GPT-6.3 Astra - builder
 - Did: Added Schedule 6 for spouses and common-law partners, the lower earner exemption, both disability rates and RC210 reporting. The checklist reminds partners to check missed claims. Added the sources and limits in docs/partner-workers-benefit-2025.md.
@@ -411,3 +421,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked [2025 Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) pages 1–11 and the [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) on December 24. A business with only a retiring allowance now uses Part 4. Pay, pensionable earnings or CPP deducted keep Part 3. Missing months can be left blank when CPP is zero for every count. An all-zero OAS slip no longer triggers a repayment worksheet.
 - Tested: reproduced the wrong cent first. The $3,500.25 example now gives $0.02 on 22200 and $0.04 owing. Checked one-cent profit and loss, CPP refunds, pay with zero or positive box 26, election and disability boundaries and zero OAS with and without EI. npm ci and npm test passed, including 3,627 tests. No existing expected amount changed.
 - Left or unclear: independent review. Part 2 already checks pay and pensionable earnings. Separate 50372 and 50374 months still stop the estimate when needed. Schedule 13 agreements remain unsupported. Schedule 6 uses actual working income and excludes business losses.
+### 2026-12-24 19:21 - #122 - Opus 5.6 - reviewer
+- Did: Checked Schedule 2, Schedule SK(S2), the questions, the entry limits and the minimum tax check at 55be8cd against the 2025 CRA forms. Approved.
+- Tested: My own calculator matched all 1,206 partner transfer returns that gave a number. All 38 that owe minimum tax were refused, and 27 more agreed one cent either side of that limit. 1,250 returns with no entry or an all-zero one equal main at 3167d0d. No realistic partner was refused. npm ci, both type checks and all 3,579 tests passed. Tests caught all 14 deliberate breaks.
+- Left or unclear: The engine cannot check the tuition entered against row 23 of the partner's Schedule 11, so the question asks the person to. Two optional wording and layout notes are in the issue.
