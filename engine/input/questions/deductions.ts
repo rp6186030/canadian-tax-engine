@@ -92,9 +92,15 @@ export const DEDUCTION_QUESTIONS = {
   },
   supportPaid: {
     code: 'SUPPORT_PAID', cra: 'T1 lines 21999 and 22000',
-    lines: ['T1 21999', 'T1 22000'],
-    ask: 'Do you want to deduct support payments you made in 2025? Answer no if you paid only non-deductible child support. Answer yes if you are unsure.',
-    message: 'Deductions for support payments are not covered yet.',
+    lines: [],
+    ask: [
+      'Do you want to claim any of these deductions for 2025? Answer yes if unsure. Answer no if none apply.',
+      '- Support outside the support payments section, including deductible child support under older rules.',
+      '- Support paid to a third party or for a specific expense. Ignore payments through an agency collecting support.',
+      '- A court-ordered repayment of support you received or a retroactive support payment covered by Form T1198.',
+      '- Legal or accounting fees for support.',
+    ].join('\n'),
+    message: 'These deductions need a separate review. You can leave the deductions out of this estimate. Still report all taxable support you received.',
   },
   explorationExpenses: {
     code: 'EXPLORATION_EXPENSES', cra: 'T1 line 22400; Form T1229',

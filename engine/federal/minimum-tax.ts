@@ -17,6 +17,8 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // Support: 12800 and 22000 reach row 1 through 23400 and benefit repayments.
+  // 12799 and 21999 are information only. No 22000 add-back on page 4.
   // #148: 51090 and 51100 change 30300 or 30400. Those and 30425 reach Part 1
   // row 98 via 33800 and Part 2 row 2 via 35000 (including 34990). No SK428 adjustment.
   // Adult dependants (#144): 30450 and 31800 reach Part 1 row 98 through 33800 and

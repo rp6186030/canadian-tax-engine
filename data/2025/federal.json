@@ -585,6 +585,17 @@
       },
       "amount": "100000.00"
     },
+    "childSupportRuleStart": {
+      "kind": "date",
+      "description": "Start of the general non-taxable child support rules for new orders and agreements",
+      "date": "1997-05-01",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/support-payments/what-amount-claim-report.html",
+        "form": "CRA Support payments",
+        "location": "Amount you can claim or report, tax rules for orders and agreements made after April 1997",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "capitalLossSpecialRulesCutoff": {
       "kind": "date",
       "description": "Earlier losses and agreements of sale need the special line 25300 rules",

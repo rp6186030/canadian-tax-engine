@@ -179,7 +179,7 @@ export const INCOME_QUESTIONS = {
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.',
       '- You received a T3 or T5013 slip, royalties or investment income outside the interest, dividends and Schedule 3 amounts entered here.',
       '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
-      '- You had other foreign income to report besides the foreign interest, dividends and Schedule 3 amounts entered here.',
+      '- You had other foreign income to report besides the foreign interest, dividends, support payments and Schedule 3 amounts entered here.',
       '- You already reported an amount you are entering on an earlier return.',
     ].join('\n'),
     message: 'Check for unsupported slips, foreign income other than the investments covered here or income reported in an earlier year. BrightTax cannot include these amounts.',
@@ -266,9 +266,15 @@ export const INCOME_QUESTIONS = {
   },
   supportReceived: {
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800',
-    lines: ['T1 12799', 'T1 12800'],
-    ask: 'Did you receive or repay spousal support or taxable child support in 2025? Answer no if you received or repaid only non-taxable child support. Child support under a court order or written agreement made after April 1997 is generally not taxable. Answer yes if you are unsure.',
-    message: 'Spousal support and taxable child support received are not covered yet.',
+    lines: [],
+    ask: [
+      'Did you receive support in 2025 that needs any of these checks? Answer yes if unsure. Answer no if none apply.',
+      '- You received taxable child support or other taxable support you have not entered in the support section.',
+      '- A court ordered a refund to you of support you deducted this year or earlier.',
+      '- You received a retroactive support payment covered by Form T1198.',
+      '- A payment went to someone else for your benefit or had to be spent a certain way. Ignore payments through an agency collecting support for you.',
+    ].join('\n'),
+    message: 'Ask the CRA how to report these payments. Do not leave out taxable income. A court-ordered reimbursement of support you deducted can also be taxable.',
   },
   rrspWithdrawals: {
     code: 'RRSP_INCOME', cra: 'T1 line 12900',
@@ -293,7 +299,7 @@ export const INCOME_QUESTIONS = {
     ask: [
       'Did you have any other income that you have not entered here? Answer yes if you are unsure.',
       '- Include RESP accumulated income payments (T4A box 040) and death benefits.',
-      '- Leave out retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028.',
+      '- Leave out support entered under support payments, retiring allowances in T4 boxes 66 and 67 and other income in T4A box 028.',
       '- Include any other income or slip that these questions do not cover.',
     ].join('\n'),
     message: 'That other income is not covered yet.',
