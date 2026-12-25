@@ -177,3 +177,203 @@ test('school weeks around both caps, no earnings and no carryforward', () => {
     expect(a.amount('21500')).toBe(allowed);
   }
 });
+
+function sameReturn(changes: Fields, before: number, net: number) {
+  // When earned income already covers the costs, adding a school week changes
+  // only T929. Compare the entire main return including sources and reminders.
+  const withSchool = estimate(school, changes);
+  const withoutSchool = estimate(claim, changes);
+  expect(estimate(null, changes).amount('23600')).toBe(before);
+  expect(withSchool.row('5')).toBe(before);
+  expect(withSchool.amount('23600')).toBe(net);
+  const actual = (a: typeof withSchool) => a.result.lines.filter(line => line.ref.form !== 'T929');
+  expect(actual(withSchool)).toEqual(actual(withoutSchool));
+  expect(withSchool.outcome).toEqual(withoutSchool.outcome);
+  expect(withSchool.checklist).toEqual(withoutSchool.checklist);
+  return withSchool;
+}
+
+test('row 5 includes the original EI repayment even when the actual return has none', () => {
+  // T4E (25) 30% × min(3000, 83125 − 82125) = 300. Net 82825.
+  // After 1000 supports, 82125 is at the threshold and no repayment remains.
+  const changes = { otherEmploymentIncome: tips('80125.00'),
+    t4eSlips: [{ box7: '30%', box14: '3000.00', box15: '3000.00', hasStoppingBoxes: false }] };
+  const a = sameReturn(changes, 8282500, 8212500);
+  expect(a.row('4')).toBe(8012500);
+  expect(a.row('7')).toBe(270000);
+  expect(a.amount('23500')).toBe(0);
+  expect(a.result.lines.some(l => l.ref.form === 'T4E')).toBe(false);
+  expect(getLine(a.result, f('5')).basis).toContainEqual(rate('eiRepaymentRate'));
+});
+
+test('row 5 recomputes the OAS recovery, including when both passes owe it', () => {
+  // 5000-D1 p2. OAS 6000 plus 89454. 15% × (95454 − 93454) = 300.
+  // After supports 94454 − 150 = 94304. Row 5 stays 95454 − 300 = 95154.
+  const a = sameReturn({ birthYear: 1950, otherEmploymentIncome: tips('89454.00'),
+    t4aOas: { box18: '6000.00', box20: null, box21: null, box22: null } }, 9515400, 9430400);
+  expect(a.row('7')).toBe(570000);
+  expect(a.amount('23500')).toBe(15000);
+  expect(a.amount('42200')).toBe(15000);
+  expect(getLine(a.result, f('5')).basis).toContainEqual(rate('oasRepaymentRate'));
+});
+
+test('T778 compares incomes again without 21500 and uses the real deduction on the final pass', () => {
+  // Without supports 51000 > 50500, so one week limits child care to 5000 × 2.5% = 125.
+  // With supports 50000 < 50500. Costs of 2500 are covered and leave net 47500.
+  const changes = { otherEmploymentIncome: tips('50000.00'), otherInterest: interest('1000.00'),
+    dependentChildren: [{ netIncome: z, claim: 'none' }],
+    childCare: { childrenBorn2019OrLater: 0, childrenBorn2009To2018: 1, expenses: '2500.00', meetsConditions: true,
+      otherPerson: { netIncome: '50500.00', claimed: z, situation: { weeks: 1, partTimeMonths: 0 } } } };
+  const a = sameReturn(changes, 5087500, 4750000);
+  expect(a.amount('21400')).toBe(250000);
+  expect(a.amount('23300')).toBe(350000);
+  expect(a.row('7')).toBe(87500);
+  expect(getLine(a.result, f('5')).basis).toContainEqual(src('childCare.otherPerson.situation.weeks'));
+});
+
+const business = (kind: string, sales: string, supplies: string) => ({
+  kind, sales, otherIncome: z, goodsSold: null, homeOffice: null, meetsConditions: true,
+  expenses: { advertising: z, meals: z, badDebts: z, insurance: z, interestAndBankCharges: z, taxesLicencesMemberships: z,
+    office: z, supplies, professionalFees: z, management: z, rent: z, repairs: z, salaries: z, propertyTaxes: z,
+    travel: z, utilities: z, fuel: z, delivery: z, other: z },
+});
+
+test.each(['business', 'professional', 'commission'])('row 4 uses positive %s profit and ignores losses', kind => {
+  // 900 − 300 plus 300 tips. Loss of 500 reduces 15000 but never 4. Negative row 7 floors to zero.
+  const a = estimate(school, { otherEmploymentIncome: tips('300.00'), selfEmployment: business(kind, '900.00', '300.00') });
+  expect(a.row('4')).toBe(90000);
+  expect(a.amount('21500')).toBe(90000);
+  const b = estimate(school, { selfEmployment: business(kind, z, '500.00') });
+  expect(b.row('4')).toBe(1000000);
+  expect(b.row('5')).toBe(950000);
+  expect(b.row('7')).toBe(0);
+  expect(b.row('10')).toBe(0);
+});
+
+test('employment and taxable awards count once. Other slip amounts stay out', () => {
+  // 100 T4 + 300 tips + 30 occasional + (800 − 500) taxable award. No CPP disability,
+  // apprenticeship grant, RESP, interest, EI or automatic addition of T4E boxes 17 and 33.
+  const a = estimate(school, { t4Slips: [t4('100.00')], otherEmploymentIncome: { ...tips('300.00'), occasionalEarnings: '30.00' },
+    t4aSlips: [{ box105: '800.00', box042: '700.00', box130: '90.00', hasOtherBoxes: false }],
+    t4eSlips: [{ box7: '0%', box14: '400.00', box17: '30.00', box33: '50.00', hasStoppingBoxes: false }],
+    otherInterest: interest('500.00') });
+  expect(a.ledger[3]).toEqual(money(f('4'), four, 73000, '$100.00 + $330.00 + $300.00' + detail,
+    prior(t('10100')), prior(t('10400')), prior(t('13010')), field('otherEarnedIncome')));
+  expect(a.amount('21500')).toBe(100000);
+  expect(a.amount('45200')).toBe(0);
+  const t4aP = { box14: null, box15: '600.00', box16: '900.00', box18: null, box19: null, box20: '1500.00', box22: null };
+  blocked(school, { t4aP, t4Slips: [t4('100.00')] }, 'CPP_QPP_DISABILITY');
+  expect(estimate(school, { t4aP, otherEmploymentIncome: null }).row('4')).toBe(0);
+  // At the basic exemption there is no taxable award.
+  expect(estimate(claim, { otherEmploymentIncome: null, t4aSlips: [{ box105: '500.00', hasOtherBoxes: false }] }).row('4')).toBe(0);
+});
+
+test('line 12 honours the net cost and income limit down to the cent', () => {
+  // 1000 pay, with net costs just below, equal to, or above earnings.
+  for (const [reimbursed, amount, limited] of [['0.02', 99999, false], ['0.01', 100000, false], [z, 100000, true]] as const) {
+    const a = estimate({ ...claim, paid: '1000.01', reimbursed }, { otherEmploymentIncome: tips('1000.00') });
+    expect(a.amount('21500')).toBe(amount);
+    expect(!!a.note('DISABILITY_SUPPORTS_LIMIT')).toBe(limited);
+  }
+  const noPay = { otherEmploymentIncome: null };
+  const a = estimate(claim, noPay);
+  expect(a.ledger[3]).toEqual(money(f('4'), four, 0, '$0.00' + detail, field('otherEarnedIncome')));
+  expect(a.amount('21500')).toBe(0);
+  expect(getLine(a.result, t('45200'))).toEqual(money(t('45200'), d1, 0,
+    'Line 21500 is zero, so no supplement', ...age, prior(t('21500'))));
+  const both = estimate(claim, { ...noPay, otherInterest: interest('1000.00'), medicalExpenses: medical('30.00') });
+  expect(getLine(both.result, t('45200'))).toEqual(money(t('45200'), d1, 0,
+    'Lines 21500 and 33200 are zero, so no supplement', ...age, prior(t('21500')), prior(t('33200'))));
+});
+
+test('minor and older claimants can deduct supports. The age restriction is on 45200 and the existing disability credit', () => {
+  const minor = estimate(claim, { birthYear: 2008 });
+  expect(minor.amount('21500')).toBe(100000);
+  expect(getLine(minor.result, t('45200'))).toEqual(money(t('45200'), d1, 0,
+    'You were under 18 at the end of 2025, so no supplement', ...age));
+  expect(minor.note('DISABILITY_SUPPORTS_CARE')).toBe('If you deducted attendant care, tell anyone claiming your unused disability amount how much of line 21500 was for care after limits. It can reduce the supplement for children.');
+  const disabilityAmount = { meetsConditions: true };
+  blocked(claim, { birthYear: 2008, disabilityAmount }, 'DISABILITY_UNDER_18');
+  for (const birthYear of [2007, 1955, 1954]) {
+    const a = estimate(claim, { birthYear, disabilityAmount });
+    expect(a.note('DISABILITY_SUPPORTS_CARE')).toBeUndefined();
+    expect(a.amount('21500')).toBe(100000);
+    expect(a.amount('31600')).toBe(1013800);
+    expect(moneyAt(a.result, { form: 'SK428', line: '58440' })).toBe(1398600);
+    expect(a.amount('45200')).toBe(25000);
+  }
+  blocked(claim, { medicalExpenses: { ...medical('100.00'), attendantOrFacilityCare: true } }, 'MEDICAL_ATTENDANT_OR_FACILITY_CARE');
+});
+
+test('no claim, zero costs and full reimbursement give the identical return, including all notes', () => {
+  const empty = estimate(null);
+  expect(empty.ledger).toEqual([]);
+  for (const paid of [z, '1000.00']) {
+    const zero = { ...school, paid, reimbursed: paid, meetsConditions: false };
+    expect(run(zero)).toEqual(run(null));
+    expect(run({ ...zero, otherEarnedIncome: true })).toEqual(run(null));
+  }
+});
+
+test('conditions, extra assistance, research grants and other unsupported employment income give no amount', () => {
+  blocked({ ...claim, meetsConditions: false }, {}, 'DISABILITY_SUPPORTS_CONDITIONS');
+  blocked({ ...claim, otherEarnedIncome: true }, { t4eSlips: [{ box7: '0%', box14: '200.00', box17: '200.00', hasStoppingBoxes: false }] },
+    'DISABILITY_SUPPORTS_INCOME');
+  blocked(claim, { questions: { ...questions, otherLine10400Income: true } }, 'OTHER_LINE_10400_INCOME');
+});
+
+function invalid(entry: unknown, field: string, changes?: Fields) {
+  const answer = run(entry, changes);
+  expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field })] });
+  expect(JSON.stringify(answer)).not.toMatch(/PrivateMarker|90071992547409|1000\.01/);
+}
+
+test('missing, wrong and unknown entries never echo personal text', () => {
+  for (const bad of [undefined, 'PrivateMarker', [], { ...claim, PrivateMarker: 'PrivateMarker' }]) invalid(bad, 'disabilitySupports');
+  for (const key of Object.keys(claim)) {
+    const missing: Fields = { ...claim };
+    delete missing[key];
+    invalid(missing, 'disabilitySupports.' + key);
+    for (const value of [null, 'PrivateMarker']) invalid({ ...claim, [key]: value }, 'disabilitySupports.' + key);
+  }
+  for (const schoolWeeks of [-1, 0.5, 54, NaN, Infinity, '1']) invalid({ ...claim, schoolWeeks }, 'disabilitySupports.schoolWeeks');
+  for (const key of ['paid', 'reimbursed']) {
+    for (const value of ['-0.01', '0.001', '90071992547409.92', 5, '']) invalid({ ...claim, [key]: value }, 'disabilitySupports.' + key);
+  }
+  invalid({ ...claim, reimbursed: '1000.01' }, 'disabilitySupports.reimbursed');
+});
+
+test('large costs are capped. Oversized row 4 and deduction totals give field errors', () => {
+  expect(estimate({ ...claim, paid: max }).amount('21500')).toBe(1000000);
+  const rentalIncome = { grossRents: z, otherIncome: z, personalPortion: z, meetsConditions: true, expenses: {
+    advertising: '100.00', insurance: z, interestAndBankCharges: z, office: z, professionalFees: z, management: z,
+    repairs: z, salaries: z, propertyTaxes: z, travel: z, utilities: z, other: z,
+  } };
+  // The $100 rental loss hides a cent of excess pay plus taxable awards on 15000.
+  invalid(claim, 't4aSlips', { otherEmploymentIncome: tips(max), rentalIncome, t4aSlips: [{ box105: '500.01', hasOtherBoxes: false }] });
+  invalid(claim, 'input', { investmentExpenses: { carryingCharges: z, interestExpenses: z, otherExpenses: max, meetsConditions: true } });
+  // 21500 exceeds the basic personal credit total. The medical expenses alone
+  // fit under the safe limit for 33200 but their sum with 21500 no longer does.
+  invalid({ ...claim, paid: '50000.00' }, 'disabilitySupports.paid',
+    { otherEmploymentIncome: tips('50000.00'), medicalExpenses: medical('90071992517409.91') });
+});
+
+test('supplement guards use both claims, family income and rounding to the cent', () => {
+  const couple = { maritalStatus: 'married', partner: { netIncome: '30000.00', claimPartnerAmount: false, meetsConditions: false } };
+  // 9000 + 30000 = 39000. 5% of 5706 exceeds 250. With unknown adjustments
+  // the partner share may fall to zero, leaving up to 250.
+  expect(estimate(claim, couple).amount('45200')).toBe(0);
+  const unknown = { ...couple, questions: { ...questions, partnerMedicalAdjustments: true } };
+  blocked(claim, unknown, 'PARTNER_MEDICAL_ADJUSTMENTS');
+  // A cent × 25% rounds down, two cents × 25% rounds up.
+  expect(estimate({ ...claim, paid: '0.01' }, unknown).amount('45200')).toBe(0);
+  blocked({ ...claim, paid: '0.02' }, unknown, 'PARTNER_MEDICAL_ADJUSTMENTS');
+  expect(estimate({ ...claim, paid: '0.02' }).amount('45200')).toBe(1);
+  // 6016 × 25% is the maximum. 63374 is excluded. Just below, the reduction
+  // rounds to 1504 at 63373.90 and 1503.99 one cent before it.
+  for (const [pay, expected] of [['69389.89', 1], ['69389.90', 0], ['69390.00', 0]] as const) {
+    const a = estimate({ ...claim, paid: '6016.00' }, { otherEmploymentIncome: tips(pay) });
+    expect(a.amount('45200')).toBe(expected);
+    expect(a.result.lines.map(l => l.ref).some(r => r.part === w('9').part)).toBe(pay !== '69390.00');
+  }
+});
