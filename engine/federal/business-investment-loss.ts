@@ -5,6 +5,7 @@ import { businessLossReduction, type BusinessInvestmentLoss } from '../input/sec
 import { subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
 import { UnsupportedError } from '../unsupported-error';
+import { beforeLossClaims } from './security-options';
 import { federalRates, show, worksheet } from './worksheet';
 
 const part = 'Line 21700';
@@ -52,8 +53,7 @@ export const allowableBusinessInvestmentLoss: AddedLine = ({ businessInvestmentL
 export function checkBusinessInvestmentCarry(draft: Draft) {
   if (!draft.find('T1', '21700')?.amount) return;
   const net = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
-  const other = ['24400', '24900', '25000', '25300'].reduce((sum, line) =>
-    sum + BigInt(draft.find('T1', line)?.amount ?? ZERO), 0n);
+  const other = BigInt(beforeLossClaims(draft)) + BigInt(draft.find('T1', '25300')?.amount ?? ZERO);
   if (net < other) throw new UnsupportedError({
     code: 'BUSINESS_INVESTMENT_LOSS_CARRY', field: 'businessInvestmentLoss.grossLoss', cra: 'Form T1A Part 2',
     message: 'Your allowable business investment loss and other deductions leave a loss to carry to another year. BrightTax cannot calculate the unused amount. Check Part 2 of Form T1A and Guide T4037.',

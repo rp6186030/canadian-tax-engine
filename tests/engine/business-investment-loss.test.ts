@@ -58,22 +58,24 @@ test('T1436 pages 1–2, T4037 chapter 5 and definitions, Folio S4-F8-C1 paragra
     election: [
       'Are you making a subsection 50(1) election for any of these losses?',
       '- Answer yes if you will file a signed letter to treat a debt or share as sold for zero at year-end and bought back immediately afterwards for zero.',
-      '- Answer no for actual sales alone. If unsure, answer no here and no to the conditions question.',
+      '- Answer no if you actually sold or transferred every investment. If unsure, answer no here and no to the conditions question.',
     ].join('\n'),
     meetsConditions: [
       'Does every loss meet the conditions below that apply to it? Answer no if unsure.',
       '- You had a capital loss on shares of a small business corporation or a debt it owed you. Leave out investments in registered accounts. Answer no for a denied loss, such as a superficial loss.',
-      '- The company qualified at the time of disposal or at some point in the previous 12 months. It was a Canadian-controlled private corporation.',
-      '- At least 90% of its assets by fair market value qualified. Count assets used mainly in an active business run primarily in Canada by the company or a related corporation. Also count shares or debts of connected small business corporations.',
-      '- For a debt, you acquired it to earn taxable income from a business or property, or as payment for capital property sold at arm’s length. Potential dividend income can count.',
-      '- For an actual sale or transfer in 2025, you dealt at arm’s length with the buyer. You were unrelated and acted independently, each in your own interest.',
-      '- For a loss without an actual disposal, you answered yes to the election question. You did not get the share or debt for selling personal-use property.',
-      '- For an elected debt, it was still owed to you at year-end. You can show the entire unpaid balance became uncollectible in 2025.',
-      '- For an elected share, you owned it at year-end and one of these applies.',
+      '- Unless a debt exception below applies, the company met both tests when you disposed of the investment or at some point in the previous 12 months. For an election, count back from the end of 2025.',
+      '  1. It was a Canadian-controlled private corporation.',
+      '  2. At least 90% of its assets by fair market value qualified. Count assets used mainly in an active business run primarily in Canada by the company or a related corporation. Also count shares or debts of connected small business corporations.',
+      '- For debts, special rules can apply after bankruptcy, a winding-up order or payment under a guarantee. If you rely on one of these exceptions to the company tests, confirm it with the CRA before answering yes.',
+      '- For a debt, either you acquired it to earn income from a business or property (other than exempt income), or you received it for capital property sold at arm’s length. A loan to earn dividends can count.',
+      '- For each actual sale or transfer, you disposed of the investment in 2025 at arm’s length. You and the buyer were unrelated and acted independently, each in your own interest.',
+      '- For each loss without an actual sale or transfer, you are making the election and answered yes to the election question. You did not receive the share or debt for selling personal-use property.',
+      '- If you make the election for a debt, the company still owed it to you at year-end. You can show the entire unpaid balance became uncollectible in 2025.',
+      '- If you make the election for a share, you owned it at year-end and one of these applies.',
       '  1. The company went bankrupt in 2025.',
       '  2. It was insolvent and a winding-up order was made in 2025 under the Winding-up and Restructuring Act.',
-      '  3. At year-end it was insolvent, the share was worthless and neither it nor a company it controlled was doing business. You reasonably expected it to be dissolved or wound up without starting business again.',
-      '- Answer no if the loss needs another adjustment beyond the one for past capital gains deductions. Check old or replacement shares and guarantees with the CRA if unsure.',
+      '  3. At year-end the company was insolvent and the share was worth nothing. Neither the company nor any company it controlled was doing business. You reasonably expected it to be dissolved or wound up without starting business again.',
+      '- Answer no if special rules change your loss before you apply Form T1436. Check old or replacement shares with the CRA if unsure.',
     ].join('\n'),
   });
   expect(QUESTIONS).not.toHaveProperty('businessInvestmentLoss');
@@ -308,18 +310,20 @@ test('T778 income comparison uses line 21700 once, leaving earned income intact'
 });
 
 test('Schedule 6 and the medical supplement use reduced net income, Schedule 8 stays the same', () => {
-  // T4 + interest = 31,000 less 1,000 ABIL. Working income stays 20,000.
+  // T4 + interest = 31,165 less 165 CPP and 1,000 ABIL. Working income stays 20,000.
   // CWB = 1633 - 15% x (30000 - 26855). Medical = 1000 - 3% x 30000.
-  // 5000-D1 p9: 25% x 100, no reduction below 33,294. No pensionable pay.
+  // 5000-D1 p9: 25% x 100, no reduction below 33,294. CPP on 16,500 at 4.95% + 1% = 981.75.
   const changes = {
-    ...t5(null, '11000.00'),
-    t4Slips: [{ box10: 'SK', box14: '20000.00', box16: null, box16A: null, box18: null, box20: null,
-      box22: null, box24: z, box26: z, box28: { cppQpp: false, ei: false, ppip: false },
+    ...t5(null, '11165.00'),
+    t4Slips: [{ box10: 'SK', box14: '20000.00', box16: '981.75', box16A: null, box18: null, box20: null,
+      box22: null, box24: z, box26: '20000.00', box28: { cppQpp: false, ei: false, ppip: false },
       box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }],
     canadaWorkersBenefit: { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true, advancedBasic: z, advancedDisability: z },
     medicalExpenses: { expenses: '1000.00', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false },
   };
   const { result, amount } = estimate(claim('2000.00'), changes);
+  expect(amount('22215')).toBe(16500);
+  expect(amount('30800')).toBe(81675);
   expect(amount('5', 'Schedule 6')).toBe(2000000);
   expect(amount('15', 'Schedule 6')).toBe(3000000);
   expect(amount('45300')).toBe(116125);
@@ -327,4 +331,17 @@ test('Schedule 6 and the medical supplement use reduced net income, Schedule 8 s
   expect(amount('45200')).toBe(2500);
   const before = estimate(null, changes);
   expect(result.lines.filter(r => r.ref.form === 'S8')).toEqual(before.result.lines.filter(r => r.ref.form === 'S8'));
+});
+
+test('T1A B includes lines 24400 and 24900, and the option checklist avoids a duplicate sale', () => {
+  // 100 pay less 20 Forces and 10 options leaves 70 for 21700. 140.01 x 50% rounds to 70.01.
+  const changes = { t4Slips: [{ box10: 'SK', box14: '100.00', box16: null, box16A: null, box18: null, box20: null,
+    box22: null, box24: z, box26: z, box28: { cppQpp: false, ei: false, ppip: false },
+    box38: '20.00', box39: '10.00', box43: '20.00', box44: null, box52: null, box55: null, hasOtherBoxesOrCodes: false }] };
+  const answer = run(claim('140.00'), changes);
+  if (answer.status !== 'estimate') throw new Error(JSON.stringify(answer));
+  expect(moneyAt(answer.result, t1('26000'))).toBe(0);
+  expect(answer.checklist.find(item => item.code === 'OPTION_SECURITIES')?.message).toBe(
+    'If you sold or exchanged option shares or units, enter the sale separately on Schedule 3. Leave out sales already included in your business investment loss. The cost is what you paid plus the full taxable benefit for the ones you sold, even if you claimed a deduction. If you sold only some, leave out the price and benefit of those you kept. Count the benefit only once, and check whether your broker’s cost already includes it. If you own others of the same kind, check the identical property rules in Guide T4037.');
+  expect(run(claim('140.01'), changes)).toEqual(carry);
 });
