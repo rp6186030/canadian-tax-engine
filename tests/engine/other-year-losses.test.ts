@@ -257,3 +257,98 @@ test('T691 uses signed income even when two different legal claims both give zer
     message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
   }] });
 });
+
+// T1 page 5 rows 70–76 and SK428 page 1 rows 1–8. Interest is $1 below each threshold.
+// Box 18 adds $2. Use $0, $1 and $2. Each column below uses its own printed base tax
+// plus the rounded product of its marginal rate and excess over the lower threshold.
+// E.g. at $114,750 use $8,319.38 + 20.5% x $57,375, not the next column's constant.
+test.each([
+  ['57374.00', 'T1', '76', '8319.59', '8319.38', '8319.23'],
+  ['114749.00', 'T1', '76', '20081.51', '20081.26', '20081.05'],
+  ['177881.00', 'T1', '76', '36495.86', '36495.57', '36495.31'],
+  ['253413.00', 'T1', '76', '58400.18', '58399.85', '58399.56'],
+  ['53462.00', 'SK428', '8', '5613.75', '5613.62', '5613.51'],
+  ['152749.00', 'SK428', '8', '18024.64', '18024.50', '18024.37'],
+] as const)('crosses the bracket above %s of interest', (interest, form, line, above, at, below) => {
+  const changes = t5('4.00', interest);
+  expect(estimate(null, changes).amount(line, form)).toBe(dollars(above));
+  expect(estimate(claim('1.00'), changes).amount(line, form)).toBe(dollars(at));
+  expect(estimate(claim('2.00'), changes).amount(line, form)).toBe(dollars(below));
+});
+
+test('a couple: both age amounts, partner credits, medical threshold and OAS recovery retain net income', () => {
+  // 23400 = 8,000 + 82,000 + 10,000. OAS recovery = (100,000 - 93,454) x 15%.
+  // Age = 9,028 - (99,018.10 - 45,522) x 15%. SK net exceeds 81,633. Medical 3% exceeds 2,834.
+  // Schedule 5 & SK428: 16,129 and 21,440 less the partner's own 10,000.
+  const changes = {
+    ...t5('20000.00', '82000.00'), birthYear: 1958, maritalStatus: 'married',
+    partner: { netIncome: '10000.00', claimPartnerAmount: true, meetsConditions: true },
+    t4aOas: { box18: '8000.00', box20: null, box21: null, box22: null },
+    medicalExpenses: { expenses: '4000.00', wageLossPlanIncome: false, attendantOrFacilityCare: false, meetsConditions: true },
+  };
+  for (const loss of [null, claim('10000.00')]) {
+    const { amount } = estimate(loss, changes);
+    expect(amount('23500')).toBe(dollars('981.90'));
+    expect(amount('42200')).toBe(dollars('981.90'));
+    expect(amount('23600')).toBe(dollars('99018.10'));
+    expect(amount('26000')).toBe(dollars(loss ? '89018.10' : '99018.10'));
+    expect(amount('30100')).toBe(dollars('1003.58'));
+    expect(amount('58080', 'SK428')).toBe(0);
+    expect(amount('30300')).toBe(dollars('6129.00'));
+    expect(amount('58120', 'SK428')).toBe(dollars('11440.00'));
+    expect(amount('109')).toBe(dollars('2834.00'));
+  }
+});
+
+test('Schedule 9 keeps the net income limit but switches rates at row 17, including T691 row 99', () => {
+  // Net 254,414 x 75% = 190,810.50. After a 1,000 deduction row 19 is zero.
+  // First 200 x 14.5% plus 800 x 33% before or 29% after. T691 takes 80% of each.
+  const changes = { ...t5('2000.00', '253414.00'), donations: { charities: '1000.00', governments: zero,
+    foreignUniversities: zero, unitedNationsAndForeignCharities: zero, ecologicalAndCultural: zero, ecologicalFeb2014To2015: zero } };
+  for (const loss of [null, claim('1000.00')]) {
+    const { amount, minimum } = estimate(loss, changes);
+    expect(amount('9', 'Schedule 9')).toBe(dollars('190810.50'));
+    expect(amount('17', 'Schedule 9')).toBe(dollars(loss ? '253414.00' : '254414.00'));
+    expect(amount('34900')).toBe(dollars(loss ? '261.00' : '293.00'));
+    expect(minimum.part1[99]).toBe(dollars(loss ? '208.80' : '234.40'));
+  }
+});
+
+test('Schedule 11 and SK(S11) use the reduced taxable income and leave more unused tuition', () => {
+  // Lines 11 and 2 take 20,000 directly. Subtract 16,129 and 19,491 respectively.
+  // Both taxes are zero even without the claim. The claim preserves tuition.
+  const { amount, notes } = estimate(claim('1000.00'), { ...t5('42000.00'), tuition: {
+    canadianFees: zero, foreignFees: zero, unusedFederal: '5000.00', unusedSaskatchewan: '5000.00',
+    trainingCreditLimit: zero, trainingCreditClaimed: zero, transferredOut: zero, monthsPartTime: 0,
+    monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
+  } });
+  expect(amount('32300')).toBe(dollars('3871.00'));
+  expect(amount('58560', 'SK428')).toBe(dollars('509.00'));
+  expect(amount('20', 'Schedule 11')).toBe(dollars('1129.00'));
+  expect(amount('8', 'Schedule SK(S11)')).toBe(dollars('4491.00'));
+  expect(notes).toEqual([noSaving]);
+});
+
+// G = box 18. T1 taxable = round(G / 2) - 1,000. Regular tax = 20,081.25 +
+// 26% x (taxable - 114,750) - 2,338.71. T691 restores G - round(G / 2) at row 23.
+// Minimum = 20.5% x (G - 1,000 - 177,882) - 1,169.36. Row 42 makes no adjustment.
+test.each([
+  ['339836.07', '168918.04', '31826.23', '31826.22'],
+  ['339836.08', '168918.04', '31826.23', '31826.23'],
+  ['339836.17', '168918.09', '31826.24', '31826.24'],
+])('T691 at or one cent below regular tax for gain %s', (gain, taxable, regular, amt) => {
+  const { minimum, amount } = estimate(claim('1000.00'), t5(gain));
+  expect(amount('26000')).toBe(dollars(taxable));
+  expect(minimum.part1[103]).toBe(dollars(amt));
+  expect(minimum.part3[15]).toBe(dollars(regular));
+  expect(minimum.part5[11]).toBe(0);
+});
+test('one cent of AMT due to the claim gives no number', () => {
+  // .18 gives 31,826.24 regular and 31,826.25 minimum. Without the claim regular
+  // tax increases by 260 and minimum by 205, so the same return is supported.
+  expect(run(null, t5('339836.18')).status).toBe('estimate');
+  expect(run(claim('1000.00'), t5('339836.18'))).toEqual({ status: 'unsupported', reasons: [{
+    field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
+    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
+  }] });
+});
