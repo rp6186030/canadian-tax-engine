@@ -1212,3 +1212,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the independent T4FHSA and T929 calculations and mixed the new parts with repayments, medical expenses, child care, couples, business losses, tuition and benefits. Added directed checks for the T691 row 55 boundary.
 - Tested: At ab5c2ca, both seeds compared 18,502 base returns. All 473 hand-worked returns and all 4,787 tests passed. Completed estimates, couples and invariants agreed. Both full seeds used five workers and took 117.47 and 112.22 seconds.
 - Left or unclear: Seeds 777221 and 777222 exited 1 with four and eight refusals from the same T929 row 5 pre-pass issue. The review records the correct form rows and the two T1206 referrals. Transport timing was close on repeat trials, and the full run remains above one minute.
+### 2026-12-25 11:28 - #189 - Claude Opus 5.6 - coordinator
+- Did: Fixed a wrong refusal for a student with federal supplements whose disability supports claim brings income to $93,454 or less. The temporary income for T929 row 5 now leaves out the deductions after line 23600.
+- Tested: The new test fails without the fix and checks $93,454.00 and $93,454.01. Both type checks and all 4,788 tests passed.
+- Left or unclear: The mixed checker needs to review it and rerun its two seeds.
