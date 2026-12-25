@@ -4,6 +4,7 @@ import { caregiver30425 } from './federal/infirm-adults';
 import { adultAmount } from './federal/adult-dependants';
 import { transferredTuition } from './federal/other-dependants';
 import { childCaregiver, disabilityTransfer } from './federal/child-disability';
+import { disabilitySupportsDeduction } from './federal/disability-supports';
 import { childCareDeduction } from './federal/child-care';
 import { federalDependant, skDependant, skChildren } from './federal/children';
 import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
@@ -91,6 +92,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 23500': socialRepayment,
   'T1 25000': otherPaymentsDeduction,
   'T1 21400': childCareDeduction,
+  'T1 21500': disabilitySupportsDeduction(addedLinesFor),
   'T1 21900': movingDeduction,
   'T1 22900': employmentDeduction,
   'T1 22100': investmentExpenseDeduction,

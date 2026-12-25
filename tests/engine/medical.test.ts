@@ -237,7 +237,8 @@ test('medical questions are complete, plain sentence lists with an unsure answer
     '- For eligible meals and vehicle travel under the simplified method, detailed expense receipts are not required, but you must keep supporting records, including a kilometre log for vehicle travel.',
     '- Accommodation still requires receipts.',
     '- You have any prescription, written certification or CRA-approved Form T2201 required for each expense. Keep these records; do not enter personal details here.',
-    '- None of these expenses is also claimed as a disability supports deduction or for the multigenerational home renovation tax credit.',
+    '- None of these expenses is also claimed for the multigenerational home renovation tax credit.',
+    '- The amount you entered leaves out every dollar claimed as a disability supports deduction on line 21500. If you split an expense with line 21500, you entered only the rest here.',
     '- This is not a return for someone who died. BrightTax does not yet handle the special medical expense period for a death.',
   ]);
   expect(MEDICAL_ELIGIBLE_EXPENSES_URL).toMatch(/^https:\/\/www.canada.ca\//);
@@ -247,7 +248,7 @@ test('medical questions are complete, plain sentence lists with an unsure answer
     '- Use one period of 12 months in a row ending in 2025. Enter expenses for other dependants separately on line 33199.',
     '- Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below.',
     '- Enter each expense once, including any eligible health plan premiums.',
-    '- If you have only a line 33199 claim and T4 pay, enter "0.00" here and answer the wage-loss question.',
+    '- If you have T4 pay and claim line 21500 or 33199 without a line 33099 claim, enter "0.00" here and answer the wage-loss question.',
     '- Otherwise, enter "0.00" if zero or say you have no claim. If unsure, check the conditions below.',
   ].join('\n'));
   expect(MEDICAL_CARE_QUESTION).toBe('Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.');
