@@ -22,10 +22,20 @@ export const PARTNER_SCOPE = {
     ask: 'At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.',
     message: 'A partner who depends on you because of an infirmity needs a check of the Canada caregiver amount on lines 30300 and 30425.',
   },
-  partnerTransfers: {
-    code: 'PARTNER_TRANSFERS', cra: 'Schedule 2 and Schedule SK(S2)', lines: ['T1 32600', 'SK428 58640'],
-    ask: 'Do you want to claim unused amounts transferred from your spouse or common-law partner on line 32600 or Saskatchewan line 58640? Answer no if you are unsure. The checklist will remind you to check these transfers.',
-    message: 'Transfers from a spouse or common-law partner require their tax and credit details. This estimate cannot include them.',
+  partnerTransferProvince: {
+    code: 'PARTNER_TRANSFER_PROVINCE', cra: 'Schedule SK(S2), residence at year-end', lines: [],
+    ask: 'For this transfer, was your partner a tax resident outside Saskatchewan on December 31, 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
+    message: 'Special rules may apply if your partner was not a Saskatchewan resident at year-end. Check Schedule SK(S2) with the CRA before claiming a transfer.',
+  },
+  partnerTransferSplitIncome: {
+    code: 'PARTNER_TRANSFER_SPLIT_INCOME', cra: 'Form T1206 page 5, Charts B and C', lines: [],
+    ask: 'For this transfer, did your partner complete or need to complete Form T1206 for tax on split income in 2025? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
+    message: 'Your partner’s Form T1206 changes the income used on line 7 of both transfer schedules. BrightTax cannot include that adjustment.',
+  },
+  partnerTransferChildren: {
+    code: 'PARTNER_TRANSFER_CHILDREN', cra: 'Schedule 2 row 2 and Schedule SK(S2) row 1', lines: [],
+    ask: 'For this transfer, does your partner qualify for an amount for children on federal line 30500 or SK428 line 58210? Answer yes if you are unsure. Answer no if you are making no transfer claim.',
+    message: 'BrightTax cannot include the amounts for children on Schedule 2 or Schedule SK(S2).',
   },
   partnerMedicalAdjustments: {
     code: 'PARTNER_MEDICAL_ADJUSTMENTS', cra: '5000-D1 line 45200, column 2, rows 2 and 4', lines: [],

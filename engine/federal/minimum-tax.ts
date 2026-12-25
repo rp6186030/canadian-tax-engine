@@ -18,6 +18,8 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // Schedule 2 (#122): 32600 reaches Part 1 row 98 via 33800 and Part 2 row 2
+  // via 35000 (including any 34990 top-up). SK428 line 58640 does not enter T691.
   // Partner (#113): 30300 enters Part 1 row 98 via 33800 and Part 2 row 2
   // via 35000 (including any top-up). Neither 58120 nor 45200 is used.
   // T2125 (#104): 13500/13700/13900 enter row 1 via taxable income. 22200/22215
