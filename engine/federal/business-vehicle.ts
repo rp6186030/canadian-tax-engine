@@ -3,6 +3,7 @@ import { EntryError } from '../entry-error';
 import type { BusinessVehicle, VehicleCost } from '../input/sections/businessVehicle';
 import { cents, minCents, multiplyDivide, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
+import { chartC } from './vehicle-cca-lease';
 import { addLines, federalRates, show, type LineAmount, type Worksheet } from './worksheet';
 
 const input = (key: string) => ({ input: 'businessVehicle.' + key });
@@ -46,13 +47,14 @@ export function motorVehicle9281(form: Worksheet, file: RateFile, claim: Busines
     }
     return addLines(form, 'Chart A ' + line, label, parts);
   };
-  // Row 8 is for leasing. All other eligible running expenses fit on row 10, leaving 11 blank.
+  // All other eligible running expenses fit on row 10, leaving 11 blank.
   const costs = sum('12', 'Total motor vehicle expenses', [
     cost('3', 'Fuel and oil', 'fuel'),
     ...(claim.interest ? [interest(form, file, claim.interest)] : []),
     cost('5', 'Insurance', 'insurance'),
     cost('6', 'Licence and registration', 'licence'),
     cost('7', 'Maintenance and repairs', 'maintenance'),
+    ...(claim.lease ? [chartC(form, file, claim.lease)] : []),
     cost('9', 'Electricity for zero-emission vehicles', 'electricity'),
     cost('10', 'Other expenses (specify):', 'other'),
   ]);

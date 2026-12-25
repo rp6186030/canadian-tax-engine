@@ -187,8 +187,8 @@ test('whole distances, days with interest and a positive divisor for each shared
 
 test('unconfirmed conditions or an excluded claim stop the estimate', () => {
   expect(run({ ...car, fuel: '1.00', meetsConditions: false })).toEqual({ status: 'unsupported', reasons: [{
-    code: 'BUSINESS_VEHICLE_CONDITIONS', field: 'businessVehicle.meetsConditions', cra: 'Form T2125, line 9281 and Guide T4002',
-    message: 'Check the vehicle costs and records with the CRA or leave out the vehicle claim. BrightTax covers one vehicle and excludes lease costs.',
+    code: 'BUSINESS_VEHICLE_CONDITIONS', field: 'businessVehicle.meetsConditions', cra: 'Form T2125, lines 9281 and 9936 and Guide T4002',
+    message: 'Check the costs and records for one vehicle with the CRA. You can leave out depreciation or lease costs and still claim separate running costs.',
   }] });
   for (const claim of [null, { ...car, fuel: '1.00' }]) {
     const refused = run(claim, { questions: { ...questions, selfEmployment: true } });

@@ -21,7 +21,7 @@ Use `businessCca: null` to skip capital cost allowance (CCA). For a [sole owner]
 - For column 2 use the class balance from **column 19 of the 2024 form**. Subtract any applicable investment tax credits claimed or refunded in 2024 and 2024 credits carried back to earlier years. Enter the adjusted amount. Use zero for a new class.
 - For column 3 use the business part from Area B column 5. Remove GST/HST claimed back, rebates, grants and assistance before subtracting personal use once. Enter only the business share, such as 70% of the cost of a laptop used 70% for business. For equipment brought forward, confirm that the share has stayed the same and you still owned equipment in that class at year-end.
 - For additions, use only equipment bought in 2025 and available for use in the fiscal period. It can be second-hand. Check the CRA’s [accelerated investment incentive restrictions](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/sole-proprietorships-partnerships/report-business-income-expenses/claiming-capital-cost-allowance/accelerated-investment-incentive.html). BrightTax requires an independent purchase at arm’s length, no earlier ownership by you or a non-arm’s length party and no tax-deferred rollover. If unsure, answer no. You can leave out that item and claim the rest. Show the omitted item on Form T2125 and account for it separately when working out next year’s balance. An unconfirmed claim of zero in every class is omitted.
-- Skip vehicle CCA (including Classes 10, 10.1 and 54), buildings, the home workspace itself, leasehold improvements, goodwill, Class 43 and other classes. Leave out equipment you elected to put in a separate class. Leave out additions bought before 2025 or outside the incentive. Partnerships need another calculation.
+- Enter [vehicle CCA for Classes 10, 10.1 and 54](vehicle-cca-lease-2025.md) separately. Skip buildings, the home workspace itself, leasehold improvements, goodwill, Class 43 and other classes. Leave out equipment you elected to put in a separate class. Leave out additions bought before 2025 or outside the incentive. Partnerships need another calculation.
 
 ## When property changes hands or use
 
@@ -45,7 +45,7 @@ Area B 9925 totals the entered additions. Column 7 adds 2 and 3. Column 5 has no
 
 Multiply 19 by the rate and days divided by 365. Round once to cents and cap at 7. Count the entire fiscal period, including the first and last day. Use 365 only if the business ran all year. For example, June 1 to December 31 is 214 days even for a laptop bought in December. For column 21 choose the maximum with `null` or enter any amount from zero to that limit. Keep **2025 column 22** (7 less 21) for next year. The full-year Class 8 example above gives $510.00 of CCA and $1,590.00 left.
 
-Area A amount ii totals column 21. Line 9936 takes that total to 9368, 9369 and 5D before the home expense limit at 7N. A loss is allowed. If the existing [T1A Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) check stops the estimate, a smaller claim may avoid the loss.
+Area A amount ii totals column 21. After removing any personal part of vehicle CCA, line 9936 takes the deduction to 9368, 9369 and 5D before the home expense limit at 7N. A loss is allowed. If the existing [T1A Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) check stops the estimate, a smaller claim may avoid the loss.
 
 ## Minimum tax
 
