@@ -3,6 +3,8 @@
 import { supportCutoffMonth } from '../sections/supportPayments';
 import type { Question } from '../reason';
 
+const earlierT4a = "Ignore T4A fees or commissions you reported in an earlier year because you count income when you earn it, if you left them out of this year's income.";
+
 export const INCOME_QUESTIONS = {
   selfEmployment: {
     code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; T2042; T1163; Schedules 8 and 13; T691',
@@ -186,9 +188,9 @@ export const INCOME_QUESTIONS = {
       '- You received a T5013 or T4PS slip, royalties or investment income outside the T3, interest, dividend and Schedule 3 amounts entered here.',
       '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
       '- You had other foreign income to report besides the T3 amounts, foreign interest, dividends, support payments and Schedule 3 amounts entered here.',
-      '- You already reported an amount you are entering on an earlier return.',
+      '- You already reported an amount you are entering on an earlier return. ' + earlierT4a,
     ].join('\n'),
-    message: 'Check for unsupported slips, foreign income outside the entries covered here or income reported in an earlier year. BrightTax cannot include these amounts.',
+    message: 'Check for unsupported slips, foreign income outside the entries covered here or income reported in an earlier year. BrightTax cannot include these amounts. ' + earlierT4a,
   },
   // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
   // company, partnership or trust, can be split income at any age. T4015 (2025): T5 boxes 13 and 14

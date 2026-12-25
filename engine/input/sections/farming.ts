@@ -4,7 +4,7 @@ import { agriConditionsReason, agriConditionsQuestion, allowable, nonAllowable, 
 import { formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
-import { amounts, businessDeadlines, homeKeys, homeStatements, readHome, type Business, type BusinessSlips } from './selfEmployment';
+import { amounts, businessDeadlines, cashMethodMessage, earlierConfirmation, homeKeys, homeStatements, readHome, type Business, type BusinessSlips } from './selfEmployment';
 
 export const farmIncome = {
   crops: [
@@ -58,6 +58,7 @@ export type Farm = {
   readonly lossType?: typeof lossTypes[number] | null;
   readonly agriPrograms: boolean;
   readonly method: 'cash' | 'accrual';
+  readonly t4aReportedEarlier?: Cents;
   readonly income: Lines;
   readonly expenses: Lines;
   readonly inventory: Readonly<Record<typeof stockKeys[number], Cents>> | null;
@@ -106,15 +107,20 @@ export const farming: Section<Entry> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, ['agriPrograms', 'method', 'income', 'expenses', 'inventory', 'homeOffice', 'meetsConditions', 'lossType']);
+    const obj = reader.object(raw, path, ['agriPrograms', 'method', 'income', 't4aReportedEarlier', 'expenses', 'inventory', 'homeOffice', 'meetsConditions', 'lossType']);
     if (!obj) return undefined;
     const agriPrograms = reader.boolean(obj, 'agriPrograms', path);
     if (agriPrograms === undefined) return undefined;
-    if (agriPrograms && Reflect.ownKeys(obj).length === 1) return { agriPrograms };
+    const t4aReportedEarlier = reader.optionalMoney(obj, 't4aReportedEarlier', path);
+    if (t4aReportedEarlier === undefined) return undefined;
+    if (!otherYear && agriPrograms && t4aReportedEarlier) return reader.fail(join(path, 't4aReportedEarlier'),
+      'For T1163, leave this amount blank. Confirm the year you earned the fees in the farm statements.');
+    if (agriPrograms && Reflect.ownKeys(obj).every(k => k === 'agriPrograms' || k === 't4aReportedEarlier')) return { agriPrograms };
     const choice = reader.get(obj, 'lossType');
     const lossType = choice == null ? null : reader.choice(obj, 'lossType', path, lossTypes);
     if (lossType === undefined) return undefined;
     const method = reader.choice(obj, 'method', path, ['cash', 'accrual']);
+    if (!otherYear && t4aReportedEarlier && method === 'cash') return reader.fail(join(path, 't4aReportedEarlier'), cashMethodMessage);
     const income = readLines(reader, reader.get(obj, 'income'), join(path, 'income'),
       agriPrograms ? [totalA, ...otherIncome] : incomeRows, agriPrograms, method === 'accrual');
     const expenses = readLines(reader, reader.get(obj, 'expenses'), join(path, 'expenses'),
@@ -128,7 +134,8 @@ export const farming: Section<Entry> = {
     if (!otherYear && method === 'accrual' && (expenses['9937'] || expenses['9938'] || (inventory && Object.values(inventory).some(Boolean)))) {
       return reader.fail(path, 'With accrual accounting, include changes in inventory in your farm amounts. Leave out the cash method adjustments on lines 9937, 9938, 9941 and 9942.');
     }
-    return { agriPrograms, method, income, expenses, inventory, homeOffice, meetsConditions, lossType };
+    return { agriPrograms, method, income, expenses, inventory, homeOffice, meetsConditions, lossType,
+      ...t4aReportedEarlier && { t4aReportedEarlier } };
   },
   reasons(entry, path) {
     if (!entry) return [];
@@ -137,7 +144,7 @@ export const farming: Section<Entry> = {
       message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.',
     })];
     // A personal or uncertain loss needs its own explanation before the business checks.
-    return entry.meetsConditions || entry.lossType === 'personal' || entry.lossType === 'unsure'
+    return entry.meetsConditions || (!entry.t4aReportedEarlier && (entry.lossType === 'personal' || entry.lossType === 'unsure'))
       ? [] : [entry.agriPrograms ? agriConditionsReason : farmConditionsReason];
   },
   warnings: (entry, field) => entry ? [businessDeadlines(field), ...(entry.agriPrograms ? [programNote] : []), {
@@ -209,7 +216,10 @@ export function farmingConditionsQuestion(entry: Omit<Farm, 'meetsConditions'>, 
   if (income['9542']) statements.push('I used 9542 only for government crop loss insurance.');
   if (income['9540']) statements.push('I used 9540 for other taxable program payments such as disaster aid or compensation for destroying livestock. I left out any dairy subsidies and government crop insurance from that line.');
   if (income['9601']) statements.push('Any custom work or machine rentals on 9601 were a side activity of this farm. I did not run a separate business for them.');
-  if (slips.some(s => s.box048)) statements.push('I included the full amount of every T4A box 048 on 9601 before GST/HST.');
+  if (slips.some(s => s.box048)) statements.push(method === 'cash'
+    ? 'I included the full amount of every T4A box 048 on 9601 before GST/HST.'
+    : 'My T4A box 048 fees were for this farm. On line 9601 before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.');
+  if (entry.t4aReportedEarlier) statements.push(earlierConfirmation);
   if (income['9604']) statements.push('I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property. For damage to depreciable property, I spent the full payment on repairs within a reasonable time. I received no payment to replace depreciable property.');
   if (income['9605']) statements.push('I included only taxable farm patronage dividends on 9605. I checked any tax-deferred shares and left out dividends on personal purchases.');
   if (income['9600']) statements.push('Other income on 9600 is farm income with no separate line. I checked any timber, mineral or surface payments for capital amounts.');

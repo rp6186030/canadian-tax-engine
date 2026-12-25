@@ -115,7 +115,7 @@ export const scholarships: Section<Split | null> = {
   feeds: () => [],
 };
 
-export function checkT4aTotals(reader: Reader, { t4aSlips, scholarships }: TaxInput): void {
+export function checkT4aTotals(reader: Reader, { taxYear, t4aSlips, scholarships, selfEmployment, farming }: TaxInput): void {
   let total = 0n;
   const fees = { box020: 0n, box048: 0n };
   for (const [i, slip] of t4aSlips.entries()) {
@@ -133,6 +133,18 @@ export function checkT4aTotals(reader: Reader, { t4aSlips, scholarships }: TaxIn
   if (scholarships && BigInt(scholarships.fullTimeExempt) + BigInt(scholarships.partTimeAwards) > total) {
     reader.fail('scholarships', 'The full-time and part-time awards together cannot exceed the total of all T4A boxes 105.');
   }
+  if (taxYear !== 2025) return;
+  function checkEarlier(field: string, earlier: Cents | undefined, commission: boolean) {
+    if (!earlier) return;
+    const slips = commission ? fees.box020 : fees.box048;
+    if (!slips) reader.fail(field, commission
+      ? 'Enter the T4A slip showing box 020 before entering commissions reported earlier.'
+      : 'Enter the T4A slip showing box 048 before entering fees reported earlier.');
+    else if (BigInt(earlier) > slips) reader.fail(field,
+      `The amount reported earlier cannot exceed the total of box ${commission ? '020' : '048'} on your T4A slips.`);
+  }
+  if (selfEmployment) checkEarlier('selfEmployment.t4aReportedEarlier', selfEmployment.t4aReportedEarlier, selfEmployment.kind === 'commission');
+  if (farming && 'method' in farming) checkEarlier('farming.t4aReportedEarlier', farming.t4aReportedEarlier, false);
 }
 
 export function awardReasons(input: TaxInput) {

@@ -92,14 +92,19 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
     if (values.selfEmployment) reader.fail('farming', 'Leave only the business or farm that used the vehicle or equipment.');
     farming = values.farming;
   }
+  const lateT4a = {
+    ...!selfEmployment && values.selfEmployment?.t4aReportedEarlier && { selfEmployment: values.selfEmployment },
+    ...!farming && values.farming && 'method' in values.farming && values.farming.t4aReportedEarlier && { farming: values.farming },
+  };
   return {
     ...values, selfEmployment, farming,
+    ...Object.keys(lateT4a).length && { lateT4a },
     taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, questions,
   };
 }
 
-function findUnsupported(input: TaxInput): UnsupportedReason[] {
+function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReason[] {
   const found: UnsupportedReason[] = [];
   const add = (field: string, reason: Reason): void => { found.push(reasonAt(field, reason)); };
   // Every other rule here is a 2025 rule, so another year gets this one reason only.
@@ -109,9 +114,11 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
   if (input.farming && !('method' in input.farming)) return [...SECTIONS.farming.reasons(input.farming, 'farming', input)];
-  if (input.farming && input.selfEmployment) add('farming', {
-    code: 'MULTIPLE_BUSINESSES', cra: input.farming.agriPrograms ? 'Forms T1163 and T2125' : 'Forms T2042 and T2125',
-    message: 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
+  if (statements.farming && statements.selfEmployment) add('farming', {
+    code: 'MULTIPLE_BUSINESSES', cra: statements.farming.agriPrograms ? 'Forms T1163 and T2125' : 'Forms T2042 and T2125',
+    message: input.lateT4a
+      ? 'BrightTax cannot combine a farm and another business, even if one only has fees or commissions from an earlier year. When you prepare your return, leave out any amount you already reported and include all other income from both.'
+      : 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
   });
   found.push(...cwbPartnerReasons(input));
   found.push(...splitReasons(input));
@@ -120,7 +127,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 
   // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
   // The conditions answer confirms this. Keep every other check for parents.
-  found.push(...eachSection(input, (section, value, id) => {
+  found.push(...eachSection(statements, (section, value, id) => {
     const reasons = section.reasons(value, id, input);
     if (!input.farming || (id !== 'businessVehicle' && id !== 'businessCca')) return reasons;
     if (input.farming.agriPrograms) return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
@@ -128,7 +135,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
       ? 'Form T2042, lines 9819 and 9936 and Guide T4002' : 'Form T2042, Area A and Guide T4002, Chapter 4' }));
   }).filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
-  found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(input));
+  found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (input.volunteer?.receivedExemptPay && !input.t4Slips.some(slip => slip.box87)) {
@@ -200,11 +207,12 @@ export function checkInput(raw: unknown): InputCheck {
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);
-  if (input !== undefined && reader.problems.length === 0) checkT4aTotals(reader, input);
-  if (input === undefined || reader.problems.length > 0) {
+  const statements = input?.lateT4a ? { ...input, ...input.lateT4a } : input;
+  if (statements !== undefined && reader.problems.length === 0) checkT4aTotals(reader, statements);
+  if (input === undefined || statements === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }
-  const reasons = findUnsupported(input);
+  const reasons = findUnsupported(input, statements);
   // Another year always has a reason; the second test tells the compiler the year is 2025.
   if (reasons.length > 0 || !isCoveredYear(input)) {
     return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });
