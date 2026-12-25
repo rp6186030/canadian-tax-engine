@@ -689,3 +689,22 @@ aside {
     max-width: 45%;
   }
 }
+
+.conditions {
+ margin: 10px 0;
+ padding-left: 14px;
+ border-left: 2px solid var(--line);
+ font-size: 16px;
+ line-height: 1.4;
+}
+.conditions .check {padding: 6px 0;}
+.scope-group {padding: 8px 0 22px;border-bottom: 1px solid var(--line);}
+.scope-group legend {font-weight: 600;}
+.scope-group h2 {margin-top: 16px;}
+.scope-group .outline {margin-top: 6px;}
+@media(max-width:600px) {
+ .conditions {padding-left: 9px;}
+ .conditions .check {gap: 9px;}
+ .control .field {margin: 12px 0;}
+ .input, select {margin-top: 5px;}
+}

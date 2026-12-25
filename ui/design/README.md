@@ -355,104 +355,104 @@ The table includes the registered sections, personal details, exported wording (
 | `businessVehicleConditionsQuestion.Class 54 other opening` | Business vehicle | For Class 54 other opening |
 | `businessVehicleConditionsQuestion.Class 54 other purchase` | Business vehicle | For Class 54 other purchase |
 | `businessVehicleConditionsQuestion.example` | Business vehicle | Fixed example with these costs |
-| `questions.childInfirmity` | Remaining questions · children | After entries, expand group |
-| `questions.childSupportPayable` | Remaining questions · children | After entries, expand group |
-| `questions.sharedCustodyDisagreement` | Remaining questions · children | After entries, expand group |
-| `questions.childAmountExceptions` | Remaining questions · children | After entries, expand group |
-| `questions.rrspContributionsBeforeWithdrawal` | Remaining questions · deductions | After entries, expand group |
-| `questions.hbpOrLlpActivity` | Remaining questions · deductions | After entries, expand group |
-| `questions.hbpLlpRepaymentDetails` | Remaining questions · deductions | After entries, expand group |
-| `questions.rrspTransfer` | Remaining questions · deductions | After entries, expand group |
-| `questions.employerPrpp` | Remaining questions · deductions | After entries, expand group |
-| `questions.fhsaActivity` | Remaining questions · deductions | After entries, expand group |
-| `questions.pensionContributionsNotInBox20` | Remaining questions · deductions | After entries, expand group |
-| `questions.childCareOvernight` | Remaining questions · deductions | After entries, expand group |
-| `questions.childCareDisability` | Remaining questions · deductions | After entries, expand group |
-| `questions.childCareAbroad` | Remaining questions · deductions | After entries, expand group |
-| `questions.childCareStudy` | Remaining questions · deductions | After entries, expand group |
-| `questions.disabilitySupports` | Remaining questions · deductions | After entries, expand group |
-| `questions.businessInvestmentLoss` | Remaining questions · deductions | After entries, expand group |
-| `questions.supportPaid` | Remaining questions · deductions | After entries, expand group |
-| `questions.explorationExpenses` | Remaining questions · deductions | After entries, expand group |
-| `questions.employmentExpenses` | Remaining questions · deductions | After entries, expand group |
-| `questions.clergyResidence` | Remaining questions · deductions | After entries, expand group |
-| `questions.securityOptions` | Remaining questions · deductions | After entries, expand group |
-| `questions.lossesOfOtherYears` | Remaining questions · deductions | After entries, expand group |
-| `questions.capitalGainsDeduction` | Remaining questions · deductions | After entries, expand group |
-| `questions.northernResidents` | Remaining questions · deductions | After entries, expand group |
-| `questions.otherDeductions` | Remaining questions · deductions | After entries, expand group |
-| `questions.cwbPartnerDied` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.cwbPartnerExemptIncome` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.cwbBox10Choice` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.disabilityAmount` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.tuitionTransferredToYou` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.medicalExpensesForOthers` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.donations` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.splitIncome` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.splitIncomeReserve` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.minimumTax` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.foreignIncomeTax` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.investmentTaxCredit` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.labourSponsoredFunds` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.excessRrspContributions` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.specialTaxes` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.partXii2Credit` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.gstHstRebate` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.journalismLabour` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.farmersFuelCharge` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.otherFederalCredits` | Remaining questions · federal-credits | After entries, expand group |
-| `questions.selfEmployment` | Remaining questions · income | After entries, expand group |
-| `questions.employmentIncomeNotOnT4` | Remaining questions · income | After entries, expand group |
-| `questions.wageLossReplacement` | Remaining questions · income | After entries, expand group |
-| `questions.otherLine10400Income` | Remaining questions · income | After entries, expand group |
-| `questions.oldAgeSecurity` | Remaining questions · income | After entries, expand group |
-| `questions.cppBenefits` | Remaining questions · income | After entries, expand group |
-| `questions.pensionIncome` | Remaining questions · income | After entries, expand group |
-| `questions.rrifExceptions` | Remaining questions · income | After entries, expand group |
-| `questions.universalChildCareBenefit` | Remaining questions · income | After entries, expand group |
-| `questions.benefitsOutsideSlips` | Remaining questions · income | After entries, expand group |
-| `questions.dividends` | Remaining questions · income | After entries, expand group |
-| `questions.dividendType` | Remaining questions · income | After entries, expand group |
-| `questions.familyDividendTransfers` | Remaining questions · income | After entries, expand group |
-| `questions.relatedBusinessDividends` | Remaining questions · income | After entries, expand group |
-| `questions.sharedDividends` | Remaining questions · income | After entries, expand group |
-| `questions.minorT5Dividends` | Remaining questions · income | After entries, expand group |
-| `questions.otherInvestmentIncome` | Remaining questions · income | After entries, expand group |
-| `questions.interestFromPrivateDebtor` | Remaining questions · income | After entries, expand group |
-| `questions.familyTransferInterest` | Remaining questions · income | After entries, expand group |
-| `questions.limitedPartnership` | Remaining questions · income | After entries, expand group |
-| `questions.rdspIncome` | Remaining questions · income | After entries, expand group |
-| `questions.rentalExceptions` | Remaining questions · income | After entries, expand group |
-| `questions.capitalGains` | Remaining questions · income | After entries, expand group |
-| `questions.capitalGainsSplitIncome` | Remaining questions · income | After entries, expand group |
-| `questions.supportReceived` | Remaining questions · income | After entries, expand group |
-| `questions.rrspWithdrawals` | Remaining questions · income | After entries, expand group |
-| `questions.scholarships` | Remaining questions · income | After entries, expand group |
-| `questions.otherIncome` | Remaining questions · income | After entries, expand group |
-| `questions.indianActExemptIncome` | Remaining questions · income | After entries, expand group |
-| `questions.bankruptcy` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerApart` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerNonResident` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerInfirmity` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerTransferProvince` | Remaining questions · partner | After entries, expand group |
-| `questions.otherPersonSplitIncome` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerTransferChildren` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerMedicalAdjustments` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerSocialAssistance` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerPlanContributions` | Remaining questions · partner | After entries, expand group |
-| `questions.spousalPlanIncome` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerInvestments` | Remaining questions · partner | After entries, expand group |
-| `questions.partnerReceipts` | Remaining questions · partner | After entries, expand group |
-| `questions.skMineralExploration` | Remaining questions · saskatchewan | After entries, expand group |
-| `questions.skGraduateRetention` | Remaining questions · saskatchewan | After entries, expand group |
-| `questions.saskatchewanCredits` | Remaining questions · saskatchewan | After entries, expand group |
 | `questions.livedOutsideSaskatchewanAtEndOf2024` | About you | Before the picker |
-| `questions.tuitionEligibilityUncertain` | Remaining questions · situation | After entries, expand group |
-| `questions.foreignPropertyReporting` | Remaining questions · situation | After entries, expand group |
-| `questions.cppPensionStarted` | Remaining questions · situation | After entries, expand group |
-| `questions.cppDisabilityPension` | Remaining questions · situation | After entries, expand group |
-| `questions.cpt30ElectionOrRevocation` | Remaining questions · situation | After entries, expand group |
-| `questions.cpt20Election` | Remaining questions · situation | After entries, expand group |
-| `questions.diedIn2025` | Remaining questions · situation | After entries, expand group |
+| `questions.employmentIncomeNotOnT4` | Remaining questions · Pay missing from slips | Everyone |
+| `questions.otherIncome` | Remaining questions · Other income | Everyone |
+| `questions.indianActExemptIncome` | Remaining questions · Other income | Everyone |
+| `questions.otherDeductions` | Remaining questions · Other claims | Everyone |
+| `questions.otherFederalCredits` | Remaining questions · Other claims | Everyone |
+| `questions.saskatchewanCredits` | Remaining questions · Other claims | Everyone |
+| `questions.bankruptcy` | Remaining questions · Changes during the year | Everyone |
+| `questions.diedIn2025` | Remaining questions · Changes during the year | Everyone |
+| `questions.employerPrpp` | Remaining questions · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
+| `questions.pensionContributionsNotInBox20` | Remaining questions · Your employer | T4 · Employment income or Other work payments, wage replacement or special deductions |
+| `questions.wageLossReplacement` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings |
+| `questions.otherLine10400Income` | Remaining questions · Work payments | Other work payments, wage replacement or special deductions or Tips and occasional earnings |
+| `questions.clergyResidence` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.securityOptions` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.northernResidents` | Remaining questions · Work deductions | Other work payments, wage replacement or special deductions or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.employmentExpenses` | Remaining questions · Expenses for your job | Employment expenses · T777 |
+| `questions.gstHstRebate` | Remaining questions · GST/HST rebate | Employee GST/HST rebate |
+| `questions.selfEmployment` | Remaining questions · Business income | Sole owner · T2125 |
+| `questions.rentalExceptions` | Remaining questions · Rental income | Rental income and depreciation · T776 |
+| `questions.oldAgeSecurity` | Remaining questions · Old age security | T4A(OAS) · Old age security or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cppBenefits` | Remaining questions · Canada Pension Plan | T4A(P) · CPP benefits or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.pensionIncome` | Remaining questions · Pension payments | T4A · Pension, awards and other income or T4RIF · Retirement income or Pension splitting · T1032 or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrifExceptions` | Remaining questions · Retirement funds | T4RIF · Retirement income or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cppPensionStarted` | Remaining questions · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cppDisabilityPension` | Remaining questions · CPP and work | work income and T4A(P) · CPP benefits or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cpt30ElectionOrRevocation` | Remaining questions · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.cpt20Election` | Remaining questions · CPP choices | CPP election or work income and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.fhsaActivity` | Remaining questions · First home savings account | FHSA opening and contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrspTransfer` | Remaining questions · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.excessRrspContributions` | Remaining questions · Retirement savings | RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrspWithdrawals` | Remaining questions · RRSP withdrawals | T4RSP · RRSP income or RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.rrspContributionsBeforeWithdrawal` | Remaining questions · RRSP withdrawals | T4RSP · RRSP income or RRSP contributions or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.hbpOrLlpActivity` | Remaining questions · Home or education plans | HBP and LLP repayments or T4RSP · RRSP income or Other pensions, retirement plans, transfers or withdrawals |
+| `questions.hbpLlpRepaymentDetails` | Remaining questions · Plan repayments | HBP and LLP repayments |
+| `questions.otherInvestmentIncome` | Remaining questions · Investment income | investments |
+| `questions.interestFromPrivateDebtor` | Remaining questions · Investment income | investments |
+| `questions.familyTransferInterest` | Remaining questions · Investment income | investments |
+| `questions.limitedPartnership` | Remaining questions · Partnerships | Other investments, partnerships, foreign income or property |
+| `questions.foreignIncomeTax` | Remaining questions · Foreign amounts | Foreign income and tax or foreign investment boxes or Other investments, partnerships, foreign income or property |
+| `questions.foreignPropertyReporting` | Remaining questions · Foreign amounts | Foreign income and tax or foreign investment boxes or Other investments, partnerships, foreign income or property |
+| `questions.dividends` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
+| `questions.dividendType` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
+| `questions.sharedDividends` | Remaining questions · Dividends | dividends or Other investments, partnerships, foreign income or property |
+| `questions.familyDividendTransfers` | Remaining questions · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
+| `questions.relatedBusinessDividends` | Remaining questions · Dividends from family or business | dividends or Other investments, partnerships, foreign income or property |
+| `questions.minorT5Dividends` | Remaining questions · Dividends for a minor | under 18 and T5 dividends |
+| `questions.capitalGains` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsSplitIncome` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.capitalGainsDeduction` | Remaining questions · Sales of investments | Capital gains and losses or T3 · Trust income or T5 box 18 or Other investments, partnerships, foreign income or property |
+| `questions.lossesOfOtherYears` | Remaining questions · Losses from other years | Net capital losses of other years or Non-capital losses of other years or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.businessInvestmentLoss` | Remaining questions · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.explorationExpenses` | Remaining questions · Investment deductions | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.investmentTaxCredit` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.labourSponsoredFunds` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.skMineralExploration` | Remaining questions · Investment credits | Other investments, partnerships, foreign income or property or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.partXii2Credit` | Remaining questions · Trust credits | T3 · Trust income or Special taxes, prior minimum tax or split income |
+| `questions.splitIncome` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
+| `questions.splitIncomeReserve` | Remaining questions · Split income | Special taxes, prior minimum tax or split income or dividends or Capital gains and losses |
+| `questions.minimumTax` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
+| `questions.specialTaxes` | Remaining questions · Other taxes | Special taxes, prior minimum tax or split income |
+| `questions.journalismLabour` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.farmersFuelCharge` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.disabilitySupports` | Remaining questions · Other credits | Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.benefitsOutsideSlips` | Remaining questions · Other benefit income | Other government payments or repayments or T4E · Employment insurance or T5007 · Workers’ compensation and social assistance |
+| `questions.rdspIncome` | Remaining questions · Disability savings | Other government payments or repayments or Other investments, partnerships, foreign income or property |
+| `questions.universalChildCareBenefit` | Remaining questions · Child payments | Dependent children or Other government payments or repayments |
+| `questions.childInfirmity` | Remaining questions · Child claims | Dependent children |
+| `questions.sharedCustodyDisagreement` | Remaining questions · Child claims | Dependent children |
+| `questions.childSupportPayable` | Remaining questions · Support for a child | eligible dependant claim for a child |
+| `questions.childAmountExceptions` | Remaining questions · Saskatchewan child amount | Saskatchewan child claim |
+| `questions.childCareOvernight` | Remaining questions · Child care | Child care expenses |
+| `questions.childCareDisability` | Remaining questions · Child care | Child care expenses |
+| `questions.childCareAbroad` | Remaining questions · Child care | Child care expenses |
+| `questions.childCareStudy` | Remaining questions · Child care and school | Child care expenses |
+| `questions.supportPaid` | Remaining questions · Support payments | Support paid or received |
+| `questions.supportReceived` | Remaining questions · Support payments | Support paid or received |
+| `questions.disabilityAmount` | Remaining questions · Claims for dependants | Other dependants or Dependent children |
+| `questions.medicalExpensesForOthers` | Remaining questions · Claims for dependants | Other dependants or Dependent children |
+| `questions.tuitionTransferredToYou` | Remaining questions · Tuition from a dependant | Other dependants |
+| `questions.tuitionEligibilityUncertain` | Remaining questions · School fees | Tuition and Canada training credit · T2202 |
+| `questions.skGraduateRetention` | Remaining questions · Saskatchewan graduates | Tuition and Canada training credit · T2202 or Other deductions, losses or credits, including Saskatchewan credits |
+| `questions.scholarships` | Remaining questions · Student awards | Scholarships and bursaries · T4A box 105 or T4A box 105 or Other work payments, wage replacement or special deductions |
+| `questions.donations` | Remaining questions · Gifts | Donations and gifts or T4 box 46 |
+| `questions.partnerApart` | Remaining questions · Your relationship | Spouse or common-law partner |
+| `questions.partnerNonResident` | Remaining questions · Your relationship | Spouse or common-law partner |
+| `questions.partnerInfirmity` | Remaining questions · Care for your partner | partner caregiver claim |
+| `questions.partnerTransferProvince` | Remaining questions · Transfers from your partner | Transfers from your partner |
+| `questions.partnerTransferChildren` | Remaining questions · Children and transfers | Transfers from your partner and Dependent children |
+| `questions.otherPersonSplitIncome` | Remaining questions · Income of someone you support | partner claim or Dependent children or Other dependants |
+| `questions.partnerMedicalAdjustments` | Remaining questions · Your partner’s income | Spouse or common-law partner and Medical expenses or Spouse or common-law partner and Child and groceries benefits |
+| `questions.partnerSocialAssistance` | Remaining questions · Social assistance | Spouse or common-law partner and T5007 · Workers’ compensation and social assistance or Spouse or common-law partner and Other government payments or repayments |
+| `questions.partnerPlanContributions` | Remaining questions · Your partner’s plans | Spouse or common-law partner and RRSP contributions or Spouse or common-law partner and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.spousalPlanIncome` | Remaining questions · Spousal plans | Spouse or common-law partner and T4RSP · RRSP income or Spouse or common-law partner and T4RIF · Retirement income or Spouse or common-law partner and Other pensions, retirement plans, transfers or withdrawals |
+| `questions.partnerInvestments` | Remaining questions · Your partner’s investments | Spouse or common-law partner and investments |
+| `questions.partnerReceipts` | Remaining questions · Shared receipts | Spouse or common-law partner and Donations and gifts or Spouse or common-law partner and T4 box 46 or Spouse or common-law partner and Political contributions |
+| `questions.cwbPartnerDied` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
+| `questions.cwbPartnerExemptIncome` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
+| `questions.cwbBox10Choice` | Remaining questions · Workers benefit for couples | Spouse or common-law partner and Canada workers benefit · RC210 |
 | `#183 FHSA withdrawals` | Entry screen to follow | After #183 lands on main |
 | `#184 Disability supports` | Entry screen to follow | After #184 lands on main |
