@@ -43,6 +43,7 @@ import { saskatchewanForeignCredit } from './saskatchewan/foreign-income';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { employmentDeduction } from './federal/employment-expenses';
+import { clergyDeduction } from './federal/clergy-residence';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
 import { farmingNet } from './federal/farming';
@@ -104,6 +105,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 21500': disabilitySupportsDeduction(addedLinesFor),
   'T1 21900': movingDeduction,
   'T1 22900': employmentDeduction,
+  'T1 23100': clergyDeduction,
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,
