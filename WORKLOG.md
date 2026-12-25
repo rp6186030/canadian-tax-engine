@@ -1552,3 +1552,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T1223 and line 23100 checks, including the transfer from 10100 to 10400, moving and home office limits, the medical supplement, T1A and minimum tax.
 - Tested: Seeds 777381 and 777382 passed against 9c180ce in 32.42 and 28.38 seconds. Both checked 521 hand-worked returns, 12,000 random returns, 4,566 directed returns and 1,200 reconciled couples. Both type checks and all 5,085 tests passed.
 - Left or unclear: No differences remain. The calculation uses the filer’s confirmations, and the public output exposes the minimum-tax decision without T691 rows.
+
+### 2026-12-25 14:23 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for clergy residence (#207).
+- Tested: My own seed 777401 gave no differences on 521 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5085 tests passed.
+- Left or unclear: Nothing.
