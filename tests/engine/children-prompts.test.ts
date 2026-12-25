@@ -37,8 +37,8 @@ test('Schedule 5 requires simultaneous support, residence and partner conditions
     '- Nobody else in your household is claiming an eligible dependant. You are not splitting this claim.',
     '- If anyone else could claim this child, they agreed that you will claim. Answer the separate child support question even if you both pay support.',
   ].join('\n'));
-  expect(QUESTIONS.childInfirmity.ask).toBe('Did any listed child have a mental or physical infirmity in 2025? Answer yes if you are unsure. Answer no if you listed no children.');
-  expect(QUESTIONS.childSupportPayable.ask).toBe('Did you have to pay child support in 2025 for any child you are claiming on line 30400, 58160 or 58210? Include non-deductible support. Answer yes if you are unsure. Answer no if you claim none of these amounts.');
+  expect(QUESTIONS.childInfirmity.ask).toBe('Did any listed child depend on others in 2025 because of a mental or physical infirmity? Count it only if it is likely to last for a long and indefinite period and the child needs much more help with personal needs and care than others of the same age. Also answer yes if the child is eligible for the disability tax credit. Leave out temporary illnesses and injuries. Answer yes if you are unsure. Answer no if you listed no children.');
+  expect(QUESTIONS.childSupportPayable.ask).toBe('Did you have to pay child support in 2025 for the child you are claiming as an eligible dependant on line 30400 or 58160? Include non-deductible support. Answer yes if you are unsure. Answer no if you are making no such claim.');
   expect(QUESTIONS.sharedCustodyDisagreement.ask).toBe('Is it still undecided or disputed who will claim a child you selected? Include shared custody. Answer yes if you are unsure. Answer no if you are making no claim.');
 });
 

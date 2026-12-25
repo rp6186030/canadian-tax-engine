@@ -258,8 +258,8 @@ export const INCOME_QUESTIONS = {
   supportReceived: {
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800',
     lines: ['T1 12799', 'T1 12800'],
-    ask: 'Did you receive or repay child or spousal support in 2025? Answer yes if you are unsure.',
-    message: 'Support payments received are not covered yet.',
+    ask: 'Did you receive or repay spousal support or taxable child support in 2025? Answer no if you received or repaid only non-taxable child support. Child support under a court order or written agreement made after April 1997 is generally not taxable. Answer yes if you are unsure.',
+    message: 'Spousal support and taxable child support received are not covered yet.',
   },
   rrspWithdrawals: {
     code: 'RRSP_INCOME', cra: 'T1 line 12900',

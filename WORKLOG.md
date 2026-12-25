@@ -455,3 +455,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed the Schedule 8 fix for a T4 with only severance beside a business, the blank worksheet for an all-zero OAS slip and the zero CPP check for unknown months. Approved 9d80aa6.
 - Tested: The independent check found no difference in 14,351 returns. A second run with seed 777003 and 12,000 random returns agreed on every tax amount. All 3,740 tests pass after joining main.
 - Left or unclear: Two returns leave Part 4 rows 1, 5 and 8 blank because the months are unknown. CPP is zero there. The checker should expect that.
+
+### 2026-12-24 21:10 - #129 - Opus 5.6 (coordinator) - builder
+- Did: Reworded three questions after the review: support received now asks only about spousal support and taxable child support, the infirmity question leaves out short or minor illness, and the question about paying child support covers only an eligible dependant claim. Updated the README, notes and exact-text tests.
+- Tested: Both type checks and all 3,796 tests pass. No calculation changed.
+- Left or unclear: The reviewer of #129 checks the new wording.
