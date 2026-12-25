@@ -4,7 +4,8 @@ from copy import deepcopy
 from random import Random
 
 from benefits import CCB_LOWER, CCB_UPPER, CGEB_PHASE_IN, CGEB_PHASE_OUT
-from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
+from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, FARM_EXPENSE_LINES, FARM_INCOME_LINES,
+                    GST_FIELDS, LIMITS,
                     RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, calculate, cents, cpp_months,
                     cca_columns, eligible_pension_withholding, equipment_cca_columns, money, pension_split_limit,
                     schedule_3, t777, times)
@@ -16,7 +17,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
          "infirm adults", "net capital losses", "foreign income", "T3", "equipment CCA", "support payments",
          "non-capital losses", "vehicle CCA", "vehicle lease", "rental CCA", "benefits", "FHSA withdrawals",
-         "disability supports", "northern residents")
+         "disability supports", "northern residents", "farming")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -82,6 +83,51 @@ def business(sales=0, kind="business", other=0, inventory=None, home=None, confi
             dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00") | amounts(**home)}
 
 
+def farm_stock(purchased=0, market=0, optional=0):
+    return amounts(purchasedValue=purchased, fairMarketValue=market, optional=optional)
+
+
+def farm(income=None, expenses=None, *, method="cash", stock=None, home=None, confirmed=True):
+    return {"agriPrograms": False, "method": method, "income": amounts(**(income or {})),
+            "expenses": amounts(**(expenses or {})), "inventory": stock, "homeOffice": home,
+            "meetsConditions": confirmed}
+
+
+def sample_farm(inputs, parts, index, *, paired=False):
+    profile, mode = divmod(index, 9)
+    if mode >= 4 or boxes(inputs.get("t4aSlips", ()), "box020"):
+        return
+    replaced = inputs.pop("selfEmployment", None)
+    if "self-employment" in parts:
+        parts.remove("self-employment")
+    income_line = ("9371", "9376", "9423", "9471", "9470", "9542")[profile % 6]
+    receipts = (185001, 430003, 1600001, 540003, 900007, 1850001)[profile // 7 % 6]
+    if paired:
+        receipts = max(receipts, 850009)
+    custom = boxes(inputs.get("t4aSlips", ()), "box048")
+    if not custom and mode == 1:
+        custom = 39003 + profile % 1000
+        inputs.setdefault("t4aSlips", []).append(t4a(withholding=custom // 10, **amounts(box048=custom)))
+    expenses = {"9664": receipts // 5, "9764": receipts // 10}
+    method = "accrual" if mode == 3 else "cash"
+    stock = None
+    if mode == 2 and not paired:
+        # The purchased stock can clear the cash loss even after the
+        # vehicle and equipment costs are added. Optional stock can then add profit.
+        expenses["9811"] = receipts + custom + 12003
+        stock = farm_stock(6000000, 7500000, 0 if profile % 2 else 260007)
+    elif mode == 1:
+        expenses["9938"] = 3701
+        stock = farm_stock(0, 250003, 12007)
+    home = (replaced or {}).get("homeOffice")
+    if home is None and profile % 5 == 0:
+        home = dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00") | amounts(
+            heat=200001, electricity=90003, personalPart=275003, carriedForward=14001)
+    inputs["farming"] = farm({income_line: receipts, "9601": custom}, expenses,
+                             method=method, stock=stock, home=home)
+    parts.append("farming")
+
+
 def cca_class(class_number, opening=0, additions=0, claim=None):
     return {"class": class_number, **amounts(openingUcc=opening, additions=additions),
             "claim": None if claim is None else dollars(claim)}
@@ -92,7 +138,7 @@ def cca_entry(*classes, days=365, confirmed=True):
 
 
 def sample_equipment_cca(inputs, index, enabled, *, paired=False):
-    if not enabled or not inputs.get("selfEmployment") or index % 5 == 4:
+    if not enabled or not (inputs.get("selfEmployment") or inputs.get("farming")) or index % 5 == 4:
         return False
     days = (365, 214, 364, 1, 365, 181)[index // 5 % 6]
     classes = []
@@ -509,7 +555,7 @@ def rental_cca_entry(*classes, land=0, confirmed=True):
 
 
 def sample_depreciation(inputs, parts, index, vehicle_cca_lease, rental_depreciation, *, paired=False):
-    if vehicle_cca_lease and inputs.get("selfEmployment") and index % 7 != 6:
+    if vehicle_cca_lease and (inputs.get("selfEmployment") or inputs.get("farming")) and index % 7 != 6:
         vehicle = inputs.setdefault("businessVehicle", vehicle_claim())
         mode = index // 3 % 6
         if mode >= 4:
@@ -584,7 +630,7 @@ def sample_child_parts(inputs, parts, index, child_care, family_cwb):
 
 def sample_pending_parts(inputs, parts, index, business_vehicle, child_disability,
                          vehicle_cca_lease, rental_depreciation):
-    if business_vehicle and inputs.get("selfEmployment") and index % 3:
+    if business_vehicle and (inputs.get("selfEmployment") or inputs.get("farming")) and index % 3:
         job = (inputs.get("employmentExpenses") or {}).get("vehicle")
         if job:
             total = int(job["totalKm"])
@@ -873,6 +919,86 @@ def northern_boundaries():
         raise ValueError(f"Missing T691 row 62 boundaries: {found}")
 
 
+def farming_boundaries():
+    base = {"birthYear": 1990, "birthMonth": 6}
+    parts = ["farming"]
+    for line in FARM_INCOME_LINES:
+        yield f"T2042 receipt on {line}", base | {"farming": farm({line: 130007})}, parts
+    for line in FARM_EXPENSE_LINES:
+        yield f"T2042 deduction on {line}", base | {"farming": farm({"9371": 420003}, {line: 150007})}, parts
+    for delta in (-1, 0, 1):
+        for market in (49000, 50000, 75001):
+            # A specified animal valued at cash cost can make purchased
+            # stock exceed market value. The entry is the already-valued amount.
+            optional = max(0, market - 50000) + delta
+            if optional >= 0:
+                yield f"T2042 optional inventory at market ceiling {market} {delta:+d}", base | {
+                    "farming": farm({"9471": 100000}, {"9711": 150000},
+                                    stock=farm_stock(53000, market, optional))}, parts
+        yield f"T2042 mandatory adjustment at zero profit {delta:+d}", base | {
+            "farming": farm({"9471": 100000}, {"9711": 150000},
+                            stock=farm_stock(50000 + delta, 65000, int(delta == 1)))}, parts
+        yield f"T2042 9601 and total T4A 048 {delta:+d}", base | {
+            "t4aSlips": [t4a(withholding=807, **amounts(box048=12301)), t4a(**amounts(box048=15989))],
+            "farming": farm({"9601": 28290 + delta, "9605": 17003})}, parts
+        for pay in (0, 240000, 7200000):
+            inputs = base | {"farming": farm({"9376": 350000 - min(pay, 240000) + delta})}
+            if pay:
+                inputs["t4Slips"] = [t4(pay)]
+            yield f"Farm CPP threshold with pay {pay} {delta:+d}", inputs, parts
+        yield f"T2222 row 12 at residency cap after farm profit and T929 {delta:+d}", base | {
+            "farming": farm({"9423": 5400 + delta * 5}), "northernResidents": northern_claim(1),
+            "disabilitySupports": disability_support_claim(100, weeks=1),
+            "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=200)}, [
+            *parts, "northern residents", "disability supports"]
+        expenses = dict.fromkeys((*BUSINESS_HOME_COSTS, "personalPart", "carriedForward"), "0.00") | amounts(heat=10000)
+        yield f"T2042 home cap {delta:+d}", base | {
+            "farming": farm({"9371": 10000 + delta}, home=expenses)}, parts
+    yield "T2042 claims that need the farming program forms", base | {
+        "farming": {"agriPrograms": True}, "selfEmployment": business(45003)}, parts
+    yield "T2042 and T2125 together", base | {"farming": farm({"9371": 450003}),
+                                             "selfEmployment": business(45003)}, parts
+    yield "Unconfirmed T2042 entry", base | {"farming": farm({"9371": 450003}, confirmed=False)}, parts
+    yield "T2042 cash loss with missing inventory", base | {"farming": farm({"9371": 1}, {"9662": 2})}, parts
+    yield "T2042 accrued loss needs farm loss treatment", base | {
+        "farming": farm({"9371": 1}, {"9662": 2}, method="accrual")}, parts
+    yield "T2042 and employment CPP each need review", base | {
+        "birthYear": 1965, "t4Slips": [t4(400000)], "t4aP": cpp(retirement=1),
+        "farming": farm({"9371": 1}, {"9662": 2}, stock=farm_stock())}, parts
+    yield "Break-even farm with unknown CPP election", base | {
+        "birthYear": 1958, "t4aP": cpp(retirement=1),
+        "farming": farm({"9371": 1}, {"9662": 1})}, parts
+    yield "T2042 optional cash adjustment with accrual receipts", base | {
+        "farming": farm({"9371": 130007}, method="accrual", stock=farm_stock(1, 2, 2))}, parts
+
+    for target in (9345399, 9345400, 9345401, 9395400):
+        inputs = base | {"birthYear": 1958, "farming": farm({"9471": 2100000}),
+                         "t4Slips": [t4(4000000)], "t4aOas": oas(720000),
+                         "northernResidents": northern_claim(365, extra_a=365),
+                         "otherInterest": amounts(creditedNotReceived=0, onTaxRefund=0, noSlip=0)}
+        aim_with_interest(inputs, target + 200001, "23400")
+        inputs["disabilitySupports"] = disability_support_claim(200001, weeks=1)
+        yield f"OAS repayment on filed income with farm and T929 at {target}", inputs, [
+            *parts, "OAS", "northern residents", "disability supports"]
+
+    inputs, mixed_parts = minimum_tax_profile(13)
+    inputs.pop("selfEmployment", None)
+    inputs.update(farming=farm({"9371": 950005}, {"9662": 250004}),
+                  northernResidents=northern_claim(365, extra_a=365),
+                  disabilitySupports=disability_support_claim(450007, weeks=1))
+    found = set()
+    for expense in minimum_tax_sweep(inputs, 13):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        rows, _ = calculate(inputs)
+        delta = rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
+        if abs(delta) <= 1 and delta not in found:
+            found.add(delta)
+            yield f"Farm minimum tax with T691 rows 55 and 62 {delta:+d} cents", deepcopy(inputs), [
+                *parts, *mixed_parts, "northern residents", "disability supports"]
+    if found != {-1, 0, 1}:
+        raise ValueError(f"Missing farming minimum tax boundaries: {found}")
+
+
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
                    other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
@@ -880,6 +1006,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
                    vehicle_cca_lease=True, rental_depreciation=True):
     inputs, parts = sampled_person(random, index)
     sample_fhsa_supports(inputs, parts, index)
+    sample_farm(inputs, parts, index)
     if sample_equipment_cca(inputs, index, business_cca):
         parts.append("equipment CCA")
     if sample_support_payments(inputs, index, support_payments):
@@ -3139,6 +3266,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             # uses their own travel standard amount on their own trip.
             data["northernResidents"] = northern_claim(0, 365, extra_b=365 if index % 4 == 1 else 0,
                 travellers=[northern_traveller(northern_trip("B", 70001 + i * 15007))])
+        sample_farm(data, [], index * 2 + i, paired=True)
         sample_equipment_cca(data, index * 2 + i, business_cca, paired=True)
         sample_depreciation(data, [], index * 2 + i, vehicle_cca_lease, rental_depreciation, paired=True)
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)
@@ -3378,6 +3506,12 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
     if not inputs.get("northernResidents"):
         empty["northernResidents"] = None
         zero["northernResidents"] = northern_claim()
+    if not inputs.get("farming"):
+        empty["farming"] = None
+    if not inputs.get("selfEmployment"):
+        empty["selfEmployment"] = None
+        if not inputs.get("farming"):
+            zero["selfEmployment"] = business(confirmed=False)
     for key, blank in (("t4eSlips", ei(rate=None)), ("t5007Slips", t5007()), ("t4aSlips", t4a()),
                        ("t4rspSlips", t4rsp(False)), ("t4rifSlips", rif())):
         if not empty.get(key):
@@ -3391,7 +3525,6 @@ def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=T
         ("rentalIncome", rental(meets_conditions=False)),
         ("t4aOas", oas()),
         ("t4aP", cpp()),
-        ("selfEmployment", business(confirmed=False)),
         ("employeeGstRebate", gst(confirmed=False)),
     ):
         if not inputs.get(key):
@@ -3540,6 +3673,10 @@ def allocation_cases():
 
 def targeted_variants():
     base = edge_seed()
+    yield "empty and all-zero farm leave tax unchanged", base, {
+        "empty parts": {**base, "farming": None},
+        "all-zero parts": {**base, "farming": farm({"9371": 0}, {"9662": 0}, confirmed=False)},
+    }
     yield "unqualified northern claim leaves tax unchanged", base, {
         "northern eligibility deferred": {**base, "northernResidents": {"qualifies": False}},
     }

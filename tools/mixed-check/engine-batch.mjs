@@ -101,14 +101,14 @@ async function compareReturns() {
     '5000-D1|Line 12100 worksheet|1', '5000-D1|Line 40425 worksheet|1',
     'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'T1||30425', 'T1||30450', 'T1||30499',
     'T1||30500', 'T1||31800', 'Schedule 5|Line 30300|51090', 'Schedule 5|Line 30400|51100',
-    'T1||25500', 'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
+    'T1||14099', 'T1||14100', 'T1||25500', 'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
     'SK428||58160', 'SK428||58200', 'SK428||58209', 'SK428||58210', 'SK428||58400', 'SK428||58480',
     'SK428||58729', 'SK428||58769',
     'T1||22200', 'T1||31000', 'T1||31400', 'T1||42100', 'T1||45700',
     'SK428||58280', 'SK428||58360',
     'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
-  const worksheetPrefixes = ['T776|', 'T2125|', 'Schedule 15|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
+  const worksheetPrefixes = ['T776|', 'T2125|', 'T2042|', 'Schedule 15|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
     'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|',
     'Schedule 2|', 'Schedule SK(S2)|', 'Schedule 6|Column 2|', 'T1032|', 'T778|', 'Schedule 5|Line 30400|',
     '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet',
@@ -116,7 +116,7 @@ async function compareReturns() {
     '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|'];
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
-    key.startsWith('T929|') || key.startsWith('T2222|');
+    key.startsWith('T929|') || key.startsWith('T2222|') || /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
 
   const benefitReasons = reasons => reasons.map(reason => reason.code);
 
@@ -164,7 +164,7 @@ async function compareReturns() {
     const onlyOracle = [];
     if (result.status === 'estimate' && expected !== null) {
       const hasPart4 = Object.hasOwn(expected, 'S8|Part 4|14');
-      const requiresCppRoute = input.selfEmployment != null && hasPart4;
+      const requiresCppRoute = (input.selfEmployment != null || input.farming != null) && hasPart4;
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {

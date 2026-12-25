@@ -20,7 +20,8 @@ from benefits import estimate_benefits
 from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   equipment_cca_boundaries, fhsa_support_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
+                   equipment_cca_boundaries, farming_boundaries, fhsa_support_boundaries, net_capital_loss_boundaries,
+                   non_capital_loss_boundaries,
                    northern_boundaries, other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    rental_depreciation_boundaries,
@@ -45,6 +46,11 @@ REFUSALS = {
     "northern travel conditions": {"NORTHERN_TRAVEL"},
     "northern travel benefit conditions": {"NORTHERN_BENEFITS"},
     "northern medical expense overlap": {"NORTHERN_MEDICAL"},
+    "farming Agri programs": {"FARM_PROGRAMS"},
+    "farming conditions": {"FARM_CONDITIONS"},
+    "farming with another business": {"MULTIPLE_BUSINESSES"},
+    "farming loss after inventory": {"FARM_LOSS"},
+    "farming T4A custom work": {"T4A_048_SALES"},
     "medical wage-loss income": {"MEDICAL_WAGE_LOSS_PLAN"},
     "minimum tax owed": {"MINIMUM_TAX_OWED"},
     "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
@@ -574,6 +580,25 @@ def prepare(case, invariant_stride, **features):
                 ("T2222 medical travel", any(trip["medical"] for traveller in inputs["northernResidents"]["travellers"]
                                             for trip in traveller["trips"])),
             ) if present)
+        if ("T2042", "", "9946") in ledger:
+            metadata["thresholds"].extend(label for label, present in (
+                ("farm profit", ledger["T1", "", "14100"] > 0), ("farm with a job", employment > 0),
+                ("farm with job and self-employment CPP payable", employment > 0 and business_cpp > 0),
+                ("farm with northern deduction", ledger.get(("T1", "", "25500"), 0) > 0),
+                ("farm with northern residency cap", ledger.get(("T2222", "", "13"), 0) < ledger.get(("T2222", "", "11"), 0)),
+                ("farm with T929 row 4", has_supports), ("farm with T929 row 5", ("T929", "", "5") in ledger),
+                ("farm with child care", ledger["T1", "", "21400"] > 0), ("farm with CWB", ledger["T1", "", "45300"] > 0),
+                ("farm with OAS repayment", oas_chart > 0), ("farm with partner", inputs.get("partner")),
+                ("farm with benefits requested", inputs.get("benefits")), ("farm with rental loss", rental_loss),
+                ("farm with prior losses", any(ledger.get(("T1", "", str(row)), 0) for row in (25200, 25300))),
+                ("farm with vehicle expenses", ledger.get(("T2042", "", "9819"), 0) > 0),
+                ("farm with home expenses", ledger.get(("T2042", "", "9945"), 0) > 0),
+                ("farm with CCA", ledger.get(("T2042", "", "9936"), 0) > 0),
+                ("farm with T4A custom work", boxes(inputs.get("t4aSlips", ()), "box048") > 0),
+                ("farm with loss before inventory", ledger["T2042", "", "9899"] < 0),
+                ("farm breaks even after inventory", ledger["T2042", "", "9899"] < 0 and ledger["T2042", "", "4C"] == 0),
+                ("farm near minimum tax payable", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
+            ) if present)
     expected_benefits = None
     if not refusal and inputs.get("benefits") is not None:
         expected_benefits = estimate_benefits(inputs, ledger["T1", "", "23600"], money(inputs.get("partner"), "netIncome"))
@@ -591,7 +616,8 @@ def prepare(case, invariant_stride, **features):
             ) if present)
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
               "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100", "T929||8",
-              "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
+              "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T2042||Chart A 1", "T2042||Chart A 2",
+              "T2042|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple", "expectedBenefits": expected_benefits}
 
@@ -630,6 +656,10 @@ INVALID_FIELDS = {
     "northern nonmedical trips": {"northernResidents.travellers[0].trips"},
     "northern mixed travel methods": {"northernResidents.travellers[0].method"},
     "northern duplicate traveller": {"northernResidents.travellers[1].person"},
+    "farming inventory required": {"farming.inventory"},
+    "farming optional inventory limit": {"farming.inventory.optional"},
+    "farming accrual inventory": {"farming"},
+    "farming costs need a statement": {"farming"},
     "vehicle claim exceeds maximum": {"businessVehicle.cca.claim"},
     "vehicle earlier lease deductions exceed limit": {"businessVehicle.lease.deductedBefore"},
     "rental CCA exceeds net rent": {"rentalIncome.cca.classes[0].claim"},
@@ -773,7 +803,8 @@ def generated_cases(args, features):
             yield ("benefit fixture", path.name, json.loads(path.read_text())["input"], ["benefits"])
     yield from (("targeted", *case) for case in fhsa_support_boundaries())
     yield from (("targeted", *case) for case in northern_boundaries())
-    for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents"):
+    yield from (("targeted", *case) for case in farming_boundaries())
+    for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -859,6 +890,8 @@ def generated_cases(args, features):
                 parts.append("disability supports")
             if inputs.get("northernResidents"):
                 parts.append("northern residents")
+            if inputs.get("farming"):
+                parts.append("farming")
             yield ("couple", index, inputs, parts, tax)
 
 
@@ -1041,6 +1074,8 @@ def main():
                                 pair_checks["both partners claim their own net capital losses"] += 1
                             if all(rows.get("T1||25500", 0) for rows in pair_rows):
                                 pair_checks["both partners claim northern deductions"] += 1
+                            if any(rows.get("T1||14100", 0) for rows in pair_rows):
+                                pair_checks["couples with farm profit"] += 1
                             if all(rows.get("T1||32400", 0) or rows.get("T1||33199", 0) for rows in pair_rows):
                                 pair_checks["both partners claim for different other dependants"] += 1
                             if any(

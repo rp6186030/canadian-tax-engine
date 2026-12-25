@@ -1,5 +1,93 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #187 farming income
+
+The oracle uses T2042 E (25), Schedule 8 and Guide T4002 checked
+December 25. It carries line 9659 to T1 line 14099, and line 9946
+to line 14100 and row 27. The T2042 vehicle, equipment and home
+calculations reuse the existing worksheet arithmetic with the
+farm form and printed line numbers. The six farm fixtures add
+904 values to the fixture comparison.
+[T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [2025 T1, page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [Schedule 8, Parts 4 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+- The inventory controls start at a $500.00 loss on 9899. At
+  $499.99 of purchased stock with no optional adjustment, 4C is
+  a $0.01 loss and the estimate stops. At $500.00 of stock,
+  9942 is $500.00 and 4C is zero. A specified animal can be
+  valued at its cash cost above market. When 9942 is $500.00 and
+  market value is $490.00, 9941 has a zero ceiling. The accrual
+  controls reject a second inventory adjustment, and a cash loss
+  with missing stock values asks for the inventory entry.
+  [Guide T4002, lines 9899, 9941 and 9942](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html) · [Guide T4002, farm losses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html)
+- Two T4A slips carry $123.01 and $159.89 in box 048. At $282.90
+  or $282.91 on line 9601 the work is already accounted for in
+  farm receipts. At $282.89 the engine asks the filer to include
+  the full total. The $8.07 of tax in box 022 goes to line 43700.
+  [Guide T4002, line 9601](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-4.html) · [T4A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf)
+- With $54.00 of farm profit and $2.00 of interest, T929 rows 4
+  and 5 are $54.00 and $56.00. A $1.00 supports deduction leaves
+  $55.00 on filed line 23600. For one Zone A day, the $11.00
+  residency amount meets the 20% cap on T2222 row 12. Deltas
+  of $0.05 in farm profit place row 12 one cent to either side.
+  [T929 E (24)](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t929.html) · [T2222 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf)
+- In the positive minimum-tax case, $7,000.01 of farm profit
+  flows into T691 row 1 through taxable income. With $4,500.07 on
+  row 55 and $8,030.00 on row 62, Part 5 rows 3 and 4 are
+  $77,117.98 and $77,117.97. The $0.01 on row 11 gives the
+  expected referral. The other two cases have row 11 equal to zero.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The first full runs exposed two checker assumptions. In seeds
+777261 and 777262, 16 and 18 filers had both a farm loss and a new
+CPP retirement pension with pensionable wages. The estimator
+referred them for CPP first. With $0.01 of farm revenue, $0.02 of
+expense and zero stock adjustments, T2042 row 4C is a $0.01 loss.
+For a filer turning 60 with $4,000.00 of pensionable wages and a
+first CPP retirement payment, Schedule 8 Part 2 independently
+requires checking the basic exemption. The checker accepts either
+referral when both conditions hold. [T2042 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Schedule 8 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+Another two returns per seed broke even on T2042 without
+pensionable wages and had an unknown CPP election. The checker
+assumed the 12-month limits of $71,300.00 and $3,500.00 on
+Schedule 8 Part 4 rows 5 and 8. Those limits depend on Part 2
+columns B and E. For a 67-year-old with a pension and $0.01 each
+of farm receipts and expenses, row 27 is zero and Part 4 CPP
+is zero under every possible month count. The engine correctly
+leaves the unknown limits blank. The checker now preserves the
+known zero without assigning a month count. Directed cases cover
+both of these situations. [Schedule 8 (25), pages 3 and 6–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 on engine `52d52afd20af97c6b27d16fdea641770fc002d09`.
+All 485 hand-worked returns agreed on 50,707 values. Both type
+checks and all 4,880 tests passed. The engine revision for this
+comparison predates the [lookup change reviewed in #194](https://github.com/rp6186030/canadian-tax-engine/issues/194#issuecomment-8072986016).
+Three separate controls checked that a second empty statement leaves
+the active farm or business estimate available, and that vehicle
+costs with both statements empty need a choice of statement.
+
+| Check | Seed 777261 | Seed 777262 |
+| --- | ---: | ---: |
+| Base returns | 18,662 | 18,662 |
+| Random returns with a farming entry | 5,120 | 5,104 |
+| Directed returns | 4,146 | 4,146 |
+| Shared tax rows | 6,784,391 | 6,776,732 |
+| Benefit rows | 588,900 | 590,787 |
+| Farm and job with self-employment CPP payable | 1,857 | 1,840 |
+| Farm with a northern deduction / residency cap | 1,943 / 62 | 1,937 / 57 |
+| Farm with T929 row 4 / row 5 | 1,819 / 1,426 | 1,818 / 1,430 |
+| Farm with child care / CWB | 1,309 / 546 | 1,276 / 552 |
+| Farm with OAS repayment / benefits requested | 478 / 849 | 494 / 830 |
+| Farm with prior losses / rental loss | 2,198 / 1,875 | 2,207 / 1,834 |
+| Farm with home expenses / vehicle expenses | 1,267 / 2,462 | 1,269 / 2,460 |
+| Farm with CCA / T4A custom work | 4,183 / 1,278 | 4,150 / 1,258 |
+| Farm loss before inventory / breaks even after inventory | 1,071 / 523 | 1,091 / 533 |
+| Couples reconciled / with farm profit | 1,200 / 667 | 1,200 / 667 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 125.96 s | 121.91 s |
+
 ## December 25, 2026 · #186 northern residents deductions
 
 The oracle uses the T2222 E (25) form and instructions checked
