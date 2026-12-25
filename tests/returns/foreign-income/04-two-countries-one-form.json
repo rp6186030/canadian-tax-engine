@@ -23,7 +23,8 @@
         "taxPaid": "80.00"
       }
     ],
-    "foreignIncomeConditions": true
+    "foreignIncomeConditions": true,
+    "foreignTaxConditions": true
   },
   "lines": [
     {
