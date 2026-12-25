@@ -1107,3 +1107,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main and applied all six review changes. Each benefit now has its own questions and child list. Added checks for partner split income, disability approval and birthdays, plus filing guidance.
 - Tested: Both type checks and all 4,693 tests passed. Checked all six hand-worked files against d6be4fc. Only input.benefits changed. All 1,880 benefit rows match.
 - Left or unclear: The CRA pages do not settle the July lump payment when a later birthday changes the amount. We show the yearly estimate and refer to the CRA notice for dates and amounts. Re-review is pending.
+
+### 2026-12-25 00:14 - #166 and #169 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent 2025 checks for business vehicle CCA and leases, rental CCA and the rental minimum-tax adjustment. Added directed limits, both depreciation claims in the couples and one shared engine bundle per run.
+- Tested: At 6e0ddad, both seeds passed all 12,000 random returns, 3,680 directed cases and 1,200 couples each. The oracle matched 44,809 values in 455 fixtures. The engine fixture replay matched 43,521 public rows and all 11 expected refusals. Both type checks and all 4,616 tests passed.
+- Left or unclear: The five-worker runs took 126.37 and 125.16 seconds. T691 working rows were checked in the oracle. The public engine check uses the minimum-tax estimate or refusal.
+
+### 2026-12-25 00:17 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for business vehicles, leases and rental depreciation (#166).
+- Tested: My own seed 777191 gave no differences on 455 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4616 tests passed.
+- Left or unclear: Nothing.
