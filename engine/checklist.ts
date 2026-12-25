@@ -1,5 +1,6 @@
 // What to check or add before relying on the estimate. Nothing here changes a number.
 import { QUESTIONS } from './input/scope';
+import { ADULT_AGE } from './input/sections/disabilityAmount';
 import { seniorBirthYear, turningSeventyOne } from './input/sections/seniors';
 import { hasRrspAmount } from './input/sections/t4rsp';
 import type { SupportedTaxInput, Warning } from './input/types';
@@ -54,7 +55,7 @@ export function buildChecklist({
       items.push({ code: 'DISABILITY_SUPPORTS_LIMIT', field: 'disabilitySupports', cra: 'Form T929, line 12',
         message: 'The income limit left some disability support costs unused. You cannot carry them forward. Check whether the unused part qualifies as a medical expense.' });
     }
-    if (disabilitySupportsDeduction && input.taxYear - input.birthYear < 18) {
+    if (disabilitySupportsDeduction && input.taxYear - input.birthYear < ADULT_AGE) {
       items.push({ code: 'DISABILITY_SUPPORTS_CARE', field: 'disabilitySupports', cra: 'T1 lines 31600 and 31800',
         message: 'If you deducted attendant care, tell anyone claiming your unused disability amount how much of line 21500 was for care after limits. It can reduce the supplement for children.' });
     }

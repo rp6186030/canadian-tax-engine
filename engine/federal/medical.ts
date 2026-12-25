@@ -57,7 +57,7 @@ function claimTotal(claims: LineAmount[]) {
   return add(...claims.map(line => line.amount));
 }
 
-function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft: Draft):
+function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft: Draft, claims: LineAmount[]):
   { reason: string; sources: Source[] } | { reason: null; sources: Source[]; working: string; wageLossMayAffect: boolean } {
   const rates = federalRates(files.federal, draft.taxYear);
   const born = files.federal.values['medicalSupplementBornBy'];
@@ -65,7 +65,6 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   const sources: Source[] = [{ input: 'birthYear' }, { input: 'residentOfSaskatchewanAllYear' },
     { rateId: 'medicalSupplementBornBy', jurisdiction: 'federal' }];
   if (input.birthYear > Number(born.date.slice(0, 4))) return { reason: 'You were under 18 at the end of 2025, so no supplement', sources };
-  const claims = supplementClaims(draft);
   sources.push(...claims);
   if (!claimTotal(claims)) {
     const zero = claims.length === 2 ? 'Lines 21500 and 33200 are' : `Line ${claims[0]!.ref.line} is`;
@@ -111,11 +110,12 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
 // A yes cannot affect a supplement already ruled out by the other tests.
 export function medicalSupplementReasons(input: SupportedTaxInput, files: RateFiles, draft: Draft) {
   const adjustments = input.partner !== null && input.questions.partnerMedicalAdjustments;
-  if (!supplementClaims(draft).length || (!adjustments && input.medicalExpenses?.wageLossPlanIncome === false)) return [];
-  const eligibility = supplementEligibility(input, files, draft);
+  const claims = supplementClaims(draft);
+  if (!claims.length || (!adjustments && input.medicalExpenses?.wageLossPlanIncome === false)) return [];
+  const eligibility = supplementEligibility(input, files, draft, claims);
   if (eligibility.reason !== null || (!adjustments && !eligibility.wageLossMayAffect)) return [];
   const rates = federalRates(files.federal, draft.taxYear);
-  const beforeReduction = minCents(applyRate(claimTotal(supplementClaims(draft)), rates.rate('medicalSupplementRate').rate), rates.amount('medicalSupplementMaximum').amount);
+  const beforeReduction = minCents(applyRate(claimTotal(claims), rates.rate('medicalSupplementRate').rate), rates.amount('medicalSupplementMaximum').amount);
   const excess = floorAtZero(subtract(familyNet(input, draft), rates.amount('medicalSupplementThreshold').amount));
   // If the supplement is already zero, excluding wage-loss income cannot create entitlement.
   if (beforeReduction <= applyRate(excess, rates.rate('medicalSupplementReductionRate').rate)) return [];
@@ -142,7 +142,7 @@ function partnerColumn(draft: Draft) {
 export const refundableMedicalSupplement = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
   const claims = supplementClaims(draft);
   if (!claims.length) return null;
-  const eligibility = supplementEligibility(input, files, draft);
+  const eligibility = supplementEligibility(input, files, draft, claims);
   const t = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
   const label = 'Refundable medical expense supplement (use Federal Worksheet)';
   if (eligibility.reason !== null) return t.money('45200', label, ZERO, eligibility.reason, eligibility.sources);

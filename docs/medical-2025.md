@@ -63,15 +63,16 @@ the supplement at zero regardless of that exclusion.
 
 The supplement is automatic. Earned income uses the shared employment guard and
 subtracts 20700, 21200, 22900 and 23100, floored at zero. RRSP and enhanced CPP
-deductions are not subtracted for this test. No T4 means no supported earned income
-and no supplement. The worksheet's row 1 reconstructs signed net income from
+deductions are not subtracted for this test. Tips, occasional employment income
+and business profits can qualify even without a T4. The worksheet's row 1
+reconstructs signed net income from
 23400 minus 23500; it does not replace a negative amount with the floored 23600.
 Row 5 applies the worksheet's own floor.
 
 The worksheet uses form `5000-D1`, part `Line 45200 worksheet`, printed row numbers.
 Rows 2 and 4 stay blank because UCCB/RDSP income and repayments are still blocked.
-Row 9 stays blank because 21500 is still blocked. The spouse column and other
-dependants stay blocked by the existing scope and narrowed medical question.
+Row 9 now takes [disability supports](disability-supports-2025.md) from 21500.
+The worksheet uses either or both claims. Leave row 10 blank without 33200.
 Fixed percentage rows are represented by rate sources on the calculated rows,
 as in the surrounding worksheet implementations.
 

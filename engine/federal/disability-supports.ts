@@ -1,5 +1,5 @@
 // T929 E (24), both pages. CRA's 2025 edition checked 2026-12-25.
-import { addedLinesFor, type AddedLine } from '../added-lines';
+import type { addedLinesFor, AddedLine } from '../added-lines';
 import { createDraft } from '../draft';
 import { feedsOf } from '../input/sections';
 import type { SupportedTaxInput } from '../input/types';
@@ -15,9 +15,9 @@ const entry = (key: string) => ({ input: 'disabilitySupports.' + key });
 
 // Page 2 defines row 5 as line 23600 without 21500. Both child care and benefit
 // repayments can change. Nothing in the temporary draft reaches the real return.
-function withoutSupports(original: SupportedTaxInput, files: RateFiles) {
+function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor: typeof addedLinesFor) {
   const input = { ...original, disabilitySupports: null };
-  const draft = createDraft(input.taxYear, feedsOf(input), addedLinesFor(input, files));
+  const draft = createDraft(input.taxYear, feedsOf(input), linesFor(input, files));
   writePartnerDetails(input, draft);
   const contributions = (net?: LineAmount) => {
     const cpp = calculateCpp({ status: 'supported', input, warnings: [] }, files.federal, net);
@@ -47,7 +47,7 @@ function withoutSupports(original: SupportedTaxInput, files: RateFiles) {
     working: `Recalculate T1 line 23600 without line 21500: ${show(income.totalIncome.amount)} minus ${show(total.amount)} in deductions minus ${show(income.socialBenefitsRepayment.amount)} in benefit repayments, not below zero` };
 }
 
-export const disabilitySupportsDeduction: AddedLine = (input, files) => draft => {
+export const disabilitySupportsDeduction = (linesFor: typeof addedLinesFor): AddedLine => (input, files) => draft => {
   const claim = input.disabilitySupports;
   if (!claim) return null;
   const { paid, reimbursed, schoolWeeks } = claim;
@@ -74,7 +74,7 @@ export const disabilitySupportsDeduction: AddedLine = (input, files) => draft =>
   if (!schoolWeeks) {
     ten = form.money('10', label, ZERO, 'No weeks of attendance, so enter zero', [entry('schoolWeeks')]);
   } else {
-    const net = withoutSupports(input, files);
+    const net = withoutSupports(input, files, linesFor);
     const five = form.money('5', 'Enter your net income', net.amount, net.working, net.sources);
     const six = form.money('6', 'Enter your earned income from line 4', earned, 'Line 4', [four]);
     const seven = form.money('7', 'Line 5 minus line 6 (if negative, enter "0")', floorAtZero(subtract(net.amount, earned)),

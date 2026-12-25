@@ -92,7 +92,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 23500': socialRepayment,
   'T1 25000': otherPaymentsDeduction,
   'T1 21400': childCareDeduction,
-  'T1 21500': disabilitySupportsDeduction,
+  'T1 21500': disabilitySupportsDeduction(addedLinesFor),
   'T1 21900': movingDeduction,
   'T1 22900': employmentDeduction,
   'T1 22100': investmentExpenseDeduction,

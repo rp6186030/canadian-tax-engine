@@ -1156,3 +1156,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for child and groceries benefits (#171).
 - Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 10:49 - #184 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T929, line 21500 and its share of the refundable medical expense supplement. The student limit uses a second income calculation without the deduction. Documented attendant care and the CRA’s current form, printed (24).
+- Tested: Both type checks and 4,722 tests passed. Checked the school limits, EI and OAS repayments, child care, expense splits, refunds and the first cent of minimum tax. Used 10 CRA web lookups including repeat visits.
+- Left or unclear: Only the expected coverage test for 21500 failed. The independent returns and review are still pending.

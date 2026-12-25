@@ -13,7 +13,7 @@ test('T929 columns, purposes, school attendance and additional income, including
     reimbursed: [
       'How much non-taxable help did anyone receive or have the right to receive for the costs you entered?',
       '- Include insurance, refunds and other assistance in column 3, even if payment is still pending.',
-      '- Leave out help included in someone’s income that cannot be deducted in calculating taxable income.',
+      '- Leave out help if someone included it in income and could not deduct it when working out taxable income.',
       '- Enter 0.00 if none. If unsure, check with the payer or the CRA.',
     ].join('\n'),
     schoolWeeks: [
@@ -24,21 +24,21 @@ test('T929 columns, purposes, school attendance and additional income, including
     meetsConditions: [
       'Do all the following statements apply to the expenses you entered? Answer no if unsure.',
       '- I had a physical or mental impairment. I paid for these supports for myself in 2025.',
-      '- The supports let me do at least one of the following.',
+      '- Each support let me do at least one of the following.',
       '  - Work as an employee or hold an office.',
       '  - Run a business on my own or as an active partner.',
       '  - Attend a designated educational institution or a secondary school where I was enrolled in an educational program.',
       '  - Do research or similar work for which I received a grant.',
       '- Each expense meets the CRA rules in the list. I have the documents required for each one.',
-      '- I have receipts showing who I paid. If I paid an individual for attendant care, their receipt shows their social insurance number where required. Do not enter personal details here.',
+      '- My receipts show who I paid. If I paid an individual for attendant care, their receipt shows their social insurance number unless the CRA exception for care abroad applies. Do not enter personal details here.',
       '- I included all non-taxable help received or due. Nobody is claiming the same dollars as medical expenses on line 33099 or 33199.',
     ].join('\n'),
     otherEarnedIncome: [
       'Did you receive any of these payments in 2025? Answer yes if unsure.',
-      '- An earnings supplement from a Canadian government project to encourage employment.',
+      '- An earnings supplement from a project sponsored by a government in Canada to encourage employment.',
       '- Financial support under Part II of the Employment Insurance Act or a similar program.',
       '- Support from a program that replaces income in a similar way to employment insurance.',
-      '- Government COVID-19 payments reported on a T4A or T4E.',
+      '- Federal, provincial or territorial COVID-19 payments reported on a T4A or T4E.',
       'Answer no for ordinary EI benefits alone. If you have a T4E, check the program behind boxes 17 and 33. BrightTax cannot tell which payments count from those boxes alone.',
     ].join('\n'),
   });
@@ -49,11 +49,11 @@ test('CRA line 21500 list and RC4064 documents, including both attendant options
   expect(DISABILITY_SUPPORTS_HELP).toBe([
     'Check only what you paid for. Follow the CRA link for the exact rules for each item.',
     'Prescription from a medical practitioner',
-    '- Alternative input device or digital pen to use a computer with a physical or mental impairment.',
+    '- Alternative input device or digital pen if a physical or mental impairment makes it hard to use a computer.',
     '- Bed positioning device or ergonomic work chair for a severe and prolonged physical impairment. Include a related assessment by an ergonomic assessment business.',
     '- Mobile computer cart for a severe and prolonged physical impairment.',
     '- Bliss symbol board or similar communication device for a speech impairment.',
-    '- Braille note-taker, braille printer, synthetic speech system or large print display for someone who is blind.',
+    '- Braille note-taker if you are blind. For computer use if you are blind, include a braille printer, synthetic speech system, large print display or similar device.',
     '- Device or software to read print if you are blind or have a severe learning disability.',
     '- Electronic speech synthesizer with a portable keyboard if you cannot speak.',
     '- Memory or organizational aids for a mental impairment.',
@@ -77,7 +77,7 @@ test('CRA line 21500 list and RC4064 documents, including both attendant options
     'Attendant care',
     '- The attendant was at least 18 and was not your spouse or common-law partner.',
     '- For part-time care, you must qualify for the disability tax credit.',
-    '- For full-time care, you must qualify for that credit or have a medical practitioner certify in writing that you need full-time care and will likely depend on others indefinitely for personal needs and care because of your impairment.',
+    '- For full-time care, you can qualify through that credit or a medical practitioner’s written certification. The certification must say your impairment makes you depend on others for personal care, likely indefinitely, and you need a full-time attendant.',
     '- Use care provided in Canada. If you lived abroad but stayed a Canadian resident for tax purposes, check the CRA exceptions for care, school and receipts before answering.',
   ].join('\n'));
 });

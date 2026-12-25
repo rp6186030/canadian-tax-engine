@@ -17,7 +17,7 @@ export const MEDICAL_EXPENSES_QUESTION = [
   '- Use one period of 12 months in a row ending in 2025. Enter expenses for other dependants separately on line 33199.',
   '- Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below.',
   '- Enter each expense once, including any eligible health plan premiums.',
-  '- If you have only a line 33199 claim and T4 pay, enter "0.00" here and answer the wage-loss question.',
+  '- If you have T4 pay and claim line 21500 or 33199 without a line 33099 claim, enter "0.00" here and answer the wage-loss question.',
   '- Otherwise, enter "0.00" if zero or say you have no claim. If unsure, check the conditions below.',
 ].join('\n');
 export const MEDICAL_CONDITIONS_QUESTION = [
