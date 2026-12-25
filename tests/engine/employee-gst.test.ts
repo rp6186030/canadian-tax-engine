@@ -296,6 +296,8 @@ test('the amounts and confirmation cover T4044 chapter 11 and the CRA rebate res
 - Enter the expenses including tax, not just the tax. Enter zero for each unused rate.
 - Use Form GST370, Chart 1. Subtract ineligible costs in column 2 from the costs in column 1.
 - Enter the totals for 3A (5% GST), 3B (13% HST), 3C (14% HST) and 3D (15% HST). Count each expense once.
+- Leave out T4 box 77. For commission expenses, count only the part you deducted after the commission limit.
+- For meals and entertainment, use the reduced amount from T777 line 4. Do not reduce it again.
 - If you deducted only dues, skip the charts. Enter eligible dues by rate directly from your receipts.`);
   expect(EMPLOYEE_GST_CONDITIONS).toBe(`Can you confirm all of the following for the amounts you entered? Answer no if unsure and check with your employer or the CRA.
 - I am claiming as an employee for 2025. I included only costs I deducted this year. I left out personal use and costs I can only deduct in a later year.

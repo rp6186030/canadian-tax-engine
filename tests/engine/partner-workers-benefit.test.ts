@@ -255,10 +255,10 @@ test.each([
     reasons: [expect.objectContaining({ field: 'questions.' + key, code })] });
 });
 
-test('dependants and the filer’s volunteer allowance still stop a partnered claim', () => {
+test('dependants still stop a partnered claim and exempt pay needs an election', () => {
   expect(run({ extra: { hasDependants: true } })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'DEPENDANTS' }] });
   expect(run({ extra: { t4Slips: [{ ...slip, box87: '25.00' }] } })).toMatchObject({
-    status: 'unsupported', reasons: expect.arrayContaining([expect.objectContaining({ code: 'CWB_EXEMPT_ALLOWANCE' })]),
+    status: 'invalid', problems: [expect.objectContaining({ field: 'canadaWorkersBenefit.includeExemptIncome' })],
   });
 });
 

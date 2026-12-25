@@ -37,12 +37,12 @@ export const MEDICAL_CONDITIONS_QUESTION = [
 ].map(sentence => `- ${sentence}`).join('\n');
 export const MEDICAL_ELIGIBLE_EXPENSES_URL = 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-33099-33199-eligible-medical-expenses-you-claim-on-your-tax-return.html';
 export const MEDICAL_CARE_QUESTION = 'Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.';
-export const MEDICAL_WAGE_LOSS_QUESTION = 'Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. BrightTax gives no estimate if excluding that income could affect the refundable medical expense supplement.';
+export const MEDICAL_WAGE_LOSS_QUESTION = 'Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. Enter the plan payments and contributions in the wage-loss section so BrightTax can exclude that income from the refundable medical expense supplement test.';
 
 export const MEDICAL_REASONS = {
   conditions: { code: 'MEDICAL_CONDITIONS_NOT_MET', cra: 'T1 line 33099', message: 'Confirm every medical expense condition, or enter no claim. A positive claim with an uncertain or unmet condition cannot be estimated.' },
   care: { code: 'MEDICAL_ATTENDANT_OR_FACILITY_CARE', cra: 'T1 lines 33099 and 31600; RC4065', message: 'Attendant care and care in a facility need rules linking medical expenses and the disability amount that are not covered yet. No estimate is shown.' },
-  wageLoss: { code: 'MEDICAL_WAGE_LOSS_PLAN', cra: 'T1 line 45200; 5000-D1 page 9', message: 'Wage-loss replacement plan income must be excluded from the supplement earned-income test. BrightTax cannot separate it from T4 pay yet, so no estimate is shown.' },
+  wageLoss: { code: 'MEDICAL_WAGE_LOSS_PLAN', cra: 'T1 line 45200; 5000-D1 page 9', message: 'Wage-loss replacement plan income must be excluded from the supplement earned-income test. Enter the payments and contributions in the wage-loss section so BrightTax can separate them from your other T4 pay.' },
 } as const satisfies Record<string, Reason>;
 
 function read(reader: Reader, raw: unknown, path: string): MedicalExpensesInput | null | undefined {

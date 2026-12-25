@@ -4,6 +4,7 @@ import { EntryError } from '../entry-error';
 import { QUESTIONS } from '../input/scope';
 import { otherMedical } from './other-dependants';
 import { partnerNet } from './partner';
+import { planReduction } from '../input/sections/wageLossReplacement';
 import { MEDICAL_REASONS } from '../input/sections/medicalExpenses';
 import { reasonAt } from '../input/section';
 import type { SupportedTaxInput } from '../input/types';
@@ -89,12 +90,15 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   // Can we prove eligibility even without any T4 pay?
   const deferred = input.deferredSecurityOptions?.benefitsNoLongerDeferred
     ? draft.get('T1212', '65210') : null;
-  const uncertainPay = deferred && deferred.amount === pay?.amount ? false
+  const plan = input.wageLossReplacement;
+  const excluded = plan ? subtract(plan.payments, planReduction(plan)) : ZERO;
+  if (plan) sources.push({ input: 'wageLossReplacement.payments' }, { input: 'wageLossReplacement.unusedContributions' });
+  const uncertainPay = plan || (deferred && deferred.amount === pay?.amount) ? false
     : input.medicalExpenses?.wageLossPlanIncome ?? !!pay?.amount;
   const payMayBeExcluded = uncertainPay
     && add(floorAtZero(subtract(add(other?.amount ?? ZERO, deferred?.amount ?? ZERO), deducted)), profit) >= minimum.amount;
   const employment = [payMayBeExcluded ? deferred : pay, other].filter(line => line !== null);
-  const earned = add(floorAtZero(subtract(add(...employment.map(line => line.amount)), deducted)), profit);
+  const earned = add(floorAtZero(subtract(subtract(add(...employment.map(line => line.amount)), excluded), deducted)), profit);
   if (business) sources.push(business);
   sources.push(...employment, ...deductions, minimum);
   if (input.medicalExpenses) sources.push({ input: 'medicalExpenses.wageLossPlanIncome' });
@@ -102,11 +106,11 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
     const reason = business
       ? 'Net employment income plus self-employment profits, excluding losses, is below the earned-income minimum, so no supplement'
       : 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement';
-    return { reason, sources };
+    return { reason: excluded ? 'After excluding wage-loss payments, earned income is below the minimum, so no supplement' : reason, sources };
   }
   const note = !input.medicalExpenses && payMayBeExcluded ? 'Even excluding all T4 pay, the earned-income test is met. ' : '';
   return { reason: null, sources, wageLossMayAffect: uncertainPay && pay !== null && !payMayBeExcluded,
-    working: `${note}Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
+    working: `${note}Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)}${excluded ? ` minus ${show(excluded)} of wage-loss payments still in line 10100` : ''} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
 }
 
 // For unknown partner adjustments, test the best possible case (column 2 is zero).
