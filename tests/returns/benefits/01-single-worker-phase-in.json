@@ -28,8 +28,10 @@
       "advancedDisability": "0.00"
     },
     "benefits": {
-      "children": [],
-      "meetsConditions": true
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
+      "children": []
     }
   },
   "lines": [

@@ -11,20 +11,22 @@ import { federalRates, show, worksheet, type LineAmount, type Rates, type Source
 const notice = 'The CRA decides what you receive, and this estimate assumes your marital status, custody, residence and other benefits stay the same through June 2027. One-time payments are excluded. Rounding can make payments differ from the yearly amount and the CRA’s figures by a few cents.';
 type Stop = { readonly status: 'unsupported'; readonly reasons: readonly UnsupportedReason[] };
 type Payment = { readonly date: string; readonly amount: Cents };
-type Estimate = { readonly status: 'estimate'; readonly annual: Cents; readonly payments: readonly Payment[] };
-export type BenefitResult = Stop | {
-  readonly status: 'estimate'; readonly notice: string; readonly ccb: Estimate | Stop; readonly cgeb: Estimate | Stop;
+type Estimate = { readonly status: 'estimate'; readonly annual: Cents; readonly payments: readonly Payment[]; readonly timingNote?: string };
+const skipped = { status: 'not requested' } as const;
+type Benefit = Estimate | Stop | typeof skipped;
+export type BenefitResult = (Stop & { readonly ccb?: Benefit; readonly cgeb?: Benefit }) | typeof skipped | {
+  readonly status: 'estimate'; readonly notice: string; readonly filingNote: string; readonly ccb: Benefit; readonly cgeb: Benefit;
   readonly result: Result;
 };
 
-type Family = { income: Cents; partner: boolean; sources: Source[] };
+type Family = { income: Cents; partner: boolean; under19Exception?: 'yes' | 'no'; sources: Source[] };
 type Period = { annual: LineAmount; payment: LineAmount; share?: ReturnType<Rates['rate']> };
 const children = { input: 'benefits.children' };
 const status = { input: 'maritalStatus' };
 const source = (rateId: string) => ({ jurisdiction: 'federal' as const, rateId });
 const above = (a: Cents, b: Cents) => floorAtZero(subtract(a, b));
 
-// Eligibility changes in the month AFTER a birthday. The day of birth is unnecessary.
+// For the CCB and the claimant’s CGEB age test, use age at the previous month end.
 function under(person: { birthYear: number; birthMonth: number }, age: number, date: string) {
   const year = person.birthYear + age;
   return year > Number(date.slice(0, 4)) || (year === Number(date.slice(0, 4)) && person.birthMonth >= Number(date.slice(5, 7)));
@@ -101,7 +103,7 @@ function ccbMonth(s: Worksheet, family: Family, rates: Rates, list: readonly Ben
   const twelve = s.money('12', 'Total benefit reduction', add(seven.amount, eleven.amount), 'Add lines 7 and 11', [seven, eleven]);
   const thirteen = reduced(s, '13', 'Annual CCB', three, twelve);
 
-  const approved = list.filter(child => child.disabilityTaxCredit).length;
+  const approved = list.filter(child => child.disabilityTaxCredit === 'all').length;
   const fourteen = maximum('14', 'Maximum child disability benefit', approved, 'cdb202627Maximum', []);
   const fifteen = income(s, '15', family);
   const sixteen = threshold(s, '16', 'Base amount', rates.amount('cdb202627Threshold'));
@@ -130,7 +132,8 @@ function cgebQuarter(s: Worksheet, family: Family, rates: Rates, count: number, 
   const others = parent ? count - 1 : count;
   const one = s.money('1', 'Amount for an eligible individual', eligible ? base.amount : ZERO,
     eligible ? 'Eligible for this quarter' : 'Payments start in the quarter after your 19th birthday',
-    [base, ageRule, status, children, { input: 'birthYear' }, { input: 'birthMonth' }, { input: 'benefits.meetsConditions' }]);
+    [base, ageRule, status, { input: 'birthYear' }, { input: 'birthMonth' }, { input: 'benefits.cgeb' },
+      ...(family.under19Exception ? [{ input: 'benefits.under19Exception' }] : [])]);
   const two = s.money('2', 'Amount for an eligible spouse', family.partner ? spouse.amount : ZERO,
     family.partner ? 'One spouse or common-law partner' : 'No spouse or common-law partner', [spouse, status]);
   const three = s.money('3', 'Amount for the first eligible child in a single parent family', parent ? first.amount : ZERO,
@@ -186,6 +189,12 @@ function schedule(form: 'CCB' | 'CGEB', file: RateFile, rates: Rates, lines: Res
   const limit = rates.amount(prefix + 'Lump');
   const lump = monthly ? annual.amount < limit.amount : july.annual.amount > ZERO && july.annual.amount < limit.amount * 4;
   const payments: Payment[] = [];
+  // CRA describes the July test and later recalculation, but not the cash paid in between.
+  if (lump && annual.amount && periods.some(p => p.annual.amount !== july.annual.amount)) {
+    const birthday = monthly ? 'your child’s birthday' : 'your child’s 19th birthday';
+    return { status: 'estimate', annual: annual.amount, payments,
+      timingNote: `This yearly estimate accounts for ${birthday}. The CRA may make a July lump payment and adjust it later. Use your CRA notice for the payment amounts and dates.` };
+  }
   for (const { date, id, payment } of lump ? [july] : periods) {
     const item = lump ? annual : payment;
     if (!item.amount) continue;
@@ -202,47 +211,110 @@ function stop(code: string, field: string, cra: string, message: string): Stop {
   return { status: 'unsupported', reasons: [{ code, field, cra, message }] };
 }
 
+const childBenefit = 'Canada child benefit';
+const groceries = 'Canada Groceries and Essentials Benefit';
+
+function conditions(entry: Benefits, key: 'ccb' | 'cgeb') {
+  if (entry[key] === 'skip') return skipped;
+  if (entry[key] === 'yes') return;
+  const name = key === 'ccb' ? childBenefit : groceries;
+  return stop(key.toUpperCase() + '_CONDITIONS', 'benefits.' + key, name,
+    `BrightTax cannot estimate the ${name} with these answers. Check the CRA’s eligibility rules for that benefit. You can still see your tax estimate.`);
+}
+
+function filingNote(entry: Benefits, partner: boolean, child: boolean, cgeb: boolean, register: boolean) {
+  const notes = ['File your 2025 return even if you had no income.'];
+  if (child) {
+    if (partner) notes.push('For the child benefit, your spouse or common-law partner also needs to file.');
+    notes.push('Apply for the child benefit if you haven’t already.');
+  }
+  if (cgeb) {
+    if (partner) notes.push('Report your partner’s information and income on your return.');
+    notes.push('The CRA usually considers the groceries benefit when you file.');
+    if (entry.newcomerInfo) notes.push('Newcomers may need to apply using Form RC151.');
+    if (register) notes.push('You may need to register children who aren’t covered by the child benefit.');
+  }
+  return notes.join(' ');
+}
+
 export function calculateBenefits(entry: Benefits, input: SupportedTaxInput, file: RateFile, tax: Result,
   net: LineAmount, partner: LineAmount | null): BenefitResult {
-  const list = entry.children;
-  const both = 'Canada child benefit and Canada Groceries and Essentials Benefit';
-  const later = list.findIndex(c => c.birthYear > input.taxYear);
-  if (later >= 0) return stop('BENEFITS_LATER_BIRTH', `benefits.children[${later}].birthYear`, both,
-    'BrightTax cannot estimate these benefits for a household with a child born after 2025. Check with the CRA.');
-  if (!entry.meetsConditions) return stop('BENEFITS_CONDITIONS', 'benefits.meetsConditions', both,
-    'Check the benefit conditions with the CRA. Your tax estimate is still available.');
-  if (partner && input.questions.partnerMedicalAdjustments) return stop('BENEFITS_ADJUSTMENTS', 'questions.partnerMedicalAdjustments', both,
+  if (entry.ccb === 'skip' && entry.cgeb === 'skip') return skipped;
+  const both = childBenefit + ' and ' + groceries;
+  function common(code: string, field: string, message: string) {
+    const name = entry.ccb === 'skip' ? groceries : entry.cgeb === 'skip' ? childBenefit : both;
+    const issue = stop(code, field, name, message);
+    if (entry.ccb === 'skip') return { ...issue, ccb: skipped, cgeb: issue };
+    if (entry.cgeb === 'skip') return { ...issue, ccb: issue, cgeb: skipped };
+    return issue;
+  }
+  const later = entry.children.findIndex(c => c.birthYear > input.taxYear);
+  if (later >= 0) return common('BENEFITS_LATER_BIRTH', `benefits.children[${later}].birthYear`,
+    'BrightTax cannot estimate these benefits if a child joins your family after 2025. You can still see your tax estimate. Ask the CRA about applying for child benefits when the child is born.');
+  if (!entry.stable) return common('BENEFITS_CONDITIONS', 'benefits.stable',
+    'BrightTax can only estimate benefits for a household that stays the same. Tell the CRA about changes such as a separation. You can still see your tax estimate.');
+  if (partner && entry.partnerSplitIncome !== 'no' && (entry.ccb === 'yes' || entry.cgeb === 'yes')) {
+    return common('BENEFITS_SPLIT_INCOME', 'benefits.partnerSplitIncome',
+      'BrightTax needs your partner’s adjusted income from Form T1206 to estimate these benefits. Check with the CRA. You can still see your tax estimate.');
+  }
+  if (partner && input.questions.partnerMedicalAdjustments) return common('BENEFITS_ADJUSTMENTS', 'questions.partnerMedicalAdjustments',
     'Your partner’s universal child care benefit or registered disability savings plan amounts could change both benefits. Check with the CRA.');
   const problem = benefitIncomeProblem(net.amount, partner?.amount ?? ZERO);
-  if (problem) return stop('BENEFITS_INCOME', problem.field, both, problem.message);
-  const family = {
+  if (problem) return common('BENEFITS_INCOME', problem.field, problem.message);
+  const family: Family = {
     income: add(net.amount, partner?.amount ?? ZERO), partner: !!partner,
-    sources: [net, ...(partner ? [partner, { input: 'questions.partnerMedicalAdjustments' }] : []),
-      status, { input: 'benefits.meetsConditions' }, { input: 'questions.universalChildCareBenefit' }, { input: 'questions.rdspIncome' }],
+    sources: [net, ...(partner ? [partner, { input: 'questions.partnerMedicalAdjustments' }, { input: 'benefits.partnerSplitIncome' }] : []),
+      status, { input: 'benefits.stable' }, { input: 'questions.universalChildCareBenefit' }, { input: 'questions.rdspIncome' }],
   };
   const rates = federalRates(file, input.taxYear);
   const lines: ResultLine[] = [];
   const change = age(file, 'ccb202627AgeChange');
   const end = age(file, 'ccb202627AgeEnd');
   const adult = age(file, 'cgeb202627Age');
-  // The list can only shrink. If custody is uniform in July, it stays uniform.
-  const initial = list.filter(c => under(c, end, '2026-07'));
-  const mixed = initial.some(c => c.sharedCustody !== initial[0]!.sharedCustody);
-  const shared = list.some(c => c.sharedCustody && under(c, adult, '2026-07'));
-  const ccb = mixed ? stop('CCB_MIXED_CUSTODY', 'benefits.children', 'Canada child benefit',
-    'BrightTax cannot split the Canada child benefit when you share custody of some qualifying children and have full custody of others. Check with the CRA.')
-    : schedule('CCB', file, rates, lines, (sheet, date) => {
-      const active = list.filter(c => under(c, end, date));
+  const initial = entry.children.filter(c => c.ccb && under(c, end, '2026-07'));
+  function estimateCcb(): Benefit {
+    const approval = entry.children.findIndex(c => c.ccb && (c.disabilityTaxCredit === 'some' || c.disabilityTaxCredit === 'unsure'));
+    if (approval >= 0) return stop('CCB_APPROVAL', `benefits.children[${approval}].disabilityTaxCredit`, childBenefit,
+      'BrightTax cannot estimate the child disability benefit with the approval dates given. Check the months covered by your CRA approval. You can still see your tax estimate and any groceries benefit estimate.');
+    if (initial.some(c => c.sharedCustody !== initial[0]!.sharedCustody)) {
+      return stop('CCB_MIXED_CUSTODY', 'benefits.children', childBenefit,
+        'BrightTax cannot split the Canada child benefit when you share custody of some qualifying children and have full custody of others. Keep the children on your list and check with the CRA.');
+    }
+    return schedule('CCB', file, rates, lines, (sheet, date) => {
+      const active = initial.filter(c => under(c, end, date));
       return ccbMonth(sheet, family, rates, active, active.filter(c => under(c, change, date)).length);
     });
-  const cgeb = shared ? stop('CGEB_SHARED_CUSTODY', 'benefits.children', 'Canada Groceries and Essentials Benefit',
-    'BrightTax cannot work out your share of the Canada Groceries and Essentials Benefit for a child in shared custody. Check with the CRA.')
-    : schedule('CGEB', file, rates, lines, (sheet, date) => {
-      const eligible = input.maritalStatus !== 'single' || list.length > 0 || !under(input, adult, date);
-      return cgebQuarter(sheet, family, rates, list.filter(c => under(c, adult, date)).length, eligible);
-    });
-  if (ccb.status === 'unsupported' && cgeb.status === 'unsupported') {
-    return { status: 'unsupported', reasons: [...ccb.reasons, ...cgeb.reasons] };
   }
-  return { status: 'estimate', notice, ccb, cgeb, result: createBenefitResult(tax, lines) };
+  // RC4210 tests children again on the first day of the payment month.
+  const counts = (c: BenefitChild, date: string) => c.cgeb && under(c, adult, date)
+    && !(c.birthdayOnFirst === 'yes' && c.birthYear + adult === Number(date.slice(0, 4)) && c.birthMonth === Number(date.slice(5, 7)));
+  function estimateCgeb(): Benefit {
+    if (entry.under19Exception === 'unsure') return stop('CGEB_AGE', 'benefits.under19Exception', groceries,
+      'Check with the CRA whether you qualify for the groceries benefit before you turn 19. You can still see your tax estimate.');
+    const first = entry.children.findIndex(c => c.cgeb && c.birthdayOnFirst === 'unsure');
+    if (first >= 0) return stop('CGEB_BIRTHDAY', `benefits.children[${first}].birthdayOnFirst`, groceries,
+      'Check whether this child turns 19 on the first day of the payment month. BrightTax needs that answer to estimate the groceries benefit.');
+    if (entry.children.some(c => c.sharedCustody && counts(c, '2026-07'))) {
+      return stop('CGEB_SHARED_CUSTODY', 'benefits.children', groceries,
+        'BrightTax cannot work out your share of the Canada Groceries and Essentials Benefit for a child in shared custody. Check with the CRA.');
+    }
+    const household = { ...family, ...(entry.under19Exception && { under19Exception: entry.under19Exception }) };
+    return schedule('CGEB', file, rates, lines, (sheet, date) => {
+      const eligible = input.maritalStatus !== 'single' || entry.under19Exception === 'yes' || !under(input, adult, date);
+      const count = eligible ? entry.children.filter(c => counts(c, date)).length : 0;
+      return cgebQuarter(sheet, household, rates, count, eligible);
+    });
+  }
+  const ccb = conditions(entry, 'ccb') ?? estimateCcb();
+  const cgeb = conditions(entry, 'cgeb') ?? estimateCgeb();
+  if (ccb.status !== 'estimate' && cgeb.status !== 'estimate') {
+    if (ccb.status === 'unsupported' && cgeb.status === 'unsupported') {
+      return { status: 'unsupported', reasons: [...ccb.reasons, ...cgeb.reasons] };
+    }
+    return { status: 'unsupported', reasons: ccb.status === 'unsupported' ? ccb.reasons : cgeb.status === 'unsupported' ? cgeb.reasons : [], ccb, cgeb };
+  }
+  const child = ccb.status === 'estimate' && initial.length > 0;
+  const register = entry.children.some(c => counts(c, '2026-07') && (!child || !c.ccb));
+  return { status: 'estimate', notice, filingNote: filingNote(entry, !!partner, child, cgeb.status === 'estimate', register),
+    ccb, cgeb, result: createBenefitResult(tax, lines) };
 }

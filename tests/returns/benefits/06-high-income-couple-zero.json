@@ -25,15 +25,20 @@
       "meetsConditions": true
     },
     "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
+      "partnerSplitIncome": "no",
       "children": [
         {
           "birthYear": 2016,
           "birthMonth": 2,
           "sharedCustody": false,
-          "disabilityTaxCredit": false
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
         }
-      ],
-      "meetsConditions": true
+      ]
     }
   },
   "lines": [

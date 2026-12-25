@@ -30,15 +30,19 @@
     "partnerTransfers": null,
     "eligibleDependantConditions": true,
     "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
       "children": [
         {
           "birthYear": 2021,
           "birthMonth": 4,
           "sharedCustody": false,
-          "disabilityTaxCredit": false
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
         }
-      ],
-      "meetsConditions": true
+      ]
     }
   },
   "lines": [

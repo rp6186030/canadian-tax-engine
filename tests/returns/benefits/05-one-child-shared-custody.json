@@ -21,15 +21,19 @@
     "statusChangedIn2025": false,
     "partner": null,
     "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
       "children": [
         {
           "birthYear": 2018,
           "birthMonth": 9,
           "sharedCustody": true,
-          "disabilityTaxCredit": false
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
         }
-      ],
-      "meetsConditions": true
+      ]
     }
   },
   "lines": [

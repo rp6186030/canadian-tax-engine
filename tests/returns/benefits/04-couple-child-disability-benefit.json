@@ -25,21 +25,28 @@
       "meetsConditions": true
     },
     "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
+      "partnerSplitIncome": "no",
       "children": [
         {
           "birthYear": 2022,
           "birthMonth": 10,
           "sharedCustody": false,
-          "disabilityTaxCredit": true
+          "disabilityTaxCredit": "all",
+          "ccb": true,
+          "cgeb": true
         },
         {
           "birthYear": 2017,
           "birthMonth": 7,
           "sharedCustody": false,
-          "disabilityTaxCredit": false
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
         }
-      ],
-      "meetsConditions": true
+      ]
     }
   },
   "lines": [

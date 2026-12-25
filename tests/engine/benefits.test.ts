@@ -13,13 +13,18 @@ const questions = Object.fromEntries(Object.keys(QUESTIONS).map(id => [id, false
 const empty = { ...NO_ENTRIES, taxYear: 2025, birthYear: 1990, birthMonth: 6, maritalStatus: 'single',
   hasDependants: false, residentOfSaskatchewanAllYear: true, questions };
 const child = (birthYear = 2023, birthMonth = 1, sharedCustody = false, disabilityTaxCredit = false) =>
-  ({ birthYear, birthMonth, sharedCustody, disabilityTaxCredit });
+  ({
+    birthYear, birthMonth, sharedCustody,
+    ccb: birthYear * 100 + birthMonth >= 200807, cgeb: birthYear * 100 + birthMonth >= 200707,
+    ...(birthYear * 100 + birthMonth >= 200807 && { disabilityTaxCredit: disabilityTaxCredit ? 'all' : 'none' }),
+    ...([200707, 200710, 200801, 200804].includes(birthYear * 100 + birthMonth) && { birthdayOnFirst: 'no' }),
+  });
 const partner = (netIncome = '0.00') => ({
   maritalStatus: 'commonLaw', partner: { netIncome, claimPartnerAmount: false, meetsConditions: false },
 });
 type Fields = Record<string, unknown>;
 const interest = (noSlip: string) => ({ noSlip, onTaxRefund: '0.00', creditedNotReceived: '0.00' });
-const request = (children: ReturnType<typeof child>[] = []) => ({ children, meetsConditions: true });
+const request = (children: ReturnType<typeof child>[] = []) => ({ stable: true, ccb: 'yes', cgeb: 'yes', children });
 const run = (changes: Fields) => calculateReturn({ ...empty, ...changes }, files);
 function tax(changes: Fields) {
   const answer = run(changes);
@@ -27,7 +32,10 @@ function tax(changes: Fields) {
   return answer;
 }
 function estimate(income: string, children: ReturnType<typeof child>[] = [], changes: Fields = {}) {
-  const { benefits } = tax({ otherInterest: interest(income), benefits: request(children), ...changes });
+  const young = !changes.maritalStatus && Number(changes.birthYear) * 100 + Number(changes.birthMonth) >= 200707;
+  const entry = { ...request(children), ...(changes.partner ? { partnerSplitIncome: 'no' } : {}),
+    ...(young && { under19Exception: 'no' }) };
+  const { benefits } = tax({ otherInterest: interest(income), benefits: entry, ...changes });
   if (benefits?.status !== 'estimate' || benefits.ccb.status !== 'estimate' || benefits.cgeb.status !== 'estimate') {
     throw new Error('Expected both benefits');
   }
@@ -135,7 +143,7 @@ test('birthdays change the next payment month, including the 6, 18 and 19 exampl
   // RC4210, claimant turns 19 in January. One quarter of $445, no July entitlement.
   const young = { birthYear: 2008, birthMonth: 1 };
   expect(estimate('0.00', [], young).cgeb).toMatchObject({ annual: 11125, payments: [{ date: '2027-04-05', amount: 11125 }] });
-  expect(estimate('0.00', [child()], young).cgeb.annual).toBe(112400);
+  expect(estimate('0.00', [child()], { ...young, benefits: { ...request([child()]), under19Exception: 'yes' } }).cgeb.annual).toBe(112400);
   expect(estimate('0.00', [], { ...young, ...partner() }).cgeb.annual).toBe(89000);
   expect(estimate('0.00', [], { ...young, maritalStatus: 'widowed' }).cgeb.annual).toBe(44500);
 });
@@ -164,11 +172,11 @@ test('absent, null, no conditions and separate estimates leave 15000, 23600, ref
   expect(tax({})).not.toHaveProperty('benefits');
   for (const fields of [{}, { otherInterest: interest('50000.00') }, { taxInstalments: '200.00' }]) {
     const before = tax(fields);
-    const refused = tax({ ...fields, benefits: { children: [], meetsConditions: false } });
+    const refused = tax({ ...fields, benefits: { ...request(), stable: false } });
     const withBenefits = tax({ ...fields, benefits: request([child()]) });
     expect(refused.benefits).toEqual({ status: 'unsupported', reasons: [{
-      code: 'BENEFITS_CONDITIONS', field: 'benefits.meetsConditions', cra: 'Canada child benefit and Canada Groceries and Essentials Benefit',
-      message: 'Check the benefit conditions with the CRA. Your tax estimate is still available.',
+      code: 'BENEFITS_CONDITIONS', field: 'benefits.stable', cra: 'Canada child benefit and Canada Groceries and Essentials Benefit',
+      message: 'BrightTax can only estimate benefits for a household that stays the same. Tell the CRA about changes such as a separation. You can still see your tax estimate.',
     }] });
     for (const answer of [refused, withBenefits]) {
       expect(answer.outcome).toEqual(before.outcome);
@@ -213,7 +221,7 @@ test('use line 23600 after the zero floor. Do not offset a partner’s income wi
 test('partner adjustments, oversize AFNI and post-2025 births stop benefits only', () => {
   const both = 'Canada child benefit and Canada Groceries and Essentials Benefit';
   const reason = (fields: Fields, code: string, field: string, message: string) =>
-    expect(tax({ benefits: request(), ...fields }).benefits).toEqual({ status: 'unsupported', reasons: [{ code, field, cra: both, message }] });
+    expect(tax({ benefits: { ...request(), partnerSplitIncome: 'no' }, ...fields }).benefits).toEqual({ status: 'unsupported', reasons: [{ code, field, cra: both, message }] });
   reason({ ...partner(), questions: { ...questions, partnerMedicalAdjustments: true } },
     'BENEFITS_ADJUSTMENTS', 'questions.partnerMedicalAdjustments',
     'Your partner’s universal child care benefit or registered disability savings plan amounts could change both benefits. Check with the CRA.');
@@ -223,7 +231,7 @@ test('partner adjustments, oversize AFNI and post-2025 births stop benefits only
   expect(estimate('0.00', [child()], partner('90071992547409.91')).ccb.annual).toBe(0);
   for (const c of [child(2026), child(2027, 3)]) reason({ benefits: request([child(), c]) },
     'BENEFITS_LATER_BIRTH', 'benefits.children[1].birthYear',
-    'BrightTax cannot estimate these benefits for a household with a child born after 2025. Check with the CRA.');
+    'BrightTax cannot estimate these benefits if a child joins your family after 2025. You can still see your tax estimate. Ask the CRA about applying for child benefits when the child is born.');
   expect(estimate('0.00', [child(2025, 12)]).ccb.annual).toBe(815700);
 });
 
@@ -232,7 +240,7 @@ test('shared CCB includes disability, and mixed custody, CGEB and aged-out child
   const cgeb = { code: 'CGEB_SHARED_CUSTODY', field: 'benefits.children', cra: 'Canada Groceries and Essentials Benefit',
     message: 'BrightTax cannot work out your share of the Canada Groceries and Essentials Benefit for a child in shared custody. Check with the CRA.' };
   const ccb = { code: 'CCB_MIXED_CUSTODY', field: 'benefits.children', cra: 'Canada child benefit',
-    message: 'BrightTax cannot split the Canada child benefit when you share custody of some qualifying children and have full custody of others. Check with the CRA.' };
+    message: 'BrightTax cannot split the Canada child benefit when you share custody of some qualifying children and have full custody of others. Keep the children on your list and check with the CRA.' };
   const answer = tax({ otherInterest: interest('45000.00'), benefits: request([shared]) });
   expect(after(answer)).toBe(omitted);
   const b = answer.benefits;
@@ -256,12 +264,12 @@ test('bad shapes, missing fields, unknown data and wrong types report only safe 
   };
   for (const raw of [undefined, [], false, 'PrivateMarker', { ...request(), PrivateMarker: true }]) bad(raw, 'benefits');
   for (const raw of [undefined, null, {}, 'PrivateMarker']) bad({ ...request(), children: raw }, 'benefits.children');
-  for (const raw of [undefined, null, 0, 'PrivateMarker']) bad({ children: [], meetsConditions: raw }, 'benefits.meetsConditions');
+  for (const raw of [undefined, null, 0, 'PrivateMarker']) bad({ ...request(), stable: raw }, 'benefits.stable');
   for (const list of [Array(1), [null], [{ ...child(), PrivateMarker: 'PrivateMarker' }]]) {
     bad({ ...request(), children: list }, 'benefits.children[0]');
   }
   for (const [key, values] of Object.entries({
-    birthYear: [999, 10000, 2020.5], birthMonth: [0, 13, 1.5], sharedCustody: [0, 1], disabilityTaxCredit: [0, 1],
+    birthYear: [999, 10000, 2020.5], birthMonth: [0, 13, 1.5], sharedCustody: [0, 1], disabilityTaxCredit: [0, 1, false, true], ccb: [0, 1], cgeb: [0, 1],
   })) {
     for (const value of [...values, undefined, null, 'PrivateMarker']) {
       bad({ ...request(), children: [{ ...child(), [key]: value }] }, 'benefits.children[0].' + key);
@@ -274,10 +282,10 @@ const rate = (id: string) => ({ kind: 'rate', jurisdiction: 'federal', year: 202
 const prior = (form: string, line: string, part?: string) => ({ kind: 'line', ref: { form, line, ...(part && { part }) } });
 const children = input('benefits.children');
 const status = input('maritalStatus');
-const conditions = input('benefits.meetsConditions');
+const conditions = input('benefits.stable');
 const adjustments = [status, conditions, input('questions.universalChildCareBenefit'), input('questions.rdspIncome')];
 const net = [prior('T1', '23600'), prior('T1', 'Partner net income', 'Step 1 – Identification and other information'),
-  input('questions.partnerMedicalAdjustments'), ...adjustments];
+  input('questions.partnerMedicalAdjustments'), input('benefits.partnerSplitIncome'), ...adjustments];
 const money = (label: string, amount: number, working: string, ...basis: object[]) =>
   ({ label, value: { kind: 'money', amount }, working, basis });
 
@@ -320,7 +328,7 @@ test('complete household ledger, including cross-return sources, yearly totals a
         money('Monthly Canada child benefit', 141100, 'Line 20 divided by 12, dropping fractions of a cent', p(20), children),
       ] : [
         money('Amount for an eligible individual', 44500, 'Eligible for this quarter', rate('cgeb202627Base'), age,
-          status, children, input('birthYear'), input('birthMonth'), conditions),
+          status, input('birthYear'), input('birthMonth'), input('benefits.cgeb')),
         money('Amount for an eligible spouse', 44500, 'One spouse or common-law partner', rate('cgeb202627Partner'), status),
         money('Amount for the first eligible child in a single parent family', 0, 'No single parent amount',
           rate('cgeb202627FirstChild'), status, children, age),
@@ -375,7 +383,7 @@ test('other workings and sources for single people, parents, high incomes, share
   check(single, 'CGEB', '8', money('Additional amount for single individual', 4872, '2% of line 7, at most $234.00', ...extra));
   const young = estimate('0.00', [], { birthYear: 2008, birthMonth: 1 }).result;
   check(young, 'CGEB', '1', money('Amount for an eligible individual', 0, 'Payments start in the quarter after your 19th birthday',
-    rate('cgeb202627Base'), rate('cgeb202627Age'), status, children, input('birthYear'), input('birthMonth'), conditions));
+    rate('cgeb202627Base'), rate('cgeb202627Age'), status, input('birthYear'), input('birthMonth'), input('benefits.cgeb'), input('benefits.under19Exception')));
   const parent = estimate('100000.00', [child(), child()]).result;
   check(parent, 'CGEB', '3', money('Amount for the first eligible child in a single parent family', 44500,
     'One child at the single parent amount', rate('cgeb202627FirstChild'), status, children, rate('cgeb202627Age')));

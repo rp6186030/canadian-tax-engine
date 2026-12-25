@@ -41,27 +41,36 @@
     ],
     "partnerTransfers": null,
     "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
+      "partnerSplitIncome": "no",
       "children": [
         {
           "birthYear": 2023,
           "birthMonth": 8,
           "sharedCustody": false,
-          "disabilityTaxCredit": false
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
         },
         {
           "birthYear": 2017,
           "birthMonth": 3,
           "sharedCustody": false,
-          "disabilityTaxCredit": false
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
         },
         {
           "birthYear": 2014,
           "birthMonth": 10,
           "sharedCustody": false,
-          "disabilityTaxCredit": false
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
         }
-      ],
-      "meetsConditions": true
+      ]
     }
   },
   "lines": [
