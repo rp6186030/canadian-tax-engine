@@ -5,7 +5,7 @@ const q = OTHER_DEPENDANT_QUESTIONS.care;
 
 test('Schedule 5 pages 1–6 and Worksheet SK428 page 1 separate adult and child claims', () => {
   expect(q.care.split('\n')).toEqual([
-    'Are you claiming a caregiver amount, an infirm dependant amount or a disability transfer for this person?',
+    'Are you claiming this person as an eligible dependant or claiming a caregiver amount, an infirm dependant amount or a disability transfer for them?',
     '- Use this section if they were 18 or older at the end of 2025. Leave it blank if you have no claim.',
     '- If your dependent child turned 18 in 2025, keep them on the dependent children list too. Leave their child disability section blank. Enter these claims only here.',
     '- Check each choice separately. You may qualify for more than one amount. If unsure, check the conditions before continuing.',
@@ -13,7 +13,7 @@ test('Schedule 5 pages 1–6 and Worksheet SK428 page 1 separate adult and child
   expect(q.netIncome).toBe('What was their net income on line 23600 for all of 2025? Use what they would have reported if they did not file. Enter 0.00 for zero. If unsure, check with the CRA.');
   expect(q.federalCaregiver.split('\n')).toEqual([
     'Do you want to claim the Canada caregiver amount on line 30450?',
-    '- If you are single and live with this person, check line 30400 first. It may be the right line. BrightTax cannot work it out for an infirm adult yet.',
+    '- If you live with this person, check the eligible dependant conditions first. If you have a partner and cannot claim line 30400, you may still qualify for line 30450.',
     '- Their net income must be below $28,798. If unsure, answer no and check Schedule 5 before filing.',
   ]);
   expect(q.saskatchewanAmount.split('\n')).toEqual([
@@ -51,7 +51,6 @@ test('Schedule 5, Folio 2.51–64, 5008-PC, RC4064 and D1 apply only to the name
     'For all your choices (“partner” means spouse or common-law partner)',
     '- This person was 18 or older at the end of 2025. They are not your partner.',
     '- You listed them only once here. You left their child disability section blank if they are also on your dependent children list.',
-    '- You are not claiming them as an eligible dependant on line 30400 or 58160.',
     '- Nobody else claims any part of the amounts you chose for this person. BrightTax cannot split them.',
     'For line 30450, 58200 or 58400',
     '- They are your or your partner’s child, grandchild, parent, grandparent, brother, sister, aunt, uncle, niece or nephew.',
@@ -64,7 +63,7 @@ test('Schedule 5, Folio 2.51–64, 5008-PC, RC4064 and D1 apply only to the name
     '- They were a resident of Canada at some time in 2025. They were not just visiting you. They need not have lived with you. BrightTax requires this even for children and grandchildren.',
     '- Nobody, including you, can claim line 30300 or 30400 for them. Choosing to leave a claim out does not count.',
     '- If you or someone in your household claims line 30400 for someone else, your household cannot claim it again. Check whether anyone else can claim for this person.',
-    '- Answer no if the dependant’s income is the only reason someone gets zero on line 30300 or 30400 for them. Check line 30425 with the CRA.',
+    '- Nobody qualifies for line 30425 for them. Check even if income alone brings line 30300 or 30400 to zero.',
     'For either Saskatchewan amount',
     '- Unless they are your or your partner’s child or grandchild, they were a resident of Canada at some time in 2025.',
     '- Nobody else claims line 58200 or 58400 for this person.',
@@ -89,5 +88,36 @@ test('Schedule 5, Folio 2.51–64, 5008-PC, RC4064 and D1 apply only to the name
     '- If you and others had to pay support for this child, everyone required to pay agrees you will claim the transfer.',
     '- If only you had to pay support for this child, both statements below are true.',
     ...support,
+  ]);
+});
+
+test('Schedule 5 pages 1–4, folio 2.40–50 and SK428 row 14 for an adult eligible dependant', () => {
+  expect(q.eligibleDependant.split('\n')).toEqual([
+    'Do you want to claim this adult as your eligible dependant? Leave this section blank if no. If unsure, check Schedule 5 before choosing.',
+    '- Choose one person across both lists. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.',
+    '- Check lines 30400 and 58160 if their net income was below $21,440. A parent or grandparent can qualify even if healthy.',
+    '- Check line 30425 if they depended on you because of an infirmity and their net income was below $28,798, even if both other amounts are zero.',
+    '- The caregiver amount increases line 30400 before subtracting their income. Line 30425 can add more only above $8,624.',
+    '- Do not choose line 30450 for the same person. Check the Saskatchewan choices separately.',
+  ]);
+  expect(q.caregiver.split('\n')).toEqual([
+    'Did this adult depend on you for a considerable time solely because of a mental or physical infirmity at any time in 2025?',
+    '- A temporary illness or injury does not count. Answer no for a healthy parent or grandparent.',
+    '- If unsure, check with the CRA before continuing.',
+  ]);
+  expect(q.eligibleDependantConditions.split('\n')).toEqual([
+    'Are all these statements true for your adult eligible dependant? Answer no if unsure.',
+    '- At some point in 2025 you lived together in a home you maintained alone or with others. They were more than a visitor. Time away at school counts if they normally lived with you outside school.',
+    '- At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other.',
+    '- At that time you supported them. They relied almost entirely on you, alone or with others who kept the home, for basic needs such as food, clothing and shelter.',
+    '- They were resident in Canada then, unless they are your child. Your child must still have lived with you.',
+    '- They are related to you by blood, marriage, common-law partnership or adoption. One of these applies.',
+    '  - They are your parent or grandparent.',
+    '  - They are your child, grandchild, brother or sister and you answered yes to the infirmity question above.',
+    '- You are not claiming a spouse or common-law partner amount. Nobody else is claiming an eligible dependant in your household.',
+    '- Nobody else claims this person on line 30300, 30400, 30425, 30450, 58120 or 58160. You are not splitting the claim. Anyone else who could claim agrees you will claim.',
+    '- If they turned 18 in 2025, nobody claims them on line 30500 or 58210. If they are on your children list, you chose neither there.',
+    '- You included any universal child care benefit lump sum you chose to report on their return in their net income.',
+    '- You did not have to pay child support for them in 2025. BrightTax cannot check the exceptions, even if both parents had to pay.',
   ]);
 });

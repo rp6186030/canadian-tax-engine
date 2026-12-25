@@ -32,7 +32,14 @@ export const adultAmount = (line: keyof typeof claims): AddedLine => (input, fil
       `${show(one.amount)} minus ${show(two.amount)}, not below zero and at most ${show(maximum.amount)}`,
       [one, two, maximum, { input: field + (federal ? 'federalCaregiver' : 'saskatchewanAmount') }, { input: field + 'meetsConditions' }]);
     if (federal) return [three];
-    // A 58160 for a different child does not belong on this person's row 4.
+    if (care.eligibleDependant) {
+      const claimed = draft.get('SK428', '58160');
+      const four = sheet.money('4', 'Amount claimed for this dependant on line 58160 of your Form SK428, if any',
+        claimed.amount, 'SK428 line 58160 for this dependant', [claimed, { input: field + 'eligibleDependant.meetsConditions' }]);
+      return [sheet.money('5', 'Allowable amount for this dependant: line 3 minus line 4 (if negative, enter "0")',
+        floorAtZero(subtract(three.amount, four.amount)), `${show(three.amount)} minus ${show(four.amount)}, not below zero`, [three, four])];
+    }
+    // A 58160 for a different person does not belong on this person's row 4.
     return [sheet.money('5', 'Allowable amount for this dependant: line 3 minus line 4 (if negative, enter "0")',
       three.amount, 'Line 3. No amount on line 58160 for this dependant', [three, { input: 'hasDependants' }])];
   });

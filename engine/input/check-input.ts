@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkEligibleAdults } from './sections/adultCare';
 import { otherDependantReasons } from './sections/otherDependants';
 import { checkChildCare } from './sections/childCare';
 import { childReasons } from './sections/dependentChildren';
@@ -145,6 +146,7 @@ export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);

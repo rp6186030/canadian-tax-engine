@@ -19,8 +19,8 @@ export const PARTNER_SCOPE = {
   },
   partnerInfirmity: {
     code: 'PARTNER_INFIRMITY', cra: 'Schedule 5 pages 1 and 2, line 51090', lines: [],
-    ask: 'At any time in 2025, did your spouse or common-law partner depend on you for a considerable period of time solely because of a mental or physical infirmity? Leave out temporary illnesses and injuries. Answer yes if you are unsure.',
-    message: 'A partner who depends on you because of an infirmity needs a check of the Canada caregiver amount on lines 30300 and 30425.',
+    ask: 'Are you trying to split a caregiver claim for your partner or claim it while someone else claims them on line 30400, 30425 or 30450? Answer no if you have no caregiver claim or neither applies. Answer yes if unsure.',
+    message: 'Only one person can claim this caregiver amount. Check Schedule 5 and agree who will claim before continuing.',
   },
   partnerTransferProvince: {
     code: 'PARTNER_TRANSFER_PROVINCE', cra: 'Schedule SK(S2), residence at year-end', lines: [],

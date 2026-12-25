@@ -15,6 +15,7 @@ export const OTHER_DEPENDANT_QUESTIONS = {
   care: ADULT_CARE_QUESTIONS,
   otherDependants: [
     'Are you claiming tuition from a child or grandchild on line 32400, medical expenses for another dependant on line 33199 or any adult dependant amounts?',
+    `- If you supported a parent or grandparent who lived with you, check the eligible dependant amount in adult care even if they were healthy. Their net income must be below ${formatDollars(parseDollars(sk.values.eligibleDependantBase.amount)).replace(/\.00$/, '')} unless they depended on you because of an infirmity.`,
     '- Check the adult care section for a relative aged 18 or older who depended on you because of a mental or physical infirmity.',
     `- Check both your family and your partner’s. A parent or grandparent born in ${seniorBirthYear} or earlier may qualify even if healthy. Check line 58400 if they lived with you in a home you kept and their net income was below ${caregiverBase}.`,
     '- List each person once, even if you make several claims for them. Leave the list empty if you have no claims.',
@@ -89,10 +90,10 @@ export const otherDependants: Section<readonly Dependant[]> = {
   warnings: (people, field) => people.length === 0 ? [] : [
     { field, code: 'OTHER_DEPENDANT_CREDITS',
       message: people.some(p => p.care)
-        ? 'Check any amounts you left out on lines 30450, 58200, 58400, 31800 and 58480. They can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims or estimate line 30425.'
+        ? 'Check the eligible dependant and caregiver amounts on Schedule 5 and lines 58160, 58200 and 58400. Compare eligible dependants before choosing one. Check any unused disability transfer on lines 31800 and 58480. BrightTax cannot split these claims.'
         : 'Check whether you can claim someone outside your dependent children list on line 30400 or 58160. Also check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves those claims out.' },
     ...people.flatMap(({ care }, i) => careWarnings(care, `${field}[${i}].care`)),
-    ...(people.some(p => p.care?.federalCaregiver || p.care?.saskatchewanAmount === 'infirmDependant') ? [{
+    ...(people.some(p => p.care?.eligibleDependant?.caregiver || p.care?.federalCaregiver || p.care?.saskatchewanAmount === 'infirmDependant') ? [{
       field, code: 'ADULT_CARE_PROOF',
       message: 'Unless the CRA has an approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner showing when the impairment began and how long it is expected to last.',
     }] : []),
@@ -104,6 +105,11 @@ export const otherDependants: Section<readonly Dependant[]> = {
 };
 
 export function otherDependantReasons(input: TaxInput) {
+  const index = input.otherDependants.findIndex(p => p.care?.eligibleDependant);
+  if (input.partner && index >= 0) return [reasonAt(`otherDependants[${index}].care.eligibleDependant`, {
+    code: 'ELIGIBLE_DEPENDANT_PARTNER', cra: 'Schedule 5, line 30400',
+    message: 'BrightTax cannot estimate an eligible dependant claim with a partner at year-end. Check line 30450 for an infirm adult instead.',
+  })];
   if (input.otherDependantsConditions || !input.otherDependants.some(p => p.tuitionTransferred || p.medicalExpenses)) return [];
   return [reasonAt('otherDependantsConditions', {
     code: 'OTHER_DEPENDANTS_CONDITIONS', cra: 'Schedule 11 page 2 and 5000-D1 page 7',

@@ -4,7 +4,7 @@ import sk from '../../../data/2025/saskatchewan.json';
 import { formatDollars, parseDollars, subtract, type Cents } from '../../money';
 import type { Obj, Reader } from '../reader';
 import { reasonAt } from '../section';
-import type { Warning } from '../types';
+import type { TaxInput, Warning } from '../types';
 import { seniorBirthYear } from './seniors';
 import type { ChildTransfer } from './childDisability';
 
@@ -14,15 +14,43 @@ const abroad = '- The amount may be lower if they moved to or left Canada in 202
 
 export const ADULT_CARE_QUESTIONS = {
   care: [
-    'Are you claiming a caregiver amount, an infirm dependant amount or a disability transfer for this person?',
+    'Are you claiming this person as an eligible dependant or claiming a caregiver amount, an infirm dependant amount or a disability transfer for them?',
     '- Use this section if they were 18 or older at the end of 2025. Leave it blank if you have no claim.',
     '- If your dependent child turned 18 in 2025, keep them on the dependent children list too. Leave their child disability section blank. Enter these claims only here.',
     '- Check each choice separately. You may qualify for more than one amount. If unsure, check the conditions before continuing.',
   ].join('\n'),
   netIncome: 'What was their net income on line 23600 for all of 2025? Use what they would have reported if they did not file. Enter 0.00 for zero. If unsure, check with the CRA.',
+  eligibleDependant: [
+    'Do you want to claim this adult as your eligible dependant? Leave this section blank if no. If unsure, check Schedule 5 before choosing.',
+    '- Choose one person across both lists. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.',
+    `- Check lines 30400 and 58160 if their net income was below ${dollars(sk.values.eligibleDependantBase.amount)}. A parent or grandparent can qualify even if healthy.`,
+    `- Check line 30425 if they depended on you because of an infirmity and their net income was below ${dollars(federal.values.infirmAdultBase.amount)}, even if both other amounts are zero.`,
+    `- The caregiver amount increases line 30400 before subtracting their income. Line 30425 can add more only above ${dollars(federal.values.infirmAdultThreshold.amount)}.`,
+    '- Do not choose line 30450 for the same person. Check the Saskatchewan choices separately.',
+  ].join('\n'),
+  caregiver: [
+    'Did this adult depend on you for a considerable time solely because of a mental or physical infirmity at any time in 2025?',
+    '- A temporary illness or injury does not count. Answer no for a healthy parent or grandparent.',
+    '- If unsure, check with the CRA before continuing.',
+  ].join('\n'),
+  eligibleDependantConditions: [
+    'Are all these statements true for your adult eligible dependant? Answer no if unsure.',
+    '- At some point in 2025 you lived together in a home you maintained alone or with others. They were more than a visitor. Time away at school counts if they normally lived with you outside school.',
+    '- At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other.',
+    '- At that time you supported them. They relied almost entirely on you, alone or with others who kept the home, for basic needs such as food, clothing and shelter.',
+    '- They were resident in Canada then, unless they are your child. Your child must still have lived with you.',
+    '- They are related to you by blood, marriage, common-law partnership or adoption. One of these applies.',
+    '  - They are your parent or grandparent.',
+    '  - They are your child, grandchild, brother or sister and you answered yes to the infirmity question above.',
+    '- You are not claiming a spouse or common-law partner amount. Nobody else is claiming an eligible dependant in your household.',
+    '- Nobody else claims this person on line 30300, 30400, 30425, 30450, 58120 or 58160. You are not splitting the claim. Anyone else who could claim agrees you will claim.',
+    '- If they turned 18 in 2025, nobody claims them on line 30500 or 58210. If they are on your children list, you chose neither there.',
+    '- You included any universal child care benefit lump sum you chose to report on their return in their net income.',
+    '- You did not have to pay child support for them in 2025. BrightTax cannot check the exceptions, even if both parents had to pay.',
+  ].join('\n'),
   federalCaregiver: [
     'Do you want to claim the Canada caregiver amount on line 30450?',
-    '- If you are single and live with this person, check line 30400 first. It may be the right line. BrightTax cannot work it out for an infirm adult yet.',
+    '- If you live with this person, check the eligible dependant conditions first. If you have a partner and cannot claim line 30400, you may still qualify for line 30450.',
     `- Their net income must be below ${dollars(federal.values.adultCaregiverBase.amount)}. If unsure, answer no and check Schedule 5 before filing.`,
   ].join('\n'),
   saskatchewanAmount: [
@@ -50,7 +78,6 @@ export const ADULT_CARE_QUESTIONS = {
     'For all your choices (“partner” means spouse or common-law partner)',
     '- This person was 18 or older at the end of 2025. They are not your partner.',
     '- You listed them only once here. You left their child disability section blank if they are also on your dependent children list.',
-    '- You are not claiming them as an eligible dependant on line 30400 or 58160.',
     '- Nobody else claims any part of the amounts you chose for this person. BrightTax cannot split them.',
     'For line 30450, 58200 or 58400',
     '- They are your or your partner’s child, grandchild, parent, grandparent, brother, sister, aunt, uncle, niece or nephew.',
@@ -64,7 +91,7 @@ export const ADULT_CARE_QUESTIONS = {
     '- They were a resident of Canada at some time in 2025. They were not just visiting you. They need not have lived with you. BrightTax requires this even for children and grandchildren.',
     '- Nobody, including you, can claim line 30300 or 30400 for them. Choosing to leave a claim out does not count.',
     '- If you or someone in your household claims line 30400 for someone else, your household cannot claim it again. Check whether anyone else can claim for this person.',
-    '- Answer no if the dependant’s income is the only reason someone gets zero on line 30300 or 30400 for them. Check line 30425 with the CRA.',
+    '- Nobody qualifies for line 30425 for them. Check even if income alone brings line 30300 or 30400 to zero.',
     'For either Saskatchewan amount',
     '- Unless they are your or your partner’s child or grandchild, they were a resident of Canada at some time in 2025.',
     '- Nobody else claims line 58200 or 58400 for this person.',
@@ -96,6 +123,7 @@ export const ADULT_CARE_QUESTIONS = {
 const choices = ['infirmDependant', 'caregiver', 'none'] as const;
 type AdultTransfer = Omit<ChildTransfer, 'careExpenses'>;
 export type AdultCare = {
+  readonly eligibleDependant: { readonly caregiver: boolean; readonly meetsConditions: boolean } | null;
   readonly netIncome: Cents;
   readonly federalCaregiver: boolean;
   readonly saskatchewanAmount: typeof choices[number];
@@ -106,12 +134,24 @@ export type AdultCare = {
 export function readAdultCare(reader: Reader, person: Obj, field: string, otherYear: boolean): AdultCare | null | undefined {
   if (!Object.hasOwn(person, 'care') || person.care === null) return null;
   const path = field + '.care';
-  const obj = reader.object(person.care, path, ['netIncome', 'federalCaregiver', 'saskatchewanAmount', 'transfer', 'meetsConditions']);
+  const obj = reader.object(person.care, path, ['netIncome', 'federalCaregiver', 'saskatchewanAmount', 'transfer', 'meetsConditions', 'eligibleDependant']);
   if (!obj) return undefined;
   const netIncome = reader.requiredMoney(obj, 'netIncome', path);
   const federalCaregiver = reader.boolean(obj, 'federalCaregiver', path);
   const saskatchewanAmount = reader.choice(obj, 'saskatchewanAmount', path, choices);
   const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
+  let eligibleDependant: AdultCare['eligibleDependant'] = null;
+  if (Object.hasOwn(obj, 'eligibleDependant') && obj.eligibleDependant !== null) {
+    const group = path + '.eligibleDependant';
+    const claim = reader.object(obj.eligibleDependant, group, ['caregiver', 'meetsConditions']);
+    if (!claim) return undefined;
+    const caregiver = reader.boolean(claim, 'caregiver', group);
+    const confirmed = reader.boolean(claim, 'meetsConditions', group);
+    if (caregiver === undefined || confirmed === undefined) return undefined;
+    if (!otherYear && federalCaregiver) return reader.fail(path + '.federalCaregiver',
+      'Do not claim line 30450 for your eligible dependant. Check lines 30400 and 30425 instead.');
+    eligibleDependant = { caregiver, meetsConditions: confirmed };
+  }
   const raw = reader.get(obj, 'transfer');
   let transfer: AdultTransfer | null = null;
   if (raw !== null) {
@@ -128,9 +168,21 @@ export function readAdultCare(reader: Reader, person: Obj, field: string, otherY
     transfer = { line98, saskatchewanRow35, taxableIncome };
   }
   if (netIncome === undefined || federalCaregiver === undefined || saskatchewanAmount === undefined || meetsConditions === undefined) return undefined;
-  return { netIncome, federalCaregiver, saskatchewanAmount, meetsConditions, transfer };
+  return { netIncome, federalCaregiver, saskatchewanAmount, meetsConditions, transfer, eligibleDependant };
 }
 
+export function checkEligibleAdults(reader: Reader, input: TaxInput) {
+  if (input.taxYear !== 2025) return;
+  let chosen = input.dependentChildren.some(child => child.claim === 'eligibleDependant');
+  input.otherDependants.forEach(({ care }, i) => {
+    if (!care?.eligibleDependant) return;
+    if (chosen) reader.fail(`otherDependants[${i}].care.eligibleDependant`, 'Choose only one eligible dependant across both lists.');
+    chosen = true;
+  });
+}
+
+const eligibleLimit = parseDollars(sk.values.eligibleDependantBase.amount);
+const infirmAdultLimit = parseDollars(federal.values.infirmAdultBase.amount);
 const federalLimit = parseDollars(federal.values.adultCaregiverBase.amount);
 const infirmLimit = parseDollars(sk.values.infirmDependantBase.amount);
 const caregiverLimit = parseDollars(sk.values.caregiverBase.amount);
@@ -139,10 +191,17 @@ const fedBase = parseDollars(federal.values.childDisabilityBase.amount);
 const skBase = parseDollars(sk.values.childDisabilityBase.amount);
 
 export function careReasons(care: AdultCare | null, path: string) {
-  if (!care || care.meetsConditions) return [];
+  if (!care) return [];
+  const eligible = care.eligibleDependant;
+  const active = eligible && care.netIncome < (eligible.caregiver ? infirmAdultLimit : eligibleLimit);
+  if (active && !eligible.meetsConditions) return [reasonAt(path + '.eligibleDependant.meetsConditions', {
+    code: 'ADULT_ELIGIBLE_CONDITIONS', cra: 'Schedule 5 pages 1 to 4 and SK428 line 58160',
+    message: 'Confirm the eligible dependant conditions for this adult. If unsure, check with the CRA or leave the claim out.',
+  })];
+  if (care.meetsConditions) return [];
   const { netIncome, federalCaregiver, saskatchewanAmount, transfer } = care;
   // All-zero transfer entries give the full base on both worksheets. A null transfer gives neither.
-  const claim = federalCaregiver && netIncome < federalLimit
+  const claim = active || federalCaregiver && netIncome < federalLimit
     || saskatchewanAmount === 'infirmDependant' && netIncome < infirmLimit
     || saskatchewanAmount === 'caregiver' && netIncome < caregiverLimit
     || transfer && (subtract(transfer.taxableIncome, transfer.line98) < fedBase
@@ -151,7 +210,7 @@ export function careReasons(care: AdultCare | null, path: string) {
   return [reasonAt(path + '.meetsConditions', {
     code: 'ADULT_CARE_CONDITIONS', cra: 'Schedule 5, 5000-D1 line 31800 and 5008-PC lines 58200, 58400 and 58480',
     message: (federalCaregiver && netIncome < federalLimit
-      ? 'Check line 30400 first if you are single and live with the dependant. BrightTax cannot estimate that claim for an infirm adult. '
+      ? 'Check lines 30400 and 30425 before claiming line 30450 for someone who lived with you. '
       : '') + 'Confirm the conditions for each adult claim. If you cannot confirm them, check with the CRA or leave the claim out.',
   })];
 }
@@ -160,6 +219,11 @@ export function careWarnings(care: AdultCare | null, path: string) {
   const notes: Warning[] = [];
   if (!care) return notes;
   const { netIncome, federalCaregiver, saskatchewanAmount } = care;
+  if (care.eligibleDependant && saskatchewanAmount === 'none' && netIncome < caregiverLimit
+    && netIncome > subtract(eligibleLimit, parseDollars(sk.values.caregiverMaximum.amount))) notes.push({
+    field: path + '.saskatchewanAmount', code: 'ELIGIBLE_SK_CAREGIVER',
+    message: 'Check line 58400 as well as line 58160. You may qualify even for a healthy parent or grandparent. If you qualify, the amount left after subtracting line 58160 could lower your tax.',
+  });
   if (federalCaregiver && netIncome >= federalLimit) notes.push({
     field: path + '.federalCaregiver', code: 'ADULT_FEDERAL_ZERO',
     message: 'This person’s net income is too high for line 30450. Nothing is claimed for them on that line or counted on line 51120.',
