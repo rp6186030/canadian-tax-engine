@@ -1023,3 +1023,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added default independent checks for support payments and prior non-capital losses from the saved 2025 forms. Worked T1 lines 12799, 12800, 21999, 22000 and 25200, and the two bounds on T691 row 41.
 - Tested: Seeds 777171 and 777172 against 091f4f0 each passed 443 fixtures, 12,000 random returns, 3,505 directed cases and 1,200 couples with zero final discrepancies. The runs took 108.17 and 100.10 seconds. npm test passed all 4,515 tests.
 - Left or unclear: The review records the two zero-payment checker input guards found in the focused run. The public comparison verifies the minimum-tax decision, while the oracle calculates the T691 rows independently.
+
+### 2026-12-24 23:46 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for support payments and non-capital losses (#162).
+- Tested: My own seed 777181 gave no differences on 443 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4515 tests passed.
+- Left or unclear: Nothing.
