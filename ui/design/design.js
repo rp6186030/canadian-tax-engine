@@ -1,0 +1,1118 @@
+'use strict';
+const app = document.querySelector('main');
+const months = 'January February March April May June July August September October November December'.split(' ');
+const boxes = {
+  box31: 'Board and lodging',
+  box32: 'Travel in a prescribed zone',
+  box33: 'Medical travel',
+  box14: 'Employment income',
+  box16: 'CPP contributions',
+  box16A: 'Second CPP contributions',
+  box18: 'EI premiums',
+  box20: 'Pension plan contributions',
+  box22: 'Income tax deducted',
+  box24: 'EI insurable earnings',
+  box26: 'CPP/QPP pensionable earnings',
+  box44: 'Union dues',
+  box52: 'Pension adjustment',
+  box55: 'PPIP premiums',
+};
+const escapeText = (value) =>
+  String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('"', '&quot;');
+const btn = (label, action, style = 'link') =>
+  `<button type="button" class="${style}" data-go="${action}">${label}</button>`;
+const heading = (title, lead = '') =>
+  `<h1 tabindex="-1">${title}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}`;
+const row = (label, value) => `<div class="row"><span>${label}</span><strong>${value}</strong></div>`;
+function start() {
+  return `<section class="hero"><div><div class="kicker">Personal tax estimate</div>
+ ${heading('Will you get money back or owe?', 'See a sample refund or balance owing, follow the math line by line and check what you might have missed.')}
+ <div class="actions">${btn('Get started &nbsp; →', 1, 'primary')}${btn('View samples', 'samples')}</div></div>
+ <img src="desk.svg" alt=""></section>
+ <div class="intro"><section><h2>What works today?</h2><p>Estimates are available today for people who lived in Saskatchewan all year. Other provinces and territories will come later. Choose the slips and claims you have, from employment and retirement to family benefits, business and rental income.</p>
+ <details><summary>What’s outside this estimate?</summary><p>The preview covers 2025 for people who also lived in Saskatchewan on December 31, 2024. Some situations need a separate review.</p></details></section>
+ <section><h2>What to have ready</h2><ul><li>Your 2025 slips and receipts</li><li>Your partner’s return, if applicable</li><li>Your 2024 notice of assessment for RRSP details</li></ul></section></div>
+ <p class="notice"><b>Design preview.</b> Use made-up entries. This preview shows fixed examples only. It cannot calculate or file a return.</p>`;
+}
+const forms = {
+  T1: 'Personal tax return',
+  SK428: 'Saskatchewan tax',
+  S7: 'RRSP contributions',
+  S8: 'CPP contributions',
+  T2204: 'EI overpayment',
+  '5000-D1': 'Federal worksheet',
+};
+const labels = {
+  10100: 'Employment income',
+  15000: 'Total income',
+  20800: 'RRSP deduction',
+  22215: 'Enhanced CPP deduction',
+  23600: 'Net income',
+  26000: 'Taxable income',
+  30000: 'Basic personal amount',
+  42000: 'Federal tax',
+  42100: 'CPP contributions on self-employment',
+  42800: 'Saskatchewan tax',
+  43500: 'Total payable',
+  43700: 'Income tax deducted',
+  44800: 'CPP overpayment',
+  45000: 'EI overpayment',
+  48200: 'Total credits',
+  167: 'Refund or balance owing',
+  48400: 'Refund',
+  48500: 'Balance owing',
+};
+const dollars = (s) => '$' + s.replace(/\B(?=(\d{3})+\.)/g, ',');
+// All jurisdictions stay visible on the residence screen.
+const provinces = [
+  'Alberta',
+  'British Columbia',
+  'Manitoba',
+  'New Brunswick',
+  'Newfoundland and Labrador',
+  'Northwest Territories',
+  'Nova Scotia',
+  'Nunavut',
+  'Ontario',
+  'Prince Edward Island',
+  'Quebec',
+  'Saskatchewan',
+  'Yukon',
+];
+
+const { topics, sections, titles, groups, fields, prompts, checks, examples, excluded, stops, info } = preview;
+const entries = Object.keys(titles).slice(1);
+const lastYear = 'livedOutsideSaskatchewanAtEndOf2024';
+let page = '0',
+  sample,
+  values,
+  selected,
+  counts,
+  childrenShown,
+  errors = {},
+  stop = '',
+  editing = false;
+function reset(index) {
+  sample = examples[index];
+  values = {};
+  selected = new Set();
+  counts = {};
+  childrenShown = {};
+  editing = false;
+  function fill(path, value) {
+    if (value == null) return;
+    if (Array.isArray(value)) counts[path] = value.length;
+    if (typeof value === 'object')
+      for (const [key, v] of Object.entries(value)) fill(path ? path + '.' + key : key, v);
+    else values[path] = String(value);
+  }
+  if (!sample) return;
+  fill('', {
+    province: 'Saskatchewan',
+    residentOfSaskatchewanAllYear: true,
+    maritalStatus: 'single',
+    statusChangedIn2025: false,
+    hasDependants: false,
+    [lastYear]: false,
+    ...sample.input,
+  });
+  for (const id of entries) if (sample.input[id] && counts[id] !== 0) selected.add(id);
+  sample.input.t4Slips?.forEach((_, i) => (values['t4Slips.' + i + '.hasOtherBoxesOrCodes'] = 'false'));
+}
+const couple = () => ['married', 'commonLaw'].includes(values.maritalStatus);
+const steps = {
+  ...titles,
+  pick: 'Your slips and claims',
+  scope: 'Remaining questions',
+  review: 'Check entries',
+  result: 'Estimate',
+  samples: 'Fixed examples',
+};
+const route = () => ['about', 'pick', ...entries.filter((id) => selected.has(id)), 'scope', 'review', 'result'];
+const names = {
+  standard: 'Standard amount',
+  benefit: 'Taxable travel benefit',
+  true: 'Yes',
+  false: 'No',
+  commonLaw: 'Common-law',
+  cppQpp: 'CPP/QPP',
+  ei: 'EI',
+  ppip: 'PPIP',
+  cca: 'Depreciation (CCA)',
+  ccb: 'Canada child benefit',
+  cgeb: 'Canada Groceries and Essentials Benefit',
+  box10: 'Box 10',
+  contributionsMar4ToDec31of2025: 'March 4 to December 31, 2025',
+  contributionsJan1ToMar2of2026: 'January 1 to March 2, 2026',
+  amountToDeduct: 'Amount to deduct (optional)',
+  openingUcc: 'Opening UCC',
+  childAmount: 'Saskatchewan child amount',
+  goodsSold: 'Cost of goods sold',
+  homeOffice: 'Work space in your home',
+  grossRents: 'Total rent before expenses',
+  interestAndBankCharges: 'Interest and bank charges',
+  taxesLicencesMemberships: 'Business taxes, licences and memberships',
+  management: 'Management and administration fees',
+  office: 'Office expenses',
+  supplies: 'Office stationery and supplies',
+  meals: 'Meals and entertainment',
+  salaries: 'Salaries, wages and benefits',
+  repairs: 'Repairs and maintenance',
+  professionalFees: 'Legal, accounting and other professional fees',
+  delivery: 'Delivery and freight',
+  propertyTaxes: 'Property taxes',
+  badDebts: 'Bad debts',
+  sales: 'Sales, fees or commissions',
+  costBeforeTax: 'Purchase price before sales tax',
+  passenger: 'Passenger vehicle',
+  daysLeased: 'Total days leased',
+  listPrice: 'Manufacturer’s list price',
+  personalPart: 'Personal share of expenses',
+  carriedForward: 'Unused costs from last year',
+  10.1: '10.1',
+  businessKm: 'Business kilometres',
+  totalKm: 'Total kilometres',
+  workKm: 'Kilometres for work',
+};
+const pretty = (s) =>
+  names[s] ||
+  String(s)
+    .replace(/([a-z])([A-Z0-9])/g, '$1 $2')
+    .replace(/^./, (c) => c.toUpperCase())
+    .replace(/\b(Cpp|Hbp|Llp|Rrsp|Ei|Gst|Hst|Km)\b/g, (m) => (m === 'Km' ? 'km' : m.toUpperCase()));
+const detail = (label, body, open = false) =>
+  `<details ${open ? 'open' : ''}><summary>${label}</summary>${body}</details>`;
+const tick = (path, label, kind = 'answer', checked = values[path] === 'true') =>
+  `<label class="check"><input type="checkbox" data-kind="${kind}" id="${escapeText(path)}" ${checked ? 'checked' : ''}>${label}</label>`;
+// Keep the actual sentences (including decimal amounts and abbreviations) intact.
+const sentences = new Intl.Segmenter('en-CA', { granularity: 'sentence' });
+function points(text) {
+  return text
+    .split('\n')
+    .flatMap((line) =>
+      line.length < 170 ? [line] : [...sentences.segment(line)].map((part) => part.segment.trim()),
+    );
+}
+function guidance(path, items) {
+  if (path.startsWith('scope.'))
+    return items.length
+      ? '<div class="conditions">' +
+          items.map((item) => '<p>' + escapeText(item.replace(/^\s*-\s*/, '')) + '</p>').join('') +
+          '</div>'
+      : '';
+  return items.length
+    ? '<div class="conditions">' +
+        items.map((s, i) => tick('point.' + path + '.' + i, escapeText(s.replace(/^\s*-\s*/, '')))).join('') +
+        '</div>'
+    : '';
+}
+function wording(path, text) {
+  if (!text) return '';
+  const [lead, ...items] = points(text);
+  return `<div class="guidance"><b>${escapeText(lead)}</b>${guidance(path, items)}</div>`;
+}
+function field(path, label, type, text = '') {
+  const v = values[path] ?? '',
+    err = errors[path];
+  const attr = `name="${path}" id="${path}" ${err ? 'aria-invalid="true" aria-describedby="err-' + path + '"' : ''}`;
+  const [lead, ...items] = points(text || label);
+  const title = escapeText(lead);
+  const help = guidance(path, items);
+  const choice = type === 'boolean' || Array.isArray(type);
+  const extra = path === 'employmentExpenses.meetsConditions' ? prompts.employmentExpenses : null;
+  const conditions = extra
+    ? Object.entries(extra)
+        .filter(([key]) => key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.'))
+        .map(([key, pointsText]) => {
+          used.add(pointsText);
+          return '<h3>' + escapeText(key.split('.')[1]) + '</h3>' + guidance(key, points(pointsText));
+        })
+        .join('')
+    : '';
+  const control =
+    type === 'boolean'
+      ? `<fieldset><legend>${title}</legend>${help}${conditions}${['true', 'false'].map((a) => `<label class="choice"><input type="radio" ${attr.replace('id="' + path + '"', 'id="' + path + a + '"')} value="${a}" ${v === a ? 'checked' : ''}>${names[a]}</label>`).join('')}</fieldset>`
+      : `<div class="field"><label for="${path}"><b>${title}</b></label>${choice ? help : ''}${
+          Array.isArray(type)
+            ? `<select ${attr}><option value="">Choose…</option>${type.map((x) => `<option value="${x}" ${String(x) === v ? 'selected' : ''}>${path === 'birthMonth' ? months[x - 1] : escapeText(pretty(x))}</option>`).join('')}</select>`
+            : `<span class="input">${type === 'money' ? '$' : ''}<input ${attr} inputmode="${type === 'string' ? 'text' : type === 'number' ? 'numeric' : 'decimal'}" value="${escapeText(v)}">${type === 'percent' ? '%' : ''}</span>`
+        }</div>`;
+  return `<div class="control">${control}${!choice && help ? detail(type === 'money' ? 'How to find this amount' : 'Entry instructions', help) : ''}${err ? `<span class="error" id="err-${path}">${err}</span>` : ''}</div>`;
+}
+function about() {
+  const ask = (k) => field(k, k, fields[k], prompts.about['PARTNER_QUESTIONS.' + k]);
+  return (
+    heading('About you', 'Start with your situation in 2025.') +
+    `<div class="grid">${field('birthYear', 'Birth year', 'number')}${field(
+      'birthMonth',
+      'Birth month',
+      months.map((_, i) => i + 1),
+    )}</div>` +
+    field('province', 'Where did you live on December 31, 2025?', provinces) +
+    '<small>Only Saskatchewan is available today.</small>' +
+    field('residentOfSaskatchewanAllYear', 'Did you live there all year?', 'boolean') +
+    field(lastYear, '', 'boolean', checks[lastYear].ask) +
+    ask('maritalStatus') +
+    ask('statusChangedIn2025') +
+    ask('hasDependants')
+  );
+}
+function picker() {
+  return (
+    heading('Your slips and claims', 'Select what applies to you. You can continue without a T4.') +
+    `<label class="field"><b>Find a slip or claim</b><input type="search" placeholder="Try T4, tuition or rent"></label><p role="status" id="picked"></p><div id="list">` +
+    Object.entries(groups)
+      .map(([group, items]) =>
+        detail(
+          group,
+          Object.entries(items)
+            .filter(([id]) => couple() || !['partner', 'partnerTransfers', 'pensionSplit'].includes(id))
+            .map(
+              ([id, title]) =>
+                `<div class="item">${tick(id, title, 'pick', selected.has(id))}${id === 'farming' ? '<small>' + escapeText(prompts.farming.farmIncomeHelp.split('\n')[0]) + '</small>' : id === 'disabilitySupports' ? '<small>' + escapeText(prompts.disabilitySupports['DISABILITY_SUPPORTS_QUESTIONS.paid'].split('\n')[3].slice(2)) + '</small>' : ''}</div>`,
+            )
+            .join(''),
+          (group === 'Work' && selected.size === 0) || Object.keys(items).some((id) => selected.has(id)),
+        ),
+      )
+      .join('') +
+    '</div><h2>Anything else?</h2><p>These topics add questions to check whether we can give an estimate.</p>' +
+    Object.entries(topics)
+      .map(([key, title]) => tick(key, title, 'topic'))
+      .join('') +
+    '<div class="notice">' +
+    tick('pickedAll', 'I’ve selected all my slips and situations, including any I’m unsure about.') +
+    '</div>'
+  );
+}
+function updatePicker() {
+  const search = app.querySelector('[type=search]').value.toLowerCase();
+  for (const group of app.querySelectorAll('#list details')) {
+    for (const item of group.querySelectorAll('.item')) {
+      const id = item.querySelector('input').id;
+      item.hidden = !(item.textContent + ' ' + id + ' ' + group.firstElementChild.textContent)
+        .toLowerCase()
+        .includes(search);
+      item.querySelector('input').disabled =
+        id === 'partner' ||
+        (id === 'selfEmployment' &&
+          (selected.has('farming') || selected.has('businessVehicle') || selected.has('businessCca'))) ||
+        (id === 't4aSlips' && selected.has('scholarships'));
+      item.querySelector('input').checked = selected.has(id);
+    }
+    group.hidden = !group.querySelector('.item:not([hidden])');
+    if (search && !group.hidden) group.open = true;
+  }
+  document.querySelector('#picked').textContent = app.querySelector('#list details:not([hidden])')
+    ? selected.size + ' selected'
+    : 'No matches. Try another search.';
+}
+const aliases = {
+  hasOtherBoxesOrCodes: /OTHER_BOX_QUESTION$/,
+  hasOtherAmounts: /OTHER_AMOUNTS$/,
+  hasOtherBoxes: /OTHER_BOXES$/,
+  hasStoppingBoxes: /STOPPING_BOXES_QUESTION$/,
+  box11NeedsReview: /BOX11_QUESTION$/,
+  box018Plan: /BOX018_QUESTION$/,
+  treatyExempt: /TREATY_EXEMPT_QUESTION$/,
+  meetsConditions:
+    /(_CONDITIONS(_QUESTION)?|\.meetsConditions|^TIPS_CONDITIONS_QUESTION|^INVESTMENT_EXPENSES_QUESTION|^CAPITAL_GAINS_QUESTION|^MOVING_QUESTION|^EMPLOYMENT_EXPENSES_QUESTION|^supportConditionsQuestion)$/,
+  meetsFederalConditions: /FEDERAL_CONDITIONS_QUESTION/,
+  meetsSaskatchewanConditions: /SK_CONDITIONS_QUESTION/,
+  hasEligibleDependant: /CWB_DEPENDANT_QUESTION/,
+  receivedExemptPay: /EXEMPT_PAY_QUESTION/,
+  finalizedIn2025: /ADOPTION_CONDITIONS_QUESTION/,
+  wageLossPlanIncome: /WAGE_LOSS_QUESTION/,
+  attendantOrFacilityCare: /MEDICAL_CARE_QUESTION/,
+  soldOldHomeBecauseOfMove: /MOVING_SALE_QUESTION/,
+  allFamilyMembers65OrOlder: /SENIOR_QUESTION/,
+  pensionFromSpouseDeath: /SPOUSE_DEATH_QUESTION/,
+  studentLoanInterest: /INTEREST_QUESTION/,
+  taxInstalments: /INSTALMENTS_QUESTION/,
+  expenses: /_EXPENSES_QUESTION$/,
+  reimbursed: /REIMBURSED_QUESTION$/,
+  claimedByOthers: /OTHERS_QUESTION$/,
+  claimedByOtherParent: /OTHER_PARENT_QUESTION$/,
+  amount: /DUES_AMOUNT_QUESTION$/,
+  federal: /FEDERAL_AMOUNT_QUESTION$/,
+  saskatchewan: /SK_AMOUNT_QUESTION$/,
+  foreignIncomeConditions: /FOREIGN_INCOME_QUESTION$/,
+  foreignTaxConditions: /FOREIGN_TAX_QUESTION$/,
+  t3Conditions: /t3ConditionsQuestion/,
+};
+function promptFor(path) {
+  const k = path.split('.').at(-1),
+    set = prompts[page] || {};
+  if (k === 'receivedRetirementPensionAllYear') return set.CPP_ELECTION_QUESTION;
+  if (k === 'pensionFromSpouseDeath') return prompts.t4aSlips.SPOUSE_DEATH_QUESTION;
+  if (k === 'meetsConditions' && sample?.input[page] && !path.includes('.cca.')) {
+    const fixed = set[page + 'ConditionsQuestion.example'] || set['rentalConditionsQuestion.example'];
+    if (fixed) return fixed;
+  }
+  if (page === 'canadaWorkersBenefit' && !couple() && ['claimBasic', 'claimDisabilitySupplement'].includes(k))
+    return;
+  if (k === 'treatyExempt') return prompts.foreignIncome.TREATY_EXEMPT_QUESTION;
+  if (page === 'benefits' && ['ccb', 'cgeb'].includes(k))
+    return set[
+      k + (path.includes('.children.') ? 'Child' : '') + 'Conditions.' + (couple() ? 'couple' : 'single')
+    ];
+  if (page === 'volunteer' && k === 'had200EligibleHours')
+    return set['VOLUNTEER_HOURS_QUESTIONS.' + values['volunteer.claim']];
+  if (page === 'otherDependants' && path.includes('.eligibleDependant.meetsConditions'))
+    return set['ADULT_CARE_QUESTIONS.eligibleDependantConditions'];
+  if (page === 'canadaWorkersBenefit' && path === 'canadaWorkersBenefit.advancedBasic')
+    return set.CWB_ADVANCES_QUESTION;
+  if (k === 'meetsConditions' && page === 'selfEmployment')
+    return set['selfEmploymentConditionsQuestion.' + (values['selfEmployment.kind'] || 'business')];
+  if (k === 'meetsConditions' && page === 'rentalIncome')
+    return set[path.includes('.cca.') ? 'rentalCcaConditionsQuestion' : 'rentalConditionsQuestion'];
+  if (k === 'meetsConditions' && page === 'businessCca')
+    return set['businessCcaConditionsQuestion.' + (values['businessCca.days'] === '365' ? 'full' : 'partial')];
+  if (k === 'meetsConditions' && page === 'businessVehicle') {
+    const n = values['businessVehicle.cca.class'],
+      passenger = values['businessVehicle.cca.passenger'] === 'true',
+      opening = values['businessVehicle.cca.openingUcc'];
+    const variant = n
+      ? 'Class ' +
+        n +
+        (passenger ? ' passenger' : ' other') +
+        (opening && opening !== '0.00' ? ' opening' : ' purchase')
+      : values['businessVehicle.lease.year']
+        ? 'lease'
+        : values['businessVehicle.interest.vehicle'] || 'running';
+    return set['businessVehicleConditionsQuestion.' + variant] || set['businessVehicleConditionsQuestion.running'];
+  }
+  const suffix = page === 'partnerTransfers' && path.split('.').length === 3 ? path.slice(page.length + 1) : k;
+  return (
+    Object.entries(set).find(([id]) => id.endsWith('.' + suffix))?.[1] ||
+    Object.entries(set).find(([id]) => aliases[k]?.test(id))?.[1]
+  );
+}
+
+const hasAmount = (v) => v && !/^0+(\.0+)?$/.test(v);
+function applicable(path) {
+  const k = path.split('.').at(-1);
+  if (excluded[page]?.includes(k)) return false;
+  if (path === 'partner.meetsConditions' && values['partner.claimPartnerAmount'] === 'false') return false;
+  if (k === 'partner' && page === 'canadaWorkersBenefit' && !couple()) return false;
+  if (page === 'pensionSplit' && values['pensionSplit.role']) {
+    if (k === 'monthsTogether') return values['pensionSplit.role'] === 'transferring';
+    if (['taxDeducted', 'pensionAmountFromSplit'].includes(k)) return values['pensionSplit.role'] === 'receiving';
+  }
+  if (k === 'eligibleDependantConditions')
+    return Object.entries(values).some(
+      ([key, v]) => key.startsWith('dependentChildren.') && key.endsWith('.claim') && v === 'eligibleDependant',
+    );
+  if (page === 'otherDependants' && k === 'eligibleDependant' && couple()) return false;
+  if (k === 'box018Plan') return hasAmount(values[path.replace('box018Plan', 'box018')]);
+  if (page === 'benefits') {
+    const date = (prefix) =>
+      values[prefix + 'birthYear'] + '-' + String(values[prefix + 'birthMonth']).padStart(2, '0');
+    const birth = date(path.slice(0, -k.length)),
+      dates = preview.benefitDates;
+    const ccb = values['benefits.ccb'] === 'yes',
+      cgeb = values['benefits.cgeb'] === 'yes';
+    if (k !== 'stable' && values['benefits.stable'] !== 'true') return false;
+    if (k === 'partnerSplitIncome') return couple() && (ccb || cgeb);
+    if (k === 'cgebPartner') return couple() && cgeb;
+    if (k === 'under19Exception') return values.maritalStatus === 'single' && cgeb && date('') >= dates.under19;
+    if (k === 'newcomerInfo') return cgeb;
+    if (k === 'children') return ccb || cgeb;
+    if (path.includes('.children.')) {
+      if (k === 'ccb') return ccb && birth >= dates.ccb;
+      if (k === 'cgeb') return cgeb && birth >= dates.cgeb;
+      if (k === 'disabilityTaxCredit')
+        return ccb && birth >= dates.ccb && values[path.replace(k, 'ccb')] === 'true';
+      if (k === 'birthdayOnFirst')
+        return (
+          cgeb &&
+          dates.first.includes(birth) &&
+          (!couple() || values['benefits.cgebPartner'] === 'yes') &&
+          values[path.replace(k, 'cgeb')] === 'true'
+        );
+    }
+  }
+  return true;
+}
+const labelsByPath = {
+  'businessVehicle.businessKm': '1 · Kilometres driven for business',
+  'businessVehicle.totalKm': '2 · Total kilometres driven',
+  'businessVehicle.fuel': '3 · Fuel and oil',
+  'businessVehicle.interest': '4 · Interest on your vehicle loan',
+  'businessVehicle.insurance': '5 · Insurance',
+  'businessVehicle.licence': '6 · Licence and registration',
+  'businessVehicle.maintenance': '7 · Maintenance and repairs',
+  'businessVehicle.lease': '8 · Passenger vehicle lease',
+  'businessVehicle.electricity': '9 · Electricity for a zero-emission vehicle',
+  'businessVehicle.other': '10 · Other running costs, such as roadside assistance',
+  'businessVehicle.parking': '14 · Business parking fees',
+  'businessVehicle.supplementaryInsurance': '15 · Extra insurance for business use',
+  'businessVehicle.cca': 'Vehicle depreciation (CCA)',
+  'employmentExpenses.vehicle.other': 'Other vehicle running costs',
+  'employmentExpenses.otherExpenses': 'Other job expenses, such as work calls',
+  'employmentExpenses.homeOffice.other': 'Other home office costs, such as rent',
+  'selfEmployment.homeOffice.other': 'Other home office costs, such as rent',
+  'selfEmployment.goodsSold.otherCosts': 'Other costs of making goods for sale',
+  'selfEmployment.expenses.other': 'Other business expenses without a separate line',
+  'selfEmployment.expenses.fuel': 'Fuel for equipment, excluding vehicles',
+  'selfEmployment.kind': 'Type of income',
+  'selfEmployment.sales': 'Sales, fees or commissions',
+  'selfEmployment.otherIncome': 'Other business income, such as recovered debts',
+  'rentalIncome.otherIncome': 'Other rental income, such as lease premiums',
+  'rentalIncome.personalPortion': 'Personal share of the expenses above',
+  'rentalIncome.expenses.other': 'Other rental expenses, such as uncollectible rent',
+  'dividendsWithoutSlip.other': 'Canadian dividends other than eligible dividends',
+  'investmentExpenses.otherExpenses': 'Other investment expenses without a separate line',
+  't4aOas.box18': 'Box 18 · Taxable pension',
+  't4aOas.box20': 'Box 20 · Overpayment recovered',
+  't4aOas.box21': 'Box 21 · Net federal supplements',
+  't4aOas.box22': 'Box 22 · Income tax deducted',
+  't4aSlips.box016': 'Box 016 · Pension or superannuation',
+  't4aSlips.box018': 'Box 018 · Lump-sum payments',
+  't4aSlips.box022': 'Box 022 · Income tax deducted',
+  't4aSlips.box024': 'Box 024 · Annuities',
+  't4rifSlips.box16': 'Box 16 · Taxable amounts',
+  't4rifSlips.box22': 'Box 22 · Other income or deductions',
+  't4rifSlips.box28': 'Box 28 · Income tax deducted',
+  't4aSlips.box124': 'Box 124 · Board and lodging',
+  't4aSlips.box116': 'Box 116 · Medical travel',
+  'rrsp.unusedContributions': 'Unused contributions from earlier years',
+  'rrsp.deductionLimit': '2025 RRSP deduction limit',
+};
+const rare = {
+  t4Slips: [...info, 'box28', 'box45', 'box46', 'box52', 'box66', 'box67', 'box85'],
+  t4aSlips: ['box116', 'box124', 'box020', 'box028', 'box042', 'box048', 'box105', 'box130'],
+  t4aOas: ['box20', 'box21'],
+  'selfEmployment.expenses': ['badDebts', 'management', 'salaries', 'propertyTaxes', 'fuel', 'delivery', 'other'],
+  donations: [
+    'foreignUniversities',
+    'unitedNationsAndForeignCharities',
+    'ecologicalAndCultural',
+    'ecologicalFeb2014To2015',
+  ],
+};
+const populated = (path) =>
+  Object.entries(values).some(([key, v]) => (key === path || key.startsWith(path + '.')) && v !== '');
+const used = new Set();
+function renderFields(path, type) {
+  if (!applicable(path)) return '';
+  const k = path.split('.').at(-1);
+  const prompt = promptFor(path);
+  if (prompt) used.add(prompt);
+  if (typeof type === 'string' || Array.isArray(type)) {
+    if (k === 'claim' && page === 'dependentChildren' && couple())
+      type = type.filter((x) => x !== 'eligibleDependant');
+    const plainPath = path.replace(/\.\d+(?=\.)/g, '');
+    const label =
+      labelsByPath[plainPath] ??
+      (page === 't4Slips' && k === 'box10'
+        ? 'Box 10 · Province of employment'
+        : page === 't4Slips' && boxes[k]
+          ? pretty(k) + ' · ' + boxes[k]
+          : k === page
+            ? titles[k] || pretty(k)
+            : pretty(k));
+    return field(path, label, type, prompt);
+  }
+  if (type.repeat) {
+    const n = counts[path] ?? (k === 'children' ? 0 : 1);
+    const noun = k.endsWith('Slips')
+      ? 'slip'
+      : k === 'children' || k === 'dependentChildren'
+        ? 'child'
+        : k === 'classes'
+          ? 'class'
+          : 'entry';
+    const child = noun === 'child' && n > 1;
+    const shown = childrenShown[path] ?? 0;
+    const selector = child
+      ? '<div class="child-switch" role="group" aria-label="Choose a child">' +
+        Array.from(
+          { length: n },
+          (_, i) =>
+            `<button type="button" data-go="child:${path}:${i}" aria-pressed="${i === shown}">Child ${i + 1}</button>`,
+        ).join('') +
+        '</div>'
+      : '';
+    const rows = Array.from({ length: n }, (_, i) => {
+      const body = renderFields(path + '.' + i, type.repeat);
+      return `<section ${child && i !== shown ? 'hidden' : ''}><div class="row"><h2>${pretty(noun)} ${i + 1}${child ? ' of ' + n : ''}</h2>${i === n - 1 && (i || k === 'children') ? btn('Remove', 'remove:' + path) : ''}</div>${body}</section>`;
+    }).join('');
+    return (
+      wording(path, prompt) +
+      selector +
+      rows +
+      (child && shown < n - 1 ? btn('Next child →', 'child:' + path + ':' + (shown + 1), 'outline') + ' ' : '') +
+      btn('+ Add ' + noun, 'add:' + path, 'outline')
+    );
+  }
+  const plain = path.replace(/\.\d+$/, '');
+  const preferred = preview.order[plain] || [];
+  const keys = [...new Set([...preferred, ...Object.keys(type)])];
+  const extra = (rare[plain] || []).filter((key) => key in type);
+  const last = keys.filter((key) => key.startsWith('hasOther') || key === 'meetsConditions');
+  const group = (list) => list.map((key) => renderFields(path + '.' + key, type[key])).join('');
+  const simple = keys.filter((key) => !extra.includes(key) && !last.includes(key));
+  const slipBoxes = (list) =>
+    list.filter((key) => /^box\d+[A-Z]?$/.test(key)).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const layout = (list) => {
+    const numbered = slipBoxes(list);
+    return (
+      (numbered.length ? '<div class="grid">' + group(numbered) + '</div>' : '') +
+      group(list.filter((k) => !numbered.includes(k)))
+    );
+  };
+  const rows =
+    layout(simple) +
+    (extra.length
+      ? detail(
+          'More · ' + (plain.startsWith('t4') ? 'boxes and codes' : 'other amounts'),
+          layout(extra),
+          extra.some((key) => populated(path + '.' + key)),
+        )
+      : '') +
+    group(last);
+  if (path === page || /^\d+$/.test(k)) return rows;
+  return detail(labelsByPath[path] || pretty(k), wording(path, prompt) + rows, populated(path));
+}
+function entry() {
+  used.clear();
+  conditions.length = 0;
+  if (claimScreens[page]) return heading(titles[page]) + claimScreens[page]();
+  let body = renderFields(page, fields[page]);
+  if (page === route().find((id) => ['t4aSlips', 't4rifSlips', 't4rspSlips'].includes(id)))
+    body += renderFields('pensionFromSpouseDeath', 'boolean');
+  if (page === 't5Slips' && !selected.has('foreignIncome')) {
+    const entered = (box) =>
+      Object.entries(values).some(
+        ([key, v]) => key.startsWith('t5Slips.') && key.endsWith('.' + box) && hasAmount(v),
+      );
+    if (entered('box15') || entered('box16'))
+      body += field('foreignIncomeConditions', '', 'boolean', prompts.foreignIncome.FOREIGN_INCOME_QUESTION);
+    if (entered('box16'))
+      body += field('foreignTaxConditions', '', 'boolean', prompts.foreignIncome.FOREIGN_TAX_QUESTION);
+  }
+  const linked = {
+    otherDependants: ['otherDependantsConditions'],
+    dependentChildren: ['eligibleDependantConditions'],
+    t3Slips: ['t3Conditions'],
+    foreignIncome: ['foreignIncomeConditions', 'foreignTaxConditions'],
+  };
+  for (const id of linked[page] || []) body += renderFields(id, fields[id]);
+  const help = [];
+  for (const [key, text] of Object.entries(prompts[page] || {})) {
+    if (
+      key === 'SPOUSE_DEATH_QUESTION' ||
+      key.endsWith('.example') ||
+      key === 'BOX018_QUESTION' ||
+      used.has(text) ||
+      /^(selfEmployment|businessCca|businessVehicle)ConditionsQuestion/.test(key)
+    )
+      continue;
+    if (
+      page === 'pensionSplit' &&
+      ['monthsTogether', 'taxDeducted', 'pensionAmountFromSplit'].includes(key.split('.')[1])
+    )
+      continue;
+    if (page === 'dependentChildren' && key === 'CHILD_QUESTIONS.eligibleDependantConditions') continue;
+    if (page === 'partner' && key.endsWith('.meetsConditions') && values['partner.claimPartnerAmount'] === 'false')
+      continue;
+    if (page === 'benefits' || (key.startsWith('CWB_PARTNER') && !couple())) continue;
+    if (page === 'volunteer' && key.startsWith('VOLUNTEER_HOURS') && values['volunteer.claim']) continue;
+    used.add(text);
+    const title = key.startsWith('rentalCcaFieldHelp.')
+      ? 'Class ' + key.split('.')[1] + ' · ' + pretty(key.split('.')[2])
+      : key.startsWith('EMPLOYMENT_EXPENSE_GROUPS')
+        ? key.split('.')[1]
+        : points(text)[0];
+    help.push(
+      detail(
+        escapeText(title),
+        points(text)
+          .map((s, i) => tick('help.' + key + '.' + i, escapeText(s.replace(/^- /, ''))))
+          .join(''),
+      ),
+    );
+  }
+  return heading(titles[page]) + (help.length ? detail('Questions and instructions', help.join('')) : '') + body;
+}
+function visibleGroups() {
+  const active = new Set([...selected, 'always']);
+  const any = (...keys) => keys.some((k) => selected.has(k));
+  for (const id of Object.keys(topics)) if (values[id] === 'true') active.add(id);
+  const box = (section, ...keys) =>
+    selected.has(section) &&
+    Object.entries(values).some(
+      ([path, v]) => path.startsWith(section + '.') && keys.includes(path.split('.').at(-1)) && hasAmount(v),
+    );
+  if (any('farming', 'selfEmployment', 't4Slips', 'otherEmploymentIncome')) active.add('work');
+  if (
+    any(
+      't5Slips',
+      't3Slips',
+      'dividendsWithoutSlip',
+      'foreignIncome',
+      'investmentExpenses',
+      'capitalGains',
+      'otherInterest',
+    ) ||
+    active.has('extraSavings')
+  )
+    active.add('investments');
+  if (Number(values.birthYear) >= preview.minorFrom) active.add('minor');
+  if (box('t5Slips', 'box10', 'box11', 'box12', 'box24', 'box25', 'box26')) active.add('t5Dividends');
+  if (box('t5Slips', 'box18')) active.add('t5Gain');
+  if (box('t5Slips', 'box15', 'box16') || box('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
+    active.add('foreignBoxes');
+  if (active.has('t5Dividends') || any('dividendsWithoutSlip') || box('t3Slips', 'box23', 'box49'))
+    active.add('dividendIncome');
+  if (box('t4Slips', 'box46')) active.add('payrollGift');
+  if (box('t4aSlips', 'box105')) active.add('awardBox');
+  if (
+    any('dependentChildren') &&
+    Object.entries(values).some(
+      ([key, v]) => /^dependentChildren\.\d+\.disability\./.test(key) && (v === 'true' || /^\d/.test(v)),
+    )
+  )
+    active.add('childDisability');
+  if (any('canadaWorkersBenefit') && values['canadaWorkersBenefit.hasEligibleDependant'] === 'true')
+    active.add('workersChild');
+  if (any('dependentChildren'))
+    for (const [key, v] of Object.entries(values))
+      if (/^dependentChildren\.\d+\.claim$/.test(key)) {
+        if (v === 'eligibleDependant') active.add('eligibleChild');
+        if (v === 'childAmount') active.add('childAmount');
+      }
+  if (couple() && values['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
+  if (couple() && values['partner.caregiver'] === 'true') active.add('partnerCare');
+  return sections.filter(({ when }) =>
+    when.split(' ').some((term) => term.split('+').every((id) => active.has(id))),
+  );
+}
+function scopePage() {
+  return (
+    heading(
+      'Remaining questions',
+      'Answer each question or choose “None of these apply to me” for a whole group.',
+    ) +
+    visibleGroups()
+      .map(
+        ({ title, ids }) =>
+          `<section class="scope-group"><h2>${title}</h2>${ids.map((id) => (id === 'selfEmployment' ? businessChecks() : field('scope.' + id, '', 'boolean', checks[id].ask))).join('')}${ids.length > 1 ? btn('None of these apply to me', 'none:' + ids[0], 'outline') : ''}</section>`,
+      )
+      .join('')
+  );
+}
+function review() {
+  return (
+    heading(
+      'Check entries',
+      sample
+        ? 'Your fixed example is unchanged by edits.'
+        : 'Choose an example next. Your entries will not be calculated.',
+    ) +
+    route()
+      .slice(0, -2)
+      .map((id) => {
+        const rows =
+          id === 'scope'
+            ? visibleGroups().flatMap(({ ids }) => ids.map((key) => ['scope.' + key, values['scope.' + key]]))
+            : Object.entries(values).filter(
+                ([key, v]) =>
+                  v !== '' &&
+                  (id === 'about'
+                    ? [
+                        'province',
+                        'birthMonth',
+                        'birthYear',
+                        'maritalStatus',
+                        'hasDependants',
+                        'statusChangedIn2025',
+                        lastYear,
+                        'residentOfSaskatchewanAllYear',
+                      ].includes(key)
+                    : key.startsWith(id + '.') || key === id),
+              );
+        return `<section><div class="row"><h2>${steps[id]}</h2>${btn('Edit', 'edit:' + id)}</div>${
+          id === 'pick'
+            ? [...selected]
+                .map((k) => titles[k])
+                .concat(
+                  Object.keys(topics)
+                    .filter((k) => values[k] === 'true')
+                    .map((k) => topics[k]),
+                )
+                .join(' · ')
+            : rows.length
+              ? detail(
+                  'View entries',
+                  rows
+                    .map(([key, v]) =>
+                      row(
+                        id === 'scope'
+                          ? escapeText(points(checks[key.slice(6)].ask)[0])
+                          : key
+                              .split('.')
+                              .map((k, i) =>
+                                /^\d{4}$/.test(k) && id === 'farming'
+                                  ? 'Line ' + k
+                                  : /^\d+$/.test(k)
+                                    ? '#' + (Number(k) + 1)
+                                    : pretty(k),
+                              )
+                              .join(' · '),
+                        escapeText(key === 'birthMonth' ? months[v - 1] : pretty(v)),
+                      ),
+                    )
+                    .join(''),
+                )
+              : id === 'scope'
+                ? 'No items marked Yes.'
+                : '—'
+        }</section>`;
+      })
+      .join('')
+  );
+}
+function samples() {
+  return (
+    heading('Fixed examples', 'Walk through a hand-worked return or go straight to its outcome.') +
+    examples
+      .map(
+        ({ title, stop }, i) =>
+          `<section class="row"><b>${title}</b><div class="actions">${btn('Walk through', 'try:' + i, 'outline')}${btn(stop ? 'See reason' : 'See estimate', 'open:' + i)}</div></section>`,
+      )
+      .join('')
+  );
+}
+const disclaimer =
+  '<p>This is a fixed estimate. BrightTax is not certified by the CRA and cannot file a return.</p>';
+function workings(lines) {
+  return [...new Set(lines.map((l) => l.form))]
+    .map(
+      (form) =>
+        `<details class="form"><summary>${form}${forms[form] ? ' · ' + forms[form] : ''}</summary>${lines
+          .filter((l) => l.form === form)
+          .map(
+            (l) =>
+              `<details><summary><span>${escapeText(l.part ? l.part + ' · ' : '')}Line ${escapeText(l.line)} ${form === 'T1' ? labels[l.line] || '' : ''}</span><strong>${l.amount ? dollars(l.amount) : (l.count ?? l.ratio ?? '—')}</strong></summary><p>${escapeText(l.working)}</p></details>`,
+          )
+          .join('')}</details>`,
+    )
+    .join('');
+}
+function result() {
+  const { lines, benefitLines, title, checklist } = sample;
+  const amount = (id) => lines.find((l) => l.form === 'T1' && l.line === id)?.amount;
+  const balance = amount('167');
+  return (
+    `<div class="kicker">Fixed example · ${title}</div>` +
+    heading(
+      balance === '0.00'
+        ? 'No refund or balance owing'
+        : balance.startsWith('-')
+          ? 'Estimated refund'
+          : 'Estimated balance owing',
+    ) +
+    `<div class="total">${dollars(balance.replace('-', ''))}</div>${disclaimer}<h2>How it adds up</h2>` +
+    ['42000', '42100', '42800', '43500', '43700', '44800', '45000', '48200']
+      .filter((id) => amount(id))
+      .map((id) => row(labels[id] + ' · ' + id, dollars(amount(id))))
+      .join('') +
+    (benefitLines
+      ? `<h2>Separate benefit estimates</h2><p>July 2026 to June 2027 · These payments are separate from your tax refund.</p>${benefitLines
+          .filter((l) => l.line === 'Annual')
+          .map((l) => row(names[l.form.toLowerCase()], dollars(l.amount)))
+          .join('')}${detail('Benefit payments and workings', workings(benefitLines))}`
+      : '') +
+    '<h2>Checklist</h2>' +
+    checklist.map(({ message }, i) => tick('result.' + i, escapeText(message))).join('') +
+    `<section class="screen print-options"><h2>Print your estimate</h2>${tick('full', 'Include full line-by-line workings')}${btn('Print', 'print', 'outline')}</section><div class="workings"><h2>Line by line</h2>${workings(lines)}</div>`
+  );
+}
+
+function draw(focus) {
+  const path = route(),
+    index = path.indexOf(page);
+  const end = page === 'result';
+  const screen = { 0: start, about, pick: picker, scope: scopePage, review, result, samples };
+  const reason = stop || (end && sample.stop);
+  const body = reason
+    ? heading('BrightTax cannot estimate this') +
+      '<p>' +
+      escapeText(reason) +
+      '</p><p>Check your entries or take this question to a tax professional before continuing.</p><p>BrightTax is not certified by the CRA and cannot file a return.</p>'
+    : (screen[page] || entry)();
+  const summary = Object.keys(errors).length
+    ? `<div class="mistakes" tabindex="-1"><b>Check these entries</b>${Object.entries(errors)
+        .map(([key, msg]) => btn(msg, 'focus:' + key))
+        .join('')}</div>`
+    : '';
+  const next =
+    page === 'review'
+      ? sample
+        ? sample.stop
+          ? 'See reason'
+          : 'See estimate'
+        : 'View samples'
+      : editing
+        ? 'Back to review'
+        : 'Continue';
+  const nav = `<div class="bottom screen">${btn('← Back', 'back')}${end ? btn('View samples', 'samples', 'outline') : reason ? btn('Check my entry', 'retry', 'primary') : btn(next + ' →', 'next', 'primary')}</div>`;
+  app.innerHTML =
+    page === '0'
+      ? body
+      : `<div class="layout"><aside><div class="kicker">2025 estimate</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${steps[id]}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${steps[page]}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Fixed example · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
+  if (page === 'pick') updatePicker();
+  document.title = app.querySelector('h1').textContent + ' · BrightTax';
+  if (focus) {
+    const target = document.getElementById(focus) || document.getElementById(focus + 'true');
+    if (target) {
+      for (let p = target.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+      target.focus({ preventScroll: true });
+      return;
+    }
+  }
+  window.scrollTo(0, 0);
+  (app.querySelector('.mistakes') || app.querySelector('h1')).focus({ preventScroll: true });
+}
+function validate() {
+  const reason = claimStop();
+  if (reason) return reason;
+  if (claimScreens[page]) {
+    for (const input of app.querySelectorAll('input[type=radio][value=true],select')) {
+      if (input.closest('[hidden]') || values[input.name]) continue;
+      errors[input.name] =
+        'Choose an answer for “' +
+        escapeText((input.closest('fieldset')?.querySelector('legend') || input.labels[0]).textContent) +
+        '”.';
+    }
+  }
+  if (page === 'about') {
+    for (const [key, label] of Object.entries({
+      birthYear: 'birth year',
+      birthMonth: 'birth month',
+      province: 'province or territory',
+      residentOfSaskatchewanAllYear: 'residence all year',
+      [lastYear]: 'residence in 2024',
+      maritalStatus: 'marital status',
+      statusChangedIn2025: 'change in status',
+      hasDependants: 'other dependant claims',
+    }))
+      if (!values[key]) errors[key] = 'Check your ' + label + '.';
+    if (!/^[1-9]\d{3}$/.test(values.birthYear) || values.birthYear > '2025')
+      errors.birthYear = 'Enter a four-digit birth year up to 2025.';
+    if (
+      (values.province && values.province !== 'Saskatchewan') ||
+      values.residentOfSaskatchewanAllYear === 'false'
+    )
+      return stops.RESIDENCY_REASON;
+    if (values[lastYear] === 'true') return checks[lastYear].message;
+    if (values.hasDependants === 'true') return stops.DEPENDANTS_REASON;
+    if (values.statusChangedIn2025 === 'true') return preview.statusReason;
+    if (couple()) selected.add('partner');
+    else for (const id of ['partner', 'partnerTransfers', 'pensionSplit']) selected.delete(id);
+  }
+  if (['t4aSlips', 't4rifSlips', 't4rspSlips'].includes(page) && values.pensionFromSpouseDeath === 'true')
+    return preview.deathReason;
+  if (page === 't4aP' && hasAmount(values['t4aP.box18'])) return preview.cppDeath;
+  if (page === 't4Slips') {
+    for (let i = 0; i < (counts.t4Slips ?? 1); i++) {
+      const prefix = 't4Slips.' + i + '.';
+      for (const [key, label] of Object.entries({
+        box10: 'box 10',
+        box14: 'box 14',
+        hasOtherBoxesOrCodes: 'other boxes or codes',
+      })) {
+        if (!values[prefix + key]) errors[prefix + key] = 'Check ' + label + ' on T4 ' + (i + 1) + '.';
+      }
+    }
+  }
+  if (page === 'pick' && values.pickedAll !== 'true')
+    errors.pickedAll = 'Confirm that you selected all your slips and situations.';
+  if (page === 'scope') {
+    const deferred = [
+      'foreignPropertyReporting',
+      'childCareStudy',
+      'partnerMedicalAdjustments',
+      'otherPersonSplitIncome',
+      'cppPensionStarted',
+      'cpt30ElectionOrRevocation',
+      'cppDisabilityPension',
+    ];
+    for (const { title, ids } of visibleGroups())
+      for (const id of ids) {
+        const key = 'scope.' + id;
+        if (!values[key]) {
+          errors[key] = 'Answer the question under “' + title + '”.';
+          break;
+        }
+        if (values[key] === 'true' && !deferred.includes(id)) return checks[id].message;
+      }
+  }
+  for (const input of app.querySelectorAll('input[inputmode=decimal]'))
+    if (input.value && !/^-?\d+(\.\d{1,2})?$/.test(input.value))
+      errors[input.id] = 'Check the amount for ' + input.labels[0].innerText.split('\n')[0] + '.';
+  for (const [key, value] of Object.entries(values)) {
+    if (!key.startsWith(page + '.')) continue;
+    if (page === 't5Slips') {
+      if (key.endsWith('.box21') && value === 'C') return stops.T5_CANCELLED_REASON;
+      if (key.endsWith('.box23') && ['3', '4', '5'].includes(value)) return stops.T5_NOT_INDIVIDUAL_REASON;
+      if (key.endsWith('.box27') && value === 'true') return stops.T5_FOREIGN_CURRENCY_REASON;
+    }
+    if (page === 't4Slips' && key.endsWith('.box10') && ['QC', 'US', 'ZZ'].includes(value))
+      return value === 'QC' ? stops.QUEBEC_PROVINCE_REASON : stops.OUTSIDE_CANADA_REASON;
+    if (value === 'true' && /\.hasOtherBoxesOrCodes$/.test(key))
+      return page === 't5Slips'
+        ? stops.T5_OTHER_BOX_REASON
+        : page === 't3Slips'
+          ? preview.slipStops.t3Slips
+          : stops.OTHER_BOX_REASON;
+    if (value === 'true' && /\.(hasOtherBoxes|hasOtherAmounts|hasStoppingBoxes|box11NeedsReview)$/.test(key))
+      return preview.slipStops[page];
+  }
+}
+function go(id) {
+  page = id;
+  errors = {};
+  stop = '';
+  draw();
+}
+let direct = false;
+document.addEventListener('click', (event) => {
+  const action = event.target.closest('[data-go]')?.dataset.go;
+  if (!action) return;
+  const [op, id, childIndex] = action.split(':');
+  const path = route(),
+    i = path.indexOf(page);
+  if (op === 'focus') {
+    const el = document.getElementById(id) || document.getElementById(id + 'true');
+    if (el) {
+      for (let p = el.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+      el.focus();
+    }
+    return;
+  }
+  if (op === 'none') {
+    const group = visibleGroups().find((g) => g.ids[0] === id);
+    for (const key of group.ids) {
+      values['scope.' + key] = 'false';
+      document.getElementById('scope.' + key + 'false').checked = true;
+    }
+    const section = event.target.closest('section');
+    const next = section.nextElementSibling;
+    (next.querySelector('input[type=radio],button[data-go=next]') || event.target).focus();
+    next.scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (op === 'print') {
+    window.print();
+    return;
+  }
+  if (op === 'edit') {
+    editing = id === 'scope';
+    return go(id);
+  }
+  if (op === 'child') {
+    childrenShown[id] = Number(childIndex);
+    draw();
+    const active = app.querySelector('.child-switch [aria-pressed=true]');
+    active.focus();
+    active.scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (op === 'add' || op === 'remove') {
+    const n = counts[id] ?? (/\.(children|travellers|slips)$/.test(id) ? 0 : 1);
+    counts[id] = n + (op === 'add' ? 1 : -1);
+    childrenShown[id] = Math.max(0, counts[id] - 1);
+    if (op === 'remove')
+      for (const source of [values, counts])
+        for (const key of Object.keys(source)) if (key.startsWith(id + '.' + (n - 1) + '.')) delete source[key];
+    draw();
+    const first = app.querySelector('[name^="' + id + '.' + (op === 'add' ? n : n - 2) + '."]');
+    if (!first) app.querySelector('[data-go="add:' + id + '"]')?.focus();
+    if (first) {
+      for (let p = first.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+      first.focus();
+    }
+    return;
+  }
+  if (op === 'try' || op === 'open') {
+    reset(id);
+    direct = op === 'open';
+    return go(direct ? 'result' : 'about');
+  }
+  if (op === 'samples' || op === '0') {
+    reset();
+    return go(op);
+  }
+  if (op === '1') {
+    reset();
+    return go('about');
+  }
+  if (op === 'retry' || (op === 'back' && stop)) return go(page);
+  if (op === 'back') {
+    editing = false;
+    if ((page === 'result' && direct) || (page === 'about' && sample)) {
+      reset();
+      return go('samples');
+    }
+    return go(path[i - 1] || '0');
+  }
+  if (op === 'next') {
+    errors = {};
+    stop = validate() || '';
+    if (stop || Object.keys(errors).length) return draw();
+    if (editing) {
+      editing = false;
+      return go('review');
+    }
+    if (page === 'review' && !sample) return go('samples');
+    return go(path[i + 1]);
+  }
+});
+app.addEventListener('submit', (e) => e.preventDefault());
+app.addEventListener('input', ({ target: t }) => {
+  if (t.type === 'search') return updatePicker();
+  if (['pick', 'topic'].includes(t.dataset.kind)) {
+    delete values.pickedAll;
+    document.getElementById('pickedAll').checked = false;
+  }
+  if (t.dataset.kind === 'pick') {
+    t.checked ? selected.add(t.id) : selected.delete(t.id);
+    if (selected.has('farming')) selected.delete('selfEmployment');
+    else if (selected.has('businessVehicle') || selected.has('businessCca')) selected.add('selfEmployment');
+    if (selected.has('scholarships')) selected.add('t4aSlips');
+    return updatePicker();
+  }
+  if (t.name || t.id) values[t.name || t.id] = t.type === 'checkbox' ? String(t.checked) : t.value;
+  if (claimScreens[page]) updateConditions();
+});
+app.addEventListener('change', ({ target: t }) => {
+  if (
+    t.name &&
+    ((claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||
+      (page === 't5Slips' && /\.box1[56]$/.test(t.name)) ||
+      /\.(stable|ccb|cgeb|cgebPartner|claimPartnerAmount|role|kind|class|passenger|vehicle|year|openingUcc|days|claim|openedFirstIn2025|birthYear|birthMonth|box018)$/.test(
+        t.name,
+      ))
+  )
+    draw(t.id);
+});
+let closed = [];
+window.addEventListener('beforeprint', () => {
+  if (document.getElementById('full')?.checked) {
+    document.body.classList.add('full');
+    closed = [...app.querySelectorAll('details:not([open])')];
+    closed.forEach((el) => (el.open = true));
+  }
+});
+window.addEventListener('afterprint', () => {
+  closed.forEach((el) => (el.open = false));
+  document.body.classList.remove('full');
+});
+reset();
+draw();

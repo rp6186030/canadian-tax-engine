@@ -1158,6 +1158,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777211 gave no differences on 461 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4699 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 10:40 - #30 - Codex GPT-6.3 Astra - builder
+- Did: Refreshed the offline BrightTax screens, coverage table and screenshots. Eight hand-worked examples include separate benefits and a minimum-tax stop.
+- Tested: All 4,699 tests passed. The design test caught three removed rows. Walked through every sample and checked all picker screens offline in Chromium at 390 and 1280 px, including keyboard use, labels and overflow.
+- Left or unclear: Raj reviews the design. Edits do not recalculate examples. Full validation and engine integration wait for #12. FHSA withdrawals and disability supports follow #183 and #184.
+
+### 2026-12-25 10:49 - #30 - Codex GPT-6.3 Astra - builder
+- Did: Put conditions before answers, required a response for each visible question, and documented the ten remaining checks for one T4. Reordered inputs, clarified field labels and added child navigation. The generator now verifies sample amounts and copies the engine checklist or refusal.
+- Tested: All 4,700 tests passed, including the design check. It also passed from /tmp. One-cent changes to tax and benefit results were caught in memory. Reviewed all eight samples offline at 390 and 1280 px, including keyboard use and unanswered groups. Refreshed the screenshots.
+- Left or unclear: Raj reviews the design. Edits still leave sample results fixed. Full validation and live calculations await #12.
+
 ### 2026-12-25 10:40 - #183 - Codex gpt-6.3-astra - builder
 - Did: Added FHSA withdrawals, other taxable amounts and tax withheld. Updated Schedule 15 for earlier withdrawals and contributions made after the first qualifying withdrawal. A period ending this December is covered.
 - Tested: Both type checks and 4,739 tests passed. Checked the printed forms, one-cent limits, the workers benefit, refunds, balances, oversized totals and the refusal when minimum tax is owing.
