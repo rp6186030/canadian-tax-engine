@@ -1,5 +1,92 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #208 allowable business investment loss
+
+The oracle uses the saved 2025 T1436, Schedule 3 and T691, the
+2025 T1A and Guide T4037 chapter 5, checked December 25, 2026.
+The partial-reduction fixture gives $26,000.00 on T1436 row 7
+and $21,000.00 on row 14, leaving $5,000.00 on rows 15 and
+17. Subtracting the reduction from the $15,555.57 gross loss
+leaves $10,555.57. The half-rate deduction goes to 21700 as
+$5,277.79. The $5,000.00 goes to Schedule 3 line 17800 and
+reduces $6,500.00 of gains to $1,500.00 before the inclusion rate.
+[T1436 E (2025), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf) · [Schedule 3 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- In the mixed 25300 control, a $1,500.07 disposition gain,
+  $500.07 of T3 gains and $200.03 of T5 gains give $2,200.17
+  before the $500.03 reduction. Schedule 3 line 19900 and
+  T1 line 12700 are $850.07, the limit on 25300. A claim of
+  $850.08 is rejected.
+- In the OAS control, a gross loss of $15,289.64 gives $7,644.82
+  on 21700 and leaves $101,155.18 on 23400. The $1,155.18
+  repayment brings net income to $100,000.00, the amount on
+  25300. One more cent of gross loss adds one cent to T1A
+  amount B and leaves a carryover. The EI control has
+  $86,232.14 on 23400 and a $1,232.14 repayment. At a
+  $14,535.72 gross loss, the $85,000.00 on 25300 still uses
+  the full allowable loss. One cent more gives an unused
+  amount. [T1A (25), Part 2 amounts B and E–L](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- In the commission and rental control, a gross loss of
+  $59,419.68 gives $29,709.84 on 21700. Net income is
+  $800.02, exactly the stock-option deduction in amount B.
+  One cent more of gross loss gives $29,709.85 on 21700 and
+  a one-cent non-capital carryover. The rental loss and ABIL
+  both enter B, so either reason can describe the same T1A
+  stop in this case. A deductible farm loss is also counted
+  in H, where it can produce a distinct farming carryover.
+- Seed 777361 case 8184 has two independent stops. The
+  $1,150.01 prior restricted farm loss claim exceeds
+  $1,089.48 of current farm profit. Separately, the
+  $15,875.01 ABIL and the $4,517.01 rental loss contribute
+  to $13,202.48 at T1A amount G. Removing the 25200 claim
+  leaves G unchanged. The directed reproduction gives a
+  $0.01 non-capital carryover on T1A Part 2 L and enters
+  $0.02 of earlier restricted loss with $0.01 on line 14100.
+  Both reasons apply under their own form tests. [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [Guide T4002, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html)
+- In the reclassification minimum-tax control, $7,299.97
+  on 21700 flows through taxable income to T691 row 1.
+  Schedule 3 line 19700 instead feeds row 15 and line 12700
+  feeds row 21. At the positive boundary those rows are
+  $2,388,563.00 and $1,194,281.50, giving the $1,194,281.50
+  adjustment on row 23. Part 5 rows 3 and 4 are $595,339.43
+  and $595,339.42, so the estimate stops for one cent.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `f0abe0c8c0906772b10120c967f474ec390b33ac`.
+All 515 hand-worked returns agreed on 55,157 values, including
+658 values in the six new fixtures. Both type checks and all
+5,040 tests passed.
+
+| Check | Seed 777361 | Seed 777362 |
+| --- | ---: | ---: |
+| Base returns | 18,999 | 18,999 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,453 | 4,453 |
+| Shared tax rows | 6,954,013 | 6,978,476 |
+| Benefit rows | 576,858 | 578,429 |
+| Returns tagged with business investment loss | 6,258 | 6,258 |
+| No prior deduction / partial reduction / full reduction | 1,928 / 1,572 / 2,261 | 1,935 / 1,565 / 2,270 |
+| Odd cents on T1436 row 18 | 3,392 | 3,399 |
+| With Schedule 3 dispositions / net capital loss | 2,972 / 2,602 | 2,957 / 2,571 |
+| With T3 gains / T5 gains / line 25300 | 3,340 / 3,388 / 1,237 | 3,343 / 3,401 / 1,243 |
+| With main / restricted / earlier farm loss | 489 / 541 / 191 | 494 / 545 / 195 |
+| With business income / rental loss | 1,877 / 2,139 | 1,959 / 2,107 |
+| With stock options / commissions and job expenses | 3,313 / 1,952 | 3,312 / 1,999 |
+| With northern deduction / child care / CWB | 2,470 / 1,115 / 872 | 2,479 / 1,098 / 854 |
+| With T929 row 4 / row 5 | 2,194 / 1,828 | 2,196 / 1,829 |
+| With OAS repayment / EI repayment | 523 / 672 | 532 / 654 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples where both claimed an ABIL | 165 | 165 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 29.78 s | 28.79 s |
+
+The checker takes the filer’s calculated totals for earlier deductions
+and reductions as inputs. It checks the carryover decision for an
+unused ABIL. A request to apply that balance to another year is
+outside the estimate.
+
 ## December 25, 2026 · #204 farm losses
 
 The oracle uses the saved T2042, Schedule 8 and T691, the 2025 T1A

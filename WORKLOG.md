@@ -1508,3 +1508,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the business investment loss at 198b727 and approved it. The three wording changes are in, the "still bankrupt" sentence follows folio 1.11, 1.12, 1.20 and 1.23, and the join with main keeps both sides.
 - Tested: 4,997 random farm estimates (1,625 main, 1,835 restricted, 1,493 with earlier restricted losses, 44 with none of these), 1,986 from the full mix and 1,134 at the Form T1A edge matched my own calculator. The stops agreed, except that 21 returns with two problems named a different one first. 3,781 returns without this loss equal main at 5715aae exactly. All 515 hand-worked returns matched my calculator. The new tests catch both earlier missed breaks. All 5,040 tests passed.
 - Left or unclear: One optional clearer layout for the winding-up sentence. Not checked: the Income Tax Act, the app screens, T691 row by row beside this loss and a couple's linked returns.
+
+### 2026-12-25 14:03 - #208 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1436, Schedule 3, T1 and T1A checks. Mixed the allowable and reclassified losses with farm losses, prior claims, T929, household calculations and the T691 decision.
+- Tested: Seeds 777361 and 777362 on f0abe0c each passed 18,999 base returns and reconciled 1,200 couples in 29.78 and 28.79 seconds. All 515 hand-worked returns agreed on 55,157 values. Both type checks and all 5,040 tests passed.
+- Left or unclear: No differences remain. In the combined refusal case documented in REVIEW.md, an excessive claim on 25200 and a current T1A carryover each require a stop. Applying an unused loss to another year remains outside the estimate.

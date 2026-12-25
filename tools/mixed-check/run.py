@@ -18,7 +18,8 @@ sys.dont_write_bytecode = True
 
 from benefits import estimate_benefits
 from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
-                   child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
+                   business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
+                   couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
                    fhsa_support_boundaries,
@@ -53,6 +54,8 @@ REFUSALS = {
     "farming with another business": {"MULTIPLE_BUSINESSES"},
     "farming loss after inventory": {"FARM_LOSS"},
     "farm loss carry": {"FARM_LOSS_CARRY"},
+    "business investment loss carry": {"BUSINESS_INVESTMENT_LOSS_CARRY"},
+    "business investment loss conditions": {"BUSINESS_INVESTMENT_LOSS_CONDITIONS"},
     "personal farm loss": {"FARM_PERSONAL"},
     "restricted farm loss conditions": {"RESTRICTED_FARM_LOSS_CONDITIONS"},
     "farming T4A custom work": {"T4A_048_SALES"},
@@ -638,6 +641,34 @@ def prepare(case, invariant_stride, **features):
             metadata["thresholds"].append("earlier restricted farm loss on line 25200")
             if money(inputs.get("nonCapitalLosses"), "claimed"):
                 metadata["thresholds"].append("line 25200 with both kinds of earlier losses")
+        if ledger.get(("T1", "", "21699"), 0):
+            gross_loss = ledger["T1", "", "21699"]
+            reduction = ledger["T1436", "Line 21700", "17"]
+            metadata["thresholds"].extend(f"business investment loss with {label}" for label, present in (
+                ("no prior deduction", not money(inputs["businessInvestmentLoss"], "priorDeductions")),
+                ("partial reduction", 0 < reduction < gross_loss),
+                ("full reduction", reduction == gross_loss),
+                ("odd cents at T1436 row 18", (gross_loss - reduction) % 2),
+                ("Schedule 3 net capital loss", ledger.get(("Schedule 3", "", "19900"), 0) < 0),
+                ("Schedule 3 disposition", (inputs.get("capitalGains") or {}).get("dispositions")),
+                ("T3 gains", boxes(inputs.get("t3Slips", ()), "box21")),
+                ("T5 gains", boxes(inputs.get("t5Slips", ()), "box18")),
+                ("capital loss claim on 25300", ledger.get(("T1", "", "25300"), 0)),
+                ("main farm loss", (inputs.get("farming") or {}).get("lossType") == "main"
+                 and ledger["T1", "", "14100"] < 0),
+                ("restricted farm loss", (inputs.get("farming") or {}).get("lossType") == "restricted"
+                 and ledger["T1", "", "14100"] < 0),
+                ("earlier farm loss", money(inputs.get("restrictedFarmLosses"), "claimed")),
+                ("business income", any(ledger["T1", "", row] for row in ("13500", "13700", "13900"))),
+                ("rental loss", rental_loss), ("stock options", ledger.get(("T1", "", "24900"), 0)),
+                ("commissions and job expenses", boxes(inputs.get("t4Slips", ()), "box42")
+                 and ledger.get(("T777", "", "17"), 0)),
+                ("northern deduction", ledger.get(("T1", "", "25500"), 0)),
+                ("T929 row 4", has_supports), ("T929 row 5", ("T929", "", "5") in ledger),
+                ("child care", ledger["T1", "", "21400"]), ("workers benefit", ledger["T1", "", "45300"]),
+                ("OAS repayment", oas_chart), ("EI repayment", ei_chart), ("partner", inputs.get("partner")),
+                ("minimum tax within one cent", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
+            ) if present)
         machinery = (inputs.get("farmCca") or {}).get("classes", [])
         if machinery:
             classes = {item["class"]: ledger.get(("T2042", f'Area A, Class {item["class"]}', "21"), 0)
@@ -793,6 +824,7 @@ INVALID_FIELDS = {
     "northern duplicate traveller": {"northernResidents.travellers[1].person"},
     "farming inventory required": {"farming.inventory"},
     "restricted farm loss exceeds balance": {"restrictedFarmLosses.claimed"},
+    "business investment loss prior reductions": {"businessInvestmentLoss.priorReductions"},
     "restricted farm loss exceeds profit": {"restrictedFarmLosses.claimed"},
     "farming optional inventory limit": {"farming.inventory.optional"},
     "farming accrual inventory": {"farming"},
@@ -950,9 +982,10 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in security_options_boundaries())
     yield from (("targeted", *case) for case in farm_machinery_boundaries())
     yield from (("targeted", *case) for case in farm_loss_boundaries())
+    yield from (("targeted", *case) for case in business_investment_loss_boundaries())
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
-                      "farm-cca", "t4-amounts", "farm-loss"):
+                      "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1046,6 +1079,8 @@ def generated_cases(args, features):
                 parts.append("farm loss")
             if inputs.get("restrictedFarmLosses"):
                 parts.append("earlier restricted farm loss")
+            if inputs.get("businessInvestmentLoss"):
+                parts.append("business investment loss")
             if inputs.get("deferredSecurityOptions") or boxes(inputs.get("t4Slips", ()), "box38", "box90"):
                 parts.append("security options")
             if boxes(inputs.get("t4Slips", ()), "box43"):
@@ -1246,6 +1281,8 @@ def main():
                                 pair_checks["both partners claim their own rental CCA"] += 1
                             if all(rows.get("T1||25300", 0) for rows in pair_rows):
                                 pair_checks["both partners claim their own net capital losses"] += 1
+                            if all(rows.get("T1||21700", 0) for rows in pair_rows):
+                                pair_checks["both partners claim their own ABIL"] += 1
                             if all(rows.get("T1||25500", 0) for rows in pair_rows):
                                 pair_checks["both partners claim northern deductions"] += 1
                             if any(rows.get("T1||14100", 0) for rows in pair_rows):
