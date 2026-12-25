@@ -757,3 +757,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered infirm spouses, a spouse amount reduced to zero, the provincial offsets for a healthy parent and an infirm brother, both adult child disability transfers, and the reduced federal basic personal amount.
 - Tested: A separate exact-arithmetic script matched all 668 fixture amounts, the month count, the basic personal amount ratio and 46 T691 values. All six owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The coordinator can compare the listed rows and amounts with the engine after integration.
+
+### 2026-12-24 21:33 - #148 - Opus 5.6 (coordinator) - builder
+- Did: Joined main and the six hand-worked returns. Three Schedule 8 row names in return 06 now match the engine's names. No amount changed.
+- Tested: All six hand returns match the engine to the cent. Both type checks and all 4,242 tests pass.
+- Left or unclear: An independent review comes next.
