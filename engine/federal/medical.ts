@@ -77,7 +77,7 @@ function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft
   if (familyNet(input, draft) >= limit.amount) return { reason: 'Adjusted family net income is at or above the supplement limit, so no supplement', sources };
   const pay = employmentLine(hasEmployment(input), draft.find('T1', '10100'), '10100', line => line);
   const other = draft.find('T1', '10400');
-  const business = input.selfEmployment ? draft.get('T1', '27') : null;
+  const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27') : null;
   const profit = floorAtZero(business?.amount ?? ZERO);
   if (pay === null && other === null && !business) return { reason: 'There are no T4 slips and no supported earned income, so no supplement', sources: [...sources, { input: 't4Slips' }] };
   const deductions = ['20700', '21200', '22900', '23100'].flatMap(line => {
