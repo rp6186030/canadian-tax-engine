@@ -5,6 +5,7 @@ import { OTHER_DEPENDANT_QUESTIONS as prompts } from '../../engine/input/section
 test('T1 rows 104, 107 and 111 separate partner transfers, tuition and medical expenses', () => {
   expect(prompts.otherDependants.split('\n')).toEqual([
     'Are you claiming tuition from a child or grandchild on line 32400, medical expenses for another dependant on line 33199 or any adult dependant amounts?',
+    '- If you supported a parent or grandparent who lived with you, check the eligible dependant amount in adult care even if they were healthy. Their net income must be below $21,440 unless they depended on you because of an infirmity.',
     '- Check the adult care section for a relative aged 18 or older who depended on you because of a mental or physical infirmity.',
     `- Check both your family and your partner’s. A parent or grandparent born in 1960 or earlier may qualify even if healthy. Check line 58400 if they lived with you in a home you kept and their net income was below $33,094.`,
     '- List each person once, even if you make several claims for them. Leave the list empty if you have no claims.',

@@ -66,7 +66,7 @@ test('the whole year, with both claims and no caregiver line 51090', () => {
     money(net, 'Net income from line 23600 of their return (or the amount that it would be if they filed a return, even if the amount is "0")',
       194900, 'Your partner’s net income for all of 2025', prior(page('Marital status')), source('partner.netIncome')),
     money(s5('1'), 'Basic personal amount from line 30000 of your return', 1612900, 'T1 line 30000', prior(t1('30000'))),
-    money(s5('3'), 'Line 1 plus line 2', 1612900, 'Line 1. No Canada caregiver amount on line 2', prior(s5('1')), source('questions.partnerInfirmity')),
+    money(s5('3'), 'Line 1 plus line 2', 1612900, 'Line 1. No Canada caregiver amount on line 2', prior(s5('1')), source('partner.caregiver')),
     money(s5('4'), label + ' (1)', 194900, 'Partner’s net income from T1 page 1', prior(net)),
     money(s5('5'), 'Line 3 minus line 4 (if negative, enter "0") Enter this amount on line 30300 of your return.',
       1418000, '$16,129.00 minus $1,949.00, not below zero', prior(s5('3')), prior(s5('4'))),
