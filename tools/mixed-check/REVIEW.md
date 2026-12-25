@@ -1,5 +1,69 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #153 net capital losses of other years
+
+The oracle was worked from the 2025 CRA forms and guide before comparing
+with the public engine. It matched 39,304 values in 413 hand-worked
+returns, including 626 values in the six #153 fixtures.
+
+- T4037 chapter 5 applies the assessed half-rate amount to the current
+  taxable gain up to the unused balance. Schedule 3 includes T5 box
+  18 on line 17400 before applying the inclusion rate. Return 03 has
+  $96,000.00 on that line, $48,000.00 on line 12700 and a
+  $12,000.00 deduction on line 25300. The directed cases exercise
+  exact claims and one cent either side of both limits.
+  [T4037 (25), chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [Schedule 3 (25), pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+- T1 page 4 completes net income before 25300 enters the taxable-income
+  calculation on page 5. Return 04 keeps the $681.90 OAS repayment and
+  $1,258.58 federal age amount while the deduction lowers line 26000
+  from $97,318.10 to $86,318.10. The donation limit still uses net
+  income, and the 33% tier on Schedule 9 uses taxable income. Return
+  05 reaches $3,819.44 of federal donation credit after the claim.
+  [T1 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [Schedule 9 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf)
+- T1A Part 2 adds 25300 to column B and carries it to amount C. When
+  a $3,750.00 rental or business loss offsets a $5,000.00 taxable
+  gain, a claim of $1,250.00 leaves amount L at zero. An extra cent
+  makes it positive and stops the rental or business case. The
+  investment-only case can still be estimated at zero taxable income.
+  [T1A (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- T691 Part 1 row 1 uses the taxable-income result after the claim.
+  Row 42 (67922) is zero because the regular and AMT deductions
+  agree for these losses. The worksheet retains the claim through
+  row 44 and excludes it from the half add-back on row 80. The
+  directed sweeps test Part 5 exactly at, one cent below and one
+  cent above regular tax with both share sales and T5 distributions.
+  [T691 (25), pages 3–5 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- Both confirmation choices with a zero claim give the same amounts
+  as leaving the entry out. The comparisons cover a net gain, no
+  gain and a current-year loss. A positive unconfirmed claim stops.
+
+Seeds 777101 and 777102 ran side by side against main
+`2d9d055ef6868208a168e2615bcf8dc0e7836270`. Seed 777101 had already
+been used for #148, so 777103 ran separately as the second new seed.
+All three exited 0. Each ran 12,000 random returns, 3,052 directed
+returns and 1,200 couples. All amounts, statuses, reminders checked
+by the runner, slip invariants and paired results agreed. Both type
+checks and all 4,303 tests passed.
+
+| Seed | Random returns with the loss entry | Random estimates | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 777101 | 6,858 | 10,330 | 6,031,681 | 154.34 |
+| 777102 | 6,858 | 10,314 | 6,022,604 | 155.61 |
+| 777103 | 6,858 | 10,333 | 6,047,002 | 136.25 |
+
+| Coverage across random, directed and paired returns | 777101 | 777102 | 777103 |
+| --- | ---: | ---: | ---: |
+| Positive 25300 | 2,784 | 2,751 | 2,830 |
+| 25300 equals the taxable gain | 1,574 | 1,544 | 1,602 |
+| 25300 equals the assessed balance | 1,412 | 1,421 | 1,438 |
+| Positive 25300 with gains only from T5 box 18 | 843 | 858 | 837 |
+| Positive 25300 with OAS repayment | 231 | 239 | 252 |
+| Positive 25300 with donations credit | 2,135 | 2,098 | 2,183 |
+| Positive 25300 with a partner transfer | 672 | 717 | 672 |
+| Zero 25300 with confirmed conditions | 1,820 | 1,840 | 1,803 |
+| Zero 25300 with unconfirmed conditions | 1,912 | 1,882 | 1,890 |
+| Couples with positive claims on both returns | 300 | 300 | 300 |
+
 ## December 24, 2026 · #148 infirm partners and adult eligible dependants
 
 The amounts were derived from the saved 2025 forms before comparing with
