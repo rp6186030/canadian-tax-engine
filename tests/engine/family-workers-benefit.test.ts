@@ -179,3 +179,138 @@ test.each([
   expect(amount(kind === 'refund' ? '48400' : '48500')).toBe(cents);
   expect(outcome).toEqual({ kind, amount: cents });
 });
+
+const tuition = (monthsFullTime: number, disabilityOrImpairment = false) => ({
+  canadianFees: '500.00', foreignFees: zero, unusedFederal: zero, unusedSaskatchewan: zero,
+  trainingCreditLimit: zero, trainingCreditClaimed: zero, transferredOut: zero,
+  monthsPartTime: 0, monthsFullTime, disabilityOrImpairment, livedInSaskatchewanAtEndOf2024: true,
+});
+
+test.each([3, 4, 7, 8, 12])('eligible child overrides the study check at %i full-time months', months => {
+  // Schedule 6 p1: the >13-week exclusion has an exception. Schedule 11
+  // still records the actual months in box 32020. No tax at 14,000.
+  const { checklist, amount, row } = estimate('14000.00', {}, { birthYear: 2007, tuition: tuition(months) });
+  expect(checklist.map(item => item.code)).not.toContain('CWB_STUDY_WEEKS_CHECK');
+  expect(row('32020', 'Schedule 11')?.value).toEqual({ kind: 'count', count: months });
+  expect(amount('45300')).toBe(281300);
+  // Without an eligible child the existing project consistency checks remain.
+  const answer = run('14000.00', { hasEligibleDependant: false }, { tuition: tuition(months) });
+  if (months >= 8) {
+    expect(answer).toEqual({ status: 'unsupported', reasons: ['canadaWorkersBenefit.meetsConditions', 'tuition.monthsFullTime']
+      .map(field => expect.objectContaining({ field, code: 'CWB_STUDY_CONFLICT' })) });
+  } else {
+    if (answer.status !== 'estimate') throw new Error('Expected an estimate');
+    expect(answer.checklist.some(item => item.code === 'CWB_STUDY_WEEKS_CHECK')).toBe(months >= 4);
+  }
+});
+
+test('full-time parent claiming both parts still needs consistent Schedule 11 disability answers', () => {
+  expect(run('14000.00', both, { tuition: tuition(12) })).toEqual({ status: 'unsupported',
+    reasons: ['canadaWorkersBenefit.meetsConditions', 'tuition.disabilityOrImpairment']
+      .map(field => expect.objectContaining({ field, code: 'CWB_TUITION_DISABILITY_CONFLICT' })) });
+  // Both parts at their maximum, 2,813 + 843.
+  expect(estimate('14000.00', both, { tuition: tuition(12, true) }).amount('45300')).toBe(365600);
+});
+
+test('living with a child can meet the age test even if the child does not meet box 38100', () => {
+  // Page 1 age condition differs from the full-time exception. Row 21
+  // stays at 1,633. A claim on line 30400 does not decide box 38100.
+  const parent = { birthYear: 2007, dependentChildren: [{ ...child, claim: 'eligibleDependant' }], eligibleDependantConditions: true };
+  expect(estimate('14000.00', { hasEligibleDependant: false }, parent).amount('45300')).toBe(163300);
+  for (const hasEligibleDependant of [false, true]) {
+    expect(run('14000.00', { hasEligibleDependant, meetsConditions: false }, parent)).toEqual({
+      status: 'unsupported', reasons: [expect.objectContaining({ code: 'CWB_CONDITIONS_NOT_MET' })],
+    });
+  }
+});
+
+test('one or more listed children need a single explicit box 38100 answer for a claim', () => {
+  const field = 'canadaWorkersBenefit.hasEligibleDependant';
+  for (const claim of [basic, { ...basic, ...both, claimBasic: false }]) {
+    expect(run(undefined, {}, { canadaWorkersBenefit: claim })).toEqual({
+      status: 'invalid', problems: [{ field, message: 'Answer yes or no about an eligible dependant for the Canada workers benefit.' }],
+    });
+  }
+  for (const claimBasic of [true, false]) {
+    expect(run(undefined, { claimBasic }, { dependentChildren: [] })).toEqual({
+      status: 'invalid', problems: [{ field, message: 'List the child who qualifies for the Canada workers benefit or correct your answer.' }],
+    });
+  }
+  // No per-child multiplier. No child's income goes into lines 6, 13 or 15000.
+  const { amount } = estimate(undefined, {}, { dependentChildren: [child, { ...child, netIncome: max }] });
+  for (const n of ['6', '13', '15000']) expect(amount(n)).toBe(1400000);
+  expect(amount('45300')).toBe(281300);
+  const old = run(undefined, {}, { dependentChildren: [], canadaWorkersBenefit: basic });
+  expect(run(undefined, { hasEligibleDependant: false }, { dependentChildren: [] })).toEqual(old);
+});
+
+test('wrong types, unknown fields and private text never reach the result or error messages', () => {
+  const privateText = 'private-test-marker';
+  for (const hasEligibleDependant of [undefined, null, 0, 1, 'false', privateText, [], { [privateText]: true }]) {
+    const answer = run(undefined, { hasEligibleDependant });
+    expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field: 'canadaWorkersBenefit.hasEligibleDependant' })] });
+    expect(JSON.stringify(answer)).not.toContain(privateText);
+  }
+  const answer = run(undefined, { [privateText]: privateText });
+  expect(answer.status).toBe('invalid');
+  expect(JSON.stringify(answer)).not.toContain(privateText);
+});
+
+test('no claim, zero answers or an RC210 alone leave Step 1 blank and keep the parent reminder', () => {
+  const inactive = { ...basic, claimBasic: false, meetsConditions: false, hasEligibleDependant: false };
+  for (const canadaWorkersBenefit of [null, inactive, { ...inactive, advancedBasic: zero, advancedDisability: zero },
+    { ...inactive, advancedBasic: '200.00' }]) {
+    const { checklist, row, amount } = estimate(undefined, {}, { birthYear: 2007, canadaWorkersBenefit, tuition: tuition(12) });
+    expect(row('38100')).toBeUndefined();
+    expect(amount('45300')).toBeNull();
+    // Step 4 caps any advance at the zero on row 43.
+    expect(amount('41500')).toBe(canadaWorkersBenefit && 'advancedBasic' in canadaWorkersBenefit
+      && canadaWorkersBenefit.advancedBasic !== zero ? 0 : null);
+    expect(checklist).toContainEqual({ code: 'CANADA_WORKERS_BENEFIT', cra: 'T1 line 45300; Schedule 6', field: null,
+      message: 'The Canada workers benefit is not included. If you worked, check Schedule 6. You may qualify even if you studied full time or were under 19. Only one person can claim the basic benefit for the same child.' });
+  }
+  expect(estimate().checklist.map(item => item.code)).not.toContain('CANADA_WORKERS_BENEFIT');
+});
+
+test.each([
+  ['indianActExemptIncome', 'INDIAN_ACT_EXEMPT_INCOME'], ['rdspIncome', 'RDSP_INCOME'],
+  ['universalChildCareBenefit', 'UCCB'], ['sharedCustodyDisagreement', 'SHARED_CUSTODY_DISAGREEMENT'],
+  ['cwbPartnerDied', 'CWB_PARTNER_DIED'], ['cwbPartnerExemptIncome', 'CWB_PARTNER_EXEMPT_INCOME'],
+  ['partnerMedicalAdjustments', 'CWB_PARTNER_ADJUSTMENTS'],
+])('a child does not bypass %s', (key, code) => {
+  expect(run(undefined, { partner: spouse }, { ...couple, questions: { ...questions, [key]: true } }))
+    .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code })] });
+});
+
+test('parents still need matching partner details and must resolve who reports box 10', () => {
+  for (const answer of [run(undefined, {}, couple), run(undefined, { partner: spouse })]) {
+    expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field: 'canadaWorkersBenefit.partner' })] });
+  }
+  const supplement = { ...both, claimBasic: false, advancedBasic: '1.00', partner: { ...spouse, workingIncome: zero } };
+  for (const cwbBox10Choice of [true, false]) {
+    expect(run(undefined, supplement, { ...couple, questions: { ...questions, cwbBox10Choice } })).toEqual({
+      status: 'unsupported', reasons: [expect.objectContaining({ code: cwbBox10Choice ? 'CWB_BOX_10_CHOICE' : 'CWB_BOX_10_CONFLICT' })],
+    });
+  }
+});
+
+test('oversized family, advance and credit totals are field errors', () => {
+  // The largest safe amount is already at the limit before adding another cent.
+  const invalid = (field: string, answer: ReturnType<typeof run>) => {
+    expect(answer).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field })] });
+    expect(JSON.stringify(answer)).not.toContain(max);
+  };
+  invalid('canadaWorkersBenefit.partner.workingIncome', run('0.01', { partner: { ...spouse, workingIncome: max } }, couple));
+  invalid('partner.netIncome', run('0.01', { partner: spouse }, { ...couple, partner: { ...couple.partner, netIncome: max } }));
+  invalid('canadaWorkersBenefit', run(undefined, { advancedBasic: max, advancedDisability: '0.01' }));
+  invalid('input', run('3000.02', {}, { taxInstalments: max }));
+});
+
+// T691 Part 1: row 1 = -100,000. Rows 51 and 80 add back half of 1,100,000.
+// (450,000 - 177,882) × 20.5% = 55,784.19. Less half of (16,129 + 1,471)
+// × 14.5% leaves 54,508.19. Part 3 regular tax is zero, so Part 5 line 11
+// stays positive even with a 3,656 benefit and a 500 advance.
+test.each([zero, '500.00'])('minimum tax still stops a family claim with %s advances', advancedBasic => {
+  expect(run('1000000.00', { ...both, advancedBasic }, { otherDues: { amount: '1100000.00', meetsConditions: true } }))
+    .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+});
