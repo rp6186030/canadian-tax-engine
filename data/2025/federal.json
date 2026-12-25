@@ -1113,6 +1113,61 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "farmCcaRate16": {
+      "kind": "rate",
+      "description": "CCA rate for Class 16",
+      "rate": "40%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 16",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "farmCcaFreightKg": {
+      "kind": "multiplier",
+      "description": "A freight truck must be rated above this weight in kilograms for Class 16",
+      "multiplier": "11788",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 16, freight trucks",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "farmCcaFreightDate": {
+      "kind": "date",
+      "description": "A freight truck must be acquired after this date for Class 16",
+      "date": "1991-12-06",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 16, freight trucks",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "farmCcaFactor": {
+      "kind": "rate",
+      "description": "Area A column 17 factor for RIIPs in Classes 6, 8, 10 and 16",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf",
+        "form": "T2042 E (25)",
+        "location": "Page 9, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "farmCcaHalfYear": {
+      "kind": "rate",
+      "description": "Area A column 18 half-year adjustment on eligible net additions",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf",
+        "form": "T2042 E (25)",
+        "location": "Page 5, Area A column 18",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "businessCcaYearDays": {
       "kind": "multiplier",
       "description": "Days in a full year for prorating the CCA limit",
