@@ -1628,3 +1628,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked Form T778 Part D at 37d1d40 and approved it. Lower and equal earners are no longer refused, and the new reminder and shorter questions are right.
 - Tested: 1,409 random and 3,233 boundary estimates matched my own calculator through T1 row 167. 5,176 returns without Part D equal main at f6ebe00 apart from the reminder. All six hand-worked returns matched. Tests caught both deliberate breaks. All 5,159 tests passed.
 - Left or unclear: Nothing to fix. Not checked: the Income Tax Act and the app screens.
+
+### 2026-12-25 14:47 - #217 - Codex GPT-6.3 Astra - builder
+- Did: Reworded the farm and business warning for a late T4A. Clarified unreported fees, accrual and how to enter a closed business with no activity or costs. Checked [Guide T4002, page 13](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=13) on 2026-12-25. No calculation or check changed.
+- Tested: Both directions with full and partial earlier reporting, plus two active businesses. Both type checks and 5,173 tests passed. All 533 saved returns matched a91da6a exactly. In 4,600 other cases only the messages changed on 1,040 stopped returns.
+- Left or unclear: Independent wording review remains. Left out the proposed cash farm sentence because line 9601 is on page 35, outside the requested page 13.

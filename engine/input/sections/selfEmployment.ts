@@ -59,7 +59,8 @@ export type BusinessSlips = readonly { readonly box020?: Cents | null; readonly 
 export const commissionMethodQuestion = 'Do you count commissions when you receive them (cash) or when you earn them (accrual)?';
 export function t4aReportedEarlierQuestion(commission: boolean) {
   const fees = commission ? 'commissions in box 020' : 'fees in box 048';
-  return `How much of the ${fees} on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure.`;
+  return `How much of the ${fees} on your 2025 T4A slips did you report in an earlier year? Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure.` +
+    ` Do not include ${commission ? 'commissions' : 'fees'} you earned in an earlier year but did not report. Ask the CRA how to correct that year.`;
 }
 
 export const earlierConfirmation = 'I checked the amount I reported earlier against my previous returns.';
@@ -253,8 +254,9 @@ export function businessCostWarnings({ selfEmployment, businessVehicle, business
 
 export const cashMethodMessage = 'Leave the amount reported earlier blank if you count income when received.';
 
-function feeHelp(commission: boolean, method: Business['commissionMethod']) {
-  const earned = `If you count income when earned, include all ${commission ? 'commissions' : 'fees'} earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.`;
+function feeHelp(commission: boolean, method: Business['commissionMethod'], ordinaryBusiness = false) {
+  const start = ordinaryBusiness ? 'Include all fees' : `If you count income when earned, include all ${commission ? 'commissions' : 'fees'}`;
+  const earned = start + ' earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.';
   if (!commission) return method === 'cash' ? 'Check all fees received in 2025.' : earned;
   const received = 'If you count income when received, check all commissions received in 2025.';
   return method === 'cash' ? received : method === 'accrual' ? earned : `\n- ${received}\n- ${earned}`;
@@ -293,8 +295,10 @@ export function businessSlipReasons({ selfEmployment: entry, farming, t4aSlips }
         : commission ? 'T4A box 020 needs commission income.'
         : 'T4A box 048 needs business or professional income, or work done as a side activity of your farm.';
       const method = matches ? entry.commissionMethod : undefined;
+      const closed = !commission && !entry
+        ? ' If the business had no activity or costs in 2025 and you already reported these fees, enter the business with zero income and costs and the amount you reported earlier.' : '';
       reasons.push(reasonAt('t4aSlips', { code: 'T4A_' + name + '_SALES', cra: 'T4A box ' + name + ' and T2125 line 8000',
-        message: lead + (commission && !method ? '' : ' ') + feeHelp(commission, method) }));
+        message: lead + (commission && !method ? '' : ' ') + feeHelp(commission, method, !!matches && !commission) + closed }));
     }
   }
   return reasons;

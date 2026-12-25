@@ -116,7 +116,9 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
   if (input.farming && !('method' in input.farming)) return [...SECTIONS.farming.reasons(input.farming, 'farming', input)];
   if (statements.farming && statements.selfEmployment) add('farming', {
     code: 'MULTIPLE_BUSINESSES', cra: statements.farming.agriPrograms ? 'Forms T1163 and T2125' : 'Forms T2042 and T2125',
-    message: 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
+    message: input.lateT4a
+      ? 'BrightTax cannot combine a farm and another business, even if one only has fees or commissions from an earlier year. When you prepare your return, leave out any amount you already reported and include all other income from both.'
+      : 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
   });
   found.push(...cwbPartnerReasons(input));
   found.push(...splitReasons(input));

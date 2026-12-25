@@ -179,8 +179,9 @@ test.each(['business', 'professional', 'commission'])('T2125 %s, check the slip 
   for (const earlier of [undefined, null, z, '1499.99']) {
     expect(run(claim(earlier), data)).toMatchObject({ status: 'unsupported', reasons: [{
       code: commission ? 'T4A_020_SALES' : 'T4A_048_SALES',
-      message: 'Check your T4A slips and sales on line 8000 before GST/HST. If you count income when earned, include all ' +
-        (commission ? 'commissions' : 'fees') + ' earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.',
+      message: 'Check your T4A slips and sales on line 8000 before GST/HST. ' +
+        (commission ? 'If you count income when earned, include all commissions' : 'Include all fees') +
+        ' earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.',
     }] });
   }
   // Some income earned in 2025 will appear on a later slip.
@@ -215,7 +216,7 @@ test('T4002 pp. 13–14, a positive earlier commission needs the accrual method'
   }
   expect(run(null, data)).toMatchObject({ reasons: [{ message: 'T4A box 020 needs commission income.\n- ' + received + '\n- ' + earned }] });
   expect(run(null, { t4aSlips: [slip({ box048: '1.00' })] })).toMatchObject({ reasons: [{
-    message: 'T4A box 048 needs business or professional income, or work done as a side activity of your farm. If you count income when earned, include all fees earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.',
+    message: 'T4A box 048 needs business or professional income, or work done as a side activity of your farm. If you count income when earned, include all fees earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again. If the business had no activity or costs in 2025 and you already reported these fees, enter the business with zero income and costs and the amount you reported earlier.',
   }] });
 });
 
@@ -533,8 +534,10 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
   expect(ask({ ...commission, commissionMethod: 'accrual', t4aReportedEarlier: '1.00' }, { box020: '3.00' })).toBe(commissions + accrual + earlier);
   expect(commissionMethodQuestion).toBe('Do you count commissions when you receive them (cash) or when you earn them (accrual)?');
   const help = ' Leave this blank if none. If you are unsure, check your earlier returns and answer no to the income statements until you are sure.';
-  expect(t4aReportedEarlierQuestion(false)).toBe('How much of the fees in box 048 on your 2025 T4A slips did you report in an earlier year?' + help);
-  expect(t4aReportedEarlierQuestion(true)).toBe('How much of the commissions in box 020 on your 2025 T4A slips did you report in an earlier year?' + help);
+  expect(t4aReportedEarlierQuestion(false)).toBe('How much of the fees in box 048 on your 2025 T4A slips did you report in an earlier year?' + help +
+    ' Do not include fees you earned in an earlier year but did not report. Ask the CRA how to correct that year.');
+  expect(t4aReportedEarlierQuestion(true)).toBe('How much of the commissions in box 020 on your 2025 T4A slips did you report in an earlier year?' + help +
+    ' Do not include commissions you earned in an earlier year but did not report. Ask the CRA how to correct that year.');
   const costs = `
 - I counted each cost once. I used only reasonable costs to earn business income, with the timing and limits in Guide T4002.
 - I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.

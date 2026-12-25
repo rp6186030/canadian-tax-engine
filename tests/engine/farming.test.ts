@@ -481,8 +481,21 @@ test('Chart C is on T2042, and Area B includes only equipment purchases', () => 
   expect(JSON.stringify(farmLines(a))).not.toContain('T2125');
 });
 
+test.each(['5000.00', '3000.00'])('T4002 p. 13, late slip with %s reported earlier and a different current business', t4aReportedEarlier => {
+  const t4aSlips = [{ hasOtherBoxes: false, box048: '5000.00' }];
+  const lateBusiness = { ...business, sales: z, t4aReportedEarlier };
+  const lateFarm = farm(z, { method: 'accrual', t4aReportedEarlier });
+  const stop = { code: 'MULTIPLE_BUSINESSES', field: 'farming', cra: 'Forms T2042 and T2125',
+    message: 'BrightTax cannot combine a farm and another business, even if one only has fees or commissions from an earlier year. When you prepare your return, leave out any amount you already reported and include all other income from both.' };
+  expect(run(farm('90000.00'), { selfEmployment: lateBusiness, t4aSlips })).toEqual({ status: 'unsupported', reasons: [stop] });
+  // A partially reported farm slip also leaves fees unaccounted for on 9601.
+  const reasons = t4aReportedEarlier === '5000.00' ? [stop] : [stop, { code: 'T4A_048_SALES' }];
+  expect(run(lateFarm, { selfEmployment: business, t4aSlips })).toMatchObject({ status: 'unsupported', reasons });
+});
+
 test('one active statement only, no duplicate vehicle costs or empty second business', () => {
-  expect(run(farm('1.00'), { selfEmployment: business })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MULTIPLE_BUSINESSES' }] });
+  expect(run(farm('1.00'), { selfEmployment: business })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MULTIPLE_BUSINESSES',
+    message: 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.' }] });
   const selfEmployment = { ...business, sales: z, meetsConditions: false };
   const empty = farm(z, { meetsConditions: false });
   const costs = { businessVehicle: car };
