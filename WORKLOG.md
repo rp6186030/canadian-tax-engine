@@ -704,3 +704,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked ce837dc..16c639a and the merge from main at 36fd85f. Approved. The $28,798 limit matches Schedule 5 page 5, line 30450, row 1.
 - Tested: 1,234 returns and 66 entry checks are identical to ce837dc, and 900 child care returns are identical to #145 at 169f672. npm test: 4,106 passed.
 - Left or unclear: App screens not checked.
+
+### 2026-12-24 22:35 - #144 - Opus 5.6 (coordinator) - builder
+- Did: Applied the reviewer's two wording fixes, for a child under 18 in `hasDependants` and for a dependant who died in 2025. Also reworded "single", named lines 30400 and 58160 in the checklist and added a refusal test at $30,000.
+- Tested: Both type checks and all tests pass. No calculation changed.
+- Left or unclear: The reviewer checks these texts.

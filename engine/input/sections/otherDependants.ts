@@ -89,7 +89,7 @@ export const otherDependants: Section<readonly Dependant[]> = {
   warnings: (people, field) => people.length === 0 ? [] : [
     { field, code: 'OTHER_DEPENDANT_CREDITS',
       message: people.some(p => p.care)
-        ? 'Check any amounts you left out on lines 30450, 58200, 58400, 31800 and 58480. They can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims or estimate line 30425.'
+        ? 'Check any amounts you left out on lines 30400, 58160, 30450, 58200, 58400, 31800 and 58480. They can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims or estimate line 30425.'
         : 'Check whether you can claim someone outside your dependent children list on line 30400 or 58160. Also check the caregiver and infirm dependant amounts on lines 30425, 30450, 58200 and 58400. This estimate leaves those claims out.' },
     ...people.flatMap(({ care }, i) => careWarnings(care, `${field}[${i}].care`)),
     ...(people.some(p => p.care?.federalCaregiver || p.care?.saskatchewanAmount === 'infirmDependant') ? [{

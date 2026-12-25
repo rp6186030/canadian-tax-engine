@@ -15,14 +15,14 @@ const abroad = '- The amount may be lower if they moved to or left Canada in 202
 export const ADULT_CARE_QUESTIONS = {
   care: [
     'Are you claiming a caregiver amount, an infirm dependant amount or a disability transfer for this person?',
-    '- Use this section if they were 18 or older at the end of 2025. Leave it blank if you have no claim.',
+    '- Use this section if they were born in 2007 or earlier. If they died in 2025, they must have turned 18 first. Leave it blank if you have no claim.',
     '- If your dependent child turned 18 in 2025, keep them on the dependent children list too. Leave their child disability section blank. Enter these claims only here.',
     '- Check each choice separately. You may qualify for more than one amount. If unsure, check the conditions before continuing.',
   ].join('\n'),
   netIncome: 'What was their net income on line 23600 for all of 2025? Use what they would have reported if they did not file. Enter 0.00 for zero. If unsure, check with the CRA.',
   federalCaregiver: [
     'Do you want to claim the Canada caregiver amount on line 30450?',
-    '- If you are single and live with this person, check line 30400 first. It may be the right line. BrightTax cannot work it out for an infirm adult yet.',
+    '- If you had no spouse or common-law partner and lived with this person, check line 30400 first. It may be the right line. BrightTax cannot work it out for an infirm adult yet.',
     `- Their net income must be below ${dollars(federal.values.adultCaregiverBase.amount)}. If unsure, answer no and check Schedule 5 before filing.`,
   ].join('\n'),
   saskatchewanAmount: [
@@ -48,7 +48,7 @@ export const ADULT_CARE_QUESTIONS = {
   meetsConditions: [
     'Is every statement for your choices true? Skip groups you did not choose. Answer no if unsure or making no claim.',
     'For all your choices (“partner” means spouse or common-law partner)',
-    '- This person was 18 or older at the end of 2025. They are not your partner.',
+    '- This person was born in 2007 or earlier. If they died in 2025, they had turned 18. They are not your partner.',
     '- You listed them only once here. You left their child disability section blank if they are also on your dependent children list.',
     '- You are not claiming them as an eligible dependant on line 30400 or 58160.',
     '- Nobody else claims any part of the amounts you chose for this person. BrightTax cannot split them.',
@@ -79,7 +79,7 @@ export const ADULT_CARE_QUESTIONS = {
     'For the disability transfer on lines 31800 and 58480',
     '- A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201. CRA approval covers 2025.',
     '- If they qualified in 2024 and still qualify, send a new form only if approval expired before 2025 or the CRA asks for one.',
-    '- They were a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end.',
+    '- They were a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end. BrightTax cannot estimate a transfer from someone who died in 2025.',
     '- Their income and other assistance did not cover their basic needs. They regularly relied on you for some or all of those needs, such as food, clothing or shelter.',
     '- At least one of these applies. Check Schedule 5 before answering.',
     '  - You could have claimed line 30400 for them if you had no partner and they had no income.',
@@ -151,7 +151,7 @@ export function careReasons(care: AdultCare | null, path: string) {
   return [reasonAt(path + '.meetsConditions', {
     code: 'ADULT_CARE_CONDITIONS', cra: 'Schedule 5, 5000-D1 line 31800 and 5008-PC lines 58200, 58400 and 58480',
     message: (federalCaregiver && netIncome < federalLimit
-      ? 'Check line 30400 first if you are single and live with the dependant. BrightTax cannot estimate that claim for an infirm adult. '
+      ? 'Check line 30400 first if you had no spouse or common-law partner and lived with the dependant. BrightTax cannot estimate that claim for an infirm adult. '
       : '') + 'Confirm the conditions for each adult claim. If you cannot confirm them, check with the CRA or leave the claim out.',
   })];
 }

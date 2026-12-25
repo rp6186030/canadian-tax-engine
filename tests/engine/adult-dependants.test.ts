@@ -258,7 +258,7 @@ test('omitted, null and no claims, including a false answer, leave the lines unc
   expect(noClaims.outcome).toEqual(estimate([]).outcome);
   expect(estimate([adult(both)]).checklist).toEqual(expect.arrayContaining([
     expect.objectContaining({ code: 'OTHER_DEPENDANT_CREDITS',
-      message: 'Check any amounts you left out on lines 30450, 58200, 58400, 31800 and 58480. They can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims or estimate line 30425.' }),
+      message: 'Check any amounts you left out on lines 30400, 58160, 30450, 58200, 58400, 31800 and 58480. They can only reduce tax to zero. If you cannot use them all, check whether another eligible person could claim. BrightTax cannot split these claims or estimate line 30425.' }),
     expect.objectContaining({ code: 'ADULT_CARE_PROOF',
       message: 'Unless the CRA has an approved Form T2201 for the period, it may ask for a signed statement from a medical practitioner showing when the impairment began and how long it is expected to last.' }),
   ]));
@@ -266,10 +266,10 @@ test('omitted, null and no claims, including a false answer, leave the lines unc
 });
 
 test('a positive claim needs its own confirmation even when the transfer entries are all zero', () => {
-  for (const care of [fed, infirm, caregiver, { ...blank, transfer: full }, both,
+  for (const care of [fed, infirm, caregiver, { ...caregiver, netIncome: '30000.00' }, { ...blank, transfer: full }, both,
     { ...fed, netIncome: '33476.99', transfer: { line98: '16129.00', saskatchewanRow35: '19491.00', taxableIncome: '33476.99' } }]) {
     const prefix = care === fed || care === both
-      ? 'Check line 30400 first if you are single and live with the dependant. BrightTax cannot estimate that claim for an infirm adult. ' : '';
+      ? 'Check line 30400 first if you had no spouse or common-law partner and lived with the dependant. BrightTax cannot estimate that claim for an infirm adult. ' : '';
     expect(run([none, adult({ ...care, meetsConditions: false })], { otherDependantsConditions: true })).toEqual({
       status: 'unsupported', reasons: [{
         field: 'otherDependants[1].care.meetsConditions', code: 'ADULT_CARE_CONDITIONS',
@@ -280,7 +280,7 @@ test('a positive claim needs its own confirmation even when the transfer entries
   }
   expect(run([adult(both)], { hasDependants: true })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({
     code: 'DEPENDANTS', field: 'hasDependants',
-    message: 'BrightTax cannot estimate this dependant claim. If you are single and live with an adult you support, check lines 30400 and 58160. BrightTax cannot work out an eligible dependant claim for an infirm adult or split a claim.',
+    message: 'BrightTax cannot estimate this dependant claim. If you had no spouse or common-law partner and lived with an adult you support, check lines 30400 and 58160. BrightTax cannot work out an eligible dependant claim for an infirm adult or split a claim.',
   })] });
   for (const [changes, code] of [
     [{ questions: { ...questions, childInfirmity: true } }, 'CHILD_INFIRMITY'],
