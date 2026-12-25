@@ -1302,3 +1302,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Verified all three lookup changes and approved 300cfb6.
 - Tested: The LineRef equality matrix passed. Seeds 777241 and 777242 agreed with prior counts and results in 30.70 and 29.13 seconds. All 479 hand-worked returns agreed on 49,803 values. Both type checks and all 4,829 tests passed.
 - Left or unclear: Review complete.
+
+### 2026-12-25 12:15 - #197 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan farm machinery returns from the printed 2025 forms through refund or balance owing. Covered opening balances, a tractor trade-in, a combine sale, recapture, a terminal loss with a small tool purchase, and a partial claim for a computer.
+- Tested: A separate exact-arithmetic script matched all 913 amounts and six CPP month counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
