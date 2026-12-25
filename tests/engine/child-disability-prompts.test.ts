@@ -18,16 +18,25 @@ test('5000-D1 rows 3, 9 and 11, 5008-D rows 3, 8 and 10 and RC4064 specify the a
   expect(q.transfer).toBe([
     'Do you want to claim this child’s unused disability amount on lines 31800 and 58480?',
     '- If no, skip the four amounts below. If unsure, check with the CRA before continuing.',
-    '- Use the child’s 2025 return or what it would show. Enter 0.00 for a blank line.',
+    '- Use the child’s 2025 return. If they did not file, work out what it would show.',
   ].join('\n'));
   expect(q.careExpenses).toBe([
     'How much did everyone claim in total for this child’s child care and attendant care in 2025?',
     '- Include the part of line 21400 for this child on each return and any attendant care the child deducted on line 21500.',
-    '- Use the amounts claimed after limits. If unsure how to divide costs between children, ask the CRA before continuing.',
+    '- Use the amounts claimed after limits. If all the costs were deducted, use what was paid for this child’s care.',
+    '- Enter 0.00 if no costs were claimed. If unsure how to divide costs between children, ask the CRA before continuing.',
   ].join('\n'));
-  expect(q.line98).toBe('What is the total on row 98 of the child’s federal return?');
-  expect(q.saskatchewanRow35).toBe('What is the total on row 35 of the child’s Form SK428?');
-  expect(q.taxableIncome).toBe('What is the child’s taxable income on line 26000?');
+  expect(q.line98).toBe([
+    'What is the total on row 98 of the child’s federal return?',
+    '- If the child has no taxable income, you can enter 0.00 and skip the rest of this question. Otherwise enter what this row would show if they filed.',
+    '- Include the basic personal amount from line 30000. For a full-year Canadian resident with net income of $177,882 or less, this row is at least $16,129.',
+  ].join('\n'));
+  expect(q.saskatchewanRow35).toBe([
+    'What is the total on row 35 of the child’s Form SK428?',
+    '- If the child has no taxable income, you can enter 0.00 and skip the rest of this question. Otherwise enter what this row would show if they filed.',
+    '- Include the basic personal amount from line 58040. For a full-year Canadian resident in Saskatchewan at year-end, this row is at least $19,491.',
+  ].join('\n'));
+  expect(q.taxableIncome).toBe('What is the child’s taxable income on line 26000? Enter 0.00 if they had no taxable income.');
 });
 
 test('Schedule 5 pages 1 and 6, 5000-D1 page 6, RC4064 support rules and 5008-D residence note', () => {
@@ -36,17 +45,18 @@ test('Schedule 5 pages 1 and 6, 5000-D1 page 6, RC4064 support rules and 5008-D 
     '- The child was under 18 at the end of 2025.',
     'If you chose the caregiver amount (30500)',
     '- This is your or your partner’s biological or adopted child, your child’s spouse or common-law partner, or someone in your custody and control who depends entirely on you for support.',
-    '- In 2025 the child depended on you solely because of a mental or physical infirmity. They needed much more help with personal needs and care than others their age.',
+    '- The child had a mental or physical infirmity. Because of it, they needed much more help with personal needs and care than others their age.',
     '- They are likely to keep depending on others for a long, continuous period with no known end. Leave out temporary illnesses and injuries.',
     '- Nobody else claims this child on line 30500. You can claim the full amount in the year of birth, death or adoption.',
     '- At least one of these applies to this child.',
     '  - They lived with both parents throughout 2025.',
     '  - You or your spouse or common-law partner claimed line 30400 for this child.',
-    '  - You or your partner could not claim line 30400 for this child for one of these reasons.',
-    '    - You or your partner claimed line 30300.',
+    '  - Nobody could claim line 30400 for this child, for one of these reasons.',
+    '    - You had a spouse or common-law partner.',
     '    - You, your partner or someone else in your household claimed line 30400 for another dependant.',
     '    - The child’s income was too high.',
-    '- If you shared custody all year, you are the parent claiming line 30400 for this child and both parents agree you will claim.',
+    '- If you shared custody all year and someone claims line 30400 for this child, that person is you or your partner.',
+    '- If you shared custody all year, both parents agree who claims line 30500 for this child.',
     'If you chose a disability transfer (31800 and 58480)',
     '- A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201. CRA approval covers 2025.',
     '- If the child qualified in 2024 and still qualifies, send a new form only if approval expired before 2025 or the CRA asks for one.',

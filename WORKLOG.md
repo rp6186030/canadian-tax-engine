@@ -624,3 +624,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the one-sentence change from `cec8595` to `930daab` and approved it.
 - Tested: read the full diff. `npm test` 4,010 passed.
 - Left or unclear: nothing that blocks. Added here by the coordinator because the merge script skipped an entry with the same heading.
+
+### 2026-12-24 20:53 - #139 - Codex GPT-6.3 Astra - builder, review fixes
+- Did: Allowed partners to claim different amounts for the same child. Clarified shared custody, remarriage, extra care, costs and the credit totals for a child who does not file. The amounts in the questions come from the rate files.
+- Tested: All 4,067 tests passed. Checked the combined claims with $5,000 of child income and the duplicate 30500 refusal. Removing the caregiver reminder in a temporary copy failed its new test. The hand-worked returns are unchanged from ddb1b5b.
+- Left or unclear: Ready for re-check. The questions qualify the basic amounts because high net income can reduce the federal amount and part-year residence can reduce both. No rates or calculations changed.
