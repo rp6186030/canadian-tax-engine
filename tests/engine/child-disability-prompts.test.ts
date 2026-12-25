@@ -62,7 +62,7 @@ test('Schedule 5 pages 1 and 6, 5000-D1 page 6, RC4064 support rules and 5008-D 
     'If you chose a disability transfer (31800 and 58480)',
     '- A medical practitioner certified a severe and prolonged impairment in physical or mental functions on Form T2201. CRA approval covers 2025.',
     '- If the child qualified in 2024 and still qualifies, send a new form only if approval expired before 2025 or the CRA asks for one.',
-    '- The child was a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end.',
+    '- The child was a Canadian resident at some time in 2025 and a Saskatchewan resident at year-end. BrightTax cannot estimate a transfer from a child who died in 2025.',
     '- The child is not your spouse or common-law partner. They regularly relied on you for some or all basic needs such as food, clothing or shelter.',
     '- At least one of these applies. Check Schedule 5 before answering.',
     '  - You claimed line 30400 for this child or could have if you had no spouse or common-law partner and the child had no income.',

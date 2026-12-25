@@ -778,3 +778,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Kept 58210 available when 58120 and 58160 are zero. Clarified family relationships, competing claims and a child’s death before age 18. Corrected the $8,624 source and combined the Form T1206 checks into one question for positive claims.
 - Tested: Both type checks and all 4,268 tests passed, including the six hand-worked returns. Checked each of the 14 affected lines at zero and one cent. The $22,000 child example gives a $15,708.36 balance with 58210.
 - Left or unclear: Ready for another review. Line 33199 alone still uses the dependant’s own medical threshold. SK479 remains a checklist item.
+
+### 2026-12-24 22:03 - #148 - Opus 5.6 (coordinator) - builder
+- Did: Used the reviewer's wording for the definition of a child, which now includes someone in the person's custody today. Said that BrightTax cannot estimate a disability transfer from a child who died in 2025.
+- Tested: Both type checks and all tests pass. No calculation changed.
+- Left or unclear: The reviewer checks these texts.
