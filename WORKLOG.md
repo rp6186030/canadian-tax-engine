@@ -585,3 +585,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Read the changes at 2ce09bc. Only the checker, its notes and this log changed. The #132 and #134 checks are now on by default.
 - Tested: Reran with my own seed, 777011. All 377 hand-checked returns (35,237 values), 12,000 random returns, 2,589 chosen cases and 1,200 couples agreed, with no differences in amounts or refusals. All 3,957 tests pass.
 - Left or unclear: Vehicle costs (#136) and children with a disability (#139) join the check when they reach main. Receipts, where a child lived and enrolment are facts the check cannot test.
+### 2026-12-24 20:35 - #139 - Codex gpt-6.2-sol - hand-worked returns
+- Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered the caregiver amount, both disability transfers, child care in T778 Parts B and C, and the partner transfer on Schedule 2. The fixture README shows the T691 workings for all six returns.
+- A separate exact-arithmetic calculation matched all 706 monetary amounts, five counts and six minimum-tax proofs. npm ci, both type checks and all 29 format tests passed.
+- The coordinator can compare the fixtures with the engine after the #139 calculation is ready.
