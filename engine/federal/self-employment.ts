@@ -138,10 +138,9 @@ export const businessNet = (kind: Business['kind']) => (input: SupportedTaxInput
 };
 
 // T1A Part 2, C > 0 for a business loss. G = L > 0 iff D minus E minus C is negative.
-export function checkBusinessLoss(net: Cents, income: Cents, repayment = ZERO, payments = ZERO, cca = ZERO) {
+export function checkBusinessLoss(net: Cents, income: Cents, repayment = ZERO, payments = ZERO, claimNote = '') {
   if (net < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) {
     throw new UnsupportedError({ code: 'BUSINESS_LOSS_CARRY', field: 'selfEmployment', cra: 'Form T1A Part 2',
-      message: 'The business loss leaves total income below zero or may create a non-capital loss. Check Form T1A before estimating your tax.'
-        + (cca ? ' You can claim less CCA or choose zero. A smaller claim may avoid this loss.' : '') });
+      message: 'The business loss leaves total income below zero or may create a non-capital loss. Check Form T1A before estimating your tax.' + claimNote });
   }
 }

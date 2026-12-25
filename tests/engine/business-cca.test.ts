@@ -291,10 +291,10 @@ test('checklist identifies omitted costs, unused room and closing balances', () 
   for (const claim of [null, z, '0.01']) {
     const entry = software('1.00', claim);
     expect(notes(entry)).toEqual([
-      'This estimate leaves out motor vehicle expenses and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.', balances,
+      balances, 'This estimate leaves out motor vehicle expenses and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.',
     ]);
     expect(notes(entry, { businessVehicle: vehicle })).toEqual([
-      'This estimate leaves out vehicle lease costs and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.', balances,
+      balances, 'This estimate leaves out vehicle lease costs and CCA outside the equipment classes you entered. Check whether claiming eligible costs would reduce your tax.',
     ]);
   }
   expect(notes(null)).toEqual(['This estimate leaves out capital cost allowance (CCA) and motor vehicle expenses. You may choose to claim no CCA. Check whether claiming eligible costs would reduce your tax.']);
@@ -344,4 +344,74 @@ test('size checks at column 19, 9925, ii, 9368 and T1 15000', () => {
   invalid(software('1.00', '0.99'), 'selfEmployment', changes);
   expect(estimate(software('1.00'), changes).t1('15000')).toBe(Number.MAX_SAFE_INTEGER);
   expect(estimate(software(max, z)).column('12', '22')).toBe(Number.MAX_SAFE_INTEGER);
+});
+
+test.each([
+  ['business', '13499', '13500'], ['professional', '13699', '13700'], ['commission', '13899', '13900'],
+] as const)('CCA on %s income changes a balance to a refund through Schedule 8', (kind, gross, net) => {
+  // $4600 less $100 of Class 12 leaves $1000 over the exemption. Part 4 gives $99 base + $20 additional.
+  // With no income tax and $120 instalments, $130.90 - $120 becomes $119 - $120 on T1 row 167.
+  const changes = { selfEmployment: { ...business, kind }, taxInstalments: '120.00' };
+  expect(estimate(null, changes).outcome).toEqual({ kind: 'balanceOwing', amount: 1090 });
+  const a = estimate(software('100.00'), changes);
+  expect([a.t1(gross), a.t1(net), a.t1('27'), a.t1('15000')]).toEqual([460000, 450000, 450000, 450000]);
+  expect([a.t1('42100'), a.t1('31000'), a.t1('22200'), a.t1('48400')]).toEqual([11900, 4950, 6950, 100]);
+  expect(a.outcome).toEqual({ kind: 'refund', amount: 100 });
+});
+
+test.each([
+  ['1100.01', 349999, 0, 0], ['1100.00', 350000, 0, 0], ['1099.99', 350001, 1, 0],
+  ['1099.95', 350005, 5, 0], ['1099.94', 350006, 6, 1],
+] as const)('Schedule 8 exemption after a %s deduction', (claim, earnings, excess, due) => {
+  // 4600 less 9936, then subtract 3500 (Part 2 E). 5 cents × 9.9% rounds down and 6 rounds up.
+  const a = estimate(software('1200.00', claim));
+  expect([a.amount('1', 'S8', 'Part 4'), a.amount('9', 'S8', 'Part 4'), a.t1('42100')]).toEqual([earnings, excess, due]);
+  expect(a.outcome).toEqual(due ? { kind: 'balanceOwing', amount: due } : { kind: 'zero' });
+});
+
+const homeOffice = { heat: '50.00', electricity: z, insurance: z, maintenance: z, mortgageInterest: z,
+  propertyTaxes: z, other: z, personalPart: z, carriedForward: z };
+test.each([['49.99', 5001, 5000, 0, 1], ['50.00', 5000, 5000, 0, 0], ['50.01', 4999, 4999, 1, 0]] as const)(
+  'Part 7 after %s on line 9936', (claim, net, allowed, carry, profit) => {
+    // 5D = 100 - 9936. 7P = lesser of 50 and 5D. Excess goes to 7O.
+    const a = estimate(software('60.00', claim), { selfEmployment: { ...business, sales: '100.00', homeOffice } });
+    expect(['9369', '5D', '7N', '7P', '9945', '7O', '9946'].map(line => a.amount(line))).toEqual([net, net, net, allowed, allowed, carry, profit]);
+    expect(a.checklist.some(i => i.code === 'BUSINESS_HOME_CARRYFORWARD')).toBe(carry > 0);
+  });
+
+test('CCA can be the only cost or create a loss, with a lower choice at the T1A boundary', () => {
+  const otherInterest = { noSlip: '1.00', creditedNotReceived: z, onTaxRefund: z };
+  const only = estimate(software('1.00'), { selfEmployment: { ...business, sales: z }, otherInterest });
+  expect([only.t1('13500'), only.t1('15000')]).toEqual([-100, 0]);
+  // $10 - $11 = -$1. All $50 carries forward. The dollar of interest just covers the loss.
+  const changes = { selfEmployment: { ...business, sales: '10.00', homeOffice }, otherInterest };
+  const loss = estimate(software('11.01', '11.00'), changes);
+  expect(['5D', '7N', '7O', '9946'].map(line => loss.amount(line))).toEqual([-100, 0, 5000, -100]);
+  expect(loss.t1('15000')).toBe(0);
+  // Another cent on 9936 or 21200 makes T1A Part 2 D - E - C negative.
+  for (const answer of [run(software('11.01'), changes),
+    run(software('11.00'), { ...changes, otherDues: { amount: '0.01', meetsConditions: true } })]) {
+    expect(answer).toEqual({ status: 'unsupported', reasons: [{
+      code: 'BUSINESS_LOSS_CARRY', field: 'selfEmployment', cra: 'Form T1A Part 2',
+      message: 'The business loss leaves total income below zero or may create a non-capital loss. Check Form T1A before estimating your tax. You can claim less CCA on business equipment or choose zero. This may leave more income to cover the loss.',
+    }] });
+  }
+});
+
+test('a rental loss can also make a lower business claim useful', () => {
+  // $10 of business sales less $9 CCA covers a $1 rental loss. A cent more on 9936 makes total income negative.
+  const rentalIncome = { grossRents: '10.00', otherIncome: z, personalPortion: z, meetsConditions: true, expenses: {
+    advertising: z, insurance: '11.00', interestAndBankCharges: z, office: z, professionalFees: z, management: z,
+    repairs: z, salaries: z, propertyTaxes: z, travel: z, utilities: z, other: z,
+  } };
+  const changes = { selfEmployment: { ...business, sales: '10.00' }, rentalIncome };
+  const a = estimate(software('9.01', '9.00'), changes);
+  expect([a.t1('12600'), a.t1('13500'), a.t1('15000')]).toEqual([-100, 100, 0]);
+  expect(a.checklist.filter(i => i.code === 'RENTAL_NO_CCA').map(i => i.message)).toEqual([
+    'This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.',
+  ]);
+  expect(run(software('9.01'), changes)).toEqual({ status: 'unsupported', reasons: [{
+    code: 'RENTAL_LOSS_CARRY', field: 'rentalIncome', cra: 'T1 lines 15000, 23600 and 25000; Form T1A Part 2',
+    message: 'Your rental loss leaves total income below zero or may create a non-capital loss to carry to another year. BrightTax cannot calculate this. Check Form T1A. You can claim less CCA on business equipment or choose zero. This may leave more income to cover the loss.',
+  }] });
 });

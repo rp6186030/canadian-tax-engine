@@ -70,11 +70,11 @@ export function rentalNet(input: SupportedTaxInput): LineCalculation {
 // With a rental loss, T1A Part 2 C is positive. No farming or fishing is covered.
 // G (and thus L) is positive exactly when D minus E minus C is negative.
 // For covered entries that is 23400 minus 23500 minus 25000, before any floors.
-export function checkRentalLoss(rental: Cents, before: Cents, repayment = ZERO, payments = ZERO): void {
+export function checkRentalLoss(rental: Cents, before: Cents, repayment = ZERO, payments = ZERO, claimNote = ''): void {
   if (rental < ZERO && BigInt(before) < BigInt(repayment) + BigInt(payments)) {
     throw new UnsupportedError({
       code: 'RENTAL_LOSS_CARRY', field: 'rentalIncome', cra: 'T1 lines 15000, 23600 and 25000; Form T1A Part 2',
-      message: 'Your rental loss leaves total income below zero or may create a non-capital loss to carry to another year. BrightTax cannot calculate this. Check Form T1A.',
+      message: 'Your rental loss leaves total income below zero or may create a non-capital loss to carry to another year. BrightTax cannot calculate this. Check Form T1A.' + claimNote,
     });
   }
 }

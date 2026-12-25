@@ -15,8 +15,8 @@ test('T4002 chapter 4, short fiscal period and cost per tool', () => {
 
 test.each([
   ['8', 'businessCcaRate8', '20%'], ['12', 'businessCcaRate12', '100%'], ['50', 'businessCcaRate50', '55%'],
-])('T4002 rate chart, Class %s', (number, id, text) => {
-  expect(values[id!]).toMatchObject({ kind: 'rate', rate: { text }, source: {
+] as const)('T4002 rate chart, Class %s', (number, id, text) => {
+  expect(values[id]).toMatchObject({ kind: 'rate', rate: { text }, source: {
     ...chapter, url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html',
     location: 'Rate by class, Class ' + number,
   } });

@@ -120,8 +120,13 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 }
 
 function findWarnings(input: TaxInput): Warning[] {
-  return [...eachSection(input, (section, value, id) => id === 'selfEmployment'
-    ? [...businessCostWarnings(input), ...section.warnings(value, id)] : section.warnings(value, id)),
+  return [...eachSection(input, (section, value, id) => {
+    const notices = section.warnings(value, id);
+    if (id === 'selfEmployment') return [...businessCostWarnings(input), ...notices];
+    if (id === 'rentalIncome' && input.businessCca) return notices.map(note => note.code === 'RENTAL_NO_CCA'
+      ? { ...note, message: 'This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.' } : note);
+    return notices;
+  }),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
     .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
