@@ -1,5 +1,91 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #186 northern residents deductions
+
+The oracle uses the T2222 E (25) form and instructions checked
+December 25. Step 2 floors each zone after its board and lodging
+reduction, then limits the combined amount to 20% of line 23600.
+Step 3 takes the least of columns 3–5 per trip and halves the
+Zone B total once. Chart A uses one $1,200 ceiling per traveller
+across all claimants. The six new hand-worked returns contribute
+731 values to the fixture comparison.
+[T2222 (25), pages 1–3 and 7–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf) · [CRA line 25500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25500-northern-residents-deductions.html)
+
+- A directed case takes $54.95, $55.00 or $55.05 of net income
+  after taxable FHSA income and a $20.00 disability supports claim.
+  For one Zone A day, row 11 is $11.00 and row 12 is $10.99,
+  $11.00 or $11.01. Row 13 gives $10.99, $11.00 or $11.00.
+  The other directed cases also check the EI and OAS calculations
+  upstream of line 23600. Line 25500 goes in Step 4 after those
+  calculations and does not reduce income for the workers benefit
+  or separate benefit estimate. [T2222 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf) · [2025 T1, pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+- The minimum-tax series takes $12,500.01 on T691 row 55 and
+  $8,030.00 on row 62. In the one-cent positive case, Part 1
+  row 78 is $427,750.44 and row 80 is $213,875.22. Part 5 rows
+  3 and 4 are $76,367.14 and $76,367.13, giving $0.01 on row 11
+  and a minimum-tax referral. Removing the row 62 add-back in
+  that calculation would bring row 3 to $75,544.06 and clear
+  row 11. The other two cases leave row 11 at zero. The public
+  estimate exposes the decision, and the fixture oracle checks
+  the underlying T691 amounts. [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- The board and travel cases verify the limits against both
+  information slips. The payer's medical boxes 33 and 116 are
+  already described in the respective travel totals. Boxes 31
+  and 124 describe exempt benefits for the board reduction. The
+  confirmed allocation supplies the eligible part of box 028.
+  The input supplies the travel costs, airfare, zones and eligible
+  dates. The checker does not establish those facts from the slips.
+  [T2222 (25), pages 1 and 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf) · [CRA special work sites](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/benefits-allowances/housing-travel-assistance-benefits-paid-a-prescribed-zone/board-lodging-transportation-a-special-work-site.html)
+
+### Comparison
+
+Both seeds exited 0 against `9b6af4b75cf00eb13a9887b021e45fedb6fdf71a`.
+All 479 hand-worked returns agreed on 49,803 values. The directed
+entries checked all 13 northern-specific invalid or unsupported
+outcomes and the reminder to claim later. A separate two-return
+check assigned $700.01 and $499.99 of the same traveller's standard
+amount to different Zone B trips. Chart A row C was $1,200.00 on
+each return, and line 25500 was $350.01 and $250.00 respectively.
+Both estimates agreed. Both type checks and all 4,829 tests passed.
+
+| Check | Seed 777241 | Seed 777242 |
+| --- | ---: | ---: |
+| Base returns | 18,553 | 18,553 |
+| Random returns with a northern entry | 5,144 | 5,144 |
+| Directed cases | 4,044 | 4,044 |
+| Shared tax rows | 6,752,278 | 6,752,261 |
+| Benefit rows | 606,073 | 607,633 |
+| Positive northern deductions | 5,021 | 5,067 |
+| With FHSA withdrawals | 1,462 | 1,512 |
+| With T929 | 2,148 | 2,152 |
+| With FHSA withdrawals and T929 | 973 | 1,028 |
+| With EI repayment / OAS repayment | 653 / 482 | 664 / 479 |
+| With the workers benefit / tuition | 600 / 3,051 | 607 / 3,076 |
+| With business loss / rental loss | 1,646 / 1,678 | 1,701 / 1,728 |
+| With benefits requested | 982 | 989 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples where at least one claims line 25500 | 600 | 600 |
+| Discrepancies | 0 | 0 |
+| Elapsed time | 112.41 s | 125.99 s |
+
+### Runtime
+
+With Node 26.10.0 and five workers, seed 777241 took 119.83 seconds
+when the runner generated the entire set up front and 112.41 seconds
+when it generated later batches during earlier comparisons. Both
+reports contain the same 18,553 base returns, 6,752,278 shared tax
+rows, 606,073 benefit rows and invariant counts. The reports differed
+only in elapsed time.
+
+In the original run, the median 750-random-return batch spent
+0.70 seconds preparing the Python oracle, 0.10 seconds encoding
+the request and 26.43 seconds calling Node. A 120-return CPU profile
+attributed 2.76 of 3.84 sampled seconds to the engine's `lineKey`
+function, which creates JSON keys during form-line lookups. Two
+Node and two Bun trials on a 400-return transport sample gave
+identical replies. Bun was slower on both trials. The full check
+still takes longer than a minute.
+
 ## December 25, 2026 · #189 student income and federal supplements
 
 Reviewed engine `e4ad718380c78fccb7b2018baabf85f6a758ec3b` against

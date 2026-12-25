@@ -18,6 +18,7 @@
   "scholarship_basic": 50000,
   "rrsp_withdrawal_limits": [6000000, 1000000],
   "disability_supports": [37500, 1500000],
+  "northern_residents": {"days": 365, "A": 1100, "B": 550, "residency_cap": 20, "standard": 120000, "other_trips": 2, "zone_b_travel": 50},
   "fhsa": [800000, 4000000],
   "federal_brackets": [[0, 145, 0], [5737500, 205, 831938], [11475000, 260, 2008125], [17788200, 290, 3649557], [25341400, 330, 5839985]],
   "sk_brackets": [[0, 105, 0], [5346300, 125, 561362], [15275000, 145, 1802449]],
