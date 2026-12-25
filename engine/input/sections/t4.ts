@@ -78,7 +78,7 @@ function checkDeductions(reader: Reader, slip: T4Slip, path: string) {
   const deductions = OPTIONS.reduce((n, box) => n + BigInt(slip[box]), 0n);
   if (deductions > BigInt(slip.box38) + BigInt(slip.box90)) {
     reader.fail(join(path, OPTIONS.find(box => slip[box])!),
-      'Check boxes 38 and 90, including any overflow slip. Together they must cover the deductions in boxes 39, 41, 91 and 92. Ask your employer if a benefit is missing.');
+      'Check boxes 38 and 90, including any overflow slip. Together they must cover the deductions in boxes 39, 41, 91 and 92. Put codes from an overflow slip on the main T4. Ask your employer if a benefit is missing.');
   }
   if (slip.box43 > slip.box14) reader.fail(join(path, 'box43'),
     'Box 43 cannot exceed box 14. Put codes from an overflow slip on the main T4. If unsure, ask your employer.');

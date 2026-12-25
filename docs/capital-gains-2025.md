@@ -16,7 +16,13 @@ I inspected the saved PDFs marked (25) and the 2025 edition of Guide T4037.
 - [T5008](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5008/t5008-fill-25e.pdf), page 2. Box 20 can require adjustment. Negative box 21 has special reporting instructions for a sole slip that the ordinary disposition fields cannot represent. These cases stop.
 - [T1206](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf), pages 1–3 and 6. The screen excludes listed share classes on designated exchanges, mutual funds and excluded debt. Ordinary crypto-assets fall outside the listed property types. Adults exclude gains unrelated to a relative’s business. For minors, at least one parent must have been a Canadian resident during 2025. Certain non-arm’s-length share gains, including through a trust, can become dividends. The question flags possible cases for review without deciding every exception.
 
-Ownership, account and quick resale restrictions limit this item. Other reportable property, family investment transfers, donated securities, business trading, options, other gain slips, reserves, deferrals, business investment losses and prior losses need separate rules. Rows 13, 16, 18, 20 and 25 stay blank. The [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) farm and small business credit on 61499 remains blocked.
+Ownership, account and quick resale restrictions limit this item. Other reportable property, family investment transfers, donated securities, business trading, trading in options, other gain slips, reserves, deferrals, business investment losses and prior losses need separate rules. Rows 13, 16, 18, 20 and 25 stay blank. The [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) farm and small business credit on 61499 remains blocked.
+
+## Sales after exercising employee options
+
+[Guide T4037, Disposition of eligible securities](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) (checked 2026-12-25) puts qualified small business corporation shares on Schedule 3 Part 3 line 1. “In all other cases, report the transaction on line 4 of Part 3.” BrightTax accepts private company shares only when you acquired them through employee options and know they were not qualified small business corporation shares. Enter the sale under `shares`. If unsure, stop and check.
+
+Selling soon after you exercise an employee option does not by itself mean you bought for quick resale. Include the purchase price and employment benefit for the shares sold only. Check the broker’s cost and the guide’s identical property rules before entering the adjusted cost base.
 
 ## Minimum tax
 

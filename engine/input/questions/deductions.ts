@@ -131,12 +131,12 @@ export const DEDUCTION_QUESTIONS = {
     lines: [],
     ask: [
       'Did any of these apply to your employee stock options in 2025? Answer yes if unsure.',
-      '- You donated shares or mutual fund units acquired through the plan.',
-      '- You have a benefit or deduction from an employer outside Canada.',
-      '- You have a benefit to report or a deduction to claim that you did not enter on a T4 or Form T1212.',
-      '- You have an outstanding deferred benefit that you did not enter on Form T1212.',
+      '- You donated shares or mutual fund units from the plan, or had a broker sell them and donate the money.',
+      '- You had a benefit or deduction for 2025 that is not on a T4 or Form T1212 you entered, such as one from an employer outside Canada. A blank deduction box on a T4 does not count by itself.',
+      '- Your 2024 notice of assessment or reassessment shows a deferred benefit that you did not enter on Form T1212.',
+      '- Leave out options you have not used. Also leave out shares you still own in a Canadian-controlled private corporation, if you and your employer are unrelated and deal at arm’s length. You report that benefit for the year you sell.',
     ].join('\n'),
-    message: 'BrightTax cannot cover donated option securities, foreign employers or options outside the T4 and Form T1212 entries. Check missing amounts with your employer or the CRA. For gifts, see Guide P113 and Form T1170.',
+    message: 'BrightTax cannot cover these gifts or missing option amounts. Check missing benefits or deductions with your employer or the CRA. For gifts, see Guide P113 and Form T1170.',
   },
   lossesOfOtherYears: {
     code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',

@@ -59,7 +59,7 @@ const forces = 'Canadian Armed Forces personnel and police deduction (box 43 of 
 const filing = { code: 'FILE_T1212', field: key, cra: null,
   message: 'File Form T1212 with your return every year you have an outstanding balance, even if you sold nothing. Include it for the year you dispose of the last securities too.' };
 const sale = { code: 'OPTION_SECURITIES', field: 'capitalGains', cra: null,
-  message: 'If you sold or exchanged option shares or units, enter the sale separately on Schedule 3. Add the full taxable benefit to the purchase price when working out the cost, even if you claimed a deduction. Count it only once.' };
+  message: 'If you sold or exchanged option shares or units, enter the sale separately on Schedule 3. The cost is what you paid plus the full taxable benefit for the ones you sold, even if you claimed a deduction. If you sold only some, leave out the price and benefit of those you kept. Count the benefit only once, and check whether your broker’s cost already includes it. If you own others of the same kind, check the identical property rules in Guide T4037.' };
 
 test('T1212 lines 1–3, both T4 code sets and multiple Forces slips, through both taxes and the refund', () => {
   // T1212: 5,000 - 4,000 = 1,000. 10100 = 20,000 + 20,000 + 4,000. No payroll deductions.
@@ -179,6 +179,18 @@ test('Schedule 3 reports only the gain over cost including the employment benefi
   expect(a.note('OPTION_SECURITIES')).toEqual(sale);
 });
 
+test('only the benefit for the shares sold enters their Schedule 3 cost', () => {
+  // T4037: 1,000 shares at 10 with a 20 benefit each. Selling 400 for 30 gives 12,000 proceeds
+  // and 4,000 + 8,000 cost. Only the other 15,000 gain is halved. 26000 = 100,000 + 7,500 - 10,000.
+  const a = estimate({ ...t4({ box14: '100000.00', box38: '20000.00', box39: '10000.00' }),
+    capitalGains: { meetsConditions: true, dispositions: [
+      { type: 'shares', proceeds: '12000.00', adjustedCostBase: '12000.00', outlaysAndExpenses: z },
+      { type: 'shares', proceeds: '16000.00', adjustedCostBase: '1000.00', outlaysAndExpenses: z },
+    ] } });
+  expect(['10100', '12700', '24900', '26000'].map(id => a.amount(id))).toEqual([10000000, 750000, 1000000, 9750000]);
+  expect(a.note('OPTION_SECURITIES')).toEqual(sale);
+});
+
 test('Schedule 6, T778, T929 and 45200 include the benefit without a T4', () => {
   // Schedule 6 line 1 and T929 row 4 start with 6,000. T929 row 5 excludes 21500
   // and both Step 4 deductions. D1 p9: 6,000 clears 4,390 and 25% × 1,000 = 250.
@@ -239,7 +251,7 @@ test('the combined slip limits include equality, not a cross-employer offset or 
   for (const id of [39, 41, 91, 92]) {
     const field = 't4Slips[0].box' + id;
     expect(invalid(t4({ ['box' + id]: '9876543.21', box38: null, box90: null }), field)).toEqual({
-      status: 'invalid', problems: [{ field, message: 'Check boxes 38 and 90, including any overflow slip. Together they must cover the deductions in boxes 39, 41, 91 and 92. Ask your employer if a benefit is missing.' }],
+      status: 'invalid', problems: [{ field, message: 'Check boxes 38 and 90, including any overflow slip. Together they must cover the deductions in boxes 39, 41, 91 and 92. Put codes from an overflow slip on the main T4. Ask your employer if a benefit is missing.' }],
     });
   }
 });
@@ -274,7 +286,7 @@ test('unconfirmed, overlapping or out-of-scope amounts give a reason and no numb
   expect(estimate({ ...slips, ...deferred('20.00') }).amount('24900')).toBe(2000);
   expect(run({ questions: { ...questions, securityOptions: true } })).toEqual({ status: 'unsupported', reasons: [{
     code: 'SECURITY_OPTIONS', field: 'questions.securityOptions', cra: 'T1 line 24900; Form T1212',
-    message: 'BrightTax cannot cover donated option securities, foreign employers or options outside the T4 and Form T1212 entries. Check missing amounts with your employer or the CRA. For gifts, see Guide P113 and Form T1170.',
+    message: 'BrightTax cannot cover these gifts or missing option amounts. Check missing benefits or deductions with your employer or the CRA. For gifts, see Guide P113 and Form T1170.',
   }] });
 });
 
@@ -300,6 +312,40 @@ test.each([['RENTAL_LOSS_CARRY', rental], ['BUSINESS_LOSS_CARRY', business]] as 
       message: 'This claim combined with a rental or business loss may create a non-capital loss to carry over. Check Form T1A. You can claim less on line 25300 so lines 24400, 24900, 25000 and 25300 together do not exceed line 23600.',
     }] });
   });
+
+test.each([
+  ['24400', { box43: '20.00' }],
+  ['24900', { box38: '40.00', box39: '20.00' }],
+] as const)('farm income with line %s keeps the T2042 and T1A checks separate', (id, boxes) => {
+  const slips = t4({ box14: '100.00', ...boxes });
+  const farming = { agriPrograms: false, method: 'cash', income: { 9371: '50.00' },
+    expenses: {}, inventory: null, homeOffice: null, meetsConditions: true };
+  // T2042 amount 4C: 50 wheat - 50.01 rent + 0 inventory leaves a farm loss before T1A.
+  const loss = run({ ...slips, farming: { ...farming, expenses: { 9811: '50.01' },
+    inventory: { purchasedValue: z, fairMarketValue: z, optional: z } } });
+  expect(loss).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_LOSS' }] });
+  expect(loss).not.toHaveProperty('result');
+
+  // T1A Part 2: 100 pay + 50 farm profit - 20 deduction covers a rental loss of 130 exactly.
+  const a = estimate({ ...slips, farming, ...rental('130.00') });
+  expect(['14100', '23600', id, '26000'].map(line => a.amount(line))).toEqual([5000, 2000, 2000, 0]);
+  const over = run({ ...slips, farming, ...rental('130.01') });
+  expect(over).toMatchObject({ status: 'unsupported', reasons: [{ code: 'RENTAL_LOSS_CARRY', cra: expect.stringContaining('Form T1A Part 2') }] });
+  expect(over).not.toHaveProperty('result');
+});
+
+test('T2222 limits residency before either employment deduction and adds travel separately', () => {
+  // T2222 pages 7–8: 200 × 11 - 100 board = 2,100. Limit = 20% of 10,000 = 2,000.
+  // Travel adds min(400, 450, 600). T1 26000 = 10,000 - (1,000 + 500 + 2,400) = 6,100.
+  const slips = t4({ box14: '6000.00', box43: '1000.00' }, { box14: '4000.00', box31: '100.00', box38: '1000.00', box39: '500.00' });
+  const trip = { zone: 'A', medical: false, amount: '400.00', expenses: '450.00', airfare: '600.00' };
+  const a = estimate({ ...slips, northernResidents: { qualifies: true, daysA: 200, daysB: 0, additionalDaysA: 0, additionalDaysB: 0,
+    board: { zoneA: '100.00', zoneB: z }, travelEligible: true, travellers: [{ person: 'you', method: 'standard',
+      othersStandard: z, othersUsedBenefit: false, othersNonMedicalTrips: 0, trips: [trip] }] } });
+  expect(['11', '12', '13', '16', '19'].map(id => a.amount(id, 'T2222'))).toEqual([210000, 200000, 200000, 40000, 240000]);
+  expect(['23600', '24400', '24900', '25500', '25700', '26000'].map(id => a.amount(id)))
+    .toEqual([1000000, 100000, 50000, 240000, 390000, 610000]);
+});
 
 test('a possible T1A loss without a rental or business loss stays legal', () => {
   // 100 pay less 80 dues = 20. Box 43 of 20 exactly covers net income. One more cent may carry.
@@ -331,7 +377,7 @@ test('oversized income, Step 4 and T691 totals give field errors before arithmet
 });
 
 test('read each question as a filer with a slip, an old balance or both', () => {
-  // RC4120 overflow slips, T1212 introduction and rows 1–2, CRA 24900 and T4037.
+  // RC4120 overflow slips, T1212 rows 1–2, CRA 10100 (unsold CCPC shares), 24900 and P113 (gifts).
   expect(T4_OPTIONS_HELP).toBe([
     'Enter codes from an overflow T4 once on the main slip because the extra slip leaves box 14 blank.',
     'Copy the amounts as printed. Boxes 38 and 90 are already in box 14.',
@@ -339,10 +385,10 @@ test('read each question as a filer with a slip, an old balance or both', () => 
   ].join('\n'));
   expect(QUESTIONS.securityOptions.ask).toBe([
     'Did any of these apply to your employee stock options in 2025? Answer yes if unsure.',
-    '- You donated shares or mutual fund units acquired through the plan.',
-    '- You have a benefit or deduction from an employer outside Canada.',
-    '- You have a benefit to report or a deduction to claim that you did not enter on a T4 or Form T1212.',
-    '- You have an outstanding deferred benefit that you did not enter on Form T1212.',
+    '- You donated shares or mutual fund units from the plan, or had a broker sell them and donate the money.',
+    '- You had a benefit or deduction for 2025 that is not on a T4 or Form T1212 you entered, such as one from an employer outside Canada. A blank deduction box on a T4 does not count by itself.',
+    '- Your 2024 notice of assessment or reassessment shows a deferred benefit that you did not enter on Form T1212.',
+    '- Leave out options you have not used. Also leave out shares you still own in a Canadian-controlled private corporation, if you and your employer are unrelated and deal at arm’s length. You report that benefit for the year you sell.',
   ].join('\n'));
   expect(DEFERRED_SECURITY_OPTIONS_QUESTIONS).toEqual({
     openingBalance: [
