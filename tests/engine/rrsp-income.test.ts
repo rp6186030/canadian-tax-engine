@@ -188,14 +188,14 @@ test('questions match T4RSP and T4A page 2, D1 line 31400 and Schedule 7 Parts C
 - If box 25 has an amount, my withdrawal met the Lifelong Learning Plan conditions and I was the student.
 - If box 25 has an amount, my LLP withdrawals across all slips were no more than $10,000.00 in any year and $20,000.00 in total for this participation period. Leave out taxable amounts already in box 22.`);
   expect(QUESTIONS.selfEmployment.ask).toBe(`Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.
-- You had fishing income or losses, more than one farm, a farm and another business, or more than one other business.
+- You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.
 - You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.
-- You left out income or costs you want to claim on Form T2125 or T2042.
+- You left out income you must report or costs you want to claim on Form T2125 or T2042.
 - Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.
 - You deducted a reserve last year.
 - You used the GST/HST quick method or a tax shelter.
 - Your business claimed carrying charges on certified film property covered by Form T691.
-- You want to claim depreciation (CCA) on a building, your home workspace, leasehold improvements, goodwill or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. If you leave this claim out, answer no.
+- You want to claim depreciation (CCA) on a building, your home workspace, leasehold improvements, goodwill, farm quota, a tractor or combine, or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. If you leave this claim out, answer no.
 - You want to claim depreciation (CCA) on equipment you owned before using it in the business, bought from a relative, or bought before 2025 but first had ready to use in 2025. If you leave this claim out, answer no.
 - You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.
 - You want to claim costs for more than one business vehicle. Each needs a separate chart. You can leave out the extra claims.

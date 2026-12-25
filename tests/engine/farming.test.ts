@@ -3,6 +3,10 @@ import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
+import { checkInput } from '../../engine/input/check-input';
+import { farmInventoryHelp, farmProgramsQuestion, farmingConditionsQuestion, grainHelp } from '../../engine/input/sections/farming';
+import { businessCcaConditionsQuestion } from '../../engine/input/sections/businessCca';
+import { businessVehicleConditionsQuestion } from '../../engine/input/sections/businessVehicle';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { parseRateFile } from '../../engine/rate-file';
@@ -196,4 +200,252 @@ test('T1-M row 28 uses new job pay less 22215. Farm at the new location still st
   expect([a.amount('28', 'T1-M'), a.t1('21900'), a.t1('42100')]).toEqual([449000, 449000, 11900]);
   expect(run(f, { t4Slips, movingExpenses: { ...movingExpenses, meetsConditions: false } }))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_CONDITIONS' }] });
+});
+
+// T2042 pp. 2–3. Keep the form order even for codes ending in zero.
+const receipts = [
+  ['9371', 'Wheat'], ['9372', 'Oats'], ['9373', 'Barley'], ['9374', 'Mixed grains'],
+  ['9375', 'Corn'], ['9376', 'Canola'], ['9377', 'Flaxseed'], ['9378', 'Soybeans'], ['9370', 'Grains and oilseeds'],
+  ['9421', 'Fruit'], ['9422', 'Potatoes'], ['9423', 'Vegetables (not including potatoes)'], ['9424', 'Tobacco'],
+  ['9420', 'Other crops'], ['9425', 'Greenhouse and nursery products'], ['9426', 'Forage crops or seeds'],
+  ['9471', 'Cattle'], ['9472', 'Swine'], ['9473', 'Poultry'], ['9474', 'Sheep and lambs'],
+  ['9470', 'Livestock and animal products revenue'], ['9476', 'Milk and cream (not including dairy subsidies)'],
+  ['9477', 'Eggs for consumption'], ['9520', 'Other commodities'], ['9541', 'Dairy subsidies'],
+  ['9542', 'Crop insurance'], ['9540', 'Other program payments'], ['9570', 'Rebates'],
+  ['9601', 'Custom or contract work (includes machine rentals)'], ['9604', 'Insurance proceeds'],
+  ['9605', 'Patronage dividends'], ['9600', 'Other income (specify):'],
+] as const;
+const spending = [
+  ['9661', 'Containers and twine'], ['9662', 'Fertilizers and lime'], ['9663', 'Pesticides (herbicides, insecticides, fungicides)'],
+  ['9664', 'Seeds and plants'], ['9711', 'Feed, supplements, straw, and bedding'], ['9712', 'Livestock purchased'],
+  ['9713', 'Veterinary fees, medicine, and breeding fees'], ['9760', 'Repairs, licences, and insurance'],
+  ['9764', 'Gasoline, diesel fuel, and oil'], ['9795', 'Building repairs and maintenance (includes fence repairs)'],
+  ['9796', 'Clearing, levelling, and draining land'], ['9797', 'Crop insurance, Revenue Protection Program, and stabilization premiums'],
+  ['9798', 'Custom or contract work (includes machine rentals)'], ['9799', 'Electricity'], ['9802', 'Heating fuel and curing fuel'],
+  ['9803', 'Insurance program overpayment recapture'], ['9804', 'Insurance'], ['9805', 'Interest and bank charges'],
+  ['9808', 'Office expenses'], ['9809', 'Professional fees (includes legal and accounting fees)'], ['9810', 'Property taxes'],
+  ['9811', 'Rent (land, buildings, and pasture)'], ['9814', "Salaries, wages, and benefits (including employer's contributions)"],
+  ['9820', 'Small tools'], ['9937', 'Mandatory inventory adjustment included in the previous year'],
+  ['9938', 'Optional inventory adjustment included in the previous year'], ['9790', 'Total other expenses (see column 7 of Area A on page 5)'],
+] as const;
+const all = farm(z, {
+  income: Object.fromEntries(receipts.map(([line]) => [line, '1.00'])),
+  expenses: Object.fromEntries(spending.map(([line]) => [line, '2.00'])),
+  inventory: stock('12.00', '27.00', '14.00'),
+  homeOffice: { ...Object.fromEntries(Object.keys(home).map(key => [key, '1.00'])), personalPart: '3.00' },
+});
+const row = (line: string, label: string, amount: number, working: string, sources: string, form = 'T2042') => ({
+  ref: { form, line }, label, value: { kind: 'money', amount }, working,
+  basis: sources.split(' ').map(s => s.startsWith('@') ? { kind: 'input', name: s.slice(1) }
+    : { kind: 'line', ref: { form: 'T2042', line: s } }),
+});
+const entered = (line: string, label: string, amount: number, field: string) =>
+  row(line, label, amount, 'Entered on Form T2042', '@farming.' + field);
+const blank = '. Any other line in this total is blank';
+const repeat = (count: number, value: string) => Array(count).fill(value).join(' + ') + blank;
+const farmLines = (a: ReturnType<typeof estimate>) => a.result.lines.filter(r => r.ref.form === 'T2042');
+
+test('complete statement and transfers, inventory restores a loss, home claim limited to profit', () => {
+  // (16 + 8 + 3 + 5) × $1 less 27 × $2 = -$22. MIA = min(22,12). OIA 14 ≤ FMV 27 - 12.
+  // 4C = 4. Home 7 - 3 + 1 = 5, claim 4, carry 1. T1 net and CPP are zero.
+  const a = estimate(all);
+  expect(farmLines(a)).toEqual([
+    ...receipts.map(([line, label]) => entered(line, label, 100, 'income.' + line)),
+    row('9659', 'Gross income', 3200, repeat(32, '$1.00'), receipts.map(([line]) => line).join(' ')),
+    row('4A', 'Gross income (line 9659 of Part 3)', 3200, 'Line 9659', '9659'),
+    ...spending.map(([line, label]) => entered(line, label, 200, 'expenses.' + line)),
+    row('4B', 'Subtotal of expenses', 5400, repeat(27, '$2.00'), spending.map(([line]) => line).join(' ')),
+    row('9898', 'Total farm expenses', 5400, 'Line 4B' + blank, '4B'),
+    row('9899', 'Net income (loss) before inventory adjustments', -2200, '$32.00 minus $54.00', '4A 9898'),
+    row('9941', 'Optional inventory adjustment included in the current year', 1400,
+      'Chosen amount, up to $27.00 minus $12.00 mandatory adjustment',
+      '@farming.inventory.optional @farming.inventory.fairMarketValue 9899 @farming.inventory.purchasedValue @farming.method'),
+    row('9942', 'Mandatory inventory adjustment included in the current year', 1200,
+      'Lesser of the loss of $22.00 and purchased inventory of $12.00', '9899 @farming.inventory.purchasedValue @farming.method'),
+    row('4C', 'Net income (loss) after inventory adjustments', 400, '-$22.00 + $14.00 + $12.00' + blank, '9899 9941 9942'),
+    row('5A', 'Your share of amount 4C or the amount from your T5013 slip, Statement of Partnership Income',
+      400, 'Sole owner. Use all of amount 4C', '4C @farming.meetsConditions'),
+    row('5B', 'Total', 400, 'Amount 5A. Lines 9951 and 9974 are blank', '5A'),
+    row('5C', 'Net income (loss) after adjustments', 400, 'Amount 5B. Line 9943 is blank', '5B'),
+    entered('7A', 'Heat', 100, 'homeOffice.heat'), entered('7B', 'Electricity', 100, 'homeOffice.electricity'),
+    entered('7C', 'Insurance', 100, 'homeOffice.insurance'), entered('7D', 'Maintenance', 100, 'homeOffice.maintenance'),
+    entered('7E', 'Mortgage interest', 100, 'homeOffice.mortgageInterest'), entered('7F', 'Property taxes', 100, 'homeOffice.propertyTaxes'),
+    entered('7G', 'Other expenses (specify):', 100, 'homeOffice.other'),
+    row('7H', 'Subtotal', 700, repeat(7, '$1.00'), '7A 7B 7C 7D 7E 7F 7G'),
+    entered('7I', 'Personal-use part of the business-use-of-home expenses', 300, 'homeOffice.personalPart'),
+    row('7J', 'Subtotal', 400, '$7.00 minus $3.00', '7H 7I'),
+    entered('7L', 'Amount carried forward from previous year', 100, 'homeOffice.carriedForward'),
+    row('7M', 'Subtotal', 500, '$4.00 + $1.00' + blank, '7J 7L'),
+    row('7N', 'Net income (loss) after adjustments (amount 5C) (if negative, enter "0")', 400, 'Amount 5C, not below zero', '5C'),
+    row('7O', 'Business-use-of-home expenses available to carry forward', 100, '$5.00 minus $4.00, not below zero', '7M 7N'),
+    row('7P', 'Allowable claim', 400, 'Lesser of $5.00 and $4.00', '7M 7N'),
+    row('9945', 'Business-use-of-home expenses (amount 7P)', 400, 'Amount 7P', '7P'),
+    row('9946', 'Your net income (loss)', 0, '$4.00 minus $4.00', '5C 9945'),
+  ]);
+  expect(a.result.lines.filter(r => r.ref.form === 'T1' && ['14099', '14100'].includes(r.ref.line))).toEqual([
+    row('14099', 'Farming income Gross', 3200, 'Form T2042, line 9659', '9659', 'T1'),
+    row('14100', 'Farming income Net', 0, 'Form T2042, line 9946', '9946', 'T1'),
+  ]);
+  expect(a.note('BUSINESS_HOME_CARRYFORWARD')).toMatchObject({ cra: 'T2042 amount 7O', field: 'farming.homeOffice',
+    message: 'Keep a record of $1.00 in unused business-use-of-home expenses. You can carry them forward for this business if your workspace still qualifies.' });
+  expect(a.outcome).toEqual({ kind: 'zero' });
+});
+
+test('no sales, optional stock only, no home or vehicle', () => {
+  // No loss, so no mandatory adjustment. All of the $1 FMV may be included.
+  const a = estimate(farm(z, { inventory: stock('1.00', '1.00', '1.00') }));
+  expect(farmLines(a)).toEqual([
+    row('9659', 'Gross income', 0, 'No amounts entered for this total', '@farming.income'),
+    row('4A', 'Gross income (line 9659 of Part 3)', 0, 'Line 9659', '9659'),
+    row('4B', 'Subtotal of expenses', 0, 'No amounts entered for this total', '@farming.expenses'),
+    row('9898', 'Total farm expenses', 0, 'Line 4B' + blank, '4B'),
+    row('9899', 'Net income (loss) before inventory adjustments', 0, '$0.00 minus $0.00', '4A 9898'),
+    row('9941', 'Optional inventory adjustment included in the current year', 100,
+      'Chosen amount, up to $1.00 minus $0.00 mandatory adjustment',
+      '@farming.inventory.optional @farming.inventory.fairMarketValue 9899 @farming.inventory.purchasedValue @farming.method'),
+    row('4C', 'Net income (loss) after inventory adjustments', 100, '$0.00 + $1.00' + blank, '9899 9941'),
+    row('5A', 'Your share of amount 4C or the amount from your T5013 slip, Statement of Partnership Income',
+      100, 'Sole owner. Use all of amount 4C', '4C @farming.meetsConditions'),
+    row('5B', 'Total', 100, 'Amount 5A. Lines 9951 and 9974 are blank', '5A'),
+    row('5C', 'Net income (loss) after adjustments', 100, 'Amount 5B. Line 9943 is blank', '5B'),
+    row('9946', 'Your net income (loss)', 100, 'Amount 5C. Line 9945 is blank', '5C'),
+  ]);
+});
+
+test('RC4060, T4002 chapters 1–3 and T2042. Complete questions and line help', () => {
+  expect(farmProgramsQuestion).toBe(`Are you taking part in AgriStability or AgriInvest for 2025? Answer yes if you are unsure.
+- Answer yes if you joined or plan to apply for income protection through AgriStability or matching deposits through AgriInvest.
+- Include an AgriStability interim payment or targeted advance for 2025.
+- Crop insurance on its own does not count.`);
+  expect(grainHelp).toBe(`Use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420.
+A storage ticket alone is not a sale. Include cash purchase tickets when you receive them.
+Include amounts you deferred from 2024 to 2025. Leave out a 2025 deferred cash purchase ticket only if it calls for payment after 2025 and you have confirmed you can and will defer it to 2026.
+If unsure about a deferral, check CRA bulletin IT-184 or ask the CRA before continuing.`);
+  expect(farmInventoryHelp).toBe(`With the cash method, fill this in if line 9899 is a loss or you choose to add inventory to income.
+- For purchased stock, count items you bought and paid for in any year and still held at year-end. Use the lower of cash cost and market value for each item or group, then add them. Enter zero if none.
+- For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.
+- Enter any optional amount to add to income, or zero. The mandatory amount comes first. Together they cannot exceed the total market value.
+- If you need special values for horses or cattle designated as specified animals, or you are unsure, answer no to the farm conditions.`);
+  const ask = (value: Fields) => {
+    const checked = checkInput(entries(value));
+    if (checked.status !== 'supported' || !checked.input.farming || checked.input.farming.agriPrograms) throw new Error('Expected a farm');
+    return farmingConditionsQuestion(checked.input.farming);
+  };
+  const start = `Are these statements true for your farm? Answer no if any is false or you are unsure.
+- I ran one farm in Saskatchewan for profit as its only owner. I can show how I intended to make a profit. My farm year ended on December 31, 2025.
+- `;
+  const cash = 'I counted income when received and costs when paid. I checked any prepaid costs and post-dated cheques. I put any 2024 amount from 9942 on 9937 and any 2024 amount from 9941 on 9938.';
+  const accrual = 'I counted income when earned and expenses when incurred, even if paid later. I included any changes in stock using a consistent method from Guide T4002.';
+  const common = `
+- I used one method throughout. If I farmed last year, I used the same method then. I included all taxable farm income once, even small payments with no AGR-1 slip.
+- I included the market value of any farm products I gave away or traded as required by Guide T4002. If I rented land to others, I reported the rent separately as rental income, even if paid in crops.
+- If I paid rent with a share of my crop, I included its market value in both income and rent or left it out of both.
+- I confirmed the year for any deferred grain tickets. If I am unsure, I will answer no. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.
+- I left out any loans on unsold crops. I excluded any sales taxes from income. I first applied any rebates or assistance to related costs. I put any remainder on 9570.`;
+  expect(ask(farm('1.00', { method: 'accrual' }))).toBe(start + accrual + common);
+  expect(ask(farm('1.00', { expenses: { 9820: z }, homeOffice: home }))).toBe(start + cash + common);
+  expect(ask(all)).toBe(start + cash + common + `
+- I used 9542 only for government crop loss insurance.
+- I used 9540 for other taxable program payments such as disaster aid. I left out any dairy subsidies and government crop insurance from that line.
+- Any custom work or machine rentals on 9601 were a side activity of this farm. I did not run a separate business for them.
+- I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property repaired promptly with the full payment. I received no payment to replace depreciable property.
+- I included only taxable farm patronage dividends on 9605. I checked any tax-deferred shares and left out dividends on personal purchases.
+- Other income on 9600 is farm income with no separate line. I checked any timber, mineral or surface payments for capital amounts.
+- I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock includes no horses or cattle designated as specified animals.
+- I claimed only reasonable costs to earn farm income, once each. I removed any GST/HST I claimed back. I left out capital purchases and improvements. Outside the home section I entered only the farm share.
+- I kept any farm machinery costs separate from road vehicle costs. I used the vehicle section for any road vehicle claim and the home section for any farmhouse claim.
+- I bought any feed, supplements, straw or bedding I claimed. I left out anything I grew myself.
+- On 9795 I claimed only repairs and maintenance for farm buildings or fences. I left out my own labour.
+- I checked eligible land work and amounts paid under Guide T4002. I excluded rented-out land, paved roads and capital equipment such as well pumps.
+- I kept private insurance out of the crop and program premiums on 9797.
+- I entered only insurance program overpayments I had to repay. I checked box 17 if I received an AGR-1 slip.
+- I used 9804 for deductible farm premiums outside the machinery, crop program and vehicle lines.
+- I claimed only farm interest and bank charges. I checked any vacant land limit and excluded loan principal, personal borrowing and vehicle interest.
+- I excluded any land drainage loan payments from property taxes.
+- Rent was for land, buildings or pasture used on this farm.
+- I excluded my own pay and unpaid work. Any family wages were reasonable for necessary work, paid, documented and reported on a T4. I excluded board and lodging for my partner or dependent children.
+- Each tool on 9820 cost less than $500.00. I did not also claim depreciation on it.
+- I used 9790 only for other eligible costs with no separate line. I applied the limits in Guide T4002 first.
+- Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.
+- I entered home costs before personal use. I calculated the personal part on a reasonable basis such as floor area.
+- For shared rooms I allowed only the business hours out of each day. I adjusted for any part weeks or years.
+- I left mortgage principal out of mortgage interest.
+- Other home costs, such as rent, relate to the workspace.
+- I brought forward only unused eligible home costs from this business for 2024.`);
+});
+
+const car = { businessKm: '1', totalKm: '2', fuel: '50.00', insurance: z, licence: z, maintenance: z, electricity: z,
+  other: z, interest: null, parking: '1.00', supplementaryInsurance: z, cca: null, lease: null, meetsConditions: true };
+const vehicle = { ...car, interest: { amount: '350.01', vehicle: 'passengerAfter2023', days: 30 },
+  cca: { class: '10', passenger: true, openingUcc: '1000.00', costBeforeTax: z, cost: z, days: 365, claim: null } };
+const equipment = { days: 365, classes: [{ class: '8', openingUcc: '1000.00', additions: z, claim: null }], meetsConditions: true };
+const business = { kind: 'business', sales: '5000.00', otherIncome: z, goodsSold: null, meetsConditions: true, homeOffice: null,
+  expenses: { advertising: z, meals: z, badDebts: z, insurance: z, interestAndBankCharges: z, taxesLicencesMemberships: z,
+    office: z, supplies: z, professionalFees: z, management: z, rent: z, repairs: z, salaries: z, propertyTaxes: z,
+    travel: z, utilities: z, fuel: z, delivery: z, other: z } };
+
+test('T2042 pp. 3, 5, 7–8. Shared equipment and vehicle charts use the farm form', () => {
+  // B18 = 350/30 × 30. A13 = (350 + 50)/2, plus 1 parking = 201.
+  // Class 8 = 20% of 1000. Class 10 = 30% of 1000, half personal. Net = 5000 - 201 - 350.
+  const costs = { businessVehicle: vehicle, businessCca: equipment };
+  const a = estimate(farm('5000.00'), costs);
+  expect([a.amount('Chart B 18'), a.amount('Chart A 16'), a.amount('9819'), a.amount('4B'), a.amount('21', 'T2042', 'Area A, Class 8'),
+    a.amount('21', 'T2042', 'Area A, Class 10'), a.amount('ii', 'T2042', 'Area A'), a.amount('9936'), a.amount('9898'), a.t1('14100')])
+    .toEqual([35000, 20100, 20100, 20100, 20000, 30000, 50000, 35000, 55100, 444900]);
+  expect(a.result.lines.some(r => r.ref.form === 'T2125')).toBe(false);
+  expect(farmLines(a).filter(r => ['Chart A 1', 'Chart A 2', '9819', '9898'].includes(r.ref.line))).toEqual([
+    { ref: { form: 'T2042', line: 'Chart A 1' }, label: 'Kilometres you drove in the tax year to earn farming income',
+      value: { kind: 'count', count: 1 }, working: 'Business kilometres', basis: [{ kind: 'input', name: 'businessVehicle.businessKm' }] },
+    { ref: { form: 'T2042', line: 'Chart A 2' }, label: 'Total kilometres you drove in the tax year',
+      value: { kind: 'count', count: 2 }, working: 'Total kilometres', basis: [{ kind: 'input', name: 'businessVehicle.totalKm' }] },
+    { ref: { form: 'T2042', line: '9819' }, label: 'Motor vehicle expenses (not including CCA) (amount 16 of Chart A)',
+      value: { kind: 'money', amount: 20100 }, working: 'Chart A amount 16',
+      basis: [{ kind: 'line', ref: { form: 'T2042', line: 'Chart A 16' } }, { kind: 'input', name: 'businessVehicle.meetsConditions' }] },
+    row('9898', 'Total farm expenses', 55100, '$201.00 + $350.00' + blank, '4B 9936'),
+  ]);
+  expect(a.note('FARM_OMISSIONS')?.message).toBe('Check for costs you left out, including vehicle costs and depreciation on tractors, combines, buildings or quota. Eligible claims may reduce tax or CPP. Check the Saskatchewan farm and small business capital gains tax credit and the final return of fuel charge proceeds to farmers credit on line 47556. This estimate leaves both out. A fuel charge credit you claim also counts as income.');
+  const parsed = checkInput(entries(farm('5000.00'), costs));
+  if (parsed.status !== 'supported' || !parsed.input.businessCca || !parsed.input.businessVehicle) throw new Error('Expected both claims');
+  const { businessCca, businessVehicle } = parsed.input;
+  const ccaText = businessCcaConditionsQuestion(businessCca, 'T2042');
+  expect(ccaText.split('\n')).toContain('- I checked the class for each farm purchase. I left out tractors, combines, buildings and quota. Owning them does not prevent me from claiming eligible equipment.');
+  expect(ccaText.split('\n')).toContain('- Each opening balance comes from column 19 of Area A on my 2024 Form T2042. I still owned equipment in that class when my 2025 business year ended.');
+  const carText = businessVehicleConditionsQuestion(businessVehicle, 'T2042');
+  expect(carText.split('\n')).toContain('- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2042. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.');
+  expect(carText.split('\n')).toContain('- I used only farm trips for business kilometres. I left farm machinery out of this chart and did not count any vehicle costs again on lines 9760 or 9764.');
+  expect(businessVehicleConditionsQuestion({ ...businessVehicle, cca: null }, 'T2042').split('\n')[0])
+    .toBe('Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9819.');
+  expect(ccaText + carText).not.toContain('T2125');
+});
+
+test('Chart C is on T2042, and Area B includes only equipment purchases', () => {
+  // 30-day lease limit = 1,100 × 1.11. Chart C 27 = 42,180 × 850 / (60,000 × .85) = 703.
+  // Chart A = (703 + 50)/2 + 1 = 377.50. Class 8 CCA = 500 × 1.5 × 20% = 150.
+  const businessVehicle = { ...car, lease: { charges: '850.00', deductedBefore: z, daysLeased: 30, listPrice: '60000.00', year: 2025 } };
+  const businessCca = { ...equipment, classes: [{ class: '8', additions: '500.00', openingUcc: z, claim: null }] };
+  const a = estimate(farm('5000.00'), { businessVehicle, businessCca });
+  expect([a.amount('25', 'T2042', 'Chart C'), a.amount('28', 'T2042', 'Chart C'), a.amount('9819'),
+    a.amount('9925', 'T2042', 'Area B'), a.amount('9936'), a.t1('14100')]).toEqual([122100, 70300, 37750, 50000, 15000, 447250]);
+  expect(farmLines(a).find(r => r.ref.part === 'Chart C' && r.ref.line === '20')?.working).toBe('Entered on Form T2042');
+  expect(farmLines(a).find(r => r.ref.line === 'Chart A 3')?.working).toBe('Entered on Form T2042');
+  expect(JSON.stringify(farmLines(a))).not.toContain('T2125');
+});
+
+test('one active statement only, no duplicate vehicle costs or empty second business', () => {
+  expect(run(farm('1.00'), { selfEmployment: business })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MULTIPLE_BUSINESSES' }] });
+  const selfEmployment = { ...business, sales: z, meetsConditions: false };
+  const empty = farm(z, { meetsConditions: false });
+  const costs = { businessVehicle: car };
+  expect(run(empty, { selfEmployment: business, ...costs })).toEqual(run(null, { selfEmployment: business, ...costs }));
+  expect(run(farm('100.00'), { selfEmployment, ...costs })).toEqual(run(farm('100.00'), costs));
+  expect(run(empty, { selfEmployment, ...costs }).status).toBe('invalid');
+  expect(run(farm(), costs)).toMatchObject({ status: 'invalid', problems: [{ field: 'farming.inventory' }] });
+  const a = run(farm('199.99', { inventory: stock() }), { businessCca: equipment });
+  expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_LOSS', message: expect.stringContaining('smaller depreciation claim') }] });
+  for (const extra of [{ businessCca: { ...equipment, meetsConditions: false } }, { businessVehicle: { ...vehicle, meetsConditions: false } }]) {
+    expect(run(farm('5000.00'), extra)).toMatchObject({ status: 'unsupported', reasons: [{ cra: expect.stringContaining('T2042') }] });
+  }
+  expect(run(farm(max, { expenses: { 9811: max } }), { businessCca: equipment })).toMatchObject({
+    status: 'invalid', problems: [{ field: 'farming.expenses' }],
+  });
 });

@@ -77,9 +77,17 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   }
   // Each value was just read by the section of the same name, and none is undefined.
   const values = Object.fromEntries(sections) as SectionValues;
+  // Empty groups cannot turn one active statement into two. If the shared
+  // costs are all we have, require an unambiguous choice of business.
+  const selfEmployment = businessEntry(reader, values);
+  const hasCosts = !!(values.businessCca || values.businessVehicle);
+  let farming = farmEntry(values.farming);
+  if (hasCosts && !selfEmployment && !farming && values.farming) {
+    if (values.selfEmployment) reader.fail('farming', 'Leave only the business or farm that used the vehicle or equipment.');
+    farming = values.farming;
+  }
   return {
-    ...values, selfEmployment: businessEntry(reader, values),
-    farming: farmEntry(values.farming, !!(values.businessCca || values.businessVehicle)),
+    ...values, selfEmployment, farming,
     taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, questions,
   };
@@ -106,8 +114,12 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
 
   // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
   // The conditions answer confirms this. Keep every other check for parents.
-  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input))
-    .filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
+  found.push(...eachSection(input, (section, value, id) => {
+    const reasons = section.reasons(value, id, input);
+    if (!input.farming || (id !== 'businessVehicle' && id !== 'businessCca')) return reasons;
+    return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
+      ? 'Form T2042, lines 9819 and 9936 and Guide T4002' : 'Form T2042, Area A and Guide T4002, Chapter 4' }));
+  }).filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
   found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));

@@ -93,6 +93,7 @@ export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, '
     'I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.',
     'I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.',
   ];
+  if (form === 'T2042') statements.push('I used only farm trips for business kilometres. I left farm machinery out of this chart and did not count any vehicle costs again on lines 9760 or 9764.');
   if (claim.interest || amounts.some(k => claim[k])) statements.push(
     claim.cca || claim.lease
       ? "For running costs, I took off refunds, rebates, grants and other assistance. I left out GST/HST I claimed back. I did not subtract an employer's payments for job trips."

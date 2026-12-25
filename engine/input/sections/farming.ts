@@ -109,8 +109,8 @@ export const farming: Section<Entry> = {
   feeds: () => [],
 };
 
-export function farmEntry(entry: Entry, hasCosts: boolean) {
-  if (!entry || entry.agriPrograms || hasCosts || entry.homeOffice || entry.inventory?.optional) return entry;
+export function farmEntry(entry: Entry) {
+  if (!entry || entry.agriPrograms || entry.homeOffice || entry.inventory?.optional) return entry;
   return Object.keys(entry.income).length || Object.keys(entry.expenses).length ? entry : null;
 }
 
@@ -141,26 +141,26 @@ export function farmingConditionsQuestion({ income, expenses, method, inventory,
     'I ran one farm in Saskatchewan for profit as its only owner. I can show how I intended to make a profit. My farm year ended on December 31, 2025.',
     method === 'cash'
       ? 'I counted income when received and costs when paid. I checked any prepaid costs and post-dated cheques. I put any 2024 amount from 9942 on 9937 and any 2024 amount from 9941 on 9938.'
-      : 'I counted income when earned and expenses when incurred, even if paid later. I included changes in stock using a consistent method from Guide T4002.',
-    'I did not switch accounting methods. I included all taxable farm income once, even small payments with no AGR-1 slip.',
-    'I included the market value of any farm products I gave away or traded as required by Guide T4002. I kept rent received as a landlord separate, even when paid in crops.',
+      : 'I counted income when earned and expenses when incurred, even if paid later. I included any changes in stock using a consistent method from Guide T4002.',
+    'I used one method throughout. If I farmed last year, I used the same method then. I included all taxable farm income once, even small payments with no AGR-1 slip.',
+    'I included the market value of any farm products I gave away or traded as required by Guide T4002. If I rented land to others, I reported the rent separately as rental income, even if paid in crops.',
     'If I paid rent with a share of my crop, I included its market value in both income and rent or left it out of both.',
-    'I checked the year for any deferred grain tickets. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.',
-    'I left out any loans on unsold crops. I kept sales taxes out of income. I used any rebates or assistance to reduce related costs first and entered the rest on 9570.',
+    'I confirmed the year for any deferred grain tickets. If I am unsure, I will answer no. I did not defer livestock sales or payments for destroyed animals into or out of 2025, including sales because of drought or flooding.',
+    'I left out any loans on unsold crops. I excluded any sales taxes from income. I first applied any rebates or assistance to related costs. I put any remainder on 9570.',
   ];
   if (income['9542']) statements.push('I used 9542 only for government crop loss insurance.');
   if (income['9540']) statements.push('I used 9540 for other taxable program payments such as disaster aid. I left out any dairy subsidies and government crop insurance from that line.');
-  if (income['9601']) statements.push('Custom work and machine rentals on 9601 were incidental to my farm. I did not run a separate contracting or rental business.');
-  if (income['9604']) statements.push('I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property repaired promptly with the full payment. I received no proceeds for replacing depreciable property.');
+  if (income['9601']) statements.push('Any custom work or machine rentals on 9601 were a side activity of this farm. I did not run a separate business for them.');
+  if (income['9604']) statements.push('I used 9604 only for private insurance covering goods for sale, items already expensed or damage to depreciable property repaired promptly with the full payment. I received no payment to replace depreciable property.');
   if (income['9605']) statements.push('I included only taxable farm patronage dividends on 9605. I checked any tax-deferred shares and left out dividends on personal purchases.');
   if (income['9600']) statements.push('Other income on 9600 is farm income with no separate line. I checked any timber, mineral or surface payments for capital amounts.');
-  if (inventory) statements.push('I checked the stock values in Guide T4002. If line 9899 is a loss, my purchased stock includes no horses or cattle designated as specified animals.');
+  if (inventory) statements.push('I valued any stock using Guide T4002. If line 9899 is a loss, my purchased stock includes no horses or cattle designated as specified animals.');
   if (Object.keys(expenses).length || homeOffice) statements.push(
-    'I counted each reasonable cost once and removed GST/HST I claimed back. I excluded personal costs, capital purchases and improvements from farm expenses outside the home section.',
-    'I kept any farm machinery costs separate from road vehicle costs. I put any vehicle costs in the vehicle section and any farmhouse costs in the home section.',
+    'I claimed only reasonable costs to earn farm income, once each. I removed any GST/HST I claimed back. I left out capital purchases and improvements. Outside the home section I entered only the farm share.',
+    'I kept any farm machinery costs separate from road vehicle costs. I used the vehicle section for any road vehicle claim and the home section for any farmhouse claim.',
   );
   const checks: Record<string, string> = {
-    '9711': 'I bought the feed, straw or bedding I claimed. I left out anything I grew myself.',
+    '9711': 'I bought any feed, supplements, straw or bedding I claimed. I left out anything I grew myself.',
     '9795': 'On 9795 I claimed only repairs and maintenance for farm buildings or fences. I left out my own labour.',
     '9796': 'I checked eligible land work and amounts paid under Guide T4002. I excluded rented-out land, paved roads and capital equipment such as well pumps.',
     '9797': 'I kept private insurance out of the crop and program premiums on 9797.',
