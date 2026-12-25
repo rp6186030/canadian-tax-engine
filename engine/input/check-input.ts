@@ -2,6 +2,7 @@
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
 import { checkVolunteer, VOLUNTEER_EXEMPT_PAY_REASON } from './sections/volunteer';
 import { checkPlan } from './sections/wageLossReplacement';
+import { checkClergy } from './sections/clergyResidence';
 import { checkNorthern } from './sections/northernResidents';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
@@ -184,6 +185,7 @@ export function checkInput(raw: unknown): InputCheck {
   const input = readInput(reader, raw);
   if (input !== undefined && reader.problems.length === 0) checkVolunteer(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPlan(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkClergy(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkNorthern(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);

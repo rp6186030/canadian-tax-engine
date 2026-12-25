@@ -3358,6 +3358,61 @@
       },
       "amount": "16000.00"
     },
+    "clergyYearMonths": {
+      "kind": "multiplier",
+      "description": "Calendar months in the year",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), months in 2025",
+        "dateChecked": "2026-12-25"
+      },
+      "multiplier": "12"
+    },
+    "clergyNumerator": {
+      "kind": "multiplier",
+      "description": "Numerator of the qualifying income fraction",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 2",
+        "dateChecked": "2026-12-25"
+      },
+      "multiplier": "1"
+    },
+    "clergyDenominator": {
+      "kind": "multiplier",
+      "description": "Denominator of the qualifying income fraction",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 2",
+        "dateChecked": "2026-12-25"
+      },
+      "multiplier": "3"
+    },
+    "clergyMonthly": {
+      "kind": "amount",
+      "description": "Amount per month in qualifying employment",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 4",
+        "dateChecked": "2026-12-25"
+      },
+      "amount": "1000.00"
+    },
+    "clergyMaximum": {
+      "kind": "amount",
+      "description": "Maximum for the monthly calculation only",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 4",
+        "dateChecked": "2026-12-25"
+      },
+      "amount": "10000.00"
+    },
     "fhsaCarryforwardMaximum": {
       "kind": "amount",
       "description": "Maximum FHSA carryforward",

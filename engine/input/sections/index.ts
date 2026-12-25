@@ -12,6 +12,7 @@ import { partner, statusChangedIn2025 } from './partner';
 import { cppElection, t4aOas, t4aP } from './seniors';
 import { employeeGstRebate } from './employeeGstRebate';
 import { employmentExpenses } from './employmentExpenses';
+import { clergyResidence } from './clergyResidence';
 import { movingExpenses } from './movingExpenses';
 import { medicalExpenses } from './medicalExpenses';
 import type { Feed, Section } from '../section';
@@ -69,7 +70,7 @@ export const SECTIONS = {
   fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
-  movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, nonCapitalLosses, netCapitalLosses, supportPayments,
+  clergyResidence, movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, nonCapitalLosses, netCapitalLosses, supportPayments,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };
