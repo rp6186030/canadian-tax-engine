@@ -57,5 +57,5 @@ test('5008-PC distinguishes the initial claimant from the recipient of the trans
 
 test('CRA lines 33099 and 33199 use age at the end of the year, unlike 58210', () => {
   expect(MEDICAL_CONDITIONS_QUESTION.split('\n')).toContain('- You or your spouse or common-law partner paid these expenses for yourself, your spouse or common-law partner, or dependent children of either of you under 18 at the end of 2025.');
-  expect(QUESTIONS.medicalExpensesForOthers.ask).toBe('Do you want to claim medical expenses for anyone other than yourself, your spouse or common-law partner, or dependent children of either of you under 18 at the end of 2025? Answer yes if you are unsure.');
+  expect(QUESTIONS.medicalExpensesForOthers.ask).toBe('Are you claiming medical expenses for another dependant outside the line 33199 conditions, including attendant or facility care or a special 24-month period after a death? Answer no for expenses covered by line 33099 or the line 33199 questions, or if you have no claim. Answer yes if unsure.');
 });

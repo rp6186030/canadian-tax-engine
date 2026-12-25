@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { otherDependantReasons } from './sections/otherDependants';
 import { checkChildCare } from './sections/childCare';
 import { childReasons } from './sections/dependentChildren';
 import { splitReasons } from './sections/pensionSplit';
@@ -51,8 +52,13 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   const hasDependants = reader.boolean(obj, 'hasDependants', '');
   const resident = reader.boolean(obj, 'residentOfSaskatchewanAllYear', '');
 
-  const sections = SECTION_IDS.map(id =>
-    [id, (SECTIONS[id] as Section<unknown>).read(reader, reader.get(obj, id), id, otherYear)] as const);
+  // Entries saved before #142 have neither key. A partial pair is still an error.
+  const legacy = !Object.hasOwn(obj, 'otherDependants') && !Object.hasOwn(obj, 'otherDependantsConditions');
+  const sections = SECTION_IDS.map(id => {
+    const value = legacy && (id === 'otherDependants' || id === 'otherDependantsConditions')
+      ? SECTIONS[id].none : reader.get(obj, id);
+    return [id, (SECTIONS[id] as Section<unknown>).read(reader, value, id, otherYear)] as const;
+  });
 
   const answers = reader.object(reader.get(obj, 'questions'), 'questions', QUESTION_IDS);
   const questions = Object.fromEntries(QUESTION_IDS.map(id => [
@@ -84,7 +90,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
   found.push(...cwbPartnerReasons(input));
   found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
-  found.push(...pensionReasons(input), ...childReasons(input));
+  found.push(...pensionReasons(input), ...childReasons(input), ...otherDependantReasons(input));
 
   // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
   // The conditions answer confirms this. Keep every other check for parents.
