@@ -148,7 +148,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "13600.00",
       "working": "Row 1 adds T4 boxes 26 subject to the per-slip limit of 81,200.00. Use the reported pensionable earnings."
     },
@@ -197,7 +197,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "670.40",
       "working": "Row 8 adds T4 boxes 16."
     },
@@ -288,7 +288,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Row 21 adds T4 boxes 16A."
     },
