@@ -585,6 +585,28 @@
       },
       "amount": "100000.00"
     },
+    "nonCapitalLossCarryforwardYears": {
+      "kind": "multiplier",
+      "description": "Maximum years to carry forward ordinary non-capital losses after the extension",
+      "multiplier": "20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Non-capital losses",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "nonCapitalLossExtensionAfter": {
+      "kind": "date",
+      "description": "The extended carryforward applies to tax years ending after this date",
+      "date": "2005-12-31",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Non-capital losses",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "capitalLossSpecialRulesCutoff": {
       "kind": "date",
       "description": "Earlier losses and agreements of sale need the special line 25300 rules",

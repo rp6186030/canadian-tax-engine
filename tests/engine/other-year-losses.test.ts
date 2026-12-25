@@ -171,9 +171,10 @@ test('T4037 chapter 5, T691 note 10 and the remaining 25200 question', () => {
     ].join('\n'),
   });
   expect(QUESTIONS.lossesOfOtherYears.ask).toBe([
-    'Do you want to claim a non-capital loss from an earlier year? Answer yes if you are unsure.',
-    '- Include farm losses and restricted farm losses.',
-    '- Answer no if you only want to claim net capital losses on line 25300.',
+    'Do you want to claim any of these losses from earlier years? Answer yes if unsure which kind you are claiming.',
+    '- A restricted farm loss or a fishing loss.',
+    '- A loss that began as a business investment loss, such as a loss on shares or a debt of a corporation reported under Business investment loss.',
+    '- Answer no if you are claiming none of these. Ordinary business losses, unrestricted farm losses and ordinary net capital losses are separate.',
   ].join('\n'));
 });
 

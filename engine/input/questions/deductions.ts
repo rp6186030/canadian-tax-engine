@@ -133,13 +133,14 @@ export const DEDUCTION_QUESTIONS = {
   },
   lossesOfOtherYears: {
     code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
-    lines: ['T1 25200'],
+    lines: [],
     ask: [
-      'Do you want to claim a non-capital loss from an earlier year? Answer yes if you are unsure.',
-      '- Include farm losses and restricted farm losses.',
-      '- Answer no if you only want to claim net capital losses on line 25300.',
+      'Do you want to claim any of these losses from earlier years? Answer yes if unsure which kind you are claiming.',
+      '- A restricted farm loss or a fishing loss.',
+      '- A loss that began as a business investment loss, such as a loss on shares or a debt of a corporation reported under Business investment loss.',
+      '- Answer no if you are claiming none of these. Ordinary business losses, unrestricted farm losses and ordinary net capital losses are separate.',
     ].join('\n'),
-    message: 'Non-capital losses from earlier years, including farm losses and restricted farm losses, need a separate calculation.',
+    message: 'Restricted farm losses need net farming income. The CRA guide describes fishing losses against net fishing income, which BrightTax does not cover. Business investment losses have different carryforward rules.',
   },
   capitalGainsDeduction: {
     code: 'CAPITAL_GAINS_DEDUCTION', cra: 'T1 lines 25395 and 25400; Forms T2048 and T657',

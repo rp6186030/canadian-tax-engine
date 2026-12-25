@@ -11,6 +11,24 @@ import { UnsupportedError } from '../unsupported-error';
 import { show, worksheet } from './worksheet';
 
 const field = 'netCapitalLosses.claimed';
+const nonCapitalField = 'nonCapitalLosses.claimed';
+
+// T1 page 5 row 62. T1A Part 2 does not include 25200 in B or E.
+// Check the combined Step 4 deductions here before the printed total adds them.
+export function nonCapitalLosses(input: SupportedTaxInput): LineCalculation {
+  return draft => {
+    const loss = input.nonCapitalLosses;
+    if (!loss?.claimed) return null;
+    const payments = draft.find('T1', '25000')?.amount ?? ZERO;
+    const total = BigInt(payments) + BigInt(loss.claimed) + BigInt(input.netCapitalLosses?.claimed ?? ZERO);
+    if (total > BigInt(Number.MAX_SAFE_INTEGER)) {
+      throw new EntryError(nonCapitalField, 'The deductions on lines 25000, 25200 and 25300 are too large together. Check the entries.');
+    }
+    return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25200', 'Non-capital losses of other years',
+      loss.claimed, `You chose ${show(loss.claimed)} from your unused non-capital losses of ${show(loss.available)}.`,
+      [{ input: nonCapitalField }, { input: 'nonCapitalLosses.available' }, { input: 'nonCapitalLosses.meetsConditions' }]);
+  };
+}
 
 export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
   return draft => {
@@ -21,7 +39,7 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
       throw new EntryError(field, 'The claim exceeds your taxable capital gains on line 12700. Enter zero if you have no taxable gains.');
     }
 
-    // Only lines 25000 and 25300 can enter 25700 in scope. A loss in income can mask overflow.
+    // Only 25000 and 25300 enter T1A here. The 25200 calculation checks the larger total when present.
     const payments = draft.find('T1', '25000')?.amount ?? ZERO;
     const total = BigInt(payments) + BigInt(loss.claimed);
     if (total > BigInt(Number.MAX_SAFE_INTEGER)) {

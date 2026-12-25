@@ -36,9 +36,8 @@ export const NET_CAPITAL_LOSS_QUESTIONS = {
 
 type Losses = { readonly available: Cents; readonly claimed: Cents; readonly meetsConditions: boolean };
 
-export const netCapitalLosses: Section<Losses | null> = {
-  none: null,
-  read(reader, raw, path, otherYear) {
+export function readLosses(excess: string): Section<Losses | null>['read'] {
+  return (reader, raw, path, otherYear) => {
     if (raw === undefined || raw === null) return null;
     const obj = reader.object(raw, path, ['available', 'claimed', 'meetsConditions']);
     if (!obj) return undefined;
@@ -46,11 +45,14 @@ export const netCapitalLosses: Section<Losses | null> = {
     const claimed = reader.requiredMoney(obj, 'claimed', path);
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     if (available === undefined || claimed === undefined || meetsConditions === undefined) return undefined;
-    if (!otherYear && claimed > available) {
-      return reader.fail(path + '.claimed', 'The claim exceeds your unused net capital losses. Check your CRA balance.');
-    }
+    if (!otherYear && claimed > available) return reader.fail(path + '.claimed', excess);
     return { available, claimed, meetsConditions };
-  },
+  };
+}
+
+export const netCapitalLosses: Section<Losses | null> = {
+  none: null,
+  read: readLosses('The claim exceeds your unused net capital losses. Check your CRA balance.'),
   reasons: (value, path) => value && value.claimed > ZERO && !value.meetsConditions
     ? [reasonAt(path + '.meetsConditions', {
       code: 'NET_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25300 and Form T691 line 67922',
