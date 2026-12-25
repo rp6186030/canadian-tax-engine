@@ -881,3 +881,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for net capital losses of other years (#153).
 - Tested: My own seed 777121 gave no differences on the hand-worked, random and directed returns and couples. After joining main, seed 777122 differed only in the six foreign income returns, which the checker has not learned yet. All 4,352 tests passed.
 - Left or unclear: Foreign income (#152) is the next part.
+
+### 2026-12-24 22:55 - #152 - Codex - reviewer
+- Did: Added the default foreign-income mixed check from the saved 2025 Federal Worksheet, T2209, T2036, SK428 and T691. The cases include both sides of couples, T5 capital gains, assessed losses, OAS repayment, donations and the $200 tax boundary.
+- Tested: Seeds 777131 and 777132 against 9c39d8b each passed 419 hand returns, 12,000 random returns, 3,035 directed cases, 1,200 couples and slip and zero checks. The final 3,038-case directed run also passed. npm test passed all 4,352 tests.
+- Left or unclear: The side-by-side runs took about 165 seconds each. The public output exposes the minimum-tax decision. The T691 working rows were independently derived from the forms.

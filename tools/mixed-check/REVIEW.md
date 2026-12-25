@@ -1,5 +1,88 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #152 foreign interest, dividends and foreign tax credits
+
+The Python calculation was worked from the saved 2025 CRA forms before
+comparing with the public engine at `9c39d8b6da27b15fab4a96b1b4a49d5b4e7b513c`.
+The six foreign-income fixtures and all earlier hand-worked returns agree,
+with 39,901 values checked across 419 returns.
+
+- Federal Worksheet page 1 puts foreign T5 income on row 2 and no-slip
+  income on row 6. Canadian dividend amounts and credits stay on their
+  own lines. Foreign withholding is not Canadian withholding on 43700.
+  [Federal Worksheet (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf)
+- T2209 pages 1 and 3–5 use the original tax paid for the $200 filing
+  threshold and the 15% per-property cap on 43100. Note 2 keeps income
+  from a taxed country when it is eligible and excludes income exempt
+  under a treaty. Note 3 deducts 25000 and 25300 from worldwide net
+  income. Note 4 adds 40425 to 42900 when allocating basic federal tax
+  on row 2. The row 3 limit still uses 42900. T1 page 7 deducts 40500
+  before arriving at 40600.
+  [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T1 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+- T2036 rows 1–3 start with eligible tax and subtract the federal
+  credit from the corresponding worksheet. Row 4 uses the same income
+  fraction and SK428 row 69. Row 5 takes the lower result, then SK428
+  deducts the credit at row 70 before the political credit. The form
+  permits leaving out a worksheet when federal row 3 uses all the
+  eligible tax, so both acceptable presentations are checked.
+  [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf) · [SK428 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+- T691 Part 3 deducts 40500 on row 7. Part 4 row 2 uses income that
+  actually bore tax. Rows 6 and 7 apply 20.5% and 66.6666%, then
+  row 11 takes the larger of 40500 and row 10. Part 5 uses the special
+  credit in the minimum-tax comparison. The public estimate exposes
+  the refusal, so the mixed check compares the resulting status at
+  the cent boundary. The six foreign-income fixtures also document
+  a separate hand working of the T691 calculation.
+  [T691 (25), pages 6–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [Fixture workings](../../tests/returns/foreign-income/README.md)
+
+The two mixed runs used `--engine-ref 9c39d8b --workers 4` side by side
+with the default 12,000 random returns, 1,200 couples and invariant stride
+of 10. Both exited 0.
+
+| Check | Seed 777131 | Seed 777132 |
+| --- | ---: | ---: |
+| Random returns | 12,000 | 12,000 |
+| Random returns with foreign income | 8,572 | 8,572 |
+| Random returns that correctly stopped | 1,730 | 1,695 |
+| Directed cases in the mixed run | 3,035 | 3,035 |
+| Couples reconciled | 1,200 | 1,200 |
+| Shared engine and oracle rows | 6,105,613 | 6,137,457 |
+| Amount, status or invariant discrepancies | 0 | 0 |
+| Wall time in seconds | 165.0 | 165.3 |
+
+Each run included 686 couples with foreign income on both returns and
+343 with foreign income on one return. Across checked cases with a ledger,
+the first and second seeds covered foreign income with T5 box 18 in
+4,910 and 4,973 cases, positive 25300 in 2,476 and 2,539, OAS repayment
+in 942 and 932, donations in 7,266 and 7,330, and positive partner
+transfers in 1,867 and 1,892. Foreign tax with zero federal tax before
+the credit occurred in 2,909 and 2,892 cases. The $200.00 boundary was
+reached 2,257 and 2,270 times, the $200.01 boundary 2,260 and 2,243
+times, and separate country sheets appeared 2,212 and 2,187 times.
+The runs also checked 1,029 and 1,045 reorderings and 1,030 and 1,046
+equivalent slip splits. All empty-part and zero-part checks passed.
+
+The final directed run checked 3,038 cases, including 61 for #152, and
+exited 0. Three added cases used $18,000.00 of Canadian interest and
+$7,350.00 of foreign income taxed $1,050.00, with a T5 capital gain
+fully offset on 25300. T2209 gives $399.88 on 40500 and T691 Part 4
+row 11 gives $700.00. With box 18 at $332,650.09, $332,650.19 and
+$332,650.20, Part 5 row 3 gives $979.28, $979.29 and $979.30 against
+$979.29 on row 4. Only the last case correctly stops with $0.01 on
+row 11. [T691 (25), pages 7–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The four country-breakdown refusals per mixed run were right for
+`VARIOUS` above $200.00 of tax paid. The three missing treaty answers
+per run correctly required an answer because the person also entered
+taxed income from that country. The unconfirmed tax conditions
+correctly stopped the positive-tax case. An unconfirmed answer with
+no tax did not stop. [T2209 (25), pages 1, 3 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+
+`npm test` passed all 4,352 tests. The scope is the supported
+non-business interest and dividend credit. The mixed comparison checks
+the public minimum-tax decision. The T691 working rows come from the
+independent calculation.
+
 ## December 24, 2026 · #153 net capital losses of other years
 
 The oracle was worked from the 2025 CRA forms and guide before comparing
