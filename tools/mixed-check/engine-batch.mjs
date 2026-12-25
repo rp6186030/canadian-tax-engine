@@ -75,8 +75,12 @@ try {
     'T1||12599', 'T1||12600', 'T1||12900', 'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
+    'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
+    'T1||22200', 'T1||31000', 'T1||31400', 'T1||42100', 'T1||45700',
+    'SK428||58280', 'SK428||58360',
   ]);
-  const newWorksheet = key => key.startsWith('T776|') || key.startsWith('S7|Part E|');
+  const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|']
+    .some(prefix => key.startsWith(prefix));
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
     const { input, expected, counts, variants } = JSON.parse(line);

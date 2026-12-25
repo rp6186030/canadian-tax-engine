@@ -6,7 +6,8 @@ Run from the repository root with Python 3.10 or newer and the Node version in
 ```sh
 npm ci
 python3 tools/mixed-check/oracle.py
-python3 tools/mixed-check/run.py --engine-ref HEAD --report /tmp/brighttax-mixed.json
+mixed_report_dir=$(mktemp -d)
+python3 tools/mixed-check/run.py --engine-ref HEAD --report "$mixed_report_dir/report.json"
 ```
 
 The first command for Python verifies the calculator against every recorded amount,
@@ -14,11 +15,12 @@ count and ratio in `tests/returns/`. The second checks those fixtures again and
 then sends invented returns to the public BrightTax calculation entry point. It
 compares shared monetary rows and counts, requires T1 row 167 and the applicable
 refund or balance field, and checks refusals. It also requires nonzero T776,
-Schedule 7 Part E, T1 pension and benefit amounts, both age amounts, the
-Saskatchewan senior supplement, and specified nonzero T1 income and withholding
-fields. The ten parts are moving, EI, T5007 workers' compensation and social
+Schedule 7 Part E, T2125, Schedule 8 Parts 4–5 and GST370 amounts, plus
+specified T1 transfers and provincial credits. The thirteen parts are moving,
+EI, T5007 workers' compensation and social
 assistance, tips, gains, student T4As, employment expenses, RRSP withdrawals and
-retiring allowances, rental income, and OAS. CPP retirement benefits can appear
+retiring allowances, rental income, OAS, self-employment, private pensions and
+annuities, and the employee GST/HST rebate. CPP retirement benefits can appear
 independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
@@ -26,7 +28,8 @@ their own 2025 rates and amounts.
 The defaults are 12,000 random returns, seed 20251223 and eight workers running
 750-return batches side by side. Some random cases vary interest to reach the
 age and social benefit thresholds, or job expenses to reach the minimum-tax
-comparison by a few cents.
+comparison by a few cents. Directed business cases also vary capital gains
+across the minimum-tax boundary with CPP payable.
 `--invariant-stride 10` checks order, empty entries, zero entries and equivalent
 slip splits on every tenth eligible random return. Use 1 to check every eligible
 return. `--engine-ref` defaults to `origin/main` and verifies that the checkout's
@@ -36,7 +39,9 @@ fixture check fails. The JSON report records coverage and includes the invented
 inputs for reproducing discrepancies. `--count 0` runs the directed cases alone.
 It includes a random age histogram, all part pairs, separate EI and OAS
 repayment counts, and Schedule 8 month counts for workers aged 65 to 70 with
-and without CPP retirement benefits. See [the review](REVIEW.md) for tested
+and without CPP retirement benefits. The report also counts joint outcomes,
+including business CPP with T4 pay, business profits with EI or OAS repayment,
+both pension and age credits, and GST370 with deductions. See [the review](REVIEW.md) for tested
 commits and findings.
 
 ## Workplace allocation and slip checks
@@ -54,7 +59,8 @@ Adding an empty 30% T4E leaves the amounts unchanged. With two nonempty 30%
 T4Es, the run checks the cases below, at and above $82,125 on T1 line 23400
 after deductions. OAS and CPP slips each have one entry, so only the list-based
 slips can be re-ordered or split. The split check includes two 30% T4Es at
-low income. Blank and explicit zero
+low income. RRIF slips also have their own split check, and the all-zero
+transformation covers the new business and GST370 sections. Blank and explicit zero
 rows are equivalent when adding empty or all-zero sections, including a zero
 disposition. The report counts affected checks under `blank_zero_cases` and
 row occurrences under `blank_zero_rows`. Slip-order and equivalent split
@@ -69,6 +75,10 @@ from zero. It uses the printed bracket constants. The original forms and guidanc
 were checked on December 23, 2026. The RRSP, rental, senior, moving and multi-slip
 changes were checked on December 24, 2026, using the 2025 CRA package and the
 CRA pages below.
+
+- Self-employment, CPP and the workers benefit. [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf), [T4002 expenses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html), [Schedule 8 Parts 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+- Private pensions and annuities. [2025 retirement income summary table](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html#toc17), [Federal Worksheet, line 31400](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [T4RIF instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4rif-statement-income-a-registered-retirement-income-fund-slip-information-individuals.html)
+- Employee GST/HST rebate. [GST370 Chart 1 and Part B](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf), [T4044 chapter 11](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), [CRA calculation instructions](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/gst-hst-rebates/employees-partners/calculate.html)
 
 - Income, deductions, payroll, credits and balance. [2025 T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
 - RRSP income and retiring allowances. [T4RSP page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rsp/t4rsp-fill-25e.pdf), [Schedule 7 Parts B and E](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf), [T4 boxes 66 and 67](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html), [HBP](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html), [LLP](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/lifelong-learning-plan/who-participate.html)
@@ -91,9 +101,8 @@ full set of input shapes are outside this check.
 
 The oracle builds the T1 income rows before deductions, applies EI and OAS
 repayment between 23400 and 23600, then calculates taxable income and credits.
-For #104, add the T2125 source to T1 and T1A, then extend the Schedule 8
-calculation that consumes the separately determined CPP month count. For #107,
-add private pension income before the T1 income subtotal and the pension
-amount before Schedule 11 and T691. For #113, pass the other person's income
-and eligibility facts to the federal and Saskatchewan credits and Schedule 6.
-Those three changes are pending.
+T2125 and pension transfers populate income before Schedule 8 and the net
+income calculation. GST370 stays in Step 6. For #113, pass the other person's
+income and eligibility facts to the federal and Saskatchewan credits. For #120,
+use those facts in the separate Schedule 6 calculation, keeping signed net
+income and positive working income available for each person.

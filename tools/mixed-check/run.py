@@ -51,6 +51,20 @@ REFUSALS = {
     "CPP retirement start": {"CPP_PENSION_STARTED"},
     "CPP death benefit": {"CPP_DEATH"},
     "high-income federal supplements": {"SUPPLEMENT_DEDUCTION"},
+    "business negative total income": {"BUSINESS_LOSS_CARRY"},
+    "business non-capital loss": {"BUSINESS_LOSS_CARRY"},
+    "self-employment conditions": {"BUSINESS_CONDITIONS"},
+    "business CPP disability": {"CPP_QPP_DISABILITY"},
+    "business CPP election": {"SELF_CPP_ELECTION"},
+    "separate business CPP month": {"SELF_CPP_MONTH"},
+    "T4A box020 sales": {"T4A_020_SALES"},
+    "T4A box048 sales": {"T4A_048_SALES"},
+    "pension plan unknown": {"T4A_LUMP_SUM_PLAN"},
+    "RRIF box 22 at 65": {"T4RIF_BOX22_CONFLICT"},
+    "negative T4A pension": {"NEGATIVE_T4A_PENSION"},
+    "negative RRIF": {"NEGATIVE_T4RIF", "T4RIF_BOX22_CONFLICT"},
+    "pension after death": {"PENSION_SPOUSE_DEATH"},
+    "employee GST conditions": {"EMPLOYEE_GST_CONDITIONS"},
 }
 
 
@@ -97,6 +111,11 @@ def prepare(case, invariant_stride):
         age = 2025 - inputs["birthYear"]
         months = ledger.get(("S8", "Part 2", "A"))
         senior = age >= 65
+        business = ledger["T1", "", "27"]
+        business_cpp = ledger["T1", "", "42100"]
+        employment = ledger["T1", "", "10100"]
+        pension_credit = ledger["T1", "", "31400"]
+        gst = ledger["T1", "", "45700"]
         threshold_signals = {
             "minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
             "EI repayment chart": ("T4E", "Repayment chart", "4") in ledger,
@@ -138,11 +157,31 @@ def prepare(case, invariant_stride):
             "EI earnings maximum": ledger.get(("T2204", "", "3")) == 6570000,
             "federal bracket " + str(ledger["T1", "", "71"] // 100): True,
             "SK bracket " + str(ledger["SK428", "", "3"] // 100): True,
+            "positive self-employment with T4 pay": business > 0 and employment > 0,
+            "Part 4 CPP payable": business_cpp > 0 and not employment,
+            "Part 5 CPP payable": business_cpp > 0 and employment > 0,
+            "Part 5 CPP with overpayment": ("S8", "Part 5", "50") in ledger and ledger["T1", "", "44800"] > 0,
+            "both enhanced CPP deductions": ledger["T1", "", "22200"] > 0 and ledger["T1", "", "22215"] > 0,
+            "business profit with EI repayment": business > 0 and ei_chart > 0,
+            "business profit with OAS repayment": business > 0 and oas_chart > 0,
+            "business profit with both repayments": business > 0 and ei_chart > 0 and oas_chart > 0,
+            "business profit with CWB": business > 0 and ledger["T1", "", "45300"] > 0,
+            "business loss with CWB": business < 0 and ledger["T1", "", "45300"] > 0,
+            "business profit at minimum tax boundary": business > 0 and abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            "federal pension amount maximum": pension_credit == LIMITS["pension_amount_caps"][0],
+            "SK pension amount maximum": ledger["SK428", "", "58360"] == LIMITS["pension_amount_caps"][1],
+            "pension and federal age amounts": pension_credit > 0 and ledger["T1", "", "30100"] > 0,
+            "pension and SK age amounts": pension_credit > 0 and ledger["SK428", "", "58080"] > 0,
+            "GST370 with employment expenses": gst > 0 and ledger["T1", "", "22900"] > 0,
+            "GST370 with dues": gst > 0 and ledger["T1", "", "21200"] > 0,
+            "GST370 with moving deduction": gst > 0 and ledger["T1", "", "21900"] > 0,
         }
         if months is not None and 65 <= age <= 70:
             threshold_signals[f"CPP months {months}, age 65–70"] = True
             if money(inputs.get("t4aP"), "box14"):
                 threshold_signals[f"CPP months {months} with retirement pension, age 65–70"] = True
+            if business > 0 and employment:
+                threshold_signals[f"CPP months {months} with business and pay, age 65–70"] = True
     else:
         amt, threshold_signals = None, {}
     metadata = {"kind": kind, "name": name, "input": inputs, "parts": parts, "refusal": refusal,
@@ -168,6 +207,8 @@ def run_batch(cases, invariant_stride):
 
 
 INVALID_FIELDS = {
+    "employee GST exceeds deduction": {"employeeGstRebate"},
+    "business home personal part": {"selfEmployment.homeOffice.personalPart"},
     "moving income or deductions": {"movingExpenses.newWorkIncome", "movingExpenses.newWorkDeductions"},
     "moving workplace expenses": {"movingExpenses.newWorkExpenses"},
     "moving workplace tips": {"movingExpenses.newWorkTips"},

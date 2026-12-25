@@ -1,6 +1,7 @@
 """Independent, 2025 Saskatchewan form arithmetic. Monetary arguments are cents."""
 
 from fractions import Fraction
+from functools import lru_cache
 from pathlib import Path
 import json
 
@@ -8,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 LIMITS = json.loads(Path(__file__).with_name("2025-sk.json").read_text())
 
 
+@lru_cache(maxsize=4096)
 def cents(value):
     """Parse decimal dollars without a binary floating-point conversion."""
     return int(Fraction(str(value or 0)) * 100)
@@ -73,7 +75,7 @@ def cpp_limits(months, out):
     return limit, band, cap, exempt
 
 
-def payroll(t4, months, out):
+def payroll(t4, months, out, business=0):
     if not t4:
         return 0, 0, 0, 0, 0
     cpp_form = "S8"
@@ -136,7 +138,9 @@ def payroll(t4, months, out):
     ei_earnings = sum(cents(slip.get("box24") if slip.get("box24") is not None else slip["box14"])
                       for slip in t4)
     insured_max, ei_rate, qc_rate, low_income, transfer_minimum = LIMITS["ei"]
-    eligible_ei = 0 if ei_earnings < low_income else ei_earnings
+    # T2204 footnote (1) sets line 1 to zero below $2,000 for someone
+    # without self-employment earnings. Without an agreement, 2 and 5 stay zero.
+    eligible_ei = 0 if ei_earnings < low_income and business <= 0 else ei_earnings
     capped_ei = min(insured_max, eligible_ei)
     premiums = boxes(t4, "box18")
     required_ei = times(capped_ei, ei_rate, 10000)
@@ -218,6 +222,9 @@ def cpp_part5(profit, months, out, employee):
     if not (rows[30] or rows[42]):
         out.rows("S8", rows, "Part 5")
         return (*employee, 0, 0, 0)
+    for key in tuple(out):
+        if key[0] == "S8" and key[1] in ("Part 3a", "Part 3b"):
+            del out[key]
     p3 = lambda row: out["S8", "Part 3", str(row)]
     _, _, _, base_rate, first_rate, second_rate, split = LIMITS["cpp"]
     base = times(rows[30], 2 * base_rate, 10000)
@@ -925,6 +932,10 @@ def private_pension(data, t4a, senior, t1, out):
     rrifs, rsps = (data.get(field) or [] for field in ("t4rifSlips", "t4rspSlips"))
     if data.get("pensionFromSpouseDeath"):
         raise Refusal("pension after death")
+    if any(money(slip, field) < 0 for slip in t4a for field in ("box016", "box018", "box024")):
+        raise Refusal("negative T4A pension")
+    if any(money(slip, field) < 0 for slip in rrifs for field in ("box16", "box22", "box28")):
+        raise Refusal("negative RRIF")
     lump_to_pension = 0
     for slip in t4a:
         lump = money(slip, "box018")
@@ -960,13 +971,17 @@ def employee_gst_rebate(entry, employment, deductions, out):
     if vehicle and vehicle.get("totalKm") and int(vehicle["totalKm"]):
         # Chart 1 excludes insurance and registration. Allocate their
         # work share and allow all reimbursements against that share first.
-        excluded = positive(money(vehicle, "insurance", "licence") * int(vehicle["workKm"])
-                            // int(vehicle["totalKm"]) - money(vehicle, "reimbursements"))
+        if money(vehicle, "fuel", "maintenance", "other"):
+            excluded = positive(money(vehicle, "insurance", "licence") * int(vehicle["workKm"])
+                                // int(vehicle["totalKm"]) - money(vehicle, "reimbursements"))
+        else:
+            excluded = out.get(("T777", "", "32"), 0)
     if sum(claimed) > deductions - excluded:
         raise Refusal("employee GST exceeds deduction")
     rebates = [times(amount, rate, 100 + rate) for amount, rate in zip(claimed, LIMITS["gst_rebate_rates"])]
     columns = ("3A", "3B", "3C", "3D")
-    out.rows("GST370", dict(zip(columns, claimed)), "Chart 1")
+    if out.get(("T777", "", "17"), 0):
+        out.rows("GST370", dict(zip(columns, claimed)), "Chart 1")
     rows = {1: claimed[0], 3: claimed[0], 4: rebates[0], 8: sum(claimed[1:]), 12: sum(rebates[1:]), 15: sum(rebates)}
     rows.update(zip((9, 10, 11), rebates[1:]))
     for column, amount in zip(columns[1:], claimed[1:]):
@@ -1029,7 +1044,12 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
     # T4 retiring allowances and T4A p. 2 non-business other income.
     t1[13000] += boxes(t4, "box66", "box67") + boxes(t4a, "box028")
     t1[12599], t1[12600] = t776(data.get("rentalIncome"), out)
-    business = t1[27] = t2125(data.get("selfEmployment"), t1, out)
+    entry = data.get("selfEmployment") or {}
+    for field, commission in (("box020", True), ("box048", False)):
+        fees = boxes(t4a, field)
+        if fees and (not entry or (entry["kind"] == "commission") != commission or fees > money(entry, "sales")):
+            raise Refusal(f"T4A {field} sales")
+    business = t1[27] = t2125(entry, t1, out)
     t1[14700] = sum(t1[row] for row in (14400, 14500, 14600))
     t1[21] = sum(t1[row] for row in (
         10100, 10400, 11300, 11400, 11500, 11900, 12000, 12100, 12600, 12700, 12900, 13000, 13010))
@@ -1053,6 +1073,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
                                3: money(investment, "otherExpenses"), 4: t1[22100]})
     pensionable_pay = any(cents(slip.get("box14") if slip.get("box26") is None else slip["box26"])
                           for slip in t4)
+    if ("T2125", "", "9946") in out and not (t1[10100] or pensionable_pay) and election.get("month"):
+        # Without employee pay a change belongs on 50372 or 50374. The
+        # public election month represents employer delivery of CPT30.
+        raise Refusal("separate business CPP month")
     if (t1[10100] or pensionable_pay) and t1[11410]:
         raise Refusal("CPP disability with pay")
     pension_started = (birth_year == 1965 and money(data.get("t4aP"), "box14")
@@ -1060,7 +1084,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None):
                        or questions.get("cppPensionStarted"))
     if birth_year >= 1955 and (pensionable_pay or (business > 0 and birth_year <= 2007)) and pension_started:
         raise Refusal("CPP retirement start")
-    employee = payroll(t4, months, out)
+    employee = payroll(t4, months, out, business)
     self_cpp = (0, 0, 0)
     if business > 0:
         missing_disability = t1[11410] or questions.get("cppDisabilityPension")
