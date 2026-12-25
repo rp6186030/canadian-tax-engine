@@ -25,17 +25,7 @@ test('every engine section and question is mapped and current', () => {
 
 // Run the same local renderers that index.html uses, without a browser dependency.
 test('every leaf in the four conditional sections has a labelled control and a table row', () => {
-  const stub = {
-    addEventListener() {},
-    querySelector() {
-      return stub;
-    },
-    focus() {},
-    scrollTo() {},
-  };
-  const context = createContext({ document: stub, window: stub });
-  const run = (source) => runInContext(source, context);
-  for (const file of ['preview.js', 'claims.js', 'design.js']) run(readFileSync('ui/design/' + file, 'utf8'));
+  const run = renderContext();
   const map = readFileSync('ui/design/README.md', 'utf8');
   run(`
     selected=new Set([...Object.keys(claimScreens),'t4Slips']);
@@ -55,10 +45,69 @@ test('every leaf in the four conditional sections has a labelled control and a t
         for (const [key, v] of Object.entries(type)) verify(v, path + '.' + (key === 'repeat' ? '0' : key));
         return;
       }
-      assert(html.includes('name="' + path + '"'), path);
-      assert(html.includes('for="' + path + '"') || html.includes('id="' + path + 'true"'), path);
+      if (html.includes('data-confirm="' + path + '"')) {
+        assert(html.includes('data-answer="' + path + '"'));
+      } else {
+        assert(html.includes('name="' + path + '"'), path);
+        assert(html.includes('for="' + path + '"') || html.includes('id="' + path + 'true"'), path);
+      }
       assert(map.includes('| `' + path.replaceAll('.0.', '.') + '` |'), path);
     }
     verify(run('fields[page]'), id);
   }
+});
+
+function renderContext() {
+  const stub = {
+    addEventListener() {},
+    querySelectorAll() {
+      return [];
+    },
+    querySelector() {
+      return stub;
+    },
+    focus() {},
+    scrollTo() {},
+  };
+  const context = createContext({ document: stub, window: stub });
+  const run = (source) => runInContext(source, context);
+  for (const file of ['preview.js', 'answers.js', 'claims.js', 'design.js'])
+    run(readFileSync('ui/design/' + file, 'utf8'));
+  return run;
+}
+
+test('only reviewed statements have checkboxes, with no competing Yes or No controls', () => {
+  const run = renderContext();
+  const roles = JSON.parse(readFileSync('ui/design/statement-roles.json', 'utf8'));
+  const seen = new Set();
+  const verify = (key, text) => {
+    const input = JSON.stringify(text);
+    const plan = run('confirmationByText.get(' + input + ')');
+    const html = run("field('test','','boolean'," + input + ')');
+    if (!Object.hasOwn(roles, key)) {
+      assert(!html.includes('type="checkbox"'), key);
+      assert(html.includes('type="radio"'), key);
+      return;
+    }
+    seen.add(key);
+    assert(plan, key);
+    assert(!html.includes('type="radio"') && !html.includes('<select'), key);
+    const expected = roles[key];
+    assert.equal(plan.parts.length, expected.length, key);
+    const labels = Array.from(
+      html.matchAll(/<label class="check"><input [^>]+>([^<]*)<\/label>/g),
+      (match) => match[1],
+    );
+    const required = [];
+    for (const [i, [sentence]] of plan.parts.entries()) {
+      const escaped = run('escapeText(' + JSON.stringify(sentence) + ')');
+      if (expected[i] === 'S') required.push(escaped);
+      else assert(html.includes('<p>' + escaped + '</p>'), key + ' needs plain text for ' + sentence);
+    }
+    if (key !== 'EMPLOYMENT_EXPENSES_QUESTION') assert.deepEqual(labels, required, key);
+  };
+  for (const set of Object.values(run('prompts')))
+    for (const [key, text] of Object.entries(set)) verify(key, text);
+  for (const [key, { ask }] of Object.entries(run('checks'))) verify('scope.' + key, ask);
+  assert.deepEqual([...seen].sort(), Object.keys(roles).sort());
 });

@@ -96,6 +96,7 @@ let page = '0',
   stop = '',
   editing = false;
 function reset(index) {
+  seenAnswers.clear();
   sample = examples[index];
   values = {};
   selected = new Set();
@@ -133,6 +134,7 @@ const steps = {
 };
 const route = () => ['about', 'pick', ...entries.filter((id) => selected.has(id)), 'scope', 'review', 'result'];
 const names = {
+  programPayments: 'Program payments',
   standard: 'Standard amount',
   benefit: 'Taxable travel benefit',
   true: 'Yes',
@@ -197,15 +199,9 @@ function points(text) {
     );
 }
 function guidance(path, items) {
-  if (path.startsWith('scope.'))
-    return items.length
-      ? '<div class="conditions">' +
-          items.map((item) => '<p>' + escapeText(item.replace(/^\s*-\s*/, '')) + '</p>').join('') +
-          '</div>'
-      : '';
   return items.length
     ? '<div class="conditions">' +
-        items.map((s, i) => tick('point.' + path + '.' + i, escapeText(s.replace(/^\s*-\s*/, '')))).join('') +
+        items.map((item) => '<p>' + escapeText(item.replace(/^\s*-\s*/, '')) + '</p>').join('') +
         '</div>'
     : '';
 }
@@ -222,19 +218,11 @@ function field(path, label, type, text = '') {
   const title = escapeText(lead);
   const help = guidance(path, items);
   const choice = type === 'boolean' || Array.isArray(type);
-  const extra = path === 'employmentExpenses.meetsConditions' ? prompts.employmentExpenses : null;
-  const conditions = extra
-    ? Object.entries(extra)
-        .filter(([key]) => key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.'))
-        .map(([key, pointsText]) => {
-          used.add(pointsText);
-          return '<h3>' + escapeText(key.split('.')[1]) + '</h3>' + guidance(key, points(pointsText));
-        })
-        .join('')
-    : '';
+  const plan = choice && confirmationByText.get(text);
+  if (plan) return confirmationControl(path, plan, type);
   const control =
     type === 'boolean'
-      ? `<fieldset><legend>${title}</legend>${help}${conditions}${['true', 'false'].map((a) => `<label class="choice"><input type="radio" ${attr.replace('id="' + path + '"', 'id="' + path + a + '"')} value="${a}" ${v === a ? 'checked' : ''}>${names[a]}</label>`).join('')}</fieldset>`
+      ? `<fieldset><legend>${title}</legend>${help}${['true', 'false'].map((a) => `<label class="choice"><input type="radio" ${attr.replace('id="' + path + '"', 'id="' + path + a + '"')} value="${a}" ${v === a ? 'checked' : ''}>${names[a]}</label>`).join('')}</fieldset>`
       : `<div class="field"><label for="${path}"><b>${title}</b></label>${choice ? help : ''}${
           Array.isArray(type)
             ? `<select ${attr}><option value="">Choose…</option>${type.map((x) => `<option value="${x}" ${String(x) === v ? 'selected' : ''}>${path === 'birthMonth' ? months[x - 1] : escapeText(pretty(x))}</option>`).join('')}</select>`
@@ -605,6 +593,7 @@ function entry() {
   const help = [];
   for (const [key, text] of Object.entries(prompts[page] || {})) {
     if (
+      confirmationByText.has(text) ||
       key === 'SPOUSE_DEATH_QUESTION' ||
       key.endsWith('.example') ||
       key === 'BOX018_QUESTION' ||
@@ -628,14 +617,7 @@ function entry() {
       : key.startsWith('EMPLOYMENT_EXPENSE_GROUPS')
         ? key.split('.')[1]
         : points(text)[0];
-    help.push(
-      detail(
-        escapeText(title),
-        points(text)
-          .map((s, i) => tick('help.' + key + '.' + i, escapeText(s.replace(/^- /, ''))))
-          .join(''),
-      ),
-    );
+    help.push(detail(escapeText(title), guidance(key, points(text).slice(title === points(text)[0] ? 1 : 0))));
   }
   return heading(titles[page]) + (help.length ? detail('Questions and instructions', help.join('')) : '') + body;
 }
@@ -829,8 +811,10 @@ function result() {
           .join('')}${detail('Benefit payments and workings', workings(benefitLines))}`
       : '') +
     '<h2>Checklist</h2>' +
-    checklist.map(({ message }, i) => tick('result.' + i, escapeText(message))).join('') +
-    `<section class="screen print-options"><h2>Print your estimate</h2>${tick('full', 'Include full line-by-line workings')}${btn('Print', 'print', 'outline')}</section><div class="workings"><h2>Line by line</h2>${workings(lines)}</div>`
+    '<ul class="result-list">' +
+    checklist.map(({ message }) => '<li>' + escapeText(message) + '</li>').join('') +
+    '</ul>' +
+    `<section class="screen print-options"><h2>Print your estimate</h2>${tick('full', 'I want to print the full line-by-line workings.')}${btn('Print', 'print', 'outline')}</section><div class="workings"><h2>Line by line</h2>${workings(lines)}</div>`
   );
 }
 
@@ -866,6 +850,7 @@ function draw(focus) {
     page === '0'
       ? body
       : `<div class="layout"><aside><div class="kicker">2025 estimate</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${steps[id]}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${steps[page]}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Fixed example · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
+  syncConfirmations();
   if (page === 'pick') updatePicker();
   document.title = app.querySelector('h1').textContent + ' · BrightTax';
   if (focus) {
@@ -988,6 +973,12 @@ document.addEventListener('click', (event) => {
   const [op, id, childIndex] = action.split(':');
   const path = route(),
     i = path.indexOf(page);
+  if (['skip', 'unsure', 'resume'].includes(op)) {
+    values[id] = op === 'resume' ? 'false' : op;
+    draw();
+    app.querySelector('[data-confirm="' + id + '"],[data-go="resume:' + id + '"]')?.focus();
+    return;
+  }
   if (op === 'focus') {
     const el = document.getElementById(id) || document.getElementById(id + 'true');
     if (el) {
@@ -1030,7 +1021,9 @@ document.addEventListener('click', (event) => {
     childrenShown[id] = Math.max(0, counts[id] - 1);
     if (op === 'remove')
       for (const source of [values, counts])
-        for (const key of Object.keys(source)) if (key.startsWith(id + '.' + (n - 1) + '.')) delete source[key];
+        for (const key of Object.keys(source))
+          if (key.startsWith(id + '.' + (n - 1) + '.') || key.startsWith('point.' + id + '.' + (n - 1) + '.'))
+            delete source[key];
     draw();
     const first = app.querySelector('[name^="' + id + '.' + (op === 'add' ? n : n - 2) + '."]');
     if (!first) app.querySelector('[data-go="add:' + id + '"]')?.focus();
@@ -1090,8 +1083,10 @@ app.addEventListener('input', ({ target: t }) => {
   }
   if (t.name || t.id) values[t.name || t.id] = t.type === 'checkbox' ? String(t.checked) : t.value;
   if (claimScreens[page]) updateConditions();
+  if (t.dataset.confirm || claimScreens[page]) syncConfirmations();
 });
 app.addEventListener('change', ({ target: t }) => {
+  if (t.dataset.confirm && page === 'benefits') return draw(t.id);
   if (
     t.name &&
     ((claimScreens[page] && (t.type === 'select-one' || t.type === 'radio')) ||

@@ -1,3 +1,4 @@
+import { confirmation } from './confirmations.mjs';
 import { farmCopy } from './farm.mjs';
 import { createServer } from 'vite';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -351,7 +352,14 @@ const northernStops = Object.fromEntries(
     )
     .map((r) => [r.field, r.message]),
 );
+const confirmations = {};
+for (const [page, set] of Object.entries(prompts))
+  for (const [key, text] of Object.entries(set)) {
+    const plan = confirmation(key, text);
+    if (plan) (confirmations[page] ??= {})[key] = plan;
+  }
 const data = {
+  confirmations,
   farmGroups,
   northernStops,
   farmStops: [{ agriPrograms: true }, { meetsConditions: false }].map(

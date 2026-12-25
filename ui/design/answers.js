@@ -1,0 +1,99 @@
+'use strict';
+// Only generator-reviewed statements can become answers. Scope questions are
+// any-of questions, so their examples stay together above a single Yes or No.
+const confirmationByText = new Map();
+for (const [screen, plans] of Object.entries(preview.confirmations)) {
+  for (const [key, plan] of Object.entries(plans)) {
+    confirmationByText.set(preview.prompts[screen][key], { ...plan, key });
+  }
+}
+const seenAnswers = new Set();
+const answerHint = 'Tick every statement for Yes. Leave any unticked for No.';
+function statementRows(path, plan) {
+  const prefix = 'point.' + path + '.' + plan.key.replace(/[^a-zA-Z0-9.]/g, '-') + '.';
+  return (
+    '<div class="conditions">' +
+    plan.parts
+      .map(([sentence, check], i) => {
+        if (!check) return '<p>' + escapeText(sentence) + '</p>';
+        const id = prefix + i;
+        const checked =
+          values[id] ?? String(sample && !seenAnswers.has(path) && ['yes', 'true'].includes(values[path]));
+        return (
+          '<label class="check"><input type="checkbox" data-confirm="' +
+          path +
+          '" id="' +
+          id +
+          '" ' +
+          (checked === 'true' ? 'checked' : '') +
+          '>' +
+          escapeText(sentence) +
+          '</label>'
+        );
+      })
+      .join('') +
+    '</div>'
+  );
+}
+function confirmationControl(path, plan, type) {
+  const { lead, key } = plan;
+  const title = lead.replace(/Choose Yes, No or Unsure\. ?/, '');
+  let body = statementRows(path, plan);
+  if (key === 'EMPLOYMENT_EXPENSES_QUESTION') {
+    for (const [name, group] of Object.entries(preview.confirmations.employmentExpenses)) {
+      if (!name.startsWith('EMPLOYMENT_EXPENSE_GROUPS.')) continue;
+      used.add(prompts.employmentExpenses[name]);
+      body += '<h3>' + escapeText(name.split('.')[1]) + '</h3>' + statementRows(path, { ...group, key: name });
+    }
+  }
+  const choices = Array.isArray(type) ? type.filter((v) => ['unsure', 'skip'].includes(v)) : [];
+  const alternate = choices.includes(values[path]);
+  const actions = alternate
+    ? btn('Review statements', 'resume:' + path)
+    : choices.map((v) => btn(pretty(v), v + ':' + path)).join(' ');
+  const farm = path === 'farming.meetsConditions';
+  return (
+    '<fieldset class="confirmation" data-answer="' +
+    path +
+    '" data-style="' +
+    (Array.isArray(type) && type.includes('yes') ? 'words' : 'boolean') +
+    '"><legend>' +
+    escapeText(title) +
+    '</legend>' +
+    (alternate ? '<p>' + pretty(values[path]) + '</p>' : '<p class="answer-hint">' + answerHint + '</p>' + body) +
+    actions +
+    (farm ? '<div id="farm-open" aria-live="polite"></div>' : '') +
+    '</fieldset>'
+  );
+}
+function syncConfirmations() {
+  for (const group of app.querySelectorAll('[data-answer]')) {
+    const path = group.dataset.answer;
+    const inputs = [];
+    for (const el of app.querySelectorAll('[data-confirm="' + path + '"]')) {
+      if (!el.closest('[data-condition][hidden]')) inputs.push(el);
+      else if (!seenAnswers.has(path)) el.checked = false;
+    }
+    seenAnswers.add(path);
+    if (!inputs.length) continue;
+    const open = inputs.filter((el) => !el.checked);
+    for (const el of inputs) values[el.id] = String(el.checked);
+    values[path] = group.dataset.style === 'words' ? (open.length ? 'no' : 'yes') : String(!open.length);
+    if (path === 'farming.meetsConditions') {
+      const links = open.map((el) => {
+        const label = el.labels[0].textContent;
+        return (
+          '<li>' +
+          btn(
+            escapeText(label.length > 78 ? label.slice(0, 75).replace(/\s+\S*$/, '') + '…' : label),
+            'focus:' + el.id,
+          ) +
+          '</li>'
+        );
+      });
+      document.getElementById('farm-open').innerHTML = links.length
+        ? '<strong>Still to check (' + links.length + ')</strong><ul>' + links.join('') + '</ul>'
+        : '<strong>All farm statements checked.</strong>';
+    }
+  }
+}

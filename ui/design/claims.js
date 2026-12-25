@@ -59,12 +59,9 @@ function northernEntry() {
       field('northernResidents.additionalDays' + zone, 'Additional days', 'number') +
       '</div>';
   }
-  const additional = q('additionalEligible').split('\n');
-  const homeHelp = additional.pop();
   body += whenEntered(
     () => entered('northernResidents.additionalDaysA') || entered('northernResidents.additionalDaysB'),
-    detail('What counts as a home?', paragraphs(homeHelp)) +
-      field('northernResidents.additionalEligible', '', 'boolean', additional.join('\n')),
+    ask('additionalEligible'),
   );
   if (slipAmount('t4Slips', 'box31') || slipAmount('t4aSlips', 'box124')) {
     body += whenEntered(
@@ -142,7 +139,7 @@ function northernEntry() {
 function farmEntry() {
   const p = prompts.farming;
   const note = (key) => p['farmingConditionsQuestion.' + key];
-  const show = (key) => guidance('farm.' + key, note(key).split('\n'));
+  const show = (key) => statementRows('farming.meetsConditions', confirmationByText.get(note(key)));
   const [question, ...programs] = p.farmProgramsQuestion.split('\n');
   let body =
     detail('Which programs count?', paragraphs(programs.slice(0, -1).join('\n'))) +
@@ -151,7 +148,7 @@ function farmEntry() {
   const method = values['farming.method'];
   body += field('farming.method', 'Accounting method', fields.farming.method);
   if (!method) return body;
-  body += show('farm') + show(method);
+  body += '<p class="answer-hint">' + answerHint + '</p>' + show('farm') + show(method);
   const home = 'farming.homeOffice';
   const amounts = (keys) => keys.some((k) => entered(home + '.' + k));
   const costs = () =>
@@ -341,7 +338,12 @@ function claimStop() {
     return preview.withdrawalStop;
   if (page === 'northernResidents')
     for (const [path, message] of Object.entries(preview.northernStops))
-      if (values[path] === 'false' && document.getElementById(path + 'false')?.getClientRects().length)
+      if (
+        values[path] === 'false' &&
+        (
+          document.getElementById(path + 'false') || app.querySelector('[data-confirm="' + path + '"]')
+        )?.getClientRects().length
+      )
         return message;
   if (
     page === 'disabilitySupports' &&

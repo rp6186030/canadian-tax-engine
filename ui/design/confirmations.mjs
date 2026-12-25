@@ -1,0 +1,137 @@
+// Only these all-of questions collect individual confirmations. Numbers refer to
+// engine lines (zero is the question), or sentences for single-paragraph prompts.
+// Examples, alternative ways to qualify and any-of questions are plain text.
+const reviewed = {
+  ADOPTION_CONDITIONS_QUESTION: '1 2 4 5',
+  'ADULT_CARE_QUESTIONS.eligibleDependantConditions': '1-5 9 10 13-15',
+  'ADULT_CARE_QUESTIONS.meetsConditions': '2-4 6 9 13-15 17 19 20 22 24-26 30 32-34 37-40',
+  'OTHER_DEPENDANT_QUESTIONS.otherDependantsConditions': '2-6 8-10 13-18',
+  'BENEFIT_QUESTIONS.stable': '1 2',
+  'BENEFIT_QUESTIONS.cgebPartner': '1-4',
+  'ccbConditions.couple': '1-4',
+  'ccbConditions.single': '1-3',
+  'cgebConditions.couple': '1 2 5-7',
+  'cgebConditions.single': '1 4-6',
+  'ccbChildConditions.couple': '1 2 4',
+  'ccbChildConditions.single': '1 2 4',
+  'cgebChildConditions.couple': '1-7',
+  'cgebChildConditions.single': '1-7',
+  CWB_DEPENDANT_QUESTION: '1-4',
+  CWB_CONDITIONS_QUESTION: '1-9',
+  'CWB_PARTNER_QUESTIONS.isEligibleSpouse': '1 3-7',
+  CAPITAL_GAINS_QUESTION: '1-4 8 9',
+  'CHILD_CARE_QUESTIONS.meetsConditions': '1-8 10',
+  'CHILD_DISABILITY_QUESTIONS.meetsConditions': '1 3-7 14 15 17 19-21 24-26 28 29',
+  'CHILD_QUESTIONS.eligibleDependantConditions': '1-7',
+  DISABILITY_CONDITIONS_QUESTION: '1 2 4',
+  'DISABILITY_SUPPORTS_QUESTIONS.meetsConditions': '1 2 7-9',
+  EDUCATOR_CONDITIONS_QUESTION: '1-8',
+  EMPLOYEE_GST_CONDITIONS: '1-12',
+  EMPLOYMENT_EXPENSES_QUESTION: '',
+  FOREIGN_INCOME_QUESTION: '1-3',
+  FOREIGN_TAX_QUESTION: '1-5',
+  HOME_ACCESSIBILITY_CONDITIONS_QUESTION: '1-3',
+  HOME_BUYERS_FEDERAL_CONDITIONS_QUESTION: '1-3 6',
+  HOME_BUYERS_SK_CONDITIONS_QUESTION: '1-5',
+  INVESTMENT_EXPENSES_QUESTION: '',
+  MEDICAL_CONDITIONS_QUESTION: '1-6 9-12',
+  MOVING_QUESTION: '1-24',
+  MULTIGENERATIONAL_CONDITIONS_QUESTION: '1-20 22',
+  'NET_CAPITAL_LOSS_QUESTIONS.meetsConditions': '6 7',
+  'NON_CAPITAL_LOSS_QUESTIONS.meetsConditions': '2-4',
+  'NORTHERN_QUESTIONS.additionalEligible': '1-3',
+  'NORTHERN_QUESTIONS.travelEligible': '1-4',
+  'NORTHERN_QUESTIONS.benefitsEligible': '1-5',
+  OTHER_DUES_CONDITIONS_QUESTION: '1-4 9-12',
+  TIPS_CONDITIONS_QUESTION: '2-8',
+  'PARTNER_QUESTIONS.meetsConditions': '1 2',
+  'PENSION_SPLIT_QUESTIONS.meetsConditions': '1-6',
+  SK_FERTILITY_CONDITIONS_QUESTION: '1-10',
+  SK_HOME_RENOVATION_CONDITIONS_QUESTION: '1-3 5-10',
+  supportConditionsQuestion: '1-8',
+  t3ConditionsQuestion: '1-3 5 6 9',
+  AWARD_CONDITIONS: '2-11',
+  WITHDRAWAL_CONDITIONS: '1-5',
+  'VOLUNTEER_HOURS_QUESTIONS.firefighter': '1 2 7',
+  'VOLUNTEER_HOURS_QUESTIONS.searchAndRescue': '1 2 7',
+  'VOLUNTEER_HOURS_QUESTIONS.medicalFirstResponder': '1-5',
+};
+const segmenter = new Intl.Segmenter('en-CA', { granularity: 'sentence' });
+const split = (text) => Array.from(segmenter.segment(text), (s) => s.segment.trim());
+const matches = (ranges, i) =>
+  ranges.split(' ').some((range) => {
+    const [lo, hi = lo] = range.split('-').map(Number);
+    return range && i >= lo && i <= hi;
+  });
+// The business helpers emit different lines for each combination of costs.
+const businessHelp =
+  /^(Wages and benefits are|Advertising covers|Travel covers|Repairs cover|Office expenses are|Professional fees are|Management fees are|Direct wages cover|Accrual counts|Cash counts|Cash is allowed|Current expenses usually|I can deduct |I can include |CCA cannot |If the rental share changed|Before claiming CCA|If you were earning rent|The usual 50%|A vehicle bought to use|A pickup|Office costs are|Office expenses are)/;
+// Additional statements within mixed lines, indexed as line.sentence.
+// The other sentences in these lines are explanations or instructions.
+const additional = {
+  'ADULT_CARE_QUESTIONS.eligibleDependantConditions': '1.1 3.1 9.1',
+  'ADULT_CARE_QUESTIONS.meetsConditions': '2.1 2.2 3.1 14.1 24.1 24.2 33.1 37.1',
+  'OTHER_DEPENDANT_QUESTIONS.otherDependantsConditions': '3.1 4.1 5.1 13.1 14.1 14.2 16.1',
+  CAPITAL_GAINS_QUESTION: '2.1',
+  'CHILD_CARE_QUESTIONS.meetsConditions': '2.1',
+  'CHILD_DISABILITY_QUESTIONS.meetsConditions': '4.1 20.1 24.1',
+  'CHILD_QUESTIONS.eligibleDependantConditions': '4.1 5.1 6.1',
+  'DISABILITY_SUPPORTS_QUESTIONS.meetsConditions': '1.1 7.1 8.1',
+  EMPLOYEE_GST_CONDITIONS: '1.1 1.2 5.1 8.1 9.1 12.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Everyone': '0.1 2.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Contract and T2200': '0.1 1.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Legal or accounting fees': '0.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Work travel': '0.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Vehicle': '0.1 3.1 4.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Parking': '0.1 2.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Office supplies': '0.1 0.2',
+  'EMPLOYMENT_EXPENSE_GROUPS.Other expenses': '0.1 2.1 3.1 3.2 4.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Home office eligibility': '0.1',
+  'EMPLOYMENT_EXPENSE_GROUPS.Home office amounts': '0.1 1.1 1.2 3.1 6.1 6.2',
+  FOREIGN_TAX_QUESTION: '2.2 6.1',
+  HOME_ACCESSIBILITY_CONDITIONS_QUESTION: '3.1 3.2 3.3 3.4 3.5',
+  INVESTMENT_EXPENSES_QUESTION: '1.1',
+  MOVING_QUESTION: '1.1 2.1 3.1 4.1 6.1 12.1 13.1 15.1 17.1 18.1 24.1 24.2',
+  MULTIGENERATIONAL_CONDITIONS_QUESTION: '4.1 6.1 7.1 9.1 10.1 10.2 11.1 12.2',
+  'NET_CAPITAL_LOSS_QUESTIONS.meetsConditions': '6.1',
+  'NORTHERN_QUESTIONS.travelEligible': '1.1 4.1',
+  'NORTHERN_QUESTIONS.benefitsEligible': '1.1 4.1 5.1',
+  'PENSION_SPLIT_QUESTIONS.meetsConditions': '1.1 2.1 4.1',
+  supportConditionsQuestion: '1.1 2.1 5.1',
+  t3ConditionsQuestion: '1.1 1.2 3.1 6.1 7.1',
+  AWARD_CONDITIONS: '3.1',
+};
+// The generated business variants reorder costs. Select follow-up assertions
+// by wording rather than by position within a particular example.
+const businessStatement =
+  /^(I |My |If I |Nobody else |For shared rooms |For any |Each of my |All are in Canada|For condo fees|For purchases, the seller|Elsewhere I entered|The pay was reasonable|As far as I know|The total includes personal|For a pickup, van or SUV, I checked|This balance covers|It was (ready|reasonable)|For the full cost, I added|No one used a special)/;
+export function confirmation(key, text) {
+  key = key
+    .replace('OTHER_DEPENDANT_QUESTIONS.care.', 'ADULT_CARE_QUESTIONS.')
+    .replace('CHILD_QUESTIONS.disability.', 'CHILD_DISABILITY_QUESTIONS.');
+  const business = /^(selfEmployment|businessVehicle|businessCca|rental|rentalCca)ConditionsQuestion/.test(key);
+  const group = key.startsWith('EMPLOYMENT_EXPENSE_GROUPS.') || key.startsWith('farmingConditionsQuestion.');
+  if (!business && !group && !(key in reviewed)) return;
+  if (key === 'farmingConditionsQuestion.confirm' || key === 'EMPLOYMENT_EXPENSES_QUESTION')
+    return { lead: text, parts: [] };
+  const lines = text.includes('\n') || group ? text.split('\n') : split(text);
+  const lead = group ? '' : lines[0].replace(/^- /, '');
+  const parts = [];
+  lines.forEach((line, i) => {
+    if (!group && !i) return;
+    const clean = line.trim().replace(/^- /, '');
+    const statement = group || (business ? !businessHelp.test(clean) : matches(reviewed[key], i));
+    if (key.startsWith('farmingConditionsQuestion.') || /^\s+/.test(line)) {
+      parts.push([clean, statement]);
+      return;
+    }
+    // A note after a statement stays next to it, outside its label.
+    split(clean).forEach((sentence, j) => {
+      const more = business
+        ? businessStatement.test(sentence) && !/^I can confirm this if|I can leave out this claim/.test(sentence)
+        : !!additional[key]?.split(' ').includes(i + '.' + j);
+      parts.push([sentence, j === 0 ? !!statement : more]);
+    });
+  });
+  return { lead, parts };
+}

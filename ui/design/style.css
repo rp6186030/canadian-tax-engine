@@ -758,3 +758,18 @@ aside {
 .claim-card .claim-card {
   border-left: 3px solid var(--green);
 }
+.answer-hint {
+  color: var(--green);
+  font-weight: 600;
+  margin: 10px 0;
+}
+.conditions p {
+  margin: 8px 0 14px;
+}
+.result-list li {
+  margin-bottom: 12px;
+}
+#farm-open .link {
+  text-align: left;
+  text-decoration: underline;
+}
