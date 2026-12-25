@@ -88,10 +88,21 @@ test('page 2 educational program, page 4 Part C periods without overlap and Part
     '- They were confined to prison or a similar institution for at least two weeks.',
     '- Separately count months when they attended school part time in a qualifying program. Skip any month containing a week you counted.',
   ].join('\n'));
+  expect(care.fullTimeWeeks).toBe([
+    'How many weeks in 2025 were you enrolled full time in a qualifying program? Skip this question and the next if you answered no about studying.',
+    '- Use your school records and count each week once.',
+    '- If you entered another person, count only weeks when you were both enrolled full time in qualifying programs.',
+    '- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.',
+  ].join('\n'));
+  expect(care.months).toBe([
+    'How many other months in 2025 were you enrolled part time in a qualifying program? Count each month once. Skip any month that includes even part of a week you counted above.',
+    '- If you entered another person, count instead the months when you were both enrolled in qualifying programs, full time or part time.',
+    '- Enter zero if none.',
+  ].join('\n'));
   expect(QUESTIONS.childCareStudy.ask).toBe([
-    'Did either situation apply in 2025? Answer no without a child care claim. Answer yes if unsure.',
-    '- You chose no other person and were enrolled in a qualifying educational program at some time in 2025.',
-    '- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.',
+    'Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.',
+    '- You chose no other person and attended school in a qualifying full-time or part-time program.',
+    '- You and the other person both attended school in qualifying programs at the same time, full time or part time, and your net income was higher. Compare incomes before child care expenses and social benefits repayment.',
   ].join('\n'));
 });
 

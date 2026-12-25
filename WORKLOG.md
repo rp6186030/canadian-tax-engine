@@ -1593,3 +1593,38 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked T4A boxes 020 and 048 against 2025 sales or farm fees after allowing for amounts reported earlier. A late slip alone keeps box 022 and the CRA letter reminder without starting T2125, T2042 or self-employment CPP. T1163 keeps its own confirmation.
 - Tested: Both type checks and all 5,137 tests passed. All 527 saved returns matched f6ebe00 exactly. With the engine patch applied separately to cb40559 after #215, all 533 matched. In 3,844 extra cases without the new entries, only wording changed on 2,929 stopped returns.
 - Left or unclear: Independent review is pending. T4002 page 13 asks for the amount and year in the letter. Identifying the slip is our advice.
+### 2026-12-25 14:36 - #211 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1163, T1175 and AGR-1 comparisons, with inventory, whole-dollar rounding, farm losses, and accrued versus cash T4A fees in mixed and coupled returns.
+- Tested: Seeds 777411 and 777412 passed against f6ebe00 in 30.51 and 33.57 seconds. Each checked 527 fixtures, 12,000 random returns, 4,675 directed returns, 1,200 reconciled couples and 11 separate setup stops. Both type checks and all 5,125 tests passed.
+- Left or unclear: No differences remain. The oracle now rounds the exact vehicle-financing share once on 9829. The live comparison checks the minimum-tax decision and leaves program benefits and commodity eligibility outside scope.
+
+### 2026-12-25 14:37 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for AgriStability and AgriInvest farms (#211).
+- Tested: My own seed 777421 gave no differences on 527 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5125 tests passed.
+- Left or unclear: Nothing.
+### 2026-12-25 14:11 - #215 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T778 Part D for parents in school. Line 25 now goes to 21400. Missing school dates stop the estimate only when they could raise the deduction.
+- Tested: Both type checks and 5,109 tests passed, including one cent of minimum tax. A separate calculation matched 2,400 study cases. Another 2,400 returns without Part D matched 9c180ce exactly.
+- Left or unclear: Only the coverage check for the separate hand-worked returns failed. Those returns and an independent review are pending.
+
+### 2026-12-25 14:12 - #215 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan child care returns from the printed 2025 forms. Covered full-time and part-time students, two couples with overlapping study, a child approved for the disability tax credit, and a Part B claim with the workers benefit and child and family benefits.
+- Tested: A separate integer-cent calculation matched 1,471 amounts, nine counts and all 48 T691 table values. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison awaits integration.
+- Entry follow-up: Completed all 95 yes-or-no answers per return and entered zero for the lower earner in the mixed-study case's T778 row 8 input. Every expected row was preserved byte for byte. npm test passed 5,085 tests. The six study fixtures now reach child care validation, where this branch still rejects the new study field pending integration.
+- CCB follow-up: Checked the CRA examples and recalculated the annual entitlement in return 06 from the twelve row 20 amounts. It is $7,836.32. The scheduled payments total $7,836.30 after monthly truncation. Only the Annual row changed. npm test passed 5,085 tests, and the six study fixtures still await the new study field on this branch.
+
+### 2026-12-25 14:33 - #215 - Codex GPT-6.3 Astra - builder
+- Did: Merged main at f6ebe00. Moved the shared weeks check to Part D so lower and equal earners can leave Part C blank. Updated the reminder and shortened the three study questions.
+- Tested: Checked the wording against T778 E (25) page 4. Reproduced both refusals before the fix. Tested 16 shared weeks with zero Part C weeks for lower and equal earners, and one week too many for the higher earner. Both type checks and all 5,159 tests passed.
+- Left or unclear: The reviewer will re-check the changes.
+
+### 2026-12-25 14:31 - #215 - Claude Opus 5.6 - reviewer
+- Did: Reviewed Form T778 Part D at 0911f6c and asked for one change. A new reminder leads the lower earner of a student couple into a refusal. The arithmetic needs no change. Zero is the right floor for row 22, and the weeks and months rules match the form for one person and for a couple.
+- Tested: 3,487 random and 3,199 boundary estimates matched my own calculator through T1 row 167, 3,172 of them with Part D. 205 returns at the minimum tax line agreed. 5,167 outputs without Part D equal main at 95c81ab apart from a new reminder. Tests caught 15 of 15 deliberate breaks. 5,115 of 5,116 tests passed.
+- Left or unclear: The change needs a re-check. The one failing test is the CCB Annual row in hand-worked return 06, which its author is settling. Optional: shorter questions. Not checked: the Income Tax Act, the app screens and changes after 0911f6c.
+
+### 2026-12-25 14:35 - #215 - Claude Opus 5.6 - reviewer
+- Did: Re-checked Form T778 Part D at 37d1d40 and approved it. Lower and equal earners are no longer refused, and the new reminder and shorter questions are right.
+- Tested: 1,409 random and 3,233 boundary estimates matched my own calculator through T1 row 167. 5,176 returns without Part D equal main at f6ebe00 apart from the reminder. All six hand-worked returns matched. Tests caught both deliberate breaks. All 5,159 tests passed.
+- Left or unclear: Nothing to fix. Not checked: the Income Tax Act and the app screens.

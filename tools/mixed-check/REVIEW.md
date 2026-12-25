@@ -1,5 +1,116 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #211 AgriStability and AgriInvest farm income
+
+The oracle uses the saved T1163 E (25), T1175 E (25), AGR-1 (25)
+and Guide RC4060, checked December 25, 2026. The combined checks
+include clergy housing, business investment losses, child care,
+both returns from couples, and the separate family benefit estimates.
+
+- Fixture 01 has $599.00 of profit before current home expenses.
+  T1175 row 9 adds $1,293.00 to T1163 line 9896 and changes line
+  9969 to a $694.00 loss. Line 9942 then adds $694.00 of purchased
+  inventory. T2042 would still show the $599.00 profit before
+  taking home expenses, so its mandatory adjustment would be zero.
+  The $49,600.00 optional adjustment leaves final T1163 profit of
+  $49,600.00, $694.00 more than the equivalent T2042.
+  [T1163 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf) · [Guide RC4060, lines 9941–9942](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html#line9942)
+- In fixture 03, $5,969.00 of loss on 9969 less $362.00 on
+  9940 gives a $6,331.00 loss on amount A. The $2,981.00 mandatory
+  adjustment leaves a $3,350.00 loss on 9944. The $1,581.00
+  add-back on 9934 leaves $1,769.00 to deduct. T1175 carries the
+  $1,581.00 of home expenses to a later year.
+  [T1175 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf)
+- Fixture 02 uses $2,250.00 of recapture on 9575 and $1,032.00 of
+  terminal loss within 9896. T1175 endnote 3 and T1163's printed
+  income line govern the recapture even though RC4060 chapter 4
+  names 9600. In fixture 05 the running costs of $4,588.04 go to
+  9819 as $4,588.00. The $2,354.92 of loan interest goes to 9829
+  as $2,355.00. Positive Fund 2 of $1,783.47 goes to T1 line
+  13000 in cents. The negative AGR-1 box 18 controls correctly
+  stop with the scope reason for the separate deduction on 23200.
+  [T1175 (25), endnote 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Guide RC4060, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-06.html) · [AGR-1 (25), box 18](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/agr-1/agr-1-fill-25e.pdf)
+- Custom feeding belongs in Total A and its purchases in Total C.
+  For the directed cash farm with $10,000.00 on 9950 and $2,175.00
+  spread over the four other supported fee lines, the issue's
+  rounding allowance gives a box 048 limit of $12,176.50.
+  The return with $12,176.51 stops. The accrued-fee reminder applies
+  to accrual farms because the slip can include fees already reported.
+  The accrual stock controls exercise -$2.49, -$2.50 and -$2.51
+  on 9950 and 9960. They print as -$2.00, -$3.00 and -$3.00.
+  Negative cash entries are invalid.
+  [Guide RC4060, chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html)
+
+### Differences found during development
+
+- Couple 699 in both seeds exposed an oracle rounding error on 9829.
+  Chart C allows $78.99 and the farm-use ratio is 9,000 ÷ 18,000.
+  The share is exactly $39.495. T1163 rounds the amount on 9829
+  to $39.00. The checker had rounded to cents first, producing
+  $40.00. The $1.00 farm profit difference then flowed into
+  Schedule 8, net income and the partner's entered amounts. The
+  smallest directed version allocates half of $0.99 of truck interest.
+  The exact $0.495 rounds to zero on 9829. Half of $1.00 rounds
+  to $1.00. The engine is right. The initial probe also lacked the
+  engine's supplemental Chart A financing entries. They provide the
+  amounts underlying 9829 and do not enter the running-cost subtotal.
+  [T1163 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf) · [Guide RC4060, line 9829](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html#line9829)
+- Random return 6518 in seed 777411 and return 1586 in seed 777412
+  each have two independent stops. On T1175 column 21, the Class 8
+  basis of $4,072.00 allows $477.00 after 214 days. The entered
+  $477.58 rounds to $478.00. The second return's Class 50 basis
+  of $2,403.00 allows $655.00 after 181 days. Its $655.52 claim
+  rounds to $656.00. Both filers also had pensionable wages and
+  started receiving CPP in 2025. Schedule 8 Part 2 requires a
+  prorated exemption whose month count is unresolved. The engine
+  correctly stops for that reason and the oracle now checks both.
+  [T1175 (25), Area A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 8 (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+### Comparison
+
+Both runs exited 0 against `f6ebe00`. The 527 hand-worked returns
+agreed on 57,013 values, including 910 in the six new fixtures.
+Both type checks and all 5,125 tests passed.
+
+| Check | Seed 777411 | Seed 777412 |
+| --- | ---: | ---: |
+| Base returns | 19,232 | 19,232 |
+| Random / directed returns | 12,000 / 4,675 | 12,000 / 4,675 |
+| Shared tax rows | 6,761,075 | 6,800,003 |
+| Benefit rows | 542,547 | 548,535 |
+| Random returns with T1163 input | 3,819 | 3,826 |
+| Cash / accrual T1163 calculations | 2,621 / 959 | 2,644 / 969 |
+| Negative Total A / negative Total C | 423 / 471 | 425 / 483 |
+| Mandatory inventory / optional inventory / home expense add-back | 1,073 / 1,402 / 462 | 1,050 / 1,424 / 477 |
+| Mandatory inventory with current home expenses | 270 | 278 |
+| Loan interest / lease costs on 9829 | 983 / 249 | 1,008 / 257 |
+| CCA / recapture / terminal loss | 3,207 / 834 / 786 | 3,247 / 826 / 786 |
+| Main loss / restricted loss with T1A Part 4 P / prior restricted loss | 780 / 677 / 252 | 779 / 691 / 260 |
+| Fund 2 with T1163 / without T1163 | 765 / 1,623 | 767 / 1,641 |
+| With T4A box 048 / accrued-fees reminders | 1,067 / 115 | 1,108 / 114 |
+| With clergy deduction / allowable business investment loss | 1,704 / 1,137 | 1,719 / 1,137 |
+| With child care / workers benefit / disability supports | 803 / 467 / 1,232 | 825 / 475 / 1,261 |
+| With OAS / EI repayment / benefits request | 299 / 438 / 582 | 295 / 427 / 587 |
+| Within a cent of minimum tax | 3 | 3 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples with one or both / both on T1163 | 461 / 327 | 461 / 327 |
+| Couple setup stops compared | 11 | 11 |
+| Slip order / empty / all-zero / split checks | 803 / 804 / 805 / 804 | 822 / 823 / 824 / 823 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 30.51 s | 33.57 s |
+
+Each seed paired T1163 with every other random part except a separate
+self-employment business, which the directed T1163 and T2125 return
+covers as a scope stop. Couple setup stops were separately compared
+before replacements were drawn. They arose from excessive equipment
+CCA claims, a business investment loss carryover or negative T1-M
+net eligible income.
+
+The check verifies income tax and the separate family benefit estimates.
+Participation, commodity eligibility and the AgriStability and AgriInvest
+payments are outside its scope. The fixtures verify the oracle's T691 rows.
+The live comparison checks the resulting minimum-tax decision.
+
 ## December 25, 2026 · #207 clergy residence
 
 Checked T1223 E (25), T1-M E (25), T777 E (25), T1A E (25), the

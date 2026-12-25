@@ -70,5 +70,6 @@
   "home_buyers": [1000000, 1500000],
   "emergency_volunteer_exemption": 100000,
   "restricted_farm_loss": [250000, 1750000],
+  "agri_custom_feeding_rounding": 150,
   "disability_volunteer_supplies": [600000, 600000, 300000, 100000]
 }

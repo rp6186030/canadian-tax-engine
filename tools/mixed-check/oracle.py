@@ -32,6 +32,10 @@ def positive(value):
     return max(0, value)
 
 
+def whole_dollars(amount):
+    return times(amount, 1, 100) * 100
+
+
 def money(entry, *fields):
     return sum(cents((entry or {}).get(field)) for field in fields)
 
@@ -1621,7 +1625,7 @@ def business_vehicle_cost(data, out, enabled, capital_enabled, form):
         raise Refusal("vehicle lease with interest")
     parking, insurance = (money(entry, name) for name in ("parking", "supplementaryInsurance"))
     if not (paid or parking or insurance or any(operating.values()) or lease):
-        return 0
+        return 0, 0
     if not enabled and not lease:
         raise Refusal("business vehicle unavailable")
     business_km, total_km = business_vehicle_kilometres(
@@ -1632,25 +1636,29 @@ def business_vehicle_cost(data, out, enabled, capital_enabled, form):
         limit = times(month_limit, interest["days"], 30)
         available = min(paid, limit)
         out.rows(form, {f"Chart B {row}": amount for row, amount in ((17, paid), (18, limit), (19, available))})
-    operating[4] = available
+    financing = available
     if lease:
-        operating[8] = chart_c(lease, out, form)
-    shared = sum(operating.values())
+        financing = chart_c(lease, out, form)
+    financing_row = 8 if lease else 4
+    on_9829 = financing if form == "T1163" else 0
+    shared = sum(operating.values()) + financing - on_9829
     allocated = times(shared, business_km, total_km) if total_km else 0
     deduction = allocated + parking + insurance
-    chart = operating | {1: business_km, 2: total_km, 12: shared, 13: allocated,
+    chart = operating | {financing_row: financing, 1: business_km, 2: total_km, 12: shared, 13: allocated,
                          14: parking, 15: insurance, 16: deduction}
     out.rows(form, {f"Chart A {row}": amount for row, amount in chart.items()})
-    return deduction
+    # Unlike the running costs, the allocated financing share has no
+    # intermediate chart row. Round it once where T1163 prints 9829.
+    return deduction, Fraction(on_9829 * business_km, total_km) if on_9829 and total_km else 0
 
 
-def cca_columns(opening, additions, days, rates):
+def cca_columns(opening, additions, days, rates, *, unit=1):
     """Area A balance, first-year adjustment, basis and claim ceiling."""
     rate, factor_numerator, factor_denominator = rates
     balance = opening + additions
-    incentive = times(additions, factor_numerator, factor_denominator)
+    incentive = unit * times(additions, factor_numerator, unit * factor_denominator)
     base = balance + incentive
-    maximum = min(balance, times(base, rate * days, 100 * 365))
+    maximum = min(balance, unit * times(base, rate * days, unit * 100 * 365))
     return balance, incentive, base, maximum
 
 
@@ -1673,17 +1681,19 @@ def write_cca_class(form, part, opening, additions, columns, claimed, out):
 
 
 def equipment_cca(data, out, enabled, form):
+    round_amount = whole_dollars if form == "T1175" else int
+    unit = 100 if form == "T1175" else 1
     entry = data.get("businessCca") or {}
     active_classes = []
-    for item in entry.get("classes", []):
+    for index, item in enumerate(entry.get("classes", [])):
         opening, additions = (money(item, key) for key in ("openingUcc", "additions"))
         if opening or additions or money(item, "claim"):
-            active_classes.append((item, opening, additions))
+            active_classes.append((index, item, opening, additions))
     if not active_classes:
         return 0, 0
     confirmed = entry.get("meetsConditions")
     if not confirmed and all(item.get("claim") is not None and not money(item, "claim")
-                             for item, _, _ in active_classes):
+                             for _, item, _, _ in active_classes):
         return 0, 0
     if not enabled:
         raise Refusal("business CCA unavailable")
@@ -1692,13 +1702,14 @@ def equipment_cca(data, out, enabled, form):
     if not confirmed:
         raise Refusal("business CCA conditions")
     total_cca = total_additions = 0
-    for item, opening, additions in active_classes:
+    for index, item, opening, additions in active_classes:
         class_number = item["class"]
-        columns = equipment_cca_columns(class_number, opening, additions, entry["days"])
+        opening, additions = map(round_amount, (opening, additions))
+        columns = cca_columns(opening, additions, entry["days"], LIMITS["equipment_cca"][class_number], unit=unit)
         maximum = columns[3]
-        claimed = maximum if item.get("claim") is None else money(item, "claim")
+        claimed = maximum if item.get("claim") is None else round_amount(money(item, "claim"))
         if claimed > maximum:
-            raise Refusal("chosen CCA exceeds maximum")
+            raise Refusal(f"businessCca.classes[{index}].claim")
         write_cca_class(form, f"Area A, Class {class_number}", opening, additions, columns, claimed, out)
         total_additions += additions
         total_cca += claimed
@@ -1710,8 +1721,10 @@ def farm_cca_classes(entry):
             if item.get("dispositions") or money(item, "openingUcc", "additions", "claim")]
 
 
-def farm_machinery(data, farm, out):
-    """T2042 Areas A–D for qualifying 2025 additions and whole farm classes."""
+def farm_machinery(data, farm, out, form):
+    """T2042 and T1175 Areas A–D for qualifying additions and farm classes."""
+    round_amount = whole_dollars if form == "T1175" else int
+    unit = 100 if form == "T1175" else 1
     entry = data.get("farmCca") or {}
     entered_classes = entry.get("classes", [])
     for index, item in enumerate(entered_classes):
@@ -1756,12 +1769,12 @@ def farm_machinery(data, farm, out):
                 raise Refusal("farm equipment selling expenses")
             if net > money(sale, "capitalCost"):
                 raise Refusal("farm equipment capital gain")
-            net_proceeds += net
+            net_proceeds += round_amount(net)
         if sold:
-            out.rows("T2042", {3: net_proceeds, 5: net_proceeds}, f"Area D, Class {number}")
+            out.rows(form, {3: net_proceeds, 5: net_proceeds}, f"Area D, Class {number}")
         proceeds += net_proceeds
 
-        opening, additions = (money(item, field) for field in ("openingUcc", "additions"))
+        opening, additions = (round_amount(money(item, field)) for field in ("openingUcc", "additions"))
         if number == "6":
             building_cost += additions
         else:
@@ -1780,28 +1793,30 @@ def farm_machinery(data, farm, out):
             maximum = 0
         else:
             rate, numerator, denominator = LIMITS["farm_cca"][number]
-            adjustment = times(positive(additions - net_proceeds), numerator, denominator)
+            adjustment = unit * times(positive(additions - net_proceeds), numerator, denominator * unit)
             base = balance + adjustment
-            maximum = min(balance, times(base, rate * entry["days"], 100 * 365))
+            maximum = min(balance, unit * times(base, rate * entry["days"], unit * 100 * 365))
             rows.update({13: balance, 19: base})
             if additions:
                 rows.update({10: additions, 12: additions, 17: adjustment, 18: 0})
                 if sold:
                     rows.update({14: net_proceeds, 16: net_proceeds})
-        claim = maximum if item["claim"] is None else money(item, "claim")
+        claim = maximum if item["claim"] is None else round_amount(money(item, "claim"))
         if claim > maximum:
             raise Refusal(f"farmCca.classes[{index}].claim")
         cca += claim
         closing = balance - claim if 13 in rows else 0
-        out.rows("T2042", rows | {21: claim, 22: closing}, f"Area A, Class {number}")
+        out.rows(form, rows | {21: claim, 22: closing}, f"Area A, Class {number}")
     if building_cost:
-        out.rows("T2042", {9927: building_cost}, "Area C")
+        out.rows(form, {9927: building_cost}, "Area C")
     if any(item["dispositions"] for item in classes):
-        out.rows("T2042", {9926: proceeds}, "Area D")
+        out.rows(form, {9926: proceeds}, "Area D")
     return cca, equipment_cost, recapture, terminal_loss
 
 
 def business_vehicle_cca(data, out, enabled, form):
+    round_amount = whole_dollars if form == "T1163" else int
+    unit = 100 if form == "T1163" else 1
     vehicle = data.get("businessVehicle") or {}
     entry = vehicle.get("cca") if enabled else None
     if not entry:
@@ -1830,15 +1845,16 @@ def business_vehicle_cca(data, out, enabled, form):
         if price > limits[number] and cost == price:
             raise Refusal("vehicle CCA taxes")
         additions = min(cost, times(limits[number], 100 + sum(LIMITS["vehicle_sales_tax"])))
-    columns = cca_columns(opening, additions, days, LIMITS["vehicle_cca"][number])
-    claimed = columns[3] if entry.get("claim") is None else money(entry, "claim")
+    opening, additions = map(round_amount, (opening, additions))
+    columns = cca_columns(opening, additions, days, LIMITS["vehicle_cca"][number], unit=unit)
+    claimed = columns[3] if entry.get("claim") is None else round_amount(money(entry, "claim"))
     if claimed > columns[3]:
         raise Refusal("vehicle claim exceeds maximum")
     # Chart A shows the distance used to calculate the business share,
     # including when the vehicle has no current operating expenses.
     out.rows(form, {"Chart A 1": business_km, "Chart A 2": total_km})
-    write_cca_class(form, f"Area A, Class {number}", opening, additions, columns, claimed, out)
-    business_claim = times(claimed, business_km, total_km)
+    write_cca_class("T1175" if form == "T1163" else form, f"Area A, Class {number}", opening, additions, columns, claimed, out)
+    business_claim = unit * times(claimed, business_km, total_km * unit)
     return claimed, business_claim, additions
 
 
@@ -1911,6 +1927,93 @@ FARM_EXPENSE_LINES = ("9661", "9662", "9663", "9664", "9711", "9712", "9713", "9
                       "9796", "9797", "9798", "9799", "9802", "9803", "9804", "9805", "9808", "9809",
                       "9810", "9811", "9814", "9820", "9937", "9938", "9790")
 
+AGRI_INCOME_LINES = ("9950", "9540", "9544", "9574", "9575", "9601", "9605", "9607",
+                     "9610", "9611", "9612", "9613", "9614", "9600")
+AGRI_ALLOWABLE_LINES = ("9661", "9662", "9663", "9665", "9713", "9714", "9764", "9799",
+                        "9801", "9802", "9815", "9822", "9836", "9953")
+AGRI_OTHER_LINES = ("9760", "9765", "9792", "9795", "9796", "9798", "9804", "9805", "9807", "9808",
+                    "9809", "9810", "9811", "9816", "9820", "9821", "9823", "9824", "9825", "9826",
+                    "9827", "9937", "9938", "9896")
+
+
+def farming_deductible(result, entry, out):
+    if result >= 0:
+        return result
+    loss_type = entry.get("lossType")
+    if loss_type == "personal":
+        raise Refusal("personal farm loss")
+    if loss_type not in ("main", "restricted"):
+        raise Refusal("farming loss after inventory")
+    if loss_type == "main":
+        return result
+    base, maximum = LIMITS["restricted_farm_loss"]
+    loss = -result
+    allowable = min(loss, maximum, base + times(loss - base, 50))
+    if loss > allowable:
+        out.rows("T1A", {"P": loss - allowable}, "Part 4")
+    return -allowable
+
+
+def t1163(entry, t1, out, *, running, financing, cca, recapture, terminal_loss, machinery):
+    """T1163 pages 3–5 and T1175 page 1, in the order of the printed subtotals."""
+    cash = entry["method"] == "cash"
+    raw_income, raw_expenses = entry.get("income") or {}, entry.get("expenses") or {}
+    for fields, allowed, section, signed in (
+            (raw_income, AGRI_INCOME_LINES, "income", "9950"),
+            (raw_expenses, ("9960", *AGRI_ALLOWABLE_LINES, *AGRI_OTHER_LINES), "expenses", "9960")):
+        for code in fields:
+            if code not in allowed or (money(fields, code) < 0 and (cash or code != signed)):
+                raise Refusal(f"farming.{section}.{code}")
+    inventory = entry.get("inventory")
+    if not cash and (money(inventory, "purchasedValue", "fairMarketValue", "optional")
+                     or money(raw_expenses, "9937", "9938")):
+        raise Refusal("farming accrual inventory")
+
+    income = {code: whole_dollars(money(raw_income, code)) for code in AGRI_INCOME_LINES}
+    expenses = {code: whole_dollars(money(raw_expenses, code))
+                for code in ("9960", *AGRI_ALLOWABLE_LINES, *AGRI_OTHER_LINES)}
+    income["9575"] += recapture
+    home = entry.get("homeOffice") or {}
+    current_home = {row: whole_dollars(money(home, field)) for row, field in
+                    zip((1, 2, 3, 4, 5, 6, 8), BUSINESS_HOME_COSTS)}
+    current = sum(current_home.values())
+    earlier = whole_dollars(money(home, "carriedForward"))
+    if current or earlier:
+        out.rows("T1175", {row: amount for row, amount in current_home.items() if amount}
+                 | {9: current, 10: earlier, "Total": current + earlier})
+    expenses["9896"] += terminal_loss + current
+    expenses.update({"9819": whole_dollars(running), "9829": whole_dollars(financing), "9936": cca})
+    other_income = sum(income.values()) - income["9950"]
+    gross = income["9950"] + other_income
+    allowable_costs = sum(expenses[line] for line in AGRI_ALLOWABLE_LINES)
+    other_costs = sum(expenses.values()) - expenses["9960"] - allowable_costs
+    total_expenses = expenses["9960"] + allowable_costs + other_costs
+    before_adjustments = gross - total_expenses
+    if cash and before_adjustments < 0 and inventory is None:
+        raise Refusal("farming inventory required")
+    purchased, optional = (whole_dollars(money(inventory, field)) for field in ("purchasedValue", "optional"))
+    mandatory = min(positive(-before_adjustments), purchased) if cash else 0
+    # RC4060 caps the elected amount at the underlying market value net
+    # of the mandatory adjustment. T1163 then displays whole dollars.
+    if money(inventory, "optional") > positive(money(inventory, "fairMarketValue") - mandatory):
+        raise Refusal("farming optional inventory limit")
+    a = before_adjustments - earlier
+    b = mandatory + optional
+    c = a + b
+    home_addback = min(positive(-c), current + earlier)
+    result = c + home_addback
+    deductible = farming_deductible(result, entry, out)
+    rows = {key: value for key, value in (income | expenses | {
+        "9940": earlier, "9941": optional, "9942": mandatory, "9934": home_addback}).items() if value}
+    if machinery:
+        rows["9936"] = cca
+    out.rows("T1163", rows | {"9950": income["9950"], "Total B": other_income, "9959": gross,
+                              "9960": expenses["9960"], "Total D": allowable_costs, "Total E": other_costs,
+                              "9968": total_expenses, "9969": before_adjustments, "A": a, "B": b, "C": c,
+                              "9944": c, "9946": result})
+    t1[14099], t1[14100] = gross, deductible
+    return deductible
+
 
 def t2042(entry, t1, out, *, vehicle=0, cca=0, recapture=0, terminal_loss=0, machinery=False):
     """T2042 Parts 3–5 and 7, for a sole owner using confirmed amounts."""
@@ -1945,20 +2048,7 @@ def t2042(entry, t1, out, *, vehicle=0, cca=0, recapture=0, terminal_loss=0, mac
 
     allowed, home_rows = business_home_deduction(home, after_inventory)
     result = after_inventory - allowed
-    deductible = result
-    if result < 0:
-        loss_type = entry.get("lossType")
-        if loss_type == "personal":
-            raise Refusal("personal farm loss")
-        if loss_type not in ("main", "restricted"):
-            raise Refusal("farming loss after inventory")
-        if loss_type == "restricted":
-            base, maximum = LIMITS["restricted_farm_loss"]
-            loss = -result
-            allowable = min(loss, maximum, base + times(loss - base, 50))
-            deductible = -allowable
-            if loss > allowable:
-                out.rows("T1A", {"P": loss - allowable}, "Part 4")
+    deductible = farming_deductible(result, entry, out)
     inputs = income | expenses | {"9819": vehicle, "9936": cca, "9941": optional, "9942": mandatory, "9945": allowed}
     rows = {key: value for key, value in (inputs | home).items() if value}
     if machinery:
@@ -2498,11 +2588,14 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
     farm = data.get("farming")
     entry = data.get("selfEmployment") or {}
-    if farm and farm.get("agriPrograms"):
+    agri = bool(farm and farm.get("agriPrograms"))
+    if agri and not farm.get("method"):
         raise Refusal("farming Agri programs")
+    if agri and not farm.get("meetsConditions"):
+        raise Refusal("agri conditions")
     if farm and entry:
         machinery = data.get("farmCca")
-        farm_has_amounts = ((machinery or {}).get("meetsConditions") and farm_cca_classes(machinery)
+        farm_has_amounts = (agri or (machinery or {}).get("meetsConditions") and farm_cca_classes(machinery)
                             or money(farm.get("inventory"), "optional")) or any(
             cents(value) for field in ("income", "expenses", "homeOffice") for value in (farm.get(field) or {}).values())
         business_has_amounts = money(entry, "sales", "otherIncome") or any(
@@ -2515,6 +2608,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             entry = {}
         else:
             farm = None
+    fund2 = money(data.get("agriInvest"), "fund2")
+    if fund2 < 0:
+        raise Refusal("negative Fund 2 withdrawal")
     if any(slip.get("hasStoppingBoxes") for slip in t4e):
         raise Refusal("T4E stopping boxes")
     # An amount-free T4E cannot supply chart row 0, benefits or withholding.
@@ -2544,7 +2640,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1 = {10100: t4_pay + released + volunteer_pay - wage_loss_offset,
           11900: boxes(t4e, "box14"), 11905: boxes(t4e, "box37"),
           14400: boxes(t5007, "box10"), 14500: boxes(t5007, "box11"),
-          13000: boxes(t4a, "box042", "box130"),
+          13000: boxes(t4a, "box042", "box130") + fund2,
           43700: boxes(t4, "box22") + boxes(t4e, "box22", "box23") + boxes(t4a, "box022")}
     t1.update(support | information)
     public_pension_lines(data, t1)
@@ -2606,29 +2702,48 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     for field, commission in (("box020", True), ("box048", False)):
         fees = boxes(t4a, field)
         if fees and farm and field == "box048":
-            if fees > money(farm.get("income"), "9601"):
+            farm_income = farm.get("income")
+            if agri:
+                represented = money(farm_income, "9950", "9601", "9611", "9614", "9600")
+                if money(farm_income, "9950"):
+                    represented += LIMITS["agri_custom_feeding_rounding"]
+                if farm["method"] == "cash" and fees > represented:
+                    raise Refusal("farming T4A custom work")
+            elif fees > money(farm_income, "9601"):
                 raise Refusal("farming T4A custom work")
             continue
         if fees and (not entry or (entry["kind"] == "commission") != commission or fees > money(entry, "sales")):
             raise Refusal(f"T4A {field} sales")
-    business_form = "T2042" if farm else "T2125"
-    vehicle = business_vehicle_cost(data, out, business_vehicle, vehicle_cca_lease, business_form)
-    equipment_claim, equipment_additions = equipment_cca(data, out, business_cca, business_form)
+    business_form = "T1163" if agri else "T2042" if farm else "T2125"
+    cca_form = "T1175" if agri else business_form
+    vehicle, financing = business_vehicle_cost(data, out, business_vehicle, vehicle_cca_lease, business_form)
+    try:
+        equipment_claim, equipment_additions = equipment_cca(data, out, business_cca, cca_form)
+    except Refusal as error:
+        if employment_pension_start and str(error).startswith("businessCca.classes["):
+            # A new retirement pension can change the Part 2 exemption
+            # even when a separate T1175 column 21 amount is excessive.
+            raise Refusal(str(error), "CPP retirement start") from None
+        raise
     vehicle_claim, vehicle_business_share, vehicle_additions = business_vehicle_cca(data, out, vehicle_cca_lease, business_form)
-    machinery_claim, machinery_additions, recapture, terminal_loss = farm_machinery(data, farm, out)
+    machinery_claim, machinery_additions, recapture, terminal_loss = farm_machinery(data, farm, out, cca_form)
     machinery = bool(farm_cca_classes(data.get("farmCca")) and (data.get("farmCca") or {}).get("meetsConditions"))
     purchase_total = equipment_additions + vehicle_additions + machinery_additions
     if purchase_total:
-        out.rows(business_form, {9925: purchase_total}, "Area B")
+        out.rows(cca_form, {9925: purchase_total}, "Area B")
     if machinery or equipment_claim or vehicle_claim or purchase_total or (
             (data.get("businessCca") or (data.get("businessVehicle") or {}).get("cca")) and any(
-                form == business_form and part.startswith("Area A, Class ") for form, part, _ in out)):
-        out.rows(business_form, {"ii": equipment_claim + vehicle_claim + machinery_claim}, "Area A")
+                form == cca_form and part.startswith("Area A, Class ") for form, part, _ in out)):
+        out.rows(cca_form, {"ii": equipment_claim + vehicle_claim + machinery_claim}, "Area A")
     cca = equipment_claim + vehicle_business_share
     business_profit = t2125(entry, t1, out, vehicle=vehicle, cca=cca)
     try:
-        farm_profit = t2042(farm, t1, out, vehicle=vehicle, cca=cca + machinery_claim,
-                            recapture=recapture, terminal_loss=terminal_loss, machinery=machinery)
+        if agri:
+            farm_profit = t1163(farm, t1, out, running=vehicle, financing=financing, cca=cca + machinery_claim,
+                               recapture=recapture, terminal_loss=terminal_loss, machinery=machinery)
+        else:
+            farm_profit = t2042(farm, t1, out, vehicle=vehicle, cca=cca + machinery_claim,
+                                recapture=recapture, terminal_loss=terminal_loss, machinery=machinery)
     except Refusal as error:
         # T2042 4C and the Part 2 exemption on pensionable wages can
         # independently need a review. Neither depends on the other calculation.

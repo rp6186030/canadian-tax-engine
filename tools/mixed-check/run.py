@@ -17,7 +17,7 @@ from time import monotonic
 sys.dont_write_bytecode = True
 
 from benefits import estimate_benefits
-from cases import (LinkedReturnStop, adult_dependant_boundaries, allocation_cases, benefit_boundaries,
+from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries, allocation_cases, benefit_boundaries,
                    business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
                    clergy_boundaries, couple_boundaries,
@@ -33,7 +33,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, allocation_case
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
-from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
+from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts, whole_dollars
 
 
 BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
@@ -51,6 +51,8 @@ REFUSALS = {
     "northern travel benefit conditions": {"NORTHERN_BENEFITS"},
     "northern medical expense overlap": {"NORTHERN_MEDICAL"},
     "farming Agri programs": {"FARM_PROGRAMS"},
+    "agri conditions": {"AGRI_CONDITIONS"},
+    "negative Fund 2 withdrawal": {"AGRI_INVEST_NEGATIVE"},
     "farming conditions": {"FARM_CONDITIONS"},
     "farming with another business": {"MULTIPLE_BUSINESSES"},
     "farming loss after inventory": {"FARM_LOSS"},
@@ -566,6 +568,37 @@ def prepare(case, invariant_stride, **features):
                 ("benefits requested", inputs.get("benefits")),
                 ("minimum tax within one cent", abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0),
             )})
+        if ("T1163", "", "9946") in ledger:
+            def agri(row):
+                return ledger.get(("T1163", "", row), 0)
+
+            threshold_signals.update({f"T1163 with {name}": bool(active) for name, active in (
+                ("cash method", inputs["farming"]["method"] == "cash"),
+                ("accrual method", inputs["farming"]["method"] == "accrual"),
+                ("negative Total A", agri("9950") < 0), ("negative Total C", agri("9960") < 0),
+                ("home expense before inventory", agri("9942") and ledger.get(("T1175", "", "9"))),
+                ("home expense add-back", agri("9934")), ("mandatory inventory", agri("9942")),
+                ("optional inventory", agri("9941")), ("vehicle running costs", agri("9819")),
+                ("loan interest on 9829", agri("9829") and (inputs.get("businessVehicle") or {}).get("interest")),
+                ("lease costs on 9829", agri("9829") and (inputs.get("businessVehicle") or {}).get("lease")),
+                ("positive CCA", agri("9936")), ("recapture", agri("9575") > whole_dollars(money(inputs["farming"]["income"], "9575"))),
+                ("terminal loss", agri("9896") > whole_dollars(money(inputs["farming"]["expenses"], "9896"))
+                 + ledger.get(("T1175", "", "9"), 0)),
+                ("main loss", ledger["T1", "", "14100"] < 0 and inputs["farming"].get("lossType") == "main"),
+                ("restricted loss", ledger.get(("T1A", "Part 4", "P"))),
+                ("earlier restricted loss", money(inputs.get("restrictedFarmLosses"), "claimed")),
+                ("Fund 2", money(inputs.get("agriInvest"), "fund2")),
+                ("T4A box 048", boxes(inputs.get("t4aSlips", ()), "box048")),
+                ("farm CPP", ledger["T1", "", "42100"]),
+                ("CPP on a job", employment), ("partner", inputs.get("partner")),
+                ("positive child care", ledger["T1", "", "21400"]), ("positive CWB", ledger["T1", "", "45300"]),
+                ("clergy deduction", ledger["T1", "", "23100"]), ("T929", ledger["T1", "", "21500"]),
+                ("ABIL", ledger.get(("T1", "", "21700"))), ("benefits requested", inputs.get("benefits")),
+                ("OAS repayment", oas_chart), ("EI repayment", ei_chart),
+                ("minimum tax within one cent", abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0),
+            )})
+        elif money(inputs.get("agriInvest"), "fund2") > 0:
+            threshold_signals["Fund 2 without T1163"] = True
         if months is not None and 65 <= age <= 70:
             threshold_signals[f"CPP months {months}, age 65–70"] = True
             if money(inputs.get("t4aP"), "box14"):
@@ -590,6 +623,10 @@ def prepare(case, invariant_stride, **features):
                                                  and ("T929", "", "12") in ledger)
     metadata["northern_later_reminder"] = not refusal and (inputs.get("northernResidents") or {}).get("qualifies") is False
     metadata["step4_loss_reminder"] = not refusal and ledger.step4_payments_excess
+    farm = inputs.get("farming") or {}
+    metadata["agri_accrued_fees_reminder"] = bool(not refusal and farm.get("agriPrograms")
+                                                 and farm.get("method") == "accrual"
+                                                 and boxes(inputs.get("t4aSlips", ()), "box048"))
     if not refusal and ledger:
         has_fhsa = bool(ledger["T1", "", "12905"] or ledger["T1", "", "12906"] or
                         ("Schedule 15", "Step 4", "68960") in ledger)
@@ -812,7 +849,8 @@ def prepare(case, invariant_stride, **features):
               "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20",
               "Schedule 6||38100", "Schedule 6||38105", "T929||8",
               "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T2042||Chart A 1", "T2042||Chart A 2",
-              "T2042|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120", "T1223||monthsOccupied", "T1223||3")
+              "T2042|Chart C|22", "T1163||Chart A 1", "T1163||Chart A 2", "T1163|Chart C|22",
+              "T1||30499", "Schedule 5|Line 30450|51120", "T1223||monthsOccupied", "T1223||3")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple", "expectedBenefits": expected_benefits}
 
@@ -870,7 +908,6 @@ INVALID_FIELDS = {
     "non-capital loss exceeds balance": {"nonCapitalLosses.claimed"},
     "support shortfall answer missing": {"supportPayments.received.ownSupportDue"},
     "business CCA without business": {"businessCca"},
-    "chosen CCA exceeds maximum": {"businessCca.classes[0].claim"},
     "T3 foreign gain exceeds taxable half": {"t3Slips[0].foreignCapitalGains"},
     "foreign treaty answer": {"foreignIncome[0].treatyExempt", "t5Slips[0].treatyExempt"},
     "net capital loss exceeds balance": {"netCapitalLosses.claimed"},
@@ -922,7 +959,8 @@ def match_refusal(oracle, answer, alternatives=()):
     if answer["status"] == "invalid":
         return any(
             reason.get("field") in INVALID_FIELDS.get(expected, ())
-            or (expected.startswith(("otherDependants[", "farmCca.classes[", "t4Slips[")) and reason.get("field") == expected)
+            or (expected.startswith(("otherDependants[", "farmCca.classes[", "businessCca.classes[", "t4Slips[", "farming.income.",
+                                     "farming.expenses.")) and reason.get("field") == expected)
             for reason in answer.get("reasons", ()) for expected in reasons
         )
     return False
@@ -1020,6 +1058,7 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in farm_loss_boundaries())
     yield from (("targeted", *case) for case in business_investment_loss_boundaries())
     yield from (("targeted", *case) for case in clergy_boundaries())
+    yield from (("targeted", *case) for case in agri_boundaries())
     yield from (("targeted", *case) for case in t4_amount_boundaries())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss"):
@@ -1121,6 +1160,10 @@ def generated_cases(args, features):
                 parts.append("northern residents")
             if inputs.get("farming"):
                 parts.append("farming")
+                if inputs["farming"].get("agriPrograms"):
+                    parts.append("farm programs")
+            if inputs.get("agriInvest"):
+                parts.append("AgriInvest Fund 2")
             if inputs.get("farmCca"):
                 parts.append("farm machinery")
             if (inputs.get("farming") or {}).get("lossType"):
@@ -1295,6 +1338,9 @@ def main():
                 step4_mismatch = case["step4_loss_reminder"] != answer["step4LossReminder"]
                 counts["employment deduction loss reminder discrepancies"] += step4_mismatch
                 counts["employment deduction loss reminders"] += answer["step4LossReminder"]
+                accrued_fees_mismatch = case["agri_accrued_fees_reminder"] != answer["agriAccruedFeesReminder"]
+                counts["Agri accrued fees reminder discrepancies"] += accrued_fees_mismatch
+                counts["Agri accrued fees reminders"] += answer["agriAccruedFeesReminder"]
                 counts["numeric discrepancies"] += bool(answer["differences"])
                 counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
                 split_role = (case["input"].get("pensionSplit") or {}).get("role")
@@ -1321,6 +1367,11 @@ def main():
                                 if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
                                     pair_checks[f"positive {row} on at least one return"] += 1
                             pair_rows = (previous_half[1], half[1])
+                            agri_filers = sum("T1163||9946" in rows for rows in pair_rows)
+                            if agri_filers:
+                                pair_checks["couples with at least one T1163"] += 1
+                            if agri_filers == 2:
+                                pair_checks["couples with two T1163 returns"] += 1
                             for feature_name in ("vehicle CCA", "vehicle lease", "rental CCA", "farm machinery CCA"):
                                 if any(f"positive {feature_name}" in half_case["thresholds"]
                                        for half_case in (previous_half[0], half[0])):
@@ -1373,7 +1424,7 @@ def main():
                     if changes:
                         check_failures[name] += 1
                 if (mismatch or reminder_mismatch or t3_reminder_mismatch or disability_mismatch or northern_mismatch
-                        or step4_mismatch or answer["differences"]
+                        or step4_mismatch or accrued_fees_mismatch or answer["differences"]
                         or benefit_check["differences"] or any(answer["checks"].values())):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()
