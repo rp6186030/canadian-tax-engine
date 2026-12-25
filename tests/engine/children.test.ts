@@ -236,14 +236,8 @@ test('child scope stops are specific and give no numbers', () => {
   }
 });
 
-test('children exclude either CWB claim, including for a young parent, but RC210 alone is harmless', () => {
+test('listed children with RC210 alone need no claim or eligibility answers', () => {
   const payments = { claimBasic: false, claimDisabilitySupplement: false, meetsConditions: false, advancedBasic: '100.00' };
-  for (const withPartner of [{}, couple()]) {
-    const base = { dependentChildren: [none], birthYear: 2007, ...withPartner };
-    for (const key of ['claimBasic', 'claimDisabilitySupplement']) {
-      blocked({ ...base, canadaWorkersBenefit: { ...payments, [key]: true, meetsConditions: true } }, 'CWB_CHILDREN');
-    }
-  }
   // Schedule 6 row 43 is zero with no claim. Row 49 cannot exceed it.
   const { result } = estimate({ ...eligible, canadaWorkersBenefit: payments });
   expect(moneyAt(result, t('41500'))).toBe(0);
@@ -262,7 +256,7 @@ test('listed children get reminders without adding child care or active families
     'Check for missed child amounts. If you had no partner at year-end, compare lines 30400 and 58160 with line 58210 for each qualifying child. A different choice may lower your tax. Complete the child chart on SK428 for line 58210.',
   ]);
   expect(checklist.find(item => item.code === 'CANADA_WORKERS_BENEFIT')?.message)
-    .toBe('The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.');
+    .toBe('The Canada workers benefit is not included. If you worked, check Schedule 6. You may qualify even if you studied full time or were under 19. Only one person can claim the basic benefit for the same child.');
   expect(estimate().checklist.some(item => item.field === 'dependentChildren')).toBe(false);
   blocked({ questions: { ...questions, childCare: true } }, 'CHILD_CARE');
 });

@@ -22,10 +22,19 @@ const dtc = { input: 'canadaWorkersBenefit.partner.hasDisabilityTaxCredit' };
 const netLabel = 'Net income from line 23600 of the return (or the amount you would have entered if the instructions on line 23600 said "if negative, show in brackets")';
 const adjustedLabel = 'Line 10 minus line 11 (if negative, enter "0")';
 
-function netLimits(partner: CanadaWorkersBenefitInput['partner']) {
-  if (!partner?.isEligibleSpouse) return ['cwbBasicNetLimit', 'cwbDisabilityNetLimit'] as const;
-  return ['familyCwbBasicNetLimit', partner.hasDisabilityTaxCredit ? 'familyCwbBothNetLimit' : 'familyCwbDisabilityNetLimit'] as const;
+function familyRates(entry: CanadaWorkersBenefitInput) {
+  const spouse = entry.partner?.isEligibleSpouse ? entry.partner : null;
+  const family = spouse !== null || entry.hasEligibleDependant === true;
+  return {
+    spouse, family,
+    basicLimit: family ? 'familyCwbBasicNetLimit' : 'cwbBasicNetLimit',
+    supplementLimit: spouse?.hasDisabilityTaxCredit ? 'familyCwbBothNetLimit'
+      : family ? 'familyCwbDisabilityNetLimit' : 'cwbDisabilityNetLimit',
+  };
 }
+
+// Only listed children require a box 38100 answer. Keep older childless ledgers unchanged.
+const dependantBox = { ref: { form: 'Schedule 6', line: '38100' } } as const;
 
 function partnerAdjusted(draft: Draft) {
   const column = worksheet(draft.taxYear, 'Schedule 6', 'Column 2', draft.lines);
@@ -44,13 +53,18 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   const entry = input.canadaWorkersBenefit;
   if (entry === null || !claimsCwb(entry)) return;
   const rates = federalRates(rateFiles.federal, draft.taxYear);
-  const spouse = entry.partner?.isEligibleSpouse ? entry.partner : null;
+  const { spouse, family, basicLimit, supplementLimit } = familyRates(entry);
   const s6 = worksheet(draft.taxYear, 'Schedule 6', undefined, draft.lines);
+  if (input.dependentChildren.length) {
+    s6.count('38100', 'Do you have an eligible dependant?', entry.hasEligibleDependant ? 1 : 2,
+      entry.hasEligibleDependant ? 'Yes, box 1' : 'No, box 2', [{ input: 'canadaWorkersBenefit.hasEligibleDependant' }]);
+  }
   const copy = (line: string, label: string, from: LineAmount) =>
     s6.money(line, label, from.amount, `${from.ref.form}, line ${from.ref.line}`, [from]);
   const base = (line: string, id: string, label = 'Base amount') => {
     const value = rates.amount(id);
-    return s6.money(line, label, value.amount, `Printed amount: ${show(value.amount)}`, [value]);
+    const dependsOnChild = !spouse && input.dependentChildren.length && ['21', '24', '36'].includes(line);
+    return s6.money(line, label, value.amount, `Printed amount: ${show(value.amount)}`, dependsOnChild ? [value, dependantBox] : [value]);
   };
   const difference = (line: string, a: LineAmount, b: LineAmount, label: string) =>
     s6.money(line, label, floorAtZero(subtract(a.amount, b.amount)), `${show(a.amount)} minus ${show(b.amount)}, not below zero`, [a, b]);
@@ -78,7 +92,6 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     code: 'CWB_NO_WORKING_INCOME', field: 'canadaWorkersBenefit.claimBasic', cra: 'Schedule 6 page 1 and line 5',
     message: 'You need working income of your own to claim the basic Canada workers benefit. The partner with working income should claim if eligible. Leave out your claim to get an estimate.',
   });
-  const [basicLimit, supplementLimit] = netLimits(entry.partner);
   const second = spouse ? worksheet(draft.taxYear, 'Schedule 6', 'Column 2', draft.lines).money('38108',
     'Working income', spouse.workingIncome, 'Partner’s total from lines 1 to 4 in column 2',
     [eligible, { input: 'canadaWorkersBenefit.partner.workingIncome' }]) : null;
@@ -119,11 +132,11 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     const l17 = base('17', 'cwbBasicWorkingBase');
     const l18 = difference('18', l16, l17, 'Line 16 minus line 17 (if negative, enter "0")');
     const l20 = percentage('20', l18, 'cwbWorkingRate', 'Line 18 multiplied by the percentage from line 19');
-    const l21 = base('21', spouse ? 'familyCwbBasicMaximum' : 'cwbBasicMaximum', 'Maximum benefit');
+    const l21 = base('21', family ? 'familyCwbBasicMaximum' : 'cwbBasicMaximum', 'Maximum benefit');
     const l22 = s6.money('22', 'Enter whichever is less: amount from line 20 or line 21.', minCents(l20.amount, l21.amount),
       `Lesser of ${show(l20.amount)} and ${show(l21.amount)}`, [l20, l21]);
     const l23 = copy('23', 'Adjusted family net income from line 15', l15);
-    const l24 = base('24', spouse ? 'familyCwbBasicReductionBase' : 'cwbBasicReductionBase');
+    const l24 = base('24', family ? 'familyCwbBasicReductionBase' : 'cwbBasicReductionBase');
     const l25 = difference('25', l23, l24, 'Line 23 minus line 24 (if negative, enter "0")');
     const l27 = percentage('27', l25, 'cwbReductionRate', 'Line 25 multiplied by the percentage from line 26');
     basic = difference('28', l22, l27, 'Line 22 minus line 27 (if negative, enter "0")');
@@ -137,7 +150,7 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     const l34 = s6.money('34', 'Enter whichever is less: amount from line 33 or $843.', minCents(l33.amount, maximum.amount),
       `Lesser of ${show(l33.amount)} and ${show(maximum.amount)}`, [l33, maximum]);
     const l35 = copy('35', 'Adjusted family net income from line 15', l15);
-    const l36 = base('36', spouse ? 'familyCwbDisabilityReductionBase' : 'cwbDisabilityReductionBase');
+    const l36 = base('36', family ? 'familyCwbDisabilityReductionBase' : 'cwbDisabilityReductionBase');
     const l37 = difference('37', l35, l36, 'Line 35 minus line 36 (if negative, enter "0")');
     const l39 = percentage('39', l37, spouse?.hasDisabilityTaxCredit ? 'familyCwbBothReductionRate' : 'cwbReductionRate', 'Line 37 multiplied by the percentage from line 38');
     const l40 = difference('40', l34, l39, 'Line 34 minus line 39 (if negative, enter "0")');
@@ -148,16 +161,16 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
 }
 
 // A requested part may be zero before Step 2/3: page 2 working-income bases and page 3 income limits.
-function claim(draft: Draft, rateFiles: RateFiles, partner: CanadaWorkersBenefitInput['partner']): { amount: LineAmount['amount']; working: string; sources: readonly Source[] } {
+function claim(draft: Draft, rateFiles: RateFiles, input: SupportedTaxInput): { amount: LineAmount['amount']; working: string; sources: readonly Source[] } {
   const total = existing(draft, '42') ?? existing(draft, '28');
   if (total !== null) return { amount: total.amount, working: `Schedule 6, line ${total.ref.line}`, sources: [total] };
   const rates = federalRates(rateFiles.federal, draft.taxYear);
-  const [basicLimit, supplementLimit] = netLimits(partner);
+  const { spouse, basicLimit, supplementLimit } = familyRates(input.canadaWorkersBenefit!);
   return {
     amount: ZERO,
     working: 'No requested part meets the Schedule 6 working-income and adjusted-net-income limits, so zero',
     sources: [draft.get('Schedule 6', '5'), draft.get('Schedule 6', '15'), ...claimSources,
-      ...(partner?.isEligibleSpouse ? [draft.get('Schedule 6', '6'), dtc] : []),
+      ...(spouse ? [draft.get('Schedule 6', '6'), dtc] : input.dependentChildren.length ? [dependantBox] : []),
       ...['cwbBasicWorkingBase', basicLimit, 'cwbDisabilityWorkingBase', supplementLimit].map(rates.amount)],
   };
 }
@@ -175,7 +188,7 @@ export const advancedWorkersBenefit = (input: SupportedTaxInput, rateFiles: Rate
       [{ input: 'canadaWorkersBenefit.advancedBasic' }, { input: 'canadaWorkersBenefit.advancedDisability' },
         ...(entry.partner ? [{ input: 'canadaWorkersBenefit.partner.advancedBasic' }] : [])]);
   } else {
-    const benefit = claimsCwb(entry) ? claim(draft, rateFiles, entry.partner) : {
+    const benefit = claimsCwb(entry) ? claim(draft, rateFiles, input) : {
       amount: ZERO, working: 'Neither part is claimed, so zero', sources: claimSources,
     };
     const l43 = s6.money('43', 'Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".',
@@ -212,7 +225,7 @@ export const advancedWorkersBenefit = (input: SupportedTaxInput, rateFiles: Rate
 
 export const workersBenefit = (input: SupportedTaxInput, rateFiles: RateFiles) => (draft: Draft): LineAmount | null => {
   if (!claimsCwb(input.canadaWorkersBenefit)) return null;
-  const benefit = claim(draft, rateFiles, input.canadaWorkersBenefit?.partner ?? null);
+  const benefit = claim(draft, rateFiles, input);
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('45300', 'Canada workers benefit (CWB) (complete Schedule 6)',
     benefit.amount, benefit.working, benefit.sources);
 };

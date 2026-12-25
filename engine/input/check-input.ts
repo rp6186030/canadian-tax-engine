@@ -11,7 +11,7 @@ import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
 import {
-  checkCwbPartner, cwbPartnerReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
+  checkCwbFamily, cwbFamilyReasons, claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON,
 } from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
@@ -79,13 +79,12 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  if (!input.dependentChildren.length) found.push(...cwbPartnerReasons(input));
+  found.push(...cwbFamilyReasons(input));
   found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input), ...childReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) =>
-    id === 'canadaWorkersBenefit' && input.dependentChildren.length ? [] : section.reasons(value, id, input)));
+  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
   found.push(...awardReasons(input), ...businessSlipReasons(input));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
@@ -133,9 +132,7 @@ export function checkInput(raw: unknown): InputCheck {
   const input = readInput(reader, raw);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
-  // A benefit claim with listed children stops before any partner details are needed.
-  if (input !== undefined && reader.problems.length === 0
-    && !(input.dependentChildren.length && claimsCwb(input.canadaWorkersBenefit))) checkCwbPartner(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);
