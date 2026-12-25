@@ -1,5 +1,6 @@
 // Yes means unsupported. When an item is built, remove its question here in the same pull request.
 // Income on T1 lines 10130 to 14700 (5000-R E (25) page 3), other than the T4 boxes in sections/t4.ts.
+import { supportCutoffMonth } from '../sections/supportPayments';
 import type { Question } from '../reason';
 
 export const INCOME_QUESTIONS = {
@@ -273,10 +274,10 @@ export const INCOME_QUESTIONS = {
     lines: [],
     ask: [
       'Did any of these happen in 2025? Answer yes if unsure. Answer no if none apply.',
-      '- You received taxable child support or left any taxable support out of the support section.',
+      `- You received child support under an order or agreement made before ${supportCutoffMonth}. Answer no if you know it is not taxable. Child support under a later one is not taxable.`,
+      '- You left out other support that may be taxable. Money under only a verbal agreement is not taxable.',
       '- You received a court-ordered refund of support you deducted this year or earlier.',
-      '- You received a retroactive support payment covered by Form T1198.',
-      '- Support that may be taxable went to someone else for your benefit or had to be spent a certain way. Ignore payments through an agency collecting support for you.',
+      '- Money meant only for you under the order or agreement went to someone else, such as your landlord, or had to be spent a certain way. Ignore child support and payments through a support enforcement office.',
     ].join('\n'),
     message: 'Ask the CRA how to report these payments. Do not leave out taxable income. A court-ordered reimbursement of support you deducted can also be taxable.',
   },

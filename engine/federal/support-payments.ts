@@ -15,7 +15,8 @@ export function supportPayments(side: 'paid' | 'received'): AddedLine {
       `Child and spousal support ${side} in 2025`, [{ input: path + '.total' }]);
     return t1.money(received ? '12800' : '22000', label + (received ? ' Taxable amount' : ' Allowable deduction'),
       supportAmount(entry), `${show(total.amount)} minus ${show(entry.childSupport)} for child support, not below zero`,
-      [total, { input: path + '.childSupport' }, { input: 'supportPayments.meetsConditions' },
+      [total, { input: path + '.childSupport' },
+        ...(entry.total !== entry.childSupport ? [{ input: 'supportPayments.meetsConditions' }] : []),
         ...(received && entry.total < entry.childSupport ? [{ input: path + '.ownSupportDue' }] : [])]);
   };
 }

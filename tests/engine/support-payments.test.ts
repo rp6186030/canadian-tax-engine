@@ -6,7 +6,8 @@ import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
-import { SUPPORT_QUESTIONS } from '../../engine/input/sections/supportPayments';
+import { parseDollars } from '../../engine/money';
+import { SUPPORT_QUESTIONS, supportConditionsQuestion } from '../../engine/input/sections/supportPayments';
 import { parseRateFile } from '../../engine/rate-file';
 import { moneyAt, type FormId } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
@@ -277,21 +278,24 @@ test('T691 includes taxable support, keeps the deduction and refuses the first c
 test('the entry distinguishes payments, child support due, earlier years and the disputed case', () => {
   // CRA lines 12799 and 21999, Amount you can claim or report, folio 3.16–18 and 3.34–36.
   expect(SUPPORT_QUESTIONS.total).toBe([
-    'How much support did you pay or receive in 2025? Enter payments made and payments received separately.',
-    '- Add child and spousal support actually paid under all court orders or written agreements with each former partner. Include child support even if that was all.',
-    '- Count a cheque when received, even if you cashed it later. Include support assigned to a province for social assistance.',
-    '- Leave out gifts, extra amounts and payments outside the order or agreement. Leave out a lump sum only if you know it does not qualify as support.',
-    '- Leave a side blank if there were no payments. If unsure what counts, check with the CRA.',
+    'How much support did you pay or receive in 2025? Enter payments made and received separately. Leave a side blank if there were none.',
+    '- Add all support actually paid under a court order or written agreement, even if it was only child support.',
+    '- Leave out money under only a verbal agreement, gifts and anything above the set amount.',
+    '- Leave out money that went to someone else, such as a landlord or daycare, or had to be spent a certain way. If you paid it, you may be missing a deduction. Payments through a support enforcement office count.',
+    '- Include a lump sum if it caught up overdue regular payments or a court order set it for a past period. If it replaced future payments or cancelled what was owing, check with the CRA.',
+    '- If you received support, count a cheque in the year you got it. Include support assigned to a province for social assistance.',
+    '- Leave interest on late payments out of support. If you paid interest, you cannot deduct it. If you received interest, report it as income.',
   ].join('\n'));
   expect(SUPPORT_QUESTIONS.childSupport).toBe([
-    'How much child support was due for 2025? Enter 0.00 if none. Include amounts still unpaid.',
-    '- Count a combined amount for a child and a former partner entirely as child support unless a separate amount is for the partner alone.',
-    '- If child support was overdue from earlier years, use the next step to see how much to add.',
+    'How much child support was due for 2025, paid or not? Enter 0.00 if none.',
+    '- If only child support was ever due, under orders or agreements made after April 1997, enter the total again and skip the next step. None of it is taxable or deductible.',
+    '- If one amount covers a child and a former partner together, count all of it as child support.',
+    '- If you left payments to someone else out of the total, leave them out here too.',
   ].join('\n'));
   expect(SUPPORT_QUESTIONS.earlierYears).toBe([
-    'Was child support still owing from earlier years? If no, skip this step. If unsure, check with the CRA.',
-    '- Start with the earliest year for each former partner. Apply all that year’s payments to child support first, even payments called spousal support.',
-    '- Carry any unpaid child support into the next year and repeat. Add only what was still unpaid going into 2025. Do not add overdue amounts already covered this way.',
+    'Was child support short in any year before 2025? If not, skip this step. If unsure, check with the CRA.',
+    '- For each former partner, add up all the earlier years: the child support due, plus the support you could deduct on line 22000 or reported on line 12800. Subtract all the support paid in those years. If the answer is above zero, add it to the child support due for 2025.',
+    '- For example, $9,000 due plus $4,200 deducted, minus $13,200 paid, is zero. Add nothing.',
   ].join('\n'));
   expect(SUPPORT_QUESTIONS.ownSupportDue).toBe('You received less than the child support due. Was any support also due for you personally? Answer no if only child support was due. Answer yes if unsure.');
   expect(run(support(null, payment('1.00', '1.01')))).toEqual({ status: 'invalid', problems: [
@@ -301,26 +305,39 @@ test('the entry distinguishes payments, child support due, earlier years and the
 
 test('the conditions follow the five CRA tests, then only relevant exceptions', () => {
   // April 30 is before the change, May 1 is included. Older orders can still qualify.
-  expect(SUPPORT_QUESTIONS.meetsConditions).toBe([
-    'Is all of this true for the support you entered? Answer no if unsure. Skip this if you entered no payments.',
-    '- When each payment was made, you lived apart from your former spouse or common-law partner because your relationship had broken down.',
-    '- A court order or written agreement set the amount for the living costs of the recipient, their children or both. It set a regular schedule unless the court ordered a lump sum for a specific past period.',
-    '- Payments went to the recipient or an agent enforcing collection. The recipient could decide how to use the money.',
-    '- If there was child support, it was non-taxable. This generally applies to orders and agreements made on or after May 1, 1997. For an older one, check for a change or election with the CRA.',
-    '- If you counted any payments made before the order or agreement, it expressly covers them. They were made in the year of the order or agreement or the year before.',
-    '- If you included a lump sum, it caught up overdue regular payments or covered a past period specified by a court. No Form T1198 applies.',
-    '- If a Quebec order or someone outside Canada was involved, you checked that the same tax rules apply.',
-    '- If you paid several people, compare the total with the child support due for each person. Answer no if one total was below and another above. Do this separately for payments received.',
-  ].join('\n'));
-  // Each T1198 test starts at 3,000, not 2,999.99. Annual totals alone cannot answer either.
-  expect(SUPPORT_QUESTIONS.retroactive).toBe([
-    'Did you pay or receive a lump sum for past support? If so, check Form T1198. Ask the CRA if unsure.',
-    '- Give the recipient this form for a single catch-up payment of at least $3,000 if you can deduct it and they must report it as income.',
-    '- If you received taxable support, report it all this year. If at least $3,000 applies to earlier years excluding interest, check whether the special calculation would help you. You must have been resident in Canada to request it.',
-  ].join('\n'));
+  const common = [
+    'Is all of this true for the support you entered? Answer no if unsure.',
+    '- You lived apart from the other person because your relationship had broken down. If you were never a couple, a court order set the support.',
+    '- The order or agreement set regular payments, or a court order set support for a past period. It said how much was only for the living costs of the former partner or other parent.',
+    '- The money went to the recipient, a support enforcement office or a province, and the recipient could spend it freely.',
+    '- Any lump sum caught up overdue regular payments without cancelling any, or covered a past period set by a court order.',
+    '- If you counted payments made before the order or agreement, it says they count. They were made in the same year or the year before.',
+    '- If either of you lived outside Canada, you checked that a tax treaty does not change the result.',
+  ];
+  const children = [
+    '- Any child support came from an order or agreement made on or after May 1, 1997, or you checked that it is not taxable.',
+    '- If you paid several people, nobody got less than their child support due while someone else got more than theirs. The same is true if several people paid you.',
+  ];
+  const spouse = '- You are not also claiming the spouse or common-law partner amount for the person you paid.';
+  const side = (total: string, due = z) => ({ total: parseDollars(total), childSupport: parseDollars(due) });
+  const equal = side('6000.00', '6000.00');
+  const short = side('5999.99', '6000.00');
+  const mixed = side('6000.01', '6000.00');
+  const adult = side('0.01');
+  for (const value of [null, equal]) {
+    expect(supportConditionsQuestion(value, null)).toBeNull();
+    expect(supportConditionsQuestion(value, equal)).toBeNull();
+  }
+  expect(supportConditionsQuestion(null, adult)).toBe(common.join('\n'));
+  expect(supportConditionsQuestion(adult, null)).toBe([...common, spouse].join('\n'));
+  expect(supportConditionsQuestion(null, mixed)).toBe([...common, ...children].join('\n'));
+  expect(supportConditionsQuestion(mixed, null)).toBe([...common, ...children, spouse].join('\n'));
+  expect(supportConditionsQuestion(short, equal)).toBe([...common, ...children].join('\n'));
+  expect(supportConditionsQuestion(equal, short)).toBe([...common, ...children].join('\n'));
+  expect(supportConditionsQuestion(adult, equal)).toBe([...common, ...children, spouse].join('\n'));
   expect(run(support(payment('100.00'), null, false))).toEqual({ status: 'unsupported', reasons: [{
     code: 'SUPPORT_CONDITIONS', field: 'supportPayments.meetsConditions', cra: 'T1 lines 12799, 12800, 21999 and 22000',
-    message: 'Check the support payment conditions with the CRA. Special rules or separate calculations may apply. Include all taxable support you received.',
+    message: 'Check these support payments with the CRA. If you paid the support, you can leave your payments out and get an estimate without the deduction. If you received it, do not leave out taxable support.',
   }] });
 });
 
@@ -329,10 +346,10 @@ test('the remaining questions separate income that must be reported from optiona
     code: 'SUPPORT_RECEIVED', cra: 'T1 lines 12799 and 12800', lines: [],
     ask: [
       'Did any of these happen in 2025? Answer yes if unsure. Answer no if none apply.',
-      '- You received taxable child support or left any taxable support out of the support section.',
+      '- You received child support under an order or agreement made before May 1997. Answer no if you know it is not taxable. Child support under a later one is not taxable.',
+      '- You left out other support that may be taxable. Money under only a verbal agreement is not taxable.',
       '- You received a court-ordered refund of support you deducted this year or earlier.',
-      '- You received a retroactive support payment covered by Form T1198.',
-      '- Support that may be taxable went to someone else for your benefit or had to be spent a certain way. Ignore payments through an agency collecting support for you.',
+      '- Money meant only for you under the order or agreement went to someone else, such as your landlord, or had to be spent a certain way. Ignore child support and payments through a support enforcement office.',
     ].join('\n'),
     message: 'Ask the CRA how to report these payments. Do not leave out taxable income. A court-ordered reimbursement of support you deducted can also be taxable.',
   });
@@ -342,9 +359,69 @@ test('the remaining questions separate income that must be reported from optiona
       'Do you want to claim any of these deductions for 2025? Answer yes if unsure. Answer no if none apply.',
       '- Support outside the support payments section, including deductible child support under older rules.',
       '- Support paid to a third party or for a specific expense. Ignore payments through an agency collecting support.',
-      '- A court-ordered repayment of support you received or a retroactive support payment covered by Form T1198.',
+      '- A court-ordered repayment of support you received.',
       '- Legal or accounting fees you can deduct as a support recipient.',
     ].join('\n'),
     message: 'These deductions need a separate review. You can leave the deductions out of this estimate. Still report all taxable support you received.',
   });
+});
+
+test('only child support, including parents who never lived together, needs no confirmation', () => {
+  // 12 × 500 = 6,000 entered twice. Both net lines are zero with no conditions answer.
+  const child = payment('6000.00', '6000.00');
+  for (const value of [support(child, null, false), support(null, child, false), support(child, child, false)]) {
+    const { result, checklist } = estimate(value, { maritalStatus: 'single' });
+    for (const row of result.lines.filter(row => ['12800', '22000'].includes(row.ref.line))) {
+      expect(row.value).toEqual({ kind: 'money', amount: 0 });
+      expect(row.basis).not.toContainEqual(input('meetsConditions'));
+    }
+    expect(checklist.some(item => item.code.startsWith('SUPPORT_T1198'))).toBe(false);
+  }
+  blocked(support(null, child, false), 'SUPPORT_RECEIVED', { questions: { ...questions, supportReceived: true } });
+  const short = payment('5999.99', '6000.00');
+  blocked(support(short, child, false), 'SUPPORT_CONDITIONS');
+  blocked(support(child, { ...short, ownSupportDue: false }, false), 'SUPPORT_CONDITIONS');
+  // The payer cannot confirm if also claiming 30300 for the same person (Schedule 5 p2).
+  blocked(support(payment('4000.00'), null, false), 'SUPPORT_CONDITIONS', {
+    maritalStatus: 'married', partner: { netIncome: z, claimPartnerAmount: true, meetsConditions: true },
+  });
+  expect(QUESTIONS.childSupportPayable.message).toBe('If only you had to pay support for this child, you generally cannot claim them. Remove the eligible dependant claim to get an estimate. If someone else also had to pay, or you separated in 2025, check with the CRA.');
+});
+
+test('prior support reported despite a shortfall does not enter income twice', () => {
+  // Folio 3.16: 2024 carry = 4,800 due + 600 reported − 1,800 paid = 3,600.
+  // Add 4,800 for 2025. Of 10,800 received, 10,800 − 8,400 = 2,400 is taxable.
+  const { amount } = estimate(support(null, payment('10800.00', '8400.00')));
+  expect(amount('12799')).toBe(1080000);
+  expect(amount('12800')).toBe(240000);
+  expect(amount('15000')).toBe(240000);
+});
+
+test('T1198 is a reminder for each positive net line, never a change to the annual amounts', () => {
+  const paid = { code: 'SUPPORT_T1198_PAID', field: 'supportPayments.paid.total', cra: null,
+    message: 'If you made one catch-up payment of at least $3,000 that you can deduct, give the recipient a filled-out Form T1198.' };
+  const received = { code: 'SUPPORT_T1198_RECEIVED', field: 'supportPayments.received.total', cra: null,
+    message: 'Report all taxable support in the year you received it. If at least $3,000 of a lump sum was for earlier years, not counting interest, and you were resident in Canada, you can send Form T1198 with your return and ask the CRA to tax that part as if you got it in those years. This estimate leaves that out.' };
+  // The two $3,000 tests apply to individual payments or their prior-year part, not the total.
+  for (const total of ['0.01', '2999.99', '3000.00', '3000.01', '4000.00']) {
+    const side = payment(total);
+    for (const [value, expected] of [[support(side), [paid]], [support(null, side), [received]],
+      [support(side, side), [paid, received]]] as const) {
+      const { checklist } = estimate(value);
+      expect(checklist.filter(item => item.code.startsWith('SUPPORT_T1198'))).toEqual(expected);
+    }
+  }
+  const { amount, checklist } = estimate(support(null, payment('4000.00')));
+  expect(amount('12800')).toBe(400000);
+  expect(estimate(support(payment('4000.00'))).amount('22000')).toBe(400000);
+  expect(checklist).toContainEqual(expect.objectContaining({ code: 'SUPPORT_REGISTRATION', field: 'supportPayments' }));
+});
+
+test('an RRSP shortfall plus taxable support or T3 box 26 can exceed the cents limit', () => {
+  // One cent of HBP income on line 12900 plus the maximum on 12800 or 13000.
+  const max = '90071992547409.91';
+  const rrspRepayments = { hbpRequired: '0.01', hbpDesignated: z, llpRequired: z, llpDesignated: z };
+  invalid(support(null, payment(max)), 'supportPayments.received.total', { rrspRepayments });
+  invalid(null, 't3Slips[0].box26', { rrspRepayments, t3Conditions: true,
+    t3Slips: [{ box26: max, hasOtherBoxesOrCodes: false }] });
 });
