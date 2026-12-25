@@ -3,9 +3,8 @@
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf
 // Checked against the printed pages 2026-12-23. Unsupported slips and attribution stop at input.
 import type { Draft } from '../draft';
-import type { DividendBox } from '../input/sections/t5';
 import type { SupportedTaxInput } from '../input/types';
-import { add, subtract } from '../money';
+import { add, subtract, type Cents } from '../money';
 import { applyGrossUp, applyRate } from '../rate';
 import type { RateFiles } from '../rate-file';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
@@ -13,10 +12,13 @@ import { addLines, federalRates, show, worksheet, type LineAmount, type Workshee
 const INCOME_PART = 'Lines 12000 and 12010 worksheet';
 const CREDIT_PART = 'Line 40425 worksheet';
 
-function slipRow(input: SupportedTaxInput, sheet: Worksheet, row: string, label: string, boxes: readonly DividendBox[]): LineAmount | null {
-  const entered = input.t5Slips.flatMap((slip, index) => boxes.flatMap(box => {
+export function slipRow<K extends string>(
+  sheet: Worksheet, row: string, label: string, slips: readonly Readonly<Record<K, Cents | null>>[],
+  path: 't3Slips' | 't5Slips', boxes: readonly K[],
+): LineAmount | null {
+  const entered = slips.flatMap((slip, index) => boxes.flatMap(box => {
     const amount = slip[box];
-    return amount === null ? [] : [{ input: `t5Slips[${index}].${box}`, amount }];
+    return amount === null ? [] : [{ input: `${path}[${index}].${box}`, amount }];
   }));
   return entered.length === 0 ? null : sheet.money(row, label, add(...entered.map(box => box.amount)),
     `Sum of slips: ${entered.map(box => show(box.amount)).join(' + ')}`, entered.map(({ input }) => ({ input })));
@@ -26,10 +28,16 @@ export const dividendIncome = (input: SupportedTaxInput, rateFiles: RateFiles) =
   const sheet = worksheet(draft.taxYear, '5000-D1', INCOME_PART, draft.lines);
   const other: LineAmount[] = [];
   const total: LineAmount[] = [];
-  const row3 = slipRow(input, sheet, '3', 'Box 11 of all T5 slips', ['box11']);
-  if (row3 !== null) other.push(addLines(sheet, '5', 'Add lines 1 to 4. Enter this amount on line 12010 of your return.', [row3]));
-  const row8 = slipRow(input, sheet, '8', 'Boxes 11 and 25 of all T5 slips', ['box11', 'box25']);
-  if (row8 !== null) total.push(addLines(sheet, '10', 'Add lines 6 to 9. Enter this amount on line 12000 of your return.', [row8]));
+  const otherSlips = [
+    slipRow(sheet, '1', 'Box 32 of all T3 slips', input.t3Slips, 't3Slips', ['box32']),
+    slipRow(sheet, '3', 'Box 11 of all T5 slips', input.t5Slips, 't5Slips', ['box11']),
+  ].filter(row => row !== null);
+  if (otherSlips.length) other.push(addLines(sheet, '5', 'Add lines 1 to 4. Enter this amount on line 12010 of your return.', otherSlips));
+  const allSlips = [
+    slipRow(sheet, '6', 'Boxes 32 and 50 of all T3 slips', input.t3Slips, 't3Slips', ['box32', 'box50']),
+    slipRow(sheet, '8', 'Boxes 11 and 25 of all T5 slips', input.t5Slips, 't5Slips', ['box11', 'box25']),
+  ].filter(row => row !== null);
+  if (allSlips.length) total.push(addLines(sheet, '10', 'Add lines 6 to 9. Enter this amount on line 12000 of your return.', allSlips));
 
   if (input.dividendsWithoutSlip !== null) {
     const rates = federalRates(rateFiles.federal, draft.taxYear);
@@ -56,8 +64,11 @@ export const federalDividendCredit = (input: SupportedTaxInput, rateFiles: RateF
   if (draft.find('T1', '12000') === null) return null;
   const sheet = worksheet(draft.taxYear, '5000-D1', CREDIT_PART, draft.lines);
   const parts: LineAmount[] = [];
-  const row3 = slipRow(input, sheet, '3', 'Boxes 12 and 26 of all T5 slips', ['box12', 'box26']);
-  if (row3 !== null) parts.push(addLines(sheet, '5', 'Add lines 1 to 4.', [row3]));
+  const slips = [
+    slipRow(sheet, '1', 'Boxes 39 and 51 of all T3 slips', input.t3Slips, 't3Slips', ['box39', 'box51']),
+    slipRow(sheet, '3', 'Boxes 12 and 26 of all T5 slips', input.t5Slips, 't5Slips', ['box12', 'box26']),
+  ].filter(row => row !== null);
+  if (slips.length) parts.push(addLines(sheet, '5', 'Add lines 1 to 4.', slips));
 
   if (input.dividendsWithoutSlip !== null) {
     const rates = federalRates(rateFiles.federal, draft.taxYear);

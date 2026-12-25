@@ -446,7 +446,7 @@ test('tax conditions apply only to positive tax, including on a T5', () => {
     for (const field of ['foreignIncomeConditions', 'foreignTaxConditions']) {
       expect(run({ ...changes, [field]: false })).toEqual({ status: 'unsupported', reasons: [{
         code: 'FOREIGN_INCOME_CONDITIONS', field, cra: 'T1 line 12100 and Form T2209',
-        message: 'Check the conditions in the foreign income questions. Joint dividends, joint T5 slips, expenses for foreign income and foreign gains or losses that affect the credit need a separate calculation.',
+        message: 'Check the conditions in the foreign income questions. Joint dividends, joint T5 slips, expenses for foreign income and foreign gains or losses outside the T3 footnotes that affect the credit need a separate calculation.',
       }] });
     }
   }
@@ -496,29 +496,29 @@ test('a share gain exempt in the US stays on Schedule 3 and out of the foreign c
 
 test('every condition and the direction of both answers', () => {
   expect(FOREIGN_INCOME_QUESTION).toBe([
-    'Is all of this true for the foreign interest and dividends you entered? Answer no if unsure. Skip this if you have none.',
+    'Is all of this true for your foreign interest and dividends on T5 slips or without a Canadian slip? Answer no if unsure. Skip this if you have none. Check T3 income in the T3 question.',
     '- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. If a joint account paid only interest and gave no T5, enter your share of the interest and foreign tax, generally based on how much you contributed.',
     '- You entered each amount once, in Canadian dollars and before foreign tax. Generally use the Bank of Canada rate on the day the income arose, and the same rate for the tax. For several payments in the year, you can use the annual average rate.',
     '- You are not claiming any expense for earning this income, such as interest on borrowed money or investment fees.',
   ].join('\n'));
   expect(FOREIGN_TAX_QUESTION).toBe([
-    'You entered foreign tax. Is all of this true? Answer no if unsure.',
+    'You entered foreign tax from a T5 or without a Canadian slip. Is all of this true for it? Answer no if unsure.',
     '- The country the income came from, or one of its regional or local governments, charged the tax on this income.',
     '- You left out any tax that was or can be refunded to you, and any tax above the limit in the tax treaty. For U.S. dividends, the limit is generally 15%. Nobody else received or can recover any of the tax you entered.',
     '- If any one investment was charged more than 15%, you entered it on its own line.',
     '- Each line has only taxed income or only untaxed income. Enter income that had no foreign tax, such as interest from a U.S. bank account, on its own line, even if it came from the same country as taxed income. If a T5 mixes them, enter it as two slips and enter its other boxes only once.',
-    '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax is $200 or less.',
-    '- You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.',
+    '- You entered income from different countries on separate lines. If one statement covers several countries or does not name the country, you can enter VARIOUS while your total foreign tax, including T3 box 34, is $200 or less.',
+    '- Leave out gains reported in T3 footnotes for this point. You did not sell investments in a country that charged this tax, or a tax treaty exempts any gain on them there. The Canada–U.S. treaty generally does this for shares sold on a U.S. stock exchange. It does not cover U.S. real estate interests.',
   ].join('\n'));
   expect(TREATY_EXEMPT_QUESTION).toBe(
-    'Does a tax treaty exempt this income from tax in the country it came from? Interest from a U.S. bank account is generally exempt there. Its income still counts on your Canadian return.');
+    'Does a tax treaty exempt this income from tax in the country it came from? Interest from a U.S. bank account is generally exempt there. Its income still counts on your Canadian return. If unsure, check with the CRA before answering.');
   expect(T5_OTHER_BOX_QUESTION).toBe(
     'Does this slip show any box or code with something in it that you have not entered here? Ignore your SIN (box 22), the transit number (box 28) and your account number (box 29). Also ignore box 27 if you converted every amount to Canadian dollars.');
   expect(QUESTIONS.foreignIncomeTax.message).toBe(
     'Foreign tax on other income, income exempt from Canadian tax under a treaty, business credits, carryovers and tax deemed paid need a separate review.');
   expect(QUESTIONS.foreignIncomeTax.ask).toBe([
     'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
-    '- You paid foreign tax on Canadian income or on anything other than the foreign interest and dividends entered here.',
+    '- You paid foreign tax on Canadian income or on anything other than the foreign interest, dividends and T3 foreign amounts entered here.',
     '- A tax treaty exempted your foreign income from Canadian tax.',
     '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
   ].join('\n'));
