@@ -220,7 +220,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     checklist: buildChecklist({
       estimatedCgeb: benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate',
       input,
-      // T2042 note 3. Other income on 9600 alone does not indicate recapture.
+      // T2042 and T1175 note 3. An entry on 9600 or 9575 alone does not indicate recapture.
       hasFarmRecapture: !!input.farmCca && draft.lines.some(({ ref, value }) =>
         (ref.form === 'T2042' || ref.form === 'T1175') && ref.part?.startsWith('Area A, Class ') && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
       warnings: [...check.warnings, ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines)],

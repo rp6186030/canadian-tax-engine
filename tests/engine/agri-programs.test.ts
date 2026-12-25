@@ -3,6 +3,7 @@ import { expect, test } from 'vitest';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax } from '../../engine/federal/minimum-tax';
 import saskatchewan from '../../data/2025/saskatchewan.json';
+import { costKeys } from '../../engine/input/sections/selfEmployment';
 import { checkInput } from '../../engine/input/check-input';
 import { agriHelp } from '../../engine/input/sections/agriPrograms';
 import { farmingConditionsQuestion } from '../../engine/input/sections/farming';
@@ -425,4 +426,245 @@ test('Opening balances may come from either 2024 farm form. The farm trip rules 
   const prompt = 'Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide RC4060, lines 9819 and 9829 and chapter 4.';
   for (const claim of [v, { ...v, cca: null }]) expect(businessVehicleConditionsQuestion(claim, form))
     .toBe([prompt, ...businessVehicleConditionsQuestion(claim, 'T2042').split('\n').slice(1)].join('\n').replace('2024 Form T2042', '2024 Form T2042 or T1175'));
+});
+
+const area = (part: string, line: string, sheet = office) => ({ kind: 'line', ref: { form: sheet, part, line } });
+const source = (name: string) => ({ kind: 'input', name });
+const rate = (id: string) => ({ kind: 'rate', year: 2025, jurisdiction: 'federal', id });
+const item = (number = '10', changes: Fields = {}) => ({ class: number, openingUcc: '100.00', additions: z,
+  dispositions: [], hasPropertyAtYearEnd: true, claim: null, ...changes });
+const sale = (proceeds: string, capitalCost = '200.00', sellingExpenses = z) => ({ proceeds, capitalCost, sellingExpenses });
+
+test('T1175 Area A, note 3. A loss and a recapture go on separate T1163 lines even with a zero claim', () => {
+  // 150 - 100 = 50 recaptured, 100 - 80 = 20 terminal. $5,000 + 50 - 20 with no entries on those lines.
+  const farmCca = group([item('10', { dispositions: [sale('150.00')], claim: z }),
+    item('16', { dispositions: [sale('80.00')], hasPropertyAtYearEnd: false })]);
+  const a = estimate(farm(), { farmCca });
+  const balances = [area('Area A, Class 16', '7'), source('farmCca.classes[1].hasPropertyAtYearEnd')];
+  const recapture = [area('Area A, Class 10', '7')];
+  const terminal = 'Terminal losses from positive amounts in Area A column 7 with no property left';
+  const addBack = 'Recapture from negative amounts in Area A column 7';
+  const recover = 'Resales, rebates, GST/HST for non-allowable expenses, and recapture of capital cost allowance (CCA)';
+  const adjustment = (line: string, amount: number, working: string, basis: unknown[]) =>
+    ({ ...row(line, line === '9575' ? recover : 'Other (specify):', amount, working, []), basis });
+  expect(lines(a)).toEqual(expect.arrayContaining([adjustment('9575', 5000, addBack, recapture), adjustment('9896', 2000, terminal, balances)]));
+  expect(a.amount('14100')).toBe(503000);
+  expect(a.amount('9926', office, 'Area D')).toBe(23000);
+  for (const [part, working, basis] of [['Area A, Class 10', 'Recapture on line 9575', recapture],
+    ['Area A, Class 16', 'No property left. Terminal loss on line 9896', balances]] as const) {
+    for (const [line, label] of [['21', 'CCA for the year'], ['22', 'UCC at the end of the year']]) {
+      expect(lines(a, office)).toContainEqual({ ref: { form: office, part, line }, label, value: { kind: 'money', amount: 0 }, working, basis });
+    }
+  }
+  expect(note(a, 'FARM_CCA_BALANCES')?.message).toContain('Check whether you can defer any recapture for replacement property.');
+  // $10 rebate + 50 recapture, less $35 repayment + 5 heat + 20 terminal and $500 CCA leaves $4,500.
+  const extra = { farmCca, businessCca: group([{ class: '8', openingUcc: '2500.00', additions: z, claim: null }]) };
+  const f = farm(z, { income: { 9950: '5000.00', 9575: '10.00' }, expenses: { 9896: '35.00' }, homeOffice: { ...home, heat: '5.00' } });
+  const b = estimate(f, extra);
+  expect(lines(b)).toEqual(expect.arrayContaining([
+    adjustment('9575', 6000, addBack + ' plus the other amount entered', [source('farming.income.9575'), ...recapture]),
+    adjustment('9896', 6000, terminal + ' plus current home expenses from T1175 line 9 plus the other amount entered',
+      [source('farming.expenses.9896'), ...balances, { kind: 'line', ref: { form: office, line: '9' } }]),
+    { ...row('9936', 'Capital cost allowance (complete Form T1175)', 50000,
+      'Area A amount ii. Personal use and business-use-of-home CCA are already excluded', []),
+      basis: [area('Area A', 'ii'), source('businessCca.meetsConditions'), source('farmCca.meetsConditions')] },
+  ]));
+  expect([b.amount('14099'), b.amount('14100'), b.amount('42100')]).toEqual([506000, 450000, 11900]);
+  expect(estimate(f, { ...extra, taxInstalments: '150.00' }).outcome).toEqual({ kind: 'refund', amount: 3100 });
+  const old = estimate(plain(z, { income: { 9371: '5000.00', 9600: '10.00' }, expenses: { 9790: '40.00' } }), extra);
+  expect(old.outcome).toEqual(b.outcome);
+  // 9896 also works when the only additions are the terminal loss and heat.
+  expect(lines(estimate({ ...f, expenses: {} }, extra))).toContainEqual(adjustment('9896', 2500,
+    terminal + ' plus current home expenses from T1175 line 9', [...balances, { kind: 'line', ref: { form: office, line: '9' } }]));
+});
+
+test('T1175 note 8. Round each column once and cap column 21 at column 7', () => {
+  // $109.50 rounds to $110. Multiply by half, zero or 9/11, then the increased base by the class rate.
+  const cases = [['6', 5500, 1700], ['8', 5500, 3300], ['10', 5500, 5000], ['12', 0, 11000], ['16', 5500, 6600], ['50', 9000, 11000]] as const;
+  const farmCca = group(cases.map(([n]) => item(n, { openingUcc: z, additions: '109.50' })));
+  const a = estimate(farm(), { farmCca });
+  expect([a.amount('9927', office, 'Area C'), a.amount('9925', office, 'Area B'), a.amount('9936', form)]).toEqual([11000, 55000, 38600]);
+  for (const [n, adj, claim] of cases) {
+    expect(['3', '17', '19', '21', '22'].map(k => a.amount(k, office, 'Area A, Class ' + n))).toEqual([11000, adj, 11000 + adj, claim, 11000 - claim]);
+  }
+  const part = 'Area A, Class 10';
+  const column = (line: string, label: string, amount: number, working: string, basis: unknown[]) =>
+    ({ ref: { form: office, part, line }, label, value: { kind: 'money', amount }, working, basis });
+  expect(lines(a, office)).toEqual(expect.arrayContaining([
+    column('17', 'UCC adjustment for current-year additions of RIIPs and ZEVs acquired after 2024', 5500,
+      'Column 12 times 50%, rounded to whole dollars', [area(part, '12'), rate('farmCcaFactor')]),
+    column('21', 'CCA for the year', 5000, 'Maximum claimed. Limit is column 19 times 30% times 365/365, rounded once to whole dollars, up to column 7 ($50.00 maximum)',
+      [area(part, '19'), rate('businessCcaRateVehicle'), source('farmCca.days'), rate('businessCcaYearDays'), area(part, '7'),
+        source('farmCca.classes[2].claim'), source('farmCca.meetsConditions'), source('farmCca.classes[2].hasPropertyAtYearEnd')]),
+  ]));
+  // $607 × 30% / 365 = $0.4989, still zero. $609 × 30% / 365 = $0.5005, hence one dollar.
+  for (const [openingUcc, expected] of [['607.00', 0], ['609.00', 100]] as const) {
+    expect(estimate(farm(), { farmCca: group([item('10', { openingUcc })], 1) }).amount('9936', form)).toBe(expected);
+  }
+  // $100 opening + $101 additions - $50 net sale. $51 × 50% = $25.50 → 26. $177 × 30% = 53.10.
+  const choose = (claim: string | null) => ({ farmCca: group([item('10', { claim, additions: '101.00', dispositions: [sale('51.49', '200.00', '1.00')] })]) });
+  for (const claim of [null, '53.00', '52.50']) {
+    const b = estimate(farm(), choose(claim));
+    expect(['7', '17', '21', '22'].map(k => b.amount(k, office, part))).toEqual([15100, 2600, 5300, 9800]);
+    expect(lines(b, office).find(l => l.ref.line === '21')?.working).toBe((claim ? 'Chosen claim' : 'Maximum claimed')
+      + '. Limit is column 19 times 30% times 365/365, rounded once to whole dollars, up to column 7 ($53.00 maximum)');
+  }
+  expect(run(farm(), choose('53.50'))).toMatchObject({ status: 'invalid', problems: [{ field: 'farmCca.classes[0].claim' }] });
+  expect(note(estimate(farm(), choose(z)), 'FARM_CCA_BALANCES')?.message).toContain('Claiming less depreciation than allowed may mean paying more tax or CPP now');
+});
+
+test('RC4060 pp. 52–55. Split interest and leasing off Chart A and keep full vehicle CCA on T1175', () => {
+  // (50 × 1/2) + 1 = 26. Cap interest at 350 × 30/30, then take half. CCA 1,000 × .30 × 1/2.
+  const a = estimate(farm(), { businessVehicle: vehicle });
+  expect([a.amount('Chart A 12', form), a.amount('Chart A 16', form), a.amount('ii', office, 'Area A'), a.amount('14100')])
+    .toEqual([5000, 2600, 30000, 464900]);
+  expect(lines(a)).toEqual(expect.arrayContaining([
+    row('9819', 'Motor vehicle expenses', 2600, 'Chart A amount 16 rounded to whole dollars. Interest and leasing go on line 9829',
+      ['Chart A 16', '@businessVehicle.meetsConditions']),
+    row('9829', 'Motor vehicle interest and leasing costs', 17500, '1/2 times $350.00, rounded to whole dollars',
+      ['Chart A 1', 'Chart A 2', 'Chart A 4', '@businessVehicle.meetsConditions']),
+    { ...row('9936', 'Capital cost allowance (complete Form T1175)', 15000,
+      'Area A amount ii minus $150.00 of personal use. Business share is 1/2 of vehicle column 21, rounded to whole dollars', []),
+      basis: [area('Area A', 'ii'), area('Area A, Class 10', '21'), ...['businessKm', 'totalKm', 'meetsConditions'].map(k => source('businessVehicle.' + k))] },
+  ]));
+  expect(estimate(plain('5000.00'), { businessVehicle: vehicle }).outcome).toEqual(a.outcome);
+  // Caps of $300 vs $350, plus one case outside the passenger limits. Check the chart before rounding.
+  for (const [kind, limit] of [['passenger2001To2023', 30000], ['passengerAfter2023', 35000]] as const) {
+    for (const diff of [-1, 0, 1]) {
+      const amount = ((limit + diff) / 100).toFixed(2);
+      const b = estimate(farm(), { businessVehicle: { ...car, interest: { vehicle: kind, days: 30, amount } } });
+      expect([b.amount('Chart B 19', form), b.amount('9829', form)]).toEqual([limit + Math.min(diff, 0), limit / 2]);
+    }
+  }
+  const other = { ...car, totalKm: '3', interest: { vehicle: 'notPassenger', days: 1, amount: '601.49' } };
+  // $601.49 / 3 = $200.4966… rounds once to $200, no passenger cap.
+  expect(estimate(farm(), { businessVehicle: other }).amount('9829', form)).toBe(20000);
+  // $850 × $42,180 / ($60,000 × .85) = $703, below $1,221. Half rounds up to $352.
+  const lease = { charges: '850.00', deductedBefore: z, daysLeased: 30, listPrice: '60000.00', year: 2025 };
+  const c = estimate(farm(), { businessVehicle: { ...car, lease } });
+  expect([c.amount('28', form, 'Chart C'), c.amount('9819', form), c.amount('9829', form), c.amount('14100')])
+    .toEqual([70300, 2600, 35200, 462200]);
+  // Class 54 capped at $61,000 × 1.11. 7/3 of $67,710 is $157,990. Column 21 is $67,710.
+  const cca = { ...vehicle.cca, class: '54', costBeforeTax: '70000.00', cost: '77700.00', openingUcc: z };
+  const d = estimate(farm('50000.00'), { businessVehicle: { ...car, cca } });
+  expect(['3', '17', '21', '22'].map(k => d.amount(k, office, 'Area A, Class 54'))).toEqual([6771000, 15799000, 6771000, 0]);
+  expect(d.amount('9936', form)).toBe(3385500);
+  expect(lines(d).some(l => l.ref.line === '9829')).toBe(false);
+});
+
+function invalid(f: unknown, field: string, extra?: Fields) {
+  const a = run(f, extra);
+  if (a.status !== 'invalid') throw new Error('Expected invalid for ' + field);
+  expect(a.problems.map(p => p.field)).toContain(field);
+  expect(JSON.stringify(a.problems)).not.toMatch(/private-entry|90071992547409|32456\.78/);
+  return a.problems[0]?.message;
+}
+function blocked(f: unknown, code: string, extra?: Fields) {
+  const a = run(f, extra);
+  if (a.status !== 'unsupported') throw new Error('Expected unsupported for ' + code);
+  expect(a).not.toHaveProperty('result');
+  expect(a).not.toHaveProperty('outcome');
+  expect(a.reasons.map(r => r.code)).toContain(code);
+  expect(JSON.stringify(a.reasons)).not.toContain('32456.78');
+  return a.reasons.find(r => r.code === code);
+}
+
+test('Missing fields, invalid signs, copied codes and computed lines are errors without any private text', () => {
+  for (const key of Object.keys(farm())) invalid({ ...farm(), [key]: undefined }, 'farming.' + key);
+  for (const key of Object.keys(home)) invalid(farm(z, { homeOffice: { ...home, [key]: null } }), 'farming.homeOffice.' + key);
+  invalid({ agriPrograms: true, income: 'private-entry' }, 'farming.income');
+  invalid(farm('private-entry'), 'farming.income.9950');
+  invalid(farm('-0.01'), 'farming.income.9950');
+  invalid(farm(z, { method: 'accrual', income: { 9544: '-32456.78' } }), 'farming.income.9544');
+  invalid(farm(z, { expenses: { 9960: '-0.01' } }), 'farming.expenses.9960');
+  invalid(farm(z, { inventory: stock(z, z, '-0.01') }), 'farming.inventory.optional');
+  invalid(farm(z, { homeOffice: { ...home, personalPart: z } }), 'farming.homeOffice');
+  invalid(farm(z, { homeOffice: { ...home, cca: '32456.78' } }), 'farming.homeOffice');
+  invalid(farm(z, { lossType: 'private-entry' }), 'farming.lossType');
+  invalid(null, 'agriInvest', { agriInvest: { fund2: z, 'private-entry': '32456.78' } });
+  for (const [group, keys] of [['income', ['046', '661', '9371', '9542', '9959', '9960', 'private-entry']],
+    ['expenses', ['575', '9664', '9790', '9819', '9829', '9936', '9940', '9941', '9942', '9934', 'private-entry']]] as const) {
+    for (const key of keys) expect(invalid(farm(z, { [group]: { [key]: '32456.78' } }), 'farming.' + group))
+      .toBe('Use the printed entry lines of T1163. Put commodity and program codes on your own list and enter only their totals on 9950 and 9960. Enter vehicle, depreciation and home costs separately.');
+  }
+});
+
+test('No number for unsupported operations, accounts, losses, sales and unconfirmed claims', () => {
+  blocked({ agriPrograms: true }, 'FARM_PROGRAMS');
+  const f = farm('32456.78');
+  expect(blocked({ ...f, meetsConditions: false }, 'AGRI_CONDITIONS')).toEqual({ field: 'farming.meetsConditions',
+    code: 'AGRI_CONDITIONS', cra: 'Forms T1163 and T1175 and Guide RC4060',
+    message: 'Check your farm, program payments and costs against Guide RC4060. BrightTax covers one Saskatchewan sole owner with a December 31 year-end. Ask the CRA about any amounts or conditions you cannot confirm.' });
+  blocked(f, 'SELF_EMPLOYMENT', { questions: { ...questions, selfEmployment: true } });
+  expect(blocked(null, 'OTHER_INCOME', { questions: { ...questions, otherIncome: true } })?.message)
+    .toBe('That other income is not covered yet. For an AGR-1 amount in box 15, ask the CRA how to report the debt settlement.');
+  const business = { kind: 'business', sales: '1.00', otherIncome: z, goodsSold: null, homeOffice: null, meetsConditions: true,
+    expenses: Object.fromEntries(costKeys.map(k => [k, z])) };
+  expect(blocked(f, 'MULTIPLE_BUSINESSES', { selfEmployment: business })?.cra).toBe('Forms T1163 and T2125');
+  for (const [lossType, code] of [[null, 'FARM_LOSS'], ['unsure', 'FARM_LOSS'], ['personal', 'FARM_PERSONAL'], ['main', 'FARM_LOSS_CARRY']] as const) {
+    blocked(farm(z, { expenses: { 9896: '32456.78' }, inventory: stock(), lossType }), code);
+  }
+  expect(blocked(f, 'BUSINESS_VEHICLE_CONDITIONS', { businessVehicle: { ...car, meetsConditions: false } })?.cra)
+    .toBe('Form T1163, lines 9819, 9829 and 9936 and Guide RC4060');
+  expect(blocked(f, 'BUSINESS_CCA_CONDITIONS', { businessCca: { ...equipment, meetsConditions: false } })?.cra)
+    .toBe('Form T1175, Area A and Guide RC4060, Chapter 4');
+  expect(blocked(f, 'FARM_CCA_CONDITIONS', { farmCca: group([item()], 365, false) })?.cra)
+    .toBe('Form T1175, Areas A to D and Guide RC4060, Chapter 4');
+  // $200 cost + $1 expense. One cent over cost still needs Schedule 3 even when it would round down.
+  const sold = (price: string, n = '10') => ({ farmCca: group([item(n, { dispositions: [sale(price, '200.00', '1.00')] })]) });
+  expect(estimate(f, sold('201.00')).amount('9575', form)).toBe(10000);
+  expect(blocked(f, 'FARM_CAPITAL_GAIN', sold('201.01'))?.message)
+    .toBe('After selling costs, you received more than the machine cost. Check the capital gain on Schedule 3 and any depreciation to add back on Form T1163, line 9575. Ask the CRA or a tax preparer about both before filing.');
+  expect(blocked(f, 'FARM_SALE_COSTS', sold('0.99'))?.message).toBe('Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T1175.');
+  blocked(f, 'FARM_BUILDING_SALE', sold('10.00', '6'));
+  invalid(f, 'farmCca.classes[0].class', { farmCca: group([item()]), businessVehicle: vehicle });
+  invalid(f, 'farmCca.classes[0].class', { farmCca: group([item('8')]), businessCca: equipment });
+  invalid(f, 'farmCca.days', { farmCca: group([item('16')], 364), businessVehicle: vehicle });
+});
+
+test('Incidental custom work and trucking can share a T4A. Never add the slip a second time', () => {
+  // Compare the fees before rounding. 5.51 + 4.52 = 10.03. Whole-dollar entries make $11.
+  const f = farm(z, { income: { 9601: '5.51', 9611: '4.52' } });
+  expect(estimate(f, fees('10.03')).amount('15000')).toBe(1100);
+  expect(estimate(f, fees('10.02')).amount('15000')).toBe(1100);
+  expect(blocked(f, 'T4A_048_SALES', fees('10.04'))?.message).toBe('Include the full T4A box 048 fees before GST/HST on 9601 for farm contract work or 9611 for farm trucking. BrightTax cannot combine a farm with a separate business.');
+});
+
+test('Earlier restricted losses are still limited to positive 14100, never Fund 2, and reach T691 row 48', () => {
+  const earlier = (claimed: string) => ({ agriInvest: { fund2: '1.00' },
+    restrictedFarmLosses: { claimed, available: '2000.00', meetsConditions: true, rentalOrResource: false } });
+  // Gross $2,000 - costs $500 leaves $1,500. Claim $600, so 26000 = $901 with the extra dollar.
+  const f = farm('2000.00', { expenses: { 9960: '500.00' } });
+  const a = estimate(f, earlier('600.00'));
+  expect(a.amount('26000')).toBe(90100);
+  expect(note(a, 'RESTRICTED_FARM_LOSS_ROOM')?.message).toBe('You have farm profit, taxable income and unused restricted farm losses. You can choose to claim more on line 25200.');
+  const draft = createDraft(2025);
+  draft.lines.push(...a.result.lines);
+  expect(checkMinimumTax(draft, rates, false).part1).toMatchObject({ 1: 90100, 41: 0, 48: 60000, 49: 0, 50: 60000 });
+  expect(estimate(f, earlier('1500.00')).amount('26000')).toBe(100);
+  invalid(f, 'restrictedFarmLosses.claimed', earlier('1500.01'));
+});
+
+test('Overflow is a field error, even when an offsetting amount would hide it later', () => {
+  // MAX ends in .91, so the last whole dollar still fits, and its next dollar does not.
+  const whole = '90071992547409.00';
+  invalid(farm(max), 'farming.income.9950');
+  invalid(farm('-' + max, { method: 'accrual' }), 'farming.income.9950');
+  invalid(farm(whole, { expenses: { 9960: whole }, income: { 9950: whole, 9600: '1.00' } }), 'farming.income');
+  invalid(farm(z, { income: { 9950: '-' + whole, 9544: whole, 9574: '1.00' }, method: 'accrual' }), 'farming.income');
+  invalid(farm(whole, { expenses: { 9960: whole, 9663: '1.00' } }), 'farming.expenses');
+  invalid(farm('-' + whole, { method: 'accrual', expenses: { 9960: '1.00' } }), 'farming.expenses');
+  invalid(farm(z, { homeOffice: { ...home, heat: whole, carriedForward: '1.00' } }), 'farming.homeOffice');
+  invalid(farm(z, { homeOffice: { ...home, heat: whole }, expenses: { 9896: '1.00' } }), 'farming.expenses.9896');
+  invalid(farm(), 'farmCca.classes[0].openingUcc', { farmCca: group([item('8', { openingUcc: max })]) });
+  invalid(farm(), 'farmCca.classes[0]', { farmCca: group([item('8', { openingUcc: whole, additions: '1.00' })]) });
+  invalid(farm(), 'businessVehicle', { businessVehicle: { ...car, fuel: z, parking: max } });
+  invalid(farm('1.00'), 'farming', { agriInvest: { fund2: max } });
+  invalid(farm('-1.00', { method: 'accrual', lossType: 'main' }), 'agriInvest.fund2',
+    { agriInvest: { fund2: max }, t4aSlips: [{ box028: '0.01', hasOtherBoxes: false }] });
+  // Restricted deduction $17,500. Add Fund 2, then the MAX compensation benefit on T5007.
+  const extra = (fund2: string) => ({ agriInvest: { fund2 }, t5007Slips: [{ box10: max, box11NeedsReview: false }] });
+  const f = farm('-50000.00', { method: 'accrual', lossType: 'restricted' });
+  expect(estimate(f, extra('17500.00')).amount('15000')).toBe(Number.MAX_SAFE_INTEGER);
+  invalid(f, 't5007Slips[0].box10', extra('17500.01'));
 });
