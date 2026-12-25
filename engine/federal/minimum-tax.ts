@@ -18,6 +18,8 @@ export const MINIMUM_TAX_OWED: Reason = {
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // Other dependants (#142): 32400 and 33199 via 33200 reach Part 1 row 98 through
+  // 33800 and Part 2 row 2 through 35000 (including any 34990). No SK428 or 45200 adjustment.
   // Child disability (#139): 30499 → 30500, 31800 and Schedule 2 35300 → 32600
   // reach 33800 and 35000, not separate rows. T778 67960 changes 21400 (row 52)
   // and taxable income. SK428 58480 has no federal effect. See docs/child-disability-2025.md.

@@ -11,7 +11,15 @@ export type MedicalExpensesInput = {
   readonly attendantOrFacilityCare: boolean;
 };
 
-export const MEDICAL_EXPENSES_QUESTION = 'Enter the total eligible medical expenses you or your spouse or common-law partner paid in one period of 12 months in a row ending in 2025. Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below. Enter each expense once, including any eligible health plan premiums. Enter "0.00" if zero, or say that you have no claim.';
+export const MEDICAL_EXPENSES_QUESTION = [
+  'How much are you claiming on line 33099?',
+  '- Include eligible expenses for yourself, your spouse or common-law partner and dependent children of either of you under 18 at the end of 2025.',
+  '- Use one period of 12 months in a row ending in 2025. Enter expenses for other dependants separately on line 33199.',
+  '- Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below.',
+  '- Enter each expense once, including any eligible health plan premiums.',
+  '- If you have only a line 33199 claim and T4 pay, enter "0.00" here and answer the wage-loss question.',
+  '- Otherwise, enter "0.00" if zero or say you have no claim. If unsure, check the conditions below.',
+].join('\n');
 export const MEDICAL_CONDITIONS_QUESTION = [
   'Answer yes only if every statement below is true. Answer no if you are unsure; BrightTax will give a reason and no estimate for a positive claim.',
   'You or your spouse or common-law partner paid these expenses for yourself, your spouse or common-law partner, or dependent children of either of you under 18 at the end of 2025.',

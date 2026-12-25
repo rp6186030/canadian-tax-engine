@@ -1,14 +1,29 @@
 // T1 page 1, Schedule 5 page 2 and SK428 rows 11–13 (25). See docs/partner-2025.md.
+import federal from '../../../data/2025/federal.json';
 import sk from '../../../data/2025/saskatchewan.json';
-import { parseDollars, type Cents } from '../../money';
+import { seniorBirthYear } from './seniors';
+import { formatDollars, parseDollars, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
 
+// Schedule 5 page 5, 5008-D page 1, line 58400 and SK428 row 14. See docs/other-dependants-2025.md.
+const infirmBase = formatDollars(parseDollars(federal.values.adultCaregiverBase.amount)).replace(/\.00$/, '');
+const caregiverBase = formatDollars(parseDollars(sk.values.caregiverBase.amount)).replace(/\.00$/, '');
+const eligibleBase = formatDollars(parseDollars(sk.values.eligibleDependantBase.amount)).replace(/\.00$/, '');
+
 export const PARTNER_QUESTIONS = {
   maritalStatus: 'What was your marital status on December 31, 2025? Use the CRA definitions. If unsure, check with the CRA before continuing.',
   statusChangedIn2025: 'Did your status change to separated, divorced or widowed in 2025? Answer no if you married, became common-law or got back together by December 31. Also answer no if you were separated all year because of a relationship breakdown and only the divorce became final in 2025. Answer yes if you are unsure.',
-  hasDependants: 'Did you have any other dependants? Leave out your spouse or common-law partner and the children you listed. Leave out a child living only with the other parent if neither you nor your current partner claims the child. Answer yes if you are unsure.',
+  hasDependants: [
+    'Do you want to make any of these other dependant claims? Answer yes if unsure. Answer no if none apply.',
+    `- A caregiver or infirm dependant amount on line 30425, 30450 or 58200. These are for a relative aged 18 or older who depended on you because of a mental or physical infirmity and had net income below ${infirmBase}.`,
+    `- The Saskatchewan caregiver amount on line 58400. This is for a relative aged 18 or older who lived with you in a home you kept and had net income below ${caregiverBase}. They must be a parent or grandparent of you or your partner born in ${seniorBirthYear} or earlier, even if healthy, or a relative who depended on you because of a mental or physical infirmity.`,
+    '- An eligible dependant amount on line 30400 or 58160 for someone outside your dependent children list. This can be your parent or grandparent. It can also be your child, grandchild, brother or sister who was under 18 or had a mental or physical infirmity. You supported them and they lived with you in a home you maintained. At that time you had no spouse or common-law partner, or you lived apart and neither of you supported the other.',
+    `  - Leave this claim out if their net income was ${eligibleBase} or more, you are claiming a listed child as your eligible dependant, or someone else in your home is making this claim.`,
+    '- A disability transfer from a dependant aged 18 or older at the end of 2025. Leave out transfers from your spouse or common-law partner.',
+    '- Any other dependant claim outside the choices here. Leave out the tuition transfers and medical expenses covered below.',
+  ].join('\n'),
   netIncome: [
     'Enter your spouse’s or common-law partner’s net income from line 23600 for all of 2025.',
     'If you are splitting pension income, use their line 23600 after the split.',

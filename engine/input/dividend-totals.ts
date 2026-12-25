@@ -38,6 +38,15 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
 }
 
 export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+  // Neither credit is income. Check 32400 and D1 row 4 separately, after each row 3 floor.
+  let tuition = 0n;
+  let medical = 0n;
+  for (const [i, person] of input.otherDependants.entries()) {
+    tuition += BigInt(person.tuitionTransferred);
+    if (tuition > LIMIT) return tooLarge(`otherDependants[${i}].tuitionTransferred`);
+    if (person.medicalExpenses > person.line109) medical += BigInt(person.medicalExpenses) - BigInt(person.line109);
+    if (medical > LIMIT) return tooLarge(`otherDependants[${i}].medicalExpenses`);
+  }
   // Partner amounts never enter 15000. Check each transfer schedule’s row 11 on its own.
   const transfers = input.partnerTransfers;
   if (transfers) {

@@ -1,5 +1,6 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { transferredTuition } from './federal/other-dependants';
 import { childCaregiver, childTransfer } from './federal/child-disability';
 import { childCareDeduction } from './federal/child-care';
 import { federalDependant, skDependant, skChildren } from './federal/children';
@@ -109,6 +110,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58969': saskatchewanDonations,
   'T1 31900': studentLoanInterestAmount,
   'T1 32300': federalTuitionAmount,
+  'T1 32400': transferredTuition,
   'T1 45350': canadaTrainingCredit,
   'SK428 58520': skStudentLoanInterestAmount,
   'SK428 58560': saskatchewanTuitionAmount,
