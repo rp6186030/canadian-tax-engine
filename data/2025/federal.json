@@ -2,6 +2,28 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "vehicleGoodsUse": {
+      "kind": "rate",
+      "description": "Goods or equipment transport test for small pickups and vans",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, Vehicle definitions, pickups and vans",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleFreightRating": {
+      "kind": "multiplier",
+      "description": "Freight truck rating in kilograms above which Class 16 applies",
+      "multiplier": "11788",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 16 (40%)",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "vehicleGst": {
       "kind": "rate",
       "description": "GST on vehicle limits",

@@ -9,6 +9,10 @@ const guide = (page: number, location: string) => ({ dateChecked, form: 'T4002 (
   url: 'https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-' + page + '.html', location });
 
 test('T2125 Area A and T4002, vehicle classes and conditions', () => {
+  expect(values['vehicleGoodsUse']).toMatchObject({ kind: 'rate', rate: { text: '50%' },
+    source: guide(5, 'Chapter 3, Vehicle definitions, pickups and vans') });
+  expect(values['vehicleFreightRating']).toMatchObject({ kind: 'multiplier', multiplier: { numerator: 11788, denominator: 1 },
+    source: guide(6, 'Chapter 4, Class 16 (40%)') });
   const source = { ...form, location: 'Page 8, endnote 8, Area A column 17' };
   expect(values['businessCcaFactorVehicle']).toMatchObject({ kind: 'rate', rate: { text: '50%' }, source });
   expect(values['businessCcaFactor54Numerator']).toMatchObject({ kind: 'multiplier', multiplier: { numerator: 7, denominator: 1 }, source });

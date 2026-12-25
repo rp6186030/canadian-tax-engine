@@ -57,8 +57,9 @@ export function calculateIncome(
   // Refuse before subtracting deductions from an already negative total.
   const rental = draft.find('T1', '12600')?.amount ?? ZERO;
   const business = row27[0]?.amount ?? ZERO;
-  const cca = input.businessCca ? draft.get('T2125', '9936').amount : ZERO;
-  const claimNote = cca ? ' You can claim less CCA on business equipment or choose zero. This may leave more income to cover the loss.' : '';
+  const cca = input.businessCca || input.businessVehicle?.cca ? draft.get('T2125', '9936').amount : ZERO;
+  const property = input.businessVehicle?.cca ? 'business property' : 'business equipment';
+  const claimNote = cca ? ` You can claim less CCA on ${property} or choose zero. This may leave more income to cover the loss.` : '';
   const checkLosses = (income: Cents, repayment = ZERO, payments = ZERO) => {
     checkRentalLoss(rental, income, repayment, payments, claimNote);
     checkBusinessLoss(business, income, repayment, payments, claimNote);

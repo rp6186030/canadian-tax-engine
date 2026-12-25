@@ -38,6 +38,9 @@ export const T691_T1_LINES = {
   // via 35000 (including any 34990 top-up). SK428 line 58640 does not enter T691.
   // Partner (#113): 30300 enters Part 1 row 98 via 33800 and Part 2 row 2
   // via 35000 (including any top-up). Neither 58120 nor 45200 is used.
+  // T2125 #166: Chart C through 9281 and vehicle CCA through 9936 reduce
+  // earned income. Neither is leasing income on 12600 or a prior loss at row 41.
+  // See docs/vehicle-cca-lease-2025.md.
   // T2125 #159: 9936 reduces profit through 9368 and 9946. Equipment CCA does
   // not enter rows 2–4 (certified film) or 5–7 (line 12600). See docs/business-cca-2025.md.
   // T2125 (#104, #136): 9281 reduces profit. Chart B interest is not a 22100

@@ -234,6 +234,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const familyWorking = () => sumProblem(spouse ? [...working,
     { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
   if (business) {
+    // The same T2125 calculation includes Chart C via 9281 and vehicle and equipment CCA via 9936.
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
     const net = BigInt(businessForm(business, file, input.businessVehicle, input.businessCca).result.amount);
     const self = { field: 'selfEmployment', amount: net };

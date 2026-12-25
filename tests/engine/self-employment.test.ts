@@ -398,7 +398,7 @@ test('T4002 chapters 1–3, T4A p2 and T2125 Parts 3–7, complete applicable qu
 - I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.
 - I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.
 - I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.
-- I put any vehicle expenses only in Chart A and any home workspace costs only in Part 7. Elsewhere I entered only the business share.`;
+- I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.`;
   const checks = [
     'I checked Canadian content and ownership rules where required. They do not apply to foreign websites.\n- I left out foreign broadcasts aimed mainly at Canada and limited periodical ads as Guide T4002 requires.',
     `I entered the full business cost of meals and entertainment, including travel meals. It was reasonable in the circumstances.

@@ -1,8 +1,9 @@
 // T2125 E (25) p. 7 and Guide T4002 chapter 3, line 9281. See docs/business-vehicle-2025.md.
 import federal from '../../../data/2025/federal.json';
-import type { Cents } from '../../money';
+import { ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
+import { deferPurchaseCredit, readLease, readVehicleCca, vehicleStatements, type VehicleCca, type Lease } from './vehicleCcaLease';
 
 const shared = ['fuel', 'insurance', 'licence', 'maintenance', 'electricity', 'other'] as const;
 const amounts = [...shared, 'parking', 'supplementaryInsurance'] as const;
@@ -13,6 +14,8 @@ export type BusinessVehicle = Readonly<Record<VehicleCost, Cents>> & {
   readonly businessKm: number;
   readonly totalKm: number;
   readonly interest: Interest | null;
+  readonly cca: VehicleCca | null;
+  readonly lease: Lease | null;
   readonly meetsConditions: boolean;
 };
 
@@ -33,7 +36,7 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, [...amounts, 'interest', 'businessKm', 'totalKm', 'meetsConditions']);
+    const obj = reader.object(raw, path, [...amounts, 'cca', 'lease', 'interest', 'businessKm', 'totalKm', 'meetsConditions']);
     if (!obj) return undefined;
     const values = {} as Record<VehicleCost, Cents>;
     for (const key of amounts) {
@@ -49,20 +52,38 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
     const businessKm = km('businessKm');
     const totalKm = km('totalKm');
     const interest = readInterest(reader, reader.get(obj, 'interest'), join(path, 'interest'), otherYear);
+    // Older entries lack both keys. A partial pair is a missing answer.
+    const legacy = !Object.hasOwn(obj, 'cca') && !Object.hasOwn(obj, 'lease');
+    const cca = legacy ? null : readVehicleCca(reader, reader.get(obj, 'cca'), join(path, 'cca'), otherYear);
+    const lease = legacy ? null : readLease(reader, reader.get(obj, 'lease'), join(path, 'lease'), otherYear);
+    if (cca === undefined || lease === undefined) return undefined;
     const meetsConditions = reader.boolean(obj, 'meetsConditions', path);
     if (businessKm === undefined || totalKm === undefined || interest === undefined || meetsConditions === undefined) return undefined;
     if (businessKm > totalKm) return reader.fail(join(path, 'businessKm'), 'Business kilometres cannot exceed total kilometres.');
-    if (!interest && !amounts.some(k => values[k])) return null;
-    if (!totalKm && (interest || shared.some(k => values[k]))) {
+    if (lease && (cca || interest)) {
+      return reader.fail(join(path, 'lease'), 'You cannot claim loan interest or depreciation on a leased vehicle.');
+    }
+    if (cca && interest && !otherYear) {
+      if (cca.passenger !== (interest.vehicle !== 'notPassenger') || (cca.cost && interest.vehicle === 'passenger2001To2023')) {
+        return reader.fail(join(path, 'interest.vehicle'), 'Check that the vehicle type and purchase year agree with the depreciation claim.');
+      }
+      if (cca.passenger && interest.days > cca.days) return reader.fail(join(path, 'interest.days'), 'Interest days cannot exceed the business year.');
+    }
+    if (!interest && !lease && !amounts.some(k => values[k]) && (!cca || (!meetsConditions && cca.claim === ZERO))) return null;
+    if (!totalKm && (cca || lease || interest || shared.some(k => values[k]))) {
       return reader.fail(join(path, 'totalKm'), 'Enter total kilometres above zero to divide vehicle costs between business and other use.');
     }
-    return { ...values, businessKm, totalKm, interest, meetsConditions };
+    return { ...values, businessKm, totalKm, interest, cca, lease, meetsConditions };
   },
   reasons: (claim, path) => claim && !claim.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
-    code: 'BUSINESS_VEHICLE_CONDITIONS', cra: 'Form T2125, line 9281 and Guide T4002',
-    message: 'Check the vehicle costs and records with the CRA or leave out the vehicle claim. BrightTax covers one vehicle and excludes lease costs.',
+    code: 'BUSINESS_VEHICLE_CONDITIONS', cra: 'Form T2125, lines 9281 and 9936 and Guide T4002',
+    message: 'Check the costs and records for one vehicle with the CRA. You can leave out depreciation or lease costs and still claim separate running costs.',
   })] : [],
-  warnings: () => [],
+  warnings: (entry, field) => entry?.cca ? [{ field: join(field, 'cca'), code: 'VEHICLE_CCA_BALANCE',
+    message: 'Keep the whole balance in column 22 for next year. A higher claim up to the maximum may reduce tax or CPP now and leave less for later.'
+      + (deferPurchaseCredit(entry.cca, entry.businessKm, entry.totalKm)
+        ? ' Subtract any GST/HST credit received on the vehicle in 2025 from the opening balance for 2026.' : ''),
+  }] : [],
   feeds: () => [],
 };
 
@@ -71,13 +92,18 @@ export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, '
     'I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.',
     'I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.',
     'I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.',
-    "I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.",
-    'I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.',
   ];
-  if (claim.interest || shared.some(k => claim[k])) statements.push(
-    'My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.',
-    'I entered the full running costs before dividing them by use. BrightTax works out the business share.',
+  if (claim.interest || amounts.some(k => claim[k])) statements.push(
+    "I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.",
+    claim.cca || claim.lease
+      ? 'I kept purchases, loan principal, improvements, depreciation, lease payments and costs bundled into them out of running costs.'
+      : 'I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.',
   );
+  const running = claim.interest || shared.some(k => claim[k]);
+  if (running || claim.cca || claim.lease) statements.push(
+    'My records show the business kilometres and total kilometres driven in this vehicle for the same period. The total includes personal and job trips in it, but no trips in other vehicles.',
+  );
+  if (running) statements.push('I entered the full running costs before dividing them by use. BrightTax works out the business share.');
   if (claim.electricity) statements.push('The electricity was for a zero-emission vehicle.');
   if (claim.other) statements.push('Other costs are eligible running expenses with no separate line on Chart A.');
   if (claim.interest) {
@@ -96,6 +122,9 @@ export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, '
   }
   if (claim.parking) statements.push('I entered only business parking fees in full. I left out parking fines.');
   if (claim.supplementaryInsurance) statements.push('I entered the extra premium for business use in full and kept it out of regular insurance.');
-  return ['Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.',
+  if (claim.cca || claim.lease) statements.push(...vehicleStatements(claim.cca, claim.lease, claim.businessKm, claim.totalKm));
+  return [claim.cca || claim.lease
+    ? 'Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, chapters 3 and 4. You can leave out the lease or depreciation claim and keep separate running costs.'
+    : 'Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.',
     ...statements.map(s => '- ' + s)].join('\n');
 }

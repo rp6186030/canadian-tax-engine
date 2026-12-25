@@ -74,7 +74,7 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
     'I kept capital costs out of current expenses and excluded any GST/HST remitted or claimed as an input tax credit.',
     'I reduced costs by any related rebates, grants or assistance. I applied the rules for any prepaid expenses.',
     'I excluded donations, political contributions, income tax interest and penalties, and any fines I cannot deduct.',
-    'I put any vehicle expenses only in Chart A and any home workspace costs only in Part 7. Elsewhere I entered only the business share.',
+    'I kept all vehicle costs in the vehicle section and home workspace costs in Part 7. Elsewhere I entered only the business share.',
   );
   if (goods?.openingInventory || goods?.closingInventory) statements.push(
     'I counted any raw materials, goods in process and finished goods using a consistent inventory method allowed by Guide T4002.',
@@ -160,6 +160,9 @@ export const selfEmployment: Section<Business | null> = {
 // Vehicle costs or CCA can be the only expense, even in a year with no sales.
 export function businessEntry(reader: Reader, { selfEmployment: entry, businessVehicle, businessCca }:
   Pick<TaxInput, 'selfEmployment' | 'businessVehicle' | 'businessCca'>) {
+  if (businessVehicle?.cca && businessCca && businessVehicle.cca.days !== businessCca.days) {
+    reader.fail('businessVehicle.cca.days', 'Use the same fiscal period for vehicle and equipment depreciation.');
+  }
   if (businessCca && !entry) reader.fail('businessCca', 'Enter your business details before claiming equipment depreciation.');
   if (businessVehicle && !entry) reader.fail('businessVehicle', 'Enter your business details before claiming vehicle costs.');
   if (!entry || businessVehicle || businessCca || entry.sales || entry.otherIncome || entry.homeOffice) return entry;
@@ -167,6 +170,9 @@ export function businessEntry(reader: Reader, { selfEmployment: entry, businessV
 }
 
 export function businessCostWarnings({ selfEmployment, businessVehicle, businessCca }: TaxInput) {
+  if (businessVehicle?.cca || businessVehicle?.lease) return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
+    message: 'Check for eligible costs you left out, including equipment depreciation. Claiming them may reduce your tax.',
+  }];
   if (businessCca) return [{ field: 'selfEmployment', code: 'BUSINESS_COSTS_OMITTED',
     message: businessVehicle
       ? 'This estimate leaves out vehicle lease costs and CCA on anything you did not enter. Check whether claiming eligible costs would reduce your tax.'
