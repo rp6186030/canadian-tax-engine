@@ -1396,3 +1396,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main at 6234d58 and updated the questions for commission costs and paid emergency volunteers. The T4 help explains the choice after 200 hours, the per-employer limit and how to keep the original CPP and EI earnings. T4044 also excludes training that gives a lasting benefit.
 - Tested: Both type checks and all 4,965 tests passed. The paid firefighter’s $11,000 of income and $10,000 of payroll earnings gave the expected $99.25 refund. Two odd-cent meal and entertainment costs round together. No calculation or hand-worked file changed.
 - Left or unclear: The wording changes are ready for review. The help explains the exemption across slips because the entries do not identify employers.
+
+### 2026-12-25 13:09 - #200 - Codex gpt-6.3-astra - builder
+- Did: Clarified that a commission employee can claim an annual course to keep a licence. A course that gives a new skill or qualification is excluded. Added the CRA bulletin and check date to the source notes.
+- Tested: Checked IT-357R2 paragraphs 2, 4(a) and 8. Both type checks and all 4,965 tests passed, including the full training statement.
+- Left or unclear: The wording is ready for re-check. No calculation changed.

@@ -113,7 +113,7 @@ Show for a commission claim with costs.
 - If I included outside office rent, I had to rent the office for work. Any rent paid for me was included in my income.
 - If I included paid help, I had to pay an assistant or substitute who was my employee. I included only their salary and my share of CPP or QPP, EI and PPIP. Any salary paid for me was included in my income.
 - Only for the commission method — If I included annual licence fees, I needed the licence to do my work. If I included bonding or liability insurance premiums or medical underwriting fees, I paid them for this job.
-- Only for the commission method — If I included training, it kept up or improved skills or qualifications I use in this job, and the cost was reasonable. I excluded personal courses and any course counting toward a degree, diploma, professional qualification or similar certificate. I also excluded any other course that gave me a lasting benefit.
+- Only for the commission method — If I included training, it kept up or improved skills or qualifications I use in this job, and the cost was reasonable. I excluded personal courses and any course counting toward a degree, diploma, professional qualification or similar certificate. I also excluded any other course that gave me a new skill or qualification. A course required each year to keep my licence is allowed.
 - If I included work fares such as air, train or bus tickets, I normally had to work away from my employer’s premises or in different places. I excluded commuting and received no tax-free travel allowance for these fares.
 
 ### Home office eligibility
