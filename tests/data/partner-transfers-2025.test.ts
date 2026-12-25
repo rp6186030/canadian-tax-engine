@@ -12,9 +12,9 @@ test.each([
   [sk.values, '5008-s2', '53463.00', '10.5%', '27972.00', '5008-d', 'Page 2, line 58440, row 7'],
 ] as const)('limits from schedule %# and the disability worksheet', (values, form, amount, rate, disability, sheet, location) => {
   const row = source(form, 'Page 1, line 7');
-  expect(values.partnerTransferThreshold).toMatchObject({ kind: 'amount', amount, source: row });
-  expect(values.partnerTransferRate).toMatchObject({ kind: 'rate', rate, source: row });
-  expect(values.partnerDisabilityMaximum).toMatchObject({ kind: 'amount', amount: disability, source: source(sheet, location) });
+  expect(values['partnerTransferThreshold']).toMatchObject({ kind: 'amount', amount, source: row });
+  expect(values['partnerTransferRate']).toMatchObject({ kind: 'rate', rate, source: row });
+  expect(values['partnerDisabilityMaximum']).toMatchObject({ kind: 'amount', amount: disability, source: source(sheet, location) });
 });
 
 test('T1 pages 5–6, SK428 pages 1–2 and Schedule 11 line 21 supply the remaining limits', () => {
