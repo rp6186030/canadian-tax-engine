@@ -595,3 +595,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Used the four suggested wording changes for this vehicle’s kilometres, trips from a home business, employer payments and GST/HST, and the vehicle type. Updated the guide and exact wording tests. The taxi threshold is used only in the question.
 - Tested: Checked T2125 pages 2 and 7, T777 line 31, T4002 and archived IT-521R paragraph 24. Both type checks and all 4,010 tests passed. The six hand-worked returns still match on all 840 listed rows. Their complete results, including 884 engine lines, outcomes and checklists, match bbbd61d byte for byte.
 - Left or unclear: The wording awaits re-check. No calculations or hand-worked returns changed.
+
+### 2026-12-24 20:50 - #136 - Opus 5.6 (coordinator) - builder
+- Did: Changed one sentence in the vehicle question to the reviewer's text. A contractor could read "driving to a job" as driving to a customer. It now says "driving to work for an employer".
+- Tested: npm test passes. No calculation changed.
+- Left or unclear: The reviewer confirms this commit.

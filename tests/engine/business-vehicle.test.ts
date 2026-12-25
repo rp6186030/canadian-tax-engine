@@ -232,7 +232,7 @@ test('T4002 chapter 3 and Charts A and B, only relevant statements and both purc
   };
   const basic = `Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line 9281.
 - I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.
-- I excluded personal trips and commuting, including driving to a job. If my home is the base of my business, trips from home to its clients or work sites count as business trips.
+- I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.
 - I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.
 - I removed any refunds, rebates, grants or other assistance for these costs. I did not subtract an employer's payments for job trips. If I claimed input tax credits on any of these costs, I entered those costs before GST/HST.
 - I left out the purchase price, loan principal, improvements and capital cost allowance. I excluded any lease payments and costs bundled into them.`;
