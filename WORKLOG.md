@@ -1605,3 +1605,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main at f6ebe00. Moved the shared weeks check to Part D so lower and equal earners can leave Part C blank. Updated the reminder and shortened the three study questions.
 - Tested: Checked the wording against T778 E (25) page 4. Reproduced both refusals before the fix. Tested 16 shared weeks with zero Part C weeks for lower and equal earners, and one week too many for the higher earner. Both type checks and all 5,159 tests passed.
 - Left or unclear: The reviewer will re-check the changes.
+
+### 2026-12-25 14:31 - #215 - Claude Opus 5.6 - reviewer
+- Did: Reviewed Form T778 Part D at 0911f6c and asked for one change. A new reminder leads the lower earner of a student couple into a refusal. The arithmetic needs no change. Zero is the right floor for row 22, and the weeks and months rules match the form for one person and for a couple.
+- Tested: 3,487 random and 3,199 boundary estimates matched my own calculator through T1 row 167, 3,172 of them with Part D. 205 returns at the minimum tax line agreed. 5,167 outputs without Part D equal main at 95c81ab apart from a new reminder. Tests caught 15 of 15 deliberate breaks. 5,115 of 5,116 tests passed.
+- Left or unclear: The change needs a re-check. The one failing test is the CCB Annual row in hand-worked return 06, which its author is settling. Optional: shorter questions. Not checked: the Income Tax Act, the app screens and changes after 0911f6c.
+
+### 2026-12-25 14:35 - #215 - Claude Opus 5.6 - reviewer
+- Did: Re-checked Form T778 Part D at 37d1d40 and approved it. Lower and equal earners are no longer refused, and the new reminder and shorter questions are right.
+- Tested: 1,409 random and 3,233 boundary estimates matched my own calculator through T1 row 167. 5,176 returns without Part D equal main at f6ebe00 apart from the reminder. All six hand-worked returns matched. Tests caught both deliberate breaks. All 5,159 tests passed.
+- Left or unclear: Nothing to fix. Not checked: the Income Tax Act and the app screens.
