@@ -652,3 +652,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked bf8f7f2 after the five must-fix points. Approved. Read every changed sentence as five kinds of family against Schedule 5, RC4064, 5000-D1 and 5008-D.
 - Tested: 400 new couples splitting 30500 and 31800/58480 for the same child match my own calculator to the cent, including one minimum tax stop. 2,076 earlier returns are unchanged. Of 53 entry checks, only the intended refusal and its message changed. npm test: 4,067 passed.
 - Left or unclear: Optional: tell newcomers and emigrants in the two credit questions that the basic amounts may be lower. App screens not checked.
+
+### 2026-12-24 - #136, #139 - Codex - reviewer
+- Joined main at `644ccb9` and enabled both checks by default. Added couples where one parent claims the caregiver amount and the other claims the federal and Saskatchewan disability transfers for the same child.
+- Seeds 777023, 777024 and 777025 matched every amount across 389 fixtures, 36,000 random returns, 8,196 directed returns and 3,600 couples. That includes 360 couples splitting the two claims for the same child. All slip checks and all 4,067 repository tests passed.
+- Each mixed run exits 1 for the same directed refusal. The other person's T778 row 8 deduction can cover a different child and then does not belong in Federal Worksheet 5000-D1 page 6 row 3 for the listed child. This remains reproducible on main.

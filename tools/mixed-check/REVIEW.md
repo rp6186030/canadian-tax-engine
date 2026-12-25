@@ -20,6 +20,19 @@ second claims $2,687.00 on line 30500, which agrees with the first
 parent's Schedule 2 row 35300. The first parent's line 32600 is $0.00
 because the second parent uses the full amount.
 
+Each main seed matched all 36,788 values in 389 fixtures and exercised
+12,000 random returns, 2,732 directed returns and 1,200 couples. All
+compared amounts and slip invariants agreed. Each seed reconciled 120
+couples splitting the caregiver and disability claims for the same child.
+Each command exited 1 for the single known row 8 refusal described below.
+Both type checks and all 4,067 repository tests passed.
+
+| Seed | Random estimates | Random scope stops | Random vehicle entries | Random child disability entries | Shared rows | Seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777023 | 10,521 | 1,479 | 5,189 | 3,000 | 5,884,903 | 119.61 |
+| 777024 | 10,497 | 1,503 | 5,099 | 3,000 | 5,876,677 | 66.63 |
+| 777025 | 10,507 | 1,493 | 5,052 | 3,000 | 5,875,389 | 66.51 |
+
 ## December 24, 2026 · vehicle costs on main and child care allocation
 
 Business vehicles (#136) run by default after main integrated them at
