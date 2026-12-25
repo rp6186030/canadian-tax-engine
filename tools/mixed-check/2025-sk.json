@@ -30,6 +30,11 @@
   "child_care_disability_annual": 1100000,
   "child_caregiver": 268700,
   "child_disability_supplement": [[591400, 346400], [1398600, 327700]],
+  "adult_care": {
+    "30450": [2879800, 860100],
+    "58200": [2192400, 1398600],
+    "58400": [3309400, 1398600]
+  },
   "business_vehicle_monthly_interest": {
     "passengerAfter2023": 35000,
     "passenger2001To2023": 30000

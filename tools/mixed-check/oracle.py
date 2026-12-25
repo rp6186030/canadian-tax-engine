@@ -1310,6 +1310,31 @@ def children_amounts(data, bpa, out, enabled, family_cwb):
     return federal, sk
 
 
+def disability_transfer(transfer, out, part, *, child=False):
+    taxable = money(transfer, "taxableIncome")
+    available = []
+    for form, base, (maximum, threshold), prior_line, first in zip(
+        ("5000-D1", "5008-D"), LIMITS["disability"], LIMITS["child_disability_supplement"],
+        ("line98", "saskatchewanRow35"), (8, 7),
+    ):
+        rows = {1: base}
+        supplement = 0
+        if child:
+            care = money(transfer, "careExpenses")
+            excess = positive(care - threshold)
+            supplement = positive(maximum - excess)
+            rows.update({2: maximum, 3: care, 4: threshold, 5: excess, 6: supplement})
+        rows[first - 1] = supplement
+        credit = base + supplement
+        prior = money(transfer, prior_line)
+        remaining = positive(credit + prior - taxable)
+        allowable = min(credit, remaining)
+        rows.update(enumerate((credit, prior, credit + prior, taxable, remaining, allowable), first))
+        out.rows(form, rows, part)
+        available.append(allowable)
+    return tuple(available)
+
+
 def child_disability_credits(data, out, enabled):
     count = federal = provincial = 0
     for index, child in enumerate(data.get("dependentChildren") or [], 1):
@@ -1324,30 +1349,9 @@ def child_disability_credits(data, out, enabled):
         count += bool(caregiver)
         if transfer is None:
             continue
-        care, taxable = (money(transfer, key) for key in ("careExpenses", "taxableIncome"))
-        part = f"Child {index}"
-        available = []
-        for form, base, (maximum, threshold), used in zip(
-            ("5000-D1", "5008-D"), LIMITS["disability"], LIMITS["child_disability_supplement"],
-            ("line98", "saskatchewanRow35"),
-        ):
-            excess = positive(care - threshold)
-            supplement = positive(maximum - excess)
-            credit = base + supplement
-            prior = money(transfer, used)
-            remaining = positive(credit + prior - taxable)
-            allowable = min(credit, remaining)
-            rows = {1: base, 2: maximum, 3: care, 4: threshold, 5: excess, 6: supplement}
-            if form == "5000-D1":
-                rows[7] = supplement
-                first = 8
-            else:
-                first = 7
-            rows.update(enumerate((credit, prior, credit + prior, taxable, remaining, allowable), first))
-            out.rows(form, rows, part)
-            available.append(allowable)
-        federal += available[0]
-        provincial += available[1]
+        fed_amount, sk_amount = disability_transfer(transfer, out, f"Child {index}", child=True)
+        federal += fed_amount
+        provincial += sk_amount
     return count, federal, provincial
 
 
@@ -1388,6 +1392,52 @@ def other_dependant_claims(data, out, enabled):
     if has_medical:
         out.worksheet("33199", {4: medical})
     return tuition, medical
+
+
+def adult_dependant_credits(data, out, enabled):
+    federal = {30450: 0, 31800: 0}
+    provincial = {"58200": 0, "58400": 0, "58480": 0}
+    count = 0
+    choices = {"infirmDependant": "58200", "caregiver": "58400"}
+    for index, dependant in enumerate(data.get("otherDependants") or [], 1):
+        care = dependant.get("care") or {}
+        federal_claim = care.get("federalCaregiver")
+        sk_line = choices.get(care.get("saskatchewanAmount"))
+        transfer = care.get("transfer")
+        if not (federal_claim or sk_line or transfer is not None):
+            continue
+        if not enabled:
+            raise Refusal("adult dependants unavailable")
+        income = money(care, "netIncome")
+        fed_base, fed_cap = LIMITS["adult_care"]["30450"]
+        fed_amount = min(fed_cap, positive(fed_base - income)) if federal_claim else 0
+        sk_amount = 0
+        if sk_line:
+            sk_base, sk_cap = LIMITS["adult_care"][sk_line]
+            sk_amount = min(sk_cap, positive(sk_base - income))
+        if (fed_amount or sk_amount or transfer is not None) and not care.get("meetsConditions"):
+            raise Refusal("adult dependant conditions")
+        part = f"Dependant {index}"
+        if federal_claim:
+            # Work the selected chart through the zero floor. A zero
+            # result does not count as a person claimed on line 51120.
+            count += fed_amount > 0
+            federal[30450] += fed_amount
+            out.rows("Schedule 5", {1: fed_base, 2: income, 3: fed_amount}, f"Line 30450, {part}")
+        if sk_line:
+            provincial[sk_line] += sk_amount
+            out.rows("5008-D", {1: sk_base, 2: income, 3: sk_amount, 5: sk_amount},
+                     f"Line {sk_line} worksheet, {part}")
+        if transfer is not None:
+            fed_dt, sk_dt = disability_transfer(transfer, out, part)
+            federal[31800] += fed_dt
+            provincial["58480"] += sk_dt
+    if count:
+        out.rows("Schedule 5", {"51120": count}, "Line 30450")
+    for line in choices.values():
+        if provincial[line]:
+            out.rows("5008-D", {6: provincial[line]}, f"Line {line} worksheet")
+    return federal, provincial
 
 
 def transferred_amounts(data, partner_net, out, enabled, children, *, child_disability=False):
@@ -1467,7 +1517,7 @@ def transferred_amounts(data, partner_net, out, enabled, children, *, child_disa
 
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
               children=True, child_care=True, family_cwb=True, child_care_part_d=False,
-              business_vehicle=False, child_disability=False, other_dependants=True):
+              business_vehicle=False, child_disability=False, other_dependants=True, adult_dependants=True):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1633,13 +1683,16 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[30100] = age_amount(net, LIMITS["federal_age"], "30100", "5000-D1", out) if senior else 0
     t1[30300], sk_spouse = spouse_amounts(data.get("partner"), t1[30000], out)
     t1[30400], sk_children = children_amounts(data, t1[30000], out, children, family_cwb)
-    count, t1[31800], sk_child_disability = child_disability_credits(data, out, child_disability)
+    adult_fed, adult_sk = adult_dependant_credits(data, out, adult_dependants)
+    t1.update(adult_fed)
+    count, fed_child_disability, sk_child_disability = child_disability_credits(data, out, child_disability)
+    t1[31800] += fed_child_disability
     if child_disability:
         check_child_disability_care(data.get("dependentChildren") or [], t1[21400], out)
     if count:
         t1[30499] = count
     t1[30500] = count * LIMITS["child_caregiver"]
-    t1[84] = t1[85] = t1[30000] + t1[30100] + t1[30300] + t1[30400] + t1[30500]
+    t1[84] = t1[85] = sum(t1[row] for row in (30000, 30100, 30300, 30400, 30450, 30500))
     t1[31260] = min(pay, LIMITS["employment_amount"])
     dis = (data.get("disabilityAmount") or {}).get("meetsConditions")
     t1[31600], sk_dis = LIMITS["disability"] if dis else (0, 0)
@@ -1677,17 +1730,18 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
           "58300": t1[31200], "58315": sk_volunteer if volunteers == "firefighter" else 0,
           "58316": sk_volunteer if volunteers == "searchAndRescue" else 0,
           "58317": sk_volunteer if volunteers == "medicalFirstResponder" else 0,
-          "58340": sk_reno, "58357": sk_buyer, "58440": sk_dis, "58480": sk_child_disability, "58520": t1[31900]}
+          "58340": sk_reno, "58357": sk_buyer, "58440": sk_dis, "58520": t1[31900], **adult_sk}
+    sk["58480"] += sk_child_disability
     sk["58080"] = age_amount(net, LIMITS["sk_age"], "58080", "5008-D", out) if senior else 0
     sk["58220"] = LIMITS["sk_senior_supplement"] if senior else 0
     sk.update(sk_spouse | sk_children)
-    sk[20] = sk[21] = sum(sk.get(row, 0) for row in ("58040", "58080", "58120", "58160", "58210", "58220"))
+    sk[20] = sk[21] = sum(sk.get(row, 0) for row in ("58040", "58080", "58120", "58160", "58200", "58210", "58220"))
     sk["58280"] = t1[31000]
     sk["58360"] = min(t1[31400], LIMITS["pension_amount_caps"][1])
     sk[31] = sum(sk[str(row)] for row in (58240, 58280, 58300, 58315, 58316, 58317, 58340, 58357))
     sk[32] = sk[21] + sk[31]
-    sk[35] = sk[32] + sk["58360"]
-    sk[38] = sk[35] + sk_dis + sk_child_disability
+    sk[35] = sk[32] + sk["58360"] + sk["58400"]
+    sk[38] = sk[35] + sk_dis + sk["58480"]
     t1[32300], sk["58560"], t1[45350] = schedule_11(data.get("tuition"), taxable,
                                                    t1[76], t1[101], sk_gross, sk[38], out)
     t1[32400], t1[33199] = other_dependant_claims(data, out, other_dependants)
@@ -1847,11 +1901,13 @@ if __name__ == "__main__":
     parser.add_argument("--business-vehicle", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--child-disability", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--other-dependants", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--adult-dependants", action=argparse.BooleanOptionalAction, default=True)
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
         args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
         child_care=args.child_care, family_cwb=args.family_cwb, business_vehicle=args.business_vehicle,
-        child_disability=args.child_disability, other_dependants=args.other_dependants)
+        child_disability=args.child_disability, other_dependants=args.other_dependants,
+        adult_dependants=args.adult_dependants)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)
