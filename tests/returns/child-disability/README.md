@@ -98,3 +98,5 @@ from the fixture inputs and checked the T691 workings above.
 - [Schedule 8, 5000-S8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), pages 4–6, and [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf), page 1.
 - [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), Part 1, pages 1–5.
 - [RC4064 Disability-Related Information 2025](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4064/disability-related-information.html).
+
+Coordinator note, 2026-12-24: return 06 was missing one entry, the partner's SK428 line 58210. It is blank on their return, so 0.00 was added. No amount changed.
