@@ -441,3 +441,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed pension income splitting at f76424e against the 2025 Form T1032 and CRA pages. Approved it. No wrong number or wrong refusal was found.
 - Tested: My own calculator matched all 1,490 returns in both roles and all seven hand-worked returns. All 666 couples add up. 1,300 returns with no split or a zero split match main at 40c7c65. Both type checks and all 3,729 tests pass. The tests caught all 13 deliberate breaks.
 - Left or unclear: Dividends, rent, tuition, EI and net federal supplements beside a split were not in the comparison. Two optional wording changes are in the review comment. Form T1032 does not fully explain the note 1 recalculation, so the engine relies on the row 33 amount the couple enters.
+### 2026-12-24 19:29 - #129 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked seven Saskatchewan returns with children through the refund or balance owing using the printed 2025 CRA forms. Covered federal and Saskatchewan eligible dependant amounts, the Saskatchewan child amount, a transfer between spouses, and the reduced basic personal amount for a widowed parent. The fixture README shows why none owes minimum tax.
+- Tested: A separate exact-arithmetic script matched 622 monetary entries, two child counts, one ratio and all seven T691 proofs. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare these fixtures with the engine when the #129 calculation is ready.
