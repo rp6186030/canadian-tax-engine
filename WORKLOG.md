@@ -1473,3 +1473,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the two replaced texts and the join with main at fa4036b. Approved.
 - Tested: Both texts match my review exactly. No engine or data file changed in the join. All 5,010 tests passed.
 - Left or unclear: Not checked: the app screens, T691 rows beside commission expenses, T4 box 77, box 87 or wage-loss plans beside a farm loss, and moving expenses or the GST/HST rebate beside commission expenses.
+
+### 2026-12-25 13:49 - #211 - Codex gpt-6.2-sol - independent returns
+- Did: Worked six Saskatchewan T1163 returns from the CRA forms through refund or balance owing. Covered whole-dollar rounding, program payments, equipment sales, inventory, home expenses, a restricted loss, a truck loan, an AgriInvest withdrawal and the family workers benefit. Showed how the order of deductions changes the first return compared with T2042.
+- Tested: A separate integer-cent calculation checked 901 return amounts, nine counts and 102 T691 amounts. None of the six owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the listed rows against the engine after integration.
