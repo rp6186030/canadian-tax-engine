@@ -918,6 +918,15 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 1,441 returns on the minimum tax change against my own calculator, with no differences. The 7 extreme returns now stop. The 2,400 earlier random returns keep their amounts. 4,550 returns without T3 slips match main apart from three reworded messages. Tests caught all 6 deliberate breaks. npm test passed all 4,405.
 - Left or unclear: app screens were not checked. Joint accounts and a fund cost that fell below zero in 2025 still stop, as planned.
 
+### 2026-12-24 23:14 - #154 - Codex - reviewer
+- Did: Added T3 slips to the independent oracle and mixed generator from the saved 2025 forms. Covered Canadian dividends, capital gains, other income, foreign credits, minimum tax and the cost-base reminder. Set the runner to prepare batches in separate processes.
+- Tested: Seeds 777141 and 777142 against 92fcb44 each passed 425 hand returns, 12,000 random returns, 3,090 directed cases, 1,200 couples and the slip invariants. All 4,405 npm tests passed. The same 2,000-return benchmark took 29.15 seconds with processes and 37.04 seconds with threads, with identical results.
+- Left or unclear: No final discrepancies. The smoke run initially reported a reason-order difference where T1-M and T2209 independently required details. The public comparison covers the T691 decision, and the oracle works the underlying rows independently.
+
+### 2026-12-24 23:16 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T3 slips (#154).
+- Tested: My own seed 777141 gave no differences on 425 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4,405 tests passed.
+- Left or unclear: Equipment depreciation (#159) is the next part.
 ### 2026-12-24 22:38 - #159 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six 2025 Saskatchewan returns for business equipment CCA through T1 row 167. Covered new purchases, opening balances, a 214-day fiscal period, a partial claim, the home office limit and CPP just above the exemption. The README shows why no minimum tax is owed.
 - Tested: A separate exact-arithmetic script confirmed all 906 listed amounts, six month counts and six T691 calculations. npm ci, both type checks and all 29 format tests passed.

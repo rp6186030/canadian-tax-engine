@@ -28,8 +28,10 @@ independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
 
-The defaults are 12,000 random returns, seed 20251223 and eight workers running
-750-return batches side by side. Some random cases vary interest to reach the
+The defaults are 12,000 random returns, seed 20251223 and eight worker processes
+running 750-return batches side by side. Each worker prepares oracle rows and
+runs the same public comparison. Use `--worker-mode thread` to benchmark the
+previous thread scheduling with the same checks. Some random cases vary interest to reach the
 age and social benefit thresholds, or job expenses to reach the minimum-tax
 comparison by a few cents. Directed business cases also vary capital gains
 across the minimum-tax boundary with CPP payable.
@@ -260,6 +262,24 @@ OAS repayment, donations, low income and both returns of couples using
 pension splitting and transfers. The slip checks preserve rounded
 property caps and allow country worksheets to be renumbered together.
 [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### T3 slips
+
+The #154 check runs by default. Use `--no-t3-slips` when running on a
+revision before #154. The Canadian dividend worksheets use the taxable
+amounts and credits printed on the slip. Box 21 goes on Schedule 3
+line 17600, box 25 on the line 12100 worksheet, and box 26 on line 13000.
+Box 42 gives a cost-base reminder. T2209 takes the taxable foreign
+gain from the footnote and the full allocated tax from box 34. T691
+Part 4 row 3 adds the remaining eligible foreign gain up to the total
+gain adjustment on Part 1 row 23.
+
+The mixed cases include multiple T3s with T5s, other foreign investments,
+sales and losses, 25300, OAS and age credits, donations and both returns
+of couples. Directed cases cover the $200 foreign-tax threshold with
+T5 and T3 tax together, a loss offset by T3 box 21 and the cent at
+which minimum tax becomes payable.
+[T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [T4013, box 21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
 ## Reviewing an engine revision separately
 
