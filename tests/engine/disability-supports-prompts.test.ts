@@ -1,0 +1,83 @@
+import { expect, test } from 'vitest';
+import { DISABILITY_SUPPORTS_HELP, DISABILITY_SUPPORTS_QUESTIONS, DISABILITY_SUPPORTS_URL } from '../../engine/input/sections/disabilitySupports';
+
+test('T929 columns, purposes, school attendance and additional income, including what to do if unsure', () => {
+  expect(DISABILITY_SUPPORTS_QUESTIONS).toEqual({
+    paid: [
+      'How much did you pay in 2025 for your own disability supports?',
+      '- Choose no claim to skip this section. If unsure, check the expense list before continuing.',
+      '- Enter the total for Form T929, column 2, before reimbursements. Enter 0.00 if none.',
+      '- You can split an eligible expense between lines 21500 and 33099. Leave out the part anyone claims as a medical expense on line 33099 or 33199.',
+      '- If you have T4 pay but no medical expenses, enter 0.00 for line 33099 and answer the wage-loss question there.',
+    ].join('\n'),
+    reimbursed: [
+      'How much non-taxable help did anyone receive or have the right to receive for the costs you entered?',
+      '- Include insurance, refunds and other assistance in column 3, even if payment is still pending.',
+      '- Leave out help included in someone’s income that cannot be deducted in calculating taxable income.',
+      '- Enter 0.00 if none. If unsure, check with the payer or the CRA.',
+    ].join('\n'),
+    schoolWeeks: [
+      'How many weeks in 2025 did you attend a designated educational institution or a secondary school where you were enrolled in an educational program?',
+      '- Count each week once, even if you also worked. Enter 0 if none.',
+      '- If unsure, check your attendance records or ask the school before continuing.',
+    ].join('\n'),
+    meetsConditions: [
+      'Do all the following statements apply to the expenses you entered? Answer no if unsure.',
+      '- I had a physical or mental impairment. I paid for these supports for myself in 2025.',
+      '- The supports let me do at least one of the following.',
+      '  - Work as an employee or hold an office.',
+      '  - Run a business on my own or as an active partner.',
+      '  - Attend a designated educational institution or a secondary school where I was enrolled in an educational program.',
+      '  - Do research or similar work for which I received a grant.',
+      '- Each expense meets the CRA rules in the list. I have the documents required for each one.',
+      '- I have receipts showing who I paid. If I paid an individual for attendant care, their receipt shows their social insurance number where required. Do not enter personal details here.',
+      '- I included all non-taxable help received or due. Nobody is claiming the same dollars as medical expenses on line 33099 or 33199.',
+    ].join('\n'),
+    otherEarnedIncome: [
+      'Did you receive any of these payments in 2025? Answer yes if unsure.',
+      '- An earnings supplement from a Canadian government project to encourage employment.',
+      '- Financial support under Part II of the Employment Insurance Act or a similar program.',
+      '- Support from a program that replaces income in a similar way to employment insurance.',
+      '- Government COVID-19 payments reported on a T4A or T4E.',
+      'Answer no for ordinary EI benefits alone. If you have a T4E, check the program behind boxes 17 and 33. BrightTax cannot tell which payments count from those boxes alone.',
+    ].join('\n'),
+  });
+});
+
+test('CRA line 21500 list and RC4064 documents, including both attendant options', () => {
+  expect(DISABILITY_SUPPORTS_URL).toBe('https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21500-disability-supports-deduction.html');
+  expect(DISABILITY_SUPPORTS_HELP).toBe([
+    'Check only what you paid for. Follow the CRA link for the exact rules for each item.',
+    'Prescription from a medical practitioner',
+    '- Alternative input device or digital pen to use a computer with a physical or mental impairment.',
+    '- Bed positioning device or ergonomic work chair for a severe and prolonged physical impairment. Include a related assessment by an ergonomic assessment business.',
+    '- Mobile computer cart for a severe and prolonged physical impairment.',
+    '- Bliss symbol board or similar communication device for a speech impairment.',
+    '- Braille note-taker, braille printer, synthetic speech system or large print display for someone who is blind.',
+    '- Device or software to read print if you are blind or have a severe learning disability.',
+    '- Electronic speech synthesizer with a portable keyboard if you cannot speak.',
+    '- Memory or organizational aids for a mental impairment.',
+    '- Low-vision navigation device for a visual impairment.',
+    '- Optical scanner or similar device to read print if you are blind.',
+    '- Page turner if a severe and prolonged impairment markedly limits use of your arms or hands.',
+    '- Specially trained service animal. Check the CRA list for qualifying impairments and costs.',
+    '- Teletypewriter or similar device for calls if you are deaf or cannot speak.',
+    'Written certification from a medical practitioner',
+    '- Job coaching for a severe and prolonged physical or mental impairment. Exclude job placement and career counselling.',
+    '- Note-taking for a physical or mental impairment.',
+    '- Reading services if you are blind or have a severe learning disability.',
+    '- For those three services, pay someone in the business of providing the service.',
+    '- Talking textbooks for a perceptual disability while enrolled at a Canadian secondary school or a designated educational institution.',
+    '- Tutoring in addition to your main education for a learning disability or mental impairment. The tutor must normally offer these services to unrelated people.',
+    '- Voice recognition software needed because of a physical impairment.',
+    'No prescription or written certification',
+    '- Deaf-blind intervening services if you are blind and profoundly deaf.',
+    '- Real-time captioning or sign language interpretation for a speech or hearing impairment.',
+    '- For both, pay someone in the business of providing the service.',
+    'Attendant care',
+    '- The attendant was at least 18 and was not your spouse or common-law partner.',
+    '- For part-time care, you must qualify for the disability tax credit.',
+    '- For full-time care, you must qualify for that credit or have a medical practitioner certify in writing that you need full-time care and will likely depend on others indefinitely for personal needs and care because of your impairment.',
+    '- Use care provided in Canada. If you lived abroad but stayed a Canadian resident for tax purposes, check the CRA exceptions for care, school and receipts before answering.',
+  ].join('\n'));
+});
