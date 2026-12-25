@@ -63,8 +63,8 @@ function travel(form: Worksheet, rates: Rates, claim: NorthernClaim, input: Supp
     const a = part('Chart A - ' + id);
     const benefit = traveller.method === 'benefit';
     const own = benefit ? ZERO : check(traveller.trips.reduce((n, trip) => n + BigInt(trip.amount), 0n));
-    const b1 = a.money('B1', 'Amount 1:', own, benefit ? 'Taxable travel benefits chosen' : 'Standard amount allocated to your trips',
-      [entry(person + '.person'), entry(person + '.method'), ...benefit ? [] : traveller.trips.map((_, j) => entry(`${person}.trips[${j}].amount`))]);
+    const b1 = a.money('B1', 'Amount 1:', own, benefit ? 'Taxable travel benefits chosen' : 'Standard amount allocated on this return',
+      [entry(person + '.person'), entry(person + '.method'), ...(benefit ? [] : traveller.trips.map((_, j) => entry(`${person}.trips[${j}].amount`)))]);
     const b2 = a.money('B2', 'Amount 2:', traveller.othersStandard, 'Standard amount allocated by other claimants', [entry(person + '.othersStandard')]);
     const c = a.money('C', 'Enter the total of all amounts in row B.', check(BigInt(own) + BigInt(b2.amount)),
       `${show(own)} + ${show(b2.amount)}, maximum ${show(standard.amount)}`, [b1, b2, standard, entry(person + '.othersUsedBenefit')]);

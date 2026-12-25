@@ -128,8 +128,8 @@ export const northernResidents: Section<Entry> = {
       message: 'This estimate leaves out the northern residents deductions. If you qualify after filing, you can ask the CRA to change your 2025 return.' }];
     const notes: Warning[] = [{ field, code: 'NORTHERN_CHECK',
       message: 'Check whether your household could claim more by changing who claims the basic and additional days or by comparing travel benefits with the standard amount. Keep Form T2222 records, including airfare evidence for trips.' }];
-    if (claim.travellers.some(t => t.method === 'standard' && t.trips.some(trip => trip.amount < Math.min(trip.expenses, trip.airfare))
-        && t.trips.reduce((n, trip) => n + trip.amount, t.othersStandard as number) < standard)) {
+    if (claim.travellers.some(t => t.method === 'standard' && !t.othersUsedBenefit && t.trips.some(trip => trip.amount < trip.expenses && trip.amount < trip.airfare)
+        && t.trips.reduce((n, trip) => n + BigInt(trip.amount), BigInt(t.othersStandard)) < BigInt(standard))) {
       notes.push({ field, code: 'NORTHERN_UNUSED', message: 'A traveller has unused standard amount. Allocating more to a trip could increase your travel deduction. Check other claims first.' });
     }
     return notes;
