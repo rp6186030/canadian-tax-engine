@@ -312,7 +312,7 @@ export const INCOME_QUESTIONS = {
       '- Leave out AgriInvest Fund 2 withdrawals entered separately. Include any AGR-1 amount in box 15.',
       '- Include any other income or slip that these questions do not cover.',
     ].join('\n'),
-    message: 'That other income is not covered yet.',
+    message: 'That other income is not covered yet. For an AGR-1 amount in box 15, ask the CRA how to report the debt settlement.',
   },
   indianActExemptIncome: {
     code: 'INDIAN_ACT_EXEMPT_INCOME', cra: 'Form T90',

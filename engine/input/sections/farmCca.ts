@@ -2,7 +2,7 @@
 import federal from '../../../data/2025/federal.json';
 import { formatDollars, parseDollars, subtract, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
-import { reasonAt, type Section } from '../section';
+import { reasonAt, type Person, type Section } from '../section';
 import type { TaxInput } from '../types';
 import { amounts } from './selfEmployment';
 
@@ -57,7 +57,6 @@ function readClass(reader: Reader, raw: unknown, path: string): FarmClass | unde
   return { class: number, openingUcc, additions, dispositions, hasPropertyAtYearEnd, claim };
 }
 
-const cra = 'Form T2042, Areas A to D and Guide T4002, Chapter 4';
 export const farmCca: Section<FarmCca | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
@@ -83,8 +82,10 @@ export const farmCca: Section<FarmCca | null> = {
     if (!active.length || (!meetsConditions && active.every(c => !c.dispositions.length && c.claim === ZERO))) return null;
     return { days, classes, meetsConditions };
   },
-  reasons(entry, path) {
+  reasons(entry, path, person: Person & { farming?: TaxInput['farming'] }) {
     if (!entry) return [];
+    const agri = person.farming?.agriPrograms;
+    const cra = agri ? 'Form T1175, Areas A to D and Guide RC4060, Chapter 4' : 'Form T2042, Areas A to D and Guide T4002, Chapter 4';
     for (const [i, row] of entry.classes.entries()) {
       if (!activeClass(row)) continue;
       const list = `${path}.classes[${i}].dispositions`;
@@ -92,9 +93,9 @@ export const farmCca: Section<FarmCca | null> = {
         message: 'BrightTax cannot handle Class 6 disposals, including fences and dugouts. A farm building sale can change the proceeds for both the building and the land. Check Chapter 4 of Guide T4002 or ask the CRA how to report the disposal.' })];
       for (const [j, sale] of row.dispositions.entries()) {
         if (sale.sellingExpenses > sale.proceeds) return [reasonAt(`${list}[${j}].sellingExpenses`, { code: 'FARM_SALE_COSTS', cra,
-          message: 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T2042.' })];
+          message: 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form ' + (agri ? 'T1175.' : 'T2042.') })];
         if (subtract(sale.proceeds, sale.sellingExpenses) > sale.capitalCost) return [reasonAt(`${list}[${j}].proceeds`, {
-          code: 'FARM_CAPITAL_GAIN', cra, message: 'After selling costs, you received more than the machine cost. Check the capital gain on Schedule 3 and any depreciation to add back on Form T2042, line 9600. Ask the CRA or a tax preparer about both before filing.' })];
+          code: 'FARM_CAPITAL_GAIN', cra, message: 'After selling costs, you received more than the machine cost. Check the capital gain on Schedule 3 and any depreciation to add back on Form ' + (agri ? 'T1163, line 9575' : 'T2042, line 9600') + '. Ask the CRA or a tax preparer about both before filing.' })];
       }
     }
     return entry.meetsConditions ? [] : [reasonAt(join(path, 'meetsConditions'), { code: 'FARM_CCA_CONDITIONS', cra,
@@ -132,7 +133,7 @@ const freightDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'long', timeZo
 const kg = federal.values.vehicleFreightRating.multiplier;
 
 export const farmCcaHelp = [
-  'Use one row per class. If you claimed depreciation before, use the class numbers on your 2024 Form T2042. Include all purchases and disposals in that class, even if you claim zero depreciation.',
+  'Use one row per class. If you claimed depreciation before, use the class numbers on your 2024 Form T2042 or T1175. Include all purchases and disposals in that class, even if you claim zero depreciation.',
   'Class 6 includes frame buildings such as wood-frame barns, as well as log, stucco on frame, galvanized iron or corrugated metal buildings. Include only buildings used to earn farm income. It also includes wood or galvanized steel grain bins, fences and dugouts. Check the CRA class chart for portable buildings, fruit and vegetable storage and greenhouses. Leave out land and your home. Silos are Class 8.',
   `Class 8 includes drawn combines, drawn balers, drawn swathers, seed drills, cultivators, plows, sprayers, grain loaders, grain dryers and ordinary tools costing ${tool} or more each.`,
   `Class 10 includes tractors, self-propelled combines, self-propelled balers and swathers, trailers and ordinary farm trucks. Check Class 16 for freight trucks rated above ${kg} kg. Class 10.1 is a separate class for costlier passenger vehicles, including some pickups. Those go in the vehicle section.`,
@@ -146,7 +147,7 @@ export const farmCcaHelp = [
   'For cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase. If you built something, leave out the value of your own labour.',
   'For a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.',
   'For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.',
-  'Leave recapture out of line 9600 and terminal losses out of line 9790. BrightTax adds them automatically.',
+  'Leave recapture and terminal losses out of your entries. BrightTax adds them on lines 9600 and 9790 of T2042 or lines 9575 and 9896 of T1163.',
   'Leave out land, quota and property under the old Part XVII rules for purchases before 1972.',
   'Leave out a whole class here if you used anything in it personally, bought something in it from a relative in 2025, or bought something in it before 2025 that was first ready to use in 2025. If you used Class 8, 12 or 50 items personally and disposed of nothing in the class, you can enter the farm share of the whole class under equipment depreciation instead.',
   'You can leave out a class only if you disposed of nothing in it. If you sold something outside these rules or are unsure about a sale, answer yes to the self-employment exceptions and ask the CRA.',
@@ -159,7 +160,7 @@ export function farmCcaConditionsQuestion({ days, classes }: Omit<FarmCca, 'meet
     'I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.',
     days === year ? 'My farm ran from January 1 to December 31, 2025.'
       : 'My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.',
-    'Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042, or from the CRA if I never claimed depreciation on that class. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.',
+    'Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175, or from the CRA if I never claimed depreciation on that class. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.',
   ];
   if (active.some(c => c.openingUcc || c.dispositions.length)) statements.push(
     'I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.',

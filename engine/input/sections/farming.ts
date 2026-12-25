@@ -160,7 +160,7 @@ export const farmProgramsQuestion = [
   '- For AgriStability, count 2025 coverage, plans to participate and any interim payment or targeted advance for 2025.',
   '- For AgriInvest, count an application you made or plan to make for 2025.',
   '- An old account, a withdrawal or crop insurance alone does not count. Enter taxable Fund 2 withdrawals separately.',
-  '- Did you produce an allowable commodity such as grain or cattle? Check Guide RC4060, chapter 3. If you produced none, use T2042 and answer no.',
+  '- Did you produce an allowable commodity such as grain or cattle? Check Guide RC4060, chapter 3. For AgriInvest, supply-managed products alone do not count. If you produced no allowable commodity, use T2042 and answer no.',
   '- Answer yes only if both parts apply. If unsure, choose Unsure and check with your program office before entering amounts.',
 ].join('\n');
 
@@ -171,7 +171,7 @@ export const farmIncomeHelp = [
 ].join('\n');
 
 export const grainHelp = [
-  'Use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420.',
+  'On T2042, use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420. On T1163, use the commodity codes for Total A.',
   'Enter the full ticket amount before costs were taken off. Claim eligible costs separately.',
   'With accrual accounting, include all grain you sold in 2025, even if the ticket pays later. The points below are for the cash method.',
   '- A storage ticket is not a sale. Include an ordinary cash purchase ticket in the year you receive it.',
@@ -182,11 +182,11 @@ export const grainHelp = [
 ].join('\n');
 
 export const farmInventoryHelp = [
-  'With the cash method, fill this in if line 9899 is a loss or you choose to add inventory to income.',
+  'With the cash method, fill this in if line 9899 of T2042 or line 9969 of T1163 is a loss or you choose to add inventory to income.',
   '- For purchased stock, count feed, seed, fertilizer, fuel, cattle and other animals that you bought, paid for and still had at year-end, whatever year you bought them. Except for the animals in the last point, use the lower of what you paid and market value for each item or group. Add them up. Leave out seed already planted and fertilizer already applied. Enter zero if none.',
   '- For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.',
   '- Enter any optional amount to add to income, or zero. It cannot be more than the total market value less the mandatory amount. If the mandatory amount is the same or higher, enter zero.',
-  '- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 also allows a lower value using its charts. If you bought the animal from a relative, check the guide first.',
+  '- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 and Guide RC4060 also allow a lower value using their charts. If you bought the animal from a relative, check the guide first.',
 ].join('\n');
 
 export function farmingConditionsQuestion(entry: Omit<Farm, 'meetsConditions'>, slips: BusinessSlips) {
