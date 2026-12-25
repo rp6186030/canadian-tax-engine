@@ -34,6 +34,7 @@ async function compareReturns() {
       }
       return { status: answer.status, disabilityIncomeReminder: answer.checklist.some(item => item.code === 'DISABILITY_SUPPORTS_INCOME'),
         northernLaterReminder: answer.checklist.some(item => item.code === 'NORTHERN_LATER'),
+        step4LossReminder: answer.checklist.some(item => item.code === 'EMPLOYMENT_DEDUCTION_LOSS'),
         t3CostBaseReminder: answer.checklist.some(item => item.code === 'T3_COST_BASE'),
         childDisabilityCareReminder: answer.checklist.some(
         item => item.code === 'CHILD_DISABILITY_CARE',
@@ -101,7 +102,7 @@ async function compareReturns() {
     '5000-D1|Line 12100 worksheet|1', '5000-D1|Line 40425 worksheet|1',
     'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'T1||30425', 'T1||30450', 'T1||30499',
     'T1||30500', 'T1||31800', 'Schedule 5|Line 30300|51090', 'Schedule 5|Line 30400|51100',
-    'T1||14099', 'T1||14100', 'T1||25500', 'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
+    'T1||14099', 'T1||14100', 'T1||24400', 'T1||24900', 'T1||25500', 'T1||32400', 'T1||33199', 'T1||33200', 'T1||45200',
     'SK428||58160', 'SK428||58200', 'SK428||58209', 'SK428||58210', 'SK428||58400', 'SK428||58480',
     'SK428||58729', 'SK428||58769',
     'T1||22200', 'T1||31000', 'T1||31400', 'T1||42100', 'T1||45700',
@@ -116,7 +117,8 @@ async function compareReturns() {
     '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|'];
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
-    key.startsWith('T929|') || key.startsWith('T2222|') || /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
+    key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
+    /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
 
   const benefitReasons = reasons => reasons.map(reason => reason.code);
 
@@ -166,10 +168,12 @@ async function compareReturns() {
       const hasPart4 = Object.hasOwn(expected, 'S8|Part 4|14');
       const requiresCppRoute = (input.selfEmployment != null || input.farming != null) && hasPart4;
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
+      const deferralWithoutSlip = expected['T1212||65210'] > 0 && !input.t4Slips?.length;
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {
           shared++;
           if (amount !== expected[key]) differences.push([key, expected[key], amount]);
+          else if (amount === 0 && (key === 'T1||24400' || key === 'T1||24900')) differences.push([key, null, amount]);
           const expectedCount = expectedCounts.has(key);
           const resultCount = result.counts.has(key);
           if (expectedCount !== resultCount) {
@@ -178,6 +182,7 @@ async function compareReturns() {
         } else {
           onlyEngine.push([key, amount]);
           if (requiredRows(key) || (amount !== 0 && newWorksheet(key)) ||
+              (deferralWithoutSlip && (key.startsWith('T2204|') || (!requiresCppRoute && key.startsWith('S8|')))) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
             differences.push([key, null, amount]);
           } else if (missingCppMonths && /^S8\|(Part 2|Part 4)\|/.test(key)) {
@@ -244,6 +249,7 @@ async function compareReturns() {
       disabilityIncomeReminder: result.disabilityIncomeReminder ?? false,
       t3CostBaseReminder: result.t3CostBaseReminder ?? false,
       northernLaterReminder: result.northernLaterReminder ?? false,
+      step4LossReminder: result.step4LossReminder ?? false,
     })}\n`);
   }
 }

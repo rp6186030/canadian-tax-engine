@@ -25,8 +25,8 @@ from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundar
                    northern_boundaries, other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    rental_depreciation_boundaries,
-                   sample_benefits, sample_northern_residents, sampled_return, split_income_boundaries,
-                   support_payment_boundaries, t3_boundaries, targeted,
+                   sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
+                   split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
@@ -51,6 +51,8 @@ REFUSALS = {
     "farming with another business": {"MULTIPLE_BUSINESSES"},
     "farming loss after inventory": {"FARM_LOSS"},
     "farming T4A custom work": {"T4A_048_SALES"},
+    "security options outside scope": {"SECURITY_OPTIONS"},
+    "T1212 conditions": {"DEFERRED_OPTIONS_CONDITIONS"},
     "medical wage-loss income": {"MEDICAL_WAGE_LOSS_PLAN"},
     "minimum tax owed": {"MINIMUM_TAX_OWED"},
     "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
@@ -545,6 +547,7 @@ def prepare(case, invariant_stride, **features):
     metadata["disability_income_reminder"] = bool(not refusal and supports.get("otherEarnedIncome")
                                                  and ("T929", "", "12") in ledger)
     metadata["northern_later_reminder"] = not refusal and (inputs.get("northernResidents") or {}).get("qualifies") is False
+    metadata["step4_loss_reminder"] = not refusal and ledger.step4_payments_excess
     if not refusal and ledger:
         has_fhsa = bool(ledger["T1", "", "12905"] or ledger["T1", "", "12906"] or
                         ("Schedule 15", "Step 4", "68960") in ledger)
@@ -598,6 +601,32 @@ def prepare(case, invariant_stride, **features):
                 ("farm with loss before inventory", ledger["T2042", "", "9899"] < 0),
                 ("farm breaks even after inventory", ledger["T2042", "", "9899"] < 0 and ledger["T2042", "", "4C"] == 0),
                 ("farm near minimum tax payable", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
+            ) if present)
+        mission = ledger.get(("T1", "", "24400"), 0)
+        options = ledger.get(("T1", "", "24900"), 0)
+        deferred_options = ledger.get(("T1212", "", "65210"), 0)
+        if mission or options or deferred_options or ("T1212", "", "1") in ledger:
+            is_farm = ("T2042", "", "9946") in ledger
+            metadata["thresholds"].extend(label for label, present in (
+                ("positive 24400", mission), ("positive 24900", options), ("T1212 amount released", deferred_options),
+                ("T1212 carried balance with no release", ledger.get(("T1212", "", "65220"), 0) and not deferred_options),
+                ("T1212 released without T4 pay", deferred_options and not boxes(inputs.get("t4Slips", ()), "box14")),
+                ("options and mission pay", options and mission), ("options or mission pay with farm", is_farm),
+                ("options or mission pay with farm inventory adjustment", is_farm and any(
+                    ledger.get(("T2042", "", row), 0) for row in ("9941", "9942"))),
+                ("options or mission pay with farm home office", ledger.get(("T2042", "", "9945"), 0)),
+                ("options or mission pay with farm vehicle", ledger.get(("T2042", "", "9819"), 0)),
+                ("options or mission pay with farm CCA", ledger.get(("T2042", "", "9936"), 0)),
+                ("options or mission pay with northern deduction", ledger.get(("T1", "", "25500"), 0)),
+                ("options or mission pay with T929 row 4", has_supports),
+                ("options or mission pay with T929 row 5", ("T929", "", "5") in ledger),
+                ("options or mission pay with CWB", ledger["T1", "", "45300"] > 0),
+                ("options or mission pay with OAS repayment", oas_chart > 0),
+                ("options or mission pay with EI repayment", ei_chart > 0),
+                ("options or mission pay with foreign tax credit", ledger.get(("T1", "", "40500"), 0) > 0),
+                ("options or mission pay with prior losses", any(ledger.get(("T1", "", row), 0) for row in ("25200", "25300"))),
+                ("options or mission pay with partner", inputs.get("partner")),
+                ("options or mission pay near minimum tax payable", abs(amt) <= 1 and ledger["T691", "Part 5", "3"] > 0),
             ) if present)
     expected_benefits = None
     if not refusal and inputs.get("benefits") is not None:
@@ -660,6 +689,9 @@ INVALID_FIELDS = {
     "farming optional inventory limit": {"farming.inventory.optional"},
     "farming accrual inventory": {"farming"},
     "farming costs need a statement": {"farming"},
+    "T1212 benefits exceed opening balance": {"deferredSecurityOptions.benefitsNoLongerDeferred"},
+    "T4 option deduction exceeds benefit": {"t4Slips[0].box39"},
+    "T4 mission deduction exceeds pay": {"t4Slips[0].box43"},
     "vehicle claim exceeds maximum": {"businessVehicle.cca.claim"},
     "vehicle earlier lease deductions exceed limit": {"businessVehicle.lease.deductedBefore"},
     "rental CCA exceeds net rent": {"rentalIncome.cca.classes[0].claim"},
@@ -804,7 +836,8 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in fhsa_support_boundaries())
     yield from (("targeted", *case) for case in northern_boundaries())
     yield from (("targeted", *case) for case in farming_boundaries())
-    for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming"):
+    yield from (("targeted", *case) for case in security_options_boundaries())
+    for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -892,6 +925,10 @@ def generated_cases(args, features):
                 parts.append("northern residents")
             if inputs.get("farming"):
                 parts.append("farming")
+            if inputs.get("deferredSecurityOptions") or boxes(inputs.get("t4Slips", ()), "box38", "box90"):
+                parts.append("security options")
+            if boxes(inputs.get("t4Slips", ()), "box43"):
+                parts.append("Forces or police")
             yield ("couple", index, inputs, parts, tax)
 
 
@@ -1041,6 +1078,9 @@ def main():
                 northern_mismatch = case["northern_later_reminder"] != answer["northernLaterReminder"]
                 counts["northern later reminder discrepancies"] += northern_mismatch
                 counts["northern later reminders"] += answer["northernLaterReminder"]
+                step4_mismatch = case["step4_loss_reminder"] != answer["step4LossReminder"]
+                counts["employment deduction loss reminder discrepancies"] += step4_mismatch
+                counts["employment deduction loss reminders"] += answer["step4LossReminder"]
                 counts["numeric discrepancies"] += bool(answer["differences"])
                 counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
                 split_role = (case["input"].get("pensionSplit") or {}).get("role")
@@ -1108,7 +1148,8 @@ def main():
                 for name, changes in answer["checks"].items():
                     if changes:
                         check_failures[name] += 1
-                if (mismatch or reminder_mismatch or t3_reminder_mismatch or disability_mismatch or northern_mismatch or answer["differences"]
+                if (mismatch or reminder_mismatch or t3_reminder_mismatch or disability_mismatch or northern_mismatch
+                        or step4_mismatch or answer["differences"]
                         or benefit_check["differences"] or any(answer["checks"].values())):
                     # Preserve input and differences but drop rows that are merely not displayed.
                     actual = {key: value for key, value in answer.items()

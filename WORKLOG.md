@@ -1336,3 +1336,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked 0281082 after the four wording fixes and the join with main, and approved it. Confirmed the T4037 quote and that it supports the private company share wording.
 - Tested: 1,800 random returns, 560 at the Form T1A edge with a farm profit and rental loss, and 81 on the T2222 limit, board and lodging and travel agree with my own calculator. T691 Part 1 rows match on 350 returns. 1,285 returns without a claim equal main. No hand-worked file changed. All 4,904 tests passed.
 - Left or unclear: Not checked: the app screens, and farm inventory, home office, vehicle and depreciation together with these deductions.
+
+### 2026-12-25 12:32 - #193 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1212, T1 lines 10100, 24400 and 24900, and T691 checks. Mixed the deductions with farm inventory, home office, vehicle expenses and CCA, and checked the Form T1A boundary and reminder.
+- Tested: Seeds 777281 and 777282 on 646c316 exited 0 in 30.09 and 27.25 seconds, with 18,706 base returns each. All 491 hand-worked returns agreed on 51,602 values, including the six new fixtures. Both type checks and all 4,904 tests passed.
+- Left or unclear: No differences remain in the mixed checks.
+
+### 2026-12-25 12:33 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for stock options and Forces or police deductions (#193).
+- Tested: My own seed 777291 gave no differences on 491 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4904 tests passed.
+- Left or unclear: Nothing.
