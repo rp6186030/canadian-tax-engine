@@ -1137,3 +1137,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Rechecked the four follow-up fixes at e11395f and approved the commit.
 - Tested: Replayed 7,305 households, checked the six benefit fixtures and ran all 4,698 tests. Compared tax outputs against main and confirmed the approved checklist wording difference.
 - Left or unclear: No open findings from this recheck. App screens and actual CRA disbursement were outside scope.
+
+### 2026-12-25 00:46 - #180 - Opus 5.6 (coordinator) - builder
+- Did: Put the Form T1206 reason ahead of the rental and prior-loss minimum tax warnings. No amount changes.
+- Tested: The new test fails without the fix. All 4,699 tests passed.
+- Left or unclear: Needs a review by a different agent and new mixed-check runs.
+
+### 2026-12-25 00:55 - #180 - Codex gpt-6.2-sol - reviewer
+- Did: Approved 0404628 after reviewing all three minimum-tax branches. Tightened the independent checker for affected federal claims and added zero and Saskatchewan-only controls.
+- Tested: Both arms of the new test caught the old order on the parent. Both mixed seeds exited 0 with no differences, and both type checks and all 4,699 tests passed.
+- Left or unclear: Review complete.
