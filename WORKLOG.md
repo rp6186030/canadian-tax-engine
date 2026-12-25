@@ -1377,3 +1377,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent T2042 farm CCA, trade-ins, recapture and terminal loss checks, with all six classes, short periods and chosen claims. Mixed them with farm and household deductions, stock options, rental losses and minimum tax.
 - Tested: Seeds 777301 and 777302 on 752f186 exited 0 in 27.44 and 27.43 seconds. Each covered 18,816 base returns and reconciled 1,200 couples. All 497 hand-worked returns agreed on 52,521 values. Both type checks and all 4,941 tests passed.
 - Left or unclear: No differences remain. The checker accepts either valid stop when cash inventory information and an employment CPP exemption month are both missing. Replacement-property elections, building sales and mixed-use classes remain outside the arithmetic check.
+
+### 2026-12-25 12:54 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm machinery (#197).
+- Tested: My own seed 777311 gave no differences on 497 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4941 tests passed.
+- Left or unclear: Nothing.
