@@ -1,0 +1,28 @@
+{
+  "ccb": {
+    "dates": [
+      "2026-07-20", "2026-08-20", "2026-09-18", "2026-10-20", "2026-11-20", "2026-12-11",
+      "2027-01-20", "2027-02-19", "2027-03-19", "2027-04-20", "2027-05-20", "2027-06-18"
+    ],
+    "maximumUnderSix": 815700,
+    "maximumOlder": 688300,
+    "thresholds": [3823700, 8284700],
+    "reductions": [[70, 312300, 32], [135, 602200, 57], [190, 847600, 80], [230, 1026000, 95]],
+    "disabilityMaximum": 348000,
+    "disabilityRates": [32, 57],
+    "annualLumpSumLimit": 24000
+  },
+  "cgeb": {
+    "dates": ["2026-07-03", "2026-10-05", "2027-01-05", "2027-04-05"],
+    "base": 44500,
+    "partner": 44500,
+    "firstChild": 44500,
+    "otherChild": 23400,
+    "singleMaximum": 23400,
+    "phaseIn": 1156400,
+    "phaseOut": 4643200,
+    "increasePercent": 2,
+    "decreasePercent": 5,
+    "quarterlyLumpSumLimit": 5000
+  }
+}

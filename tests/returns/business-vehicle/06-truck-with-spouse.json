@@ -1,0 +1,918 @@
+{
+  "description": "A married tradesperson uses a regular-cab, two-seat pickup primarily to haul tools and materials. The truck is a motor vehicle outside the passenger-vehicle definition.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "selfEmployment": {
+      "kind": "business",
+      "sales": "69500.54",
+      "otherIncome": "0.00",
+      "goodsSold": null,
+      "expenses": {
+        "advertising": "0.00",
+        "meals": "0.00",
+        "badDebts": "0.00",
+        "insurance": "0.00",
+        "interestAndBankCharges": "0.00",
+        "taxesLicencesMemberships": "0.00",
+        "office": "0.00",
+        "supplies": "990.81",
+        "professionalFees": "0.00",
+        "management": "0.00",
+        "rent": "5100.00",
+        "repairs": "0.00",
+        "salaries": "0.00",
+        "propertyTaxes": "0.00",
+        "travel": "0.00",
+        "utilities": "0.00",
+        "fuel": "0.00",
+        "delivery": "214.93",
+        "other": "0.00"
+      },
+      "homeOffice": null,
+      "meetsConditions": true
+    },
+    "businessVehicle": {
+      "businessKm": "27804",
+      "totalKm": "30630",
+      "fuel": "3740.08",
+      "insurance": "2145.12",
+      "licence": "190.25",
+      "maintenance": "960.04",
+      "electricity": "0.00",
+      "other": "0.00",
+      "interest": {
+        "amount": "5680.37",
+        "days": 365,
+        "vehicle": "notPassenger"
+      },
+      "parking": "0.00",
+      "supplementaryInsurance": "0.00",
+      "meetsConditions": true
+    },
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "partner": {
+      "netIncome": "12000.00",
+      "claimPartnerAmount": true,
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T2125",
+      "line": "8000",
+      "amount": "69500.54",
+      "working": "Adjusted gross sales or fees supplied in the entry = 69500.54."
+    },
+    {
+      "form": "T2125",
+      "line": "8299",
+      "amount": "69500.54",
+      "working": "Line 8000 plus any other income from row 3O = 69500.54."
+    },
+    {
+      "form": "T2125",
+      "line": "4A",
+      "amount": "69500.54",
+      "working": "Copy gross income from line 8299 = 69500.54."
+    },
+    {
+      "form": "T2125",
+      "line": "8811",
+      "amount": "990.81",
+      "working": "Stationery and supplies = 990.81."
+    },
+    {
+      "form": "T2125",
+      "line": "8910",
+      "amount": "5100.00",
+      "working": "Rent for the business premises = 5100.00."
+    },
+    {
+      "form": "T2125",
+      "line": "9275",
+      "amount": "214.93",
+      "working": "Freight paid for business deliveries = 214.93."
+    },
+    {
+      "form": "T2125",
+      "line": "9281",
+      "amount": "11542.66",
+      "working": "Allowable motor vehicle expenses from Chart A row 16 = 11542.66."
+    },
+    {
+      "form": "T2125",
+      "line": "9368",
+      "amount": "17848.40",
+      "working": "Add Part 4 expenses including line 9281 = 17848.40."
+    },
+    {
+      "form": "T2125",
+      "line": "9369",
+      "amount": "51652.14",
+      "working": "Row 4A minus total expenses on line 9368 = 51652.14."
+    },
+    {
+      "form": "T2125",
+      "line": "5A",
+      "amount": "51652.14",
+      "working": "The sole owner takes all of line 9369 = 51652.14."
+    },
+    {
+      "form": "T2125",
+      "line": "5C",
+      "amount": "51652.14",
+      "working": "Copy row 5A. The partnership credit and rebate fields are blank = 51652.14."
+    },
+    {
+      "form": "T2125",
+      "line": "5D",
+      "amount": "51652.14",
+      "working": "Row 5C less any partnership expenses on line 9943, which is blank = 51652.14."
+    },
+    {
+      "form": "T2125",
+      "line": "9946",
+      "amount": "51652.14",
+      "working": "Row 5D less any allowable home-office expenses on line 9945 = 51652.14."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 1",
+      "count": 27804,
+      "working": "Recorded kilometres driven to earn business income = 27804."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 2",
+      "count": 30630,
+      "working": "Recorded total kilometres in the fiscal period = 30630."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 3",
+      "amount": "3740.08",
+      "working": "Fuel and oil = 3740.08."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 4",
+      "amount": "5680.37",
+      "working": "Interest paid on the truck loan. Guide T4002 applies the Chart B limit to passenger vehicles = 5680.37."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 5",
+      "amount": "2145.12",
+      "working": "Regular vehicle insurance = 2145.12."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 6",
+      "amount": "190.25",
+      "working": "Vehicle licence and registration = 190.25."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 7",
+      "amount": "960.04",
+      "working": "Vehicle maintenance and repairs = 960.04."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 12",
+      "amount": "12715.86",
+      "working": "Add the shared expenses entered on Chart A rows 3 to 11 = 12715.86."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 13",
+      "amount": "11542.66",
+      "working": "27,804 business km ÷ 30,630 total km × 12715.86, rounded once = 11542.66."
+    },
+    {
+      "form": "T2125",
+      "line": "Chart A 16",
+      "amount": "11542.66",
+      "working": "Add the entered amounts on Chart A rows 13 to 15. Transfer to line 9281 = 11542.66."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "count": 12,
+      "working": "All months are subject to CPP = 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "amount": "71300.00",
+      "working": "First earnings maximum for 12 months = 71300.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "amount": "9900.00",
+      "working": "Second contribution earnings band for 12 months = 9900.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "amount": "81200.00",
+      "working": "Additional earnings maximum for 12 months = 81200.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "amount": "3500.00",
+      "working": "Basic exemption for 12 months = 3500.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "1",
+      "amount": "51652.14",
+      "working": "T1 row 27 plus any limited-partnership income, which is blank = 51652.14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "3",
+      "amount": "51652.14",
+      "working": "Row 1 with no CPT20 election on row 2, floored at zero = 51652.14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "4",
+      "amount": "51652.14",
+      "working": "Lesser of Part 2 row D and row 3 = 51652.14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "5",
+      "amount": "71300.00",
+      "working": "Copy the first earnings maximum from Part 2 row B = 71300.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "6",
+      "amount": "0.00",
+      "working": "Row 4 minus row 5, floored at zero = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "7",
+      "amount": "51652.14",
+      "working": "Row 4 minus row 6 = 51652.14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "8",
+      "amount": "3500.00",
+      "working": "Basic exemption from Part 2 row E = 3500.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "9",
+      "amount": "48152.14",
+      "working": "Row 7 minus row 8, floored at zero and capped at 67,800.00 = 48152.14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "10",
+      "amount": "4767.06",
+      "working": "Row 9 × 9.9%, capped at 6,712.20 = 4767.06."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "11",
+      "amount": "963.04",
+      "working": "Row 9 × 2%, capped at 1,356.00 = 963.04."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Row 6 × 8%, capped at 792.00 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "13",
+      "amount": "963.04",
+      "working": "Add rows 11 and 12 = 963.04."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "14",
+      "amount": "5730.10",
+      "working": "Add rows 10 and 13 for T1 line 42100 = 5730.10."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "15",
+      "amount": "2383.53",
+      "working": "Row 10 × 50% for T1 line 31000 = 2383.53."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "16",
+      "amount": "963.04",
+      "working": "Copy enhanced contributions from row 13 = 963.04."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "17",
+      "amount": "3346.57",
+      "working": "Add rows 15 and 16 for T1 line 22200 = 3346.57."
+    },
+    {
+      "form": "T1",
+      "line": "13499",
+      "amount": "69500.54",
+      "working": "Copy gross income from T2125 line 8299 = 69500.54."
+    },
+    {
+      "form": "T1",
+      "line": "13500",
+      "amount": "51652.14",
+      "working": "Copy the sole owner's net income or loss from T2125 line 9946 = 51652.14."
+    },
+    {
+      "form": "T1",
+      "line": "27",
+      "amount": "51652.14",
+      "working": "Add net self-employment income from rows 22 to 26. Only line 13500 is filled = 51652.14."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "51652.14",
+      "working": "Add net self-employment income on row 27 and any employment subtotal on row 21 = 51652.14."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "51652.14",
+      "working": "Row 28 plus any social payments on row 32, which is blank = 51652.14."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "51652.14",
+      "working": "Carry total income from line 15000 = 51652.14."
+    },
+    {
+      "form": "T1",
+      "line": "22200",
+      "amount": "3346.57",
+      "working": "Copy Schedule 8 Part 4 row 17 = 3346.57."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "3346.57",
+      "working": "Add the CPP deductions entered on lines 22200 and 22215 = 3346.57."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "48305.57",
+      "working": "Row 34 minus deductions on line 23300 = 48305.57."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as instructed because no EI benefits, OAS or net federal supplements were received = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "48305.57",
+      "working": "Line 23400 minus line 23500, floored at zero = 48305.57."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "48305.57",
+      "working": "Copy net income from line 23600 = 48305.57."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "48305.57",
+      "working": "Row 57 minus deductions on line 25700, which is blank, floored at zero = 48305.57."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "48305.57",
+      "working": "Copy taxable income to the selected column from T1 line 26000 = 48305.57."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit for the selected column = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "48305.57",
+      "working": "Row 70 minus row 71 = 48305.57."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "7004.31",
+      "working": "Row 72 × the printed 14.500% rate = 7004.31."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed cumulative tax for the selected column = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "7004.31",
+      "working": "Add rows 74 and 75 = 7004.31."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Printed basic personal amount for net income up to 177,882.00 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "30300",
+      "amount": "4129.00",
+      "working": "Copy Schedule 5 row 5. The filer supported the spouse and claims the amount = 4129.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "20258.00",
+      "working": "Add the applicable personal amounts on rows 77 to 83 = 20258.00."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "20258.00",
+      "working": "Carry row 84 forward from the previous page = 20258.00."
+    },
+    {
+      "form": "T1",
+      "line": "31000",
+      "amount": "2383.53",
+      "working": "Copy Schedule 8 Part 4 row 15 = 2383.53."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "2383.53",
+      "working": "Add the applicable amounts on rows 86 to 95 = 2383.53."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "22641.53",
+      "working": "Add rows 85 and 96. The pension amount on row 97 is blank = 22641.53."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "22641.53",
+      "working": "Add rows 98 to 100. Only row 98 is filled = 22641.53."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "22641.53",
+      "working": "Add rows 101 to 105. Only row 101 is filled = 22641.53."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "22641.53",
+      "working": "Row 106 plus any medical credit base on row 112, which is blank = 22641.53."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3283.02",
+      "working": "Line 33500 × the printed 14.5% credit rate = 3283.02."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy Federal Worksheet for line 34990 row 7 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3283.02",
+      "working": "Add lines 33800 and 34990. The donation credit is blank = 3283.02."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "7004.31",
+      "working": "Copy federal tax on taxable income from row 76 = 7004.31."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "7004.31",
+      "working": "Row 119 plus any tax on split income on row 120, which is blank = 7004.31."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3283.02",
+      "working": "Copy federal non-refundable credits from line 35000 = 3283.02."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3283.02",
+      "working": "Add rows 122 to 124. Only row 122 is filled = 3283.02."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "3721.29",
+      "working": "Line 40400 minus row 125, floored at zero = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "3721.29",
+      "working": "Line 42900 plus any federal surtax on row 127, which is blank = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "3721.29",
+      "working": "Row 128 minus any foreign tax credit on row 129, which is blank = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "3721.29",
+      "working": "Row 130 plus any investment tax credit recapture on row 131, which is blank = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "3721.29",
+      "working": "Row 132 minus any federal logging credit on row 133, which is blank = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "3721.29",
+      "working": "Line 40600 minus any credits on line 41600, which is blank = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "3721.29",
+      "working": "Add lines 41700, 41500 and 41800. Only line 41700 is filled = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "3721.29",
+      "working": "Carry net federal tax from line 42000 = 3721.29."
+    },
+    {
+      "form": "T1",
+      "line": "42100",
+      "amount": "5730.10",
+      "working": "Copy CPP payable from Schedule 8 Part 4 row 14 = 5730.10."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "1784.05",
+      "working": "Copy Saskatchewan tax from SK428 row 82 = 1784.05."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "11235.44",
+      "working": "Add federal tax, Saskatchewan tax and any self-employment CPP payable = 11235.44."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "11235.44",
+      "working": "Carry total payable from line 43500 = 11235.44."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "11235.44",
+      "working": "Row 149 minus any credits on line 48200 = 11235.44."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "11235.44",
+      "working": "Enter the positive balance on row 167 = 11235.44."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3283.02",
+      "working": "Copy federal non-refundable credits from T1 line 33800 = 3283.02."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3283.02",
+      "working": "Add rows 1 and 2. The Schedule 9 amount is blank = 3283.02."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up credit threshold = 8319.38."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 minus row 4, floored at zero = 0.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 × the printed 3.45% rate = 0.00."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "1",
+      "amount": "16129.00",
+      "working": "Filer's basic personal amount from T1 line 30000 = 16129.00."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "3",
+      "amount": "16129.00",
+      "working": "Row 1 plus any caregiver amount at line 51090, which is blank = 16129.00."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "4",
+      "amount": "12000.00",
+      "working": "Spouse's whole-year T1 line 23600 as entered on T1 page 1 = 12000.00."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "5",
+      "amount": "4129.00",
+      "working": "Row 3 minus row 4, floored at zero = 4129.00."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "48305.57",
+      "working": "Copy taxable income from T1 line 26000 = 48305.57."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "48305.57",
+      "working": "Copy taxable income to the selected column from SK428 row 1 = 48305.57."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed lower limit for the selected column = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "48305.57",
+      "working": "Row 2 minus row 3 = 48305.57."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "5072.08",
+      "working": "Row 4 × the printed 10.500% rate = 5072.08."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed cumulative tax for the selected column = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "5072.08",
+      "working": "Add rows 6 and 7 = 5072.08."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "11",
+      "amount": "21440.00",
+      "working": "Printed Saskatchewan spouse or common-law partner base amount = 21440.00."
+    },
+    {
+      "form": "SK428",
+      "line": "12",
+      "amount": "12000.00",
+      "working": "Spouse's whole-year T1 line 23600 = 12000.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58120",
+      "amount": "9440.00",
+      "working": "Row 11 minus row 12, floored at zero and capped at 19,491.00 = 9440.00."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "28931.00",
+      "working": "Add the applicable personal amounts at rows 9, 10, 13 and 16 to 19 = 28931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "28931.00",
+      "working": "Carry row 20 from the previous page = 28931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58280",
+      "amount": "2383.53",
+      "working": "Copy base self-employment CPP from T1 line 31000 = 2383.53."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "2383.53",
+      "working": "Add the CPP and EI amounts entered on rows 22 to 30 = 2383.53."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "31314.53",
+      "working": "Add rows 21 and 31 = 31314.53."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "31314.53",
+      "working": "Add rows 32 to 34. Only row 32 is filled = 31314.53."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "31314.53",
+      "working": "Add rows 35 to 37. Only row 35 is filled = 31314.53."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "31314.53",
+      "working": "Add rows 38 to 41. Only row 38 is filled = 31314.53."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "31314.53",
+      "working": "Row 42 plus any medical amount on row 50, which is blank = 31314.53."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "3288.03",
+      "working": "Line 58800 × the printed 10.5% credit rate = 3288.03."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "3288.03",
+      "working": "Add line 58840 and any donations credit on row 56, which is blank = 3288.03."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "5072.08",
+      "working": "Copy Saskatchewan tax on taxable income from row 8 = 5072.08."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "5072.08",
+      "working": "Row 58 less any amount on row 59, which is blank = 5072.08."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "5072.08",
+      "working": "Row 60 plus any split-income tax on row 61, which is blank = 5072.08."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "3288.03",
+      "working": "Copy Saskatchewan non-refundable tax credits from line 61500 = 3288.03."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "3288.03",
+      "working": "Add rows 63 to 65. Only row 63 is filled = 3288.03."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1784.05",
+      "working": "Row 62 minus row 66, floored at zero = 1784.05."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1784.05",
+      "working": "Row 67 plus any additional minimum tax on row 68. See the T691 proof in the README = 1784.05."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "1784.05",
+      "working": "Row 69 less any foreign tax credit on row 70, which is blank = 1784.05."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "1784.05",
+      "working": "Row 71 less any political contributions credit on row 73, which is blank = 1784.05."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "1784.05",
+      "working": "Row 74 less any labour-sponsored funds credit on row 77, which is blank = 1784.05."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "1784.05",
+      "working": "Row 78 less any mineral exploration credit on row 79, which is blank = 1784.05."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "1784.05",
+      "working": "Row 80 less any graduate tuition credit on row 81, which is blank. Transfer to T1 line 42800 = 1784.05."
+    }
+  ]
+}

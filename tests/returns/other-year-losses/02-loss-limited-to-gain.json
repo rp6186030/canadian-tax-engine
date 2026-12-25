@@ -1,0 +1,606 @@
+{
+  "description": "The filer claims exactly the taxable gain on a share sale and retains the rest of the prior-year balance. The interest stays taxable.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "t5Slips": [
+      {
+        "box13": "52000.00",
+        "hasOtherBoxesOrCodes": false
+      }
+    ],
+    "capitalGains": {
+      "dispositions": [
+        {
+          "type": "shares",
+          "proceeds": "44100.00",
+          "adjustedCostBase": "20000.00",
+          "outlaysAndExpenses": "100.00"
+        }
+      ],
+      "meetsConditions": true
+    },
+    "netCapitalLosses": {
+      "available": "20000.00",
+      "claimed": "12000.00",
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "Schedule 3",
+      "line": "13199",
+      "amount": "44100.00",
+      "working": "Total proceeds of the listed share sale."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13200",
+      "amount": "24000.00",
+      "working": "Proceeds 44100.00 minus adjusted cost base 20000.00 and selling expenses 100.00."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "24000.00",
+      "working": "Add the gains and losses from Part 3. Only line 13200 is filled."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "24000.00",
+      "working": "Copy row 11 from Part 3."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "24000.00",
+      "working": "Row 12 minus blank line 16100. There is no deferral."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "24000.00",
+      "working": "Add rows 14 to 16. Only row 14 is filled."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "24000.00",
+      "working": "Row 17 minus blank line 17800."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "24000.00",
+      "working": "Line 19100 plus blank line 19200. There are no reserves."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "24000.00",
+      "working": "Copy line 19700."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "12000.00",
+      "working": "Multiply row 22 (24000.00) by the 50% inclusion rate on row 23."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "12000.00",
+      "working": "Row 24 plus blank line 19890. The positive result transfers to T1 line 12700."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "52000.00",
+      "working": "Canadian interest reported in T5 box 13."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "52000.00",
+      "working": "Add rows 1 to 8. Only row 2 is filled."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "52000.00",
+      "working": "Row 9 minus blank row 10. None was reported in a previous year."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "52000.00",
+      "working": "Copy row 11 of the Federal Worksheet for line 12100."
+    },
+    {
+      "form": "T1",
+      "line": "12700",
+      "amount": "12000.00",
+      "working": "Copy Schedule 3 line 19900. The prior-year loss is deducted at line 25300."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "64000.00",
+      "working": "Add the filled income rows 1 to 20, including all of line 12700."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "64000.00",
+      "working": "Row 21 plus blank rows 22 to 27."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "64000.00",
+      "working": "Row 28 plus blank row 32."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "64000.00",
+      "working": "Copy line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "64000.00",
+      "working": "Row 34 with no deductions in Step 3."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero because no income reported triggers social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "64000.00",
+      "working": "Line 23400 minus line 23500, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "64000.00",
+      "working": "Copy net income from T1 line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "25300",
+      "amount": "12000.00",
+      "working": "Claim 12000.00 of the assessed 20000.00 balance. The 2024 and 2025 inclusion rates are both 50%. The claim cannot exceed T1 line 12700 (12000.00)."
+    },
+    {
+      "form": "T1",
+      "line": "25700",
+      "amount": "12000.00",
+      "working": "Add rows 58 to 67. Only line 25300 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "52000.00",
+      "working": "Row 57 (64000.00) minus line 25700 (12000.00), floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "52000.00",
+      "working": "Copy line 26000 into the applicable federal tax column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit for that federal tax column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "52000.00",
+      "working": "Row 70 minus row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "7540.00",
+      "working": "Multiply row 72 by 14.5% from row 73."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed base tax for the selected federal column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "7540.00",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Line 23600 is within 177882.00. Use the printed maximum."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add the filled rows 77 to 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Add row 85 and any amounts on rows 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Add row 98 and any disability amounts on rows 99 and 100."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Add rows 101 to 105. Only row 101 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Row 106 plus blank row 112."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "Multiply line 33500 by the 14.5% rate on row 114."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Row 1 plus blank row 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold for the top-up credit."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 minus row 4, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45% from row 6."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy row 7 of the Federal Worksheet for line 34990."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Add lines 33800, 34900 if filled, and 34990."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "7540.00",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "7540.00",
+      "working": "Row 119 plus blank line 40424."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.71",
+      "working": "Add rows 122 to 124. Only row 122 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "5201.29",
+      "working": "Line 40400 minus row 125, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "5201.29",
+      "working": "Line 42900 plus blank row 127."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "5201.29",
+      "working": "Row 128 minus blank line 40500."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "5201.29",
+      "working": "Row 130 plus blank row 131."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "5201.29",
+      "working": "Row 132 minus blank row 133, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "5201.29",
+      "working": "Line 40600 minus blank line 41600, floored at zero. The T691 calculation gives no minimum tax."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "5201.29",
+      "working": "Add rows 139 to 141. Only line 41700 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "5201.29",
+      "working": "Copy line 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "52000.00",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "52000.00",
+      "working": "Copy row 1 into the applicable Saskatchewan tax column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed lower limit for that Saskatchewan tax column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "52000.00",
+      "working": "Row 2 minus row 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "5460.00",
+      "working": "Multiply row 4 by 10.5% from row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed base tax for the selected Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "5460.00",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Claim the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add the filled amounts in rows 9 to 19."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Row 21 plus row 31 if filled."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Add rows 32 to 34. Only row 32 is filled."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Add rows 35 to 37. Only row 35 is filled."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Add rows 38 to 41. Only row 38 is filled."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 plus blank line 58769."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Multiply line 58800 by the 10.5% rate on row 52."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Line 58840 plus line 58969 if filled."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "5460.00",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "5460.00",
+      "working": "Row 58 minus blank line 61499."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "5460.00",
+      "working": "Row 60 plus blank line 61510."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Copy line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Add rows 63 to 65. Only row 63 is filled."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "3413.44",
+      "working": "Row 62 minus row 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "3413.44",
+      "working": "Row 67 plus blank row 68. No additional tax for minimum tax purposes."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "3413.44",
+      "working": "Row 69 minus blank row 70, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "3413.44",
+      "working": "Row 71 minus blank row 73, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "3413.44",
+      "working": "Row 74 minus blank line 63557, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "3413.44",
+      "working": "Row 78 minus blank row 79, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "3413.44",
+      "working": "Row 80 minus blank line 63640, floored at zero. Transfer to T1 line 42800."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "3413.44",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "8614.73",
+      "working": "Add filled rows 143 to 147, including any social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "8614.73",
+      "working": "Copy line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "8614.73",
+      "working": "Row 149 minus the credits on line 48200, if filled."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "8614.73",
+      "working": "Copy the positive balance owing from row 167."
+    }
+  ]
+}

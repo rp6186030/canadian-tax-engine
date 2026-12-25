@@ -1,7 +1,8 @@
 import { cents, formatDollars, type Cents } from './money';
 import type { Jurisdiction } from './rate-file';
 
-export type FormId = 'T1' | 'S7' | 'S8' | 'T2204' | '5000-D1' | 'SK428';
+export const FORM_IDS = ['T1', 'T1-M', 'S7', 'S8', 'Schedule 15', 'T2204', '5000-D1', 'SK428', '5008-D', 'Schedule SK(S12)', 'SK479', 'Schedule 11', 'Schedule SK(S11)', 'Schedule 9', 'Schedule 12', 'Schedule 2', 'Schedule SK(S2)', 'Schedule 5', 'Schedule 6', 'T4E', 'Schedule 3', 'T777', 'T778', 'T776', 'T2125', 'GST370', 'T1032', 'T2209', 'T2036', 'CCB', 'CGEB'] as const;
+export type FormId = (typeof FORM_IDS)[number];
 // part is the complete printed name, such as Part 3 or Line 30000 worksheet.
 export type LineRef = { readonly form: FormId; readonly part?: string; readonly line: string };
 export type Basis =
@@ -51,10 +52,7 @@ function requireText(text: string, field: string, owner: LineRef): void {
 }
 
 function copyRef(ref: LineRef, field: string, owner: LineRef): LineRef {
-  switch (ref.form) {
-    case "T1": case "S7": case "S8": case "T2204": case "5000-D1": case "SK428": break;
-    default: invalid(ref.form, `${field}.form`, owner);
-  }
+  if (!FORM_IDS.includes(ref.form)) throw new Error(`${lineName(owner)}: ${field}.form is invalid (${JSON.stringify(ref.form)})`);
   requireText(ref.line, `${field}.line`, owner);
   if (ref.part !== undefined) requireText(ref.part, `${field}.part`, owner);
   return Object.freeze(ref.part === undefined
@@ -63,8 +61,17 @@ function copyRef(ref: LineRef, field: string, owner: LineRef): LineRef {
 }
 
 export function createResult(lines: readonly ResultLine[]): Result {
+  return checkedResult(lines, new Set());
+}
+
+// The completed tax return is an earlier source, but none of its lines belongs in the benefit ledger.
+export function createBenefitResult(tax: Result, lines: readonly ResultLine[]): Result {
+  if (lines.some(({ ref }) => ref.form !== 'CCB' && ref.form !== 'CGEB')) throw new Error('Expected benefit lines only.');
+  return checkedResult(lines, new Set(tax.lines.map(({ ref }) => lineKey(ref))));
+}
+
+function checkedResult(lines: readonly ResultLine[], seen: Set<string>): Result {
   dense(lines, "lines");
-  const seen = new Set<string>();
   const copies = lines.map(line => {
     const ref = copyRef(line.ref, 'ref', line.ref);
     const key = lineKey(ref);

@@ -104,7 +104,7 @@ test.each([
 
 // T1 line 31260: lesser of employment income and printed maximum.
 test.each([['1470.99', '1470.99'], ['1471.00', '1471.00'], ['1471.01', '1471.00']])('employment amount for %s', (income, expected) => {
-  expect(calculate(income, income).employmentAmount.amount).toBe(parseDollars(expected));
+  expect(calculate(income, income).employmentAmount?.amount).toBe(parseDollars(expected));
 });
 
 test('top-up is zero with ordinary credits and positive with a labelled invented threshold', () => {
@@ -144,24 +144,24 @@ test.each([
     `Net income ${netText}: ${path === 'low' ? 'at or below $177,882.00' : 'at or above $253,414.00'}`,
     [l('23600'), r(path === 'low' ? 'federalBasicPersonalAmountThreshold' : 'federalBasicPersonalAmountUpperThreshold'), r(path === 'low' ? 'federalBasicPersonalAmountMax' : 'federalBasicPersonalAmountMin')]]];
   expect(ledger(calculate(net, '2000.00', rates, '300.00', '40.00').lines)).toEqual([...prefix,
-    ['84', bpa, `T1 line 30000: ${bpa}; other rows in this total are out of scope`, [l('30000')]],
+    ['84', bpa, 'Line 30000. Any other line in this total is blank', [l('30000')]],
     ['85', bpa, `T1 line 84: ${bpa}`, [l('84')]],
     ['30800', '$300.00', 'S8 Part 3 line 25: $300.00', [{ kind: 'line', ref: { form: 'S8', part: 'Part 3', line: '25' } }]],
     ['31200', '$40.00', 'T2204 line 16: $40.00', [{ kind: 'line', ref: { form: 'T2204', line: '16' } }]],
-    ['31260', '$1,471.00', 'Lesser of $2,000.00 and $1,471.00; other employment income is out of scope', [l('10100'), r('canadaEmploymentAmountMax')]],
-    ['96', '$1,811.00', '$300.00 plus $40.00 plus $1,471.00; other rows in this total are out of scope', [l('30800'), l('31200'), l('31260')]],
-    ['98', total, `${bpa} plus $1,811.00; pension income amount is out of scope`, [l('85'), l('96')]],
-    ['101', total, `T1 line 98: ${total}; other rows in this total are out of scope`, [l('98')]],
-    ['106', total, `T1 line 101: ${total}; other rows in this total are out of scope`, [l('101')]],
-    ['33500', total, `T1 line 106: ${total}; medical expenses are out of scope`, [l('106')]],
+    ['31260', '$1,471.00', 'Lesser of $2,000.00 and $1,471.00', [l('10100'), r('canadaEmploymentAmountMax')]],
+    ['96', '$1,811.00', '$300.00 + $40.00 + $1,471.00. Any other line in this total is blank', [l('30800'), l('31200'), l('31260')]],
+    ['98', total, `${bpa} + $1,811.00. Any other line in this total is blank`, [l('85'), l('96')]],
+    ['101', total, 'Line 98. Any other line in this total is blank', [l('98')]],
+    ['106', total, 'Line 101. Any other line in this total is blank', [l('101')]],
+    ['33500', total, 'Line 106. Any other line in this total is blank', [l('106')]],
     ['33800', credit, `${total} times 14.5%`, [l('33500'), r('federalNonRefundableCreditRate')]],
     [`${top}/1`, credit, 'T1 line 33800', [l('33800')]],
-    [`${top}/3`, credit, `${credit}; Schedule 9 donations are out of scope`, [l('1', top)]],
+    [`${top}/3`, credit, `${credit}. Line 2 (Schedule 9 donations) is blank`, [l('1', top)]],
     [`${top}/4`, '$8,319.38', '$8,319.38', [r('topUpTaxCreditThreshold')]],
     [`${top}/5`, '$0.00', `${credit} minus $8,319.38, not below zero`, [l('3', top), l('4', top)]],
     [`${top}/7`, '$0.00', '$0.00 times 3.45%', [l('5', top), r('topUpTaxCreditRate')]],
     ['34990', '$0.00', '5000-D1 Line 34990 worksheet line 7: $0.00', [l('7', top)]],
-    ['35000', credit, `${credit} plus $0.00; donations and gifts are out of scope`, [l('33800'), l('34990')]],
+    ['35000', credit, `${credit} plus $0.00. Line 34900 (donations and gifts) is blank`, [l('33800'), l('34990')]],
   ]);
 });
 
@@ -173,15 +173,15 @@ test('positive top-up ledger and below-cap employment working', () => {
   const result = calculate('0.00', '0.00', parseRateFile(raw));
   expect(ledger(result.lines).slice(-7)).toEqual([
     [`${top}/1`, '$2,338.71', 'T1 line 33800', [l('33800')]],
-    [`${top}/3`, '$2,338.71', '$2,338.71; Schedule 9 donations are out of scope', [l('1', top)]],
+    [`${top}/3`, '$2,338.71', '$2,338.71. Line 2 (Schedule 9 donations) is blank', [l('1', top)]],
     [`${top}/4`, '$2,000.00', '$2,000.00', [r('topUpTaxCreditThreshold')]],
     [`${top}/5`, '$338.71', '$2,338.71 minus $2,000.00, not below zero', [l('3', top), l('4', top)]],
     [`${top}/7`, '$11.69', '$338.71 times 3.45%', [l('5', top), r('topUpTaxCreditRate')]],
     ['34990', '$11.69', '5000-D1 Line 34990 worksheet line 7: $11.69', [l('7', top)]],
-    ['35000', '$2,350.40', '$2,338.71 plus $11.69; donations and gifts are out of scope', [l('33800'), l('34990')]],
+    ['35000', '$2,350.40', '$2,338.71 plus $11.69. Line 34900 (donations and gifts) is blank', [l('33800'), l('34990')]],
   ]);
   expect(ledger(result.lines).find(row => row[0] === '31260')).toEqual([
-    '31260', '$0.00', 'Lesser of $0.00 and $1,471.00; other employment income is out of scope', [l('10100'), r('canadaEmploymentAmountMax')],
+    '31260', '$0.00', 'Lesser of $0.00 and $1,471.00', [l('10100'), r('canadaEmploymentAmountMax')],
   ]);
 });
 

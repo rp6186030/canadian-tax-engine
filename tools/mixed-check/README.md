@@ -1,0 +1,462 @@
+# Mixed-return check for 2025 Saskatchewan
+
+Run from the repository root with Python 3.10 or newer and the Node version in
+`.nvmrc`.
+
+```sh
+npm ci
+python3 tools/mixed-check/oracle.py
+mixed_report_dir=$(mktemp -d)
+python3 tools/mixed-check/run.py --engine-ref HEAD --report "$mixed_report_dir/report.json"
+```
+
+The first command for Python verifies the calculator against every recorded amount,
+count and ratio in `tests/returns/`. The second checks those fixtures again and
+then sends invented returns to the public BrightTax calculation entry point. It
+compares shared monetary rows and counts, requires T1 row 167 and the applicable
+refund or balance field, and checks refusals. It also requires nonzero T776,
+Schedule 7 Part E, T2125, Schedule 8 Parts 4–5, GST370 and partner transfer
+worksheet amounts, plus the applicable Schedule 6 column 2 rows, T1032
+and specified T1 and provincial credits. The default parts are moving,
+EI, T5007 workers' compensation and social
+assistance, tips, gains, student T4As, employment expenses, RRSP withdrawals and
+retiring allowances, rental income, OAS, self-employment, private pensions and
+annuities, the employee GST/HST rebate, partner amounts, couple CWB,
+partner transfers, pension splitting and dependent children. The report lists the two pension
+split roles separately. CPP retirement benefits can appear
+independently of OAS. Each random return has at least three parts. The default
+run includes each year-end age from 17 to 90. The calculator and generator use
+their own 2025 rates and amounts.
+
+The defaults are 12,000 random returns, seed 20251223 and five worker processes
+running 750-return batches side by side. Each worker prepares oracle rows and
+runs the same public comparison. Vite bundles the public entry point once
+in a temporary directory for all batches. Use `--worker-mode thread` to
+benchmark thread scheduling with the same checks. Some random cases vary interest to reach the
+age and social benefit thresholds, or job expenses to reach the minimum-tax
+comparison by a few cents. Directed business cases also vary capital gains
+across the minimum-tax boundary with CPP payable.
+Half the random returns have a partner. The other half is split evenly across
+single, divorced, separated and widowed filers. The checker uses each person's
+year-end status and the partner's entered whole-year line 23600. It uses the
+filer's own net income for the medical expense floor and family net income for
+the refundable supplement.
+`--invariant-stride 10` checks order, empty entries, zero entries and equivalent
+slip splits on every tenth eligible random return. Use 1 to check every eligible
+return. `--engine-ref` defaults to `origin/main` and verifies that the checkout's
+engine and rates match that revision. The process exits with 0 when the checked
+amounts, types and statuses agree, 1 for a discrepancy and 2 if the hand-worked
+fixture check fails. The JSON report records coverage and includes the invented
+inputs for reproducing discrepancies. Use `--count 0 --couples 0` for the
+directed cases alone.
+Use `--engine-node /path/to/node` to select another installed Node
+executable for the bundle and its batches. The report records the
+version. An engine ref, seed and worker count can be reused to compare
+two executables on the same inputs.
+It includes a random age histogram, all part pairs, separate EI and OAS
+repayment counts, and Schedule 8 month counts for workers aged 65 to 70 with
+and without CPP retirement benefits. The report also counts joint outcomes,
+including business CPP with T4 pay, business profits with EI or OAS repayment,
+both pension and age credits, and GST370 with deductions. See [the review](REVIEW.md) for tested
+commits and findings.
+
+## Couple calculations
+
+The default comparison includes #113, #120, #122, #126 and #129. When reviewing an older
+checkout whose fixtures predate one of the follow-ups, use `--no-couple-cwb`
+or `--no-partner-transfers` to disable that part independently.
+
+Schedule 6 uses the lower working-income column for the secondary earner
+exemption, using the partner's column when working incomes are equal. It keeps
+the basic claim and the filer's disability supplement separate for RC210
+allocation. Column 2 reports 38108 and 38110. Rows 7 and 10 stay blank when
+the partner's reported line 23600 is zero and could represent a loss. The
+two transfer schedules independently calculate the partner's
+remaining federal and Saskatchewan amounts. The oracle uses the designated
+current-year tuition transfer as supplied. Total tuition used does not
+identify how much of it was from the current year.
+
+### Pension splitting and two-return reconciliation
+
+For a transferor, the checker works T1032 from the eligible pension slips,
+rounds the withholding allocation once per slip on row 35 and applies the
+election ratio on row 36. For a recipient, it uses the entered rows 22,
+33 and 36. Both roles feed the ordinary T1 income lines, pension credits,
+benefit repayment and minimum-tax calculation.
+
+The default also works both returns of 1,200 separate couples from the same
+election. It reconciles 21000 with 11600, T1032 row 36 on both returns, and
+their combined 43700 to original withholding. It compares each person's
+entered partner information with the other's post-split lines, including the
+donor values on the credit transfer schedules and Schedule 6. Use `--couples`
+to set the number of two-return reconciliations.
+
+### Children
+
+The default comparison includes the child fixtures on main and mixed
+cases with and without a partner. Use `--no-children` on a checkout
+whose engine and fixtures predate #129. The separate original fixture
+set can also be checked directly.
+
+```sh
+mixed_fixture_dir=$(mktemp -d)
+git archive origin/codex/returns-129 tests/returns/children | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --children --fixtures "$mixed_fixture_dir/tests/returns/children"
+```
+
+The calculations cover T1 30400, SK428 58160 and 58210, and Schedule SK(S2)
+59010. The federal eligible dependant amount follows the filer's own basic
+personal amount. Saskatchewan counts each child once. The Saskatchewan
+guide assigns the initial claim to the eligible partner with lower taxable
+income and allows a transfer of the unused amount. If children are listed,
+an active partner transfer includes the partner's full 58210, including
+zero when they made no claim. The paired returns reconcile that entry even
+when only some or none of the amount reaches the other person's 58640.
+
+### Child care and family CWB
+
+The default comparison includes #132 and #134. Use `--no-child-care`
+or `--no-family-cwb` on a checkout whose engine and fixtures predate
+the corresponding feature. The standalone oracle can also check the
+original fixture branches.
+
+```sh
+mixed_fixture_dir=$(mktemp -d)
+git archive origin/codex/returns-132 tests/returns/child-care | tar -x -C "$mixed_fixture_dir"
+git archive origin/codex/returns-134 tests/returns/family-workers-benefit | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --child-care --fixtures "$mixed_fixture_dir/tests/returns/child-care"
+python3 tools/mixed-check/oracle.py --family-cwb --fixtures "$mixed_fixture_dir/tests/returns/family-workers-benefit"
+```
+
+T778 compares income before 21400 and 23500, limits the claim under Parts
+A–C, then sends the deduction into net income, social-benefit repayment,
+T1A Part 2 amount E and T691 Part 1 row 52. The oracle rounds the
+two-thirds earned-income limit and the 2.5% Part C amount on their printed
+rows. The paired-return check compares the higher claimant's own line
+21400 with the lower claimant's row 8, checks the inputs against both
+pre-deduction incomes, and bounds the two claims by the annual maximum
+and the shared costs. Part D needs separate facts about enrolment and
+overlapping periods.
+
+Schedule 6 box 38100 selects family rates for an eligible dependant, and
+the family rates still apply through an eligible spouse. Column 2 and
+the secondary-earner exemption require an eligible spouse. The eligible
+child also supplies the full-time study exception when the conditions
+are met. RC210 still flows through rows 43–49. Mixed and paired returns
+check the family benefit after deducting child care.
+[T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+
+### Business vehicles and child disability fixture checks
+
+The #136 business vehicle and #139 child disability checks run by default.
+Use `--no-business-vehicle` or `--no-child-disability` on an engine revision
+that predates the corresponding feature. The standalone oracle can also
+check only these fixture folders.
+
+```sh
+mixed_fixture_dir=$(mktemp -d)
+git archive origin/main tests/returns/business-vehicle tests/returns/child-disability | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --fixtures "$mixed_fixture_dir/tests/returns/business-vehicle"
+python3 tools/mixed-check/oracle.py --fixtures "$mixed_fixture_dir/tests/returns/child-disability"
+```
+
+T2125 Chart A uses the exact kilometre ratio on shared costs and adds
+business parking and supplementary insurance after allocation. Chart B
+sets the passenger vehicle interest expense for Chart A. Line 9281
+then feeds business profit, the home-office limit and Schedule 8. The
+federal and Saskatchewan child disability worksheets calculate each
+child's transfer separately. Those transfers affect the parent's
+tuition limits. The child caregiver amount can also enter Schedule 2,
+and the $11,000 child-care limit feeds T778 row 67960. The paired cases
+reconcile each child's share of the costs. They include the same parent
+taking both disability-related claims and parents splitting the
+caregiver amount and disability transfer for the same child.
+[T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf) · [T778](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+When every listed child has a disability transfer worksheet, the #145
+check requires their combined row 3 care costs to cover the filer's own
+line 21400. T778 row 8 carries the other person's full deduction and
+gives no amount per child. The checker compares the
+`CHILD_DISABILITY_CARE` reminder separately from the dollar amounts.
+From the filer's own claim up to one cent below both claims combined,
+the result is an estimate with the reminder. At or above the combined
+claims, the estimate has no reminder.
+[Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T778 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+### Other dependants
+
+The #142 check runs by default. It covers tuition transferred from a
+child or grandchild on T1 line 32400, other dependant medical expenses
+on T1 line 33199 and SK428 line 58729, and their effects on the medical
+supplement and minimum tax. Use `--no-other-dependants` on a revision
+before #142.
+
+The oracle checks the $5,000 tuition ceiling for each student before
+adding their designated amounts. It subtracts each dependant's own
+line 109 threshold, or Quebec line 113, from their expenses and floors
+each result at zero before adding them. The paired generator assigns
+each student or expense to one return. The worksheet, main return and
+provincial rows are compared with the public engine for every estimate.
+`--invariant-stride` samples only the slip and empty-part checks.
+[Schedule 11 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) · [Federal Worksheet (25), pages 7 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [SK428 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+
+### Adult dependants
+
+The #144 check runs by default. Use `--no-adult-dependants` on a revision
+before #144. The oracle works each adult's T1 line 30450 and chosen SK428
+line 58200 or 58400 separately. Schedule 5 box 51120 counts the adults
+with a positive 30450 amount. The adult disability worksheets use zero
+supplements and add their results to any child transfers on lines 31800
+and 58480.
+
+The generated cases cover the start of each reduction and the income
+where the amount reaches zero. They include tuition, medical expenses
+and care for the same person, claims on both returns of a couple and
+the minimum-tax boundary.
+[Schedule 5 (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Federal Worksheet (25), page 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Worksheet SK428 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
+### Infirm partners and adult eligible dependants
+
+The #148 check runs by default. Use `--no-infirm-adults` on an engine
+revision before #148. It covers Schedule 5 lines 51090 and 51100,
+the ordinary partner or eligible-dependant amount using the actual
+line 30000, and the separate caregiver amount on line 30425.
+On the Saskatchewan worksheets for lines 58200 and 58400, row 4
+reduces the selected amount only by line 58160 for that same adult.
+[Schedule 5 (25), pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [SK428 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf) · [Worksheet SK428 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf)
+
+The checker compares stops from `otherPersonSplitIncome` against
+positive claims that use the other person's income or transfers in
+T1206 charts A and B. A tuition designation or medical expenses
+for a dependant can still be claimed when those are the only
+amounts. A positive medical supplement or workers benefit uses the
+partner test only when the corresponding calculation uses the
+partner's income.
+[T1206 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
+
+### Net capital losses of other years
+
+The #153 check runs by default. Use `--no-net-capital-losses` before
+#153. Line 25300 uses the chosen assessed loss amount, limited by
+the unused balance and line 12700. T5 box 18 reaches that limit
+through Schedule 3. A zero claim is compared with no loss entry
+with both confirmation answers.
+
+The checker carries the deduction into 25700 and 26000, tests T1A
+Part 2 when a rental or business loss is present, and carries the
+deduction through minimum tax without an add-back for covered losses.
+Mixed cases include OAS repayment, donations and partners claiming
+their own assessed balances.
+[T4037 (25), chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [T1A (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T691 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Foreign interest, dividends and tax credits
+
+The #152 check runs by default. Use `--no-foreign-income` on a revision
+before #152. T5 box 15 and foreign income without a slip go on rows 2
+and 6 of the line 12100 worksheet. The credit uses the tax capped
+per investment and the income of the countries that charged tax,
+excluding treaty-exempt amounts. The $200 test uses tax paid before
+the cap. T2209 note 3 deducts line 25000 and line 25300 from net income.
+T2036 uses each country sheet's T2209 row 3 and limits the combined
+credit to SK428 row 69. T691 Part 4 uses only income that bore foreign
+tax. Part 5 uses the special credit when testing whether to stop for
+minimum tax.
+
+The mixed cases include Canadian T5 amounts, other-year capital losses,
+OAS repayment, donations, low income and both returns of couples using
+pension splitting and transfers. The slip checks preserve rounded
+property caps and allow country worksheets to be renumbered together.
+[T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### T3 slips
+
+The #154 check runs by default. Use `--no-t3-slips` when running on a
+revision before #154. The Canadian dividend worksheets use the taxable
+amounts and credits printed on the slip. Box 21 goes on Schedule 3
+line 17600, box 25 on the line 12100 worksheet, and box 26 on line 13000.
+Box 42 gives a cost-base reminder. T2209 takes the taxable foreign
+gain from the footnote and the full allocated tax from box 34. T691
+Part 4 row 3 adds the remaining eligible foreign gain up to the total
+gain adjustment on Part 1 row 23.
+
+The mixed cases include multiple T3s with T5s, other foreign investments,
+sales and losses, 25300, OAS and age credits, donations and both returns
+of couples. Directed cases cover the $200 foreign-tax threshold with
+T5 and T3 tax together, a loss offset by T3 box 21 and the cent at
+which minimum tax becomes payable.
+[T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [T4013, box 21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Business equipment CCA
+
+The #159 check runs by default. Use `--no-business-cca` on a revision
+before #159. The checker works T2125 Area A for Classes 8, 12 and 50
+using the proposed reaccelerated investment incentive property (RIIP)
+rules printed on the 2025 form. Area A columns 2 and 3 use the
+adjusted opening balance and the business portion of additions.
+Column 17 rounds before entering column 19. Column 21 uses the rate
+and fiscal days in one calculation, capped at column 7, and column 22
+uses the chosen deduction.
+
+Line 9936 feeds business expenses and the business home-office limit.
+The mixed cases include vehicle expenses, employment, losses, workers
+benefit, OAS, minimum tax, and both returns of couples. The directed
+cases check chosen claims and fiscal periods of 1, 214, 364 and 365
+days. The invariant check also reorders the classes and tests empty
+and zero CCA entries.
+[T2125 (25), pages 3–6 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
+### Support payments and prior non-capital losses
+
+The #162 and #164 checks run by default. Use `--no-support-payments`
+or `--no-non-capital-losses` on revisions before the corresponding
+change. T1 lines 12799 and 21999 record support totals. Taxable
+receipts on 12800 and deductions on 22000 apply the child support
+priority and feed net income. A recipient short of child support
+who was also due their own support needs review because the CRA
+example and folio give different results.
+
+The chosen 25200 claim adds to 25700. The oracle keeps 25200 out of
+T2209 note 3 and the T1A current-year loss calculation. It checks
+T691 with row 41 at zero, then with row 41 equal to the claim when
+`rentalOrResource` is yes or blank and the first check passes.
+The mixed cases include child care, eligible dependants, workers
+benefit, both returns of couples, OAS, foreign tax and current losses.
+[T1 (25), pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [CRA support-payment priority](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/support-payments/what-amount-claim-report.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Business vehicle and rental depreciation
+
+The #166 and #169 checks run by default. Use `--no-vehicle-cca-lease`
+or `--no-rental-depreciation` to disable the corresponding part.
+T2125 Area A keeps the full Class 10, 10.1 or 54 claim in column 21.
+Line 9936 takes its business kilometre share plus the equipment claim.
+For a leased vehicle, Chart C uses the limits for the lease's starting
+year and feeds row 28 to Chart A row 8 before the kilometre split.
+The directed checks cross both passenger cost limits and the lease
+limits, and use short fiscal periods and chosen claims.
+[T2125 (25), Areas A and B and Charts A to C](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
+T776 uses the combined net rental income before CCA on amount 5 as
+the deduction ceiling. Chosen claims reserve room first. Automatic
+claims use the remaining room in entry order. Cases cover Classes 1,
+3, 6, 8 and 12, separate buildings in the same class, a land addition,
+and net rental income just below, at and above zero. The T776 amount
+6 after CCA supplies T1 line 12600.
+[T776 (25), Part 4, Areas A to C and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
+The oracle works T691 Part 1 rows 5 to 7 with rental CCA included.
+A permitted positive rental CCA claim leaves row 7 at zero because
+post-CCA net rent is nonnegative. The public comparison checks the
+minimum-tax estimate or refusal within one cent, including with
+business vehicle CCA or a lease, support and a prior non-capital loss.
+The random and couple cases mix depreciation with equipment, income
+and losses, prior losses, support, the workers benefit and OAS.
+[T691 (25), Part 1 rows 5 to 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Federal benefits after filing
+
+The #171 check runs by default. Use `--no-benefits` when comparing a
+revision before #171. The separate July 2026 to June 2027 calculator
+uses the two 2025 line 23600 amounts. Its rates and payment dates
+are in [2026-27-benefits.json](2026-27-benefits.json).
+
+For CCB and its disability amount, the checker determines age and DTC
+eligibility month by month, applies the two income thresholds, and
+truncates fractional cents at the CRA example steps. The CGEB uses its
+own child and claimant rules and rounds half up. The calculator
+checks July lump sums, and keeps only the annual estimate when a
+later change leaves a July lump payment uncertain.
+[CCB calculations](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [Child disability benefit](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html) · [CGEB chart](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html) · [Guide RC4210](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html)
+
+The comparison covers every row, yearly amount, dated payment and
+benefit status for these inputs. It also runs each request again with
+the benefit entry omitted and compares the complete tax lines. A
+tax refusal must leave the benefit result absent. The six benefit
+fixtures run in both the fixture oracle and the engine comparison.
+[CRA payment dates](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html) · [CCB payment guide](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4114/canada-child-benefit.html)
+
+## Reviewing an engine revision separately
+
+Use a detached disposable worktree when the engine revision is separate
+from the checker branch. Choose a revision that supports the enabled parts
+and run from the checker checkout with dependencies installed.
+
+```sh
+mixed_review_dir=$(mktemp -d)
+git worktree add --detach "$mixed_review_dir/engine" origin/main
+ln -s "$PWD/node_modules" "$mixed_review_dir/engine/node_modules"
+cp tools/mixed-check/{2025-sk.json,2026-27-benefits.json,benefits.py,cases.py,engine-batch.mjs,oracle.py,run.py} "$mixed_review_dir/engine/tools/mixed-check/"
+(cd "$mixed_review_dir/engine" && python3 tools/mixed-check/run.py --engine-ref HEAD --report "$mixed_review_dir/report.json")
+```
+
+The Schedule 8 controls check the form part for severance-only T4s, withheld
+CPP, explicit zero box 26 and a business loss. Five one-cent sweeps span
+$3,500.00 through $3,501.00 with a full or partial year, or with a missing
+election, a separate business election month or a disability pension.
+An employer election month without pay leaves the month-dependent rows
+blank when the business has a loss or breaks even and the CPP is certain.
+
+## Workplace allocation and slip checks
+
+The checker applies the declared share of line 22900 to T1-M row 28, validates the
+tip share against tips, and compares the allowable deduction across unresolved
+workplace shares of 22215 and 22900. Form T1-M row 28 uses slip income, so
+off-slip tips on 10400 never increase that row. The four known-workplace
+examples run both before and after the expense share is supplied. In the
+split-pay example the displayed lower bound is $900 without the share and
+$1,000 with it. Both give the full $100 claim. [Workplace allocation rules](../../docs/moving-2025.md)
+
+Adding an empty 30% T4E leaves the amounts unchanged. With two nonempty 30%
+T4Es, the run checks the cases below, at and above $82,125 on T1 line 23400
+after deductions. OAS and CPP slips each have one entry, so only the list-based
+slips can be re-ordered or split. The split check includes two 30% T4Es at
+low income. RRIF slips also have their own split check. A split of a mixed
+pension slip is equivalent only if its separately rounded T1032 row 35
+withholding is unchanged. The all-zero transformation also covers business,
+GST370 and pension splitting. Blank and explicit zero
+rows are equivalent when adding empty or all-zero sections, including a zero
+disposition. The report counts affected checks under `blank_zero_cases` and
+row occurrences under `blank_zero_rows`. Slip-order and equivalent split
+checks still compare the displayed rows exactly. All transformations compare
+the status. Added worksheet rows with nonzero values still appear in the
+invariant findings even when they leave the tax and status unchanged.
+
+## Sources and scope
+
+The oracle uses integer cents and exact fractions with half-cent ties away
+from zero. It uses the printed bracket constants. The original forms and guidance
+were checked on December 23, 2026. The follow-up reviews through
+self-employment, private pensions and GST370 used the 2025 CRA package and
+the CRA pages below, checked on December 24, 2026.
+
+- Self-employment, CPP and the workers benefit. [T2125](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf), [T4002 expenses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html), [Schedule 8 Parts 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+- Private pensions and annuities. [2025 retirement income summary table](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html#toc17), [Federal Worksheet, line 31400](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [T4RIF instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4rif-statement-income-a-registered-retirement-income-fund-slip-information-individuals.html)
+- Employee GST/HST rebate. [GST370 Chart 1 and Part B](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf), [T4044 chapter 11](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), [CRA calculation instructions](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/gst-hst-rebates/employees-partners/calculate.html)
+
+- Income, deductions, payroll, credits and balance. [2025 T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), [Federal Worksheet](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [Schedule 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf), [T2204](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
+- RRSP income and retiring allowances. [T4RSP page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4rsp/t4rsp-fill-25e.pdf), [Schedule 7 Parts B and E](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf), [T4 boxes 66 and 67](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html), [HBP](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan.html), [LLP](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/lifelong-learning-plan/who-participate.html)
+- Rental income and loss. [T776 Parts 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf), [T4036 chapters 2–3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html), [T1A Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf), [T691 Part 1 rows 5–7 and note (3)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- Benefits, awards and tips. [T4E](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf), [T5007](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5007/t5007-fill-25e.pdf), [T4A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf), [Scholarship folio](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-2-students/income-tax-folio-s1-f2-c3-scholarships-research-grants-other-education-assistance.html), [Line 10400](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html)
+- OAS and CPP slip boxes, recovery, repayment and deduction. [T4A(OAS)](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-oas-statement-old-security.html), [T4A(P)](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4a-p-statement-canada-pension-plan-benefits.html), [Line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html), [Line 25000](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25000-other-payments-deduction.html)
+- Moving, employment expenses, gains and minimum tax. [T1-M](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf), [T777](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf), [T4044](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), [Schedule 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf), [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- Saskatchewan tax and credits. [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf), [Worksheet SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf), [SK(S12)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s12/5008-s12-25e.pdf), [SK479](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-tc/5008-tc-25e.pdf)
+- Partner amounts, CWB and transfers. [Schedule 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf), [Federal Worksheet for 45200](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), [Schedule 6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf), [Schedule 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf), [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+- Pension splitting and children, checked December 24, 2026 from the saved 2025 forms and Saskatchewan guide. [T1032](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf), [Schedule 5, pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf), [SK428 and 5008-PC](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan.html), [Schedule SK(S2)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-s2/5008-s2-25e.pdf)
+
+The default run covers Saskatchewan residents with listed children or
+with no dependants, including child care and Canada workers benefit
+claims with children. It uses the supplied claim confirmations. The
+Saskatchewan active families benefit remains outside the estimate. The scope covers invented
+inputs, selected refusals and separate checks with known workplace allocation
+or rental carrying charges. T691 Part 1 row 7 is the lesser of rental CCA
+plus deductible carrying charges and the rental loss. The project compares minimum tax at
+the upper bound when the exact charges are unknown. The check uses the resulting
+refusal boundary because the public ledger has no T691 rows. The fixture check
+includes exact worksheet ratios. Slip invariants cover status and displayed
+line values. Wording, source references, reminders, eligibility facts and the
+full set of input shapes are outside this check.
+
+The oracle builds the T1 income rows before deductions, applies EI and OAS
+repayment between 23400 and 23600, then calculates taxable income and credits.
+T2125 and pension income populate income before Schedule 8 and the net income
+calculation. The partner's income enters the partner credit and benefit
+worksheets. GST370 stays in Step 6.

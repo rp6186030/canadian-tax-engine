@@ -1,0 +1,268 @@
+// A representation check, not a tax limit. Keep every intermediate as bigint until the existing
+// calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { businessForm } from '../federal/self-employment';
+import { pensionAmounts } from '../federal/pensions';
+import { rentalForm } from '../federal/rental';
+import { awardAmounts } from '../federal/scholarships';
+import { federalRates } from '../federal/worksheet';
+import { ZERO } from '../money';
+import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
+import type { RateFile } from '../rate-file';
+import { t4esWithAmounts } from './sections/eiSocialBenefits';
+import { claimsCwb } from './sections/canadaWorkersBenefit';
+import { supportAmount } from './sections/supportPayments';
+import { INCOME_BOXES } from './sections/t4rsp';
+import { INTEREST_BOXES } from './sections/t5';
+import type { Problem, SupportedTaxInput } from './types';
+
+type Entry = { readonly field: string; readonly amount: bigint };
+const LIMIT = BigInt(Number.MAX_SAFE_INTEGER);
+const tooLarge = (field: string): Problem => ({ field,
+  message: 'These amounts make a total too large to calculate safely. Check the entries.',
+});
+
+function sumProblem(entries: readonly Entry[]): Problem | undefined {
+  let total = 0n;
+  for (const { field, amount } of entries) {
+    total += amount;
+    if (total > LIMIT || total < -LIMIT) return tooLarge(field);
+  }
+  return undefined;
+}
+
+// CCB and CGEB never enter line 15000. Only after both 23600 amounts are known
+// can we check their sum. A problem here belongs to the benefit estimate alone.
+export function benefitIncomeProblem(net: number, partner: number): Problem | undefined {
+  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }]);
+}
+
+// Same exact half-cent rule as the calculation, without narrowing the result to safe cents.
+function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
+  if (rate.grossUp === true) applyGrossUp(ZERO, rate);
+  else applyRate(ZERO, rate);
+  const value = amount * rate.numerator;
+  return value / rate.denominator + (2n * (value % rate.denominator) >= rate.denominator ? 1n : 0n);
+}
+
+export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+  // Schedule 5 lines 51090, 51100 and 30425 are bounded credits. The partner’s
+  // and dependant’s net incomes only reduce these claims and never enter 15000.
+  // Check 32400 and D1 row 4 separately, after each row 3 floor.
+  let tuition = 0n;
+  let medical = 0n;
+  for (const [i, person] of input.otherDependants.entries()) {
+    // The adult's income belongs only on their worksheets. Check D1 row 10 here.
+    // The shared disability worksheet checks SK row 9 with the supplied provincial rates.
+    const transfer = person.care?.transfer;
+    if (transfer && BigInt(transfer.line98) + BigInt(federalRates(file, input.taxYear).amount('childDisabilityBase').amount) > LIMIT) {
+      return tooLarge(`otherDependants[${i}].care.transfer.line98`);
+    }
+    tuition += BigInt(person.tuitionTransferred);
+    if (tuition > LIMIT) return tooLarge(`otherDependants[${i}].tuitionTransferred`);
+    if (person.medicalExpenses > person.line109) medical += BigInt(person.medicalExpenses) - BigInt(person.line109);
+    if (medical > LIMIT) return tooLarge(`otherDependants[${i}].medicalExpenses`);
+  }
+  // Partner amounts never enter 15000. Check each transfer schedule’s row 11 on its own.
+  const transfers = input.partnerTransfers;
+  if (transfers) {
+    // A child’s own income never enters 15000. The partner’s 58210 enters SK(S2) row 6.
+    const f = transfers.federal;
+    if (BigInt(f.childCaregiver) + BigInt(f.ageAmount) + BigInt(f.pensionIncomeAmount)
+      + BigInt(f.disabilityAmount) + BigInt(f.tuitionTransferred) > LIMIT) return tooLarge('partnerTransfers.federal.childCaregiver');
+    const sk = transfers.saskatchewan;
+    if (BigInt(sk.dependentChildren ?? ZERO) + BigInt(sk.ageAmount) + BigInt(sk.seniorSupplementary)
+      + BigInt(sk.pensionIncomeAmount) + BigInt(sk.disabilityAmount) > LIMIT) return tooLarge('partnerTransfers.saskatchewan.dependentChildren');
+    for (const region of ['federal', 'saskatchewan'] as const) {
+      const parts = transfers[region];
+      const total = BigInt(parts.basicPersonalAmount) + BigInt('line96' in parts ? parts.line96 : parts.line31)
+        + BigInt(parts.tuitionUsed);
+      if (total > LIMIT) return tooLarge(`partnerTransfers.${region}`);
+    }
+  }
+  const income: Entry[] = input.t5Slips.flatMap((slip, index) => ['box11', 'box25'].map(box => ({
+    field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box as 'box11' | 'box25'] ?? ZERO),
+  })));
+  const credits: Entry[] = input.t5Slips.flatMap((slip, index) => ['box12', 'box26'].map(box => ({
+    field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box as 'box12' | 'box26'] ?? ZERO),
+  })));
+  const trustIncome: Entry[] = [];
+  const trustGains: Entry[] = [];
+  const footnotes: Entry[] = [];
+  for (const [i, slip] of input.t3Slips.entries()) {
+    const entry = (box: 'box21' | 'box25' | 'box26' | 'box32' | 'box39' | 'box50' | 'box51' | 'foreignCapitalGains') =>
+      ({ field: `t3Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO) });
+    income.push(entry('box32'), entry('box50'));
+    credits.push(entry('box39'), entry('box51'));
+    trustIncome.push(entry('box26'));
+    trustGains.push(entry('box21'));
+    if (slip.foreignCapitalGains) {
+      // T4013 box 21: the footnote is already taxable. Allow a cent of issuer rounding (#154).
+      const rate = federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate;
+      const note = entry('foreignCapitalGains');
+      if (!slip.box21 || slip.foreignCapitalGains > slip.box21 || note.amount > product(BigInt(slip.box21), rate) + 1n) {
+        return { field: note.field, message: 'Check the taxable foreign amount in the footnote. It cannot exceed half of T3 box 21, allowing a cent for rounding.' };
+      }
+      footnotes.push(note);
+    }
+  }
+  if (input.dividendsWithoutSlip !== null) {
+    const rates = federalRates(file, input.taxYear);
+    for (const [key, grossId, creditId] of [
+      ['eligible', 'dividendEligibleGrossUp', 'dividendEligibleCreditRate'],
+      ['other', 'dividendOtherGrossUp', 'dividendOtherCreditRate'],
+    ] as const) {
+      const field = `dividendsWithoutSlip.${key}`;
+      const amount = product(BigInt(input.dividendsWithoutSlip[key]), rates.grossUpRate(grossId).grossUpRate);
+      if (amount > LIMIT) return tooLarge(field);
+      income.push({ field, amount });
+      credits.push({ field, amount: product(amount, rates.rate(creditId).rate) });
+    }
+  }
+  const ownProblem = sumProblem(income) ?? sumProblem(credits);
+  if (ownProblem !== undefined) return ownProblem;
+  const otherEmployment = input.otherEmploymentIncome;
+  const tips = otherEmployment === null ? [] : (['tips', 'occasionalEarnings'] as const).flatMap(key =>
+    otherEmployment[key] === ZERO ? [] : [{ field: `otherEmploymentIncome.${key}`, amount: BigInt(otherEmployment[key]) }]);
+  const rental = input.rentalIncome;
+  const withdrawals = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
+    ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
+    ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const business = input.selfEmployment;
+  const { eligible, other, annuities } = pensionAmounts(input, file);
+  const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
+  const pensions: Entry[] = [
+    ...eligible.map(entry),
+    { field: 't4aOas.box18', amount: BigInt(input.t4aOas?.box18 ?? ZERO) },
+    { field: 't4aP.box20', amount: BigInt(input.t4aP?.box20 ?? ZERO) },
+  ];
+  const split = input.pensionSplit;
+  if (split?.role === 'receiving' && split.splitAmount) {
+    pensions.push({ field: 'pensionSplit.splitAmount', amount: BigInt(split.splitAmount) });
+    // A loss could hide an oversized T1032 line 34 even when total income fits.
+    const problem = sumProblem([...eligible, ...annuities].map(entry).concat({
+      field: 'pensionSplit.pensionAmountFromSplit', amount: BigInt(split.pensionAmountFromSplit),
+    }));
+    if (problem) return problem;
+  }
+  const supplement = input.t4aOas?.box21 ?? ZERO;
+  const hasBenefits = supplement > ZERO || other.length > 0 || pensions.some(entry => entry.amount > 0n);
+  const t4es = t4esWithAmounts(input.t4eSlips);
+  const cwb = input.canadaWorkersBenefit;
+  const spouse = claimsCwb(cwb) && cwb?.partner?.isEligibleSpouse ? cwb.partner : null;
+  const foreign = input.foreignIncome.flatMap((item, i) => (['interest', 'dividends'] as const).map(key => ({
+    field: `foreignIncome[${i}].${key}`, amount: BigInt(item[key]),
+  })));
+  input.t3Slips.forEach((slip, i) => {
+    if (slip.box25) foreign.push({ field: `t3Slips[${i}].box25`, amount: BigInt(slip.box25) });
+  });
+  // Sales losses can offset the gains on Schedule 3, but not the foreign footnotes on T2209.
+  const foreignProblem = sumProblem([...foreign, ...footnotes, ...input.t5Slips.map((slip, i) => ({
+    field: `t5Slips[${i}].box15`, amount: BigInt(slip.box15 ?? ZERO),
+  }))]);
+  if (foreignProblem) return foreignProblem;
+  const hasT3 = input.t3Slips.some(slip => slip.box21 || slip.box25 || slip.box26 || slip.box32 || slip.box50);
+  const hasForeign = foreign.some(entry => entry.amount > 0n) || input.t5Slips.some(slip => slip.box15);
+  const received = input.supportPayments?.received;
+  const support = received ? supportAmount(received) : ZERO;
+  if (!input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+
+  // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
+  // Check combined income before any form narrows its totals.
+  const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
+  const otherIncome: Entry[] = [
+    ...wages, ...pensions, ...foreign,
+    ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
+    ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
+  ];
+  // Box 37 is already inside 14. The T5007 amounts enter 15000 before they come off at 25000.
+  const benefits: Entry[] = [
+    { field: 't4aOas.box21', amount: BigInt(supplement > ZERO ? supplement : ZERO) },
+    ...t4es.map(({ slip, index }) => ({ field: `t4eSlips[${index}].box14`, amount: BigInt(slip.box14 ?? ZERO) })),
+    ...input.t5007Slips.flatMap((slip, i) => (['box10', 'box11'] as const).map(box => ({
+      field: `t5007Slips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
+    }))),
+  ];
+  const t4aIncome: Entry[] = input.t4aSlips.flatMap((slip, i) => (['box028', 'box042', 'box130'] as const).map(box => ({
+    field: `t4aSlips[${i}].${box}`, amount: BigInt(slip[box] ?? ZERO),
+  })));
+  t4aIncome.push(...other.map(entry), ...trustIncome);
+  // A rental loss can hide overflow in 13000, D1 line 31400 row 8 or Schedule 6 line 5.
+  if (rental) {
+    const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem([...eligible, ...annuities].map(entry));
+    if (otherProblem) return otherProblem;
+  }
+  if (input.t4aSlips.some(slip => slip.box105)) {
+    const award = { field: 't4aSlips', amount: BigInt(awardAmounts(input, file).taxable) };
+    if (rental && claimsCwb(input.canadaWorkersBenefit)) {
+      const problem = sumProblem([...wages, ...tips, award]);
+      if (problem) return problem;
+    }
+    t4aIncome.push(award);
+  }
+  // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
+  const plans = input.rrspRepayments;
+  const rrspIncome: Entry[] = [];
+  if (plans && (support || hasT3 || hasForeign || business || hasBenefits || rental || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+    const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
+    const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
+    rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
+  }
+  // 12599 is informational. Only signed 12600 reaches 15000.
+  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips];
+  if (rental) {
+    // A loss must not hide an oversized withdrawal total or benefit subtotal.
+    const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
+    if (problem) return problem;
+    combined.push({ field: 'rentalIncome', amount: BigInt(rentalForm(rental, file).result.amount) });
+  }
+  // A business or rental loss can hide overflow on D1 line 23500 row 3.
+  if ((business || rental) && BigInt(input.t4aOas?.box18 ?? ZERO) + BigInt(supplement) > LIMIT) {
+    return tooLarge('t4aOas.box21');
+  }
+  // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
+  // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
+  // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
+  if (support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+    const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
+      sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
+    const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
+    const net = trustGains.reduce((sum, entry) => sum + entry.amount, withT5);
+    if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
+  }
+  // Only the taxable part of support is income. It is not earned or working income.
+  if (support) combined.push({ field: 'supportPayments.received.total', amount: BigInt(support) });
+  // Schedule 6 row 6 counts both working incomes, including taxable awards
+  // and business profits. Neither partner income nor a business loss belongs in this person's row 5.
+  const working = [...wages, ...tips];
+  // T778 line 6 also needs CPP disability and apprenticeship grants. Never add
+  // child care costs or the other person's income to line 15000.
+  if (claimsCwb(cwb) || input.childCare?.expenses) working.push(...t4aIncome.filter(a => a.field === 't4aSlips'));
+  if (input.childCare?.expenses) working.push(
+    { field: 't4aP.box16', amount: BigInt(input.t4aP?.box16 ?? ZERO) },
+    ...t4aIncome.filter(a => a.field.endsWith('.box130')),
+  );
+  const familyWorking = () => sumProblem(spouse ? [...working,
+    { field: 'canadaWorkersBenefit.partner.workingIncome', amount: BigInt(spouse.workingIncome) }] : working);
+  if (business) {
+    // The same T2125 calculation includes Chart C via 9281 and vehicle and equipment CCA via 9936.
+    // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
+    const net = BigInt(businessForm(business, file, input.businessVehicle, input.businessCca).result.amount);
+    const self = { field: 'selfEmployment', amount: net };
+    const isT4e = (entry: Entry) => entry.field.startsWith('t4eSlips[');
+    const t4e = benefits.filter(isT4e);
+    const late = benefits.filter(entry => !isT4e(entry));
+    const cpp = input.t4Slips.flatMap((slip, i) => (['box16', 'box16A'] as const).map(box => ({
+      field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]),
+    })));
+    // A rental loss can mask an oversized earned-income test, including Schedule 6 row 5.
+    if (net > 0n) working.push(self);
+    return sumProblem(cpp) ?? familyWorking() ?? sumProblem(late)
+      ?? sumProblem([...combined, ...t4e, ...withdrawals, ...allowances, ...t4aIncome, self, ...late]);
+  }
+  if (spouse || input.childCare?.expenses) {
+    const problem = familyWorking();
+    if (problem) return problem;
+  }
+  return sumProblem([...combined, ...benefits, ...withdrawals, ...allowances, ...t4aIncome]);
+}

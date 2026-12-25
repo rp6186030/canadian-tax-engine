@@ -6,7 +6,7 @@ Every tax year and jurisdiction has its own JSON file at:
 data/<year>/<jurisdiction>.json
 ```
 
-Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in `data/` except this `README.md` (regular macOS `.DS_Store` files are ignored; symbolic links and other non-regular entries are always rejected, including symlinked `README.md` or `.DS_Store`).
+Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in `data/` except this `README.md` and `2025/moving.ts`, which holds the sourced distance and day counts for T1-M (regular macOS `.DS_Store` files are ignored; symbolic links and other non-regular entries are always rejected, including symlinked `README.md` or `.DS_Store`).
 
 ## Rules for every value
 
@@ -20,11 +20,17 @@ Allowed jurisdictions are `federal` and `saskatchewan`. No other files belong in
 - **Exact text for money and rates:** Never write JSON numbers for money or percentages.
   - Money is a non-negative string (`"0.00"` or more; negatives are rejected) with exactly two decimal places and no `$` or commas (for example, `"1234.50"`).
   - Rates are percentage strings as printed on the form (for example, `"12.5%"`).
+  - Ordinary `rate` entries and bracket rates must be between 0% and 100%. A printed gross-up
+    percentage uses `"kind": "grossUpRate"` and its own `"grossUpRate": "138%"` field, limited
+    to 100% through 200%. Calculations use `applyGrossUp` for this kind; `applyRate` keeps its 100% cap.
+  - A printed factor such as Schedule 8 Part 5 line 20 uses `"kind": "multiplier", "multiplier": "16.80672"`.
+    Use a positive decimal string without a sign, leading zeros, exponent or percent sign.
+    Its digits and the corresponding power of ten must both fit safe integers. Use `multiplyDivide` to round once.
   - Dates are real `YYYY-MM-DD` calendar dates.
 - **Brackets:** Must start at `"0.00"`, stay contiguous (`over` is exclusive, `upTo` is inclusive), increase strictly, and end with `"upTo": null` only on the last bracket. Copy `constant` directly as printed on the form — never compute it by summing earlier brackets.
 - **Month tables:** Must list unique, non-empty `columns` and exactly 13 `rows` for `months` `0` through `12` in order, with one money string per column.
 
-## Invented example (all five kinds)
+## Invented example (selected kinds)
 
 > **Fake sample data only:** The file below uses invented year `2099` and made-up numbers solely to show the JSON shape. Never use these values in calculations.
 

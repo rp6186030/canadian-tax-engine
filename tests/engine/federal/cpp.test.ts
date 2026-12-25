@@ -9,6 +9,7 @@ import { person, rates, rawRates, shown, sources, workings } from './helpers';
 
 function cpp(...args: Parameters<typeof person>) {
   const result = calculateCpp(person(...args), rates);
+  if (result.baseContributions === null || result.enhancedDeduction === null) throw new Error("Expected T4 contribution lines");
   createResult(result.lines); // every line cites an earlier line, a rate or an input
   return {
     lines: shown(result.lines),
@@ -355,6 +356,7 @@ test('every dollar taken off is accounted for', () => {
     for (const box16 of amounts) for (const box16A of seconds) {
       const check = person([{ box26, box16, box16A }]);
       const { baseContributions, enhancedDeduction, overpayment } = calculateCpp(check, rates);
+      if (baseContributions === null || enhancedDeduction === null) throw new Error("Expected T4 contribution lines");
       const paid = Math.round(Number(box16) * 100) + Math.round(Number(box16A) * 100);
       expect(baseContributions.amount + enhancedDeduction.amount + (overpayment?.amount ?? 0), `${box26} ${box16} ${box16A}`).toBe(paid);
       expect(enhancedDeduction.amount).toBeLessThanOrEqual(cents(107400)); // 5000-R page 4, line 22215

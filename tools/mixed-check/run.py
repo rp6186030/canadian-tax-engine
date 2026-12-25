@@ -1,0 +1,1008 @@
+#!/usr/bin/env python3
+"""Run reproducible mixed 2025 returns through the Python oracle and BrightTax."""
+
+import argparse
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from fractions import Fraction
+from itertools import combinations, repeat
+import json
+from pathlib import Path
+from random import Random
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from time import monotonic
+
+sys.dont_write_bytecode = True
+
+from benefits import estimate_benefits
+from cases import (adult_dependant_boundaries, allocation_cases, benefit_boundaries, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
+                   child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
+                   cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
+                   equipment_cca_boundaries, net_capital_loss_boundaries, non_capital_loss_boundaries,
+                   other_dependant_boundaries,
+                   paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
+                   rental_depreciation_boundaries,
+                   sample_benefits, sampled_return, split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
+                   targeted_variants, variants, vehicle_cca_lease_boundaries,
+                   zero_capital_loss_variants)
+from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
+
+
+BATCH_RUNNER = Path(__file__).with_name("engine-batch.mjs")
+REFUSALS = {
+    "minimum tax owed": {"MINIMUM_TAX_OWED"},
+    "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
+    "moving deduction allocation": {"MOVING_CPP_ALLOCATION", "MOVING_EXPENSE_ALLOCATION"},
+    "T4E stopping boxes": {"T4E_STOPPING_BOXES"},
+    "multiple T4Es at 30%": {"T4E_MULTIPLE_REPAYMENTS"},
+    "T5007 reporting": {"T5007_BOX11_REVIEW"},
+    "T4A stopping boxes": {"T4A_OTHER_BOXES"},
+    "T4RSP stopping boxes": {"T4RSP_OTHER_AMOUNTS"},
+    "T4RSP conditions": {"T4RSP_CONDITIONS"},
+    "T4A self-employment": {"SELF_EMPLOYMENT"},
+    "retiring allowance transfer": {"RRSP_TRANSFER"},
+    "rental conditions": {"RENTAL_CONDITIONS"},
+    "rental negative total income": {"RENTAL_LOSS_CARRY"},
+    "rental non-capital loss": {"RENTAL_LOSS_CARRY"},
+    "moving conditions": {"MOVING_CONDITIONS"},
+    "moving distance": {"MOVING_DISTANCE"},
+    "moving purchase costs": {"MOVING_PURCHASE"},
+    "moving negative net income": {"MOVING_NEGATIVE_INCOME"},
+    "vehicle reimbursements": {"NEGATIVE_VEHICLE_EXPENSES"},
+    "workers benefit full-time student": {"CWB_STUDY_CONFLICT"},
+    "part-time disability exception": {"PART_TIME_DISABILITY"},
+    "tips conditions": {"TIPS_CONDITIONS_NOT_MET"},
+    "employment expenses conditions": {"EMPLOYMENT_EXPENSE_CONDITIONS"},
+    "capital gains conditions": {"CAPITAL_GAINS_CONDITIONS_NOT_MET"},
+    "negative OAS pension": {"NEGATIVE_OAS"},
+    "CPP disability with pay": {"CPP_QPP_DISABILITY"},
+    "CPP retirement start": {"CPP_PENSION_STARTED"},
+    "CPP death benefit": {"CPP_DEATH"},
+    "high-income federal supplements": {"SUPPLEMENT_DEDUCTION"},
+    "business negative total income": {"BUSINESS_LOSS_CARRY"},
+    "business non-capital loss": {"BUSINESS_LOSS_CARRY"},
+    "business CCA conditions": {"BUSINESS_CCA_CONDITIONS"},
+    "self-employment conditions": {"BUSINESS_CONDITIONS"},
+    "business CPP disability": {"CPP_QPP_DISABILITY"},
+    "business CPP election": {"SELF_CPP_ELECTION"},
+    "separate business CPP month": {"SELF_CPP_MONTH"},
+    "T4A box020 sales": {"T4A_020_SALES"},
+    "T4A box048 sales": {"T4A_048_SALES"},
+    "pension plan unknown": {"T4A_LUMP_SUM_PLAN"},
+    "RRIF box 22 at 65": {"T4RIF_BOX22_CONFLICT"},
+    "negative T4A pension": {"NEGATIVE_T4A_PENSION"},
+    "negative RRIF": {"NEGATIVE_T4RIF"},
+    "pension after death": {"PENSION_SPOUSE_DEATH"},
+    "employee GST conditions": {"EMPLOYEE_GST_CONDITIONS"},
+    "couple CWB unavailable": {"PARTNER_CWB"},
+    "CWB basic without personal work": {"CWB_NO_WORKING_INCOME"},
+    "CWB partner death": {"CWB_PARTNER_DIED"},
+    "CWB partner exempt income": {"CWB_PARTNER_EXEMPT_INCOME"},
+    "couple RC210 allocation": {"CWB_BOX_10_CHOICE"},
+    "couple RC210 claimant conflict": {"CWB_BOX_10_CONFLICT"},
+    "marital change in 2025": {"PARTNER_STATUS_CHANGED"},
+    "partner amount conditions": {"PARTNER_CONDITIONS"},
+    "partner apart": {"PARTNER_APART"},
+    "partner caregiver": {"PARTNER_INFIRMITY"},
+    "other person split income": {"OTHER_PERSON_SPLIT_INCOME"},
+    "net capital loss conditions": {"NET_CAPITAL_LOSS_CONDITIONS"},
+    "foreign income conditions": {"FOREIGN_INCOME_CONDITIONS"},
+    "foreign country breakdown": {"FOREIGN_COUNTRY_SPLIT"},
+    "T3 conditions": {"T3_CONDITIONS"},
+    "T3 stopping boxes": {"T3_OTHER_BOX"},
+    "T3 minor dividends": {"DIVIDENDS_UNDER_18"},
+    "partner nonresident": {"PARTNER_NON_RESIDENT"},
+    "partner social assistance": {"PARTNER_SOCIAL_ASSISTANCE"},
+    "partner medical adjustments": {"PARTNER_MEDICAL_ADJUSTMENTS"},
+    "partner plan contributions": {"PARTNER_PLAN_CONTRIBUTIONS"},
+    "spousal plan income": {"SPOUSAL_PLAN_INCOME"},
+    "partner investments": {"PARTNER_INVESTMENTS"},
+    "partner receipts": {"PARTNER_RECEIPTS"},
+    "partner transfers unavailable": {"PARTNER_TRANSFERS"},
+    "deductible support": {"SUPPORT_PAID"},
+    "support received needs review": {"SUPPORT_RECEIVED"},
+    "support conditions": {"SUPPORT_CONDITIONS"},
+    "support received shortfall": {"SUPPORT_RECEIVED_SHORTFALL"},
+    "non-capital loss conditions": {"NON_CAPITAL_LOSS_CONDITIONS"},
+    "non-capital loss minimum tax": {"NON_CAPITAL_LOSS_MINIMUM_TAX"},
+    "other-year losses need review": {"LOSSES_OF_OTHER_YEARS"},
+    "bankruptcy": {"BANKRUPTCY"},
+    "pension split without partner": {"PENSION_SPLIT_PARTNER"},
+    "pension split conditions": {"PENSION_SPLIT_CONDITIONS"},
+    "split mixed non-pension withholding": {"PENSION_SPLIT_MIXED_TAX"},
+    "eligible dependant with a partner": {"ELIGIBLE_DEPENDANT_PARTNER"},
+    "eligible dependant conditions": {"ELIGIBLE_DEPENDANT_CONDITIONS"},
+    "workers benefit with children": {"CWB_CHILDREN"},
+    "child infirmity": {"CHILD_INFIRMITY"},
+    "child support payable": {"CHILD_SUPPORT_PAYABLE"},
+    "disputed child claim": {"SHARED_CUSTODY_DISAGREEMENT"},
+    "SK child claim exceptions": {"CHILD_AMOUNT_EXCEPTIONS"},
+}
+
+
+def prepare(case, invariant_stride, **features):
+    kind, name, inputs, parts, *facts = case
+    # Compare the engine only with what can be inferred from the same entries.
+    # The allocation examples also have separate, known workplace facts.
+    if kind == "allocation":
+        allocated_expenses, expected_balance = facts
+        actual, _ = calculate(inputs, new_work_expenses=allocated_expenses)
+        if actual["T1", "", "167"] != expected_balance:
+            raise ValueError(f"Check the known workplace balance for {name}")
+    alternatives = ()
+    try:
+        ledger, refusal = calculate(inputs, **features)
+    except Refusal as error:
+        ledger, refusal = {}, str(error)
+        alternatives = error.alternatives
+    expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
+                                     if key[0] != "T691" and not isinstance(amount, Fraction)}
+    rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
+    amt_part = "T691", "Part 5"
+    if kind == "rental bound":
+        exact, exact_refusal = calculate(inputs, rental_carrying=0)
+        if (refusal != "rental minimum tax" or exact_refusal is not None
+                or ledger[(*amt_part, "11")] != 1 or exact[(*amt_part, "11")] != 0
+                or exact["T1", "", "167"] != 9381414):
+            raise ValueError(f"Check the exact and upper-bound results for {name}")
+    check_properties = (invariant_stride and kind == "random" and name % invariant_stride == 0
+                        and refusal is None)
+    transformed = variants(inputs, partner_transfers=features.get("partner_transfers", True),
+                           foreign_income=features.get("foreign_income", True),
+                           t3_slips=features.get("t3_slips", True),
+                           business_cca=features.get("business_cca", True),
+                           support_payments=features.get("support_payments", True),
+                           non_capital_losses=features.get("non_capital_losses", True),
+                           vehicle_cca_lease=features.get("vehicle_cca_lease", True),
+                           rental_depreciation=features.get("rental_depreciation", True)) if check_properties else {}
+    if kind == "property":
+        transformed = facts[0]
+    if ledger:
+        amt = ledger[(*amt_part, "3")] - ledger[(*amt_part, "4")]
+        repayment = inputs.get("rrspRepayments")
+        shortfall = any(money(repayment, f"{plan}Required") > money(repayment, f"{plan}Designated")
+                        for plan in ("hbp", "llp"))
+        withdrawals = boxes(inputs.get("t4rspSlips", []), "box16", "box22", "box26", "box28")
+        ei_chart = ledger.get(("T4E", "Repayment chart", "4"), 0)
+        oas_chart = ledger.get(("5000-D1", "Line 23500 worksheet", "19"), 0)
+        net, before = (ledger["T1", "", key] for key in ("23600", "23400"))
+        active_oas = bool(money(inputs.get("t4aOas"), "box18") or ledger["T1", "", "14600"])
+        federal_age = LIMITS["federal_age"]
+        sk_age = LIMITS["sk_age"]
+        age = 2025 - inputs["birthYear"]
+        months = ledger.get(("S8", "Part 2", "A"))
+        senior = age >= 65
+        business = ledger["T1", "", "27"]
+        business_cpp = ledger["T1", "", "42100"]
+        employment = ledger["T1", "", "10100"]
+        pension_credit = ledger["T1", "", "31400"]
+        gst = ledger["T1", "", "45700"]
+        partner = inputs.get("partner")
+        family_med = ledger.get(("5000-D1", "Line 45200 worksheet", "6"), net + money(partner, "netIncome"))
+        threshold_signals = {
+            "minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            "EI repayment chart": ("T4E", "Repayment chart", "4") in ledger,
+            "EI repayment positive": ei_chart > 0,
+            "OAS repayment positive": oas_chart > 0,
+            "both EI and OAS repayments positive": ei_chart > 0 and oas_chart > 0,
+            "OAS repayment limited by benefits": oas_chart > 0 and oas_chart ==
+                ledger.get(("5000-D1", "Line 23500 worksheet", "5")),
+            "OAS recovery on 23200": ledger["T1", "", "23200"] > 0,
+            "GIS deducted": ledger["T1", "", "14600"] > 0 and ledger["T1", "", "25000"] > 0,
+            "OAS within four cents of $93,454 before EI": active_oas and abs(before - LIMITS["oas_repayment"][0]) <= 4,
+            "OAS within four cents of $93,454 after EI": active_oas and abs(before - ei_chart - LIMITS["oas_repayment"][0]) <= 4,
+            "federal age amount full": senior and ledger["T1", "", "30100"] == federal_age[0],
+            "federal age amount partial": senior and 0 < ledger["T1", "", "30100"] < federal_age[0],
+            "federal age amount zero": senior and ledger["T1", "", "30100"] == 0,
+            "SK age amount full": senior and ledger["SK428", "", "58080"] == sk_age[0],
+            "SK age amount partial": senior and 0 < ledger["SK428", "", "58080"] < sk_age[0],
+            "SK age amount zero": senior and ledger["SK428", "", "58080"] == 0,
+            **{f"{name} age {bound}, within four cents": senior and abs(net - limits[index]) <= 4
+               for name, limits in (("federal", federal_age), ("SK", sk_age))
+               for bound, index in (("phase-out start", 1), ("cut-off", 2))},
+            "explicit moving expenses share": inputs.get("movingExpenses", {}).get("newWorkExpenses") is not None
+                if inputs.get("movingExpenses") else False,
+            "explicit moving tips share": inputs.get("movingExpenses", {}).get("newWorkTips") is not None
+                if inputs.get("movingExpenses") else False,
+            "EI repayment within two cents of $82,125": abs(ledger["T1", "", "23400"] - LIMITS["ei_repayment"][0]) <= 2
+                and any(slip.get("box7") == "30%" for slip in inputs.get("t4eSlips", [])),
+            "rental loss with nonnegative income after deductions": rental_loss,
+            "RRSP shortfall with taxable withdrawal": bool(withdrawals and shortfall),
+            "basic personal reduced": ledger["T1", "", "30000"] < 1612900,
+            "donation limit reached": ledger.get(("Schedule 9", "", "5"), 0) > ledger.get(("Schedule 9", "", "9"), 0),
+            "medical supplement positive": ledger["T1", "", "45200"] > 0,
+            "medical supplement maximum": ledger["T1", "", "45200"] == 150400,
+            "CWB positive": ledger["T1", "", "45300"] > 0,
+            "moving costs carry forward": ledger.get(("T1-M", "", "30"), 0) > 0,
+            "home office costs carry forward": ledger.get(("T777", "", "55"), 0) > 0,
+            "CPP first band maximum": bool(months) and ledger.get(("S8", "Part 3", "5")) == ledger["S8", "Part 2", "B"],
+            "CPP second band maximum": bool(months) and ledger.get(("S8", "Part 3", "4")) == ledger["S8", "Part 2", "C"],
+            "EI earnings maximum": ledger.get(("T2204", "", "3")) == 6570000,
+            "federal bracket " + str(ledger["T1", "", "71"] // 100): True,
+            "SK bracket " + str(ledger["SK428", "", "3"] // 100): True,
+            "positive self-employment with T4 pay": business > 0 and employment > 0,
+            "Part 4 CPP payable": business_cpp > 0 and not employment,
+            "Part 5 CPP payable": business_cpp > 0 and employment > 0,
+            "Part 5 CPP with overpayment": ("S8", "Part 5", "50") in ledger and ledger["T1", "", "44800"] > 0,
+            "both enhanced CPP deductions": ledger["T1", "", "22200"] > 0 and ledger["T1", "", "22215"] > 0,
+            "business profit with EI repayment": business > 0 and ei_chart > 0,
+            "business profit with OAS repayment": business > 0 and oas_chart > 0,
+            "business profit with both repayments": business > 0 and ei_chart > 0 and oas_chart > 0,
+            "business profit with CWB": business > 0 and ledger["T1", "", "45300"] > 0,
+            "business loss with CWB": business < 0 and ledger["T1", "", "45300"] > 0,
+            "business profit at minimum tax boundary": business > 0 and abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            "federal pension amount maximum": pension_credit == LIMITS["pension_amount_caps"][0],
+            "SK pension amount maximum": ledger["SK428", "", "58360"] == LIMITS["pension_amount_caps"][1],
+            "pension and federal age amounts": pension_credit > 0 and ledger["T1", "", "30100"] > 0,
+            "pension and SK age amounts": pension_credit > 0 and ledger["SK428", "", "58080"] > 0,
+            "GST370 with employment expenses": gst > 0 and ledger["T1", "", "22900"] > 0,
+            "GST370 with dues": gst > 0 and ledger["T1", "", "21200"] > 0,
+            "GST370 with moving deduction": gst > 0 and ledger["T1", "", "21900"] > 0,
+            "federal partner amount positive": ledger["T1", "", "30300"] > 0,
+            "federal partner amount with reduced BPA": ledger["T1", "", "30300"] > 0 and ledger["T1", "", "30000"] < 1612900,
+            "SK partner amount positive": ledger.get(("SK428", "", "58120"), 0) > 0,
+            "SK partner amount at cap": ledger.get(("SK428", "", "58120")) == LIMITS["sk_partner"][1],
+            "SK partner amount only": ledger.get(("SK428", "", "58120"), 0) > 0 and not ledger["T1", "", "30300"],
+            "partner medical supplement": bool(partner) and ledger["T1", "", "45200"] > 0,
+            "partner medical family income near phase-out start": bool(partner) and abs(family_med - LIMITS["medical"][4]) <= 1,
+            "partner medical family income near upper limit": bool(partner) and abs(family_med - LIMITS["medical"][3]) <= 1,
+            "partner medical credit": bool(partner) and ledger["T1", "", "33200"] > 0,
+            "partner both age and federal partner amounts": ledger["T1", "", "30300"] > 0 and ledger["T1", "", "30100"] > 0,
+            "partner minimum tax within one cent": bool(partner) and abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            "positive couple CWB": bool(partner) and ledger["T1", "", "45300"] > 0,
+            "positive couple CWB advance": bool(partner) and ledger["T1", "", "41500"] > 0,
+            "positive federal transfer": ledger["T1", "", "32600"] > 0,
+            "positive SK transfer": ledger["SK428", "", "58640"] > 0,
+            "couple CWB and transfer": bool(partner) and ledger["T1", "", "45300"] > 0
+                and (ledger["T1", "", "32600"] > 0 or ledger["SK428", "", "58640"] > 0),
+            "medical supplement and transfer": ledger["T1", "", "45200"] > 0
+                and (ledger["T1", "", "32600"] > 0 or ledger["SK428", "", "58640"] > 0),
+            "positive eligible dependant amount 30400": ledger["T1", "", "30400"] > 0,
+            "positive SK eligible dependant amount 58160": ledger.get(("SK428", "", "58160"), 0) > 0,
+            "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
+            "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
+        }
+        support_paid = ledger["T1", "", "22000"]
+        support_received = ledger["T1", "", "12800"]
+        if inputs.get("supportPayments"):
+            threshold_signals.update({
+                "taxable support received": support_received > 0,
+                "deductible support paid": support_paid > 0,
+                "both support amounts affect net income": support_paid > 0 and support_received > 0,
+                "support with workers benefit": ledger["T1", "", "45300"] > 0,
+                "support with positive OAS repayment": oas_chart > 0,
+                "support with eligible dependant": ledger["T1", "", "30400"] > 0,
+                "support with child care deduction": ledger["T1", "", "21400"] > 0,
+                "support with partner": bool(partner),
+                "support with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+            })
+        prior_loss = ledger.get(("T1", "", "25200"), 0)
+        if prior_loss:
+            upper_delta = ledger.prior_loss_amt_upper_delta
+            threshold_signals.update({
+                "25200 with positive 25300": ledger.get(("T1", "", "25300"), 0) > 0,
+                "25200 with support affecting net income": support_paid > 0 or support_received > 0,
+                "25200 with business loss": business < 0,
+                "25200 with rental loss": rental_loss,
+                "25200 with positive OAS repayment": oas_chart > 0,
+                "25200 with workers benefit": ledger["T1", "", "45300"] > 0,
+                "25200 with positive foreign tax credit": ledger.get(("T1", "", "40500"), 0) > 0,
+                "25200 with partner": bool(partner),
+                "25200 with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                "25200 worst case within one cent": upper_delta is not None and abs(upper_delta) <= 1,
+                "25200 minimum tax worst-case refusal": refusal == "non-capital loss minimum tax",
+            })
+        if cca := inputs.get("businessCca"):
+            claim = sum(ledger.get(("T2125", f'Area A, Class {row["class"]}', "21"), 0) for row in cca["classes"])
+            claimed_classes = {row["class"] for row in cca["classes"]
+                               if ledger.get(("T2125", f'Area A, Class {row["class"]}', "21"), 0) > 0}
+            threshold_signals.update({
+                **{f"positive equipment CCA, class {number}": number in claimed_classes
+                   for number in LIMITS["equipment_cca"]},
+                "positive equipment CCA in all three classes": len(claimed_classes) == 3,
+                "equipment CCA in a short fiscal period": claim > 0 and cca["days"] < 365,
+                "equipment CCA with chosen amount": claim > 0 and any(
+                    row.get("claim") is not None and money(row, "claim") > 0 for row in cca["classes"]),
+                "equipment CCA with business vehicle": claim > 0 and ledger.get(("T2125", "", "9281"), 0) > 0,
+                "equipment CCA with home office": claim > 0 and ledger.get(("T2125", "", "7M"), 0) > 0,
+                "equipment CCA with home office carryforward": claim > 0 and ledger.get(("T2125", "", "7O"), 0) > 0,
+                "equipment CCA with employment": claim > 0 and employment > 0,
+                "equipment CCA with earnings near $3,500": claim > 0
+                    and abs(employment + business - LIMITS["cpp"][2]) <= 25,
+                "equipment CCA with business loss": claim > 0 and business < 0,
+                "equipment CCA with partner": claim > 0 and bool(partner),
+                "equipment CCA with workers benefit": claim > 0 and ledger["T1", "", "45300"] > 0,
+                "equipment CCA with OAS repayment": claim > 0 and oas_chart > 0,
+                "equipment CCA with minimum tax within one cent": claim > 0
+                    and threshold_signals["minimum tax within one cent"],
+                "equipment CCA with T3": claim > 0 and bool(inputs.get("t3Slips")),
+            })
+        vehicle = inputs.get("businessVehicle") or {}
+        vehicle_cca = vehicle.get("cca")
+        lease = vehicle.get("lease")
+        rental_cca = (inputs.get("rentalIncome") or {}).get("cca")
+        rental_claim = ledger.get(("T776", "Area A", "ii"), 0)
+        vehicle_claim = ledger.get(("T2125", f"Area A, Class {(vehicle_cca or {}).get('class')}", "21"), 0)
+        lease_claim = ledger.get(("T2125", "Chart C", "28"), 0)
+        for feature_name, active in (("vehicle CCA", vehicle_claim), ("vehicle lease", lease_claim),
+                                     ("rental CCA", rental_claim)):
+            if active:
+                threshold_signals.update({
+                    f"positive {feature_name}": True,
+                    f"{feature_name} with equipment CCA": bool(inputs.get("businessCca")),
+                    f"{feature_name} with business loss": business < 0,
+                    f"{feature_name} with line 25200": ledger.get(("T1", "", "25200"), 0) > 0,
+                    f"{feature_name} with support": any(
+                        ledger.get(("T1", "", row), 0) > 0 for row in ("12800", "22000")),
+                    f"{feature_name} with partner": bool(partner),
+                    f"{feature_name} with workers benefit": ledger["T1", "", "45300"] > 0,
+                    f"{feature_name} with OAS repayment": oas_chart > 0,
+                    f"{feature_name} with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                })
+        if vehicle_cca:
+            threshold_signals[f"positive vehicle CCA Class {vehicle_cca['class']}"] = vehicle_claim > 0
+        if lease:
+            threshold_signals[f"positive vehicle lease started {lease['year']}"] = lease_claim > 0
+            for row in ("26", "27"):
+                threshold_signals[f"vehicle lease limited by Chart C row {row}"] = (
+                    lease_claim > 0 and lease_claim == ledger["T2125", "Chart C", row])
+        if rental_cca:
+            threshold_signals.update({
+                f"positive rental CCA Class {part.removeprefix('Area A, Class ').split(',')[0]}": True
+                for form, part, row in ledger
+                if form == "T776" and part.startswith("Area A, Class ") and row == "21"
+                and ledger[form, part, row] > 0
+            })
+            threshold_signals.update({
+                "positive vehicle and rental CCA": bool(vehicle_claim and rental_claim),
+                "positive vehicle lease and rental CCA": bool(lease_claim and rental_claim),
+                "rental CCA reaches net rental income": rental_claim > 0 and not ledger["T1", "", "12600"],
+                "rental CCA on T691 row 5 with zero row 7": rental_claim > 0
+                    and ledger["T691", "Part 1", "5"] >= rental_claim and not ledger["T691", "Part 1", "7"],
+            })
+        trusts = inputs.get("t3Slips") or []
+        t3_tax = boxes(trusts, "box34")
+        if trusts:
+            threshold_signals.update({
+                "T3 with T5": bool(inputs.get("t5Slips")),
+                "T3 with direct or T5 foreign income": bool(inputs.get("foreignIncome"))
+                    or boxes(inputs.get("t5Slips", []), "box15") > 0,
+                "T3 with sale gain": ledger.get(("Schedule 3", "", "11"), 0) > 0,
+                "T3 with sale loss": ledger.get(("Schedule 3", "", "11"), 0) < 0,
+                "T3 with positive 25300": ledger.get(("T1", "", "25300"), 0) > 0,
+                "T3 with OAS repayment": oas_chart > 0,
+                "T3 with positive age amount": ledger["T1", "", "30100"] > 0,
+                "T3 with donations": ledger["T1", "", "34900"] > 0,
+                "T3 with more than one slip": len(trusts) > 1,
+                "T3 foreign tax": t3_tax > 0,
+                "T3 foreign gain footnote": boxes(trusts, "foreignCapitalGains") > 0,
+                "T3 with minimum tax within one cent": threshold_signals["minimum tax within one cent"],
+                "T3 with partner": bool(partner),
+            })
+        foreign_slip_tax = boxes(inputs.get("t5Slips", []), "box16") + t3_tax
+        foreign_direct_tax = boxes(inputs.get("foreignIncome", []), "taxPaid")
+        if foreign_slip_tax or foreign_direct_tax or boxes(inputs.get("t5Slips", []), "box15") or boxes(
+                trusts, "box25", "foreignCapitalGains") or any(
+                money(entry, "interest", "dividends") for entry in inputs.get("foreignIncome", [])):
+            paid_foreign_tax = foreign_slip_tax + foreign_direct_tax
+            federal_foreign = ledger.get(("T1", "", "40500"), 0)
+            provincial_foreign = ledger.get(("SK428", "", "70"), 0)
+            threshold_signals.update({
+                "foreign income on T5": boxes(inputs.get("t5Slips", []), "box15") > 0,
+                "foreign income without T5": bool(inputs.get("foreignIncome")),
+                "foreign income with T5 box 18": boxes(inputs.get("t5Slips", []), "box18") > 0,
+                "foreign income with positive 25300": ledger.get(("T1", "", "25300"), 0) > 0,
+                "foreign income with OAS repayment": oas_chart > 0,
+                "foreign income with donations": ledger["T1", "", "34900"] > 0,
+                "foreign income with partner transfer": ledger["T1", "", "32600"] > 0
+                    or ledger["SK428", "", "58640"] > 0,
+                "foreign tax, no basic federal tax": paid_foreign_tax > 0 and ledger["T1", "", "42900"] == 0,
+                "foreign tax $200.00": paid_foreign_tax == 20000,
+                "foreign tax $200.01": paid_foreign_tax == 20001,
+                "foreign tax with separate country sheets": ("T2209", "Country 2", "43100") in ledger,
+                "positive federal foreign tax credit": federal_foreign > 0,
+                "positive Saskatchewan foreign tax credit": provincial_foreign > 0,
+                "special foreign tax credit exceeds 40500": ledger[(*amt_part, "2")] > federal_foreign,
+                "foreign tax and minimum tax within one cent": paid_foreign_tax > 0
+                    and threshold_signals["minimum tax within one cent"],
+            })
+        if loss_entry := inputs.get("netCapitalLosses"):
+            loss_claim = ledger.get(("T1", "", "25300"), 0)
+            threshold_signals.update({
+                "positive 25300": loss_claim > 0,
+                "25300 equals taxable gain": loss_claim > 0 and loss_claim == ledger["T1", "", "12700"],
+                "25300 equals assessed balance": loss_claim > 0 and loss_claim == money(loss_entry, "available"),
+                "25300 with gains only from T5 box 18": loss_claim > 0 and not inputs.get("capitalGains")
+                    and boxes(inputs.get("t5Slips") or [], "box18") > 0,
+                "25300 with OAS repayment": loss_claim > 0 and oas_chart > 0,
+                "25300 with donations credit": loss_claim > 0 and ledger["T1", "", "34900"] > 0,
+                "25300 with partner": loss_claim > 0 and partner is not None,
+                "25300 with partner transfer": loss_claim > 0 and ledger["T1", "", "32600"] > 0,
+                "25300 with zero taxable income": loss_claim > 0 and not ledger["T1", "", "26000"],
+                "zero 25300 with confirmed conditions": not loss_claim and loss_entry["meetsConditions"],
+                "zero 25300 with unconfirmed conditions": not loss_claim and not loss_entry["meetsConditions"],
+            })
+        spouse_caregiver = ledger.get(("Schedule 5", "Line 30300", "51090"), 0) > 0
+        adult_caregiver = ledger.get(("Schedule 5", "Line 30400", "51100"), 0) > 0
+        if spouse_caregiver or adult_caregiver:
+            supplement = ledger["T1", "", "30425"] > 0
+            threshold_signals.update({
+                "spouse caregiver addition 51090": spouse_caregiver,
+                "adult eligible dependant caregiver addition 51100": adult_caregiver,
+                "positive 30425": supplement,
+                "30425 with zero ordinary amount": supplement and not (
+                    ledger["T1", "", "30300"] or ledger["T1", "", "30400"]),
+                "caregiver addition with a reduced line 30000": ledger["T1", "", "30000"] < sum(LIMITS["bpa"][:2]),
+                "infirm spouse with positive Schedule 2 transfer": spouse_caregiver and ledger["T1", "", "32600"] > 0,
+            })
+        if inputs.get("otherDependants"):
+            receiving_tuition = ledger["T1", "", "32400"] > 0
+            dependant_medical = ledger["T1", "", "33199"] > 0
+            own_medical = ledger.get(("T1", "", "33099"), 0)
+            threshold_signals.update({
+                f"{len(inputs['otherDependants'])} other dependants": True,
+                "32400 at least one student designation at the cap": any(
+                    money(claim, "tuitionTransferred") == LIMITS["federal_tuition_transfer_cap"]
+                    for claim in inputs["otherDependants"]),
+                "32400 with own tuition 32300": receiving_tuition and ledger["T1", "", "32300"] > 0,
+                "32400 with partner transfer 32600": receiving_tuition and ledger["T1", "", "32600"] > 0,
+                "33199 with own expenses 33099": dependant_medical and own_medical > 0,
+                "33199 without own expenses 33099": dependant_medical and not own_medical,
+                "33199 with positive medical supplement": dependant_medical and ledger["T1", "", "45200"] > 0,
+                "other dependant credit with child care": (receiving_tuition or dependant_medical)
+                    and ledger["T1", "", "21400"] > 0,
+                "other dependant credit with child disability transfer": (receiving_tuition or dependant_medical)
+                    and ledger["T1", "", "31800"] > 0,
+                "other dependant credit with donations": (receiving_tuition or dependant_medical)
+                    and ledger["T1", "", "34900"] > 0,
+            })
+            adults = [(index, entry) for index, entry in enumerate(inputs["otherDependants"], 1) if entry.get("care")]
+            if adults:
+                federal = ledger["T1", "", "30450"] > 0
+                infirm = ledger["SK428", "", "58200"] > 0
+                caregiver = ledger["SK428", "", "58400"] > 0
+                adult_transfer = any(ledger.get(("5000-D1", f"Dependant {index}", "13"), 0) > 0
+                                     for index, _ in adults)
+                threshold_signals.update({
+                    f"{len(adults)} adult care entries": True,
+                    "positive adult caregiver amount 30450": federal,
+                    "positive SK infirm dependant amount 58200": infirm,
+                    "positive SK caregiver amount 58400": caregiver,
+                    "both SK adult choices across different people": infirm and caregiver,
+                    "positive adult federal disability transfer": adult_transfer,
+                    "adult and child federal disability transfers": adult_transfer and any(
+                        ledger.get(("5000-D1", f"Child {index}", "13"), 0) > 0
+                        for index, _ in enumerate(inputs.get("dependentChildren") or [], 1)),
+                    "adult caregiver or disability transfer with partner": bool(partner) and
+                        (federal or infirm or caregiver or adult_transfer),
+                    "provincial adult worksheet reduces for the same person's 58160": any(
+                        ledger.get(("5008-D", f"Line {line} worksheet, Dependant {index}", "4"), 0) > 0
+                        for index, _ in adults for line in ("58200", "58400")),
+                })
+                for index, entry in adults:
+                    medical = ledger.get(("5000-D1", f"Line 33199 worksheet, dependant {index}", "3"), 0)
+                    if not money(entry, "tuitionTransferred") or medical <= 0:
+                        continue
+                    part = f"Dependant {index}"
+                    care_rows = (("Schedule 5", f"Line 30450, {part}", "3"), ("5000-D1", part, "13"),
+                                 ("5008-D", part, "12"), ("5008-D", f"Line 58200 worksheet, {part}", "5"),
+                                 ("5008-D", f"Line 58400 worksheet, {part}", "5"))
+                    if any(ledger.get(row, 0) > 0 for row in care_rows):
+                        threshold_signals["tuition, medical and care for one adult"] = True
+                        break
+        if split := inputs.get("pensionSplit"):
+            role = split["role"]
+            threshold_signals.update({
+                f"split {role} with positive transfer": ledger["T1", "", "32600"] > 0
+                    or ledger["SK428", "", "58640"] > 0,
+                f"split {role} with positive CWB": ledger["T1", "", "45300"] > 0,
+                f"split {role} with positive OAS repayment": oas_chart > 0,
+                f"split {role} with positive EI repayment": ei_chart > 0,
+                f"split {role} with minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            })
+        if months is not None and 65 <= age <= 70:
+            threshold_signals[f"CPP months {months}, age 65–70"] = True
+            if money(inputs.get("t4aP"), "box14"):
+                threshold_signals[f"CPP months {months} with retirement pension, age 65–70"] = True
+            if business > 0 and employment:
+                threshold_signals[f"CPP months {months} with business and pay, age 65–70"] = True
+    else:
+        amt, threshold_signals = None, {}
+    metadata = {"kind": kind, "name": name, "input": inputs, "parts": parts, "refusal": refusal,
+                "amt_delta": amt, "thresholds": [key for key, active in threshold_signals.items() if active],
+                "child_disability_care_reminder": not refusal and ledger.child_disability_care_reminder,
+                "t3_cost_base_reminder": not refusal and any(
+                    money(slip, "box42") for slip in inputs.get("t3Slips", []))}
+    if alternatives:
+        metadata["alternative_refusals"] = alternatives
+    if kind == "allocation":
+        metadata["new_work_expenses"] = allocated_expenses
+    if kind == "couple":
+        metadata["original_tax"] = facts[0]
+    expected_benefits = None
+    if not refusal and inputs.get("benefits") is not None:
+        expected_benefits = estimate_benefits(inputs, ledger["T1", "", "23600"], money(inputs.get("partner"), "netIncome"))
+        metadata["benefit_outcomes"] = {
+            kind: item["status"] for kind in ("ccb", "cgeb") if (item := expected_benefits.get(kind))}
+        metadata["benefit_outcomes"]["overall"] = expected_benefits["status"]
+        if expected_benefits.get("rows"):
+            metadata["thresholds"].extend(label for label, present in (
+                ("benefits with partner", inputs.get("partner")),
+                ("benefits with EI or OAS repayment", ledger.get(("T1", "", "23500"), 0) > 0),
+                ("benefits with child care", ledger.get(("T1", "", "21400"), 0) > 0),
+                ("benefits with rental loss", rental_loss),
+                ("benefits with business loss", ledger.get(("T1", "", "27"), 0) < 0),
+                ("benefits with prior losses", any(ledger.get(("T1", "", row), 0) > 0 for row in ("25200", "25300"))),
+            ) if present)
+    counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
+              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100",
+              "T2125||Chart A 1", "T2125||Chart A 2", "T2125|Chart C|22", "T1||30499", "Schedule 5|Line 30450|51120")
+    return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
+                      "joint": kind == "couple", "expectedBenefits": expected_benefits}
+
+
+def build_batch_runner(directory, engine_node="node"):
+    vite = ROOT / "node_modules" / "vite" / "bin" / "vite.js"
+    subprocess.run([engine_node, str(vite), "build", "--ssr", str(BATCH_RUNNER), "--outDir", directory,
+                    "--logLevel", "error"], cwd=ROOT, check=True)
+    bundle = Path(directory) / BATCH_RUNNER.with_suffix(".js").name
+    return bundle.rename(bundle.with_suffix(".mjs"))
+
+
+def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node"):
+    prepared = [prepare(case, invariant_stride, **features) for case in cases]
+    stream = "".join(json.dumps(payload, separators=(",", ":")) + "\n" for _, payload in prepared)
+    response = subprocess.run([engine_node, str(batch_runner)], input=stream, capture_output=True, text=True,
+                              cwd=ROOT)
+    if response.returncode:
+        raise RuntimeError(f"Node engine batch failed with exit {response.returncode}. {response.stderr}")
+    results = response.stdout.splitlines()
+    if len(results) != len(prepared):
+        raise RuntimeError(f"Expected {len(prepared)} results, got {len(results)}. {response.stderr}")
+    return [(metadata, json.loads(result)) for (metadata, _), result in zip(prepared, results)]
+
+
+INVALID_FIELDS = {
+    "vehicle claim exceeds maximum": {"businessVehicle.cca.claim"},
+    "vehicle earlier lease deductions exceed limit": {"businessVehicle.lease.deductedBefore"},
+    "rental CCA exceeds net rent": {"rentalIncome.cca.classes[0].claim"},
+    "rental CCA exceeds class maximum": {"rentalIncome.cca.classes[0].claim"},
+    "non-capital loss exceeds balance": {"nonCapitalLosses.claimed"},
+    "support shortfall answer missing": {"supportPayments.received.ownSupportDue"},
+    "business CCA without business": {"businessCca"},
+    "chosen CCA exceeds maximum": {"businessCca.classes[0].claim"},
+    "T3 foreign gain exceeds taxable half": {"t3Slips[0].foreignCapitalGains"},
+    "foreign treaty answer": {"foreignIncome[0].treatyExempt", "t5Slips[0].treatyExempt"},
+    "net capital loss exceeds balance": {"netCapitalLosses.claimed"},
+    "net capital loss exceeds gains": {"netCapitalLosses.claimed"},
+    "partner caregiver without partner claim": {"partner.caregiver"},
+    "child disability care expenses below claims for the child": {"dependentChildren"},
+    "other dependant medical wage-loss entry": {"medicalExpenses"},
+    "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
+    "CWB eligible dependant answer missing": {"canadaWorkersBenefit.hasEligibleDependant"},
+    "child care other claim exceeds costs": {"childCare.otherPerson.claimed"},
+    "multiple eligible dependants": {"dependentChildren[1].claim"},
+    "partner child transfer entries": {"partnerTransfers.saskatchewan.dependentChildren"},
+    "split exceeds election limit": {"pensionSplit.splitAmount"},
+    "split pension amount for recipient": {"pensionSplit.pensionAmountFromSplit"},
+    "missing partner": {"partner"},
+    "missing CWB partner details": {"canadaWorkersBenefit.partner"},
+    "partner federal tuition room": {"partnerTransfers.federal.tuitionUsed"},
+    "partner SK tuition room": {"partnerTransfers.saskatchewan.tuitionUsed"},
+    "unexpected partner": {"partner"},
+    "employee GST exceeds deduction": {"employeeGstRebate"},
+    "business home personal part": {"selfEmployment.homeOffice.personalPart"},
+    "moving income or deductions": {"movingExpenses.newWorkIncome", "movingExpenses.newWorkDeductions"},
+    "moving workplace expenses": {"movingExpenses.newWorkExpenses"},
+    "moving workplace tips": {"movingExpenses.newWorkTips"},
+    "scholarship allocation": {"scholarships"},
+    "home office income": {"employmentExpenses.homeOffice.relatedIncome"},
+    "home office deductions": {"employmentExpenses.homeOffice.relatedDeductions"},
+    "rental personal portion": {"rentalIncome.personalPortion"},
+    "HBP withdrawal limit": {"t4rspSlips[1].box27"},
+    "LLP withdrawal limit": {"t4rspSlips[1].box25"},
+}
+
+
+def match_refusal(oracle, answer, alternatives=()):
+    if oracle is None:
+        return answer["status"] == "estimate"
+    if oracle in REFUSALS:
+        allowed = set().union(*(REFUSALS[reason] for reason in (oracle, *alternatives)))
+        return answer["status"] == "unsupported" and bool(
+            allowed & {reason.get("code") for reason in answer.get("reasons", ())})
+    if oracle in INVALID_FIELDS:
+        return answer["status"] == "invalid" and bool(
+            INVALID_FIELDS[oracle] & {reason.get("field") for reason in answer.get("reasons", ())})
+    if oracle.startswith("otherDependants["):
+        return answer["status"] == "invalid" and any(
+            reason.get("field") == oracle for reason in answer.get("reasons", ()))
+    return False
+
+
+def couple_differences(giver, receiver):
+    """Reconcile the two public ledgers to the same filed election."""
+    give_case, give = giver
+    receive_case, receive = receiver
+    differences = []
+
+    def reconcile(label, left, right):
+        if left != right:
+            differences.append((label, left, right))
+
+    reconcile("T1 21000 and 11600", give.get("T1||21000"), receive.get("T1||11600"))
+    reconcile("T1032 row 36", give.get("T1032||36"), receive.get("T1032||36"))
+    reconcile("T1032 rows 38 and 41", give.get("T1032||38"), receive.get("T1032||41"))
+    reconcile("T1 43700 before and after the split", give_case["original_tax"],
+              give["T1||43700"] + receive["T1||43700"])
+    care_total = give.get("T1||21400", 0) + receive.get("T1||21400", 0)
+    disability_care = [value for rows in (give, receive) for row, value in rows.items()
+                       if row.startswith("5000-D1|Child ") and row.endswith("|3")]
+    if disability_care:
+        # Each generated disability worksheet covers a distinct child,
+        # and the pair assigns all of its child care deductions to them.
+        reconcile("combined disability worksheet row 3 and T1 21400", care_total, sum(disability_care))
+    for recipient, recipient_rows, donor in ((give_case, give, receive), (receive_case, receive, give)):
+        inputs = recipient["input"]
+        reconcile("partner net income", money(inputs["partner"], "netIncome"), donor["T1||23600"])
+        if care := inputs.get("childCare"):
+            other = care["otherPerson"]
+            own_before = max(0, recipient_rows["T1||23400"] + recipient_rows.get("T1||21400", 0))
+            other_before = max(0, donor["T1||23400"] + donor.get("T1||21400", 0))
+            reconcile("T778 other income before 21400 and 23500", money(other, "netIncome"), other_before)
+            if own_before < other_before:
+                reconcile("T778 row 8 and higher earner's T1 21400", recipient_rows.get("T778||8", 0),
+                          donor.get("T1||21400", 0))
+                reconcile("T778 entered other claim and higher earner's T1 21400", money(other, "claimed"),
+                          donor.get("T1||21400", 0))
+            annual = sum(care[field] * cap for field, cap in zip(
+                ("childrenBorn2019OrLater", "childrenBorn2009To2018"), LIMITS["child_care_annual"]))
+            annual += care.get("childrenWithDisability", 0) * LIMITS["child_care_disability_annual"]
+            bounds = min(money(care, "expenses"), annual)
+            if care_total > bounds:
+                differences.append(("combined T1 21400 exceeds T778 costs or annual limit", bounds, care_total))
+        if (inputs.get("canadaWorkersBenefit") or {}).get("claimBasic"):
+            donor_work = sum(donor.get(f"T1||{row}", 0) for row in (10100, 10400, 13010)) + max(0, donor.get("T1||27", 0))
+            reconcile("Schedule 6 partner working income", donor_work,
+                      recipient_rows.get("Schedule 6|Column 2|38108"))
+            reconcile("Schedule 6 partner adjusted net income", donor["T1||23600"],
+                      recipient_rows.get("Schedule 6|Column 2|38110"))
+        claim = inputs.get("partnerTransfers")
+        if not claim:
+            continue
+        reconcile("partner taxable income", money(claim, "taxableIncome"), donor["T1||26000"])
+        for region, form, fields in (
+            ("federal", "T1", {"basicPersonalAmount": "30000", "ageAmount": "30100", "pensionIncomeAmount": "31400",
+                               "disabilityAmount": "31600", "line96": "96", "tuitionUsed": "32300"}),
+            ("saskatchewan", "SK428", {"basicPersonalAmount": "58040", "ageAmount": "58080",
+                                      "pensionIncomeAmount": "58360", "seniorSupplementary": "58220",
+                                      "disabilityAmount": "58440", "line31": "31", "tuitionUsed": "58560"}),
+        ):
+            for field, row in fields.items():
+                reconcile(f"partner {form} {row}", money(claim[region], field), donor.get(f"{form}||{row}", 0))
+        reconcile("partner SK428 58210", money(claim["saskatchewan"], "dependentChildren"),
+                  donor.get("SK428||58210", 0))
+        caregiver = money(claim["federal"], "childCaregiver")
+        reconcile("partner T1 30500", caregiver, donor.get("T1||30500", 0))
+        federal, sk = transferred_amounts(
+            inputs, donor["T1||23600"], Ledger(), True, True, child_disability=bool(caregiver))
+        reconcile("T1 32600", federal, recipient_rows.get("T1||32600", 0))
+        reconcile("SK428 58640", sk, recipient_rows.get("SK428||58640", 0))
+    return differences
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--count", type=int, default=12000, help="number of random returns")
+    parser.add_argument("--seed", type=int, default=20251223)
+    parser.add_argument("--engine-ref", default="origin/main", help="revision whose engine is under review")
+    parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--engine-node", default="node", help="Node executable for the engine bundle and comparisons")
+    parser.add_argument("--benefits", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--worker-mode", choices=("process", "thread"), default="process",
+                        help="parallelize oracle preparation in processes or threads")
+    parser.add_argument("--batch-size", type=int, default=750)
+    parser.add_argument("--report", type=Path, help="write summary and reproducible discrepancy inputs to JSON")
+    parser.add_argument("--invariant-stride", type=int, default=10,
+                        help="check slip and empty-part properties every N random returns (0 skips them)")
+    parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--child-care", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--family-cwb", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--business-vehicle", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #136 on a supporting engine revision")
+    parser.add_argument("--child-disability", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #139 on a supporting engine revision")
+    parser.add_argument("--other-dependants", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #142 on a supporting engine revision")
+    parser.add_argument("--adult-dependants", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #144 on a supporting engine revision")
+    parser.add_argument("--infirm-adults", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #148 on a supporting engine revision")
+    parser.add_argument("--net-capital-losses", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #153 on a supporting engine revision")
+    parser.add_argument("--foreign-income", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #152 on a supporting engine revision")
+    parser.add_argument("--t3-slips", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #154 on a supporting engine revision")
+    parser.add_argument("--business-cca", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #159 on a supporting engine revision")
+    parser.add_argument("--support-payments", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #162 on a supporting engine revision")
+    parser.add_argument("--non-capital-losses", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #164 on a supporting engine revision")
+    parser.add_argument("--vehicle-cca-lease", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #166 on a supporting engine revision")
+    parser.add_argument("--rental-depreciation", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #169 on a supporting engine revision")
+    parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
+    args = parser.parse_args()
+    if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
+        parser.error("Return and couple counts and invariant stride must be non-negative. Workers and batch size must be positive.")
+    start = monotonic()
+    node_version = subprocess.check_output([args.engine_node, "--version"], cwd=ROOT, text=True).strip()
+    revision = subprocess.check_output(["git", "rev-parse", args.engine_ref], cwd=ROOT, text=True).strip()
+    if subprocess.run(["git", "diff", "--quiet", revision, "--", "engine", "data"], cwd=ROOT).returncode:
+        parser.error("the checked-out engine and data must match --engine-ref")
+    features = {"couple_cwb": args.couple_cwb, "partner_transfers": args.partner_transfers,
+                "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb,
+                "business_vehicle": args.business_vehicle, "child_disability": args.child_disability,
+                "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants,
+                "infirm_adults": args.infirm_adults, "net_capital_losses": args.net_capital_losses,
+                "foreign_income": args.foreign_income, "t3_slips": args.t3_slips, "business_cca": args.business_cca,
+                "support_payments": args.support_payments, "non_capital_losses": args.non_capital_losses,
+                "vehicle_cca_lease": args.vehicle_cca_lease, "rental_depreciation": args.rental_depreciation}
+    fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
+    print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
+          flush=True)
+    if fixture_only or fixture_diffs:
+        for difference in fixture_diffs:
+            print(*difference)
+        print("Unimplemented fixture rows:", sorted(fixture_only))
+        return 2
+
+    rng = Random(args.seed)
+    split_rng = Random(args.seed + 1)
+    cases = []
+    for index in range(args.count):
+        inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
+        if args.benefits:
+            sample_benefits(inputs, parts, index)
+        cases.append(("random", index, inputs, parts))
+    if args.benefits:
+        cases.extend(("targeted", *case) for case in benefit_boundaries())
+        for path in sorted((ROOT / "tests" / "returns" / "benefits").glob("*.json")):
+            cases.append(("benefit fixture", path.name, json.loads(path.read_text())["input"], ["benefits"]))
+    cases.extend(("targeted", *case) for case in targeted())
+    cases.extend(("targeted", *case) for case in cpp_routing_boundaries())
+    cases.extend(("targeted", *case) for case in couple_boundaries(
+        couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, infirm_adults=args.infirm_adults))
+    cases.extend(("targeted", *case) for case in pension_split_boundaries())
+    if args.children:
+        cases.extend(("targeted", *case) for case in child_boundaries())
+    if args.child_care:
+        cases.extend(("targeted", *case) for case in child_care_boundaries())
+    if args.family_cwb:
+        cases.extend(("targeted", *case) for case in family_cwb_boundaries())
+    if args.business_vehicle:
+        cases.extend(("targeted", *case) for case in business_vehicle_boundaries())
+    if args.child_disability:
+        cases.extend(("targeted", *case) for case in child_disability_boundaries())
+    if args.child_disability and args.child_care:
+        cases.extend(("child disability care", *case) for case in child_disability_care_boundaries())
+    if args.other_dependants:
+        cases.extend(("targeted", *case) for case in other_dependant_boundaries())
+    if args.adult_dependants:
+        cases.extend(("targeted", *case) for case in adult_dependant_boundaries())
+    if args.infirm_adults:
+        cases.extend(("split income", *case) for case in split_income_boundaries())
+        if args.adult_dependants:
+            cases.extend(("targeted", *case) for case in infirm_adult_boundaries())
+    if args.net_capital_losses:
+        cases.extend(("targeted", *case) for case in net_capital_loss_boundaries())
+        cases.extend(("property", name, inputs, ["net capital losses"], transformed)
+                     for name, inputs, transformed in zero_capital_loss_variants())
+    if args.foreign_income:
+        cases.extend(("targeted", *case) for case in foreign_income_boundaries())
+    if args.t3_slips:
+        cases.extend(("targeted", *case) for case in t3_boundaries())
+    if args.business_cca:
+        cases.extend(("targeted", *case) for case in equipment_cca_boundaries())
+    if args.support_payments:
+        cases.extend(("targeted", *case) for case in support_payment_boundaries())
+    if args.non_capital_losses:
+        cases.extend(("targeted", *case) for case in non_capital_loss_boundaries())
+    if args.vehicle_cca_lease:
+        cases.extend(("targeted", *case) for case in vehicle_cca_lease_boundaries())
+    if args.rental_depreciation:
+        cases.extend(("targeted", *case) for case in rental_depreciation_boundaries(
+            vehicle_cca_lease=args.vehicle_cca_lease))
+    cases.extend(("probe", *case) for case in refusal_probes())
+    cases.extend(("allocation", *case) for case in allocation_cases())
+    cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
+    cases.append(("rental bound", *rental_carrying_case()))
+    for index in range(args.couples):
+        give, receive, tax = paired_pension_returns(split_rng, index, **features)
+        for role, inputs in (("transferring", give), ("receiving", receive)):
+            parts = ["partner", f"pension split {role}"]
+            if inputs.get("otherDependants"):
+                parts.append("other dependants")
+                if any(entry.get("care") for entry in inputs["otherDependants"]):
+                    parts.append("adult dependants")
+            if inputs.get("netCapitalLosses"):
+                parts.append("net capital losses")
+            if inputs.get("foreignIncomeConditions"):
+                parts.append("foreign income")
+            if inputs.get("t3Slips"):
+                parts.append("T3")
+            if inputs.get("businessCca"):
+                parts.append("equipment CCA")
+            if inputs.get("supportPayments"):
+                parts.append("support payments")
+            if inputs.get("nonCapitalLosses"):
+                parts.append("non-capital losses")
+            vehicle = inputs.get("businessVehicle") or {}
+            if vehicle.get("cca"):
+                parts.append("vehicle CCA")
+            if vehicle.get("lease"):
+                parts.append("vehicle lease")
+            if (inputs.get("rentalIncome") or {}).get("cca"):
+                parts.append("rental CCA")
+            if args.benefits:
+                sample_benefits(inputs, parts, index)
+            cases.append(("couple", index, inputs, parts, tax))
+    batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
+    counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
+    statuses = Counter()
+    refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
+    zero_cases, zero_rows = Counter(), Counter()
+    engine_only, oracle_only, mismatched_rows = Counter(), Counter(), Counter()
+    discrepancy_cases, coverage_examples = [], {}
+    pair_checks, pair_differences = Counter(), []
+    previous_half = None
+    compared = 0
+    executor = ProcessPoolExecutor if args.worker_mode == "process" else ThreadPoolExecutor
+    with TemporaryDirectory(prefix="brighttax-mixed-") as directory, executor(max_workers=args.workers) as workers:
+        batch_runner = build_batch_runner(directory, args.engine_node)
+        results = workers.map(run_batch, batches, repeat(args.invariant_stride), repeat(features), repeat(batch_runner),
+                              repeat(args.engine_node))
+        for batch in results:
+            for case, answer in batch:
+                kind = case["kind"]
+                counts[f"{kind} cases"] += 1
+                counts[f"{kind} {answer['status']}"] += 1
+                counts["shared rows"] += answer["shared"]
+                benefit_check = answer["benefitCheck"]
+                counts["benefit row comparisons"] += benefit_check["rowComparisons"]
+                counts["benefit discrepancies"] += bool(benefit_check["differences"])
+                if case["input"].get("benefits") is not None:
+                    counts["benefit requests"] += 1
+                    outcomes = case.get("benefit_outcomes", {"overall": "no tax estimate"})
+                    counts.update(f"benefits {section} {status}" for section, status in outcomes.items())
+                if (case["input"].get("questions") or {}).get("otherPersonSplitIncome"):
+                    counts[f"T1206 other-person answer yes, {answer['status']}"] += 1
+                if kind == "random":
+                    parts.update(case["parts"])
+                    pairs.update(" + ".join(pair) for pair in combinations(case["parts"], 2))
+                    ages[2025 - case["input"]["birthYear"]] += 1
+                    status = case["input"].get("maritalStatus", "single")
+                    statuses[status] += 1
+                    counts[f"random {status} {answer['status']}"] += 1
+                thresholds.update(case["thresholds"])
+                for name in case["thresholds"]:
+                    if name not in coverage_examples:
+                        coverage_examples[name] = case["name"]
+                for reason in answer.get("reasons", ()):
+                    code = reason.get("code") or reason["message"]
+                    refusals[code] += 1
+                    refusal_judgments[f"{case['refusal']} -> {code}"] += 1
+                mismatch = not match_refusal(case["refusal"], answer, case.get("alternative_refusals", ()))
+                counts["status discrepancies"] += mismatch
+                reminder_mismatch = case["child_disability_care_reminder"] != answer["childDisabilityCareReminder"]
+                counts["child disability care reminder discrepancies"] += reminder_mismatch
+                counts["child disability care reminders"] += answer["childDisabilityCareReminder"]
+                t3_reminder_mismatch = case["t3_cost_base_reminder"] != answer["t3CostBaseReminder"]
+                counts["T3 cost base reminder discrepancies"] += t3_reminder_mismatch
+                counts["T3 cost base reminders"] += answer["t3CostBaseReminder"]
+                counts["numeric discrepancies"] += bool(answer["differences"])
+                counts[f"{kind} numeric discrepancies"] += bool(answer["differences"])
+                split_role = (case["input"].get("pensionSplit") or {}).get("role")
+                if split_role:
+                    counts[f"{kind} {split_role} {answer['status']}"] += 1
+                if kind == "couple":
+                    half = (case, answer.pop("jointRows", None))
+                    if split_role == "transferring":
+                        previous_half = half
+                    else:
+                        pair_checks["couples attempted"] += 1
+                        if previous_half[1] is None or half[1] is None:
+                            pair_checks["one or both estimates unavailable"] += 1
+                        else:
+                            pair_checks["both estimates available"] += 1
+                            for row in ("T1||21400", "T778||8", "T778||14", "T1||32600", "SK428||58640", "T1||31800",
+                                        "T1||25300", "T1||32400", "T1||33199", "T1||30425", "T1||30450",
+                                        "SK428||58200", "SK428||58400",
+                                        "T1||41500", "T1||45300", "T1||23500",
+                                        "SK428||58210", "Schedule SK(S2)||59010", "Schedule 2||35300"):
+                                if any(ledger.get(row, 0) > 0 for ledger in (previous_half[1], half[1])):
+                                    pair_checks[f"positive {row} on at least one return"] += 1
+                            pair_rows = (previous_half[1], half[1])
+                            for feature_name in ("vehicle CCA", "vehicle lease", "rental CCA"):
+                                if any(f"positive {feature_name}" in half_case["thresholds"]
+                                       for half_case in (previous_half[0], half[0])):
+                                    pair_checks[f"couples with positive {feature_name}"] += 1
+                            if all(rows.get("T776||9936", 0) for rows in pair_rows):
+                                pair_checks["both partners claim their own rental CCA"] += 1
+                            if all(rows.get("T1||25300", 0) for rows in pair_rows):
+                                pair_checks["both partners claim their own net capital losses"] += 1
+                            if all(rows.get("T1||32400", 0) or rows.get("T1||33199", 0) for rows in pair_rows):
+                                pair_checks["both partners claim for different other dependants"] += 1
+                            if any(
+                                ledger.get(f"5000-D1|Child {index}|13", 0) > 0
+                                and (child.get("disability") or {}).get("caregiverAmount")
+                                for ledger, other in ((previous_half[1], half[0]), (half[1], previous_half[0]))
+                                for index, child in enumerate(other["input"].get("dependentChildren") or [], 1)
+                            ):
+                                pair_checks["caregiver and disability transfer split for the same child"] += 1
+                            deductions = [rows.get("T1||21400", 0) for rows in pair_rows]
+                            if all(deductions):
+                                pair_checks["both partners have a positive child care deduction"] += 1
+                            if any(deductions) and (pair_rows[0]["T1||23400"] + deductions[0]
+                                                    == pair_rows[1]["T1||23400"] + deductions[1]):
+                                pair_checks["equal incomes with child care"] += 1
+                            if any(deductions) and any(rows.get("T1||45300", 0) for rows in pair_rows):
+                                pair_checks["couples with child care and CWB"] += 1
+                            if differences := couple_differences(previous_half, half):
+                                pair_differences.append({"couple": case["name"], "differences": differences,
+                                                         "inputs": [previous_half[0]["input"], case["input"]]})
+                            else:
+                                pair_checks["both estimates reconciled"] += 1
+                mismatched_rows.update(row for row, _, _ in answer["differences"])
+                engine_only.update(row for row, amount in answer["onlyEngine"] if amount)
+                oracle_only.update(row for row, _ in answer["onlyOracle"])
+                checks.update(answer["checks"].keys())
+                zero_cases.update(answer["zeroRows"].keys())
+                for rows in answer["zeroRows"].values():
+                    zero_rows.update(rows)
+                for name, changes in answer["checks"].items():
+                    if changes:
+                        check_failures[name] += 1
+                if (mismatch or reminder_mismatch or t3_reminder_mismatch or answer["differences"]
+                        or benefit_check["differences"] or any(answer["checks"].values())):
+                    # Preserve input and differences but drop rows that are merely not displayed.
+                    actual = {key: value for key, value in answer.items()
+                              if key not in ("onlyEngine", "onlyOracle")}
+                    discrepancy_cases.append({**case, "actual": actual})
+                if kind == "targeted" and case["name"].startswith("minimum tax profile"):
+                    counts[f"AMT delta {case['amt_delta']} cents"] += 1
+                if kind == "targeted" and case["name"].startswith("business AMT with pay"):
+                    counts[f"business CPP AMT delta {case['amt_delta']} cents"] += 1
+                if kind == "random" and "minimum tax within one cent" in case["thresholds"]:
+                    counts[f"random AMT delta {case['amt_delta']} cents"] += 1
+            compared += len(batch)
+            print(f"Compared {compared}/{len(cases)} base returns", flush=True)
+
+    report = {"revision": revision, "seed": args.seed, "engine_node_version": node_version,
+              "counts": dict(sorted(counts.items())),
+              "fixtures": {"returns": fixture_count, "values": fixture_rows},
+              "parts": dict(parts), "pairs": dict(pairs), "random_ages": dict(ages), "thresholds": dict(thresholds),
+              "random_marital_statuses": dict(statuses), "features": features | {"benefits": args.benefits},
+              "coverage_examples": coverage_examples, "refusals": dict(refusals),
+              "refusal_judgments": dict(refusal_judgments), "invariants": dict(checks),
+              "blank_zero_cases": dict(zero_cases), "blank_zero_rows": dict(zero_rows),
+              "couple_checks": dict(pair_checks), "couple_discrepancies": pair_differences,
+              "invariant_failures": dict(check_failures), "mismatched_rows": dict(mismatched_rows),
+              "nonzero_engine_only": dict(engine_only), "nonzero_oracle_only": dict(oracle_only),
+              "invariant_stride": args.invariant_stride, "worker_mode": args.worker_mode,
+              "workers": args.workers, "elapsed_seconds": round(monotonic() - start, 2)}
+    print(json.dumps(report, indent=2, sort_keys=True))
+    if args.report:
+        args.report.write_text(json.dumps({**report, "discrepancies": discrepancy_cases}, indent=2) + "\n")
+    return bool(discrepancy_cases or pair_differences)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

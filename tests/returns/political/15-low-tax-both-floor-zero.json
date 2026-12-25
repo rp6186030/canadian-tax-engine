@@ -1,0 +1,298 @@
+{
+  "description": "Reuse invented person 02: eligible federal contributions 1275.01 and Saskatchewan contributions 1275.01. RPP deduction reduces both taxes below the available credits; each government floors tax at zero.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "30001.37",
+        "box16": "1576.83",
+        "box16A": "0.00",
+        "box18": "492.02",
+        "box22": "0.00",
+        "box24": "30001.37",
+        "box26": "30001.37",
+        "box20": "6000.00"
+      }
+    ],
+    "rrsp": null,
+    "politicalContributions": {
+      "federal": "1275.01",
+      "saskatchewan": "1275.01"
+    }
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "20700",
+      "amount": "6000.00",
+      "working": "T4 box 20 registered pension contributions: 6000.00."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "6265.01",
+      "working": "Rows 35-52: 6000.00 RPP + 265.01 enhanced CPP."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "23736.36",
+      "working": "Employment 30001.37 less deductions 6265.01 = 23736.36; no benefits repayment or other taxable-income deductions; first bracket lower limit zero."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "23736.36",
+      "working": "Employment 30001.37 less deductions 6265.01 = 23736.36; no benefits repayment or other taxable-income deductions; first bracket lower limit zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "23736.36",
+      "working": "Employment 30001.37 less deductions 6265.01 = 23736.36; no benefits repayment or other taxable-income deductions; first bracket lower limit zero."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "23736.36",
+      "working": "Employment 30001.37 less deductions 6265.01 = 23736.36; no benefits repayment or other taxable-income deductions; first bracket lower limit zero."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "23736.36",
+      "working": "Employment 30001.37 less deductions 6265.01 = 23736.36; no benefits repayment or other taxable-income deductions; first bracket lower limit zero."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "23736.36",
+      "working": "Employment 30001.37 less deductions 6265.01 = 23736.36; no benefits repayment or other taxable-income deductions; first bracket lower limit zero."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "3441.77",
+      "working": "23736.36 x 14.5% (T1 row 73) = 3441.7722, round to 3441.77; first column adds 0.00; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "3441.77",
+      "working": "23736.36 x 14.5% (T1 row 73) = 3441.7722, round to 3441.77; first column adds 0.00; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "3441.77",
+      "working": "23736.36 x 14.5% (T1 row 73) = 3441.7722, round to 3441.77; first column adds 0.00; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "3441.77",
+      "working": "23736.36 x 14.5% (T1 row 73) = 3441.7722, round to 3441.77; first column adds 0.00; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "628.21",
+      "working": "3441.77 less unchanged federal non-refundable credits 2813.56 = 628.21; no intervening taxes or credits."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "628.21",
+      "working": "3441.77 less unchanged federal non-refundable credits 2813.56 = 628.21; no intervening taxes or credits."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "628.21",
+      "working": "3441.77 less unchanged federal non-refundable credits 2813.56 = 628.21; no intervening taxes or credits."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "628.21",
+      "working": "3441.77 less unchanged federal non-refundable credits 2813.56 = 628.21; no intervening taxes or credits."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "628.21",
+      "working": "3441.77 less unchanged federal non-refundable credits 2813.56 = 628.21; no intervening taxes or credits."
+    },
+    {
+      "form": "T1",
+      "line": "40900",
+      "amount": "1275.01",
+      "working": "Total eligible 2025 political contributions from invented official receipts; no advantage."
+    },
+    {
+      "form": "T1",
+      "line": "41000",
+      "amount": "650.00",
+      "working": "Federal 5000-D1 page 8: contributions at least 1275.00; enter printed maximum 650.00, omit worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "41600",
+      "amount": "650.00",
+      "working": "Rows 135-137 = political credit 650.00 + 0.00 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "Rows 134 - 138 = max(0.00, 628.21 - 650.00)."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "0.00",
+      "working": "Rows 139-141 = 0.00 + 0.00 + 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "23736.36",
+      "working": "Copy taxable income 23736.36; first column lower limit 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "23736.36",
+      "working": "Copy taxable income 23736.36; first column lower limit 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "23736.36",
+      "working": "Copy taxable income 23736.36; first column lower limit 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "2492.32",
+      "working": "23736.36 x 10.5% (SK428 row 5) = 2492.3178, round 2492.32; first column adds 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "2492.32",
+      "working": "23736.36 x 10.5% (SK428 row 5) = 2492.3178, round 2492.32; first column adds 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "2492.32",
+      "working": "23736.36 x 10.5% (SK428 row 5) = 2492.3178, round 2492.32; first column adds 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "2492.32",
+      "working": "23736.36 x 10.5% (SK428 row 5) = 2492.3178, round 2492.32; first column adds 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "2492.32",
+      "working": "23736.36 x 10.5% (SK428 row 5) = 2492.3178, round 2492.32; first column adds 0.00; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "256.36",
+      "working": "2492.32 less unchanged provincial non-refundable credits 2235.96 = 256.36; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "256.36",
+      "working": "2492.32 less unchanged provincial non-refundable credits 2235.96 = 256.36; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "256.36",
+      "working": "2492.32 less unchanged provincial non-refundable credits 2235.96 = 256.36; no intervening adjustments."
+    },
+    {
+      "form": "SK428",
+      "line": "63554",
+      "amount": "1275.01",
+      "working": "Total eligible 2025 political contributions from invented official receipts; no advantage."
+    },
+    {
+      "form": "SK428",
+      "line": "73",
+      "amount": "650.00",
+      "working": "5008-D page 3: contributions more than 1275.00; enter printed maximum 650.00, omit worksheet."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "0.00",
+      "working": "Rows 71 - 73 = max(0.00, 256.36 - 650.00)."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "0.00",
+      "working": "Carry row 74 (0.00) less 0.00: no other applicable provincial credits; non-negative."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "0.00",
+      "working": "Carry row 78 (0.00) less 0.00: no other applicable provincial credits; non-negative."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "0.00",
+      "working": "Carry row 80 (0.00) less 0.00: no other applicable provincial credits; non-negative. Enter on T1 42800."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "0.00",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "0.00",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "0.00",
+      "working": "Rows 143-147 = 0.00 + 0.00 + 0.00 + 0.00 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "0.00",
+      "working": "Copy row 148 (43500)."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "0.00",
+      "working": "Rows 150-165: withholding 0.00; no other refundable amounts in these fixtures."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "0.00",
+      "working": "Row 149 - 166 = 0.00 - 0.00; retain sign."
+    }
+  ],
+  "compare": "listed"
+}

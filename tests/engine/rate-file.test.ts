@@ -3,6 +3,28 @@ import { cents } from '../../engine/money';
 import { parseRate } from '../../engine/rate';
 import { parseRateFile } from '../../engine/rate-file';
 
+describe('grossUpRate has a separate field and a bounded opt-in', () => {
+  const file = (value: Record<string, unknown>) => validRateFile({ values: {
+    gross: { description: 'Invented gross-up', source: validSource(), ...value },
+  } });
+  test.each(['100%', '115%', '138%', '200%'])('accepts %s exactly', grossUpRate => {
+    const parsed = parseRateFile(file({ kind: 'grossUpRate', grossUpRate }));
+    expect(parsed.values['gross']).toMatchObject({ kind: 'grossUpRate', grossUpRate: parseRate(grossUpRate, { kind: 'grossUpRate' }) });
+  });
+  test.each(['99.99%', '200.01%', 138, null, undefined, '-138%', 'private-value'])('rejects %s', grossUpRate => {
+    expect(() => parseRateFile(file({ kind: 'grossUpRate', grossUpRate }))).toThrow('values.gross.grossUpRate');
+  });
+  test('requires its own field, not the ordinary rate field', () => {
+    expect(() => parseRateFile(file({ kind: 'grossUpRate', rate: '138%' }))).toThrow('grossUpRate: missing required key');
+    expect(() => parseRateFile(file({ kind: 'rate', grossUpRate: '138%' }))).toThrow('rate: missing required key');
+  });
+  test('ordinary rates and brackets still refuse 100.01%', () => {
+    expect(() => parseRateFile(file({ kind: 'rate', rate: '100.01%' }))).toThrow('between 0% and 100%');
+    expect(() => parseRateFile(file({ kind: 'brackets', brackets: [{ over: '0.00', upTo: null, rate: '100.01%', constant: '0.00' }] })))
+      .toThrow('between 0% and 100%');
+  });
+});
+
 function validSource(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
     url: 'https://www.canada.ca/en/example-form-only',
@@ -211,7 +233,7 @@ describe('parseRateFile top-level and structural validation', () => {
       year: 2099,
       jurisdiction: 'federal',
       values: {
-        badKind: { kind: 'multiplier', amount: '10.00' },
+        badKind: { kind: 'unknownFactor', amount: '10.00' },
         noKind: { description: 'Missing kind', source: validSource() },
       },
     });

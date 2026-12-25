@@ -183,7 +183,7 @@ export function validateDataDirectory(dataDir: string, todayUtc = todayUtcDate()
     }
 
     const { relPath } = entry;
-    if (relPath === 'README.md') continue;
+    if (relPath === 'README.md' || relPath === '2025/moving.ts') continue;
 
     const pathMatch = RATE_FILE_PATH.exec(relPath);
     if (pathMatch === null) {
@@ -288,6 +288,15 @@ describe('data/ rate files gate', () => {
     expect(problems, problems.join('\n')).toEqual([]);
   });
 
+  test('every rate is named in a test in this folder that compares it with its form', () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const tests = readdirSync(here).filter(name => name.endsWith('.test.ts')).map(name => readFileSync(join(here, name), 'utf8')).join('\n');
+    const files = readdirSync(join(REPO_DATA_DIR, '2025'))
+      .filter(name => name !== 'moving.ts')
+      .map(name => parseRateFile(JSON.parse(readFileSync(join(REPO_DATA_DIR, '2025', name), 'utf8'))));
+    expect(files.flatMap(file => Object.keys(file.values)).filter(id => !tests.includes(`'${id}'`))).toEqual([]);
+  });
+
   test('passes for an empty data directory or valid rate files alongside README.md', () => {
     withTempDataDir({}, dir => {
       expect(validateDataDirectory(dir, '2026-12-22')).toEqual([]);
@@ -303,6 +312,12 @@ describe('data/ rate files gate', () => {
         expect(validateDataDirectory(dir, '2026-12-22')).toEqual([]);
       },
     );
+  });
+
+  test('only the sourced 2025 moving counts file is exempt from rate parsing', () => {
+    withTempDataDir({ '2025/moving.ts': 'export const count = 1;', '2025/other.ts': '', '2024/moving.ts': '' }, dir => {
+      expect(validateDataDirectory(dir).map(problem => problem.split(':')[0])).toEqual(['2024/moving.ts', '2025/other.ts']);
+    });
   });
 
   test('fails when a value is missing its source', () => {

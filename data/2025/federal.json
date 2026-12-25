@@ -2,6 +2,1744 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "ccb202627Young": {
+      "kind": "amount",
+      "description": "Annual maximum under 6",
+      "amount": "8157.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, under 6",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Older": {
+      "kind": "amount",
+      "description": "Annual maximum from 6 to 17",
+      "amount": "6883.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, 6 to 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627AgeChange": {
+      "kind": "multiplier",
+      "description": "Birthday before the lower amount starts",
+      "multiplier": "6",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, examples",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627AgeEnd": {
+      "kind": "multiplier",
+      "description": "Birthday in the last eligible month",
+      "multiplier": "18",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Maximum Canada child benefit, examples",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627First": {
+      "kind": "amount",
+      "description": "First reduction threshold",
+      "amount": "38237.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "CCB amounts are based on adjusted family net income",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Second": {
+      "kind": "amount",
+      "description": "Second reduction threshold",
+      "amount": "82847.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "CCB amounts are based on adjusted family net income",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Shared": {
+      "kind": "rate",
+      "description": "Share of the full custody amount",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Shared custody and your payments",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low1": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "7%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, one child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed1": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "3123.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, one child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High1": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "3.2%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, one child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low2": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "13.5%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, two children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed2": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "6022.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, two children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High2": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "5.7%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, two children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low3": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "19%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, three children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed3": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "8476.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, three children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High3": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "8%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, three children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Low4": {
+      "kind": "rate",
+      "description": "Rate above the first threshold",
+      "rate": "23%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, four children or more",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Fixed4": {
+      "kind": "amount",
+      "description": "Fixed reduction above the second threshold",
+      "amount": "10260.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, four children or more",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627High4": {
+      "kind": "rate",
+      "description": "Rate above the second threshold",
+      "rate": "9.5%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+        "form": "Canada child benefit",
+        "location": "Payments based on AFNI, four children or more",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627Maximum": {
+      "kind": "amount",
+      "description": "Maximum per approved child",
+      "amount": "3480.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Maximum per approved child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627Threshold": {
+      "kind": "amount",
+      "description": "Child disability benefit reduction threshold",
+      "amount": "82847.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Child disability benefit reduction threshold",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627One": {
+      "kind": "rate",
+      "description": "Reduction for one approved child",
+      "rate": "3.2%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Reduction for one approved child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cdb202627Several": {
+      "kind": "rate",
+      "description": "Reduction for two or more approved children",
+      "rate": "5.7%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/child-disability-benefit.html",
+        "form": "Child disability benefit",
+        "location": "July 2026 to June 2027, Reduction for two or more approved children",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Lump": {
+      "kind": "amount",
+      "description": "Annual amount below which July pays the whole benefit",
+      "amount": "240.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "Canada child benefit",
+        "location": "Payment dates for the CCB, lump sum payment",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Base": {
+      "kind": "amount",
+      "description": "Amount for an eligible individual",
+      "amount": "445.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for an eligible individual",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Partner": {
+      "kind": "amount",
+      "description": "Amount for an eligible spouse",
+      "amount": "445.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for an eligible spouse",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Child": {
+      "kind": "amount",
+      "description": "Amount for each eligible child under 19",
+      "amount": "234.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for each eligible child under 19",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627FirstChild": {
+      "kind": "amount",
+      "description": "Amount for the first eligible child in a single parent family",
+      "amount": "445.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Amount for the first eligible child in a single parent family",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Additional": {
+      "kind": "amount",
+      "description": "Additional amount for single individual",
+      "amount": "234.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Additional amount for single individual",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Start": {
+      "kind": "amount",
+      "description": "Phase-in threshold",
+      "amount": "11564.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Phase-in threshold",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627End": {
+      "kind": "amount",
+      "description": "Phase-out threshold",
+      "amount": "46432.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payment-amounts.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, Phase-out threshold",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Increase": {
+      "kind": "rate",
+      "description": "Phase-in of the additional amount",
+      "rate": "2%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, single without children, ($493.72 - $445) / ($14,000 - $11,564)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Decrease": {
+      "kind": "rate",
+      "description": "Reduction above the phase-out threshold",
+      "rate": "5%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/how-much/payments-chart.html",
+        "form": "Canada Groceries and Essentials Benefit",
+        "location": "2025 base year, single without children, ($679 - $500.60) / ($50,000 - $46,432)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Age": {
+      "kind": "multiplier",
+      "description": "Age for individual payments without a spouse or child",
+      "multiplier": "19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/gst-hst-credit.html",
+        "form": "RC4210",
+        "location": "Eligibility criteria and children under 19",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Lump": {
+      "kind": "amount",
+      "description": "Quarterly amount below which July pays the whole benefit",
+      "amount": "50.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/gst-hst-credit.html",
+        "form": "RC4210",
+        "location": "When your CGEB is paid",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date1": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-07-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-07",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date2": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-08-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-08",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date3": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-09-18",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-09",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date4": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-10-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-10",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date5": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-11-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-11",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date6": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-12-11",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2026-12",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date7": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-01-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-01",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date8": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-02-19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-02",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date9": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-03-19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-03",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date10": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-04-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-04",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date11": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-05-20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-05",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ccb202627Date12": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-06-18",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CCB",
+        "location": "CCB payment dates, 2027-06",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date1": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-07-03",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2026-07",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date2": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2026-10-05",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-groceries-essentials-benefit/payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2026-10",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date3": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-01-05",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2027-01",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cgeb202627Date4": {
+      "kind": "date",
+      "description": "Scheduled payment date",
+      "date": "2027-04-05",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/benefit-payment-dates.html",
+        "form": "CGEB",
+        "location": "CGEB payment dates, 2027-04",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaRate1": {
+      "kind": "rate",
+      "description": "CCA rate for Class 1",
+      "rate": "4%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaRate3": {
+      "kind": "rate",
+      "description": "CCA rate for Class 3",
+      "rate": "5%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaRate6": {
+      "kind": "rate",
+      "description": "CCA rate for Class 6",
+      "rate": "10%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 6",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaFactor": {
+      "kind": "rate",
+      "description": "Proposed RIIP factor for Classes 1, 3, 6 and 8",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf",
+        "form": "T776 E (25)",
+        "location": "Page 7, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaFactor12": {
+      "kind": "rate",
+      "description": "Proposed RIIP factor for Class 12",
+      "rate": "0%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf",
+        "form": "T776 E (25)",
+        "location": "Page 7, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaSeparateBuilding": {
+      "kind": "amount",
+      "description": "Building cost requiring a separate class for rentals acquired after 1971",
+      "amount": "50000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036 (2025)",
+        "location": "Chapter 4, Area A, column 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaRented": {
+      "kind": "rate",
+      "description": "Share rented for a building to become available for use before completion",
+      "rate": "90%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036 (2025)",
+        "location": "Definitions, Available for use",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalCcaPurposeBuilt": {
+      "kind": "rate",
+      "description": "Proposed accelerated rate for new purpose-built residential rentals (screen only)",
+      "rate": "10%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036 (2025)",
+        "location": "Chapter 4, Class 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleGoodsUse": {
+      "kind": "rate",
+      "description": "Goods or equipment transport test for small pickups and vans",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, Vehicle definitions, pickups and vans",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleFreightRating": {
+      "kind": "multiplier",
+      "description": "Freight truck rating in kilograms above which Class 16 applies",
+      "multiplier": "11788",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 16 (40%)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleGst": {
+      "kind": "rate",
+      "description": "GST on vehicle limits",
+      "rate": "5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, instruction above amount 24",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehiclePst": {
+      "kind": "rate",
+      "description": "Saskatchewan PST for the federal T2125 vehicle limits",
+      "rate": "6%",
+      "source": {
+        "url": "https://www.saskatchewan.ca/business/taxes-licensing-and-reporting/provincial-taxes-policies-and-bulletins/provincial-sales-tax",
+        "form": "Provincial Sales Tax",
+        "location": "Provincial Sales Tax, opening paragraph",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehiclePassengerUse": {
+      "kind": "rate",
+      "description": "Business transport test and passenger vehicle input tax credit timing",
+      "rate": "90%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Grants, subsidies, and rebates",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleBattery": {
+      "kind": "multiplier",
+      "description": "Minimum plug-in hybrid battery capacity in kWh",
+      "multiplier": "7",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-2.html",
+        "form": "T4002 (2025)",
+        "location": "Definitions, Zero-emission vehicle",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRateVehicle": {
+      "kind": "rate",
+      "description": "CCA rate for Classes 10, 10.1 and 54",
+      "rate": "30%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Classes 10, 10.1 and 54",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit54": {
+      "kind": "amount",
+      "description": "Class 54 passenger vehicle limit before sales taxes",
+      "amount": "61000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 54 (30%)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactorVehicle": {
+      "kind": "rate",
+      "description": "Area A column 17, Classes 10 and 10.1, remaining RIIPs",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor54Numerator": {
+      "kind": "multiplier",
+      "description": "Area A column 17, Class 54, numerator of 2 1/3",
+      "multiplier": "7",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor54Denominator": {
+      "kind": "multiplier",
+      "description": "Area A column 17, Class 54, denominator of 2 1/3",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseDeposit": {
+      "kind": "amount",
+      "description": "Lease deposit threshold when any deposit is refundable",
+      "amount": "1000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, line 9281, Repayments and imputed interest",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leasePriceRate": {
+      "kind": "rate",
+      "description": "Share of the higher vehicle price",
+      "rate": "85%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 24",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseDays": {
+      "kind": "multiplier",
+      "description": "Days per monthly leasing limit",
+      "multiplier": "30",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 25",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2025": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2025",
+      "amount": "44706.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 24",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2025": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2025",
+      "amount": "1100.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 25",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2025": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2025",
+      "amount": "38000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, Chart C, amount 27",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2024": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2024",
+      "amount": "43529.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into 2024",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2024": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2024",
+      "amount": "1050.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into 2024",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2024": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2024",
+      "amount": "37000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into 2024",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2023": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2023",
+      "amount": "42353.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into 2023",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2023": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2023",
+      "amount": "950.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into 2023",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2023": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2023",
+      "amount": "36000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into 2023",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseList2022": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, 2022",
+      "amount": "40000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthly2022": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, 2022",
+      "amount": "900.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimit2022": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, 2022",
+      "amount": "34000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseListBefore2022": {
+      "kind": "amount",
+      "description": "Manufacturer list price floor, before sales taxes, before 2022",
+      "amount": "35294.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 11, leases entered into before 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "leaseMonthlyBefore2022": {
+      "kind": "amount",
+      "description": "Monthly lease limit, before sales taxes, before 2022",
+      "amount": "800.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 12, leases entered into before 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "vehicleLimitBefore2022": {
+      "kind": "amount",
+      "description": "Passenger vehicle limit, before sales taxes, before 2022",
+      "amount": "30000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 9, endnote 13, leases entered into before 2022",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaYearDays": {
+      "kind": "multiplier",
+      "description": "Days in a full year for prorating the CCA limit",
+      "multiplier": "365",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, How much CCA you can claim, 214-day example",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaToolLimit": {
+      "kind": "amount",
+      "description": "Per-tool cost at which ordinary tools move from Class 12 to Class 8",
+      "amount": "500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Classes of depreciable property, Classes 8 and 12",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRate8": {
+      "kind": "rate",
+      "description": "CCA rate for Class 8",
+      "rate": "20%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 8",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRate12": {
+      "kind": "rate",
+      "description": "CCA rate for Class 12",
+      "rate": "100%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 12",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaRate50": {
+      "kind": "rate",
+      "description": "CCA rate for Class 50",
+      "rate": "55%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 50",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor8": {
+      "kind": "rate",
+      "description": "Area A column 17 RIIP factor for Class 8 (remaining RIIPs), one half",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor12": {
+      "kind": "rate",
+      "description": "Area A column 17 RIIP factor for Class 12",
+      "rate": "0%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor50Numerator": {
+      "kind": "multiplier",
+      "description": "Area A column 17 RIIP factor for Class 50, numerator of 9/11",
+      "multiplier": "9",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "businessCcaFactor50Denominator": {
+      "kind": "multiplier",
+      "description": "Area A column 17 RIIP factor for Class 50, denominator of 9/11",
+      "multiplier": "11",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 8, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmPartner": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for a spouse or common-law partner",
+      "amount": "2687.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 2, line 30300, row 2 (51090)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmEligibleDependant": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for an eligible dependant",
+      "amount": "2687.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, line 30400, row 2 (51100)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmAdultThreshold": {
+      "kind": "amount",
+      "description": "Lower income limit for completing the line 30425 calculation",
+      "amount": "8624.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, instructions above the line 30425 calculation",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmAdultBase": {
+      "kind": "amount",
+      "description": "Base amount for the caregiver calculation on line 30425",
+      "amount": "28798.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, line 30425, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "infirmAdultMaximum": {
+      "kind": "amount",
+      "description": "Maximum before subtracting the partner or eligible dependant amount",
+      "amount": "8601.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 4, line 30425, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "foreignPropertyTaxRate": {
+      "kind": "rate",
+      "description": "Maximum non-business tax on income from each investment",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf",
+        "form": "T2209 E (25)",
+        "location": "Page 1, note on property income",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "foreignTaxCountryThreshold": {
+      "kind": "amount",
+      "description": "Total foreign tax above which separate country calculations apply",
+      "amount": "200.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf",
+        "form": "T2209 E (25)",
+        "location": "Pages 1 and 3, separate country calculations. Also T2036 E (25), page 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "minimumTaxForeignIncomeRate": {
+      "kind": "rate",
+      "description": "Special foreign tax credit income limit",
+      "rate": "20.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 7, Part 4, line 5",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "minimumTaxForeignTaxRate": {
+      "kind": "rate",
+      "description": "Non-business tax included in the special foreign tax credit",
+      "rate": "66.6666%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 7, Part 4, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "adultCaregiverBase": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for other infirm dependants aged 18 or older - base per dependant",
+      "amount": "28798.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 5, line 30450, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "adultCaregiverMaximum": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for other infirm dependants aged 18 or older - maximum per dependant",
+      "amount": "8601.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 5, line 30450, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCaregiver": {
+      "kind": "amount",
+      "description": "Canada caregiver amount per infirm child under 18",
+      "amount": "2687.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 5, line 30500, row 83",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareDisability": {
+      "kind": "amount",
+      "description": "Annual limit per eligible child who qualifies for the disability amount",
+      "amount": "11000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 2 (67960)",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityBase": {
+      "kind": "amount",
+      "description": "Base amount for a disability transfer from a dependant",
+      "amount": "10138.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilitySupplement": {
+      "kind": "amount",
+      "description": "Maximum supplement for a transfer from a child under 18",
+      "amount": "5914.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 2",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityThreshold": {
+      "kind": "amount",
+      "description": "Care expense threshold for a transfer from a child under 18",
+      "amount": "3464.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 4",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Maximum disability amount for a transfer from a child under 18",
+      "amount": "16052.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 6, line 31800, row 8",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareDependantIncome": {
+      "kind": "amount",
+      "description": "Maximum net income for a dependent child who is not a child of either partner",
+      "amount": "16129.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 2, Eligible child",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareYounger": {
+      "kind": "amount",
+      "description": "Annual limit per eligible child born in 2019 or later without a disability amount",
+      "amount": "8000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareOlder": {
+      "kind": "amount",
+      "description": "Annual limit per eligible child born in 2009 to 2018 without a disability amount",
+      "amount": "5000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareEarnedNumerator": {
+      "kind": "multiplier",
+      "description": "Numerator of the earned income fraction",
+      "multiplier": "2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 6",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCareEarnedDenominator": {
+      "kind": "multiplier",
+      "description": "Denominator of the earned income fraction",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 3, Part B, line 6",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childCarePeriodRate": {
+      "kind": "rate",
+      "description": "Share of the annual limit per qualifying week or month",
+      "rate": "2.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part C, line 10",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "pensionSplitNoteThreshold": {
+      "kind": "amount",
+      "description": "Remaining pension income at which the receiving partner uses all of line 30",
+      "amount": "4000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf",
+        "form": "T1032 E (25)",
+        "location": "Page 3, line 33, note 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "pensionSplitYearMonths": {
+      "kind": "multiplier",
+      "description": "Number of months in the tax year for a living transferring partner",
+      "multiplier": "12",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf",
+        "form": "T1032 E (25)",
+        "location": "Page 2, line 18, denominator and note 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "pensionSplitMaximumRate": {
+      "kind": "rate",
+      "description": "Maximum share of adjusted eligible pension income",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf",
+        "form": "T1032 E (25)",
+        "location": "Page 2, line 20",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerTransferThreshold": {
+      "kind": "amount",
+      "description": "Partner taxable income threshold for line 7",
+      "amount": "57375.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf",
+        "form": "5000-S2 E (25)",
+        "location": "Page 1, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerTransferRate": {
+      "kind": "rate",
+      "description": "Divisor for tax above the partner transfer threshold",
+      "rate": "14.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s2/5000-s2-25e.pdf",
+        "form": "5000-S2 E (25)",
+        "location": "Page 1, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "partnerDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Largest disability amount for a partner under 18",
+      "amount": "16052.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 5, line 31600, row 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "employeeGst3A": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3A expenses (5/105)",
+      "rate": "5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3A and page 1, Part B line 4",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "employeeGst3B": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3B expenses (13/113)",
+      "rate": "13%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3B and page 2, Part B line 9",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "employeeGst3C": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3C expenses (14/114)",
+      "rate": "14%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3C and page 2, Part B line 10",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "employeeGst3D": {
+      "kind": "rate",
+      "description": "Employee rebate, tax included in column 3D expenses (15/115)",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf",
+        "form": "GST370 E (25)",
+        "location": "Page 4, Chart 1 column 3D and page 2, Part B line 11",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "pensionIncomeMaximum": {
+      "kind": "amount",
+      "description": "Maximum pension income amount on line 31400",
+      "amount": "2000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 5, line 31400, after row 8",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageMaximum": {
+      "kind": "amount",
+      "description": "Maximum age amount",
+      "amount": "9028.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageThreshold": {
+      "kind": "amount",
+      "description": "Income threshold for the age amount",
+      "amount": "45522.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageReductionRate": {
+      "kind": "rate",
+      "description": "Age amount reduction rate",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, row 5",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "ageCutoff": {
+      "kind": "amount",
+      "description": "Net income at or above which the age amount is zero",
+      "amount": "105709.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, line 30100, second bullet",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "seniorLatestBirthDate": {
+      "kind": "date",
+      "description": "Born in 1960 or earlier for the age amount",
+      "date": "1960-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 5, line 30100",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cppTurningSeventy": {
+      "kind": "date",
+      "description": "End of the birth year for turning 70 in 2025",
+      "date": "1955-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 3, Part 2, conditions f and g",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "cppRetirementLatestBirthDate": {
+      "kind": "date",
+      "description": "End of the birth year for turning 60 in 2025",
+      "date": "1965-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Page 2, Part 1, CPP working beneficiary",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rrspLastContributionBirthYear": {
+      "kind": "date",
+      "description": "End of the birth year for turning 71 in 2025",
+      "date": "1954-12-31",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/what-home-buyers-plan/repay-funds-withdrawn-rrsp-s-under-home-buyers-plan.html",
+        "form": "CRA Home Buyers’ Plan",
+        "location": "The participant of the HBP reaches the age of 71",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "oasBase": {
+      "kind": "amount",
+      "description": "OAS benefits base amount and federal supplements deduction threshold",
+      "amount": "93454.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 2, line 23500 row 16 and page 3, line 25000 after row 9",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "oasRepaymentRate": {
+      "kind": "rate",
+      "description": "OAS repayment rate",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 2, line 23500 row 18",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "rentalLoanFeeRate": {
+      "kind": "rate",
+      "description": "Usual full-year deduction for qualifying loan fees in the rental expense question",
+      "rate": "20%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036(E) Rev. 25",
+        "location": "Chapter 3, line 8710, loan fees",
+        "dateChecked": "2026-12-23"
+      }
+    },
+    "hbpWithdrawalLimit": {
+      "kind": "amount",
+      "description": "Maximum withdrawal under the Home Buyers’ Plan",
+      "amount": "60000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/news/newsroom/tax-tips/tax-tips-2025/what-you-need-to-know-for-2025-tax-filing-season.html",
+        "form": "CRA 2025 tax-filing season",
+        "location": "Home Buyers' Plan withdrawals after April 16, 2024",
+        "dateChecked": "2026-12-23"
+      }
+    },
+    "llpTotalWithdrawalLimit": {
+      "kind": "amount",
+      "description": "Total LLP limit for one participation period, shown in the question only",
+      "amount": "20000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4079/t4079-25e.pdf",
+        "form": "T4079(E) Rev. 25",
+        "location": "Page 8, Box 25, LLP withdrawal",
+        "dateChecked": "2026-12-23"
+      }
+    },
+    "llpAnnualWithdrawalLimit": {
+      "kind": "amount",
+      "description": "Maximum Lifelong Learning Plan withdrawal in a calendar year",
+      "amount": "10000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/lifelong-learning-plan/who-participate.html",
+        "form": "CRA Participating in the Lifelong Learning Plan",
+        "location": "Eligibility requirements, annual LLP limit",
+        "dateChecked": "2026-12-23"
+      }
+    },
+    "homeOfficeWorkThreshold": {
+      "kind": "rate",
+      "description": "Work at home must exceed this share of working time for the four-week test. The exclusive-use meetings test is an alternative.",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2200/t2200-25e.pdf",
+        "form": "T2200 E (25)",
+        "location": "Page 2, Part C, question 4",
+        "dateChecked": "2026-12-23"
+      }
+    },
+    "scholarshipBasicExemption": {
+      "kind": "amount",
+      "description": "Basic scholarship exemption per person after program exemptions",
+      "amount": "500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-2-students/income-tax-folio-s1-f2-c3-scholarships-research-grants-other-education-assistance.html",
+        "form": "CRA Income Tax Folio S1-F2-C3",
+        "location": "Paragraphs 3.90 and 3.101, effective February 27, 2025",
+        "dateChecked": "2026-12-23"
+      }
+    },
+    "personalUsePropertyFloor": {
+      "kind": "amount",
+      "description": "Minimum proceeds and adjusted cost base for ordinary personal-use property in the Schedule 3 screening question",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 2, Personal-use property (line 9)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1000.00"
+    },
+    "foreignCurrencyReportingThreshold": {
+      "kind": "amount",
+      "description": "Annual net gain or loss threshold for foreign currency itself in the Schedule 3 screening question",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 2, Foreign currencies",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "200.00"
+    },
+    "foreignPropertyReportingThreshold": {
+      "kind": "amount",
+      "description": "Total cost of specified foreign property above which the 2025 T1 asks for Form T1135",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 2, Step 1, line 26600",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "100000.00"
+    },
+    "nonCapitalLossCarryforwardYears": {
+      "kind": "multiplier",
+      "description": "Maximum years to carry forward ordinary non-capital losses after the extension",
+      "multiplier": "20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Non-capital losses",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "nonCapitalLossExtensionAfter": {
+      "kind": "date",
+      "description": "The extended carryforward applies to tax years ending after this date",
+      "date": "2005-12-31",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Non-capital losses",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "supportCatchUpPayment": {
+      "kind": "amount",
+      "description": "Minimum single catch-up payment for the payer to give Form T1198",
+      "amount": "3000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/lines-21999-22000-support-payments-made.html",
+        "form": "CRA lines 21999 and 22000",
+        "location": "Retroactive lump-sum payments, first condition",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "supportPriorYears": {
+      "kind": "amount",
+      "description": "Minimum prior-year portion before interest for the recipient to request the special calculation",
+      "amount": "3000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/lines-12799-12800-support-payments-received.html",
+        "form": "CRA lines 12799 and 12800",
+        "location": "Retroactive lump-sum payment, first condition",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "childSupportRuleStart": {
+      "kind": "date",
+      "description": "Start of the general non-taxable child support rules for new orders and agreements",
+      "date": "1997-05-01",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/support-payments/what-amount-claim-report.html",
+        "form": "CRA Support payments",
+        "location": "Amount you can claim or report, tax rules for orders and agreements made after April 1997",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "capitalLossSpecialRulesCutoff": {
+      "kind": "date",
+      "description": "Earlier losses and agreements of sale need the special line 25300 rules",
+      "date": "1985-05-23",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, Applying your net capital losses of other years to 2025",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "capitalGainsInclusionRate": {
+      "kind": "rate",
+      "description": "2025 inclusion rate for total capital gains or losses",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf",
+        "form": "5000-S3 E (25)",
+        "location": "Page 4, Part 5, line 23",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "50%"
+    },
+    "movingVacantHomeMaximum": {
+      "kind": "amount",
+      "description": "Maximum cost to maintain the vacant old home",
+      "amount": "5000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf",
+        "form": "T1-M E (25)",
+        "location": "Page 5, Part 4, line 14",
+        "dateChecked": "2026-12-23"
+      }
+    },
     "cppMonthlyProrationTable": {
       "kind": "monthTable",
       "description": "2025 CPP monthly proration table for Schedule 8 Part 2 lines B, C, D, and E. Rows 1 to 12 are copied verbatim from Schedule 8 page 3. The CRA prints no row 0; row 0 is set to 0.00 in every column by Raj's project decision (DECISIONS.md) so that the rate-file format has rows 0 to 12, and is not a CRA-printed figure.",
@@ -32,6 +1770,193 @@
         { "months": 11, "amounts": ["65358.33", "9075.00", "74433.33", "3208.33"] },
         { "months": 12, "amounts": ["71300.00", "9900.00", "81200.00", "3500.00"] }
       ]
+    },
+    "cppSelfBaseRate": {
+      "kind": "rate",
+      "description": "Required self-employed base CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 10 and Part 5 line 43",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "9.9%"
+    },
+    "cppSelfBaseMaximum": {
+      "kind": "amount",
+      "description": "Maximum self-employed base CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 10 and Part 5 line 43",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "6712.20"
+    },
+    "cppSelfFirstRate": {
+      "kind": "rate",
+      "description": "Required self-employed first additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 11 and Part 5 line 44",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "2%"
+    },
+    "cppSelfFirstMaximum": {
+      "kind": "amount",
+      "description": "Maximum self-employed first additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 11 and Part 5 line 44",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "1356.00"
+    },
+    "cppSelfSecondRate": {
+      "kind": "rate",
+      "description": "Required self-employed second additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 12 and Part 5 line 45",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "8%"
+    },
+    "cppSelfSecondMaximum": {
+      "kind": "amount",
+      "description": "Maximum self-employed second additional CPP",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 12 and Part 5 line 45",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "792.00"
+    },
+    "cppSelfHalf": {
+      "kind": "rate",
+      "description": "Half of a contribution or overpayment",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 4 line 15 and Part 5 lines 50, 70, 71 and 84",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "50%"
+    },
+    "cppEarningsFactor": {
+      "kind": "multiplier",
+      "description": "Convert CPP contributions to earnings",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 5 line 20",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "16.80672"
+    },
+    "cppOverpaymentFactor": {
+      "kind": "multiplier",
+      "description": "Offset employment overpayment against CPP payable",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf",
+        "form": "5000-S8 E (25)",
+        "location": "Part 5 line 48",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "2"
+    },
+    "businessVehicleInterestAfter2023": {
+      "kind": "amount",
+      "description": "Interest limit per 30 days for passenger vehicles bought after 2023",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 7, Chart B amount 18 and footnote ***",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "350.00"
+    },
+    "businessVehicleInterest2001To2023": {
+      "kind": "amount",
+      "description": "Interest limit per 30 days for passenger vehicles bought after 2000 and before 2024",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 7, Chart B amount 18 and footnote ***",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "300.00"
+    },
+    "businessVehicleInterestDays": {
+      "kind": "multiplier",
+      "description": "Days in the denominator of the passenger vehicle interest limit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 7, Chart B amount 18 and footnote ***",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "30"
+    },
+    "businessVehicleYearDays": {
+      "kind": "multiplier",
+      "description": "Days in a full 2025 fiscal period",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, line 9281, Interest, full-year example",
+        "dateChecked": "2026-12-24"
+      },
+      "multiplier": "365"
+    },
+    "businessVehicleTaxiUseThreshold": {
+      "kind": "rate",
+      "description": "A vehicle bought for taxi use above this share is excluded from passenger vehicles",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-2.html",
+        "form": "T4002 (2025)",
+        "location": "Definitions, Passenger vehicle, taxi exclusion",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "50%"
+    },
+    "businessMealsRate": {
+      "kind": "rate",
+      "description": "Ordinary meals and entertainment limit",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 3, line 8523",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "50%"
+    },
+    "businessFilingDate": {
+      "kind": "date",
+      "description": "Filing deadline except for tax shelter businesses",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 1, important dates for 2025 returns",
+        "dateChecked": "2026-12-24"
+      },
+      "date": "2026-06-15"
+    },
+    "businessPaymentDate": {
+      "kind": "date",
+      "description": "Balance owing for 2025",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 1, important dates for 2025 returns",
+        "dateChecked": "2026-12-24"
+      },
+      "date": "2026-04-30"
     },
     "cppBasicExemption": {
       "kind": "amount",
@@ -153,6 +2078,39 @@
         "dateChecked": "2026-12-22"
       },
       "amount": "1074.00"
+    },
+    "eiRepaymentThreshold": {
+      "kind": "amount",
+      "description": "Income threshold for the EI benefits repayment on T1 line 23500",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf",
+        "form": "T4E (25)",
+        "location": "Page 1, Repayment chart, opening condition and line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "82125.00"
+    },
+    "eiNoRepaymentRate": {
+      "kind": "rate",
+      "description": "Zero repayment rate option for T4E box 7",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/itavp/covidt4eq-en.pdf",
+        "form": "CRA Employment and other benefits (February 2025)",
+        "location": "Page 3, T4E, Repayment rate field",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "0%"
+    },
+    "eiRepaymentRate": {
+      "kind": "rate",
+      "description": "T4E box 7 rate that triggers the chart and applies to the lesser amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4e/t4e-fill-25e.pdf",
+        "form": "T4E (25)",
+        "location": "Page 1, Repayment chart, box 7 condition and line 4",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "30%"
     },
     "eiInsurableEarningsThreshold": {
       "kind": "amount",
@@ -365,7 +2323,7 @@
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
         "form": "5000-R E (25)",
         "location": "Page 6, Step 5, Part B, line 31260 (row 92)",
-        "dateChecked": "2026-12-22"
+        "dateChecked": "2026-12-23"
       },
       "amount": "1471.00"
     },
@@ -390,6 +2348,806 @@
         "dateChecked": "2026-12-22"
       },
       "date": "2026-04-30"
+    },
+    "volunteerAmount": {
+      "kind": "amount",
+      "description": "Volunteer firefighters' amount (line 31220) or search and rescue volunteers' amount (line 31240)",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31220-volunteer-firefighters-amount-line-31240-search-rescue-volunteers-amount.html",
+        "form": "Lines 31220 and 31240 (canada.ca)",
+        "location": "How much you can claim, Federal amount for 2025",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "6000.00"
+    },
+    "educatorSupplyExpensesMax": {
+      "kind": "amount",
+      "description": "Maximum eligible school supply expenses, line 46800",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 8, line 46800, row 161",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1000.00"
+    },
+    "educatorSupplyCreditRate": {
+      "kind": "rate",
+      "description": "Eligible educator school supply tax credit rate, line 46900",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 8, line 46900, row 161",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "25%"
+    },
+    "minimumTaxBasicExemption": {
+      "kind": "amount",
+      "description": "Alternative minimum tax basic exemption",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 94",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "177882.00"
+    },
+    "minimumTaxRate": {
+      "kind": "rate",
+      "description": "Rate applied to net adjusted taxable income for the gross minimum amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 96",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "20.5%"
+    },
+    "minimumTaxAddBackRate": {
+      "kind": "rate",
+      "description": "Share of the listed deductions added back to adjusted taxable income",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 4, Part 1, line 79",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "50%"
+    },
+    "minimumTaxCreditRate": {
+      "kind": "rate",
+      "description": "Share of net non-refundable tax credits (T1 line 33800) allowed against the minimum amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 98",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "50%"
+    },
+    "minimumTaxDonationRate": {
+      "kind": "rate",
+      "description": "Share of donations and gifts (T1 line 34900) allowed against the minimum amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 99",
+        "dateChecked": "2026-12-22"
+      },
+      "rate": "80%"
+    },
+    "politicalCreditColumns": {
+      "kind": "brackets",
+      "description": "Three columns of the Line 41000 worksheet: over is row 2, rate is row 4, constant is row 6, chosen by line 40900",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 41000, rows 2, 4 and 6 of each column",
+        "dateChecked": "2026-12-22"
+      },
+      "brackets": [
+        {
+          "over": "0.00",
+          "upTo": "400.00",
+          "rate": "75%",
+          "constant": "0.00"
+        },
+        {
+          "over": "400.00",
+          "upTo": "750.00",
+          "rate": "50%",
+          "constant": "300.00"
+        },
+        {
+          "over": "750.00",
+          "upTo": null,
+          "rate": "33.33%",
+          "constant": "475.00"
+        }
+      ]
+    },
+    "politicalCreditMaximumAt": {
+      "kind": "amount",
+      "description": "Total contributions at or above which the maximum credit is entered on line 41000 without the worksheet",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 41000, sentence above the columns",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "1275.00"
+    },
+    "politicalCreditMaximum": {
+      "kind": "amount",
+      "description": "Maximum political contribution tax credit, line 41000",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 41000, sentence above the columns",
+        "dateChecked": "2026-12-22"
+      },
+      "amount": "650.00"
+    },
+    "tuitionCanadianFeesMinimum": {
+      "kind": "amount",
+      "description": "Eligible fees for each Canadian institution must exceed this amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 1: fees for each institution must be more than this amount",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "100.00"
+    },
+    "tuitionTrainingCreditRate": {
+      "kind": "rate",
+      "description": "Percentage of eligible Canadian tuition used to limit the Canada training credit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "50%"
+    },
+    "tuitionIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold above which the tuition schedule divides tax by its credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 11",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "57375.00"
+    },
+    "tuitionTaxRate": {
+      "kind": "rate",
+      "description": "Rate used to divide tax above the tuition schedule income threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 1, line 11",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "14.5%"
+    },
+    "tuitionTransferMaximum": {
+      "kind": "amount",
+      "description": "Maximum current-year federal tuition before subtracting required personal use",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf",
+        "form": "5000-S11 E (25)",
+        "location": "Page 2, line 21",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
+    "trainingCreditLifetimeMaximum": {
+      "kind": "amount",
+      "description": "Lifetime ceiling on the Canada training credit limit",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-45350-canada-training-credit.html",
+        "form": "CRA line 45350, tax year 2025",
+        "location": "Who can claim: What is the Canada training credit limit",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "5000.00"
+    },
+    "homeBuyersAmountMax": {
+      "kind": "amount",
+      "description": "Maximum federal home buyers' amount, line 31270",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, Step 5, Part B, line 31270 (row 93)",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "10000.00"
+    },
+    "homeAccessibilityExpensesMax": {
+      "kind": "amount",
+      "description": "Maximum eligible home accessibility expenses per year per qualifying individual or eligible dwelling, line 31285",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 4, Line 31285, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "20000.00"
+    },
+    "adoptionExpensesMaxPerChild": {
+      "kind": "amount",
+      "description": "Maximum eligible adoption expenses per eligible child, line 31300",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31300-adoption-expenses.html",
+        "form": "Line 31300 (canada.ca)",
+        "location": "How much you can claim, Maximum claim amounts for each eligible child, Federal amount for 2025",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "19580.00"
+    },
+    "disabilityAmount": {
+      "kind": "amount",
+      "description": "Disability amount for self for a person 18 years of age or older on December 31, 2025 (Federal Worksheet 5000-D1, Line 31600, 18 years of age or older and line 1; also T1 line 31600, row 99)",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 5, Line 31600, 18 years of age or older and line 1",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "10138.00"
+    },
+    "donationsNetIncomeLimitRate": {
+      "kind": "rate",
+      "description": "Ordinary charitable donations limit as a percentage of net income",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 6",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "75%"
+    },
+    "donationsFirstBand": {
+      "kind": "amount",
+      "description": "Donations eligible for the first credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 13",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "200.00"
+    },
+    "donationsHighIncomeThreshold": {
+      "kind": "amount",
+      "description": "Taxable income threshold for the higher donation credit rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 1, line 18",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "253414.00"
+    },
+    "donationsHighRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the eligible high-income portion",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 20",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "33%"
+    },
+    "donationsMainRate": {
+      "kind": "rate",
+      "description": "Donation credit rate above the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 21",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "29%"
+    },
+    "donationsFirstRate": {
+      "kind": "rate",
+      "description": "Donation credit rate on the first band",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s9/5000-s9-25e.pdf",
+        "form": "Schedule 9 (5000-S9 E (25))",
+        "location": "Page 2, line 22",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "14.5%"
+    },
+    "dividendEligibleGrossUp": {
+      "kind": "grossUpRate",
+      "description": "Taxable eligible dividends without an information slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 1, Lines 12000 and 12010, row 12",
+        "dateChecked": "2026-12-23"
+      },
+      "grossUpRate": "138%"
+    },
+    "dividendOtherGrossUp": {
+      "kind": "grossUpRate",
+      "description": "Taxable other than eligible dividends without an information slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 1, Lines 12000 and 12010, row 15",
+        "dateChecked": "2026-12-23"
+      },
+      "grossUpRate": "115%"
+    },
+    "dividendOtherCreditRate": {
+      "kind": "rate",
+      "description": "Federal dividend credit on other than eligible dividends without a slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 40425, row 6",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "9.0301%"
+    },
+    "dividendEligibleCreditRate": {
+      "kind": "rate",
+      "description": "Federal dividend credit on eligible dividends without a slip",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 8, Line 40425, row 7",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "15.0198%"
+    },
+    "minimumTaxOtherDividendRate": {
+      "kind": "rate",
+      "description": "Minimum tax deduction for other than eligible dividend gross-up",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, row 84",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "13.0435%"
+    },
+    "minimumTaxEligibleDividendRate": {
+      "kind": "rate",
+      "description": "Minimum tax deduction for eligible dividend gross-up",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, row 85",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "27.5362%"
+    },
+    "multigenerationalExpensesMax": {
+      "kind": "amount",
+      "description": "MHRTC maximum qualifying expenses per renovation, shared by eligible claimants",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s12/5000-s12-25e.pdf",
+        "form": "5000-S12 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, Step 1, lines 3 and 4"
+      },
+      "amount": "50000.00"
+    },
+    "multigenerationalCreditRate": {
+      "kind": "rate",
+      "description": "MHRTC applicable rate for 2025",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s12/5000-s12-25e.pdf",
+        "form": "5000-S12 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, Step 2, line 9"
+      },
+      "rate": "14.5%"
+    },
+    "cwbBasicWorkingBase": {
+      "kind": "amount",
+      "description": "Basic CWB working-income base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 2, line 17",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "3000.00"
+    },
+    "cwbBasicMaximum": {
+      "kind": "amount",
+      "description": "Maximum basic CWB, no eligible spouse or dependant",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 2, line 21, no eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "1633.00"
+    },
+    "cwbBasicReductionBase": {
+      "kind": "amount",
+      "description": "Basic CWB adjusted-net-income reduction base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 2, line 24, no eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "26855.00"
+    },
+    "cwbDisabilityWorkingBase": {
+      "kind": "amount",
+      "description": "CWB disability supplement working-income base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 3, line 30",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "1150.00"
+    },
+    "cwbDisabilityMaximum": {
+      "kind": "amount",
+      "description": "Maximum CWB disability supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 3, line 34",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "843.00"
+    },
+    "cwbDisabilityReductionBase": {
+      "kind": "amount",
+      "description": "CWB disability supplement adjusted-net-income reduction base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, Step 3, line 36, no eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "37740.00"
+    },
+    "cwbWorkingRate": {
+      "kind": "rate",
+      "description": "CWB basic and disability working-income rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, lines 19 and 32",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "27%"
+    },
+    "cwbReductionRate": {
+      "kind": "rate",
+      "description": "Basic and standard disability supplement reduction rate",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, line 26 and line 38 unless both spouses qualify for the DTC",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "15%"
+    },
+    "cwbBasicNetLimit": {
+      "kind": "amount",
+      "description": "Adjusted net income at which basic CWB is unavailable",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, basic CWB net income limit, no eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "37742.00"
+    },
+    "cwbDisabilityNetLimit": {
+      "kind": "amount",
+      "description": "Adjusted net income at which CWB disability supplement is unavailable",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, disability supplement net income limit, no eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "43360.00"
+    },
+    "cwbLatestBirthDate": {
+      "kind": "date",
+      "description": "Latest date of birth meeting age 19 at the end of 2025",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 1, age 19 or older at the end of 2025 for a single person with no dependants",
+        "dateChecked": "2026-12-24"
+      },
+      "date": "2006-12-31"
+    },
+    "familyCwbSecondaryMaximum": {
+      "kind": "amount",
+      "description": "Secondary earner exemption maximum",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, line 14",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "16386.00"
+    },
+    "familyCwbBasicNetLimit": {
+      "kind": "amount",
+      "description": "Basic CWB adjusted family net income limit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, basic CWB, eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "49393.00"
+    },
+    "familyCwbDisabilityNetLimit": {
+      "kind": "amount",
+      "description": "Disability supplement adjusted family net income limit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, eligible spouse or dependant, only you eligible for the DTC",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "55009.00"
+    },
+    "familyCwbBothNetLimit": {
+      "kind": "amount",
+      "description": "Disability supplement adjusted family net income limit when both qualify for the DTC",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 3, both spouses eligible for the DTC",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "60629.00"
+    },
+    "familyCwbBasicMaximum": {
+      "kind": "amount",
+      "description": "Maximum basic CWB with an eligible spouse or dependant",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, line 21, eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "2813.00"
+    },
+    "familyCwbBasicReductionBase": {
+      "kind": "amount",
+      "description": "Basic CWB family reduction base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, line 24, eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "30639.00"
+    },
+    "familyCwbDisabilityReductionBase": {
+      "kind": "amount",
+      "description": "Disability supplement family reduction base",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, line 36, eligible spouse or dependant",
+        "dateChecked": "2026-12-24"
+      },
+      "amount": "49389.00"
+    },
+    "familyCwbBothReductionRate": {
+      "kind": "rate",
+      "description": "Disability supplement reduction rate when both qualify for the DTC",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf",
+        "form": "5000-S6 E (25)",
+        "location": "Page 4, line 38, both spouses eligible for the DTC",
+        "dateChecked": "2026-12-24"
+      },
+      "rate": "7.5%"
+    },
+    "medicalIncomeRate": {
+      "kind": "rate",
+      "description": "Percentage of net income used for the medical expense threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, row 108",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "3%"
+    },
+    "medicalIncomeMaximum": {
+      "kind": "amount",
+      "description": "Maximum medical expense income threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf",
+        "form": "5000-R E (25)",
+        "location": "Page 6, row 109",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "2834.00"
+    },
+    "medicalSupplementEarnedMinimum": {
+      "kind": "amount",
+      "description": "Minimum earned income for the refundable medical expense supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "4390.00"
+    },
+    "medicalSupplementNetLimit": {
+      "kind": "amount",
+      "description": "Exclusive adjusted family net income limit for the medical supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "63374.00"
+    },
+    "medicalSupplementThreshold": {
+      "kind": "amount",
+      "description": "Adjusted family net income before supplement reduction",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 7",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "33294.00"
+    },
+    "medicalSupplementRate": {
+      "kind": "rate",
+      "description": "Refundable percentage of eligible medical expenses",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 12",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "25%"
+    },
+    "medicalSupplementMaximum": {
+      "kind": "amount",
+      "description": "Maximum refundable medical expense supplement",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 14",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "1504.00"
+    },
+    "medicalSupplementReductionRate": {
+      "kind": "rate",
+      "description": "Reduction rate on income above the supplement threshold",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 row 15",
+        "dateChecked": "2026-12-23"
+      },
+      "rate": "5%"
+    },
+    "medicalSupplementBornBy": {
+      "kind": "date",
+      "description": "At least 18 at the end of 2025",
+      "date": "2007-12-31",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
+        "form": "5000-D1 E (25)",
+        "location": "Page 9, Line 45200 eligibility",
+        "dateChecked": "2026-12-23"
+      }
+    },
+    "fhsaAnnualAmount": {
+      "kind": "amount",
+      "description": "Annual FHSA amount",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf",
+        "form": "5000-S15 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 2, line 14 (also page 3, line 30)"
+      },
+      "amount": "8000.00"
+    },
+    "fhsaLifetimeLimit": {
+      "kind": "amount",
+      "description": "Lifetime FHSA limit",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf",
+        "form": "5000-S15 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 3, line 46"
+      },
+      "amount": "40000.00"
+    },
+    "fhsaPriorAnnualLimitsMaximum": {
+      "kind": "amount",
+      "description": "Maximum cumulative annual FHSA limits before 2025",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s15/5000-s15-25e.pdf",
+        "form": "5000-S15 E (25)",
+        "dateChecked": "2026-12-23",
+        "location": "Page 1 (opened in 2023 or 2024), page 2 line 14: two years of annual room; page 3 line 42"
+      },
+      "amount": "16000.00"
+    },
+    "fhsaCarryforwardMaximum": {
+      "kind": "amount",
+      "description": "Maximum FHSA carryforward",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/definitions.html",
+        "form": "CRA FHSA definitions",
+        "location": "FHSA carryforward: least of $8,000 and the stated calculation; used on 2025 Schedule 15 line 15",
+        "dateChecked": "2026-12-23"
+      },
+      "amount": "8000.00"
+    },
+    "fhsaLatestBirthDate": {
+      "kind": "date",
+      "description": "Latest birth date to be at least 18 by the end of 2025",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/opening-your-fhsas.html",
+        "form": "CRA Opening your FHSAs",
+        "location": "Who can open an FHSA: 18 or older; 2025 example of turning 18",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2007-12-31"
+    },
+    "hbpLlpDesignationStart": {
+      "kind": "date",
+      "description": "First contribution date CRA permits for a 2025 HBP or LLP designation",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 3, Part B, contribution designation dates",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2025-01-01"
+    },
+    "rrspCurrentContributionStart": {
+      "kind": "date",
+      "description": "First contribution date in 2025 Schedule 7 line 2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 2, Part A, line 2",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2025-03-04"
+    },
+    "hbpLlpDesignationEnd": {
+      "kind": "date",
+      "description": "Last contribution date CRA permits for a 2025 HBP or LLP designation",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf",
+        "form": "5000-S7 E (25)",
+        "location": "Page 3, Part B, contribution designation dates",
+        "dateChecked": "2026-12-23"
+      },
+      "date": "2026-03-02"
     }
   }
 }

@@ -2,7 +2,7 @@
 
 **See your Canadian personal tax return (T1) worked out line by line, before you file.**
 
-Enter your T4 slips and RRSP amounts. BrightTax fills in the same lines as the CRA forms, shows the math behind each one, and ends with your estimated refund or balance owing.
+Enter your slips and the amounts you want to claim. BrightTax fills in the same lines as the CRA forms, shows the math behind each one, and ends with your estimated refund or balance owing.
 
 > [!IMPORTANT]
 > BrightTax gives estimates only. It is not certified by the CRA and cannot file a return. Check the results, then file with certified software.
@@ -19,17 +19,57 @@ In development. The calculations are being built and checked now, and there is n
 
 See the [open issues](https://github.com/rp6186030/canadian-tax-engine/issues) for what is being worked on today.
 
-## What the first version covers
+## What the engine covers so far
 
 | Covered | Not covered yet |
 | --- | --- |
 | Tax year 2025 | Other years |
-| Living in Saskatchewan all year | Other provinces, and work in Quebec |
-| Single, no dependants, under 65 | Couples, dependants, and the age 65 credits |
-| One or more T4 slips | Self-employment, investments, rentals and other income |
-| RRSP, pension contributions and union dues | FHSA, moving, child care and other deductions |
-| Basic personal, CPP, EI and Canada employment amounts | Tuition, medical, donations and other credits |
-| CPP and EI overpayments | Canada Workers Benefit and other benefits |
+| Living in Saskatchewan all year, and on December 31, 2024 | Other provinces, moving to Saskatchewan in 2025, and work in Quebec or outside Canada |
+| [One person with or without a spouse or common-law partner](docs/partner-2025.md), including seniors and people separated, divorced or widowed before 2025 | Bankruptcy, new separations or widowhood in 2025, couples living apart at year-end because of a relationship breakdown, and non-resident partners |
+| [Child and spousal support paid or received under an order or written agreement](docs/support-payments-2025.md) on 12799, 12800, 21999 and 22000 | Taxable child support, unresolved shortfalls, third-party claims, court-ordered repayments, legal fees and the CRA’s optional calculation for prior years |
+| [Tuition from a child or grandchild and medical expenses for other dependants](docs/other-dependants-2025.md) on lines 32400, 33199 and 58729 | Unsigned or unconfirmed transfers, attendant or facility care and special 24-month medical periods |
+| [Canada child benefit, child disability benefit and Canada Groceries and Essentials Benefit](docs/benefits-2025.md) for July 2026 to June 2027, shown separately from tax | Children born after 2025, changing households, partner split income, mixed custody or partial disability approval for the child benefit, shared custody for the groceries benefit, one-time payments and the Saskatchewan low-income tax credit |
+| [Dependent children born in 2007 or later](docs/children-2025.md), including one eligible dependant without a year-end partner, Saskatchewan child amounts and unused amounts transferred between partners | Disputed claims, required support for a child claimed as an eligible dependant and the Saskatchewan active families benefit |
+| [Caregiver amounts and disability transfers from children under 18 at year-end or at death](docs/child-disability-2025.md) on lines 30500, 31800 and 58480 | Split disability transfers, transfers from children outside Saskatchewan at year-end and special medical expense rules for attendant or facility care |
+| [Caregiver amount for a partner or adult eligible dependant](docs/infirm-adults-2025.md) on 51090, 51100 and 30425, and an adult on 30400 and 58160 | [Form T1206 adjustments to positive partner or dependant claims](docs/infirm-adults-2025.md#split-income-on-another-return), split claims, 51100 for a minor, an eligible dependant claim if you had a partner at year-end or had to pay child support for that dependant |
+| [Adult dependants](docs/adult-dependants-2025.md) on lines 30450, 58200, 58400, 31800 and 58480 | Split amounts, line 30450 without Canadian residence, transfers from outside Saskatchewan at year-end and special attendant or facility care rules |
+| [Child care expenses on line 21400](docs/child-care-2025.md), including shared claims, children under 18 with an infirmity and Part C of Form T778 | Boarding schools, overnight camps, children 18 or older at year-end, living outside Canada, and the additional deduction for students in Part D |
+| [OAS, federal supplements, CPP benefits, CPP elections with known months and federal and Saskatchewan age credits](docs/seniors-2025.md) | QPP, child and death benefits, prior-year payments, high-income supplement deductions, missing disability or election details that could change CPP, pension starts that may change the CPP exemption and separate election months on Schedule 8 lines 50372 or 50374 |
+| T4 slips, or no T4 at all, Canadian interest, and Canadian dividends on a T5 or without a slip | Joint T5 slips other than Canadian interest alone, attribution and reporting a partner’s dividends |
+| [T3 slips](docs/t3-slips-2025.md) from Canadian funds and investment trusts, including dividends, capital gains, foreign income and tax, other income and a cost base reminder | Joint or registered holdings, estates, family or related business trusts, other T3 boxes, special allocations and a cost base below zero |
+| [Foreign interest, dividends and foreign tax credits](docs/foreign-income-2025.md) on a T5 or without a Canadian slip, including joint interest without a T5, plus a T1135 reminder | Foreign expenses, joint dividends, joint foreign T5s, income exempt in Canada, foreign tax deductions on line 23200, other foreign income and preparing Form T1135 |
+| [Private pensions, qualifying lump sums, RRIFs, annuities and both pension income amounts](docs/pensions-2025.md) | Transfers of taxable payments in 2025, death payments, foreign pensions, uncovered T4A boxes, spousal RRIFs and positive T4RIF box 22 at age 65 or older |
+| [Pension income splitting on Form T1032](docs/pension-split-2025.md) for either partner, including pension credits and tax deducted | Choosing the best split, deaths in 2025, non-residents, veterans benefits, retirement compensation arrangements, foreign pensions and tax shared with non-pension income on a transferring slip |
+| [One sole owner’s business, professional or commission income and CPP](docs/self-employment-2025.md), including T4A boxes 020 and 048 already in sales, inventory and home expenses | Partnerships, multiple businesses, farming, fishing, optional EI and losses that may carry over |
+| [Equipment depreciation (CCA) on Form T2125](docs/business-cca-2025.md) for Classes 8, 12 and 50, including opening balances, qualifying 2025 purchases, short years and lower claims | Other equipment classes, home workspace CCA, sales, claims on old equipment with changed business use, recapture, terminal losses and additions outside the 2025 incentive |
+| [One business vehicle on Form T2125](docs/business-vehicle-2025.md), including running costs, purchase loan interest, business parking and supplementary insurance | Claims for multiple vehicles and interest on passenger vehicles bought before 2001 |
+| [Business vehicle depreciation and leasing](docs/vehicle-cca-lease-2025.md) on T2125 for Classes 10, 10.1 and 54 or passenger vehicle leases, including earlier leases | Business vehicle sales or trade-ins, switches to personal use, CCA on a former personal vehicle, non-passenger leases, special purchases or deposits, and vehicle CCA or leasing for a job |
+| [Canadian rental income and losses for a sole owner](docs/rental-2025.md), with current expenses and the personal share removed | Co-ownership, partnerships, short-term rentals, sales, changes of use, and losses that may need a carryover or minimum tax calculation |
+| [Rental depreciation (CCA) on Form T776](docs/rental-cca-2025.md) for Classes 1, 3, 6, 8 and 12, including separate buildings, qualifying 2025 purchases and lower claims | Vehicles, leasehold interests, extra building allowances, separate leasing limits, related purchases, recapture, terminal losses and additions outside the 2025 incentive |
+| [T4A scholarships, fellowships, bursaries, RESP educational assistance and apprenticeship grants](docs/t4a-students-2025.md) | Awards without a slip, school awards below post-secondary level, part-time disability exceptions, prizes, research and arts grants, and reportable T4A boxes outside the student, pension, self-employment, medical expense and other income sections |
+| [Capital gains and losses](docs/capital-gains-2025.md) on publicly traded shares, mutual fund units, ordinary bonds and crypto-assets, plus T3 box 21 and T5 box 18 | Treasury bills, stripped bonds, real estate, private shares, business trading, superficial losses and returns owing minimum tax |
+| [Non-capital losses of other years](docs/non-capital-losses-2025.md) on line 25200, including unrestricted farm losses | Restricted farm, fishing, limited partnership and business investment losses, prior losses that could need a minimum tax adjustment on a return where that tax may apply, and loss carryback requests |
+| [Net capital losses of other years](docs/other-year-losses-2025.md) on line 25300, up to taxable gains on line 12700 | Losses or sale agreements before May 23, 1985, rates other than 50%, foreclosures, repossessions, special loss rules and loss carryback requests |
+| Tips, gratuities and occasional earnings from Canadian employment outside T4 box 14 | Missing regular pay, other types of line 10400 income, and optional CPP contributions |
+| RRSP contributions including eligible contributions to a partner’s RRSP, pension contributions on your T4, and eligible union or professional dues on T4 slips or receipts | Other deductions outside the claims listed here |
+| [EI benefits and the income-based repayment, workers' compensation and social assistance](docs/ei-social-benefits-2025.md) | More than one non-empty T4E at 30% when line 23400 exceeds $82,125, EI overpayments already repaid, and social assistance that needs a check on who reports it |
+| [Salaried employment expenses](docs/employment-expenses-2025.md) on T777, including one vehicle and one home office under a qualifying telework agreement. Tips from that job count toward the home office limit. | Commission claims, meals, tools, vehicle interest or leasing, depreciation, upkeep of the work space alone and earlier home office expenses |
+| [Employee GST/HST rebate](docs/employee-gst-2025.md) on deductible employment expenses and professional dues with GST or HST shown on the receipt | Partnership claims, capital cost allowance, separately paid provincial HST, unreasonable allowances, earlier years and rebates received in 2025 |
+| [Moving expenses](docs/moving-2025.md) for one move within Canada to work as an employee in 2025, including expenses split between jobs | Multiple moves, school or business moves, earlier moves or carry-ins, and claims that depend on an unknown workplace share of enhanced CPP or employment expenses |
+| Investment expenses, such as counsel fees and interest on money borrowed to invest | Policy loans, financing costs, and life insurance used as loan collateral |
+| First home savings account (FHSA): opening one, your own contributions, and the deduction | FHSA withdrawals, transfers and contributions above your room |
+| [RRSP income, T4 retiring allowances and T4A box 028 other income](docs/rrsp-income-2025.md), including ordinary RRSP contributions from severance within your limit | Spousal RRSP withdrawals, box 66 transfers deducted on top of your RRSP limit, retiring allowance transfers to a registered pension plan, unused contribution deductions and box 028 for self-employment |
+| Home Buyers' Plan and Lifelong Learning Plan repayments and eligible T4RSP withdrawals | LLP withdrawals for a spouse, cancelled participation and repayments made from January 1 to March 3, 2025 |
+| Basic personal, CPP, EI and Canada employment amounts, and CPP and EI overpayments | Medical expenses for attendant or facility care |
+| [Unused child caregiver, age, pension, disability, senior and federal tuition amounts transferred from a spouse or common-law partner](docs/partner-transfers-2025.md) | Transfers involving a partner outside Saskatchewan at year-end or a partner who needs Form T1206 |
+| Tuition, student loan interest and the Canada training credit | Tuition transferred from a child or grandchild |
+| Donations, political contributions, medical expenses for you, your partner and dependent children under 18 at year-end, and the refundable medical expense supplement | Investment tax credits |
+| Disability amount for yourself if you are 18 or older, and the Canada workers benefit for individuals, [couples](docs/partner-workers-benefit-2025.md) and [parents](docs/family-workers-benefit-2025.md) | CWB with exempt income, partner UCCB or RDSP adjustments, and supplement-only claims with RC210 box 10 when neither claims the basic benefit |
+| Home buyers', home accessibility, multigenerational renovation and adoption credits | |
+| Volunteer firefighter and search and rescue amounts, educator supplies, and tax instalments | |
+| Saskatchewan home renovation and fertility credits, and volunteer amounts, including for medical first responders | Other Saskatchewan credits, such as the graduate tuition credit |
+
+Each item has its own limits. Special cases it can't handle yet are refused, not guessed.
 
 If your situation isn't covered, BrightTax is built to tell you so instead of showing a number that looks final.
 
@@ -40,6 +80,8 @@ If your situation isn't covered, BrightTax is built to tell you so instead of sh
 - Expected test answers are worked out from the CRA forms, not copied from the engine.
 - Where the CRA doesn't state a rule, the choice is written down in [DECISIONS.md](DECISIONS.md).
 - No AI model ever calculates a tax amount. The math is ordinary code that gives the same answer every time.
+
+Want to check it yourself? See [How to check the engine](docs/how-to-check-the-engine.md).
 
 ## Privacy
 
@@ -60,7 +102,7 @@ npm test
 | [`data/`](data) | Rates and amounts, by year, with sources |
 | [`tests/`](tests) | Automatic tests, using invented people only |
 | [`docs/`](docs) | How the engine works, and the CRA line map |
-| [`ui/`](ui) | Empty until the engine is approved |
+| [`ui/`](ui) | Screen design now, the app after the engine is approved |
 
 More: [plan](PLAN.md), [decisions](DECISIONS.md), [how work gets done](CONTRIBUTING.md) and [rules for AI agents](AGENTS.md).
 

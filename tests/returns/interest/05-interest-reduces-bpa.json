@@ -1,0 +1,469 @@
+{
+  "description": "Reuse invented person 05: 05-interest-reduces-bpa. All investment income is from own funds and unrelated Canadian sources; no related business, trust or partnership income, no prior-year reporting, no capital gain/loss or AMT preference items.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "210123.45",
+        "box16": "4034.10",
+        "box16A": "396.00",
+        "box18": "1077.48",
+        "box22": "50000.00",
+        "box24": "210123.45",
+        "box26": "210123.45"
+      }
+    ],
+    "rrsp": null,
+    "t5Slips": [
+      {
+        "box13": "250.37",
+        "box14": null,
+        "box30": null,
+        "hasOtherBoxesOrCodes": false
+      }
+    ]
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "line": "2",
+      "amount": "250.37",
+      "working": "One T5 box 13 = 250.37 Canadian bank-deposit interest; boxes 14 and 30 blank, box 15 absent.",
+      "part": "Line 12100 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "9",
+      "amount": "250.37",
+      "working": "Sum rows 1-8: only row 2, 250.37.",
+      "part": "Line 12100 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "11",
+      "amount": "250.37",
+      "working": "Row 9 250.37 less row 10 0.00 (nothing reported in earlier years); enter on T1 12100. Rows for absent entries omitted.",
+      "part": "Line 12100 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "250.37",
+      "working": "Copy 5000-D1 line 12100 worksheet row 11."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "210373.82",
+      "working": "Rows 1-20: employment 210123.45 + interest 250.37 = 210373.82."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "210373.82",
+      "working": "Row 21 plus zero self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "210373.82",
+      "working": "Row 28 plus zero benefits."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "210373.82",
+      "working": "Copy 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "209299.82",
+      "working": "Row 34 210373.82 - row 53 1074.00 = 209299.82."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "209299.82",
+      "working": "23400 minus zero benefits repayment; positive."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "209299.82",
+      "working": "Copy 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "209299.82",
+      "working": "Row 57 minus zero row 68 deductions; positive."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "209299.82",
+      "working": "Copy 26000 and select its printed bracket column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "177882.00",
+      "working": "5000-R page 5 row 71, printed lower limit for selected column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "31417.82",
+      "working": "Rows 70 - 71 = 209299.82 - 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "9111.17",
+      "working": "Row 72 31417.82 x 29% (5000-R page 5 row 73), nearest cent half up."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "36495.57",
+      "working": "5000-R page 5 row 75: printed column constant."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "45606.74",
+      "working": "Rows 74 + 75 = 9111.17 + 36495.57."
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "209299.82",
+      "working": "Copy new T1 23600.",
+      "part": "Line 30000 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "31417.82",
+      "working": "209299.82 - printed 177882.00.",
+      "part": "Line 30000 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "7",
+      "ratio": "31417.82/75532.00",
+      "working": "Exact row 5 divided by row 6, per DECISIONS.md."
+    },
+    {
+      "form": "5000-D1",
+      "line": "9",
+      "amount": "661.78",
+      "working": "(31417.82 / 75532.00) x 1591.00, exact ratio; round once to cents, half up.",
+      "part": "Line 30000 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "10",
+      "amount": "929.22",
+      "working": "1591.00 - 661.78.",
+      "part": "Line 30000 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "11",
+      "amount": "15467.22",
+      "working": "14538.00 + 929.22; carry to T1 30000.",
+      "part": "Line 30000 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "15467.22",
+      "working": "Reworked basic personal amount: 14538.00 + 1591.00 - 661.78 = 15467.22; no other personal amounts."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "15467.22",
+      "working": "Reworked basic personal amount: 14538.00 + 1591.00 - 661.78 = 15467.22; no other personal amounts."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "15467.22",
+      "working": "Reworked basic personal amount: 14538.00 + 1591.00 - 661.78 = 15467.22; no other personal amounts."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "21371.80",
+      "working": "New BPA 15467.22 + unchanged base CPP 3356.10 + EI 1077.48 + employment amount 1471.00 = 21371.80; no other eligible claims."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "21371.80",
+      "working": "New BPA 15467.22 + unchanged base CPP 3356.10 + EI 1077.48 + employment amount 1471.00 = 21371.80; no other eligible claims."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "21371.80",
+      "working": "New BPA 15467.22 + unchanged base CPP 3356.10 + EI 1077.48 + employment amount 1471.00 = 21371.80; no other eligible claims."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21371.80",
+      "working": "New BPA 15467.22 + unchanged base CPP 3356.10 + EI 1077.48 + employment amount 1471.00 = 21371.80; no other eligible claims."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3098.91",
+      "working": "21371.80 x 14.5% (T1 row 114) = 3098.911; half up to 3098.91."
+    },
+    {
+      "form": "5000-D1",
+      "line": "1",
+      "amount": "3098.91",
+      "working": "New T1 33800 = 3098.91; no donations.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "3",
+      "amount": "3098.91",
+      "working": "New T1 33800 = 3098.91; no donations.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "5000-D1",
+      "line": "5",
+      "amount": "0.00",
+      "working": "max(0.00, 3098.91 - 8319.38) = 0.00.",
+      "part": "Line 34990 worksheet"
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3098.91",
+      "working": "33800 3098.91 + zero donations + zero top-up."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "45606.74",
+      "working": "Copy row 76 45606.74; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "45606.74",
+      "working": "Copy row 76 45606.74; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3098.91",
+      "working": "Copy new 35000 (3098.91); no dividend credit or AMT carryover."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3098.91",
+      "working": "Copy new 35000 (3098.91); no dividend credit or AMT carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "42507.83",
+      "working": "45606.74 less non-refundable credits 3098.91 = 42507.83; no other federal adjustments before political contributions, if any."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "42507.83",
+      "working": "45606.74 less non-refundable credits 3098.91 = 42507.83; no other federal adjustments before political contributions, if any."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "42507.83",
+      "working": "45606.74 less non-refundable credits 3098.91 = 42507.83; no other federal adjustments before political contributions, if any."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "42507.83",
+      "working": "45606.74 less non-refundable credits 3098.91 = 42507.83; no other federal adjustments before political contributions, if any."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "42507.83",
+      "working": "45606.74 less non-refundable credits 3098.91 = 42507.83; no other federal adjustments before political contributions, if any."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "42507.83",
+      "working": "45606.74 less non-refundable credits 3098.91 = 42507.83; no other federal adjustments before political contributions, if any."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "42507.83",
+      "working": "45606.74 less non-refundable credits 3098.91 = 42507.83; no other federal adjustments before political contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "209299.82",
+      "working": "Copy new T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "209299.82",
+      "working": "Copy new T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "152750.00",
+      "working": "SK428 page 1 row 3: printed column lower limit."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "56549.82",
+      "working": "Rows 2 - 3 = 209299.82 - 152750.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "8199.72",
+      "working": "Row 4 56549.82 x 14.5% (SK428 page 1 row 5); nearest cent half up."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "18024.49",
+      "working": "SK428 page 1 row 7: printed constant."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "26224.21",
+      "working": "Rows 6 + 7 = 8199.72 + 18024.49; carry forward with no capital gains credit or split income."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "26224.21",
+      "working": "Rows 6 + 7 = 8199.72 + 18024.49; carry forward with no capital gains credit or split income."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "26224.21",
+      "working": "Rows 6 + 7 = 8199.72 + 18024.49; carry forward with no capital gains credit or split income."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "26224.21",
+      "working": "Rows 6 + 7 = 8199.72 + 18024.49; carry forward with no capital gains credit or split income."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "23712.13",
+      "working": "26224.21 less unchanged provincial credits 2512.08 = 23712.13; carry forward with no other SK adjustments before political contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "23712.13",
+      "working": "26224.21 less unchanged provincial credits 2512.08 = 23712.13; carry forward with no other SK adjustments before political contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "23712.13",
+      "working": "26224.21 less unchanged provincial credits 2512.08 = 23712.13; carry forward with no other SK adjustments before political contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "23712.13",
+      "working": "26224.21 less unchanged provincial credits 2512.08 = 23712.13; carry forward with no other SK adjustments before political contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "23712.13",
+      "working": "26224.21 less unchanged provincial credits 2512.08 = 23712.13; carry forward with no other SK adjustments before political contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "23712.13",
+      "working": "26224.21 less unchanged provincial credits 2512.08 = 23712.13; carry forward with no other SK adjustments before political contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "23712.13",
+      "working": "26224.21 less unchanged provincial credits 2512.08 = 23712.13; carry forward with no other SK adjustments before political contributions, if any."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "42507.83",
+      "working": "Copy T1 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "23712.13",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "66219.96",
+      "working": "Rows 143-147 = 42507.83 + 0.00 + 0.00 + 0.00 + 23712.13."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "66219.96",
+      "working": "Copy row 148 (43500)."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "50000.00",
+      "working": "Rows 150-165: withholding 50000.00; no other refundable amounts in these fixtures."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "16219.96",
+      "working": "Row 149 - 166 = 66219.96 - 50000.00; retain sign."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "16219.96",
+      "working": "Row 167 is 16219.96; positive balance owing; leave refund blank."
+    }
+  ],
+  "compare": "listed"
+}

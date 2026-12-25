@@ -1,0 +1,169 @@
+// 5000-R E (25) page 6 and 5000-D1 E (25) page 9. Checked 2026-12-23.
+import type { Draft } from '../draft';
+import { EntryError } from '../entry-error';
+import { QUESTIONS } from '../input/scope';
+import { otherMedical } from './other-dependants';
+import { partnerNet } from './partner';
+import { MEDICAL_REASONS } from '../input/sections/medicalExpenses';
+import { reasonAt } from '../input/section';
+import type { SupportedTaxInput } from '../input/types';
+import { add, floorAtZero, minCents, subtract, ZERO } from '../money';
+import { applyRate } from '../rate';
+import type { RateFiles } from '../rate-file';
+import { employmentLine, hasEmployment } from './employment';
+import { addLines, federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
+
+export const federalMedicalExpenses = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
+  const expenses = input.medicalExpenses?.expenses ?? ZERO;
+  if (!expenses && !input.otherDependants.some(p => p.medicalExpenses)) return null;
+  const t = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
+  const rates = federalRates(files.federal, draft.taxYear);
+  const rate = rates.rate('medicalIncomeRate');
+  const maximum = rates.amount('medicalIncomeMaximum');
+  const net = draft.get('T1', '23600');
+  const l107 = !expenses ? null : t.money('33099', 'Medical expenses for self, spouse or common-law partner and your dependent children under 18 years of age', expenses,
+    'Your eligible medical expenses for the selected 12-month period', [{ input: 'medicalExpenses.expenses' }]);
+  const l108 = t.money('108', 'Amount from line 23600', applyRate(net.amount, rate.rate), `${show(net.amount)} times ${rate.rate.text}`, [net, rate]);
+  const l109 = t.money('109', 'Enter whichever is less: $2,834 or the amount from line 108.', minCents(maximum.amount, l108.amount),
+    `Lesser of ${show(maximum.amount)} and ${show(l108.amount)}`, [maximum, l108]);
+  const l110 = t.money('110', 'Line 107 minus line 109 (if negative, enter "0")', floorAtZero(subtract(expenses, l109.amount)),
+    l107 ? `${show(expenses)} minus ${show(l109.amount)}, not below zero` : 'Line 107 is blank, so the difference cannot exceed zero',
+    l107 ? [l107, l109] : [l109, { input: 'medicalExpenses' }]);
+  const l111 = otherMedical(input, draft, t, rates);
+  if (BigInt(draft.get('T1', '106').amount) + BigInt(l110.amount) + BigInt(l111?.amount ?? ZERO) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError(l111 ? 'otherDependants' : 'medicalExpenses.expenses', 'The medical expenses make the credit total too large. Check the amount.');
+  }
+  return addLines(t, '33200', 'Line 110 plus line 111', l111 ? [l110, l111] : [l110]);
+};
+
+// 5000-D1 page 9. Without rows 2 and 4, flooring the signed amount on row 5
+// gives exactly the partner’s reported 23600, even when a loss was set to zero.
+function familyNet(input: SupportedTaxInput, draft: Draft) {
+  const net = draft.get('T1', '23600').amount;
+  if (!input.partner || input.questions.partnerMedicalAdjustments) return net;
+  try { return add(net, partnerNet(draft).amount); }
+  catch { throw new EntryError('partner.netIncome', 'The combined net income is too large. Check both returns.'); }
+}
+
+function supplementEligibility(input: SupportedTaxInput, files: RateFiles, draft: Draft):
+  { reason: string; sources: Source[] } | { reason: null; sources: Source[]; working: string; wageLossMayAffect: boolean } {
+  const rates = federalRates(files.federal, draft.taxYear);
+  const born = files.federal.values['medicalSupplementBornBy'];
+  if (born?.kind !== 'date') throw new Error('medicalSupplementBornBy must be a date.');
+  const sources: Source[] = [{ input: 'birthYear' }, { input: 'residentOfSaskatchewanAllYear' },
+    { rateId: 'medicalSupplementBornBy', jurisdiction: 'federal' }];
+  if (input.birthYear > Number(born.date.slice(0, 4))) return { reason: 'You were under 18 at the end of 2025, so no supplement', sources };
+  const medical = draft.get('T1', '33200');
+  sources.push(medical);
+  if (medical.amount === ZERO) return { reason: 'Line 33200 is zero, so no supplement', sources };
+  const net = draft.get('T1', '23600');
+  const limit = rates.amount('medicalSupplementNetLimit');
+  sources.push(net, limit);
+  if (input.partner) sources.push(partnerNet(draft), { input: 'questions.partnerMedicalAdjustments' });
+  if (familyNet(input, draft) >= limit.amount) return { reason: 'Adjusted family net income is at or above the supplement limit, so no supplement', sources };
+  const pay = employmentLine(hasEmployment(input), draft.find('T1', '10100'), '10100', line => line);
+  const other = draft.find('T1', '10400');
+  const business = input.selfEmployment ? draft.get('T1', '27') : null;
+  const profit = floorAtZero(business?.amount ?? ZERO);
+  if (pay === null && other === null && !business) return { reason: 'There are no T4 slips and no supported earned income, so no supplement', sources: [...sources, { input: 't4Slips' }] };
+  const deductions = ['20700', '21200', '22900', '23100'].flatMap(line => {
+    const value = draft.find('T1', line); return value === null ? [] : [value];
+  });
+  // 5000-D1 p9 floors employment separately and excludes business losses.
+  const deducted = add(...deductions.map(line => line.amount));
+  const minimum = rates.amount('medicalSupplementEarnedMinimum');
+  // Can we prove eligibility even without any T4 pay?
+  const uncertainPay = input.medicalExpenses?.wageLossPlanIncome ?? !!pay?.amount;
+  const payMayBeExcluded = uncertainPay
+    && add(floorAtZero(subtract(other?.amount ?? ZERO, deducted)), profit) >= minimum.amount;
+  const employment = [payMayBeExcluded ? null : pay, other].filter(line => line !== null);
+  const earned = add(floorAtZero(subtract(add(...employment.map(line => line.amount)), deducted)), profit);
+  if (business) sources.push(business);
+  sources.push(...employment, ...deductions, minimum);
+  if (input.medicalExpenses) sources.push({ input: 'medicalExpenses.wageLossPlanIncome' });
+  if (earned < minimum.amount) {
+    const reason = business
+      ? 'Net employment income plus self-employment profits, excluding losses, is below the earned-income minimum, so no supplement'
+      : 'Employment income less lines 20700, 21200, 22900 and 23100 is below the earned-income minimum, so no supplement';
+    return { reason, sources };
+  }
+  const note = !input.medicalExpenses && payMayBeExcluded ? 'Even excluding all T4 pay, the earned-income test is met. ' : '';
+  return { reason: null, sources, wageLossMayAffect: uncertainPay && pay !== null && !payMayBeExcluded,
+    working: `${note}Earned income: ${employment.map(line => show(line.amount)).join(' + ') || show(ZERO)} minus ${show(deducted)} for lines 20700, 21200, 22900 and 23100, not below zero${business ? `, plus ${show(profit)} of self-employment profit excluding losses` : ''}, is ${show(earned)}; at least ${show(minimum.amount)}. Age and full-year residence tests met` };
+}
+
+// For unknown partner adjustments, test the best possible case (column 2 is zero).
+// A yes cannot affect a supplement already ruled out by the other tests.
+export function medicalSupplementReasons(input: SupportedTaxInput, files: RateFiles, draft: Draft) {
+  const adjustments = input.partner !== null && input.questions.partnerMedicalAdjustments;
+  if (!draft.find('T1', '33200') || (!adjustments && input.medicalExpenses?.wageLossPlanIncome === false)) return [];
+  const eligibility = supplementEligibility(input, files, draft);
+  if (eligibility.reason !== null || (!adjustments && !eligibility.wageLossMayAffect)) return [];
+  const rates = federalRates(files.federal, draft.taxYear);
+  const beforeReduction = minCents(applyRate(draft.get('T1', '33200').amount, rates.rate('medicalSupplementRate').rate), rates.amount('medicalSupplementMaximum').amount);
+  const excess = floorAtZero(subtract(familyNet(input, draft), rates.amount('medicalSupplementThreshold').amount));
+  // If the supplement is already zero, excluding wage-loss income cannot create entitlement.
+  if (beforeReduction <= applyRate(excess, rates.rate('medicalSupplementReductionRate').rate)) return [];
+  if (!input.medicalExpenses && eligibility.wageLossMayAffect) throw new EntryError('medicalExpenses',
+    'Enter 0.00 for your own medical expenses on line 33099, then answer the wage-loss replacement plan question. Your answer can change the refundable medical expense supplement on line 45200.');
+  if (adjustments) return [reasonAt('questions.partnerMedicalAdjustments', QUESTIONS.partnerMedicalAdjustments)];
+  return [reasonAt('medicalExpenses.wageLossPlanIncome', MEDICAL_REASONS.wageLoss)];
+}
+
+function partnerColumn(draft: Draft) {
+  const s = worksheet(draft.taxYear, '5000-D1', 'Line 45200 worksheet, column 2', draft.lines);
+  const net = partnerNet(draft);
+  const label = 'Line 3 minus line 4 (if negative, enter "0")';
+  const adjustments = { input: 'questions.partnerMedicalAdjustments' };
+  // At zero the exact signed value for rows 1 and 3 is unknown. Do not invent it.
+  if (net.amount === ZERO) return s.money('5', label, ZERO,
+    'Partner’s line 23600 is zero. With no adjustments, zero or a loss gives zero on line 5', [net, adjustments]);
+  const one = s.money('1', 'Net income amount from line 23600 of the return (or the amount you would have entered if the instructions on line 23600 said "if negative, show in brackets")',
+    net.amount, 'Partner’s net income from T1 page 1', [net]);
+  const three = addLines(s, '3', 'Line 1 plus line 2', [one]);
+  return s.money('5', label, three.amount, 'Line 3, not below zero. Line 4 is blank', [three, adjustments]);
+}
+
+export const refundableMedicalSupplement = (input: SupportedTaxInput, files: RateFiles) => (draft: Draft): LineAmount | null => {
+  if (!draft.find('T1', '33200')) return null;
+  const eligibility = supplementEligibility(input, files, draft);
+  const t = worksheet(draft.taxYear, 'T1', undefined, draft.lines);
+  const label = 'Refundable medical expense supplement (use Federal Worksheet)';
+  if (eligibility.reason !== null) return t.money('45200', label, ZERO, eligibility.reason, eligibility.sources);
+  // medicalSupplementReasons has already proved that even a zero second
+  // column would give no supplement. Do not print unknown adjustment rows.
+  if (input.partner && input.questions.partnerMedicalAdjustments) {
+    return t.money('45200', label, ZERO, 'Even a zero partner share of adjusted family net income gives no supplement',
+      [...eligibility.sources, ...['medicalSupplementRate', 'medicalSupplementMaximum', 'medicalSupplementThreshold', 'medicalSupplementReductionRate']
+        .map(rateId => ({ rateId, jurisdiction: 'federal' as const }))]);
+  }
+  const rates = federalRates(files.federal, draft.taxYear);
+  const s = worksheet(draft.taxYear, '5000-D1', 'Line 45200 worksheet', draft.lines);
+  const before = draft.get('T1', '23400');
+  const repayment = draft.get('T1', '23500');
+  const l1 = s.money('1', 'Net income amount from line 23600 of the return (or the amount you would have entered if the instructions on line 23600 said "if negative, show in brackets")',
+    subtract(before.amount, repayment.amount), 'T1 line 23400 minus line 23500, keeping a negative result', [before, repayment]);
+  // Rows 2 and 4 (UCCB/RDSP and repayments) and row 9 (21500) stay blank.
+  const l3 = addLines(s, '3', 'Line 1 plus line 2', [l1]);
+  const l5 = s.money('5', 'Line 3 minus line 4 (if negative, enter "0")', floorAtZero(l3.amount), 'Line 3, not below zero. Line 4 is blank', [l3]);
+  const second = input.partner ? partnerColumn(draft) : null;
+  const l6 = second ? addLines(s, '6', 'Adjusted family net income', [l5, second])
+    : s.money('6', 'Adjusted family net income', l5.amount, 'Line 5, column 1. There is no spouse or common-law partner', [l5, { input: 'maritalStatus' }]);
+  const threshold = rates.amount('medicalSupplementThreshold');
+  const l7 = s.money('7', 'Income threshold', threshold.amount, `Printed amount: ${show(threshold.amount)}`, [threshold]);
+  const l8 = s.money('8', 'Line 6 minus line 7 (if negative, enter "0")', floorAtZero(subtract(l6.amount, l7.amount)), `${show(l6.amount)} minus ${show(l7.amount)}, not below zero`, [l6, l7]);
+  const medical = draft.get('T1', '33200');
+  const l10 = s.money('10', 'Amount from line 33200 of your return', medical.amount, 'T1 line 33200', [medical]);
+  const l11 = addLines(s, '11', 'Line 9 plus line 10', [l10]);
+  const rate = rates.rate('medicalSupplementRate');
+  const l13 = s.money('13', 'Line 11 multiplied by the percentage from line 12', applyRate(l11.amount, rate.rate), `${show(l11.amount)} times ${rate.rate.text}`, [l11, rate]);
+  const maximum = rates.amount('medicalSupplementMaximum');
+  const l14 = s.money('14', 'Enter whichever is less: amount from line 13 or $1,504', minCents(l13.amount, maximum.amount), `Lesser of ${show(l13.amount)} and ${show(maximum.amount)}`, [l13, maximum]);
+  const reduction = rates.rate('medicalSupplementReductionRate');
+  const l15 = s.money('15', 'Amount from line 8', applyRate(l8.amount, reduction.rate), `${show(l8.amount)} times ${reduction.rate.text}`, [l8, reduction]);
+  const l16 = s.money('16', 'Line 14 minus line 15 (if negative, enter "0") Enter this amount on line 45200 of your return.', floorAtZero(subtract(l14.amount, l15.amount)), `${show(l14.amount)} minus ${show(l15.amount)}, not below zero`, [l14, l15]);
+  const working = eligibility.wageLossMayAffect && l16.amount === ZERO
+    ? 'The supplement comes to zero even when all of your T4 pay is counted, so wage-loss replacement plan income does not change it.'
+    : eligibility.working;
+  return t.money('45200', label, l16.amount, `5000-D1, Line 45200 worksheet, line 16. ${working}`, [l16, ...eligibility.sources]);
+};

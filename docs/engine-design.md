@@ -1,55 +1,107 @@
-# BrightTax Engine Design
+# BrightTax engine design
 
-BrightTax is a Canadian T1 tax **prep and estimate** tool. It is **not CRA certified** and **cannot file returns** (no NETFILE or EFILE). Today this repository holds only the engine foundation (`engine/` arithmetic, rate-file validation, and result format); real 2025 rate files, tax calculations, and the UI do not exist yet.
+BrightTax estimates a 2025 T1 return. It is **not CRA certified** and **cannot file returns**. Read this before adding a slip, claim, credit or form.
 
-## Folders
+## How a return is worked out
 
-- `engine/` — Deterministic tax math and core types (`money.ts`, `rate.ts`, `rate-file.ts`, `result.ts`). Pure ES2022 (`engine/tsconfig.json` sets `"types": []`) so it runs in a browser: no Node APIs, filesystem, clock, network, or runtime dependencies, and no hardcoded tax rates.
-- `data/` — Official rate files at `data/<year>/<jurisdiction>.json` (`federal` or `saskatchewan`), plus `data/README.md`. Empty of real tax-year files today.
-- `tests/` — Vitest tests (`tests/engine/*.test.ts`, `tests/data/rate-files.test.ts`, `tests/scaffold.test.ts`) and future invented test returns. File discovery belongs here, never in `engine/`.
-- `docs/` — This design (`engine-design.md`) and CRA research (`line-map-2025-sk.md`).
-- `ui/` — Empty placeholder (`ui/README.md`) until Raj approves the engine.
+`calculateReturn(entries, rateFiles)` in `engine/return.ts`:
 
-## How Data Flows
+1. **Check the entries** (`engine/input/check-input.ts`). The answer is invalid (a mistake to fix), unsupported (with reasons and no number) or supported.
+2. **Work through the forms in printed order.** Schedule 8, T2204, Schedule 7, then T1 Steps 2 to 5, SK428 and T1 Step 6.
+3. **Return the lines, the refund or balance owing, and a checklist.**
 
-`parseRateFile` parses and deeply freezes rate files only, not taxpayer inputs. Both will feed future calculations in the order from `docs/line-map-2025-sk.md`:
+After federal tax, `engine/federal/minimum-tax.ts` works through Form T691. If alternative minimum
+tax is owed, the answer is unsupported with no number. See "The minimum tax check".
 
-`S8` (CPP/CPP2) → `T2204` (EI) → `S7` (RRSP) → `T1` Total income (`10100`–`15000`) → `T1` Net income (`20700`–`23600`) → `T1` Taxable income (`26000`) → `T1` Federal tax (Part A) → `5000-D1` (`30000` BPA; `34990` top-up after `33800`) → `T1` Federal credits (`30000`–`35000`) → `T1` Net federal tax (`42000`) → `SK428` Saskatchewan tax (`42800`) → `T1` Refund or balance owing (`48400` / `48500`).
+Each form line is written once with its printed label, its amount, a readable working and its sources: an entry, a rate, or an earlier line.
 
-Calculations will pass ordered `ResultLine` entries to `createResult` (`engine/result.ts`), producing a deeply frozen `Result` read with `getLine`, `moneyAt`, and `formatResult`.
+## The draft return
 
-## Money, Rates, and Rounding
+`engine/draft.ts` holds the return while it is worked out. When the form code reaches a printed total, it **asks** for each line that belongs in it. A line comes from one of these:
+
+| Where from | Use it for | Where to add it |
+| --- | --- | --- |
+| Entered amounts | A box that goes straight onto a T1 line, such as tax deducted | `feeds` in the slip's file, and the line's printed label in `engine/federal/fed-lines.ts` |
+| Its own calculation | Anything with a worksheet, limit or choice | A new file in `engine/federal/` or `engine/saskatchewan/`, and one line in `engine/added-lines.ts` |
+| Nothing | The line stays blank | |
+
+A calculation reads earlier lines and writes its own, ending with the line it was asked for, or returns `null` to leave it blank.
+
+| Use | For | What stops the return |
+| --- | --- | --- |
+| `draft.get(form, line, part)` | A line that must exist, on any form | It has not been worked out |
+| `draft.find(form, line)` | A T1 or SK428 line that may be blank | Its form has not reached it yet, so blank is not known |
+| `draft.fed(line)` | The amounts entered for a line, one by one | |
+
+**What the draft catches:** an entered amount above zero whose own line is blank or never read it, a calculation that is never used, a calculation that writes a T1 or SK428 line that is not its own, and a line read too early. Printed lines that only support another line, such as 40900 for 41000, are listed in `engine/supporting-lines.ts`.
+
+**What it cannot catch:** wrong arithmetic inside a calculation, such as counting one entered amount twice. That needs hand-worked returns and a reviewer.
+
+### Lines that need more than one calculation
+
+The forms do not ask for these lines yet, or a single added line would give a wrong answer. Change the form code and its tests in the same pull request.
+
+| Item | What it also needs |
+| --- | --- |
+| Donations, T1 34900 | Row 2 of the line 34990 worksheet |
+| Split income, T1 40424, and rows 127, 131 and 133 | Their own rows in Part C, and the other lines Form T1206 changes |
+| Calculating minimum tax (today the return is only refused) | T1 41700 and SK428 rows 65 and 68 |
+| Employer PRPP contributions, T1 20810; transfers, HBP and LLP | Schedule 7, before the RRSP deduction is worked out |
+| EI, OAS and other benefits | T1 23500 and 25000. The return stops if a benefit needs them and they are missing |
+| Self-employment | Schedule 8, before lines 22200, 22215, 30800, 31000 and 42100 |
+| SK479 credits | `SK479` in `FORM_IDS`, then T1 47900 |
+| Quebec abatement, T1 44000 | Asking for it in Step 6 |
+| Gross amounts and "included on" lines, such as 12599 or 11410 | Nothing in the form code: the calculation of the net line writes them |
+
+## The minimum tax check
+
+`T691_T1_LINES` in `engine/federal/minimum-tax.ts` lists the T1 lines that change the answer. **A new
+item must update this list** and build the T691 rows for its lines:
+
+- A `used` line is already read as the form says. Check that the item writes it under that line number.
+- A `stops` line throws as soon as it is written. Build its T691 rows, then mark it `used`.
+- A line not on the list is skipped without notice. Read Form T691 for rows that the item changes
+  without a T1 line, such as gifts of securities (row 26, Form T1170), employment expenses that are
+  not added back (rows 70 to 75) and carrying charges that are added back in full (rows 2, 10 and 14).
+
+## Adding a slip or claim
+
+1. **Entries:** add `engine/input/sections/<name>.ts` (see `rrsp.ts` for a claim and `t4.ts` for slips) and one line in `sections/index.ts`. It says how to read the entry, what "none" looks like, what is not covered, what to warn about, and what it feeds. A missing entry is a mistake to fix, never the same as none. A box the item cannot handle must give a reason, never be ignored. For a slip with many boxes, `reader.optionalMoney` treats a box left out as blank. Never accept a SIN, account or transit number.
+2. **Question:** remove the item's question from `engine/input/questions/`, or narrow it to what is still not covered. Never leave a gap: `tests/engine/input/coverage.test.ts` lists every printed line as worked out or blocked, and compares the list with the added calculations and the hand-worked returns. It cannot tell whether a question is worded well enough: the reviewer checks that. Move the item's lines to `WORKED_OUT` there, and update the list of question names in `check-input.test.ts`.
+3. **Rates:** add them to `data/2025/` with their source. See `data/README.md`. Compare each one with its form in a new file, `tests/data/<name>-2025.test.ts`. Never put a rate in the code.
+4. **Calculation:** add its file and its line in `engine/added-lines.ts`. Name each line as the form prints it. A row with no printed label is `Line 2`, with the explanation in the working. Add a new form to `FORM_IDS` in `engine/result.ts`. Only the line that is asked for goes in `added-lines.ts`.
+5. **Zero assumptions:** the item's issue lists what the engine treated as zero because the item was missing. Build each one or block it.
+6. **Tests:** hand-worked returns come from a different agent. Until they are added to the branch, one test in `coverage.test.ts` fails and names the lines that still need a return. See `tests/returns/README.md`. A third agent checks the code against the form.
+
+A supported person is single, has no dependants, lived in Saskatchewan all year and may have an empty T4 list. Employment income without a T4 is still refused. Spouses and dependants are separate items.
+
+## Money, rates and rounding
 
 Never use floating-point numbers for money or rates.
 
-| Need | Helper (`file`) | Rule |
+| Need | Helper | Rule |
 | --- | --- | --- |
-| Whole-cent money | `cents`, `ZERO`, `parseDollars`, `formatDollars` (`engine/money.ts`) | Safe integers in cents (all money helpers validate both inputs and results); input strings use exact two decimals (`"57375.00"`). |
-| Add, subtract, cap, floor | `add`, `subtract`, `minCents`, `maxCents`, `floorAtZero` (`engine/money.ts`) | Exact integer cents; use `floorAtZero` where CRA says `"if negative, enter 0"`, and keep signed `Cents` where CRA allows negatives. |
-| Percentage of money | `parseRate`, `applyRate` (`engine/rate.ts`) | Exact `BigInt` ratio (`"14.5%"`, `0%`–`100%`), rounded half-up (0.5 cent away from zero). |
-| Multiply then divide | `multiplyDivide` (`engine/money.ts`) | Keeps full `BigInt` precision until one final half-up round (e.g. `5000-D1` line `30000`). |
-| Bracket constants & monthly tables | Copy verbatim in `data/` (`brackets`, `monthTable`) | Never sum previously rounded brackets or divide annual limits by 12. |
+| Money | `cents`, `parseDollars`, `formatDollars` (`engine/money.ts`) | Whole cents. Entries are text such as `"57375.00"` |
+| Add, subtract, limit | `add`, `subtract`, `minCents`, `maxCents`, `floorAtZero` | Use `floorAtZero` only where the form says to enter 0 if negative |
+| Percentage | `parseRate`, `applyRate` (`engine/rate.ts`) | Exact, rounded once to the nearest cent, half a cent away from zero |
+| Multiply then divide | `multiplyDivide` | Exact until one final rounding |
+| A printed "Add lines" row | `addLines` (`engine/federal/worksheet.ts`) | Shows every line it added |
+| Bracket constants and monthly tables | Copied from the form into `data/` | Never worked out again |
 
-## How Lines Are Named
+## Building several items at once
 
-Every calculated output uses a `LineRef` (`{ form, part?, line }`) keyed uniquely by `lineKey` (`engine/result.ts`), with `form` from `FormId`: `'T1' | 'S7' | 'S8' | 'T2204' | '5000-D1' | 'SK428'`. Use the CRA form's exact line or row number for `line`, and include `part` as the full part or worksheet name when a form reuses line numbers (for example `{ form: 'S8', part: 'Part 3', line: '8' }` or `{ form: '5000-D1', part: 'Line 30000 worksheet', line: '7' }`; `formatResult` prints `S8, Part 3, line 8`). Each `ResultLine` records a plain `label`, typed `value` (`money` or `count`), readable `working`, and non-empty `basis` entries citing `'input'`, `'rate'` (4-digit `year`, `jurisdiction`, `id`), or an earlier `'line'`.
+Items meet only in short lists: `sections/index.ts`, `added-lines.ts`, the question files, the rate files, `WORKED_OUT` and the list of question names. When two items both add a line there, keep both. Put everything else in the item's own files. Test helpers fill in `NO_ENTRIES`, so a new entry does not break the other tests.
 
-## Adding a Rate or a Calculated Line
+## What the tests do and do not catch
 
-- **Add a rate:** Add a key under `values` in `data/<year>/<jurisdiction>.json` using one of the five `RateValue` kinds (`amount`, `rate`, `date`, `brackets`, `monthTable`) with exact string amounts/rates and a `source` (`url`, `form`, `location`, `dateChecked`). See `data/README.md` for examples.
-- **Add a calculated line (in future stages):** Write a pure function in `engine/` using `engine/money.ts`, `engine/rate.ts`, and a parsed `RateFile` (never hardcoded rates). Emit its `ResultLine` into `createResult` in dependency order, and add tests in `tests/` whose expected answers are worked out from the CRA form, never from engine output.
+- **Caught:** type errors, rounding, duplicate or missing line sources, malformed rate files, lines with no owner, unused entries, and any difference from the hand-worked returns.
+- **Not caught:** a wrong rate, rule or date copied from a form. A second agent must open the official source and check it.
 
-## What Automatic Checks Catch — and Do Not Catch
+## Running the tests
 
-- **Caught automatically:** Type errors and normal Node/browser use in `engine/`, not every deliberate bypass (`npm run typecheck`); rounding, input and result safe-integer checks, and cent math (`tests/engine/money.test.ts`, `tests/engine/rate.test.ts`); duplicate `lineKey`, forward/self/missing line references, empty text or `basis`, invalid values or non-4-digit rate `year`, and mutation (`tests/engine/result.test.ts`); stray paths in `data/`, year/jurisdiction path mismatches, duplicate JSON keys, missing/unknown fields, non-`https` or non-`canada.ca`/`saskatchewan.ca` URLs, invalid or future `dateChecked`, malformed money/rates, non-contiguous brackets, and incomplete `0..12` month tables (`tests/engine/rate-file.test.ts`, `tests/data/rate-files.test.ts`).
-- **NOT caught automatically:** Whether a number, constant, date, or formula actually matches the CRA form. A wrong value with a valid `canada.ca` link and today's `dateChecked` still passes every test. A second agent (never the author) must independently open the official source and check every value and formula against the CRA form before Raj approves.
-
-## Running the Tests
-
-Requires Node `>=22.12` (`.nvmrc` pins `22.22.2`). CI (`.github/workflows/test.yml`) runs the same install and test commands:
+Requires Node 22.12 or later.
 
 ```sh
-npm ci && npm test                            # install, typecheck (root + engine/), run all Vitest tests
-npm run typecheck                             # TypeScript checks only
-npx vitest run tests/data/rate-files.test.ts  # data/ rate-file gate only
+npm ci && npm test       # typecheck, then every test
+npx vitest run tests/returns
 ```

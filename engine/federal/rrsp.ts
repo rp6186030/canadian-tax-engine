@@ -1,6 +1,7 @@
 // Schedule 7 (5000-S7 E (25)), Parts A to D: the RRSP deduction for T1 line 20800.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s7/5000-s7-25e.pdf
-// HBP, LLP, transfers and employer PRPP contributions are refused before this point.
+// HBP/LLP designations reduce line 10. Transfers and employer PRPP contributions remain refused.
+import { hasRrspAmount } from '../input/sections/t4rsp';
 import type { SupportedTaxInput } from '../input/types';
 import { add, minCents, subtract, ZERO, type Cents } from '../money';
 import type { ResultLine } from '../result';
@@ -15,26 +16,32 @@ export type RrspResult = {
 
 export function calculateRrsp(input: SupportedTaxInput): RrspResult {
   const rrsp = input.rrsp;
+  const partE = input.t4rspSlips.some(slip => slip.box25 || slip.box27);
   if (rrsp === null) {
-    return { lines: [], deduction: { amount: ZERO, working: 'No RRSP amounts were entered', sources: [{ input: 'rrsp' }] }, carryforward: null };
+    const working = input.t4rspSlips.some(hasRrspAmount)
+      ? 'No RRSP contributions were entered' : 'No RRSP amounts were entered';
+    return { lines: [], deduction: { amount: ZERO, working, sources: [{ input: 'rrsp' }] }, carryforward: null };
   }
 
   const unused = rrsp.unusedContributions;
   const first = rrsp.contributionsMar4ToDec31of2025;
   const second = rrsp.contributionsJan1ToMar2of2026;
   const total = add(unused, first, second);
-  const maximum = minCents(rrsp.deductionLimit, total);
+  const hbp = input.rrspRepayments?.hbpDesignated ?? ZERO;
+  const llp = input.rrspRepayments?.llpDesignated ?? ZERO;
+  const repayments = add(hbp, llp);
+  if (repayments > total) throw new Error('Cannot calculate: repayments exceed Schedule 7 contributions.');
+  const maximum = minCents(rrsp.deductionLimit, subtract(total, repayments));
   const deducting = rrsp.amountToDeduct ?? maximum;
   if (deducting < 0 || deducting > maximum) throw new Error('Cannot calculate: the RRSP deduction is outside what Schedule 7 allows.');
 
-  // Page 1: with no transfer, HBP, LLP or PRPP, the schedule is completed only when some
-  // contributions are not being deducted. Otherwise they go straight on line 20800.
-  if (deducting === total) {
+  // Page 1: a withdrawal alone needs Part E but does not require Parts A to D.
+  if (repayments === ZERO && deducting === total) {
     return {
       lines: [],
       deduction: {
         amount: total,
-        working: `${show(unused)} unused plus ${show(first)} plus ${show(second)}, all deducted within the limit of ${show(rrsp.deductionLimit)}, so Schedule 7 is not completed`,
+        working: `${show(unused)} unused plus ${show(first)} plus ${show(second)}, all deducted within the limit of ${show(rrsp.deductionLimit)}, so ${partE ? 'only Part E of Schedule 7 is completed' : 'Schedule 7 is not completed'}`,
         sources: ['unusedContributions', 'contributionsMar4ToDec31of2025', 'contributionsJan1ToMar2of2026', 'deductionLimit']
           .map(name => ({ input: `rrsp.${name}` })),
       },
@@ -57,8 +64,15 @@ export function calculateRrsp(input: SupportedTaxInput): RrspResult {
 
   const partB = worksheet(input.taxYear, 'S7', 'Part B', lines);
   const l6 = partB.money('6', 'Total contributions from line 5 of the previous page', l5.amount, 'Part A line 5', [l5]);
-  const l9 = partB.money('9', 'Total repayments under the HBP and the LLP', ZERO,
-    'No repayment: lines 7 and 8 (HBP and LLP) are not covered', [{ input: 'questions.hbpOrLlpActivity' }]);
+  const designated = input.rrspRepayments === null ? [] : [
+    partB.money('24600', 'Contribution designated as a repayment under the HBP (included at line 24500 of Part A)', hbp,
+      'Your designated HBP repayment for 2025 (Schedule 7 row 7)', [{ input: 'rrspRepayments.hbpDesignated' }]),
+    partB.money('24620', 'Contribution designated as a repayment under the LLP (included at line 24500 of Part A)', llp,
+      'Your designated LLP repayment for 2025 (Schedule 7 row 8)', [{ input: 'rrspRepayments.llpDesignated' }]),
+  ];
+  const l9 = partB.money('9', 'Total repayments under the HBP and the LLP', repayments,
+    designated.length === 0 ? 'No HBP or LLP repayments were entered' : `${show(hbp)} plus ${show(llp)}`,
+    designated.length === 0 ? [{ input: 'rrspRepayments' }] : designated);
   const l10 = partB.money('10', 'Contributions available to deduct', subtract(l6.amount, l9.amount),
     `${show(l6.amount)} minus ${show(l9.amount)}`, [l6, l9]);
 

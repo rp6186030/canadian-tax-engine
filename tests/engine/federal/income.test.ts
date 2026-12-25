@@ -28,6 +28,7 @@ function income(slips: Parameters<typeof person>[0], options: { cpp?: string; rr
   if (check.status !== 'supported') throw new Error(JSON.stringify(check));
   const cpp = fromSchedule8(options.cpp ?? '0.00');
   const result = calculateIncome(check.input, cpp.amount, rates);
+  if (result.employmentIncome === null) throw new Error("Expected T4 income");
   createResult([cpp.stub, ...result.lines]); // every line cites an earlier line, a rate or an input
   const t1 = result.lines.filter(line => line.ref.form === 'T1');
   return {
@@ -166,7 +167,7 @@ const LABELS = {
 const slips = (box: string) => [`input t4Slips[0].${box}`, `input t4Slips[1].${box}`];
 const CPP_SOURCES = ['S8 Part 3b 48', 'rate 2025 federal cppMaxEnhancedDeduction'];
 const DEDUCTIONS = ['T1 20700', 'T1 20800', 'T1 21200', 'T1 22215'];
-const OTHERS = 'The other deductions on lines 35 to 52 are not covered';
+const OTHERS = 'Any other line in this total is blank';
 
 describe('Every line, its working and its sources', () => {
   test('income above deductions, no RRSP', () => {
@@ -176,9 +177,9 @@ describe('Every line, its working and its sources', () => {
     ], { cpp: '465.00' });
     expect(dump(result.lines)).toEqual([
       ['T1 10100', LABELS[10100], '$50,000.01', 'Sum of slips: $41,234.56 + $8,765.45', slips('box14')],
-      ['T1 21', LABELS[21], '$50,000.01', 'Line 10100. The other income on lines 2 to 20 is not covered', ['T1 10100']],
-      ['T1 28', LABELS[28], '$50,000.01', 'Line 21. Self-employment income (line 27) is not covered', ['T1 21']],
-      ['T1 15000', LABELS[15000], '$50,000.01', 'Line 28. The benefits on line 32 are not covered', ['T1 28']],
+      ['T1 21', LABELS[21], '$50,000.01', 'Line 10100. Any other line in this total is blank', ['T1 10100']],
+      ['T1 28', LABELS[28], '$50,000.01', 'Line 21. Any other line in this total is blank', ['T1 21']],
+      ['T1 15000', LABELS[15000], '$50,000.01', 'Line 28. Any other line in this total is blank', ['T1 28']],
       ['T1 34', LABELS[34], '$50,000.01', 'Line 15000', ['T1 15000']],
       ['T1 20600', LABELS[20600], '$2,010.01', 'Sum of slips: $2,000.00 + $10.01', slips('box52')],
       ['T1 20700', LABELS[20700], '$1,500.10', 'Sum of slips: $1,200.10 + $300.00', slips('box20')],
@@ -187,10 +188,10 @@ describe('Every line, its working and its sources', () => {
       ['T1 22215', LABELS[22215], '$465.00', '$465.00 from Schedule 8, maximum $1,074.00', CPP_SOURCES],
       ['T1 23300', LABELS[23300], '$2,465.10', `$1,500.10 + $0.00 + $500.00 + $465.00. ${OTHERS}`, DEDUCTIONS],
       ['T1 23400', LABELS[23400], '$47,534.91', '$50,000.01 minus $2,465.10', ['T1 34', 'T1 23300']],
-      ['T1 23500', LABELS[23500], '$0.00', 'No EI benefits or OAS pension, which are not covered, so zero', ['input questions.otherIncome']],
+      ['T1 23500', LABELS[23500], '$0.00', 'No EI benefits, OAS pension or federal supplements, so zero', ['input questions.oldAgeSecurity', 'input t4eSlips']],
       ['T1 23600', LABELS[23600], '$47,534.91', '$47,534.91 minus $0.00, not below zero', ['T1 23400', 'T1 23500']],
       ['T1 57', LABELS[57], '$47,534.91', 'Line 23600', ['T1 23600']],
-      ['T1 26000', LABELS[26000], '$47,534.91', 'Line 57. The deductions on lines 58 to 67 are not covered', ['T1 57']],
+      ['T1 26000', LABELS[26000], '$47,534.91', 'Line 57. Lines 58 to 68 are blank', ['T1 57']],
     ]);
     expect(result.employmentIncome).toEqual({ ref: T1('10100'), amount: 5000001 });
     expect(result.totalIncome).toEqual({ ref: T1('15000'), amount: 5000001 });
