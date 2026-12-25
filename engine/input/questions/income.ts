@@ -309,6 +309,7 @@ export const INCOME_QUESTIONS = {
       'Did you have any other income that you have not entered here? Answer yes if you are unsure.',
       '- Include RESP accumulated income payments (T4A box 040) and death benefits.',
       '- Leave out support entered under support payments, retiring allowances entered in T4 boxes 66 and 67 and other income entered in T4A box 028 or T3 box 26.',
+      '- Leave out AgriInvest Fund 2 withdrawals entered separately. Include any AGR-1 amount in box 15.',
       '- Include any other income or slip that these questions do not cover.',
     ].join('\n'),
     message: 'That other income is not covered yet.',
