@@ -70,6 +70,47 @@ const adult = (netIncome: string, changes: object) => ({ otherDependants: [{
 }] });
 const eligibleDependant = { caregiver: true, meetsConditions: true };
 
+test('the adjusted 30425 claim must be known before saying minimum tax is owed', () => {
+  // #156, mixed-check infirm_adult_boundaries(), adult with only 30425 and minimum tax delta +1.
+  // Schedule 5 p4: 28,798 - 22,000 = 6,798. T691 Part 5: 75,806.40 - 75,806.39 = 0.01.
+  // T1206 Chart A and line 6: adding back 7,000 would eliminate 30425. Then
+  // 76,299.26 - 76,792.10 floors at zero, so the missing adjustment can change the answer.
+  const input = {
+    ...adult('22000.00', { eligibleDependant }), otherDependantsConditions: true,
+    t4Slips: [{ box10: 'SK', box14: '730000.00', box16: '4034.10', box16A: '396.00', box18: '1077.48',
+      box20: z, box22: z, box24: '730000.00', box26: '730000.00', box28: { cppQpp: false, ei: false, ppip: false },
+      box44: z, box46: z, box52: null, box55: null, box66: '0.71', box67: '0.29', hasOtherBoxesOrCodes: false }],
+    otherEmploymentIncome: { tips: '0.03', occasionalEarnings: z, meetsConditions: true },
+    t4eSlips: [{ box7: '30%', hasStoppingBoxes: false, box14: '2.00', box15: '2.00', box22: z, box37: z }],
+    t5007Slips: [{ box10: '0.73', box11: '0.27', box11NeedsReview: false }],
+    otherInterest: { creditedNotReceived: z, onTaxRefund: z, noSlip: z },
+    medicalExpenses: { expenses: '8400.10', meetsConditions: true, wageLossPlanIncome: false, attendantOrFacilityCare: false },
+    canadaWorkersBenefit: { advancedBasic: '140.13', advancedDisability: z, meetsConditions: true,
+      claimBasic: true, claimDisabilitySupplement: false },
+    donations: { charities: '200.00', governments: z, foreignUniversities: z, unitedNationsAndForeignCharities: z,
+      ecologicalAndCultural: z, ecologicalFeb2014To2015: z },
+    t4rspSlips: [{ box16: z, box22: '9.01', box25: z, box26: z, box27: '60000.00', box28: z, box30: '0.90',
+      hasOtherAmounts: false, meetsConditions: true }],
+    t4aSlips: [
+      { box105: z, box042: z, box130: z, box022: z, box028: '0.99', hasOtherBoxes: false },
+      { box105: '1200.13', box042: z, box130: '1000.00', box022: z, box028: z, hasOtherBoxes: false },
+    ],
+    movingExpenses: { transportationAndStorage: '8900.13', travel: z, travelAccommodation: z, travelMeals: z,
+      temporaryAccommodation: z, temporaryMeals: z, leaseCancellation: z, incidentalCosts: z, vacantHomeCosts: z,
+      realEstateCommission: z, sellingLegalFees: z, advertising: z, otherSellingCosts: z, buyingLegalFees: z,
+      transferTaxes: z, reimbursementNotInIncome: z, newWorkIncome: '730000.00', newWorkDeductions: z,
+      oldHomeToNewWorkKm: '52.7', newHomeToNewWorkKm: '12.7', soldOldHomeBecauseOfMove: false, meetsConditions: true },
+    capitalGains: { meetsConditions: true, dispositions: [
+      { type: 'shares', proceeds: '54132.24', adjustedCostBase: '1200.01', outlaysAndExpenses: '3.21' },
+    ] },
+    employmentExpenses: { legalFees: '13000.39', lodging: z, parking: z, officeSupplies: z, otherExpenses: '414538.51',
+      vehicle: null, homeOffice: null, meetsConditions: true },
+  };
+  expect(run(input, false)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expect(run(input, true)).toEqual(blocked(net));
+  check({ ...input, ...adult('29000.00', { eligibleDependant }) }, { 30425: null });
+});
+
 test('Chart A covers ordinary partner and child claims even when only Saskatchewan pays', () => {
   // Schedule 5 subtracts income from 16129. SK428 subtracts it from 21440.
   for (const [entry, first, second] of [

@@ -156,6 +156,50 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "foreignPropertyTaxRate": {
+      "kind": "rate",
+      "description": "Maximum non-business tax on income from each investment",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf",
+        "form": "T2209 E (25)",
+        "location": "Page 1, note on property income",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "foreignTaxCountryThreshold": {
+      "kind": "amount",
+      "description": "Total foreign tax above which separate country calculations apply",
+      "amount": "200.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf",
+        "form": "T2209 E (25)",
+        "location": "Pages 1 and 3, separate country calculations. Also T2036 E (25), page 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "minimumTaxForeignIncomeRate": {
+      "kind": "rate",
+      "description": "Special foreign tax credit income limit",
+      "rate": "20.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 7, Part 4, line 5",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "minimumTaxForeignTaxRate": {
+      "kind": "rate",
+      "description": "Non-business tax included in the special foreign tax credit",
+      "rate": "66.6666%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 7, Part 4, line 7",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "adultCaregiverBase": {
       "kind": "amount",
       "description": "Canada caregiver amount for other infirm dependants aged 18 or older - base per dependant",

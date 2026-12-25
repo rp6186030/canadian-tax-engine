@@ -13,6 +13,7 @@ import { writePartnerDetails } from './federal/partner';
 import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/employment';
+import { foreignTotals } from './federal/foreign-income';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
 import { lossChecklist } from './federal/other-year-losses';
@@ -23,7 +24,7 @@ import { checkDividendTotals } from './input/dividend-totals';
 import { reasonAt } from './input/section';
 import { feedsOf } from './input/sections/index';
 import type { InputCheck, Problem, UnsupportedReason } from './input/types';
-import { subtract, ZERO, type Cents } from './money';
+import { add, subtract, ZERO, type Cents } from './money';
 import type { RateFiles } from './rate-file';
 import { createResult, type Result } from './result';
 import { calculateSaskatchewanTax } from './saskatchewan/tax';
@@ -155,13 +156,16 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input),
     hasEmploymentCpp: hasEmploymentCpp(input) };
   const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
-  const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment);
+  // A T1206 adjustment to a federal credit could reverse a positive T691 Part 5 row 11.
+  const federalSplitIncome = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
+  const foreign = foreignTotals(input);
+  const minimum = checkMinimumTax(draft, rateFiles.federal, contributions.hasEmployment, foreign.income);
   if (minimum.owed) {
     if (minimum.part1[7]) return { status: 'unsupported', reasons: [reasonAt('rentalIncome', {
       code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 line 67830; T1 line 41700',
       message: 'Alternative minimum tax may apply. BrightTax checked the full rental loss because the exact carrying charges are unknown. Check Form T691 before relying on an estimate.',
     })] };
-    return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
+    return { status: 'unsupported', reasons: [federalSplitIncome ?? reasonAt('input', MINIMUM_TAX_OWED)] };
   }
   const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);
   if (medicalReasons.length > 0) return { status: 'unsupported', reasons: medicalReasons };
@@ -190,6 +194,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     checklist: buildChecklist({
       input,
       warnings: check.warnings,
+      unusedForeignTax: foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null
         : federalRates(rateFiles.federal, taxYear).amount('scholarshipBasicExemption').amount,

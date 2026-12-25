@@ -145,12 +145,12 @@ export const INCOME_QUESTIONS = {
   dividends: {
     code: 'DIVIDENDS', cra: 'T1 lines 12000, 12010 and 40425',
     lines: [],
-    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive foreign dividends or capital gains dividends outside T5 box 18? Answer yes if either applies or you are unsure.',
+    ask: 'Did you receive dividends on a T3, T4PS or T5013 slip? Did you receive capital gains dividends outside T5 box 18? Answer yes if either applies or you are unsure.',
     message: 'These dividends need rules that are not covered yet. Enter capital gains dividends from T5 box 18 on the slip.',
   },
   dividendType: {
     code: 'DIVIDEND_TYPE', cra: 'T1 lines 12000, 12010 and 40425', lines: [],
-    ask: 'Leave out T5 box 18 for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
+    ask: 'Leave out T5 box 18 and foreign dividends entered as foreign income for this question. Did you receive dividends from a corporation that is not a taxable Canadian corporation? Are you unsure whether any dividend you received is eligible or other than eligible? Answer yes if either applies.',
     message: 'The dividend type or the corporation needs to be checked before these dividends can be calculated. Ask the payer.',
   },
   familyDividendTransfers: {
@@ -177,10 +177,16 @@ export const INCOME_QUESTIONS = {
     message: 'Dividends in T5 boxes 13 or 14 for someone under 18 at the end of 2025 are not covered yet. Ordinary interest can still be entered.',
   },
   otherInvestmentIncome: {
-    code: 'OTHER_INVESTMENT_INCOME', cra: '5000-D1 Line 12100 worksheet, rows 1, 3, 6, 8 and 10',
+    code: 'OTHER_INVESTMENT_INCOME', cra: '5000-D1 Line 12100 worksheet, rows 1, 3, 8 and 10',
     lines: [],
-    ask: 'Did you have any interest from outside Canada? Did you have foreign dividends or other foreign income? Did you get a T3 or T5013 slip? Did you have royalties, or any investment income other than the interest, Canadian dividends and Schedule 3 amounts you enter here? Is any amount you are entering already reported on an earlier year\'s return? Answer yes if any of these apply or you are unsure.',
-    message: 'That investment income is not covered yet.',
+    ask: [
+      'Did any of these apply in 2025? Answer yes if any apply or you are unsure. Ignore investments inside registered plans.',
+      '- You received a T3 or T5013 slip, royalties or investment income outside the interest, dividends and Schedule 3 amounts entered here.',
+      '- You had foreign employment, pension, business or rental income, or income from a controlled foreign affiliate or foreign trust.',
+      '- You had other foreign income to report besides the foreign interest, dividends and Schedule 3 amounts entered here.',
+      '- You already reported an amount you are entering on an earlier return.',
+    ].join('\n'),
+    message: 'Check for unsupported slips, foreign income other than the investments covered here or income reported in an earlier year. BrightTax cannot include these amounts.',
   },
   // Form T1206 (2025) page 1: dividends on unlisted shares, and interest on a debt of a private
   // company, partnership or trust, can be split income at any age. T4015 (2025): T5 boxes 13 and 14
@@ -243,7 +249,7 @@ export const INCOME_QUESTIONS = {
       '- You gave or sold an investment to a family member, or sold one you received from a family member.',
       '- You had gains or losses on a T3, T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a loss from another year. Leave out net capital losses covered by the separate line 25300 section.',
-      '- You disposed of a partnership interest or had treaty-exempt gains or gains from a graduated rate estate.',
+      '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
       '- You have another 2025 disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets and T5 box 18 amounts are covered.',
     ].join('\n'),

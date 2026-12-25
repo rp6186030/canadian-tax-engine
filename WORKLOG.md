@@ -803,6 +803,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: npm test passed all 4,268 tests. 1,799 random and boundary returns give results identical to a1adac7.
 - Left or unclear: Nothing from this review. App screens were not checked.
 
+### 2026-12-24 22:01 - #152 - Codex GPT-6.3 Astra - builder
+- Did: Added foreign interest and dividends to 12100, both foreign tax credits, the T691 check and reminders for T1135 and unused tax. Recorded sources in docs/foreign-income-2025.md.
+- Tested: Both type checks and 4,201 tests passed. Checked each worksheet row, the $200 and 15% limits, invalid entries and one cent either side of minimum tax. A separate Python calculation matched 750 invented returns.
+- Left or unclear: Only the expected 40500 coverage test failed. Independent returns and review are pending. The estimate leaves out optional foreign tax deductions on 23200.
+
+### 2026-12-24 21:55 - #152 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns through the refund or balance owing. Covered both foreign tax credits, the $200 cutoff for separate country calculations, foreign interest with no tax or slip, Canadian dividends with an RRSP deduction, and a married filer whose T5 tax is a cent over the limit. The README shows why none owes minimum tax.
+- Tested: A separate exact-arithmetic script checked 596 amounts, one ratio and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare these returns with the engine when #152 is ready.
+
+### 2026-12-24 22:23 - #152 - Codex GPT-6.3 Astra - builder
+- Did: Merged #148 and fixed all six review points. Only countries that charged tax count toward the credit. Split the questions and covered treaty exemptions, US share sales, joint interest without a T5 and converted slips.
+- Tested: Both type checks and all 4,315 tests passed, including the six hand-worked returns. The $22,000 pay example gives $38.97 federal and $20.53 Saskatchewan credits, leaving $1,476.57 owing. Tests caught removal of the country filter, treaty exemption and line 42900 limit.
+- Left or unclear: The forms and folio give no rule for sharing the 42900 limit among countries. Each T2036 still uses its own T2209 row 3. The docs explain when those amounts can add up to more than 40500.
+
 ### 2026-12-24 22:00 - #153 - Codex GPT-6.3 Astra - builder
 - Did: Added the chosen deduction for unused net capital losses on line 25300. Checked the 2025 forms, including T1A and T691. Added reminders about unused losses, zero tax and claims above the amount needed.
 - Tested: Both type checks and 4,194 tests passed. Checked both claim limits, every federal and Saskatchewan bracket, T5 box 18, a couple, OAS, tuition, gifts, carryovers and one cent of minimum tax. Used nine web lookups counting repeat requests.
@@ -842,3 +857,22 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added equipment CCA for Classes 8, 12 and 50 on T2125. Used the adjusted 2024 column 19 balance and the 2025 form’s proposed incentive rules. Added reminders about smaller claims, loss checks and next year’s balances.
 - Tested: Both type checks and all 4,343 tests passed. Checked each row, every cent ending for Class 50, short years, zero and excessive claims, large totals, home expenses, CPP, refunds, rental losses and the one-cent minimum tax stop.
 - Left or unclear: Independent hand-worked returns and review are pending. The coverage test already covers the T1 lines that receive this deduction.
+### 2026-12-24 22:15 - #152 - Opus 5.6 - reviewer
+- Did: Reviewed foreign interest, dividends and the foreign tax credits at 62b2e92 and requested changes. At $200 or less of foreign tax, income from countries that charged no tax raises the credit. The questions also wrongly stop people with US bank interest beside taxed dividends, US share sales, a joint foreign savings account or a T5 in US dollars. Gave replacement wording that splits the long question in two.
+- Tested: 1,200 random, 744 boundary and 450 minimum tax returns against my own calculator, using the branch's reading of the $200 rule. One differed, on worksheet rows only. Six hand-worked returns match and 1,701 older returns are unchanged. Tests caught 13 of 14 deliberate breaks. npm test passed all 4,208.
+- Left or unclear: Six must-fix points. Only the first was tried in code. The form does not say how several countries share the line 42900 limit. App screens and guide T4015 were not checked.
+
+### 2026-12-24 22:35 - #152 - Opus 5.6 - reviewer
+- Did: re-checked the six points and the merge with #153 at 9c214df. Approved. No stop needed when T2209 row 3 amounts total more than 42900.
+- Tested: 2,700 random returns with foreign income, about half with 25300, 725 at the limits, 450 near minimum tax, 12 hand-worked returns, 1,713 returns against main, 6 deliberate breaks, npm test (4,350 pass).
+- Left or unclear: add a test for 25300 in T2209 note 3 and a docs sentence on the lower Saskatchewan credit. Confirm s. 35(3) of the Saskatchewan Act in the current version.
+
+### 2026-12-24 22:36 - #156 - Codex GPT-6.3 Astra - builder
+- Did: Checked federal claims affected by another person’s split income before reporting minimum tax. Kept the full check after Step 6. Added the #152 test for losses on 25300 and explained the lower Saskatchewan credit using T2036 row 2.
+- Tested: Both type checks and all 4,352 tests passed. Compared 1,000 returns with main at 462d360. All 539 estimates matched in full and all 461 refusals stayed refusals. Only seven reasons changed, including the one-cent case. Removing 25300 from T2209 note 3 broke the new test.
+- Left or unclear: Ready for review. The Saskatchewan note cites only the form because the current Act was unavailable.
+
+### 2026-12-24 22:37 - #156 - Opus 5.6 (coordinator) - reviewer
+- Did: Read and approved the new order of the split income and minimum tax reasons, the 25300 test and the docs sentence at 096c8d6.
+- Tested: Both type checks and all 4,352 tests passed. I did not repeat the builder's 1,000-return comparison with main.
+- Left or unclear: Nothing.

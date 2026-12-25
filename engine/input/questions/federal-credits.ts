@@ -74,9 +74,14 @@ export const FEDERAL_CREDIT_QUESTIONS = {
   },
   foreignIncomeTax: {
     code: 'FOREIGN_TAX', cra: 'T1 line 40500; Forms T2209 and T2036; SK428 line 70',
-    lines: ['T1 40500', 'SK428 70'],
-    ask: 'Did you pay income tax to another country that you want to claim?',
-    message: 'Foreign tax credits are not covered yet.',
+    lines: [],
+    ask: [
+      'Did any of these apply in 2025? Answer yes if unsure. Ignore investments inside registered plans.',
+      '- You paid foreign tax on Canadian income or on anything other than the foreign interest and dividends entered here.',
+      '- A tax treaty exempted your foreign income from Canadian tax.',
+      '- You need a business foreign tax credit, a credit from another year or a treaty credit for tax you did not pay.',
+    ].join('\n'),
+    message: 'Foreign tax on other income, income exempt from Canadian tax under a treaty, business credits, carryovers and tax deemed paid need a separate review.',
   },
   investmentTaxCredit: {
     code: 'INVESTMENT_TAX_CREDIT', cra: 'T1 lines 41200 and 45400; Form T2038(IND)',

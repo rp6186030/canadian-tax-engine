@@ -265,7 +265,7 @@ describe('entries and refusals', () => {
 
   test.each([
     ['capitalGains', 'CAPITAL_GAINS'], ['capitalGainsSplitIncome', 'CAPITAL_GAINS_SPLIT_INCOME'],
-    ['foreignPropertyReporting', 'FOREIGN_PROPERTY'], ['splitIncome', 'SPLIT_INCOME'],
+    ['splitIncome', 'SPLIT_INCOME'],
     ['lossesOfOtherYears', 'LOSSES_OF_OTHER_YEARS'],
   ])('%s stops even when a sale or T5 was entered', (id, code) => {
     for (const birthYear of [2008, 2007]) {
@@ -340,7 +340,7 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You gave or sold an investment to a family member, or sold one you received from a family member.',
       '- You had gains or losses on a T3, T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a loss from another year. Leave out net capital losses covered by the separate line 25300 section.',
-      '- You disposed of a partnership interest or had treaty-exempt gains or gains from a graduated rate estate.',
+      '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
       '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
       '- You have another 2025 disposition, gain or loss to report that you did not enter here. Only publicly traded shares, mutual fund units, ordinary bonds, crypto-assets and T5 box 18 amounts are covered.',
     ].join('\n'));
