@@ -290,9 +290,9 @@ describe('wrong entries and returns with no numbers', () => {
     expect(JSON.stringify(answer)).not.toContain('Zzyzx');
   });
 
-  test('a married person is still blocked, because a spouse\'s receipts are not handled', () => {
-    const answer = calculateReturn(entries(gave('100.00', '100.00'), {}, { maritalStatus: 'married' }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ field: 'maritalStatus' })] });
+  test('a married person can claim eligible political receipts', () => {
+    const answer = calculateReturn(entries(gave('100.00', '100.00'), {}, { maritalStatus: 'married', partner: { netIncome: '0.00', claimPartnerAmount: false, meetsConditions: false } }), rateFiles);
+    expect(answer.status).toBe('estimate');
   });
 
   test('a return that is not covered still shows no number', () => {

@@ -31,6 +31,7 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 30300', 'SK428 58120', // spouse or common-law partner
   'T1 13499', 'T1 13500', 'T1 13699', 'T1 13700', 'T1 13899', 'T1 13900', // T2125
   'T1 22200', 'T1 31000', 'T1 42100', 'SK428 58280', // Schedule 8 Parts 4 and 5
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities

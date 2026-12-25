@@ -401,10 +401,10 @@ describe('slip validation and scope', () => {
     const { result } = estimate({ t4aP: cpp({ box14: '5000.00', box20: '4900.00' }) });
     expect(moneyAt(result, t1('11400'))).toBe(490000);
   });
-  test('no number for an estate decision, negative OAS pension or spouse', () => {
+  test('no number for an estate decision, negative OAS pension or recent separation', () => {
     blocked({ t4aP: cpp({ box18: '500.00', box20: '500.00' }) }, 'CPP_DEATH');
     blocked({ t4aOas: oas({ box18: '-0.01' }) }, 'NEGATIVE_OAS');
-    blocked({ maritalStatus: 'married' }, 'NOT_SINGLE');
+    blocked({ maritalStatus: 'separated', statusChangedIn2025: true }, 'PARTNER_STATUS_CHANGED');
   });
   test('step 2, 3 and 6 totals are checked before converting to cents', () => {
     const max = '90071992547409.91';

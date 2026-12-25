@@ -8,6 +8,7 @@ import { createDraft, type Draft } from './draft';
 import { UnsupportedError } from './unsupported-error';
 import { EntryError } from './entry-error';
 import { calculateCpp, type CppResult } from './federal/cpp';
+import { writePartnerDetails } from './federal/partner';
 import { medicalSupplementReasons } from './federal/medical';
 import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasEmployment } from './federal/employment';
@@ -128,6 +129,7 @@ function calculateCheckedReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   if (dividendProblem !== undefined) return { status: 'invalid', problems: [dividendProblem] };
 
   const draft = createDraft(taxYear, feedsOf(input), addedLinesFor(input, rateFiles));
+  writePartnerDetails(input, draft);
   let ei: EiResult | undefined;
   let cpp: CppResult | undefined;
   const contributionsFor = (net?: LineAmount) => {

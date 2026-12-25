@@ -289,7 +289,7 @@ test('one cent over the safe total stops at the claim or at line 23300', () => {
 });
 
 test('T1-M pages 1–3 and 5, the full confirmations including what to do when unsure', () => {
-  expect(MOVING_SALE_QUESTION).toBe('Did you sell your old home because of this move? If unsure, answer no.');
+  expect(MOVING_SALE_QUESTION).toBe('Did you or your spouse or common-law partner sell your old home because of this move? If unsure, answer no.');
   expect(MOVING_QUESTION.split('\n')).toEqual([
     'Does every applicable statement fit your claim? If you are unsure, answer no and check with the CRA.',
     '- I moved once within Canada to work as an employee at a new location. My new home is where I normally live.',
@@ -297,7 +297,7 @@ test('T1-M pages 1–3 and 5, the full confirmations including what to do when u
     '- I am claiming only an employee move. I excluded moves for school or self-employment and unused expenses from earlier years.',
     '- I moved for my T4 job only. I did not earn self-employment income at the new work location.',
     '- I measured both distances to the new workplace by the shortest public route.',
-    '- I paid these eligible costs in 2025 for my move, my household or our belongings.',
+    '- I paid these eligible costs in 2025 for my move, my household or our belongings. Nobody else is claiming the same costs.',
     '- Transportation and storage costs cover household items, including boats and trailers.',
     '- Travel costs cover the trip from the old home to the new one.',
     `- Temporary lodging and meals near either home cover at most 15 days in total.`,

@@ -261,6 +261,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: A separate calculation in integer cents matched all 638 fixture amounts, the seven settlements and 35 T691 table values. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Engine comparison and review are pending. The fixtures leave T4A box 018 at zero under the issue correction.
 
+### 2026-12-24 13:40 - #113 - Codex gpt-6.3-astra - builder
+- Did: Added marital status, the federal and Saskatchewan partner amounts and the partner’s income for the medical supplement. Checked shared claims and documented when the estimate stops.
+- Tested: All 62 partner tests passed. Minimum tax one cent above regular tax stopped the estimate. Both type checks and 3,267 tests passed after npm ci.
+- Left or unclear: Only the hand-worked coverage test failed. Lines 30300 and 58120 await the separate returns and independent review.
+
 ### 2026-12-24 13:33 - #107 - Codex gpt-6.3-astra - builder
 - Did: Checked the 2025 slips and fixed the pension questions after review. Explained the amounts already counted, where to enter eligible health premiums and when to check Form T746. Limited the questions to relevant 2025 transfers and deductions. Fixed the negative RRIF messages.
 - Tested: Both type checks and all 3,200 tests passed. Before age 65, all three answers about the box 018 plan gave the same full return. Checked the age cutoff, medical expenses, duplicate amounts, reminders and refusal wording.
@@ -290,6 +295,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Extended the independent mixed checker for OAS, CPP and senior amounts, declared workplace costs and tips, and multiple 30% T4Es above $82,125. Checked engine and rates at `4c3c9a8f0c7feeed19e6bdaaae46ed1737014cbb`.
 - Matched 27,583 recorded values across 308 hand-worked returns. Both type checks and all 3,164 repository tests passed. Ran 12,000 mixed random returns covering ages 17–90 plus directed cases. The mixed review records the part counts, form rows, correct amounts and refusal judgments.
 - The expanded run matched 4,275,763 shared values and all statuses. It exited 1 for 213 all-zero OAS worksheet display changes. BrightTax continues to stop at the documented scope boundaries for high-income supplements and several 30% slips. The follow-up items are self-employment, private pensions and spouses or partners.
+
 ### 2026-12-24 13:44 - #116 - Codex GPT-6.3 Astra - builder
 - Did: Added Form GST370 for employees and line 45700. Checked tax paid on expenses and professional dues against the actual deductions. Added filing and income reminders.
 - Tested: Both type checks and 3,182 tests passed. Checked all four fractions, rounding, limits, refusals, refunds and balances. A one-cent minimum tax bill still stops the estimate.
@@ -340,3 +346,37 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Matched all 29,989 values on 328 hand-worked returns. The 12,000 random and 1,634 directed and control returns compared 4,944,466 shared values in 56.90 seconds. Both type checks and all 3,422 tests passed.
 - The checker exited 1 for five severance-only T4 worksheet differences and 238 zero-OAS display changes. Shared amounts, balances and scoped refusal statuses agreed. The review records the avoidable stops where CPP is already zero under cent rounding.
 - Schedule 8 details with unknown months, individual GST receipt eligibility and every oversized input are outside this check. #113 and #120 remain follow-up work.
+### 2026-12-24 13:30 - #113 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked eight 2025 Saskatchewan returns through the refund or balance owing. Checked SK428 rows 11, 12 and 58120, both medical supplement columns, and the T691 rows that show zero minimum tax due in every case.
+- Tested: A separate exact-arithmetic script matched 796 amounts, one CPP month count, the basic personal amount ratio and the T691 summary. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator still needs to compare the fixtures with the engine when the implementation is ready.
+
+### 2026-12-24 13:56 - #113 - Codex gpt-6.3-astra - builder
+- Did: Fixed the four review questions, clarified time apart for work or care, and allowed the filer’s own share of Canadian interest on a joint T5. Other joint slip amounts still stop the estimate.
+- Tested: npm ci and npm test passed both type checks and all 3,312 tests. The five examples from review now get estimates.
+- Left or unclear: Stopped before integrating #104 and #116 as requested. Next fetch and merge origin/main, preserve both sets of changes, test partner credits and the medical supplement with business profit and loss, and check pay to a partner and joint ownership.
+
+### 2026-12-24 14:03 - #113 - Codex gpt-6.3-astra - builder
+- Did: Joined main at d75868c. Clarified joint ownership and wages paid to a spouse or common-law partner on T2125 lines 8340 and 9060.
+- Tested: Ran npm ci and npm test. Both type checks and all 3,509 tests passed. Checked 30300, 58120 and 45200 with a profit and a loss, the earned-income cutoff, CPP, the final refund or balance, and the employee GST rebate with a partner.
+- Left or unclear: The independent reviewer still needs to re-check the fixes and the merged branch.
+
+### 2026-12-24 18:56 - #113 - Codex gpt-6.3-astra - builder
+- Did: Clarified the living-apart question, message and notes for couples apart involuntarily without a relationship breakdown. No calculation changed.
+- Tested: Checked the CRA marital status page for 2025 and tested both full sentences. Both type checks and all 3,509 tests passed.
+- Left or unclear: The wording is ready for the reviewer to re-check.
+
+### 2026-12-24 13:52 - #113 - Opus 5.6 - reviewer
+- Did: checked the partner amounts, line 45200 with a partner and the changed questions at f79d20d against the 2025 CRA forms. Asked for changes.
+- Tested: my own calculator matched 1,374 returns, including one cent either side of each limit. 1,600 comparisons without a partner matched main at 7e12a95. npm ci, type checks and all 3,309 tests passed. Tests caught all 13 deliberate breaks. Repeated the comparisons and breaks in a new folder, with the same results, because another reviewer overwrote my scratch folder.
+- Left or unclear: no wrong number was found. Four questions turn people away wrongly: non-deductible child support, a partner with an infirmity who is not dependent, a divorce finalized in 2025 after an earlier separation, and being unsure about a transfer. The first three also narrow the issue's list of refusals.
+
+### 2026-12-24 18:54 - #113 - Opus 5.6 - reviewer
+- Did: Re-checked the partner work at ee4422e after it was joined with main. All four question fixes are done. Asked for one more wording change: couples apart only for school or because one is in prison are still together under the CRA rules, but the question turns them away.
+- Tested: Both type checks and all 3,509 tests passed. My own calculator matched all 2,090 estimates from 2,202 returns with a partner, covering business income, CPP, pensions, moving and the employee rebate. 1,600 comparisons without a partner matched main. All 12 deliberate breaks were caught.
+- Left or unclear: The living-apart question, its message, the notes and the test need the new wording. Tuition, rent, dividends, EI and cost of goods sold beside a partner were not in the random returns.
+
+### 2026-12-24 19:20 - #113 - Opus 5.6 (coordinator) - reviewer
+- Did: Checked the one wording change left from the re-check. The living-apart question now also covers school, health and prison, as the CRA page does. Approved a631b6e.
+- Tested: Read the whole change; no calculation is in it. Both type checks and all 3,509 tests pass.
+- Left or unclear: Nothing for this item. The Canada workers benefit with a partner is #120 and transferred credits are #122.

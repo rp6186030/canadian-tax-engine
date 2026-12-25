@@ -80,6 +80,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const t4es = t4esWithAmounts(input.t4eSlips);
   if (!business && !hasBenefits && !rental && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
+  // Partner net income is never part of this person’s 15000. Check the family sum at 45200.
   // Check combined income before any form narrows its totals.
   const wages = input.t4Slips.map((slip, index) => ({ field: `t4Slips[${index}].box14`, amount: BigInt(slip.box14) }));
   const otherIncome: Entry[] = [

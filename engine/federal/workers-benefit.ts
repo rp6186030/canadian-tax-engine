@@ -121,14 +121,21 @@ export const advancedWorkersBenefit = (input: SupportedTaxInput, rateFiles: Rate
     };
     const l43 = s6.money('43', 'Enter whichever is more: amount from line 28 or line 42. If you are not claiming the basic CWB or the CWB disability supplement, enter "0".',
       benefit.amount, benefit.working, benefit.sources);
-    const l44 = s6.money('38120', 'Total basic ACWB paid to you (box 10 of your RC210 slip)', entry.advancedBasic,
-      'Total from your RC210 box 10', [{ input: 'canadaWorkersBenefit.advancedBasic' }]);
-    const l46 = addLines(s6, '46', 'Line 44 plus line 45', [l44]);
-    const l47 = s6.money('38122', 'Total ACWB disability supplement paid to you (box 11 of your RC210 slip)', entry.advancedDisability,
-      'Total from your RC210 box 11', [{ input: 'canadaWorkersBenefit.advancedDisability' }]);
-    const l48 = addLines(s6, '48', 'Line 46 plus line 47', [l46, l47]);
-    l49 = s6.money('49', 'Advanced Canada workers benefit', minCents(l43.amount, l48.amount),
-      `Lesser of ${show(l43.amount)} and ${show(l48.amount)}`, [l43, l48]);
+    // Partner claims stop at input. Row 43 is then zero, hence so is 49
+    // regardless of which partner reports both box 10 totals. Do not invent row 45.
+    if (input.partner) {
+      l49 = s6.money('49', 'Advanced Canada workers benefit', ZERO,
+        'Line 43 is zero. Neither partner’s advances can change the lesser amount', [l43, { input: 'maritalStatus' }]);
+    } else {
+      const l44 = s6.money('38120', 'Total basic ACWB paid to you (box 10 of your RC210 slip)', entry.advancedBasic,
+        'Total from your RC210 box 10', [{ input: 'canadaWorkersBenefit.advancedBasic' }]);
+      const l46 = addLines(s6, '46', 'Line 44 plus line 45', [l44]);
+      const l47 = s6.money('38122', 'Total ACWB disability supplement paid to you (box 11 of your RC210 slip)', entry.advancedDisability,
+        'Total from your RC210 box 11', [{ input: 'canadaWorkersBenefit.advancedDisability' }]);
+      const l48 = addLines(s6, '48', 'Line 46 plus line 47', [l46, l47]);
+      l49 = s6.money('49', 'Advanced Canada workers benefit', minCents(l43.amount, l48.amount),
+        `Lesser of ${show(l43.amount)} and ${show(l48.amount)}`, [l43, l48]);
+    }
   }
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('41500', 'Advanced Canada workers benefit (ACWB) (complete Schedule 6)',
     l49.amount, 'Schedule 6, line 49', [l49]);

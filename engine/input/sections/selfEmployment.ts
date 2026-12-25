@@ -31,8 +31,7 @@ const expenseChecks = {
   rent: ['Rent was for property used in the business outside my home.'],
   repairs: ['I included only labour and materials for minor repairs and maintenance. I left out improvements and my own labour.',
     'For any daycare repairs, I can show that daily operations caused the damage and insurance did not cover it.'],
-  salaries: ['I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.',
-    'For any wages paid to my child, I checked the work was necessary, the pay was reasonable and I kept proof of payment.'],
+  salaries: ['I included only employee pay, benefits and eligible employer contributions. I left out my own pay and drawings.'],
   propertyTaxes: ['Property taxes were for business property outside my home.'],
   travel: ['I travelled to earn business income. I left meals and entertainment out of travel costs.'],
   utilities: ['I used these utilities for the business. I excluded the basic home phone charge and personal calls.'],
@@ -86,6 +85,13 @@ export function selfEmploymentConditionsQuestion(entry: Omit<Business, 'meetsCon
   if (goods?.subcontracts) statements.push('Subcontracts cover outside help with the goods I sell.');
   if (goods?.otherCosts) statements.push('Other costs relate directly to the goods I sell.');
   statements.push(...costs.flatMap(key => expenseChecks[key]));
+  // T4002 chapters 2–3. Ask once for lines 8340 and 9060 together.
+  if (goods?.directWages || entry.expenses.salaries) statements.push(
+    'I left out the value of unpaid help and any board or lodging for my spouse, common-law partner or dependent children.',
+    'If I included wages for my spouse, common-law partner or child, I paid them for work needed to earn income. The pay was reasonable for their age and matched what I would pay someone else.',
+    'For any such wages, I reported the pay on a T4 and kept proof of payment. I kept a signed receipt for cash or the cancelled cheque for payment by cheque.',
+    'If I paid a family member with business products, I included their value in both sales and wages.',
+  );
   if (home) {
     statements.push('Either my home workspace is my main place of business, or I use it only to earn business income and regularly meet clients, customers or patients there on an ongoing basis.');
     if (homeKeys.some(k => k !== 'carriedForward' && home[k])) statements.push(

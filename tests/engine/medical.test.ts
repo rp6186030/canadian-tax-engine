@@ -228,7 +228,7 @@ describe('interaction with other claims and minimum tax rows', () => {
 test('medical questions are complete, plain sentence lists with an unsure answer', () => {
   expect(MEDICAL_CONDITIONS_QUESTION.split('\n')).toEqual([
     '- Answer yes only if every statement below is true. Answer no if you are unsure; BrightTax will give a reason and no estimate for a positive claim.',
-    '- You paid these expenses for yourself.',
+    '- You or your spouse or common-law partner paid these expenses for yourself, your spouse or common-law partner, or dependent children of either of you under 18 at the end of 2025.',
     '- All the expenses were paid in one period of 12 months in a row ending in 2025.',
     '- Neither you nor anyone else claimed these expenses for 2024, and no one else is claiming them for 2025.',
     '- Each expense meets the CRA rules for that expense. Check the CRA list of eligible medical expenses and its required documents before answering.',
@@ -241,7 +241,7 @@ test('medical questions are complete, plain sentence lists with an unsure answer
     '- This is not a return for someone who died. BrightTax does not yet handle the special medical expense period for a death.',
   ]);
   expect(MEDICAL_ELIGIBLE_EXPENSES_URL).toMatch(/^https:\/\/www.canada.ca\//);
-  expect(MEDICAL_EXPENSES_QUESTION).toBe('Enter the total eligible medical expenses you paid for yourself in one period of 12 months in a row ending in 2025. Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below. Enter each expense once, including any eligible health plan premiums. Enter "0.00" if zero, or say that you have no claim.');
+  expect(MEDICAL_EXPENSES_QUESTION).toBe('Enter the total eligible medical expenses you or your spouse or common-law partner paid in one period of 12 months in a row ending in 2025. Exclude amounts that you or someone else were or will be reimbursed for, unless the reimbursement is included in income and is not deducted anywhere else on the return, as explained in the conditions below. Enter each expense once, including any eligible health plan premiums. Enter "0.00" if zero, or say that you have no claim.');
   expect(MEDICAL_CARE_QUESTION).toBe('Does this claim include attendant care, full-time care in a nursing home, care or supervision in a group home, or specialized care or training in a school, institution or other place? Answer yes if you are unsure. BrightTax cannot yet apply the rules linking these expenses and the disability amount.');
   expect(MEDICAL_WAGE_LOSS_QUESTION).toBe('Does any employment income on your T4 slips come from a wage-loss replacement plan? Answer yes if you are unsure. BrightTax gives no estimate if excluding that income could affect the refundable medical expense supplement.');
 });

@@ -1,0 +1,642 @@
+{
+  "description": "The filer’s net income partially reduces their federal basic personal amount. The supported common-law partner’s income must be subtracted from that reduced amount.",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "maritalStatus": "commonLaw",
+    "statusChangedIn2025": false,
+    "t4Slips": [],
+    "rrsp": null,
+    "partner": {
+      "netIncome": "15000.00",
+      "claimPartnerAmount": true,
+      "meetsConditions": true
+    },
+    "t5Slips": [
+      {
+        "box13": "210000.00",
+        "hasOtherBoxesOrCodes": false
+      }
+    ]
+  },
+  "compare": "listed",
+  "lines": [
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "210000.00",
+      "working": "Total interest from the T5 box 13 = 210000.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "210000.00",
+      "working": "Row 2 is the only interest entry = 210000.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "210000.00",
+      "working": "Row 9 with no interest previously reported = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "210000.00",
+      "working": "Federal Worksheet for line 12100, row 11 = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "210000.00",
+      "working": "Sum of rows 1 to 20, with one income entry = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "210000.00",
+      "working": "Row 21 with no self-employment income = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "210000.00",
+      "working": "Row 28 with no other payments on line 14700 = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "210000.00",
+      "working": "Carry total income from line 15000 = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "210000.00",
+      "working": "Row 34 with no deductions on rows 35 to 52 = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as directed on T1 page 4 because there are no EI benefits, OAS or net federal supplements = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "210000.00",
+      "working": "Line 23400 minus line 23500 of 0.00 = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "210000.00",
+      "working": "Carry net income from line 23600 = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "210000.00",
+      "working": "Row 57 with no taxable-income deductions = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "210000.00",
+      "working": "Taxable income from T1 line 26000 = 210000.00."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "177882.00",
+      "working": "Printed lower limit of the applicable column = 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "32118.00",
+      "working": "210000.00 minus 177882.00 = 32118.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "9314.22",
+      "working": "32118.00 × 29%, rounded to cents = 9314.22."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "36495.57",
+      "working": "Printed base tax from the applicable column = 36495.57."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "45809.79",
+      "working": "9314.22 plus 36495.57 = 45809.79."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "1",
+      "amount": "14538.00",
+      "working": "Printed base amount = 14538.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "2",
+      "amount": "1591.00",
+      "working": "Printed supplement amount = 1591.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "3",
+      "amount": "210000.00",
+      "working": "Filer’s net income from T1 line 23600 = 210000.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "4",
+      "amount": "177882.00",
+      "working": "Printed net income threshold = 177882.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "5",
+      "amount": "32118.00",
+      "working": "210000.00 minus 177882.00 = 32118.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "6",
+      "amount": "75532.00",
+      "working": "Printed divisor = 75532.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "7",
+      "ratio": "32118.00/75532.00",
+      "working": "Row 5 divided by row 6, kept as an exact ratio = 32118.00/75532.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "8",
+      "amount": "1591.00",
+      "working": "Printed phaseout multiplier = 1591.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "9",
+      "amount": "676.53",
+      "working": "(32118.00 ÷ 75532.00) × 1591.00, rounded once = 676.53."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "10",
+      "amount": "914.47",
+      "working": "1591.00 minus 676.53 = 914.47."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30000 worksheet",
+      "line": "11",
+      "amount": "15452.47",
+      "working": "14538.00 plus 914.47 = 15452.47."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "15452.47",
+      "working": "Federal Worksheet for line 30000, row 11 = 15452.47."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "1",
+      "amount": "15452.47",
+      "working": "Filer’s basic personal amount from T1 line 30000 = 15452.47."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "3",
+      "amount": "15452.47",
+      "working": "Row 1 with no caregiver amount on line 51090 = 15452.47."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "4",
+      "amount": "15000.00",
+      "working": "Partner’s whole-year T1 line 23600, as reported on the filer’s T1 page 1 = 15000.00."
+    },
+    {
+      "form": "Schedule 5",
+      "part": "Line 30300",
+      "line": "5",
+      "amount": "452.47",
+      "working": "15452.47 minus 15000.00, floored at zero = 452.47."
+    },
+    {
+      "form": "T1",
+      "line": "30300",
+      "amount": "452.47",
+      "working": "Schedule 5 page 2 row 5. The filer supported the partner and is the only one claiming this amount = 452.47."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "15904.94",
+      "working": "Add the applicable personal amounts from lines 30000, 30100 and 30300 = 15904.94."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "15904.94",
+      "working": "Carry row 84 = 15904.94."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "15904.94",
+      "working": "Add applicable amounts from rows 85, 96 and 97 = 15904.94."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "15904.94",
+      "working": "Row 98 with no disability amounts on rows 99 and 100 = 15904.94."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "15904.94",
+      "working": "Row 101 with no additional amounts on rows 102 to 105 = 15904.94."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "15904.94",
+      "working": "Add the amounts from row 106 and line 33200, where applicable = 15904.94."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2306.22",
+      "working": "15904.94 × 14.5%, rounded to cents = 2306.22."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2306.22",
+      "working": "Federal credit from T1 line 33800 = 2306.22."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2306.22",
+      "working": "Row 1 with no Schedule 9 credit at row 2 = 2306.22."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up threshold = 8319.38."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "2306.22 minus 8319.38, floored at zero = 0.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "0.00 × 3.45% = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Federal Worksheet for line 34990, row 7 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2306.22",
+      "working": "Lines 33800 plus 34990, with no donation credit = 2306.22."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "45809.79",
+      "working": "Federal tax on taxable income from row 76 = 45809.79."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "45809.79",
+      "working": "Row 119 with no tax on split income = 45809.79."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2306.22",
+      "working": "Carry the credits from line 35000 = 2306.22."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2306.22",
+      "working": "Row 122 with no dividend credit or minimum-tax carryover = 2306.22."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "43503.57",
+      "working": "45809.79 minus 2306.22, floored at zero = 43503.57."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "43503.57",
+      "working": "Line 42900 with no federal surtax = 43503.57."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "43503.57",
+      "working": "Row 128 with no federal foreign tax credit = 43503.57."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "43503.57",
+      "working": "Row 130 with no investment tax credit recapture = 43503.57."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "43503.57",
+      "working": "Row 132 with no logging tax credit = 43503.57."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "43503.57",
+      "working": "Line 40600 with no credits on rows 135 to 137. The T691 check in the README gives no minimum tax = 43503.57."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "43503.57",
+      "working": "Line 41700 with no advanced Canada workers benefit or special taxes = 43503.57."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "210000.00",
+      "working": "Taxable income from T1 line 26000 = 210000.00."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "210000.00",
+      "working": "Taxable income carried from SK428 row 1 = 210000.00."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "152750.00",
+      "working": "Printed lower limit of the applicable column = 152750.00."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "57250.00",
+      "working": "210000.00 minus 152750.00 = 57250.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "8301.25",
+      "working": "57250.00 × 14.5%, rounded to cents = 8301.25."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "18024.49",
+      "working": "Printed base tax from the applicable column = 18024.49."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "26325.74",
+      "working": "8301.25 plus 18024.49 = 26325.74."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "11",
+      "amount": "21440.00",
+      "working": "Printed Saskatchewan spouse or common-law partner base amount = 21440.00."
+    },
+    {
+      "form": "SK428",
+      "line": "12",
+      "amount": "15000.00",
+      "working": "Partner’s whole-year T1 line 23600, as reported on the filer’s T1 page 1 = 15000.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58120",
+      "amount": "6440.00",
+      "working": "21440.00 minus 15000.00, floored at zero and capped at 19491.00 = 6440.00."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "25931.00",
+      "working": "Add applicable basic, age, partner and senior supplementary amounts = 25931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "25931.00",
+      "working": "Carry row 20 = 25931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "25931.00",
+      "working": "Add row 21 and row 31 where applicable = 25931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "25931.00",
+      "working": "Row 32 with no pension or caregiver amount = 25931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "25931.00",
+      "working": "Row 35 with no disability amounts = 25931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "25931.00",
+      "working": "Row 38 with no additional amounts on rows 39 to 41 = 25931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "25931.00",
+      "working": "Add row 42 and line 58769 where applicable = 25931.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2722.76",
+      "working": "25931.00 × 10.5%, rounded to cents = 2722.76."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2722.76",
+      "working": "Line 58840 with no donation credit = 2722.76."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "26325.74",
+      "working": "Saskatchewan bracket tax from row 8 = 26325.74."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "26325.74",
+      "working": "Row 58 with no farm and small business capital gains credit = 26325.74."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "26325.74",
+      "working": "Row 60 with no tax on split income = 26325.74."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2722.76",
+      "working": "Carry the credits from line 61500 = 2722.76."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2722.76",
+      "working": "Row 63 with no dividend credit or minimum-tax carryover = 2722.76."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "23602.98",
+      "working": "26325.74 minus 2722.76, floored at zero = 23602.98."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "23602.98",
+      "working": "Row 67 with no additional tax for minimum tax purposes = 23602.98."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "23602.98",
+      "working": "Row 69 with no provincial foreign tax credit = 23602.98."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "23602.98",
+      "working": "Row 71 with no political contribution credit = 23602.98."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "23602.98",
+      "working": "Row 74 with no labour-sponsored venture capital credit = 23602.98."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "23602.98",
+      "working": "Row 78 with no mineral exploration credit = 23602.98."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "23602.98",
+      "working": "Row 80 with no graduate tuition credit = 23602.98."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "43503.57",
+      "working": "Carry net federal tax from line 42000 = 43503.57."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "23602.98",
+      "working": "Saskatchewan tax from SK428 row 82 = 23602.98."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "67106.55",
+      "working": "43503.57 of federal tax plus 23602.98 of Saskatchewan tax = 67106.55."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "67106.55",
+      "working": "Carry total payable from line 43500 = 67106.55."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "67106.55",
+      "working": "Total payable of 67106.55 minus total credits of 0.00 = 67106.55."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "67106.55",
+      "working": "Positive balance owing from row 167 = 67106.55."
+    }
+  ]
+}

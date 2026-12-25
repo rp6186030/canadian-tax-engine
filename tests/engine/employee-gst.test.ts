@@ -102,6 +102,20 @@ test('Chart 1, Part B in printed order and 45700, at the exact combined deductio
   expect(estimate(mixed, { ...both, t4Slips: [slip({ box22: '2768.44' })] }).outcome).toEqual({ kind: 'zero' });
 });
 
+test('a married employee can claim the rebate without being a partner in a business', () => {
+  // 31133 less 105 is below the two personal amounts on each form.
+  // GST370 Part B row 4: 105 × 5/105 = 5, refunded in full.
+  const household = { maritalStatus: 'married', partner: { netIncome: zero, claimPartnerAmount: true, meetsConditions: true },
+    t4Slips: [slip({ box44: '105.00' })] };
+  const answer = estimate(gst(), household);
+  expect(value(answer, '30300')).toEqual(money('16129.00'));
+  expect(value(answer, '45700')).toEqual(money('5.00'));
+  expect(answer.outcome).toEqual({ kind: 'refund', amount: dollars('5.00') });
+  expect(run(gst(), { ...household, questions: { ...questions, gstHstRebate: true } })).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'GST_HST_REBATE', field: 'questions.gstHstRebate' }],
+  });
+});
+
 test('T4044 situation 1 skips Chart 1 for dues alone, including receipts without a T4', () => {
   const answer = estimate(mixed, { t4Slips: [], otherDues: dues('1133.00') });
   const direct = (line: string, label: string, amount: string, key: string) =>

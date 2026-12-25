@@ -140,7 +140,7 @@ describe('what gets no number', () => {
   });
 
   test.each<[string, string, string]>([
-    ['box21', 'C', 'T5_CANCELLED_SLIP'], ['box23', '2', 'T5_JOINT_ACCOUNT'], ['box23', '3', 'T5_NOT_AN_INDIVIDUAL'],
+    ['box21', 'C', 'T5_CANCELLED_SLIP'], ['box23', '3', 'T5_NOT_AN_INDIVIDUAL'],
     ['box23', '4', 'T5_NOT_AN_INDIVIDUAL'], ['box23', '5', 'T5_NOT_AN_INDIVIDUAL'], ['box27', 'USD', 'T5_FOREIGN_CURRENCY'],
   ])('T5 %s showing %s', (box, value, code) => {
     expect(codes({ t5Slips: [t5({ [box]: value })] })).toEqual([`${code} t5Slips[0].${box}`]);
@@ -165,6 +165,8 @@ describe('what gets no number', () => {
       return answer.warnings.map(warning => `${warning.code} ${warning.field}`);
     };
     expect(notes({ box21: 'O', box23: '1' })).toEqual([]);
+    expect(notes({ box23: '2' })).toEqual([]);
+    expect(notes({ box23: '2', box13: '1.00' })).toEqual(['JOINT_INTEREST_SHARE t5Slips[0].box13']);
     expect(notes({ box21: 'A' })).toEqual(['T5_AMENDED t5Slips[0].box21']);
   });
 
