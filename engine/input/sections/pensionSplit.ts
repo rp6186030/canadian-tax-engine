@@ -1,5 +1,7 @@
 // T1032 E (25), pages 1–4. See docs/pension-split-2025.md.
 import federal from '../../../data/2025/federal.json';
+import type { TaxInput } from '../types';
+import { seniorBirthYear } from './seniors';
 import type { Cents } from '../../money';
 import { reasonAt, type Section } from '../section';
 
@@ -70,3 +72,35 @@ export const pensionSplit: Section<Split | null> = {
   ],
   feeds: () => [],
 };
+
+// Use the same #107 partition for 11500, T1032 line 35 and the mixed-slip check.
+type T4a = TaxInput['t4aSlips'][number];
+export function eligibleT4a(slip: T4a, box: 'box016' | 'box018' | 'box024', senior: boolean) {
+  return box === 'box016' || (senior && (box === 'box024' || slip.box018Plan === 'yes'));
+}
+
+export function splitReasons(input: TaxInput) {
+  const split = input.pensionSplit;
+  if (!split?.splitAmount) return [];
+  if (!input.partner) return [reasonAt('pensionSplit', {
+    code: 'PENSION_SPLIT_PARTNER', cra: 'Form T1032, page 1',
+    message: 'Pension splitting needs a spouse or common-law partner. BrightTax cannot handle the death of a partner in 2025.',
+  })];
+  if (split.role === 'receiving') return [];
+  const senior = input.birthYear <= seniorBirthYear;
+  const mixed = (field: string) => reasonAt(field, {
+    code: 'PENSION_SPLIT_MIXED_TAX', cra: 'Form T1032, line 35',
+    message: 'This slip includes eligible pension and non-pension income. Form T1032 does not explain how to divide the tax deducted between them. Check with the CRA.',
+  });
+  const reasons = [];
+  for (const [i, s] of input.t4aSlips.entries()) {
+    if (s.box022 && (s.box020 || s.box028 || s.box042 || s.box048 || s.box105 || s.box130)
+      && (['box016', 'box018', 'box024'] as const).some(box => s[box] && eligibleT4a(s, box, senior))) {
+      reasons.push(mixed(`t4aSlips[${i}].box022`));
+    }
+  }
+  for (const [i, s] of input.t4rspSlips.entries()) {
+    if (senior && s.box16 && s.box30 && (s.box22 || s.box26 || s.box28)) reasons.push(mixed(`t4rspSlips[${i}].box30`));
+  }
+  return reasons;
+}

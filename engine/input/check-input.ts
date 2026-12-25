@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { splitReasons } from './sections/pensionSplit';
 import { checkPartner, partnerReasons } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
@@ -74,7 +75,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  found.push(...partnerReasons(input));
+  found.push(...partnerReasons(input), ...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input));
 
@@ -100,6 +101,7 @@ function findWarnings(input: TaxInput): Warning[] {
   return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
+    .filter(warning => warning.code !== 'PENSION_SPLIT_OMITTED' || !input.pensionSplit?.splitAmount)
     .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
 }
 

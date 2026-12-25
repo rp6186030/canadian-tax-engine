@@ -81,7 +81,7 @@ test('December birthday, both kinds of lump sum, several slips and every row of 
   ]);
   expect(result.lines).toContainEqual({ ref: t1('31400'), label: 'Pension income amount (use Federal Worksheet) (maximum $2,000)',
     value: money(120000), working: 'Lesser of line 8 ($1,200.00) and $2,000.00',
-    basis: [prior(row('8')), rate('pensionIncomeMaximum'), source('questions.pensionSplitting')] });
+    basis: [prior(row('8')), rate('pensionIncomeMaximum'), source('pensionSplit')] });
   expect(result.lines).toContainEqual({ ref: province('58360'), label: 'Pension income amount (maximum $1,000)',
     value: money(100000), working: 'Lesser of T1 line 31400 ($1,200.00) and $1,000.00',
     basis: [prior(t1('31400')), rate('pensionIncomeMaximum', 'saskatchewan')] });
@@ -247,7 +247,6 @@ test.each<[string, Fields]>([
   ['T4A_OTHER_BOXES', { t4aSlips: [t4a({ hasOtherBoxes: true })] }],
   ['RRIF_EXCEPTIONS', { questions: { ...questions, rrifExceptions: true } }],
   ['PENSION_INCOME', { questions: { ...questions, pensionIncome: true } }],
-  ['PENSION_SPLITTING', { questions: { ...questions, pensionSplitting: true } }],
   ['RDSP_INCOME', { questions: { ...questions, rdspIncome: true } }],
   ...['box016', 'box018', 'box024'].map((box): [string, Fields] => ['NEGATIVE_T4A_PENSION', { t4aSlips: [t4a({ [box]: '-745.67' })] }]),
 ])('%s refuses with no number or personal details', (code, fields) => {
@@ -309,7 +308,7 @@ Ignore box 37. The slip says to leave this annuity purchase out of income and de
 - Box 26 says yes or box 32 is filled in. Never enter a SIN or account number.
 - You may have to report income from a spouse’s or common-law partner’s RRIF, or they may have to report yours.
 - Box 22 shows a deduction in brackets.`);
-  expect(QUESTIONS.pensionSplitting.ask).toBe('Do you want to split pension income with a spouse or common-law partner on Form T1032? Answer no if you are unsure. The checklist will remind you to check this choice.');
+
   expect(QUESTIONS.rdspIncome.ask).toBe('Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?');
 });
 
