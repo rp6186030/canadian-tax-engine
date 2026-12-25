@@ -452,6 +452,24 @@ calculators. Mixed returns include farm inventory and home costs,
 vehicle expenses and depreciation, as well as northern residents,
 OAS and EI repayments, foreign tax and prior losses.
 
+## Farm machinery
+
+The default run covers Classes 6, 8, 10, 12, 16 and 50 on
+T2042 Areas A–D. It checks the full new cost and net sale proceeds
+separately for a trade-in, combines multiple sales in a class,
+and checks the short-year ceiling, chosen claim and closing UCC.
+Recapture and terminal losses enter lines 9600 and 9790 before
+inventory adjustments. Amount ii includes machinery, equipment and
+vehicle claims, and line 9936 removes the personal vehicle share.
+
+All six machinery fixtures run through both calculators. The random
+and directed returns mix machinery with farm vehicles, home office
+costs, inventory, rental losses, stock options, northern residents,
+disability supports, child care, the workers benefit, OAS repayment
+and couples. The minimum-tax check carries the farm result through
+T1 line 14100 and checks the T691 decision at the cent boundary.
+[T2042 (25), pages 3 and 5–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Guide T4002, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
