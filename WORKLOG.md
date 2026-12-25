@@ -489,3 +489,9 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Placed lines 11600 and 21000 on the T1A Part 2 income and deduction rows. Corrected split T5 rounding and recognized a CPP pension-start refusal when negative total income is independently established.
 - Replayed all five reported cases and ran seeds 777004, 777005 and 777006 at engine revision `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`. All 364 fixtures and 50,799 base returns agreed on amounts, status, slip invariants and paired returns.
 - The review records the form rows, exact T5 split and the accepted refusal causes. The engine and fixture files remain as on main.
+
+### 2026-12-24 - #132, #134 - Codex - reviewer
+- Added independent T778 Parts A–C and Schedule 6 eligible-dependant calculations from the saved 2025 forms. The two switches default to off pending integration on main.
+- Matched all 752 recorded values on seven #132 fixtures and all 778 on six #134 fixtures. Ran 58 child-care and 41 family CWB oracle boundary returns plus two T778 Part D scope controls.
+- Rechecked engine revision `8ceb779c29e87f1eac4f276484d28b9ddb8775ff` with both switches off at seed 777004. All 16,933 base returns and 5,546,303 shared rows agreed.
+- Engine comparisons for the new features, their questions and refusal wording remain pending. The review records the official form rows and fixture commits.

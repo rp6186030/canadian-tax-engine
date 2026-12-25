@@ -10,7 +10,8 @@ from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
 PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370")
 PARTS = (*PERSON_PARTS, "partner",
-         "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children")
+         "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
+         "child care", "family CWB")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -199,7 +200,33 @@ def dependent_child(income=0, claim="eligibleDependant"):
     return {**amounts(netIncome=income), "claim": claim}
 
 
-def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None):
+def care_claim(expenses, younger=1, older=0, other=None, confirmed=True):
+    return {"childrenBorn2019OrLater": younger, "childrenBorn2009To2018": older,
+            "otherPerson": other, "meetsConditions": confirmed, **amounts(expenses=expenses)}
+
+
+def care_other_person(net, claimed=0, weeks=0, months=0):
+    return {**amounts(netIncome=net, claimed=claimed), "situation": {"weeks": weeks, "partTimeMonths": months}}
+
+
+def sample_child_parts(inputs, parts, index, child_care, family_cwb):
+    if not inputs.get("dependentChildren"):
+        return
+    other = inputs.get("partner")
+    if child_care and index % 5 == 0:
+        support = care_other_person(money(other, "netIncome"), weeks=6) if other else None
+        inputs["childCare"] = care_claim(390001, other=support)
+        parts.append("child care")
+    if family_cwb and index % 5 < 3:
+        entry = worker(advanced=7501) | {"hasEligibleDependant": index % 7 != 0}
+        if other:
+            entry["partner"] = cwb_partner(min(650000, money(other, "netIncome")))
+        inputs["canadaWorkersBenefit"] = entry
+        parts.append("family CWB")
+
+
+def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
+                   child_care=False, family_cwb=False):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -213,6 +240,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             inputs.update(dependentChildren=listed,
                           eligibleDependantConditions=True, canadaWorkersBenefit=None)
             parts.append("children")
+        sample_child_parts(inputs, parts, index, child_care, family_cwb)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
                          1612901, 2143999, 2144000, 2144001, random.randrange(8500001)))
@@ -250,6 +278,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         if inputs.get("partnerTransfers"):
             inputs["partnerTransfers"]["saskatchewan"]["dependentChildren"] = "0.00"
         parts.append("children")
+    sample_child_parts(inputs, parts, index, child_care, family_cwb and couple_cwb)
     return inputs, sorted(parts, key=PARTS.index)
 
 
@@ -552,10 +581,10 @@ def minimum_tax_seed(profile):
     return inputs
 
 
-def aim_with_interest(inputs, target, row, form="T1", part=""):
+def aim_with_interest(inputs, target, row, form="T1", part="", **features):
     """Adjust a free interest amount against a form row before sending the case."""
     for _ in range(15):
-        ledger, _ = calculate(inputs)
+        ledger, _ = calculate(inputs, **features)
         difference = target - ledger[form, part, row]
         if not difference:
             return
@@ -1167,6 +1196,91 @@ def child_boundaries():
     for expense in minimum_tax_sweep(inputs, 12, children=True):
         inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
         yield f"eligible dependant minimum tax at expenses {expense}", deepcopy(inputs), [*parts, "children"]
+
+
+def child_care_boundaries():
+    parts = ["children", "child care"]
+    base = {"birthYear": 1990, "birthMonth": 6, "dependentChildren": [dependent_child(claim="none")]}
+    for pay in (1199999, 1200000, 1200001, 1500000):
+        for expenses in (799999, 800000, 800001):
+            yield f"T778 Parts A–B, pay {pay}, expenses {expenses}", base | {
+                "t4Slips": [t4(pay, taxable_cpp=False, premiums=False)], "childCare": care_claim(expenses)
+            }, parts
+    inputs = base | {"t4Slips": [t4(3000000, taxable_cpp=False, premiums=False)],
+                     "dependentChildren": [dependent_child(claim="none"), dependent_child(claim="none")]}
+    for other_net in (2999999, 3000000, 3000001):
+        for weeks, months in ((0, 0), (3, 0), (0, 2), (3, 2)):
+            yield f"T778 comparison net {other_net}, weeks {weeks}, months {months}", inputs | {
+                "childCare": care_claim(1200000, 1, 1, care_other_person(
+                    other_net, claimed=32500 if other_net > 3000000 else 0, weeks=weeks, months=months))
+            }, parts
+    yield "T778 row 9 floors below zero", inputs | {
+        "childCare": care_claim(100000, 1, 1, care_other_person(4000000, claimed=100001))}, parts
+    yield "T778 ignores a business loss when finding earned income", base | {
+        "t4Slips": [t4(1000000, taxable_cpp=False, premiums=False)],
+        "selfEmployment": business(100, supplies=101), "childCare": care_claim(800000),
+    }, [*parts, "self-employment"]
+    yield "T778 counts CPP disability in earned income", base | {
+        "t4aP": cpp(disability=100001), "childCare": care_claim(100000),
+    }, parts
+    yield "T778 counts tips and taxable scholarships in earned income", base | {
+        "otherEmploymentIncome": confirmation(tips=120001, occasionalEarnings=0),
+        "t4aSlips": [t4a(award=200000)], "childCare": care_claim(200000),
+    }, [*parts, "tips", "T4A"]
+    for threshold in (LIMITS["ei_repayment"][0], LIMITS["oas_repayment"][0]):
+        inputs = base | {"birthYear": 1958, "t4Slips": [t4(1200000, taxable_cpp=False, premiums=False)],
+                         "childCare": care_claim(100000), "otherInterest": amounts(
+                             creditedNotReceived=0, onTaxRefund=0, noSlip=9000000)}
+        if threshold == LIMITS["ei_repayment"][0]:
+            inputs["t4eSlips"] = [ei(500000, 500000, rate="30%")]
+        else:
+            inputs["t4aOas"] = oas(600000)
+        for delta in (-4, -1, 0, 1, 4):
+            aim_with_interest(inputs, threshold + delta, "23400", child_care=True)
+            yield f"T778 repayment base {threshold + delta}", deepcopy(inputs), parts
+    inputs, prior_parts = minimum_tax_profile(13)
+    inputs.update(dependentChildren=[dependent_child(claim="none")], childCare=care_claim(400000),
+                  canadaWorkersBenefit=None)
+    for expense in minimum_tax_sweep(inputs, 13, child_care=True):
+        inputs["employmentExpenses"]["otherExpenses"] = dollars(expense)
+        yield f"T778 minimum tax at expense {expense}", deepcopy(inputs), [*prior_parts, *parts]
+
+
+def family_cwb_boundaries():
+    parts = ["children", "family CWB"]
+    base = {"birthYear": 1990, "birthMonth": 6, "dependentChildren": [dependent_child(claim="none")]}
+    for target in (300000, 3063900, 4939300, 4938900, 5500900):
+        for delta in (-1, 0, 1):
+            for disability in (False, True):
+                yield f"family CWB at {target + delta}, disability {disability}", base | {
+                    "t4Slips": [t4(target + delta, taxable_cpp=False, premiums=False)],
+                    "canadaWorkersBenefit": worker(disability=disability) | {"hasEligibleDependant": True},
+                    "disabilityAmount": {"meetsConditions": True} if disability else None,
+                }, parts
+    for year, full in ((2007, 0), (1990, 12)):
+        yield f"family CWB parent born {year}, full-time months {full}", base | {
+            "birthYear": year, "t4Slips": [t4(1800000, taxable_cpp=False, premiums=False)],
+            "tuition": tuition(300000, 0, 0, 0, full=full),
+            "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True},
+        }, parts
+    for eligible in (False, True):
+        for advance in (1, 281300, 350000):
+            yield f"family CWB eligible child {eligible}, advance {advance}", base | {
+                "t4Slips": [t4(2500000, taxable_cpp=False, premiums=False)],
+                "canadaWorkersBenefit": worker(advanced=advance) | {"hasEligibleDependant": eligible},
+            }, parts
+    for with_child in (False, True):
+        yield f"family CWB two DTCs, eligible child {with_child}", base | {
+            "maritalStatus": "married", "partner": partner(5400000, claim=False),
+            "dependentChildren": base["dependentChildren"] if with_child else [],
+            "t4Slips": [t4(2200000, taxable_cpp=False, premiums=False)],
+            "canadaWorkersBenefit": worker(disability=True) | {
+                "hasEligibleDependant": with_child, "partner": cwb_partner(4500000, dtc=True)},
+            "disabilityAmount": {"meetsConditions": True},
+        }, ["partner", *parts] if with_child else ["partner", "couple CWB"]
+    yield "family CWB eligible dependant without a listed child", base | {
+        "dependentChildren": [], "canadaWorkersBenefit": worker() | {"hasEligibleDependant": True},
+    }, ["family CWB"]
 
 
 def credits_from_partner(rows):

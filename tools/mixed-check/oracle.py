@@ -536,7 +536,7 @@ def noncapital_loss(t1):
                sum(t1[line] for line in (11300, 11400, 11500, 11600, 11900, 12900, 13000, 13010)))
     income = sum(map(positive, sources))
     losses = sum(positive(-source) for source in sources) + t1[25000]
-    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21900, 22200, 22215, 23200, 23500))
+    deductions = sum(t1[line] for line in (20800, 20805, 21000, 21400, 21900, 22200, 22215, 23200, 23500))
     return positive(losses - positive(income - deductions))
 
 
@@ -704,7 +704,7 @@ def check_couple_cwb(data, enabled):
         raise Refusal("couple RC210 claimant conflict")
 
 
-def schedule_6(data, pay, scholarship, business, net, out):
+def schedule_6(data, pay, scholarship, business, net, out, *, family_cwb=False):
     entry = data.get("canadaWorkersBenefit")
     if not entry:
         return 0, 0
@@ -712,10 +712,14 @@ def schedule_6(data, pay, scholarship, business, net, out):
     disability = entry.get("claimDisabilitySupplement")
     partner = data.get("partner")
     partner_cwb = entry.get("partner")
+    eligible_dependant = family_cwb and entry.get("hasEligibleDependant", False)
+    eligible_spouse = (partner_cwb or {}).get("isEligibleSpouse")
+    if eligible_dependant and not data.get("dependentChildren"):
+        raise Refusal("CWB eligible dependant missing")
     advanced_basic, advanced_disability = (money(entry, field) for field in
                                            ("advancedBasic", "advancedDisability"))
     advanced_partner = money(partner_cwb, "advancedBasic")
-    if (basic or disability) and not partner and data.get("birthYear", 1990) > 2006:
+    if (basic or disability) and not (partner or eligible_dependant) and data.get("birthYear", 1990) > 2006:
         raise Refusal("workers benefit under 19")
     if (basic or disability) and not entry.get("meetsConditions"):
         raise Refusal("workers benefit conditions")
@@ -726,17 +730,18 @@ def schedule_6(data, pay, scholarship, business, net, out):
     # Schedule 6 p. 3 skips the benefit calculation once net income equals
     # the printed cut-off. The previous cent can already round to zero.
     basic_cutoff, disability_cutoff = LIMITS["cwb_income_cutoffs"]
+    if eligible_dependant or eligible_spouse:
+        main_max, main_threshold, dtc_threshold, exemption_cap = LIMITS["cwb_family"]
+        basic_cutoff, disability_cutoff, both_cutoff = LIMITS["cwb_family_cutoffs"]
     family_working = working
     adjusted = positive(net)
     exemption = 0
     disability_rate = 150
     rows = {}
-    if (basic or disability) and (partner_cwb or {}).get("isEligibleSpouse"):
+    if (basic or disability) and eligible_spouse:
         partner_working = money(partner_cwb, "workingIncome")
         partner_net = money(partner, "netIncome")
         partner_adjusted = positive(partner_net)
-        main_max, main_threshold, dtc_threshold, exemption_cap = LIMITS["cwb_family"]
-        basic_cutoff, disability_cutoff, both_cutoff = LIMITS["cwb_family_cutoffs"]
         if partner_cwb.get("hasDisabilityTaxCredit"):
             disability_rate = 75
             disability_cutoff = both_cutoff
@@ -751,10 +756,12 @@ def schedule_6(data, pay, scholarship, business, net, out):
         rows[14] = exemption
     family_net = adjusted - exemption
     full_time = (data.get("tuition") or {}).get("monthsFullTime", 0)
-    if full_time >= 8 and (basic or disability):
+    if full_time >= 8 and (basic or disability) and not eligible_dependant:
         raise Refusal("workers benefit full-time student")
     basic_credit = disability_credit = 0
     if basic or disability:
+        if family_cwb and "hasEligibleDependant" in entry:
+            rows["38100"] = 1 if eligible_dependant else 2
         rows.update({1: pay, 2: scholarship, 3: positive(business), 5: working, 6: family_working,
                      7: net, 10: net, 12: positive(net), 13: adjusted, 15: family_net})
     if basic and working > 0 and family_working > main_base and family_net < basic_cutoff:
@@ -797,7 +804,7 @@ def schedule_6(data, pay, scholarship, business, net, out):
 
 def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxable_gain, dues, moving, self_cpp, enhanced_cpp,
                 investment, employment, legal, dividends, other_dividends, credit_33800,
-                donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out):
+                donation_credit, fed_gross, fed_credits, fed_dividend_credit, fed_political, out, *, child_care=0):
     # Rows 5–7 and note 3: C - max(0, net rent + C), floored at zero.
     # The entry does not identify C. Row 7 is at most the loss, attained
     # when C equals the loss. Exact carrying charges can be supplied as a fact.
@@ -809,7 +816,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     gain_adjustment = gross_gain - taxable_gain if gross_gain > 0 else 0
     after_gains = after_property + gain_adjustment
     interest, counsel = money(investment, "interestExpenses"), money(investment, "carryingCharges")
-    ordinary_deductions = dues + moving + self_cpp + enhanced_cpp
+    ordinary_deductions = dues + child_care + moving + self_cpp + enhanced_cpp
     property_expenses = interest + counsel
     employment_addback = employment - legal
     half_addback = times(ordinary_deductions + property_expenses + employment_addback, 50)
@@ -829,13 +836,14 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     difference = positive(minimum - normal_net)
     out.rows("T691", dict.fromkeys((2, 3, 4, 8, 9, 10, 11, 14, 16, 17, 18, 19,
             24, 25, 26, 28, 29, 30, 31, 32, 35, 36, 37, 38, 41, 42, 43, 45, 46, 47, 48,
-            49, 50, 52, 55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
+            49, 50, 55, 57, 59, 60, 61, 62, 65, 66, 70, 72, 73, 74, 75, 87, 89, 90,
             91, 100, 101), 0), "Part 1")
     out.rows("T691", {1: unfloored_taxable, 5: charges, 6: before_charges, 7: rent_adjustment,
                        12: after_property, 13: after_property,
                        15: gross_gain, 20: gross_gain, 21: taxable_gain, 22: abs(gross_gain - taxable_gain),
                        23: gain_adjustment, 27: after_gains, 33: after_gains, 34: after_gains,
-                       44: after_gains, 51: dues, 53: dues, 54: dues, 56: moving, 57: self_cpp, 58: enhanced_cpp,
+                       44: after_gains, 51: dues, 52: child_care, 53: dues + child_care, 54: dues + child_care,
+                       56: moving, 57: self_cpp, 58: enhanced_cpp,
                        63: ordinary_deductions, 64: interest, 67: counsel, 68: property_expenses,
                        69: employment, 71: legal, 76: legal, 77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
@@ -1167,7 +1175,53 @@ def spouse_amounts(partner, bpa, out):
     return federal, {11: sk_base, 12: net, "58120": min(sk_cap, positive(sk_base - net))}
 
 
-def children_amounts(data, bpa, out, enabled):
+def child_care_deduction(data, income, earned, out, *, enabled, part_d):
+    entry = data.get("childCare") or {}
+    expenses = money(entry, "expenses")
+    if not expenses:
+        return 0
+    if not enabled:
+        raise Refusal("child care unavailable")
+    if not entry.get("meetsConditions"):
+        raise Refusal("child care conditions")
+    younger, older = (entry[field] for field in ("childrenBorn2019OrLater", "childrenBorn2009To2018"))
+    if min(younger, older) < 0 or not 0 < younger + older <= len(data.get("dependentChildren") or []):
+        raise Refusal("child care child counts")
+    young_limit, older_limit = LIMITS["child_care_annual"]
+    annual = younger * young_limit + older * older_limit
+    earned_limit = times(earned, 2, 3)
+    limit = min(annual, expenses, earned_limit)
+    rows = {"67950": expenses, 1: younger * young_limit, 3: older * older_limit,
+            4: annual, 5: expenses, 6: earned_limit, 7: limit}
+    other = entry.get("otherPerson")
+    other_net = money(other, "netIncome")
+    situation = (other or {}).get("situation") or {}
+    weeks, months = (situation.get(field, 0) for field in ("weeks", "partTimeMonths"))
+    if not (0 <= weeks <= 53 and 0 <= months <= 12):
+        raise Refusal("child care period limits")
+    income = positive(income)
+    higher = other is not None and income > other_net
+    if part_d and limit == earned_limit and (other is None or higher):
+        raise Refusal("child care Part D")
+    if higher:
+        if weeks or months:
+            period = times(annual, *LIMITS["child_care_period_rate"])
+            part_c = period * (weeks + months)
+            deduction = min(limit, part_c)
+            rows.update({10: period, 11: period * weeks, 12: period * months, "67980": part_c, 14: deduction})
+        else:
+            deduction = 0
+    else:
+        claimed = money(other, "claimed") if income < other_net else 0
+        deduction = positive(limit - claimed)
+        if claimed:
+            rows[8] = claimed
+        rows[9] = deduction
+    out.rows("T778", rows)
+    return deduction
+
+
+def children_amounts(data, bpa, out, enabled, family_cwb):
     children = data.get("dependentChildren") or []
     if not children:
         return 0, {}
@@ -1181,7 +1235,7 @@ def children_amounts(data, bpa, out, enabled):
         if questions.get(field):
             raise Refusal(reason)
     cwb = data.get("canadaWorkersBenefit") or {}
-    if cwb.get("claimBasic") or cwb.get("claimDisabilitySupplement"):
+    if not family_cwb and (cwb.get("claimBasic") or cwb.get("claimDisabilitySupplement")):
         raise Refusal("workers benefit with children")
     claims = [child for child in children if child["claim"] == "eligibleDependant"]
     if len(claims) > 1:
@@ -1273,7 +1327,7 @@ def transferred_amounts(data, partner_net, out, enabled, children):
 
 
 def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=True, partner_transfers=True,
-              children=True):
+              children=True, child_care=False, family_cwb=False, child_care_part_d=False):
     out = Ledger()
     t4, t5, t4e, t5007, t4a = (data.get(field) or [] for field in
                               ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips"))
@@ -1418,6 +1472,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                     t1[22215], t1[22900], legal, t1[10400], money(tip_entry, "tips"),
                     out, new_work_expenses)
     t1[23300] = sum(t1[row] for row in (20700, 20800, 20805, 21000, 21200, 21900, 22100, 22200, 22215, 22900, 23200))
+    care_earned = pay + positive(business) + t1[13010] + t1[11410]
+    t1[21400] = child_care_deduction(data, t1[15000] - t1[23300], care_earned, out,
+                                     enabled=child_care, part_d=child_care_part_d)
+    t1[23300] += t1[21400]
     t1[23400] = t1[15000] - t1[23300]
     t1[23500] = social_benefits_repayment(t1, t4e, out)
     t1[42200] = t1[23500]
@@ -1433,7 +1491,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[30000] = basic_personal(net, out)
     t1[30100] = age_amount(net, LIMITS["federal_age"], "30100", "5000-D1", out) if senior else 0
     t1[30300], sk_spouse = spouse_amounts(data.get("partner"), t1[30000], out)
-    t1[30400], sk_children = children_amounts(data, t1[30000], out, children)
+    t1[30400], sk_children = children_amounts(data, t1[30000], out, children, family_cwb)
     t1[84] = t1[85] = t1[30000] + t1[30100] + t1[30300] + t1[30400]
     t1[31260] = min(pay, LIMITS["employment_amount"])
     dis = (data.get("disabilityAmount") or {}).get("meetsConditions")
@@ -1526,7 +1584,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[40900] = money(data.get("politicalContributions"), "federal")
     t1[41600] = t1[41000] = political(t1[40900], out, True)
     t1[41700] = positive(t1[40600] - t1[41000])
-    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out)
+    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out, family_cwb=family_cwb)
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
     earned = positive(pay - t1[20700] - t1[21200] - t1[22900]) + positive(business)
@@ -1582,7 +1640,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     amt = minimum_tax(signed_net - t1[25700], t1[12600], rental_carrying, gross_gain,
                       t1[12700], t1[21200], t1[21900],
                       t1[22200], t1[22215], investment, t1[22900], legal, t1[12000], t1[12010], t1[33800],
-                      t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out)
+                      t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], out, child_care=t1[21400])
     if not amt:
         return out, None
     return out, "rental minimum tax" if t1[12600] < 0 else "minimum tax owed"
@@ -1627,9 +1685,12 @@ if __name__ == "__main__":
     parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--child-care", action="store_true")
+    parser.add_argument("--family-cwb", action="store_true")
     args = parser.parse_args()
     fixtures, compared, unimplemented, differences = check_fixtures(
-        args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children)
+        args.fixtures, couple_cwb=args.couple_cwb, partner_transfers=args.partner_transfers, children=args.children,
+        child_care=args.child_care, family_cwb=args.family_cwb)
     print(f"{fixtures} hand-worked returns, {compared} amounts/counts/ratios, {len(differences)} differences")
     for difference in differences:
         print(*difference)

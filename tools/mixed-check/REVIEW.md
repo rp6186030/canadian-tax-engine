@@ -1,5 +1,54 @@
 # Independent mixed-return review
 
+## December 24, 2026 · #132 and #134 fixture readiness
+
+Worked both sets from the saved 2025 forms before comparing any
+calculation. Neither feature was on main at the reviewed revision.
+The `--child-care` and `--family-cwb` switches default to off.
+
+| Part | Fixture revision | Returns | Recorded values | Differences |
+| --- | --- | ---: | ---: | ---: |
+| T778 child care | `320878a5205620eea758de1684e93e77a6050c26` | 7 | 752 | 0 |
+| Schedule 6 family CWB | `612f9f9a8ff8fa12dd12008306a7d1972694861d` | 6 | 778 | 0 |
+
+- T778 Parts A–C carry the least of rows 4, 5 and 6 through row 7.
+  Compare income before 21400 and 23500. Row 8 subtracts the
+  higher-income person's claim from the lower-income person's limit.
+  In fixtures 05 and 06, the same $12,000.00 in expenses gives $4,225.00
+  through rows 10–14 and $7,775.00 through rows 8–9. A higher-income
+  filer without a Part C circumstance has a $0.00 deduction. The
+  calculator follows the project's floor at row 9. T1A amount E
+  includes 21400. T691 Part 1 rows 52–54 carry it through rows 63 and 78
+  before the 50% adjustment at row 80.
+  [T778, pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [T1A, Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T691, pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- Schedule 6 uses box 38100 to select the family amounts at rows 21,
+  24 and 36. A parent without an eligible spouse uses column 1 and
+  leaves row 14 blank. In the couple fixture, row 14 remains $16,386.00
+  and line 45300 is $352.25. The full-time student fixture qualifies
+  for $2,813.00. In the RC210 fixture, row 49 caps $1,106.41 of
+  advances at the $572.60 current benefit. Neither line 45300 nor line
+  41500 enters T691.
+  [Schedule 6, pages 1–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The draft cases cover the T778 caps, income comparison, mixed weeks and
+months, OAS and EI repayment thresholds and minimum tax one cent either
+side. Schedule 6 cases cover age 18, the full-time study exception, both
+disability credits, CWB income boundaries, advance caps and a listed
+child who does not qualify for CWB. The oracle-only boundaries covered
+58 T778 returns, including seven positive minimum-tax results, and
+41 family CWB returns, including one invalid eligible-dependant answer
+without a listed child. Two further Part D controls verified that the
+known enrolment facts stop the calculation only at the earned-income cap.
+The default engine rerun with both switches off used seed 777004 and
+matched 5,546,303 shared rows across 16,933 base returns, with zero
+discrepancies.
+
+The check uses the entered child care
+and dependant facts. The engine calculations, questions and refusal or
+checklist wording for these two features could not be checked against
+main. T778 Part D, boarding costs and special eligibility circumstances
+remain outside the implemented calculations.
+
 ## December 24, 2026 · seed 777004 follow-up
 
 Checked engine and rates at `8ceb779c29e87f1eac4f276484d28b9ddb8775ff`.

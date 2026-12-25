@@ -106,6 +106,35 @@ an active partner transfer includes the partner's full 58210, including
 zero when they made no claim. The paired returns reconcile that entry even
 when only some or none of the amount reaches the other person's 58640.
 
+### Child care and family CWB fixture checks
+
+`--child-care` enables #132 and `--family-cwb` enables #134. Both
+default to off. The standalone oracle can check their hand-worked
+fixtures before the engine changes reach main.
+
+```sh
+mixed_fixture_dir=$(mktemp -d)
+git archive origin/codex/returns-132 tests/returns/child-care | tar -x -C "$mixed_fixture_dir"
+git archive origin/codex/returns-134 tests/returns/family-workers-benefit | tar -x -C "$mixed_fixture_dir"
+python3 tools/mixed-check/oracle.py --child-care --fixtures "$mixed_fixture_dir/tests/returns/child-care"
+python3 tools/mixed-check/oracle.py --family-cwb --fixtures "$mixed_fixture_dir/tests/returns/family-workers-benefit"
+```
+
+T778 compares income before 21400 and 23500, limits the claim under Parts
+A–C, then sends the deduction into net income, social-benefit repayment,
+T1A Part 2 amount E and T691 Part 1 row 52. The oracle rounds the
+two-thirds earned-income limit and the 2.5% Part C amount on their printed
+rows. Part D needs separate facts about enrolment and overlapping periods.
+
+Schedule 6 box 38100 selects family rates for an eligible dependant, and
+the family rates still apply through an eligible spouse. Column 2 and
+the secondary-earner exemption require an eligible spouse. The eligible
+child also supplies the full-time study exception when the conditions
+are met. RC210 still flows through rows 43–49. The two switches can be
+used together on a supporting engine revision to exercise both calculations
+in the same return.
+[T778 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate

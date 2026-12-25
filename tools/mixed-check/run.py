@@ -15,7 +15,8 @@ from time import monotonic
 
 sys.dont_write_bytecode = True
 
-from cases import (allocation_cases, child_boundaries, couple_boundaries, cpp_routing_boundaries,
+from cases import (allocation_cases, child_boundaries, child_care_boundaries, couple_boundaries,
+                   cpp_routing_boundaries, family_cwb_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    sampled_return, targeted, targeted_variants, variants)
 from oracle import LIMITS, ROOT, Ledger, Refusal, boxes, calculate, check_fixtures, money, transferred_amounts
@@ -261,7 +262,7 @@ def prepare(case, invariant_stride, **features):
     if kind == "couple":
         metadata["original_tax"] = facts[0]
     counts = ("S8|Part 2|A", "T777||18", "T777||19", "Schedule 11||32005",
-              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20")
+              "Schedule 11||32010", "Schedule 11||32020", "SK428||58209", "T1032||20", "Schedule 6||38100")
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed,
                       "joint": kind == "couple"}
 
@@ -280,6 +281,7 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "CWB eligible dependant missing": {"canadaWorkersBenefit.hasEligibleDependant"},
     "multiple eligible dependants": {"dependentChildren[1].claim"},
     "partner child transfer entries": {"partnerTransfers.saskatchewan.dependentChildren"},
     "split exceeds election limit": {"pensionSplit.splitAmount"},
@@ -373,6 +375,8 @@ def main():
     parser.add_argument("--couple-cwb", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--partner-transfers", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--children", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--child-care", action="store_true", help="include #132 on a supporting engine revision")
+    parser.add_argument("--family-cwb", action="store_true", help="include #134 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -381,7 +385,7 @@ def main():
     revision = subprocess.check_output(["git", "rev-parse", args.engine_ref], cwd=ROOT, text=True).strip()
     subprocess.run(["git", "diff", "--exit-code", revision, "--", "engine", "data"], cwd=ROOT, check=True)
     features = {"couple_cwb": args.couple_cwb, "partner_transfers": args.partner_transfers,
-                "children": args.children}
+                "children": args.children, "child_care": args.child_care, "family_cwb": args.family_cwb}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -402,6 +406,10 @@ def main():
     cases.extend(("targeted", *case) for case in pension_split_boundaries())
     if args.children:
         cases.extend(("targeted", *case) for case in child_boundaries())
+    if args.child_care:
+        cases.extend(("targeted", *case) for case in child_care_boundaries())
+    if args.family_cwb:
+        cases.extend(("targeted", *case) for case in family_cwb_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
