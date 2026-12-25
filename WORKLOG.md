@@ -633,3 +633,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Allowed partners to claim different amounts for the same child. Clarified shared custody, remarriage, extra care, costs and the credit totals for a child who does not file. The amounts in the questions come from the rate files.
 - Tested: All 4,067 tests passed. Checked the combined claims with $5,000 of child income and the duplicate 30500 refusal. Removing the caregiver reminder in a temporary copy failed its new test. The hand-worked returns are unchanged from ddb1b5b.
 - Left or unclear: Ready for re-check. The questions qualify the basic amounts because high net income can reduce the federal amount and part-year residence can reduce both. No rates or calculations changed.
+### 2026-12-24 20:52 - #142 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns through the refund or balance owing. Covered one full tuition transfer, two transfers that exceed the recipient's federal tax, medical costs for an older parent and two other relatives, the refundable supplement for an adult child's medical costs, and tuition and medical costs with donations.
+- Tested: A separate exact-arithmetic script matched all 600 fixture amounts and 36 T691 table values. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the figures and worksheet rows with the engine after integration.

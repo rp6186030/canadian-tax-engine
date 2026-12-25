@@ -1,0 +1,532 @@
+{
+  "description": "A married Saskatchewan filer receives signed federal tuition transfers of 5000.00 and 4500.00 from two adult children. Both transfers are designated to the filer alone. Their combined credit is larger than the filer's remaining federal tax.",
+  "input": {
+    "birthYear": 1975,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "t5Slips": [
+      {
+        "box13": "25000.00",
+        "hasOtherBoxesOrCodes": false
+      }
+    ],
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "partner": {
+      "netIncome": "39000.00",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "otherDependants": [
+      {
+        "tuitionTransferred": "5000.00",
+        "medicalExpenses": "0.00",
+        "line109": "0.00"
+      },
+      {
+        "tuitionTransferred": "4500.00",
+        "medicalExpenses": "0.00",
+        "line109": "0.00"
+      }
+    ],
+    "otherDependantsConditions": true
+  },
+  "compare": "listed",
+  "lines": [
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "25000.00",
+      "working": "Canadian interest from T5 box 13."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "25000.00",
+      "working": "Row 2 is the only amount in rows 1 to 8."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "25000.00",
+      "working": "Row 9 with no interest previously reported."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "25000.00",
+      "working": "Copy Federal Worksheet line 12100 worksheet row 11."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "25000.00",
+      "working": "Add the only reported income in rows 1 to 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "25000.00",
+      "working": "Carry row 21 forward. Row 27 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "25000.00",
+      "working": "Carry row 28 forward. Row 32 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "25000.00",
+      "working": "Copy line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "25000.00",
+      "working": "Row 34 of 25000.00 less deductions of 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter 0.00 under the printed instruction because the filer has neither EI benefits nor OAS or net federal supplements."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "25000.00",
+      "working": "Line 23400 less line 23500 of 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "25000.00",
+      "working": "Copy line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "25000.00",
+      "working": "Carry row 57 forward. Row 68 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "25000.00",
+      "working": "Copy line 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit of the applicable federal column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "25000.00",
+      "working": "Row 70 minus row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "3625.00",
+      "working": "Row 72 × 14.5% using the applicable federal column."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Tax printed on row 75 of the applicable federal column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "3625.00",
+      "working": "Row 74 plus row 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "The printed full basic personal amount applies because line 23600 is at most 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Line 30000 is the only amount in rows 77 to 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Add the filled entries in rows 85, 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Carry row 98 forward. The disability rows are blank."
+    },
+    {
+      "form": "T1",
+      "line": "32400",
+      "amount": "9500.00",
+      "working": "Add the current-year amounts from the students' Schedule 11 line 32700 and signed T2202 designations (5000.00 plus 4500.00)."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "25629.00",
+      "working": "Add the filled amounts in rows 101 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "25629.00",
+      "working": "Row 106 plus any amount on line 33200."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3716.21",
+      "working": "Line 33500 × 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3716.21",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3716.21",
+      "working": "Row 1 plus any amount on row 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 minus row 4, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 × 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the Federal Worksheet for line 34990, row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3716.21",
+      "working": "Add the filled amounts on lines 33800, 34900 and 34990."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "3625.00",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "3625.00",
+      "working": "Carry row 119 forward. There is no tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3716.21",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3716.21",
+      "working": "Row 122 is the only amount in rows 122 to 124."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "0.00",
+      "working": "Line 40400 of 3625.00 minus row 125 of 3716.21, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "0.00",
+      "working": "Carry line 42900 forward. There is no federal surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "0.00",
+      "working": "Carry row 128 forward. There is no federal foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "0.00",
+      "working": "Carry row 130 forward. There is no recapture of investment tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "0.00",
+      "working": "Carry row 132 forward. There is no federal logging tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "Carry line 40600 forward. Line 41600 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "0.00",
+      "working": "Line 41700 is the only amount in rows 139 to 141."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "25000.00",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "25000.00",
+      "working": "Copy row 1 into the applicable bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed lower limit of the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "25000.00",
+      "working": "Row 2 minus row 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "2625.00",
+      "working": "Row 4 × 10.5% using the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Tax printed on row 7 of the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "2625.00",
+      "working": "Row 6 plus row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Claim the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Line 58040 is the only amount in the row 20 subtotal."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Row 21 plus any amount on row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Carry row 32 forward. There is no pension income or caregiver claim."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Carry row 35 forward. The disability rows are blank."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Carry row 38 forward. None of the student loan, own tuition carryforward or spousal transfer lines applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 plus any amount on line 58769."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Line 58800 × 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Line 58840 plus any amount on line 58969."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "2625.00",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "2625.00",
+      "working": "Carry row 58 forward. There is no farm or small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "2625.00",
+      "working": "Carry row 60 forward. There is no tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Copy line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Carry row 63 forward. There is no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "578.44",
+      "working": "Row 62 minus row 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "578.44",
+      "working": "Carry row 67 forward. There is no additional minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "578.44",
+      "working": "Carry row 69 forward. There is no provincial foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "578.44",
+      "working": "Carry row 71 forward. There is no Saskatchewan political contribution credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "578.44",
+      "working": "Carry row 74 forward. There is no labour-sponsored venture capital credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "578.44",
+      "working": "Carry row 78 forward. There is no mineral exploration credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "578.44",
+      "working": "Carry row 80 forward. There is no Saskatchewan graduate tuition credit."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "0.00",
+      "working": "Copy line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "578.44",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "578.44",
+      "working": "Add the filled amounts on row 143 and line 42800."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "578.44",
+      "working": "Copy line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "578.44",
+      "working": "Row 149 minus any amount on line 48200."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "578.44",
+      "working": "Copy the positive amount from row 167."
+    }
+  ]
+}
