@@ -8,6 +8,7 @@ import { floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { beforeLossClaims } from './security-options';
+import { farmCarry } from './farm-loss';
 import { checkBusinessLoss } from './self-employment';
 import { checkRentalLoss } from './rental';
 import { calculateRrsp } from './rrsp';
@@ -62,6 +63,7 @@ export function calculateIncome(
   const property = input.farmCca ? 'farm property' : input.businessVehicle?.cca ? 'business property' : 'business equipment';
   const claimNote = cca ? ` You can claim less CCA on ${property} or choose zero. This may leave more income to cover the loss.` : '';
   const checkLosses = (income: Cents, repayment = ZERO, payments = ZERO) => {
+    if (input.farming && business < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) throw farmCarry(input.farming, claimNote);
     checkRentalLoss(rental, income, repayment, payments, claimNote);
     checkBusinessLoss(business, income, repayment, payments, claimNote);
   };

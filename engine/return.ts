@@ -17,6 +17,7 @@ import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/empl
 import { foreignTotals } from './federal/foreign-income';
 import { calculateIncome } from './federal/income';
 import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
+import { farmLossWarnings } from './federal/farm-loss';
 import { t4Warnings } from './federal/t4-amounts';
 import { optionWarnings } from './federal/security-options';
 import { checkBusinessInvestmentCarry } from './federal/business-investment-loss';
@@ -122,7 +123,7 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   const check = checkInput(entries);
   const answer = calculateCheckedReturn(check, rateFiles);
   if (answer.status !== 'estimate' || check.status !== 'supported') return answer;
-  if (!check.input.netCapitalLosses?.available && !check.input.nonCapitalLosses?.available) return answer;
+  if (!check.input.netCapitalLosses?.available && !check.input.nonCapitalLosses?.available && !check.input.restrictedFarmLosses?.available) return answer;
   // Compare only if needed. Reuse the checked entries and the same worksheets, including minimum tax.
   const notes = lossChecklist(check.input, answer.result, key =>
     calculateCheckedReturn({ ...check, input: { ...check.input, [key]: null } }, rateFiles));
@@ -167,9 +168,9 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   // A T1206 adjustment to a federal credit could reverse a positive T691 Part 5 row 11.
   const federalSplitIncome = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
   const foreign = foreignTotals(input);
-  const checkMinimum = (adjustment: 'none' | 'full') => checkMinimumTax(draft, rateFiles.federal,
+  const checkMinimum = (adjustment: Cents) => checkMinimumTax(draft, rateFiles.federal,
     contributions.hasEmployment, foreign.income, foreign.nonTaxableGains, adjustment);
-  const minimum = checkMinimum('none');
+  const minimum = checkMinimum(ZERO);
   if (minimum.owed) {
     if (federalSplitIncome) return { status: 'unsupported', reasons: [federalSplitIncome] };
     if (minimum.part1[7]) return { status: 'unsupported', reasons: [reasonAt('rentalIncome', {
@@ -179,10 +180,16 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
   }
   const loss = input.nonCapitalLosses;
-  if (loss?.claimed && loss.rentalOrResource !== false && checkMinimum('full').owed) {
-    return { status: 'unsupported', reasons: [federalSplitIncome ?? reasonAt('nonCapitalLosses.rentalOrResource', {
+  const farm = input.restrictedFarmLosses;
+  const ordinaryAdjustment = loss?.rentalOrResource === false ? ZERO : loss?.claimed ?? ZERO;
+  const farmAdjustment = farm?.rentalOrResource === false ? ZERO : farm?.claimed ?? ZERO;
+  const adjustment = add(ordinaryAdjustment, farmAdjustment);
+  if (adjustment && checkMinimum(adjustment).owed) {
+    const key = farmAdjustment ? 'restrictedFarmLosses' : 'nonCapitalLosses';
+    return { status: 'unsupported', reasons: [federalSplitIncome ?? reasonAt(key + '.rentalOrResource', {
       code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', cra: 'Form T691 row 41; T1 line 41700',
-      message: 'Alternative minimum tax may apply. BrightTax tested your whole claim because losses from rental or leasing property, certified films, resource expenditures or depletion allowances can need an adjustment on Form T691. If none of your loss came from these, answer no to that question. Otherwise, check Form T691 or enter 0.00 on line 25200 to leave out this claim.',
+      message: farm?.claimed ? 'Alternative minimum tax may apply. Check whether any losses you claimed on line 25200 came from rental or leasing property, certified films, resource expenditures or depletion allowances. Answer no for each claim where none did. If unsure, check Form T691 or leave out the affected claim.'
+        : 'Alternative minimum tax may apply. BrightTax tested your whole claim because losses from rental or leasing property, certified films, resource expenditures or depletion allowances can need an adjustment on Form T691. If none of your loss came from these, answer no to that question. Otherwise, check Form T691 or enter 0.00 on line 25200 to leave out this claim.',
     })] };
   }
   const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);
@@ -218,7 +225,7 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
       // T2042 note 3. Other income on 9600 alone does not indicate recapture.
       hasFarmRecapture: !!input.farmCca && draft.lines.some(({ ref, value }) =>
         ref.form === 'T2042' && ref.part?.startsWith('Area A, Class ') && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
-      warnings: [...check.warnings, ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines)],
+      warnings: [...check.warnings, ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines)],
       unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null

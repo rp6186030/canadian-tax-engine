@@ -68,5 +68,6 @@
   "cwb_family_cutoffs": [4939300, 5500900, 6062900],
   "home_buyers": [1000000, 1500000],
   "emergency_volunteer_exemption": 100000,
+  "restricted_farm_loss": [250000, 1750000],
   "disability_volunteer_supplies": [600000, 600000, 300000, 100000]
 }

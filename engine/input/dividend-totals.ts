@@ -135,6 +135,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const priorLoss = input.nonCapitalLosses?.claimed || input.restrictedFarmLosses?.claimed;
   const business = input.selfEmployment || input.farming;
   const { eligible, other, annuities } = pensionAmounts(input, file);
   const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
@@ -183,7 +184,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
   const loss = input.businessInvestmentLoss;
-  if (!loss && !volunteerPay.length && !due && !checkSlips && !northern && !supports && !input.nonCapitalLosses?.claimed && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  if (!loss && !volunteerPay.length && !due && !checkSlips && !northern && !supports && !priorLoss && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -254,7 +255,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || input.nonCapitalLosses?.claimed || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  if (loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
       sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
@@ -288,11 +289,12 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     ?? sumProblem([...working, ...(include ? volunteerPay : []), ...partnerWork]);
   const farm = input.farming;
   // Reuse each complete calculation, including the vehicle and equipment charts.
+  // Farm losses enter the total only to the extent deductible on 14100.
   const statement = farm && !farm.agriPrograms ? farmForm(farm, file, input.businessVehicle, input.businessCca, input.farmCca)
-    : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca) : null;
+    : input.selfEmployment ? businessForm(input.selfEmployment, file, input.businessVehicle, input.businessCca).result : null;
   if (statement) {
     // Preserve row 21 before the signed row 27. T5007 and OAS box 21 enter 14700 after row 28.
-    const net = BigInt(statement.result.amount);
+    const net = BigInt(statement.amount);
     const self = { field: farm ? 'farming' : 'selfEmployment', amount: net };
     const isT4e = (entry: Entry) => entry.field.startsWith('t4eSlips[');
     const t4e = benefits.filter(isT4e);
