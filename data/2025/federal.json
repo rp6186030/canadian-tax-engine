@@ -2,6 +2,28 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "adultCaregiverBase": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for other infirm dependants aged 18 or older - base per dependant",
+      "amount": "28798.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 5, line 30450, row 1",
+        "dateChecked": "2026-12-24"
+      }
+    },
+    "adultCaregiverMaximum": {
+      "kind": "amount",
+      "description": "Canada caregiver amount for other infirm dependants aged 18 or older - maximum per dependant",
+      "amount": "8601.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf",
+        "form": "5000-S5 E (25)",
+        "location": "Page 5, line 30450, row 3",
+        "dateChecked": "2026-12-24"
+      }
+    },
     "childCaregiver": {
       "kind": "amount",
       "description": "Canada caregiver amount per infirm child under 18",
@@ -26,7 +48,7 @@
     },
     "childDisabilityBase": {
       "kind": "amount",
-      "description": "Base amount for a transfer from a child under 18",
+      "description": "Base amount for a disability transfer from a dependant",
       "amount": "10138.00",
       "source": {
         "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf",
