@@ -28,8 +28,10 @@ independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
 
-The defaults are 12,000 random returns, seed 20251223 and eight workers running
-750-return batches side by side. Some random cases vary interest to reach the
+The defaults are 12,000 random returns, seed 20251223 and eight worker processes
+running 750-return batches side by side. Each worker prepares oracle rows and
+runs the same public comparison. Use `--worker-mode thread` to benchmark the
+previous thread scheduling with the same checks. Some random cases vary interest to reach the
 age and social benefit thresholds, or job expenses to reach the minimum-tax
 comparison by a few cents. Directed business cases also vary capital gains
 across the minimum-tax boundary with CPP payable.
@@ -241,6 +243,43 @@ deduction through minimum tax without an add-back for covered losses.
 Mixed cases include OAS repayment, donations and partners claiming
 their own assessed balances.
 [T4037 (25), chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) · [T1A (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T691 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Foreign interest, dividends and tax credits
+
+The #152 check runs by default. Use `--no-foreign-income` on a revision
+before #152. T5 box 15 and foreign income without a slip go on rows 2
+and 6 of the line 12100 worksheet. The credit uses the tax capped
+per investment and the income of the countries that charged tax,
+excluding treaty-exempt amounts. The $200 test uses tax paid before
+the cap. T2209 note 3 deducts line 25000 and line 25300 from net income.
+T2036 uses each country sheet's T2209 row 3 and limits the combined
+credit to SK428 row 69. T691 Part 4 uses only income that bore foreign
+tax. Part 5 uses the special credit when testing whether to stop for
+minimum tax.
+
+The mixed cases include Canadian T5 amounts, other-year capital losses,
+OAS repayment, donations, low income and both returns of couples using
+pension splitting and transfers. The slip checks preserve rounded
+property caps and allow country worksheets to be renumbered together.
+[T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### T3 slips
+
+The #154 check runs by default. Use `--no-t3-slips` when running on a
+revision before #154. The Canadian dividend worksheets use the taxable
+amounts and credits printed on the slip. Box 21 goes on Schedule 3
+line 17600, box 25 on the line 12100 worksheet, and box 26 on line 13000.
+Box 42 gives a cost-base reminder. T2209 takes the taxable foreign
+gain from the footnote and the full allocated tax from box 34. T691
+Part 4 row 3 adds the remaining eligible foreign gain up to the total
+gain adjustment on Part 1 row 23.
+
+The mixed cases include multiple T3s with T5s, other foreign investments,
+sales and losses, 25300, OAS and age credits, donations and both returns
+of couples. Directed cases cover the $200 foreign-tax threshold with
+T5 and T3 tax together, a loss offset by T3 box 21 and the cent at
+which minimum tax becomes payable.
+[T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [T4013, box 21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
 ## Reviewing an engine revision separately
 

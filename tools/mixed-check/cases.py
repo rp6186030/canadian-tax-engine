@@ -4,7 +4,7 @@ from copy import deepcopy
 from random import Random
 
 from oracle import (BUSINESS_EXPENSES, BUSINESS_HOME_COSTS, BUSINESS_INVENTORY, GST_FIELDS, LIMITS,
-                    RENTAL_EXPENSES, RRSP_BOXES, Ledger, Refusal, boxes, calculate, cents, cpp_months,
+                    RENTAL_EXPENSES, RRSP_BOXES, T3_AMOUNTS, Ledger, Refusal, boxes, calculate, cents, cpp_months,
                     eligible_pension_withholding, money, pension_split_limit, schedule_3, t777, times)
 
 ORIGINAL_PARTS = ("moving", "EI", "T5007", "tips", "gains", "T4A", "employment", "RRSP income", "rental", "OAS")
@@ -12,8 +12,8 @@ PERSON_PARTS = (*ORIGINAL_PARTS, "self-employment", "private pensions", "GST370"
 PARTS = (*PERSON_PARTS, "partner",
          "couple CWB", "partner transfers", "pension split transferring", "pension split receiving", "children",
          "child care", "family CWB", "business vehicle", "child disability", "other dependants", "adult dependants",
-         "infirm adults", "net capital losses")
-SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips")
+         "infirm adults", "net capital losses", "foreign income", "T3")
+SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
               "sellingLegalFees", "advertising", "otherSellingCosts", "buyingLegalFees", "transferTaxes",
@@ -315,11 +315,92 @@ def sample_net_capital_losses(inputs, parts, index, enabled):
         inputs["t5Slips"] = slips
         if "gains" not in parts:
             parts.append("gains")
-    _, gain = schedule_3(inputs, slips, Ledger())
+    _, gain = schedule_3(inputs, slips, Ledger(), t3=inputs.get("t3Slips") or ())
     claimed = (gain, gain // 2, min(gain, 123401), 0)[index // 7 % 4]
     available = claimed if claimed and index % 2 == 0 else max(gain, 300000)
     inputs["netCapitalLosses"] = net_capital_loss(available, claimed, confirmed=bool(claimed or index % 2))
     parts.append("net capital losses")
+
+
+def foreign_position(country, *, income, tax=0, slip=False, interest=False, exempt=None):
+    if slip:
+        entry = {"foreignCountry": country, "hasOtherBoxesOrCodes": False, **amounts(box15=income, box16=tax)}
+    else:
+        entry = {"country": country, **amounts(interest=income if interest else 0,
+                                              dividends=0 if interest else income, taxPaid=tax)}
+    if exempt is not None:
+        entry["treatyExempt"] = exempt
+    return entry
+
+
+def sample_foreign_income(inputs, index, enabled):
+    if not enabled or index % 7 >= 5:
+        return False
+    profile = index // 7 % 8
+    income = 100001 + index * 4011 % 650003
+    tax = (0, 20000, 20001, times(income, 15) + 1)[profile // 2]
+    country = "VARIOUS" if profile == 2 else "USA"
+    slip_tax = tax // 2 if profile % 2 else tax
+    slips = [foreign_position(country, income=max(income, 140003) if tax else income, tax=slip_tax, slip=True)]
+    entries = []
+    if tax > slip_tax:
+        entries.append(foreign_position("GBR", income=income + 90009, tax=tax - slip_tax))
+    if profile >= 4:
+        entries.append(foreign_position("USA", income=33331 + index % 30001, interest=True, exempt=profile != 7))
+    if profile in (0, 3, 6):
+        entries.append(foreign_position("NZL", income=80001 + index % 60001, interest=True))
+    if profile == 7:
+        slips.append(foreign_position("GBR", income=50003, tax=1501, slip=True))
+    inputs["t5Slips"] = [*(inputs.get("t5Slips") or []), *slips]
+    inputs.update(foreignIncome=entries, foreignIncomeConditions=True, foreignTaxConditions=bool(tax))
+    return True
+
+
+def trust_slip(eligible=0, other=0, *, gain=0, foreign=0, tax=0, taxable_foreign_gain=0, income=0,
+               cost_base=0, country="USA", **answers):
+    dividend = dividends(eligible, other)
+    entry = {"hasOtherBoxesOrCodes": False, **amounts(box21=gain, box23=other, box25=foreign, box26=income,
+        box34=tax, box42=cost_base, box49=eligible, foreignCapitalGains=taxable_foreign_gain)}
+    entry.update({box: dividend[t5] for box, t5 in (
+        ("box32", "box11"), ("box39", "box12"), ("box50", "box25"), ("box51", "box26"))})
+    if foreign or tax or taxable_foreign_gain:
+        entry["foreignCountry"] = country
+    return entry | answers
+
+
+def sample_t3(inputs, index, enabled, *, paired=False):
+    if not enabled or index % 5 >= 3:
+        return False
+    adult = inputs["birthYear"] < 2008
+    count = index // 5 % 3 + 1
+    has_various = any(slip.get("foreignCountry") == "VARIOUS" for slip in inputs.get("t5Slips", []))
+    slips = []
+    for offset in range(count):
+        profile = (index // 3 + offset) % 7
+        variation = (index + offset) * 197 % 150007
+        gain = (150001 + variation) if profile != 0 else 0
+        foreign = 20001 + variation if profile >= 3 else 0
+        foreign_gain = min(gain // 2, variation + 1) if profile >= 4 else 0
+        tax = times(foreign + foreign_gain, (10, 15, 23, 39)[profile % 4]) if profile >= 4 else 0
+        if paired and has_various:
+            tax = 0
+        country = ("JPN", "USA", "GBR")[offset]
+        slips.append(trust_slip(
+            variation if adult and profile % 2 == 0 else 0, variation // 3 if adult and profile % 3 else 0,
+            gain=gain, foreign=foreign, tax=tax, taxable_foreign_gain=foreign_gain, country=country,
+            income=variation % 90001 if profile % 3 == 1 else 0, cost_base=(-1) ** offset * (variation // 11 + 1),
+            **({"treatyExempt": True} if profile == 3 and offset == 1 else {})))
+    inputs.update(t3Slips=slips, t3Conditions=True)
+    # Invent an answer for each direct or T5 investment that has no tax
+    # and is now paired with a taxable T3 from the same country.
+    taxed_countries = {slip["foreignCountry"] for slip in slips if money(slip, "box34")}
+    for entry in inputs.get("t5Slips", []):
+        if entry.get("foreignCountry") in taxed_countries and money(entry, "box15") and not money(entry, "box16"):
+            entry.setdefault("treatyExempt", False)
+    for entry in inputs.get("foreignIncome", []):
+        if entry["country"] in taxed_countries and not money(entry, "taxPaid"):
+            entry.setdefault("treatyExempt", False)
+    return True
 
 
 def disability_claim(*, caregiver=True, costs=0, taxable=0, transfer=True, confirmed=True):
@@ -401,7 +482,8 @@ def sample_pending_parts(inputs, parts, index, business_vehicle, child_disabilit
 
 def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, children=True, split_random=None,
                    child_care=True, family_cwb=True, business_vehicle=False, child_disability=False,
-                   other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True):
+                   other_dependants=True, adult_dependants=True, infirm_adults=True, net_capital_losses=True,
+                   foreign_income=True, t3_slips=True):
     inputs, parts = sampled_person(random, index)
     status = ("married", "married", "commonLaw", "commonLaw",
               "single", "divorced", "separated", "widowed")[(index // 2) % 8]
@@ -423,6 +505,10 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             sample_eligible_adult(random, inputs, parts)
         if infirm_adults and index % 41 == 0:
             inputs.setdefault("questions", {})["otherPersonSplitIncome"] = True
+        if sample_foreign_income(inputs, index, foreign_income):
+            parts.append("foreign income")
+        if sample_t3(inputs, index, t3_slips):
+            parts.append("T3")
         sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
@@ -473,6 +559,10 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     sample_adult_dependant_claims(random, inputs, parts, index, adult_dependants)
     if infirm_adults and index % 41 == 0:
         inputs.setdefault("questions", {})["otherPersonSplitIncome"] = True
+    if sample_foreign_income(inputs, index, foreign_income):
+        parts.append("foreign income")
+    if sample_t3(inputs, index, t3_slips):
+        parts.append("T3")
     sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
@@ -1909,6 +1999,164 @@ def zero_capital_loss_variants():
         }
 
 
+def foreign_income_boundaries():
+    base = {"birthYear": 1988, "birthMonth": 6, "foreignIncomeConditions": True, "foreignTaxConditions": True}
+    parts = ["foreign income"]
+    gifts = amounts(charities=50003, governments=0, foreignUniversities=0, unitedNationsAndForeignCharities=0,
+                    ecologicalAndCultural=0, ecologicalFeb2014To2015=0)
+    for domestic in (0, 1612900, 2200000, 4700000):
+        for tax in (19999, 20000, 20001):
+            for countries in (("USA",), ("VARIOUS",), ("USA", "GBR")):
+                slip_tax = tax if len(countries) == 1 else tax - 5000
+                inputs = base | {"t5Slips": [dividends(0, 0, domestic),
+                    foreign_position(countries[0], income=140003, tax=slip_tax, slip=True)]}
+                if len(countries) == 2:
+                    inputs["foreignIncome"] = [foreign_position(countries[1], income=200001, tax=tax - slip_tax)]
+                yield f"foreign tax {tax} cents, domestic income {domestic}, {countries}", inputs, parts
+    for tax in (14999, 15000, 15001):
+        for exempt in (True, False, None):
+            yield f"foreign property cap {tax} cents, same-country treaty answer {exempt}", base | {
+                "t4Slips": [t4(2200000)],
+                "t5Slips": [foreign_position("USA", income=100000, tax=tax, slip=True)],
+                "foreignIncome": [
+                    foreign_position("USA", income=300000, interest=True, exempt=exempt),
+                    foreign_position("GBR", income=300000, interest=True),
+                ],
+            }, parts
+    for conditions in (False, True):
+        for tax in (0, 1):
+            yield f"foreign tax answer {conditions}, paid {tax} cents", base | {
+                "foreignTaxConditions": conditions,
+                "foreignIncome": [foreign_position("USA", income=100, tax=tax)],
+            }, parts
+    for net_before_repayment in (9345399, 9345400, 9345401):
+        yield f"foreign income and OAS threshold {net_before_repayment}", base | {
+            "birthYear": 1955, "t4aOas": oas(700000),
+            "t5Slips": [dividends(0, 0, net_before_repayment - 1000000, gain=400000)],
+            "foreignIncome": [foreign_position("USA", income=100000, tax=15000)],
+            "netCapitalLosses": net_capital_loss(200000, 100000), "donations": gifts,
+        }, [*parts, "OAS", "gains", "net capital losses"]
+    for tax in (15000, 105000):
+        gain = 50000000
+        available = times(gain, LIMITS["capital_inclusion"])
+        inputs = base | {"t5Slips": [dividends(0, 0, 14992600, gain=gain)],
+                         "foreignIncome": [foreign_position("USA", income=tax * 7, tax=tax)],
+                         "donations": gifts}
+        low, high = 0, available
+        while high - low > 1:
+            mid = (low + high) // 2
+            inputs["netCapitalLosses"] = net_capital_loss(available, mid)
+            if minimum_tax_delta(inputs) > 0:
+                high = mid
+            else:
+                low = mid
+        found = set()
+        for claimed in range(high - 20, high + 21):
+            inputs["netCapitalLosses"] = net_capital_loss(available, claimed)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"foreign tax {tax} cents with 25300, minimum tax difference {delta:+d} cents", deepcopy(inputs), [
+                    *parts, "gains", "net capital losses"]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Foreign credit minimum tax sweep missed a cent boundary for {tax} cents of tax")
+    # With the taxable gain fully offset, T691 Part 4 row 10 is $700.00,
+    # above the $399.88 credit on 40500. The T5 gain changes only the AMT
+    # comparison here. Part 5 row 11 is positive on the final return.
+    for gain, delta in ((33265009, -1), (33265019, 0), (33265020, 1)):
+        loss = times(gain, LIMITS["capital_inclusion"])
+        inputs = base | {"t5Slips": [dividends(0, 0, 1800000, gain=gain)],
+                         "foreignIncome": [foreign_position("USA", income=735000, tax=105000)],
+                         "netCapitalLosses": net_capital_loss(loss, loss)}
+        if minimum_tax_delta(inputs) != delta:
+            raise ValueError(f"Check T691 Part 5 for gain of {gain} cents")
+        yield f"special credit above 40500, minimum tax difference {delta:+d} cents", inputs, [
+            *parts, "gains", "net capital losses"]
+
+
+def t3_boundaries():
+    base = {"birthYear": 1988, "birthMonth": 6, "t3Conditions": True}
+    parts = ["T3"]
+    for tax in (0, 123, 19999, 20000, 20001):
+        for country in ("USA", "VARIOUS"):
+            # The untaxed fund in the same country has no treaty answer.
+            yield f"T3 foreign tax {tax} cents, {country}", base | {
+                "t5Slips": [dividends(0, 0, 3800000)],
+                "t3Slips": [trust_slip(foreign=72001, tax=tax, country=country),
+                            trust_slip(foreign=50001, country=country)],
+                "foreignTaxConditions": False,
+            }, parts
+    for footnote in (5000, 5001, 5002):
+        for tax in (0, 2001):
+            yield f"T3 footnote {footnote} cents on a $100 gain with tax {tax}", base | {
+                "t5Slips": [dividends(0, 0, 3200000)],
+                "t3Slips": [trust_slip(gain=10000, taxable_foreign_gain=footnote, tax=tax)],
+            }, parts
+    for tax in (99, 100, 101):
+        yield f"T3 and T5 total foreign tax {19900 + tax} cents", base | {
+            "t5Slips": [dividends(0, 0, 3600000),
+                        foreign_position("VARIOUS", income=200000, tax=19900, slip=True)],
+            "t3Slips": [trust_slip(foreign=50000, tax=tax)],
+            "foreignIncomeConditions": True, "foreignTaxConditions": True,
+        }, [*parts, "foreign income"]
+    for gain in (-200003, -200002, -200001, -200000, 0, 200001):
+        slips = [trust_slip(gain=200001, income=10003), trust_slip(other=50003, cost_base=-10001)]
+        yield f"T3 Schedule 3 sale result {gain} cents", base | {
+            "t3Slips": slips, "t5Slips": [dividends(0, 0, 3600000, gain=1)], "capitalGains": share_sale(gain),
+        }, [*parts, "gains"]
+    for claim in (0, 100000, 100001, 100002):
+        yield f"T3 with line 25300 claim {claim} cents", base | {
+            "t3Slips": [trust_slip(gain=200001)], "t5Slips": [dividends(0, 0, 3600000)],
+            "netCapitalLosses": net_capital_loss(200000, claim, confirmed=bool(claim)),
+        }, [*parts, "net capital losses"]
+    for delta in (-1, 0, 1, 4):
+        yield f"T3 dividends and OAS threshold {delta:+d} cents", base | {
+            "birthYear": 1957, "t4aOas": oas(730000),
+            "t5Slips": [dividends(0, 0, 9345400 - 730000 - 1380000 + delta)],
+            "t3Slips": [trust_slip(eligible=1000000)],
+        }, [*parts, "OAS"]
+    for year in (2007, 2008):
+        for slip in (trust_slip(eligible=1000), trust_slip(gain=1000), trust_slip(cost_base=-1000)):
+            yield f"T3 year {year} with {next(box for box in T3_AMOUNTS if money(slip, box))}", base | {
+                "birthYear": year, "t3Slips": [slip],
+            }, parts
+    for label, slip, confirmed in (
+        ("cost base only and answer no", trust_slip(cost_base=-1000), False),
+        ("cost base only and answer yes", trust_slip(cost_base=1000), True),
+        ("zero slip and answer no", trust_slip(), False),
+        ("other boxes", trust_slip(income=1, hasOtherBoxesOrCodes=True), True),
+    ):
+        yield f"T3 {label}", base | {"t3Slips": [slip], "t3Conditions": confirmed}, parts
+    for gain_country, exempt in (("USA", False), ("GBR", False), ("USA", True)):
+        def with_gain(gain):
+            taxable = times(gain, LIMITS["capital_inclusion"])
+            return base | {
+                "t5Slips": [dividends(0, 0, 1800000, gain=gain - 1500000)],
+                "t3Slips": [trust_slip(foreign=100000, tax=400000),
+                            trust_slip(gain=1500000, taxable_foreign_gain=750000, country=gain_country,
+                                       treatyExempt=exempt)],
+                "netCapitalLosses": net_capital_loss(taxable, taxable),
+            }
+
+        low, high = 33000000, 40000000
+        while high - low > 1:
+            trial = (low + high) // 2
+            if minimum_tax_delta(with_gain(trial)) > 0:
+                high = trial
+            else:
+                low = trial
+        found = set()
+        for gain in range(high - 25, high + 15):
+            inputs = with_gain(gain)
+            delta = minimum_tax_delta(inputs)
+            if abs(delta) <= 1 and delta not in found:
+                found.add(delta)
+                yield f"T3 AMT foreign gain {gain_country}, exempt {exempt}, delta {delta:+d} cents", inputs, [
+                    *parts, "gains", "net capital losses"]
+        if found != {-1, 0, 1}:
+            raise ValueError(f"Check the minimum-tax boundary for {gain_country}, exemption {exempt}")
+
+
 def credits_from_partner(rows):
     federal = {"ageAmount": "30100", "pensionIncomeAmount": "31400", "disabilityAmount": "31600",
                "basicPersonalAmount": "30000", "line96": "96", "tuitionUsed": "32300"}
@@ -1963,7 +2211,8 @@ def cwb_work(rows):
 
 def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, children, child_care, family_cwb,
                            business_vehicle=False, child_disability=False, other_dependants=True,
-                           adult_dependants=True, infirm_adults=True, net_capital_losses=True):
+                           adult_dependants=True, infirm_adults=True, net_capital_losses=True, foreign_income=True,
+                           t3_slips=True):
     """Prepare one election using each person's independently worked slips."""
     from_year = random.choice((1949, 1955, 1959, 1962))
     to_year = random.choice((1950, 1959, 1961, 1966))
@@ -2002,7 +2251,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
     if with_children and child_disability:
         disabled = 1 if split_caregiver and profile % 3 == 0 else 2
     child_count = max(profile % 3 + 1, disabled)
-    features = {"business_vehicle": business_vehicle, "child_disability": child_disability}
+    features = {"business_vehicle": business_vehicle, "child_disability": child_disability,
+                "foreign_income": foreign_income, "t3_slips": t3_slips}
     for i, data in enumerate((giver, receiver)):
         year = data["birthYear"]
         pay = random.randrange(1, 1400001) if index % 3 == i else 0
@@ -2039,6 +2289,8 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             data["t5Slips"][0]["box18"] = dollars(gross_gain)
             taxable_gain = times(gross_gain, LIMITS["capital_inclusion"])
             data["netCapitalLosses"] = net_capital_loss(taxable_gain, taxable_gain // 2 if i else taxable_gain)
+        sample_foreign_income(data, index * 2 + i, foreign_income)
+        sample_t3(data, index * 2 + i, t3_slips, paired=True)
     with_other_claims = other_dependants and (with_children or index % 4 == 1)
     with_adult_claims = adult_dependants and (with_children or index % 3 == 1)
     if with_other_claims or with_adult_claims:
@@ -2122,7 +2374,7 @@ def minimum_tax_profile(profile):
 
 def minimum_tax_delta(inputs, **features):
     rows, _ = calculate(inputs, **features)
-    return rows["T691", "Part 5", "1"] - rows["T691", "Part 5", "4"]
+    return rows["T691", "Part 5", "3"] - rows["T691", "Part 5", "4"]
 
 
 def minimum_tax_sweep(inputs, profile, **features):
@@ -2246,7 +2498,7 @@ def split_t5_dividends(slip, left, right):
             right.update({box: "0.00" if slip.get(box) is not None else None for box in keys})
 
 
-def variants(inputs, *, partner_transfers=False):
+def variants(inputs, *, partner_transfers=False, foreign_income=True, t3_slips=True):
     reordered = deepcopy(inputs)
     for key in SLIP_KEYS:
         if key in reordered:
@@ -2279,6 +2531,14 @@ def variants(inputs, *, partner_transfers=False):
     if not inputs.get("pensionSplit"):
         empty["pensionSplit"] = None
         zero["pensionSplit"] = split_receiving(0, confirmed=False)
+    if foreign_income:
+        if not inputs.get("foreignIncome"):
+            empty["foreignIncome"] = []
+        zero.setdefault("foreignIncome", []).append(foreign_position("USA", income=0))
+    if t3_slips:
+        if not inputs.get("t3Slips"):
+            empty["t3Slips"] = []
+        zero.setdefault("t3Slips", []).append(trust_slip())
     result.update({"empty parts": empty, "all-zero parts": zero})
     split = deepcopy(inputs)
     election = inputs.get("pensionSplit") or {}
@@ -2293,19 +2553,36 @@ def variants(inputs, *, partner_transfers=False):
                 continue
             if key == "t4eSlips" and slip["box7"] == "30%":
                 continue
-            if not any(value and isinstance(value, str) and value[0].isdigit() for value in slip.values()):
+            if key == "t3Slips":
+                if not any(money(slip, box) for box in T3_AMOUNTS):
+                    continue
+            elif not any(value and isinstance(value, str) and value[0].isdigit() for value in slip.values()):
                 continue
             left, right = slip.copy(), slip.copy()
             for box, value in slip.items():
-                if value is not None and box.startswith("box") and box != "box7" and isinstance(value, str) and value[0].isdigit():
+                ordinary_box = box.startswith("box") and box != "box7" and isinstance(value, str) and value[0].isdigit()
+                if ordinary_box or (key == "t3Slips" and box in T3_AMOUNTS and value is not None):
                     amount = cents(value)
                     left[box] = dollars(amount // 2)
                     right[box] = dollars(amount - amount // 2)
             if key == "t5Slips":
                 split_t5_dividends(slip, left, right)
                 if not all(any(money(half, box) for box in (
-                        "box10", "box13", "box14", "box18", "box24", "box30")) for half in (left, right)):
+                        "box10", "box13", "box14", "box15", "box18", "box24", "box30")) for half in (left, right)):
                     continue
+                rate = LIMITS["foreign_tax"][1]
+                original_cap, left_cap, right_cap = (
+                    min(money(part, "box16"), times(money(part, "box15"), rate)) for part in (slip, left, right))
+                if (left_cap + right_cap != original_cap
+                        or any(bool(money(half, "box16")) != bool(money(slip, "box16")) for half in (left, right))):
+                    continue
+            if key == "t3Slips" and any(
+                bool(money(half, "box34")) != bool(money(slip, "box34"))
+                or money(half, "foreignCapitalGains") > times(money(half, "box21"), LIMITS["capital_inclusion"]) + 1
+                or (money(half, "box34") and not money(half, "box25", "foreignCapitalGains"))
+                for half in (left, right)
+            ):
+                continue
             split[key][index:index + 1] = [left, right]
             # T1032 row 35 rounds per slip. A changed row 35 is a new
             # calculation input, so look for another equivalent split.
