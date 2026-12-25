@@ -58,6 +58,7 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   // Entries saved before #142 have neither key. A partial pair is still an error.
   const legacy = !Object.hasOwn(obj, 'otherDependants') && !Object.hasOwn(obj, 'otherDependantsConditions');
   const sections = SECTION_IDS.map(id => {
+    if (id === 'benefits' && !Object.hasOwn(obj, id)) return [id, null] as const;
     const value = legacy && (id === 'otherDependants' || id === 'otherDependantsConditions')
       ? SECTIONS[id].none : reader.get(obj, id);
     return [id, (SECTIONS[id] as Section<unknown>).read(reader, value, id, otherYear)] as const;
