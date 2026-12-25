@@ -78,8 +78,10 @@ try {
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
     'T1||22200', 'T1||31000', 'T1||31400', 'T1||42100', 'T1||45700',
     'SK428||58280', 'SK428||58360',
+    'T1||30300', 'T1||32600', 'T1||41500', 'T1||45200', 'T1||45300', 'SK428||58120', 'SK428||58640',
   ]);
-  const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|']
+  const newWorksheet = key => ['T776|', 'T2125|', 'S7|Part E|', 'GST370|', 'S8|Part 4|', 'S8|Part 5|',
+    'Schedule 5|Line 30300|', '5000-D1|Line 45200 worksheet, column 2|']
     .some(prefix => key.startsWith(prefix));
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {

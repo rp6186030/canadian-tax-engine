@@ -5,7 +5,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, repeat
 import json
 from pathlib import Path
 from random import Random
@@ -15,7 +15,7 @@ from time import monotonic
 
 sys.dont_write_bytecode = True
 
-from cases import (allocation_cases, refusal_probes, rental_carrying_case, sampled_return,
+from cases import (allocation_cases, couple_boundaries, refusal_probes, rental_carrying_case, sampled_return,
                    targeted, targeted_variants, variants)
 from oracle import LIMITS, ROOT, Refusal, boxes, calculate, check_fixtures, money
 
@@ -68,7 +68,7 @@ REFUSALS = {
 }
 
 
-def prepare(case, invariant_stride):
+def prepare(case, invariant_stride, **features):
     kind, name, inputs, parts, *facts = case
     # Compare the engine only with what can be inferred from the same entries.
     # The allocation examples also have separate, known workplace facts.
@@ -78,7 +78,7 @@ def prepare(case, invariant_stride):
         if actual["T1", "", "167"] != expected_balance:
             raise ValueError(f"Check the known workplace balance for {name}")
     try:
-        ledger, refusal = calculate(inputs)
+        ledger, refusal = calculate(inputs, **features)
     except Refusal as error:
         ledger, refusal = {}, str(error)
     expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
@@ -116,6 +116,8 @@ def prepare(case, invariant_stride):
         employment = ledger["T1", "", "10100"]
         pension_credit = ledger["T1", "", "31400"]
         gst = ledger["T1", "", "45700"]
+        partner = inputs.get("partner")
+        family_med = ledger.get(("5000-D1", "Line 45200 worksheet", "6"), net + money(partner, "netIncome"))
         threshold_signals = {
             "minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
             "EI repayment chart": ("T4E", "Repayment chart", "4") in ledger,
@@ -175,6 +177,17 @@ def prepare(case, invariant_stride):
             "GST370 with employment expenses": gst > 0 and ledger["T1", "", "22900"] > 0,
             "GST370 with dues": gst > 0 and ledger["T1", "", "21200"] > 0,
             "GST370 with moving deduction": gst > 0 and ledger["T1", "", "21900"] > 0,
+            "federal partner amount positive": ledger["T1", "", "30300"] > 0,
+            "federal partner amount with reduced BPA": ledger["T1", "", "30300"] > 0 and ledger["T1", "", "30000"] < 1612900,
+            "SK partner amount positive": ledger.get(("SK428", "", "58120"), 0) > 0,
+            "SK partner amount at cap": ledger.get(("SK428", "", "58120")) == LIMITS["sk_partner"][1],
+            "SK partner amount only": ledger.get(("SK428", "", "58120"), 0) > 0 and not ledger["T1", "", "30300"],
+            "partner medical supplement": bool(partner) and ledger["T1", "", "45200"] > 0,
+            "partner medical family income near phase-out start": bool(partner) and abs(family_med - LIMITS["medical"][4]) <= 1,
+            "partner medical family income near upper limit": bool(partner) and abs(family_med - LIMITS["medical"][3]) <= 1,
+            "partner medical credit": bool(partner) and ledger["T1", "", "33200"] > 0,
+            "partner both age and federal partner amounts": ledger["T1", "", "30300"] > 0 and ledger["T1", "", "30100"] > 0,
+            "partner minimum tax within one cent": bool(partner) and abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
         }
         if months is not None and 65 <= age <= 70:
             threshold_signals[f"CPP months {months}, age 65–70"] = True
@@ -193,8 +206,8 @@ def prepare(case, invariant_stride):
     return metadata, {"input": inputs, "expected": expected, "counts": counts, "variants": transformed}
 
 
-def run_batch(cases, invariant_stride):
-    prepared = [prepare(case, invariant_stride) for case in cases]
+def run_batch(cases, invariant_stride, features=None):
+    prepared = [prepare(case, invariant_stride, **(features or {})) for case in cases]
     stream = "".join(json.dumps(payload, separators=(",", ":")) + "\n" for _, payload in prepared)
     response = subprocess.run(["node", str(BATCH_RUNNER)], input=stream, capture_output=True, text=True,
                               cwd=ROOT)
@@ -243,13 +256,16 @@ def main():
     parser.add_argument("--report", type=Path, help="write summary and reproducible discrepancy inputs to JSON")
     parser.add_argument("--invariant-stride", type=int, default=10,
                         help="check slip and empty-part properties every N random returns (0 skips them)")
+    parser.add_argument("--couple-cwb", action="store_true", help="enable #120 in the oracle and generated cases")
+    parser.add_argument("--partner-transfers", action="store_true", help="enable #122 in the oracle and generated cases")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0:
         parser.error("Count and invariant stride must be non-negative. Workers and batch size must be positive.")
     start = monotonic()
     revision = subprocess.check_output(["git", "rev-parse", args.engine_ref], cwd=ROOT, text=True).strip()
     subprocess.run(["git", "diff", "--exit-code", revision, "--", "engine", "data"], cwd=ROOT, check=True)
-    fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures()
+    features = {"couple_cwb": args.couple_cwb, "partner_transfers": args.partner_transfers}
+    fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
     if fixture_only or fixture_diffs:
@@ -259,21 +275,23 @@ def main():
         return 2
 
     rng = Random(args.seed)
-    cases = [("random", index, *sampled_return(rng, index)) for index in range(args.count)]
+    cases = [("random", index, *sampled_return(rng, index, **features)) for index in range(args.count)]
     cases.extend(("targeted", *case) for case in targeted())
+    cases.extend(("targeted", *case) for case in couple_boundaries(**features))
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
     cases.append(("rental bound", *rental_carrying_case()))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()
+    statuses = Counter()
     refusals, refusal_judgments, checks, check_failures = Counter(), Counter(), Counter(), Counter()
     zero_cases, zero_rows = Counter(), Counter()
     engine_only, oracle_only, mismatched_rows = Counter(), Counter(), Counter()
     discrepancy_cases, coverage_examples = [], {}
     compared = 0
     with ThreadPoolExecutor(max_workers=args.workers) as workers:
-        results = workers.map(run_batch, batches, [args.invariant_stride] * len(batches))
+        results = workers.map(run_batch, batches, repeat(args.invariant_stride), repeat(features))
         for batch in results:
             for case, answer in batch:
                 kind = case["kind"]
@@ -284,6 +302,9 @@ def main():
                     parts.update(case["parts"])
                     pairs.update(" + ".join(pair) for pair in combinations(case["parts"], 2))
                     ages[2025 - case["input"]["birthYear"]] += 1
+                    status = case["input"].get("maritalStatus", "single")
+                    statuses[status] += 1
+                    counts[f"random {status} {answer['status']}"] += 1
                 thresholds.update(case["thresholds"])
                 for name in case["thresholds"]:
                     if name not in coverage_examples:
@@ -323,6 +344,7 @@ def main():
     report = {"revision": revision, "seed": args.seed, "counts": dict(sorted(counts.items())),
               "fixtures": {"returns": fixture_count, "values": fixture_rows},
               "parts": dict(parts), "pairs": dict(pairs), "random_ages": dict(ages), "thresholds": dict(thresholds),
+              "random_marital_statuses": dict(statuses), "features": features,
               "coverage_examples": coverage_examples, "refusals": dict(refusals),
               "refusal_judgments": dict(refusal_judgments), "invariants": dict(checks),
               "blank_zero_cases": dict(zero_cases), "blank_zero_rows": dict(zero_rows),
