@@ -1390,3 +1390,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan farm returns from the 2025 CRA forms through refund or balance owing. Covered main-source and restricted losses, a restricted loss carried forward from earlier years, farm depreciation and the family workers benefit. Documented the minimum tax calculation for each return.
 - Tested: A separate exact-arithmetic script matched 1,064 fixture amounts, seven counts and 109 minimum tax amounts. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 13:01 - #204 - Codex gpt-6.2-sol - reviewer
+- Did: Corrected return 01's purchased seed value to $1,000.00 before T2042 line 9942. Kept the Schedule 8 Part 5 rows in five returns because page 5 directs self-employed filers there before returning to the employment calculation when both contribution bases are zero.
+- Tested: Independently recomputed 880 fixture rows and six T691 row 93 totals. Every retained fixture amount is unchanged. Both type checks and 4,971 tests passed on 5292dd2.
+- Left or unclear: Five listed-return tests fail because the engine omits 24 Schedule 8 Part 5 rows in each of returns 01, 02, 03, 05 and 06. Every shared amount agrees.

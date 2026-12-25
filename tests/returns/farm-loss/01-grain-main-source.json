@@ -33,7 +33,7 @@
         "9811": "11741.00"
       },
       "inventory": {
-        "purchasedValue": "1020.00",
+        "purchasedValue": "1000.00",
         "fairMarketValue": "1000.00",
         "optional": "0.00"
       },
@@ -138,7 +138,7 @@
       "form": "T2042",
       "line": "9942",
       "amount": "1000.00",
-      "working": "Least of the line 9899 loss, the 1020.00 seed cost and the 1000.00 market value = 1000.00."
+      "working": "Value the seed at 1000.00, the lower of its 1020.00 cash cost and 1000.00 market value. Line 9942 takes the lesser of the 8720.00 loss on line 9899 and the 1000.00 purchased inventory value = 1000.00."
     },
     {
       "form": "T2042",
