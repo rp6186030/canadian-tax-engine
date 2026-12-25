@@ -962,6 +962,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added vehicle depreciation for Classes 10, 10.1 and 54 and passenger vehicle leases to Form T2125. Used one Area A for equipment and the vehicle. Explained the tax limits, mileage split, earlier leases and the 2024 rounding difference.
 - Tested: Both type checks and all 4,498 tests passed. Checked each worksheet row, both sides of the limits, zero claims, large amounts, losses, the home office limit, CPP, refunds and a one-cent minimum tax refusal for each deduction.
 - Left or unclear: T4002 does not clearly show an over-limit purchase with only one sales tax. Leave that claim out. Independent returns and review are pending. The receiving T1 lines already have coverage.
+
 ### 2026-12-24 22:53 - #159 - Opus 5.6 - reviewer
 - Did: Reviewed equipment CCA at 8f3a500 and requested changes. The amounts are right. The questions can put printers in the wrong class and wrongly stop people who already owned a laptop, threw out an old computer or don't know the tax terms. Gave shorter replacement wording.
 - Tested: 3,500 random, 1,053 boundary and 300 minimum tax returns against my own calculator, with no differences. 1,500 returns without CCA are identical to main. Tests caught 12 of 14 deliberate breaks, and one of the other two changes nothing. All 4,398 tests passed.
@@ -1032,3 +1033,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged main through 091f4f0 and applied the three review fixes and optional points 1 to 3. Clarified personal cars, trade-ins, purchase credits and earlier balances. Shortened the passenger vehicle question. Checked the trade-in rules in RC4022 and Saskatchewan bulletin PST-18, pages 1 to 3.
 - Tested: Seven focused tests failed before the fixes. Both type checks and all 4,569 tests now pass. The personal trade-in gives $18,981 in column 21 and the pickup gives $31,720.50 on 9936. All six vehicle returns are unchanged from 85e30e9.
 - Left or unclear: Ready for another review. Lease GST/HST credits, purchase rebates and immediate purchase credits above passenger limits still need separate calculations.
+
+### 2026-12-24 23:32 - #166 - Opus 5.6 - reviewer
+- Did: Reviewed vehicle CCA and lease costs at 85e30e9 against my own calculator. The amounts are right. Requested three changes to the questions: a personal car brought into the business, trade-ins, and GST claimed back on a purchase.
+- Tested: 1,200 random returns and 249 boundary cases with no wrong amounts. 1,550 returns without a claim are identical to main at fdab2b7. All 6 hand-worked returns match. The tests caught 12 of 12 deliberate breaks. Both type checks and all 4,504 tests passed.
+- Left or unclear: The three wording changes, one tax check and the docs. GST claimed back on a lease stays outside. App screens and the remote work site rules for pickups were not checked.
+
+### 2026-12-24 23:38 - #166 - Opus 5.6 - reviewer
+- Did: Re-checked vehicle CCA and lease costs at b0c21f9 and approved it. All three must-fix points and three optional ones are in.
+- Tested: 549 earlier returns run again with no wrong amounts. 310 returns without a claim are identical to main at 091f4f0. The realtor, own car and pickup cases give the right amounts. Both type checks and all 4,569 tests passed.
+- Left or unclear: GST claimed back on a lease stays outside until someone decides. App screens, the remote work site rules for pickups and the PST-18 link were not checked.
