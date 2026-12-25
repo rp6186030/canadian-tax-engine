@@ -51,7 +51,6 @@ const QUESTION_NAMES = [
   'childCareDisability',
   'childCareAbroad',
   'childCareStudy',
-  'businessInvestmentLoss',
   'supportPaid',
   'explorationExpenses',
   'employmentExpenses', // narrowed to cases outside the salaried T777 section

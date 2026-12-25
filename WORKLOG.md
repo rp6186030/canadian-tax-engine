@@ -1454,6 +1454,16 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777331 gave no differences on 503 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4965 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 13:25 - #208 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan business investment loss returns from the printed 2025 forms through refund or balance owing. Covered a share sale, a bad debt election, full and partial reductions, a family workers benefit and a senior’s OAS repayment and age amount.
+- Tested: A separate integer-cent script matched 657 amounts, one child count and 51 Form T691 proof values. No minimum tax applies to any of the six returns. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 13:26 - #208 - Codex GPT-6.3 Astra - builder
+- Did: Added the 2025 business investment loss on lines 21699 and 21700. Form T1436 sends the reduction to Schedule 3. Added the eligibility checks, filing reminders and a stop for unused losses.
+- Tested: Both type checks and 4,983 tests passed. Checked the worksheet, questions, rounding, large totals, carryovers, benefits, child care, CPP, refunds and a cent of minimum tax.
+- Left or unclear: Only the expected coverage test failed. Lines 21699 and 21700 still need the independent returns and review.
+
 ### 2026-12-25 13:29 - #204 - Codex GPT-6.3 Astra - builder
 - Did: Merged #209 and kept both work logs. Used the reviewer's exact wording in the farm question, guide and test. A farmer who usually lives on farming but spent most of 2025 working elsewhere is directed to Unsure.
 - Tested: Checked T4002 chapter 5 and archived IT-322R paragraphs 1 and 3. Both type checks and all 5,010 tests passed.
@@ -1498,3 +1508,17 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Merged farm losses. Shortened the clergy questions and clarified which home to remove. Added answers for a home office used only for another job and for CRA advice about part months. Checked the combined limit in (C) before asking for advice.
 - Tested: Both type checks and all 5,055 tests passed. Checked the second job, September and December starts, the last cent of the combined limit, business and farm home offices, and both kinds of farm loss.
 - Left or unclear: Ready for re-check. BrightTax still stops if unanswered part months change line 23100 or the order of deductions could change a qualifying job’s home office limit.
+### 2026-12-25 13:45 - #208 - Codex GPT-6.3 Astra - builder
+- Did: Merged main and kept both farm and investment losses. Clarified which losses qualify, where to enter ordinary sales and how to check a 1994 claim. Linked Form T1436 and explained why the company must still be bankrupt at disposition for that exception.
+- Tested: Both type checks and all 5,040 tests passed. Checked main and restricted farm losses, earlier restricted losses and the one-cent Form T1A boundary. The new tests caught both deliberate omissions in a separate copy, line 23500 and the RRSP shortfall check.
+- Left or unclear: Ready for re-check. No calculation changed.
+
+### 2026-12-25 13:40 - #208 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the business investment loss at 7a0fbb5 and asked for three wording changes: say who the section is for and send ordinary stock losses to capital gains, state the guarantee and debt rules in the conditions question, and help people recognise an old capital gains deduction. The arithmetic needs no change.
+- Tested: 2,153 random and 853 boundary estimates matched my own calculator through T1 row 167, and 1,738 stops agreed. 3,003 returns without this loss equal main at ee3e8e4 exactly. All six hand-worked returns matched. Tests caught 14 of 16 deliberate breaks. All 4,990 tests passed.
+- Left or unclear: The three wording changes need a re-check. Join main (now 5715aae) and check this loss beside a farm loss (#204). Not checked: the Income Tax Act, the app screens and T691 row by row beside this loss.
+
+### 2026-12-25 13:52 - #208 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the business investment loss at 198b727 and approved it. The three wording changes are in, the "still bankrupt" sentence follows folio 1.11, 1.12, 1.20 and 1.23, and the join with main keeps both sides.
+- Tested: 4,997 random farm estimates (1,625 main, 1,835 restricted, 1,493 with earlier restricted losses, 44 with none of these), 1,986 from the full mix and 1,134 at the Form T1A edge matched my own calculator. The stops agreed, except that 21 returns with two problems named a different one first. 3,781 returns without this loss equal main at 5715aae exactly. All 515 hand-worked returns matched my calculator. The new tests catch both earlier missed breaks. All 5,040 tests passed.
+- Left or unclear: One optional clearer layout for the winding-up sentence. Not checked: the Income Tax Act, the app screens, T691 row by row beside this loss and a couple's linked returns.

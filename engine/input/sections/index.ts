@@ -21,6 +21,7 @@ import { donations } from './donations';
 import { multigenerationalRenovations } from './multigenerationalRenovations';
 import { adoptions } from './adoptions';
 import { canadaWorkersBenefit } from './canadaWorkersBenefit';
+import { businessInvestmentLoss } from './businessInvestmentLoss';
 import { capitalGains } from './capitalGains';
 import { restrictedFarmLosses } from './restrictedFarmLosses';
 import { nonCapitalLosses } from './nonCapitalLosses';
@@ -61,17 +62,18 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
-  benefits, northernResidents, deferredSecurityOptions, wageLossReplacement,
-  partner, statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare,
-  otherDependants, otherDependantsConditions,
-  eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,
-  businessCca, farmCca,
-  selfEmployment, farming, businessVehicle, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
-  t5007Slips, rrsp, t3Slips, t3Conditions, t5Slips, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
-  fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
-  homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,
+  benefits, northernResidents, deferredSecurityOptions, wageLossReplacement, partner,
+  statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare, otherDependants,
+  otherDependantsConditions, eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips,
+  pensionFromSpouseDeath, businessCca, farmCca, selfEmployment, farming, businessVehicle, rentalIncome,
+  rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips, t5007Slips, rrsp, t3Slips,
+  t3Conditions, t5Slips, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest,
+  dividendsWithoutSlip, politicalContributions, volunteer, fhsa, tuition, studentLoanInterest,
+  educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers, homeAccessibility, adoptions,
+  skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
-  clergyResidence, movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, nonCapitalLosses, restrictedFarmLosses, netCapitalLosses, supportPayments,
+  clergyResidence, movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains,
+  businessInvestmentLoss, nonCapitalLosses, restrictedFarmLosses, netCapitalLosses, supportPayments,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };
