@@ -749,3 +749,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked 53967c2..485250a, including the new docs paragraph. Approved. Both wording fixes are right for each kind of person.
 - Tested: 1,463 adult dependant returns and 104 entry checks differ only in reworded messages. 2,529 older returns are identical. npm test: 4,168 passed.
 - Left or unclear: the child disability section could also mention a child who died in 2025 before turning 18 (text from #139). App screens were not checked.
+
+### 2026-12-24 21:41 - #144 - Codex - reviewer
+- Added the default adult-dependant check for Schedule 5 box 51120 and T1 line 30450, both Saskatchewan caregiver choices and adult disability transfers. Derived the rows from the saved 2025 forms.
+- Matched 38,008 values in 401 hand-worked returns. Seeds 777071 and 777072 on `d7ab7cd` both exited 0 after comparing 24,000 random returns, 5,640 directed returns and 2,400 couples. All amounts, statuses and invariants agreed.
+- Checked both sides of all six income limits and the one-cent minimum-tax boundaries, including mixed adult and child disability transfers and tuition, medical expenses and care for the same adult. Both type checks and all 4,168 tests passed.
