@@ -18,7 +18,7 @@ sys.dont_write_bytecode = True
 from cases import (adult_dependant_boundaries, allocation_cases, business_vehicle_boundaries, child_boundaries, child_care_boundaries,
                    child_disability_boundaries, child_disability_care_boundaries, couple_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
-                   net_capital_loss_boundaries,
+                   equipment_cca_boundaries, net_capital_loss_boundaries,
                    other_dependant_boundaries,
                    paired_pension_returns, pension_split_boundaries, refusal_probes, rental_carrying_case,
                    sampled_return, split_income_boundaries, t3_boundaries, targeted, targeted_variants, variants,
@@ -59,6 +59,7 @@ REFUSALS = {
     "high-income federal supplements": {"SUPPLEMENT_DEDUCTION"},
     "business negative total income": {"BUSINESS_LOSS_CARRY"},
     "business non-capital loss": {"BUSINESS_LOSS_CARRY"},
+    "business CCA conditions": {"BUSINESS_CCA_CONDITIONS"},
     "self-employment conditions": {"BUSINESS_CONDITIONS"},
     "business CPP disability": {"CPP_QPP_DISABILITY"},
     "business CPP election": {"SELF_CPP_ELECTION"},
@@ -140,7 +141,8 @@ def prepare(case, invariant_stride, **features):
                         and refusal is None)
     transformed = variants(inputs, partner_transfers=features.get("partner_transfers", True),
                            foreign_income=features.get("foreign_income", True),
-                           t3_slips=features.get("t3_slips", True)) if check_properties else {}
+                           t3_slips=features.get("t3_slips", True),
+                           business_cca=features.get("business_cca", True)) if check_properties else {}
     if kind == "property":
         transformed = facts[0]
     if ledger:
@@ -248,6 +250,31 @@ def prepare(case, invariant_stride, **features):
             "positive SK child amount 58210": ledger.get(("SK428", "", "58210"), 0) > 0,
             "positive SK child transfer entry 59010": ledger.get(("Schedule SK(S2)", "", "59010"), 0) > 0,
         }
+        if cca := inputs.get("businessCca"):
+            claim = ledger.get(("T2125", "", "9936"), 0)
+            claimed_classes = {row["class"] for row in cca["classes"]
+                               if ledger.get(("T2125", f'Area A, Class {row["class"]}', "21"), 0) > 0}
+            threshold_signals.update({
+                **{f"positive equipment CCA, class {number}": number in claimed_classes
+                   for number in LIMITS["equipment_cca"]},
+                "positive equipment CCA in all three classes": len(claimed_classes) == 3,
+                "equipment CCA in a short fiscal period": claim > 0 and cca["days"] < 365,
+                "equipment CCA with chosen amount": claim > 0 and any(
+                    row.get("claim") is not None and money(row, "claim") > 0 for row in cca["classes"]),
+                "equipment CCA with business vehicle": claim > 0 and ledger.get(("T2125", "", "9281"), 0) > 0,
+                "equipment CCA with home office": claim > 0 and ledger.get(("T2125", "", "7M"), 0) > 0,
+                "equipment CCA with home office carryforward": claim > 0 and ledger.get(("T2125", "", "7O"), 0) > 0,
+                "equipment CCA with employment": claim > 0 and employment > 0,
+                "equipment CCA with earnings near $3,500": claim > 0
+                    and abs(employment + business - LIMITS["cpp"][2]) <= 25,
+                "equipment CCA with business loss": claim > 0 and business < 0,
+                "equipment CCA with partner": claim > 0 and bool(partner),
+                "equipment CCA with workers benefit": claim > 0 and ledger["T1", "", "45300"] > 0,
+                "equipment CCA with OAS repayment": claim > 0 and oas_chart > 0,
+                "equipment CCA with minimum tax within one cent": claim > 0
+                    and threshold_signals["minimum tax within one cent"],
+                "equipment CCA with T3": claim > 0 and bool(inputs.get("t3Slips")),
+            })
         trusts = inputs.get("t3Slips") or []
         t3_tax = boxes(trusts, "box34")
         if trusts:
@@ -428,6 +455,8 @@ def run_batch(cases, invariant_stride, features=None):
 
 
 INVALID_FIELDS = {
+    "business CCA without business": {"businessCca"},
+    "chosen CCA exceeds maximum": {"businessCca.classes[0].claim"},
     "T3 foreign gain exceeds taxable half": {"t3Slips[0].foreignCapitalGains"},
     "foreign treaty answer": {"foreignIncome[0].treatyExempt", "t5Slips[0].treatyExempt"},
     "net capital loss exceeds balance": {"netCapitalLosses.claimed"},
@@ -581,6 +610,8 @@ def main():
                         help="include #152 on a supporting engine revision")
     parser.add_argument("--t3-slips", action=argparse.BooleanOptionalAction, default=True,
                         help="include #154 on a supporting engine revision")
+    parser.add_argument("--business-cca", action=argparse.BooleanOptionalAction, default=True,
+                        help="include #159 on a supporting engine revision")
     parser.add_argument("--couples", type=int, default=1200, help="number of two-return pension elections to reconcile")
     args = parser.parse_args()
     if args.count < 0 or args.workers < 1 or args.batch_size < 1 or args.invariant_stride < 0 or args.couples < 0:
@@ -594,7 +625,7 @@ def main():
                 "business_vehicle": args.business_vehicle, "child_disability": args.child_disability,
                 "other_dependants": args.other_dependants, "adult_dependants": args.adult_dependants,
                 "infirm_adults": args.infirm_adults, "net_capital_losses": args.net_capital_losses,
-                "foreign_income": args.foreign_income, "t3_slips": args.t3_slips}
+                "foreign_income": args.foreign_income, "t3_slips": args.t3_slips, "business_cca": args.business_cca}
     fixture_count, fixture_rows, fixture_only, fixture_diffs = check_fixtures(**features)
     print(f"Hand-worked returns: {fixture_count}, comparisons: {fixture_rows}, differences: {len(fixture_diffs)}",
           flush=True)
@@ -641,6 +672,8 @@ def main():
         cases.extend(("targeted", *case) for case in foreign_income_boundaries())
     if args.t3_slips:
         cases.extend(("targeted", *case) for case in t3_boundaries())
+    if args.business_cca:
+        cases.extend(("targeted", *case) for case in equipment_cca_boundaries())
     cases.extend(("probe", *case) for case in refusal_probes())
     cases.extend(("allocation", *case) for case in allocation_cases())
     cases.extend(("property", name, inputs, [], transformed) for name, inputs, transformed in targeted_variants())
@@ -659,6 +692,8 @@ def main():
                 parts.append("foreign income")
             if inputs.get("t3Slips"):
                 parts.append("T3")
+            if inputs.get("businessCca"):
+                parts.append("equipment CCA")
             cases.append(("couple", index, inputs, parts, tax))
     batches = [cases[index:index + args.batch_size] for index in range(0, len(cases), args.batch_size)]
     counts, parts, pairs, ages, thresholds = Counter(), Counter(), Counter(), Counter(), Counter()

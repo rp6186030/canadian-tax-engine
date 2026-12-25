@@ -17,12 +17,14 @@ import { multigenerationalRenovations } from './multigenerationalRenovations';
 import { adoptions } from './adoptions';
 import { canadaWorkersBenefit } from './canadaWorkersBenefit';
 import { capitalGains } from './capitalGains';
+import { nonCapitalLosses } from './nonCapitalLosses';
 import { netCapitalLosses } from './netCapitalLosses';
 import { disabilityAmount } from './disabilityAmount';
 import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
 import { homeBuyers } from './homeBuyers';
 import { foreignIncome, foreignIncomeConditions, foreignTaxConditions } from './foreignIncome';
+import { supportPayments } from './supportPayments';
 import { otherInterest } from './other-interest';
 import { investmentExpenses } from './investmentExpenses';
 import { otherDues } from './otherDues';
@@ -59,7 +61,7 @@ export const SECTIONS = {
   fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, donations,
   multigenerationalRenovations, canadaWorkersBenefit, medicalExpenses, otherDues, investmentExpenses,
-  movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, netCapitalLosses,
+  movingExpenses, otherEmploymentIncome, employmentExpenses, capitalGains, nonCapitalLosses, netCapitalLosses, supportPayments,
 } as const;
 export type SectionId = keyof typeof SECTIONS;
 export type SectionValues = { readonly [K in SectionId]: (typeof SECTIONS)[K] extends Section<infer T> ? T : never };
