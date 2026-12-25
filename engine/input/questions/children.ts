@@ -9,12 +9,12 @@ export const CHILD_SCOPE = {
   },
   childSupportPayable: {
     code: 'CHILD_SUPPORT_PAYABLE', cra: 'Schedule 5 page 3, child support', lines: [],
-    ask: 'Did you have to pay child support in 2025 for a child you are claiming as an eligible dependant or for the Saskatchewan child amount? Include non-deductible support. Answer yes if you are unsure. Answer no if you claim neither amount.',
+    ask: 'Did you have to pay child support in 2025 for any child you are claiming on line 30400, 58160 or 58210? Include non-deductible support. Answer yes if you are unsure. Answer no if you claim none of these amounts.',
     message: 'Required child support needs a separate review, even if both parents had to pay. BrightTax cannot check the exceptions.',
   },
   sharedCustodyDisagreement: {
     code: 'SHARED_CUSTODY_DISAGREEMENT', cra: 'Schedule 5 page 3, shared custody', lines: [],
-    ask: 'For a child you are claiming, is there anyone else who could make the same claim and has not agreed that you will claim it? Include shared custody. Answer yes if you are unsure. Answer no if you are making no claim.',
+    ask: 'Is it still undecided or disputed who will claim a child you selected? Include shared custody. Answer yes if you are unsure. Answer no if you are making no claim.',
     message: 'BrightTax cannot estimate a disputed child claim. Check who can claim the child and agree before claiming.',
   },
   childAmountExceptions: {
@@ -26,7 +26,7 @@ export const CHILD_SCOPE = {
       '- Someone received a payment for the child under the Children’s Special Allowances Act.',
       '- Someone is claiming the child as a spouse or partner on line 58120 or as an eligible dependant on line 58160.',
       '- You and your spouse or common-law partner both claimed line 58210. Only one of you can claim it.',
-      '- Both of you qualify but the person with the higher taxable income claimed first. Compare line 26000. If you both qualify, the lower-income partner must claim first. The other can claim any unused amount on Schedule SK(S2).',
+      '- Both of you qualify but the person with the higher taxable income claimed first. Compare line 26000. If you both qualify, the person with the lower taxable income must claim first. The other can claim any unused amount on Schedule SK(S2).',
     ].join('\n'),
     message: 'Check the child’s age, where they lived, special allowances, other claims and which partner must claim first before using line 58210.',
   },

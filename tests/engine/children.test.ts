@@ -259,7 +259,7 @@ test('listed children get reminders without adding child care or active families
     'Child care expenses are left out. Check Form T778 and line 21400. A deduction could lower your tax.',
     'The Saskatchewan active families benefit is left out. Check your activity receipts and Form SK479, line 59800.',
     'File on time for the Canada child benefit, even with no income. Your spouse or common-law partner must file too if you have one.',
-    'Check each child before filing. You may pay less by claiming an omitted amount, choosing a different eligible dependant or using line 58210 instead of line 58160. Complete the child chart on SK428 for line 58210.',
+    'Check for missed child amounts. If you had no partner at year-end, compare lines 30400 and 58160 with line 58210 for each qualifying child. A different choice may lower your tax. Complete the child chart on SK428 for line 58210.',
   ]);
   expect(checklist.find(item => item.code === 'CANADA_WORKERS_BENEFIT')?.message)
     .toBe('The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.');

@@ -21,7 +21,7 @@ export const CHILD_QUESTIONS = {
   ].join('\n'),
   claim: [
     'Which amount do you want to claim for this child?',
-    '- Eligible dependant (lines 30400 and 58160). Choose this for at most one child and only if you had no spouse or common-law partner at year-end.',
+    '- Eligible dependant (lines 30400 and 58160). Choose at most one child. BrightTax can estimate this only if you had no spouse or common-law partner at year-end.',
     '- Saskatchewan child amount (line 58210). Check the conditions below. You cannot claim both amounts for the same child.',
     '- Neither. Choose this if your partner claims the child or if you are unsure. Check before filing.',
   ].join('\n'),
@@ -33,7 +33,7 @@ export const CHILD_QUESTIONS = {
     '- This is your child by blood, marriage, common-law partnership or adoption. They are not your spouse or common-law partner.',
     '- You are not claiming a spouse or common-law partner amount. Nobody else is claiming this child on line 30300 or 30400, or on SK428 line 58120 or 58160.',
     '- Nobody else in your household is claiming an eligible dependant. You are not splitting this claim.',
-    '- If anyone else could claim this child, they agreed that you will claim. Check shared custody and required support payments in the separate questions.',
+    '- If anyone else could claim this child, they agreed that you will claim. Answer the separate child support question even if you both pay support.',
   ].join('\n'),
 };
 
@@ -71,7 +71,7 @@ export const dependentChildren: Section<readonly Child[]> = {
     { field, code: 'CHILD_CARE_OMITTED', message: 'Child care expenses are left out. Check Form T778 and line 21400. A deduction could lower your tax.' },
     { field, code: 'ACTIVE_FAMILIES_OMITTED', message: 'The Saskatchewan active families benefit is left out. Check your activity receipts and Form SK479, line 59800.' },
     { field, code: 'CANADA_CHILD_BENEFIT', message: 'File on time for the Canada child benefit, even with no income. Your spouse or common-law partner must file too if you have one.' },
-    { field, code: 'CHILD_CLAIMS_CHECK', message: 'Check each child before filing. You may pay less by claiming an omitted amount, choosing a different eligible dependant or using line 58210 instead of line 58160. Complete the child chart on SK428 for line 58210.' },
+    { field, code: 'CHILD_CLAIMS_CHECK', message: 'Check for missed child amounts. If you had no partner at year-end, compare lines 30400 and 58160 with line 58210 for each qualifying child. A different choice may lower your tax. Complete the child chart on SK428 for line 58210.' },
   ],
   feeds: () => [],
 };
