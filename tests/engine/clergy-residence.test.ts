@@ -288,3 +288,152 @@ test('unsupported claims and unconfirmed conditions give reasons without numbers
       'Other claims exceed the housing amount on line 6. Nothing is left for this home. Remove this part of the claim.' }] });
   }
 });
+
+const move = (newWorkIncome: string) => ({ movingExpenses: {
+  oldHomeToNewWorkKm: '50', newHomeToNewWorkKm: '10', transportationAndStorage: '45000.00',
+  travel: z, travelAccommodation: z, travelMeals: z, temporaryAccommodation: z, temporaryMeals: z,
+  leaseCancellation: z, incidentalCosts: z, vacantHomeCosts: z, realEstateCommission: z, sellingLegalFees: z,
+  advertising: z, otherSellingCosts: z, buyingLegalFees: z, transferTaxes: z, soldOldHomeBecauseOfMove: false,
+  reimbursementNotInIncome: z, newWorkIncome, newWorkDeductions: z, meetsConditions: true,
+} });
+const tips = (tips: string) => ({ otherEmploymentIncome: { tips, occasionalEarnings: z, meetsConditions: true } });
+test('T1-M line 28 subtracts only the new workplace share and keeps slip pay from 10400', () => {
+  // T1-M line 27 = 45,000. All pay there gives 50,000 − 10,000 = 40,000.
+  // Split gives 20,000 − 4,000 = 16,000, or 20,000 if unrelated. No pay carries all costs.
+  const split = { ...supplied, newWorkplaceDeduction: '4000.00' };
+  for (const [claim, income, eligible] of [
+    [supplied, '50000.00', 4000000], [supplied, z, 0], [split, '20000.00', 1600000],
+    [{ ...supplied, newWorkplaceDeduction: z }, '20000.00', 2000000],
+    [{ ...supplied, ownedOrRented: home }, '50000.00', 3000000], [own(), '50000.00', 4000000],
+  ] as const) {
+    const ret = estimate(claim, { ...move(income), ...tips('5.00') });
+    expect(ret.money('28', 'T1-M')).toBe(eligible);
+    expect(ret.money('21900')).toBe(eligible);
+    expect(ret.money('30', 'T1-M')).toBe(4500000 - eligible);
+    expect(ret.minimum.part1[56]).toBe(eligible);
+    expect(ret.rows.filter(l => l.ref.line === '23100')).toHaveLength(1);
+  }
+  const moving = estimate(split, move('20000.00'));
+  const line = moving.result.lines.find(l => l.ref.line === '28' && l.ref.form === 'T1-M');
+  expect(line?.working).toBe('$20,000.00 minus $0.00 minus $0.00 from line 22215 minus $4,000.00 from line 23100 for this workplace. No enhanced CPP or employment expenses apply');
+  expect(line?.basis).toEqual(expect.arrayContaining([entry('newWorkplaceDeduction'), prior('A'), { kind: 'line', ref: { form: 'T1', line: '10400' } }]));
+  const field = 'clergyResidence.newWorkplaceDeduction';
+  invalid(supplied, field, move('20000.00'));
+  invalid({ ...supplied, newWorkplaceDeduction: '10000.01' }, field, move('20000.00'));
+  invalid(split, field, move(z));
+  invalid(split, field, move('50000.00'));
+  invalid(supplied, 'movingExpenses.newWorkIncome', { ...move('50000.01'), ...tips('1.00') });
+  expect(run(split, move('3999.99'))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MOVING_NEGATIVE_INCOME' }] });
+});
+
+test('T777 home office limit in both orders, at equality and one cent short', () => {
+  // 10% × 5,000 = 500 claimed once. Line 7 reduces 10,500 to 10,000.
+  // 10,500 − 10,000 still covers 500, but 10,499.99 − 10,000 does not.
+  const office = (relatedIncome: string) => ({ employmentExpenses: {
+    legalFees: z, lodging: z, parking: z, officeSupplies: z, otherExpenses: z, vehicle: null, meetsConditions: true,
+    homeOffice: { utilities: '5000.00', maintenance: z, other: z, employmentUsePercent: '10', relatedIncome, relatedDeductions: z },
+  } });
+  const claim = { ...own({ rentOrValue: '10500.00' }), clergyBox30: '5000.00' };
+  for (const income of ['10500.00', '50000.00']) {
+    const ret = estimate(claim, office(income));
+    expect(ret.money('54', 'T777')).toBe(50000);
+    expect(ret.money('7', 'T1223')).toBe(50000);
+    expect(ret.money('23100')).toBe(1000000);
+  }
+  expect(run(claim, office('10499.99'))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'CLERGY_HOME_OFFICE' }] });
+  // No tips. T4 pay on 10400 does not make T777 costs uncertain at the new workplace.
+  const moved = estimate(claim, { ...office('50000.00'), ...move('50000.00') });
+  expect(moved.money('21900')).toBe(3950000);
+});
+
+test('T1223 notes 2–4, partner goes first and business or farm workspace enters line 7 once', () => {
+  // 13,000 full rental value − (8,000 partner claim + 500 same-period home office) = 4,500.
+  // Part 7 of either statement limits 600 heat to 500 profit. The remaining 100 stays out.
+  const homeOffice = { heat: '600.00', electricity: z, insurance: z, maintenance: z, mortgageInterest: z, propertyTaxes: z,
+    other: z, personalPart: z, carriedForward: z };
+  const expenses = { advertising: z, meals: z, badDebts: z, insurance: z, interestAndBankCharges: z, taxesLicencesMemberships: z,
+    office: z, supplies: z, professionalFees: z, management: z, rent: z, repairs: z, salaries: z, propertyTaxes: z, travel: z, utilities: z, fuel: z, delivery: z, other: z };
+  const business = { kind: 'business', sales: '500.00', otherIncome: z, expenses, goodsSold: null, homeOffice, meetsConditions: true };
+  const farm = { agriPrograms: false, method: 'cash', income: { 9371: '500.00' }, expenses: {}, inventory: null, homeOffice, meetsConditions: true };
+  const partner = { maritalStatus: 'married', partner: { netIncome: '60000.00', claimPartnerAmount: false, meetsConditions: false } };
+  for (const [form, extra] of [['T2125', { selfEmployment: business }], ['T2042', { farming: farm }]] as const) {
+    const ret = estimate(own({ otherClaims: '8500.00' }), { ...partner, ...extra });
+    expect(ret.money('9945', form)).toBe(50000);
+    expect(ret.money('23100')).toBe(450000);
+  }
+});
+
+const medical = (wageLossPlanIncome: boolean) => ({ medicalExpenses: { expenses: '10000.00', meetsConditions: true,
+  attendantOrFacilityCare: false, wageLossPlanIncome } });
+test('5000-D1 page 9 takes 23100 off earned income. Do not treat clergy pay as outside a T4', () => {
+  // 14,390 − 10,000 = 4,390, exactly the minimum. 25% of costs net of the
+  // 3% threshold exceeds 1,504 and family income is below the reduction threshold.
+  for (const [pay, expected] of [['14390.00', 150400], ['14389.99', 0]] as const) {
+    expect(estimate(supplied, { t4Slips: [slip(pay)], ...medical(false) }).money('45200')).toBe(expected);
+  }
+  // Excluding all T4 pay leaves just tips. A cash allowance of 10,000 on 10400
+  // cannot prove eligibility if actual tips less the 1,000 deduction fall short.
+  const cash = { ...own({ rentOrValue: '1500.00' }), clergyBox30: '10000.00' };
+  const small = { t4Slips: [slip('28000.00')], ...medical(true) };
+  expect(run(cash, { ...small, ...tips('5389.99') })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MEDICAL_WAGE_LOSS_PLAN' }] });
+  const enough = estimate(cash, { ...small, ...tips('5390.00') });
+  expect(enough.money('45200')).toBe(150400);
+  expect(enough.result.lines.find(l => l.ref.line === '45200')?.working).toBe(
+    '5000-D1, Line 45200 worksheet, line 16. Earned income: $15,390.00 minus $10,000.00 of T4 pay on line 10400 minus $1,000.00 for lines 20700, 21200, 22900 and 23100, not below zero, is $4,390.00; at least $4,390.00. Age and full-year residence tests met');
+});
+
+test('multiple employers, unrelated tips and wage-loss plan. The allowance is already in qualifying income', () => {
+  // 20,000 + 10,000 pay, less 2,000 wage-loss = 28,000 qualifying. A third job
+  // and 100 tips are unrelated. 500 unused contributions reduce 10100 only.
+  const extra = { ...tips('100.00'), t4Slips: [slip('20000.00', '500.00'), slip('10000.00', '700.00'), slip('3000.00', z)],
+    wageLossReplacement: { payments: '2000.00', contributions: '500.00', unusedContributions: '500.00', meetsConditions: true } };
+  const claim = { ...own(), clergyBox30: '1200.00' };
+  const ret = estimate(claim, extra);
+  expect(ret.money('10100')).toBe(3130000);
+  expect(ret.result.lines).toContainEqual(row('10400', 130000, 'Other employment income',
+    'Tips and gratuities $100.00 plus occasional earnings $0.00 plus T4 box 30 clergy housing and utilities $1,200.00',
+    input('otherEmploymentIncome.tips'), input('otherEmploymentIncome.occasionalEarnings'), entry('clergyBox30'),
+    entry('amountsConfirmed'), input('t4Slips[0].box30'), input('t4Slips[1].box30')));
+  expect(ret.money('1', 'T1223')).toBe(2800000);
+  expect(ret.rows[1]?.basis).toEqual([b('qualifyingIncome'), ...confirmed, b('costsConfirmed'),
+    input('t4Slips[0].box14'), input('t4Slips[1].box14'), input('t4Slips[2].box14'), input('wageLossReplacement.payments')]);
+  expect(ret.money('23600')).toBe(2260000);
+  invalid(own({ qualifyingIncome: '31000.01' }), 'clergyResidence.ownedOrRented.qualifyingIncome', extra);
+});
+
+test('working and earned income retain T4 housing. Net income includes the deduction', () => {
+  // 10100 + 10400 = 50,000. Net after 23100 = 40,000. T778 row 6 rounds
+  // 2/3 × 50,000 to 33,333.33. T929 recalculates net without its own deduction.
+  const cwb = { claimBasic: true, claimDisabilitySupplement: false, meetsConditions: true, advancedBasic: z, advancedDisability: z };
+  const workers = estimate(supplied, { canadaWorkersBenefit: cwb });
+  expect(workers.money('5', 'Schedule 6')).toBe(5000000);
+  expect(workers.money('7', 'Schedule 6')).toBe(4000000);
+  const childCare = { childrenBorn2019OrLater: 1, childrenBorn2009To2018: 0, expenses: '1000.00', otherPerson: null, meetsConditions: true };
+  const care = estimate(supplied, { childCare, dependentChildren: [{ netIncome: z, claim: 'none' }] });
+  expect(care.money('6', 'T778')).toBe(3333333);
+  expect(care.money('23600')).toBe(3900000);
+  const disabilitySupports = { paid: '1000.00', reimbursed: z, schoolWeeks: 1, meetsConditions: true, otherEarnedIncome: false };
+  const supports = estimate(supplied, { disabilitySupports, ...medical(false) });
+  expect(supports.money('4', 'T929')).toBe(5000000);
+  expect(supports.money('5', 'T929')).toBe(4000000);
+  // T2222 line 12 = 20% of 5,000. Zone A basic of 365 × 11 exceeds that.
+  const northernResidents = { qualifies: true, daysA: 365, daysB: 0, additionalDaysA: 0, additionalDaysB: 0, travellers: [], board: null };
+  const north = estimate(supplied, { northernResidents, t4Slips: [slip('15000.00')] });
+  expect(north.money('25500')).toBe(100000);
+  expect(north.minimum.part1[62]).toBe(100000);
+});
+
+test('Schedule 8 stays on the slip. A zero deduction with a box 30 transfer leaves tax and benefits unchanged', () => {
+  // T1223 line 6 = line 7. CPP remains based on 50,000 in box 26.
+  const t4Slips = [{ ...slip(), box26: '50000.00', box16: '2766.75' }];
+  const benefits = { stable: true, ccb: 'yes', cgeb: 'yes', children: [] };
+  const changes = { t4Slips, benefits };
+  const original = estimate(null, changes);
+  const transfer = estimate({ ...own({ otherClaims: '13000.00' }), clergyBox30: '10000.00' }, changes);
+  expect(transfer.result.lines.filter(l => l.ref.form === 'S8')).toEqual(original.result.lines.filter(l => l.ref.form === 'S8'));
+  expect(transfer.money('22215')).toBe(46500); // (50,000 − 3,500) × 1%
+  expect(transfer.outcome).toEqual(original.outcome);
+  expect(transfer.benefits).toEqual(original.benefits);
+  expect(transfer.benefits?.status).toBe('estimate');
+  expect(estimate(supplied, changes).benefits).not.toEqual(original.benefits);
+});
