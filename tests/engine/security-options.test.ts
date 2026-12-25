@@ -161,6 +161,16 @@ test('Part 5 row 11 of T691 stops the return at one cent for either deduction an
   }
 });
 
+test('T2209 note 3 takes off both deductions when allocating federal tax', () => {
+  // 42,000 + 1,000 of interest less 2,000 and 1,000 gives 40,000 for note 3.
+  // T1 42900 = 40,000 × 14.5% - 2,552 = 3,248. 1,000 / 40,000 × 3,248 = 81.20, below the tax paid.
+  const a = estimate({ ...t4({ box14: '42000.00', box43: '2000.00', box90: '2000.00', box92: '1000.00' }),
+    foreignIncomeConditions: true, foreignTaxConditions: true,
+    foreignIncome: [{ country: 'USA', interest: '1000.00', dividends: z, taxPaid: '150.00' }] });
+  expect(a.amount('40500')).toBe(8120);
+  expect(a.row('2', 'T2209')?.working).toBe('$1,000.00 divided by ($43,000.00 minus $2,000.00 minus $1,000.00) times $3,248.00');
+});
+
 test('Schedule 3 reports only the gain over cost including the employment benefit', () => {
   // Purchase 50 + benefit 100 = ACB 150. Proceeds 170 leave 20 and taxable gain 10.
   const a = estimate({ ...deferred('100.00'), capitalGains: { meetsConditions: true,
@@ -316,6 +326,8 @@ test('oversized income, Step 4 and T691 totals give field errors before arithmet
   invalid({ ...t4({ box38: max, box39: max }), northernResidents: { qualifies: true, daysA: 1, daysB: 0,
     additionalDaysA: 0, additionalDaysB: 0, travellers: [], board: null } }, 'northernResidents');
   invalid(t4({ box43: '0.01', box44: max }), 't4Slips'); // T691 row 63
+  // Restoring the second half of a two-cent gain and the option deduction exceeds the limit by one cent.
+  invalid({ ...deferred('90071992547409.90'), ...gain('0.02') }, key + '.benefitsNoLongerDeferred');
 });
 
 test('read each question as a filer with a slip, an old balance or both', () => {

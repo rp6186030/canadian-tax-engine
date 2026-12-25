@@ -176,7 +176,9 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row61 = amount('24400');
   const options = amount('24900');
   const limit = BigInt(Number.MAX_SAFE_INTEGER);
-  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : row48 ? 'nonCapitalLosses.claimed' : 't4Slips',
+  const deferred = draft.lines.some(({ ref }) => ref.form === 'T1212') ? draft.get('T1212', '65210').amount : ZERO;
+  const tooLarge = () => new EntryError(row62 ? 'northernResidents' : row48 ? 'nonCapitalLosses.claimed'
+    : deferred ? 'deferredSecurityOptions.benefitsNoLongerDeferred' : 't4Slips',
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
   if ((row48 || row62 || row61 || options) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
@@ -219,8 +221,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // are excluded. The two categories of option deductions are added back in full.
   const boxes = draft.fed('24900');
   const row28 = add(...boxes.filter(b => /\.box(39|91)$/.test(b.input)).map(b => b.amount));
-  const row29 = draft.lines.some(({ ref }) => ref.form === 'T1212')
-    ? applyRate(draft.get('T1212', '65210').amount, rates.rate('deferredOptionsRate').rate) : ZERO;
+  const row29 = deferred ? applyRate(deferred, rates.rate('deferredOptionsRate').rate) : ZERO;
   const row30 = add(row28, row29);
   const row32 = row30; // row 31 blank
   const row35 = add(...boxes.filter(b => /\.box(41|92)$/.test(b.input)).map(b => b.amount));

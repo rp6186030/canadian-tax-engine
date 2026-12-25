@@ -255,7 +255,10 @@ function warningsFor(slip: T4Slip, path: string): Warning[] {
   return found;
 }
 
-const FEEDS = [['10100', 'box14'], ['24400', 'box43'], ...OPTIONS.map(box => ['24900', box] as const), ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'], ['13000', 'box66'], ['13000', 'box67']] as const;
+const FEEDS = [
+  ['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'],
+  ['13000', 'box66'], ['13000', 'box67'], ['24400', 'box43'], ...OPTIONS.map(box => ['24900', box] as const),
+] as const;
 
 const at = (path: string, index: number): string => `${path}[${index}]`;
 
