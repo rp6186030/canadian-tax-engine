@@ -76,7 +76,7 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
     if (before >= BigInt(payments) && before < total) {
       const rental = draft.find('T1', '12600')?.amount ?? ZERO;
       const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
-      if (input.farming && business < ZERO) throw farmCarry(
+      if (input.farming && business < ZERO) throw farmCarry(input.farming,
         ' You can claim less on line 25300 to keep your deductions on lines 24400, 24900, 25000 and 25300 within your net income.', field);
       if (rental < ZERO || business < ZERO) throw new UnsupportedError({
         code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
@@ -122,7 +122,7 @@ export function lossChecklist(input: SupportedTaxInput, result: Result,
       'You claimed no restricted farm losses. Check the balance and expiry with the CRA before claiming any.');
     else {
       if (farm.available > farm.claimed) farmNote('RESTRICTED_FARM_LOSS_CARRYFORWARD',
-        'Keep your unused restricted farm losses by year. You can use them only against net farming income. Check with the CRA before a loss expires.');
+        'Keep your unused restricted farm losses by year. The deduction in any year cannot be more than your net farming income for that year. If you sell farmland, check Guide T4002, Chapter 5. They may reduce your capital gain. Check with the CRA before a loss expires.');
       if (farmRoom) farmNote('RESTRICTED_FARM_LOSS_ROOM',
         'You have farm profit, taxable income and unused restricted farm losses. You can choose to claim more on line 25200.');
       if (farm.claimed && total > net) farmNote('RESTRICTED_FARM_LOSS_EXCESS',

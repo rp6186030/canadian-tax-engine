@@ -40,12 +40,10 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
     throw new EntryError('farming.inventory', 'Line 9899 shows a loss. Enter the purchased stock you still held at year-end and the value of all farm stock. Enter zero if none.');
   }
   const adjustments = [net];
-  let canAddInventory = false;
   if (stock && entry.method === 'cash') {
     const mandatory = minCents(loss, stock.purchasedValue);
     // T4002 line 9942 allows cash cost for specified animals even above market.
     const limit = floorAtZero(subtract(stock.fairMarketValue, mandatory));
-    canAddInventory = stock.optional < limit;
     if (stock.optional > limit) throw new EntryError('farming.inventory.optional',
       'The optional adjustment cannot exceed the market value of all farm stock less the mandatory adjustment. Enter a smaller amount or zero.');
     if (stock.optional) adjustments.push(form.money('9941', 'Optional inventory adjustment included in the current year',
@@ -63,7 +61,7 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
   const actual = netIncome(final, entry.homeOffice);
   const t1 = worksheet(file.year, 'T1', undefined, form.lines);
   t1.money('14099', 'Farming income Gross', gross.amount, 'Form T2042, line 9659', [gross]);
-  return farmNet14100(t1, file, entry, actual, canAddInventory, !!deductions[1]?.amount);
+  return farmNet14100(t1, file, entry, actual, !!deductions[1]?.amount);
 }
 
 export const farmingNet: AddedLine = ({ farming, businessVehicle, businessCca, farmCca }, files) => draft => {

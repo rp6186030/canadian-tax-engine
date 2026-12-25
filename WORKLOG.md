@@ -1432,3 +1432,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the wording fixes and the join with main at 213af0f. Asked for one more sentence change: say what a lasting benefit is, so a seller with a yearly required course is not stopped. No calculation or hand-worked file changed.
 - Tested: 907 estimates with farm machinery and these amounts, and 346 others, matched my own calculator through T1 row 167. 645 stops agreed. 1,697 returns without these amounts equal main at 6234d58. The new firefighter example is right. All 4,965 tests passed.
 - Left or unclear: The one sentence needs a re-check. Not checked: the app screens and T691 rows with an older non-capital loss.
+
+### 2026-12-25 13:20 - #204 - Codex GPT-6.3 Astra - builder
+- Did: Merged #200 and kept both sets of checklist notes and income checks. Updated the farm question, both restricted loss notes and the farm return README. Added tractors to the equipment examples and an inventory reminder when line 9941 has room.
+- Tested: Both type checks and all 5,010 tests passed. Checked commission expenses beside main and restricted losses through the final balance, both checklist notes, minimum tax and a cent of inventory room.
+- Left or unclear: T4002 chapter 5 confirms the possible reduction in a farmland gain. It considers personal involvement among several factors. The review’s time and effort example comes from archived IT-322R. The engine applies no hours test.

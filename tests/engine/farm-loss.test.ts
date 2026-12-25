@@ -48,13 +48,9 @@ test('T4002 considers the whole business each year and asks only when there is a
 - Restricted. I ran the farm to make a profit and can show that. Farming was not my main source of income.
 - Personal. I did not run the farm as a business. For example, the farm had no realistic chance of making a profit now or in the near future.
 - Unsure. I need help deciding which applies.
-A bad year or an off-farm job alone does not decide this. A farmer with a job on the side can still choose Main. Review these points each year.
-- How much did the farm bring in before and after expenses?
-- How much did you invest in it?
-- How much cash came in and went out?
-- How much of the work and management did you do yourself?
-- Has the farm made a profit? What chance does it have of making one?
-- What plans did you make to keep the farm going or develop it? What did you do to carry them out?
+A bad year or a side job does not rule out Main. After a bad year, think about how you usually make your living. Do not choose Main if you spent most of your time and effort in 2025 on another job or business. If you usually live on another job but spend most of your time on the farm, choose Unsure. Review these points each year.
+Look at your own work and income.
+Think about farm income before and after expenses, money invested, cash flow, how much of the work you did, past and possible profit, and what you did to carry out your plans.
 If unsure, check Chapter 5 of Guide T4002 or ask the CRA. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html`);
   for (const lossType of [null, 'main', 'restricted', 'personal', 'unsure']) {
     for (const f of [farm, profit('1.00'), { ...profit('1.00'), expenses: { 9811: '1.00' } }]) {
@@ -89,7 +85,7 @@ test.each([
   expect([a.amount('14100'), a.amount('27'), a.amount('15000'), a.amount('23600')])
     .toEqual([-allowed, -allowed, 2000000 - allowed, 2000000 - allowed]);
   expect(a.row('P')?.value).toEqual(rest ? { kind: 'money', amount: rest } : undefined);
-  expect(a.note('RESTRICTED_FARM_LOSS')).toBe(rest ? 'Write “Section 31” beside line 14099. Keep the restricted farm loss on Form T1A, Part 4, amount P. You can use it only against net farming income, up to 3 years back or 20 years forward. Use Form T1A to request a carryback.' : undefined);
+  expect(a.note('RESTRICTED_FARM_LOSS')).toBe(rest ? 'Write “Section 31” beside line 14099. Keep the restricted farm loss on Form T1A, Part 4, amount P. You can carry it up to 3 years back or 20 years forward. The deduction in any year cannot be more than your net farming income for that year. Use Form T1A to request a carryback. If you sell farmland, check Guide T4002, Chapter 5. Unused restricted farm losses may reduce your capital gain.' : undefined);
 });
 
 test('T4002 cattle example, T1A Part 4 and the final balance', () => {
@@ -152,6 +148,45 @@ test('T2042 stock, depreciation and workspace are settled before the restriction
 const job = { box10: 'SK', box14: '4500.00', box16: '59.50', box16A: z, box18: null, box20: null, box22: null,
   box24: z, box26: '4500.00', box28: { cppQpp: false, ei: false, ppip: false }, box44: null, box52: null,
   box55: null, hasOtherBoxesOrCodes: false };
+
+test.each([
+  ['main', 920000, 3438500, 348414],
+  ['restricted', 585000, 3773500, 432164],
+] as const)('T777 commission method beside a %s farm loss', (kind, allowed, net, owing) => {
+  // T777 line 17 is $1,050. Box 42 is already in wages and caps 22900 at $1,000.
+  // $45,000 less $415 enhanced CPP, $1,000 and either $9,200 or $2,500 + half of $6,700.
+  // Federal 14.5% and SK 10.5% of net, rounded separately, less credits at those rates
+  // on $16,129 + $1,471 + $2,054.25 and $19,491 + $2,054.25 respectively.
+  const a = estimate(loss('9200.00', kind), {
+    t4Slips: [{ ...job, box14: '45000.00', box26: '45000.00', box16: '2469.25', box42: '1000.00' }],
+    employmentExpenses: { method: 'commission', advertising: '1050.00', legalFees: z, lodging: z, parking: z,
+      officeSupplies: z, otherExpenses: z, vehicle: null, homeOffice: null, meetsConditions: true },
+  });
+  expect([a.amount('10100'), a.amount('10120'), a.amount('17', 'T777'), a.amount('22900')])
+    .toEqual([4500000, 100000, 105000, 100000]);
+  expect([a.amount('14100'), a.amount('15000'), a.amount('22215'), a.amount('23600'), a.amount('26000')])
+    .toEqual([-allowed, 4500000 - allowed, 41500, net, net]);
+  expect(a.amount('1', 'S8', 'Part 5')).toBe(-allowed);
+  expect(checkMinimumTax(a.draft, rates).part1).toMatchObject({ 1: net, 58: 41500, 69: 100000, 70: 100000, 77: 0 });
+  expect(a.note('COMMISSION_LIMIT')).toBeDefined();
+  expect(!!a.note('RESTRICTED_FARM_LOSS')).toBe(kind === 'restricted');
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: owing });
+});
+
+test('a carryover suggests adding cash inventory only while line 9941 has room', () => {
+  // $10 loss less $4 mandatory leaves $6. Stock worth $5 leaves $1 for line 9941.
+  // At 99 cents, one cent more would let $5 of interest cover the loss.
+  const f = (optional: string) => ({ ...loss('10.00', 'main'), method: 'cash',
+    inventory: { purchasedValue: '4.00', fairMarketValue: '5.00', optional } });
+  const more = ' With the cash method, you can also choose to add inventory to income, up to its market value. You deduct that amount next year.';
+  expect(run(f('0.99'), interest('5.00'))).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'FARM_LOSS_CARRY', message: why + more }],
+  });
+  expect(estimate(f('1.00'), interest('5.00')).amount('23600')).toBe(0);
+  expect(run(f('1.00'), interest('4.99'))).toMatchObject({
+    status: 'unsupported', reasons: [{ code: 'FARM_LOSS_CARRY', message: why }],
+  });
+});
 
 test('T1A Part 2 catches K or L, including 24400, 24900, 25000 and 25300, never P alone', () => {
   // $5,850 covers the deduction exactly. One cent less leaves G = K = $0.01 even though L = 0.
@@ -239,7 +274,7 @@ test('T4002 prior balances, oldest first and T691 note 9', () => {
 - Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.
 - Depreciation or carrying charges on a certified feature film or certified production.
 - Resource expenditures or depletion allowances.
-- Answer no if the only depreciation was on ordinary business equipment, such as a laptop or shop fixtures you used yourself.`,
+- Answer no if the only depreciation was on ordinary business equipment, such as a tractor, a laptop or shop fixtures you used yourself.`,
   });
   const { restrictedFarmLosses, ...old } = base;
   for (const entry of [restrictedFarmLosses, claim(z), { ...claim(z, z, false), rentalOrResource: false }]) {
@@ -300,7 +335,7 @@ test('one line 25200 adds both claims with separate limits and sources', () => {
   expect([a.amount('23600'), a.amount('25700'), a.amount('26000')]).toEqual([3100000, 100000, 3000000]);
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 311473 });
   expect(estimate(f, interest('29500.00')).outcome).toEqual({ kind: 'balanceOwing', amount: 336473 });
-  expect(a.note('RESTRICTED_FARM_LOSS_CARRYFORWARD')).toBe('Keep your unused restricted farm losses by year. You can use them only against net farming income. Check with the CRA before a loss expires.');
+  expect(a.note('RESTRICTED_FARM_LOSS_CARRYFORWARD')).toBe('Keep your unused restricted farm losses by year. The deduction in any year cannot be more than your net farming income for that year. If you sell farmland, check Guide T4002, Chapter 5. They may reduce your capital gain. Check with the CRA before a loss expires.');
   expect(a.note('RESTRICTED_FARM_LOSS_ROOM')).toBe('You have farm profit, taxable income and unused restricted farm losses. You can choose to claim more on line 25200.');
 });
 

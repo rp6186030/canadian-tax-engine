@@ -33,7 +33,7 @@ export const NON_CAPITAL_LOSS_QUESTIONS = {
     '- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.',
     '- Depreciation or carrying charges on a certified feature film or certified production.',
     '- Resource expenditures or depletion allowances.',
-    '- Answer no if the only depreciation was on ordinary business equipment, such as a laptop or shop fixtures you used yourself.',
+    '- Answer no if the only depreciation was on ordinary business equipment, such as a tractor, a laptop or shop fixtures you used yourself.',
   ].join('\n'),
 };
 

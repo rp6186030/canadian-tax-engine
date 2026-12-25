@@ -63,7 +63,7 @@ export function calculateIncome(
   const property = input.farmCca ? 'farm property' : input.businessVehicle?.cca ? 'business property' : 'business equipment';
   const claimNote = cca ? ` You can claim less CCA on ${property} or choose zero. This may leave more income to cover the loss.` : '';
   const checkLosses = (income: Cents, repayment = ZERO, payments = ZERO) => {
-    if (input.farming && business < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) throw farmCarry(claimNote);
+    if (input.farming && business < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) throw farmCarry(input.farming, claimNote);
     checkRentalLoss(rental, income, repayment, payments, claimNote);
     checkBusinessLoss(business, income, repayment, payments, claimNote);
   };

@@ -64,7 +64,6 @@ Checked the printed `(25)` form pages and CRA guidance on 2026-12-25. The T1A PD
 A separate Python script recalculated all 1,064 fixture amounts, seven counts and 109 T691 amounts from the inputs using integer cents and exact ratios. It also checked the fixture structure and the family benefit before and after the loss. `npm ci`, both type checks and all 29 format tests passed.
 
 The inventory and CPP review recomputed 880 fixture rows and the six
-T691 totals on row 93. All fixture amounts stayed the same. On engine
-`5292dd2`, both type checks and 4,971 tests passed. The five loss
-fixtures with wages still fail the listed-row check because the engine
-omits all 24 Part 5 rows in each fixture. Every shared amount agrees.
+T691 totals on row 93. All fixture amounts stayed the same. At `e206321`, all six
+returns pass the listed-row check, including all 24 Schedule 8 Part 5
+rows in each of the five loss returns with wages.
