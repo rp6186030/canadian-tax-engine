@@ -174,7 +174,7 @@ export const childCare: Section<Care | null> = {
 
 export function checkChildCare(reader: Reader, { childCare: care, dependentChildren, taxYear, questions }: TaxInput) {
   if (!care || taxYear !== 2025) return;
-  if (care.expenses && care.study) {
+  if (care.study && (care.expenses || care.study.fullTimeWeeks || care.study.months)) {
     if (!questions.childCareStudy) {
       reader.fail('childCare.study', 'You entered study periods after answering no. Check the study question or remove the counts.');
     } else if (care.otherPerson && care.study.fullTimeWeeks > care.otherPerson.situation.weeks) {

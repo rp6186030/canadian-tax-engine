@@ -1533,3 +1533,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked the clergy residence deduction at 239b3b3 and approved it. The three must-fix changes, the shorter questions and the joins with farm losses and business investment losses are right.
 - Tested: 879 random and 4,352 limit estimates matched my own calculator through T1 row 167, beside main, restricted and earlier farm losses and investment losses. 4,484 returns without the claim equal main at f0abe0c. Tests caught nine of ten deliberate breaks, and the tenth cannot change a real result. All 5,085 tests passed.
 - Left or unclear: Two optional wording and layout points. Not checked: the app screens, the Income Tax Act and Form T691 row by row.
+
+### 2026-12-25 14:11 - #215 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T778 Part D for parents in school. Line 25 now goes to 21400. Missing school dates stop the estimate only when they could raise the deduction.
+- Tested: Both type checks and 5,109 tests passed, including one cent of minimum tax. A separate calculation matched 2,400 study cases. Another 2,400 returns without Part D matched 9c180ce exactly.
+- Left or unclear: Only the coverage check for the separate hand-worked returns failed. Those returns and an independent review are pending.

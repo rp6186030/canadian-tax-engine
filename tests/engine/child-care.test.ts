@@ -377,6 +377,7 @@ test('Part D checks both counts and reports only known fields', () => {
   for (const study of [periods(1, 12), periods(53, 1)]) invalid({ ...care, study }, 'childCare.study', studying);
   invalid({ ...care, study: periods(2, 0), otherPerson: other(z, z, 1) }, 'childCare.study.fullTimeWeeks', studying);
   for (const study of [periods(0, 0), periods(1, 0)]) invalid({ ...care, study }, 'childCare.study');
+  invalid({ ...care, expenses: z, study: periods(0, 1) }, 'childCare.study');
   invalid(care, 'questions.childCareStudy', { questions: { ...questions, childCareStudy: undefined } });
   expect(run({ ...care, study: null })).toEqual(run(care));
   expect(run({ ...care, expenses: z, study: periods(0, 0), meetsConditions: false })).toEqual(run(null));
@@ -544,6 +545,14 @@ test('row 21 takes two thirds of net before child care even with no earnings', (
   invalid(schoolCare, 'input', { ...student, investmentExpenses: investments(max) });
   // The total income guard adds tips after interest, so tips take the sum over the limit.
   invalid(schoolCare, 'otherEmploymentIncome.tips', { ...student, otherInterest: interest(max) });
+});
+
+test('shared months can count even if the other person was full time throughout', () => {
+  // One studied part time, the other full time for 8 weeks. No shared full-time week.
+  // Part C gives 2,600. Row 22 leaves 1,600. Two shared months add 650.
+  const a = estimate({ ...care, study: periods(0, 2), otherPerson: other(z, z, 8) }, student);
+  expect(a.row('67990')).toBe(65000);
+  expect(a.row('25')).toBe(165000);
 });
 
 test('row 22 uses line 6 even when higher than 13 and never cuts the original deduction', () => {
