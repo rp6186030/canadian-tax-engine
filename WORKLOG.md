@@ -691,3 +691,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked ce837dc..16c639a and the merge from main at 36fd85f. Approved. The $28,798 limit matches Schedule 5 page 5, line 30450, row 1.
 - Tested: 1,234 returns and 66 entry checks are identical to ce837dc, and 900 child care returns are identical to #145 at 169f672. npm test: 4,106 passed.
 - Left or unclear: App screens not checked.
+
+### 2026-12-24 21:25 - #148 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan returns from the CRA forms through the refund or balance owing. Covered infirm spouses, a spouse amount reduced to zero, the provincial offsets for a healthy parent and an infirm brother, both adult child disability transfers, and the reduced federal basic personal amount.
+- Tested: A separate exact-arithmetic script matched all 668 fixture amounts, the month count, the basic personal amount ratio and 46 T691 values. All six owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the listed rows and amounts with the engine after integration.
