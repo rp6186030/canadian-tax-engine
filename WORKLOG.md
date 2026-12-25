@@ -660,3 +660,17 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the $28,798 income limit to the infirm dependant claims in `hasDependants`, with its Schedule 5 source in the rate file. The docs now say a yes stops the estimate.
 - Tested: Both type checks and all tests pass. No calculation changed.
 - Left or unclear: The reviewer checks this wording.
+### 2026-12-24 21:15 - #145 - Opus 5.6 (coordinator) - builder
+- Did: Fixed a wrong refusal found by the mixed check. Row 3 of the disability worksheets is now compared only with this person's own line 21400. The other person's claim may be for a child who is not listed, so it gives a checklist reminder instead of a stop.
+- Tested: Both type checks and all tests pass, with expected amounts worked from 5000-D1 page 6 and 5008-D page 2 in the test. The old test held the wrong rule and was rewritten.
+- Left or unclear: Another agent reviews this fix. No amount changes for returns that already gave an estimate.
+
+### 2026-12-24 21:08 - #145 - Opus 5.6 - reviewer
+- Did: Reviewed 883df56 against 5000-D1 page 6, 5008-D page 2 and T778. Requested one change: the reminder can make someone count the other person's care twice.
+- Tested: 900 new returns match my own calculator through T1 row 167. Of 2,529 older returns only one error text changed. Worked out the amounts in the rewritten test from the forms. npm test: 4,067 passed.
+- Left or unclear: Reword the reminder and its test. App screens not checked.
+
+### 2026-12-24 21:10 - #145 - Opus 5.6 - reviewer
+- Did: Re-checked 883df56..169f672. Approved. Confirmed on T778 that line 9 or 14 is right for everyone who can see the error, because Part D stops first.
+- Tested: 900 returns with transfers and 2,529 older returns give the same amounts and refusals. Only the two texts changed. npm test: 4,067 passed.
+- Left or unclear: App screens not checked.
