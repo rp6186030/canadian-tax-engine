@@ -324,3 +324,30 @@ test('oversized schedule totals, divisions and combined credits give field error
   invalid(claim('0.00', { tuitionTransferred: '5000.00' }), 'partnerTransfers', { studentLoanInterest }, studentLoanInterest);
   invalid(claim('0.00', {}, { ageAmount: '5000.00' }), 'partnerTransfers', { studentLoanInterest }, studentLoanInterest);
 });
+
+test('T691 uses half of 33800 before the top-up and all of 35000 after it', () => {
+  // T1 33500 = 16129 + 21465 + 22406 = 60000. At 14.5%, 33800 = 8700.
+  // D1 page 7: (8700 - 8319.38) × 3.45% = 13.13. T691 Part 1 uses only 8700 × 50%.
+  const entries = { otherInterest: { ...otherInterest, noSlip: '100000.00' }, studentLoanInterest: '21465.00' };
+  const { result } = estimate(both, entries);
+  expect(moneyAt(result, t1('34990'))).toBe(1313);
+  const draft = createDraft(2025);
+  draft.lines.push(...result.lines);
+  const check = checkMinimumTax(draft, files.federal, false);
+  expect(check.part1[98]).toBe(435000);
+  expect(check.part2[2]).toBe(871313);
+  expect(moneyAt(estimate(null, entries).result, t1('34990'))).toBe(0);
+});
+
+test('row 10 cannot exceed tuition room after known credits, even by a cent', () => {
+  // S11: 21000 - (16129 + 2000 + 871) = 2000. SK(S11): 21000 - (19491 + 1000 + 109) = 400.
+  // The federal designation does not enter the partner’s line 101. Prior-year use can coexist with it.
+  const f = { basicPersonalAmount: '16129.00', pensionIncomeAmount: '2000.00', line96: '871.00',
+    tuitionUsed: '2000.00', tuitionTransferred: '5000.00' };
+  const s = { basicPersonalAmount: '19491.00', pensionIncomeAmount: '1000.00', line31: '109.00', tuitionUsed: '400.00' };
+  const { result } = estimate(claim('21000.00', f, s));
+  expect(moneyAt(result, t1('32600'))).toBe(500000);
+  expect(moneyAt(result, sk428('58640'))).toBe(0);
+  invalid(claim('21000.00', { ...f, tuitionUsed: '2000.01' }, s), 'partnerTransfers.federal.tuitionUsed', {}, '2000.01');
+  invalid(claim('21000.00', f, { ...s, tuitionUsed: '400.01' }), 'partnerTransfers.saskatchewan.tuitionUsed', {}, '400.01');
+});

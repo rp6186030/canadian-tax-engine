@@ -1,7 +1,7 @@
 // Schedule 2 and Schedule SK(S2) (25), checked 2026-12-24. See docs/partner-transfers-2025.md.
 import type { AddedLine } from '../added-lines';
-import { seniorBirthYear } from '../input/sections/seniors';
 import { EntryError } from '../entry-error';
+import { seniorBirthYear } from '../input/sections/seniors';
 import { add, cents, floorAtZero, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import { addLines, ratesFor, show, worksheet, type Rates, type Worksheet } from './worksheet';
@@ -60,6 +60,16 @@ const transfer = (region: 'federal' | 'saskatchewan'): AddedLine => (input, file
   const eight = copied('8', 'basicPersonalAmount', amounts.basicPersonalAmount, federal ? '30000' : '58040');
   const nine = federal ? copied('9', 'line96', claim.federal.line96, '96') : copied('9', 'line31', claim.saskatchewan.line31, '31');
   const ten = copied('10', 'tuitionUsed', amounts.tuitionUsed, federal ? '32300' : '58560');
+  // S11 rows 11–17 and SK(S11) rows 2–5 limit tuition used to the room after
+  // T1 row 101 or SK428 row 38. Count only known credits in those rows. A
+  // designation on 36000 is not a credit on the student's own return.
+  const priorCredits = federal ? subtract(six.amount, claim.federal.tuitionTransferred) : six.amount;
+  const room = floorAtZero(subtract(seven.amount, add(eight.amount, nine.amount)));
+  if (ten.amount > floorAtZero(subtract(room, priorCredits))) {
+    throw new EntryError(`partnerTransfers.${region}.tuitionUsed`,
+      federal ? 'The tuition used exceeds the room on your partner’s Schedule 11. Check line 32300 and the earlier credits.'
+        : 'The tuition used exceeds the room on your partner’s Schedule SK(S11). Check line 58560 and the earlier credits.');
+  }
   const eleven = addLines(s, '11', 'Add lines 8 to 10.', [eight, nine, ten]);
   const twelve = s.money(federal ? '36100' : '59120', "Spouse's or common-law partner's adjusted taxable income:",
     floorAtZero(subtract(seven.amount, eleven.amount)), `${show(seven.amount)} minus ${show(eleven.amount)}, not below zero`, [seven, eleven]);
