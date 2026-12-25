@@ -611,3 +611,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: re-checked the wording changes from `bbbd61d` to `cec8595` against T4002, T2125, T777 and IT-521R. Requested one change: "driving to a job" can mean a customer's site.
 - Tested: 1,325 returns, 630 returns without a vehicle and 89 entry checks gave the same results as `bbbd61d`. `npm test` 4,010 passed.
 - Left or unclear: that one sentence and its test text. Nothing else blocks.
+
+### 2026-12-24 20:52 - #142 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns through the refund or balance owing. Covered one full tuition transfer, two transfers that exceed the recipient's federal tax, medical costs for an older parent and two other relatives, the refundable supplement for an adult child's medical costs, and tuition and medical costs with donations.
+- Tested: A separate exact-arithmetic script matched all 600 fixture amounts and 36 T691 table values. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the figures and worksheet rows with the engine after integration.
