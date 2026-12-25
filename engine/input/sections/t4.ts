@@ -238,7 +238,7 @@ function warningsFor(slip: T4Slip, path: string): Warning[] {
     if (slip[box] !== ZERO) {
       found.push({
         code: 'NORTHERN_RESIDENTS_CHECK', field: `${path}.${box}`,
-        message: 'This box may mean you can claim the northern residents deduction (line 25500), which is not included in this estimate.',
+        message: 'Check the northern residents section for a travel deduction on line 25500. Box 32 already includes the medical travel amount in box 33.',
       });
     }
   }
