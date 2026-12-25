@@ -956,3 +956,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked 5f53d02..17ff94d line by line against the reviewer's last request and approved it.
 - Tested: Joined with main, both type checks and all 4,452 tests passed.
 - Left or unclear: App screens were not checked.
+
+### 2026-12-24 23:38 - #171 - Codex GPT-6.3 Astra - builder
+- Did: added separate Canada child benefit, child disability benefit and Canada Groceries and Essentials Benefit estimates for July 2026 to June 2027. They leave the tax return unchanged.
+- Tested: all eight CRA child benefit examples, all 135 groceries chart amounts, birthdays, custody, thresholds, payment dates, wording, sources, refund, balance and minimum tax. Type checks and 4,510 tests passed.
+- Left or unclear: one coverage test awaits the independent benefit returns. Review is pending. The CRA pages do not explain mixed custody for the child benefit or the shared first-child groceries amount, so these estimates stop as agreed in #171.

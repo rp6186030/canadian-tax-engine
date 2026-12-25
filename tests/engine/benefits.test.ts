@@ -394,3 +394,41 @@ test('other workings and sources for single people, parents, high incomes, share
   check(estimate('56012.20').result, 'CGEB', quarters[0]!, money('CGEB payment', 19999,
     'One July payment because the July quarterly amount is below $50.00', prior('CGEB', 'Annual'), rate('cgeb202627Date1'), rate('cgeb202627Lump'), q(14)));
 });
+
+test('turning 18 changes the child count and the disability rate together, starting the following month', () => {
+  // July to December: 15040 - (6022 + 977.72) + 6960 - 977.72 = 14022.56.
+  // January to June: 8157 - (3123 + 548.89) + 3480 - 548.89 = 7416.22.
+  const list = [child(2023, 1, false, true), child(2008, 12, false, true)];
+  const { ccb, result } = estimate('100000.00', list);
+  expect(ccb.annual).toBe(1071939);
+  expect(ccb.payments).toEqual(dates.map((date, i) => ({ date, amount: i < 6 ? 116854 : 61801 })));
+  expect(row(result, 'CCB', '18', '2026-12')).toBe(97772);
+  expect(row(result, 'CCB', '18', '2027-01')).toBe(54889);
+  // One approved child loses the last cent at 82847 + 3480 / 3.2%.
+  const last = (n: string) => row(estimate(n, [list[0]!]).result, 'CCB', '19');
+  expect(['191596.00','191596.99','191597.00','191597.01','191598.00'].map(last)).toEqual([4,1,0,0,0]);
+});
+
+test('first and last months, and the last quarter before a birthday', () => {
+  for (const [year, month, payments] of [[2008, 6, 0], [2008, 7, 1], [2009, 6, 12]] as const) {
+    expect(estimate('0.00', [child(year, month)]).ccb.payments).toHaveLength(payments);
+  }
+  expect(estimate('0.00', [child(2007, 10)]).cgeb.annual).toBe(78450); // (1124 + 445) / 2
+  for (const [year, month, payments] of [[2007, 6, 4], [2007, 7, 3], [2008, 3, 1], [2008, 4, 0]] as const) {
+    expect(estimate('0.00', [], { birthYear: year, birthMonth: month }).cgeb.payments).toHaveLength(payments);
+  }
+  // One completely shared sibling group, $8,157 + $6,883 at 50% = $7,520.
+  const shared = request([child(2022, 7, true), child(2015, 8, true)]);
+  expect(tax({ benefits: shared }).benefits).toMatchObject({ ccb: { annual: 752000 } });
+});
+
+test('income around the lump sum cutoffs, including the fractional cents before division', () => {
+  // $239.97 to $240.04 after dropping fractions of a cent in the 3.2% reduction.
+  const ccb = ['232658.50','232659.49','232659.50','232659.51','232660.50'].map(n => estimate(n, [child()]).ccb);
+  expect(ccb.map(b => b.annual)).toEqual([24004,24001,24000,24000,23997]);
+  expect(ccb.map(b => b.payments.length)).toEqual([12,12,12,12,1]);
+  // At $56012, $679 - 5% × $9580 = $200. Compare before rounding individual payments.
+  const cgeb = ['56011.00','56011.99','56012.00','56012.01','56013.00'].map(n => estimate(n).cgeb);
+  expect(cgeb.map(b => b.annual)).toEqual([20005,20000,20000,20000,19995]);
+  expect(cgeb.map(b => b.payments.length)).toEqual([4,4,4,4,1]);
+});
