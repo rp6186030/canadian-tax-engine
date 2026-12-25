@@ -8,7 +8,7 @@ Answer `questions.childCareStudy` yes if you were the only person supporting the
 
 T778 page 2 requires a program of at least three consecutive weeks at a secondary school, college, university or other designated institution. This includes certified occupational skills programs. Full time requires at least 10 hours a week on courses or program work. Part time requires at least 12 hours of courses in a calendar month.
 
-- `fullTimeWeeks` counts weeks of full-time enrolment. With another person, count only weeks when both studied full time. These cannot exceed the weeks on line 11.
+- `fullTimeWeeks` counts weeks of full-time enrolment. With another person, count only weeks when both studied full time. For a higher earner completing Part D, these cannot exceed the Part C weeks on line 11. Lower and equal earners skip both parts.
 - `months` counts part-time months for a sole supporter. With another person, count months of simultaneous enrolment in any combination of full-time and part-time programs. Exclude any month containing even part of a week counted on line 16.
 - Enter both counts, using zero for none. The ranges of 0–53 weeks and 0–12 months and the Part C calendar check catch impossible totals. Only school records establish actual dates. A no answer beside study months or a study award gives a reminder. Neither [Schedule 11, page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s11/5000-s11-25e.pdf) nor a scholarship establishes the dates.
 

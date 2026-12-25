@@ -1600,3 +1600,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Left or unclear: Engine comparison awaits integration.
 - Entry follow-up: Completed all 95 yes-or-no answers per return and entered zero for the lower earner in the mixed-study case's T778 row 8 input. Every expected row was preserved byte for byte. npm test passed 5,085 tests. The six study fixtures now reach child care validation, where this branch still rejects the new study field pending integration.
 - CCB follow-up: Checked the CRA examples and recalculated the annual entitlement in return 06 from the twelve row 20 amounts. It is $7,836.32. The scheduled payments total $7,836.30 after monthly truncation. Only the Annual row changed. npm test passed 5,085 tests, and the six study fixtures still await the new study field on this branch.
+
+### 2026-12-25 14:33 - #215 - Codex GPT-6.3 Astra - builder
+- Did: Merged main at f6ebe00. Moved the shared weeks check to Part D so lower and equal earners can leave Part C blank. Updated the reminder and shortened the three study questions.
+- Tested: Checked the wording against T778 E (25) page 4. Reproduced both refusals before the fix. Tested 16 shared weeks with zero Part C weeks for lower and equal earners, and one week too many for the higher earner. Both type checks and all 5,159 tests passed.
+- Left or unclear: The reviewer will re-check the changes.

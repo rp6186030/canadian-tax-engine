@@ -104,6 +104,9 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
     if (!questions.childCareStudy || (other && !higher) || seven.amount !== six.amount) return base;
     const study = care.study;
     if (study && !study.fullTimeWeeks && !study.months) return base;
+    if (study && other && study.fullTimeWeeks > other.situation.weeks) {
+      throw new EntryError('childCare.study.fullTimeWeeks', 'The weeks when both of you studied full time cannot exceed the weeks you entered for the other person in Part C. Check both counts.');
+    }
     const income = net ?? netBeforeCare(draft);
     // Folio S1-F3-C1 ¶1.46: only the excess over line 6 can increase line 14.
     const excess = thirteen && floorAtZero(subtract(thirteen.amount, six.amount));

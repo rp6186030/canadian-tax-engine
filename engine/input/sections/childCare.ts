@@ -66,17 +66,15 @@ export const CHILD_CARE_QUESTIONS = {
     '- Full time requires at least 10 hours a week on courses or program work. Part time requires at least 12 hours of courses in a calendar month.',
   ].join('\n'),
   fullTimeWeeks: [
-    'If you answered yes about studying, how many full-time weeks qualify for line 16 of Form T778?',
-    '- Use your 2025 school records. Count each week of full-time enrolment in a qualifying program once.',
+    'How many weeks in 2025 were you enrolled full time in a qualifying program? Skip this question and the next if you answered no about studying.',
+    '- Use your school records and count each week once.',
     '- If you entered another person, count only weeks when you were both enrolled full time in qualifying programs.',
     '- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.',
   ].join('\n'),
   months: [
-    'How many other months in 2025 qualify for line 17 of Form T778?',
-    '- Skip any month that includes even part of a week you counted on line 16.',
-    '- If you chose no other person, count months when you were enrolled part time in a qualifying program.',
-    '- If you entered another person, count months when you were both enrolled in qualifying programs at the same time. Each of you could be full time or part time.',
-    '- Count each month once. Enter zero if none. If unsure, leave both counts blank and check with the school or the CRA.',
+    'How many other months in 2025 were you enrolled part time in a qualifying program? Count each month once. Skip any month that includes even part of a week you counted above.',
+    '- If you entered another person, count instead the months when you were both enrolled in qualifying programs, full time or part time.',
+    '- Enter zero if none.',
   ].join('\n'),
   meetsConditions: [
     'Are all the statements that apply to your claim true? Answer no if you are unsure.',
@@ -174,12 +172,8 @@ export const childCare: Section<Care | null> = {
 
 export function checkChildCare(reader: Reader, { childCare: care, dependentChildren, taxYear, questions }: TaxInput) {
   if (!care || taxYear !== 2025) return;
-  if (care.study && (care.expenses || care.study.fullTimeWeeks || care.study.months)) {
-    if (!questions.childCareStudy) {
-      reader.fail('childCare.study', 'You entered study periods after answering no. Check the study question or remove the counts.');
-    } else if (care.otherPerson && care.study.fullTimeWeeks > care.otherPerson.situation.weeks) {
-      reader.fail('childCare.study.fullTimeWeeks', 'Weeks when both of you studied full time cannot exceed the weeks on line 11 of Form T778.');
-    }
+  if (care.study && !questions.childCareStudy && (care.expenses || care.study.fullTimeWeeks || care.study.months)) {
+    reader.fail('childCare.study', 'You entered study periods after answering no. Check the study question or remove the counts.');
   }
   const count = care.childrenBorn2019OrLater + care.childrenBorn2009To2018 + care.childrenWithDisability;
   if (count > dependentChildren.length || (!count && care.expenses)) {

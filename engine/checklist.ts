@@ -87,7 +87,7 @@ export function buildChecklist({
   if (input.childCare?.expenses && !input.questions.childCareStudy &&
     (input.tuition?.monthsFullTime || input.tuition?.monthsPartTime || input.scholarships?.fullTimeExempt || input.scholarships?.partTimeAwards)) {
     items.push({ code: 'CHILD_CARE_STUDY', field: 'questions.childCareStudy', cra: 'Form T778, Part D',
-      message: 'You entered study months or a scholarship. Check your 2025 school records against Part D of Form T778. If you qualify, you may be able to deduct more child care expenses.' });
+      message: 'You entered study months or a scholarship. Part D of Form T778 may allow more child care expenses if you chose no other person. It may also apply if your net income was higher than the other person’s and you were both in school at the same time. If either fits, check your 2025 school records and answer yes to the study question. Otherwise, make no change.' });
   }
 
   if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {

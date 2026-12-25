@@ -74,8 +74,7 @@ export const DEDUCTION_QUESTIONS = {
     ask: [
       'Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.',
       '- You chose no other person and attended school in a qualifying full-time or part-time program.',
-      '- Your net income was higher than the other person’s and you both attended school in qualifying programs at the same time. Each of you could be full time or part time.',
-      '- Compare incomes before child care expenses and social benefits repayment. Check school records even if you entered tuition or a scholarship.',
+      '- You and the other person both attended school in qualifying programs at the same time, full time or part time, and your net income was higher. Compare incomes before child care expenses and social benefits repayment.',
     ].join('\n'),
     message: 'You may be able to deduct more child care expenses. Check the program with your school or the CRA and enter both counts for Part D of Form T778. Enter zero where none apply.',
   },

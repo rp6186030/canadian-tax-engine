@@ -89,23 +89,20 @@ test('page 2 educational program, page 4 Part C periods without overlap and Part
     '- Separately count months when they attended school part time in a qualifying program. Skip any month containing a week you counted.',
   ].join('\n'));
   expect(care.fullTimeWeeks).toBe([
-    'If you answered yes about studying, how many full-time weeks qualify for line 16 of Form T778?',
-    '- Use your 2025 school records. Count each week of full-time enrolment in a qualifying program once.',
+    'How many weeks in 2025 were you enrolled full time in a qualifying program? Skip this question and the next if you answered no about studying.',
+    '- Use your school records and count each week once.',
     '- If you entered another person, count only weeks when you were both enrolled full time in qualifying programs.',
     '- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.',
   ].join('\n'));
   expect(care.months).toBe([
-    'How many other months in 2025 qualify for line 17 of Form T778?',
-    '- Skip any month that includes even part of a week you counted on line 16.',
-    '- If you chose no other person, count months when you were enrolled part time in a qualifying program.',
-    '- If you entered another person, count months when you were both enrolled in qualifying programs at the same time. Each of you could be full time or part time.',
-    '- Count each month once. Enter zero if none. If unsure, leave both counts blank and check with the school or the CRA.',
+    'How many other months in 2025 were you enrolled part time in a qualifying program? Count each month once. Skip any month that includes even part of a week you counted above.',
+    '- If you entered another person, count instead the months when you were both enrolled in qualifying programs, full time or part time.',
+    '- Enter zero if none.',
   ].join('\n'));
   expect(QUESTIONS.childCareStudy.ask).toBe([
     'Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.',
     '- You chose no other person and attended school in a qualifying full-time or part-time program.',
-    '- Your net income was higher than the other person’s and you both attended school in qualifying programs at the same time. Each of you could be full time or part time.',
-    '- Compare incomes before child care expenses and social benefits repayment. Check school records even if you entered tuition or a scholarship.',
+    '- You and the other person both attended school in qualifying programs at the same time, full time or part time, and your net income was higher. Compare incomes before child care expenses and social benefits repayment.',
   ].join('\n'));
 });
 

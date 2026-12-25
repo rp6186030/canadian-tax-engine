@@ -375,7 +375,6 @@ test('Part D checks both counts and reports only known fields', () => {
   }
   // Every month or every week used leaves no room for the other period.
   for (const study of [periods(1, 12), periods(53, 1)]) invalid({ ...care, study }, 'childCare.study', studying);
-  invalid({ ...care, study: periods(2, 0), otherPerson: other(z, z, 1) }, 'childCare.study.fullTimeWeeks', studying);
   for (const study of [periods(0, 0), periods(1, 0)]) invalid({ ...care, study }, 'childCare.study');
   invalid({ ...care, expenses: z, study: periods(0, 1) }, 'childCare.study');
   invalid(care, 'questions.childCareStudy', { questions: { ...questions, childCareStudy: undefined } });
@@ -397,7 +396,7 @@ test('Schedule 11 and study awards prompt a check without assuming T778 eligibil
     { t4aSlips, scholarships: { ...award, fullTimeExempt: '900.00' } },
     { t4aSlips, scholarships: { ...award, partTimeAwards: '900.00' } },
   ]) {
-    expect(estimate(care, input).note('CHILD_CARE_STUDY')).toBe('You entered study months or a scholarship. Check your 2025 school records against Part D of Form T778. If you qualify, you may be able to deduct more child care expenses.');
+    expect(estimate(care, input).note('CHILD_CARE_STUDY')).toBe('You entered study months or a scholarship. Part D of Form T778 may allow more child care expenses if you chose no other person. It may also apply if your net income was higher than the other person’s and you were both in school at the same time. If either fits, check your 2025 school records and answer yes to the study question. Otherwise, make no change.');
     expect(estimate(null, input).note('CHILD_CARE_STUDY')).toBeUndefined();
     expect(estimate(care, { ...studying, ...input }).note('CHILD_CARE_STUDY')).toBeUndefined();
   }
@@ -446,6 +445,30 @@ test('a lower net income increases both medical expense credits', () => {
 const interest = (noSlip: string) => ({ noSlip, creditedNotReceived: z, onTaxRefund: z });
 const student = { ...studying, otherEmploymentIncome: tips('1500.00'), otherInterest: interest('28500.00') };
 const schoolCare = { ...care, study: periods(3, 1) };
+
+test.each(['30000.01', '30000.00'])('no Part C weeks needed when the other income is %s', income => {
+  // Both studied for 16 weeks. At or below the other income, Part B stops at
+  // line 9: 1,500 × 2/3 less the other claim of zero = 1,000.
+  const claim = { ...care, otherPerson: other(income) };
+  const input = { ...student, tuition: { ...tuition, monthsFullTime: 4 } };
+  const ordinary = estimate(claim, { ...input, questions });
+  expect(ordinary.note('CHILD_CARE_STUDY')).toContain('Otherwise, make no change.');
+  const answer = estimate({ ...claim, study: periods(16, 0) }, input);
+  expect(answer.result).toEqual(ordinary.result);
+  expect(answer.amount('21400')).toBe(100000);
+  expect(answer.ledger.at(-1)).toEqual(finish('9', 100000));
+});
+
+test('only a higher earner reaching Part D checks shared weeks against Part C', () => {
+  // Net income is 30,000 and line 7 equals line 6. All 16 shared weeks must fit in Part C.
+  const claim = { ...care, study: periods(16, 0), otherPerson: other('29999.99', z, 15) };
+  expect(run(claim, student)).toEqual({ status: 'invalid', problems: [{
+    field: 'childCare.study.fullTimeWeeks',
+    message: 'The weeks when both of you studied full time cannot exceed the weeks you entered for the other person in Part C. Check both counts.',
+  }] });
+  // When costs are below the 1,000 earned income limit, line 7 differs from 6. Stop at 14.
+  expect(estimate({ ...claim, expenses: '999.99' }, student).ledger.at(-1)).toEqual(finish('14', 99999));
+});
 
 test.each([false, true])('T778 page 4 and T1 line 21400, Part C completed = %s', shared => {
   // T778 page 3: 1,500 × 2/3 = 1,000. Part C if applicable: 6 × 325 = 1,950.
