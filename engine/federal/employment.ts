@@ -8,7 +8,7 @@ export const hasEmployment = (input: Pick<TaxInput, 't4Slips'>): boolean => inpu
 
 // Schedule 8 (25) p. 1: a business with only a retiring allowance uses Part 4.
 // Keep Part 3 for pensionable earnings or deductions that may be refundable.
-export const hasEmploymentCpp = (input: TaxInput): boolean => input.selfEmployment
+export const hasEmploymentCpp = (input: TaxInput): boolean => (input.selfEmployment || input.farming)
   ? input.t4Slips.some(s => s.box14 || s.box26 || s.box16 || s.box16A)
   : hasEmployment(input);
 

@@ -34,6 +34,7 @@ import { investmentExpenses } from './investmentExpenses';
 import { otherDues } from './otherDues';
 import { otherEmploymentIncome } from './otherEmploymentIncome';
 import { politicalContributions } from './politicalContributions';
+import { farming } from './farming';
 import { selfEmployment } from './selfEmployment';
 import { businessVehicle } from './businessVehicle';
 import { businessCca } from './businessCca';
@@ -61,7 +62,7 @@ export const SECTIONS = {
   otherDependants, otherDependantsConditions,
   eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, pensionFromSpouseDeath,
   businessCca,
-  selfEmployment, businessVehicle, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
+  selfEmployment, farming, businessVehicle, rentalIncome, rrspRepayments, t4Slips, t4aSlips, scholarships, t4rspSlips, t4eSlips,
   t5007Slips, rrsp, t3Slips, t3Conditions, t5Slips, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest, dividendsWithoutSlip, politicalContributions, volunteer,
   fhsa, tuition, studentLoanInterest, educatorSupplies, employeeGstRebate, taxInstalments, homeBuyers,
   homeAccessibility, adoptions, skHomeRenovation, skFertility, disabilityAmount, disabilitySupports, donations,

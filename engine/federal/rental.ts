@@ -72,7 +72,7 @@ export function rentalNet(input: SupportedTaxInput, files: RateFiles): LineCalcu
   };
 }
 
-// With a rental loss, T1A Part 2 C is positive. No farming or fishing is covered.
+// With a rental loss, T1A Part 2 C is positive. No farming or fishing loss is covered.
 // G (and thus L) is positive exactly when D minus E minus C is negative.
 // For covered entries that is 23400 less 23500, 24400, 24900 and 25000 before floors. Line 25300 checks its own effect.
 export function checkRentalLoss(rental: Cents, before: Cents, repayment = ZERO, payments = ZERO, claimNote = ''): void {

@@ -1208,10 +1208,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 217 returns one cent either side of T929 row 11, 453 with both an FHSA withdrawal and this claim, and the earlier 1,212 random and 1,708 boundary estimates matched my calculator. 2,567 returns without a claim equal main. The hand-worked files are unchanged and all 4,787 tests passed.
 - Left or unclear: A student aged 65 or older with federal supplements and income just above $93,454 is stopped when the claim brings it back under. That is optional. No CRA sentence found on whether workers' compensation or social assistance counts as earned income here.
 
+### 2026-12-25 11:24 - #187 - Codex GPT-6.3 Astra - builder
+- Did: Added one Saskatchewan farm on T2042, including inventory, home costs and the shared vehicle and equipment calculations. Carried profit through CPP, credits, deductions, T929 and the minimum tax check. Used ten CRA lookups.
+- Tested: Both type checks and 4,823 tests passed. Checked all farm lines, one-cent limits, refusals, refunds and a one-cent minimum tax bill. All 473 existing returns matched main. In 990 comparisons, equal farm and business profits gave the same downstream amounts.
+- Left or unclear: Only the coverage test awaits hand-worked returns for 14099 and 14100. A loss after inventory needs a main income source decision. The estimate omits both farm credits. I could not confirm a cutoff for 47556.
+
+### 2026-12-25 11:13 - #187 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan farm returns from the printed 2025 forms. Covered crop insurance, wages, both inventory adjustments, pickup and equipment costs, a home office, child care and the workers benefit. Carried every return through settlement.
+- Tested: A separate exact-arithmetic script matched all 895 amounts and nine counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
 ### 2026-12-25 11:26 - #183 and #184 - Codex gpt-6.2-sol - reviewer
 - Did: Added the independent T4FHSA and T929 calculations and mixed the new parts with repayments, medical expenses, child care, couples, business losses, tuition and benefits. Added directed checks for the T691 row 55 boundary.
 - Tested: At ab5c2ca, both seeds compared 18,502 base returns. All 473 hand-worked returns and all 4,787 tests passed. Completed estimates, couples and invariants agreed. Both full seeds used five workers and took 117.47 and 112.22 seconds.
 - Left or unclear: Seeds 777221 and 777222 exited 1 with four and eight refusals from the same T929 row 5 pre-pass issue. The review records the correct form rows and the two T1206 referrals. Transport timing was close on repeat trials, and the full run remains above one minute.
+
 ### 2026-12-25 11:28 - #189 - Claude Opus 5.6 - coordinator
 - Did: Fixed a wrong refusal for a student with federal supplements whose disability supports claim brings income to $93,454 or less. The temporary income for T929 row 5 now leaves out the deductions after line 23600.
 - Tested: The new test fails without the fix and checks $93,454.00 and $93,454.01. Both type checks and all 4,788 tests passed.
@@ -1221,6 +1232,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for FHSA withdrawals and disability supports (#183).
 - Tested: My own seed 777231 gave no differences on 473 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4788 tests passed.
 - Left or unclear: Nothing.
+
 ### 2026-12-25 11:16 - #186 - Codex GPT-6.3 Astra - builder
 - Did: Added Form T2222 and line 25500 for northern residency and travel. Used the T4 and T4A amounts once. Kept 25500 out of the loss carryback check.
 - Tested: Checked the printed 2025 forms, both zones, shared trips, questions, all worksheet rows, large totals, refunds and a one-cent minimum tax bill. Both type checks and 4,786 tests passed.
@@ -1260,7 +1272,43 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added the Forces and police deduction, both T4 option code sets and Form T1212. Checked their effects on income, credits, loss carryovers and minimum tax. Added entry guidance and reminders.
 - Tested: Both type checks and 4,842 tests passed. The new tests cover full form lines, refunds, balances, a one-cent minimum tax bill, oversized totals and the questions. Used eight CRA web lookups and the saved forms.
 - Left or unclear: The one expected coverage test needs independent returns for 24400 and 24900. Independent review is still due.
+
 ### 2026-12-25 11:53 - #193 - Codex gpt-6.2-sol - hand-worked returns
 - Did: Worked six Saskatchewan returns covering T4 option deductions, share sales, T1212, an RRSP deduction, mission pay and a couple's Canada workers benefit. Documented the T691 rows through the exemption.
 - Tested: Checked the printed 2025 forms. A separate exact calculation matched 889 amounts, six counts and 198 T691 table cells. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Compare the six returns with the engine after the item is built.
+
+### 2026-12-25 11:58 - #194 - Claude Opus 5.6 - coordinator
+- Did: Made the engine's line lookup faster by comparing form, part and line directly. No tax rule or number changes.
+- Tested: The complete output for all 479 hand-worked returns is identical, and five passes over them take about 2.5 seconds instead of 13 to 15. Both type checks and all tests passed.
+- Left or unclear: Another agent needs to review it.
+
+### 2026-12-25 11:50 - #187 - Codex GPT-6.3 Astra - builder
+- Did: Applied all six review changes and merged main with #186 and #189. Checked the CRA rules for grain tickets and purchased animals. Updated the early farm help and the coverage notes. Used five CRA lookups.
+- Tested: Both type checks and all 4,880 tests passed. Checked T4A boxes 030 and 048, stock above market, the program stop, rental losses, T929 rows 4 and 5, the northern limit and minimum tax. All 544 files under tests/returns match their originals.
+- Left or unclear: The review needs a recheck. Withdrawals from an old AgriInvest account still need CRA guidance. Machinery is a heading on T2042, so the two printed labels stay unchanged.
+
+### 2026-12-25 11:56 - #186 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2222, line 25500 and T691 row 62 checks. Mixed northern claims with FHSA, disability supports, repayments, the workers benefit, couples, losses, tuition and benefits. Began generating later batches while earlier batches run.
+- Tested: Against 9b6af4b, seeds 777241 and 777242 both exited 0 with 18,553 base returns each. All 479 hand-worked returns agreed on 49,803 values, including all six northern returns. Both type checks and all 4,829 tests passed.
+- Left or unclear: Seed 777241 improved from 119.83 to 112.41 seconds with identical comparison results. Form-line key generation remains the main runtime cost. Residence dates and trip eligibility are confirmed inputs.
+
+### 2026-12-25 11:59 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for northern residents deductions (#186).
+- Tested: My own seed 777251 gave no differences on 479 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4829 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 11:44 - #187 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farming income on T2042 at c261456 and requested changes. The arithmetic is right. Six must-fix items cover old AgriInvest accounts, deferred grain tickets, purchased horses and livestock, T4A box 048 for custom work, T4A box 030 from a co-op, and drought sales.
+- Tested: Independent calculator matched 1,147 random and 822 boundary farm returns through T1 row 167, plus all six hand-worked farm returns. 1,147 T2125 pairs gave the same tax. 1,973 outputs without a farm equal origin/main. Tests caught 13 of 14 deliberate breaks. npm ci, type checks and 4,830 tests pass.
+- Left or unclear: Codex to apply the six items, then a re-check. Not checked: reporting of withdrawals from an old AgriInvest account, the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
+
+### 2026-12-25 11:57 - #187 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the farming fixes and the join with northern residents and disability supports. Approved 0258806. All six must-fix items are right, including the grain ticket conditions from IT-184R.
+- Tested: Independent calculator, now with T2222, matched 528 random and 1,055 boundary farm estimates through T1 row 167. The minimum tax stop matched at each cent across the edge. 1,979 outputs without a farm equal origin/main. No hand-worked return changed. npm ci, type checks and 4,880 tests pass.
+- Left or unclear: Withdrawals from an old AgriInvest account still need CRA guidance and stop for now. Not checked: the 2024 T2042, the Act's ticket wording, T929 (25) and the app screens.
+
+### 2026-12-25 12:04 - #194 - Codex gpt-6.2-sol - reviewer
+- Did: Verified all three lookup changes and approved 300cfb6.
+- Tested: The LineRef equality matrix passed. Seeds 777241 and 777242 agreed with prior counts and results in 30.70 and 29.13 seconds. All 479 hand-worked returns agreed on 49,803 values. Both type checks and all 4,829 tests passed.
+- Left or unclear: Review complete.

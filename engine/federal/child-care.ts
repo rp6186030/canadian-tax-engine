@@ -73,7 +73,7 @@ export const childCareDeduction: AddedLine = ({ childCare: care, questions, t4aS
   const five = form.money('5', 'Enter the amount from line 67950.', paid.amount, 'Line 67950', [paid]);
 
   // Page 2. Count only the qualifying part of 11400 and 13000, and no business losses.
-  const earnings = ['10100', '10400', '11410', '13010', '13500', '13700', '13900']
+  const earnings = ['10100', '10400', '11410', '13010', '13500', '13700', '13900', '14100']
     .flatMap(id => draft.find('T1', id) ?? []).filter(line => line.amount > ZERO);
   const grants = t4aSlips.flatMap((slip, i) => slip.box130 ? [{ amount: slip.box130, input: `t4aSlips[${i}].box130` }] : []);
   const parts = [...earnings, ...grants];

@@ -28,15 +28,14 @@ function withoutSupports(original: SupportedTaxInput, files: RateFiles, linesFor
   // Row 5 stops at line 23600. A Step 4 deduction cannot change it, so its checks must not refuse
   // the return here. Line 25000 only has to be present when 14700 is. The real return runs them all.
   const added = Object.fromEntries(Object.entries(linesFor(input, files)).filter(([line]) => !STEP_4.has(line)));
-  const feeds = feedsOf(input).filter(feed => !STEP_4.has('T1 ' + feed.line));
-  const draft = createDraft(input.taxYear, feeds, { ...added, 'T1 25000': payments });
+  const draft = createDraft(input.taxYear, feedsOf(input), { ...added, 'T1 25000': payments });
   writePartnerDetails(input, draft);
   const contributions = (net?: LineAmount) => {
     const cpp = calculateCpp({ status: 'supported', input, warnings: [] }, files.federal, net);
     draft.lines.push(...cpp.lines);
     return cpp.enhancedDeduction;
   };
-  const income = calculateIncome(input, input.selfEmployment ? contributions : contributions(), files.federal, draft);
+  const income = calculateIncome(input, input.selfEmployment || input.farming ? contributions : contributions(), files.federal, draft);
 
   // Cite the shared earlier lines. Trace later rows back to their entries and
   // rates, since they may have different amounts in the real return.
@@ -71,7 +70,7 @@ export const disabilitySupportsDeduction = (linesFor: typeof addedLinesFor): Add
     'Non-taxable reimbursements and assistance received or due', [entry('reimbursed')]);
   const three = form.money('3', 'Subtract line 2 from line 1. This amount is your net disability supports expenses',
     subtract(paid, reimbursed), `${show(paid)} minus ${show(reimbursed)}`, [one, two]);
-  const earnings = ['10100', '10400', '13010', '13500', '13700', '13900']
+  const earnings = ['10100', '10400', '13010', '13500', '13700', '13900', '14100']
     .flatMap(id => draft.find('T1', id) ?? []).filter(line => line.amount > ZERO);
   const earned = add(...earnings.map(line => line.amount));
   const four = form.money('4', 'Enter your earned income', earned,

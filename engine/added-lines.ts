@@ -43,6 +43,7 @@ import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { employmentDeduction } from './federal/employment-expenses';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
+import { farmingNet } from './federal/farming';
 import { businessNet } from './federal/self-employment';
 import { selfCpp, skSelfCpp } from './federal/self-cpp';
 import { rentalNet } from './federal/rental';
@@ -108,6 +109,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 13500': businessNet('business'),
   'T1 13700': businessNet('professional'),
   'T1 13900': businessNet('commission'),
+  'T1 14100': farmingNet,
   'T1 22200': selfCpp('22200'),
   'T1 31000': selfCpp('31000'),
   'T1 42100': selfCpp('42100'),

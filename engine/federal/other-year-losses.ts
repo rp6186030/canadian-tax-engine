@@ -59,7 +59,7 @@ export function otherYearLosses(input: SupportedTaxInput): LineCalculation {
     const before = BigInt(draft.get('T1', '23400').amount) - BigInt(draft.get('T1', '23500').amount);
     if (before >= BigInt(payments) && before < total) {
       const rental = draft.find('T1', '12600')?.amount ?? ZERO;
-      const business = input.selfEmployment ? draft.get('T1', '27').amount : ZERO;
+      const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27').amount : ZERO;
       if (rental < ZERO || business < ZERO) throw new UnsupportedError({
         code: rental < ZERO ? 'RENTAL_LOSS_CARRY' : 'BUSINESS_LOSS_CARRY', field, cra: 'Form T1A Part 2',
         message: employment

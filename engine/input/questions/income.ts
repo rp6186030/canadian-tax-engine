@@ -5,23 +5,23 @@ import type { Question } from '../reason';
 
 export const INCOME_QUESTIONS = {
   selfEmployment: {
-    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; Schedules 8 and 13; T691',
-    lines: ['T1 14099', 'T1 14100', 'T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
+    code: 'SELF_EMPLOYMENT', cra: 'T1 lines 13499 to 14300; T2125; T2042; Schedules 8 and 13; T691',
+    lines: ['T1 14299', 'T1 14300', 'T1 31217', 'T1 42120', 'SK428 58305'],
     ask: [
       'Does any of this apply to your self-employment in 2025? Answer yes if any item applies or you are unsure.',
-      '- You had farming or fishing income or losses, or more than one business.',
-      '- You had a partnership or co-owned the business, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.',
-      '- You left out business income or costs you want to claim on Form T2125.',
+      '- You had fishing income or losses, more than one farm, a farm and a separate business, or two or more other businesses.',
+      '- You ran the business through a corporation, partnership or joint venture, or co-owned it, including with your spouse or common-law partner. This can apply without a written agreement or a T5013 slip. Help alone does not make someone a co-owner.',
+      '- You left out income you must report or costs you want to claim on Form T2125 or T2042.',
       '- Your business was still running at the end of 2025, but its business year did not end on December 31, 2025, or you filed Form T1139 with your 2024 return.',
       '- You deducted a reserve last year.',
       '- You used the GST/HST quick method or a tax shelter.',
       '- Your business claimed carrying charges on certified film property covered by Form T691.',
-      '- You want to claim depreciation (CCA) on a building, your home workspace, leasehold improvements, goodwill or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. If you leave this claim out, answer no.',
+      '- You want to claim depreciation (CCA) on a building, your home workspace, leasehold improvements, goodwill, farm quota, a tractor or combine, or anything outside Classes 8, 10, 10.1, 12, 50 and 54. These cover most furniture, tools, computers, phones, software and ordinary cars, vans and pickups. If you leave this claim out, answer no.',
       '- You want to claim depreciation (CCA) on equipment you owned before using it in the business, bought from a relative, or bought before 2025 but first had ready to use in 2025. If you leave this claim out, answer no.',
       '- You want to claim lease costs for a vehicle outside the passenger vehicle group. You can leave out the lease claim and still enter separate running costs.',
       '- You want to claim costs for more than one business vehicle. Each needs a separate chart. You can leave out the extra claims.',
       '- You want to claim interest on a passenger vehicle bought before 2001. You can leave out the interest claim.',
-      '- You sold, traded in or gave away a business vehicle, equipment or other business property, received insurance or other money for it, or started using it personally instead. Answer yes even if you claim no CCA. You may have to add past CCA back to income (recapture). A change in kilometres alone does not count.',
+      '- You sold, traded in or gave away a business vehicle, equipment, building, quota or other capital property, received proceeds for it, or started using it personally instead. Answer yes even if you claim no CCA. You may have to add past CCA back to income (recapture). Ordinary sales of crops or livestock, payments for repairs fully spent in time and changes in kilometres do not count.',
       '- You threw out or lost business property, or it was stolen or destroyed, you got nothing for it, its class still had a balance, and you own nothing else in that class. You may be able to deduct that balance (terminal loss). If you still own something else in the class, or the class had no balance, answer no.',
       '- In 2025 you started using something you already owned in the business, and it was worth more at that time than you paid for it. If it was worth the same or less, such as an older laptop or your own car, answer no and leave out CCA on it.',
       '- You flipped a property or ran a short-term rental.',
@@ -29,7 +29,7 @@ export const INCOME_QUESTIONS = {
       '- You had an agreement for optional EI special benefits in 2025 (Schedule 13).',
       '- Any T4A box 028 was for work or services you provided on your own account.',
     ].join('\n'),
-    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125. The self-employment exceptions listed in this question need a separate calculation.',
+    message: 'BrightTax covers one Saskatchewan sole owner using Form T2125 or Form T2042. The self-employment exceptions listed in this question need a separate calculation.',
   },
   employmentIncomeNotOnT4: {
     // CRA line 10400 (tips and occasional earnings), checked 2026-12-23. Also refuse a

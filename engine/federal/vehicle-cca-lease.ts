@@ -10,10 +10,10 @@ import { federalRates, show, worksheet, type Rates, type Worksheet } from './wor
 export const vehicleInput = (key: string) => ({ input: 'businessVehicle.' + key });
 
 // Class 54 and some prior-year lease ratios can exceed one. Check before narrowing to cents.
-export function vehicleProduct(value: Cents, factor: Cents, divisor: Cents, field: string) {
+export function vehicleProduct(value: Cents, factor: Cents, divisor: Cents, field: string, form: string) {
   const product = BigInt(value) * BigInt(factor);
   if ((product + BigInt(divisor) / 2n) / BigInt(divisor) > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new EntryError(field, 'A vehicle amount on Form T2125 is too large. Check the costs.');
+    throw new EntryError(field, 'A vehicle amount on Form ' + form + ' is too large. Check the costs.');
   }
   return multiplyDivide(value, factor, divisor);
 }
@@ -46,7 +46,7 @@ export function vehicleAddition(sheet: Worksheet, rates: Rates, car: VehicleCca,
 }
 
 export function chartC(form: Worksheet, file: RateFile, lease: Lease) {
-  const sheet = worksheet(file.year, 'T2125', 'Chart C', form.lines);
+  const sheet = worksheet(file.year, form.form, 'Chart C', form.lines);
   const rates = federalRates(file, file.year);
   const input = (key: string) => vehicleInput('lease.' + key);
   const band = lease.year < 2022 ? 'Before2022' : String(lease.year);
@@ -58,12 +58,12 @@ export function chartC(form: Worksheet, file: RateFile, lease: Lease) {
   if (days?.kind !== 'multiplier' || days.multiplier.denominator !== 1) throw new Error('Expected whole lease days.');
   const divisor = days.multiplier.numerator;
   const charges = sheet.money('20', 'Total lease charges incurred in your current fiscal period for the vehicle',
-    lease.charges, 'Entered on Form T2125', [input('charges')]);
+    lease.charges, 'Entered on Form ' + form.form, [input('charges')]);
   const prior = sheet.money('21', 'Total lease payments deducted before your current fiscal period for the vehicle',
-    lease.deductedBefore, 'Entered on Form T2125', [input('deductedBefore')]);
+    lease.deductedBefore, 'Entered on Form ' + form.form, [input('deductedBefore')]);
   const count = sheet.count('22', 'Total number of days the vehicle was leased in your current and previous fiscal periods',
     lease.daysLeased, 'Cumulative days leased', [input('daysLeased')]);
-  const list = sheet.money('23', "Manufacturer's list price", lease.listPrice, 'Entered on Form T2125', [input('listPrice')]);
+  const list = sheet.money('23', "Manufacturer's list price", lease.listPrice, 'Entered on Form ' + form.form, [input('listPrice')]);
   const denominator = sheet.money('24', 'Line 24', applyRate(maxCents(list.amount, price.amount), fraction.rate),
     `Greater of amount 23 and ${show(price.amount)} including GST and PST, times ${fraction.rate.text}, rounded to cents`,
     [list, input('year'), ...price.sources, fraction]);
@@ -75,7 +75,7 @@ export function chartC(form: Worksheet, file: RateFile, lease: Lease) {
   }
   const remaining = sheet.money('26', 'Line 26', subtract(maximum.amount, prior.amount),
     'Amount 25 minus amount 21', [maximum, prior]);
-  const allowed = sheet.money('27', 'Line 27', vehicleProduct(charges.amount, capital.amount, denominator.amount, 'businessVehicle.lease.charges'),
+  const allowed = sheet.money('27', 'Line 27', vehicleProduct(charges.amount, capital.amount, denominator.amount, 'businessVehicle.lease.charges', form.form),
     `${show(capital.amount)} including GST and PST times amount 20 divided by amount 24, rounded to cents`,
     [input('year'), ...capital.sources, charges, denominator]);
   const eligible = sheet.money('28', 'Eligible leasing cost', minCents(remaining.amount, allowed.amount),

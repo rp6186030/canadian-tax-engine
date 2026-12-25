@@ -82,7 +82,10 @@ export const T691_T1_LINES = {
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
   '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
-  '12200': 'stops', '14100': 'stops', // row 8, footnote 4
+  '12200': 'stops',
+  // T2042 (sole owner only). 14100 enters signed row 1 through 23400. Row 8
+  // note 4 only adds back partnership tax shelter losses. See docs/farming-2025.md.
+  '14100': 'used',
   '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   // OAS and CPP enter row 1 via 23400, 23500 and 25700. The age credit reaches
   // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
@@ -201,7 +204,12 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   if (BigInt(row1) + BigInt(row7) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('rentalIncome', 'The rental loss and other income make the minimum tax total too large. Check the entries.');
   }
-  const row12 = add(row1, row7); // rows 4 and 11 blank
+  // Note 4 names 14100 only for losses from tax shelter partnerships.
+  // A covered farm has neither a partnership loss nor other shelter costs.
+  const farming = written('14100');
+  if (farming && amount('14100') < ZERO) throw new Error('Form T691: check farming losses before row 8.');
+  const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
+  const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
   // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
   // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
   const row21 = amount('12700');
@@ -326,7 +334,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
 
   return {
     owed: net11 > ZERO,
-    part1: { 1: row1, 5: row5, 6: row6, 7: row7, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
+    part1: { 1: row1, 5: row5, 6: row6, 7: row7, ...shelter, 12: row12, 13: row12, 15: row15, 16: ZERO, 17: ZERO, 18: ZERO, 19: ZERO, 20: row20, 21: row21, 22: row22, 23: row23,
       27: row27, ...(options ? { 28: row28, 29: row29, 30: row30, 32: row32, 35: row35, 38: row38 } : {}),
       33: row33, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
       48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(row61 ? { 61: row61 } : {}), ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,

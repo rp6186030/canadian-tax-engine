@@ -1,7 +1,7 @@
 import { cents, formatDollars, type Cents } from './money';
 import type { Jurisdiction } from './rate-file';
 
-export const FORM_IDS = ['T1', 'T1-M', 'T2222', 'S7', 'S8', 'Schedule 15', 'T2204', '5000-D1', 'SK428', '5008-D', 'Schedule SK(S12)', 'SK479', 'Schedule 11', 'Schedule SK(S11)', 'Schedule 9', 'Schedule 12', 'Schedule 2', 'Schedule SK(S2)', 'Schedule 5', 'Schedule 6', 'T4E', 'Schedule 3', 'T1212', 'T777', 'T778', 'T929', 'T776', 'T2125', 'GST370', 'T1032', 'T2209', 'T2036', 'CCB', 'CGEB'] as const;
+export const FORM_IDS = ['T1', 'T1-M', 'T2222', 'S7', 'S8', 'Schedule 15', 'T2204', '5000-D1', 'SK428', '5008-D', 'Schedule SK(S12)', 'SK479', 'Schedule 11', 'Schedule SK(S11)', 'Schedule 9', 'Schedule 12', 'Schedule 2', 'Schedule SK(S2)', 'Schedule 5', 'Schedule 6', 'T4E', 'Schedule 3', 'T1212', 'T777', 'T778', 'T929', 'T776', 'T2125', 'T2042', 'GST370', 'T1032', 'T2209', 'T2036', 'CCB', 'CGEB'] as const;
 export type FormId = (typeof FORM_IDS)[number];
 // part is the complete printed name, such as Part 3 or Line 30000 worksheet.
 export type LineRef = { readonly form: FormId; readonly part?: string; readonly line: string };
@@ -26,6 +26,10 @@ export function lineKey(ref: LineRef): string {
   // Tuple encoding escapes separators and distinguishes absent parts from empty ones.
   return JSON.stringify([ref.form, ref.part ?? null, ref.line]);
 }
+
+// The same answer as comparing two keys, without building them for every line that is searched.
+export const sameLine = (a: LineRef, b: LineRef): boolean =>
+  a.line === b.line && a.form === b.form && a.part === b.part;
 
 function visible(text: string): string {
   return text.trim() === "" ? JSON.stringify(text) : text;
@@ -134,7 +138,7 @@ function checkedResult(lines: readonly ResultLine[], seen: Set<string>): Result 
 }
 
 export function getLine(result: Result, ref: LineRef): ResultLine {
-  const line = result.lines.find(candidate => lineKey(candidate.ref) === lineKey(ref));
+  const line = result.lines.find(candidate => sameLine(candidate.ref, ref));
   if (line === undefined) throw new Error(`${lineName(ref)}: line is missing from result`);
   return line;
 }
