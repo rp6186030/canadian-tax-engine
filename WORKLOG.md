@@ -472,3 +472,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added Schedule 6 box 38100 for parents. Applied family amounts, the age and student rules, and a reminder for parents who make no claim.
 - Tested: Both type checks and all 3,887 tests passed. Checked the last cent of each benefit, advances, refunds, balances, errors and minimum tax. A separate calculation matched lines 15000, 41500 and 45300 on 2,000 family cases. All 1,440 checks without children matched the starting commit.
 - Left or unclear: Independent family returns and review are pending. The coverage test already passes because both T1 lines were covered before this change.
+### 2026-12-24 20:01 - #134 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six 2025 Saskatchewan family Canada workers benefit returns from the CRA forms through the refund or balance owing. Covered the full benefit, the reduction, a full-time student parent, the disability supplement, a two-earner couple, and RC210 advances. The fixture README shows the T691 rows that give zero minimum tax in every case.
+- Tested: A separate exact-arithmetic script matched 775 amounts, three counts, all listed row identities, all six settlements and the T691 proofs. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The coordinator can compare the fixtures with the engine after the #134 calculation is ready.
