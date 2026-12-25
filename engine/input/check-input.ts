@@ -1,5 +1,6 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { splitReasons } from './sections/pensionSplit';
 import { checkPartnerTransfers } from './sections/partnerTransfers';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
@@ -77,7 +78,7 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     return found;
   }
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  found.push(...cwbPartnerReasons(input));
+  found.push(...cwbPartnerReasons(input), ...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input));
 
@@ -93,6 +94,8 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferSplitIncome' || id === 'partnerTransferChildren')) continue;
     if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 once earned income is known.
     if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
+    // Schedule 8 can settle a business with zero CPP for every possible month count.
+    if (id === 'cpt30ElectionOrRevocation' && input.selfEmployment && !hasPay(input)) continue;
     if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
     add(`questions.${id}`, QUESTIONS[id]);
   }
@@ -103,6 +106,7 @@ function findWarnings(input: TaxInput): Warning[] {
   return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
+    .filter(warning => warning.code !== 'PENSION_SPLIT_OMITTED' || !input.pensionSplit?.splitAmount)
     .filter(warning => warning.code !== 'PARTNER_TRANSFERS_OMITTED' || !input.partnerTransfers)
     .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
 }

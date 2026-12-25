@@ -1,6 +1,7 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
-import { pensionCredit, pensionIncome, skPensionCredit } from './federal/pensions';
+import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
+import { pensionIncome, skPensionCredit } from './federal/pensions';
 import { federalPartnerTransfer, skPartnerTransfer } from './federal/partner-transfers';
 import { federalPartner, skPartner } from './federal/partner';
 import { federalAge, skAge, skSenior } from './federal/age';
@@ -51,6 +52,9 @@ export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => Adde
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 11500': pensionIncome('11500'),
   'T1 13000': pensionIncome('13000'),
+  'T1 11600': splitIncome,
+  'T1 21000': splitDeduction,
+  'T1 43700': taxDeducted,
   'T1 31400': pensionCredit,
   'SK428 58360': skPensionCredit,
   'T1 30100': federalAge,

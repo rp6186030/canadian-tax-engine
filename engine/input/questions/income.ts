@@ -115,12 +115,6 @@ export const INCOME_QUESTIONS = {
     ].join('\n'),
     message: 'These RRIF details need a separate review for death, deregistration, transfers, spousal income or deductions.',
   },
-  pensionSplitting: {
-    code: 'PENSION_SPLITTING', cra: 'T1 lines 11600 and 21000; Form T1032',
-    lines: ['T1 11600', 'T1 21000'],
-    ask: 'Do you want to split pension income with a spouse or common-law partner on Form T1032? Answer no if you are unsure. The checklist will remind you to check this choice.',
-    message: 'Pension splitting is not covered yet.',
-  },
   universalChildCareBenefit: {
     code: 'UCCB', cra: 'T1 lines 11700, 11701 and 21300',
     lines: ['T1 11700', 'T1 11701', 'T1 21300'],

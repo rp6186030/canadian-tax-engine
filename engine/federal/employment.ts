@@ -6,6 +6,17 @@ import { addLines, type LineAmount, type Worksheet } from './worksheet';
 
 export const hasEmployment = (input: Pick<TaxInput, 't4Slips'>): boolean => input.t4Slips.length > 0;
 
+// Schedule 8 (25) p. 1: a business with only a retiring allowance uses Part 4.
+// Keep Part 3 for pensionable earnings or deductions that may be refundable.
+export const hasEmploymentCpp = (input: TaxInput): boolean => input.selfEmployment
+  ? input.t4Slips.some(s => s.box14 || s.box26 || s.box16 || s.box16A)
+  : hasEmployment(input);
+
+// Keep the explicit T4 zeros on the return (#67) without inventing Part 3 rows.
+export function zeroEmploymentCpp(sheet: Worksheet, line: string, label: string): LineAmount {
+  return sheet.money(line, label, ZERO, 'No T4 pay, pensionable earnings or CPP deducted', [{ input: 't4Slips' }]);
+}
+
 export function employmentLine<T>(
   employed: boolean, source: LineAmount | null, line: string, write: (source: LineAmount) => T,
 ): T | null {

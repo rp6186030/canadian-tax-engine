@@ -3,8 +3,10 @@
 // Lines the form tells you to skip are left out of the result.
 import { cppWithoutMonths, part4, part5 } from './self-cpp';
 import { UnsupportedError } from '../unsupported-error';
-import { selfCppReason, turningSeventy } from '../input/sections/seniors';
-import { hasEmployment } from './employment';
+import { QUESTIONS } from '../input/scope';
+import { reasonAt } from '../input/section';
+import { hasPay, selfCppReason, turningSeventy } from '../input/sections/seniors';
+import { hasEmploymentCpp } from './employment';
 import type { InputCheck, TaxInput } from '../input/types';
 import { add, floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
@@ -55,12 +57,18 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAm
   const input = inputForContributions(check);
   const rates = federalRates(rateFile, input.taxYear);
   if (input.selfEmployment && !net) throw new Error('Schedule 8 requires T1 line 27 for self-employment.');
-  if (!net && !hasEmployment(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
+  if (!net && !hasEmploymentCpp(input)) return { lines: [], baseContributions: null, enhancedDeduction: null, overpayment: null };
   if (net) {
-    const exemption = rates.amount('cppBasicExemption');
-    const reason = selfCppReason(input, net.amount, exemption.amount);
-    if (reason && 'unknownMonths' in reason) return cppWithoutMonths(input, net, exemption, reason.unknownMonths);
-    if (reason) throw new UnsupportedError(reason);
+    const reason = selfCppReason(input, net.amount);
+    // A new pension can change E independently of the number of months.
+    if (reason?.code === 'CPP_PENSION_STARTED') throw new UnsupportedError(reason);
+    const missing = input.questions.cpt30ElectionOrRevocation
+      ? reasonAt('questions.cpt30ElectionOrRevocation', QUESTIONS.cpt30ElectionOrRevocation) : reason;
+    if (missing) {
+      const certain = !hasPay(input) && cppWithoutMonths(input, net, rates, missing.field);
+      if (certain) return certain;
+      throw new UnsupportedError(missing);
+    }
   }
   const lines: ResultLine[] = [];
 
@@ -92,7 +100,7 @@ export function calculateCpp(check: InputCheck, rateFile: RateFile, net?: LineAm
   const lineE = p2.money('E', 'Maximum basic exemption', exemption, rowWhy, fromTable);
 
   const limits = { months, lineA, lineB, lineC, lineD, lineE };
-  if (net && !hasEmployment(input)) return part4(lines, rateFile, limits, net);
+  if (net && !hasEmploymentCpp(input)) return part4(lines, rateFile, limits, net);
 
   // --- Part 3 ---
   const p3 = worksheet(input.taxYear, 'S8', 'Part 3', lines);

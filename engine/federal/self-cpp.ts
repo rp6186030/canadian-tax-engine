@@ -8,7 +8,7 @@ import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import type { CppResult } from './cpp';
-import { hasEmployment } from './employment';
+import { hasEmploymentCpp } from './employment';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Rates, type Source } from './worksheet';
 
 type Part2 = {
@@ -25,13 +25,28 @@ const neg = (v: LineAmount) => subtract(ZERO, v.amount);
 
 // Part 2 A–E and prorated earnings cannot be printed without a month count.
 // Keep only the results that are the same for every row of the monthly table.
-export function cppWithoutMonths(input: TaxInput, net: LineAmount, exemption: ReturnType<Rates['amount']>, missing: string): CppResult {
+export function cppWithoutMonths(input: TaxInput, net: LineAmount, rates: Rates, missing: string): CppResult | null {
   const lines: ResultLine[] = [];
-  const why = 'CPP months are unknown and do not change the result. There is no T4 pay. '
+  const exemption = rates.amount('cppBasicExemption');
+  let why = 'CPP months are unknown and do not change the result. There is no T4 pay. '
     + 'Net self-employment income does not exceed the annual basic exemption of ' + show(exemption.amount)
     + '. Prorating both by the same months leaves no earnings subject to CPP.';
-  const sources = [net, exemption, { input: 't4Slips' }, { input: missing }, { input: 'questions.cppPensionStarted' }];
-  if (!hasEmployment(input)) {
+  const sources: Source[] = [net, exemption, { input: 't4Slips' }, { input: missing }, { input: 'questions.cppPensionStarted' }];
+  if (net.amount > exemption.amount) {
+    // Part 5 row 30 itself must be known if CPP was deducted. Only Part 4
+    // can omit the earnings rows and report the rounded contributions alone.
+    if (hasEmploymentCpp(input)) return null;
+    const baseRate = rates.rate('cppSelfBaseRate');
+    const firstRate = rates.rate('cppSelfFirstRate');
+    for (let m = 12; m > 0; m--) {
+      const row = rates.monthRow('cppMonthlyProrationTable', ['maxBasicExemption'], m);
+      const excess = floorAtZero(subtract(multiplyDivide(net.amount, cents(m), cents(12)), row.amounts[0]!));
+      if (applyRate(excess, baseRate.rate) || applyRate(excess, firstRate.rate)) return null;
+      if (m === 12) sources.push(row, baseRate, firstRate);
+    }
+    why = 'For every month count from 0 to 12, prorated earnings less the monthly exemption give zero CPP after rounding Part 4 lines 10 and 11 separately.';
+  }
+  if (!hasEmploymentCpp(input)) {
     const form = worksheet(input.taxYear, 'S8', 'Part 4', lines);
     const due = form.money('14', payable, ZERO, why, sources);
     form.money('15', base, ZERO, 'No base contribution is payable', [due]);
@@ -39,19 +54,18 @@ export function cppWithoutMonths(input: TaxInput, net: LineAmount, exemption: Re
     return { lines, baseContributions: null, enhancedDeduction: null, overpayment: null };
   }
 
-  // A zero-pay slip still requires employment lines. Page 9 sends us back
-  // to Part 3. With no pensionable T4 earnings all CPP deducted is excess.
+  // Only slips with deductions reach this point. Page 9 sends us back to Part 3a.
   if (net.amount > ZERO) {
     const form = worksheet(input.taxYear, 'S8', 'Part 5', lines);
     form.money('30', subjectToBase, ZERO, why, sources);
     form.money('42', subjectToSecond, ZERO, why, sources);
   }
   const paid = add(...input.t4Slips.flatMap(s => [s.box16, s.box16A]));
-  const form = worksheet(input.taxYear, 'S8', paid ? 'Part 3a' : 'Part 3b', lines);
-  const baseContributions = form.money(paid ? '25' : '36', 'Base CPP contributions through employment income', ZERO, why, sources);
-  const enhancedDeduction = form.money(paid ? '28' : '48', 'Deduction for CPP enhanced contributions on employment income', ZERO, why, sources);
-  const overpayment = paid ? form.money('29', 'CPP overpayment', paid, 'No T4 pay. All CPP in boxes 16 and 16A is excess.',
-    input.t4Slips.flatMap((_, i) => [{ input: 't4Slips[' + i + '].box16' }, { input: 't4Slips[' + i + '].box16A' }])) : null;
+  const form = worksheet(input.taxYear, 'S8', 'Part 3a', lines);
+  const baseContributions = form.money('25', 'Base CPP contributions through employment income', ZERO, why, sources);
+  const enhancedDeduction = form.money('28', 'Deduction for CPP enhanced contributions on employment income', ZERO, why, sources);
+  const overpayment = form.money('29', 'CPP overpayment', paid, 'No T4 pay. All CPP in boxes 16 and 16A is excess.',
+    input.t4Slips.flatMap((_, i) => [{ input: 't4Slips[' + i + '].box16' }, { input: 't4Slips[' + i + '].box16A' }]));
   return { lines, baseContributions, enhancedDeduction, overpayment };
 }
 
@@ -257,7 +271,7 @@ const targets = {
 export const selfCpp = (line: keyof typeof targets) => (input: SupportedTaxInput): LineCalculation => draft => {
   if (!input.selfEmployment) return null;
   const [label, alone, mixed] = targets[line];
-  const employed = hasEmployment(input);
+  const employed = hasEmploymentCpp(input);
   if (employed && draft.get('T1', '27').amount <= ZERO) return null;
   if (employed && !draft.get('S8', '30', 'Part 5').amount && !draft.get('S8', '42', 'Part 5').amount) return null;
   const from = draft.get('S8', employed ? mixed : alone, employed ? 'Part 5' : 'Part 4');
