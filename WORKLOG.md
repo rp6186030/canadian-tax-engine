@@ -2119,3 +2119,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
 - Tested: No code changed.
 - Left or unclear: Codex Astra is building the plan into the screens. Raj still gives the final OK on the design.
+### 2026-12-26 13:52 - #257 - Codex (gpt-6.2-sol, high) - independent returns
+- Did: Worked six Saskatchewan farm building sale returns from the 2025 CRA forms. Added the sale calculations, settlements and T691 exemption workings for every case.
+- Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic script checked 1,040 tax amounts, six CPP month counts, 265 child benefit amounts and 137 minimum-tax amounts.
+- Left or unclear: Engine comparison remains for integration.
