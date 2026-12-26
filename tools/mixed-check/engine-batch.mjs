@@ -210,6 +210,8 @@ async function compareReturns() {
         (key === 'T1||25700' && Object.hasOwn(expected, 'T1||25600')));
       const shareRow = key => /^T776\|(?:Rental \d+)?\|(?:2|9945)$/.test(key);
       const machineryParts = new Set((input.farmCca?.classes ?? []).map(({ class: number }) => `Area A, Class ${number}`));
+      const buildingClasses = new Set((input.farmCca?.classes ?? []).filter(row =>
+        row.dispositions?.some(sale => sale.landSale != null)).map(row => row.class));
       const soldBusinessClasses = new Set((input.businessCca?.classes ?? []).filter(item => item.dispositions?.length)
         .map(({ class: number }) => `Area A, Class ${number}`));
       const businessSaleRow = key => {
@@ -221,6 +223,14 @@ async function compareReturns() {
       };
       const farmForm = input.farming?.agriPrograms ? 'T1163' : 'T2042';
       const machineryForm = input.farming?.agriPrograms ? 'T1175' : 'T2042';
+      const buildingRow = key => {
+        if (!buildingClasses.size) return false;
+        const [form, part, line] = key.split('|');
+        return form === machineryForm && (
+          (part.startsWith('Calculation A, Class ') || part.startsWith('Area E, Class ')) ||
+          ['Area E|9928', 'Area F|9924', 'Area C|9927'].includes(`${part}|${line}`) ||
+          (part.startsWith('Area A, Class ') && buildingClasses.has(part.slice('Area A, Class '.length))));
+      };
       const requiredMachineryRow = key => machineryParts.size > 0 &&
         (key === `${farmForm}||9936` || key === `${machineryForm}|Area A|ii` ||
           (key.startsWith(`${machineryForm}|`) && /\|(?:7|21|22)$/.test(key) && machineryParts.has(key.split('|')[1])));
@@ -238,7 +248,7 @@ async function compareReturns() {
         } else {
           onlyEngine.push([key, amount]);
           if (amount === 0 && optionalMinTaxZero(key)) continue;
-          if (requiredRows(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) || partnershipRow(key) ||
+          if (requiredRows(key) || shareRow(key) || businessSaleRow(key) || buildingRow(key) || foreignPensionRow(key) || partnershipRow(key) ||
               (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key))) ||
               (deferralWithoutSlip && (key.startsWith('T2204|') || (!requiresCppRoute && key.startsWith('S8|')))) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
@@ -257,7 +267,7 @@ async function compareReturns() {
           const row3 = `T2036|${key.split('|', 2)[1]}|3`;
           if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
         }
-        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) || partnershipRow(key) ||
+        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) || shareRow(key) || businessSaleRow(key) || buildingRow(key) || foreignPensionRow(key) || partnershipRow(key) ||
             (expected['S8|Part 5|1'] < 0 && (key === 'S8|Part 5|30' || key === 'S8|Part 5|42')) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
             (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key) || requiredAmounts.has(key)))) {
@@ -282,8 +292,9 @@ async function compareReturns() {
     const zeroRows = {};
     if (rentalSaleCheck && result.status === 'estimate') {
       const capped = ['T776', 'T2125', 'T2042', 'T1175'].reduce((total, form) =>
-        total + (result.rows[`${form}|Area D|9926`] ?? 0), result.rows['T776|Area E|9928'] ?? 0);
-      const gain = (result.rows['Schedule 3||13800'] ?? 0) - rentalSaleCheck.otherLandGain;
+        total + (result.rows[`${form}|Area D|9926`] ?? 0) + (result.rows[`${form}|Area E|9928`] ?? 0), 0);
+      const qualified = rentalSaleCheck.farmBuildings ? (result.rows['Schedule 3||11000'] ?? 0) : 0;
+      const gain = qualified + (result.rows['Schedule 3||13800'] ?? 0) - rentalSaleCheck.otherLandGain;
       const net = rentalSaleCheck.netProceedsMinusLandBasis;
       checks['rental and equipment proceeds split once'] = capped + gain === net ? [] : [
         ['net sale proceeds less land basis', net, capped + gain],

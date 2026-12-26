@@ -326,6 +326,25 @@ loss. The T1175 entries use whole dollars. The proceeds check
 reconciles the combined equipment, rental and investment-land amounts.
 [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
 
+### Farm buildings sold with land
+
+The default #257 check uses Calculation A to divide gross proceeds
+between the building and its land. Schedule 3 takes each adjusted
+price and its own selling expenses. Area E uses the adjusted building
+price after selling costs, capped at capital cost. The checker
+reconciles those amounts with equipment sales and land gains to catch
+any proceeds counted twice. If a quarter includes extra acreage, the
+building is linked only to the land it needs. The extra land remains
+a separate entry on Schedule 3.
+
+The check covers Classes 1, 3 and 6 on T2042 and T1175, empty and
+continuing pools, additions, sales of several buildings and changes
+to recapture, terminal loss and farm CPP. T1175 rounds each capped
+building sale to dollars after Calculation A. T657, T936 and T691
+use the resulting gains and the deduction on line 25400. The mixed
+cases include partnership slips, OAS repayment, benefits and couples.
+[Approved farm building scope and CRA sources](../../docs/farm-building-2025.md)
+
 ### T5013 partnership slips
 
 The default #254 check keeps the issuer's signed amounts in Canadian

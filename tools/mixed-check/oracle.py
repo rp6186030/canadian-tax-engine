@@ -3,6 +3,7 @@
 from fractions import Fraction
 from functools import lru_cache
 from pathlib import Path
+from collections import Counter
 import json
 from re import fullmatch
 from typing import NamedTuple
@@ -802,11 +803,12 @@ def home_sales(sales, out, data):
     return amounts
 
 
-def farm_land_sales(data):
-    """Read bare parcels at the seller's share before combining the gains."""
+def farm_land_sales(data, adjusted_prices=None):
+    """Read each parcel and use its deemed gross price when Calculation A applies."""
+    adjusted_prices = adjusted_prices or {}
     sales = []
-    for parcel in data.get("farmLandSales") or ():
-        if not money(parcel, "proceeds", "adjustedCostBase", "outlaysAndExpenses"):
+    for index, parcel in enumerate(data.get("farmLandSales") or (), 1):
+        if index not in adjusted_prices and not money(parcel, "proceeds", "adjustedCostBase", "outlaysAndExpenses"):
             continue
         if not parcel["meetsConditions"]:
             raise Refusal("farm land sale conditions")
@@ -818,7 +820,7 @@ def farm_land_sales(data):
             raise Refusal("farm land use unknown")
         if parcel["qualified"] == "unsure":
             raise Refusal("farm land qualification unknown")
-        sales.append(parcel)
+        sales.append(parcel | {"proceeds": Fraction(adjusted_prices[index], 100)} if index in adjusted_prices else parcel)
     if (data.get("questions") or {}).get("capitalGainsDeduction"):
         raise Refusal("other capital gains deduction")
     return sales
@@ -828,12 +830,15 @@ def farm_land_proceeds(sales, use):
     return sum(money(parcel, "proceeds") for parcel in sales if parcel["use"] == use)
 
 
-def schedule_3_farm_land(amounts, sales):
+def schedule_3_farm_property(amounts, sales, buildings):
     for qualifying, gross_line, net_line in (("yes", "10999", "11000"), ("no", "13599", "13800")):
         parcels = [parcel for parcel in sales if parcel["qualified"] == qualifying]
-        if parcels:
-            proceeds = boxes(parcels, "proceeds")
-            gain = proceeds - boxes(parcels, "adjustedCostBase", "outlaysAndExpenses")
+        structures = [building for building in buildings if building.qualified == qualifying]
+        if parcels or structures:
+            land_proceeds = boxes(parcels, "proceeds")
+            land_gain = land_proceeds - boxes(parcels, "adjustedCostBase", "outlaysAndExpenses")
+            proceeds = land_proceeds + sum(building.gross for building in structures)
+            gain = land_gain + sum(building.gain for building in structures)
             amounts[gross_line] = amounts.get(gross_line, 0) + proceeds
             amounts[net_line] = amounts.get(net_line, 0) + gain
 
@@ -987,7 +992,8 @@ def farm_land_deduction(data, t1, t3, out, additional_property_income):
     return elected
 
 
-def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=None, parcels=None):
+def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=None, parcels=None,
+               farm_buildings=None):
     t5013 = data.get("t5013Slips") or ()
     entry = data.get("capitalGains") or {}
     dispositions = [item for item in entry.get("dispositions", [])
@@ -1005,21 +1011,24 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=
         for event in sorted(rental_sales.events):
             out.rows("Schedule 3", {17906: 1}, f"Box {event}")
     equipment = [sale for key in ("businessCca", "farmCca") for row in (data.get(key) or {}).get("classes", ())
-                 for sale in row.get("dispositions") or ()]
+                 for sale in row.get("dispositions") or () if "landSale" not in sale]
     if equipment:
         amounts["13599"] = amounts.get("13599", 0) + boxes(equipment, "proceeds")
         amounts["13800"] = amounts.get("13800", 0) + sum(
             positive(money(sale, "proceeds") - money(sale, "capitalCost", "sellingExpenses")) for sale in equipment)
+    if farm_buildings is None:
+        farm_buildings = farm_building_sales(data)
     if parcels is None:
-        parcels = farm_land_sales(data)
+        parcels = farm_land_sales(data, farm_buildings.land_prices)
+    buildings = [building for group in farm_buildings.classes.values() for building in group]
     # Opposite gains and losses can leave the Schedule 3 category at
     # zero. A fully exempt residence or an asset sold at cost adds none.
     direct_other_sales = (*dispositions, *(row for row in parcels if row["qualified"] == "no"),
                           *(row for row in data.get("homeSales") or () if row["type"] == "investmentLand"))
     out.other_capital_dispositions = any(
         money(sale, "proceeds") != money(sale, "adjustedCostBase", "outlaysAndExpenses")
-        for sale in direct_other_sales)
-    schedule_3_farm_land(amounts, parcels)
+        for sale in direct_other_sales) or any(building.qualified == "no" and building.gain for building in buildings)
+    schedule_3_farm_property(amounts, parcels, buildings)
     subtotal = sum(amounts.get(line, 0) for line in ("11000", "13800", "15800"))
     for category, gross_field, net_field in (("shares", "13199", "13200"),
                                              ("bonds", "15199", "15300"),
@@ -1475,8 +1484,8 @@ class RentalSales(NamedTuple):
     events: set
 
 
-def rental_calculation_a(price, land_price, land_basis, attributed_ucc, capital_cost):
-    """T4036 Calculation A, with no earlier related land gains."""
+def calculation_a(price, land_price, land_basis, attributed_ucc, capital_cost):
+    """T4002 and T4036 Calculation A, with no earlier related land gains."""
     combined_price = price + land_price
     land_retained = min(land_price, land_basis)
     against_building = positive(combined_price - land_retained)
@@ -1527,7 +1536,7 @@ def rental_dispositions(entry):
                     raise Refusal("rental sale pooled cost")
                 attributed_ucc = times(balance_before, capital_cost, class_cost) if retained else balance_before
                 if price < min(capital_cost, attributed_ucc):
-                    calculation = rental_calculation_a(price, land_price, land_basis, attributed_ucc, capital_cost)
+                    calculation = calculation_a(price, land_price, land_basis, attributed_ucc, capital_cost)
                     if calculation[13] != price and fees:
                         raise Refusal("rental sale Calculation A selling costs")
                     price, land_price = calculation[13], calculation[16]
@@ -2658,10 +2667,10 @@ def equipment_proceeds(sales, round_amount, excess_cost_reason):
     return capped
 
 
-def equipment_sale_class(form, part, opening, additions, capped, retained, days, rates, unit, claim, out):
+def equipment_sale_class(form, part, opening, additions, capped, retained, days, rates, unit, claim, out, *, zero_basis=False):
     columns = cca_columns(opening, additions, days, rates, unit=unit, dispositions=capped)
     balance = columns[0]
-    if balance < 0 or not retained:
+    if balance < 0 or (not retained and (balance or not zero_basis)):
         if claim:
             return None
         out.rows(form, {2: opening, **({3: additions} if additions else {}), 5: capped, 7: balance,
@@ -2734,24 +2743,110 @@ def equipment_cca(data, out, enabled, form):
     return total_cca, total_additions, recapture, terminal, sold
 
 
+def farm_class_dispositions(item):
+    return [sale for sale in item.get("dispositions") or () if "landSale" not in sale
+            or money(sale, "capitalCost", "proceeds", "sellingExpenses")]
+
+
 def farm_cca_classes(entry):
     return [item for item in (entry or {}).get("classes", [])
-            if item.get("dispositions") or money(item, "openingUcc", "additions", "claim")]
+            if farm_class_dispositions(item) or money(item, "openingUcc", "additions", "claim")]
 
 
-def farm_machinery(data, farm, out, form):
+class FarmBuildingSale(NamedTuple):
+    gross: int
+    gain: int
+    capped: int
+    qualified: str
+    calculation: dict
+
+
+class FarmBuildingSales(NamedTuple):
+    classes: dict
+    land_prices: dict
+
+
+def farm_building_sales(data):
+    """T4002 Calculation A in cents, before forming either farm's class ledger."""
+    entry = data.get("farmCca") or {}
+    groups = [(i, row, sales) for i, row in enumerate(entry.get("classes", ()))
+              if (sales := farm_class_dispositions(row)) and any("landSale" in sale for sale in sales)]
+    if not groups:
+        return FarmBuildingSales({}, {})
+    if not entry.get("meetsConditions"):
+        raise Refusal("farm building conditions")
+    parcels = data.get("farmLandSales") or ()
+    links = Counter(sale.get("landSale") for _, _, sales in groups for sale in sales)
+    classes, land_prices = {}, {}
+    for index, row, sales in groups:
+        number = row["class"]
+        path = f"farmCca.classes[{index}]"
+        if number not in {"1", "3", "6"}:
+            raise Refusal("farm building disposition")
+        current_additions = sum(money(sale, "capitalCost") for sale in sales if sale.get("yearAcquired") == 2025)
+        sold_cost = boxes(sales, "capitalCost")
+        additions = money(row, "additions")
+        if current_additions > additions:
+            raise Refusal(path + ".additions")
+        opening = money(row, "openingUcc")
+        if not row["hasPropertyAtYearEnd"]:
+            if additions > sold_cost:
+                raise Refusal(path + ".hasPropertyAtYearEnd")
+            if opening and all(sale.get("yearAcquired") == 2025 for sale in sales):
+                raise Refusal(path + ".openingUcc")
+        balance = opening + additions
+        pooled = row["hasPropertyAtYearEnd"] and balance and any(
+            money(sale, "proceeds") < money(sale, "capitalCost") for sale in sales)
+        supplied_cost = row.get("classCapitalCost")
+        if bool(pooled) != (supplied_cost is not None):
+            raise Refusal(path + ".classCapitalCost")
+        class_cost = cents(supplied_cost) if pooled else sold_cost
+        worked = []
+        for position, sale in enumerate(sales):
+            fields = f"{path}.dispositions[{position}]"
+            link = sale.get("landSale")
+            if not isinstance(link, int) or not 1 <= link <= len(parcels) or parcels[link - 1]["use"] != "farm":
+                raise Refusal(fields + ".landSale")
+            if sale["yearAcquired"] < 1972:
+                raise Refusal("farm building pre-1972")
+            if not data.get("birthYear", 1990) <= sale["yearAcquired"] <= 2025:
+                raise Refusal(fields + ".yearAcquired")
+            if sale["qualified"] == "unsure":
+                raise Refusal("farm building qualification unknown")
+            parcel = parcels[link - 1]
+            cost, price, fees = (money(sale, field) for field in ("capitalCost", "proceeds", "sellingExpenses"))
+            calc = {}
+            land_prices.setdefault(link, money(parcel, "proceeds"))
+            if balance and price < cost:
+                if class_cost < max(sold_cost, additions) or not class_cost:
+                    raise Refusal(path + ".classCapitalCost")
+                ucc = times(balance, cost, class_cost)
+                if price < ucc:
+                    calc = calculation_a(price, money(parcel, "proceeds"), money(parcel, "adjustedCostBase"), ucc, cost)
+                    if calc[13] != price and links[link] > 1:
+                        raise Refusal("farm building shared parcel allocation")
+                    price, land_prices[link] = calc[13], calc[16]
+            net = price - fees
+            if net < 0:
+                raise Refusal("farm building selling expenses")
+            worked.append(FarmBuildingSale(price, positive(net - cost), min(cost, net), sale["qualified"], calc))
+        classes[index] = worked
+    return FarmBuildingSales(classes, land_prices)
+
+
+def farm_machinery(data, farm, out, form, building_sales):
     """T2042 and T1175 Areas A–D for qualifying additions and farm classes."""
     round_amount = whole_dollars if form == "T1175" else int
     unit = 100 if form == "T1175" else 1
     entry = data.get("farmCca") or {}
     entered_classes = entry.get("classes", [])
     for index, item in enumerate(entered_classes):
-        if (item["hasPropertyAtYearEnd"] and not item["dispositions"]
+        if (item["hasPropertyAtYearEnd"] and not farm_class_dispositions(item)
                 and not money(item, "openingUcc", "additions", "claim")):
             raise Refusal(f"farmCca.classes[{index}].hasPropertyAtYearEnd")
     classes = farm_cca_classes(entry)
     if not entry.get("meetsConditions"):
-        if any(item["dispositions"] or item["claim"] is None or money(item, "claim") for item in classes):
+        if any(farm_class_dispositions(item) or item["claim"] is None or money(item, "claim") for item in classes):
             raise Refusal("farm CCA conditions")
         return (0, 0, 0, 0)
     if not classes:
@@ -2769,32 +2864,47 @@ def farm_machinery(data, farm, out, form):
             or (equipment_classes and entry["days"] != equipment["days"])):
         raise Refusal("farm CCA fiscal periods differ")
 
-    cca = equipment_cost = building_cost = recapture = terminal_loss = proceeds = 0
+    cca = equipment_cost = building_cost = recapture = terminal_loss = equipment_net = building_net = 0
+    has_equipment_sale = False
     seen = set(occupied)
     for index, item in enumerate(entered_classes):
-        number, sold = item["class"], item["dispositions"]
+        number, sold = item["class"], farm_class_dispositions(item)
         if not sold and not money(item, "openingUcc", "additions", "claim"):
             continue
         if number in seen:
             raise Refusal(f"farmCca.classes[{index}].class")
         seen.add(number)
-        if sold and number == "6":
+        buildings = building_sales.classes.get(index, ())
+        if sold and number == "6" and not buildings:
             raise Refusal("farm building disposition")
-        net_proceeds = equipment_proceeds(sold, round_amount, "farm equipment selling expenses")
-        if sold:
-            out.rows(form, {3: net_proceeds, 5: net_proceeds}, f"Area D, Class {number}")
-        proceeds += net_proceeds
+        if number in {"1", "3"} and not buildings:
+            raise Refusal("farm building class without sale")
+        if buildings:
+            net_proceeds = sum(round_amount(building.capped) for building in buildings)
+            for position, building in enumerate(buildings, 1):
+                if building.calculation:
+                    label = f"Calculation A, Class {number}" + (f", building {position}" if position > 1 else "")
+                    out.rows(form, building.calculation, label)
+            out.rows(form, {3: net_proceeds, 5: net_proceeds}, f"Area E, Class {number}")
+            building_net += net_proceeds
+        else:
+            net_proceeds = equipment_proceeds(sold, round_amount, "farm equipment selling expenses")
+            if sold:
+                has_equipment_sale = True
+                out.rows(form, {3: net_proceeds, 5: net_proceeds}, f"Area D, Class {number}")
+                equipment_net += net_proceeds
 
         opening, additions = (round_amount(money(item, field)) for field in ("openingUcc", "additions"))
-        if number == "6":
+        if number in {"1", "3", "6"}:
             building_cost += additions
         else:
             equipment_cost += additions
         if sold:
             claim = None if item["claim"] is None else round_amount(money(item, "claim"))
+            rates = LIMITS["rental_cca"][number] if buildings else LIMITS["farm_cca"][number]
             result = equipment_sale_class(form, f"Area A, Class {number}", opening, additions, net_proceeds,
-                                          item["hasPropertyAtYearEnd"], entry["days"], LIMITS["farm_cca"][number],
-                                          unit, claim, out)
+                                          item["hasPropertyAtYearEnd"], entry["days"], rates,
+                                          unit, claim, out, zero_basis=bool(buildings))
             if result is None:
                 raise Refusal(f"farmCca.classes[{index}].claim")
             claimed, recovered, lost = result
@@ -2828,8 +2938,10 @@ def farm_machinery(data, farm, out, form):
         out.rows(form, rows | {21: claim, 22: closing}, f"Area A, Class {number}")
     if building_cost:
         out.rows(form, {9927: building_cost}, "Area C")
-    if any(item["dispositions"] for item in classes):
-        out.rows(form, {9926: proceeds}, "Area D")
+    if has_equipment_sale:
+        out.rows(form, {9926: equipment_net}, "Area D")
+    if building_sales.classes:
+        out.rows(form, {9928: building_net}, "Area E")
     return cca, equipment_cost, recapture, terminal_loss
 
 
@@ -3802,9 +3914,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1.update(abil_lines)
     allowable_loss = abil_lines.get(21700, 0)
     rental_sales = rental_dispositions(data.get("rentalIncome") if rental_depreciation else None)
-    parcels = farm_land_sales(data)
+    farm_buildings = farm_building_sales(data)
+    parcels = farm_land_sales(data, farm_buildings.land_prices)
     gross_gain, t1[12700] = schedule_3(data, t5, out, t3=t3, business_loss_reduction=reduction,
-                                    rental_sales=rental_sales, parcels=parcels)
+                                    rental_sales=rental_sales, parcels=parcels, farm_buildings=farm_buildings)
     t1[20800], t1[12900] = net_rrsp(data, out)
     withdrawals, rsp_withholding = rrsp_withdrawals(data.get("t4rspSlips") or [], out)
     t1[12900] += withdrawals - moved_rrsp + copied_rrsp
@@ -3862,7 +3975,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
             raise Refusal(str(error), "CPP retirement start") from None
         raise
     vehicle_claim, vehicle_business_share, vehicle_additions = business_vehicle_cca(data, out, vehicle_cca_lease, business_form)
-    machinery_claim, machinery_additions, recapture, terminal_loss = farm_machinery(data, farm, out, cca_form)
+    machinery_claim, machinery_additions, recapture, terminal_loss = farm_machinery(data, farm, out, cca_form, farm_buildings)
     machinery = bool(farm_cca_classes(data.get("farmCca")) and (data.get("farmCca") or {}).get("meetsConditions"))
     purchase_total = equipment_additions + vehicle_additions + machinery_additions
     if purchase_total:
@@ -3888,7 +4001,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                           "personal farm loss") and employment_pension_start:
             raise Refusal(str(error), "CPP retirement start") from None
         raise
-    if farm and (proceeds := farm_land_proceeds(parcels, "farm")):
+    proceeds = farm_land_proceeds(parcels, "farm")
+    if farm and (proceeds or farm_buildings.classes):
         out.rows("T1175" if agri else "T2042", {9924: whole_dollars(proceeds) if agri else proceeds}, "Area F")
     if printed_box(t5013, "box118"):
         t1[13499] = t1.get(13499, 0) + boxes(t5013, "box118")
@@ -4181,6 +4295,12 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     sk[67] = sk[69] = positive(sk_gross - sk[66])
     t1[125] = t1[35000] + t1[40425]
     t1[128] = t1[42900] = positive(t1[40400] - t1[125])
+    check_split_income = infirm_adults and questions.get("otherPersonSplitIncome")
+    federal_split_income_claim = check_split_income and any(
+        t1[row] > 0 for row in (30300, 30400, 30425, 30450, 31800, 32600))
+    sk_split_income_claim = check_split_income and any(
+        sk.get(row, 0) > 0 for row in ("58120", "58160", "58200", "58400", "58480", "58640"))
+    split_income_alternative = ("other person split income",) if federal_split_income_claim or sk_split_income_claim else ()
     carry = data.get("minimumTaxCarryover") or {}
     foreign_unresolved = False
     try:
@@ -4232,7 +4352,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     partnership_details_needed = unknown_partnership_amt and (
         owed or money(carry, "claimed") or (prior_loss_bound and work_minimum_tax(Ledger(), carrying, prior_loss_bound) > 0))
     if foreign_unresolved:
-        alternatives = []
+        # T1206 adjusts the other person's income for these credits.
+        # T2209's missing country changes neither the claim nor that dependency.
+        alternatives = list(split_income_alternative)
         if unknown_partnership_amt and money(carry, "claimed"):
             # T691 Part 8 needs the missing Part 1 amounts regardless of
             # whether T2209 can yet allocate the foreign credit by country.
@@ -4305,11 +4427,6 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     t1[42800] = sk[82]
     t1[130] = t1[132] = t1[40600] = t1[42900] - fed_foreign
     t1[41700] = out["T691", "Part 6", "14"] if owed and not amt_reason else positive(t1[40600] - t1[41000])
-    check_split_income = infirm_adults and questions.get("otherPersonSplitIncome")
-    federal_split_income_claim = check_split_income and any(
-        t1[row] for row in (30300, 30400, 30425, 30450, 31800, 32600))
-    sk_split_income_claim = check_split_income and any(
-        sk.get(row) for row in ("58120", "58160", "58200", "58400", "58480", "58640"))
     try:
         t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out,
                                          family_cwb=family_cwb, exempt=exempt)
@@ -4317,8 +4434,7 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         alternatives = (amt_reason,) if amt_reason else ()
         # A positive spouse or dependant claim can already require
         # T1206 even if Schedule 6 needs other information.
-        if federal_split_income_claim or sk_split_income_claim:
-            alternatives += ("other person split income",)
+        alternatives += split_income_alternative
         if alternatives:
             raise Refusal(str(error), *alternatives) from None
         raise
@@ -4334,10 +4450,10 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     eligible_medical = bool(supplement_costs and earned >= earned_minimum and birth_year <= 2007)
     if (partner_net is not None and questions.get("partnerMedicalAdjustments") and own_med_net < med_income_limit
             and eligible_medical):
-        raise Refusal("partner medical adjustments")
+        raise Refusal("partner medical adjustments", *split_income_alternative)
     if partner_net == 0 and spouse_repaid > spouse_income and own_med_net < med_income_limit and eligible_medical:
         alternatives = (amt_reason,) if amt_reason and not federal_split_income_claim else ()
-        raise Refusal("partner RDSP medical supplement", *alternatives)
+        raise Refusal("partner RDSP medical supplement", *alternatives, *split_income_alternative)
     if eligible_medical and family_net < med_income_limit:
         phase_income = positive(family_net - phase_start)
         preliminary = times(supplement_costs, 25)

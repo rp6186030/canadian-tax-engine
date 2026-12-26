@@ -2160,3 +2160,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: checked the review fixes at 414a4e33 and approved them. Only the agreed changes are in. Both texts are right, and the new tests fail when the rules they cover are removed.
 - Tested: 3,000 returns near the minimum tax threshold against 66,925 possible answers, with every mix of boxes 040, 107, 110, 117, 212 and 220. No minimum tax was missed on a slip that shows rent. 1,500 ordinary returns were unchanged and none were stopped. 1,227 estimates matched my calculator through row 167. npm ci and all 5,766 tests passed.
 - Left or unclear: a slip with box 040 but no sign of rent still gets an estimate, which fits T4068. No CRA example confirms where box 212 goes on T691.
+
+### 2026-12-26 14:38 - #257 and #254 - Codex - reviewer
+- Did: Added the round 39 farm-building calculation, both farm forms and the split-quarter cases. Kept both work logs when joining #257. For the round 38 follow-up, proved that return 1640 independently needs T2209 country details and T1206 credit adjustments, and made the checker accept either valid stop there.
+- Tested: Seeds 777595, 777601 and 777602 exited zero at 11a70454 in 91.48, 92.35 and 89.51 seconds. Each checked 612 hand-worked returns, 12,000 random returns and 1,200 couples. The directed rerun at 2e953a03 compared 965,292 tax rows in 10.24 seconds with zero discrepancies. Both type checks and all 5,812 npm tests passed at 2e953a03.
+- Left or unclear: The Saskatchewan T1237 credit and combined T2125 and farm operations remain outside the estimate. The separate check uses confirmed inputs and does not audit question wording.

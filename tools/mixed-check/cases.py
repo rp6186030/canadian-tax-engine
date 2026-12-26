@@ -28,7 +28,8 @@ PARTS = (*PERSON_PARTS, "partner",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
          "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
-         "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale", "T5013")
+         "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale", "T5013",
+         "farm building sale")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -2692,6 +2693,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         sample_joint_investments(inputs, parts, index)
         sample_farm_land(inputs, parts, index)
         sample_t5013(inputs, parts, index)
+        sample_farm_buildings(inputs, parts, index)
         sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
@@ -2753,6 +2755,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     sample_joint_investments(inputs, parts, index)
     sample_farm_land(inputs, parts, index)
     sample_t5013(inputs, parts, index)
+    sample_farm_buildings(inputs, parts, index)
     sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
@@ -5104,6 +5107,20 @@ def split_income_boundaries():
             yield f"T1206 before {name} with {claim}", base | income | {
                 "otherDependants": [other_dependant() | {"care": care}],
             }, ["infirm adults"]
+    for extra_tax in (0, 1):
+        for label, care in (
+            ("positive 30450", adult_care(2879799)),
+            ("zero 30450", adult_care(2879800)),
+            ("31800", adult_care(2000000, federal=False, transfer=adult_disability(2000000))),
+            ("Saskatchewan only", adult_care(1800000, federal=False, saskatchewan="infirmDependant")),
+        ):
+            yield f"T2209 with {20000 + extra_tax} cents and other-person T1206 {label}", base | {
+                "otherDependants": [other_dependant() | {"care": care}],
+                "foreignIncomeConditions": True, "foreignTaxConditions": True, "t5013Conditions": True,
+                "t5Slips": [dividends(0, 0, 5200000), foreign_position("VARIOUS", income=200003, tax=20000, slip=True)],
+                "t5013Slips": [t5013_slip(foreign=[t5013_foreign("IRL", 220007, extra_tax)])],
+                "minimumTaxCarryover": amt_carryover(10001, 0, 1),
+            }, ["infirm adults", "foreign income", "T5013"]
 
 
 def share_sale(gain):
@@ -5418,6 +5435,194 @@ def farm_land_history(**changes):
 def farm_land_claim(claimed=None, history=None, *, confirmed=True):
     return {"claimed": None if claimed is None else dollars(claimed), "history": history,
             "meetsConditions": confirmed}
+
+
+def farm_building(cost, proceeds, expenses=0, *, link=1, year=2013, qualified="no"):
+    return amounts(capitalCost=cost, proceeds=proceeds, sellingExpenses=expenses) | {
+        "yearAcquired": year, "landSale": link, "qualified": qualified}
+
+
+def farm_building_class(number, opening, sales, *, additions=0, retained=False, pool_cost=None, claim=None):
+    row = farm_cca_class(number, opening, additions, claim, retained=retained) | {"dispositions": list(sales)}
+    if pool_cost is not None:
+        row["classCapitalCost"] = dollars(pool_cost)
+    return row
+
+
+def sample_farm_buildings(inputs, parts, index, *, paired=False):
+    profile = index % 11
+    if not inputs.get("farming") or profile >= 7 or inputs["birthYear"] >= 2006:
+        return
+    machinery = inputs.get("farmCca") or {}
+    classes = machinery.get("classes") or []
+    available = [number for number in ("1", "3", "6") if number not in {row["class"] for row in classes}]
+    number = available[(index // 11) % len(available)]
+    days = machinery.get("days", (inputs.get("businessCca") or {}).get("days",
+        ((inputs.get("businessVehicle") or {}).get("cca") or {}).get("days", 365)))
+    parcels = inputs.setdefault("farmLandSales", [])
+    link = len(parcels) + 1
+    qualified = "yes" if inputs.get("capitalGainsDeduction") and profile % 3 == 0 else "no"
+    basis = 2000001 + index * 13
+    land_gain = (0, 30001, 61903, 844433, -23457, 23501, 410003)[profile]
+    year = max(1972, inputs["birthYear"] + 1, 2004)
+    parcels.append(farm_land_parcel(land_gain, qualified=qualified, use="farm", basis=basis, outlays=1501, year=year))
+    scale = 1 if paired else 7
+    cost = scale * 125005
+    opening = cost * 3 // 5
+    retained = profile in (2, 3, 5)
+    additions = cost // 2 if profile in (2, 5) else 0
+    building_year = 2025 if profile == 6 else year
+    if profile == 6:
+        opening, additions = 0, cost
+    price = (cost // 3, cost // 3, cost // 8, cost + 10205, cost // 3, cost // 4, cost + 31707)[profile]
+    sale = farm_building(cost, price, 1205 + index % 95, link=link, year=building_year, qualified=qualified)
+    pool_cost = cost * 2 if retained and price < cost else None
+    row = farm_building_class(number, opening, [sale], additions=additions, retained=retained,
+                              pool_cost=pool_cost, claim=0 if profile == 5 else None)
+    inputs["farmCca"] = cca_entry(*classes, row, days=days)
+    if "farm land sale" not in parts:
+        parts.append("farm land sale")
+    parts.append("farm building sale")
+
+
+def farm_building_boundaries():
+    base = {"birthYear": 1958, "birthMonth": 6, "farming": farm({"9371": 4500000})}
+    parts = ["farming", "farm land sale", "farm building sale"]
+    for number in ("1", "3", "6"):
+        for retained in (False, True):
+            for additions in (0, 225003):
+                ucc = 1200000
+                row = farm_building_class(number, ucc, [farm_building(2000000, 600001, 19501)],
+                    additions=additions, retained=retained, pool_cost=4000000 if retained else None)
+                inputs = base | {"farmCca": cca_entry(row, days=289 if additions else 365),
+                    "farmLandSales": [farm_land_parcel(180001, qualified="no", use="farm", outlays=0)]}
+                if retained:
+                    inputs["farming"] = agri_farm({"9950": 4500000})
+                yield f"Class {number} building, retained {retained}, additions {additions}", inputs, parts
+    for fees in (0, 1000):
+        for delta in (-1, 0, 1):
+            for field in ("land gain", "building price"):
+                land_gain = delta if field == "land gain" else 2001
+                price = 8000 if field == "land gain" else 10000 + delta
+                inputs = base | {"farmCca": cca_entry(farm_building_class("1", 10000, [
+                    farm_building(20000, price, fees)])),
+                    "farmLandSales": [farm_land_parcel(land_gain, qualified="no", use="farm", basis=100000, outlays=0)]}
+                yield f"Farm Calculation A {field} {delta:+d}, selling costs {fees}", inputs, parts
+    for land_gain in (0, 1):
+        row = farm_building_class("6", 3600000, [farm_building(1600000, 1000000), farm_building(2400000, 1700000)])
+        yield f"Two buildings on one parcel, land gain {land_gain} cents", base | {"farmCca": cca_entry(row),
+            "farmLandSales": [farm_land_parcel(land_gain, qualified="no", use="farm", outlays=0)]}, parts
+    for price in (499999, 500000):
+        row = farm_building_class("3", 450000, [farm_building(500000, price)], retained=True, pool_cost=600000)
+        yield f"Continuing pool supplies class cost and building price is {price} cents", base | {
+            "farmCca": cca_entry(row), "farmLandSales": [farm_land_parcel(1000, qualified="no", use="farm")]}, parts
+    plot = farm_land_parcel(1000, qualified="no", use="farm")
+    building = farm_building(500000, 600000)
+    for label, row, parcel, confirmed in (
+        ("linked parcel unconfirmed", farm_building_class("6", 100000, [building]), plot | {"meetsConditions": False}, True),
+        ("building conditions unconfirmed", farm_building_class("6", 100000, [building]), plot, False),
+        ("linked Class 8 structure", farm_building_class("8", 100000, [building]), plot, True),
+        ("qualification unsure", farm_building_class("6", 100000, [building | {"qualified": "unsure"}]), plot, True),
+        ("before 1972", farm_building_class("6", 100000, [building | {"yearAcquired": 1971}]), plot, True),
+        ("costs exceed adjusted price", farm_building_class("6", 100000, [farm_building(500000, 600000, 600001)]), plot, True),
+        ("2025 purchase and sale", farm_building_class("6", 0, [building | {"yearAcquired": 2025}], additions=500000), plot, True),
+        ("inactive building entry", farm_building_class("6", 0, [farm_building(0, 0, qualified="unsure")], claim=0), plot, False),
+    ):
+        yield f"Farm building scope: {label}", base | {"farmCca": cca_entry(row, confirmed=confirmed),
+            "farmLandSales": [parcel]}, parts
+    for retained in (False, True):
+        empty = farm_cca_class("6", claim=0, retained=retained)
+        yield f"Empty Class 6 with property left {retained}", base | {"farmCca": cca_entry(empty)}, parts
+    for use_farm_program in (False, True):
+        buildings = farm_building_class("3", 560005, [farm_building(670001, 450001, 20001),
+            farm_building(480001, 490001, 30703, link=2)], retained=True, pool_cost=1430003)
+        machine = farm_cca_class("8", 420003, 150004, sales=((490000, 580006, 17004),))
+        inputs = base | {"farmCca": cca_entry(buildings, machine),
+            "farmLandSales": [farm_land_parcel(520001, qualified="no", use="farm"),
+                              farm_land_parcel(-47002, qualified="no", use="farm")],
+            "t5013Slips": [t5013_slip(**amounts(box104=870007, box151=70001))], "t5013Conditions": True,
+            "t4aOas": oas(875002), "t4Slips": [t4(5000001)]}
+        if use_farm_program:
+            inputs["farming"] = agri_farm({"9950": 4500000})
+        yield f"Two parcels, farm equipment, T5013, OAS and farm program {use_farm_program}", inputs, parts + ["T5013", "OAS"]
+        yield f"Separate T2125 and farm building sale, farm program {use_farm_program}", inputs | {
+            "selfEmployment": business(400000)}, parts + ["self-employment"]
+    for delta in (-1, 0, 1):
+        for limit in ("annual", "cumulative", "lifetime", "qualified gain"):
+            building_gain = 140000003 if limit == "lifetime" else 20000000
+            history = (farm_land_history(investmentExpenses="30000.00") if limit == "cumulative" else None)
+            claim = {"annual": 8000000, "cumulative": 7000000, "lifetime": 62500000, "qualified gain": 10000000}[limit]
+            building = farm_building(5000000, 5000000 + building_gain, qualified="yes")
+            inputs = base | {"farmCca": cca_entry(farm_building_class("3", 4000000, [building])),
+                "farmLandSales": [farm_land_parcel(0, qualified="no", use="farm", outlays=0)],
+                "capitalGainsDeduction": farm_land_claim(claim + delta, history)}
+            if limit == "annual":
+                inputs["netCapitalLosses"] = net_capital_loss(3000000, 2000000)
+            yield f"Qualified building {limit} limit {delta:+d} cent", inputs, parts
+    yield "Farm building sale with a job and current restricted farm loss", base | {
+        "t4Slips": [t4(4500000)], "farming": farm({"9371": 500003}, {"9664": 570001}, stock=farm_stock(),
+                                                 loss_type="restricted"),
+        "farmLandSales": [farm_land_parcel(-123004, qualified="no", use="farm", outlays=0)],
+        "farmCca": cca_entry(farm_building_class("6", 450001, [farm_building(600001, 250003)])),
+    }, parts + ["farm loss", "employment"]
+    high_gain = {
+        "farmLandSales": [farm_land_parcel(120000003, qualified="no", use="farm", outlays=0)],
+        "farmCca": cca_entry(farm_building_class("1", 800001, [farm_building(900001, 980003)])),
+    }
+    yield "Farm building and unidentified T5013 box 040 on gross-only rent", base | high_gain | {
+        "t5013Conditions": True, "t5013Slips": [t5013_slip(**amounts(box040=10003, box117=200001))],
+    }, parts + ["T5013", "minimum tax"]
+
+
+def farm_building_worked_cases():
+    parts = ["farming", "farm building sale"]
+    base = {"birthYear": 1980, "birthMonth": 6, "farming": farm({"9371": 800000})}
+    for delta in (-1, 0, 1):
+        moved = positive(delta)
+        price = 8000 + moved
+        net = price - 1000
+        yield f"Worked Calculation A land gain {delta:+d} cent", base | {
+            "farmLandSales": [farm_land_parcel(delta, qualified="no", use="farm", basis=100000, outlays=0)],
+            "farmCca": cca_entry(farm_building_class("3", 10000, [farm_building(20000, 8000, 1000)])),
+        }, parts, {
+            ("T2042", "Calculation A, Class 3"): {9: 10000, 13: price, 16: 100000 + min(0, delta)},
+            ("T2042", "Area E"): {9928: net}, ("T2042", "Area A, Class 3"): {5: net, 7: 10000 - net},
+            ("T2042", ""): {9790: 10000 - net},
+            ("Schedule 3", ""): {13599: 108000 + delta, 13800: min(0, delta)},
+            ("T1", ""): {14100: 790000 + net},
+        }
+    for loss in (8499, 8500, 8501):
+        yield f"T1A with farm building, land and treaty deductions, and a T5013 loss {loss}", base | {
+            "farming": farm(), "farmLandSales": [farm_land_parcel(10000, use="farm", outlays=0)],
+            "farmCca": cca_entry(farm_building_class("6", 5000, [farm_building(5000, 5000)])),
+            "capitalGainsDeduction": farm_land_claim(history=farm_land_history(investmentIncome="100.00")),
+            "foreignPensions": [social_security(10000)], "t5013Conditions": True,
+            "t5013Slips": [t5013_slip(**amounts(box104=-loss, box105=loss, box106=loss))],
+        }, parts + ["foreign pension", "T5013"], {("T1", ""): {14100: 0, 12200: -loss, 25400: 5000, 25600: 1500,
+                                                                25700: 6500, 26000: 8500 - loss}} if loss <= 8500 else "farm land loss carry"
+    # Folio S3-F4-C1 paragraph 1.93 isolates the land the building needs.
+    # The excess acreage is first in the list and never affects Calculation A.
+    for form, farm_income, summary_form, loss_row in (
+        ("T2042", farm({"9371": 7500000}), "T2042", 9790),
+        ("T1175", agri_farm({"9950": 7500000}), "T1163", 9896),
+    ):
+        for linked_gain in (0, 200000):
+            deemed_building = 3000000 + linked_gain
+            capped = deemed_building - 50000
+            terminal = 3600000 - capped
+            yield f"{form} split quarter, necessary land gain {linked_gain} cents", base | {
+                "farming": farm_income,
+                "farmLandSales": [farm_land_parcel(9500000, use="farm", basis=12000000, outlays=500000),
+                    farm_land_parcel(linked_gain, use="farm", basis=1500000, outlays=0)],
+                "farmCca": cca_entry(farm_building_class("6", 3600000, [farm_building(7000000, 3000000, 50000, link=2, year=2024)])),
+                "capitalGainsDeduction": farm_land_claim(),
+            }, parts, {
+                (form, "Calculation A, Class 6"): {2: 1500000 + linked_gain, 4: 1500000, 13: deemed_building, 16: 1500000},
+                (form, "Area E"): {9928: capped}, (form, "Area F"): {9924: 23500000},
+                (summary_form, ""): {loss_row: terminal},
+                ("Schedule 3", ""): {10999: 23500000, 11000: 9500000, 13599: deemed_building, 13800: 0},
+                ("T1", ""): {12700: 4750000, 14100: 7500000 - terminal, 25400: 4750000},
+            }
 
 
 def sample_farm_land(inputs, parts, index, *, paired=False):
@@ -6092,6 +6297,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
                 data["homeSales"] = [land_sale("investmentLand", 2019, 150001, 130007, 403)]
         sample_farm_land(data, [], index * 2 + i, paired=True)
         sample_t5013(data, [], index * 2 + i, paired=True)
+        sample_farm_buildings(data, [], index * 2 + i, paired=True)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)

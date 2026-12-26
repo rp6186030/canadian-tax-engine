@@ -24,6 +24,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    foreign_pension_boundaries, foreign_pension_variants,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
+                   farm_building_boundaries, farm_building_worked_cases,
                    farm_land_boundaries, farm_land_variants, farm_land_worked_cases,
                    fhsa_support_boundaries,
                    net_capital_loss_boundaries,
@@ -42,7 +43,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    t5013_boundaries, t5013_variants, t5013_worked_cases,
                    zero_capital_loss_variants)
 from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
-                    check_fixtures, dividend_box_error, joint_investment_activity, joint_slip, money, partner_rdsp,
+                    check_fixtures, dividend_box_error, farm_building_sales, joint_investment_activity, joint_slip, money, partner_rdsp,
                     printed_minimum_tax, rental_groups, rental_ownership,
                     transferred_amounts, whole_dollars)
 
@@ -112,6 +113,12 @@ REFUSALS = {
     "farming T4A custom work": {"T4A_048_SALES"},
     "farm CCA conditions": {"FARM_CCA_CONDITIONS"},
     "farm building disposition": {"FARM_BUILDING_SALE"},
+    "farm building conditions": {"FARM_BUILDING_CONDITIONS"},
+    "farm building class without sale": {"FARM_BUILDING_CLASS"},
+    "farm building pre-1972": {"FARM_BUILDING_EARLY"},
+    "farm building qualification unknown": {"FARM_BUILDING_QUALIFICATION"},
+    "farm building selling expenses": {"FARM_BUILDING_COSTS"},
+    "farm building shared parcel allocation": {"FARM_SHARED_LAND"},
     "farm equipment selling expenses": {"FARM_SALE_COSTS"},
     "security options outside scope": {"SECURITY_OPTIONS"},
     "T1212 conditions": {"DEFERRED_OPTIONS_CONDITIONS"},
@@ -300,21 +307,33 @@ def rental_sale_check(inputs):
     classes = (rental.get("cca") or {}).get("classes", ())
     sales = [sale for row in classes for sale in row.get("dispositions", ())]
     equipment = [sale for key in ("businessCca", "farmCca") for row in (inputs.get(key) or {}).get("classes", ())
-                 for sale in row.get("dispositions") or ()]
-    if not sales and not equipment:
+                 for sale in row.get("dispositions") or () if "landSale" not in sale]
+    farm_sale = farm_building_sales(inputs)
+    if not sales and not equipment and not farm_sale.classes:
         return None
     net = sum(money(sale, "proceeds") - money(sale, "sellingExpenses")
               + money(sale.get("land"), "proceeds") - money(sale.get("land"), "adjustedCostBase", "sellingExpenses")
               for sale in sales)
+    other_sales = (sale for sale in inputs.get("homeSales") or () if sale["type"] == "investmentLand")
+    if not farm_sale.classes:
+        other_sales = other_real_estate_sales(inputs)
     other_land = sum(money(sale, "proceeds") - money(sale, "adjustedCostBase", "outlaysAndExpenses")
-                     for sale in other_real_estate_sales(inputs))
+                     for sale in other_sales)
     for sale in equipment:
         proceeds = money(sale, "proceeds") - money(sale, "sellingExpenses")
         net += proceeds
         if (inputs.get("farming") or {}).get("agriPrograms"):
             capped = min(proceeds, money(sale, "capitalCost"))
             net += whole_dollars(capped) - capped
-    return {"netProceedsMinusLandBasis": net, "otherLandGain": other_land}
+    if farm_sale.classes:
+        net += sum(money(parcel, "proceeds") - money(parcel, "adjustedCostBase", "outlaysAndExpenses")
+                   for parcel in inputs["farmLandSales"])
+        net += sum(money(sale, "proceeds") - money(sale, "sellingExpenses")
+                   for row in inputs["farmCca"]["classes"] for sale in row["dispositions"] if "landSale" in sale)
+        if (inputs.get("farming") or {}).get("agriPrograms"):
+            net += sum(whole_dollars(building.capped) - building.capped
+                       for group in farm_sale.classes.values() for building in group)
+    return {"netProceedsMinusLandBasis": net, "otherLandGain": other_land, "farmBuildings": bool(farm_sale.classes)}
 
 
 def prepare(case, invariant_stride, **features):
@@ -334,7 +353,7 @@ def prepare(case, invariant_stride, **features):
         alternatives = error.alternatives
     if kind == "couple setup stop" and refusal != facts[0]:
         raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
-    if kind in ("farm land worked", "T5013 worked"):
+    if kind in ("farm land worked", "T5013 worked", "farm building worked"):
         if isinstance(facts[0], str):
             if refusal != facts[0]:
                 raise ValueError(f"{name}: expected {facts[0]}, got {refusal}")
@@ -745,6 +764,26 @@ def prepare(case, invariant_stride, **features):
                 "farm land sale with running farm": "farm" in plot_use and bool(inputs.get("farming")),
                 "farm land sale with OAS repayment": oas_chart > 0,
                 "farm land sale with benefits": inputs.get("benefits") is not None,
+            })
+        building_form = "T1175" if (inputs.get("farming") or {}).get("agriPrograms") else "T2042"
+        if (building_form, "Area E", "9928") in ledger:
+            farm_form = "T1163" if building_form == "T1175" else building_form
+            recapture_line, terminal_line = ("9575", "9896") if farm_form == "T1163" else ("9600", "9790")
+            allocations = [part for form, part, row in ledger
+                           if form == building_form and row == "13" and part.startswith("Calculation A, Class ")]
+            threshold_signals.update({
+                "farm building sale on " + building_form: True,
+                "farm building sale with recapture": ledger.get((farm_form, "", recapture_line), 0) > 0,
+                "farm building sale with terminal loss": ledger.get((farm_form, "", terminal_line), 0) > 0,
+                "farm building sale with Calculation A": bool(allocations),
+                "farm building sale with proceeds moved": any(
+                    ledger[building_form, part, "13"] != ledger[building_form, part, "1"] for part in allocations),
+                "farm building sale with equipment disposal": (building_form, "Area D", "9926") in ledger,
+                "farm building sale with OAS repayment": oas_chart > 0,
+                "farm building sale with T5013": bool(inputs.get("t5013Slips")),
+                "farm building sale with farm loss": ledger.get(("T1", "", "14100"), 0) < 0,
+                "farm building sale with benefits": bool(inputs.get("benefits")),
+                "farm building sale with tax owed on T691": threshold_signals["minimum tax owed and calculated"],
             })
         pensions = [entry for entry in inputs.get("foreignPensions", ()) if money(entry, "amount")]
         if pensions:
@@ -1499,11 +1538,14 @@ def couple_differences(giver, receiver):
         if all("rental sale" in case["parts"] for case in (give_case, receive_case)):
             other_gross = sum(money(sale, "proceeds") for case in (give_case, receive_case)
                               for sale in other_real_estate_sales(case["input"]))
+            other_gross += sum(money(sale, "proceeds") for case in (give_case, receive_case)
+                               for sale in case["input"].get("farmLandSales") or () if sale["qualified"] == "yes")
             other_gross += sum(boxes(row.get("dispositions") or (), "proceeds")
                                for case in (give_case, receive_case) for key in ("businessCca", "farmCca")
                                for row in (case["input"].get(key) or {}).get("classes", ()))
-            reconcile("shared rental-sale proceeds on Schedule 3", COUPLE_RENTAL_SALE[1] + COUPLE_RENTAL_SALE[4] + other_gross,
-                      give.get("Schedule 3||13599", 0) + receive.get("Schedule 3||13599", 0))
+            classified = sum(rows.get(f"Schedule 3||{line}", 0) for rows in (give, receive) for line in (10999, 13599))
+            reconcile("shared rental-sale proceeds and other real estate on Schedule 3",
+                      COUPLE_RENTAL_SALE[1] + COUPLE_RENTAL_SALE[4] + other_gross, classified)
     care_total = give.get("T1||21400", 0) + receive.get("T1||21400", 0)
     disability_care = [value for rows in (give, receive) for row, value in rows.items()
                        if row.startswith("5000-D1|Child ") and row.endswith("|3")]
@@ -1607,6 +1649,8 @@ def generated_cases(args, features):
                 for name, inputs, transformed in t5013_variants())
     yield from (("targeted", *case) for case in farm_land_boundaries())
     yield from (("farm land worked", *case) for case in farm_land_worked_cases())
+    yield from (("targeted", *case) for case in farm_building_boundaries())
+    yield from (("farm building worked", *case) for case in farm_building_worked_cases())
     yield from (("property", name, inputs, ["farm land sale"], transformed)
                 for name, inputs, transformed in farm_land_variants())
     yield from (("targeted", *case) for case in foreign_pension_boundaries())
@@ -1619,7 +1663,8 @@ def generated_cases(args, features):
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
                       "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale",
-                      "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale", "foreign-pension", "farm-land", "partnership-slip"):
+                      "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale", "foreign-pension",
+                      "farm-land", "partnership-slip", "farm-building"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1691,6 +1736,9 @@ def generated_cases(args, features):
                 parts.append("foreign pension")
             if inputs.get("farmLandSales"):
                 parts.append("farm land sale")
+            if any("landSale" in sale for row in (inputs.get("farmCca") or {}).get("classes", ())
+                   for sale in row.get("dispositions") or ()):
+                parts.append("farm building sale")
             if inputs.get("spousalPlan"):
                 parts.append("spousal plan")
             if boxes(inputs.get("t4aSlips", ()), "box131") or inputs.get("rdspRepayment") or any(partner_rdsp(inputs["partner"])):
@@ -1977,6 +2025,8 @@ def main():
                                 pair_checks["couples with a foreign pension"] += 1
                                 if pension_filers == 2:
                                     pair_checks["couples with two foreign pensions"] += 1
+                            if any("farm building sale" in person[0]["parts"] for person in (previous_half, half)):
+                                pair_checks["couples with a farm building sale"] += 1
                             if all("RDSP" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with RDSP"] += 1
                             if any("T778||25" in rows for rows in pair_rows):

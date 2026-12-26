@@ -1,5 +1,124 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #257 Farm buildings sold with land
+
+Round 39 keeps the #254 mixed check. The full seeds use `11a70454`
+and the final directed rerun uses `2e953a03`.
+The oracle was worked from the CRA forms and the approved Part A
+decisions. The seven independent returns agree across 1,591 reported
+amounts and counts. They include a T1175 terminal loss and a return
+that owes federal and Saskatchewan minimum tax. The directed cases
+also combine the building sale with OAS repayment and CPP.
+[Issue #257](https://github.com/rp6186030/canadian-tax-engine/issues/257#issuecomment-8101600978)
+
+- Calculation A allocates UCC to each building using the total
+  capital cost of its pre-sale class. The cents cases with $80.00
+  building proceeds, $100.00 UCC and $10.00 of selling costs give
+  $70.00 on Area E when land sells at or below basis. If land sells
+  a cent above basis, row 13 becomes $80.01 and Area E is $70.01.
+  The $100.00 class then gives a $29.99 terminal loss. The land's
+  gain is zero after the cent moves. The worksheet and Schedule 3
+  preserve cents even when T1175 rounds the separate capped proceeds.
+  [T4002 Chapter 4, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [T4037 UCC definition](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+- Area A column 7 subtracts each capped net sale once. A negative
+  balance gives recapture on T2042 9600 or T1163 9575. A positive
+  balance in an empty pool gives a terminal loss on T2042 9790 or
+  T1163 9896. A continuing pool uses the CCA rate and fiscal period.
+  The initial checker left columns 13 and 19 blank for an exactly
+  exhausted building class. Both amounts are zero from printed
+  column 7, so the engine's zero entries agree with the worksheet.
+  [T2042 (25), pages 2–3 and 5–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25), pages 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [T1163 (25), pages 3–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf)
+- The seventh hand-worked return has a $558,000.00 qualified gain
+  and a $279,000.00 deduction. T691 row 87 is $111,600.00 and row 103
+  is $26,739.70. T691 Part 5 row 11 is $1,519.16 and SK428 row 68 is
+  $759.58. The T936/T657 cases cover the current, cumulative and
+  lifetime limits and distinguish qualified and other proceeds.
+  [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [T936 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [T657 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t657/t657-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- In the directed farm-building and T5013 loss cases, T1A Part 2
+  counts $50.00 on line 25400 and $15.00 on 25600 against $150.00 of
+  income in A. The $85.00 partnership loss passes. Increasing it to
+  $85.01 leaves one cent on G and both calculators require a review.
+  [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- In the split-quarter cases, only the smaller parcel necessary for
+  the building enters Calculation A. The extra acreage keeps its
+  $95,000.00 qualified gain and its $220,000.00 proceeds. If the linked
+  parcel has no gain, row 13 stays at $30,000.00 and the terminal loss
+  is $6,500.00. If the linked parcel has a $2,000.00 gain, row 13
+  becomes $32,000.00 and the terminal loss becomes $4,500.00. These
+  amounts are checked on both T2042 and T1175.
+  [Folio S3-F4-C1, ¶1.93](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-3-property-investments-savings-plans/series-3-property-investments-savings-plans-folio-4-capital-cost-allowance/income-tax-folio-s3-f4-c1-general-discussion-capital-cost-allowance.html)
+- At the final revision, an empty Class 6 row with property left
+  requires a balance, purchase or sale. A dormant row with no property
+  left is ignored. The directed cases also check the stops for an
+  unconfirmed linked sale and a Class 8 structure. Timing and
+  inheritance question wording are outside the amount comparison.
+  [Farm building scope and CRA sources](../../docs/farm-building-2025.md)
+
+The first mixed run found two checker setup errors. The generator
+now leaves class capital cost blank when a building sells at or
+above cost. The couples check reads proceeds on both Schedule 3
+10999 and 13599 because Calculation A can move proceeds between
+qualified and other property. Both individual rows are still checked.
+Separate T2125 and farm operations on one return, and the T1237 credit,
+remain outside the estimate. The mixed cases include farm equipment
+and limited-partner business income alongside the building sale.
+
+Each full seed at `11a70454` checked 612 hand-worked returns and
+75,899 recorded values, 6,040 directed cases, 12,000 random returns
+and 1,200 reconciled couples. Each closed cleanly with zero amount,
+status, benefit, invariant or couple differences. Four additional
+split-quarter returns were checked separately after the full runs.
+
+| Seed | Seconds | Random farms with a building sale | Couples with a building sale | Shared tax rows | T691 rows | Benefit rows |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777595 | 91.48 | 3,008 of 5,125 | 460 | 6,491,120 | 226,505 | 422,270 |
+| 777601 | 92.35 | 3,030 of 5,110 | 460 | 6,568,010 | 231,036 | 426,691 |
+| 777602 | 89.51 | 3,045 of 5,121 | 460 | 6,523,231 | 231,052 | 420,921 |
+
+The full runs used two worker processes and Node 26.10.0 to stay
+within the process cap. The two type checks and all 5,811 npm tests
+passed at `11a70454`.
+
+The short rerun at `2e953a03` exited zero in 10.24 seconds. It repeated
+all 612 hand-worked returns and 6,040 directed cases and included all
+10 separately worked farm-building boundaries, including the four
+split-quarter cases. It compared 965,292 tax rows, including 20,049
+on T691, with no discrepancies. Both type checks and all 5,812 npm
+tests passed at the same revision.
+
+### Round 38 follow-up · #254 and overlapping stops
+
+At `48bbe560`, the directed building sale with T5013 box 117 of
+$2,000.01, box 040 of $100.03 and a blank box 220 returned an estimate.
+The T691 Part 1 row 5 upper-bound test allows $100.03 of rental CCA.
+With minimum tax due, Part A requires the issuer to confirm box 220.
+The engine at `bf4dc1ec` stops for the missing box. With a confirmed
+box 220 of $0.00 or $100.03, both calculators put that amount on rows
+5 and 6, put zero on row 7, and agree on $32,921.46 of additional
+minimum tax on Part 5 row 11.
+[T691 (25), Part 1, notes 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [#254 Part A decisions](https://github.com/rp6186030/canadian-tax-engine/issues/254#issuecomment-8101344636)
+
+In seed 777595 return 1640, the T5 reports $200.00 of tax with country
+`VARIOUS` and the T5013 reports $200.01 from Ireland. The total
+$400.01 exceeds T2209's $200 threshold, so the unresolved country
+needs a separate amount. The return also has a positive $8,601.00
+claim on T1 30450 ($28,798.00 less the dependant's $20,197.00) and
+a $6,070.00 disability transfer on 31800. The Federal Worksheet
+subtracts $4,068.00 ($20,197.00 less $16,129.00) from $10,138.00.
+T1206 Chart A requires the dependant's adjusted net income, and Chart
+B uses its 8A adjustment
+for the transfer. Either reason independently justifies the stop.
+[T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [Schedule 5 (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s5/5000-s5-25e.pdf) · [Federal Worksheet (25), line 31800](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T1206 (25), Charts A and B](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf)
+
+The same check applies to positive spouse, dependant and transfer
+claims known when T2209 stops. The directed cases cover $200.00
+and $200.01 of foreign tax, a zero and positive 30450, a federal
+transfer and a Saskatchewan-only claim. A zero claim alone does
+not make T1206 a valid reason. An unrelated refusal code still
+fails. Schedule 6 already checked overlapping stops on these credits.
+The medical supplement checks now also accept that same independently
+positive T1206 claim where both reasons apply.
+
 ## December 26, 2026 · #254 T5013 slips
 
 The checker reviewed `e3c66898` before merge. It uses the Part A
