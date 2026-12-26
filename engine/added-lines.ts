@@ -10,6 +10,7 @@ import { disabilitySupportsDeduction } from './federal/disability-supports';
 import { childCareDeduction } from './federal/child-care';
 import { federalDependant, skDependant, skChildren } from './federal/children';
 import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
+import { foreignPensionDeduction } from './federal/foreign-pension';
 import { pensionIncome, skPensionCredit } from './federal/pensions';
 import { federalPartnerTransfer, skPartnerTransfer } from './federal/partner-transfers';
 import { federalPartner, skPartner } from './federal/partner';
@@ -74,6 +75,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 10105': exemptPay,
   'T1 10130': planContributions,
   'T1 24900': securityOptionsDeduction,
+  'T1 25600': foreignPensionDeduction,
   'T1 11500': pensionIncome('11500'),
   'T1 13000': pensionIncome('13000'),
   'T1 11600': splitIncome,

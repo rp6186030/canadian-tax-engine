@@ -170,6 +170,10 @@ function transferredTax(input: SupportedTaxInput, senior: boolean, draft: Draft)
       }
     });
   }
+  if (input.foreignPensions.some(p => p.amount)) {
+    workings.push('No tax deducted from foreign pensions');
+    sources.push({ input: 'foreignPensions' });
+  }
   const r35 = w.money('35', "Enter the total tax deducted from the transferring spouse's or common-law partner's pension income entered on line 17.",
     add(...amounts), 'Round once per slip, then add. ' + workings.join('. '), sources);
   return w.money('36', 'Amount from line 35 × Amount from line 22 / Amount from line 17',

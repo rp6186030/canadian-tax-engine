@@ -7,6 +7,7 @@ import { checkNorthern } from './sections/northernResidents';
 import { jointReasons, jointWarnings, needsJointAnswer } from './sections/jointInvestments';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
+import { foreignPensionReasons, pensionCreditCountries, FOREIGN_PENSION_QUESTIONS } from './sections/foreignPensions';
 import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
 import { otherDependantReasons } from './sections/otherDependants';
 import { checkChildCare } from './sections/childCare';
@@ -128,7 +129,7 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
       : 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
   });
   found.push(...cwbPartnerReasons(input));
-  found.push(...splitReasons(input));
+  found.push(...splitReasons(input), ...foreignPensionReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input), ...childReasons(input), ...otherDependantReasons(input));
 
@@ -209,6 +210,11 @@ export function checkInput(raw: unknown): InputCheck {
   }
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
+  if (input?.taxYear === TAX_YEAR && !reader.problems.length) {
+    for (const p of pensionCreditCountries(input)) {
+      if (p.sourceExempt === undefined) reader.fail(p.path + '.sourceExempt', FOREIGN_PENSION_QUESTIONS.sourceExempt);
+    }
+  }
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);

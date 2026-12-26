@@ -30,7 +30,7 @@ export function farmLandNotes(input: SupportedTaxInput, draft: Draft, files: Rat
     note('FARM_LAND_CREDIT', 'A taxable farm gain remains. If line 26000 is more than ' + show(threshold)
       + ', check Form T1237 for a Saskatchewan credit. This estimate leaves out line 61499 of Form SK428.');
   }
-  note('FARM_LAND_FORMS', 'Complete Form T657 for a deduction. Check Form T936 even without a claim if you had investment income or expenses. Include any other property income listed on page 2, such as taxable annuity income. It may increase your limit. Keep a copy and attach the required forms to a paper return.');
+  note('FARM_LAND_FORMS', 'Complete Form T657 for a deduction. Check Form T936 even without a claim if you had investment income or expenses. Check line 11 and page 2 for other property income, including certain annuity payments. It may increase your limit. Keep regular foreign pensions off Form T936, even if taxable. Keep a copy and attach the required forms to a paper return.');
   if (input.investmentExpenses?.otherExpenses) note('FARM_LAND_REFUND_INTEREST',
     'If your other expenses on line 22100 include refund interest you paid back, move that part from line 1 to line 6 of T936. The total stays the same.', 'investmentExpenses.otherExpenses');
   const claim = input.capitalGainsDeduction;

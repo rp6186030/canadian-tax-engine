@@ -295,9 +295,9 @@ test('questions cover the guide exceptions, slip instructions and all three work
 - Choose unsure if only part was from those plans or you do not know. If you were 65 or older at the end of 2025, check with the payer.`);
   expect(QUESTIONS.pensionIncome.ask).toBe(`Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.
 Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.
-- You received a foreign pension, income from a U.S. individual retirement account (IRA) or a payment from a retirement compensation arrangement (T4A-RCA).
+- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).
 - For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).
-- You received a payment because someone other than your spouse or common-law partner died.
+- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.
 - You want to deduct past-service pension contributions on your 2025 return.
 - You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.`);
   expect(QUESTIONS.rrifExceptions.ask).toBe(`Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.

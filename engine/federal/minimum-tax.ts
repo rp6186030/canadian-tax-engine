@@ -100,7 +100,7 @@ export const T691_T1_LINES = {
   // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
   '23200': 'used', // Part 1 row 2 and Part 9 row 1: exclude only OAS recovery and RDSP income repayment
   '22400': 'stops', // Part 9, row 14
-  '25600': 'stops', // row 17
+  '25600': 'used', // Treaty pensions reduce row 1 via 25700. Row 17 is only for exempt capital gains.
   // #224, #230: 13800 and 15800 enter 19700 before rows 15 and 21. No separate
   // add-back for the principal residence exemption. See docs/home-sale-2025.md.
   // T1436 row 17 reduces 19700 and 12700 before rows 15 and 21. T1 21699 is
@@ -237,7 +237,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const farming = written('14100');
   const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
   const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
-  // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
+  // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty-exempt gains and
   // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
   const row21 = amount('12700');
   const hasSchedule = draft.lines.some(({ ref }) => ref.form === 'Schedule 3');

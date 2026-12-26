@@ -35,6 +35,7 @@ import { educatorSupplies } from './educatorSupplies';
 import { homeAccessibility } from './homeAccessibility';
 import { homeBuyers } from './homeBuyers';
 import { jointInvestmentConditions } from './jointInvestments';
+import { foreignPensions } from './foreignPensions';
 import { foreignIncome, foreignIncomeConditions, foreignTaxConditions } from './foreignIncome';
 import { supportPayments } from './supportPayments';
 import { otherInterest } from './other-interest';
@@ -71,7 +72,7 @@ import { volunteer } from './volunteer';
 export const SECTIONS = {
   minimumTaxCarryover, benefits, northernResidents, deferredSecurityOptions, wageLossReplacement, partner,
   statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare, otherDependants,
-  otherDependantsConditions, eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips,
+  otherDependantsConditions, eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips, foreignPensions,
   pensionFromSpouseDeath, businessCca, farmCca, selfEmployment, farming, agriInvest, businessVehicle, rentalIncome,
   rrspRepayments, t4Slips, t4aSlips, scholarships, rdspRepayment, t4rspSlips, spousalPlan, t4eSlips, t5007Slips, rrsp, t3Slips,
   t3Conditions, t5Slips, jointInvestmentConditions, foreignIncome, foreignIncomeConditions, foreignTaxConditions, otherInterest,

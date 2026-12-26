@@ -1916,6 +1916,39 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "usSocialSecurityExemptionRate": {
+      "kind": "rate",
+      "description": "Treaty deduction for U.S. Social Security",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25600-additional-deductions.html",
+        "form": "CRA line 25600 – Additional deductions",
+        "location": "Exempt foreign income, U.S. Social Security, first rule",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "usSocialSecurityLongTermRate": {
+      "kind": "rate",
+      "description": "Deduction for qualifying long-term U.S. Social Security recipients and survivors",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25600-additional-deductions.html",
+        "form": "CRA line 25600 – Additional deductions",
+        "location": "Exempt foreign income, continuous benefits and survivor conditions",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "usSocialSecurityContinuityDate": {
+      "kind": "date",
+      "description": "Continuous Canadian residence and U.S. Social Security receipt must start before this date for the long-term rule",
+      "date": "1996-01-01",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25600-additional-deductions.html",
+        "form": "CRA line 25600 – Additional deductions",
+        "location": "Exempt foreign income, continuous benefits and survivor conditions",
+        "dateChecked": "2026-12-26"
+      }
+    },
     "pensionIncomeMaximum": {
       "kind": "amount",
       "description": "Maximum pension income amount on line 31400",

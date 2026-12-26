@@ -147,6 +147,51 @@ test('T1A B includes 25400 and 25300 but excludes 25200', () => {
   expect(a.codes).toContain('FARM_LAND_CREDIT'); // 12700 - 25300 leaves 40000, claim 39000
 });
 
+const pensionSale = {
+  ...gain('100.00'),
+  foreignPensions: [{ country: 'USA', kind: 'socialSecurity', amount: '100.00', longTerm: false, meetsConditions: true }],
+};
+
+test('T936 excludes a regular foreign pension while T1 deducts both the farm gain and treaty exemption', () => {
+  // Schedule 3: $100 × 50% = $50. T936 pp. 1–2: no investment income from the pension.
+  // $10 of interest expense leaves C = $10, so T657 Step 2 limits Q to $40.
+  // T1: 100 + 50 − 10 = 140. Line 25600: 15% × 100 = 15. 26000 = 140 − (40 + 15) = 85.
+  const a = estimate({ ...pensionSale, ...fees('10.00') });
+  expect(a.notes.find(n => n.code === 'FARM_LAND_FORMS')?.message).toBe(
+    'Complete Form T657 for a deduction. Check Form T936 even without a claim if you had investment income or expenses. Check line 11 and page 2 for other property income, including certain annuity payments. It may increase your limit. Keep regular foreign pensions off Form T936, even if taxable. Keep a copy and attach the required forms to a paper return.');
+  expect(a.lines('T936', 'Part 2')).toEqual(['13', 'B']);
+  expect(a.amount('B', 'T936', 'Part 2')).toBe(0);
+  expect(a.amount('C', 'T936', 'Part 3')).toBe(1000);
+  expect(['11500', '12700', '23600', '25400', '25600', '25700', '26000'].map(id => a.amount(id)))
+    .toEqual([10000, 5000, 14000, 4000, 1500, 5500, 8500]);
+});
+
+test('T1A Part 2 counts both 25400 and treaty relief on 25600 at the rental loss boundary', () => {
+  // Earlier investment income covers either loss on T936, so T657 allows $50.
+  // A = $100 pension + $50 taxable gain. B = $85 rental loss + $50 + $15 treaty exemption.
+  // E = 0, F = $150. G is zero at $85 and one cent at $85.01.
+  const fields = { ...pensionSale, ...old({ investmentIncome: '100.00' }) };
+  const a = estimate({ ...fields, ...rent(z, '85.00') });
+  expect(['23600', '25400', '25600', '25700', '26000'].map(id => a.amount(id))).toEqual([6500, 5000, 1500, 6500, 0]);
+  expect(a.codes).not.toContain('FARM_LAND_EXCESS');
+  stop({ ...fields, ...rent(z, '85.01') }, key + 'claimed', 'FARM_LAND_LOSS_CARRY');
+  // At $135.01 even dropping 25400 leaves $135.01 + $15 > $150. Keep the rental stop.
+  stop({ ...fields, ...rent(z, '135.01') }, 'rentalIncome', 'RENTAL_LOSS_CARRY');
+});
+
+test('the combined deductions trigger excess notes and the 25700 size check', () => {
+  // With $85.01 on 22100 instead of a rental loss, net income is $64.99.
+  // Both deductions together exceed it by one cent. No rental or business loss requires a stop.
+  const a = estimate({ ...pensionSale, ...old({ investmentIncome: '100.00' }), ...fees('85.01') });
+  expect(a.amount('23600')).toBe(6499);
+  expect(a.amount('25700')).toBe(6500);
+  expect(a.checklist.map(n => n.code)).toEqual(expect.arrayContaining(['FARM_LAND_EXCESS', 'TREATY_PENSION_LOSS']));
+  // 25200 + 25400 + 25600 = maximum safe cents − $65 + $50 + $15. One more cent fails.
+  const withLoss = (claimed: string) => ({ ...pensionSale, nonCapitalLosses: { available: claimed, claimed, meetsConditions: true } });
+  expect(estimate(withLoss('90071992547344.91')).amount('25700')).toBe(Number.MAX_SAFE_INTEGER);
+  invalid(withLoss('90071992547344.92'), 'foreignPensions');
+});
+
 test('unsafe individual amounts and combined totals are field problems', () => {
   invalid(sale({ proceeds: z, adjustedCostBase: max, outlaysAndExpenses: '0.01' }), 'farmLandSales[0]');
   invalid({ farmLandSales: [parcel, { ...parcel, proceeds: max }] }, 'farmLandSales');
