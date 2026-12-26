@@ -118,6 +118,9 @@ export const partner: Section<Partner | null> = {
 
 export function checkPartner(reader: Reader, input: TaxInput) {
   if (input.taxYear !== 2025) return;
+  if (!input.statusChangedIn2025 && input.homeSales.some(s => s.spouseTransfer?.kind === 'death' && s.spouseTransfer.yearTransferred === input.taxYear)) {
+    reader.fail('statusChangedIn2025', 'Answer yes to the change in status if your spouse or common-law partner died in 2025. Otherwise check the year of death on the home sale.');
+  }
   if (input.partner?.caregiver && !input.partner.claimPartnerAmount) {
     reader.fail('partner.caregiver', 'Choose the partner amount too so Schedule 5 can work out the caregiver amount.');
   }
