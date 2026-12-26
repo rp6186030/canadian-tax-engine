@@ -1,4 +1,4 @@
-// T2036 E (25), notes 1–4. Saskatchewan, one jurisdiction. AMT stops before SK428.
+// T2036 E (25), notes 1–4. Saskatchewan, one jurisdiction. T691 Part 4 applies when minimum tax is due.
 import type { Draft, LineCalculation } from '../draft';
 import { creditNetIncome, taxShare } from '../federal/foreign-income';
 import { show, worksheet } from '../federal/worksheet';
@@ -10,6 +10,8 @@ export function saskatchewanForeignCredit(): LineCalculation {
     const net = creditNetIncome(draft);
     const tax = draft.get('SK428', '69');
     const claims = draft.lines.filter(({ ref }) => ref.form === 'T2209' && ref.line === '3');
+    const special = draft.lines.some(l => l.ref.form === 'T691' && l.ref.part === 'Part 4')
+      ? draft.get('T691', '11', 'Part 4') : null;
     const credits = claims.map(({ ref }) => {
       const sheet = worksheet(draft.taxYear, 'T2036', ref.part, draft.lines);
       const paid = draft.get('T2209', '43100', ref.part);
@@ -17,7 +19,10 @@ export function saskatchewanForeignCredit(): LineCalculation {
       const income = draft.get('T2209', '43300', ref.part);
       const row1 = sheet.money('1', 'Enter the amount from line 1 of Form T2209.', paid.amount, 'Form T2209 line 43100', [paid]);
       const row2 = sheet.money('2', 'Enter the amount from line 3 of Form T2209, unless you have to pay minimum tax.(1)',
-        federal.amount, 'Form T2209 line 3', [federal]);
+        special && claims.length === 1 ? special.amount : federal.amount,
+        !special ? 'Form T2209 line 3' : claims.length === 1 ? 'Form T691 Part 4 line 11'
+          : 'Form T2209 line 3 for this country. The total equals Form T691 Part 4 line 11',
+        !special ? [federal] : claims.length === 1 ? [special] : [federal, special]);
       const row3 = sheet.money('3', 'Line 1 minus line 2', subtract(row1.amount, row2.amount),
         `${show(row1.amount)} minus ${show(row2.amount)}`, [row1, row2]);
       const share = taxShare(income, net, tax.amount);

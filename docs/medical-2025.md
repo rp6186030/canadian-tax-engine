@@ -70,7 +70,7 @@ reconstructs signed net income from
 Row 5 applies the worksheet's own floor.
 
 The worksheet uses form `5000-D1`, part `Line 45200 worksheet`, printed row numbers.
-Rows 2 and 4 stay blank because UCCB/RDSP income and repayments are still blocked.
+Rows 2 and 4 take [RDSP repayments and income](rdsp-income-2025.md) respectively. UCCB remains outside scope.
 Row 9 now takes [disability supports](disability-supports-2025.md) from 21500.
 The worksheet uses either or both claims. Leave row 10 blank without 33200.
 Fixed percentage rows are represented by rate sources on the calculated rows,
@@ -106,9 +106,9 @@ at 50%, and **35000**, used in Part 2 row 2. The existing top-up credit remains 
 35000. These are already `used` in `T691_T1_LINES`; no `stops` row needs building.
 The refundable supplement and Saskatchewan credit do not change T691 rows.
 
-Tests check the medical contribution to both T691 rows and prove an AMT-owing
-return ($600,000 employment income, $500,000 dues and $9,000 medical expenses)
-still returns `MINIMUM_TAX_OWED`, with no result or refund/balance amount.
+Tests check both T691 rows on a return with $600,000 in employment income,
+$500,000 in dues and $9,000 in medical expenses. Regular federal tax is
+$13,611.44. T691 Part 6 line 14 puts $33,561.15 on T1 line 41700.
 
 ## Validation and handoff
 

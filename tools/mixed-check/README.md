@@ -21,7 +21,8 @@ and specified T1 and provincial credits. The default parts are moving,
 EI, T5007 workers' compensation and social
 assistance, tips, gains, student T4As, employment expenses, RRSP withdrawals and
 retiring allowances, rental income, OAS, self-employment, private pensions and
-annuities, the employee GST/HST rebate, partner amounts, couple CWB,
+annuities, spousal-plan withdrawals, RDSP income and repayments,
+the employee GST/HST rebate, partner amounts, couple CWB,
 partner transfers, pension splitting and dependent children. The report lists the two pension
 split roles separately. CPP retirement benefits can appear
 independently of OAS. Each random return has at least three parts. The default
@@ -297,7 +298,7 @@ T5 and T3 tax together, a loss offset by T3 box 21 and the cent at
 which minimum tax becomes payable.
 [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [T4013, box 21](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
-### Business equipment CCA
+### Business and farm equipment CCA and sales
 
 The #159 check runs by default. Use `--no-business-cca` on a revision
 before #159. The checker works T2125 Area A for Classes 8, 12 and 50
@@ -315,6 +316,62 @@ cases check chosen claims and fiscal periods of 1, 214, 364 and 365
 days. The invariant check also reorders the classes and tests empty
 and zero CCA entries.
 [T2125 (25), pages 3–6 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
+The #241 check covers sales in Classes 8, 12 and 50 on T2125 and
+Classes 8, 10, 12, 16 and 50 on T2042 and T1175. Area D caps each
+item's price after fees at its capital cost. The excess is a gain
+on Schedule 3. The capped amount goes to Area A column 5, so only
+the change in the class balance can produce recapture or a terminal
+loss. The T1175 entries use whole dollars. The proceeds check
+reconciles the combined equipment, rental and investment-land amounts.
+[T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+### Farm land sales
+
+The default #250 check routes qualified farm parcels to Schedule 3
+lines 10999 and 11000, and other parcels to lines 13599 and 13800.
+It verifies T936 Chart A and the cumulative net investment loss,
+the three T657 limits, the chosen claim on 25400, and the effect
+on T691 from Part 1 row 87 onward. It also verifies Area F line
+9924 when a relevant farm or rental statement exists. The T1175
+line rounds the combined proceeds to whole dollars.
+
+Use a revision supporting both #250 and #251 for mixed runs. With a
+foreign pension and a farm land deduction on the same return, T1A
+Part 2 includes both deductions when checking for a loss carryover.
+Form T936 line 68100 includes identifiable other trust and AgriInvest
+Fund 2 income. A T4A box 024 amount alone does not identify the
+income taxable under paragraph 56(1)(d).
+[Farm-land contract and sources](../../docs/farm-land-2025.md) · [T936 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [CRA T4A box 024](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4a-information-payers/t4a-slip.html)
+
+### Foreign pensions
+
+The default #251 check reports gross pensions on T1 11500 and treaty relief
+on 25600, after net income. It applies 15% or 50% once to annual U.S.
+Social Security and uses the confirmed Canadian exemption for other
+pensions. The line 31400 worksheet and T1032 use the taxable portion,
+including for a filer under 65. The two-return checks reconcile the split
+and tax withheld, with the treaty deduction kept by the filer who received
+the foreign pension.
+
+T2209 line 43300 includes any supported taxable pension from a country
+that charged investment tax only when the pension is taxable in both
+countries. T2209 note 3 and T2036 row 4 reduce worldwide income by the
+Canadian treaty deduction. T691 includes the deduction through Part 1
+row 1, without an add-back on row 17. Compare this round with a revision
+that supports #251. [Foreign-pension rules and CRA sources](../../docs/foreign-pension-2025.md) · [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Minimum tax and carryover
+
+The #244 check covers displayed T691 amounts through Part 8. The
+oracle compares regular net federal tax with net minimum tax, assigns
+Part 6 row 14 to T1 41700 and computes the additional Saskatchewan
+tax from Part 7. It also checks the special foreign tax credit in
+T2036 and the carryover at 40427 and SK428 61540. The cases cover
+zero, the Part 8 limit and one cent over. Random cases include
+large gains with ordinary income, deductions, sales and benefits.
+Use the `minimumTaxExceptions` scope answer for unsupported cases.
+[T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [SK428 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
 
 ### Support payments and prior non-capital losses
 
@@ -336,8 +393,9 @@ benefit, both returns of couples, OAS, foreign tax and current losses.
 
 ### Business vehicle and rental depreciation
 
-The #166 and #169 checks run by default. Use `--no-vehicle-cca-lease`
-or `--no-rental-depreciation` to disable the corresponding part.
+The #166, #169 and #231 checks run by default. Use `--no-vehicle-cca-lease`
+to disable business vehicle CCA and leasing, or `--no-rental-depreciation`
+to disable rental CCA and sales.
 T2125 Area A keeps the full Class 10, 10.1 or 54 claim in column 21.
 Line 9936 takes its business kilometre share plus the equipment claim.
 For a leased vehicle, Chart C uses the limits for the lease's starting
@@ -354,7 +412,32 @@ and net rental income just below, at and above zero. The T776 amount
 6 after CCA supplies T1 line 12600.
 [T776 (25), Part 4, Areas A to C and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
 
-The oracle works T691 Part 1 rows 5 to 7 with rental CCA included.
+The co-ownership check keeps the whole-property figures through 9369.
+It rounds the signed share at amount 2 and deducts each owner's costs
+once at 9945. With several groups, it combines gross 8299 for T1 12599
+and signed amount 5 for the owner's CCA limit. Area A already holds
+the owner's share. The checker also compares explicit 100% ownership
+with the sole-owner entry.
+
+Linked returns for two owners reconcile the whole gross and net figures
+for each group and the signed shares within one cent per group. They
+then reconcile the combined T1 12600 after both owners' expenses and
+chosen CCA. The benefit checks use each owner's resulting net income.
+[T776 (25), pages 1, 2 and 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapters 2 and 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
+The rental-sale check sends capped net proceeds from Areas D and E to
+Area A column 5. Column 7 determines recapture at 9947 or a terminal
+loss at 9948 when the class is empty. Calculation A reallocates eligible
+gross land proceeds to a building with a loss. Area F carries the
+resulting gross land proceeds, and Schedule 3 combines the resulting
+capital gain or loss with other real-estate sales. For every estimate
+with a sale, the checker reconciles capped CCA proceeds and the
+rental-only capital result to total net sale proceeds less land basis.
+Linked co-owners also reconcile their shares of the sale and T1 12600.
+[T776 (25), Areas A, D, E and F](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, Calculation A](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+The oracle works T691 Part 1 rows 5 to 7 with rental CCA and the
+rental-only taxable capital gain included.
 A permitted positive rental CCA claim leaves row 7 at zero because
 post-CCA net rent is nonnegative. The public comparison checks the
 minimum-tax estimate or refusal within one cent, including with
@@ -363,11 +446,31 @@ The random and couple cases mix depreciation with equipment, income
 and losses, prior losses, support, the workers benefit and OAS.
 [T691 (25), Part 1 rows 5 to 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
 
+### Spousal-plan withdrawals and disability savings plans
+
+T2205 Part 1 assigns the lesser of eligible RRSP withdrawals and
+unused contributions to the contributor. Earlier attribution uses
+contributions oldest first within each year's window. Part 2 uses
+the room left after Part 1, limits the assignment to the RRIF excess,
+and carries the remaining whole payment to line 11500 at age 65 or
+line 13000 below age 65. Linked couples reconcile the copied amounts,
+the two shares of each slip and total withholding through T1032.
+[T2205 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2205/t2205-25e.pdf) · [T1032 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf)
+
+RDSP box 131 enters T1 12500 and an eligible repayment enters 23200.
+The checker removes the income and adds back the repayment on the
+social benefits worksheets, Schedule 6 and the medical supplement
+worksheet. It checks both tests for opening the 23500 worksheet and
+adjusts each person's income for the two family benefits. Partner
+amounts and the regular medical expense floor still use the full
+reported net income.
+[Federal Worksheet (25), pages 2, 3 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [Schedule 6 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [CRA line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html)
+
 ### Federal benefits after filing
 
 The #171 check runs by default. Use `--no-benefits` when comparing a
 revision before #171. The separate July 2026 to June 2027 calculator
-uses the two 2025 line 23600 amounts. Its rates and payment dates
+starts with the two 2025 line 23600 amounts. Its rates and payment dates
 are in [2026-27-benefits.json](2026-27-benefits.json).
 
 For CCB and its disability amount, the checker determines age and DTC
@@ -606,6 +709,53 @@ slip were reported earlier, a separate comparison removes those fees
 while keeping box 022 withholding and the other boxes.
 [T4A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) · [Guide T4002, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html) · [Guide RC4060, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-03.html)
 
+## Home, cottage and land sales
+
+The checker covers Schedule 3 line 17900 boxes 1, 2 and 3 and the
+365-day question and life events on lines 17905 and 17906. It checks
+Section 1 of T2091(IND) for each designation. For boxes 2 and 3 it
+also works the gain and exemption in Section 2, rounding line 23 once.
+Each seller reports their own share. The linked cases reconcile the
+two sellers' proceeds and designation for the same home.
+
+The checks include the separate $1,000 proceeds and basis floors on
+undesignated personal sales, personal losses that contribute zero,
+and investment land losses that offset other gains. Only the gain
+left after the exemption enters Schedule 3. The existing comparisons
+carry it through tax, OAS repayment and family benefits.
+[T2091(IND) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [Guide T4037, chapters 2 and 6](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+
+## Joint investments
+
+The checker uses the owner's entered share of each slip box and
+transaction. Code 2 on a T5 or T3 and the manual joint marker give
+the same amounts. The marker also covers foreign income, Canadian
+dividends and interest without a slip, and sales. Joint Canadian
+interest can be reported without the joint investment confirmation.
+
+For shares that also pass as sole-owner entries, the checker removes
+the joint markers and compares the complete form lines and benefits.
+The one-cent rounding controls distinguish joint slip boxes from
+sole-owner boxes. Linked couples allocate each issuer's odd cents
+once and reconcile all slip boxes and the worksheet amounts they
+feed.
+[T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Guide T4015](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html) · [CRA line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html)
+
+## Homes received from a spouse or partner
+
+The rollover checks combine the transferor's qualifying or designated
+years before the transfer with the seller's designations from the
+transfer year onward. T2091 uses the original purchase year. For
+boxes 2 and 3, line 10 uses the sum of the carried cost and the
+seller's own basis. Box 1 can be checked with both costs omitted.
+
+Schedule 3 line 17905 instead uses the seller's first actual
+ownership. The controls cover short holds, a second designation in
+the sale year, a transferor's purchase before the seller was born,
+and a living transfer with an unresolved attribution question.
+Linked couple returns include a sale received from a prior partner.
+[Folio S1-F3-C2, paragraphs 2.69–2.72](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html) · [T2091(IND) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
 ## Reviewing an engine revision separately
 
 Use a detached disposable worktree when the engine revision is separate
@@ -680,9 +830,10 @@ claims with children. It uses the supplied claim confirmations. The
 Saskatchewan active families benefit remains outside the estimate. The scope covers invented
 inputs, selected refusals and separate checks with known workplace allocation
 or rental carrying charges. T691 Part 1 row 7 is the lesser of rental CCA
-plus deductible carrying charges and the rental loss. The project compares minimum tax at
-the upper bound when the exact charges are unknown. The check uses the resulting
-refusal boundary because the public ledger has no T691 rows. The fixture check
+plus deductible carrying charges and the rental loss after any rental-only
+taxable gains. The checker uses an upper bound when the exact charges are
+unknown. If the bound cannot rule out minimum tax, the person needs to enter
+the charges before the worksheet can be shown. The fixture check
 includes exact worksheet ratios. Slip invariants cover status and displayed
 line values. Wording, source references, reminders, eligibility facts and the
 full set of input shapes are outside this check.

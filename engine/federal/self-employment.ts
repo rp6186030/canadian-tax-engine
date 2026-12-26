@@ -8,6 +8,7 @@ import { applyRate } from '../rate';
 import type { RateFile, RateFiles } from '../rate-file';
 import { UnsupportedError } from '../unsupported-error';
 import { equipment9936 } from './business-cca';
+import { equipmentAdjustment, equipmentAreas } from './farm-cca';
 import { motorVehicleExpenses } from './business-vehicle';
 import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
@@ -96,8 +97,12 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
   const { input, entered, total, minus, copy, netIncome } = businessRows(form);
   const sales = entered(['8000', 'Adjusted gross sales (amount 3G) or adjusted professional fees (amount 3N)'], entry.sales, 'sales');
   const income = [sales];
-  if (entry.otherIncome) {
-    const other = entered(['8230', 'Other income (specify):'], entry.otherIncome, 'otherIncome');
+  const areas = cca?.classes.some(c => c.dispositions.length) ? equipmentAreas(form, file, cca) : undefined;
+  if (entry.otherIncome || areas?.recapture.length) {
+    const row = ['8230', 'Other income (specify):'] as const;
+    const other = areas?.recapture.length
+      ? equipmentAdjustment(form, row, entry.otherIncome, input('otherIncome'), areas.recapture)
+      : entered(row, entry.otherIncome, 'otherIncome');
     income.push(copy('3O', 'Subtotal', other, 'Line 8230. Line 8290 is blank'));
   }
   const gross = total('8299', 'Gross business or professional income', income, 'sales');
@@ -124,8 +129,9 @@ export function businessForm(entry: Business, file: RateFile, vehicle: Supported
       [input('expenses.meals'), limit, input('meetsConditions')])];
   });
   if (vehicle) costs.push(motorVehicleExpenses(form, file, vehicle));
-  if (cca || vehicle?.cca) costs.push(equipment9936(form, file, cca, vehicle));
-  if (entry.expenses.other) costs.push(entered(expenses.other, entry.expenses.other, 'expenses.other'));
+  if (cca || vehicle?.cca) costs.push(equipment9936(form, file, cca, vehicle, areas));
+  if (areas?.terminal.length) costs.push(equipmentAdjustment(form, expenses.other, entry.expenses.other, input('expenses.other'), areas.terminal));
+  else if (entry.expenses.other) costs.push(entered(expenses.other, entry.expenses.other, 'expenses.other'));
   const deductions = total('9368', 'Total expenses', costs, 'expenses');
   const net = minus('9369', 'Net income (loss) before adjustments', before, deductions, 'expenses');
   const share = form.money('5A', 'Your share of line 9369 or the amount from your T5013 slip, Statement of Partnership Income',

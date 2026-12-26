@@ -1,0 +1,819 @@
+{
+  "description": "Widowed senior sells the home they bought together in 1988. The whole gain is exempt and no cost is needed.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1955,
+    "birthMonth": 6,
+    "maritalStatus": "widowed",
+    "statusChangedIn2025": false,
+    "partner": null,
+    "t4Slips": [],
+    "rrsp": null,
+    "t4rifSlips": [],
+    "pensionFromSpouseDeath": false,
+    "cppElection": null,
+    "t4aOas": {
+      "box18": "8850.00",
+      "box20": "0.00",
+      "box21": "0.00",
+      "box22": "800.00"
+    },
+    "t4aP": {
+      "box14": "12500.00",
+      "box15": "0.00",
+      "box16": "0.00",
+      "box18": "0.00",
+      "box19": "0.00",
+      "box20": "12500.00",
+      "box22": "1150.00"
+    },
+    "t4aSlips": [
+      {
+        "box016": "32500.00",
+        "box018": "0.00",
+        "box024": "0.00",
+        "box022": "6000.00",
+        "hasOtherBoxes": false
+      }
+    ],
+    "homeSales": [
+      {
+        "type": "home",
+        "yearAcquired": 1988,
+        "proceeds": "416000.00",
+        "meetsConditions": true,
+        "designatedYears": [
+          2019,
+          2020,
+          2021,
+          2022,
+          2023,
+          2024,
+          2025
+        ],
+        "designationConfirmed": true,
+        "spouseTransfer": {
+          "kind": "death",
+          "yearTransferred": 2019,
+          "joint": true,
+          "principalYears": [
+            1988,
+            1989,
+            1990,
+            1991,
+            1992,
+            1993,
+            1994,
+            1995,
+            1996,
+            1997,
+            1998,
+            1999,
+            2000,
+            2001,
+            2002,
+            2003,
+            2004,
+            2005,
+            2006,
+            2007,
+            2008,
+            2009,
+            2010,
+            2011,
+            2012,
+            2013,
+            2014,
+            2015,
+            2016,
+            2017,
+            2018
+          ],
+          "rolloverConfirmed": true
+        }
+      }
+    ]
+  },
+  "lines": [
+    {
+      "form": "Schedule 3",
+      "line": "17905",
+      "count": 0,
+      "working": "No. The seller owned an interest in the property for at least 365 consecutive days before the sale."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17900",
+      "count": 1,
+      "working": "Only one home is designated. 38 of the 38 ownership years are designated."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "0.00",
+      "working": "The disposition is fully exempt under box 1, so no disposal gain enters this total."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Copy row 11."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Carry row 12. No share deferral applies."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Carry row 14. There are no gains or losses from slips."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "0.00",
+      "working": "Carry row 17. There is no business investment loss adjustment."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "0.00",
+      "working": "Carry line 19100. There are no reserves."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Copy line 19700."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Multiply row 22 by the printed 50% inclusion rate."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "0.00",
+      "working": "Carry row 24. No partnership interest subject to 100% inclusion was sold."
+    },
+    {
+      "form": "T2091(IND)",
+      "part": "Property 1",
+      "line": "9955",
+      "count": 1988,
+      "working": "Use the original purchase year, 1988, for the exemption after the rollover."
+    },
+    {
+      "form": "T2091(IND)",
+      "part": "Property 1",
+      "line": "9954",
+      "amount": "416000.00",
+      "working": "Enter the proceeds for the entire property the seller owned at sale."
+    },
+    {
+      "form": "T2091(IND)",
+      "part": "Property 1",
+      "line": "1",
+      "count": 38,
+      "working": "Combine 31 qualifying years before the transfer and 7 years designated from 2019 onward. The transfer year is counted once at most."
+    },
+    {
+      "form": "T2091(IND)",
+      "part": "Property 1",
+      "line": "9956",
+      "count": 38,
+      "working": "Carry the total from line 1. There are no years before 1982."
+    },
+    {
+      "form": "T1",
+      "line": "11300",
+      "amount": "8850.00",
+      "working": "Enter OAS pension from T4A(OAS) box 18."
+    },
+    {
+      "form": "T1",
+      "line": "11400",
+      "amount": "12500.00",
+      "working": "Enter CPP benefits from T4A(P) box 20."
+    },
+    {
+      "form": "T1",
+      "line": "11500",
+      "amount": "32500.00",
+      "working": "Enter the taxpayer’s own registered employer pension from T4A box 016."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "53850.00",
+      "working": "Add the applicable income entries from rows 1 to 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "53850.00",
+      "working": "Carry row 21. There is no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "53850.00",
+      "working": "Carry row 28. There are no benefit amounts from lines 14400 to 14600."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "53850.00",
+      "working": "Copy line 15000 from the previous page."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "53850.00",
+      "working": "Subtract the applicable deductions from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero. Neither of the printed social benefits repayment conditions applies."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "53850.00",
+      "working": "Subtract line 23500 from line 23400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "53850.00",
+      "working": "Copy net income from line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "53850.00",
+      "working": "Carry row 57. There are no deductions from net income."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "53850.00",
+      "working": "Copy taxable income from line 26000 into the applicable column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Use the printed lower threshold for the applicable federal column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "53850.00",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "7808.25",
+      "working": "Multiply row 72 by the printed 14.5% rate."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Use the printed base tax for the applicable federal column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "7808.25",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Claim $16,129.00 because net income does not exceed $177,882.00."
+    },
+    {
+      "form": "T1",
+      "line": "30100",
+      "amount": "7778.80",
+      "working": "Copy the reduced age amount from Federal Worksheet line 30100 row 7."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "23907.80",
+      "working": "Add the applicable federal personal amounts at rows 77 to 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "23907.80",
+      "working": "Copy row 84 from the previous page."
+    },
+    {
+      "form": "T1",
+      "line": "31400",
+      "amount": "2000.00",
+      "working": "Use the lesser of the eligible pension at Federal Worksheet row 8 and $2,000.00."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "25907.80",
+      "working": "Add the applicable amounts from rows 85, 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "25907.80",
+      "working": "Carry row 98. There are no disability amounts."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "25907.80",
+      "working": "Carry row 101. No student loan interest, tuition or partner transfer applies."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "25907.80",
+      "working": "Carry row 106. No medical expenses apply."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3756.63",
+      "working": "Multiply line 33500 by 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the result from Federal Worksheet line 34990 row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3756.63",
+      "working": "Add the applicable non-refundable tax credits in rows 115 to 117."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "7808.25",
+      "working": "Copy the federal tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "7808.25",
+      "working": "Carry row 119. There is no tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3756.63",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3756.63",
+      "working": "Carry row 122. There is no dividend tax credit or minimum tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "4051.62",
+      "working": "Subtract row 125 from row 121 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "4051.62",
+      "working": "Carry line 42900. No federal surtax applies."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "4051.62",
+      "working": "Carry row 128. No foreign tax credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "4051.62",
+      "working": "Carry row 130. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "4051.62",
+      "working": "Carry row 132. There is no federal logging tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "4051.62",
+      "working": "Carry line 40600. None of the credits from rows 135 to 137 is claimed."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "4051.62",
+      "working": "Carry line 41700. No advanced CWB or special tax applies."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "4051.62",
+      "working": "Copy line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "2859.93",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "6911.55",
+      "working": "Add the applicable payable amounts from rows 143 to 147."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "6911.55",
+      "working": "Copy line 43500 from the previous page."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "7950.00",
+      "working": "Add T4A(OAS) box 22, T4A(P) box 22 and T4A box 022 withholding."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "7950.00",
+      "working": "Carry line 43700. No other payment or refundable credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-1038.45",
+      "working": "Subtract line 48200 from row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "1038.45",
+      "working": "Enter the refund as the positive magnitude of row 167."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "1",
+      "amount": "9028.00",
+      "working": "Use the printed maximum age amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "2",
+      "amount": "53850.00",
+      "working": "Copy T1 net income from line 23600."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "3",
+      "amount": "45522.00",
+      "working": "Use the printed net income threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "4",
+      "amount": "8328.00",
+      "working": "Subtract row 3 from row 2 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "6",
+      "amount": "1249.20",
+      "working": "Multiply row 4 by 15%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "7",
+      "amount": "7778.80",
+      "working": "Subtract row 6 from row 1 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "1",
+      "amount": "32500.00",
+      "working": "Copy the eligible employer pension from T1 line 11500."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "6",
+      "amount": "32500.00",
+      "working": "Carry row 1. There are no exclusions at rows 2 to 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "8",
+      "amount": "32500.00",
+      "working": "Carry row 6. There are no RRSP annuity payments at row 7."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3756.63",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3756.63",
+      "working": "Carry row 1. There are no Schedule 9 gifts."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Use the printed $8,319.38 threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45%."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "53850.00",
+      "working": "Copy taxable income from T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "53850.00",
+      "working": "Carry row 1 to the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Use the printed lower threshold for the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "387.00",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "48.38",
+      "working": "Multiply row 4 by the printed 12.5% rate."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Use the printed base tax for the applicable Saskatchewan column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "5662.00",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Claim the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58080",
+      "amount": "4167.40",
+      "working": "Copy the reduced Saskatchewan age amount from Worksheet SK428 row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58220",
+      "amount": "2028.00",
+      "working": "Claim the printed senior supplementary amount because the filer was born in 1960 or earlier."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "25686.40",
+      "working": "Add the applicable personal amounts from rows 9 to 19."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "25686.40",
+      "working": "Copy row 20 from the previous page."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "25686.40",
+      "working": "Add the applicable amounts from rows 21 and 31."
+    },
+    {
+      "form": "SK428",
+      "line": "58360",
+      "amount": "1000.00",
+      "working": "Limit the eligible pension amount to the $1,000.00 provincial maximum."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "26686.40",
+      "working": "Add the applicable amounts from rows 32 to 34."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "26686.40",
+      "working": "Carry row 35. There are no disability amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "26686.40",
+      "working": "Carry row 38. There are no student or partner transfer amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "26686.40",
+      "working": "Carry row 42. There are no medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2802.07",
+      "working": "Multiply line 58800 by 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2802.07",
+      "working": "Carry line 58840. There are no donation amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "5662.00",
+      "working": "Copy the Saskatchewan tax on taxable income from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "5662.00",
+      "working": "Carry row 58. There is no farm and small business capital gains tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "5662.00",
+      "working": "Carry row 60. There is no tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2802.07",
+      "working": "Copy line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2802.07",
+      "working": "Carry row 63. There is no dividend tax credit or minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "2859.93",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "2859.93",
+      "working": "Carry row 67. No additional minimum tax applies."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "2859.93",
+      "working": "Carry row 69. No provincial foreign tax credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "2859.93",
+      "working": "Carry row 71. No political contribution credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "2859.93",
+      "working": "Carry row 74. No labour-sponsored venture capital credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "2859.93",
+      "working": "Carry row 78. No mineral exploration credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "2859.93",
+      "working": "Carry row 80. No graduate tuition tax credit applies."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "1",
+      "amount": "5785.00",
+      "working": "Use the printed maximum age amount."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "2",
+      "amount": "53850.00",
+      "working": "Copy T1 net income from line 23600."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "3",
+      "amount": "43066.00",
+      "working": "Use the printed net income threshold."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "4",
+      "amount": "10784.00",
+      "working": "Subtract row 3 from row 2 and floor at zero."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "6",
+      "amount": "1617.60",
+      "working": "Multiply row 4 by 15%."
+    },
+    {
+      "form": "5008-D",
+      "part": "Line 58080 worksheet",
+      "line": "7",
+      "amount": "4167.40",
+      "working": "Subtract row 6 from row 1 and floor at zero."
+    }
+  ]
+}

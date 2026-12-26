@@ -31,6 +31,8 @@ const SK479_PRINTED = words('59800 61268');
 
 // Worked out by the engine. When an item is built, add its lines here and remove its question.
 const WORKED_OUT = [
+  'T1 40427', 'SK428 61540', 'SK428 68', // Form T691
+  'T1 12500', // T4A box 131
   'T1 30425', // caregiver amount for a partner or adult eligible dependant
   'T1 40500', 'SK428 70', // T2209 and T2036
   'T1 30450', 'SK428 58200', 'SK428 58400', // adult dependants
@@ -46,9 +48,10 @@ const WORKED_OUT = [
   'T1 14099', 'T1 14100', // T2042 or T1163
   'T1 22200', 'T1 31000', 'T1 42100', 'SK428 58280', // Schedule 8 Parts 4 and 5
   'T1 11600', 'T1 21000', // T1032
+  'T1 25600', // foreign pension treaty deduction
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities
   'T1 11300', 'T1 11400', 'T1 11410', 'T1 14600', 'T1 23200', 'T1 30100', 'SK428 58080', 'SK428 58220',
-  'T1 12599', 'T1 12600', // Form T776, sole owner
+  'T1 12599', 'T1 12600', // Form T776, sole owners and co-owners
   'T1 23100', // T1223
   'T1 22900', // T777 and T4 box 77
   'T1 45700', // employee GST370
@@ -58,6 +61,7 @@ const WORKED_OUT = [
   'T1 24400', 'T1 24900', // Forces, police and security options
   'T1 25200', // Non-capital losses of other years
   'T1 25500', // Northern residents deductions
+  'T1 25400', // Qualified farm land, Form T657
   'T1 25300', // Net capital losses of other years
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
@@ -126,6 +130,65 @@ describe('every printed line has an owner', () => {
     expect([...used].filter(line => !WORKED_OUT.includes(line))).toEqual([]);
     expect(WORKED_OUT.filter(line => /\d{5}$/.test(line) && !used.has(line))).toEqual([]);
   });
+  // Home sales reuse T1 12700, so require the supporting forms too.
+  test('the hand-worked home sales cover the designation, partial exemption and investment land', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('home-sale/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['Schedule 3 17900', 'Schedule 3 13599', 'Schedule 3 13800', 'Schedule 3 15800',
+      'T2091(IND) 9955', 'T2091(IND) 9954', 'T2091(IND) 9956', 'T2091(IND) 54'].filter(line => !used.has(line))).toEqual([]);
+  });
+  test('the hand-worked equipment sales cover both T2125 adjustments and the gain', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('equipment-sale/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['T2125 9926', 'T2125 8230', 'T2125 9270', 'Schedule 3 13599',
+      'Schedule 3 13800', 'Schedule 3 19700', 'T1 12700'].filter(line => !used.has(line))).toEqual([]);
+  });
+  test('the hand-worked rental sales cover both adjustments, proceeds and Schedule 3', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('rental-sale/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['T776 9947', 'T776 9948', 'T776 9924', 'T776 9926', 'T776 9928',
+      'Schedule 3 17905', 'Schedule 3 13599', 'Schedule 3 13800'].filter(line => !used.has(line))).toEqual([]);
+  });
+  test('the hand-worked home-from-spouse returns cover the earlier years and carried cost', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('home-from-spouse/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    expect(['Schedule 3 17905', 'Schedule 3 17900', 'T2091(IND) 9955', 'T2091(IND) 9954', 'T2091(IND) 1',
+      'T2091(IND) 9956', 'T2091(IND) 7', 'T2091(IND) 10', 'T2091(IND) 54', 'Schedule 3 15800',
+      'Schedule 3 19700', 'T1 12700'].filter(line => !used.has(line))).toEqual([]);
+  });
+  // T1 12599 and 12600 are also used by sole owners. Check the shared rental rows separately.
+  test('the hand-worked co-owned rentals cover T776 shares, extra expenses and CCA', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('co-owned-rental/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, part, line } of lines) {
+        if (form === 'T776' && (!part || /^Rental [0-9]+$/.test(part))) used.add(line);
+      }
+    }
+    expect(words('2 9945 3 5 9936 9946').filter(line => !used.has(line))).toEqual([]);
+  });
   // Part D reuses T1 21400, so the printed-line check alone cannot see it.
   test('the hand-worked study returns cover T778 Part D with and without Part C', () => {
     const folder = new URL('../../returns/', import.meta.url);
@@ -136,6 +199,30 @@ describe('every printed line has an owner', () => {
       for (const { form, part, line } of lines) if (form === 'T778' && !part) used.add(line);
     }
     expect(words('9 14 15 16 17 67990 19 20 21 22 23 24 25').filter(line => !used.has(line))).toEqual([]);
+  });
+  // Joint shares reuse existing rows. A sole owner's return cannot show this coverage.
+  test('the hand-worked joint investment returns exercise the income and credit lines', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('joint-investments/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, line } of lines) used.add(form + ' ' + line);
+    }
+    const expected = ['T1 12000', 'T1 12010', 'T1 12100', 'T1 12700', 'T1 13000', 'T1 40425', 'T1 40500',
+      'Schedule 3 17400', 'Schedule 3 17600', 'SK428 61520'];
+    expect(expected.filter(line => !used.has(line))).toEqual([]);
+  });
+  // Both roles use existing T1 lines. Check the separate T2205 rows as well.
+  test('the hand-worked spousal plan returns cover both parts of T2205', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('spousal-plan/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, part, line } of lines) if (form === 'T2205' && !part) used.add(line);
+    }
+    expect(words('1 3 5 6 7 8 9 10 11 13 15 16 17 18 19 20 21 22').filter(line => !used.has(line))).toEqual([]);
   });
   // Post-filing benefit rows have their own result, outside the printed return above.
   test('the hand-worked benefit returns cover both annual entitlements', () => {

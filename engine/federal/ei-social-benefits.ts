@@ -3,9 +3,10 @@
 import type { Draft } from '../draft';
 import { t4esWithAmounts } from '../input/sections/eiSocialBenefits';
 import type { SupportedTaxInput } from '../input/types';
-import { add, minCents, subtract, ZERO } from '../money';
+import { add, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import { UnsupportedError } from '../unsupported-error';
+import type { rdsp } from './rdsp';
 import { show, worksheet, type LineAmount, type Rates } from './worksheet';
 
 export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmount | null => {
@@ -25,7 +26,8 @@ export const eiBenefits = (input: SupportedTaxInput) => (draft: Draft): LineAmou
   return total('box14', '11900', 'Employment insurance (EI) and other benefits (box 14 of the T4E slip)');
 };
 
-export function eiChart(input: SupportedTaxInput, rates: Rates, draft: Draft, before: LineAmount): LineAmount | null {
+export function eiChart(input: SupportedTaxInput, rates: Rates, draft: Draft, before: LineAmount,
+  adjusted: Cents, amounts: ReturnType<typeof rdsp>): LineAmount | null {
   const rate = rates.rate('eiRepaymentRate');
   const threshold = rates.amount('eiRepaymentThreshold');
   // Only above the threshold. Count even slips with withholding alone before
@@ -43,8 +45,11 @@ export function eiChart(input: SupportedTaxInput, rates: Rates, draft: Draft, be
   const row0 = chart.money('0', 'Enter the amount from box 15 minus any amount from box 30 (if negative, enter "0").',
     slip.box15 ?? ZERO, 'Box 15, with box 30 blank', [{ input: `${path}.box15` }, { input: `${path}.hasStoppingBoxes` }]);
   const row1 = chart.money('1', 'Total of amounts on lines 21300 and 23400 plus the amount of RDSP included on line 23200 of your return, minus the amounts on lines 11700 and 12500',
-    before.amount, 'T1 line 23400. Lines 21300, 23200 (RDSP), 11700 and 12500 are blank',
-    [before, { input: 'questions.universalChildCareBenefit' }, { input: 'questions.otherDeductions' }, { input: 'questions.rdspIncome' }]);
+    adjusted, amounts.sources.length
+      ? 'Line 23400 minus RDSP income on line 12500 plus the RDSP repayment on line 23200, treating blanks as zero'
+      : 'T1 line 23400. Lines 21300, 23200 (RDSP), 11700 and 12500 are blank',
+    [before, { input: 'questions.universalChildCareBenefit' }, { input: 'questions.otherDeductions' },
+      { input: 'questions.rdspIncome' }, ...amounts.sources]);
   const row2 = chart.money('2', `Line 1 minus ${show(threshold.amount).replace(/\.00$/, '')} (if negative, enter "0")`,
     subtract(row1.amount, threshold.amount), `${show(row1.amount)} minus ${show(threshold.amount)}`, [row1, threshold]);
   const row3 = chart.money('3', 'Enter the amount from line 0 or 2, whichever is less.', minCents(row0.amount, row2.amount),

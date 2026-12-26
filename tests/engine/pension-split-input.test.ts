@@ -76,7 +76,7 @@ test('only a supported couple with confirmed conditions can elect', () => {
   for (const election of [giving, receiving]) {
     expect(run({ ...election, meetsConditions: false })).toEqual({ status: 'unsupported', reasons: [{
       code: 'PENSION_SPLIT_CONDITIONS', field: 'pensionSplit.meetsConditions', cra: 'Form T1032, Steps 1 to 4',
-      message: 'Check the joint election, eligible income, separation and your partner’s income after the split. BrightTax cannot handle a partner who died in 2025, either person being non-resident on December 31, or a split involving veterans benefits (T4A box 128), retirement compensation arrangements (T4A-RCA box 17) or foreign pensions.',
+      message: 'Check the joint election, eligible income, separation and your partner’s income after the split. BrightTax cannot handle a partner who died in 2025, either person being non-resident on December 31, or a split involving veterans benefits (T4A box 128), retirement compensation arrangements (T4A-RCA box 17) or foreign pensions that need a foreign tax credit calculation.',
     }] });
     for (const maritalStatus of ['single', 'widowed', 'separated', 'divorced']) {
       expect(run(election, { maritalStatus, partner: null })).toEqual({ status: 'unsupported', reasons: [{
@@ -105,7 +105,7 @@ test('line 35 cannot allocate positive withholding across pension and non-pensio
     }]) });
     expect(JSON.stringify(answer)).not.toContain('876.54');
   };
-  for (const key of ['box020', 'box028', 'box042', 'box048', 'box105', 'box130']) {
+  for (const key of ['box020', 'box028', 'box042', 'box048', 'box105', 'box130', 'box131']) {
     blocked({ t4aSlips: [{ ...slip, [key]: '876.54', box022: '0.01' }] }, 't4aSlips[0].box022');
   }
   for (const key of ['box22', 'box26', 'box28']) {
@@ -159,7 +159,9 @@ test('T1032 pages 1–4, directions for both roles and what to do when unsure', 
 - Neither of us died in 2025. We were both residents of Canada for tax purposes on December 31, 2025.
 - There was no period of 90 or more days in a row that included December 31, 2025, when we lived apart because of a relationship breakdown.
 - The person transferring received eligible pension income in 2025. If I am receiving, I checked that line 22 does not exceed line 21 on our completed Form T1032.
-- Our split involves no veterans benefits (T4A box 128), retirement compensation arrangement payments (T4A-RCA box 17) or foreign pension.
+- Our split involves no veterans benefits (T4A box 128) or retirement compensation arrangement payments (T4A-RCA box 17).
+- If we split a foreign pension, no foreign tax was paid or withheld on it.
+- If I am receiving a share of a foreign pension and claiming a foreign tax credit, the treaty exempts that pension in the country that paid it or I paid no tax to that country.
 - I used my partner’s net income from line 23600 after the split.`,
   });
 });

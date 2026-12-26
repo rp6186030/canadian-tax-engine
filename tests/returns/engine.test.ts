@@ -13,7 +13,7 @@ import { lineKey, type FormId, type Result } from '../../engine/result';
 type HandLine = { form: FormId; part?: string; line: string; amount?: string; count?: number; ratio?: string; working: string };
 type HandReturn = {
   compare?: 'listed';
-  expect?: 'MINIMUM_TAX_OWED'; // no number; lines hold the T691 working, which is not compared
+  expect?: 'MINIMUM_TAX_OWED' | 'MINIMUM_TAX_NEGATIVE_BASIC'; // no number; lines hold the T691 working, which is not compared
   input: { birthYear: number; birthMonth: number; t4Slips?: Record<string, string>[] } & Record<string, unknown>;
   lines: HandLine[];
   benefitLines?: HandLine[]; // paid after filing, so the engine keeps them apart from the return

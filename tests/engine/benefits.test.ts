@@ -1,4 +1,5 @@
 // CRA 2025 base year tables, July 2026 to June 2027. Expected money in cents.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -194,13 +195,15 @@ test('absent, null, no conditions and separate estimates leave 15000, 23600, ref
     .toEqual({ kind: 'balanceOwing', amount: 725000 - 233871 + 525000 - 204656 });
 });
 
-test('T691 E (25) Part 5 row 11 still stops all numbers', () => {
+test('T691 E (25) Part 5 row 11 also applies to a return with benefits', () => {
   // 20.5% × (324978.18 - 177882) - 2338.71 = 27816.01 vs regular 32493.41 - 4677.41 = 27816.00.
   const fields = { dependentChildren: [{ claim: 'eligibleDependant', netIncome: '0.00' }], eligibleDependantConditions: true,
     t5Slips: [{ box18: '324978.18', hasOtherBoxesOrCodes: false }] };
   const answer = run({ ...fields, benefits: request([child()]) });
-  expect(answer).toEqual(run(fields));
-  expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectMinimumTax(answer, 1);
+  const { result, outcome } = tax(fields);
+  expect(answer).toMatchObject({ result, outcome });
+  expect(answer).toHaveProperty('benefits.status', 'estimate');
   for (const key of ['universalChildCareBenefit', 'rdspIncome']) {
     const blocked = run({ questions: { ...questions, [key]: true }, benefits: request() });
     expect(blocked.status).toBe('unsupported');

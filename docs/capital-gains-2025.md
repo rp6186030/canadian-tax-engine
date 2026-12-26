@@ -1,6 +1,6 @@
 # Capital gains and losses for 2025
 
-Issue #90 covers individually owned investments outside registered accounts. Enter `capitalGains: null` for no dispositions. Otherwise supply `dispositions` and confirm `meetsConditions`. Each entry needs a type (`shares`, `bonds` or `crypto`), `proceeds`, `adjustedCostBase` and `outlaysAndExpenses` in Canadian dollars. Enter zero explicitly. Enter capital gains dividends only on the T5.
+Issue #90 covers individually owned investments outside registered accounts. For [joint investments](joint-investments-2025.md), use your share of each amount and check your spouse’s or common-law partner’s separate accounts for superficial losses too. Enter `capitalGains: null` for no dispositions. Otherwise supply `dispositions` and confirm `meetsConditions`. Each entry needs a type (`shares`, `bonds` or `crypto`), `proceeds`, `adjustedCostBase` and `outlaysAndExpenses` in Canadian dollars. Enter zero explicitly. Enter capital gains dividends only on the T5.
 
 ## Sources checked 2026-12-23
 

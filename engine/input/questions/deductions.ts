@@ -139,14 +139,18 @@ export const DEDUCTION_QUESTIONS = {
   },
   capitalGainsDeduction: {
     code: 'CAPITAL_GAINS_DEDUCTION', cra: 'T1 lines 25395 and 25400; Forms T2048 and T657',
-    lines: ['T1 25395', 'T1 25400'],
-    ask: 'Do you want to claim a capital gains deduction?',
-    message: 'The capital gains deduction is not covered yet.',
+    lines: ['T1 25395'],
+    ask: 'Do you want a deduction for a qualifying business transfer or cooperative conversion on line 25395, or a capital gains deduction other than one for land you entered under farm land sales? Answer yes if unsure.',
+    message: 'BrightTax covers only the capital gains deduction for qualified farm land. Check Form T2048 for a transfer or conversion and Form T657 for other qualified property.',
   },
   otherDeductions: {
     code: 'OTHER_DEDUCTIONS', cra: 'T1 lines 23200 and 25600',
-    lines: ['T1 25600'],
-    ask: 'Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.',
+    lines: [],
+    ask: [
+      'Do you want any other deduction that these questions do not cover? Answer yes if unsure.',
+      '- Include any amount on line 23200 except the recovery in T4A(OAS) box 20 and the RDSP income repayment you entered.',
+      '- Include any amount on line 25600 except the foreign pension treaty deduction calculated here. Examples include a vow of perpetual poverty, pay from a prescribed international organization and adult basic education tuition assistance.',
+    ].join('\n'),
     message: 'That deduction is not covered yet.',
   },
 } as const satisfies Readonly<Record<string, Question>>;

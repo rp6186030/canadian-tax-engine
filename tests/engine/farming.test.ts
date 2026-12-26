@@ -1,4 +1,5 @@
 // Invented entries. Expected values are worked from T2042 E (25) and the forms named below.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -155,7 +156,7 @@ test.each([
   const f = farm('4500.00');
   if (gross > 117294) {
     const answer = run(f, changes);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+    expectNegativeBasic(answer);
     expect(answer).not.toHaveProperty('outcome');
     return;
   }

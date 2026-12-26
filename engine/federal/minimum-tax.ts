@@ -1,22 +1,18 @@
 // Form T691 E (25), Part 1, Parts 2 to 5: is minimum tax owed? Checked 2026-12-22.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf
-// Minimum tax itself is not calculated, so nothing here is written on the return. See docs/foreign-income-2025.md for Part 4.
+// See minimum-tax-return.ts for the printed rows, Parts 6–8 and transfers to T1 and SK428.
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
-import type { Reason } from '../input/reason';
 import { add, floorAtZero, maxCents, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { federalRates } from './worksheet';
 
-export const MINIMUM_TAX_OWED: Reason = {
-  code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-  message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-};
-
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
 export const T691_T1_LINES = {
+  // #237: 12500 and RDSP repayments on 23200 enter signed row 1 through 23400.
+  // Neither is a film or resource deduction. Withholding on 43700 comes after tax.
   // #184: 21500 enters row 55 and changes signed income at row 1, credits at
   // rows 98–99 and ordinary tax in Part 2. The 45200 supplement stays outside T691.
   // #171: CCB, CDB and CGEB only read completed returns. No T691 row changes.
@@ -51,6 +47,8 @@ export const T691_T1_LINES = {
   // T2125 (#104, #136): 9281 reduces profit. Chart B interest is not a 22100
   // property expense. 13500/13700/13900 enter row 1 via taxable income. 22200/22215
   // enter rows 57/58. 30800/31000 feed 33800 and 35000. See docs/self-employment-2025.md.
+  // T2205 (#234): only each person's share enters the same pension and RRSP
+  // lines below. No separate add-back. Donations affect row 99 via 34900.
   // Pensions (#107): 11500, 12900 and 13000 reach row 1 through taxable income.
   // 31400 reaches row 98 via 33800 and Part 2 row 2 via 35000. Neither withholding
   // nor SK428 58360 enters T691. See docs/pensions-2025.md.
@@ -81,7 +79,13 @@ export const T691_T1_LINES = {
   // through ordinary tax and credits. Neither 43700 nor Schedule 6 enters T691.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
-  '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
+  // #241: Equipment enters 19700 and 12700 (rows 15 and 21), never rental row 6.
+  // Recapture and terminal losses change signed row 1 and CPP rows 57–58.
+  // #231: 9947 less 9948 changes 12600. Note 3 adds net taxable rental gains
+  // on row 6. Schedule 3 line 13800 also feeds 19700 and 12700 at rows 15 and 21.
+  // T776 #225: the owner's share after 9945 and 9936 enters rows 5–7 via 12600.
+  // The loss bound covers interest in 9945 too. No gross 12599 or partnership row 8.
+  '12600': 'used',
   '12200': 'stops',
   // #211: T1163 uses the same 14100. Fund 2 on 13000 enters signed row 1.
   // Neither T1175 nor 14099 is added back. See docs/agri-programs-2025.md.
@@ -94,9 +98,11 @@ export const T691_T1_LINES = {
   '22100': 'used', // rows 64/67: worksheet 2/1; row 3 is not added back. See investment-expenses-2025.md.
   // OAS and CPP enter row 1 via 23400, 23500 and 25700. The age credit reaches
   // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
-  '23200': 'used', // Part 1 row 2 and Part 9 row 1: only the OAS recovery is excluded
+  '23200': 'used', // Part 1 row 2 and Part 9 row 1: exclude only OAS recovery and RDSP income repayment
   '22400': 'stops', // Part 9, row 14
-  '25600': 'stops', // row 17
+  '25600': 'used', // Treaty pensions reduce row 1 via 25700. Row 17 is only for exempt capital gains.
+  // #224, #230: 13800 and 15800 enter 19700 before rows 15 and 21. No separate
+  // add-back for the principal residence exemption. See docs/home-sale-2025.md.
   // T1436 row 17 reduces 19700 and 12700 before rows 15 and 21. T1 21699 is
   // information only. Line 21700 enters signed row 1 via 23400, with no add-back.
   '12700': 'used', // row 21, paired with Schedule 3 line 19700 on row 15
@@ -115,7 +121,7 @@ export const T691_T1_LINES = {
   // separately. Changes to 10100 affect row 1, credits and ordinary tax.
   '22900': 'used', // rows 69–71. See docs/t4-amounts-2025.md for the box 77 bound.
   '12000': 'used', '12010': 'used', // rows 84 and 85
-  '25400': 'stops', '25395': 'stops', // rows 87 to 91
+  '25400': 'used', '25395': 'stops', // rows 87 to 91
   // Medical: 33099/33200 change row 98 through 33800 and Part 2 row 2 through
   // 35000 (both already used). Neither 45200 nor SK428 medical lines changes T691.
   // No new stops row is needed; see docs/medical-2025.md.
@@ -126,7 +132,7 @@ export const T691_T1_LINES = {
   // Parts 2 and 3
   '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2; 35000 includes donations and the 34990 top-up
   '40425': 'used', // Part 2 row 3
-  '40427': 'stops', // Part 2 row 6, Part 8
+  '40427': 'used', // Part 2 row 6, Part 8
   '127': 'stops', // Part 3 row 4 and Part 5 row 5, federal surtax
   '131': 'stops', // Part 3 row 5, investment tax credit recapture
   // Foreign interest and dividends on 12100 enter row 1 through 23400. No gross-up.
@@ -134,9 +140,9 @@ export const T691_T1_LINES = {
   '41000': 'used', '41200': 'used', '41400': 'used', // Part 3 rows 11 to 13
 } as const;
 
-// Lines the form names that cannot change whether minimum tax is owed.
+// These references are used after Part 5.
 export const T691_OTHER_LINES = {
-  '41600': 'Parts 7 and 8, the minimum tax carryover',
+  '41600': 'Total credits in Part 7 row 6 and Part 8 row 7',
   '41700': 'Where Part 6 puts the minimum tax',
   '42900': 'Part 6 footnote, the Quebec and Yukon abatements',
   '137': 'Row 100 for Quebec residents, who are not covered',
@@ -156,18 +162,19 @@ export type MinimumTaxCheck = {
 
 // Run after the federal tax lines are written.
 export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO,
-  priorLossAdjustment: 'none' | 'full' | Cents = 'none'): MinimumTaxCheck {
+  priorLossAdjustment: 'none' | 'full' | Cents = 'none', rentalCapitalGain = ZERO, carryingCharges?: Cents | null): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
   const stops = Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'stops' && written(line) !== undefined);
   const recovery = written('23200');
   if (recovery) {
-    const [source] = recovery.basis;
     const feeds = draft.fed('23200');
-    if (recovery.basis.length !== 1 || source?.kind !== 'input' || source.name !== 't4aOas.box20'
-      || feeds.length !== 1 || feeds[0]?.input !== source.name || feeds[0].amount !== draft.get('T1', '23200').amount) {
-      throw new Error('Form T691: the minimum tax check does not yet handle T1 line 23200 outside T4A(OAS) box 20.');
+    const allowed = new Set(['t4aOas.box20', 'rdspRepayment.amount']);
+    if (!feeds.length || feeds.length !== recovery.basis.length || recovery.basis.some((source, i) =>
+      source.kind !== 'input' || !allowed.delete(source.name) || feeds[i]?.input !== source.name)
+      || add(...feeds.map(feed => feed.amount)) !== draft.get('T1', '23200').amount) {
+      throw new Error('Form T691: the minimum tax check does not yet handle T1 line 23200 outside T4A(OAS) box 20 and RDSP income repayments.');
     }
   }
   if (stops.length > 0) {
@@ -197,14 +204,14 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const tooLarge = () => new EntryError(row62 ? 'northernResidents' : row48 ? claimField()
     : deferred ? 'deferredSecurityOptions.benefitsNoLongerDeferred' : 't4Slips',
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
-  if ((row48 || row62 || row61 || options) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
+  if (BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   // T691 E (25) p1 notes 2–3. For signed rent N after line 9936, and C
-  // equal to rental CCA plus qualifying carrying charges, row 7 = max(0, C - max(0, N + C))
-  // = min(C, max(0, -N)). T4036 also lists interest under 9270 (phone
+  // equal to rental CCA plus qualifying carrying charges and G equal to net taxable rental gains,
+  // row 7 = min(C, max(0, -N - G)). T4036 also lists interest under 9270 (phone
   // equipment, vacant land). Neither 8710 nor the combined personal share
   // identifies C. Use the whole loss as the upper bound (#99). Rows 5/6
-  // below are a pair giving this bound, not amounts to file. Bank fees and
+  // without an exact entry are a bound only. Do not print them. Routine bank account fees and
   // personal use can only reduce the true adjustment. Nothing downstream
   // decreases with row 7, and regular tax is independent of it.
   const rental = amount('12600');
@@ -212,8 +219,15 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // 9936 and row 7 stays zero. With a loss, the full loss bound still applies.
   const cca = draft.lines.some(({ ref }) => ref.form === 'T776' && ref.line === '9936')
     ? draft.get('T776', '9936').amount : ZERO;
-  const row5 = add(cca, floorAtZero(subtract(ZERO, rental)));
-  const row6 = floorAtZero(add(rental, row5));
+  const charges = carryingCharges ?? floorAtZero(subtract(ZERO, rental));
+  if (BigInt(cca) + BigInt(charges) > limit) throw new EntryError('rentalIncome.minimumTaxCarryingCharges',
+    'The carrying charges and rental depreciation are too large together. Check both amounts.');
+  const row5 = add(cca, charges);
+  const taxableRentalGain = rentalCapitalGain > ZERO ? applyRate(rentalCapitalGain, rates.rate('capitalGainsInclusionRate').rate) : ZERO;
+  if (BigInt(rental) + BigInt(row5) + BigInt(taxableRentalGain) > limit) {
+    throw new EntryError('rentalIncome', 'Rental income and gains make the minimum tax total too large. Check your entries.');
+  }
+  const row6 = floorAtZero(add(rental, row5, taxableRentalGain));
   const row7 = floorAtZero(subtract(row5, row6));
   if (BigInt(row1) + BigInt(row7) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('rentalIncome', 'The rental loss and other income make the minimum tax total too large. Check the entries.');
@@ -223,7 +237,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const farming = written('14100');
   const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
   const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
-  // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
+  // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty-exempt gains and
   // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
   const row21 = amount('12700');
   const hasSchedule = draft.lines.some(({ ref }) => ref.form === 'Schedule 3');
@@ -267,7 +281,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row52 = amount('21400');
   // Each subtotal is non-negative. Check before narrowing any sum to cents.
   function deductionTotal(...parts: Cents[]) {
-    if ((row48 || row62 || row61 || options) && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
+    if (parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
     return add(...parts);
   }
   const row53 = deductionTotal(row50, row51, row52); // 47 blank
@@ -303,12 +317,15 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   }
   const row82 = add(row80, row81);
   // T691 E (25), pages 5-6, checked 2026-12-23: subtract the printed percentages of taxable dividends, not actual
-  // dividends or a recomputed gross-up. Rows 87 and 91 stay zero (their lines still stop).
+  // dividends or a recomputed gross-up. Row 87 subtracts 40% of 25400. Row 91 remains blank.
   const row84 = applyRate(amount('12010'), rates.rate('minimumTaxOtherDividendRate').rate);
   const row85 = applyRate(subtract(amount('12000'), amount('12010')), rates.rate('minimumTaxEligibleDividendRate').rate);
   const row86 = add(row84, row85);
-  const row92 = row86;
-  const row93 = floorAtZero(subtract(row82, row92));
+  const deduction = amount('25400');
+  const row87 = deduction ? applyRate(deduction, rates.rate('minimumTaxCapitalGainsDeductionRate').rate) : ZERO;
+  const row88 = add(row86, row87);
+  const row92 = row88;
+  const row93 = row82 > row92 ? subtract(row82, row92) : ZERO;
   const row95 = floorAtZero(subtract(row93, rates.amount('minimumTaxBasicExemption').amount));
   const row97 = applyRate(row95, rates.rate('minimumTaxRate').rate);
   const row98 = applyRate(must('33800'), rates.rate('minimumTaxCreditRate').rate);
@@ -317,12 +334,15 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row103 = floorAtZero(subtract(row97, row102));
 
   // --- Part 2. The form does not floor rows 5 and 7. ---
+  if (BigInt(must('35000')) + BigInt(amount('40425')) > limit) throw tooLarge();
   const basicCredits = add(must('35000'), amount('40425'));
-  const basicFederalTax = subtract(must('40400'), basicCredits);
+  const beforeCarryover = subtract(must('40400'), basicCredits);
+  const carryover = amount('40427');
+  const basicFederalTax = subtract(beforeCarryover, carryover);
 
   // --- Part 3. Rows 4, 5 and 8 are zero. ---
   const tax7 = amount('40500');
-  const tax10 = floorAtZero(subtract(basicFederalTax, tax7));
+  const tax10 = basicFederalTax > tax7 ? subtract(basicFederalTax, tax7) : ZERO;
   const tax12 = amount('41200');
   const tax14 = add(amount('41000'), tax12, amount('41400'));
   const tax15 = floorAtZero(subtract(tax10, tax14));
@@ -356,9 +376,9 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
       33: row33, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
       48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(written('23100') ? { 60: row60 } : {}), ...(row61 ? { 61: row61 } : {}), ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,
       69: row69, ...(commission ? { 70: row70 } : {}), 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
-      82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
+      82: row82, 83: row82, 84: row84, 85: row85, 86: row86, ...(deduction ? { 87: row87 } : {}), 88: row88, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
-    part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
+    part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: beforeCarryover, ...(carryover ? { 6: carryover } : {}), 7: basicFederalTax },
     part3: { 7: tax7, 9: tax7, 10: tax10, 14: tax14, 15: tax15 },
     part4: { 1: ZERO, 2: taxedForeignIncome, 3: foreign3, 4: foreign4, 6: foreign6, 7: foreign7,
       8: ZERO, 9: foreign7, 10: foreign10, 11: foreign11 },

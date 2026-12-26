@@ -149,8 +149,16 @@ function transferredTax(input: SupportedTaxInput, senior: boolean, draft: Draft)
     if (s.box018) sources.push({ input: path + 'box018Plan' });
   });
   if (senior) {
+    // T2205 page 2 leaves all withholding with the person on the slip.
+    if (input.spousalPlan?.line21) {
+      workings.push('No tax comes from your partner’s T2205 line 21');
+      sources.push({ input: 'spousalPlan.line21' });
+    }
     input.t4rifSlips.forEach((s, i) => {
-      if (s.box16) {
+      if (s.spousal && s.box24 && !s.box28) {
+        workings.push('No tax deducted on this spousal RRIF slip');
+        sources.push({ input: `t4rifSlips[${i}].box28` });
+      } else if (s.box16) {
         include(`t4rifSlips[${i}].box28`, s.box28, s.box16, s.box16);
         sources.push({ input: `t4rifSlips[${i}].box16` });
       }
@@ -161,6 +169,10 @@ function transferredTax(input: SupportedTaxInput, senior: boolean, draft: Draft)
         sources.push({ input: `t4rspSlips[${i}].box16` });
       }
     });
+  }
+  if (input.foreignPensions.some(p => p.amount)) {
+    workings.push('No tax deducted from foreign pensions');
+    sources.push({ input: 'foreignPensions' });
   }
   const r35 = w.money('35', "Enter the total tax deducted from the transferring spouse's or common-law partner's pension income entered on line 17.",
     add(...amounts), 'Round once per slip, then add. ' + workings.join('. '), sources);

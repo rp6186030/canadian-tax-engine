@@ -1,6 +1,7 @@
 // Expected amounts: 5000-S7 E (25) pp. 1–4, 5000-R E (25), SK428 E (25) and T691 E (25).
 // No expected answer is obtained from the engine. Monetary arithmetic in comments is checked
 // with exact cents; these are unit/integration tests, not the independent hand-worked returns.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { checkInput } from '../../engine/input/check-input';
@@ -100,16 +101,16 @@ describe('income consumers and the final outcome', () => {
     expect(amount(result, 'T1', '45200')).toBe(0);
   });
 
-  test('minimum tax still refuses a return with a designation and a shortfall', () => {
+  test('minimum tax with donations with a designation and a shortfall', () => {
     // 600,000 pay + (2,000 - 1,000) shortfall - 500,000 dues - (5,000 - 1,000) RRSP = 97,000.
     // T691 row 82 = 97,000 + 50% of 500,000 = 347,000.
     // Row 103 = (347,000 - 177,882) x 20.5% - 50% of 2,552 = 33,393.19.
     // Regular federal tax = 8,319.38 + (97,000 - 57,375) x 20.5% - 2,552 = 13,890.51.
-    // Part 5 row 11 = 19,502.68 > 0. Therefore no estimate may be returned.
+    // Part 5 row 11 = 19,502.68 > 0.
     const result = calculateReturn(entries({ t4Slips: [exemptSlip('600000.00', { box44: '500000.00' })], rrsp: rrsp(),
       rrspRepayments: repayments({ hbpRequired: '2000.00', hbpDesignated: '1000.00' }),
     }), rateFiles);
-    expect(result).toEqual({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700', message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] });
+    expectMinimumTax(result, 1950268);
   });
 });
 

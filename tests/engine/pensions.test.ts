@@ -1,4 +1,5 @@
 // Invented amounts from 5000-G, 5000-R, 5000-D1, SK428, 5008-PC, S6 and T691 (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -174,7 +175,7 @@ test('pension income reduces both benefits without qualifying as work', () => {
   for (const id of ['45300', '45200']) expect(moneyAt(result, t1(id))).toBe(0);
 });
 
-test('T691 Part 5 row 11 changes from zero to one cent and stops the estimate', () => {
+test('T691 Part 5 row 11 changes from zero to one cent', () => {
   // 64 years old. Total 600 pension + 200 RRSP + 200 RRIF + half the gain = 171,361.43.
   // T1 20,081.25 + 26% of (171,361.43 - 114,750) less 14.5% of (16,129 + 600)
   // = 32,374.51. T691 20.5% of (gain + 1,000 - 177,882) less half of 2,425.71,
@@ -190,10 +191,7 @@ test('T691 Part 5 row 11 changes from zero to one cent and stops the estimate', 
   expect(check.part2).toMatchObject({ 1: 3480022, 2: 242571 });
   expect(check.part3[15]).toBe(3237451);
   expect(check.part5[11]).toBe(0);
-  expect(run(sample('340722.86'))).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(sample('340722.86')), 1);
 });
 
 test('empty, blank or zero pension boxes leave unrelated returns alone', () => {
@@ -297,18 +295,23 @@ test('questions cover the guide exceptions, slip instructions and all three work
 - Choose unsure if only part was from those plans or you do not know. If you were 65 or older at the end of 2025, check with the payer.`);
   expect(QUESTIONS.pensionIncome.ask).toBe(`Does any of this apply to your private pensions, lump sums, RRIF payments or annuities? Answer yes if you are unsure.
 Leave out OAS, federal supplements and CPP benefits. BrightTax checks those separately.
-- You received a foreign pension, income from a U.S. individual retirement account (IRA) or a payment from a retirement compensation arrangement (T4A-RCA).
+- You received income from a U.S. IRA or 401(k), converted an IRA to a Roth IRA or received a payment from a retirement compensation arrangement (T4A-RCA).
 - For your 2025 return, you transferred a payment included in your income to an RRSP, RRIF, pooled registered pension plan (PRPP), annuity or registered disability savings plan (RDSP).
-- You received a payment because someone other than your spouse or common-law partner died.
+- You received a payment because someone other than your spouse or common-law partner died. Leave out regular foreign survivor pensions entered here.
 - You want to deduct past-service pension contributions on your 2025 return.
 - You have a negative amount or a pension, lump sum, annuity, RRIF payment, slip or tax deduction you could not enter.`);
   expect(QUESTIONS.rrifExceptions.ask).toBe(`Do any of these exceptions apply to a T4RIF or a spousal RRIF? Answer yes if you are unsure.
 Ignore box 37. The slip says to leave this annuity purchase out of income and deductions.
 - There is an amount in box 18, 20, 35 or 36, or a date in box 30.
-- Box 26 says yes or box 32 is filled in. Never enter a SIN or account number.
-- You may have to report income from a spouse’s or common-law partner’s RRIF, or they may have to report yours.
+Mark a spousal RRIF separately. Boxes 26 and 32 alone do not count here. Never enter a SIN or account number.
 - Box 22 shows a deduction in brackets.`);
-  expect(QUESTIONS.rdspIncome.ask).toBe('Did you receive income from a registered disability savings plan (box 131 of a T4A slip), or repay any?');
+  expect(QUESTIONS.rdspIncome.ask).toBe(`Does any of this apply to your 2025 return? Answer yes if you are unsure. Answer no if none apply.
+- You are the beneficiary of a registered disability savings plan (RDSP) and are missing a T4A for taxable income from it.
+- You received a T4A in your own name for an RDSP payment made after the beneficiary died.
+- You are the beneficiary and the RDSP lost its registration in 2025. Answer no for this point if the holder chose to close the plan.
+- In 2025, money from the RRSP, RRIF or pension plan of a parent or grandparent who died was rolled into your RDSP. Leave out a rollover from a registered education savings plan (RESP).
+- You want to include an RDSP T4A for another year on this return.
+RDSP income belongs on the beneficiary’s return, even if you hold the plan or the slip was sent to you. If you are the beneficiary, enter box 131 from each 2025 T4A, including a payment when the plan was closed. Enter any RDSP income you repaid separately.`);
 });
 
 test.each([

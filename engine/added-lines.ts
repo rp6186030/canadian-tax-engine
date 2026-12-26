@@ -1,5 +1,7 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { carryover40427 } from './federal/minimum-tax-return';
+import { skAdditionalTax, skCarryover } from './saskatchewan/minimum-tax';
 import { caregiver30425 } from './federal/infirm-adults';
 import { adultAmount } from './federal/adult-dependants';
 import { transferredTuition } from './federal/other-dependants';
@@ -8,6 +10,7 @@ import { disabilitySupportsDeduction } from './federal/disability-supports';
 import { childCareDeduction } from './federal/child-care';
 import { federalDependant, skDependant, skChildren } from './federal/children';
 import { pensionCredit, splitDeduction, splitIncome, taxDeducted } from './federal/pension-split';
+import { foreignPensionDeduction } from './federal/foreign-pension';
 import { pensionIncome, skPensionCredit } from './federal/pensions';
 import { federalPartnerTransfer, skPartnerTransfer } from './federal/partner-transfers';
 import { federalPartner, skPartner } from './federal/partner';
@@ -22,6 +25,7 @@ import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit }
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
 import { allowableBusinessInvestmentLoss } from './federal/business-investment-loss';
+import { farmLandDeduction } from './federal/capital-gains-deduction';
 import { taxableCapitalGains } from './federal/capital-gains';
 import { supportPayments } from './federal/support-payments';
 import { exemptPay, planContributions } from './federal/t4-amounts';
@@ -71,6 +75,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 10105': exemptPay,
   'T1 10130': planContributions,
   'T1 24900': securityOptionsDeduction,
+  'T1 25600': foreignPensionDeduction,
   'T1 11500': pensionIncome('11500'),
   'T1 13000': pensionIncome('13000'),
   'T1 11600': splitIncome,
@@ -126,6 +131,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 12800': supportPayments('received'),
   'T1 22000': supportPayments('paid'),
   'T1 25300': otherYearLosses,
+  'T1 25400': farmLandDeduction,
   'T1 25500': northernDeduction,
   'T1 33200': federalMedicalExpenses,
   'T1 45200': refundableMedicalSupplement,
@@ -161,6 +167,9 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58340': skHomeRenovationExpenses,
   'SK428 58440': skDisabilityAmount,
   'T1 12100': interestLine,
+  'T1 40427': carryover40427,
+  'SK428 61540': skCarryover,
+  'SK428 68': skAdditionalTax,
   'T1 40500': federalForeignCredit,
   'SK428 70': saskatchewanForeignCredit,
   'T1 41000': federalPoliticalCredit,

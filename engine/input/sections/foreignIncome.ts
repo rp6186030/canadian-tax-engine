@@ -1,10 +1,11 @@
 // T5 (25), 5000-D1 page 1 and T2209 pages 1–4. See docs/foreign-income-2025.md.
+import { readJoint, type Joint } from './jointInvestments';
 import { ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
 import type { TaxInput } from '../types';
 
-type ForeignIncome = {
+type ForeignIncome = Joint & {
   readonly country: string;
   readonly interest: Cents;
   readonly dividends: Cents;
@@ -14,7 +15,7 @@ type ForeignIncome = {
 
 export const FOREIGN_INCOME_QUESTION = [
   'Is all of this true for your foreign interest and dividends on T5 slips or without a Canadian slip? Answer no if unsure. Skip this if you have none. Check T3 income in the T3 question.',
-  '- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. If a joint account paid only interest and gave no T5, enter your share of the interest and foreign tax, generally based on how much you contributed.',
+  '- It is your own 2025 income from outside registered plans such as an RRSP or TFSA. For joint investments, enter your share only of the income and foreign tax, with or without a T5.',
   '- You entered each amount once, in Canadian dollars and before foreign tax. Generally use the Bank of Canada rate on the day the income arose, and the same rate for the tax. For several payments in the year, you can use the annual average rate.',
   '- You are not claiming any expense for earning this income, such as interest on borrowed money or investment fees.',
 ].join('\n');
@@ -45,7 +46,7 @@ export const foreignIncome: Section<readonly ForeignIncome[]> = {
     const entries: ForeignIncome[] = [];
     for (let i = 0; i < raw.length; i++) {
       const at = `${path}[${i}]`;
-      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, at, ['country', 'interest', 'dividends', 'taxPaid', 'treatyExempt']);
+      const obj = reader.object(Object.hasOwn(raw, i) ? raw[i] : undefined, at, ['joint', 'country', 'interest', 'dividends', 'taxPaid', 'treatyExempt']);
       if (!obj) continue;
       const country = readCountry(reader, reader.get(obj, 'country'), join(at, 'country'));
       const interest = reader.requiredMoney(obj, 'interest', at);
@@ -54,7 +55,7 @@ export const foreignIncome: Section<readonly ForeignIncome[]> = {
       if (!country || interest === undefined || dividends === undefined || taxPaid === undefined) continue;
       if (taxPaid && !interest && !dividends) reader.fail(join(at, 'taxPaid'), 'Enter the income this foreign tax was paid on.');
       const treatyExempt = reader.get(obj, 'treatyExempt') == null ? null : reader.boolean(obj, 'treatyExempt', at) ?? null;
-      entries.push({ country, interest, dividends, taxPaid, treatyExempt });
+      entries.push({ ...readJoint(reader, obj, at), country, interest, dividends, taxPaid, treatyExempt });
     }
     return entries;
   },
@@ -122,7 +123,7 @@ export function checkForeignIncome(reader: Reader, input: TaxInput): void {
 export function foreignReasons(input: TaxInput) {
   const reason = {
     code: 'FOREIGN_INCOME_CONDITIONS', cra: 'T1 line 12100 and Form T2209',
-    message: 'Check the conditions in the foreign income questions. Joint dividends, joint T5 slips, expenses for foreign income and foreign gains or losses outside the T3 footnotes that affect the credit need a separate calculation.',
+    message: 'Check the conditions in the foreign income questions. Expenses for foreign income and foreign gains or losses outside the T3 footnotes that affect the credit need a separate calculation.',
   } as const;
   const reasons = [];
   if (hasForeignIncome(input) && input.foreignIncomeConditions === false) reasons.push(reasonAt('foreignIncomeConditions', reason));

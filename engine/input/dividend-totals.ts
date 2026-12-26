@@ -1,10 +1,15 @@
 // A representation check, not a tax limit. Keep every intermediate as bigint until the existing
 // calculations can safely use whole cents. Do not catch arithmetic or configuration exceptions.
+import { equipmentSales } from '../federal/equipment-sale';
+import { rentalPrices } from '../federal/rental-sale';
+import { homeSaleRows } from '../federal/home-sale';
 import { farmForm } from '../federal/farming';
 import { businessForm } from '../federal/self-employment';
+import { foreignPayments, treatyDeduction } from '../federal/foreign-pension';
 import { pensionAmounts } from '../federal/pensions';
 import { rentalForm } from '../federal/rental';
 import { awardAmounts } from '../federal/scholarships';
+import { rrspAmounts, spousalForm } from '../federal/spousal-plan';
 import { federalRates } from '../federal/worksheet';
 import { ZERO } from '../money';
 import { applyGrossUp, applyRate, type GrossUpRate, type Rate } from '../rate';
@@ -16,7 +21,8 @@ import { claimsVolunteerCredit } from './sections/volunteer';
 import { claimsCwb } from './sections/canadaWorkersBenefit';
 import { supportAmount } from './sections/supportPayments';
 import { withdrawalFeeds } from './sections/t4fhsa';
-import { INCOME_BOXES } from './sections/t4rsp';
+import { INTEREST_FIELDS } from './sections/other-interest';
+import { hasJointAmounts } from './sections/jointInvestments';
 import { INTEREST_BOXES } from './sections/t5';
 import type { Problem, SupportedTaxInput } from './types';
 
@@ -37,8 +43,9 @@ function sumProblem(entries: readonly Entry[]): Problem | undefined {
 
 // CCB and CGEB never enter line 15000. Only after both 23600 amounts are known
 // can we check their sum. A problem here belongs to the benefit estimate alone.
-export function benefitIncomeProblem(net: number, partner: number): Problem | undefined {
-  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }]);
+export function benefitIncomeProblem(net: number, partner: number, adjusted: bigint): Problem | undefined {
+  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }])
+    ?? sumProblem([{ field: 'benefits', amount: adjusted }]);
 }
 
 // Same exact half-cent rule as the calculation, without narrowing the result to safe cents.
@@ -50,6 +57,9 @@ function product(amount: bigint, rate: Rate | GrossUpRate): bigint {
 }
 
 export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): Problem | undefined {
+  if (BigInt(input.rdspRepayment?.amount ?? ZERO) + BigInt(input.t4aOas?.box20 ?? ZERO) > LIMIT) {
+    return tooLarge('rdspRepayment.amount');
+  }
   // Schedule 5 lines 51090, 51100 and 30425 are bounded credits. The partner’s
   // and dependant’s net incomes only reduce these claims and never enter 15000.
   // Check 32400 and D1 row 4 separately, after each row 3 floor.
@@ -131,16 +141,20 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   const rental = input.rentalIncome;
   const fhsa = withdrawalFeeds(input.fhsa?.withdrawals?.slips ?? [], 'fhsa')
     .filter(feed => feed.line !== '43700' && feed.amount > ZERO);
-  const withdrawals = input.t4rspSlips.flatMap((slip, i) => INCOME_BOXES.flatMap(box => slip[box]
-    ? [{ field: `t4rspSlips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
+  const shares = spousalForm(input);
+  const withdrawals = rrspAmounts(input, shares.rrsp).map(({ input, amount }) => ({ field: input, amount: BigInt(amount) }));
   const allowances = input.t4Slips.flatMap((slip, i) => (['box66', 'box67'] as const).flatMap(box => slip[box]
     ? [{ field: `t4Slips[${i}].${box}`, amount: BigInt(slip[box]) }] : []));
   const priorLoss = input.nonCapitalLosses?.claimed || input.restrictedFarmLosses?.claimed;
   const business = input.selfEmployment || input.farming;
-  const { eligible, other, annuities } = pensionAmounts(input, file);
+  const { eligible, other, annuities } = pensionAmounts(input, file, shares.rrif);
   const entry = ({ input, amount }: { input: string; amount: number }) => ({ field: input, amount: BigInt(amount) });
+  const gross = [...eligible, ...foreignPayments(input)].map(entry);
+  const overflow = sumProblem(gross);
+  if (overflow) return overflow;
+  const credit = [...gross, { field: 'foreignPensions', amount: -BigInt(treatyDeduction(input, file)?.amount ?? ZERO) }, ...annuities.map(entry)];
   const pensions: Entry[] = [
-    ...eligible.map(entry),
+    ...gross,
     { field: 't4aOas.box18', amount: BigInt(input.t4aOas?.box18 ?? ZERO) },
     { field: 't4aP.box20', amount: BigInt(input.t4aP?.box20 ?? ZERO) },
   ];
@@ -148,7 +162,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   if (split?.role === 'receiving' && split.splitAmount) {
     pensions.push({ field: 'pensionSplit.splitAmount', amount: BigInt(split.splitAmount) });
     // A loss could hide an oversized T1032 line 34 even when total income fits.
-    const problem = sumProblem([...eligible, ...annuities].map(entry).concat({
+    const problem = sumProblem(credit.concat({
       field: 'pensionSplit.pensionAmountFromSplit', amount: BigInt(split.pensionAmountFromSplit),
     }));
     if (problem) return problem;
@@ -170,6 +184,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     field: `t5Slips[${i}].box15`, amount: BigInt(slip.box15 ?? ZERO),
   }))]);
   if (foreignProblem) return foreignProblem;
+  // Shares already occupy the ordinary boxes. Include joint interest and sales
+  // even when no dividend or foreign amount triggers the combined check.
+  const joint = hasJointAmounts(input);
   const hasT3 = input.t3Slips.some(slip => slip.box21 || slip.box25 || slip.box26 || slip.box32 || slip.box50);
   const hasForeign = foreign.some(entry => entry.amount > 0n) || input.t5Slips.some(slip => slip.box15);
   const received = input.supportPayments?.received;
@@ -187,11 +204,13 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     const problem = sumProblem([...tips, { field: 'clergyResidence.clergyBox30', amount: BigInt(input.clergyResidence.clergyBox30) }]);
     if (problem) return problem;
   }
-  const checkSlips = input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
+  // T691 balances and charges are not new income. Check all income (including
+  // Schedule 3) before reconstructing signed taxable income for a carryover.
+  const checkSlips = !!input.minimumTaxCarryover || input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
   const loss = input.businessInvestmentLoss;
-  if (!loss && !volunteerPay.length && !due && !checkSlips && !northern && !supports && !priorLoss && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
+  if (!joint && !input.farmLandSales.length && !input.homeSales.length && !loss && !volunteerPay.length && !due && !checkSlips && !northern && !supports && !priorLoss && !support && !hasT3 && !hasForeign && !spouse && !business && !hasBenefits && !rental && !fhsa.length && !withdrawals.length && !allowances.length && tips.length === 0 && !income.some(entry => entry.amount > 0n) && !t4es.length && !input.t5007Slips.length && !input.t4aSlips.length) return undefined;
 
   // Partner net income is never part of this person’s 15000. Check family net income at Schedule 6 row 13 and 45200.
   // Check combined income before any form narrows its totals.
@@ -209,10 +228,11 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     const problem = sumProblem(wages) ?? sumProblem(amounts);
     if (problem) return problem;
   }
+  const rdsp = input.t4aSlips.map((slip, i) => ({ field: `t4aSlips[${i}].box131`, amount: BigInt(slip.box131 ?? ZERO) }));
   const otherIncome: Entry[] = [
     ...wages, ...pensions, ...foreign,
     ...input.t5Slips.flatMap((slip, index) => INTEREST_BOXES.map(box => ({ field: `t5Slips[${index}].${box}`, amount: BigInt(slip[box] ?? ZERO) }))),
-    ...Object.entries(input.otherInterest ?? {}).map(([key, amount]) => ({ field: `otherInterest.${key}`, amount: BigInt(amount) })),
+    ...INTEREST_FIELDS.map(key => ({ field: `otherInterest.${key}`, amount: BigInt(input.otherInterest?.[key] ?? ZERO) })),
   ];
   // Box 37 is already inside 14. The T5007 amounts enter 15000 before they come off at 25000.
   const benefits: Entry[] = [
@@ -229,7 +249,7 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   if (fund2) t4aIncome.push({ field: 'agriInvest.fund2', amount: BigInt(fund2) });
   // A rental loss can hide overflow in 13000, D1 line 31400 row 8 or Schedule 6 line 5.
   if (rental) {
-    const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem([...eligible, ...annuities].map(entry));
+    const otherProblem = sumProblem([...allowances, ...t4aIncome]) ?? sumProblem(credit);
     if (otherProblem) return otherProblem;
   }
   if (input.t4aSlips.some(slip => slip.box105)) {
@@ -243,18 +263,20 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // Check repayment shortfalls together with taxable withdrawals and other income before adding them.
   const plans = input.rrspRepayments;
   const rrspIncome: Entry[] = [];
-  if (plans && (loss || checkSlips || volunteerPay.length || due || supports || support || hasT3 || hasForeign || business || hasBenefits || rental || fhsa.length || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
+  if (plans && (joint || loss || checkSlips || volunteerPay.length || due || supports || support || hasT3 || hasForeign || business || hasBenefits || rental || fhsa.length || withdrawals.length || allowances.length || tips.length || input.t5007Slips.length || input.t4aSlips.length)) {
     const hbp = BigInt(plans.hbpRequired) - BigInt(plans.hbpDesignated);
     const llp = BigInt(plans.llpRequired) - BigInt(plans.llpDesignated);
     rrspIncome.push({ field: 'rrspRepayments', amount: (hbp > 0n ? hbp : 0n) + (llp > 0n ? llp : 0n) });
   }
   // 12599 is informational. Only signed 12600 reaches 15000.
-  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips];
+  const combined = [...otherIncome, ...rrspIncome, ...income, ...tips, ...rdsp];
   if (rental) {
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
     if (problem) return problem;
-    combined.push({ field: 'rentalIncome', amount: BigInt(rentalForm(rental, file).result.amount) });
+    // T776 checks the whole gross and each signed share before combining all groups for CCA.
+    const { result } = rentalForm(rental, file, [], input.farmLandSales);
+    combined.push({ field: 'rentalIncome', amount: BigInt(result.amount) });
   }
   // A business or rental loss can hide overflow on D1 line 23500 row 3.
   if ((business || rental) && BigInt(input.t4aOas?.box18 ?? ZERO) + BigInt(supplement) > LIMIT) {
@@ -263,14 +285,18 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
   // The guard at 12700 cannot see line 14600 or later entries. Include Schedule 3
   // rows 21–26 for a business, a supplement, pension income added at 13000 or mixed rental cases.
   // Lines 25200 and 25300 leave all of 12700 in 15000. Neither loss balance nor claim is income.
-  if (loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+  const equipment = equipmentSales(input);
+  const rentals = rentalPrices(rental?.cca, file);
+  if (rdsp.some(box => box.amount) || joint || rentals.length || input.farmLandSales.length || input.homeSales.length || loss || checkSlips || volunteerPay.length || due || northern || supports || fhsa.length || support || hasT3 || hasForeign || priorLoss || input.netCapitalLosses?.claimed || business || fund2 || supplement > ZERO || other.length || (rental && (allowances.length || input.t4aSlips.length || input.t5007Slips.length))) {
+    // Includes the carried cost and both periods of ownership for a home from a partner.
+    const property = homeSaleRows(input.homeSales, file, undefined, rentals, equipment, input.farmLandSales).reduce((n, line) => n + BigInt(line.amount), 0n);
     const gains = (input.capitalGains?.dispositions ?? []).reduce((sum, sale) =>
-      sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), 0n);
+      sum + BigInt(sale.proceeds) - BigInt(sale.adjustedCostBase) - BigInt(sale.outlaysAndExpenses), property);
     const withT5 = input.t5Slips.reduce((sum, slip) => sum + BigInt(slip.box18 ?? ZERO), gains);
     // Only 17800 reduces Schedule 3 gains. Line 21700 enters 23300 after total income.
     const reduction = loss ? businessLossReduction(loss).reduction : ZERO;
     const net = trustGains.reduce((sum, entry) => sum + entry.amount, withT5) - BigInt(reduction);
-    if (net > 0n) combined.push({ field: 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
+    if (net > 0n) combined.push({ field: input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : property ? 'homeSales' : 'capitalGains', amount: product(net, federalRates(file, input.taxYear).rate('capitalGainsInclusionRate').rate) });
   }
   // A rental loss can mask an oversized line even when T1 row 21 fits.
   for (const line of ['12905', '12906']) {

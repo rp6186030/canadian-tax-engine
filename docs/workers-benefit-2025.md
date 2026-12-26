@@ -43,7 +43,7 @@ T1 asks for 41500 before 45300. The 41500 calculation writes Schedule 6 once; 45
 - Rows 2 and 3 stay blank because scholarships and self-employment are still blocked. Row 1 uses only T1 10100 and 10400; the existing question still blocks unsupported non-T4 employment income.
 - With a claim and [exempt emergency volunteer pay](t4-amounts-2025.md), choose on 38105 whether to include 10105 on both rows 4 and 8. Other exempt income remains outside scope.
 - Row 7 is T1 23400 minus 23500, preserving a negative value; T1 23600 itself has already been floored. Row 12 applies Schedule 6's floor.
-- Rows 9 and 11 stay blank because UCCB and RDSP income/repayments remain blocked. A future implementation of those items must add the Schedule 6 adjustments too.
+- Rows 9 and 11 take [RDSP repayments and income](rdsp-income-2025.md) respectively. UCCB stays outside scope.
 - Spouse/dependant columns and row 14 stay blank under existing scope checks.
 - Step 4 uses 38120 (row 44) and 38122 (row 47). Received advances are included even if the person claims neither part, or claims a different part from the type of advance received. **Coordinator-approved:** with neither claim, rows 43 and 49 are zero even when `meetsConditions` is false; this follows Step 4's explicit instruction. An inactive entry with zero amounts does not block a return and leaves the new lines blank.
 - With an active claim but no advances, row 49 and T1 41500 are zero. With advances, row 49 is the lesser of the credit and the sum of both boxes.
@@ -73,7 +73,7 @@ Tests cover 3, 4, 7, 8 and 12 months for basic, supplement and combined claims; 
 
 Neither T1 41500 nor 45300 is named in T691 E (25), and neither changes its rows. Part 3 calculates regular federal tax before T1 adds advances at 41500; 45300 is refundable and is not part of T691 row 98's non-refundable credits. The `T691_T1_LINES` declaration records this finding in a comment; no line is incorrectly marked `used`, and no `stops` row was needed.
 
-The new integration tests request both CWB parts on an invented return with $1,000,000.00 employment income and $1,100,000.00 union dues, both without advances and with $500.00 advances. T691 still produces an amount owing and the return gives only `MINIMUM_TAX_OWED`, with no estimate. The hand calculation is in the test comment.
+The new integration tests request both CWB parts on an invented return with $1,000,000.00 employment income and $1,100,000.00 union dues, both without advances and with $500.00 advances. In both cases minimum tax is due and T691 Part 2 line 7 is negative, so the engine stops with `MINIMUM_TAX_NEGATIVE_BASIC`. The hand calculation is in the test comment.
 
 ## Validation and handoff
 

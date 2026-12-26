@@ -1,5 +1,6 @@
 // Expected answers from 5000-S12 E (25), page 3: each row 7 is
 // min(expenses - reimbursements, 50,000, 50,000 - others); add, then multiply by 14.5% once.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { QUESTIONS } from '../../engine/input/scope';
@@ -218,11 +219,11 @@ describe('other claims and the final return', () => {
     expect(moneyAt(full.result, t1('43500'))).toBe($('9558.06'));
     expect(moneyAt(full.result, t1('48200'))).toBe($('16250.00'));
   });
-  test('minimum tax is still refused even with the maximum refundable credit', () => {
+  test('minimum tax applies even with the maximum refundable credit', () => {
     // T691: 600,000 - 500,000 dues + 50% of dues = 350,000 adjusted income.
     // (350,000 - 177,882) x .205 - 1,276 = 34,008.19, greater than regular federal 14,505.51.
     const answer = calculateReturn(entries([claim('50000.00')], {}, { box14: '600000.00', box44: '500000.00' }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectMinimumTax(answer, 3400819 - 1450551);
     expect(T691_T1_LINES).not.toHaveProperty('45355');
   });
 });

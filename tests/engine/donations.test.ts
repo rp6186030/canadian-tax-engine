@@ -1,5 +1,6 @@
 // Expected amounts below follow Schedule 9 E (25), 5000-D1 p. 7, 5008-C p. 2 and T691 E (25).
 // Fixtures here are invented unit cases, separate from the independently prepared test returns.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { addedLinesFor } from '../../engine/added-lines';
@@ -253,7 +254,7 @@ describe('top-up worksheet', () => {
   });
 });
 
-describe('minimum tax still refuses a return', () => {
+describe('minimum tax with donations', () => {
   test('the existing used lines receive the donation credit and the complete total', () => {
     expect(T691_T1_LINES['34900']).toBe('used');
     expect(T691_T1_LINES['35000']).toBe('used');
@@ -276,19 +277,16 @@ describe('minimum tax still refuses a return', () => {
     expect(check.owed).toBe(true);
   });
 
-  test('a donation can turn an otherwise supported full return into a minimum-tax refusal', () => {
+  test('a donation can make minimum tax payable', () => {
     const changes = { t4Slips: [slip({
       box14: '1000000.00', box44: '593751.16', box16: null, box18: null, box24: '0.00', box26: '0.00',
     })] };
     // T=406,248.84; T691 adjusted income=703,124.42, minimum=106,514.04 before donations.
     // T1 regular tax also=106,514.04 (5000-R top bracket and 2,321.31 non-refundable credits).
-    // A 200 gift gives 29 credit, of which T691 allows 23.20. Difference=5.80, so no estimate.
+    // A 200 gift gives 29 credit, of which T691 allows 23.20. Difference=5.80.
     expect(estimate(null, changes).status).toBe('estimate');
     const answer = calculateReturn(entries(gave('200.00'), changes), rates);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [{
-      code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-      message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-    }] });
+    expectMinimumTax(answer, 580);
   });
 });
 

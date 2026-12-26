@@ -8,6 +8,7 @@
 // (checked 2026-12-24).
 // Dividend boxes: CRA T5 slip information for individuals and 5000-D1 E (25), pages 1 and 8,
 // checked 2026-12-23. The box amounts are copied, never recomputed; links: docs/dividends-2025.md.
+import { readJoint, RECIPIENT_TYPES, type Joint } from './jointInvestments';
 import { ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
@@ -36,10 +37,6 @@ export const T5_CANCELLED_REASON: Reason = {
   code: 'T5_CANCELLED_SLIP', cra: 'T5 box 21',
   message: 'Box 21 says this slip is cancelled, so its amounts cannot be used. Remove it, and enter the slip that replaces it if there is one.',
 };
-export const T5_JOINT_REASON: Reason = {
-  code: 'T5_JOINT_ACCOUNT', cra: 'T5 box 23; T1 line 12100',
-  message: 'For a joint T5, BrightTax covers only your share of Canadian interest in box 13.',
-};
 export const T5_NOT_INDIVIDUAL_REASON: Reason = {
   code: 'T5_NOT_AN_INDIVIDUAL', cra: 'T5 box 23',
   message: 'Box 23 says this slip was not issued to an individual, which is not covered.',
@@ -52,9 +49,8 @@ export const T5_OTHER_BOX_REASON: Reason = {
 };
 
 const REPORT_CODES = ['O', 'A', 'C'] as const; // original, amended, cancelled
-const RECIPIENT_TYPES = ['1', '2', '3', '4', '5'] as const;
 
-export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox | DividendBox, Cents | null>> & {
+export type T5Slip = Joint & Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<InterestBox | DividendBox, Cents | null>> & {
   readonly box16: Cents | null;
   readonly foreignCountry: string | null;
   readonly treatyExempt: boolean | null;
@@ -69,7 +65,7 @@ export type T5Slip = Readonly<Record<OutOfScopeT5Box, Cents>> & Readonly<Record<
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_T5_BOXES) as OutOfScopeT5Box[];
 // These identify a person or account, so they are never taken.
 const PRIVATE_BOXES = ['box22', 'box28', 'box29'];
-const SLIP_KEYS = [...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box16', 'foreignCountry', 'treatyExempt', 'box18', 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
+const SLIP_KEYS = ['joint', ...INTEREST_BOXES, ...DIVIDEND_BOXES, ...OUT_BOX_IDS, ...PRIVATE_BOXES, 'box16', 'foreignCountry', 'treatyExempt', 'box18', 'box21', 'box23', 'box27', 'hasOtherBoxesOrCodes'];
 
 function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefined {
   const obj = reader.object(raw === undefined ? null : raw, path, SLIP_KEYS);
@@ -85,8 +81,10 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
     reader.fail(join(path, 'box27'), 'Enter the currency code as text, or leave the box blank.');
   }
 
+  const box23 = given('box23') ? reader.choice(obj, 'box23', path, RECIPIENT_TYPES) ?? null : null;
+  const owner = readJoint(reader, obj, path, box23);
   const dividends = Object.fromEntries(DIVIDEND_BOXES.map(box => [box, amount(box)])) as Record<DividendBox, Cents | null>;
-  checkDividendGroups(reader, obj, path, 'T5', dividends, [['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']]);
+  checkDividendGroups(reader, obj, path, 'T5', dividends, [['box10', 'box11', 'box12'], ['box24', 'box25', 'box26']], owner.joint);
 
   const box15 = amount('box15');
   const box16 = amount('box16');
@@ -103,7 +101,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T5Slip | undefine
     box18: amount('box18'),
     box30: amount('box30'),
     box21: given('box21') ? reader.choice(obj, 'box21', path, REPORT_CODES) ?? null : null,
-    box23: given('box23') ? reader.choice(obj, 'box23', path, RECIPIENT_TYPES) ?? null : null,
+    box23, ...owner,
     box27: given('box27'),
     hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false,
   };
@@ -116,10 +114,7 @@ function reasonsFor(slip: T5Slip, path: string): UnsupportedReason[] {
     if (slip[box] !== ZERO) add(box, OUT_OF_SCOPE_T5_BOXES[box]);
   }
   if (slip.box21 === 'C') add('box21', T5_CANCELLED_REASON);
-  if (slip.box23 === '2') {
-    // Box 13 is Canadian interest. Boxes 14, 15 and 30 also reach 12100 but are different kinds of income.
-    if (slip.box14 || slip.box15 || slip.box16 || slip.box30 || slip.box18 || DIVIDEND_BOXES.some(box => slip[box])) add('box23', T5_JOINT_REASON);
-  } else if (slip.box23 !== null && slip.box23 !== '1') add('box23', T5_NOT_INDIVIDUAL_REASON);
+  if (slip.box23 !== null && slip.box23 !== '1' && slip.box23 !== '2') add('box23', T5_NOT_INDIVIDUAL_REASON);
   if (slip.box27) add('box27', T5_FOREIGN_CURRENCY_REASON);
   if (slip.hasOtherBoxesOrCodes) add('hasOtherBoxesOrCodes', T5_OTHER_BOX_REASON);
   return found;
@@ -127,7 +122,7 @@ function reasonsFor(slip: T5Slip, path: string): UnsupportedReason[] {
 
 function warningsFor(slip: T5Slip, path: string): Warning[] {
   const found: Warning[] = [];
-  if (slip.box23 === '2' && slip.box13) found.push({
+  if (slip.joint && slip.box13) found.push({
     code: 'JOINT_INTEREST_SHARE', field: join(path, 'box13'),
     message: 'Check that box 13 includes only your share of the joint interest, generally based on how much you contributed.',
   });

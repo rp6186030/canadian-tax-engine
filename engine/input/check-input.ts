@@ -4,8 +4,10 @@ import { checkVolunteer, VOLUNTEER_EXEMPT_PAY_REASON } from './sections/voluntee
 import { checkPlan } from './sections/wageLossReplacement';
 import { checkClergy } from './sections/clergyResidence';
 import { checkNorthern } from './sections/northernResidents';
+import { jointReasons, jointWarnings, needsJointAnswer } from './sections/jointInvestments';
 import { checkT3, t3Reasons } from './sections/t3';
 import { checkEligibleAdults } from './sections/adultCare';
+import { foreignPensionReasons, pensionCreditCountries, FOREIGN_PENSION_QUESTIONS } from './sections/foreignPensions';
 import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
 import { otherDependantReasons } from './sections/otherDependants';
 import { checkChildCare } from './sections/childCare';
@@ -13,6 +15,7 @@ import { childReasons } from './sections/dependentChildren';
 import { splitReasons } from './sections/pensionSplit';
 import { checkPartnerTransfers } from './sections/partnerTransfers';
 import { checkBenefitAnswers } from './sections/benefits';
+import { checkSpousalPlan } from './sections/spousalPlan';
 import { checkPartner } from './sections/partner';
 import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
@@ -32,6 +35,7 @@ import {
 } from './scope';
 import { reasonAt, type Section } from './section';
 import { eachSection, SECTION_IDS, SECTIONS, type SectionValues } from './sections/index';
+import { checkFarmLand } from './sections/farmLandSales';
 import { checkDonationTotals } from './sections/donations';
 import {
   MARITAL_STATUSES,
@@ -82,6 +86,10 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   }
   // Each value was just read by the section of the same name, and none is undefined.
   const values = Object.fromEntries(sections) as SectionValues;
+  if (!otherYear) for (const sale of values.homeSales) {
+    const firstOwned = sale.spouseTransfer && !sale.spouseTransfer.joint ? sale.spouseTransfer.yearTransferred : sale.yearAcquired;
+    if (firstOwned < birthYear) reader.fail(`homeSales[${sale.index}].yearAcquired`, 'Check the year you acquired the property. It is before your year of birth.');
+  }
   // Empty groups cannot turn one active statement into two. If the shared
   // costs are all we have, require an unambiguous choice of business.
   const selfEmployment = businessEntry(reader, values);
@@ -121,7 +129,7 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
       : 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
   });
   found.push(...cwbPartnerReasons(input));
-  found.push(...splitReasons(input));
+  found.push(...splitReasons(input), ...foreignPensionReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
   found.push(...pensionReasons(input), ...childReasons(input), ...otherDependantReasons(input));
 
@@ -135,7 +143,7 @@ function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReas
     return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
       ? 'Form T2042, lines 9819 and 9936 and Guide T4002' : 'Form T2042, Area A and Guide T4002, Chapter 4' }));
   }).filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
-  found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
+  found.push(...jointReasons(input), ...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
   if (input.volunteer?.receivedExemptPay && !input.t4Slips.some(slip => slip.box87)) {
@@ -168,6 +176,7 @@ function findWarnings(input: TaxInput): Warning[] {
       ? { ...note, message: 'This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.' } : note);
     return notices;
   }),
+    ...jointWarnings(input),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
     .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
@@ -196,11 +205,20 @@ export function checkInput(raw: unknown): InputCheck {
   if (input !== undefined && reader.problems.length === 0) checkPlan(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkClergy(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkNorthern(reader, input);
+  if (input?.taxYear === TAX_YEAR && input.jointInvestmentConditions === null && needsJointAnswer(input)) {
+    reader.fail('jointInvestmentConditions', 'Answer the question about your joint investments.');
+  }
   if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
+  if (input?.taxYear === TAX_YEAR && !reader.problems.length) {
+    for (const p of pensionCreditCountries(input)) {
+      if (p.sourceExempt === undefined) reader.fail(p.path + '.sourceExempt', FOREIGN_PENSION_QUESTIONS.sourceExempt);
+    }
+  }
   if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkSpousalPlan(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkBenefitAnswers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);
@@ -217,5 +235,7 @@ export function checkInput(raw: unknown): InputCheck {
   if (reasons.length > 0 || !isCoveredYear(input)) {
     return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });
   }
+  checkFarmLand(reader, input);
+  if (reader.problems.length) return deepFreeze({ status: 'invalid', problems: reader.problems });
   return deepFreeze({ status: 'supported', input, warnings: findWarnings(input) });
 }

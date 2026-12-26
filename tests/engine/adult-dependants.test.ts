@@ -1,4 +1,5 @@
 // Invented cases in cents, from the 2025 forms in docs/adult-dependants-2025.md.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -246,9 +247,7 @@ test.each([
     expect(check.part3[15]).toBe(tax - credit);
     expect(check.part5[11]).toBe(0);
   }
-  expect(run([adult(care)], gain(above))).toEqual({ status: 'unsupported', reasons: [
-    expect.objectContaining({ code: 'MINIMUM_TAX_OWED' }),
-  ] });
+  expectMinimumTax(run([adult(care)], gain(above)), 1);
 });
 
 test('omitted, null and no claims, including a false answer, leave the lines unchanged', () => {

@@ -1,4 +1,5 @@
 // Worked from GST370 E (25), T4044 chapter 11 and 5000-R E (25), pages 4–8.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -279,16 +280,13 @@ test('45700 changes no Schedule 6, medical supplement or T691 row', () => {
   expect(minimum(after).part1).toMatchObject({ 51: dollars('105.00'), 69: dollars('1028.00'), 80: dollars('566.50') });
 });
 
-test('one cent of minimum tax still stops an otherwise valid rebate', () => {
+test('one cent of minimum tax leaves the rebate intact', () => {
   // $1m pay less dues $593,751.16 / .17. T691 row 82 = $703,124.42 in both cases.
   // (703,124.42 - 177,882) × 20.5% - 1,160.66 = 106,514.04 after rounding.
   // Regular = 58,399.85 + (net - 253,414) × 33% - 2,321.31 = 106,514.04 / .03.
   const t4Slips = [slip({ box14: '1000000.00' })];
   expect(value(estimate(gst(), { t4Slips, otherDues: dues('593751.16') }), '45700')).toEqual(money('5.00'));
-  expect(run(gst(), { t4Slips, otherDues: dues('593751.17') })).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(gst(), { t4Slips, otherDues: dues('593751.17') }), 1);
 });
 
 test('the amounts and confirmation cover T4044 chapter 11 and the CRA rebate restrictions in full sentences', () => {

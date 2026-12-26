@@ -1,4 +1,5 @@
 // Form checks for #105. All amounts are invented. Workings below follow the E (25) forms.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -438,7 +439,9 @@ describe('slip validation and scope', () => {
 - Include an earlier election still in effect or a decision to stop or restart contributions in 2025.
 - Answer yes if you need a month on Schedule 8 line 50372 or 50374, even if you also gave your employer Form CPT30.
 - Answer no if there was no election or you entered all the details and both lines are blank.`);
-    expect(QUESTIONS.otherDeductions.ask).toBe('Do you want any other deduction that these questions do not cover? Include any amount on line 23200 except the recovery in T4A(OAS) box 20. Answer yes if you are unsure.');
+    expect(QUESTIONS.otherDeductions.ask).toBe(`Do you want any other deduction that these questions do not cover? Answer yes if unsure.
+- Include any amount on line 23200 except the recovery in T4A(OAS) box 20 and the RDSP income repayment you entered.
+- Include any amount on line 25600 except the foreign pension treaty deduction calculated here. Examples include a vow of perpetual poverty, pay from a prescribed international organization and adult basic education tuition assistance.`);
   });
 });
 
@@ -494,12 +497,13 @@ describe('other forms', () => {
     expect(moneyAt(result, t1('31285'))).toBe(50000);
     expect(moneyAt(result, t1('45355'))).toBe(14500);
   });
-  test('T691 still refuses a senior with a large capital gain, even with OAS recovery', () => {
+  test('T691 applies to a senior with a large capital gain, even with OAS recovery', () => {
     // 500,000 gain, taxable half 250,000. OAS 9,000 - 500 recovered is fully repaid.
     // Part 1 row 93 = 500,000. 20.5% of 322,118 before row 98 exceeds even
-    // regular gross tax of 36,495.57 + 29% x 72,118 by more than the credit adjustment.
-    blocked({ t4aOas: oas({ box18: '9000.00', box20: '500.00' }),
-      t5Slips: [{ box18: '500000.00', hasOtherBoxesOrCodes: false }] }, 'MINIMUM_TAX_OWED');
+    // regular gross tax of 36,495.57 + 29% x 72,118. D1 line 30000 gives
+    // 16,129 − 1,591 × 72,118 / 75,532 = 14,609.91. Credit 2,118.44.
+    expectMinimumTax(run({ t4aOas: oas({ box18: '9000.00', box20: '500.00' }),
+      t5Slips: [{ box18: '500000.00', hasOtherBoxesOrCodes: false }] }), 6497497 - 5529135);
   });
 });
 

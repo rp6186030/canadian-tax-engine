@@ -94,14 +94,15 @@ async function compareReturns() {
   const zeroEquivalent = new Set(['empty parts', 'all-zero parts', 'zero 30% T4E', 'zero disposition']);
   const isBlankOrZero = value => value === null || value === 0;
   const requiredAmounts = new Set([
-    'T1||12599', 'T1||12600', 'T1||12900', 'T1||12905', 'T1||12906', 'T1||20805', 'T1||21500', 'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
+    'T1||12500', 'T1||12599', 'T1||12600', 'T1||12900', 'T1||12905', 'T1||12906', 'T1||20805', 'T1||21500',
+    'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
     'T1||12100', '5000-D1|Line 12100 worksheet|6', 'T1||25200', 'T1||25300', 'T1||25700', 'T1||26000',
     'T1||12799', 'T1||12800', 'T1||21999', 'T1||22000',
     'T1||10100', 'T1||10105', 'T1||10120', 'T1||10130', 'T1||10400', 'T1||22900', 'T1||23100',
-    'T1||40500', 'SK428||70', 'Schedule 3||17600',
+    'T1||40427', 'T1||40500', 'T1||41700', 'SK428||68', 'SK428||70', 'SK428||61540', 'Schedule 3||17600',
     '5000-D1|Lines 12000 and 12010 worksheet|1', '5000-D1|Lines 12000 and 12010 worksheet|6',
     '5000-D1|Line 12100 worksheet|1', '5000-D1|Line 40425 worksheet|1',
     'T1||11600', 'T1||21000', 'T1||21400', 'T1||30400', 'T1||30425', 'T1||30450', 'T1||30499',
@@ -119,16 +120,26 @@ async function compareReturns() {
     '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet',
     'Schedule 5|Line 30425|', 'Schedule 5|Line 30450', '5008-D|Line 58200 worksheet', '5008-D|Line 58400 worksheet',
     '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|'];
+  const rdspRows = key => /^5000-D1\|Line (?:23500 worksheet\|(?:9|13)|25000 worksheet\|(?:3|7)|45200 worksheet(?:, column 2)?\|(?:2|4))$/.test(key)
+    || /^Schedule 6\|(?:Column 2)?\|(?:9|11)$/.test(key);
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
-  const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
-    key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
+  const requiredRows = key => key.startsWith('Schedule 6|Column 2|') || key.startsWith('T691|') ||
+    key === 'T1||25600' || key === 'T1||25400' || key.startsWith('T657|') || key.startsWith('T936|') ||
+    /^(?:T2042|T1175)\|Area F\|9924$/.test(key) || key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') || key.startsWith('T2205|') ||
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
+    /^Schedule 3\|[^|]*\|(?:10999|11000|13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
     key === 'T1A|Part 4|P' ||
+    /^T776\|(?:Calculation A, |Area [DE](?:\||, )|Area F\|9924$)/.test(key) ||
+    /^T776\|[^|]*\|994[78]$/.test(key) ||
     /^T1163\|\|(?:9950|Total [BDE]|9959|996[089]|[ABC]|994[46])$/.test(key) ||
     /^T1175\|\|(?:9|10|Total)$/.test(key) ||
     /^T778\|\|(?:1[5-79]|2[0-5]|67990)$/.test(key) ||
     /^T2042\|\|(?:9659|4[ABC]|989[89]|5[ABC]|9946)$/.test(key);
+  // A printed optional source row may be blank when its carried amount
+  // is zero. Subtotals and nonzero source amounts still compare exactly.
+  const optionalMinTaxZero = key => /^T691\|Part 1\|(?:15|19|20|21|22|23|28|29|30|32|51|52|55|56|57|58|64|67|69|70|71|A|B|C|84|85|87)$/.test(key)
+    || /^T691\|Part 2\|(?:3|6)$/.test(key);
   const otherT4Rows = key => /^(?:T1\|\|101(?:05|20|30)|Schedule 6\|\|(?:38105|4|8)|T777\|\|(?:1|2|4|44|45))$/.test(key);
 
   const benefitReasons = reasons => reasons.map(reason => reason.code);
@@ -166,13 +177,15 @@ async function compareReturns() {
   }
 
   for await (const line of createInterface({ input: process.stdin, crlfDelay: Infinity })) {
-    const { input, expected, counts, variants, joint, expectedBenefits } = JSON.parse(line);
+    const { input, expected, counts, variants, joint, expectedBenefits, rentalSaleCheck } = JSON.parse(line);
     const hasBenefitRequest = input.benefits != null;
     const hasEarlierFeeComparison = Object.keys(variants).some(name => name.startsWith('earlier T4A:'));
+    const jointShareComparison = 'joint investments as sole-owner shares';
     const expectedCounts = new Set(counts);
-    const result = safeRun(input, hasBenefitRequest || hasEarlierFeeComparison);
+    const result = safeRun(input, hasBenefitRequest || hasEarlierFeeComparison || Object.hasOwn(variants, jointShareComparison));
     const benefitCheck = checkBenefits(expectedBenefits, result.benefits);
     let shared = 0;
+    let minimumTaxRows = 0;
     const differences = [];
     const onlyEngine = [];
     const onlyOracle = [];
@@ -181,7 +194,21 @@ async function compareReturns() {
       const requiresCppRoute = (input.selfEmployment != null || input.farming != null) && hasPart4;
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
       const deferralWithoutSlip = expected['T1212||65210'] > 0 && !input.t4Slips?.length;
+      const foreignPension = input.foreignPensions?.some(entry => Number(entry.amount) > 0);
+      const foreignPensionRow = key => foreignPension && (
+        key.startsWith('5000-D1|Line 31400 worksheet|') ||
+        (key === 'T1||25700' && Object.hasOwn(expected, 'T1||25600')));
+      const shareRow = key => /^T776\|(?:Rental \d+)?\|(?:2|9945)$/.test(key);
       const machineryParts = new Set((input.farmCca?.classes ?? []).map(({ class: number }) => `Area A, Class ${number}`));
+      const soldBusinessClasses = new Set((input.businessCca?.classes ?? []).filter(item => item.dispositions?.length)
+        .map(({ class: number }) => `Area A, Class ${number}`));
+      const businessSaleRow = key => {
+        const [form, part, line] = key.split('|');
+        return form === 'T2125' && soldBusinessClasses.size > 0 && (
+          part === 'Area D' || part.startsWith('Area D, Class ') ||
+          (soldBusinessClasses.has(part) && ['2', '5', '7', '21', '22'].includes(line)) ||
+          key === 'T2125|Area A|ii' || key === 'T2125||9936');
+      };
       const farmForm = input.farming?.agriPrograms ? 'T1163' : 'T2042';
       const machineryForm = input.farming?.agriPrograms ? 'T1175' : 'T2042';
       const requiredMachineryRow = key => machineryParts.size > 0 &&
@@ -190,6 +217,7 @@ async function compareReturns() {
       for (const [key, amount] of Object.entries(result.rows)) {
         if (Object.hasOwn(expected, key)) {
           shared++;
+          if (key.startsWith('T691|')) minimumTaxRows++;
           if (amount !== expected[key]) differences.push([key, expected[key], amount]);
           else if (amount === 0 && (key === 'T1||24400' || key === 'T1||24900')) differences.push([key, null, amount]);
           const expectedCount = expectedCounts.has(key);
@@ -199,7 +227,9 @@ async function compareReturns() {
           }
         } else {
           onlyEngine.push([key, amount]);
-          if (requiredRows(key) || (amount !== 0 && (newWorksheet(key) || otherT4Rows(key))) ||
+          if (amount === 0 && optionalMinTaxZero(key)) continue;
+          if (requiredRows(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) ||
+              (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key))) ||
               (deferralWithoutSlip && (key.startsWith('T2204|') || (!requiresCppRoute && key.startsWith('S8|')))) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
             differences.push([key, null, amount]);
@@ -210,16 +240,17 @@ async function compareReturns() {
       }
       for (const [key, amount] of Object.entries(expected)) {
         if (Object.hasOwn(result.rows, key)) continue;
+        if (amount === 0 && optionalMinTaxZero(key)) continue;
         if (amount !== 0) onlyOracle.push([key, amount]);
         // T2036 page 1 permits omitting a sheet when all eligible tax was used federally.
         if (key.startsWith('T2036|')) {
           const row3 = `T2036|${key.split('|', 2)[1]}|3`;
           if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
         }
-        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) ||
+        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) ||
             (expected['S8|Part 5|1'] < 0 && (key === 'S8|Part 5|30' || key === 'S8|Part 5|42')) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
-            (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || requiredAmounts.has(key)))) {
+            (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);
         }
       }
@@ -239,6 +270,15 @@ async function compareReturns() {
     }
     const checks = {};
     const zeroRows = {};
+    if (rentalSaleCheck && result.status === 'estimate') {
+      const capped = ['T776', 'T2125', 'T2042', 'T1175'].reduce((total, form) =>
+        total + (result.rows[`${form}|Area D|9926`] ?? 0), result.rows['T776|Area E|9928'] ?? 0);
+      const gain = (result.rows['Schedule 3||13800'] ?? 0) - rentalSaleCheck.otherLandGain;
+      const net = rentalSaleCheck.netProceedsMinusLandBasis;
+      checks['rental and equipment proceeds split once'] = capped + gain === net ? [] : [
+        ['net sale proceeds less land basis', net, capped + gain],
+      ];
+    }
     if (hasBenefitRequest) {
       const { benefits, ...withoutBenefits } = input;
       const without = safeRun(withoutBenefits, true);
@@ -249,12 +289,13 @@ async function compareReturns() {
     }
     for (const [name, variant] of Object.entries(variants)) {
       const earlierFeeComparison = name.startsWith('earlier T4A:');
-      const other = safeRun(variant, earlierFeeComparison);
+      const compareFullReturn = earlierFeeComparison || name === jointShareComparison;
+      const other = safeRun(variant, compareFullReturn);
       const differences = changes(result, other, name);
-      if (earlierFeeComparison && result.status === 'estimate' && other.status === 'estimate') {
+      if (compareFullReturn && result.status === 'estimate' && other.status === 'estimate') {
         if (!isDeepStrictEqual(result.taxLines, other.taxLines)) differences.push(['complete tax lines changed']);
         if (!isDeepStrictEqual(result.benefits, other.benefits)) differences.push(['benefit estimates changed']);
-        if (other.earlierT4aFeesReminder) differences.push(['earlier fees reminder without an earlier amount']);
+        if (earlierFeeComparison && other.earlierT4aFeesReminder) differences.push(['earlier fees reminder without an earlier amount']);
       }
       checks[name] = [];
       for (const change of differences) {
@@ -269,7 +310,7 @@ async function compareReturns() {
     }
     const jointRows = joint && result.status === 'estimate' ? result.rows : undefined;
     process.stdout.write(`${JSON.stringify({
-      status: result.status, reasons: result.reasons, shared, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
+      status: result.status, reasons: result.reasons, shared, minimumTaxRows, differences, onlyEngine, onlyOracle, checks, zeroRows, jointRows,
       benefitCheck,
       childDisabilityCareReminder: result.childDisabilityCareReminder ?? false,
       disabilityIncomeReminder: result.disabilityIncomeReminder ?? false,

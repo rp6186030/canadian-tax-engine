@@ -2,17 +2,18 @@
 import { EntryError } from '../entry-error';
 import { equipment, type RentalCca } from '../input/sections/rentalCca';
 import type { Warning } from '../input/types';
-import { floorAtZero, minCents, subtract } from '../money';
+import { floorAtZero, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
-import { ccaBase, ccaMaximum, ccaTotal } from './cca';
+import { rentalAdditionWorking, rentalClasses, type Disposals } from './rental-sale';
+import { ccaAdjusted, ccaBase, ccaMaximum, ccaTotal } from './cca';
 import { federalRates, show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
 const path = 'rentalIncome.cca';
 const conditions = { input: path + '.meetsConditions' };
 const classes = path + '.classes';
 
-export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, before: LineAmount) {
+export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, before: LineAmount, disposals: Disposals) {
   const area = (part: string) => worksheet(file.year, 'T776', part, form.lines);
   if (cca.landAdditions) area('Area F').money('9923', 'Total cost of all land additions in the year', cca.landAdditions,
     'Land is excluded from CCA', [{ input: path + '.landAdditions' }]);
@@ -29,18 +30,25 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
   const buildings: LineAmount[] = [];
   const purchases: LineAmount[] = [];
   const claims: LineAmount[] = [];
-  const counts = new Map<string, number>();
+  const byClass = new Map(disposals.map(d => [d.field, d]));
   const allocation: Source[] = [before, { input: classes }];
-  for (const [i, row] of cca.classes.entries()) {
-    if (!row.openingUcc && !row.additions) continue;
-    const field = `${classes}[${i}]`;
-    const count = (counts.get(row.class) ?? 0) + 1;
-    counts.set(row.class, count);
-    const sheet = area('Area A, Class ' + row.class + (count === 1 ? '' : ', building ' + count));
+  for (const { row, suffix, field } of rentalClasses(cca)) {
+    const sheet = area('Area A' + suffix);
     const isEquipment = equipment(row);
-    const { balance, base, cost } = ccaBase(sheet, file, row, field, conditions,
-      `Rental part from Area ${isEquipment ? 'B' : 'C'}, column 5`, row.class === '12' ? 'rentalCcaFactor12' : 'rentalCcaFactor');
+    const factor = row.class === '12' ? 'rentalCcaFactor12' : 'rentalCcaFactor';
+    const disposal = byClass.get(field);
+    const details = disposal ?? ccaBase(sheet, file, row, field, conditions, rentalAdditionWorking(isEquipment), factor);
+    const { balance, cost } = details;
     if (cost) (isEquipment ? purchases : buildings).push(cost);
+    if (disposal && (disposal.negative || disposal.terminal)) {
+      const why = disposal.negative ? 'Recapture on line 9947' : 'No property left. Terminal loss on line 9948';
+      const sources = disposal.negative ? [balance] : [balance, disposal.left];
+      const available = sheet.money('21', 'Available CCA for the year', ZERO, why, sources);
+      claims.push(sheet.money('23', 'CCA claim for the year', ZERO, 'Column 21. Column 22 is blank', [available]));
+      sheet.money('24', 'UCC at the end of the year', ZERO, why, sources);
+      continue;
+    }
+    const base = 'base' in details ? details.base : ccaAdjusted(sheet, file, balance, cost, field, conditions, factor, details.sale);
     const rate = rates.rate((isEquipment ? 'businessCcaRate' : 'rentalCcaRate') + row.class);
     const limit = ccaMaximum(base, balance, rate.rate);
     if (row.claim !== null && row.claim > limit) {
@@ -50,7 +58,7 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
     const choice = automatic ? `Maximum within ${show(room)} of rental income left after chosen and earlier automatic claims` : 'Chosen claim';
     const available = sheet.money('21', 'Available CCA for the year', row.claim ?? minCents(limit, room),
       `${choice}. Class limit is column 19 times ${rate.rate.text}, rounded to cents, up to column 7 (${show(limit)} maximum)`,
-      [base, rate, balance, { input: field + '.claim' }, conditions, ...(automatic ? allocation : [before])]);
+      [base, rate, balance, ...(disposal ? [disposal.left] : []), { input: field + '.claim' }, conditions, ...(automatic ? allocation : [before])]);
     const claim = sheet.money('23', 'CCA claim for the year', available.amount, 'Column 21. Column 22 is blank', [available]);
     claims.push(claim);
     if (automatic) {
@@ -71,9 +79,11 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
     'Area A amount ii. Only the rental share is included', [ii, conditions]);
 }
 
-export function rentalCcaWarnings(lines: readonly ResultLine[]): Warning[] {
+export function rentalCcaWarnings(lines: readonly ResultLine[], cca: RentalCca | null | undefined): Warning[] {
+  const closed = new Set(rentalClasses(cca).filter(({ row }) => row.sales?.hasPropertyAtYearEnd === false)
+    .map(({ suffix }) => 'Area A' + suffix));
   const balances = lines.flatMap(({ ref, value }) =>
-    ref.form === 'T776' && ref.line === '24' && ref.part && value.kind === 'money'
+    ref.form === 'T776' && ref.line === '24' && ref.part && !closed.has(ref.part) && value.kind === 'money'
       ? [ref.part.slice('Area A, '.length) + ' ' + show(value.amount)] : []);
   if (!balances.length) return [];
   return [{ code: 'RENTAL_CCA_BALANCES', field: path,

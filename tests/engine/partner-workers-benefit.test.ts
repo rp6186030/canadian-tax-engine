@@ -1,4 +1,5 @@
 // Schedule 6 E (25), Saskatchewan, no dependants. Invented entries, dollars to two decimals.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -207,15 +208,13 @@ test.each([['2812.99', 15808], ['2813.00', 15809], ['2813.01', 15809]] as const)
   expect(outcome).toEqual({ kind: 'balanceOwing', amount: balance });
 });
 
-test.each([zero, '500.00'])('T691 still refuses minimum tax with partner advances %s', advancedBasic => {
+test.each([zero, '500.00'])('negative Part 2 line 7 stops the return with partner advances %s', advancedBasic => {
   // T691 Part 1: -100,000 + 50% of 1,100,000 dues = 450,000.
   // (450,000 - 177,882) x 20.5% = 55,784.19. Half the 2,552 ordinary
   // credits leaves 54,508.19 > 0 regular tax. Neither 41500 nor 45300 enters.
-  expect(run({ pay: zero, spouse: { advancedBasic }, claim: { claimDisabilitySupplement: true },
+  expectNegativeBasic(run({ pay: zero, spouse: { advancedBasic }, claim: { claimDisabilitySupplement: true },
     extra: { t4Slips: [{ ...slip, box14: '1000000.00', box44: '1100000.00', box16: null,
-      box18: null, box24: zero, box26: zero }] } })).toEqual({
-    status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })],
-  });
+      box18: null, box24: zero, box26: zero }] } }));
 });
 
 test.each(['married', 'commonLaw'])('under 19 and living with a partner, %s', maritalStatus => {

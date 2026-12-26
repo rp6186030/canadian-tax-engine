@@ -1,3 +1,4 @@
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { createHash } from 'node:crypto';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
@@ -309,6 +310,7 @@ test('T1-M pages 1–3 and 5, the full confirmations including what to do when u
     '- During that time the old home was not rented. Neither I nor anyone who lived with me just before the move occupied it.',
     '- I included any penalty for paying off the mortgage on my old home early in other selling costs.',
     '- Selling costs relate to the sale of my old home. I excluded costs from delaying the sale for investment or a better market.',
+    '- I did not also enter these selling costs in the home and land section.',
     '- Buying costs include only legal or notarial fees and title registration or transfer taxes. I excluded GST/HST from those taxes.',
     '- I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.',
     '- I excluded advance house-hunting trips, job-hunting travel and the value of items movers refused.',
@@ -360,7 +362,7 @@ test.each([
   // gives 106,514.04. At .18 row 82 falls one cent, restoring equality after rounding.
   const answer = run({ travel, newWorkIncome: '1000000.00' }, { t4Slips: [slip({ box14: '1000000.00' })] });
   if (dollars(regular) < dollars(minimum)) {
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectMinimumTax(answer, 1);
     return;
   }
   if (answer.status !== 'estimate') throw new Error('Expected a supported return');
@@ -640,14 +642,14 @@ test('check each share against its own total, excluding occasional earnings', ()
   });
 });
 
-test('minimum tax still stops a move with an exact workplace answer', () => {
+test('minimum tax applies to a move with an exact workplace answer', () => {
   // Same $1m taxable starting point and $593,751.17 move as above.
   // An extra $100 of pay offsets a $100 former-job fee. T691 rows 69 and
   // 71 cancel, leaving minimum $106,514.04 versus regular $106,514.03.
-  expect(run({ newWorkIncome: '1000100.00', travel: '593751.17', newWorkExpenses: '0.00' }, {
+  expectMinimumTax(run({ newWorkIncome: '1000100.00', travel: '593751.17', newWorkExpenses: '0.00' }, {
     t4Slips: [slip({ box14: '1000100.00' })],
     employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', legalFees: '100.00' },
-  })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  }), 1);
 });
 
 test('tips alone at the new location provide no slip pay for row 28', () => {

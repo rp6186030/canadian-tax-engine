@@ -1,4 +1,5 @@
 // Invented amounts worked from T1436 (2025), T1, Schedule 3, T1A, SK428 and T691 E (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -273,10 +274,7 @@ test('T691 signed row 1 and rows 15–23 use each part once, down to a cent of m
   expect(minimum.part5[11]).toBe(0);
   expect(run(null, t5('340336.18')).status).toBe('estimate');
   // Minimum 31,826.25 against regular 31,826.24.
-  expect(run(loss, t5('340336.18'))).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(loss, t5('340336.18')), 1);
 });
 
 test('the income guard subtracts only row 17 before the inclusion rate and never nets 21700 into income', () => {

@@ -11,9 +11,9 @@ Checked 2026-12-23. The saved CRA slips and forms below print “(25)”. Use th
 
 ### Several T4Es
 
-Checked 2026-12-24 against the T4E (25) on page 1, 5000-R (25) on page 4 and 5000-D1 (25) on page 2, linked here. Under [issue #110](https://github.com/rp6186030/canadian-tax-engine/issues/110), use line 23400 after deductions. At or below $82,125, even several 30% slips give zero on 23500 and leave 42200 blank. The OAS threshold is higher. Above $82,125, BrightTax stops if more than one slip with amounts shows 30%. Each slip has its own chart and BrightTax cannot combine them safely.
+Checked 2026-12-24 against the T4E (25) on page 1, 5000-R (25) on page 4 and 5000-D1 (25) on page 2, linked here. Under [issue #110](https://github.com/rp6186030/canadian-tax-engine/issues/110), use line 23400 after deductions and any [RDSP adjustments](rdsp-income-2025.md). At or below $82,125, even several 30% slips give zero on 23500 and leave 42200 blank. The OAS threshold is higher. Above $82,125, BrightTax stops if more than one slip with amounts shows 30%. Each slip has its own chart and BrightTax cannot combine them safely.
 
-The page 1 chart applies at 30% and income **above $82,125**. Row 0 is box 15 with box 30 blank. Row 1 is line 23400 because lines 21300, 23200 (RDSP), 11700 and 12500 are blocked. Row 2 subtracts $82,125. Take 30% of the smaller of rows 0 and 2, rounding to cents once on row 4. Otherwise the EI part of 23500 is zero.
+The page 1 chart applies at 30% and income **above $82,125**. Row 0 is box 15 with box 30 blank. Row 1 takes line 23400 less 12500 plus the RDSP repayment on 23200. UCCB stays outside scope. Row 2 subtracts $82,125. Take 30% of the smaller of rows 0 and 2, rounding to cents once on row 4. Otherwise the EI part of 23500 is zero.
 
 ## [T5007](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5007/t5007-fill-25e.pdf), pages 1 and 2
 
@@ -23,7 +23,7 @@ Box 10 goes to 14400 and box 11 to 14500, including provincial or territorial su
 
 [5000-R](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf), pages 3–8, and [5000-D1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf), pages 2–3, show how to report the totals.
 
-- Without OAS or federal supplements, a positive T4E row 4 goes directly to 23500 and 42200. With either benefit, the [OAS worksheet](seniors-2025.md) includes EI on row 7 and combines both repayments on row 21.
+- Without OAS, federal supplements or RDSP adjustments, a positive T4E row 4 goes directly to 23500 and 42200. With any of these, the [OAS worksheet](seniors-2025.md) includes EI on row 7 and combines both repayments on row 21.
 - Line 14700 enters total and net income and carries in full to 25000, then 25700. The 25000 worksheet and its $93,454 test apply only with line 14600. The deduction reduces taxable income on both the T1 and [SK428](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf).
 
 [T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf), pages 1–10, names none of these benefit lines separately. Part 1 row 1 rebuilds 26000 without the floors on 23600 and 26000. It includes 11900 and 14400/14500 via 14700 in 23400, then subtracts 23500 and 25700 (including 25000). Changes to credits reach rows 98 and 99 through 33800 and 34900, and Part 2 rows 1 and 2 use 40400 and 35000. Lines 11905, 42200 and 43700 have no effect. A positive Part 5 line 11 still stops the estimate.

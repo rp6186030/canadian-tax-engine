@@ -7,7 +7,8 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
-import { beforeLossClaims } from './security-options';
+import { checkLossClaims } from './other-year-losses';
+import { lossColumnDeductions } from './security-options';
 import { farmCarry } from './farm-loss';
 import { checkBusinessLoss } from './self-employment';
 import { checkRentalLoss } from './rental';
@@ -63,7 +64,9 @@ export function calculateIncome(
   const property = input.farmCca ? 'farm property' : input.businessVehicle?.cca ? 'business property' : 'business equipment';
   const claimNote = cca ? ` You can claim less CCA on ${property} or choose zero. This may leave more income to cover the loss.` : '';
   const checkLosses = (income: Cents, repayment = ZERO, payments = ZERO) => {
-    if (input.farming && business < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) throw farmCarry(input.farming, claimNote);
+    const excess = BigInt(repayment) + BigInt(payments) - BigInt(income);
+    if (payments) checkLossClaims(input, draft, rental, business, excess);
+    if (input.farming && business < ZERO && excess > 0n) throw farmCarry(input.farming, claimNote);
     checkRentalLoss(rental, income, repayment, payments, claimNote);
     checkBusinessLoss(business, income, repayment, payments, claimNote);
   };
@@ -126,7 +129,7 @@ export function calculateIncome(
       `${show(row57.amount)} minus ${show(l25700.amount)}, not below zero`, [row57, l25700]);
   }
 
-  checkLosses(l23400.amount, l23500.amount, beforeLossClaims(draft));
+  checkLosses(l23400.amount, l23500.amount, lossColumnDeductions(draft));
   return {
     lines,
     employmentIncome: l10100,

@@ -18,7 +18,7 @@ export function calculateRrsp(input: SupportedTaxInput): RrspResult {
   const rrsp = input.rrsp;
   const partE = input.t4rspSlips.some(slip => slip.box25 || slip.box27);
   if (rrsp === null) {
-    const working = input.t4rspSlips.some(hasRrspAmount)
+    const working = input.spousalPlan?.line10 || input.t4rspSlips.some(hasRrspAmount)
       ? 'No RRSP contributions were entered' : 'No RRSP amounts were entered';
     return { lines: [], deduction: { amount: ZERO, working, sources: [{ input: 'rrsp' }] }, carryforward: null };
   }

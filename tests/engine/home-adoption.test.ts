@@ -2,6 +2,7 @@
 // worksheet, T1 31285) and adoption expenses (T1 31300). Every expected answer is worked by hand
 // from 5000-R E (25) page 6, 5000-D1 E (25) page 4, 5008-C E (25) page 2, 5008-PC, Form T691 E (25)
 // and the canada.ca pages for lines 31270, 31285 and 31300.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -379,7 +380,7 @@ describe('combined credits, top-up tax credit and minimum tax', () => {
   // of T1 line 35000. At $1,000,000 pay and $593,751.16 union dues (CPP/EI exempt):
   // T = 406,248.84, 33800 = 2,321.31, 42000 = 106,514.04, T691 row 103 = 106,514.04 (AMT = 0).
   // Adding $100.00 to any federal credit raises 33800 by $14.50, lowering 42000 by $14.50 and T691
-  // row 103 by only $7.25, so AMT becomes $7.25 > 0 and the return is refused.
+  // row 103 by only $7.25, so AMT becomes $7.25 > 0.
   const amtEdgeSlip = {
     box14: '1000000.00', box16: null, box16A: null, box18: null, box22: null,
     box24: '0.00', box26: '0.00', box44: '593751.16',
@@ -395,14 +396,8 @@ describe('combined credits, top-up tax credit and minimum tax', () => {
     ['T1 31270 (home buyers)', buyers({ federal: '100.00', saskatchewan: '0.00' })],
     ['T1 31285 (home accessibility)', access({ expenses: '100.00' })],
     ['T1 31300 (adoption)', { adoptions: [child({ expenses: '100.00' })] }],
-  ])('%s pushes a borderline return into minimum tax and is refused', (_name, claim) => {
-    expect(calculateReturn(entries(claim, amtEdgeSlip), rateFiles)).toEqual({
-      status: 'unsupported',
-      reasons: [{
-        code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-        message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-      }],
-    });
+  ])('%s pushes a borderline return into minimum tax', (_name, claim) => {
+    expectMinimumTax(calculateReturn(entries(claim, amtEdgeSlip), rateFiles), 725);
   });
 });
 

@@ -23,6 +23,7 @@ export const MOVING_QUESTION = [
   '- During that time the old home was not rented. Neither I nor anyone who lived with me just before the move occupied it.',
   '- I included any penalty for paying off the mortgage on my old home early in other selling costs.',
   '- Selling costs relate to the sale of my old home. I excluded costs from delaying the sale for investment or a better market.',
+  '- I did not also enter these selling costs in the home and land section.',
   '- Buying costs include only legal or notarial fees and title registration or transfer taxes. I excluded GST/HST from those taxes.',
   '- I excluded work to make the old home easier to sell, losses on sale and mortgage default insurance.',
   '- I excluded advance house-hunting trips, job-hunting travel and the value of items movers refused.',

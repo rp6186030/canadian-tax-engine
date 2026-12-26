@@ -1,4 +1,5 @@
 // Invented amounts worked from the printed 2025 forms. See docs/employment-expenses-2025.md.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -294,10 +295,7 @@ test.each([
   expect(legal.part3[15]).toBe(dollars(regular));
   const result = run({ ...empty, lodging: cost }, changes);
   if (dollars(minimumTax) > dollars(regular)) {
-    expect(result).toEqual({ status: 'unsupported', reasons: [{
-      code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-      message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-    }] });
+    expectMinimumTax(result, 1);
     return;
   }
   if (result.status !== 'estimate') throw new Error('Expected an estimate.');

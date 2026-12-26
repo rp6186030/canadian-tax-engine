@@ -1,4 +1,5 @@
 // Invented cases worked from Schedule 3, T1, SK428 and T691 E (25). No return fixtures.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -154,7 +155,7 @@ describe('Form T691 E (25)', () => {
   // T1 p5 column 3: $20,081.25 + 26% of (12700 - $114,750). Less $16,129 x 14.5%
   // = $2,338.71. T691: 20.5% of (19700 - $177,882) less $1,169.36 (half the credit).
   // Regular vs minimum: .39 gives 32,181.56 vs 32,181.55, .53 gives 32,181.58 each,
-  // .54 gives 32,181.58 vs 32,181.59. Part 5 line 11 must refuse even one cent.
+  // .54 gives 32,181.58 vs 32,181.59. Part 5 line 11 includes even one cent.
   test.each([
     ['340569.39', '170284.70', '32181.56', '32181.55'],
     ['340569.53', '170284.77', '32181.58', '32181.58'],
@@ -166,12 +167,9 @@ describe('Form T691 E (25)', () => {
     expect(check.part3[15]).toBe(dollars(regular));
     expect(check.part5[11]).toBe(0);
   });
-  test('one cent owed gives only the refusal, including for T5 alone', () => {
+  test('one cent owed is included in the balance, including for T5 alone', () => {
     for (const answer of [run(claim(sale('340569.54'))), run(null, { t5Slips: [t5('340569.54')] })]) {
-      expect(answer).toEqual({ status: 'unsupported', reasons: [{
-        code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-        message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-      }] });
+      expectMinimumTax(answer, 1);
     }
   });
 });
@@ -277,7 +275,7 @@ describe('entries and refusals', () => {
   });
 
   test('box 18 keeps the slip checks', () => {
-    for (const changes of [{ box21: 'C' }, { box23: '2' }, { box27: secret }, { hasOtherBoxesOrCodes: true }]) {
+    for (const changes of [{ box21: 'C' }, { box23: '3' }, { box27: secret }, { hasOtherBoxesOrCodes: true }]) {
       const answer = run(null, { t5Slips: [t5('1.00', changes)] });
       expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ message: expect.any(String) })] });
       expect(JSON.stringify(answer)).not.toContain(secret);
@@ -311,13 +309,14 @@ describe('complete questions, including the direction for uncertainty', () => {
       'Do all your dispositions meet these conditions? Answer no if you are unsure.',
       '- You disposed of each investment in 2025. Include exchanges of one crypto-asset for another.',
       '- You held it as an investment. You did not trade it as a business or buy it for quick resale. Selling shares or units soon after using employee options to buy them does not count as quick resale by itself.',
-      '- You owned it alone and held it outside a registered account.',
+      '- You held it outside a registered account. For a joint sale, enter your share only of the proceeds, adjusted cost base and selling expenses.',
       '- You sold or exchanged it at fair market value with someone you dealt with at arm’s length. This generally means you were unrelated and each acted in your own interest.',
       '- Enter all amounts in Canadian dollars. Report interest separately. Answer no for Treasury bills (T-bills) or stripped bonds.',
       '- For foreign amounts, use the exchange rate on the sale date for proceeds. Convert each purchase cost at the rate on the purchase date. Convert each selling expense at the rate on the date you incurred it.',
       '- If you have a T5008, check the proceeds in box 21. Check the adjusted cost base against your records. Box 20 may need adjusting.',
-      '- You followed the CRA rules for identical properties. Use the average cost at each purchase when those rules apply.',
-      '- You included no superficial loss. This applies only to a sale at a loss. A loss is superficial only if both of these happened:',
+      '- You followed the CRA rules for identical properties. Use your own average cost at each purchase when those rules apply. Include identical investments you own separately and your share of those you own jointly.',
+      '- You included no superficial loss. For a sale at a loss, check your own accounts, joint accounts and those of affiliated persons, including your spouse or common-law partner.',
+      '- A loss is superficial only if both of these happened:',
       '  1. You or an affiliated person bought or had the right to buy the same or identical property from 30 calendar days before the sale through 30 calendar days after it.',
       '  2. You or an affiliated person still owned that property or had the right to buy it 30 calendar days after the sale.',
       '- If only one or neither happened, the loss is not superficial. If both happened, check the exceptions in Guide T4037.',
@@ -327,8 +326,9 @@ describe('complete questions, including the direction for uncertainty', () => {
   test('Schedule 3 exclusions and the line 17800 exception, lines 16100, 17600, 19200 and 19890, and SK428 line 61499', () => {
     expect(QUESTIONS.capitalGains.ask).toBe([
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
-      '- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP. Also leave out sales, trade-ins and scrapped items reported under farm depreciation.',
-      '- You disposed of a home, land, other real estate, flipped property or depreciable property.',
+      '- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP.',
+      '- For all the points below, leave out sales entered under rental sales, farm land sales or in the home and land section. Also leave out sales, trade-ins and scrapped items reported under farm or business equipment depreciation.',
+      '- You disposed of a home, cottage, land, other real estate, a right to buy a home, flipped property or depreciable property. Include a fully exempt sale you have not entered.',
       '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',
       '- You disposed of qualified small business corporation shares, qualified farm or fishing property or private company shares. Leave out a loss you entered in the business investment loss section. Also leave out private company shares you got through employee options if you know they were not qualified small business corporation shares and you entered the sale on Schedule 3.',
@@ -342,8 +342,8 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
-      '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
-      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from items reported under farm depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
+      '- You want to claim the Saskatchewan farm and small business capital gains tax credit. Count this even for a sale you entered under farm land sales.',
+      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales, farm land sales or in the home and land section and items reported under farm or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
     ].join('\n'));
   });
   test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {

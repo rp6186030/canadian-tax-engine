@@ -1,0 +1,1533 @@
+{
+  "description": "A person receives U.S. dividends with U.S. withholding, sells listed Canadian shares and makes a cash donation. The ordinary federal foreign credit is smaller than the special foreign credit.",
+  "input": {
+    "birthYear": 1989,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "t5Slips": [
+      {
+        "hasOtherBoxesOrCodes": false,
+        "box15": "8000.00",
+        "box16": "1200.00",
+        "foreignCountry": "USA"
+      }
+    ],
+    "foreignIncomeConditions": true,
+    "foreignTaxConditions": true,
+    "capitalGains": {
+      "dispositions": [
+        {
+          "type": "shares",
+          "proceeds": "742000.00",
+          "adjustedCostBase": "138000.00",
+          "outlaysAndExpenses": "4000.00"
+        }
+      ],
+      "meetsConditions": true
+    },
+    "donations": {
+      "charities": "160000.00",
+      "governments": "0.00",
+      "foreignUniversities": "0.00",
+      "unitedNationsAndForeignCharities": "0.00",
+      "ecologicalAndCultural": "0.00",
+      "ecologicalFeb2014To2015": "0.00"
+    },
+    "taxInstalments": "45000.00"
+  },
+  "compare": "listed",
+  "lines": [
+    {
+      "form": "Schedule 3",
+      "line": "13199",
+      "amount": "742000.00",
+      "working": "Enter the gross proceeds for the listed shares."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "13200",
+      "amount": "600000.00",
+      "working": "Subtract the $138,000.00 adjusted cost base and $4,000.00 selling costs from $742,000.00 proceeds."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "11",
+      "amount": "600000.00",
+      "working": "Carry the sole disposition category result."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "12",
+      "amount": "600000.00",
+      "working": "Copy row 11."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "14",
+      "amount": "600000.00",
+      "working": "Copy row 12. There is no deferral."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "17",
+      "amount": "600000.00",
+      "working": "Copy row 14. There are no capital gains or losses from slips."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19100",
+      "amount": "600000.00",
+      "working": "Copy row 17. There is no business investment loss adjustment."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19700",
+      "amount": "600000.00",
+      "working": "Copy line 19100. There is no reserve."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "22",
+      "amount": "600000.00",
+      "working": "Copy line 19700."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "24",
+      "amount": "300000.00",
+      "working": "Multiply row 22 by the printed 50% inclusion rate."
+    },
+    {
+      "form": "Schedule 3",
+      "line": "19900",
+      "amount": "300000.00",
+      "working": "Copy row 24. There are no qualifying partnership dispositions."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "8000.00",
+      "working": "Copy the gross U.S. dividends from T5 box 15."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "8000.00",
+      "working": "Copy row 2. There is no other interest or investment income."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "8000.00",
+      "working": "Copy row 9. No amount was reported in an earlier year."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "1",
+      "amount": "160000.00",
+      "working": "Enter the cash donation shown on the registered charity's receipt."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "5",
+      "amount": "160000.00",
+      "working": "Copy row 1. There are no other eligible donations."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "A",
+      "amount": "308000.00",
+      "working": "Copy net income from T1 line 23600."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "6",
+      "amount": "231000.00",
+      "working": "Multiply amount A by the printed 75% limit."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "8",
+      "amount": "231000.00",
+      "working": "Copy row 6. No donated capital property increases the limit."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "9",
+      "amount": "231000.00",
+      "working": "Take the lesser of amount A and row 8."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "34000",
+      "amount": "160000.00",
+      "working": "Take the lesser of eligible donations on row 5 and the limit on row 9."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "12",
+      "amount": "160000.00",
+      "working": "Copy line 34000. There are no ecological or cultural gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "13",
+      "amount": "200.00",
+      "working": "Enter the lesser of row 12 and $200.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "14",
+      "amount": "159800.00",
+      "working": "Subtract row 13 from row 12."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "16",
+      "amount": "159800.00",
+      "working": "Copy row 14. No older ecological gifts apply."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "17",
+      "amount": "308000.00",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "18",
+      "amount": "253414.00",
+      "working": "Enter the printed threshold for the 33% credit."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "19",
+      "amount": "54586.00",
+      "working": "Subtract row 18 from row 17 and floor at zero."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "E",
+      "amount": "159800.00",
+      "working": "Copy row 14."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "F",
+      "amount": "54586.00",
+      "working": "Take the lesser of rows 16 and 19."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "20",
+      "amount": "18013.38",
+      "working": "Multiply amount F by the printed 33%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "G",
+      "amount": "105214.00",
+      "working": "Subtract amount F from amount E."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "21",
+      "amount": "30512.06",
+      "working": "Multiply amount G by the printed 29%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "H",
+      "amount": "200.00",
+      "working": "Copy row 13."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "22",
+      "amount": "29.00",
+      "working": "Multiply amount H by the printed 14.5%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "23",
+      "amount": "48554.44",
+      "working": "Add rows 20 to 22 and carry to T1 line 34900."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2108.01",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "2",
+      "amount": "29.00",
+      "working": "Copy the donation credit from Schedule 9 row 22."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2137.01",
+      "working": "Add the applicable amounts from rows 1 and 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Enter the printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by the printed 3.45% and carry to T1."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "8000.00",
+      "working": "Copy row 11 of the federal interest and investment income worksheet."
+    },
+    {
+      "form": "T1",
+      "line": "12700",
+      "amount": "300000.00",
+      "working": "Copy taxable capital gains from Schedule 3 line 19900."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "308000.00",
+      "working": "Add the applicable income lines on page 3, counting the dividend and rental subtotals only once."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "308000.00",
+      "working": "Copy row 21. There is no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "308000.00",
+      "working": "Copy row 28. There are no other payments at the end of Step 2."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "308000.00",
+      "working": "Copy total income from T1 line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "308000.00",
+      "working": "Subtract applicable deductions from row 34 and retain the sign."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as instructed because no EI, OAS or net federal supplements are reported."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "308000.00",
+      "working": "Subtract any social benefits repayment from line 23400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "308000.00",
+      "working": "Copy net income from T1 line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "308000.00",
+      "working": "Copy row 57. No taxable-income deductions apply."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "308000.00",
+      "working": "Copy the taxable income into its bracket column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "253414.00",
+      "working": "Enter the printed lower bound for the column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "54586.00",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "18013.38",
+      "working": "Multiply row 72 by the printed 33% rate."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "58399.85",
+      "working": "Enter the printed tax constant for the column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "76413.23",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "14538.00",
+      "working": "Use the printed minimum basic personal amount because net income is at least $253,414.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "14538.00",
+      "working": "Add the applicable personal credits on rows 77 to 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "14538.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "14538.00",
+      "working": "Add rows 85 and 96 where filled. No pension income amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "14538.00",
+      "working": "Add the amounts on row 98 and any disability amount."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "14538.00",
+      "working": "Copy row 101. No education or transferred credits apply."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "14538.00",
+      "working": "Copy row 106. No medical expenses are claimed."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2108.01",
+      "working": "Multiply line 33500 by the printed 14.5% rate."
+    },
+    {
+      "form": "T1",
+      "line": "34900",
+      "amount": "48554.44",
+      "working": "Copy Schedule 9 row 23."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the top-up credit from federal worksheet row 7 for this line."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "50662.45",
+      "working": "Add lines 33800, 34900 and 34990 where applicable."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "76413.23",
+      "working": "Copy federal tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "76413.23",
+      "working": "Copy row 119. No tax on split income applies."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "50662.45",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "50662.45",
+      "working": "Add the applicable amounts on rows 122 to 124."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "25750.78",
+      "working": "Subtract row 125 from line 40400 and floor at zero. Minimum tax does not replace this amount."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "25750.78",
+      "working": "Copy line 42900. No federal surtax applies."
+    },
+    {
+      "form": "T1",
+      "line": "40500",
+      "amount": "668.85",
+      "working": "Copy the ordinary federal foreign tax credit from T2209 row 13."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "25081.93",
+      "working": "Subtract any ordinary foreign tax credit from row 128."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "25081.93",
+      "working": "Copy row 130. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "25081.93",
+      "working": "No logging credit applies. Carry row 132, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "47476.63",
+      "working": "Copy T691 Part 6 row 14 because Part 5 row 11 is positive."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "47476.63",
+      "working": "Copy line 41700. No ACWB or special taxes apply."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "47476.63",
+      "working": "Copy net federal tax from line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "26160.11",
+      "working": "Copy the Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "73636.74",
+      "working": "Add federal tax, any OAS repayment and Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "73636.74",
+      "working": "Copy line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "47600",
+      "amount": "45000.00",
+      "working": "Enter the confirmed tax instalments paid for 2025."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "45000.00",
+      "working": "Add applicable withholding and tax instalments."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "28636.74",
+      "working": "Subtract total credits on line 48200 from total payable on row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "28636.74",
+      "working": "Carry the positive result from row 167."
+    },
+    {
+      "form": "T2209",
+      "line": "43100",
+      "amount": "1200.00",
+      "working": "Enter U.S. withholding on dividends in Canadian dollars. It is within the 15% property-income limit."
+    },
+    {
+      "form": "T2209",
+      "line": "43300",
+      "amount": "8000.00",
+      "working": "Enter the gross U.S. dividends. There are no related deductions."
+    },
+    {
+      "form": "T2209",
+      "line": "2",
+      "amount": "668.85",
+      "working": "Multiply the exact ratio $8,000.00 / $308,000.00 by $25,750.78. Notes (3) and (4) use T1 net income and basic federal tax plus the Canadian dividend credit, if any."
+    },
+    {
+      "form": "T2209",
+      "line": "3",
+      "amount": "668.85",
+      "working": "Take the lesser of line 43100 and row 2, limited to T1 line 42900."
+    },
+    {
+      "form": "T2209",
+      "line": "12",
+      "amount": "668.85",
+      "working": "Copy row 3 because there is only one country."
+    },
+    {
+      "form": "T2209",
+      "line": "13",
+      "amount": "668.85",
+      "working": "Copy row 12. There is no foreign business tax credit. Carry to T1 line 40500."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "1",
+      "amount": "308000.00",
+      "working": "Use the signed taxable income before the T1 net and taxable income floors."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "12",
+      "amount": "308000.00",
+      "working": "Add row 1 and any rental adjustment on row 7. Film and shelter adjustments do not apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "13",
+      "amount": "308000.00",
+      "working": "Copy row 12."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "15",
+      "amount": "600000.00",
+      "working": "Copy Schedule 3 line 19700."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Add rows 16 to 18. No excluded gains apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "20",
+      "amount": "600000.00",
+      "working": "Subtract row 19 from row 15."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "21",
+      "amount": "300000.00",
+      "working": "Copy T1 line 12700."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "22",
+      "amount": "300000.00",
+      "working": "Subtract row 21 from row 20."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "23",
+      "amount": "300000.00",
+      "working": "Use row 22 because row 20 is positive."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "27",
+      "amount": "608000.00",
+      "working": "Add rows 13 and 23 where filled. No resource or securities-gift adjustment applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "33",
+      "amount": "608000.00",
+      "working": "Copy row 27. No options adjustment applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "34",
+      "amount": "608000.00",
+      "working": "Copy row 33."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "43",
+      "amount": "0.00",
+      "working": "Add the applicable loss adjustments. No prior losses apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "44",
+      "amount": "608000.00",
+      "working": "Add rows 34 and 43. No options adjustment applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "53",
+      "amount": "0.00",
+      "working": "Add the applicable losses, dues and child-care deductions. Only dues can apply here."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "54",
+      "amount": "0.00",
+      "working": "Copy row 53."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "63",
+      "amount": "0.00",
+      "working": "Add row 54 and the enhanced CPP deduction, if present."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "68",
+      "amount": "0.00",
+      "working": "No separately deductible investment expenses apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "76",
+      "amount": "0.00",
+      "working": "No excluded employment expenses apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "77",
+      "amount": "0.00",
+      "working": "No employment expenses to adjust on rows 69 and 76."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "78",
+      "amount": "0.00",
+      "working": "Add rows 63, 68 and 77."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "80",
+      "amount": "0.00",
+      "working": "Multiply row 78 by the printed 50% rate."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "81",
+      "amount": "608000.00",
+      "working": "Copy row 44."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "82",
+      "amount": "608000.00",
+      "working": "Add rows 80 and 81."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "83",
+      "amount": "608000.00",
+      "working": "Copy row 82."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "88",
+      "amount": "0.00",
+      "working": "Carry any amount on row 86. No lifetime capital gains exemption applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "92",
+      "amount": "0.00",
+      "working": "Carry row 88. No qualifying business transfer adjustment applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "93",
+      "amount": "608000.00",
+      "working": "Subtract row 92 from row 83 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "94",
+      "amount": "177882.00",
+      "working": "Enter the printed basic exemption."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "95",
+      "amount": "430118.00",
+      "working": "Subtract row 94 from row 93 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "97",
+      "amount": "88174.19",
+      "working": "Multiply row 95 by the printed 20.5% rate."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "98",
+      "amount": "1054.01",
+      "working": "Multiply T1 line 33800 by the printed 50% rate."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "99",
+      "amount": "38843.55",
+      "working": "Multiply T1 line 34900 by the printed 80% rate."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "102",
+      "amount": "39897.56",
+      "working": "Add the amounts on rows 98 and 99 where applicable."
+    },
+    {
+      "form": "T691",
+      "part": "Part 1",
+      "line": "103",
+      "amount": "48276.63",
+      "working": "Subtract row 102 from row 97 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "1",
+      "amount": "76413.23",
+      "working": "Copy T1 line 40400."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "2",
+      "amount": "50662.45",
+      "working": "Copy T1 line 35000."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "4",
+      "amount": "50662.45",
+      "working": "Add rows 2 and 3 where applicable."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "5",
+      "amount": "25750.78",
+      "working": "Subtract row 4 from row 1 and retain the sign."
+    },
+    {
+      "form": "T691",
+      "part": "Part 2",
+      "line": "7",
+      "amount": "25750.78",
+      "working": "Subtract any row 6 carryover from row 5. The form does not floor this amount."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "1",
+      "amount": "25750.78",
+      "working": "Copy Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Enter zero under the domestic single-jurisdiction instruction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "6",
+      "amount": "25750.78",
+      "working": "Add the applicable amounts on rows 1, 4 and 5."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "7",
+      "amount": "668.85",
+      "working": "Copy the ordinary federal foreign tax credit from Form T2209."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "9",
+      "amount": "668.85",
+      "working": "Add the foreign and logging tax credits. Only the foreign credit can apply here."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "10",
+      "amount": "25081.93",
+      "working": "Subtract row 9 from row 6 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No federal political, investment or labour-sponsored funds tax credit applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 3",
+      "line": "15",
+      "amount": "25081.93",
+      "working": "Subtract row 14 from row 10 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "2",
+      "amount": "8000.00",
+      "working": "Enter U.S. dividends subject to non-business income tax in the U.S."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "4",
+      "amount": "8000.00",
+      "working": "Copy row 2. There is no foreign business income or foreign gain."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "6",
+      "amount": "1640.00",
+      "working": "Multiply row 4 by the printed 20.5% rate."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "7",
+      "amount": "800.00",
+      "working": "Multiply U.S. withholding by the printed 66.6666% rate."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "9",
+      "amount": "800.00",
+      "working": "Copy row 7. There is no foreign business tax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "10",
+      "amount": "800.00",
+      "working": "Take the lesser of rows 6 and 9."
+    },
+    {
+      "form": "T691",
+      "part": "Part 4",
+      "line": "11",
+      "amount": "800.00",
+      "working": "Take the greater of Part 3 row 7 and Part 4 row 10."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "1",
+      "amount": "48276.63",
+      "working": "Copy the minimum amount from Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "2",
+      "amount": "800.00",
+      "working": "Copy the special foreign tax credit from Part 4 row 11."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "3",
+      "amount": "47476.63",
+      "working": "Subtract any special foreign credit on row 2 from row 1 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "4",
+      "amount": "25081.93",
+      "working": "Copy Part 3 row 15."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "6",
+      "amount": "25081.93",
+      "working": "Subtract any surtax from row 4 and floor at zero. There is no surtax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "7",
+      "amount": "22394.70",
+      "working": "Subtract row 6 from row 3 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "10",
+      "amount": "0.00",
+      "working": "There is no investment tax credit adjustment."
+    },
+    {
+      "form": "T691",
+      "part": "Part 5",
+      "line": "11",
+      "amount": "22394.70",
+      "working": "Subtract row 10 from row 7 and floor at zero. A positive amount requires minimum tax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "1",
+      "amount": "25750.78",
+      "working": "Copy Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "3",
+      "amount": "25750.78",
+      "working": "Copy row 1 and floor at zero. There is no split income tax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "4",
+      "amount": "48276.63",
+      "working": "Copy Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "5",
+      "amount": "48276.63",
+      "working": "Use the greater of rows 3 and 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "7",
+      "amount": "48276.63",
+      "working": "Copy row 5. There is no split income tax."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "8",
+      "amount": "47476.63",
+      "working": "Copy Part 5 row 3."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Enter zero under the domestic single-jurisdiction instruction."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "12",
+      "amount": "47476.63",
+      "working": "Add rows 8 and 11."
+    },
+    {
+      "form": "T691",
+      "part": "Part 6",
+      "line": "14",
+      "amount": "47476.63",
+      "working": "Use the greater of row 12 and any T1206 tax. Carry to T1 line 41700."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "1",
+      "amount": "48276.63",
+      "working": "Copy Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "2",
+      "amount": "25750.78",
+      "working": "Copy Part 2 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "4",
+      "amount": "25750.78",
+      "working": "Copy row 2. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "7",
+      "amount": "0.00",
+      "working": "No federal logging or T1 line 41600 credits apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "8",
+      "amount": "25750.78",
+      "working": "Subtract row 7 from row 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "9",
+      "amount": "800.00",
+      "working": "Copy the special foreign tax credit from Part 4 row 11."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "10",
+      "amount": "668.85",
+      "working": "Copy the ordinary federal foreign tax credit from Part 3 row 7."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "11",
+      "amount": "131.15",
+      "working": "Subtract row 10 from row 9 and floor at zero. With no foreign tax the result is zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "12",
+      "amount": "87.43",
+      "working": "Multiply row 11 by the exact fraction $800.00 / $1,200.00 and round once."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "13",
+      "amount": "25838.21",
+      "working": "Add rows 8 and 12."
+    },
+    {
+      "form": "T691",
+      "part": "Part 7",
+      "line": "14",
+      "amount": "22438.42",
+      "working": "Subtract row 13 from row 1 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "1",
+      "amount": "0.00",
+      "working": "There is no carryover from 2018 to 2024."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "2",
+      "amount": "25750.78",
+      "working": "Copy Part 2 row 5 before deducting the carryover claim."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "4",
+      "amount": "25750.78",
+      "working": "Copy row 2. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "8",
+      "amount": "0.00",
+      "working": "No split income, logging or T1 line 41600 credits apply."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "9",
+      "amount": "25750.78",
+      "working": "Subtract row 8 from row 4."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "10",
+      "amount": "48276.63",
+      "working": "Copy the minimum amount from Part 1 row 103."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Subtract row 10 from row 9 and floor at zero."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "12",
+      "amount": "0.00",
+      "working": "No carryover is applied in the year minimum tax is owed."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "13",
+      "amount": "0.00",
+      "working": "Subtract row 12 from row 1."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "14",
+      "amount": "22438.42",
+      "working": "Copy the additional taxes from Part 7 row 14."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "15",
+      "amount": "22438.42",
+      "working": "Add the old balance on row 13 and any new amount on row 14."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "16",
+      "amount": "0.00",
+      "working": "No unused amount comes from 2018."
+    },
+    {
+      "form": "T691",
+      "part": "Part 8",
+      "line": "17",
+      "amount": "22438.42",
+      "working": "Subtract the expired 2018 amount from row 15."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "308000.00",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "308000.00",
+      "working": "Copy the taxable income into its bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "152750.00",
+      "working": "Enter the printed lower bound for the column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "155250.00",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "22511.25",
+      "working": "Multiply row 4 by the printed 14.5% rate."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "18024.49",
+      "working": "Enter the printed tax constant for the column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "40535.74",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Claim the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add the applicable personal amounts on rows 9 to 19."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Add rows 21 and 31 where filled."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Copy row 32. No homebuyer or adoption amounts apply."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Add the disability amount where applicable to row 35."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Copy row 38. No education or transferred credits apply."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Copy row 42. No medical expenses apply."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Multiply line 58800 by the printed 10.5% rate."
+    },
+    {
+      "form": "SK428",
+      "line": "54",
+      "amount": "21.00",
+      "working": "Multiply Schedule 9 row 13 by the printed 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "55",
+      "amount": "23171.00",
+      "working": "Multiply Schedule 9 row 14 by the printed 14.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "58969",
+      "amount": "23192.00",
+      "working": "Add rows 54 and 55."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "25238.56",
+      "working": "Add the credit on line 58840 and any donation credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "40535.74",
+      "working": "Copy Saskatchewan tax on taxable income from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "40535.74",
+      "working": "Copy row 58. No farm or small business capital gains tax credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "40535.74",
+      "working": "Copy row 60. No tax on split income applies."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "25238.56",
+      "working": "Copy Saskatchewan non-refundable tax credits from line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "25238.56",
+      "working": "Add the applicable amounts on rows 63 to 65."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "15297.18",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "68",
+      "amount": "11262.93",
+      "working": "Subtract T691 Part 7 row 2 from row 1 and multiply the result by 50%."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "26560.11",
+      "working": "Add rows 67 and 68 where applicable."
+    },
+    {
+      "form": "SK428",
+      "line": "70",
+      "amount": "400.00",
+      "working": "Copy the Saskatchewan foreign tax credit from T2036 row 5."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "26160.11",
+      "working": "Subtract any provincial foreign tax credit from row 69 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "26160.11",
+      "working": "Copy row 71. There is no Saskatchewan political contribution credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "26160.11",
+      "working": "Copy row 74. No labour-sponsored venture capital credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "26160.11",
+      "working": "Copy row 78. No mineral exploration credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "26160.11",
+      "working": "Copy row 80. No graduate tuition tax credit applies. Carry to T1 line 42800."
+    },
+    {
+      "form": "T2036",
+      "line": "1",
+      "amount": "1200.00",
+      "working": "Copy non-business income tax from T2209 line 43100."
+    },
+    {
+      "form": "T2036",
+      "line": "2",
+      "amount": "800.00",
+      "working": "Use T691 Part 4 row 11 because minimum tax applies and the special credit is entirely for non-business tax."
+    },
+    {
+      "form": "T2036",
+      "line": "3",
+      "amount": "400.00",
+      "working": "Subtract row 2 from row 1."
+    },
+    {
+      "form": "T2036",
+      "line": "4",
+      "amount": "689.87",
+      "working": "Multiply SK428 row 69 by the exact foreign-income ratio $8,000.00 / $308,000.00 and round once."
+    },
+    {
+      "form": "T2036",
+      "line": "5",
+      "amount": "400.00",
+      "working": "Take the lesser of rows 3 and 4, limited to Saskatchewan tax otherwise payable."
+    }
+  ]
+}
