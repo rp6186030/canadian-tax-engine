@@ -24,7 +24,7 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
                    foreign_pension_boundaries, foreign_pension_variants,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
-                   farm_land_boundaries, farm_land_variants,
+                   farm_land_boundaries, farm_land_variants, farm_land_worked_cases,
                    fhsa_support_boundaries,
                    net_capital_loss_boundaries,
                    non_capital_loss_boundaries,
@@ -286,8 +286,10 @@ def rental_sale_check(inputs):
     net = sum(money(sale, "proceeds") - money(sale, "sellingExpenses")
               + money(sale.get("land"), "proceeds") - money(sale.get("land"), "adjustedCostBase", "sellingExpenses")
               for sale in sales)
+    ordinary_land = [sale for sale in inputs.get("homeSales", ()) if sale["type"] == "investmentLand"]
+    ordinary_land.extend(parcel for parcel in inputs.get("farmLandSales", ()) if parcel["qualified"] == "no")
     other_land = sum(money(sale, "proceeds") - money(sale, "adjustedCostBase", "outlaysAndExpenses")
-                     for sale in inputs.get("homeSales", ()) if sale["type"] == "investmentLand")
+                     for sale in ordinary_land)
     for sale in equipment:
         proceeds = money(sale, "proceeds") - money(sale, "sellingExpenses")
         net += proceeds
@@ -314,6 +316,14 @@ def prepare(case, invariant_stride, **features):
         alternatives = error.alternatives
     if kind == "couple setup stop" and refusal != facts[0]:
         raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
+    if kind == "farm land worked":
+        if refusal:
+            raise ValueError(f"Worked farm land case {name} unexpectedly stopped: {refusal}")
+        for (form, part), rows in facts[0].items():
+            for row, amount in rows.items():
+                key = (form, part, str(row))
+                if ledger.get(key) != amount:
+                    raise ValueError(f"{name}: {key} is {ledger.get(key)}, worked amount is {amount}")
     expected = None if refusal else ({"|".join(key): amount for key, amount in ledger.items()
                                       if key[0] != "T691" and not isinstance(amount, Fraction)} |
                                      {"|".join(key): amount for key, amount in printed_minimum_tax(ledger).items()})
@@ -681,12 +691,11 @@ def prepare(case, invariant_stride, **features):
             cumulative = ledger.get(("T657", "Step 2", "19"))
             lifetime = ledger.get(("T657", "Chart 2025 Part 2", "P"))
             plot_use = {sale["use"] for sale in parcels}
+            bounds_complete = None not in (annual, cumulative, lifetime)
             threshold_signals.update({
-                "farm land sale with annual limit binding": annual is not None and cumulative is not None
-                    and annual <= min(cumulative, lifetime),
-                "farm land sale with cumulative limit binding": cumulative is not None
-                    and cumulative <= min(annual, lifetime),
-                "farm land sale with lifetime limit binding": lifetime is not None and lifetime <= min(annual, cumulative),
+                "farm land sale with annual limit binding": bounds_complete and annual <= min(cumulative, lifetime),
+                "farm land sale with cumulative limit binding": bounds_complete and cumulative <= min(annual, lifetime),
+                "farm land sale with lifetime limit binding": bounds_complete and lifetime <= min(annual, cumulative),
                 "farm land sale with positive deduction": ledger.get(("T1", "", "25400"), 0) > 0,
                 "farm land sale with a treaty pension deduction": ledger.get(("T1", "", "25600"), 0) > 0,
                 "farm land sale with rental loss": rental_loss,
@@ -1542,6 +1551,7 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in minimum_tax_payment_boundaries())
     yield from (("targeted", *case) for case in equipment_sale_boundaries())
     yield from (("targeted", *case) for case in farm_land_boundaries())
+    yield from (("farm land worked", *case) for case in farm_land_worked_cases())
     yield from (("property", name, inputs, ["farm land sale"], transformed)
                 for name, inputs, transformed in farm_land_variants())
     yield from (("targeted", *case) for case in foreign_pension_boundaries())

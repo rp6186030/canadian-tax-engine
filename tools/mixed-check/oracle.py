@@ -806,30 +806,32 @@ def farm_land_deduction(data, t1, t3, out, additional_property_income):
     qualified = out.get(("Schedule 3", "", "11000"), 0)
     entry = data.get("capitalGainsDeduction")
     chosen = (entry or {}).get("claimed")
-    if qualified <= 0 and cents(chosen):
+    elected = None if chosen is None else cents(chosen)
+    if qualified <= 0 and elected:
         raise Refusal("farm land claim exceeds limit")
     if entry is None:
         if qualified > 0:
             raise Refusal("farm land claim missing")
         return 0
+    known_history = entry["history"] != "unsure"
+    history = entry["history"] if known_history else None
+    earlier_deductions = money(history, "deductions")
+    abil_entry = data.get("businessInvestmentLoss")
+    if known_history and money(abil_entry, "grossLoss") and 2 * earlier_deductions != money(abil_entry, "priorDeductions"):
+        raise Refusal("farm land T1436 history mismatch")
     if ("Schedule 3", "", "11000") not in out:
         return 0
-    if chosen is not None and not cents(chosen):
+    if elected == 0 and (not entry["meetsConditions"] or not known_history):
         return 0
     if not entry["meetsConditions"]:
         raise Refusal("farm land claim conditions")
-    if entry["history"] == "unsure":
+    if not known_history:
         raise Refusal("farm land history unknown")
-    history = entry["history"]
     historical_1985_loss = money(history, "loss1985")
     if historical_1985_loss > LIMITS["t657_loss_1985"]:
         raise Refusal("farm land 1985 loss limit")
-    earlier_deductions = money(history, "deductions")
     if earlier_deductions > LIMITS["t657_lifetime"]:
         raise Refusal("farm land earlier deduction limit")
-    abil_entry = data.get("businessInvestmentLoss")
-    if money(abil_entry, "grossLoss") and 2 * earlier_deductions != money(abil_entry, "priorDeductions"):
-        raise Refusal("farm land T1436 history mismatch")
     taxable = out["Schedule 3", "", "19900"]
     cnil, noneligible = cumulative_investment_loss(t1, out, history, qualified, taxable, t3,
                                                    additional_property_income)
@@ -843,16 +845,20 @@ def farm_land_deduction(data, t1, t3, out, additional_property_income):
     total_loss = adjusted_loss + abil
     annual = positive(eligible - total_loss)
     rows = {1: qualified, 3: qualified, 5: qualifying_half, 7: qualifying_half, 8: taxable,
-            10: taxable - trust_half, 12: taxable - trust_half, 13: eligible, 15: noneligible,
-            16: adjusted_loss, 19: abil, 20: total_loss, 21: annual}
-    for line, amount in ((9, trust_half), (14, capital_loss), (17, abil)):
-        if amount:
-            rows[line] = amount
+            10: taxable - trust_half, 12: taxable - trust_half, 13: eligible}
+    if trust_gain:
+        rows[9] = trust_half
     out.rows("T657", rows, "Step 1")
     if eligible <= 0:
-        if cents(chosen):
+        if elected:
             raise Refusal("farm land claim exceeds limit")
         return 0
+    rows = {15: noneligible, 16: adjusted_loss, 19: abil, 20: total_loss, 21: annual}
+    if capital_loss:
+        rows[14] = capital_loss
+    if 21700 in t1:
+        rows[17] = abil
+    out.rows("T657", rows, "Step 1")
 
     earlier_abil = money(history, "businessInvestmentLosses")
     earlier_losses = money(history, "netCapitalLosses")
@@ -867,6 +873,10 @@ def farm_land_deduction(data, t1, t3, out, additional_property_income):
                      if history[field] is not None})
         rows.update({10: historical_1985_loss, 11: earlier_abil})
     out.rows("T657", rows, "Step 2")
+    if cumulative == 0:
+        if elected:
+            raise Refusal("farm land claim exceeds limit")
+        return 0
     if earlier_deductions:
         out.rows("T657", {18: earlier_deductions, 19: earlier_deductions}, "Chart 2")
     lifetime = LIMITS["t657_lifetime"]
@@ -876,9 +886,8 @@ def farm_land_deduction(data, t1, t3, out, additional_property_income):
     out.rows("T657", {"A": lifetime, "B": 0, "C": lifetime, "D": earlier_deductions, "E": lifetime_remaining,
                        "G": qualified, "K": qualifying_half, "M": qualifying_half, "N": available,
                        "O": 0, "P": available, "Q": maximum}, "Chart 2025 Part 2")
-    if chosen is None:
+    if elected is None:
         return maximum
-    elected = cents(chosen)
     if elected > maximum:
         raise Refusal("farm land claim exceeds limit")
     return elected
@@ -908,7 +917,13 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=
             positive(money(sale, "proceeds") - money(sale, "capitalCost", "sellingExpenses")) for sale in equipment)
     if parcels is None:
         parcels = farm_land_sales(data)
-    out.other_capital_dispositions = bool(dispositions or amounts or any(row["qualified"] == "no" for row in parcels))
+    # Opposite gains and losses can leave the Schedule 3 category at
+    # zero. A fully exempt residence or an asset sold at cost adds none.
+    direct_other_sales = (*dispositions, *(row for row in parcels if row["qualified"] == "no"),
+                          *(row for row in data.get("homeSales") or () if row["type"] == "investmentLand"))
+    out.other_capital_dispositions = any(
+        money(sale, "proceeds") != money(sale, "adjustedCostBase", "outlaysAndExpenses")
+        for sale in direct_other_sales)
     schedule_3_farm_land(amounts, parcels)
     subtotal = sum(amounts.get(line, 0) for line in ("11000", "13800", "15800"))
     for category, gross_field, net_field in (("shares", "13199", "13200"),
@@ -3820,7 +3835,9 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     loss_claim = capital_loss_deduction(data.get("netCapitalLosses"), t1[12700], net_capital_losses)
     if loss_claim:
         t1[25300] = loss_claim
-    capital_deduction = farm_land_deduction(data, t1, t3, out, boxes(t3, "box26") + fund2 + boxes(t4a, "box024"))
+    # Box 024 alone does not distinguish a paragraph 56(1)(d) annuity
+    # from other annuities. Use the identifiable other property receipts.
+    capital_deduction = farm_land_deduction(data, t1, t3, out, boxes(t3, "box26") + fund2)
     if capital_deduction:
         t1[25400] = capital_deduction
     carry_reasons = ()

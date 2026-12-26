@@ -2035,3 +2035,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined round 36 and the farm-land branch, retained both work logs, and drafted the independent Schedule 3, T657, T936, T1 and T691 checks.
 - Tested: The oracle agrees with 599 hand-worked returns and 73,501 values. Both type checks and all 5,702 npm tests passed on the join. The mixed smoke run found a one-cent T1A carryover when the engine still gives an estimate.
 - Left or unclear: The loss check needs both 25400 and the treaty part of 25600. Paused for the coordinator before the two full seeds and the rest of the mixed-run triage.
+
+### 2026-12-26 13:20 - #250 - Codex - reviewer checkpoint
+- Did: Worked seven exact T936, T657 and T691 cases, including a Social Security pension beside a full farm-land deduction. Refined optional rows and the concurrent land and equipment checks from the printed forms.
+- Tested: Checked 181 worked values and all 599 hand-worked fixtures. A focused run against 0f39f1e compared 60 returns and 13,965 shared rows, including 706 T691 rows. Only the reported one-cent T1A integration case differed.
+- Left or unclear: Both full seeds await the corrected engine ref. The box 024 amount alone cannot establish a taxable annuity component for T936.

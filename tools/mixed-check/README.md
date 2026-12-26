@@ -326,6 +326,24 @@ loss. The T1175 entries use whole dollars. The proceeds check
 reconciles the combined equipment, rental and investment-land amounts.
 [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
 
+### Farm land sales
+
+The default #250 check routes qualified farm parcels to Schedule 3
+lines 10999 and 11000, and other parcels to lines 13599 and 13800.
+It verifies T936 Chart A and the cumulative net investment loss,
+the three T657 limits, the chosen claim on 25400, and the effect
+on T691 from Part 1 row 87 onward. It also verifies Area F line
+9924 when a relevant farm or rental statement exists. The T1175
+line rounds the combined proceeds to whole dollars.
+
+Use a revision supporting both #250 and #251 for mixed runs. With a
+foreign pension and a farm land deduction on the same return, T1A
+Part 2 includes both deductions when checking for a loss carryover.
+Form T936 line 68100 includes identifiable other trust and AgriInvest
+Fund 2 income. A T4A box 024 amount alone does not identify the
+income taxable under paragraph 56(1)(d).
+[Farm-land contract and sources](../../docs/farm-land-2025.md) · [T936 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [CRA T4A box 024](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4a-information-payers/t4a-slip.html)
+
 ### Foreign pensions
 
 The default #251 check reports gross pensions on T1 11500 and treaty relief
