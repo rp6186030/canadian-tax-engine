@@ -1,4 +1,5 @@
 // Invented entries. Sources and rounding decisions in docs/business-cca-2025.md.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -109,7 +110,7 @@ test.each([
     investmentExpenses: { carryingCharges: z, interestExpenses: '367137.86', otherExpenses: z, meetsConditions: true } };
   const entry = software('125.00', claim);
   if (gross > 117294) {
-    expect(run(entry, changes)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectNegativeBasic(run(entry, changes));
     return;
   }
   const a = estimate(entry, changes);

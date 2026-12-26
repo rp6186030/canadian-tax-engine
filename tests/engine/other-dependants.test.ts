@@ -1,4 +1,5 @@
 // 2025 T1 pp5–6, D1 pp7 and 9, SK428 pp1–2, S11 p2 and T691. Invented amounts in cents.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -270,7 +271,7 @@ test('T691 Part 5 line 11 one cent below, level and one cent owing', () => {
     expect(check.part5[11]).toBe(0);
   }
   // At .86 gross is 31666.53, less 1785.61 = 29880.92 against unchanged regular tax of 29880.91.
-  expect(run([both], gain('332352.86'))).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectMinimumTax(run([both], gain('332352.86')), 1);
   for (const p of [person('5000.00'), person(z, '3500.00')]) expect(estimate([p], gain('332352.86')).status).toBe('estimate');
 });
 

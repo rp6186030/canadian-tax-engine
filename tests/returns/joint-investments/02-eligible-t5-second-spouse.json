@@ -73,7 +73,7 @@
       "donations": false,
       "splitIncome": false,
       "splitIncomeReserve": false,
-      "minimumTax": false,
+      "minimumTaxExceptions": false,
       "foreignIncomeTax": false,
       "investmentTaxCredit": false,
       "labourSponsoredFunds": false,

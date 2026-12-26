@@ -1,3 +1,4 @@
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { createHash } from 'node:crypto';
 import { createDraft } from '../../engine/draft';
 import { checkMinimumTax, T691_T1_LINES } from '../../engine/federal/minimum-tax';
@@ -361,7 +362,7 @@ test.each([
   // gives 106,514.04. At .18 row 82 falls one cent, restoring equality after rounding.
   const answer = run({ travel, newWorkIncome: '1000000.00' }, { t4Slips: [slip({ box14: '1000000.00' })] });
   if (dollars(regular) < dollars(minimum)) {
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectMinimumTax(answer, 1);
     return;
   }
   if (answer.status !== 'estimate') throw new Error('Expected a supported return');
@@ -641,14 +642,14 @@ test('check each share against its own total, excluding occasional earnings', ()
   });
 });
 
-test('minimum tax still stops a move with an exact workplace answer', () => {
+test('minimum tax applies to a move with an exact workplace answer', () => {
   // Same $1m taxable starting point and $593,751.17 move as above.
   // An extra $100 of pay offsets a $100 former-job fee. T691 rows 69 and
   // 71 cancel, leaving minimum $106,514.04 versus regular $106,514.03.
-  expect(run({ newWorkIncome: '1000100.00', travel: '593751.17', newWorkExpenses: '0.00' }, {
+  expectMinimumTax(run({ newWorkIncome: '1000100.00', travel: '593751.17', newWorkExpenses: '0.00' }, {
     t4Slips: [slip({ box14: '1000100.00' })],
     employmentExpenses: { ...withExpenses.employmentExpenses, lodging: '0.00', legalFees: '100.00' },
-  })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  }), 1);
 });
 
 test('tips alone at the new location provide no slip pay for row 28', () => {

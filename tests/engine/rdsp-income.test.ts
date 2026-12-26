@@ -1,4 +1,5 @@
 // Invented amounts, in cents in the checks. See docs/rdsp-income-2025.md for the printed (25) forms.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -130,7 +131,7 @@ test('T691 Part 1 row 1 through Part 5 row 11, equality and one cent payable', (
   const gain = (box18: string) => ({ ...couple(z), t4aSlips: [slip('1000.00')], rdspRepayment: claim('1000.00'),
     t5Slips: [{ box18, hasOtherBoxesOrCodes: false }] });
   expect(moneyAt(estimate(gain('324978.17')).result, t('42000'))).toBe(2781600);
-  expect(run(gain('324978.18'))).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectMinimumTax(run(gain('324978.18')), 1);
 });
 
 test('D1 pages 4–5 and SK428 use ordinary net income for age, no pension or working income', () => {
@@ -369,7 +370,8 @@ test.each([['58983.99', true], ['58984.00', false], ['58984.01', false]] as cons
 test('a large negative adjusted amount floors at D1 page 2 row 17 before conversion to cents', () => {
   // Total income is MAX_SAFE_INTEGER cents. Dues leave $82,126 on 23400, so D1 runs.
   // Subtracting 12500 and then $93,454 would exceed the negative range before the zero floor.
-  // Half the dues still cause minimum tax, which must give a reason rather than throw.
+  // Add back 45,035,996,232,641.96. Take 20.5% above 177,882 less 1,169.36.
+  // Regular = 8,319.38 + 20.5% of (82,126 − 57,375) − 2,338.71.
   const data = { t4eSlips: [ei], t4aSlips: [slip('90071992542409.91')], otherDues: claim('90071992465283.91') };
-  expect(run(data)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+  expectMinimumTax(run(data), 923237920689226 - 1105463);
 });

@@ -1,4 +1,5 @@
 // Invented 2025 entries. Expectations in cents from the forms in docs/support-payments-2025.md.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -258,7 +259,7 @@ test('the deduction can exceed income and T691 starts before the zero floor', ()
   expect(minimum(value).part1[1]).toBe(-90000);
 });
 
-test('T691 includes taxable support, keeps the deduction and refuses the first cent owed', () => {
+test('T691 includes taxable support, keeps the deduction and adds the first cent owed', () => {
   const value = support(payment('2000.00'), payment('6000.00'));
   const changes = (cents: string) => ({ ...interest('350721.' + cents), ...expenses('329721.' + cents) });
   // T1: 350,721.xx + 6,000 − 2,000 − 329,721.xx = 25,000. Tax 3,625 − 2,338.71 = 1,286.29.
@@ -272,7 +273,7 @@ test('T691 includes taxable support, keeps the deduction and refuses the first c
     expect(check.part5[11]).toBe(0);
   }
   // (189,860.81 − 177,882) × 20.5% = 2,455.66. Less 1,169.36 leaves 1,286.30, one cent over.
-  blocked(value, 'MINIMUM_TAX_OWED', changes('61'));
+  expectMinimumTax(run(value, changes('61')), 1);
 });
 
 test('the entry distinguishes payments, child support due, earlier years and the disputed case', () => {

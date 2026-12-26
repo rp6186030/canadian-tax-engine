@@ -1,4 +1,5 @@
 // Invented examples worked from T929 E (24) and the 2025 T1, SK428, 5000-D1 and T691.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -142,7 +143,7 @@ test('T691 Part 1 row 55 and the first cent owed', () => {
   expect(check.part2).toMatchObject({ 1: 3433543, 2: 255200 });
   expect(check.part3[15]).toBe(3178343);
   expect(check.part5[11]).toBe(0);
-  blocked(claim, gain('338147.54'), 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run(claim, gain('338147.54')), 1);
 });
 
 test('wage-loss question is shared and matters only when excluding T4 pay could change 45200', () => {

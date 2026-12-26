@@ -199,7 +199,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     const problem = sumProblem([...tips, { field: 'clergyResidence.clergyBox30', amount: BigInt(input.clergyResidence.clergyBox30) }]);
     if (problem) return problem;
   }
-  const checkSlips = input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
+  // T691 balances and charges are not new income. Check all income (including
+  // Schedule 3) before reconstructing signed taxable income for a carryover.
+  const checkSlips = !!input.minimumTaxCarryover || input.clergyResidence !== null || input.wageLossReplacement !== null || input.t4Slips.some(s => s.box42 || s.box77 || s.box43 || s.box39 || s.box41 || s.box91 || s.box92);
   const volunteerPay = input.t4Slips.flatMap((s, i) => s.box87 ? [{ field: `t4Slips[${i}].box87`, amount: BigInt(s.box87) }] : []);
   const unused = planReduction(input.wageLossReplacement);
   const loss = input.businessInvestmentLoss;

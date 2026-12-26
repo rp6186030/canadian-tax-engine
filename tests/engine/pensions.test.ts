@@ -1,4 +1,5 @@
 // Invented amounts from 5000-G, 5000-R, 5000-D1, SK428, 5008-PC, S6 and T691 (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -174,7 +175,7 @@ test('pension income reduces both benefits without qualifying as work', () => {
   for (const id of ['45300', '45200']) expect(moneyAt(result, t1(id))).toBe(0);
 });
 
-test('T691 Part 5 row 11 changes from zero to one cent and stops the estimate', () => {
+test('T691 Part 5 row 11 changes from zero to one cent', () => {
   // 64 years old. Total 600 pension + 200 RRSP + 200 RRIF + half the gain = 171,361.43.
   // T1 20,081.25 + 26% of (171,361.43 - 114,750) less 14.5% of (16,129 + 600)
   // = 32,374.51. T691 20.5% of (gain + 1,000 - 177,882) less half of 2,425.71,
@@ -190,10 +191,7 @@ test('T691 Part 5 row 11 changes from zero to one cent and stops the estimate', 
   expect(check.part2).toMatchObject({ 1: 3480022, 2: 242571 });
   expect(check.part3[15]).toBe(3237451);
   expect(check.part5[11]).toBe(0);
-  expect(run(sample('340722.86'))).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(sample('340722.86')), 1);
 });
 
 test('empty, blank or zero pension boxes leave unrelated returns alone', () => {

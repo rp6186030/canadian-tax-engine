@@ -775,9 +775,10 @@ Saskatchewan active families benefit remains outside the estimate. The scope cov
 inputs, selected refusals and separate checks with known workplace allocation
 or rental carrying charges. T691 Part 1 row 7 is the lesser of rental CCA
 plus deductible carrying charges and the rental loss. The project compares minimum tax at
-the upper bound when the exact charges are unknown. The check uses the resulting
-refusal boundary because the public ledger has no T691 rows. The fixture check
-includes exact worksheet ratios. Slip invariants cover status and displayed
+the upper bound when the exact charges are unknown. The mixed check still expects a refusal when
+minimum tax is due. Since #244 the engine shows T691 rows when minimum tax
+is due or an earlier balance exists, unless a separate condition stops the
+return. The fixture check includes exact worksheet ratios. Slip invariants cover status and displayed
 line values. Wording, source references, reminders, eligibility facts and the
 full set of input shapes are outside this check.
 

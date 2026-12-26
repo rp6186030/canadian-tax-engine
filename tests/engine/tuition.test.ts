@@ -1,5 +1,6 @@
 // Expected answers are worked from 5000-S11 E (25), 5008-S11 E (25), 5000-R E (25),
 // 5008-C E (25) and T691 E (25), not from engine output. All people and entries are invented.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { createDraft } from '../../engine/draft';
@@ -385,29 +386,27 @@ describe('final refund, balance and minimum tax', () => {
     expect(shown(result.lines, 'T1', '35000')).toBe('$11,353.18');
   });
 
-  const refused = { status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] };
 
   // Pay 600,000 minus dues 500,000 = 100,000; T691 add-back 250,000 => adjusted income 350,000.
   // Tuition 1,500 - CTC 500 = 1,000; interest 310. Line 33800 = 18,910 x 14.5% = 2,741.95.
   // T691 row 98 = 1,370.98; row 103 = (350,000 - 177,882) x 20.5% - 1,370.98 = 33,913.21.
-  // Regular federal tax 17,057.51 - 2,741.95 = 14,315.56. Minimum tax owed => no result or outcome.
-  test('a minimum-tax return with every new claim is still refused', () => {
+  // Regular federal tax 17,057.51 - 2,741.95 = 14,315.56. Minimum tax is owed.
+  test('minimum tax with all tuition claims', () => {
     const answer = calculateReturn(entries({ tuition: tuition({ canadianFees: '1500.00', unusedSaskatchewan: '1000.00',
       trainingCreditLimit: '500.00', trainingCreditClaimed: '500.00' }), studentLoanInterest: '310.00' },
     { box14: '600000.00', box44: '500000.00' }), rateFiles);
-    expect(answer).toEqual(refused);
+    expectMinimumTax(answer, 3391321 - 1431556);
   });
 
   // Pay 400,000, dues 250,000: taxable 150,000; T691 adjusted 275,000, gross minimum 19,909.19.
   // Without tuition: minimum 18,633.19 < regular 26,694.25, so supported.
   // With 120,000 tuition: line 33800 = 137,600 x 14.5% = 19,952; T691 row 98 = 9,976.
   // Minimum = 9,933.19. Top-up = (19,952 - 8,319.38) x 3.45% = 401.33.
-  // Regular = 29,246.25 - 19,952 - 401.33 = 8,892.92, below minimum => refuse.
-  test('tuition can itself turn a supported return into a minimum-tax refusal', () => {
+  // Regular = 29,246.25 - 19,952 - 401.33 = 8,892.92, below minimum.
+  test('tuition can make minimum tax payable', () => {
     const slip = { box14: '400000.00', box44: '250000.00' };
     expect(estimate({}, slip).status).toBe('estimate');
-    expect(calculateReturn(entries({ tuition: tuition({ canadianFees: '120000.00' }) }, slip), rateFiles)).toEqual(refused);
+    expectMinimumTax(calculateReturn(entries({ tuition: tuition({ canadianFees: '120000.00' }) }, slip), rateFiles), 993319 - 889292);
   });
 });
 

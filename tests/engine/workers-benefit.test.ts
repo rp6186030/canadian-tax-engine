@@ -1,4 +1,5 @@
 // Expected answers follow Schedule 6 E (25), column 1. No hand-worked return fixtures are read here.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -471,7 +472,7 @@ describe('plain questions checked sentence by sentence', () => {
   });
 });
 
-describe('minimum tax is still refused', () => {
+describe('minimum tax with negative Part 2 line 7', () => {
   // T691 row 1 = -100,000; dues add-back 550,000 -> row 82 = 450,000. Row 95 = 272,118.
   // Row 97 = 55,784.19; row 98 = 1,276; row 103 = 54,508.19. Regular tax is zero, so AMT is owed.
   // CWB would otherwise be 1,633 + 843, but neither refundable credit nor advances changes T691.
@@ -479,7 +480,7 @@ describe('minimum tax is still refused', () => {
     const answer = calculateReturn(entries(cwb({ claimDisabilitySupplement: true, advancedBasic }), {
       box14: '1000000.00', box44: '1100000.00',
     }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectNegativeBasic(answer);
   });
 });
 

@@ -1,4 +1,5 @@
 // Invented entries. Expected answers from T4037 chapter 5, T1, SK428, T1A and T691 E (25).
+import { expectMinimumTax, expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -279,10 +280,7 @@ test('T691 uses signed income even when two different legal claims both give zer
     1: -1000000, 15: 37000000, 21: 18500000, 23: 18500000, 27: 17500000, 33: 17500000, 34: 17500000,
     42: 0, 43: 0, 44: 17500000, 53: 0, 80: 500000, 81: 17500000, 82: 18000000, 97: 43419, 98: 116936, 103: 0,
   });
-  expect(run(claim('175000.00'), changes)).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectNegativeBasic(run(claim('175000.00'), changes));
 });
 
 // T1 page 5 rows 70–76 and SK428 page 1 rows 1–8. Interest is $1 below each threshold.
@@ -386,12 +384,9 @@ test.each([
   expect(minimum.part3[15]).toBe(dollars(regular));
   expect(minimum.part5[11]).toBe(0);
 });
-test('one cent of AMT due to the claim gives no number', () => {
+test('the claim adds one cent of AMT', () => {
   // .18 gives 31,826.24 regular and 31,826.25 minimum. Without the claim regular
   // tax increases by 260 and minimum by 205, so the same return is supported.
   expect(run(null, t5('339836.18')).status).toBe('estimate');
-  expect(run(claim('1000.00'), t5('339836.18'))).toEqual({ status: 'unsupported', reasons: [{
-    field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(claim('1000.00'), t5('339836.18')), 1);
 });

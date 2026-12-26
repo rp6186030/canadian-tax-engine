@@ -106,9 +106,9 @@ at 50%, and **35000**, used in Part 2 row 2. The existing top-up credit remains 
 35000. These are already `used` in `T691_T1_LINES`; no `stops` row needs building.
 The refundable supplement and Saskatchewan credit do not change T691 rows.
 
-Tests check the medical contribution to both T691 rows and prove an AMT-owing
-return ($600,000 employment income, $500,000 dues and $9,000 medical expenses)
-still returns `MINIMUM_TAX_OWED`, with no result or refund/balance amount.
+Tests check both T691 rows on a return with $600,000 in employment income,
+$500,000 in dues and $9,000 in medical expenses. Regular federal tax is
+$13,611.44. T691 Part 6 line 14 puts $33,561.15 on T1 line 41700.
 
 ## Validation and handoff
 

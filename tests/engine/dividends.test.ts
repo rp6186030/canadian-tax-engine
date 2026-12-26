@@ -1,4 +1,5 @@
 // Expected answers use 5000-D1 E (25) pages 1/8 and 5008-D E (25) page 3, never engine output.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { checkInput } from '../../engine/input/check-input';
@@ -445,18 +446,15 @@ describe('T691 dividend rows and the minimum-tax boundary', () => {
   // Row 97 = 108,206.60; row 103 = 107,045.94. Regular tax:
   // 58,399.85 + (409,118.11 - 253,414) x 33% - 2,321.31 - 414.96 = 107,045.94. No AMT.
   // Dues 594,561.90: taxable 409,118.10; row 93 705,719.05; row 103 remains 107,045.94.
-  // Regular tax rounds to 107,045.93, so Part 5 row 11 is 0.01: refuse the whole return.
-  test.each([['594561.89', 'estimate'], ['594561.90', 'unsupported']] as const)('dues %s: %s', (dues, status) => {
+  // Regular tax rounds to 107,045.93, so Part 5 row 11 is 0.01.
+  test.each([['594561.89', 'estimate'], ['594561.90', 'owed']] as const)('dues %s: %s', (dues, status) => {
     const answer = calculateReturn(entries({ dividendsWithoutSlip: noSlip('1000.00', '2000.00') }, {
       box14: '1000000.00', box44: dues, box16: null, box18: null, box24: '0.00', box26: '0.00', box22: '0.00',
     }), rateFiles);
-    expect(answer.status).toBe(status);
-    if (answer.status === 'estimate') {
-      expect(amount(answer.result, 'T1', '42000')).toBe($('107045.94'));
-    } else {
-      expect(answer).toEqual({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input',
-        cra: 'Form T691; T1 line 41700', message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] });
-    }
+    if (answer.status !== 'estimate') throw new Error('Expected a tax estimate');
+    expect(amount(answer.result, 'T1', '42000')).toBe($('107045.94'));
+    if (status === 'owed') expectMinimumTax(answer, 1);
+    else expect(answer.result.lines.some(l => l.ref.form === 'T691')).toBe(false);
   });
 });
 

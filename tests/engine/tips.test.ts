@@ -1,4 +1,5 @@
 // Expectations use 5000-R, 5000-D1, Schedule 6, SK428 and T691 E (25).
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -368,7 +369,7 @@ describe('Form T691 minimum tax', () => {
     expect(result.owed).toBe(false);
   });
 
-  test('positive minimum tax is refused on a tips-only return', () => {
+  test('negative Part 2 line 7 stops a tips-only return owing minimum tax', () => {
     // T1 page 5: $58,399.85 + ($1,000,000 - $253,414) × 33% = $304,773.23.
     // Schedule 11 uses the tuition carryforward to eliminate ordinary federal tax.
     // T691 Part 1 row 97: ($1,000,000 - $177,882) × 20.5% = $168,534.19.
@@ -378,11 +379,6 @@ describe('Form T691 minimum tax', () => {
       trainingCreditLimit: '0.00', trainingCreditClaimed: '0.00', transferredOut: '0.00',
       monthsPartTime: 0, monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
     };
-    expect(calculateReturn(entries(claim('1000000.00'), { tuition }), files)).toEqual({
-      status: 'unsupported', reasons: [{
-        field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-        message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-      }],
-    });
+    expectNegativeBasic(calculateReturn(entries(claim('1000000.00'), { tuition }), files));
   });
 });

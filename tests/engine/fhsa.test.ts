@@ -1,4 +1,5 @@
 // Expected answers come from 5000-S15 E (25), not the calculation's output.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -156,15 +157,15 @@ test('the deduction reaches the final refund and negative income is floored only
   expect(t1(noIncome.result, '23600')).toBe(0);
 });
 
-test('a return owing minimum tax still has no number after the FHSA deduction', () => {
+test('a return owing minimum tax includes the FHSA deduction', () => {
   // CPP/EI-exempt pay 600,000 - dues 500,000 - FHSA 8,000 = 92,000.
   // T691 row 82 = 92,000 + 250,000 = 342,000; row 103 =
   // (342,000 - 177,882) x 20.5% - 1,276 = 32,368.19.
   // Regular federal tax = 8,319.38 + (92,000 - 57,375) x 20.5% - 2,552 = 12,865.51.
-  // Part 5 row 11 = 19,502.68, positive: refuse.
+  // Part 5 row 11 = 19,502.68.
   const slip = { ...entries(null).t4Slips[0], box14: '600000.00', box44: '500000.00', box16: null, box18: null, box24: '0.00', box26: '0.00' };
   const answer = calculateReturn(entries(claim(), { t4Slips: [slip] }), rateFiles);
-  expect(answer).toEqual({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700', message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] });
+  expectMinimumTax(answer, 1950268);
 });
 
 test('entry questions name the form rows and the safe answer when uncertain', () => {

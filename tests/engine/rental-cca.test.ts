@@ -1,4 +1,5 @@
 // Invented entries. T776, T691, 5000-R, SK428 and Schedule 6 E (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -180,10 +181,7 @@ test('a cent more CCA can make minimum tax payable', () => {
     expect(minimum(a, true).part1).toMatchObject({ 5: dollars(claim), 6: 110000, 7: 0, 103: amt });
   }
   // T = 406,248.80 gives 106,514.03 minimum against 106,514.02 regular.
-  expect(run(income('1000.04'), changes)).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(income('1000.04'), changes), 1);
 });
 
 test('T691 full loss screen survives a maximum request that gets no CCA', () => {
@@ -193,7 +191,7 @@ test('T691 full loss screen survives a maximum request that gets no CCA', () => 
   const a = estimate(loss('183586.21'), interest('183586.21'));
   expect(minimum(a).part1).toMatchObject({ 5: 18358621, 6: 0, 7: 18358621, 97: 116936, 98: 116936, 103: 0 });
   expect(run(loss('183586.22'), interest('183586.22'))).toMatchObject({
-    status: 'unsupported', reasons: [{ field: 'rentalIncome', code: 'RENTAL_MINIMUM_TAX' }],
+    status: 'unsupported', reasons: [{ field: 'rentalIncome.minimumTaxCarryingCharges', code: 'RENTAL_MINIMUM_TAX' }],
   });
 });
 

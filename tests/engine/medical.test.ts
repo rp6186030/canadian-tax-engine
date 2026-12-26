@@ -1,3 +1,4 @@
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federalJson from '../../data/2025/federal.json';
 import skJson from '../../data/2025/saskatchewan.json';
@@ -165,13 +166,13 @@ describe('refusals and privacy', () => {
       { t4Slips: [], medicalExpenses: claim('7000.00', { wageLossPlanIncome: true }) },
     ]) expect(amount(entries('10000.00', changes), '45200')).toEqual({ kind: 'money', amount: 0 });
   });
-  test('AMT still refuses a medical claim', () => {
+  test('AMT with a medical claim', () => {
     // $600,000 pay, $500,000 dues: T691 adjusted income $350,000. Medical claim
     // $6,166 raises 33800 by $894.07; half enters row 98, still far below gross AMT.
     const raw = entries('600000.00', { medicalExpenses: claim('9000.00') });
     const answer = calculateReturn({ ...raw, t4Slips: [{ ...raw.t4Slips[0], box44: '500000.00' }] }, files);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
-    expect(answer).not.toHaveProperty('outcome');
+    // Subtract 3,446.07 from 17,057.51 and 1,723.04 from 35,284.19.
+    expectMinimumTax(answer, 3356115 - 1361144);
   });
   test('residence and medical expenses for others remain blocked', () => {
     expect(checkInput(entries('10000.00', { residentOfSaskatchewanAllYear: false })).status).toBe('unsupported');

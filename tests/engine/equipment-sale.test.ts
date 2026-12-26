@@ -14,6 +14,7 @@ import { parseRateFile } from '../../engine/rate-file';
 import { getLine, moneyAt, type Basis, type FormId } from '../../engine/result';
 import { calculateReturn } from '../../engine/return';
 import { rates as federal } from './federal/helpers';
+import { expectMinimumTax, expectNegativeBasic } from './minimum-tax-assertions';
 
 const files = { federal, saskatchewan: parseRateFile(sk) };
 const questions = Object.fromEntries(Object.keys(QUESTIONS).map(k => [k, false]));
@@ -332,7 +333,7 @@ test.each([['business', '13500'], ['professional', '13700'], ['commission', '139
     }
   });
 
-test.each([null, farm, program])('T691 stops one cent over the minimum tax boundary (%#)', f => {
+test.each([null, farm, program])('negative basic tax stops the first cent of minimum tax on equipment (%#)', f => {
   // Row 1 = 4500 + 500 + 361207.36 - 366137.86 - 69.50 = 0. Add $500 and half the deductions.
   // (183603.68 - 177882) × 20.5% = 1172.9444. Row 98 = round(16178.50 × 14.5%)/2 = 1172.94.
   // One cent more on 13599 raises 12700 and row 1 by a cent. Row 97 rounds to $1,172.95.
@@ -342,7 +343,8 @@ test.each([null, farm, program])('T691 stops one cent over the minimum tax bound
     const row = group([item({ dispositions: [sale(price)] })]);
     const changes = { ...extra, ...f && farmEntry(row, f) };
     if (price === '1200.01') {
-      expect(run(f ? null : row, changes)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+      // Part 2 line 7 is $0.00 tax less $2,345.88 of credits. Its sign matters for SK428.
+      expectNegativeBasic(run(f ? null : row, changes));
       continue;
     }
     const a = estimate(f ? null : row, changes);
@@ -461,8 +463,8 @@ test('no previous depreciation or disposals means the full cost opens the class'
   }
 });
 
-test.each([null, farm, program])('T691 row 6 excludes equipment gains against a rental loss at the minimum tax boundary (%#)', f => {
-  // $100 rent less $200 interest. Note 3 gives rows 5–7 of $100, zero, $100. No rental property sold.
+test.each([null, farm, program])('T691 needs the rental charges once the equipment sale crosses the boundary (%#)', f => {
+  // $100 rent less $200 interest and bank charges. The $100 full loss is only a bound for row 7.
   // At $1,200 the equipment gain is $1,000. Row 1 = 4500 + 500 - 100 + 361107.36 - 365937.86 - 69.50 = 0.
   // Row 82 = 100 + 500 + (365937.86 + 69.50)/2 = 183603.68. Row 97 = (183603.68 - 177882) × 20.5%
   // = 1172.9444, tying row 98 of $1,172.94. A cent more gives $1,172.95. Putting the taxable gain
@@ -483,6 +485,60 @@ test.each([null, farm, program])('T691 row 6 excludes equipment gains against a 
   expect(check.part5[11]).toBe(0);
   const over = group([item({ dispositions: [sale('1200.01')] })]);
   expect(run(f ? null : over, { ...changes, ...f && farmEntry(over, f) })).toEqual({
-    status: 'unsupported', reasons: [expect.objectContaining({ field: 'rentalIncome', code: 'RENTAL_MINIMUM_TAX' })],
+    status: 'unsupported', reasons: [expect.objectContaining({ field: 'rentalIncome.minimumTaxCarryingCharges', code: 'RENTAL_MINIMUM_TAX' })],
   });
+});
+
+test.each([null, farm, program])('equipment recapture and gain reach T691 with and without a rental loss (%#)', f => {
+  // Area A column 7 = $100 − $200. Recapture raises profit to $4,500. Schedule 8 Part 4
+  // on $1,000 gives $119 payable, $49.50 credit base and $69.50 deduction. Schedule 3
+  // halves $1,000.01 to $500.01. Only $500 remains to add back on T691 line 23.
+  // Line 1 = 4,500 + 500.01 + 348,686.58 − 328,617.08 − 69.50 = 25,000.01.
+  // With rent, reduce income by $100 rent loss and $100 less interest income, and
+  // reduce investment expenses by $200. Line 7 adds $100 and line 80 falls by $100.
+  // Line 82 = 25,000.01 + 500 + (328,617.08 + 69.50)/2 = 189,843.30 in either case.
+  // Line 97 = (189,843.30 − 177,882) × 20.5% = 2,452.07. At $1,200 it is 2,452.06.
+  // T1 40400 = $3,625.00, 33800 = (16,129 + 49.50) × 14.5% = $2,345.88.
+  // Minimum $2,452.07 − $1,172.94 = $1,279.13 versus regular $1,279.12.
+  const rent = { grossRents: '100.00', otherIncome: z, personalPortion: z, meetsConditions: true,
+    expenses: { ...Object.fromEntries(expenseKeys.map(k => [k, z])), interestAndBankCharges: '200.00' } };
+  for (const rented of [false, true]) {
+    const details = (price: string, minimumTaxCarryingCharges?: string) => {
+      const row = group([item({ dispositions: [sale(price)] })]);
+      return [f ? null : row, {
+        ...f && farmEntry(row, f),
+        rentalIncome: rented ? { ...rent, minimumTaxCarryingCharges } : null,
+        otherInterest: { noSlip: rented ? '348586.58' : '348686.58', creditedNotReceived: z, onTaxRefund: z },
+        investmentExpenses: { carryingCharges: z, interestExpenses: rented ? '328417.08' : '328617.08', otherExpenses: z, meetsConditions: true },
+      }] as const;
+    };
+    const tie = estimate(...details('1200.00'));
+    expect(tie.result.lines.some(l => l.ref.form === 'T691')).toBe(false);
+    expect(tie.t1('41700')).toBe(127912);
+    if (rented) {
+      expect(run(...details('1200.01'))).toEqual({
+        status: 'unsupported', reasons: [expect.objectContaining({ field: 'rentalIncome.minimumTaxCarryingCharges', code: 'RENTAL_MINIMUM_TAX' })],
+      });
+    }
+    const a = estimate(...details('1200.01', '200.00'));
+    expectMinimumTax(a, 1);
+    const amounts = (part: number, ...rows: number[]) => rows.map(line => a.amount(String(line), 'T691', 'Part ' + part));
+    expect(amounts(1, 1, 12, 13)).toEqual(rented ? [2500001, 2510001, 2510001] : [2500001, 2500001, 2500001]);
+    // Note 3. Only a rental gain could increase row 6. $200 − ($200 − $100) = $100.
+    if (rented) expect(amounts(1, 5, 6, 7)).toEqual([20000, 10000, 10000]);
+    else expect(a.result.lines.some(l => l.ref.form === 'T691' && l.ref.part === 'Part 1' && ['5', '6', '7'].includes(l.ref.line))).toBe(false);
+    expect(amounts(1, 15, 20, 21, 22, 23)).toEqual([100001, 100001, 50001, 50000, 50000]);
+    expect(amounts(1, 27, 33, 34, 44, 81)).toEqual(Array(5).fill(rented ? 2560001 : 2550001));
+    expect(amounts(1, 57, 63, 78, 80)).toEqual(rented ? [6950, 6950, 32848658, 16424329] : [6950, 6950, 32868658, 16434329]);
+    expect(amounts(1, 82, 83, 93, 95, 97, 98, 102, 103)).toEqual([18984330, 18984330, 18984330, 1196130, 245207, 117294, 117294, 127913]);
+    expect(amounts(2, 1, 2, 7)).toEqual([362500, 234588, 127912]);
+    expect(amounts(6, 14)).toEqual([127913]);
+    expect(amounts(7, 14)).toEqual([1]);
+    expect(amounts(8, 17)).toEqual([1]);
+    expect(a.checklist.some(note => note.code === 'MINIMUM_TAX_CARRYOVER')).toBe(true);
+    expect(a.checklist.some(note => note.message.includes('defer any recapture for replacement property'))).toBe(true);
+    // SK428 $2,625 − 10.5% × ($19,491 + $49.50) + half a cent rounded up
+    // = $573.26. Add $1,279.13 and $119 CPP for $1,971.39.
+    expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 197139 });
+  }
 });

@@ -10,8 +10,8 @@ BrightTax estimates a 2025 T1 return. It is **not CRA certified** and **cannot f
 2. **Work through the forms in printed order.** Schedule 8, T2204, Schedule 7, then T1 Steps 2 to 5, SK428 and T1 Step 6.
 3. **Return the lines, the refund or balance owing, and a checklist.**
 
-After federal tax, `engine/federal/minimum-tax.ts` works through Form T691. If alternative minimum
-tax is owed, the answer is unsupported with no number. See "The minimum tax check".
+The federal calculation checks [Form T691](minimum-tax-2025.md) before line 41700.
+An earlier balance also needs the check before a claim reaches line 40427.
 
 Each form line is written once with its printed label, its amount, a readable working and its sources: an entry, a rate, or an earlier line.
 
@@ -45,7 +45,7 @@ The forms do not ask for these lines yet, or a single added line would give a wr
 | --- | --- |
 | Donations, T1 34900 | Row 2 of the line 34990 worksheet |
 | Split income, T1 40424, and rows 127, 131 and 133 | Their own rows in Part C, and the other lines Form T1206 changes |
-| Calculating minimum tax (today the return is only refused) | T1 41700 and SK428 rows 65 and 68 |
+| Minimum tax and carryover | T1 40427 before 42900 and T2209, T1 41700, SK428 rows 65 and 68, and T2036 before row 70 |
 | Employer PRPP contributions, T1 20810; transfers, HBP and LLP | Schedule 7, before the RRSP deduction is worked out |
 | EI, OAS and other benefits | T1 23500 and 25000. The return stops if a benefit needs them and they are missing |
 | Self-employment | Schedule 8, before lines 22200, 22215, 30800, 31000 and 42100 |
@@ -54,6 +54,12 @@ The forms do not ask for these lines yet, or a single added line would give a wr
 | Gross amounts and "included on" lines, such as 12599 or 11410 | Nothing in the form code: the calculation of the net line writes them |
 
 ## The minimum tax check
+
+Keep the check and the printed rows in step. `minimum-tax-lines.ts` writes Part 1,
+`minimum-tax-return.ts` handles Parts 2 and 8 and the choice of tax, and
+`minimum-tax-payable.ts` writes Parts 3 to 7 when minimum tax is due. A bound
+that rules out minimum tax cannot supply a printed amount. Get the exact amount
+or return a reason when the form must be shown.
 
 `T691_T1_LINES` in `engine/federal/minimum-tax.ts` lists the T1 lines that change the answer. **A new
 item must update this list** and build the T691 rows for its lines:

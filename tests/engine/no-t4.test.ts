@@ -1,5 +1,6 @@
 // Issue 67. Expected answers from 5000-R E (25), 5008-C E (25), Schedule 8 and T2204.
 // Empty total display follows the coordinator's issue-67 decision, documented in docs/no-t4-2025.md.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { createDraft } from '../../engine/draft';
@@ -235,7 +236,7 @@ describe('missing employment lines are still calculation errors', () => {
   });
 });
 
-test('minimum tax still refuses a no-T4 return with a large tuition carryforward', () => {
+test('negative Part 2 line 7 stops a no-T4 return with a large tuition carryforward', () => {
   // T1: 58,399.85 + (1,000,000 - 253,414) x 33% = 304,773.23 before credits.
   // Schedule 11 uses enough of the carryforward to eliminate ordinary federal tax.
   // T691: (1,000,000 - 177,882) x 20.5% = 168,534.19. Only half the
@@ -246,8 +247,5 @@ test('minimum tax still refuses a no-T4 return with a large tuition carryforward
     monthsPartTime: 0, monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
   };
   const answer = calculateReturn(entries({ otherInterest: interest('1000000.00'), tuition }), rates);
-  expect(answer).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectNegativeBasic(answer);
 });

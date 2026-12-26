@@ -73,7 +73,7 @@ Tests cover 3, 4, 7, 8 and 12 months for basic, supplement and combined claims; 
 
 Neither T1 41500 nor 45300 is named in T691 E (25), and neither changes its rows. Part 3 calculates regular federal tax before T1 adds advances at 41500; 45300 is refundable and is not part of T691 row 98's non-refundable credits. The `T691_T1_LINES` declaration records this finding in a comment; no line is incorrectly marked `used`, and no `stops` row was needed.
 
-The new integration tests request both CWB parts on an invented return with $1,000,000.00 employment income and $1,100,000.00 union dues, both without advances and with $500.00 advances. T691 still produces an amount owing and the return gives only `MINIMUM_TAX_OWED`, with no estimate. The hand calculation is in the test comment.
+The new integration tests request both CWB parts on an invented return with $1,000,000.00 employment income and $1,100,000.00 union dues, both without advances and with $500.00 advances. In both cases minimum tax is due and T691 Part 2 line 7 is negative, so the engine stops with `MINIMUM_TAX_NEGATIVE_BASIC`. The hand calculation is in the test comment.
 
 ## Validation and handoff
 

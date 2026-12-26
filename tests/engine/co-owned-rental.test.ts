@@ -202,8 +202,8 @@ test('T691 Part 1 rows 5–7 include possible carrying charges in 9945 and Part 
   expect(check.part1).toMatchObject({ 1: 0, 5: 18358621, 6: 0, 7: 18358621, 12: 18358621, 97: 116936, 98: 116936, 103: 0 });
   expect(check.part5[11]).toBe(0);
   expect(run(group(z, '50', '183586.22'), interest('183586.22'))).toEqual({ status: 'unsupported', reasons: [{
-    field: 'rentalIncome', code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 line 67830; T1 line 41700',
-    message: 'Alternative minimum tax may apply. BrightTax checked the full rental loss because the exact carrying charges are unknown. Check Form T691 before relying on an estimate.',
+    field: 'rentalIncome.minimumTaxCarryingCharges', code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 Part 1, lines 5 to 7',
+    message: 'Enter your share of rental carrying charges for Form T691. Include the qualifying interest and financing costs you deducted this year, such as the deductible part of a mortgage processing fee. Leave out routine bank account fees and depreciation. Enter 0.00 if none apply. If unsure, check with the CRA.',
   }] });
   expect(run(group(z, '50', '1.01'), interest('1.00'))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'RENTAL_LOSS_CARRY' }] });
 });

@@ -1,4 +1,5 @@
 // Invented entries. Amounts worked from Guide T4002 chapter 5, T2042, T1A, T1 and T691 E (25).
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -241,7 +242,7 @@ test('a loss reduces net income without lowering earnings for CPP, CWB, T778 or 
   expect(checkMinimumTax(b.draft, rates).part1).toMatchObject({ 1: 80000, 8: 0, 52: 300000, 55: 10000, 58: 1000, 62: 20000 });
 });
 
-test('T691 note 4 excludes sole owners. Part 5 line 11 still stops at one cent', () => {
+test('T691 note 4 excludes sole owners. Negative basic federal tax stops the first cent owed', () => {
   // Interest less $5,850 farm loss and 22100 gives zero. Row 98 = half of round(16129 × 14.5%).
   // Row 97 = (half of 22100 less 177882) × 20.5%, $1,169.36 or $1,169.37.
   const extra = (income: string, interestExpenses: string) => ({ ...interest(income),
@@ -252,7 +253,7 @@ test('T691 note 4 excludes sole owners. Part 5 line 11 still stops at one cent',
     part1: { 1: 0, 8: 0, 11: 0, 41: 0, 48: 0, 97: 116936, 98: 116936 }, part5: { 11: 0 },
   });
   const refused = run(f, extra('373022.44', '367172.44'));
-  expect(refused).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+  expectNegativeBasic(refused);
   expect(refused).not.toHaveProperty('result');
 });
 
@@ -368,7 +369,7 @@ test('T691 adds back only the uncertain part of 25200 at row 41', () => {
   for (const answer of [{}, { rentalOrResource: true }, { rentalOrResource: null }]) {
     expect(run(f, { ...senior, ...earlier({ ...full, ...answer }) })).toEqual({ status: 'unsupported', reasons: [{
       code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', field: 'restrictedFarmLosses.rentalOrResource', cra: 'Form T691 row 41; T1 line 41700',
-      message: 'Alternative minimum tax may apply. Check whether any losses you claimed on line 25200 came from rental or leasing property, certified films, resource expenditures or depletion allowances. Answer no for each claim where none did. If unsure, check Form T691 or leave out the affected claim.',
+      message: 'Check whether any losses you claimed on line 25200 came from rental or leasing property, certified films, resource expenditures or depletion allowances. Answer no for each claim where none did. If unsure, check Form T691 or leave out the affected claim.',
     }] });
   }
   expect(estimate(f, { ...senior, ...earlier({ ...full, rentalOrResource: false }) }).amount('42000')).toBe(4448017);
@@ -384,7 +385,7 @@ test('T691 adds back only the uncertain part of 25200 at row 41', () => {
   expect(run(f, { ...senior, nonCapitalLosses: uncertain, ...earlier(claim('87315.88')) }))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'NON_CAPITAL_LOSS_MINIMUM_TAX' }] });
   expect(run(f, { ...senior, ...earlier(claim('311895.81')) }))
-    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+    .toMatchObject({ status: 'unsupported', reasons: [{ code: 'NON_CAPITAL_LOSS_MINIMUM_TAX' }] });
 });
 
 test('line 15000 uses the restricted deduction even when the actual loss would hide an overflow', () => {

@@ -1,4 +1,5 @@
 // T4A, 5000-R, Schedule 6, Schedule 11, SK428 and T691 (25). CRA Folio S1-F2-C3, 3.90–3.101.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -114,13 +115,12 @@ test('5000-D1 line 30000 reaches its minimum at 253,414', () => {
   expect(moneyAt(result, t1('30000'))).toBe(1453800);
 });
 
-test('T691 refuses minimum tax even with withholding', () => {
+test('T691 includes minimum tax even with withholding', () => {
   // 600,000 + 4,500 - 500 - 500,000 dues = 104,000. Add back half the dues.
   // (354,000 - 177,882) x 20.5% less half the BPA credit exceeds ordinary tax
   // of 8,319.38 + (104,000 - 57,375) x 20.5% less the full credit.
-  expect(run({ t4aSlips: [slip({ box042: '600000.00', box105: '4500.00', box022: '50000.00' })],
-    otherDues: { amount: '500000.00', meetsConditions: true } }))
-    .toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+  expectMinimumTax(run({ t4aSlips: [slip({ box042: '600000.00', box105: '4500.00', box022: '50000.00' })],
+    otherDues: { amount: '500000.00', meetsConditions: true } }), 3493483 - 1553880);
 });
 
 const awards = [slip({ box105: '1000.00' })];

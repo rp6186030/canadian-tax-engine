@@ -1,4 +1,5 @@
 // T2091(IND), Schedule 3, T1, SK428 and T691 E (25). Folio S1-F3-C2, 2.69–2.72.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -110,7 +111,7 @@ test('joint shares on one form, partial exemption through refund and balance', (
   expect(estimate([sale], { taxInstalments: '4000.00' }).outcome).toEqual({ kind: 'refund', amount: dollars('885.27') });
 });
 
-test('T691 takes only the unexempted gain, stopping at one cent above ordinary tax', () => {
+test('T691 takes only the unexempted gain, including one cent above ordinary tax', () => {
   // 681139.06 x (1 - 3/6) = 340569.53. 12700 rounds to 170284.77.
   // T1: 20081.25 + round((170284.77 - 114750) x .26) - 2338.71 = 32181.58.
   // T691: round((340569.53 - 177882) x .205) - 1169.36 = 32181.58.
@@ -122,10 +123,7 @@ test('T691 takes only the unexempted gain, stopping at one cent above ordinary t
     21: 17028477, 22: 17028476, 23: 17028476, 27: 34056953, 44: 34056953, 81: 34056953, 82: 34056953, 103: 3218158 });
   expect(c.part3[15]).toBe(3218158);
   expect(c.part5[11]).toBe(0);
-  expect(run([{ ...sale, proceeds: '791139.08' }])).toEqual({ status: 'unsupported', reasons: [{
-    field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run([{ ...sale, proceeds: '791139.08' }]), 1);
 });
 
 test('living transfer requires attribution clearance on each positive gain, including without designation', () => {

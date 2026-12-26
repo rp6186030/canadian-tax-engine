@@ -1,4 +1,5 @@
 // Invented shares. See docs/joint-investments-2025.md for the printed 2025 forms.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -119,14 +120,14 @@ test('two equal owners reconcile odd cents on the same T5 and T3 without splitti
   expect(shares[0]!.map((value, i) => value + shares[1]![i]!)).toEqual([3, 3, 8, 2, 101, 99, 3]);
 });
 
-test('T691 Part 5 line 11 stops a one-cent excess from a joint sale and both joint slips', () => {
+test('T691 Part 5 line 11 includes a one-cent excess from a joint sale and both joint slips', () => {
   // Schedule 3: 100,000 + 200,000 + 40,569.53 or .54. Both halve to 170,284.77.
   // Regular: 20,081.25 + 26% × (170,284.77 - 114,750) - 2,338.71 = 32,181.58.
   // T691 restores the remainder. (Full gain - 177,882) × 20.5% - 1,169.36
   // (half the basic credit) gives 32,181.58 then 32,181.59.
   const gains = { ...t5({ box18: '100000.00' }), ...t3({ box21: '200000.00' }) };
   expect(estimate({ ...gains, ...sold({ proceeds: '40569.53' }) }).amount('12700')).toBe(17028477);
-  blocked({ ...gains, ...sold({ proceeds: '40569.54' }) }, 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run({ ...gains, ...sold({ proceeds: '40569.54' }) }), 1);
 });
 
 const active = [

@@ -1931,6 +1931,22 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: My own seed 777531 gave no differences on 575 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5504 tests passed.
 - Left or unclear: Nothing.
 
+### 2026-12-25 20:29 - #244 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Completed ten former minimum-tax stops through T1 settlement, and kept the stop where T691 Part 2 row 7 is negative. Added six returns for investment land, donations and dividends, a rental sale, foreign tax, a prior carryover and OAS repayment. All eleven original inputs are unchanged.
+- Tested: A separate exact-arithmetic script checked 3,618 amounts, four ratios, 12 CPP month counts and the full row sets. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the fixtures with the engine after integration. Check the exact refusal code for the negative Part 2 row 7 case and reconcile the three Schedule 8 Part 3 field codes with the legacy row names in the return test runner.
+
+### 2026-12-25 20:42 - #244 - Codex - fixture follow-up
+- Did: Recorded the rental sale checkbox as No, set the negative basic federal tax reason on minimum-tax return 08, and renamed disability return 06 to reflect its completed estimate. Updated the affected fixture READMEs. None of these returns uses the old minimum tax question.
+- Tested: All 29 format tests passed. Compared all 17 fixtures with the prior commit and verified that the return inputs and tax amounts are unchanged. Rechecked that return 08 has signed basic federal tax of −$3,194.87 and minimum tax of $18,201.67.
+- Left or unclear: Nothing in the fixture follow-up.
+
+### 2026-12-25 20:40 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T691, the tax due on T1 and SK428, the claim for earlier years and the balance for 2026. Added checks for rental charges and foreign tax. Recorded the CRA sources and the cases that need review.
+- Tested: Both type checks and 5,517 tests passed. Checked printed rows, rates, questions, one-cent limits, refunds and balances. All 564 earlier estimates matched the starting commit exactly after renaming the old question in memory.
+- Left or unclear: The separate returns work needs to update 11 former refusals and 12 saved question lists in child-care-study and joint-investments. Those 23 tests and the coverage check still fail. Negative basic tax when minimum tax is due, a negative SK428 addition and an unknown country split still need CRA guidance.
+- Follow-up: After joining the returns, kept T691 line 77 at zero when line 69 is blank and allowed the negative basic tax reason in the return tests. No expected amounts changed. Both type checks and 5,545 tests passed. Two hand returns still need their author's updates to the reason and the Schedule 3 tick box.
+
 ### 2026-12-25 20:42 - #241 - Codex GPT-6.3 Astra - builder
 - Did: Joined main through #246 and kept both work logs. Applied the three reviewed changes about transfers, old equipment with no past depreciation and sales tax. Pointed sellers to the equipment entry and added the replacement property reminder for business recapture.
 - Tested: Both type checks and all 5,564 tests passed, including the six hand-worked sales. Tested a first sale at full opening cost and a rental loss at the one-cent minimum tax boundary. In a separate copy, counting the equipment gain on T691 row 6 failed the new test on all three statements.
@@ -1945,3 +1961,23 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked equipment sales at fb067f4 after the wording changes and the join with main. Approved.
 - Tested: All 3,390 saved entries gave the same amounts and refusals as c8bbf7e. The only change is the recapture reminder, on the right returns. Of 600 new random returns, 536 gave a number and all matched my own calculator. The other 64 stopped on existing loss and inventory rules. Tests caught four deliberate breaks, including the one missed before. All 5,564 tests passed.
 - Left or unclear: Whether a sale to a child, parent or sibling can be confirmed was checked by reading, because the entry does not ask who the buyer was.
+
+### 2026-12-25 20:49 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Joined the equipment sales work from main. Kept the recapture and minimum tax reminders. Checked that equipment gains stay out of the rental calculation.
+- Tested: Both type checks and all 5,610 tests passed. Checked a tie and one cent of minimum tax on business and farm sales, with and without a rental loss. Checked the stop for missing rental charges. All existing return files are unchanged and the six equipment returns match main.
+- Left or unclear: The original one-cent case still stops because basic federal tax is negative. The new cases have positive basic tax and show the bill. Independent review is pending.
+
+### 2026-12-25 20:57 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Clarified who needs to confirm an earlier minimum tax balance or report a business outside Saskatchewan. Used the T691 special credit in the unused foreign tax reminder. Explained why the carrying charge split leaves tax unchanged when rentals made a profit. Updated the notes on when the engine stops.
+- Tested: Both type checks and all 5,613 tests passed. The reminder stays off when credits cover all $1,165.85 paid and appears when $25.89 is unused. Checked the rental message at break-even and verified that both ends of the charge range give zero on T691 Part 1 line 7 for a profit. No expected amounts changed.
+- Left or unclear: The mixed check still compares against the earlier refusal. Only its documentation changed.
+
+### 2026-12-25 21:05 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Clarified that rental carrying charges include the deductible part of a mortgage processing fee and exclude routine bank account fees. Updated the question, message, tests and notes.
+- Tested: Both type checks and all 5,614 tests passed. With a $600,000 share gain and a $7,500 rental loss, $2,500 of interest plus a $500 deductible fee gave $3,000, $0 and $3,000 on T691 Part 1 lines 5 to 7 and a balance owing of $128,483.09.
+- Left or unclear: No open wording questions. The calculation and all existing expected amounts are unchanged.
+
+### 2026-12-25 20:52 - #244 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the minimum tax and carryover change at d3760b9 against the printed T691, T1 page 7, SK428 page 3, T2036 and T2209, and the CRA pages for lines 40427 and 41700. Requested two changes: the exceptions question and balance help, which stop people who only have customers outside Saskatchewan or never heard of this tax, and a note that says foreign tax was left out when it was fully credited.
+- Tested: npm ci, both type checks and all 5,547 tests passed. A separate calculator found no differences in 1,382 returns that owe minimum tax and 1,967 with a carryover. 1,722 estimates with no minimum tax or carryover matched origin/main exactly. Tests caught all 13 deliberate calculation errors.
+- Left or unclear: The two fixes and a test for the foreign tax note. The joined version at 67b4e8b was not tested. How an assessment shows the 2018 part, negative basic federal tax, a negative SK428 line 68 and the country split still need the CRA.

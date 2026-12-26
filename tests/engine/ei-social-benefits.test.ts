@@ -1,4 +1,5 @@
 // Independent examples from T4E, T5007, 5000-R, 5000-D1, SK428 and T691 (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -149,16 +150,16 @@ describe('T4E chart and T1 Steps 2 to 6', () => {
     expect(checkMinimumTax(draft, files.federal, false).part1[1]).toBe(-15000);
   });
 
-  test('T691 still refuses a return owing minimum tax', () => {
+  test('T691 includes minimum tax on EI income', () => {
     // 597,000 + 10,000 + 3,000 - 500,000 dues = 110,000. Deduct 3,000 EI and 3,000 T5007.
     // T691 row 1 = 104,000. Row 82 adds 50% of dues = 354,000. Row 103 = 20.5% x
     // (354,000 - 177,882) - half of 2,338.71 = 34,934.83. Regular tax =
     // 8,319.38 + 20.5% x (104,000 - 57,375) - 2,338.71 = 15,538.80. Part 5 line 11 > 0.
-    expect(run({
+    expectMinimumTax(run({
       otherInterest: interest('597000.00'), otherDues: { amount: '500000.00', meetsConditions: true },
       t4eSlips: [ei({ box14: '10000.00', box15: '10000.00', box22: '500.00' })],
       t5007Slips: [benefits({ box10: '1000.00', box11: '2000.00' })],
-    })).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    }), 3493483 - 1553880);
   });
 });
 
@@ -271,14 +272,13 @@ describe('several 30% T4Es at line 23400', () => {
     }
   });
 
-  test('deductions take income below the EI threshold but minimum tax still stops the return', () => {
+  test('deductions take income below the EI threshold but minimum tax still applies', () => {
     // 579,700 + 300 - 500,000 dues = 80,000 on 23400 and 26000. T691 Part 1
     // adds back half the dues. 20.5% of (330,000 - 177,882) exceeds even
     // regular tax before credits (8,319.38 + 20.5% of 22,625), so Part 5 line 11 > 0.
-    expect(run({ t4eSlips: [first, second], otherInterest: interest('579700.00'),
-      otherDues: { amount: '500000.00', meetsConditions: true } })).toEqual({
-      status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })],
-    });
+    // Subtract 1,169.36 and 2,338.71 respectively.
+    expectMinimumTax(run({ t4eSlips: [first, second], otherInterest: interest('579700.00'),
+      otherDues: { amount: '500000.00', meetsConditions: true } }), 3001483 - 1061880);
   });
 });
 

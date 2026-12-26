@@ -1,11 +1,11 @@
 // T776 E (25) Parts 3 and 4 and T4036(E) Rev. 25, chapters 1–4.
 // See docs/rental-2025.md for the sources and scope, checked 2026-12-23.
 import federal from '../../../data/2025/federal.json';
-import { ZERO, type Cents } from '../../money';
+import { add, minCents, subtract, ZERO, type Cents } from '../../money';
 import { saleReasons } from './rentalSales';
 import { omitRentalCca, readRentalCca, type RentalCca } from './rentalCca';
 import { join, type Reader, type Obj } from '../reader';
-import { parseRate, type Rate } from '../../rate';
+import { applyRate, parseRate, type Rate } from '../../rate';
 import { reasonAt, type Section } from '../section';
 
 const expenseQuestions = {
@@ -55,6 +55,7 @@ type RentalSet = {
   readonly coOwnerExpenses: Cents;
 };
 type Rental = RentalSet & {
+  readonly minimumTaxCarryingCharges?: Cents | null;
   readonly additionalProperties: readonly RentalSet[];
   readonly cca: RentalCca | null;
 };
@@ -168,7 +169,7 @@ export const rentalIncome: Section<Rental | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
     if (raw === null) return null;
-    const obj = reader.object(raw, path, [...keys, 'cca', 'additionalProperties']);
+    const obj = reader.object(raw, path, [...keys, 'cca', 'additionalProperties', 'minimumTaxCarryingCharges']);
     if (!obj) return undefined;
     const first = readSet(reader, obj, path, otherYear);
     if (!first) return undefined;
@@ -185,9 +186,20 @@ export const rentalIncome: Section<Rental | null> = {
     }
     const cca = Object.hasOwn(obj, 'cca') ? readRentalCca(reader, obj.cca, join(path, 'cca'), rows.length + 1, otherYear) : null;
     if (cca === undefined) return undefined;
+    // T691 Part 1 line 5. The combined expense fields give only a ceiling.
+    const charges = reader.optionalMoney(obj, 'minimumTaxCarryingCharges', path);
+    if (charges === undefined) return undefined;
+    const ceiling = [first, ...additionalProperties].reduce((sum, set) => {
+      const costs = add(...Object.values(set.expenses));
+      const possible = minCents(add(set.expenses.interestAndBankCharges, set.expenses.other), subtract(costs, set.personalPortion));
+      return sum + BigInt(set.coOwnerExpenses) + BigInt(set.ownershipPercent ? applyRate(possible, set.ownershipPercent) : possible);
+    }, 0n);
+    if (!otherYear && charges && BigInt(charges) > ceiling) return reader.fail(path + '.minimumTaxCarryingCharges',
+      'Carrying charges cannot exceed your share of eligible rental expenses. Check lines 8710, 9270 and 9945 and leave out personal use.');
+    const minimumTaxCarryingCharges = charges ?? (ceiling === 0n ? ZERO : null);
     if (!cca && !hasAmounts(first) && !additionalProperties.some(hasAmounts)) return null;
     const shared = first.ownershipPercent || additionalProperties.some(set => set.ownershipPercent);
-    return { ...first, additionalProperties, cca: cca && shared ? { ...cca, coOwned: true } : cca };
+    return { ...first, additionalProperties, minimumTaxCarryingCharges, cca: cca && shared ? { ...cca, coOwned: true } : cca };
   },
   reasons(entry, path) {
     if (!entry) return [];

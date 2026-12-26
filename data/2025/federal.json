@@ -2,6 +2,17 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "minimumTaxCarryforwardYears": {
+      "kind": "multiplier",
+      "description": "Years an unused minimum tax balance can be carried forward",
+      "multiplier": "7",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40427-minimum-tax-carryover.html",
+        "form": "CRA line 40427 (2025)",
+        "location": "Who can claim this credit, carry-forward period",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "agriInitialDeadline": {
       "kind": "date",
       "description": "Initial deadline for Saskatchewan AgriStability and AgriInvest forms",

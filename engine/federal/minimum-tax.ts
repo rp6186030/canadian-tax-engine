@@ -1,18 +1,12 @@
 // Form T691 E (25), Part 1, Parts 2 to 5: is minimum tax owed? Checked 2026-12-22.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf
-// Minimum tax itself is not calculated, so nothing here is written on the return. See docs/foreign-income-2025.md for Part 4.
+// See minimum-tax-return.ts for the printed rows, Parts 6–8 and transfers to T1 and SK428.
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
-import type { Reason } from '../input/reason';
 import { add, floorAtZero, maxCents, minCents, subtract, ZERO, type Cents } from '../money';
 import { applyRate } from '../rate';
 import type { RateFile } from '../rate-file';
 import { federalRates } from './worksheet';
-
-export const MINIMUM_TAX_OWED: Reason = {
-  code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-  message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-};
 
 // Every T1 line that changes the check. 'used' lines are read below. A 'stops' line has a row that is
 // not built: the item that adds the line must build the row here and change it to 'used'.
@@ -138,7 +132,7 @@ export const T691_T1_LINES = {
   // Parts 2 and 3
   '40400': 'used', '35000': 'used', // Part 2 rows 1 and 2; 35000 includes donations and the 34990 top-up
   '40425': 'used', // Part 2 row 3
-  '40427': 'stops', // Part 2 row 6, Part 8
+  '40427': 'used', // Part 2 row 6, Part 8
   '127': 'stops', // Part 3 row 4 and Part 5 row 5, federal surtax
   '131': 'stops', // Part 3 row 5, investment tax credit recapture
   // Foreign interest and dividends on 12100 enter row 1 through 23400. No gross-up.
@@ -146,9 +140,9 @@ export const T691_T1_LINES = {
   '41000': 'used', '41200': 'used', '41400': 'used', // Part 3 rows 11 to 13
 } as const;
 
-// Lines the form names that cannot change whether minimum tax is owed.
+// These references are used after Part 5.
 export const T691_OTHER_LINES = {
-  '41600': 'Parts 7 and 8, the minimum tax carryover',
+  '41600': 'Total credits in Part 7 row 6 and Part 8 row 7',
   '41700': 'Where Part 6 puts the minimum tax',
   '42900': 'Part 6 footnote, the Quebec and Yukon abatements',
   '137': 'Row 100 for Quebec residents, who are not covered',
@@ -168,7 +162,7 @@ export type MinimumTaxCheck = {
 
 // Run after the federal tax lines are written.
 export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO,
-  priorLossAdjustment: 'none' | 'full' | Cents = 'none', rentalCapitalGain = ZERO): MinimumTaxCheck {
+  priorLossAdjustment: 'none' | 'full' | Cents = 'none', rentalCapitalGain = ZERO, carryingCharges?: Cents | null): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -210,14 +204,14 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const tooLarge = () => new EntryError(row62 ? 'northernResidents' : row48 ? claimField()
     : deferred ? 'deferredSecurityOptions.benefitsNoLongerDeferred' : 't4Slips',
     'The claim and other amounts make the minimum tax calculation too large. Check the entries.');
-  if ((row48 || row62 || row61 || options) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
+  if (BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   // T691 E (25) p1 notes 2–3. For signed rent N after line 9936, and C
   // equal to rental CCA plus qualifying carrying charges and G equal to net taxable rental gains,
   // row 7 = min(C, max(0, -N - G)). T4036 also lists interest under 9270 (phone
   // equipment, vacant land). Neither 8710 nor the combined personal share
   // identifies C. Use the whole loss as the upper bound (#99). Rows 5/6
-  // below are a pair giving this bound, not amounts to file. Bank fees and
+  // without an exact entry are a bound only. Do not print them. Routine bank account fees and
   // personal use can only reduce the true adjustment. Nothing downstream
   // decreases with row 7, and regular tax is independent of it.
   const rental = amount('12600');
@@ -225,7 +219,10 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   // 9936 and row 7 stays zero. With a loss, the full loss bound still applies.
   const cca = draft.lines.some(({ ref }) => ref.form === 'T776' && ref.line === '9936')
     ? draft.get('T776', '9936').amount : ZERO;
-  const row5 = add(cca, floorAtZero(subtract(ZERO, rental)));
+  const charges = carryingCharges ?? floorAtZero(subtract(ZERO, rental));
+  if (BigInt(cca) + BigInt(charges) > limit) throw new EntryError('rentalIncome.minimumTaxCarryingCharges',
+    'The carrying charges and rental depreciation are too large together. Check both amounts.');
+  const row5 = add(cca, charges);
   const taxableRentalGain = rentalCapitalGain > ZERO ? applyRate(rentalCapitalGain, rates.rate('capitalGainsInclusionRate').rate) : ZERO;
   if (BigInt(rental) + BigInt(row5) + BigInt(taxableRentalGain) > limit) {
     throw new EntryError('rentalIncome', 'Rental income and gains make the minimum tax total too large. Check your entries.');
@@ -284,7 +281,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row52 = amount('21400');
   // Each subtotal is non-negative. Check before narrowing any sum to cents.
   function deductionTotal(...parts: Cents[]) {
-    if ((row48 || row62 || row61 || options) && parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
+    if (parts.reduce((sum, part) => sum + BigInt(part), 0n) > limit) throw tooLarge();
     return add(...parts);
   }
   const row53 = deductionTotal(row50, row51, row52); // 47 blank
@@ -325,7 +322,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row85 = applyRate(subtract(amount('12000'), amount('12010')), rates.rate('minimumTaxEligibleDividendRate').rate);
   const row86 = add(row84, row85);
   const row92 = row86;
-  const row93 = floorAtZero(subtract(row82, row92));
+  const row93 = row82 > row92 ? subtract(row82, row92) : ZERO;
   const row95 = floorAtZero(subtract(row93, rates.amount('minimumTaxBasicExemption').amount));
   const row97 = applyRate(row95, rates.rate('minimumTaxRate').rate);
   const row98 = applyRate(must('33800'), rates.rate('minimumTaxCreditRate').rate);
@@ -334,12 +331,15 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const row103 = floorAtZero(subtract(row97, row102));
 
   // --- Part 2. The form does not floor rows 5 and 7. ---
+  if (BigInt(must('35000')) + BigInt(amount('40425')) > limit) throw tooLarge();
   const basicCredits = add(must('35000'), amount('40425'));
-  const basicFederalTax = subtract(must('40400'), basicCredits);
+  const beforeCarryover = subtract(must('40400'), basicCredits);
+  const carryover = amount('40427');
+  const basicFederalTax = subtract(beforeCarryover, carryover);
 
   // --- Part 3. Rows 4, 5 and 8 are zero. ---
   const tax7 = amount('40500');
-  const tax10 = floorAtZero(subtract(basicFederalTax, tax7));
+  const tax10 = basicFederalTax > tax7 ? subtract(basicFederalTax, tax7) : ZERO;
   const tax12 = amount('41200');
   const tax14 = add(amount('41000'), tax12, amount('41400'));
   const tax15 = floorAtZero(subtract(tax10, tax14));
@@ -375,7 +375,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
       69: row69, ...(commission ? { 70: row70 } : {}), 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
       82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
-    part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: basicFederalTax, 7: basicFederalTax },
+    part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: beforeCarryover, ...(carryover ? { 6: carryover } : {}), 7: basicFederalTax },
     part3: { 7: tax7, 9: tax7, 10: tax10, 14: tax14, 15: tax15 },
     part4: { 1: ZERO, 2: taxedForeignIncome, 3: foreign3, 4: foreign4, 6: foreign6, 7: foreign7,
       8: ZERO, 9: foreign7, 10: foreign10, 11: foreign11 },

@@ -1,5 +1,7 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { carryover40427 } from './federal/minimum-tax-return';
+import { skAdditionalTax, skCarryover } from './saskatchewan/minimum-tax';
 import { caregiver30425 } from './federal/infirm-adults';
 import { adultAmount } from './federal/adult-dependants';
 import { transferredTuition } from './federal/other-dependants';
@@ -161,6 +163,9 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58340': skHomeRenovationExpenses,
   'SK428 58440': skDisabilityAmount,
   'T1 12100': interestLine,
+  'T1 40427': carryover40427,
+  'SK428 61540': skCarryover,
+  'SK428 68': skAdditionalTax,
   'T1 40500': federalForeignCredit,
   'SK428 70': saskatchewanForeignCredit,
   'T1 41000': federalPoliticalCredit,

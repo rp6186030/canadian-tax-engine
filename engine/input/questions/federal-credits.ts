@@ -65,12 +65,18 @@ export const FEDERAL_CREDIT_QUESTIONS = {
     ask: 'Did you claim a reserve on line C of your 2024 Form T1206 (Tax on Split Income)? This can require the 2025 form even if you received no dividends or sold no shares in 2025.',
     message: 'A reserve from the 2024 tax-on-split-income form is not covered yet.',
   },
-  // The engine checks whether 2025 minimum tax is owed: see federal/minimum-tax.ts.
-  minimumTax: {
-    code: 'MINIMUM_TAX', cra: 'T1 line 40427; Form T691; SK428 lines 61540 and 68',
-    lines: ['T1 40427', 'SK428 61540', 'SK428 68'],
-    ask: 'Did you pay alternative minimum tax in an earlier year, and is some of it still left to use?',
-    message: 'Minimum tax carried over from an earlier year is not covered yet.',
+  minimumTaxExceptions: {
+    code: 'MINIMUM_TAX_EXCEPTIONS', cra: 'Form T691, Parts 1, 3, 8 and 9', lines: [],
+    ask: [
+      'Do any of these apply to you for 2025? Answer yes if unsure.',
+      '- You paid alternative minimum tax for any year from 2018 to 2024 and cannot confirm how much is still unused or how much is from 2018.',
+      '- You need the section 119 credit for a former resident of Canada.',
+      '- You have resource property or flow-through shares to report in Part 9 of Form T691.',
+      '- Your business had a permanent establishment outside Saskatchewan, such as an office, shop or other fixed place of business, or you have to pay income tax to more than one province or territory. Customers or online sales elsewhere do not count by themselves.',
+      '- You need the federal surtax on income earned outside Canada or the federal logging tax credit.',
+      '- You have a certified film property or tax shelter adjustment on Form T691.',
+    ].join('\n'),
+    message: 'Check the minimum tax exceptions with the CRA. BrightTax needs confirmed balances and cannot calculate the special credits, adjustments or taxes listed here.',
   },
   foreignIncomeTax: {
     code: 'FOREIGN_TAX', cra: 'T1 line 40500; Forms T2209 and T2036; SK428 line 70',

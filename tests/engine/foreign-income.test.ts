@@ -1,5 +1,6 @@
 // Invented 2025 amounts. Expectations from 5000-D1 p1, T1 pp3–7, T2209 pp1–5,
 // SK428 pp1–3, T2036 and T691 pp5–8. All amounts below are cents unless quoted.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -337,7 +338,7 @@ test('one cent below, at and above T691 Part 5 after the special credit', () => 
     expect(checked.part3).toMatchObject({ 7: 5145, 9: 5145, 10: 123484, 15: 123484 });
     expect(checked.part5).toMatchObject({ 1: minimumAfterCredit + 10000, 2: 10000, 3: minimumAfterCredit, 4: 123484, 6: 123484, 7: 0, 11: 0 });
   }
-  blocked(near('27'), 'MINIMUM_TAX_OWED');
+  expectMinimumTax(run(near('27')), 1);
 });
 
 test('old entries, blank boxes and false conditions on zero income', () => {

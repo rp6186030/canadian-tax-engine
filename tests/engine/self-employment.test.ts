@@ -1,4 +1,5 @@
 // Invented entries. Expected amounts are from the 2025 T2125, Schedule 8, T1, SK428 and cited worksheets.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -491,7 +492,7 @@ test.each([
   const changes = { ...interest(income), investmentExpenses: { carryingCharges: z, interestExpenses, otherExpenses: z, meetsConditions: true } };
   if (gross > 117294) {
     const refused = run(businessIncome, changes);
-    expect(refused).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+    expectNegativeBasic(refused);
     expect(refused).not.toHaveProperty('outcome');
     return;
   }
