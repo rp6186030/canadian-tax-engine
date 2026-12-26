@@ -15,5 +15,5 @@
     "noUncheckedSideEffectImports": true,
     "types": ["node"]
   },
-  "include": ["engine/**/*.ts", "tests/**/*.ts", "data/**/*", "vitest.config.ts"]
+  "include": ["engine/**/*.ts", "tests/**/*.ts", "ui/app/tests/**/*.ts", "data/**/*", "vitest.config.ts"]
 }

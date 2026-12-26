@@ -1,0 +1,65 @@
+import federal from '../../data/2025/federal.json';
+import saskatchewan from '../../data/2025/saskatchewan.json';
+import { parseRateFile } from '../../engine/rate-file';
+import { calculateReturn } from '../../engine/return';
+import { pageFor, unfinished, type Draft, type Form, type Page } from './answers';
+import { toEntries, type Ready } from './entries';
+import { fieldAt } from './fields';
+
+export function locate(field: string, draft: Draft, form: Form = []) {
+  const path = field.replace(/\[(\d+)\]/g, '.$1');
+  if (path === 'pick') return { page: 'pick', box: 'pickedAll' };
+  if (['about', 'year', 'scope'].includes(path)) return { page: path, box: path };
+  const page = pageFor(path, draft.selected);
+  if (page === 'review') return { page, box: 'review' };
+  const control = form.find(c => c.path === path) ?? form.find(c => c.path.startsWith(path + '.'));
+  if (control) return { page: control.page ?? page, box: control.path };
+  if (fieldAt(path) || path === 'taxYear') return { page, box: path };
+  return { page, box: page };
+}
+
+// calculateReturn accepts unknown. Restrict the only call in the app to complete entries.
+function calculate(ready: Ready) {
+  return calculateReturn(ready.entries, {
+    federal: parseRateFile(federal), saskatchewan: parseRateFile(saskatchewan),
+  });
+}
+
+export function estimate(draft: Draft, form: Form = []) {
+  try {
+    const ready = toEntries(draft, form);
+    const { leftOut } = ready;
+    const link = <T extends { field: string }>(item: T) => ({ ...item, ...locate(item.field, draft, form) });
+    if (ready.kind === 'invalid') return { status: 'invalid', problems: ready.problems.map(link), leftOut } as const;
+    const result = calculate(ready);
+    switch (result.status) {
+      case 'invalid': return { status: result.status, problems: result.problems.map(link), leftOut } as const;
+      case 'unsupported': return { status: result.status, reasons: result.reasons.map(link), leftOut } as const;
+      case 'estimate': {
+        const { result: ledger, ...summary } = result;
+        return { ...summary, lines: ledger.lines, leftOut };
+      }
+    }
+  } catch {
+    return { status: 'error', message: 'We could not work out an estimate. Your entries are kept. Try again.' } as const;
+  }
+}
+
+export type ScreenResult = ReturnType<typeof estimate>;
+
+// Use one edit path for names, selection, repeated rows and answers. Rebuild
+// every topic so that a later edit can reopen an earlier step.
+export function session(draft: Draft, describe: (draft: Draft) => Form) {
+  let result: ScreenResult | undefined;
+  return {
+    get result() { return result; },
+    run() { return result = estimate(draft, describe(draft)); },
+    edit(page: Page, change: (draft: Draft) => void) {
+      result = undefined;
+      delete draft.finished[page];
+      change(draft);
+      const form = describe(draft);
+      for (const topic of unfinished(draft, form)) delete draft.finished[topic];
+    },
+  };
+}
