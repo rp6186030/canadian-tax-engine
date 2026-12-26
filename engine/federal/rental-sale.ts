@@ -1,4 +1,5 @@
 // T4036 Chapter 4, T776 E (25) pp. 2–4, 7 and Schedule 3 p. 3. See docs/rental-sale-2025.md.
+import type { Parcel } from '../input/sections/farmLandSales';
 import { EntryError } from '../entry-error';
 import { equipment, type Property, type RentalCca } from '../input/sections/rentalCca';
 import type { RentalSale } from '../input/sections/rentalSales';
@@ -13,6 +14,7 @@ const classes = 'rentalIncome.cca.classes';
 const conditions = { input: 'rentalIncome.cca.meetsConditions' };
 export function checkedRental(amount: bigint, field: string) {
   if (!Number.isSafeInteger(Number(amount))) {
+    if (field === 'farmLandSales') throw new EntryError(field, 'The total for rented land and other rental sales is too large. Check your entries.');
     throw new EntryError(field, 'A total on Form T776 is too large. Check your rental amounts.');
   }
   return cents(Number(amount));
@@ -99,11 +101,13 @@ export function rentalPrices(cca: RentalCca | null | undefined, file: RateFile) 
 }
 export type RentalPrices = ReturnType<typeof rentalPrices>;
 
-export function rentalGain(prices: RentalPrices) {
-  return checkedRental(prices.reduce((sum, p) => sum + BigInt(p.gain) + BigInt(p.landGain), 0n), classes);
+export function rentalGain(prices: RentalPrices, parcels: readonly Parcel[] = []) {
+  const land = parcels.filter(s => s.use === 'rental');
+  const start = land.reduce((sum, s) => sum + BigInt(s.gain), 0n);
+  return checkedRental(prices.reduce((sum, p) => sum + BigInt(p.gain) + BigInt(p.landGain), start), land.length ? 'farmLandSales' : classes);
 }
 
-export function rentalDisposals(cca: RentalCca | null, file: RateFile, lines: ResultLine[]) {
+export function rentalDisposals(cca: RentalCca | null, file: RateFile, lines: ResultLine[], parcels: readonly Parcel[] = []) {
   const area = (part: string) => worksheet(file.year, 'T776', part, lines);
   const land: Price[] = [];
   const equipmentSales: LineAmount[] = [];
@@ -139,8 +143,11 @@ export function rentalDisposals(cca: RentalCca | null, file: RateFile, lines: Re
   }
   total('Area D', '9926', 'Total equipment dispositions in the year: Total of column 5', equipmentSales);
   total('Area E', '9928', 'Total building dispositions in the year: Total of column 5', buildings);
+  const rented = parcels.filter(s => s.use === 'rental');
+  for (const s of rented) land.push({ amount: s.proceeds, source: { input: s.path + '.proceeds' } });
   if (land.length) area('Area F').money('9924', 'Total proceeds from all land dispositions in the year',
-    checkedRental(land.reduce((n, p) => n + BigInt(p.amount), 0n), classes), land.map(p => show(p.amount)).join(' + '), land.map(p => p.source));
+    checkedRental(land.reduce((n, p) => n + BigInt(p.amount), 0n), rented.length ? 'farmLandSales' : classes), land.map(p => show(p.amount)).join(' + '),
+    [...land.map(p => p.source), ...rented.map(s => ({ input: s.path + '.use' }))]);
   return rows;
 }
 

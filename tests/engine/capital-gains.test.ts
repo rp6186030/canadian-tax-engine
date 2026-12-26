@@ -327,7 +327,7 @@ describe('complete questions, including the direction for uncertainty', () => {
     expect(QUESTIONS.capitalGains.ask).toBe([
       'Did any of these apply in 2025? Answer yes if any apply or you are unsure.',
       '- Leave out anything you bought, sold or held inside a registered account, such as a TFSA or RRSP.',
-      '- For all the points below, leave out sales entered under rental sales or in the home and land section. Also leave out sales, trade-ins and scrapped items reported under farm or business equipment depreciation.',
+      '- For all the points below, leave out sales entered under rental sales, farm land sales or in the home and land section. Also leave out sales, trade-ins and scrapped items reported under farm or business equipment depreciation.',
       '- You disposed of a home, cottage, land, other real estate, a right to buy a home, flipped property or depreciable property. Include a fully exempt sale you have not entered.',
       '- You sold personal-use property, such as a car or furniture, for more than $1,000 and made a gain. Count a gain only if the price exceeded your adjusted cost base plus selling expenses. Use $1,000 if your adjusted cost base was lower.',
       '- You had a gain or loss on listed personal property, such as art, jewellery, coins or stamps.',
@@ -342,8 +342,8 @@ describe('complete questions, including the direction for uncertainty', () => {
       '- You had gains or losses on a T5013 or T4PS slip or a negative amount in T5008 box 21.',
       '- You want to claim a capital loss from another year. Leave out net capital losses covered by the separate line 25300 section. Non-capital losses go in the line 25200 section.',
       '- You disposed of a partnership interest, had gains from a graduated rate estate, or had gains that a tax treaty exempts from Canadian tax (deducted on line 25600).',
-      '- You want to claim the Saskatchewan farm and small business capital gains tax credit.',
-      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales or in the home and land section and items reported under farm or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
+      '- You want to claim the Saskatchewan farm and small business capital gains tax credit. Count this even for a sale you entered under farm land sales.',
+      '- You have another 2025 disposition, gain or loss to report that you did not enter here. Apart from sales entered under rental sales, farm land sales or in the home and land section and items reported under farm or business equipment depreciation or business investment losses, only publicly traded shares, mutual fund units, the private company shares described above, ordinary bonds, crypto-assets, T3 box 21 and T5 box 18 amounts are covered.',
     ].join('\n'));
   });
   test('T1206 pages 1, 2 and 6 screen both minors and other split income', () => {

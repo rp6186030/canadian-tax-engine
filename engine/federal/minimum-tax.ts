@@ -100,7 +100,7 @@ export const T691_T1_LINES = {
   // row 98 via 33800. OAS recovery is neither film nor resource costs. See docs/seniors-2025.md.
   '23200': 'used', // Part 1 row 2 and Part 9 row 1: exclude only OAS recovery and RDSP income repayment
   '22400': 'stops', // Part 9, row 14
-  '25600': 'stops', // row 17
+  '25600': 'used', // Treaty pensions reduce row 1 via 25700. Row 17 is only for exempt capital gains.
   // #224, #230: 13800 and 15800 enter 19700 before rows 15 and 21. No separate
   // add-back for the principal residence exemption. See docs/home-sale-2025.md.
   // T1436 row 17 reduces 19700 and 12700 before rows 15 and 21. T1 21699 is
@@ -121,7 +121,7 @@ export const T691_T1_LINES = {
   // separately. Changes to 10100 affect row 1, credits and ordinary tax.
   '22900': 'used', // rows 69–71. See docs/t4-amounts-2025.md for the box 77 bound.
   '12000': 'used', '12010': 'used', // rows 84 and 85
-  '25400': 'stops', '25395': 'stops', // rows 87 to 91
+  '25400': 'used', '25395': 'stops', // rows 87 to 91
   // Medical: 33099/33200 change row 98 through 33800 and Part 2 row 2 through
   // 35000 (both already used). Neither 45200 nor SK428 medical lines changes T691.
   // No new stops row is needed; see docs/medical-2025.md.
@@ -237,7 +237,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const farming = written('14100');
   const shelter = farming ? { 8: ZERO, 11: ZERO } : undefined;
   const row12 = add(row1, row7, shelter?.[11] ?? ZERO); // row 4 blank
-  // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty exemptions and
+  // T691 E (25), page 2, checked 2026-12-23. Foreclosures, treaty-exempt gains and
   // graduated rate estates are refused, so rows 16–19 are zero and row 20 equals row 15.
   const row21 = amount('12700');
   const hasSchedule = draft.lines.some(({ ref }) => ref.form === 'Schedule 3');
@@ -317,11 +317,14 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   }
   const row82 = add(row80, row81);
   // T691 E (25), pages 5-6, checked 2026-12-23: subtract the printed percentages of taxable dividends, not actual
-  // dividends or a recomputed gross-up. Rows 87 and 91 stay zero (their lines still stop).
+  // dividends or a recomputed gross-up. Row 87 subtracts 40% of 25400. Row 91 remains blank.
   const row84 = applyRate(amount('12010'), rates.rate('minimumTaxOtherDividendRate').rate);
   const row85 = applyRate(subtract(amount('12000'), amount('12010')), rates.rate('minimumTaxEligibleDividendRate').rate);
   const row86 = add(row84, row85);
-  const row92 = row86;
+  const deduction = amount('25400');
+  const row87 = deduction ? applyRate(deduction, rates.rate('minimumTaxCapitalGainsDeductionRate').rate) : ZERO;
+  const row88 = add(row86, row87);
+  const row92 = row88;
   const row93 = row82 > row92 ? subtract(row82, row92) : ZERO;
   const row95 = floorAtZero(subtract(row93, rates.amount('minimumTaxBasicExemption').amount));
   const row97 = applyRate(row95, rates.rate('minimumTaxRate').rate);
@@ -373,7 +376,7 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
       33: row33, 34: row34, 41: row41, ...(row42 === undefined ? {} : { 42: row42 }), 43: row43, 44: row44,
       48: row48, 49: row49, 50: row50, 51: row51, 52: row52, 53: row53, 54: row54, 55: row55, 56: row56, 57: row57, 58: row58, ...(written('23100') ? { 60: row60 } : {}), ...(row61 ? { 61: row61 } : {}), ...(row62 ? { 62: row62 } : {}), 63: row63, 68: row68,
       69: row69, ...(commission ? { 70: row70 } : {}), 71: row71, 76: row76, 77: row77, 78: row78, 80: row80, 81: row81,
-      82: row82, 83: row82, 84: row84, 85: row85, 86: row86, 88: row86, 92: row92,
+      82: row82, 83: row82, 84: row84, 85: row85, 86: row86, ...(deduction ? { 87: row87 } : {}), 88: row88, 92: row92,
       93: row93, 95: row95, 97: row97, 98: row98, 99: row99, 102: row102, 103: row103 },
     part2: { 1: must('40400'), 2: must('35000'), 3: amount('40425'), 4: basicCredits, 5: beforeCarryover, ...(carryover ? { 6: carryover } : {}), 7: basicFederalTax },
     part3: { 7: tax7, 9: tax7, 10: tax10, 14: tax14, 15: tax15 },

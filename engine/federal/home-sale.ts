@@ -1,4 +1,5 @@
 // Schedule 3 Parts 1–3 and T2091(IND) E (25), checked 2026-12-25. See docs/home-sale-2025.md.
+import type { Parcel } from '../input/sections/farmLandSales';
 import { EntryError } from '../entry-error';
 import { designatedCount, designationBox, type HomeSale } from '../input/sections/homeSales';
 import { cents, floorAtZero, maxCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
@@ -100,8 +101,8 @@ function designation(s: HomeSale, box: number, file: RateFile, schedule: Workshe
 
 // The income overflow check uses the same worksheets in isolation.
 export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet = worksheet(file.year, 'Schedule 3'), rentals: RentalPrices = [],
-  equipment?: EquipmentSales) {
-  if (!sales.length && !rentals.length && !equipment?.parts.length) return [];
+  equipment?: EquipmentSales, parcels: readonly Parcel[] = []) {
+  if (!parcels.length && !sales.length && !rentals.length && !equipment?.parts.length) return [];
   const homes = sales.filter(s => s.type === 'home');
   const units = [...homes.map(s => ({ ...s, path: 'homeSales[' + s.index + ']' })),
     ...rentals.flatMap(({ s }) => s.housingUnit ? [s] : [])];
@@ -148,16 +149,22 @@ export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet =
     gain: checked(BigInt(s.proceeds) - BigInt(s.adjustedCostBase) - BigInt(s.outlaysAndExpenses), `homeSales[${s.index}]`),
     priceSources: [field(s, 'type'), field(s, 'yearAcquired'), field(s, 'proceeds')],
     costs: [field(s, 'adjustedCostBase'), field(s, 'outlaysAndExpenses')] }));
-  const realty = [...land, ...rentalPropertyParts(rentals), ...equipment?.parts ?? []];
-  if (realty.length) {
-    const path = equipment?.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : 'homeSales';
-    const proceeds = sheet.money('13599', 'Total proceeds of disposition', checked(realty.reduce((n, s) => n + BigInt(s.proceeds), 0n), path),
+  const farm = parcels.map(s => ({ ...s, depreciable: false,
+    priceSources: ['qualified', 'yearAcquired', 'meetsConditions', 'proceeds'].map(k => ({ input: s.path + '.' + k })),
+    costs: ['adjustedCostBase', 'outlaysAndExpenses'].map(k => ({ input: s.path + '.' + k })) }));
+  const property = [...land, ...rentalPropertyParts(rentals), ...equipment?.parts ?? [], ...farm.filter(s => s.qualified === 'no')];
+  function group(realty: typeof property, price: string, gain: string, path: string) {
+    if (!realty.length) return;
+    const proceeds = sheet.money(price, 'Total proceeds of disposition', checked(realty.reduce((n, s) => n + BigInt(s.proceeds), 0n), path),
       realty.map(s => show(s.proceeds)).join(' + '), realty.flatMap(s => s.priceSources));
-    totals.push(sheet.money('13800', 'Total gain or loss', checked(realty.reduce((n, s) => n + BigInt(s.gain), 0n), path),
+    totals.push(sheet.money(gain, 'Total gain or loss', checked(realty.reduce((n, s) => n + BigInt(s.gain), 0n), path),
       realty.map(s => `${show(s.proceeds)} minus ${show(s.adjustedCostBase)} minus ${show(s.outlaysAndExpenses)}`
         + (s.depreciable ? ', not below zero' : '') + ' = ' + show(s.gain)).join('. '),
       [proceeds, ...realty.flatMap(s => s.costs)]));
   }
+  group(farm.filter(s => s.qualified === 'yes'), '10999', '11000', 'farmLandSales');
+  group(property, '13599', '13800', farm.some(s => s.qualified === 'no') ? 'farmLandSales'
+    : equipment?.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : 'homeSales');
   if (personal.length) totals.push(sheet.money('15800', 'Total gain only',
     checked(personal.reduce((n, p) => n + BigInt(p.amount), 0n)), personal.map(p => p.working).join('. '),
     [...personal.flatMap(p => p.sources), ...usesFloor ? [floor] : []]));

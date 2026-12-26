@@ -2,6 +2,116 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "capitalGainsDeductionLimit": {
+      "kind": "amount",
+      "description": "Maximum capital gains deduction on dispositions in 2025",
+      "amount": "625000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t657/t657-25e.pdf",
+        "form": "T657 E (25)",
+        "location": "Page 25, Chart 2025 Part 2, amount A",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "capitalLoss1985Limit": {
+      "kind": "amount",
+      "description": "Maximum allowable capital loss for 1985",
+      "amount": "2000.00",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t657/t657-25e.pdf",
+        "form": "T657 E (25)",
+        "location": "Page 4, Step 2, line 10",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "minimumTaxCapitalGainsDeductionRate": {
+      "kind": "rate",
+      "description": "Share of the capital gains deduction subtracted for minimum tax",
+      "rate": "40%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf",
+        "form": "T691 E (25)",
+        "location": "Page 5, Part 1, line 87",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "priorDeductionFactor": {
+      "kind": "multiplier",
+      "description": "Factor for capital gains deductions claimed from 2001 to 2024",
+      "multiplier": "2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf",
+        "form": "T1436 E (2025)",
+        "location": "Page 1, line 6",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "farmLandCutoff": {
+      "kind": "date",
+      "description": "First day outside the earlier purchase or agreement rule",
+      "date": "1987-06-18",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "Guide T4002 (2025), Chapter 6",
+        "location": "Real property or property included in Class 14.1 bought before June 18, 1987, for farmers",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "farmLandCustodyAge": {
+      "kind": "multiplier",
+      "description": "Age for checking earlier custody and control of a dependant",
+      "multiplier": "19",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "Guide T4002 (2025), Chapter 6",
+        "location": "Transfer of farm or fishing property to a child, Your children include",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "farmLandMonths": {
+      "kind": "multiplier",
+      "description": "Months of ownership before sale or family farm business use",
+      "multiplier": "24",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "Guide T4002 (2025), Chapter 6",
+        "location": "Real property or property included in Class 14.1, ownership and family business use",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "farmLandYears": {
+      "kind": "multiplier",
+      "description": "Minimum years for use and gross income",
+      "multiplier": "2",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "Guide T4002 (2025), Chapter 6",
+        "location": "Real property or property included in Class 14.1, farming and gross income tests",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "farmLandEarlierYears": {
+      "kind": "multiplier",
+      "description": "Years of use under the earlier alternative to sale-year use",
+      "multiplier": "5",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "Guide T4002 (2025), Chapter 6",
+        "location": "Real property or property included in Class 14.1 bought before June 18, 1987, second condition",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "farmLandFirstDeductionYear": {
+      "kind": "multiplier",
+      "description": "First year of deductions that do not need earlier rate adjustments",
+      "multiplier": "2001",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t657/t657-25e.pdf",
+        "form": "T657 E (25)",
+        "location": "Page 27, Chart 2, line 18",
+        "dateChecked": "2026-12-26"
+      }
+    },
     "minimumTaxCarryforwardYears": {
       "kind": "multiplier",
       "description": "Years an unused minimum tax balance can be carried forward",
@@ -1804,6 +1914,39 @@
         "form": "GST370 E (25)",
         "location": "Page 4, Chart 1 column 3D and page 2, Part B line 11",
         "dateChecked": "2026-12-24"
+      }
+    },
+    "usSocialSecurityExemptionRate": {
+      "kind": "rate",
+      "description": "Treaty deduction for U.S. Social Security",
+      "rate": "15%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25600-additional-deductions.html",
+        "form": "CRA line 25600 – Additional deductions",
+        "location": "Exempt foreign income, U.S. Social Security, first rule",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "usSocialSecurityLongTermRate": {
+      "kind": "rate",
+      "description": "Deduction for qualifying long-term U.S. Social Security recipients and survivors",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25600-additional-deductions.html",
+        "form": "CRA line 25600 – Additional deductions",
+        "location": "Exempt foreign income, continuous benefits and survivor conditions",
+        "dateChecked": "2026-12-26"
+      }
+    },
+    "usSocialSecurityContinuityDate": {
+      "kind": "date",
+      "description": "Continuous Canadian residence and U.S. Social Security receipt must start before this date for the long-term rule",
+      "date": "1996-01-01",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25600-additional-deductions.html",
+        "form": "CRA line 25600 – Additional deductions",
+        "location": "Exempt foreign income, continuous benefits and survivor conditions",
+        "dateChecked": "2026-12-26"
       }
     },
     "pensionIncomeMaximum": {

@@ -28,7 +28,9 @@ export const PENSION_SPLIT_QUESTIONS = {
     '- Neither of us died in 2025. We were both residents of Canada for tax purposes on December 31, 2025.',
     '- There was no period of 90 or more days in a row that included December 31, 2025, when we lived apart because of a relationship breakdown.',
     '- The person transferring received eligible pension income in 2025. If I am receiving, I checked that line 22 does not exceed line 21 on our completed Form T1032.',
-    '- Our split involves no veterans benefits (T4A box 128), retirement compensation arrangement payments (T4A-RCA box 17) or foreign pension.',
+    '- Our split involves no veterans benefits (T4A box 128) or retirement compensation arrangement payments (T4A-RCA box 17).',
+    '- If we split a foreign pension, no foreign tax was paid or withheld on it.',
+    '- If I am receiving a share of a foreign pension and claiming a foreign tax credit, the treaty exempts that pension in the country that paid it or I paid no tax to that country.',
     '- I used my partner’s net income from line 23600 after the split.',
   ].join('\n'),
 };
@@ -63,7 +65,7 @@ export const pensionSplit: Section<Split | null> = {
   },
   reasons: (split, path) => split?.splitAmount && !split.meetsConditions ? [reasonAt(path + '.meetsConditions', {
     code: 'PENSION_SPLIT_CONDITIONS', cra: 'Form T1032, Steps 1 to 4',
-    message: 'Check the joint election, eligible income, separation and your partner’s income after the split. BrightTax cannot handle a partner who died in 2025, either person being non-resident on December 31, or a split involving veterans benefits (T4A box 128), retirement compensation arrangements (T4A-RCA box 17) or foreign pensions.',
+    message: 'Check the joint election, eligible income, separation and your partner’s income after the split. BrightTax cannot handle a partner who died in 2025, either person being non-resident on December 31, or a split involving veterans benefits (T4A box 128), retirement compensation arrangements (T4A-RCA box 17) or foreign pensions that need a foreign tax credit calculation.',
   })] : [],
   warnings: (split, field) => !split?.splitAmount ? [] : [
     { field: 'partner.netIncome', code: 'PENSION_SPLIT_INCOME',

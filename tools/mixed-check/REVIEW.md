@@ -1,5 +1,192 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #250 Farm land and the capital gains deduction
+
+The join of round 36 with the farm-land branch is `0f39f1e`. Both work
+logs were retained. The first oracle pass agrees with all 599 hand-worked
+returns and 73,501 values. Both type checks and all 5,702 npm tests passed
+on the join. The targeted smoke run exposed an integration problem
+before the full seeds.
+
+In the directed cross-feature return the U.S. Social Security pension
+is $100.00, the qualified land gain is $100.00 ($50.00 taxable), and
+the rental loss is $85.01. The engine shows $64.99 on line 23600,
+$50.00 on 25400, $15.00 on 25600, $65.00 on 25700 and zero on 26000.
+The last two amounts follow T1. Form T1A Part 2 amount A is $150.00.
+Amount B is $150.01, including the rental loss and both deductions.
+Amount G is therefore $0.01, which requires the rental non-capital
+loss carryover stop. With a rental loss of $85.00, G is zero and
+the estimate can proceed. The engine's 25400 claim check omits the
+treaty deduction and its later loss-column calculation omits 25400.
+[Form T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+The corrected engine at `95951960` now includes both deductions in
+the T1A check. At an $84.99 rental loss, the engine and oracle show
+$0.01 on 26000. At $85.00 they show zero. At $85.01 both require
+a carryover review. The engine reports `FARM_LAND_LOSS_CARRY` because
+reducing the land deduction by one cent is enough to clear the loss.
+[Form T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+### Worked T936, T657 and T691 controls
+
+Seven directed hand cases assert 181 worksheet and return values.
+The following calculations use the 2025 printed rows checked
+December 26, 2026.
+
+- T936 Chart A starts with $13,000.00 of taxable capital gains.
+  It leaves $3,000.00 on row 14 after the qualified gain, and
+  $2,500.00 on row 20 after removing the $500.00 of taxable
+  trust gain. The $2,000.00 line 25300 claim also enters Part 1
+  row 7. With $1,000.00 of investment interest and a $400.00
+  rental loss, current expenses are $3,400.00. Current income
+  is $2,930.00, including $180.00 of other trust and Fund 2
+  income. Earlier expenses of $700.00 and earlier income of
+  $200.00 give a $970.00 cumulative net investment loss. The
+  annual limit is $9,500.00 and the cumulative limit is
+  $8,855.00. With earlier gain and investment income values left
+  blank, the cumulative limit falls to $8,155.00.
+  T4A box 024 can report different kinds of annuities. It does
+  not identify the part, if any, taxable under paragraph
+  56(1)(d) for line 68100.
+  [T936 (25), Parts 1–3 and Chart A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [T657 (25), Steps 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t657/t657-25e.pdf) · [CRA T4A box 024](https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/completing-filing-information-returns/t4a-information-payers/t4a-slip.html)
+- The lifetime case has a $530,000.00 annual limit and a
+  $670,000.00 cumulative limit. An earlier $260,000.00 deduction
+  on Chart 2 leaves $365,000.00 on Chart 2025 Part 2 amount P.
+  It binds the maximum on Q, while the chosen claim one cent
+  below it remains valid.
+  [T657 (25), Chart 2 and Chart 2025 Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t657/t657-25e.pdf)
+- With $400,000.00 of interest and a $1,250,000.00 qualifying gain,
+  a $625,000.00 deduction gives $250,000.00 on T691 Part 1 row 87.
+  Row 93 is $775,000.00, the minimum tax is $121,355.18, and the
+  additional tax on Part 5 row 11 is $16,689.96. Adding a $100.10
+  U.S. Social Security pension gives $15.02 on line 25600. T691
+  row 1 increases by $85.08 while row 87 stays at $250,000.00.
+  T1 41700 becomes $121,366.45 and SK428 row 68 becomes $8,342.75.
+  [T691 (25), Parts 1 and 5–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [SK428 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+
+A focused comparison against `0f39f1e` checked 60 returns, with
+13,965 return rows and 706 T691 rows. The only difference in that
+comparison was the one-cent T1A integration witness above. All
+599 hand-worked fixtures agreed with the oracle on that run.
+
+The initial mixed smoke also caught issues in the checker. Its T936
+preview treated every T4A box 024 payment as a paragraph 56(1)(d)
+annuity, and its rental and equipment reconciliation counted the
+gain from a separate non-qualified parcel. T936 line 68100 requires
+the applicable property-income component, and Schedule 3 combines
+the non-qualified parcel with other real estate sales on 13800.
+The generator also created odd-cent T1436 earlier deductions that
+could not equal twice the same T657 Chart 2 amount. Those random
+entries now use a consistent history. Dedicated cases retain the
+blank-row and one-cent boundaries.
+[T936 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [Schedule 3 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) · [T1436 (2025)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf)
+
+Both first full runs on `95951960` agreed on every return amount,
+refusal and benefit. The couples reconciliation omitted separate
+non-qualified farm land proceeds on Schedule 3 line 13599 in
+177 pairs on seed 777571 and 175 on 777572. For pair 0 it expected
+$307,008.88 but the line showed $372,743.90. The $65,735.02
+difference is the separate parcel correctly reported on 13599.
+Each flagged pair reconciles exactly after adding the proceeds
+from its separate parcels. The checker now uses the same list of
+other dispositions in its single and paired sale checks.
+[Schedule 3 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+Both final seeds exited zero against `95951960`. Each checked
+599 hand-worked returns and 73,501 fixture values, 12,000 random
+returns, 5,912 other directed returns, seven worked cases, and
+1,200 reconciled couples. The runs included 1,345 and 1,377 land
+sale estimates owing minimum tax. Node 26.10.0 used four workers
+and ran one seed at a time.
+
+| Seed | Seconds | Base returns | Return rows | T691 rows | Benefit rows | Random land sales | Random land sales with foreign pension | Matched couple setup stops |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777571 | 55.40 | 20,855 | 6,539,549 | 271,222 | 429,058 | 6,765 | 4,308 | 312 |
+| 777572 | 52.16 | 20,852 | 6,624,625 | 272,911 | 433,201 | 6,734 | 4,287 | 309 |
+
+Both type checks and all 5,706 npm tests passed. The estimator
+leaves the Saskatchewan farm and small business credit on T1237
+for separate calculation.
+
+## December 26, 2026 · #251 Foreign pensions
+
+Reviewed `1861346` before integration. The oracle uses the agreed
+issue contract and the 2025 printed forms checked December 26, 2026.
+T1 line 11500 takes the gross in Canadian dollars. The treaty relief
+goes to 25600 and through 25700. Line 23600 includes the gross pension
+before treaty relief, so OAS repayment, the age amount, medical thresholds, the
+workers benefit and the family benefits use income before the deduction.
+[Issue #251](https://github.com/rp6186030/canadian-tax-engine/issues/251) · [T1 (25), pages 3–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+
+- Two U.S. payments of $0.01 and $0.09 give $0.02 of treaty relief
+  on $0.10 at 15%. At 50%, two $0.01 payments give $0.01 of relief,
+  and one $0.01 payment also gives $0.01. At 15%, $0.03 gives a
+  displayed zero on line 25600. The worksheet checks both age groups
+  and $1,000 and $2,000 of taxable pension one cent either side.
+  [CRA line 25600](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-25600-additional-deductions.html) · [5000-D1 (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- Foreign-pension fixture 03 gives $36,000.40 on line 11500 and
+  $5,400.06 on line 25600. D1 row 8 is $30,600.34. A full-year half
+  split is $15,300.17 on T1032. The giver retains the treaty deduction,
+  while the spouses share eligible pension income and any eligible
+  withholding shown on their returns.
+  [T1032 (25), Part 3 and Part 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf)
+- Fixture 06 gives $49,534.56 of net income and a $6,185.18 treaty
+  deduction. The T2209 and T2036 denominator is $43,349.38, with
+  $8,300.00 on T2209 line 43300. The resulting credits are $466.26
+  federal and $321.98 Saskatchewan. Directed cases also combine a
+  taxable U.K. pension with U.K. interest and U.S. dividends. At
+  $200.00 of tax the combined numerator is $18,500.07 when the U.K.
+  pension is taxable at source and $7,000.06 when exempt. At $200.01
+  the U.K. and U.S. amounts go to their respective sheets. The new
+  pension adds nothing to T691 Part 4 rows 2 and 7 because the tax
+  was on investments.
+  [T2209 (25), notes 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25), rows 2–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf)
+- A fully exempt $100.00 pension with a $1.00 RRSP deduction leaves
+  $99.00 on 23600 and zero on 26000. T691 Part 1 row 1 uses −$1.00,
+  with no add-back on row 17. T1A Part 2 includes the pension in A
+  and puts the treaty relief in B. A $100.00 U.S. pension with
+  $15.00 of treaty relief absorbs $85.00 of rental losses. Another
+  cent of rental loss makes the carryover stop applicable.
+  [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+The first runs agreed on every amount. Three returns reached more
+than one independently supported refusal:
+
+| Seed and return | Engine reason | Oracle reason and form check |
+| --- | --- | --- |
+| 777561, 10455 | T1206 adjusted income | The federal spouse amount before adjustment is $14,538.00 at 30300, which calls for T1206 Chart A. Schedule 6 column 2 rows 7–10 also need the signed partner income when line 23600 is zero and the reported RDSP repayment is $450.01. |
+| 777562, 1232 | T691 Part 1 row 41 | The $24,299.95 prior loss needs classification to compute the Part 8 carryover. The line 45200 worksheet, column 2 rows 1–5, also needs the partner's signed income for a $450.01 RDSP repayment when line 23600 is zero. |
+| 777562, 4961 | T1206 adjusted income | SK428 58120 is $5,310.99 before adjustment and needs T1206 Chart A. The adult disability transfer also needs the adjusted taxable income. Schedule 6 has no personal working income for the basic CWB claim. |
+
+The oracle keeps the original form-supported checks. It recognizes the
+T1206 stop when a positive federal or Saskatchewan claim is already
+established and recognizes the T691 stop when the Part 8 calculation
+already needs information. Directed controls include a zero spouse
+claim to check that the T1206 reason is only available on an affected
+claim. [T1206 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) · [Schedule 6 (25), pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [5000-D1 (25), line 45200](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+
+Both final seeds exited zero. Each checked 593 hand-worked returns
+and 71,890 fixture values. Each generated 12,000 random returns, with
+7,637 carrying a foreign pension, and 5,866 directed returns. Both seeds
+compared 1,200 paired elections. Each reconciled 877 couples with at
+least one foreign pension, including 652 with foreign pensions on
+both sides. The one unavailable pair on 777561 had a matching refusal
+on its transferring return.
+
+| Seed | Seconds | Base returns | Return rows | T691 rows | Benefit rows | Reconciled couples | Compared setup stops |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 777561 | 47.98 | 20,616 | 6,537,064 | 218,280 | 446,507 | 1,199 | 133 |
+| 777562 | 68.34 | 20,615 | 6,495,972 | 215,227 | 447,040 | 1,200 | 132 |
+
+The counts include 881 and 856 foreign-pension estimates owing
+minimum tax, plus 181 and 186 using an earlier carryover. Splitting
+the Social Security entries, adding a zero pension, and asking for
+benefits left the return amounts unchanged. Node 26.10.0 used five
+workers, one seed at a time. Both type checks and all 5,651 tests
+passed. The comparison covers the agreed input scope and leaves
+foreign tax paid on a pension and unsupported treaty situations for
+separate review.
+
 ## December 25, 2026 · #244 Minimum tax and #241 Equipment sales
 
 The two feature branches were joined at `94b0cd6` for this review.

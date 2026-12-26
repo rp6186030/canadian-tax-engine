@@ -22,7 +22,9 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    business_investment_loss_boundaries, child_disability_boundaries, child_disability_care_boundaries,
                    child_care_study_boundaries, clergy_boundaries, co_owned_rental_boundaries, couple_boundaries, earlier_t4a_boundaries,
                    cpp_routing_boundaries, family_cwb_boundaries, foreign_income_boundaries, infirm_adult_boundaries,
+                   foreign_pension_boundaries, foreign_pension_variants,
                    equipment_cca_boundaries, farm_loss_boundaries, farm_machinery_boundaries, farming_boundaries,
+                   farm_land_boundaries, farm_land_variants, farm_land_worked_cases,
                    fhsa_support_boundaries,
                    net_capital_loss_boundaries,
                    non_capital_loss_boundaries,
@@ -71,6 +73,14 @@ REFUSALS = {
     "farming Agri programs": {"FARM_PROGRAMS"},
     "agri conditions": {"AGRI_CONDITIONS"},
     "negative Fund 2 withdrawal": {"AGRI_INVEST_NEGATIVE"},
+    "farm land loss carry": {"FARM_LAND_LOSS_CARRY"},
+    "farm land pre-1972": {"FARM_LAND_EARLY"},
+    "farm land sale conditions": {"FARM_LAND_CONDITIONS"},
+    "farm land qualification unknown": {"FARM_LAND_QUALIFICATION"},
+    "farm land use unknown": {"FARM_LAND_USE"},
+    "farm land claim conditions": {"FARM_LAND_DEDUCTION"},
+    "farm land history unknown": {"FARM_LAND_HISTORY"},
+    "other capital gains deduction": {"CAPITAL_GAINS_DEDUCTION"},
     "farming conditions": {"FARM_CONDITIONS"},
     "farming with another business": {"MULTIPLE_BUSINESSES"},
     "farming loss after inventory": {"FARM_LOSS"},
@@ -163,6 +173,11 @@ REFUSALS = {
     "partner caregiver": {"PARTNER_INFIRMITY"},
     "other person split income": {"OTHER_PERSON_SPLIT_INCOME"},
     "net capital loss conditions": {"NET_CAPITAL_LOSS_CONDITIONS"},
+    "foreign pension conditions": {"FOREIGN_PENSION_CONDITIONS"},
+    "foreign pension exemption unknown": {"FOREIGN_PENSION_EXEMPTION"},
+    "foreign pension source unknown": {"FOREIGN_PENSION_SOURCE"},
+    "foreign pension split with credit": {"FOREIGN_PENSION_SPLIT"},
+    "U.S. Social Security history": {"US_SOCIAL_SECURITY_HISTORY"},
     "foreign income conditions": {"FOREIGN_INCOME_CONDITIONS"},
     "foreign country breakdown": {"FOREIGN_COUNTRY_SPLIT"},
     "T3 conditions": {"T3_CONDITIONS"},
@@ -261,6 +276,12 @@ def sole_owner_investment_variant(inputs, ledger, **features):
     return {"joint investments as sole-owner shares": variant}
 
 
+def other_real_estate_sales(inputs):
+    """Other land dispositions which share Schedule 3 line 13599."""
+    yield from (sale for sale in inputs.get("homeSales") or () if sale["type"] == "investmentLand")
+    yield from (parcel for parcel in inputs.get("farmLandSales") or () if parcel["qualified"] == "no")
+
+
 def rental_sale_check(inputs):
     rental = inputs.get("rentalIncome") or {}
     classes = (rental.get("cca") or {}).get("classes", ())
@@ -273,7 +294,7 @@ def rental_sale_check(inputs):
               + money(sale.get("land"), "proceeds") - money(sale.get("land"), "adjustedCostBase", "sellingExpenses")
               for sale in sales)
     other_land = sum(money(sale, "proceeds") - money(sale, "adjustedCostBase", "outlaysAndExpenses")
-                     for sale in inputs.get("homeSales", ()) if sale["type"] == "investmentLand")
+                     for sale in other_real_estate_sales(inputs))
     for sale in equipment:
         proceeds = money(sale, "proceeds") - money(sale, "sellingExpenses")
         net += proceeds
@@ -300,6 +321,14 @@ def prepare(case, invariant_stride, **features):
         alternatives = error.alternatives
     if kind == "couple setup stop" and refusal != facts[0]:
         raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
+    if kind == "farm land worked":
+        if refusal:
+            raise ValueError(f"Worked farm land case {name} unexpectedly stopped: {refusal}")
+        for (form, part), rows in facts[0].items():
+            for row, amount in rows.items():
+                key = (form, part, str(row))
+                if ledger.get(key) != amount:
+                    raise ValueError(f"{name}: {key} is {ledger.get(key)}, worked amount is {amount}")
     expected = None if refusal else ({"|".join(key): amount for key, amount in ledger.items()
                                       if key[0] != "T691" and not isinstance(amount, Fraction)} |
                                      {"|".join(key): amount for key, amount in printed_minimum_tax(ledger).items()})
@@ -662,6 +691,50 @@ def prepare(case, invariant_stride, **features):
             })
         foreign_slip_tax = boxes(inputs.get("t5Slips", []), "box16") + t3_tax
         foreign_direct_tax = boxes(inputs.get("foreignIncome", []), "taxPaid")
+        if parcels := inputs.get("farmLandSales"):
+            annual = ledger.get(("T657", "Step 1", "21"))
+            cumulative = ledger.get(("T657", "Step 2", "19"))
+            lifetime = ledger.get(("T657", "Chart 2025 Part 2", "P"))
+            plot_use = {sale["use"] for sale in parcels}
+            bounds_complete = None not in (annual, cumulative, lifetime)
+            threshold_signals.update({
+                "farm land sale with annual limit binding": bounds_complete and annual <= min(cumulative, lifetime),
+                "farm land sale with cumulative limit binding": bounds_complete and cumulative <= min(annual, lifetime),
+                "farm land sale with lifetime limit binding": bounds_complete and lifetime <= min(annual, cumulative),
+                "farm land sale with positive deduction": ledger.get(("T1", "", "25400"), 0) > 0,
+                "farm land sale with a treaty pension deduction": ledger.get(("T1", "", "25600"), 0) > 0,
+                "farm land sale with rental loss": rental_loss,
+                "farm land sale with T691 row 87": getattr(ledger, "amt_visible", False)
+                    and ledger.get(("T691", "Part 1", "87"), 0) > 0,
+                "farm land sale with tax owed on T691": threshold_signals["minimum tax owed and calculated"],
+                "farm land sale rented at sale": "rental" in plot_use,
+                "farm land sale with running farm": "farm" in plot_use and bool(inputs.get("farming")),
+                "farm land sale with OAS repayment": oas_chart > 0,
+                "farm land sale with benefits": inputs.get("benefits") is not None,
+            })
+        pensions = [entry for entry in inputs.get("foreignPensions", ()) if money(entry, "amount")]
+        if pensions:
+            treaty = ledger.get(("T1", "", "25600"), 0)
+            tax_countries = {entry["country"] for entry in inputs.get("foreignIncome", ()) if money(entry, "taxPaid")}
+            tax_countries.update(slip["foreignCountry"] for slips, field in ((inputs.get("t5Slips", ()), "box16"),
+                (trusts, "box34")) for slip in slips if money(slip, field))
+            pension_countries = {entry["country"] for entry in pensions}
+            threshold_signals.update({
+                "foreign pension with OAS repayment": oas_chart > 0,
+                "foreign pension with age amount": ledger["T1", "", "30100"] > 0,
+                "foreign pension with pension amount": pension_credit > 0,
+                "foreign pension with medical expenses": bool(inputs.get("medicalExpenses")),
+                "foreign pension with same-country investment tax": bool(tax_countries & pension_countries),
+                "foreign pension with another country's investment tax": bool(tax_countries - pension_countries),
+                "foreign pension with positive regular foreign tax credit": ledger.get(("T1", "", "40500"), 0) > 0,
+                "foreign pension with tax owed on T691": threshold_signals["minimum tax owed and calculated"],
+                "foreign pension with carryover used": ledger.get(("T1", "", "40427"), 0) > 0,
+                "foreign pension with treaty deduction exceeding net income": treaty > net,
+                "foreign pension with benefits": inputs.get("benefits") is not None,
+                "foreign pension with positive workers benefit": ledger.get(("T1", "", "45300"), 0) > 0,
+                "foreign pension with giving split": ledger["T1", "", "21000"] > 0,
+                "foreign pension with receiving split": ledger["T1", "", "11600"] > 0,
+            })
         if foreign_slip_tax or foreign_direct_tax or boxes(inputs.get("t5Slips", []), "box15") or boxes(
                 trusts, "box25", "foreignCapitalGains") or any(
                 money(entry, "interest", "dividends") for entry in inputs.get("foreignIncome", [])):
@@ -1151,6 +1224,15 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "foreign pension missing exemption": {"foreignPensions[0].exemptAmount"},
+    "foreign pension exemption exceeds payment": {"foreignPensions[0].exemptAmount"},
+    "foreign pension missing source answer": {"foreignPensions[0].sourceExempt"},
+    "farm land claim missing": {"capitalGainsDeduction"},
+    "farm land claim exceeds limit": {"capitalGainsDeduction.claimed"},
+    "farm land ownership before birth": {"farmLandSales[0].yearAcquired"},
+    "farm land 1985 loss limit": {"capitalGainsDeduction.history.loss1985"},
+    "farm land earlier deduction limit": {"capitalGainsDeduction.history.deductions"},
+    "farm land T1436 history mismatch": {"capitalGainsDeduction.history"},
     "minimum tax 2018 balance": {"minimumTaxCarryover.from2018"},
     "minimum tax carryover balance": {"minimumTaxCarryover.claimed"},
     "minimum tax carryover above limit": {"minimumTaxCarryover.claimed"},
@@ -1337,6 +1419,7 @@ def couple_differences(giver, receiver):
                               + boxes(person.get("t4aSlips", ()), "box016", "box018", "box024", "box028", "box042", "box130")
                               + boxes(person.get("t4Slips", ()), "box66", "box67")
                               + boxes(person.get("t3Slips", ()), "box26") + money(person.get("agriInvest"), "fund2")
+                              + boxes(person.get("foreignPensions", ()), "amount")
                               for person in people)
         reconcile("shared RRIF and other slips on T1 11500 and 13000", private_receipts,
                   sum(rows.get(f"T1||{row}", 0) for rows in (give, receive) for row in ("11500", "13000")))
@@ -1369,7 +1452,7 @@ def couple_differences(giver, receiver):
                   combined_net, give.get("T1||12600", 0) + receive.get("T1||12600", 0))
         if all("rental sale" in case["parts"] for case in (give_case, receive_case)):
             other_gross = sum(money(sale, "proceeds") for case in (give_case, receive_case)
-                              for sale in case["input"].get("homeSales", ()) if sale["type"] == "investmentLand")
+                              for sale in other_real_estate_sales(case["input"]))
             other_gross += sum(boxes(row.get("dispositions") or (), "proceeds")
                                for case in (give_case, receive_case) for key in ("businessCca", "farmCca")
                                for row in (case["input"].get(key) or {}).get("classes", ()))
@@ -1472,6 +1555,13 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in rdsp_boundaries())
     yield from (("targeted", *case) for case in minimum_tax_payment_boundaries())
     yield from (("targeted", *case) for case in equipment_sale_boundaries())
+    yield from (("targeted", *case) for case in farm_land_boundaries())
+    yield from (("farm land worked", *case) for case in farm_land_worked_cases())
+    yield from (("property", name, inputs, ["farm land sale"], transformed)
+                for name, inputs, transformed in farm_land_variants())
+    yield from (("targeted", *case) for case in foreign_pension_boundaries())
+    yield from (("property", name, inputs, ["foreign pension"], transformed)
+                for name, inputs, transformed in foreign_pension_variants())
     yield ("property", *spouse_home_variant())
     yield from (("targeted", *case) for case in joint_investment_boundaries())
     yield from (("property", *case) for case in home_sale_variants())
@@ -1479,7 +1569,7 @@ def generated_cases(args, features):
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
                       "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale",
-                      "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale"):
+                      "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale", "foreign-pension", "farm-land"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1545,6 +1635,10 @@ def generated_cases(args, features):
         prepared += 1
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
+            if inputs.get("foreignPensions"):
+                parts.append("foreign pension")
+            if inputs.get("farmLandSales"):
+                parts.append("farm land sale")
             if inputs.get("spousalPlan"):
                 parts.append("spousal plan")
             if boxes(inputs.get("t4aSlips", ()), "box131") or inputs.get("rdspRepayment") or any(partner_rdsp(inputs["partner"])):
@@ -1826,6 +1920,11 @@ def main():
                                     pair_checks["couples with several shared rental groups"] += 1
                             if all("spousal plan" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with reconciled spousal plan"] += 1
+                            pension_filers = sum("foreign pension" in person[0]["parts"] for person in (previous_half, half))
+                            if pension_filers:
+                                pair_checks["couples with a foreign pension"] += 1
+                                if pension_filers == 2:
+                                    pair_checks["couples with two foreign pensions"] += 1
                             if all("RDSP" in person[0]["parts"] for person in (previous_half, half)):
                                 pair_checks["couples with RDSP"] += 1
                             if any("T778||25" in rows for rows in pair_rows):

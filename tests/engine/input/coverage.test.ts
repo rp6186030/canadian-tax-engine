@@ -48,6 +48,7 @@ const WORKED_OUT = [
   'T1 14099', 'T1 14100', // T2042 or T1163
   'T1 22200', 'T1 31000', 'T1 42100', 'SK428 58280', // Schedule 8 Parts 4 and 5
   'T1 11600', 'T1 21000', // T1032
+  'T1 25600', // foreign pension treaty deduction
   'T1 11500', 'T1 31400', 'SK428 58360', // private pensions and annuities
   'T1 11300', 'T1 11400', 'T1 11410', 'T1 14600', 'T1 23200', 'T1 30100', 'SK428 58080', 'SK428 58220',
   'T1 12599', 'T1 12600', // Form T776, sole owners and co-owners
@@ -60,6 +61,7 @@ const WORKED_OUT = [
   'T1 24400', 'T1 24900', // Forces, police and security options
   'T1 25200', // Non-capital losses of other years
   'T1 25500', // Northern residents deductions
+  'T1 25400', // Qualified farm land, Form T657
   'T1 25300', // Net capital losses of other years
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet

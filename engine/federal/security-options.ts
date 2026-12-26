@@ -69,9 +69,15 @@ export const securityOptionsDeduction: AddedLine = ({ deferredSecurityOptions: e
   return write(draft, '24900', draft.fed('24900'), benefit, rate);
 };
 
-// T1A E (25), Part 2 B. Line 25300 has its own later check.
+// T1A E (25), Part 2 B. The early size checks run before 25300.
 export function beforeLossClaims(draft: Draft) {
   return add(...['24400', '24900', '25000'].map(line => draft.find('T1', line)?.amount ?? ZERO));
+}
+
+// T1A Part 2 B excludes 25200 and 25500. Only treaty exemptions reach 25600.
+// Line 25700 already fits safe cents and includes each of these non-negative amounts.
+export function lossColumnDeductions(draft: Draft) {
+  return add(beforeLossClaims(draft), ...['25300', '25400', '25600'].map(line => draft.find('T1', line)?.amount ?? ZERO));
 }
 
 export function optionWarnings(input: SupportedTaxInput, draft: Draft): Warning[] {
@@ -91,6 +97,11 @@ export function optionWarnings(input: SupportedTaxInput, draft: Draft): Warning[
     && beforeLossClaims(draft) > draft.get('T1', '23600').amount) notes.push({
     code: 'EMPLOYMENT_DEDUCTION_LOSS', field: due ? 'deferredSecurityOptions' : 't4Slips',
     message: 'Your deductions on lines 24400, 24900 and 25000 together exceed your net income. Check Part 2 of Form T1A for a possible non-capital loss to carry to another year.',
+  });
+  if (draft.find('T1', '25600')?.amount && lossColumnDeductions(draft) > draft.get('T1', '23600').amount
+    && !draft.find('T1', '25300')?.amount && beforeLossClaims(draft) <= draft.get('T1', '23600').amount) notes.push({
+    code: 'TREATY_PENSION_LOSS', field: 'foreignPensions',
+    message: 'Your deductions including the foreign pension treaty amount exceed your net income. Check Part 2 of Form T1A for a possible non-capital loss to carry to another year.',
   });
   return notes;
 }
