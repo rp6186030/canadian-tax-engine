@@ -624,7 +624,35 @@ for (const id of [
   'residentOfSaskatchewanAllYear',
 ])
   row(id, titles.about, id === 'taxYear' ? 'Fixed at 2025' : 'Before the picker');
-function trigger(page, key) {
+function trigger(page, key, path = key) {
+  if (key.startsWith('lateT4aConditionsQuestion')) return 'Prior-year T4A payment only, no current activity';
+  if (key.startsWith('agriConditions.') || key === 'agriHelp') return 'AgriStability or AgriInvest · T1163';
+  if (key === 'farmLossQuestion' || key === '.lossType') return 'Farm loss classification';
+  if (key.includes('t4aReportedEarlier') || key === 'commissionEarlier')
+    return 'Accrual method with T4A fees or commissions';
+  if (page === 'homeSales') {
+    if (path.endsWith('.gainIsMine')) return 'Transfer during the partner’s lifetime';
+    if (path.includes('.spouseTransfer.') || /^(death|living)\./.test(key))
+      return 'Home or share transferred by a partner';
+    if (/designat/i.test(key)) return 'Principal residence years for a home or cottage';
+    if (/held365Days|lifeEvents/.test(key)) return 'Home first owned in 2024 or 2025 · events after No';
+    if (key.startsWith('saleConditions.')) return 'Property type · ' + key.split('.')[1];
+    return 'One card per property sold';
+  }
+  if ((path.includes('.dispositions.') && page !== 'capitalGains') || key.startsWith('rentalSale'))
+    return 'Sale in this class · land and housing questions for buildings';
+  if (path.includes('.additionalProperties.')) return 'Additional rental group';
+  if (key === '.coOwnerExpenses' || key.startsWith('rentalConditionsQuestion.shared'))
+    return 'Rental ownership below 100%';
+  if (key === '.joint' || key.startsWith('JOINT_ENTRY_HELP.'))
+    return 'Joint investments and the corresponding slip or amount';
+  if (key === '.spousal') return 'Partner and a T4RSP or T4RIF';
+  if (path === 't4rifSlips.repeat.box24') return 'Spousal T4RIF';
+  if (page === 'spousalPlan') return 'Partner and spousal RRSP or RRIF selection';
+  if (path.includes('.study.')) return 'Child care and school attendance';
+  if (page === 'employmentExpenses' && ['.advertising', '.entertainment', '.propertyTaxes'].includes(key))
+    return 'Commission method';
+
   const part = key.split('.')[1];
   if (page === 'farming') {
     if (/^\d+$/.test(part)) return 'Amount on line ' + part;
@@ -728,9 +756,11 @@ for (const [page, items] of Object.entries(prompts))
       key === 'SPOUSE_DEATH_QUESTION' ? 'First selected pension slip' : trigger(page, key),
     );
 function mapFields(page, type, path = page) {
+  if (typeof type !== 'object' || Array.isArray(type)) return;
   for (const [key, value] of Object.entries(type)) {
     const name = path + '.' + key;
-    if (typeof value === 'object' && !Array.isArray(value)) mapFields(page, value.repeat ?? value, name);
+    if (typeof value === 'object' && !Array.isArray(value) && typeof (value.repeat ?? value) === 'object')
+      mapFields(page, value.repeat ?? value, name);
     else {
       const group = path.split('.').at(-1);
       const label = Object.entries(farmGroups[group] || {}).find(([, rows]) => rows.some(([n]) => n === key))?.[0];
@@ -750,6 +780,7 @@ function mapFields(page, type, path = page) {
                   inventory: 'farmInventoryHelp',
                   homeOffice: 'homeOffice',
                 }[group] ?? key),
+              name,
             ),
       );
     }

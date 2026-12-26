@@ -2026,3 +2026,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for minimum tax and equipment sales (#244 and #241).
 - Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-26 13:19 CST - BrightTax preview (#30, PR #32) - Codex
+- Merged 2bcfeea3, preserving both work logs. Updated the offline design for 77 input sections and 95 scope checks. Added five hand-worked sale examples, the minimum-tax breakdown, 23 new captures and refreshed 12 existing captures.
+- Tested both type checks and all 5,615 tests with npm test. Ran tests/design.test.ts and the five design coverage checks separately. Walked all 15 examples offline in Chromium at 390, 768 and 1280 pixels, including keyboard navigation, labels, contrast, width and optional entries.
+- No fixture combines a home sale with minimum tax owing. Verified home sales and the minimum-tax investment land sale separately. Foreign pensions (#251) merged after the initial pull and remain excluded as requested, along with farm land (#250). The browser stays on fixed examples pending approval.
