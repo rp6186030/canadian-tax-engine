@@ -183,12 +183,6 @@
     },
     {
       "form": "T1",
-      "line": "12900",
-      "amount": "0.00",
-      "working": "Copy T2205 row 11. All of the withdrawal is reported by the partner."
-    },
-    {
-      "form": "T1",
       "line": "21",
       "amount": "33850.00",
       "working": "Add the income reported on rows 1 to 20."
