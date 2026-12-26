@@ -2115,3 +2115,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added farm buildings sold with land in Classes 1, 3 and 6. Shared the rental price calculation and used the farm land deduction forms. Recorded the CRA sources and the price and fee rules.
 - Tested: Both type checks and 5,738 tests passed. Checked cents, pooled costs, both farm forms, refusals, refunds and minimum tax with and without a claim. All 92,666 rows on 599 earlier returns matched main. No crashes in 2,000 large-amount cases.
 - Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. Sales with fences or other unsupported structures and a price shift on land shared by several buildings need separate checks.
+### 2026-12-26 13:55 - #30 - Opus 5.6 (coordinator)
+- Did: Wrote the page plan for the screens and recorded Raj's approval of it and his choice to ask for a name.
+- Tested: No code changed.
+- Left or unclear: Codex Astra is building the plan into the screens. Raj still gives the final OK on the design.
