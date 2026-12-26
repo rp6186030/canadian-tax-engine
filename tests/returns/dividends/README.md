@@ -52,8 +52,9 @@ These are scoped arithmetic returns, not advice to omit other available claims.
 Return 01 is complete: all applicable S8, T2204, T1, SK428 and dividend worksheet
 amounts are included. Percentage-only rows are stated in the working. Listed
 returns include all affected income, credit and tax totals, not just the claim.
-The three refused returns have `expect: "MINIMUM_TAX_OWED"` and no normal T1
-refund/balance; the positive AMT difference is a screening result.
+Issue #244 completes returns 18–20 through settlement. See the
+[minimum tax and carryover returns](../minimum-tax-owed/README.md) for sources
+and verification of these amounts.
 
 ## Coverage
 
@@ -74,9 +75,9 @@ refund/balance; the positive AMT difference is a screening result.
 | 15-177882-at / above | Federal third threshold and full-BPA endpoint exactly and one cent above |
 | 16-253414-at / above | Federal fourth threshold and minimum-BPA endpoint exactly and one cent above |
 | 17-amt-before | Last local accepted cent of dues before AMT crossing |
-| 18-amt-first-cent | Next cent of dues: $0.01 of AMT owed |
-| 19-amt-next-cent | One further cent: still $0.01 of AMT owed |
-| 20-amt-well-above | $10,000.00 more dues than first positive point: $2,275.01 AMT owed |
+| 18-amt-first-cent | Next cent of dues: $0.01 of AMT owed and $53,257.47 balance |
+| 19-amt-next-cent | One further cent: $0.01 of AMT owed and $53,257.47 balance |
+| 20-amt-well-above | $10,000.00 more dues than first positive point: $2,275.01 AMT owed and $51,919.97 balance |
 | 21-amt-exemption-at / above | T691 adjusted income at $177,882.00 and $177,882.01 after gross-up reversal |
 
 The tax brackets use the **printed constants**, not reconstructed cumulative
@@ -110,8 +111,8 @@ to T1 12000 minus 12010. Both products are rounded separately. These printed
 percentage reversals need not equal a reconstruction of the actual dividends
 to the cent. T691 Part 2 row 3 still subtracts the **full federal dividend tax
 credit** in calculating regular tax. Part 1 row 98 uses half of T1 33800, not
-half of the dividend credit and not half of T1 35000. An AMT-positive return
-must remain refused; its ordinary SK tax is not a final liability.
+half of the dividend credit and not half of T1 35000. The AMT-positive cases carry T691 Part 6 row 14 to T1 line 41700 and add the
+Saskatchewan minimum tax at SK428 row 68.
 
 ## Refusals and blank fields
 
@@ -136,7 +137,7 @@ refusals are recorded here:
 
 ## Verification
 
-The first pass used exact decimal arithmetic. A separate pass restarted from
+The original dividend fixtures used exact decimal arithmetic. A separate pass restarted from
 each input using integer cents and rational rates, without importing that
 calculator, the engine, data files or test helpers. It matched **3,063 monetary
 entries**, the complete return's month count, exact BPA ratios, all downstream
@@ -150,7 +151,7 @@ engine output.
 all 20 tests. Engine comparison and independent reviewer approval await the
 separate issue #55 implementation.
 
-Format-only follow-up: all 24 listed returns omit blank T1 25700, T1 41600
+Original format follow-up: all 24 listed returns omit blank T1 25700, T1 41600
 and row 2 of the line 34990 worksheet. The eligible-only T5 case also omits
 Saskatchewan dividend worksheet B and row 1 because no other-dividend amount
 was entered. This removes 74 placeholder zeros, leaving 2,989 monetary entries.
