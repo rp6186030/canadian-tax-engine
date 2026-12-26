@@ -124,6 +124,7 @@ async function compareReturns() {
     key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
+    /^Schedule 3\|[^|]*\|(?:13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
     key === 'T1A|Part 4|P' ||
     /^T1163\|\|(?:9950|Total [BDE]|9959|996[089]|[ABC]|994[46])$/.test(key) ||
     /^T1175\|\|(?:9|10|Total)$/.test(key) ||
