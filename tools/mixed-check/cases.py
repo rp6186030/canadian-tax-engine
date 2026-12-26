@@ -29,7 +29,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
          "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
          "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale", "T5013",
-         "farm building sale")
+         "farm building sale", "farm structure sale")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -2694,6 +2694,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         sample_farm_land(inputs, parts, index)
         sample_t5013(inputs, parts, index)
         sample_farm_buildings(inputs, parts, index)
+        sample_farm_structures(inputs, parts, index)
         sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
@@ -2756,6 +2757,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
     sample_farm_land(inputs, parts, index)
     sample_t5013(inputs, parts, index)
     sample_farm_buildings(inputs, parts, index)
+    sample_farm_structures(inputs, parts, index)
     sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
@@ -5485,6 +5487,137 @@ def sample_farm_buildings(inputs, parts, index, *, paired=False):
     parts.append("farm building sale")
 
 
+def farm_structure(kind, cost, proceeds, expenses=0, **options):
+    return farm_building(cost, proceeds, expenses, **options) | {"structure": kind}
+
+
+def sample_farm_structures(inputs, parts, index, *, paired=False):
+    parcels = inputs.get("farmLandSales") or ()
+    links = [i for i, parcel in enumerate(parcels, 1) if parcel["use"] == "farm"]
+    profile = index % 13
+    if not links or not inputs.get("farming") or profile >= 9:
+        return
+    machinery = inputs.get("farmCca") or {}
+    equipment = inputs.get("businessCca") or {}
+    vehicle = (inputs.get("businessVehicle") or {}).get("cca") or {}
+    classes = list(machinery.get("classes") or ())
+    number = "8" if profile in (2, 4, 7, 8) and not any(row["class"] == "8" for row in equipment.get("classes", ())) else "6"
+    kinds = ("silo", "wellEquipment") if number == "8" else ("fence", "dugout", "dike", "lagoon", "irrigationPond", "waterTower")
+    kind = kinds[(index // 13) % len(kinds)]
+    days = machinery.get("days", equipment.get("days", vehicle.get("days", 365)))
+    row_index = next((i for i, row in enumerate(classes) if row["class"] == number), len(classes))
+    cost = (75007 + index % 70001) * (1 if paired else 9)
+    year = max(1972, inputs["birthYear"] + 1, 2013)
+    added = cost if profile == 4 else 0
+    sale = farm_structure(kind, cost, cost + 2103 if profile % 3 == 1 else cost // 2, 901,
+        link=links[-1 if profile % 2 else 0], year=2025 if added else year,
+        qualified="yes" if not added and profile % 3 == 1 and inputs.get("capitalGainsDeduction") else "no")
+    if row_index == len(classes):
+        row = farm_building_class(number, cost // 2 if not added else 0, [sale], additions=added, retained=profile % 2 == 1)
+        classes.append(row)
+    else:
+        row = classes[row_index]
+        updated = row | {"dispositions": [*row["dispositions"], sale], "claim": None,
+                         **amounts(additions=money(row, "additions") + added)}
+        if row.get("classCapitalCost") is not None:
+            updated.update(amounts(classCapitalCost=money(row, "classCapitalCost") + cost))
+        classes[row_index] = updated
+    inputs["farmCca"] = cca_entry(*classes, days=days)
+    parts.append("farm structure sale")
+
+
+def farm_structure_worked_cases():
+    base = {"birthYear": 1980, "birthMonth": 6, "farming": farm({"9371": 7500000})}
+    parts = ["farming", "farm land sale", "farm structure sale"]
+    for linked_gain in (0, 400000):
+        for delta in (-1, 0, 1):
+            price = 3000000 + delta
+            moved = min(linked_gain, positive(-delta))
+            terminal = 5000000 - (price + moved - 100000 + 700000)
+            # The fence raises the denominator from $60,000 to $100,000.
+            # The only amount eligible to move comes from the yard in row 2.
+            expectations = {
+                ("T2042", "Area E"): {9928: 5000000 - terminal},
+                ("T2042", "Area A, Class 6"): {5: 5000000 - terminal, 7: terminal, 21: 0, 22: 0},
+                ("T2042", "Area F"): {9924: 19000000 + linked_gain - moved},
+                ("T2042", ""): {9790: terminal},
+                ("Schedule 3", ""): {10999: 14000000, 11000: 3800000,
+                                      13599: 5750000 + linked_gain + price, 13800: linked_gain - moved},
+                ("T1", ""): {14100: 7500000 - terminal, 25400: 1900000},
+            }
+            if delta < 0:
+                expectations["T2042", "Calculation A, Class 6"] = {
+                    2: 5000000 + linked_gain, 9: 3000000, 13: price + moved, 16: 5000000 + linked_gain - moved,
+                }
+            yield f"Class 6 fence in the barn share, yard gain {linked_gain}, price change {delta:+d} cent", base | {
+                "farmLandSales": [farm_land_parcel(3800000, use="farm", basis=10000000, outlays=200000),
+                                  farm_land_parcel(linked_gain, use="farm", qualified="no", basis=5000000, outlays=0)],
+                "capitalGainsDeduction": farm_land_claim(),
+                "farmCca": cca_entry(farm_building_class("6", 5000000, [
+                    farm_structure("fence", 4000000, 750000, 50000, link=2),
+                    farm_building(6000000, price, 100000, link=2)])),
+            }, parts + ["farm building sale"], expectations
+    for agri in (False, True):
+        form = "T1175" if agri else "T2042"
+        summary = "T1163" if agri else "T2042"
+        # Shed share $24,000. Only that item's $2,000 increase moves.
+        # Three CCA caps round individually on T1175, then enter the same pool.
+        area_d, area_e, opening = (800100, 3864000, 6000000) if agri else (800052, 3864001, 6000000)
+        additions = 300000
+        ucc = opening + additions - area_d - area_e
+        first_year = 0
+        claim = (100 * times(ucc, 20, 10000)) if agri else times(ucc, 20)
+        original_cost = 15750000  # $63,000 × $60,000 / $157,500 = $24,000.
+        yield f"Class 8 building, silo and auger in one continuing pool on {form}", base | {
+            "farming": agri_farm({"9950": 7500000}) if agri else base["farming"],
+            "farmLandSales": [farm_land_parcel(500000, use="farm", qualified="no", basis=3000000, outlays=0)],
+            "farmCca": cca_entry(farm_building_class("8", 6000000, [
+                amounts(capitalCost=800052, proceeds=1100052, sellingExpenses=10000),
+                farm_structure("silo", 2500000, 1554001, 80000),
+                farm_structure("building", 6000000, 2200000, 10000)],
+                additions=additions, retained=True, pool_cost=original_cost)),
+        }, parts + ["farm building sale", "equipment sale"], {
+            (form, "Calculation A, Class 8"): {9: 2400000, 13: 2400000, 16: 3300000},
+            (form, "Area B"): {9925: additions}, (form, "Area D"): {9926: area_d},
+            (form, "Area E"): {9928: area_e}, (form, "Area F"): {9924: 3300000},
+            (form, "Area A, Class 8"): {5: area_d + area_e, 7: ucc, 17: first_year, 21: claim, 22: ucc - claim},
+            (summary, ""): {9936: claim},
+            ("Schedule 3", ""): {13599: 8354053, 13800: 590000},
+            ("T1", ""): {14100: 7500000 - claim, 12700: 295000},
+        }
+
+
+def farm_structure_boundaries():
+    parts = ["farming", "farm land sale", "farm structure sale"]
+    base = {"birthYear": 1980, "birthMonth": 6, "farming": farm({"9371": 7500000}),
+            "farmLandSales": [farm_land_parcel(4000000, use="farm")]}
+    for number, kinds in (("6", ("fence", "dugout", "dike", "lagoon", "irrigationPond", "waterTower")),
+                          ("8", ("silo", "wellEquipment"))):
+        for i, kind in enumerate(kinds):
+            for retained in (False, True):
+                added = 500003 if i % 2 else 0
+                sale = farm_structure(kind, 500003, 550050 if i % 3 else 280003, 10001,
+                                      year=2025 if added else 2013, qualified="yes" if not added else "no")
+                row = farm_building_class(number, 640002 if not added else 0, [sale], additions=added, retained=retained)
+                inputs = base | {"farmCca": cca_entry(row, days=365 if retained else 245),
+                                 "capitalGainsDeduction": farm_land_claim()}
+                if retained:
+                    inputs["farming"] = agri_farm({"9950": 7500000})
+                yield f"Class {number} {kind}, retained {retained}", inputs, parts
+    for cost, price in ((0, 0), (2400000, 0), (2400000, 67000001)):
+        # A wholly depreciated structure has a cost even when the proceeds
+        # or class balance are zero. The high gain exercises T691 line 87.
+        row = farm_building_class("8", 0, [farm_structure("silo", cost, price, qualified="yes")], claim=0)
+        inputs = base | {"farmCca": cca_entry(row), "capitalGainsDeduction": farm_land_claim(),
+                        "t5013Slips": [t5013_slip(**amounts(box104=850003, box151=135001))], "t5013Conditions": True}
+        yield f"Silo cost {cost} and proceeds {price}, T5013", inputs, parts + ["T5013", "minimum tax"]
+    yield "Terminal structure loss with a job and qualified land", base | {
+        "farming": farm({"9371": 560000}, {"9664": 500000}, stock=farm_stock(), loss_type="main"),
+        "farmCca": cca_entry(farm_building_class("6", 680003, [farm_structure("dugout", 900000, 87003, 3301)])),
+        "capitalGainsDeduction": farm_land_claim(), "t4Slips": [t4(4400000)],
+    }, parts + ["farm loss", "employment"]
+
+
 def farm_building_boundaries():
     base = {"birthYear": 1958, "birthMonth": 6, "farming": farm({"9371": 4500000})}
     parts = ["farming", "farm land sale", "farm building sale"]
@@ -6298,6 +6431,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
         sample_farm_land(data, [], index * 2 + i, paired=True)
         sample_t5013(data, [], index * 2 + i, paired=True)
         sample_farm_buildings(data, [], index * 2 + i, paired=True)
+        sample_farm_structures(data, [], index * 2 + i, paired=True)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)

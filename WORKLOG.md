@@ -2294,6 +2294,10 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Tested return 07: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic matched all 277 listed amounts, the CPP month count and the T691 workings through Part 8.
 - Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
 
+### 2026-12-26 15:08 - #259 - Codex - reviewer
+- Did: Added independent Class 6 and 8 farm structure checks, including the building share, equipment in the same pool and minimum tax. Kept the engine at 0b4dc061 and joined the seventh return from 5ee4423c. Scheduled separate case streams across up to eight workers while preserving report order.
+- Tested: Seeds 777611 and 777612 exited zero in 59.30 and 46.80 seconds with Node 26.10.0. Each included 619 hand-worked returns, 12,000 random returns and 1,200 reconciled couples. The seed 777611 replay took 42.59 seconds versus 57.60 seconds on the original five-worker schedule. Every comparison field matched. Both type checks and all 5,841 npm tests passed.
+- Left or unclear: The T1237 credit and unsupported property classifications remain outside the amount check. Timing varied with other workload on the computer.
 ### 2026-12-26 15:15 - #259 - Codex gpt-6.3-astra high - builder recheck
 - Did: Applied the six review fixes for fence qualification, wells, grain bins, inherited costs, rented parcels and items kept. Ask about extra land whenever a building sells below both limits, even if the whole parcel shows no gain.
 - Tested: Both type checks and all 5,847 tests passed. All 96,204 rows on 619 saved returns, including all seven structure returns, and 1,600 generated cases matched 5ee4423c. No calculation changed.
@@ -2308,3 +2312,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Rechecked 5ee4423c to 8990c0c3 and approved it. All six text fixes are in. The well help and the wider "only the land needed" statement are right.
 - Tested: 4,400 random returns, 618 hand-worked returns and 1,600 returns without a structure kept the same amounts, status and stop codes. The statement appeared exactly when it should in 25 cases, including one cent either side of each limit, one and two parcels and lone structures. Type checks and all 5,847 tests passed.
 - Left or unclear: The guides do not say how to report the price of a drilled well. The design preview still has the old building wording and land gain check. T5013 slips with a structure sale were not checked.
+
+### 2026-12-26 15:19 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm structures (#259).
+- Tested: My own seed 777615 gave no differences on 619 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5847 tests passed.
+- Left or unclear: Nothing.

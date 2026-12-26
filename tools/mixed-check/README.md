@@ -29,13 +29,15 @@ independently of OAS. Each random return has at least three parts. The default
 run includes each year-end age from 17 to 90. The calculator and generator use
 their own 2025 rates and amounts.
 
-The defaults are 12,000 random returns, seed 20251223 and five worker processes
-running 750-return batches side by side. Each worker prepares oracle rows and
-runs the same public comparison. The runner generates later batches while
-workers compare earlier ones and collects results in order for the couple
-checks. Vite bundles the public entry point once
-in a temporary directory for all batches. Use `--worker-mode thread` to
-benchmark thread scheduling with the same checks. Some random cases vary interest to reach the
+The defaults are 12,000 random returns, seed 20251223 and up to eight worker
+processes running 750-return batches side by side. Each worker prepares oracle
+rows and runs the same public comparison, including any invariant checks for
+the return. The hand-worked check starts while Vite bundles the public entry
+point. Random and directed batches share the pool, and couples join the queue
+once the random generator reaches the state used to draw the pairs. Results
+still reach the report in case order. Use `--workers` to set a lower limit or
+`--worker-mode thread` to benchmark thread scheduling with the same checks.
+Some random cases vary interest to reach the
 age and social benefit thresholds, or job expenses to reach the minimum-tax
 comparison by a few cents. Directed business cases also vary capital gains
 across the minimum-tax boundary with CPP payable.
@@ -325,6 +327,19 @@ the change in the class balance can produce recapture or a terminal
 loss. The T1175 entries use whole dollars. The proceeds check
 reconciles the combined equipment, rental and investment-land amounts.
 [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+### Farm structures sold with land
+
+The #259 check covers fixed Class 6 and 8 structures sold alone or with
+a building. Only a building can move the price on Calculation A. When
+it does, the class share includes the other property in the same pool
+and the land calculation uses the linked parcel. The fixed structures
+go through Area E under the approved display convention. Machines
+in the same Class 8 pool go through Area D. The check reconciles their
+capped net amounts to a single Area A column 5 and follows recapture,
+terminal loss, capital gains, the deduction and minimum tax through the
+return. For T1175, each capped price rounds before the two areas are added.
+[Farm structure scope and CRA sources](../../docs/farm-structures-2025.md)
 
 ### Farm buildings sold with land
 
