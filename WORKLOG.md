@@ -2002,3 +2002,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked the rental wording and matching input question against the requested fix. Verified that the new test uses the hand-worked rental loss, T691 rows and balance.
 - Tested: npm test passed both type checks and all 5,614 tests. The diff leaves the calculation and earlier expected amounts unchanged.
 - Left or unclear: Nothing in this follow-up.
+
+### 2026-12-25 21:09 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for minimum tax and equipment sales (#244 and #241).
+- Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
+- Left or unclear: Nothing.
