@@ -43,7 +43,7 @@ T1 asks for 41500 before 45300. The 41500 calculation writes Schedule 6 once; 45
 - Rows 2 and 3 stay blank because scholarships and self-employment are still blocked. Row 1 uses only T1 10100 and 10400; the existing question still blocks unsupported non-T4 employment income.
 - With a claim and [exempt emergency volunteer pay](t4-amounts-2025.md), choose on 38105 whether to include 10105 on both rows 4 and 8. Other exempt income remains outside scope.
 - Row 7 is T1 23400 minus 23500, preserving a negative value; T1 23600 itself has already been floored. Row 12 applies Schedule 6's floor.
-- Rows 9 and 11 stay blank because UCCB and RDSP income/repayments remain blocked. A future implementation of those items must add the Schedule 6 adjustments too.
+- Rows 9 and 11 take [RDSP repayments and income](rdsp-income-2025.md) respectively. UCCB stays outside scope.
 - Spouse/dependant columns and row 14 stay blank under existing scope checks.
 - Step 4 uses 38120 (row 44) and 38122 (row 47). Received advances are included even if the person claims neither part, or claims a different part from the type of advance received. **Coordinator-approved:** with neither claim, rows 43 and 49 are zero even when `meetsConditions` is false; this follows Step 4's explicit instruction. An inactive entry with zero amounts does not block a return and leaves the new lines blank.
 - With an active claim but no advances, row 49 and T1 41500 are zero. With advances, row 49 is the lesser of the credit and the sum of both boxes.

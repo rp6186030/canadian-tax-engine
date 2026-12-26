@@ -1789,3 +1789,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Checked and merged the mixed check for joint investments (#227).
 - Tested: My own seed 777501 gave no differences on 551 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5277 tests passed.
 - Left or unclear: Nothing.
+
+### 2026-12-25 19:58 - #237 - Codex GPT-6.3 Astra - builder
+- Did: Added T4A box 131 and RDSP repayments. Updated the EI, OAS, medical, workers and family benefit calculations for RDSP amounts. Kept RDSP tax separate when splitting a pension.
+- Tested: Both type checks and 5,323 tests passed. Checked income limits, losses, large totals, refunds and balances. One cent of minimum tax still stops the estimate.
+- Left or unclear: Only the coverage test for 12500 is waiting for the separate hand-worked return. The CRA page and printed worksheet use different income tests for 23500. As agreed on #237, either test can start the worksheet.
