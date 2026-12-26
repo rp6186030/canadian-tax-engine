@@ -1815,3 +1815,13 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Approved homes received from a partner at 93cc518. The builder was right that earlier years count only if the seller lived in Canada, so a home the partner bought alone before the seller was born now stops with a reason. My earlier full exemption example was wrong. The other wording is in as I wrote it, with one agreed exception for couples living apart.
 - Tested: 1,580 partner transfer returns against a3fb3f0 and my own calculator. Only the 14 birth-year cases moved. 1,500 returns without a partner transfer kept the same amounts and status as main. All 5,303 tests and both type checks passed.
 - Left or unclear: An optional clearer stop message for someone who moved to Canada after the purchase. The form does not show how to enter a partner transfer, and the CRA pages I read do not say how to count 365 days when half was received later.
+
+### 2026-12-25 19:55 - #230 - Codex - reviewer
+- Did: Added independent rollover checks for T2091 and Schedule 3, including two ownership histories, the combined basis, short holds, overlapping years and attribution stops.
+- Tested: Seeds 777477 and 777478 passed against 82ab39c in 54.58 and 66.49 seconds. Each checked 557 hand-worked returns, 12,000 random returns, 5,502 directed returns and 1,200 couples. Both type checks and all 5,303 tests passed.
+- Left or unclear: No differences remain. Original-year reporting and the holding period for combined shares use the project convention described in REVIEW.md.
+
+### 2026-12-25 19:57 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for homes received from a partner (#230).
+- Tested: My own seed 777511 gave no differences on 557 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5303 tests passed.
+- Left or unclear: Nothing.
