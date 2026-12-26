@@ -1,6 +1,7 @@
 import { answerNone, type Page } from './answers';
 import { finish } from './entries';
 import { checks, choose, employeeResult, fresh, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
+import { keys } from './forms';
 import { listSignature } from './scope';
 import { localCopy } from './storage';
 import { aboutYou, last, nameOf, picker, reviewPage, slips, welcome, year } from './pages';
@@ -171,7 +172,19 @@ function advance() {
   go(editing ? 'review' : order[order.indexOf(page) + 1]!);
 }
 
-function change(input: HTMLInputElement | HTMLSelectElement) {
+function confirmRemoval(control: HTMLElement, text: string, accept: () => void) {
+  app.querySelector('#remove-prompt')?.remove();
+  const keep = btn('Keep it', 'cancel-removal', 'outline');
+  const remove = btn('Remove', 'confirm-removal', 'primary');
+  const prompt = div('notice screen', p(text), keep, remove);
+  prompt.id = 'remove-prompt';
+  (control.closest('.item,.check') ?? control).after(prompt);
+  keep.onclick = () => { prompt.remove(); control.focus(); };
+  remove.onclick = () => { prompt.remove(); accept(); };
+  keep.focus();
+}
+
+function change(input: HTMLInputElement | HTMLSelectElement, confirmed = false) {
   const { name, value } = input;
   const checked = input instanceof HTMLInputElement && input.checked;
   if (input.type === 'search') {
@@ -190,13 +203,28 @@ function change(input: HTMLInputElement | HTMLSelectElement) {
     warning = saving || store.clear(false) ? '' : 'This browser could not remove the saved copy.';
     return save();
   }
+  if (!confirmed && input instanceof HTMLInputElement && name.endsWith('-t4Slips') && !checked &&
+      Object.keys(s.draft.values).some(k => k.startsWith('t4Slips.'))) {
+    input.checked = true;
+    return confirmRemoval(input, 'Leave your T4s out? Your entries will be kept if you add them again. This version needs a T4 for an estimate.',
+      () => { input.checked = false; change(input, true); });
+  }
   result = undefined;
   const d = s.draft;
   delete d.finished[page as Page];
   if (name === 'first' || name === 'last') d.displayNames[name] = value;
   else if (name === 'province' || name === 'children') s[name] = value;
   else if (name === 'listReviewed') s.list = checked && opened ? listSignature(s.chosen) : '';
-  else if (name.startsWith('slip-')) s.slips[Number(name.slice(5))] = checked ? slipSignature : '';
+  else if (name.startsWith('slip-')) {
+    const index = Number(name.slice(5));
+    if (checked && keys.some(key => !byName('t4Slips.' + index + '.' + key))) {
+      s.slips[index] = '';
+      byName(name)!.checked = false;
+      save();
+      return showErrors([{ field: name, message: 'This page is missing a T4 box. BrightTax cannot give an estimate.' }]);
+    }
+    s.slips[index] = checked ? slipSignature : '';
+  }
   else if (/^(year|topic|suggest)-/.test(name)) {
     choose(s, name.split('-')[1]!, checked);
     if (page === 'pick') {
@@ -241,6 +269,7 @@ function handle(action: string) {
       return go(prev ?? 'home', prev ? parts(prev)-1 : 0);
     }
     case 'skip':
+      result = undefined;
       delete s.draft.finished.t4Slips;
       return go(editing ? 'review' : 'scope');
     case 'none': {
@@ -251,8 +280,14 @@ function handle(action: string) {
       draw('questions.' + group.ids[0]);
       return;
     }
-    case 'add':
     case 'remove': {
+      const count = s.slips.length;
+      return confirmRemoval(app.querySelector('[data-go=remove]')!, 'Delete slip ' + count + ' and all its entries?', () => {
+        if (s.slips.length === count) handle('delete-slip');
+      });
+    }
+    case 'add':
+    case 'delete-slip': {
       result = undefined;
       const count = s.slips.length + (op === 'add' ? 1 : -1);
       resize(s, count);

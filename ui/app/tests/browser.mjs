@@ -27,16 +27,27 @@ async function open(width) {
 }
 
 function controls(page, keyboard = false) {
+  const tabTo = async target => {
+    for (let i = 0; i < 180; i++) {
+      const state = await target.evaluate(n => n === document.activeElement ? 'here' :
+        n.type === 'radio' && n.name === document.activeElement?.name ? 'group' : 'tab');
+      if (state === 'here') return;
+      await page.keyboard.press(state === 'group' ? 'ArrowRight' : 'Tab');
+    }
+    throw Error('Tab could not reach ' + target);
+  };
   const activate = async target => {
     if (!keyboard) return target.click();
-    await target.press('Space');
+    await tabTo(target);
+    await page.keyboard.press('Space');
   };
   const field = name => page.locator('[name="' + name + '"]');
   const radio = (name, yes = false) => activate(page.locator('[name="' + name + '"][value="' + yes + '"]'));
   const go = action => activate(page.locator('[data-go="' + action + '"]').first());
   const next = () => go('next');
   const type = async (name, text) => {
-    if (!keyboard) await field(name).click();
+    if (keyboard) await tabTo(field(name));
+    else await field(name).click();
     await field(name).pressSequentially(String(text));
   };
   const fit = async () => {
@@ -53,7 +64,8 @@ function controls(page, keyboard = false) {
   const select = async (name, value) => {
     if (!keyboard) return field(name).selectOption(value);
     const option = await field(name).locator('option[value="' + value + '"]').innerText();
-    await field(name).pressSequentially(option);
+    await tabTo(field(name));
+    await page.keyboard.type(option);
     assert.equal(await field(name).inputValue(), value);
   };
   return { field, radio, go, next, type, fit, select, activate };
@@ -145,6 +157,7 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), heading);
     await page.goBack();
     await go('edit:t4Slips');
+    if (keyboard) await page.keyboard.press('End');
     await type('t4Slips.0.box14', '0');
     assert.equal(await field('slip-0').isChecked(), false);
     await page.goBack();
@@ -269,6 +282,22 @@ async function corrections() {
     assert.equal(await field('t4Slips.0.box14').inputValue(), '1,23');
     await field('t4Slips.0.box14').fill('$1,234.50');
     await invalid('t4Slips.0.hasOtherBoxesOrCodes');
+    await go('add');
+    await go('remove');
+    await go('cancel-removal');
+    assert.equal(await field('t4Slips.1.box14').count(), 1);
+    await go('remove');
+    await go('confirm-removal');
+    assert.equal(await field('t4Slips.1.box14').count(), 0);
+    await go('back');
+    await go('edit:pick');
+    await field('suggest-t4Slips').click();
+    await go('confirm-removal');
+    await field('topic-t4Slips').check();
+    await field('listReviewed').check();
+    await next();
+    await go('edit:t4Slips');
+    assert.equal(await field('t4Slips.0.box14').inputValue(), '$1,234.50');
     await fit();
     console.log('Unsupported topics, confirmation, skip, errors, focus and unknown codes passed');
   } finally { await page.close(); }
