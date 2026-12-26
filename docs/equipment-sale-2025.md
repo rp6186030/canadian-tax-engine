@@ -14,7 +14,7 @@ Checked the CRA forms and guides below on 2026-12-25. For a [business](business-
 } }
 ```
 
-List each item separately. Use its cost before depreciation, the full price before fees or loan payments and the selling costs. For a [trade-in](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), use the dealer allowance as proceeds and the full new cost as a purchase. For scrap with no payment, enter zero proceeds. Count fully depreciated items when answering whether anything remained at year-end. With no disposals, a business can omit both sale fields. An empty list also means none.
+List each item separately. Use its cost before depreciation, the full price before fees or loan payments, without GST/HST or PST charged to the buyer, and the selling costs. For a [trade-in](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), use the dealer allowance as proceeds and the full new cost as a purchase. For scrap with no payment, enter zero proceeds. Count fully depreciated items when answering whether anything remained at year-end. With no disposals, a business can omit both sale fields. An empty list also means none. If you never claimed depreciation on a class with a sale, use the total cost of everything you owned in it at the start of 2025, less recovered sales taxes, rebates and grants. This works only if you never deducted that cost as an expense, always used everything in the class only for the business or farm and had disposed of nothing in it before 2025. Otherwise ask the CRA for the opening balance.
 
 ## Where the amounts go
 
@@ -34,7 +34,7 @@ For continuing classes, 9925 totals purchases. Columns 14 and 16 reduce qualifyi
 
 ## When to stop
 
-Answer no to the equipment statements if unsure. A zero claim cannot skip a sale. Separate rules apply to personal use in the class, land or buildings, Class 6 fences and dugouts, passenger and zero-emission vehicles, quota or goodwill, gifts, below-market family sales, insurance, foreclosures, repossessions, special transfers, replacement property deferrals and reserves. Ask the CRA if selling costs exceed the price, the cost for the gain differs from capital cost, or the class or purchase falls outside the linked worksheets.
+Answer no to the equipment statements if unsure. A zero claim cannot skip a sale. Separate rules apply to personal use in the class, land or buildings, Class 6 fences and dugouts, passenger and zero-emission vehicles, quota or goodwill, gifts, below-market family sales, sales to your spouse or common-law partner or to a business either of you controls, insurance, foreclosures, repossessions, special transfers, replacement property deferrals and reserves. Ask the CRA if selling costs exceed the price, the cost for the gain differs from capital cost, or the class or purchase falls outside the linked worksheets.
 
 [T4002 Chapter 6](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html) directs pre-1972 property to T1105. The qualified farm or fishing property list covers qualifying real property, shares, partnership interests, Class 14.1 property and fishing vessels. Ordinary machinery here goes on line 5 under [T4037](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html). A line 25400 claim stops the estimate.
 

@@ -73,10 +73,10 @@ export const businessCca: Section<BusinessCca | null> = {
 export const businessSaleHelp = [
   'For a farm, use farm depreciation for the whole class. For a business, use one row per class and include every purchase, sale, trade-in and scrapped item in that class.',
   `Class 8 includes furniture, printers, phones and ordinary tools costing ${tool} or more each. Class 12 includes ordinary tools costing less than ${tool} each and purchased application software. Class 50 includes general-purpose computers and their operating systems.`,
-  'Use the class balance from Area A, column 19 of your 2024 Form T2125. If you never claimed depreciation on older equipment or cannot find the balance, ask the CRA. Do not assume it is zero.',
+  'Use the class balance from Area A, column 19 of your 2024 Form T2125. If you never claimed depreciation on this class, enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for this business since you bought it and got rid of nothing in the class before 2025. Otherwise, or if you cannot find the balance, ask the CRA. Do not assume it is zero.',
   'Count everything you still owned in that class at year-end, even fully depreciated items. If nothing was left, include everything you got rid of.',
   'For each item, enter its cost before depreciation. Include buying costs and improvements. Subtract any sales taxes you recovered, rebates and grants.',
-  'Use the full price before fees or loan payments, including amounts due later. Enter selling costs separately. If you got nothing for a scrapped item, enter zero proceeds.',
+  'Use the full price before fees or loan payments, including amounts due later. Leave out any GST/HST or PST you charged the buyer. Enter selling costs separately. If you got nothing for a scrapped item, enter zero proceeds.',
   'For a trade-in, enter the dealer allowance as the old item’s price. Include the full new cost in purchases before the trade-in.',
   'Leave these sales out of line 8000. BrightTax adds recapture to 8230, terminal losses to 9270 and gains to Schedule 3. Enter only other amounts on those lines.',
   'If you are unsure about a sale, answer no to the equipment statements and ask the CRA. You cannot skip a sale by claiming zero depreciation.',
@@ -100,7 +100,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   ];
   if (selling) {
     statements.push(
-      'Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA. I used zero only for a new or fully depreciated class or a confirmed zero balance.',
+      'Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025. I used zero only for a new or fully depreciated class or a confirmed zero balance.',
       'If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.',
       'I counted everything I still owned at year-end, including fully depreciated items.',
       ...saleStatements,

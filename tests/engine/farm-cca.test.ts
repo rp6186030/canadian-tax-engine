@@ -385,11 +385,11 @@ Class 16 here covers freight trucks rated above 11788 kg and acquired after Dece
 Class 50 includes general-purpose computers and their operating systems. Leave out network equipment and equipment used mainly to control machinery or communications.
 For Classes 8, 12 and 50, use this section if you used everything in the class only for the farm.
 The opening balance is in Area A, column 19 of your 2024 form. If you cannot find it, ask whoever prepared your return. Enter zero only if that form shows zero, the class was fully depreciated or you owned nothing in it before 2025.
-If you owned something in the class before 2025 but never claimed depreciation on it, do not enter zero. Leave out the class if you disposed of nothing in it. Otherwise ask the CRA for the opening balance.
+If you owned something in the class before 2025 but never claimed depreciation on it, do not enter zero. If you disposed of nothing in the class, you can leave it out. Otherwise enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for the farm since you bought it and got rid of nothing in the class before 2025. If not, ask the CRA for the opening balance.
 When deciding whether anything was left at year-end, count everything you still owned in the class. Include fully depreciated items and any truck or pickup in that class that you entered only for running costs.
 For cost, include delivery, installation and sales taxes paid, including PST. Subtract GST/HST claimed back and any grants, subsidies or rebates for the purchase. If you built something, leave out the value of your own labour.
 For a trade-in, enter the full cost of the new machine before the trade-in. Enter the allowance for the old machine as sale proceeds. Enter selling costs separately.
-Use the full selling price before fees or loan payments, including any amount due later. A sale above cost after fees can give both a capital gain and recapture. Enter the sale only here.
+Use the full selling price before fees or loan payments, including any amount due later. Leave out any GST/HST or PST you charged the buyer. A sale above cost after fees can give both a capital gain and recapture. Enter the sale only here.
 For a scrapped machine, enter its original capital cost and zero proceeds if you got nothing.
 Leave recapture and terminal losses out of your entries. BrightTax adds them on lines 9600 and 9790 of T2042 or lines 9575 and 9896 of T1163.
 Leave out land, quota and property under the old Part XVII rules for purchases before 1972.
@@ -408,15 +408,15 @@ test('always confirm the opening balance and check empty classes only when marke
 - I checked each class in Guide T4002. These entries include no passenger vehicles, zero-emission vehicles or zero-emission machinery. I did not choose a separate class for any item.`;
   const full = '- My farm ran from January 1 to December 31, 2025.';
   const short = '- My farm started or stopped in 2025. I counted every day it ran, including the first and last, regardless of when I bought equipment.';
-  const opening = '- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175, or from the CRA if I never claimed depreciation on that class. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.';
+  const opening = '- Any opening balance above zero comes from Area A, column 19 of my 2024 Form T2042 or T1175 or from the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for the farm since I bought it, and I got rid of nothing in the class before 2025. I entered zero only if that form shows zero, the class was fully depreciated or I owned nothing in it before 2025.';
   const credit = '- I subtracted any investment tax credit for these items claimed or refunded in 2024 or carried back from 2024.';
   const empty = '- I owned nothing else at year-end in any class I marked as empty. I counted fully depreciated items and any truck or pickup in that class that I entered only for running costs.';
   const purchases = `- I bought or built each addition in 2025. Used items count. Each one was ready for farm use by the end of my farm year. I left out the value of my own labour.
 - For anything I bought, I dealt with unrelated sellers without a tax-deferred transfer. As far as I know, neither I nor a relative or connected business owned these purchases before.`;
   const sales = `- I entered every item I sold, traded in or scrapped in these classes, even if I got nothing. I used its capital cost before depreciation.
 - For each item I sold, traded in or scrapped, the year I acquired it was 1972 or later. I use the same cost before depreciation to work out any gain on Schedule 3.
-- If I sold to a relative or connected business, I charged what the item was worth on the open market.
-- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I counted selling costs only once.
+- I sold or transferred nothing to my spouse or common-law partner, to a trust for either of us, or to a corporation, partnership or trust that either of us controls. If I sold to another relative or connected business, I charged what the item was worth on the open market.
+- For each sale I entered the full price before fees or loan payments, including any amount due after 2025. I left out any GST/HST or PST I charged the buyer. I counted selling costs only once.
 - For any trade-in, I used the dealer allowance for the old item and the full cost of the new one. The allowance was about what the old item was worth.
 - None of these sales included land, a building, quota or goodwill.
 - None of these disposals involved a gift, insurance payment, foreclosure or repossession.
