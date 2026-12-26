@@ -1,23 +1,30 @@
 # Engine report, tax year 2025
 
-Written by Opus on 2026-12-22 for Raj's approval (issue #12). Updated on 2026-12-23.
+Written by Opus for Raj's approval (issue #12). First written on 2026-12-22, updated on 2026-12-24.
 
-This report describes `main` at commit 4daef0f. Anything merged later is not covered here.
+This report describes `main` at commit 4f94e1c. Anything merged later is not covered here.
 
 ## Result
 
-**The engine passes all 244 hand-worked test returns.** They do not all check the same amount of detail:
+**The engine passes all 377 hand-worked test returns.** They do not all check the same amount of detail:
 
 | Returns | What is compared |
 | --- | --- |
 | 32 | All recorded amounts and counts, to the cent. A line only one side wrote down must be zero |
-| 201 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
+| 334 | The lines chosen by the agent that worked the return out, always including the final refund or balance, to the cent. A line left out of the return is not checked |
 | 11 | Only that the engine refuses to give a number, because minimum tax is owed. The hand-worked minimum tax rows are not compared |
 
-- **The first 18 returns** cover version 1: 2,593 line values compared, no differences.
-- **226 more returns** cover the parts added since then, listed below.
+**A second calculator agrees.** Codex wrote a separate calculator in Python from the CRA forms (`tools/mixed-check`). It shares no code with the engine. On this commit:
 
-The results are estimates. BrightTax is not certified by the CRA and cannot file a return.
+| Check | Result |
+| --- | --- |
+| The 377 hand-worked returns, 35,237 values | No differences |
+| 48,000 random returns that mix at least three parts each, in four runs. Opus ran the last one with its own seed | No differences in amounts or refusals |
+| 4,800 couples, with both returns worked together | No differences, and each pair adds up |
+
+Random returns are made up, not real. The section on limits says what this check cannot show.
+
+All 3,957 tests pass. The results are estimates. BrightTax is not certified by the CRA and cannot file a return.
 
 ## A mistake found and fixed
 
@@ -36,6 +43,14 @@ These were fixed before the part was merged:
 - **Investment expenses:** the question let someone claim interest on borrowed money they had taken back out and spent on themselves.
 - **Returns without a T4:** some claims stopped the program instead of giving an answer.
 - **Medical expenses:** the explanation blamed income for a zero that came from rounding.
+- **Moving expenses with costs from the old job:** the mixed check found that these were subtracted from the new job's pay, which could change the repayment of employment insurance by a cent.
+- **Moving expenses and tips:** tips counted as pay from the new job, so some claims were too large and some valid ones were refused.
+- **A T4 with only severance, beside a business:** the wrong part of Schedule 8 was used, which could change the balance by one cent.
+- **Two parents who are not a couple:** both could truthfully say the same child counted for them. In a test, the second parent saw a workers benefit of $2,813.00 instead of $1,633.00.
+- **Child care with shared custody:** a parent was not told to leave out the other parent's costs. In a test this showed a refund of $2,770.98 instead of $1,450.98.
+- **Wrong refusals:** several questions turned away ordinary people, such as couples apart only for work or school, parents who receive ordinary child support, and children with a short illness.
+
+Most mistakes in the later parts were in the questions, not the math. A truthful person could read a question the wrong way and enter the wrong thing. This is the most likely place for the next mistake, and it can only be tested fully with real people using the screens.
 
 ## The first 18 returns
 
@@ -64,7 +79,7 @@ Codex worked these out from the CRA forms without opening the engine. Gemini rew
 
 Some lines appear in only one of the two, because one side wrote a zero and the other left the line out. All of them are zero, except one ratio in return 05 (5000-D1, line 30000 worksheet, row 7). The engine uses that ratio inside row 9, which matches.
 
-## The 226 added returns
+## The 359 added returns
 
 These were worked out from the CRA forms by an agent that did not build the part. Unlike the first 18, no second agent has reworked them. Instead, the reviewer of each part checked the calculation with its own separate cases.
 
@@ -88,13 +103,32 @@ These were worked out from the CRA forms by an agent that did not build the part
 | First home savings account (#79) | 8 | All match |
 | Union and professional dues not on a T4 (#80) | 6 | All match |
 | Investment expenses (#84) | 6 | All match |
+| Tips and occasional earnings (#87) | 6 | All match |
+| EI, workers' compensation and social assistance (#56) | 8 | All match |
+| Moving expenses (#88) | 6 | All match |
+| Capital gains and losses (#90) | 8 | All match |
+| Student and apprentice T4A slips (#93) | 7 | All match |
+| Employment expenses (#94) | 7 | All match |
+| RRSP withdrawals and retiring allowances (#98) | 7 | All match |
+| Rental income (#99) | 7 | All match |
+| Self-employment (#104) | 8 | All match |
+| People 65 or older (#105) | 8 | All match |
+| Private pensions (#107) | 7 | All match |
+| Spouse or partner (#113) | 8 | All match |
+| Employee GST/HST rebate (#116) | 5 | All match |
+| Workers benefit with a partner (#120) | 7 | All match |
+| Credits transferred from a partner (#122) | 7 | All match |
+| Pension income splitting (#126) | 7 | All match |
+| Children under 18 (#129) | 7 | All match |
+| Child care (#132) | 7 | All match |
+| Workers benefit for families with children (#134) | 6 | All match |
 | Several of the earlier parts together | 8 | All match |
 
 T4 health plan premiums (#75) have no returns of their own, because they change no amount. They only add a reminder.
 
 "Correctly refused" means minimum tax is owed, so the engine gives no number.
 
-`tests/returns/engine.test.ts` reruns these 244 checks each time the tests run. The reviewers' own separate calculations are not rerun. The run for this report used `main` at commit 4daef0f, where all 2,539 tests pass.
+`tests/returns/engine.test.ts` reruns these 377 checks each time the tests run. The second calculator can be run again with one command. The reviewers' own calculators are not kept.
 
 ## How each part was checked
 
@@ -131,8 +165,29 @@ The agent that wrote a part never approved it.
 | Dues not on a T4 (#80) | Codex | Another Codex worker, 1,500 cases |
 | #78, #79 and #80 together | Codex | A Codex worker that built none of them, 1,500 cases |
 | Investment expenses (#84) | Codex | Another Codex worker, 1,200 cases |
+| EI and social benefits (#56) | Codex | Opus, 3,529 returns |
+| Tips (#87) | Codex | Opus, with its own calculator |
+| Moving expenses (#88), with fixes in #103 and #109 | Codex | Opus, 8,300 and 8,000 returns, then 6,000 and 4,000 for the fixes |
+| Capital gains (#90) | Codex | Opus, 4,169 returns |
+| Student and apprentice T4A slips (#93) | Codex | Opus, 3,218 and 3,464 returns |
+| Employment expenses (#94) | Codex | Opus, 3,060 and 2,950 returns |
+| RRSP withdrawals (#98) | Codex | Opus, 4,994 returns |
+| Rental income (#99) | Codex | Another Codex worker, 1,912 and 3,019 cases; Opus, 28 returns |
+| Self-employment (#104) | Codex | Opus, 8,552, 7,785 and 2,360 returns |
+| People 65 or older (#105) | Codex | Opus, 10,134 returns |
+| Private pensions (#107) | Codex | Opus, 3,408 and 1,761 returns |
+| Two T4E slips (#110) | Codex | Opus, 7,496 returns |
+| Spouse or partner (#113) | Codex | Opus, 1,374 and 2,202 returns |
+| Employee GST/HST rebate (#116) | Codex | Opus, 936 returns |
+| Workers benefit with a partner (#120) | Codex | Opus, 1,526 returns |
+| Transferred credits (#122) | Codex | Opus, 1,206 returns |
+| Severance-only T4 with a business (#125) | Codex | Opus read it; the second calculator ran 14,351 returns |
+| Pension splitting (#126) | Codex | Opus, 1,490 returns and 666 couples |
+| Children under 18 (#129) | Codex, with wording by Opus | Another Opus worker, 1,654 returns |
+| Child care (#132) | Codex | Opus, 1,477 returns |
+| Workers benefit for families (#134) | Codex | Opus, 2,114 returns, then 844 with child care |
 
-The last four parts were checked by Codex only. Gemini's review of #79 failed because of connection problems, and it had not posted a verdict on #78 when this was written.
+Four earlier parts (#78, #79, #80 and #84) were checked by Codex only. Gemini's review of #79 failed because of connection problems, and it had not posted a verdict on #78 when this was written.
 
 Where Codex both built and checked a part, the checker was a separate worker that had not worked on that part.
 
@@ -144,7 +199,7 @@ Reviewers also broke the code on purpose to confirm that the tests notice.
 - The 2,012 volunteer, educator and instalment cases had income up to $50,000 and no CPP, EI or RRSP.
 - The 2,400 mixed cases used the maximum CPP and EI. They did not cover every CPP or minimum tax situation.
 - The second reviewer of returns without a T4 did not recalculate every row. The first reviewer did.
-- No check mixed every part with every other part.
+- The second calculator now mixes these parts with the later ones. It does not cover every possible combination.
 
 The full reviews are on GitHub, in the issue for each part and in pull requests #52 and #53.
 
@@ -168,52 +223,35 @@ Commercial tax software may round some steps differently, so a difference of a c
 ## Known limits
 
 **It gives a reason and no number for:**
-- anyone 65 or older, not single, with dependants, or not in Saskatchewan all year
+- anyone who did not live in Saskatchewan all year, or did not live there on December 31, 2024
 - any tax year except 2025
-- income other than the types listed below. This includes EI benefits, workers' compensation, social assistance (#56) and other RRSP income
 - anyone who owes alternative minimum tax, or has some left over from an earlier year
-- employment in Quebec or outside Canada
-- first home savings account withdrawals, transfers and contributions above the room
-- Home Buyers' Plan and Lifelong Learning Plan withdrawals in 2025, and contributions from January 1 to March 3, 2025 used as a repayment
-- investment expenses for policy loans, financing costs or life insurance used as loan collateral
-- moving, child care, employment expenses and other deductions not listed below
-- tax-exempt pay for emergency volunteer work
-- medical expenses for someone else, and transfers such as another person's disability amount
+- employment in Quebec or outside Canada, and other foreign income
+- a death, a new separation or a bankruptcy in 2025
+- a child with a disability or long-term infirmity (being built, #139), and other dependants such as an adult child or a parent
+- a business with partners, more than one business, farming or fishing
+- a business or rental loss that may carry to another year, and losses from other years
+- capital gains on real estate or private shares
 - attendant care and care home costs
-- a claim for the Canada workers benefit with 8 or more months of full-time study
-- 2025 donations of property, such as shares
-- anyone who lived outside Saskatchewan on December 31, 2024
+- multigenerational renovation costs from 2023
 
-**It covers:**
-- **Income:** T4 slips, or no T4 at all; interest and Canadian dividends, on a T5 slip or without one
-- **Deductions:** RRSP, first home savings account, pension plan contributions on T4 slips, union and professional dues, and investment expenses
-- **Repayments:** Home Buyers' Plan and Lifelong Learning Plan. If someone repays less than the required amount, the unpaid part counts as income on line 12900. The two plans are checked separately
-- **Usual credits:** the basic personal amount, CPP, EI, the Canada employment amount, and CPP and EI overpayments
-- **Personal credits:** disability amount, medical expenses, tuition, training credit, student loan interest, donations, political contributions, volunteer amounts and educator supplies
-- **Home and family:** home buyers, home accessibility, multigenerational renovation and adoption
-- **Benefit:** the Canada workers benefit
-- **Saskatchewan:** home renovation, fertility, volunteer and political credits
-- **Payments:** tax paid by instalments
+**It leaves these out and says so:** depreciation (capital cost allowance), vehicle costs of a business (being built, #136), the Saskatchewan active families benefit, the GST/HST credit and the Canada child benefit.
 
-The disability amount and dividends need the person to be 18 or older at the end of 2025. Eligible buyers can split a home buyers' claim, and some renovation claims can be shared.
+The [coverage table](../README.md) lists what each part covers and refuses. The remaining federal and Saskatchewan lines are in `docs/federal-coverage-2025.md` and `docs/saskatchewan-coverage-2025.md`.
 
-Each of these has its own limits. Special cases it cannot handle get a reason and no number.
-
-**Interest is covered only in ordinary cases.** It gives no number for T5 slips on a joint account, foreign interest or currency, accrued annuity income (T5 box 19), amounts already reported in an earlier year, and interest that needs the family transfer, private loan or split income rules. For joint interest without a slip, it asks the person to enter only their own share.
-
-**It leaves out** the GST/HST credit and the Saskatchewan low-income tax credit, which the CRA works out after filing. The checklist says so.
-
-**It may still show a number that leaves something out, with a reminder:**
-- **Canada workers benefit:** if the person claims neither part of it, the estimate leaves it out and reminds them to check.
-- **Losses:** if deductions are more than income, it warns about a possible loss but does not calculate the loss.
+**What the second calculator cannot show:**
+- It checks the math, not the wording of a question or whether someone truly meets a condition.
+- It was written by an AI from the same CRA forms. If a form can be read two ways, both could have read it the same wrong way.
+- The rows of the minimum tax form are not shown by the engine, so only the result is compared.
 
 **It relies on the person** to enter slips correctly and answer the questions honestly. It cannot see a slip that was not entered.
 
-**Not tested yet:** real tax returns. All the test people are invented. Raj's own test files come in step 4. The remaining federal and Saskatchewan lines are listed in `docs/federal-coverage-2025.md` and `docs/saskatchewan-coverage-2025.md`.
+**Not tested yet:** real tax returns. All the test people are invented. Raj's own test files come in step 4.
 
 ## What Raj is asked to decide
 
-1. Approve the engine, or say what must change first.
+1. Approve the engine, or say what must change first. Approval covers the parts in this report. New parts keep getting the same checks.
 2. Keep giving no number to someone who turned 18 in December 2025 with CPP deducted? Opus recommends yes.
+3. Keep giving no number to a full-time student whose only child counts for the other parent's workers benefit? The CRA form does not settle it. Opus recommends yes.
 
-The screen design is already under way (#32). Building the app and connecting it to the engine wait for this approval.
+The screen design is waiting for approval in #32. Building the app and connecting it to the engine wait for this approval.
