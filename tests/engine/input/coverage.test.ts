@@ -175,6 +175,17 @@ describe('every printed line has an owner', () => {
       'Schedule 3 17400', 'Schedule 3 17600', 'SK428 61520'];
     expect(expected.filter(line => !used.has(line))).toEqual([]);
   });
+  // Both roles use existing T1 lines. Check the separate T2205 rows as well.
+  test('the hand-worked spousal plan returns cover both parts of T2205', () => {
+    const folder = new URL('../../returns/', import.meta.url);
+    const used = new Set<string>();
+    for (const name of readdirSync(folder, { recursive: true, encoding: 'utf8' })) {
+      if (!name.startsWith('spousal-plan/') || !name.endsWith('.json')) continue;
+      const { lines } = JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
+      for (const { form, part, line } of lines) if (form === 'T2205' && !part) used.add(line);
+    }
+    expect(words('1 3 5 6 7 8 9 10 11 13 15 16 17 18 19 20 21 22').filter(line => !used.has(line))).toEqual([]);
+  });
   // Post-filing benefit rows have their own result, outside the printed return above.
   test('the hand-worked benefit returns cover both annual entitlements', () => {
     const folder = new URL('../../returns/', import.meta.url);
