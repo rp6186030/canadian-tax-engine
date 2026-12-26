@@ -17,7 +17,7 @@ export const farmBuildingQuestions = {
   sellingExpenses: 'What did you spend to sell this building? Include its share of commissions and legal fees and any repairs made only to sell it. Count each cost once. Enter zero if none.',
   hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
   classCapitalCost: 'What was your share of the total capital cost of this class just before the sale? Use only your share of each item’s cost before depreciation. Include everything you sold, improvements and anything you kept. Leave out land. If you inherited or were given any of these items, confirm the capital cost and depreciation balance that apply to you with the CRA or your tax preparer.',
-  specialAcquisition: 'Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative or connected business? Count items you sold and items you kept. Answer yes if unsure.',
+  specialAcquisition: "Did you inherit any of this land or anything in these classes, receive any of it as a gift, or get any of it from a relative, a connected business or anyone else you did not deal with at arm's length? Count items you sold and items you kept. Answer yes if unsure.",
   inheritedThisYear: 'Did you inherit any of these buildings in 2025 and sell it in 2025 with nothing left in its class?',
   qualified: 'Does this building qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes if it meets the test, No if you know it does not, or Unsure if you need to check.\n' + test.replace('for land you got', 'for a building you got').replaceAll(/\bland\b/g, 'building'),
   help: `Leave land out of the opening balance even if you never claimed depreciation. Class 1 covers most buildings bought after ${federal.values.farmClass1AfterYear.multiplier} unless another class applies. For Class 3, check the dates and improvement limits in Guide T4002. Wood or galvanized steel grain storage buildings are Class 6. Other grain storage buildings are Class 1. If unsure whether a bin counts as a building or real estate, answer no and check with the CRA.`,
@@ -94,7 +94,7 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
     ] : [],
     'I left land out of the opening balance and additions. I used the same cost before depreciation for Schedule 3 and the depreciation calculation.',
     ...acquisition === 'ordinary' ? [] : [
-      'If I inherited anything in these classes, received it as a gift or got it from a relative or connected business, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.',
+      "If I inherited anything in these classes, received it as a gift or got it from a relative, a connected business or anyone else I did not deal with at arm's length, I confirmed its capital cost, depreciation balance and any special cost calculation with the CRA or my tax preparer. I checked items I sold and items I kept.",
     ],
     ...sameYear && acquisition === 'inheritedThisYear' ? [
       'If I inherited ' + item + ' in 2025 and sold it in 2025 with nothing left in its class, the purchase conditions above do not apply to it. I included its confirmed cost in additions. Its cost and starting depreciation balance were equal and no tax was deferred on the transfer.',

@@ -2354,3 +2354,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Did: Shared the rental class statement with farms. It now covers anyone the farmer did not deal with at arm’s length. The farm class cost help asks for the owner’s share and explains what to confirm for gifts and inheritances.
 - Tested: npm ci, both type checks and all 5,865 tests passed. All 625 hand-worked results matched baccf1e4, including 97,132 lines. All 72 rental prompts matched. Only the class statement and class cost help changed across 222 farm prompts. The farm land check caught the first cent of loss after the price moved.
 - Left or unclear: The acquisition question and its follow-up still name only relatives and connected businesses. Reported those and other wording to the coordinator for separate review.
+
+### 2026-12-26 15:53 - #272 - Codex GPT-6.3 Astra - builder, acquisition wording
+- Did: Updated the shared acquisition question and confirmation for farm buildings and structures. Both now include anyone the farmer did not deal with at arm’s length. Updated both guides and tests for the full wording.
+- Tested: Both type checks and all 5,865 tests passed. All 625 hand-worked results matched 9c9c2b88 and baccf1e4, including 97,132 lines and one stop. Compared with 9c9c2b88, only the two approved texts changed across 222 farm prompts. All 72 rental prompts matched.
+- Left or unclear: Independent recheck remains. Other wording is in a separate issue.
