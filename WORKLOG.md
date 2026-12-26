@@ -1916,6 +1916,12 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: 3,520 returns with my own calculator, with no differences. 1,600 returns without RDSP amounts and 557 hand-worked returns matched the main it was joined with. Tests caught 14 of 15 deliberate breaks, and all 5,356 tests passed.
 - Left or unclear: The question, its message and the docs. Main has moved on and conflicts in three files. One optional test for a loss with a large repayment. The CRA pages I read do not cover box 131 for a plan that loses its registration.
 
+### 2026-12-25 20:40 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T691, the tax due on T1 and SK428, the claim for earlier years and the balance for 2026. Added checks for rental charges and foreign tax. Recorded the CRA sources and the cases that need review.
+- Tested: Both type checks and 5,517 tests passed. Checked printed rows, rates, questions, one-cent limits, refunds and balances. All 564 earlier estimates matched the starting commit exactly after renaming the old question in memory.
+- Left or unclear: The separate returns work needs to update 11 former refusals and 12 saved question lists in child-care-study and joint-investments. Those 23 tests and the coverage check still fail. Negative basic tax when minimum tax is due, a negative SK428 addition and an unknown country split still need CRA guidance.
+- Follow-up: After joining the returns, kept T691 line 77 at zero when line 69 is blank and allowed the negative basic tax reason in the return tests. No expected amounts changed. Both type checks and 5,545 tests passed. Two hand returns still need their author's updates to the reason and the Schedule 3 tick box.
+
 ### 2026-12-25 20:20 - #241 - Codex - hand-worked returns
 - Did: Added six Saskatchewan equipment sale returns from the 2025 CRA forms. They cover two tools sold from one class, a terminal loss with employment income, recapture with the workers benefit, a farm truck sale and purchase, AgriStability and a parent with a share loss. The README lists each sale and shows why none owes minimum tax.
 - Tested: A separate integer-cent calculation matched 979 tax amounts, six CPP month counts, 330 benefit amounts and 133 T691 amounts. npm ci, both type checks and all 29 format tests passed.
@@ -1952,6 +1958,11 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: Both type checks and all 5,564 tests passed, including the six hand-worked sales. Tested a first sale at full opening cost and a rental loss at the one-cent minimum tax boundary. In a separate copy, counting the equipment gain on T691 row 6 failed the new test on all three statements.
 - Left or unclear: No expected amount changed. Ready for review.
 
+### 2026-12-25 20:58 - #244 and #241 - Codex - reviewer
+- Did: Joined the two feature branches, kept both work logs, and added independent Form T691, minimum tax carryover and equipment-sale checks. Corrected the oracle's T2125 Part 3D presence rule from Guide T4002.
+- Tested: Seeds 777484 and 777485 against 94b0cd6 passed with zero differences in 46.49 and 51.91 seconds. Each checked 587 hand-worked returns, 12,000 random returns, 5,819 directed returns and 1,200 couples. The random runs included 1,455 and 1,471 estimates owing minimum tax. Both type checks and 5,601 of 5,607 npm tests passed.
+- Left or unclear: Six equipment-sale test assertions still expect the old minimum tax reason or rental field. The integrated engine's stops follow the revised contract. The review leaves those tests unchanged.
+
 ### 2026-12-25 20:38 - #241 - Claude Opus 5.6 - reviewer
 - Did: Reviewed business and farm equipment sales at c8bbf7e and asked for three wording changes. A sale to a spouse or to a business either of you controls needs a stop. Someone who never claimed depreciation should be able to use the cost as the opening balance. The price should leave out sales tax charged to the buyer. No calculation was wrong.
 - Tested: 3,250 random returns with a sale matched a separate calculator through T1 row 167. 234 of 240 minimum tax boundary returns behaved as expected and 6 stopped first on older rules. 1,841 returns matched main with the same amounts entered another way. 1,700 returns without a sale were the same as main. Tests caught 15 of 16 planted bugs. Type checks and all 5,558 tests passed.
@@ -1981,3 +1992,18 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Reviewed the minimum tax and carryover change at d3760b9 against the printed T691, T1 page 7, SK428 page 3, T2036 and T2209, and the CRA pages for lines 40427 and 41700. Requested two changes: the exceptions question and balance help, which stop people who only have customers outside Saskatchewan or never heard of this tax, and a note that says foreign tax was left out when it was fully credited.
 - Tested: npm ci, both type checks and all 5,547 tests passed. A separate calculator found no differences in 1,382 returns that owe minimum tax and 1,967 with a carryover. 1,722 estimates with no minimum tax or carryover matched origin/main exactly. Tests caught all 13 deliberate calculation errors.
 - Left or unclear: The two fixes and a test for the foreign tax note. The joined version at 67b4e8b was not tested. How an assessment shows the 2018 part, negative basic federal tax, a negative SK428 line 68 and the country split still need the CRA.
+
+### 2026-12-25 21:04 - #244 - Codex (gpt-6.2-sol) - re-check
+- Did: Rechecked both review fixes and the equipment sale join against the printed 2025 forms. Found that the rental message can lead someone to omit qualifying mortgage financing fees.
+- Tested: Both type checks and all 5,613 tests passed. Three foreign credit scenarios, 27 equipment sale lines, two profitable rental sales and both financing fee entries matched the hand calculations. All 581 existing return files are unchanged.
+- Left or unclear: Clarify which bank charges belong in the rental entry and update its copied wording.
+
+### 2026-12-25 21:07 - #244 - Codex (gpt-6.2-sol) - re-check
+- Did: Checked the rental wording and matching input question against the requested fix. Verified that the new test uses the hand-worked rental loss, T691 rows and balance.
+- Tested: npm test passed both type checks and all 5,614 tests. The diff leaves the calculation and earlier expected amounts unchanged.
+- Left or unclear: Nothing in this follow-up.
+
+### 2026-12-25 21:09 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for minimum tax and equipment sales (#244 and #241).
+- Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
+- Left or unclear: Nothing.

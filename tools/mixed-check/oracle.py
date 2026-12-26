@@ -61,6 +61,7 @@ class Ledger(dict):
         self.child_disability_care_reminder = False
         self.prior_loss_amt_upper_delta = None
         self.step4_payments_excess = False
+        self.amt_visible = False
 
     def rows(self, form, entries, part=""):
         self.update(((form, part, str(row)), value) for row, value in entries.items())
@@ -467,7 +468,7 @@ def read_foreign_income(data, t5, t3, enabled):
     return entries
 
 
-def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out):
+def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out, *, special=None):
     """T2209 notes 1–4 and T2036 rows 1–5, in the supported non-business case."""
     separate_threshold, property_rate, _, _ = LIMITS["foreign_tax"]
     total_paid = sum(position.tax for position in entries)
@@ -501,10 +502,11 @@ def foreign_tax_credits(entries, t1, signed_net, sk_before_credit, out):
         fed_credit = min(tax, fed_share, fed_cap)
         out.rows("T2209", {43100: tax, 43300: foreign_net, 2: fed_share, 3: fed_credit}, part)
         federal += fed_credit
-        leftover = tax - fed_credit
+        provincial_fed = fed_credit if special is None or len(claims) > 1 else special
+        leftover = positive(tax - provincial_fed)
         sk_share = times(sk_before_credit, foreign_net, worldwide) if worldwide else 0
         sk_credit = min(leftover, sk_share)
-        out.rows("T2036", {1: tax, 2: fed_credit, 3: leftover, 4: sk_share, 5: sk_credit}, part)
+        out.rows("T2036", {1: tax, 2: provincial_fed, 3: leftover, 4: sk_share, 5: sk_credit}, part)
         provincial += sk_credit
     # The total on the main sheet follows the row 3 ceiling before it
     # carries to rows 12–13. T2036 row 2 uses the country sheet amount.
@@ -673,6 +675,12 @@ def schedule_3(data, t5, out, *, t3=(), business_loss_reduction=0, rental_sales=
             amounts["17905"] = max(amounts.get("17905", 0), int(rental_sales.short_housing))
         for event in sorted(rental_sales.events):
             out.rows("Schedule 3", {17906: 1}, f"Box {event}")
+    equipment = [sale for key in ("businessCca", "farmCca") for row in (data.get(key) or {}).get("classes", ())
+                 for sale in row.get("dispositions") or ()]
+    if equipment:
+        amounts["13599"] = amounts.get("13599", 0) + boxes(equipment, "proceeds")
+        amounts["13800"] = amounts.get("13800", 0) + sum(
+            positive(money(sale, "proceeds") - money(sale, "capitalCost", "sellingExpenses")) for sale in equipment)
     subtotal = amounts.get("13800", 0) + amounts.get("15800", 0)
     for category, gross_field, net_field in (("shares", "13199", "13200"),
                                              ("bonds", "15199", "15300"),
@@ -1924,6 +1932,7 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
                        77: employment_addback,
                        78: ordinary_deductions + property_expenses + employment_addback,
                        80: half_addback, 81: after_restriction, 82: before_dividends, 83: before_dividends,
+                       "A": dividends, "B": other_dividends, "C": dividends - other_dividends,
                        84: other_adjustment, 85: eligible_adjustment, 86: total_dividends,
                        88: total_dividends, 92: total_dividends, 93: adjusted_income, 94: exemption,
                        95: over, 97: gross_minimum, 98: half_credits, 99: donation_reduction,
@@ -1933,13 +1942,106 @@ def minimum_tax(unfloored_taxable, net_rent, rental_carrying, gross_gain, taxabl
     out.rows("T691", {1: normal_basic, 4: 0, 5: 0, 6: normal_basic, 7: fed_foreign, 8: 0, 9: fed_foreign,
                        10: after_foreign_credit, 11: fed_political, 12: 0, 13: 0,
                        14: fed_political, 15: normal_net}, "Part 3")
-    if amt_foreign_income:
-        out.rows("T691", {2: taxed_foreign_income, "67940": foreign_gain_addback,
+    if eligible_foreign_tax:
+        out.rows("T691", {2: taxed_foreign_income, 3: foreign_gain_addback,
                            4: amt_foreign_income, 6: amt_income_limit, 7: amt_tax_limit,
                            9: amt_tax_limit, 10: amt_foreign_limit, 11: special_foreign}, "Part 4")
     out.rows("T691", {1: minimum, 2: special_foreign, 3: net_minimum, 4: normal_net, 5: 0, 6: normal_net,
                        7: difference, 8: 0, 9: 0, 10: 0, 11: difference}, "Part 5")
     return difference
+
+
+def minimum_tax_carryover(entry, basic_tax, political_credit, minimum, additional, owed, out):
+    available, expiring, claimed = (money(entry, field) for field in ("available", "from2018", "claimed"))
+    if expiring > available:
+        raise Refusal("minimum tax 2018 balance")
+    if claimed > available:
+        raise Refusal("minimum tax carryover balance")
+    if (available or claimed) and not entry.get("meetsConditions"):
+        raise Refusal("minimum tax unconfirmed carryover")
+    if owed and claimed:
+        raise Refusal("minimum tax carryover in year owed")
+    after_political = basic_tax - political_credit
+    room = positive(after_political - minimum)
+    if claimed > room:
+        raise Refusal("minimum tax carryover above limit")
+    remaining = available - claimed
+    expired = positive(expiring - claimed)
+    out.rows("T691", {1: available, 2: basic_tax, 4: basic_tax, 7: political_credit, 8: political_credit,
+                       9: after_political, 10: minimum, 11: room, 12: claimed, 13: remaining,
+                       14: additional, 15: remaining + additional, 16: expired, 17: remaining + additional - expired}, "Part 8")
+    return claimed
+
+
+def t691_settlement(out, carryover, federal_foreign, foreign_tax, political_credit, *, owed):
+    basic = out["T691", "Part 2", "5"]
+    minimum = out["T691", "Part 1", "103"]
+    additional = special = provincial = 0
+    if owed:
+        if money(carryover, "claimed"):
+            raise Refusal("minimum tax carryover in year owed")
+        if basic < 0:
+            raise Refusal("minimum tax negative basic")
+        provincial = times(minimum - basic, 50)
+        if minimum < basic:
+            raise Refusal("minimum tax negative SK")
+        federal = out["T691", "Part 5", "3"]
+        special = out["T691", "Part 5", "2"]
+        higher = max(basic, minimum)
+        out.rows("T691", {1: basic, 3: basic, 4: minimum, 5: higher, 7: higher,
+                           8: federal, 11: 0, 12: federal, 14: federal}, "Part 6")
+        foreign_increment = positive(special - federal_foreign)
+        eligible_foreign_tax = out.get(("T691", "Part 4", "9"), 0)
+        foreign_part = times(foreign_increment, eligible_foreign_tax, foreign_tax) if foreign_tax else 0
+        after_political = basic - political_credit
+        reduction = after_political + foreign_part
+        additional = positive(minimum - reduction)
+        out.rows("T691", {1: minimum, 2: basic, 4: basic, 6: political_credit, 7: political_credit,
+                           8: after_political, 9: special, 10: federal_foreign, 11: foreign_increment,
+                           12: foreign_part, 13: reduction, 14: additional}, "Part 7")
+    claimed = minimum_tax_carryover(carryover, basic, political_credit, minimum, additional, owed, out)
+    if money(carryover, "available") or owed:
+        out.amt_visible = True
+        if claimed:
+            out.rows("T691", {6: claimed, 7: basic - claimed}, "Part 2")
+    return claimed, special, provincial
+
+
+def printed_minimum_tax(ledger):
+    """Select applicable printed T691 rows from the calculation ledger."""
+    if not ledger.amt_visible:
+        return {}
+    owed = ledger["T691", "Part 5", "11"] > 0
+    unconditional = {
+        "Part 1": "1 12 13 27 33 34 43 44 53 54 63 68 76 77 78 80 81 82 83 86 88 92 93 94 95 97 103",
+        "Part 2": "1 2 4 5 7",
+        "Part 3": "1 4 6 9 10 14 15",
+        "Part 4": "2 4 6 7 9 10 11",
+        "Part 5": "1 3 4 6 7 10 11",
+        "Part 6": "1 3 4 5 7 8 11 12 14",
+        "Part 7": "1 2 4 7 8 11 12 13 14",
+        "Part 8": "1 2 4 8 9 10 11 12 13 15 16 17",
+    }
+    required = {part: set(rows.split()) for part, rows in unconditional.items()}
+    if ledger["T691", "Part 1", "95"]:
+        required["Part 1"].update("98 102".split())
+    if ledger["T691", "Part 8", "1"]:
+        required["Part 2"].add("6")
+    if not owed:
+        required = {part: required[part] for part in ("Part 1", "Part 2", "Part 8")}
+    else:
+        required["Part 8"].add("14")
+    for rows, applies in (("5 6 7", ("T776", "", "6") in ledger),
+                          ("15 19 20 22 23", bool(ledger["T691", "Part 1", "15"])),
+                          ("30 32", bool(ledger["T691", "Part 1", "30"])),
+                          ("35 38", bool(ledger["T691", "Part 1", "35"])),
+                          ("41 48 49 50", bool(ledger["T691", "Part 1", "48"])),
+                          ("42", bool(ledger.get(("T1", "", "25300"), 0))),
+                          ("A B C 84 85", bool(ledger["T691", "Part 1", "A"]))):
+        if applies:
+            required["Part 1"].update(rows.split())
+    return {key: value for key, value in ledger.items()
+            if key[0] == "T691" and key[1] in required and (value or key[2] in required[key[1]])}
 
 
 def public_pension_lines(data, t1):
@@ -2139,6 +2241,33 @@ def write_cca_class(form, part, opening, additions, columns, claimed, out):
     out.rows(form, rows, part)
 
 
+def equipment_proceeds(sales, round_amount, excess_cost_reason):
+    capped = 0
+    for sale in sales:
+        net = money(sale, "proceeds") - money(sale, "sellingExpenses")
+        if net < 0:
+            raise Refusal(excess_cost_reason)
+        capped += round_amount(min(net, money(sale, "capitalCost")))
+    return capped
+
+
+def equipment_sale_class(form, part, opening, additions, capped, retained, days, rates, unit, claim, out):
+    columns = cca_columns(opening, additions, days, rates, unit=unit, dispositions=capped)
+    balance = columns[0]
+    if balance < 0 or not retained:
+        if claim:
+            return None
+        out.rows(form, {2: opening, **({3: additions} if additions else {}), 5: capped, 7: balance,
+                        21: 0, 22: 0}, part)
+        return 0, positive(-balance), positive(balance)
+    claimed = columns[3] if claim is None else claim
+    if claimed > columns[3]:
+        return None
+    write_cca_class(form, part, opening, additions, columns, claimed, out)
+    out.rows(form, {2: opening, 5: capped, **({14: capped, 16: capped, 18: 0} if additions else {})}, part)
+    return claimed, 0, 0
+
+
 def equipment_cca(data, out, enabled, form):
     round_amount = whole_dollars if form == "T1175" else int
     unit = 100 if form == "T1175" else 1
@@ -2146,33 +2275,56 @@ def equipment_cca(data, out, enabled, form):
     active_classes = []
     for index, item in enumerate(entry.get("classes", [])):
         opening, additions = (money(item, key) for key in ("openingUcc", "additions"))
-        if opening or additions or money(item, "claim"):
+        if opening or additions or money(item, "claim") or item.get("dispositions"):
             active_classes.append((index, item, opening, additions))
     if not active_classes:
-        return 0, 0
+        return 0, 0, 0, 0, False
     confirmed = entry.get("meetsConditions")
-    if not confirmed and all(item.get("claim") is not None and not money(item, "claim")
+    if not confirmed and all(item.get("claim") is not None and not money(item, "claim") and not item.get("dispositions")
                              for _, item, _, _ in active_classes):
-        return 0, 0
+        return 0, 0, 0, 0, False
     if not enabled:
         raise Refusal("business CCA unavailable")
     if data.get("selfEmployment") is None and data.get("farming") is None:
         raise Refusal("business CCA without business")
     if not confirmed:
         raise Refusal("business CCA conditions")
-    total_cca = total_additions = 0
+    total_cca = total_additions = recapture = terminal = proceeds = 0
+    sold = False
     for index, item, opening, additions in active_classes:
         class_number = item["class"]
         opening, additions = map(round_amount, (opening, additions))
-        columns = cca_columns(opening, additions, entry["days"], LIMITS["equipment_cca"][class_number], unit=unit)
+        part = f"Area A, Class {class_number}"
+        rates = LIMITS["equipment_cca"][class_number]
+        if sales := item.get("dispositions"):
+            retained = item.get("hasPropertyAtYearEnd")
+            if retained is None:
+                raise Refusal(f"businessCca.classes[{index}].hasPropertyAtYearEnd")
+            capped = equipment_proceeds(sales, round_amount, "business equipment selling expenses")
+            claim = None if item.get("claim") is None else round_amount(money(item, "claim"))
+            result = equipment_sale_class(form, part, opening, additions, capped, retained, entry["days"], rates, unit, claim, out)
+            if result is None:
+                raise Refusal(f"businessCca.classes[{index}].claim")
+            claimed, recovered, lost = result
+            out.rows(form, {3: capped, 5: capped}, f"Area D, Class {class_number}")
+            total_cca += claimed
+            total_additions += additions
+            recapture += recovered
+            terminal += lost
+            proceeds += capped
+            sold = True
+            continue
+        columns = cca_columns(opening, additions, entry["days"], rates, unit=unit)
         maximum = columns[3]
         claimed = maximum if item.get("claim") is None else round_amount(money(item, "claim"))
         if claimed > maximum:
             raise Refusal(f"businessCca.classes[{index}].claim")
-        write_cca_class(form, f"Area A, Class {class_number}", opening, additions, columns, claimed, out)
+        write_cca_class(form, part, opening, additions, columns, claimed, out)
         total_additions += additions
         total_cca += claimed
-    return total_cca, total_additions
+    if sold:
+        out.rows(form, {9926: proceeds}, "Area D")
+    return total_cca, total_additions, recapture, terminal, sold
 
 
 def farm_cca_classes(entry):
@@ -2221,14 +2373,7 @@ def farm_machinery(data, farm, out, form):
         seen.add(number)
         if sold and number == "6":
             raise Refusal("farm building disposition")
-        net_proceeds = 0
-        for sale in sold:
-            net = money(sale, "proceeds") - money(sale, "sellingExpenses")
-            if net < 0:
-                raise Refusal("farm equipment selling expenses")
-            if net > money(sale, "capitalCost"):
-                raise Refusal("farm equipment capital gain")
-            net_proceeds += round_amount(net)
+        net_proceeds = equipment_proceeds(sold, round_amount, "farm equipment selling expenses")
         if sold:
             out.rows(form, {3: net_proceeds, 5: net_proceeds}, f"Area D, Class {number}")
         proceeds += net_proceeds
@@ -2238,14 +2383,24 @@ def farm_machinery(data, farm, out, form):
             building_cost += additions
         else:
             equipment_cost += additions
+        if sold:
+            claim = None if item["claim"] is None else round_amount(money(item, "claim"))
+            result = equipment_sale_class(form, f"Area A, Class {number}", opening, additions, net_proceeds,
+                                          item["hasPropertyAtYearEnd"], entry["days"], LIMITS["farm_cca"][number],
+                                          unit, claim, out)
+            if result is None:
+                raise Refusal(f"farmCca.classes[{index}].claim")
+            claimed, recovered, lost = result
+            cca += claimed
+            recapture += recovered
+            terminal_loss += lost
+            continue
         balance = opening + additions - net_proceeds
         rows = {7: balance}
         if opening:
             rows[2] = opening
         if additions:
             rows[3] = additions
-        if sold:
-            rows[5] = net_proceeds
         if balance < 0 or not item["hasPropertyAtYearEnd"]:
             recapture += positive(-balance)
             terminal_loss += positive(balance)
@@ -2258,8 +2413,6 @@ def farm_machinery(data, farm, out, form):
             rows.update({13: balance, 19: base})
             if additions:
                 rows.update({10: additions, 12: additions, 17: adjustment, 18: 0})
-                if sold:
-                    rows.update({14: net_proceeds, 16: net_proceeds})
         claim = maximum if item["claim"] is None else round_amount(money(item, "claim"))
         if claim > maximum:
             raise Refusal(f"farmCca.classes[{index}].claim")
@@ -2337,7 +2490,7 @@ def business_home_deduction(home, before_home):
                      "7N": cap, "7O": available - allowed, "7P": allowed}
 
 
-def t2125(entry, t1, out, *, vehicle=0, cca=0):
+def t2125(entry, t1, out, *, vehicle=0, cca=0, recapture=0, terminal=0, equipment_sale=False):
     for gross_line, net_line in BUSINESS_LINES.values():
         t1[gross_line] = t1[net_line] = 0
     if not entry:
@@ -2346,18 +2499,23 @@ def t2125(entry, t1, out, *, vehicle=0, cca=0):
     expenses = {line: money(entry.get("expenses"), field) for field, line in BUSINESS_EXPENSES.items()}
     if vehicle:
         expenses[9281] = vehicle
-    if cca:
+    other += recapture
+    if cca or equipment_sale:
         expenses[9936] = cca
+    if terminal:
+        expenses[9270] += terminal
     inventory = {line: money(entry.get("goodsSold"), field) for field, line in BUSINESS_INVENTORY.items()}
     home = business_home_inputs(entry.get("homeOffice"))
-    if not any((sales, other, *expenses.values(), *inventory.values(), *home.values())):
+    if not equipment_sale and not any((sales, other, *expenses.values(), *inventory.values(), *home.values())):
         return 0
     if not entry.get("meetsConditions"):
         raise Refusal("self-employment conditions")
     gross = sales + other
     rows = {8000: sales, 8230: other, "3O": other, 8299: gross}
     before_expenses = gross
-    if entry["kind"] == "business":
+    # T4002 chapter 2 limits Part 3D to businesses that sell inventory.
+    # With no cost-of-goods worksheet, 4A takes 8299 directly.
+    if entry["kind"] == "business" and entry.get("goodsSold") is not None:
         inventory_subtotal = sum(inventory.values()) - inventory[8500]
         cost = inventory_subtotal - inventory[8500]
         before_expenses = gross - cost
@@ -3160,6 +3318,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
         raise Refusal("retiring allowance transfer")
     if questions.get("otherLine10400Income"):
         raise Refusal("other line 10400 income")
+    if questions.get("minimumTaxExceptions"):
+        raise Refusal("minimum tax exceptions")
     if questions.get("rdspIncome"):
         raise Refusal("RDSP income")
     rdsp_repaid = money(data.get("rdspRepayment"), "amount")
@@ -3257,7 +3417,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     cca_form = "T1175" if agri else business_form
     vehicle, financing = business_vehicle_cost(data, out, business_vehicle, vehicle_cca_lease, business_form)
     try:
-        equipment_claim, equipment_additions = equipment_cca(data, out, business_cca, cca_form)
+        equipment_claim, equipment_additions, equipment_recapture, equipment_terminal, equipment_sold = equipment_cca(
+            data, out, business_cca, cca_form)
     except Refusal as error:
         if employment_pension_start and str(error).startswith("businessCca.classes["):
             # A new retirement pension can change the Part 2 exemption
@@ -3275,7 +3436,8 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
                 form == cca_form and part.startswith("Area A, Class ") for form, part, _ in out)):
         out.rows(cca_form, {"ii": equipment_claim + vehicle_claim + machinery_claim}, "Area A")
     cca = equipment_claim + vehicle_business_share
-    business_profit = t2125(entry, t1, out, vehicle=vehicle, cca=cca)
+    business_profit = t2125(entry, t1, out, vehicle=vehicle, cca=cca, recapture=equipment_recapture,
+                            terminal=equipment_terminal, equipment_sale=equipment_sold)
     try:
         if agri:
             farm_profit = t1163(farm, t1, out, running=vehicle, financing=financing, cca=cca + machinery_claim,
@@ -3560,10 +3722,101 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     sk[67] = sk[69] = positive(sk_gross - sk[66])
     t1[125] = t1[35000] + t1[40425]
     t1[128] = t1[42900] = positive(t1[40400] - t1[125])
-    fed_foreign, sk_foreign, amt_foreign_income, amt_foreign_tax, foreign_gain_half = foreign_tax_credits(
-        foreign_entries, t1, signed_net, sk[69], out)
+    carry = data.get("minimumTaxCarryover") or {}
+    foreign_unresolved = False
+    try:
+        fed_foreign, sk_foreign, amt_foreign_income, amt_foreign_tax, foreign_gain_half = foreign_tax_credits(
+            foreign_entries, t1, signed_net, sk[69], out)
+    except Refusal as error:
+        if str(error) != "foreign country breakdown":
+            raise
+        foreign_unresolved = True
+        fed_foreign = sk_foreign = amt_foreign_income = amt_foreign_tax = foreign_gain_half = 0
     if fed_foreign:
         t1[40500] = fed_foreign
+    t1[40900] = money(data.get("politicalContributions"), "federal")
+    t1[41600] = t1[41000] = political(t1[40900], out, True)
+    rental_entry = data.get("rentalIncome") or {}
+    carrying_limit = sum(rounded(min(money(group.get("expenses"), "interestAndBankCharges", "other"),
+                                     rental_property_rows(group)[1]) * rental_ownership(group))
+                         + money(group, "coOwnerExpenses") for group in rental_groups(rental_entry))
+    if rental_entry.get("minimumTaxCarryingCharges") is not None:
+        rental_carrying = money(rental_entry, "minimumTaxCarryingCharges")
+        if not 0 <= rental_carrying <= carrying_limit:
+            raise Refusal("minimum tax rental charges invalid")
+    if not carrying_limit:
+        rental_carrying = 0
+    carrying = positive(-t1[12600]) if rental_carrying is None else rental_carrying
+
+    def work_minimum_tax(ledger, carrying, restriction=0):
+        return minimum_tax(
+            signed_net - t1[25700], t1[12600], carrying, gross_gain, t1[12700], t1[21200], t1[21900],
+            t1[22200], t1[22215], investment, t1[22900], fees, t1[12000], t1[12010], t1[33800],
+            t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
+            fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
+            foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
+            rental_depreciation=rental_claim, rental_sale_gain=rental_sales.gain, northern_deduction=northern,
+            listed_option_deduction=listed_options,
+            deferred_option_deduction=deferred_options, private_option_deduction=private_options,
+            mission_deduction=mission_deduction, commission_expenses=commission_expenses, clergy_deduction=t1[23100])
+
+    owed = work_minimum_tax(out, carrying) > 0
+    if foreign_unresolved:
+        alternatives = []
+        if money(carry, "available"):
+            # Part 8 requires a determined Part 1 even if the foreign
+            # credit is also incomplete. The claim ceiling uses Part 2
+            # row 5 before foreign credits and the minimum from Part 1.
+            if prior_loss_bound:
+                alternatives.append("non-capital loss minimum tax")
+            if boxes(t4, "box77"):
+                alternatives.append("minimum tax compensation repaid")
+            if rental_carrying is None:
+                alternatives.append("rental minimum tax")
+            lower = Ledger()
+            work_minimum_tax(lower, rental_carrying or 0)
+            room = positive(lower["T691", "Part 2", "5"] - t1[41000] - lower["T691", "Part 1", "103"])
+            if money(carry, "claimed") > room:
+                alternatives.append("minimum tax carryover above limit")
+        raise Refusal("foreign country breakdown", *alternatives)
+    visible = owed or money(carry, "available") > 0
+    amt_reason = None
+    if visible and rental_carrying is None:
+        amt_reason = "rental minimum tax"
+    elif prior_loss_bound:
+        upper = Ledger()
+        upper_tax = work_minimum_tax(upper, carrying, prior_loss_bound)
+        out.prior_loss_amt_upper_delta = upper["T691", "Part 5", "3"] - upper["T691", "Part 5", "4"]
+        if visible or upper_tax:
+            amt_reason = "rental minimum tax" if rental_carrying is None else "non-capital loss minimum tax"
+    if visible and not amt_reason and boxes(t4, "box77"):
+        amt_reason = "minimum tax compensation repaid"
+    claimed = sk_minimum = 0
+    if not amt_reason:
+        try:
+            claimed, special, sk_minimum = t691_settlement(
+                out, carry, fed_foreign, amt_foreign_tax, t1[41000], owed=owed)
+            if owed and special != fed_foreign and ("T2209", "Country 2", "3") in out:
+                raise Refusal("minimum tax foreign allocation")
+        except Refusal as error:
+            amt_reason = str(error)
+    if not amt_reason and claimed:
+        t1[40427] = claimed
+        t1[125] += claimed
+        t1[128] = t1[42900] = positive(t1[40400] - t1[125])
+        sk["61540"] = sk[65] = times(claimed, 50)
+        sk[66] += sk[65]
+        sk[67] = sk[69] = positive(sk_gross - sk[66])
+    if owed and not amt_reason:
+        sk[68] = sk_minimum
+        sk[69] += sk_minimum
+    if not amt_reason and (claimed or owed) and foreign_entries:
+        fed_foreign, sk_foreign, *_ = foreign_tax_credits(
+            foreign_entries, t1, signed_net, sk[69], out, special=special if owed else None)
+        if fed_foreign:
+            t1[40500] = fed_foreign
+        else:
+            t1.pop(40500, None)
     if sk_foreign:
         sk[70] = sk_foreign
     sk[71] = sk[69] - sk_foreign
@@ -3573,11 +3826,14 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     out.rows("SK428", sk)
     t1[42800] = sk[82]
     t1[130] = t1[132] = t1[40600] = t1[42900] - fed_foreign
-    t1[40900] = money(data.get("politicalContributions"), "federal")
-    t1[41600] = t1[41000] = political(t1[40900], out, True)
-    t1[41700] = positive(t1[40600] - t1[41000])
-    t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out,
-                                     family_cwb=family_cwb, exempt=exempt)
+    t1[41700] = out["T691", "Part 6", "14"] if owed and not amt_reason else positive(t1[40600] - t1[41000])
+    try:
+        t1[45300], t1[41500] = schedule_6(data, pay, t1[13010], business, signed_net, out,
+                                         family_cwb=family_cwb, exempt=exempt)
+    except Refusal as error:
+        if amt_reason:
+            raise Refusal(str(error), amt_reason) from None
+        raise
     t1[143] = t1[42000] = t1[41700] + t1[41500]
     t1[149] = t1[43500] = t1[42000] + t1[42100] + t1[42200] + t1[42800]
     earned = positive(pay - taxable_plan - t1[20700] - t1[21200] - t1[22900] - t1[23100]) + positive(business)
@@ -3656,30 +3912,6 @@ def calculate(data, *, new_work_expenses=None, rental_carrying=None, couple_cwb=
     if t1[167] > 0:
         t1[48500] = t1[167]
     out.rows("T1", t1)
-    def work_minimum_tax(ledger, restriction=0):
-        return minimum_tax(
-            signed_net - t1[25700], t1[12600], rental_carrying, gross_gain, t1[12700], t1[21200], t1[21900],
-            t1[22200], t1[22215], investment, t1[22900], fees, t1[12000], t1[12010], t1[33800],
-            t1[34900], t1[40400], t1[35000], t1[40425], t1[41000], ledger, child_care=t1[21400], disability_deduction=t1[21500],
-            fed_foreign=fed_foreign, taxed_foreign_income=amt_foreign_income, eligible_foreign_tax=amt_foreign_tax,
-            foreign_gain_half=foreign_gain_half, prior_loss=prior_loss, prior_loss_restriction=restriction,
-            rental_depreciation=rental_claim, rental_sale_gain=rental_sales.gain, northern_deduction=northern,
-            listed_option_deduction=listed_options,
-            deferred_option_deduction=deferred_options, private_option_deduction=private_options,
-            mission_deduction=mission_deduction, commission_expenses=commission_expenses, clergy_deduction=t1[23100])
-
-    amt_reason = None
-    if work_minimum_tax(out):
-        amt_reason = "rental minimum tax" if out["T691", "Part 1", "7"] else "minimum tax owed"
-    elif prior_loss_bound:
-        # Every cent added to row 41 adds a cent to row 81 and reduces
-        # row 78 by a cent. Row 80 falls by at most a cent after rounding.
-        # Only claims that may include those costs contribute to this bound.
-        upper = Ledger()
-        upper_tax = work_minimum_tax(upper, prior_loss_bound)
-        out.prior_loss_amt_upper_delta = upper["T691", "Part 5", "3"] - upper["T691", "Part 5", "4"]
-        if upper_tax:
-            amt_reason = "non-capital loss minimum tax"
     # Only an affected federal non-refundable claim feeds T691. A
     # Saskatchewan or refundable claim alone leaves its reason intact.
     if amt_reason and not federal_split_income_claim:
@@ -3705,7 +3937,7 @@ def check_fixtures(fixture_root=None, **features):
         except Refusal as error:
             differences.append((label, "refusal", fixture.get("expect"), str(error)))
             continue
-        expected_refusal = "minimum tax owed" if fixture.get("expect") == "MINIMUM_TAX_OWED" else None
+        expected_refusal = {"MINIMUM_TAX_NEGATIVE_BASIC": "minimum tax negative basic"}.get(fixture.get("expect"))
         if refusal != expected_refusal:
             differences.append((label, "refusal", expected_refusal, refusal))
         for line in fixture["lines"]:

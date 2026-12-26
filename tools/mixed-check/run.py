@@ -32,14 +32,15 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    paired_pension_returns, pension_split_boundaries,
                    refusal_probes, rental_carrying_case,
                    COUPLE_RENTAL_SALE, rental_depreciation_boundaries, rental_sale_boundaries, sole_rental_variant,
-                   rdsp_boundaries, sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
+                   rdsp_boundaries, sample_benefits, sample_equipment_sales, sample_minimum_tax, sample_northern_residents,
+                   sampled_return, security_options_boundaries, minimum_tax_payment_boundaries, equipment_sale_boundaries,
                    spousal_plan_boundaries,
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
 from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
                     check_fixtures, dividend_box_error, joint_investment_activity, joint_slip, money, partner_rdsp,
-                    rental_groups, rental_ownership,
+                    printed_minimum_tax, rental_groups, rental_ownership,
                     transferred_amounts, whole_dollars)
 
 
@@ -89,13 +90,18 @@ REFUSALS = {
     "farming T4A custom work": {"T4A_048_SALES"},
     "farm CCA conditions": {"FARM_CCA_CONDITIONS"},
     "farm building disposition": {"FARM_BUILDING_SALE"},
-    "farm equipment capital gain": {"FARM_CAPITAL_GAIN"},
     "farm equipment selling expenses": {"FARM_SALE_COSTS"},
     "security options outside scope": {"SECURITY_OPTIONS"},
     "T1212 conditions": {"DEFERRED_OPTIONS_CONDITIONS"},
     "medical wage-loss income": {"MEDICAL_WAGE_LOSS_PLAN"},
     "commission legal fees above cap": {"COMMISSION_LEGAL_FEES"},
-    "minimum tax owed": {"MINIMUM_TAX_OWED"},
+    "minimum tax exceptions": {"MINIMUM_TAX_EXCEPTIONS"},
+    "minimum tax negative basic": {"MINIMUM_TAX_NEGATIVE_BASIC"},
+    "minimum tax negative SK": {"MINIMUM_TAX_NEGATIVE_SK"},
+    "minimum tax foreign allocation": {"MINIMUM_TAX_FOREIGN_SPLIT"},
+    "minimum tax unconfirmed carryover": {"MINIMUM_TAX_BALANCE"},
+    "minimum tax carryover in year owed": {"MINIMUM_TAX_SAME_YEAR"},
+    "minimum tax compensation repaid": {"MINIMUM_TAX_REPAYMENT"},
     "rental minimum tax": {"RENTAL_MINIMUM_TAX"},
     "moving deduction allocation": {"MOVING_CPP_ALLOCATION", "MOVING_EXPENSE_ALLOCATION"},
     "T4E stopping boxes": {"T4E_STOPPING_BOXES"},
@@ -259,13 +265,21 @@ def rental_sale_check(inputs):
     rental = inputs.get("rentalIncome") or {}
     classes = (rental.get("cca") or {}).get("classes", ())
     sales = [sale for row in classes for sale in row.get("dispositions", ())]
-    if not sales:
+    equipment = [sale for key in ("businessCca", "farmCca") for row in (inputs.get(key) or {}).get("classes", ())
+                 for sale in row.get("dispositions") or ()]
+    if not sales and not equipment:
         return None
     net = sum(money(sale, "proceeds") - money(sale, "sellingExpenses")
               + money(sale.get("land"), "proceeds") - money(sale.get("land"), "adjustedCostBase", "sellingExpenses")
               for sale in sales)
     other_land = sum(money(sale, "proceeds") - money(sale, "adjustedCostBase", "outlaysAndExpenses")
                      for sale in inputs.get("homeSales", ()) if sale["type"] == "investmentLand")
+    for sale in equipment:
+        proceeds = money(sale, "proceeds") - money(sale, "sellingExpenses")
+        net += proceeds
+        if (inputs.get("farming") or {}).get("agriPrograms"):
+            capped = min(proceeds, money(sale, "capitalCost"))
+            net += whole_dollars(capped) - capped
     return {"netProceedsMinusLandBasis": net, "otherLandGain": other_land}
 
 
@@ -286,8 +300,9 @@ def prepare(case, invariant_stride, **features):
         alternatives = error.alternatives
     if kind == "couple setup stop" and refusal != facts[0]:
         raise ValueError(f"Couple {name} setup stop did not reproduce: {refusal}")
-    expected = None if refusal else {"|".join(key): amount for key, amount in ledger.items()
-                                     if key[0] != "T691" and not isinstance(amount, Fraction)}
+    expected = None if refusal else ({"|".join(key): amount for key, amount in ledger.items()
+                                      if key[0] != "T691" and not isinstance(amount, Fraction)} |
+                                     {"|".join(key): amount for key, amount in printed_minimum_tax(ledger).items()})
     rental_loss = ledger.get(("T1", "", "12600"), 0) < 0
     amt_part = "T691", "Part 5"
     if kind == "rental bound":
@@ -335,6 +350,10 @@ def prepare(case, invariant_stride, **features):
         family_med = ledger.get(("5000-D1", "Line 45200 worksheet", "6"), net + money(partner, "netIncome"))
         threshold_signals = {
             "minimum tax within one cent": abs(amt) <= 1 and ledger[(*amt_part, "1")] > 0,
+            "minimum tax owed and calculated": not refusal and ledger.get(("T691", "Part 6", "14"), 0) > 0,
+            "minimum tax carryover claimed": ledger.get(("T1", "", "40427"), 0) > 0,
+            "minimum tax carryover expires in 2025": getattr(ledger, "amt_visible", False)
+                and ledger.get(("T691", "Part 8", "16"), 0) > 0,
             "EI repayment chart": ("T4E", "Repayment chart", "4") in ledger,
             "EI repayment positive": ei_chart > 0,
             "OAS repayment positive": oas_chart > 0,
@@ -1132,6 +1151,10 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "minimum tax 2018 balance": {"minimumTaxCarryover.from2018"},
+    "minimum tax carryover balance": {"minimumTaxCarryover.claimed"},
+    "minimum tax carryover above limit": {"minimumTaxCarryover.claimed"},
+    "minimum tax rental charges invalid": {"rentalIncome.minimumTaxCarryingCharges"},
     "spousal contributions needed": {"spousalPlan.received"},
     "spousal plan without partner": {"spousalPlan"},
     "spousal prior attribution 2023": {"spousalPlan.received.prior.attributed2023"},
@@ -1347,6 +1370,9 @@ def couple_differences(giver, receiver):
         if all("rental sale" in case["parts"] for case in (give_case, receive_case)):
             other_gross = sum(money(sale, "proceeds") for case in (give_case, receive_case)
                               for sale in case["input"].get("homeSales", ()) if sale["type"] == "investmentLand")
+            other_gross += sum(boxes(row.get("dispositions") or (), "proceeds")
+                               for case in (give_case, receive_case) for key in ("businessCca", "farmCca")
+                               for row in (case["input"].get(key) or {}).get("classes", ()))
             reconcile("shared rental-sale proceeds on Schedule 3", COUPLE_RENTAL_SALE[1] + COUPLE_RENTAL_SALE[4] + other_gross,
                       give.get("Schedule 3||13599", 0) + receive.get("Schedule 3||13599", 0))
     care_total = give.get("T1||21400", 0) + receive.get("T1||21400", 0)
@@ -1418,6 +1444,8 @@ def generated_cases(args, features):
     split_rng = Random(args.seed + 1)
     for index in range(args.count):
         inputs, parts = sampled_return(rng, index, **features, split_random=split_rng)
+        sample_equipment_sales(inputs, parts, index)
+        sample_minimum_tax(inputs, parts, index)
         sample_northern_residents(inputs, parts, index)
         if args.benefits:
             sample_benefits(inputs, parts, index)
@@ -1442,6 +1470,8 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in spouse_home_boundaries())
     yield from (("targeted", *case) for case in spousal_plan_boundaries())
     yield from (("targeted", *case) for case in rdsp_boundaries())
+    yield from (("targeted", *case) for case in minimum_tax_payment_boundaries())
+    yield from (("targeted", *case) for case in equipment_sale_boundaries())
     yield ("property", *spouse_home_variant())
     yield from (("targeted", *case) for case in joint_investment_boundaries())
     yield from (("property", *case) for case in home_sale_variants())
@@ -1449,7 +1479,7 @@ def generated_cases(args, features):
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
                       "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale",
-                      "spousal-plan", "rdsp-income"):
+                      "spousal-plan", "rdsp-income", "minimum-tax-owed", "equipment-sale"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1705,6 +1735,7 @@ def main():
                 counts[f"{kind} cases"] += 1
                 counts[f"{kind} {answer['status']}"] += 1
                 counts["shared rows"] += answer["shared"]
+                counts["shared T691 rows"] += answer["minimumTaxRows"]
                 benefit_check = answer["benefitCheck"]
                 counts["benefit row comparisons"] += benefit_check["rowComparisons"]
                 counts["benefit discrepancies"] += bool(benefit_check["differences"])
@@ -1715,6 +1746,7 @@ def main():
                 if (case["input"].get("questions") or {}).get("otherPersonSplitIncome"):
                     counts[f"T1206 other-person answer yes, {answer['status']}"] += 1
                 if kind == "random":
+                    counts["random owed minimum tax"] += "minimum tax owed and calculated" in case["thresholds"]
                     parts.update(case["parts"])
                     pairs.update(" + ".join(pair) for pair in combinations(case["parts"], 2))
                     ages[2025 - case["input"]["birthYear"]] += 1
