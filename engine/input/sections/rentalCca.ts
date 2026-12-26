@@ -1,10 +1,12 @@
-// T776 E (25) Areas A, B, C and F. See docs/rental-cca-2025.md.
+// T776 E (25) Areas A to F. See docs/rental-cca-2025.md.
 import federal from '../../../data/2025/federal.json';
 import { formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
+import { readRentalSales, saleKeys, type RentalSales } from './rentalSales';
 
 const numbers = ['1', '3', '6', '8', '12'] as const;
-type Property = {
+export type Property = {
+  readonly sales?: RentalSales;
   readonly class: typeof numbers[number];
   readonly openingUcc: Cents;
   readonly additions: Cents;
@@ -19,7 +21,7 @@ export type RentalCca = {
 
 export const equipment = (row: Property) => row.class === '8' || row.class === '12';
 
-export function readRentalCca(reader: Reader, raw: unknown, path: string): RentalCca | null | undefined {
+export function readRentalCca(reader: Reader, raw: unknown, path: string, groups: number, otherYear: boolean): RentalCca | null | undefined {
   if (raw === null) return null;
   const obj = reader.object(raw, path, ['classes', 'landAdditions', 'meetsConditions']);
   if (!obj) return undefined;
@@ -31,7 +33,7 @@ export function readRentalCca(reader: Reader, raw: unknown, path: string): Renta
   const classes: Property[] = [];
   for (let i = 0; i < rows.length; i++) {
     const at = `${list}[${i}]`;
-    const row = reader.object(Object.hasOwn(rows, i) ? rows[i] : undefined, at, ['class', 'openingUcc', 'additions', 'claim']);
+    const row = reader.object(Object.hasOwn(rows, i) ? rows[i] : undefined, at, ['class', 'openingUcc', 'additions', 'claim', ...saleKeys]);
     if (!row) return undefined;
     const number = reader.choice(row, 'class', at, numbers);
     const openingUcc = reader.requiredMoney(row, 'openingUcc', at);
@@ -43,13 +45,15 @@ export function readRentalCca(reader: Reader, raw: unknown, path: string): Renta
       return reader.fail(join(at, 'class'), 'Enter Class 8 only once and Class 12 only once.');
     }
     if (claim && !openingUcc && !additions) return reader.fail(join(at, 'claim'), 'There is no balance or purchase to claim against.');
-    classes.push(property);
+    const sales = readRentalSales(reader, row, at, !equipment(property), groups, additions, otherYear);
+    if (sales === undefined) return undefined;
+    classes.push(sales ? { ...property, sales } : property);
   }
   if (landAdditions === undefined || meetsConditions === undefined) return undefined;
   // Keep row positions for the sources and field errors of later entries.
-  const active = classes.filter(c => c.openingUcc || c.additions);
+  const active = classes.filter(c => c.openingUcc || c.additions || c.sales);
   if (!active.length && !landAdditions) return null;
-  if (!meetsConditions && active.every(c => c.claim === ZERO)) return null;
+  if (!meetsConditions && active.every(c => !c.sales && c.claim === ZERO)) return null;
   return { classes, landAdditions, meetsConditions };
 }
 
@@ -99,12 +103,13 @@ export function rentalCcaFieldHelp(number: Property['class'], coOwned = false) {
 export function rentalCcaConditionsQuestion(
   { classes, landAdditions, coOwned }: Omit<RentalCca, 'meetsConditions'>, includesHome = false,
 ): string {
-  const active = classes.filter(c => c.openingUcc || c.additions);
+  const active = classes.filter(c => c.openingUcc || c.additions || c.sales);
+  const sales = active.some(c => c.sales);
   const ownership = coOwned ? [
     'I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.',
   ] : [];
   const buildings = active.filter(c => !equipment(c));
-  if (!includesHome && active.length === 1 && buildings[0] && !buildings[0].additions && !landAdditions) {
+  if (!sales && !includesHome && active.length === 1 && buildings[0] && !buildings[0].additions && !landAdditions) {
     return [
       'Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.',
       ...ownership.map(text => '- ' + text),
@@ -116,16 +121,21 @@ export function rentalCcaConditionsQuestion(
   const statements = [...ownership];
   if (active.length) statements.push(
     'CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.',
-    combinedLimit,
+    sales ? 'If I claim depreciation, my rentals can use one limit. If equipment rented separately needs its own limit or I am unsure, I chose zero for all claims and still reported all sales, rent and expenses.' : combinedLimit,
     calendarYear,
-    'I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.',
+    sales ? 'I included every sale and all additions in each class with a sale. I excluded land from depreciation and left out vehicles and leasehold interests.'
+      : 'I entered only the rental share of property I own in each class. I excluded land, vehicles and the cost of buying a lease or improving property I lease from someone else.',
     'I checked the classes in Guide T4036 or Guide T4002, Chapter 4. I did not also deduct these costs as expenses.',
   );
-  if (active.some(c => c.openingUcc)) statements.push(
+  if (sales) statements.push(
+    'I confirmed each opening balance, including any adjustment for investment tax credits. I used zero only for a new class or a confirmed zero balance.',
+    'I counted everything left in each class at year-end, even fully depreciated items. I kept buildings in separate classes where required.',
+  );
+  if (!sales && active.some(c => c.openingUcc)) statements.push(
     'I checked any 2024 investment tax credits I claimed, was refunded or carried back and adjusted the opening balance as needed. I still owned property in each class at the end of 2025.',
     "If the rental share changed or last year's form used full cost and deducted the personal share from the annual claim, I left that class out or confirmed its rental-only balance separately before entering it.",
   );
-  if (buildings.some(c => c.claim !== ZERO)) statements.push(
+  if (buildings.some(c => c.claim !== ZERO && (!c.sales || c.sales.hasPropertyAtYearEnd))) statements.push(
     ordinaryRate,
     'Before claiming CCA on a home you live in or used to live in, check Chapter 5 of Guide T4036. A claim can affect your principal residence exemption and can make you report a change of use.',
     "I checked that no subsection 45(2) election is in effect for any home or former home in my building claim. If I want to keep the CRA's treatment for a small rental use of my home, with no structural changes, I leave the building claim out.",
@@ -143,6 +153,7 @@ export function rentalCcaConditionsQuestion(
     'If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.',
   );
   if (active.some(c => equipment(c) && c.additions)) statements.push('I first used each equipment purchase to earn rent in 2025.');
-  return ['Do these statements apply to the property in your CCA claim? ' + omitRentalCca,
+  return [sales ? 'Are these statements true for the classes you entered? Answer no if unsure. Keep every sale even if you choose zero depreciation.'
+    : 'Do these statements apply to the property in your CCA claim? ' + omitRentalCca,
     ...statements.map(s => '- ' + s)].join('\n');
 }

@@ -22,6 +22,7 @@ import { t4Warnings } from './federal/t4-amounts';
 import { optionWarnings } from './federal/security-options';
 import { checkBusinessInvestmentCarry } from './federal/business-investment-loss';
 import { lossChecklist } from './federal/other-year-losses';
+import { rentalGain, rentalPrices } from './federal/rental-sale';
 import { rentalCcaWarnings } from './federal/rental-cca';
 import { calculateFederalTax } from './federal/tax';
 import { addLines, federalRates, show, worksheet, type LineAmount } from './federal/worksheet';
@@ -168,8 +169,9 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
   // A T1206 adjustment to a federal credit could reverse a positive T691 Part 5 row 11.
   const federalSplitIncome = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
   const foreign = foreignTotals(input);
+  const rentalCapitalGain = rentalGain(rentalPrices(input.rentalIncome?.cca, rateFiles.federal));
   const checkMinimum = (adjustment: Cents) => checkMinimumTax(draft, rateFiles.federal,
-    contributions.hasEmployment, foreign.income, foreign.nonTaxableGains, adjustment);
+    contributions.hasEmployment, foreign.income, foreign.nonTaxableGains, adjustment, rentalCapitalGain);
   const minimum = checkMinimum(ZERO);
   if (minimum.owed) {
     if (federalSplitIncome) return { status: 'unsupported', reasons: [federalSplitIncome] };

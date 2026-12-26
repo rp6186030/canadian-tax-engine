@@ -1,11 +1,11 @@
 // T776 E (25) pages 1–2, 5000-R E (25) page 3, T1A E (25) Part 2.
 // Sources and scope checked 2026-12-23, docs/rental-2025.md.
 import type { LineCalculation } from '../draft';
-import { EntryError } from '../entry-error';
+import { checkedRental as checked, rentalAdjustment, rentalDisposals, type Disposals } from './rental-sale';
 import { applyRate } from '../rate';
 import { expenseKeys, rentalPath } from '../input/sections/rentalIncome';
 import type { SupportedTaxInput } from '../input/types';
-import { cents, subtract, ZERO, type Cents } from '../money';
+import { subtract, ZERO, type Cents } from '../money';
 import { UnsupportedError } from '../unsupported-error';
 import type { RateFile, RateFiles } from '../rate-file';
 import type { ResultLine } from '../result';
@@ -29,13 +29,6 @@ const expenses = {
 
 type Rental = NonNullable<SupportedTaxInput['rentalIncome']>;
 
-function checked(amount: bigint, field: string) {
-  if (amount < BigInt(Number.MIN_SAFE_INTEGER) || amount > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new EntryError(field, 'A total on Form T776 is too large. Check your rental amounts.');
-  }
-  return cents(Number(amount));
-}
-
 type RentalSet = Rental['additionalProperties'][number];
 
 function amount3(form: Worksheet, entry: RentalSet, path: string, net: LineAmount) {
@@ -53,7 +46,7 @@ function amount3(form: Worksheet, entry: RentalSet, path: string, net: LineAmoun
     `${show(share.amount)} minus ${show(own.amount)}`, [share, own]);
 }
 
-function rentalSet(form: Worksheet, entry: RentalSet, path: string) {
+function rentalSet(form: Worksheet, entry: RentalSet, path: string, rows: Disposals, multiple: boolean) {
   const rents = form.money('8141', 'Total of all your gross rents in the year you receive them', entry.grossRents,
     'Gross rents for all units', [{ input: path + '.grossRents' }]);
   const other = form.money('8230', 'Other income (for example, premiums and leases, sharecropping)', entry.otherIncome,
@@ -74,8 +67,12 @@ function rentalSet(form: Worksheet, entry: RentalSet, path: string) {
   const net = form.money('9369', 'Net income (loss) before adjustments', subtract(gross.amount, deductible.amount),
     `${show(gross.amount)} minus ${show(deductible.amount)}`, [gross, deductible]);
   const share = amount3(form, entry, path, net);
-  const afterRecapture = form.money('4', 'Subtotal', share.amount, 'Amount 3. Line 9947 is blank', [share]);
-  const afterLoss = form.money('5', 'Subtotal', afterRecapture.amount, 'Amount 4. Line 9948 is blank', [afterRecapture]);
+  const recapture = rentalAdjustment(form, rows, multiple, true);
+  const afterRecapture = recapture ? form.money('4', 'Subtotal', checked(BigInt(share.amount) + BigInt(recapture.amount), path),
+    show(share.amount) + ' + ' + show(recapture.amount), [share, recapture]) : form.money('4', 'Subtotal', share.amount, 'Amount 3. Line 9947 is blank', [share]);
+  const loss = rentalAdjustment(form, rows, multiple, false);
+  const afterLoss = loss ? form.money('5', 'Subtotal', checked(BigInt(afterRecapture.amount) - BigInt(loss.amount), path),
+    show(afterRecapture.amount) + ' minus ' + show(loss.amount), [afterRecapture, loss]) : form.money('5', 'Subtotal', afterRecapture.amount, 'Amount 4. Line 9948 is blank', [afterRecapture]);
   return { gross, afterLoss };
 }
 
@@ -83,8 +80,10 @@ function rentalSet(form: Worksheet, entry: RentalSet, path: string) {
 export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = []) {
   const form = worksheet(file.year, 'T776', undefined, lines);
   const multiple = entry.additionalProperties.length > 0;
+  const disposals = rentalDisposals(entry.cca, file, lines);
   const groups = [entry, ...entry.additionalProperties].map((set, index) => rentalSet(
-    multiple ? worksheet(file.year, 'T776', 'Rental ' + (index + 1), lines) : form, set, rentalPath(index)));
+    multiple ? worksheet(file.year, 'T776', 'Rental ' + (index + 1), lines) : form, set, rentalPath(index),
+    disposals.filter(row => row.group === index + 1), multiple));
   function combined(line: string, label: string, parts: LineAmount[]) {
     if (!multiple) return parts[0]!;
     const total = parts.reduce((sum, part) => sum + BigInt(part.amount), 0n);
@@ -93,7 +92,7 @@ export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = 
   }
   const gross = combined('8299', 'Total gross rental income', groups.map(group => group.gross));
   const afterLoss = combined('5', 'Subtotal', groups.map(group => group.afterLoss));
-  const cca = entry.cca && rental9936(form, file, entry.cca, afterLoss);
+  const cca = entry.cca && rental9936(form, file, entry.cca, afterLoss, disposals);
   const amount6 = cca ? form.money('6', 'Net income (loss)', subtract(afterLoss.amount, cca.amount),
     `${show(afterLoss.amount)} minus ${show(cca.amount)}`, [afterLoss, cca])
     : form.money('6', 'Net income (loss)', afterLoss.amount, 'Amount 5. No capital cost allowance claimed on line 9936',

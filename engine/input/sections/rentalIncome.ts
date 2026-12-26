@@ -2,6 +2,7 @@
 // See docs/rental-2025.md for the sources and scope, checked 2026-12-23.
 import federal from '../../../data/2025/federal.json';
 import { ZERO, type Cents } from '../../money';
+import { saleReasons } from './rentalSales';
 import { omitRentalCca, readRentalCca, type RentalCca } from './rentalCca';
 import { join, type Reader, type Obj } from '../reader';
 import { parseRate, type Rate } from '../../rate';
@@ -73,10 +74,10 @@ export function rentalConditionsQuestion(entry: Omit<RentalSet, 'meetsConditions
         'On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.',
         'I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.',
       ] : []),
-    ] : ['I own each rental in this group on my own. All are in Canada.']),
-    'I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.',
-    'I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.',
-    'I do not run a rental business or offer tenants extra services such as cleaning, security or meals.',
+    ] : ['I was the sole owner of each rental in this group while I owned it. All are in Canada.']),
+    'I rented to earn a profit. I left out payments just for sharing household costs with family or roommates.',
+    'I earned income from property. I provided at most basic services such as heat, light, parking or laundry facilities.',
+    'I did not run a rental business or offer tenants extra services such as cleaning, security or meals.',
     'I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.',
     'Accrual counts income when earned and expenses when incurred.',
     'Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.',
@@ -182,7 +183,7 @@ export const rentalIncome: Section<Rental | null> = {
       if (!set) return undefined;
       additionalProperties.push(set);
     }
-    const cca = Object.hasOwn(obj, 'cca') ? readRentalCca(reader, obj.cca, join(path, 'cca')) : null;
+    const cca = Object.hasOwn(obj, 'cca') ? readRentalCca(reader, obj.cca, join(path, 'cca'), rows.length + 1, otherYear) : null;
     if (cca === undefined) return undefined;
     if (!cca && !hasAmounts(first) && !additionalProperties.some(hasAmounts)) return null;
     const shared = first.ownershipPercent || additionalProperties.some(set => set.ownershipPercent);
@@ -191,8 +192,15 @@ export const rentalIncome: Section<Rental | null> = {
   reasons(entry, path) {
     if (!entry) return [];
     const sets = [entry, ...entry.additionalProperties];
-    const missing = sets.findIndex(set => !set.meetsConditions && hasAmounts(set));
-    if (missing >= 0 || (!entry.meetsConditions && !sets.some(hasAmounts))) {
+    const sold = new Set<number>();
+    for (const [i, row] of entry.cca?.classes.entries() ?? []) {
+      if (!row.sales) continue;
+      const reasons = saleReasons(row.sales, path + '.cca.classes[' + i + ']');
+      if (reasons.length) return reasons;
+      sold.add(row.sales.rentalGroup - 1);
+    }
+    const missing = sets.findIndex((set, i) => !set.meetsConditions && (hasAmounts(set) || sold.has(i)));
+    if (missing >= 0 || (!sold.size && !entry.meetsConditions && !sets.some(hasAmounts))) {
       return [reasonAt(join(missing < 0 ? path : rentalPath(missing), 'meetsConditions'), {
         code: 'RENTAL_CONDITIONS', cra: 'Form T776; Guide T4036',
         message: 'Check ownership, rental income and eligible expenses against Guide T4036. BrightTax needs the rental conditions confirmed before it can show an estimate.',
@@ -200,13 +208,17 @@ export const rentalIncome: Section<Rental | null> = {
     }
     return entry.cca && !entry.cca.meetsConditions ? [reasonAt(join(path, 'cca.meetsConditions'), {
       code: 'RENTAL_CCA_CONDITIONS', cra: 'Form T776, Area A and Guide T4036, Chapter 4',
-      message: 'Check your rental CCA conditions with the CRA. ' + omitRentalCca,
+      message: sold.size ? 'Check your rental classes, balances and sales with the CRA. You must report sales even when you claim no depreciation.'
+          : 'Check your rental CCA conditions with the CRA. ' + omitRentalCca,
     })] : [];
   },
   warnings(entry, field) {
     if (!entry) return [];
     const notes = [];
-    const classes = entry.cca?.classes.some(c => c.openingUcc || c.additions);
+    const classes = entry.cca?.classes.some(c => c.openingUcc || c.additions || c.sales);
+    if (entry.cca?.classes.some(c => c.sales)) notes.push({ field: field + '.cca', code: 'RENTAL_SALES',
+      message: 'Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax.',
+    });
     if (!classes) notes.push({
       field, code: 'RENTAL_NO_CCA',
       message: 'This estimate leaves out capital cost allowance (CCA). You can claim any amount from zero to the maximum allowed for the year. You cannot use CCA to create or increase a rental loss.',

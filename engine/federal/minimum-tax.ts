@@ -81,6 +81,8 @@ export const T691_T1_LINES = {
   // through ordinary tax and credits. Neither 43700 nor Schedule 6 enters T691.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
+  // #231: 9947 less 9948 changes 12600. Note 3 adds net taxable rental gains
+  // on row 6. Schedule 3 line 13800 also feeds 19700 and 12700 at rows 15 and 21.
   // T776 #225: the owner's share after 9945 and 9936 enters rows 5–7 via 12600.
   // The loss bound covers interest in 9945 too. No gross 12599 or partnership row 8.
   '12600': 'used',
@@ -160,7 +162,7 @@ export type MinimumTaxCheck = {
 
 // Run after the federal tax lines are written.
 export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment = true, taxedForeignIncome = ZERO, nonTaxableForeignGains = ZERO,
-  priorLossAdjustment: 'none' | 'full' | Cents = 'none'): MinimumTaxCheck {
+  priorLossAdjustment: 'none' | 'full' | Cents = 'none', rentalCapitalGain = ZERO): MinimumTaxCheck {
   const rates = federalRates(rateFile, draft.taxYear);
   // Read from what is written, because no form asks for some of these lines, such as 34900.
   const written = (line: string) => draft.lines.find(({ ref }) => ref.form === 'T1' && ref.part === undefined && ref.line === line);
@@ -204,8 +206,8 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   if ((row48 || row62 || row61 || options) && BigInt(must('23400')) - BigInt(must('23500')) - BigInt(amount('25700')) < -limit) throw tooLarge();
   const row1 = subtract(subtract(must('23400'), must('23500')), amount('25700'));
   // T691 E (25) p1 notes 2–3. For signed rent N after line 9936, and C
-  // equal to rental CCA plus qualifying carrying charges, row 7 = max(0, C - max(0, N + C))
-  // = min(C, max(0, -N)). T4036 also lists interest under 9270 (phone
+  // equal to rental CCA plus qualifying carrying charges and G equal to net taxable rental gains,
+  // row 7 = min(C, max(0, -N - G)). T4036 also lists interest under 9270 (phone
   // equipment, vacant land). Neither 8710 nor the combined personal share
   // identifies C. Use the whole loss as the upper bound (#99). Rows 5/6
   // below are a pair giving this bound, not amounts to file. Bank fees and
@@ -217,7 +219,11 @@ export function checkMinimumTax(draft: Draft, rateFile: RateFile, hasEmployment 
   const cca = draft.lines.some(({ ref }) => ref.form === 'T776' && ref.line === '9936')
     ? draft.get('T776', '9936').amount : ZERO;
   const row5 = add(cca, floorAtZero(subtract(ZERO, rental)));
-  const row6 = floorAtZero(add(rental, row5));
+  const taxableRentalGain = rentalCapitalGain > ZERO ? applyRate(rentalCapitalGain, rates.rate('capitalGainsInclusionRate').rate) : ZERO;
+  if (BigInt(rental) + BigInt(row5) + BigInt(taxableRentalGain) > limit) {
+    throw new EntryError('rentalIncome', 'Rental income and gains make the minimum tax total too large. Check your entries.');
+  }
+  const row6 = floorAtZero(add(rental, row5, taxableRentalGain));
   const row7 = floorAtZero(subtract(row5, row6));
   if (BigInt(row1) + BigInt(row7) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('rentalIncome', 'The rental loss and other income make the minimum tax total too large. Check the entries.');

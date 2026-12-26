@@ -361,15 +361,15 @@ describe('entries, limits and privacy', () => {
     expect(QUESTIONS.rentalExceptions.ask).toBe(`Did any of these apply to your rentals in 2025? Answer yes if you are unsure.
 - You rented through a trust or a partnership, even without a T5013 slip. A partnership can exist if you run a business together for profit, even without a written agreement.
   Answer no for simply owning a rental together as an investment, including with your spouse or common-law partner.
-- An owner was added or removed, or anyone’s ownership percentage changed in 2025. Answer no if you, or you and your co-owners together, bought the whole property in 2025 and have kept the same shares since. Also answer no if the whole property was sold in 2025, everyone’s share stayed the same until the sale and you entered your share in the home and land section.
+- An owner was added or removed, or anyone’s ownership percentage changed in 2025. Answer no if you, or you and your co-owners together, bought the whole property in 2025 and have kept the same shares since. Also answer no if the whole property was sold in 2025, everyone’s share stayed the same until the sale and you entered your share under rental sales or in the home and land section.
 - You agreed to split the net rent differently from your shares of ownership, or someone is on title but may not be a real owner, such as a parent added only to get the mortgage.
 - A gift, transfer or loan means the person who provided the property or money must report someone else’s rental income or loss. This can happen between spouses or common-law partners, or with a related child, niece or nephew who was under 18 at the end of 2025. A gift to any other adult usually does not count. An interest-free or low-interest loan between adult relatives can count, so check it.
   Answer no for this point if each owner paid for their own share. That can be with their own savings or bank loan, a joint mortgage they both pay, or a joint account where each put in enough to cover their share. If you paid for some or all of your spouse or common-law partner’s share, or they paid for some or all of yours, including mortgage principal, check who must report the rent. Answer yes if unsure.
 - You rented property outside Canada or used a tax shelter.
 - You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.
 - Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.
-- Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Answer yes even if you claim no CCA. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.
-- You have to add past CCA back to income or deduct a terminal loss. Check this if you no longer own anything in a class that still has a balance.
+- Did you sell, trade in or give away rental property, or receive compensation you must report as proceeds on Form T776, such as for destroyed or stolen property? Leave out sales entered under rental sales. Count other disposals even if you claim no CCA. Leave out a home you entered in the home and land section if its rental or business use was minor, you made no structural changes for that use and nobody claimed CCA on it.
+- You have to add past CCA back to income or deduct a terminal loss for a reason other than a sale entered under rental sales. Check this if you no longer own anything in a class that still has a balance.
 - You want to claim motor vehicle expenses for your rentals. Answer no for costs you leave out.
 - You rented part of your home and have yet to split shared costs between rental and personal use.
 - You had to account for GST/HST on your rental operations.`);
@@ -391,10 +391,10 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
   // Chapters 1 and 2. The guide allows almost no receivables under cash,
   // provided there are no outstanding expenses and the results barely differ.
   const base = `Are these statements true for your rentals? Skip statements about costs you did not have. Answer no if any applicable statement is false or you are unsure. Check Guide T4036.
-- I own each rental in this group on my own. All are in Canada.
-- I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.
-- I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.
-- I do not run a rental business or offer tenants extra services such as cleaning, security or meals.
+- I was the sole owner of each rental in this group while I owned it. All are in Canada.
+- I rented to earn a profit. I left out payments just for sharing household costs with family or roommates.
+- I earned income from property. I provided at most basic services such as heat, light, parking or laundry facilities.
+- I did not run a rental business or offer tenants extra services such as cleaning, security or meals.
 - I entered all my 2025 rentals, grouped by owners and ownership percentages. I used one of these methods.
 - Accrual counts income when earned and expenses when incurred.
 - Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.
@@ -452,7 +452,7 @@ describe('Guide T4036 conditions shown with the amounts entered', () => {
       ownershipPercent: 'Enter the percentage of the property you own, for example 50 for half or 33.333333 for one third. Use your share of ownership, not a different split you agreed on. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. Round to six decimal places if needed.',
       coOwnerExpenses: 'Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.',
     });
-    const sole = '- I own each rental in this group on my own. All are in Canada.';
+    const sole = '- I was the sole owner of each rental in this group while I owned it. All are in Canada.';
     const shared = `- I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.
 - I entered the rent and other income for all owners. For each shared cost I claimed, I entered the full expense and included all owners’ personal use in the personal portion.`;
     const extra = `
