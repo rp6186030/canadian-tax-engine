@@ -2283,4 +2283,6 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 ### 2026-12-26 14:40 - #259 - Codex - independent returns
 - Did: Worked six Saskatchewan farm structure sale returns from the 2025 CRA forms through settlement. Documented the yard split, the T1175 equipment and structure proceeds, and the T691 exemption in the README.
 - Tested: npm ci, both type checks and all 29 format tests passed. A separate exact-arithmetic calculation checked 1,026 listed amounts, six CPP month counts and 138 T691 amounts. T691 row 95 was zero in all six cases.
-- Left or unclear: Engine comparison remains for integration.
+- Added 2026-12-26 14:57: Worked return 07 with a qualified Class 8 silo and farmland. The $283,637.00 capital gains deduction leaves $1,618.67 in additional federal tax and $809.34 in Saskatchewan minimum tax. Recorded the carryover available in 2026 and the $9,003.99 balance.
+- Tested return 07: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic matched all 277 listed amounts, the CPP month count and the T691 workings through Part 8.
+- Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
