@@ -120,6 +120,11 @@ export function buildingReason(row: BuildingClass, path: string) {
 type SalePrice = Pick<Building, 'proceeds' | 'capitalCost'>;
 type Balance = Pick<BuildingClass, 'openingUcc' | 'additions'>;
 
+// Folio S3-F4-C1 1.90. The recorded costs themselves can understate the share.
+export function belowClassBalance(row: Balance, sale: SalePrice) {
+  return sale.proceeds < sale.capitalCost && BigInt(sale.proceeds) < BigInt(row.openingUcc) + BigInt(row.additions);
+}
+
 // T4002 and T4036 Calculation A line 9. When the class closes, all costs are already known.
 export function costAmount(row: Balance & { classCapitalCost: Cents | null; dispositions: readonly SalePrice[] }, sale: SalePrice) {
   if (sale.proceeds >= sale.capitalCost) return null;

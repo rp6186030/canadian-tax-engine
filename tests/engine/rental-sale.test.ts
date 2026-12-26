@@ -200,11 +200,14 @@ test.each([
   ['19999.99', 8000000, -1], ['20000.00', 8000000, 0], ['20000.01', 8000001, 0],
   ['29999.99', 8999999, 0], ['30000.00', 9000000, 0], ['30000.01', 9000000, 1],
 ] as const)('both limits on the land reallocation at %s', (proceeds, price, gain) => {
-  const a = estimate([soldAt('80000.00', { land: { ...land, proceeds } })]);
-  expect(a.amount('13', table)).toBe(price);
-  expect(a.amount('5', area)).toBe(price);
-  expect(a.schedule('13800')).toBe(gain);
-  expect(a.schedule('13599')).toBe(8000000 + dollars(proceeds));
+  // Building fees reduce Area A only. Even at the upper limit the building has no capital gain.
+  for (const sellingExpenses of [z, '1000.00']) {
+    const a = estimate([soldAt('80000.00', { land: { ...land, proceeds }, sellingExpenses })], { grossRents: '12000.00' });
+    expect(a.amount('13', table)).toBe(price);
+    expect(a.amount('5', area)).toBe(price - dollars(sellingExpenses));
+    expect(a.schedule('13800')).toBe(gain);
+    expect(a.schedule('13599')).toBe(8000000 + dollars(proceeds));
+  }
 });
 
 test('gross price decides Calculation A, fees reduce CCA proceeds and the separate land result', () => {
@@ -306,6 +309,115 @@ test('a deemed building price with selling costs leaves the land gain that trigg
   expect(a.t1('41700')).toBe(3218159);
   expect(a.t1('42800')).toBe(1852048);
   expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 5070207 });
+});
+
+function saleQuestion(sale: unknown) {
+  const read = checkInput(entries([sale]));
+  if (read.status !== 'supported' || !read.input.rentalIncome?.cca) throw new Error('Expected a sale');
+  return rentalSaleConditions(read.input.rentalIncome.cca.classes[0]!);
+}
+
+const necessary = '- I sold the building in 2025 with the land it stands on and any adjoining land needed to use it.';
+const earlier = '- In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4036, Calculation A, line 5 if unsure.';
+const connected = '- No one connected to me sold any of the land needed to use the building in 2025.';
+const only = '- I entered only the land needed to use the building.';
+const split = '- I split the price, cost and selling costs reasonably between that land and any extra land.';
+const separate = '- I reported any extra land separately.';
+const limited = '- Class 1. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+const retained = { openingUcc: '30000.00', hasPropertyAtYearEnd: true, classCapitalCost: '50000.00' };
+
+test('Folio 1.86–1.94 checks use gross price before fees and two different class limits', () => {
+  const ordinary = rentalSaleConditions(true).replace(earlier + '\n', '');
+  const chart = ordinary.replace(' I sold the land with the building.', '\n' + necessary)
+    .replace('- Only for a land loss', [earlier, connected, only, split, separate, '- Only for a land loss'].join('\n'));
+  // No pool. The lesser is UCC in the first case and capital cost in the second.
+  for (const [openingUcc, prices] of [
+    ['90000.00', ['89999.99', '90000.00', '90000.01']],
+    ['110000.00', ['99999.99', '100000.00', '100000.01']],
+  ] as const) {
+    for (const [i, proceeds] of prices.entries()) {
+      expect(saleQuestion(one({ proceeds }, { openingUcc }))).toBe(i === 0 ? chart : ordinary);
+    }
+  }
+  // 1.88 and 1.93 apply even at or below ACB. The apparent land gain can be incomplete.
+  for (const proceeds of ['19999.99', '20000.00', '20000.01']) {
+    expect(saleQuestion(one({ proceeds: '80000.00', land: { ...land, proceeds } }))).toBe(chart);
+  }
+  // UCC of 30,000, 40,000 and 25,000 times 30/50 gives shares of 18,000, 24,000 and 15,000.
+  // The 1.90 check uses the whole UCC or cost if less, even above the calculated share.
+  for (const [openingUcc, additions, prices] of [
+    ['25000.00', '5000.00', ['17999.99', '18000.00', '18000.01', '29999.99', '30000.00', '30000.01']],
+    ['30000.00', '10000.00', ['23999.99', '24000.00', '24000.01', '29999.99', '30000.00', '30000.01']],
+    ['20000.00', '5000.00', ['14999.99', '15000.00', '15000.01', '24999.99', '25000.00', '25000.01']],
+  ] as const) {
+    for (const [i, proceeds] of prices.entries()) {
+      const sale = one({ proceeds, capitalCost: '30000.00' }, { ...retained, openingUcc, additions });
+      const base = i === 0 ? chart : ordinary;
+      const position = i === 0 ? earlier : '- Only for a land loss';
+      expect(saleQuestion(sale)).toBe(i < 4 ? base.replace(position, limited + '\n' + position) : base);
+      // Only the first price gains a cent. All six pay the full $1,000 commission.
+      const a = estimate([sale]);
+      expect(a.result.lines.some(r => r.ref.part === table)).toBe(i === 0);
+      expect(a.amount('9928', 'Area E')).toBe(dollars(proceeds) - 100000 + (i === 0 ? 1 : 0));
+    }
+  }
+  expect(saleQuestion({ ...sold, class: '8', dispositions: [machine] })).toBe(rentalSaleConditions(false));
+});
+
+test('each applicable rental statement needs confirmation, even without a CCA claim', () => {
+  // One shared answer per sale. Each case below assumes just the named point is false or missing.
+  const rent = { grossRents: '60000.00' };
+  const yard = { proceeds: '70000.00', sellingExpenses: z };
+  const pool = { capitalCost: '30000.00', sellingExpenses: z, land: { ...land, proceeds: '30000.00' } };
+  const cases: [string, Fields, Fields][] = [
+    // 1.88. Own half alone would give 20 + (30 - 10) = 40. Both halves give 20 + (60 - 20) = 60.
+    [connected, { proceeds: '20000.00', sellingExpenses: z, land: { ...pool.land, adjustedCostBase: '10000.00' } }, { openingUcc: '80000.00' }],
+    // 1.90. Kept cost limited to 20 instead of 30 makes 30 × 30/50 = 18 instead of 15. No 2 transfer.
+    [limited, { ...pool, proceeds: '16000.00' }, retained],
+    // Sold cost limited to 30 instead of 40 gives 18 instead of 30 × 40/60 = 20. A 1 transfer is missed.
+    [limited, { ...pool, proceeds: '19000.00' }, retained],
+    // 1.93. Needed yard gain 25 - 20 = 5. Extra land 40 - 20 = 20 would wrongly clear all 90 of UCC.
+    [only, { ...yard, land: { ...land, proceeds: '65000.00', adjustedCostBase: '40000.00' } }, {}],
+    // Extra loss 15 - 20 = -5 cancels the apparent gain, hiding a required 5 transfer.
+    [split, { ...yard, land: { ...land, proceeds: '40000.00', adjustedCostBase: '40000.00' } }, {}],
+    [separate, yard, {}],
+    // 1.94. Necessary driveway kept. The yard alone would give 75, leaving an unverified 15 loss.
+    [necessary, yard, {}],
+    [earlier, { ...yard, land: flat }, {}],
+  ];
+  for (const [point, changes, group] of cases) {
+    const sale = (meetsConditions: unknown) => one({ ...changes, meetsConditions }, { ...group, claim: z });
+    const question = saleQuestion(sale(true)).split('\n');
+    expect(question).toContain(point);
+    const reason = [
+      ...question.includes(necessary) ? [
+        'Only land needed to use the building counts here. BrightTax cannot cover extra land unless another section covers its sale.',
+        'Check which land you and anyone connected to you sold in 2025 and any earlier gains.',
+      ] : [],
+      ...point === limited ? ['A limit on the cost of any building in the class, even one you kept, can change the price split.'] : [],
+      'Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
+    ].join(' ');
+    const field = path + '.meetsConditions';
+    expect(run([sale(false)], rent)).toEqual({ status: 'unsupported', reasons: [{
+      field, code: 'RENTAL_SALE_CONDITIONS', cra: 'Form T776, Guide T4036 Chapter 4 and Schedule 3', message: reason,
+    }] });
+    expect(run([sale(undefined)], rent)).toEqual({ status: 'invalid', problems: [{ field, message: 'Answer yes or no.' }] });
+  }
+});
+
+test('1.93 splits a separately covered rented farm parcel from the yard before Calculation A', () => {
+  // Only the yard can move 25 - 20 = 5 to the 70 building. No building costs.
+  // Extra rented farm land has gain 40 - 20 = 20, or loss 15 - 20 = -5. Include it once on each form.
+  for (const [proceeds, totalLand, gain] of [['40000.00', 6000000, 2000000], ['15000.00', 3500000, -500000]] as const) {
+    const parcel = { yearAcquired: 2010, proceeds, adjustedCostBase: '20000.00', outlaysAndExpenses: z,
+      use: 'rental', qualified: 'no', meetsConditions: true };
+    const a = estimate([soldAt('70000.00', { land })], { grossRents: '60000.00' }, { farmLandSales: [parcel] });
+    expect(a.amount('13', table)).toBe(7500000);
+    expect(a.amount('9948')).toBe(1500000);
+    expect(a.amount('9924', 'Area F')).toBe(totalLand);
+    expect(a.schedule('13599')).toBe(7500000 + totalLand);
+    expect(a.schedule('13800')).toBe(gain);
+  }
 });
 
 test('a pool keeps its balance but a separate class can end', () => {

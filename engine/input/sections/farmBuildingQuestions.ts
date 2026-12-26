@@ -2,8 +2,8 @@
 import federal from '../../../data/2025/federal.json';
 import { farmSales } from '../../federal/farm-building';
 import type { TaxInput } from '../types';
-import { earlierLandGains } from './buildingSaleQuestions';
-import { buildingsPerParcel, costAmount, needsPool, type BuildingClass } from './farmBuildings';
+import { classCostStatement, connectedLandSale, earlierLandGains } from './buildingSaleQuestions';
+import { belowClassBalance, buildingsPerParcel, costAmount, needsPool, type BuildingClass } from './farmBuildings';
 import { farmLandConditions, farmLandQuestions } from './farmLandQuestions';
 
 const test = farmLandQuestions.qualified.slice(farmLandQuestions.qualified.indexOf('Who counts'));
@@ -69,10 +69,9 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
     'This sale did not involve a gift to the buyer, insurance payment, expropriation, foreclosure, repossession, replacement property, reserve or tax deferral. There was no 1994 capital gains election on a building. No special transfer, attribution or loss restriction applies to this sale.',
   ];
   for (const row of rows) {
-    const balance = BigInt(row.openingUcc) + BigInt(row.additions);
-    const matters = row.dispositions.some(s => s.proceeds < s.capitalCost && BigInt(s.proceeds) < balance);
+    const matters = row.dispositions.some(s => belowClassBalance(row, s));
     if (matters && (row.hasPropertyAtYearEnd || acquisition !== 'ordinary' && row.dispositions.length > 1)) statements.push(
-      'Class ' + row.class + '. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.');
+      classCostStatement(row.class));
     if (!matters || (!row.additions && row.dispositions.length === 1)) continue;
     const timing = [
       ...row.additions ? ['I made all additions to this class before the sale.'] : [],
@@ -81,7 +80,6 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
     statements.push('Class ' + row.class + '. ' + timing.join(' '));
   }
   if (rows.some(c => c.dispositions.some(s => costAmount(c, s) !== null))) statements.push(
-    earlierLandGains('T4002'),
-    'No one connected to me sold any of the land needed to use the building in 2025.');
+    earlierLandGains('T4002'), connectedLandSale);
   return statements;
 }

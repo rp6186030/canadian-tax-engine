@@ -1,6 +1,6 @@
 // T776 E (25), Schedule 3 Parts 1 and 3, T4036 Chapter 4. See docs/rental-sale-2025.md.
-import { earlierLandGains } from './buildingSaleQuestions';
-import { costAmount } from './farmBuildings';
+import { classCostStatement, connectedLandSale, earlierLandGains } from './buildingSaleQuestions';
+import { belowClassBalance, costAmount } from './farmBuildings';
 import type { Property } from './rentalCca';
 import federal from '../../../data/2025/federal.json';
 import type { Cents } from '../../money';
@@ -96,6 +96,28 @@ export function rentalCostAmount(row: Property, sale: RentalSale) {
 }
 
 const cra = 'Form T776, Guide T4036 Chapter 4 and Schedule 3';
+
+// One building per pool. Check the whole class before relying on its recorded share.
+function priceChecks(row: Property) {
+  const sale = row.sales?.dispositions[0];
+  if (!sale?.land) return { pool: false, calculationA: false };
+  const pool = row.sales!.hasPropertyAtYearEnd && belowClassBalance(row, sale);
+  return { pool, calculationA: rentalCostAmount(row, sale) !== null };
+}
+
+function saleMessage(row: Property) {
+  const { pool, calculationA } = priceChecks(row);
+  if (!pool && !calculationA) return 'Check the sale conditions and your share of the costs and price with the CRA. BrightTax cannot estimate a sale outside these conditions. Keep the sale in your return even if you claimed no depreciation.';
+  return [
+    ...calculationA ? [
+      'Only land needed to use the building counts here. BrightTax cannot cover extra land unless another section covers its sale.',
+      'Check which land you and anyone connected to you sold in 2025 and any earlier gains.',
+    ] : [],
+    ...pool ? ['A limit on the cost of any building in the class, even one you kept, can change the price split.'] : [],
+    'Check the sale conditions with the CRA. Keep the sale in your return even if you claimed no depreciation.',
+  ].join(' ');
+}
+
 export function excessSellingCosts(s: RentalSale, price: Cents) {
   const moved = price > s.proceeds;
   return reasonAt(s.path + '.sellingExpenses', { code: 'RENTAL_SALE_COSTS',
@@ -112,7 +134,7 @@ export function saleReasons(row: Property, path: string) {
   })];
   for (const s of sales.dispositions) {
     if (!s.meetsConditions) return [reasonAt(s.path + '.meetsConditions', { code: 'RENTAL_SALE_CONDITIONS', cra,
-      message: 'Check the sale conditions and your share of the costs and price with the CRA. BrightTax cannot estimate a sale outside these conditions. Keep the sale in your return even if you claimed no depreciation.' })];
+      message: saleMessage(row) })];
     if (!s.held365Days && !s.lifeEvents.length) return [flippedProperty(s.path + '.lifeEvents')];
     // If the land price can move, check the costs against line 13 instead.
     if (s.sellingExpenses > s.proceeds && rentalCostAmount(row, s) === null) return [excessSellingCosts(s, s.proceeds)];
@@ -136,7 +158,11 @@ export const rentalSaleHelp = {
   lifeEvents: HOME_SALE_QUESTIONS.lifeEvents,
 };
 
-export function rentalSaleConditions(building: boolean) {
+// Pass the parsed class for a sale. The boolean alone is for the static design preview.
+export function rentalSaleConditions(item: Property | boolean) {
+  const preview = typeof item === 'boolean';
+  const building = preview ? item : !!item.sales?.dispositions[0]?.land;
+  const { pool, calculationA } = preview ? { pool: false, calculationA: false } : priceChecks(item);
   const window = federal.values.propertyLossWindowDays.multiplier;
   return [
     'Can you confirm these points for this sale? Skip points that do not apply. Answer no if any applicable point is false or you are unsure.',
@@ -150,12 +176,20 @@ export function rentalSaleConditions(building: boolean) {
     '- I entered the full price, even if the buyer pays part of it after 2025. I am not claiming a reserve, which can spread the gain over later years when part of the price is still unpaid.',
     '- I included this sale only here, even if I never claimed depreciation.',
     ...(building ? [
-      '- The building was never my principal residence. There was no change of use. I sold the land with the building.',
+      '- The building was never my principal residence. There was no change of use.' + (calculationA ? '' : ' I sold the land with the building.'),
+      ...calculationA ? ['- I sold the building in 2025 with the land it stands on and any adjoining land needed to use it.'] : [],
       '- If you built or placed housing on land you already owned and the holding question was skipped, answer no unless you owned the finished unit for at least ' + federal.values.homeHoldingDays.multiplier + ' consecutive days.',
       '- I split the price using the market value of each part. I made any additions in this class before the sale.',
       '- I counted repairs made only to sell the property once, in selling costs. I left them out of improvements and rental expenses. Repairs I would have made anyway can still qualify as rental expenses.',
       '- I left any penalty for paying off the mortgage early because of this sale out of both selling costs and rental expenses.',
-      '- ' + earlierLandGains('T4036'),
+      ...pool && !preview ? ['- ' + classCostStatement(item.class)] : [],
+      ...calculationA || preview ? ['- ' + earlierLandGains('T4036')] : [],
+      ...calculationA ? [
+        '- ' + connectedLandSale,
+        '- I entered only the land needed to use the building.',
+        '- I split the price, cost and selling costs reasonably between that land and any extra land.',
+        '- I reported any extra land separately.',
+      ] : [],
       '- Only for a land loss, check whether you or an affiliated person bought or had the right to buy the same or identical land from ' + window + ' calendar days before through ' + window + ' calendar days after the sale.',
       '- If that happened and any of you still owned it or had that right ' + window + ' days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.',
     ] : []),
