@@ -1,0 +1,522 @@
+{
+  "description": "No T4. One award supports qualifying full-time study in 2024. Another supports qualifying part-time study in 2025 with required books only. No costs previously claimed, impairment or disability. The third award is unrelated. RESP assistance is separate. T691 Part 1 row 93 is 22102.41 plus half of 0.00 = 22102.41, below row 94 of 177882.00. Row 95 is zero.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1996,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "t4aSlips": [
+      {
+        "box105": "3800.17",
+        "hasOtherBoxes": false
+      },
+      {
+        "box105": "1200.39",
+        "hasOtherBoxes": false
+      },
+      {
+        "box105": "790.71",
+        "hasOtherBoxes": false
+      },
+      {
+        "box042": "21321.55",
+        "box022": "832.13",
+        "hasOtherBoxes": false
+      }
+    ],
+    "scholarships": {
+      "fullTimeExempt": "3800.17",
+      "partTimeAwards": "1200.39",
+      "partTimeCosts": "710.24",
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T1",
+      "line": "13000",
+      "amount": "21321.55",
+      "working": "T4A box 042 educational assistance."
+    },
+    {
+      "form": "T1",
+      "line": "13010",
+      "amount": "780.86",
+      "working": "3800.17 + 1200.39 + 790.71 from box 105, less 3800.17 for full-time study and the lesser of 1200.39 and 710.24 for part-time study. Subtract one basic exemption of 500.00 from the remainder."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "22102.41",
+      "working": "Add rows 1 to 20, 21321.55 + 780.86."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "22102.41",
+      "working": "Row 21 with no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "22102.41",
+      "working": "Row 28 with no benefits."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "22102.41",
+      "working": "Carry line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "22102.41",
+      "working": "Row 34 less deductions, 22102.41 - 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI benefits, OAS or supplements. Enter zero."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "22102.41",
+      "working": "Line 23400 less zero repayment."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "22102.41",
+      "working": "Carry line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "22102.41",
+      "working": "Row 57 with no further deductions."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "22102.41",
+      "working": "First column, line 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "First bracket starts at zero."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "22102.41",
+      "working": "Row 70 minus row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "3204.85",
+      "working": "Row 72 times 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "First column base tax."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "3204.85",
+      "working": "Row 74 plus row 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income at or below 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Only the basic personal amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry row 84."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Row 85 plus employment credits, if any."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Row 98 with no disability credits."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Row 101 plus tuition claimed, if any."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Row 106 with no medical claim."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "Line 33500 times 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Row 1 with no gifts."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 below row 4, floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 times 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "5000-D1 top-up worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Line 33800 plus zero top-up and no gifts."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "3204.85",
+      "working": "Carry row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "3204.85",
+      "working": "Row 119 with no split income tax."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Carry line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.71",
+      "working": "Only row 122 applies."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "866.14",
+      "working": "Line 40400 less row 125, minimum zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "866.14",
+      "working": "Line 42900 with no surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "866.14",
+      "working": "Row 128 with no foreign credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "866.14",
+      "working": "Row 130 with no recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "866.14",
+      "working": "Row 132 with no logging credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "866.14",
+      "working": "Line 40600 with no further credits."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "866.14",
+      "working": "Line 41700 with no advances or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "866.14",
+      "working": "Carry line 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "22102.41",
+      "working": "T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "22102.41",
+      "working": "Row 1 in first column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "First bracket starts at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "22102.41",
+      "working": "Row 2 less row 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "2320.75",
+      "working": "Row 4 times 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "First bracket base tax."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "2320.75",
+      "working": "Rows 6 plus 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Only line 58040 applies."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Row 21 plus employment contributions, if any."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Row 32 with no pension or caregiver amount."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Row 35 with no disability amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Row 38 with no further claims."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Row 42 with no medical claim."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Line 58800 times 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Line 58840 with no gifts."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "2320.75",
+      "working": "Carry row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "2320.75",
+      "working": "Row 58 with no farm credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "2320.75",
+      "working": "Row 60 with no split income tax."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Carry line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Only row 63 applies."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "274.19",
+      "working": "Row 62 less row 66, minimum zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "274.19",
+      "working": "Row 67 with no minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "274.19",
+      "working": "Row 69 with no foreign credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "274.19",
+      "working": "Row 71 with no political credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "274.19",
+      "working": "Row 74 with no venture credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "274.19",
+      "working": "Row 78 with no mineral credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "274.19",
+      "working": "Row 80 with no graduate credit."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "274.19",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "1140.33",
+      "working": "Row 143 plus line 42800."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "1140.33",
+      "working": "Carry line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "832.13",
+      "working": "T4A box 022."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "832.13",
+      "working": "Add rows 150 to 165, 832.13."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "308.20",
+      "working": "Row 149 less total credits, 1140.33 - 832.13."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "308.20",
+      "working": "Positive row 167."
+    }
+  ]
+}

@@ -21,7 +21,7 @@ describe('2025 Schedule 6 values', () => {
   });
   test('rates match the printed percentages', () => {
     expect(values['cwbWorkingRate']).toMatchObject({ kind: 'rate', rate: parseRate('27%'), source: { location: 'Page 4, lines 19 and 32' } });
-    expect(values['cwbReductionRate']).toMatchObject({ kind: 'rate', rate: parseRate('15%'), source: { location: 'Page 4, lines 26 and 38, no eligible spouse' } });
+    expect(values['cwbReductionRate']).toMatchObject({ kind: 'rate', rate: parseRate('15%'), source: { location: 'Page 4, line 26 and line 38 unless both spouses qualify for the DTC' } });
   });
   test('19 by December 31, 2025 means born on or before December 31, 2006', () => {
     expect(values['cwbLatestBirthDate']).toMatchObject({ kind: 'date', date: '2006-12-31' });
@@ -31,7 +31,7 @@ describe('2025 Schedule 6 values', () => {
     expect(entries).toHaveLength(11);
     for (const [, value] of entries) expect(value.source).toMatchObject({
       url: 'https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf',
-      form: '5000-S6 E (25)', dateChecked: '2026-12-23',
+      form: '5000-S6 E (25)', dateChecked: '2026-12-24',
     });
   });
 });

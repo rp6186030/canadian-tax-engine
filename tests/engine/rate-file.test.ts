@@ -233,7 +233,7 @@ describe('parseRateFile top-level and structural validation', () => {
       year: 2099,
       jurisdiction: 'federal',
       values: {
-        badKind: { kind: 'multiplier', amount: '10.00' },
+        badKind: { kind: 'unknownFactor', amount: '10.00' },
         noKind: { description: 'Missing kind', source: validSource() },
       },
     });

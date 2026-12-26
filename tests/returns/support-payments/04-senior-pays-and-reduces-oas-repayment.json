@@ -1,0 +1,715 @@
+{
+  "description": "A 71-year-old with OAS and taxable RRIF income pays spousal support. The deduction lowers the OAS repayment and increases the federal age amount.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1954,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "t4rifSlips": [
+      {
+        "box16": "94107.74",
+        "box22": "0.00",
+        "box28": "16742.30"
+      }
+    ],
+    "pensionFromSpouseDeath": false,
+    "t4aOas": {
+      "box18": "8612.36",
+      "box20": "0.00",
+      "box21": "0.00",
+      "box22": "650.00"
+    },
+    "t4aP": null,
+    "cppElection": null,
+    "supportPayments": {
+      "paid": {
+        "total": "6024.75",
+        "childSupport": "0.00"
+      },
+      "received": null,
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "1",
+      "amount": "8612.36",
+      "working": "Copy T1 OAS income at line 11300."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "3",
+      "amount": "8612.36",
+      "working": "Row 1 with no net federal supplements at row 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "5",
+      "amount": "8612.36",
+      "working": "Row 3 with no OAS overpayment recovered at row 4."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "6",
+      "amount": "96695.35",
+      "working": "Copy T1 line 23400 after the support payment deduction."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "11",
+      "amount": "96695.35",
+      "working": "Row 6 with no adjustment in rows 7 to 10."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "15",
+      "amount": "96695.35",
+      "working": "Row 11 with no adjustment in rows 12 to 14."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "16",
+      "amount": "93454.00",
+      "working": "Printed 2025 OAS benefits base amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "17",
+      "amount": "3241.35",
+      "working": "Adjusted net income at row 15 less the OAS base at row 16, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "18",
+      "amount": "486.20",
+      "working": "Row 17 times the printed 15% repayment rate."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "19",
+      "amount": "486.20",
+      "working": "Lesser of available OAS from row 5 and the repayment from row 18."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 23500 worksheet",
+      "line": "21",
+      "amount": "486.20",
+      "working": "Carry row 19 with no EI repayment at row 20."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "1",
+      "amount": "9028.00",
+      "working": "Printed maximum federal age amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "2",
+      "amount": "96209.15",
+      "working": "Copy T1 line 23600 after the OAS repayment."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "3",
+      "amount": "45522.00",
+      "working": "Printed net income threshold for the federal age amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "4",
+      "amount": "50687.15",
+      "working": "Row 2 less row 3."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "6",
+      "amount": "7603.07",
+      "working": "Row 4 times the printed 15% reduction rate."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 30100 worksheet",
+      "line": "7",
+      "amount": "1424.93",
+      "working": "Maximum at row 1 less the reduction at row 6, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "1",
+      "amount": "94107.74",
+      "working": "Copy eligible pension income from T1 line 11500."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "6",
+      "amount": "94107.74",
+      "working": "Row 1 with no reductions at row 5."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 31400 worksheet",
+      "line": "8",
+      "amount": "94107.74",
+      "working": "Row 6 with no T4RSP annuity payments at row 7."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2835.32",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2835.32",
+      "working": "Row 1 with no qualifying donations at row 2."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up tax credit threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 less row 4, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 times the printed 3.45% rate."
+    },
+    {
+      "form": "T1",
+      "line": "11300",
+      "amount": "8612.36",
+      "working": "Copy OAS income from T4A(OAS) box 18."
+    },
+    {
+      "form": "T1",
+      "line": "11500",
+      "amount": "94107.74",
+      "working": "Copy taxable RRIF income from T4RIF box 16 for a filer over 65."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "102720.10",
+      "working": "Add the taxable income amounts in T1 rows 1 through 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "102720.10",
+      "working": "Carry row 21 with no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "102720.10",
+      "working": "Carry row 28 with no amount on line 14700."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "102720.10",
+      "working": "Copy total income from line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "21999",
+      "amount": "6024.75",
+      "working": "Total qualifying support actually paid during 2025."
+    },
+    {
+      "form": "T1",
+      "line": "22000",
+      "amount": "6024.75",
+      "working": "Total paid of 6024.75 less 0.00 of child support due, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "6024.75",
+      "working": "Add the support deduction and any applicable enhanced employment CPP deduction."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "96695.35",
+      "working": "Total income at row 34 less any applicable deductions at line 23300."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "486.20",
+      "working": "Copy the repayment from Federal Worksheet row 21."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "96209.15",
+      "working": "Line 23400 less the social benefits repayment at line 23500, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "96209.15",
+      "working": "Copy net income from line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "96209.15",
+      "working": "Row 57 with no Step 4 deductions."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "96209.15",
+      "working": "Copy taxable income from line 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Printed lower limit of the applicable federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "38834.15",
+      "working": "Row 70 less the printed bracket floor on row 71."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "7961.00",
+      "working": "Row 72 times the bracket rate of 20.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Copy the printed base tax of the applicable federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "16280.38",
+      "working": "Add the tax on the bracket slice at row 74 and the base tax at row 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Printed basic personal amount for net income of 177,882.00 or less."
+    },
+    {
+      "form": "T1",
+      "line": "30100",
+      "amount": "1424.93",
+      "working": "Copy the federal age amount from Federal Worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "17553.93",
+      "working": "Add the basic personal amount and any applicable age or eligible dependant amount."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "17553.93",
+      "working": "Copy row 84 from the previous page."
+    },
+    {
+      "form": "T1",
+      "line": "31400",
+      "amount": "2000.00",
+      "working": "Lesser of eligible RRIF payments at Federal Worksheet row 8 and the 2,000.00 limit."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "19553.93",
+      "working": "Add row 85 and any employment or pension amounts at rows 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "19553.93",
+      "working": "Row 98 with no disability amounts at rows 99 and 100."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "19553.93",
+      "working": "Row 101 with no further amounts in rows 102 through 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "19553.93",
+      "working": "Row 106 with no medical expenses at line 33200."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2835.32",
+      "working": "Line 33500 times the printed 14.5% federal credit rate."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the result from Federal Worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2835.32",
+      "working": "Add lines 33800 and 34990 with no donations on line 34900."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "16280.38",
+      "working": "Copy federal tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "16280.38",
+      "working": "Row 119 with no tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2835.32",
+      "working": "Copy total federal credits from line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2835.32",
+      "working": "Row 122 with no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "13445.06",
+      "working": "Line 40400 less row 125, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "13445.06",
+      "working": "Line 42900 with no federal surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "13445.06",
+      "working": "Row 128 with no federal foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "13445.06",
+      "working": "Row 130 with no investment tax credit recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "13445.06",
+      "working": "Row 132 with no federal logging credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "13445.06",
+      "working": "Line 40600 with no credits that feed line 41600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "13445.06",
+      "working": "Line 41700 with no advance CWB or special taxes."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "13445.06",
+      "working": "Copy net federal tax from line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42200",
+      "amount": "486.20",
+      "working": "Copy the repayment from Federal Worksheet line 23500 calculation row 21."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "8592.39",
+      "working": "Copy Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "22523.65",
+      "working": "Add federal tax, Saskatchewan tax and any social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "22523.65",
+      "working": "Copy total payable from line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "17392.30",
+      "working": "Add withholding from T4A(OAS) box 22 and T4RIF box 28."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "17392.30",
+      "working": "Add income tax withheld and any refundable Canada workers benefit."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "5131.35",
+      "working": "Row 149 less the credits on line 48200."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "5131.35",
+      "working": "Positive balance from T1 row 167."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "96209.15",
+      "working": "Copy taxable income from T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "96209.15",
+      "working": "Carry row 1 to the applicable bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Printed lower limit of the applicable Saskatchewan bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "42746.15",
+      "working": "Row 2 less the bracket floor on row 3."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "5343.27",
+      "working": "Row 4 times the printed Saskatchewan rate of 12.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Printed Saskatchewan base tax for the bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "10956.89",
+      "working": "Add bracket tax at row 6 and the base tax at row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58080",
+      "amount": "0.00",
+      "working": "2025 Worksheet SK428 directs zero when net income is 81,633.00 or higher."
+    },
+    {
+      "form": "SK428",
+      "line": "58220",
+      "amount": "2028.00",
+      "working": "Printed senior supplement for a Saskatchewan resident born in 1960 or earlier."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "21519.00",
+      "working": "Add the basic personal amount and any applicable dependant or senior amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "21519.00",
+      "working": "Copy row 20 from the previous page."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "21519.00",
+      "working": "Add row 21 and any amounts in the subtotal at row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "58360",
+      "amount": "1000.00",
+      "working": "Eligible federal pension amount limited to the printed Saskatchewan maximum of 1,000.00."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "22519.00",
+      "working": "Row 32 plus any pension amount, with no caregiver amount."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "22519.00",
+      "working": "Row 35 with no disability amount."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "22519.00",
+      "working": "Row 38 with no loan interest, tuition or transfers."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "22519.00",
+      "working": "Row 42 with no eligible medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2364.50",
+      "working": "Line 58800 times the printed Saskatchewan credit rate of 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2364.50",
+      "working": "Line 58840 with no donations credit."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "10956.89",
+      "working": "Copy Saskatchewan tax on taxable income from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "10956.89",
+      "working": "Row 58 with no farm or small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "10956.89",
+      "working": "Row 60 with no provincial tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2364.50",
+      "working": "Copy Saskatchewan non-refundable credits from line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2364.50",
+      "working": "Row 63 with no dividend credit or minimum tax carryover."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "8592.39",
+      "working": "Row 62 less row 66, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "8592.39",
+      "working": "Row 67 with no additional minimum tax."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "8592.39",
+      "working": "Row 69 with no provincial foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "8592.39",
+      "working": "Row 71 with no Saskatchewan political contribution credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "8592.39",
+      "working": "Row 74 with no venture capital credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "8592.39",
+      "working": "Row 78 with no mineral exploration credit, floored at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "8592.39",
+      "working": "Row 80 with no graduate tuition credit, floored at zero."
+    }
+  ]
+}

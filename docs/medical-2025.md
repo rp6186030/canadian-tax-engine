@@ -45,7 +45,7 @@ The condition question is a list, not a paragraph. Its statements map as follows
 | Exclude reimbursements unless included in income and not deducted elsewhere | CRA lines 33099/33199, medical expenses you can claim; preserves the exception instead of excluding all reimbursed expenses. |
 | Records required for each expense and method; payee details where receipts are required | CRA lines 33099/33199, documents needed, and CRA meal/vehicle travel instructions. Simplified meals and vehicle travel do not need detailed expense receipts; supporting records and a vehicle kilometre log are retained. Accommodation still needs receipts. |
 | Prescription, written certification or approved T2201 as required | CRA lines 33099/33199; these requirements depend on the expense. No identifying details are collected. |
-| No overlap with disability supports or MHRTC | RC4065 permits splitting costs with 21500 but not claiming the same costs twice; 21500 is outside this issue. The existing Schedule 12 condition excludes expenses used for medical claims. Separate MHRTC and medical expenses remain supported. |
+| No overlap with disability supports or MHRTC | The [line 21500 instructions](disability-supports-2025.md) allow splitting an eligible cost between 21500 and 33099. Leave every dollar claimed on 21500 out of 33099. The existing Schedule 12 condition excludes expenses used for medical claims. Separate MHRTC and medical expenses remain supported. |
 | Not a deceased person's return | RC4065 has a different 24-month period for death; that case remains outside scope. |
 
 The care question expressly covers attendant care, full-time nursing-home care,
@@ -54,7 +54,7 @@ is not excluded merely because it is medical care. The care rules linking 33099
 and 31600 are not implemented; a positive claim involving care returns a reason.
 
 The wage-loss question asks about T4 employment income and says to answer yes if
-unsure. A yes blocks only when a positive supplement could otherwise result.
+unsure. For an [entered plan](t4-amounts-2025.md), leave out its remaining taxable payments. Without that information a yes blocks only when a positive supplement could otherwise result.
 Age, no earned income, insufficient earned income, zero eligible medical expenses,
 the net-income limit and a supplement fully removed by its reduction all leave
 the supplement at zero regardless of that exclusion.
@@ -63,15 +63,16 @@ the supplement at zero regardless of that exclusion.
 
 The supplement is automatic. Earned income uses the shared employment guard and
 subtracts 20700, 21200, 22900 and 23100, floored at zero. RRSP and enhanced CPP
-deductions are not subtracted for this test. No T4 means no supported earned income
-and no supplement. The worksheet's row 1 reconstructs signed net income from
+deductions are not subtracted for this test. Tips, occasional employment income
+and business profits can qualify even without a T4. The worksheet's row 1
+reconstructs signed net income from
 23400 minus 23500; it does not replace a negative amount with the floored 23600.
 Row 5 applies the worksheet's own floor.
 
 The worksheet uses form `5000-D1`, part `Line 45200 worksheet`, printed row numbers.
 Rows 2 and 4 stay blank because UCCB/RDSP income and repayments are still blocked.
-Row 9 stays blank because 21500 is still blocked. The spouse column and other
-dependants stay blocked by the existing scope and narrowed medical question.
+Row 9 now takes [disability supports](disability-supports-2025.md) from 21500.
+The worksheet uses either or both claims. Leave row 10 blank without 33200.
 Fixed percentage rows are represented by rate sources on the calculated rows,
 as in the surrounding worksheet implementations.
 

@@ -70,8 +70,8 @@ describe('T4 box 85 is reminder-only', () => {
   });
   test('every other refused T4 box is still refused', () => {
     expect(Object.keys(OUT_OF_SCOPE_BOXES)).toEqual([
-      'box17', 'box17A', 'box39', 'box41', 'box42', 'box43', 'box66', 'box67', 'box69', 'box71',
-      'box74', 'box75', 'box77', 'box78', 'box79', 'box80', 'box81', 'box82', 'box83', 'box87', 'box88', 'box91', 'box92', 'box94', 'box95',
+      'box17', 'box17A', 'box69', 'box71',
+      'box74', 'box75', 'box78', 'box79', 'box80', 'box81', 'box82', 'box83', 'box88', 'box94', 'box95',
     ]);
     for (const box of [...Object.keys(OUT_OF_SCOPE_BOXES), 'box55']) {
       expect(calculateReturn(raw([slip({ [box]: '1.00', box85: '700.00' })]), files).status).toBe('unsupported');

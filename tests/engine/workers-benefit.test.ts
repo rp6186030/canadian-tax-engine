@@ -48,6 +48,7 @@ function schedule(pay: string, net = pay, changes: Loose = {}, other = '0.00', r
   for (const [line, amount] of Object.entries({ '10100': pay, '10400': other, '23400': net, '23500': repayment })) {
     t1.money(line, 'Invented earlier row', parseDollars(amount), 'Test entry', [{ input: 'test' }]);
   }
+  draft.ask('T1', '13010');
   draft.ask('T1', '41500');
   draft.ask('T1', '45300');
   draft.finish();
@@ -420,12 +421,9 @@ describe('entries and reasons', () => {
     expect(estimate(cwb(), {}, { birthYear: 2006, birthMonth: 12 }).status).toBe('estimate');
     expect(estimate(cwb({ claimBasic: false, meetsConditions: false, advancedBasic: '50.00' }), {}, { birthYear: 2007 }).status).toBe('estimate');
   });
-  test('box 87 has its existing blocker and a reason explaining the missing CWB election', () => {
+  test('box 87 needs the Schedule 6 choice unless it is zero', () => {
     const answer = calculateReturn(entries(cwb(), { box87: '100.00' }), rateFiles);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [
-      expect.objectContaining({ code: 'EMERGENCY_VOLUNTEER' }),
-      expect.objectContaining({ code: 'CWB_EXEMPT_ALLOWANCE', message: expect.stringContaining('optional choice') }),
-    ] });
+    expect(answer).toMatchObject({ status: 'invalid', problems: [{ field: 'canadaWorkersBenefit.includeExemptIncome' }] });
     expect(estimate(cwb(), { box87: '0.00' }).status).toBe('estimate');
   });
   test.each(['scholarships', 'selfEmployment', 'indianActExemptIncome', 'rdspIncome', 'universalChildCareBenefit'])('%s stays blocked', question => {
@@ -433,8 +431,8 @@ describe('entries and reasons', () => {
     raw.questions[question] = true;
     expect(calculateReturn(raw, rateFiles).status).toBe('unsupported');
   });
-  test('spouses, dependants, nonresidents and deceased returns stay blocked', () => {
-    for (const changes of [{ maritalStatus: 'married' }, { hasDependants: true }, { residentOfSaskatchewanAllYear: false }]) {
+  test('dependants, nonresidents and deceased returns stay blocked', () => {
+    for (const changes of [{ hasDependants: true }, { residentOfSaskatchewanAllYear: false }]) {
       expect(calculateReturn(entries(cwb(), {}, changes), rateFiles).status).toBe('unsupported');
     }
     const raw = entries(); raw.questions.diedIn2025 = true;
@@ -453,15 +451,16 @@ describe('entries and reasons', () => {
 });
 
 describe('plain questions checked sentence by sentence', () => {
-  test('every single-person condition on page 1 and the DTC approval condition is present', () => {
+  test('every claimant condition on page 1 and the DTC approval condition is present', () => {
     expect(CWB_CONDITIONS_QUESTION.split('\n')).toEqual([
       'Are all the following statements true? Answer no if you are unsure.',
-      // Page 1 positive conditions: residence, working income, and age (family exception is out of scope).
+      // Page 1 positive conditions: residence, working income, and age or living with a partner or child.
       '- You were a resident of Canada throughout 2025.',
       '- You earned working income in 2025.',
-      '- You were at least 19 years old on December 31, 2025. This claim covers only a single person with no dependants.',
+      '- On December 31, 2025, you were at least 19 years old or lived with your spouse, common-law partner or child.',
       // Page 1 exclusions: >13 weeks, a period >=90 days, tax-exempt foreign official/family/employee.
-      '- You were not enrolled as a full-time student at a designated educational institution for a total of more than 13 weeks in 2025.',
+      '- If you were enrolled full time at a designated educational institution for more than 13 weeks in total in 2025, you had an eligible dependant for this benefit at year-end.',
+      '- If you are claiming the basic benefit for a child, you are the only person claiming it for that child.',
       '- You were not confined to a prison or similar institution for a period of at least 90 days in 2025.',
       '- You were not exempt from Canadian income tax for any period in 2025 as an officer or servant of another country residing in Canada, such as a diplomat.',
       '- You were not exempt from Canadian income tax for any period in 2025 as a family member living with such a person or as their employee.',

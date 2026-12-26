@@ -96,7 +96,7 @@ describe('Form T2204', () => {
       7: `3, ${R}eiInsurableEarningsThreshold`, 8: '6, 7', 9: '4', 10: `1, ${R}eiRate, ${R}eiMaxPremium`, 12: '10',
       13: '9, 12', 14: '8, 13', 15: `9, 14, ${R}eiOverpaymentThreshold`, 16: '7, 9, 12',
     });
-    const none = 'None: self-employment is not covered';
+    const none = 'No agreement for EI special benefits under Schedule 13';
     expect(workings(lines)).toEqual({
       1: 'Sum of slips: $60,000.00 + $10,000.00 (box 24 blank, box 14 used)', 2: none,
       3: '$70,000.00 plus $0.00, maximum $65,700.00', 4: 'Sum of slips: $984.00 + $164.00', 5: none, 6: '$1,148.00 plus $0.00',

@@ -146,12 +146,10 @@ describe('no T4 slips', () => {
     }
   });
 
-  test.each([1960, 1955, 1954])('age credits still refuse born %i; no CPP months are needed', birthYear => {
+  test.each([1960, 1955, 1954])('age credits apply to people born in %i; no CPP months are needed', birthYear => {
     for (const birthMonth of [1, 12]) {
       const check = checkInput(entries({ birthYear, birthMonth }));
-      expect(calculateReturn(entries({ birthYear, birthMonth }), rates)).toEqual({
-        status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER' })],
-      });
+      expect(estimate({ birthYear, birthMonth }).outcome).toEqual({ kind: 'zero' });
       expect(calculateCpp(check, rates.federal).lines).toEqual([]);
       expect(calculateEi(check, rates.federal).lines).toEqual([]);
     }
@@ -169,11 +167,18 @@ describe('no T4 slips', () => {
 
 describe('missing slips and unsafe entries', () => {
   test('the whole question uses the year pay was received, including earlier work and excluding 2026 pay', () => {
-    expect(QUESTIONS.employmentIncomeNotOnT4.ask).toBe('In 2025, did you receive any pay for work that is not on a T4 you have entered here? Count pay you received in 2025, even if you did the work in an earlier year. Do not count pay you received in 2026. Include tips, cash payments, and pay for which your T4 has not arrived. Answer yes if you are unsure.');
+    expect(QUESTIONS.employmentIncomeNotOnT4.ask.split('\n')).toEqual([
+      'Is any regular pay or emergency volunteer pay from 2025 missing from your T4 entries? Answer yes if unsure.',
+      '- Include ordinary wages paid in cash and pay for which a T4 has not arrived.',
+      '- Include pay for work as a volunteer ambulance technician, volunteer firefighter, search and rescue volunteer or other emergency worker if it is not on a T4 you entered.',
+      '- Answer yes if you left taxable volunteer pay in box 87. It is taxable if the same employer also paid you as an employee for the same or similar duties. The T4 help explains how to move it to box 14.',
+      '- Include pay received in 2025 for work you did earlier.',
+      '- Leave out pay you received in 2026 and tips or occasional earnings that belong in the other employment income section.',
+    ]);
     for (const t4Slips of [[], [slip]]) {
       expect(calculateReturn(entries({ t4Slips, questions: { ...questions, employmentIncomeNotOnT4: true } }), rates)).toEqual({
         status: 'unsupported', reasons: [{ code: 'EMPLOYMENT_INCOME_NOT_ON_T4', field: 'questions.employmentIncomeNotOnT4',
-          cra: 'T1 line 10400', message: 'Employment income that is not on a T4 is not covered yet.' }],
+          cra: 'T1 lines 10100, 10105 and 10400', message: 'Check your T4 entries for missing pay. If your box 87 pay is taxable, move it to box 14 as the T4 help explains. If a T4 is missing or unclear, ask your employer.' }],
       });
     }
   });
@@ -193,7 +198,7 @@ describe('missing slips and unsafe entries', () => {
     expect(result.status).toBe('invalid');
     expect(JSON.stringify(result)).not.toContain('private-value-8675309');
   });
-  test.each(['selfEmployment', 'rentalIncome', 'cppBenefits', 'oldAgeSecurity', 'pensionIncome'])('%s remains blocked without a T4', question => {
+  test.each(['selfEmployment', 'rentalExceptions', 'cppBenefits', 'oldAgeSecurity', 'pensionIncome'])('%s remains blocked without a T4', question => {
     const answer = calculateReturn(entries({ questions: { ...questions, [question]: true } }), rates);
     expect(answer.status).toBe('unsupported');
     expect(answer).not.toHaveProperty('result');

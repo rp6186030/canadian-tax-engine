@@ -1,6 +1,7 @@
 // The T4 slip. Box numbers: docs/line-map-2025-sk.md section 5. What version 1 leaves out:
 // sections 5.3, 7 and 8 of that map, PLAN.md and DECISIONS.md.
-import { ZERO, type Cents } from '../../money';
+import federal from '../../../data/2025/federal.json';
+import { formatDollars, parseDollars, ZERO, type Cents } from '../../money';
 import { join, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Feed, type Section } from '../section';
@@ -17,7 +18,7 @@ export type EmploymentProvince = (typeof EMPLOYMENT_PROVINCES)[number];
 export const DENTAL_CODES = ['1', '2', '3', '4', '5'] as const;
 export type DentalCode = (typeof DENTAL_CODES)[number];
 
-export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
+export type T4Slip = Readonly<Record<InfoBox | DeductionBox | OutOfScopeBox, Cents>> & {
   readonly box10: EmploymentProvince;
   readonly box14: Cents;
   readonly box16: Cents;
@@ -34,6 +35,8 @@ export type T4Slip = Readonly<Record<InfoBox | OutOfScopeBox, Cents>> & {
   readonly box46: Cents;
   readonly box52: Cents;
   readonly box55: Cents;
+  readonly box66: Cents | null;
+  readonly box67: Cents | null;
   readonly box85: Cents; // reminder only; medical expenses are entered separately
   // The answer to OTHER_BOX_QUESTION: the slip shows something that was not entered.
   readonly hasOtherBoxesOrCodes: boolean;
@@ -63,14 +66,40 @@ export type InfoBox = (typeof INFO_BOXES)[number];
 // Checklist notes from map 5.2. These do not block.
 export const NORTHERN_BOXES = ['box32', 'box33'] as const satisfies readonly InfoBox[];
 
-const SECURITY_OPTIONS: Reason = {
-  code: 'SECURITY_OPTIONS', cra: 'T1 line 24900', lines: ['T1 24900'],
-  message: 'Security options deductions are not covered yet.',
-};
-const RETIRING_ALLOWANCE: Reason = {
-  code: 'RETIRING_ALLOWANCE', cra: 'T1 line 13000', lines: ['T1 13000'],
-  message: 'Retiring allowances are not covered yet.',
-};
+// T4 slip instructions. See docs/t4-amounts-2025.md.
+const exemptMaximum = formatDollars(parseDollars(federal.values.volunteerExemptMaximum.amount)).replace(/\.00$/, '');
+export const T4_AMOUNTS_HELP = [
+  'Copy boxes 42, 77 and 87 as printed. Leave missing boxes blank. The only exception is taxable volunteer pay in box 87.',
+  'Box 87 is taxable if the same employer also paid you as an employee for the same or similar duties. Add it to box 14 and leave box 87 blank. If box 24 or 26 is blank, enter the original box 14 amount there, or 0.00 if there was none.',
+  `The exemption is up to ${exemptMaximum} for each employer, even with two slips.`,
+  `If box 87 has an amount and you volunteered at least ${federal.values.volunteerHours.multiplier} hours, compare the exemption with the federal volunteer amount.`,
+  'Box 42 is already in box 14. BrightTax adds box 77 to line 22900 automatically. Leave it out of T777 and GST370.',
+  'If your slip shows only a repayment or exempt pay, enter 0.00 in box 14. If unsure, check with your employer.',
+].join('\n');
+
+// RC4120 Rev. 25, overflow slips and codes 38–43, 90–92. See docs/security-options-2025.md.
+export const T4_OPTIONS_HELP = [
+  'Enter codes from an overflow T4 once on the main slip because the extra slip leaves box 14 blank.',
+  'Copy the amounts as printed. Boxes 38 and 90 are already in box 14.',
+  'If unsure which slips go together, ask your employer.',
+].join('\n');
+const OPTIONS = ['box39', 'box41', 'box91', 'box92'] as const;
+type DeductionBox = typeof OPTIONS[number] | 'box43' | 'box42' | 'box77' | 'box87';
+
+function checkDeductions(reader: Reader, slip: T4Slip, path: string) {
+  const deductions = OPTIONS.reduce((n, box) => n + BigInt(slip[box]), 0n);
+  if (deductions > BigInt(slip.box38) + BigInt(slip.box90)) {
+    reader.fail(join(path, OPTIONS.find(box => slip[box])!),
+      'Check boxes 38 and 90, including any overflow slip. Together they must cover the deductions in boxes 39, 41, 91 and 92. Put codes from an overflow slip on the main T4. Ask your employer if a benefit is missing.');
+  }
+  if (slip.box42 > slip.box14) reader.fail(join(path, 'box42'),
+    'Commissions in box 42 are already in box 14. Check both amounts and put overflow codes on the main slip.');
+  if (slip.box87 > parseDollars(federal.values.volunteerExemptMaximum.amount)) reader.fail(join(path, 'box87'),
+    'Box 87 exceeds the exemption for one employer. Enter each employer’s T4 separately or ask for a corrected slip.');
+  if (slip.box43 > slip.box14) reader.fail(join(path, 'box43'),
+    'Box 43 cannot exceed box 14. Put codes from an overflow slip on the main T4. If unsure, ask your employer.');
+}
+
 const INDIAN_ACT: Reason = {
   code: 'INDIAN_ACT_EXEMPT_INCOME', cra: 'Form T90',
   message: 'Income exempt under the Indian Act is not covered yet.',
@@ -88,27 +117,17 @@ const WORKER_INCOME: Reason = {
 export const OUT_OF_SCOPE_BOXES = {
   box17: QUEBEC_QPP,
   box17A: QUEBEC_QPP,
-  box39: SECURITY_OPTIONS,
-  box41: SECURITY_OPTIONS,
-  box42: { code: 'COMMISSIONS', cra: 'T1 lines 10120 and 22900', lines: ['T1 10120'], message: 'Employment commissions are not covered yet.' },
-  box43: { code: 'FORCES_POLICE_DEDUCTION', cra: 'T1 line 24400', lines: ['T1 24400'], message: 'The Canadian Armed Forces and police deduction is not covered yet.' },
-  box66: RETIRING_ALLOWANCE,
-  box67: RETIRING_ALLOWANCE,
   box69: INDIAN_ACT,
   box71: INDIAN_ACT,
   box74: PAST_SERVICE,
   box75: PAST_SERVICE,
-  box77: { code: 'WORKERS_COMPENSATION_REPAID', cra: 'T1 line 22900', message: 'Workers\' compensation repaid to an employer is not covered yet.' },
   box78: WORKER_INCOME,
   box79: WORKER_INCOME,
   box80: WORKER_INCOME,
   box81: WORKER_INCOME,
   box82: WORKER_INCOME,
   box83: WORKER_INCOME,
-  box87: { code: 'EMERGENCY_VOLUNTEER', cra: 'T1 line 10105', lines: ['T1 10105'], message: 'Tax-exempt pay for emergency volunteer work is not covered yet.' },
   box88: INDIAN_ACT,
-  box91: SECURITY_OPTIONS,
-  box92: SECURITY_OPTIONS,
   box94: INDIAN_ACT,
   box95: INDIAN_ACT,
 } as const satisfies Readonly<Record<string, Reason>>;
@@ -143,10 +162,10 @@ export const TURNED_18_IN_DECEMBER_CPP_REASON: Reason = {
 };
 
 const OUT_BOX_IDS = Object.keys(OUT_OF_SCOPE_BOXES) as OutOfScopeBox[];
-const OPTIONAL_MONEY_BOXES: readonly (InfoBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OUT_BOX_IDS];
+const OPTIONAL_MONEY_BOXES: readonly (InfoBox | DeductionBox | OutOfScopeBox)[] = [...INFO_BOXES, ...OPTIONS, 'box42', 'box43', 'box77', 'box87', ...OUT_BOX_IDS];
 const SLIP_KEYS = [
   'box10', 'box14', 'box16', 'box16A', 'box18', 'box20', 'box22', 'box24', 'box26', 'box28',
-  'box44', 'box45', 'box46', 'box52', 'box55', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
+  'box44', 'box45', 'box46', 'box52', 'box55', 'box66', 'box67', 'box85', 'hasOtherBoxesOrCodes', ...OPTIONAL_MONEY_BOXES,
 ];
 const BOX28_KEYS = ['cppQpp', 'ei', 'ppip'];
 
@@ -157,7 +176,7 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
 
   const others = Object.fromEntries(OPTIONAL_MONEY_BOXES.map(key => [
     key, Object.hasOwn(obj, key) ? blankAsZero(key) : ZERO,
-  ])) as Record<InfoBox | OutOfScopeBox, Cents>;
+  ])) as Record<InfoBox | DeductionBox | OutOfScopeBox, Cents>;
 
   const box28Path = join(path, 'box28');
   const box28 = reader.object(reader.get(obj, 'box28'), box28Path, BOX28_KEYS);
@@ -184,6 +203,8 @@ function readSlip(reader: Reader, raw: unknown, path: string): T4Slip | undefine
     box46: reader.optionalMoney(obj, 'box46', path) ?? ZERO,
     box52: blankAsZero('box52'),
     box55: blankAsZero('box55'),
+    box66: reader.optionalMoney(obj, 'box66', path) ?? null,
+    box67: reader.optionalMoney(obj, 'box67', path) ?? null,
     box85: reader.optionalMoney(obj, 'box85', path) ?? ZERO,
     hasOtherBoxesOrCodes: reader.boolean(obj, 'hasOtherBoxesOrCodes', path) ?? false,
   };
@@ -240,20 +261,23 @@ function warningsFor(slip: T4Slip, path: string): Warning[] {
     if (slip[box] !== ZERO) {
       found.push({
         code: 'NORTHERN_RESIDENTS_CHECK', field: `${path}.${box}`,
-        message: 'This box may mean you can claim the northern residents deduction (line 25500), which is not included in this estimate.',
+        message: 'Check the northern residents section for a travel deduction on line 25500. Box 32 already includes the medical travel amount in box 33.',
       });
     }
   }
   return found;
 }
 
-const FEEDS = [['10100', 'box14'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22']] as const;
+const FEEDS = [
+  ['10100', 'box14'], ['10120', 'box42'], ['22900', 'box77'], ['20600', 'box52'], ['20700', 'box20'], ['21200', 'box44'], ['43700', 'box22'],
+  ['13000', 'box66'], ['13000', 'box67'], ['24400', 'box43'], ...OPTIONS.map(box => ['24900', box] as const),
+] as const;
 
 const at = (path: string, index: number): string => `${path}[${index}]`;
 
 export const t4Slips: Section<readonly T4Slip[]> = {
   none: [],
-  read: (reader, raw, path) => {
+  read: (reader, raw, path, otherYear) => {
     const slips: T4Slip[] = [];
     let premiums = 0n;
     if (!Array.isArray(raw)) return reader.fail(path, 'Enter a list of T4 slips. Use an empty list if you have none.');
@@ -261,6 +285,7 @@ export const t4Slips: Section<readonly T4Slip[]> = {
       // A hole must not be filled from the array's prototype.
       const slip = readSlip(reader, Object.hasOwn(raw, index) ? raw[index] : undefined, at(path, index));
       if (slip !== undefined) {
+        if (!otherYear) checkDeductions(reader, slip, at(path, index));
         slips.push(slip);
         premiums += BigInt(slip.box85);
         if (premiums > BigInt(Number.MAX_SAFE_INTEGER)) {
@@ -274,5 +299,8 @@ export const t4Slips: Section<readonly T4Slip[]> = {
     slips.flatMap((slip, index) => reasonsFor(slip, at(path, index), person.taxYear - person.birthYear, person.birthMonth)),
   warnings: (slips, path) => slips.flatMap((slip, index) => warningsFor(slip, at(path, index))),
   feeds: (slips, path) => FEEDS.flatMap(([line, box]): Feed[] =>
-    slips.map((slip, index) => ({ line, input: `${at(path, index)}.${box}`, amount: slip[box] }))),
+    slips.flatMap((slip, index) => {
+      const amount = slip[box];
+      return amount === null || (!amount && ['10120', '22900', '24400', '24900'].includes(line)) ? [] : [{ line, input: `${at(path, index)}.${box}`, amount }];
+    })),
 };

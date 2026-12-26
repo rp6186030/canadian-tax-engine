@@ -1,0 +1,841 @@
+{
+  "description": "Invented person whose moving deduction alone takes taxable income from the second federal bracket (65375.00 without it) to the first. Includes a donation. T1-M Part 2: 352.8 km - 18.3 km = 334.5 km, at least 40. T691 Part 1: row 56 = 9944.50; rows 51 + 56 + 58 = 0.00 + 9944.50 + 625.00 = 10569.50; row 93 = 55430.50 + 50% x 10569.50 = 60715.25, not above 177882.00, so row 95 is zero and no minimum tax is owed.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "66000.00",
+        "box16": "3718.75",
+        "box16A": "0.00",
+        "box18": "1077.48",
+        "box22": "10900.00",
+        "box24": "66000.00",
+        "box26": "66000.00"
+      }
+    ],
+    "rrsp": null,
+    "donations": {
+      "charities": "1000.00",
+      "governments": "0.00",
+      "foreignUniversities": "0.00",
+      "unitedNationsAndForeignCharities": "0.00",
+      "ecologicalAndCultural": "0.00",
+      "ecologicalFeb2014To2015": "0.00"
+    },
+    "movingExpenses": {
+      "oldHomeToNewWorkKm": "352.8",
+      "newHomeToNewWorkKm": "18.3",
+      "transportationAndStorage": "7460.00",
+      "travel": "540.25",
+      "travelAccommodation": "310.00",
+      "travelMeals": "128.50",
+      "temporaryAccommodation": "1120.00",
+      "temporaryMeals": "385.75",
+      "leaseCancellation": "0.00",
+      "incidentalCosts": "0.00",
+      "vacantHomeCosts": "0.00",
+      "realEstateCommission": "0.00",
+      "sellingLegalFees": "0.00",
+      "advertising": "0.00",
+      "otherSellingCosts": "0.00",
+      "buyingLegalFees": "0.00",
+      "transferTaxes": "0.00",
+      "soldOldHomeBecauseOfMove": false,
+      "reimbursementNotInIncome": "0.00",
+      "newWorkIncome": "66000.00",
+      "newWorkDeductions": "0.00",
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T1-M",
+      "line": "4",
+      "amount": "7460.00",
+      "working": "Entry transportationAndStorage (movers, packing, storage)."
+    },
+    {
+      "form": "T1-M",
+      "line": "5",
+      "amount": "540.25",
+      "working": "Entry travel."
+    },
+    {
+      "form": "T1-M",
+      "line": "6",
+      "amount": "310.00",
+      "working": "Entry travelAccommodation."
+    },
+    {
+      "form": "T1-M",
+      "line": "7",
+      "amount": "128.50",
+      "working": "Entry travelMeals (actual receipts)."
+    },
+    {
+      "form": "T1-M",
+      "line": "8",
+      "amount": "978.75",
+      "working": "Rows 5 to 7: 540.25 + 310.00 + 128.50."
+    },
+    {
+      "form": "T1-M",
+      "line": "9",
+      "amount": "1120.00",
+      "working": "Entry temporaryAccommodation (15 days at most)."
+    },
+    {
+      "form": "T1-M",
+      "line": "10",
+      "amount": "385.75",
+      "working": "Entry temporaryMeals (15 days at most)."
+    },
+    {
+      "form": "T1-M",
+      "line": "11",
+      "amount": "1505.75",
+      "working": "Row 9 plus row 10: 1120.00 + 385.75."
+    },
+    {
+      "form": "T1-M",
+      "line": "24",
+      "amount": "9944.50",
+      "working": "Rows 4, 8, 11 (blank rows add nothing): 7460.00 + 978.75 + 1505.75."
+    },
+    {
+      "form": "T1-M",
+      "line": "26",
+      "amount": "9944.50",
+      "working": "Row 24 9944.50 - row 25 0.00 (row 25 blank), floor zero."
+    },
+    {
+      "form": "T1-M",
+      "line": "27",
+      "amount": "9944.50",
+      "working": "Copy row 26."
+    },
+    {
+      "form": "T1-M",
+      "line": "28",
+      "amount": "65375.00",
+      "working": "newWorkIncome 66000.00 - newWorkDeductions 0.00 - all of line 22215 625.00, because all employment income was earned at the new location."
+    },
+    {
+      "form": "T1-M",
+      "line": "29",
+      "amount": "9944.50",
+      "working": "Lesser of row 27 9944.50 and row 28 65375.00; enter on T1 21900."
+    },
+    {
+      "form": "T1-M",
+      "line": "30",
+      "amount": "0.00",
+      "working": "Row 27 9944.50 - row 28 65375.00, floor zero; amount to carry forward."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "66000.00",
+      "working": "T4 box 14."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "66000.00",
+      "working": "Rows 1 to 20: employment 66000.00 plus interest 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "66000.00",
+      "working": "Row 21; no self-employment."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "66000.00",
+      "working": "Row 28; no other payments."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "66000.00",
+      "working": "Copy 15000 (row 33)."
+    },
+    {
+      "form": "T1",
+      "line": "21900",
+      "amount": "9944.50",
+      "working": "T1-M row 29."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "625.00",
+      "working": "S8 Part 3b row 48: first additional 625.00 + second additional 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "10569.50",
+      "working": "Rows 35 to 52: 20700 0.00 + 21200 0.00 + 21900 9944.50 + 22215 625.00."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "55430.50",
+      "working": "Row 34 66000.00 - row 53 10569.50."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "No EI benefits or OAS: the form says to enter zero."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "55430.50",
+      "working": "Row 54 less zero row 55."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "55430.50",
+      "working": "Copy 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "55430.50",
+      "working": "Row 57; no deductions on rows 58 to 67."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "55430.50",
+      "working": "Copy 26000 into its printed column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit of that column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "55430.50",
+      "working": "Row 70 55430.50 - row 71 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "8037.42",
+      "working": "Row 72 55430.50 x 14.5%, half up."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed constant of that column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "8037.42",
+      "working": "Row 74 8037.42 + row 75 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Net income is 177882.00 or less: printed maximum."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Rows 77 to 83: basic personal amount only."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "3093.75",
+      "working": "S8 Part 3b row 36 (base CPP)."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "1077.48",
+      "working": "T2204 row 16: least of insurable earnings less 2000, premiums 1077.48 and required 1077.48."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Lesser of 1471.00 and employment income 66000.00."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "5642.23",
+      "working": "Rows 86 to 95: 3093.75 + 1077.48 + 1471.00."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "21771.23",
+      "working": "Rows 85 + 96 (row 97 blank): 16129.00 + 5642.23."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "21771.23",
+      "working": "Row 98; no disability amounts."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "21771.23",
+      "working": "Row 101; no other amounts on rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21771.23",
+      "working": "Row 106; no medical expenses."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3156.83",
+      "working": "21771.23 x 14.5%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "1",
+      "amount": "1000.00",
+      "working": "Entry donations.charities; no T4 box 46."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "5",
+      "amount": "1000.00",
+      "working": "Rows 1 to 4: only row 1."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "A",
+      "amount": "55430.50",
+      "working": "T1 23600."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "6",
+      "amount": "41572.88",
+      "working": "55430.50 x 75%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "8",
+      "amount": "41572.88",
+      "working": "Row 6; row 7 blank."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "9",
+      "amount": "41572.88",
+      "working": "Lesser of amount A and row 8."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "34000",
+      "amount": "1000.00",
+      "working": "Lesser of row 5 and row 9."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "12",
+      "amount": "1000.00",
+      "working": "Row 10; no ecological or cultural gifts."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "13",
+      "amount": "200.00",
+      "working": "Lesser of row 12 and 200.00."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "14",
+      "amount": "800.00",
+      "working": "Row 12 - row 13."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "16",
+      "amount": "800.00",
+      "working": "Row 14; row 15 blank."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "17",
+      "amount": "55430.50",
+      "working": "T1 26000."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "18",
+      "amount": "253414.00",
+      "working": "Printed threshold."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Row 17 - row 18, floor zero."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "E",
+      "amount": "800.00",
+      "working": "Copy row 14."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "F",
+      "amount": "0.00",
+      "working": "Lesser of rows 16 and 19."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "20",
+      "amount": "0.00",
+      "working": "Amount F 0.00 x 33%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "G",
+      "amount": "800.00",
+      "working": "Amount E - amount F."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "21",
+      "amount": "232.00",
+      "working": "800.00 x 29%, half up."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "H",
+      "amount": "200.00",
+      "working": "Copy row 13."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "22",
+      "amount": "29.00",
+      "working": "200.00 x 14.5%."
+    },
+    {
+      "form": "Schedule 9",
+      "line": "23",
+      "amount": "261.00",
+      "working": "Rows 20 to 22: 0.00 + 232.00 + 29.00; enter T1 34900."
+    },
+    {
+      "form": "T1",
+      "line": "34900",
+      "amount": "261.00",
+      "working": "Schedule 9 row 23."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3156.83",
+      "working": "Copy T1 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "2",
+      "amount": "29.00",
+      "working": "Schedule 9 row 22."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3185.83",
+      "working": "Row 1 3156.83 + row 2 29.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed amount."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Row 3 - row 4, floor zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Row 5 0.00 x 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Line 34990 worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3417.83",
+      "working": "Rows 115 to 117: 3156.83 + 261.00 + 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "8037.42",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "8037.42",
+      "working": "Row 119; no split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3417.83",
+      "working": "Copy 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3417.83",
+      "working": "Rows 122 to 124: only row 122."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "4619.59",
+      "working": "Row 121 8037.42 - row 125 3417.83, floor zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "4619.59",
+      "working": "Carried from the row above; no surtax, foreign, logging or other credits."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "4619.59",
+      "working": "Carried from the row above; no surtax, foreign, logging or other credits."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "4619.59",
+      "working": "Carried from the row above; no surtax, foreign, logging or other credits."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "4619.59",
+      "working": "Carried from the row above; no surtax, foreign, logging or other credits."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "4619.59",
+      "working": "Carried from the row above; no surtax, foreign, logging or other credits."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "4619.59",
+      "working": "Rows 139 to 141: 4619.59 with no advance or special tax."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "4619.59",
+      "working": "Copy 42000."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "55430.50",
+      "working": "T1 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "55430.50",
+      "working": "Copy row 1 into its printed column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Printed lower limit of that column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "1967.50",
+      "working": "Row 2 55430.50 - row 3 53463.00."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "245.94",
+      "working": "1967.50 x 12.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Printed constant of that column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "5859.56",
+      "working": "Row 6 245.94 + row 7 5613.62."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed basic personal amount (row 9)."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Rows 9, 10, 13 and 16 to 19: basic amount only."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "3093.75",
+      "working": "T1 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "1077.48",
+      "working": "T1 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "4171.23",
+      "working": "Rows 22 to 30: 3093.75 + 1077.48."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "23662.23",
+      "working": "Row 21 19491.00 + row 31 4171.23."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "23662.23",
+      "working": "Row 32; rows 33 and 34 blank."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "23662.23",
+      "working": "Row 35; rows 36 and 37 blank."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "23662.23",
+      "working": "Row 38; rows 39 to 41 blank."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "23662.23",
+      "working": "Row 42; no medical expenses."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2484.53",
+      "working": "23662.23 x 10.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "54",
+      "amount": "21.00",
+      "working": "Schedule 9 row 13 200.00 x 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "55",
+      "amount": "116.00",
+      "working": "Schedule 9 row 14 800.00 x 14.5%, half up."
+    },
+    {
+      "form": "SK428",
+      "line": "58969",
+      "amount": "137.00",
+      "working": "Rows 54 + 55: 21.00 + 116.00."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2621.53",
+      "working": "Row 53 2484.53 + row 56 137.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "5859.56",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "5859.56",
+      "working": "Row 58; row 59 blank."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "5859.56",
+      "working": "Row 60; row 61 blank."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2621.53",
+      "working": "Copy row 57."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2621.53",
+      "working": "Rows 63 to 65: only row 63."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "3238.03",
+      "working": "Row 62 5859.56 - row 66 2621.53, floor zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "3238.03",
+      "working": "Carried from the row above; no other additions or credits."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "3238.03",
+      "working": "Carried from the row above; no other additions or credits."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "3238.03",
+      "working": "Carried from the row above; no other additions or credits."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "3238.03",
+      "working": "Carried from the row above; no other additions or credits."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "3238.03",
+      "working": "Carried from the row above; no other additions or credits."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "3238.03",
+      "working": "Carried from the row above; no other additions or credits."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "3238.03",
+      "working": "SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "7857.62",
+      "working": "Rows 143 to 147: 4619.59 + 3238.03."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "7857.62",
+      "working": "Copy row 148."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "10900.00",
+      "working": "T4 box 22."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "10900.00",
+      "working": "Rows 150 to 165: withholding 10900.00 + EI overpayment 0.00 + workers benefit 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-3042.38",
+      "working": "Row 149 7857.62 - row 166 10900.00."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "3042.38",
+      "working": "Row 167 is negative: refund."
+    }
+  ]
+}

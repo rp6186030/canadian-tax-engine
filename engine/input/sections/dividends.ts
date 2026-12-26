@@ -1,6 +1,7 @@
 // 5000-D1 E (25), page 1, rows 11 and 14, checked 2026-12-23.
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf
 import { ZERO, type Cents } from '../../money';
+import { join, type Obj, type Reader } from '../reader';
 import type { Reason } from '../reason';
 import { reasonAt, type Person, type Section } from '../section';
 
@@ -33,3 +34,34 @@ export const dividendsWithoutSlip: Section<DividendsWithoutSlip | null> = {
   warnings: () => [],
   feeds: () => [], // the lines 12000 and 12010 worksheet works out the taxable amounts
 };
+
+export function checkDividendGroups<K extends string>(
+  reader: Reader, obj: Obj, path: string, kind: 'T3' | 'T5',
+  dividends: Readonly<Record<K, Cents | null>>, groups: readonly (readonly [K, K, K])[],
+): void {
+  // A positive amount needs all three printed boxes in that dividend group (issue #55).
+  for (const group of groups) {
+    if (group.some(box => (dividends[box] ?? ZERO) > ZERO)) {
+      for (const box of group) {
+        if (reader.get(obj, box) == null) reader.fail(join(path, box), 'Enter all three boxes in this dividend group, including any zero amount.');
+      }
+    }
+    const [actual, taxable, credit] = group.map(box => dividends[box]);
+    // T4015 E (25), chapter 4, pp. 9/11 (checked 2026-12-23): taxable = actual +
+    // a non-negative gross-up; either credit method gives no more than the gross-up or actual
+    // dividend. These inequalities survive cent rounding on each payment and aggregation.
+    // Only these necessary relationships are enforced. No annual percentage equality or fixed
+    // cent tolerance: repeated payments and either CRA credit method can round differently.
+    if (actual !== null && actual !== undefined && taxable !== null && taxable !== undefined && credit !== null && credit !== undefined) {
+      // T4015's 15%/38% gross-ups cannot exceed a non-negative whole-cent payment,
+      // even rounded per payment: rounding is monotone and the payment is already whole cents.
+      // Adding payments preserves that bound; the alternative credit methods do not change it.
+      if (taxable < actual || (actual === ZERO && taxable > ZERO) || taxable - actual > actual) {
+        reader.fail(join(path, group[1]), `These dividend boxes cannot go together. Check the actual and taxable amounts on your ${kind} slip.`);
+      }
+      if (credit > actual || credit > taxable || (taxable >= actual && credit > taxable - actual)) {
+        reader.fail(join(path, group[2]), `These dividend boxes cannot go together. Check the dividend tax credit on your ${kind} slip.`);
+      }
+    }
+  }
+}

@@ -1,12 +1,33 @@
 // Turns unknown data into invalid, unsupported or supported. Calculates no tax.
 // No message may repeat a typed value or an unrecognised field name: either could be personal data.
+import { checkVolunteer, VOLUNTEER_EXEMPT_PAY_REASON } from './sections/volunteer';
+import { checkPlan } from './sections/wageLossReplacement';
+import { checkClergy } from './sections/clergyResidence';
+import { checkNorthern } from './sections/northernResidents';
+import { checkT3, t3Reasons } from './sections/t3';
+import { checkEligibleAdults } from './sections/adultCare';
+import { checkForeignIncome, foreignReasons } from './sections/foreignIncome';
+import { otherDependantReasons } from './sections/otherDependants';
+import { checkChildCare } from './sections/childCare';
+import { childReasons } from './sections/dependentChildren';
+import { splitReasons } from './sections/pensionSplit';
+import { checkPartnerTransfers } from './sections/partnerTransfers';
+import { checkBenefitAnswers } from './sections/benefits';
+import { checkPartner } from './sections/partner';
+import { checkPensions, pensionReasons, hasPay, exemptionMatters } from './sections/seniors';
 import { checkRrspRepayments } from './sections/rrspRepayments';
+import { checkFarmCca } from './sections/farmCca';
+import { farmEntry, farmOmissions } from './sections/farming';
+import { businessCostWarnings, businessEntry, businessSlipReasons } from './sections/selfEmployment';
+import { checkT4aTotals, awardReasons } from './sections/t4a';
 import { Reader } from './reader';
 import { t4MedicalWarnings } from './t4-medical';
-import { claimsCwb, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons, CWB_EXEMPT_ALLOWANCE_REASON } from './sections/canadaWorkersBenefit';
+import {
+  checkCwbFamily, cwbPartnerReasons, cwbStudyReasons, cwbStudyWarnings, cwbTuitionReasons,
+} from './sections/canadaWorkersBenefit';
 import type { Reason } from './reason';
 import {
-  AGE_REASON, DEPENDANTS_REASON, MARITAL_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON, UNSUPPORTED_FROM_AGE,
+  DEPENDANTS_REASON, QUESTIONS, RESIDENCY_REASON, TAX_YEAR_REASON,
   type QuestionId,
 } from './scope';
 import { reasonAt, type Section } from './section';
@@ -41,8 +62,14 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
   const hasDependants = reader.boolean(obj, 'hasDependants', '');
   const resident = reader.boolean(obj, 'residentOfSaskatchewanAllYear', '');
 
-  const sections = SECTION_IDS.map(id =>
-    [id, (SECTIONS[id] as Section<unknown>).read(reader, reader.get(obj, id), id, otherYear)] as const);
+  // Entries saved before #142 have neither key. A partial pair is still an error.
+  const legacy = !Object.hasOwn(obj, 'otherDependants') && !Object.hasOwn(obj, 'otherDependantsConditions');
+  const sections = SECTION_IDS.map(id => {
+    if (id === 'benefits' && !Object.hasOwn(obj, id)) return [id, null] as const;
+    const value = legacy && (id === 'otherDependants' || id === 'otherDependantsConditions')
+      ? SECTIONS[id].none : reader.get(obj, id);
+    return [id, (SECTIONS[id] as Section<unknown>).read(reader, value, id, otherYear)] as const;
+  });
 
   const answers = reader.object(reader.get(obj, 'questions'), 'questions', QUESTION_IDS);
   const questions = Object.fromEntries(QUESTION_IDS.map(id => [
@@ -53,15 +80,31 @@ function readInput(reader: Reader, raw: unknown): TaxInput | undefined {
     || hasDependants === undefined || resident === undefined || sections.some(([, value]) => value === undefined)) {
     return undefined;
   }
+  // Each value was just read by the section of the same name, and none is undefined.
+  const values = Object.fromEntries(sections) as SectionValues;
+  // Empty groups cannot turn one active statement into two. If the shared
+  // costs are all we have, require an unambiguous choice of business.
+  const selfEmployment = businessEntry(reader, values);
+  const hasCosts = !!(values.businessCca || values.businessVehicle);
+  checkFarmCca(reader, values);
+  let farming = values.farmCca ? values.farming : farmEntry(values.farming);
+  if (hasCosts && !selfEmployment && !farming && values.farming) {
+    if (values.selfEmployment) reader.fail('farming', 'Leave only the business or farm that used the vehicle or equipment.');
+    farming = values.farming;
+  }
+  const lateT4a = {
+    ...!selfEmployment && values.selfEmployment?.t4aReportedEarlier && { selfEmployment: values.selfEmployment },
+    ...!farming && values.farming && 'method' in values.farming && values.farming.t4aReportedEarlier && { farming: values.farming },
+  };
   return {
-    // Each value was just read by the section of the same name, and none is undefined.
-    ...Object.fromEntries(sections) as SectionValues,
+    ...values, selfEmployment, farming,
+    ...Object.keys(lateT4a).length && { lateT4a },
     taxYear, birthYear, birthMonth, maritalStatus, hasDependants,
     residentOfSaskatchewanAllYear: resident, questions,
   };
 }
 
-function findUnsupported(input: TaxInput): UnsupportedReason[] {
+function findUnsupported(input: TaxInput, statements: TaxInput): UnsupportedReason[] {
   const found: UnsupportedReason[] = [];
   const add = (field: string, reason: Reason): void => { found.push(reasonAt(field, reason)); };
   // Every other rule here is a 2025 rule, so another year gets this one reason only.
@@ -69,30 +112,67 @@ function findUnsupported(input: TaxInput): UnsupportedReason[] {
     add('taxYear', TAX_YEAR_REASON);
     return found;
   }
-  // Age at the end of the tax year.
-  const age = input.taxYear - input.birthYear;
-
   if (!input.residentOfSaskatchewanAllYear) add('residentOfSaskatchewanAllYear', RESIDENCY_REASON);
-  if (input.maritalStatus !== 'single') add('maritalStatus', MARITAL_REASON);
+  if (input.farming && !('method' in input.farming)) return [...SECTIONS.farming.reasons(input.farming, 'farming', input)];
+  if (statements.farming && statements.selfEmployment) add('farming', {
+    code: 'MULTIPLE_BUSINESSES', cra: statements.farming.agriPrograms ? 'Forms T1163 and T2125' : 'Forms T2042 and T2125',
+    message: input.lateT4a
+      ? 'BrightTax cannot combine a farm and another business, even if one only has fees or commissions from an earlier year. When you prepare your return, leave out any amount you already reported and include all other income from both.'
+      : 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.',
+  });
+  found.push(...cwbPartnerReasons(input));
+  found.push(...splitReasons(input));
   if (input.hasDependants) add('hasDependants', DEPENDANTS_REASON);
-  if (age >= UNSUPPORTED_FROM_AGE) add('birthYear', AGE_REASON);
+  found.push(...pensionReasons(input), ...childReasons(input), ...otherDependantReasons(input));
 
-  found.push(...eachSection(input, (section, value, id) => section.reasons(value, id, input)));
+  // Schedule 6 page 1 asks about living with a child even when box 38100 is No.
+  // The conditions answer confirms this. Keep every other check for parents.
+  found.push(...eachSection(statements, (section, value, id) => {
+    const reasons = section.reasons(value, id, input);
+    if (!input.farming || (id !== 'businessVehicle' && id !== 'businessCca')) return reasons;
+    if (input.farming.agriPrograms) return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
+      ? 'Form T1163, lines 9819, 9829 and 9936 and Guide RC4060' : 'Form T1175, Area A and Guide RC4060, Chapter 4' }));
+    return reasons.map(reason => ({ ...reason, cra: id === 'businessVehicle'
+      ? 'Form T2042, lines 9819 and 9936 and Guide T4002' : 'Form T2042, Area A and Guide T4002, Chapter 4' }));
+  }).filter(reason => reason.code !== 'CWB_UNDER_19' || !input.dependentChildren.length));
+  found.push(...t3Reasons(input), ...foreignReasons(input), ...awardReasons(input), ...businessSlipReasons(statements));
   found.push(...cwbTuitionReasons(input.canadaWorkersBenefit, input.tuition));
   found.push(...cwbStudyReasons(input.canadaWorkersBenefit, input.tuition));
-  if (claimsCwb(input.canadaWorkersBenefit) && input.t4Slips.some(slip => slip.box87 > 0)) {
-    add('canadaWorkersBenefit', CWB_EXEMPT_ALLOWANCE_REASON);
+  if (input.volunteer?.receivedExemptPay && !input.t4Slips.some(slip => slip.box87)) {
+    add('volunteer.receivedExemptPay', VOLUNTEER_EXEMPT_PAY_REASON);
   }
   for (const id of QUESTION_IDS) {
-    if (input.questions[id]) add(`questions.${id}`, QUESTIONS[id]);
+    if (!input.questions[id]) continue;
+    if (id === 'foreignPropertyReporting') continue; // T1 26600 is a filing reminder only.
+    if (id === 'childCareStudy') continue; // Part D needs T778 lines 6 and 7.
+    if (!input.childCare?.expenses && (id === 'childCareAbroad' || id === 'childCareOvernight' || id === 'childCareDisability')) continue;
+    if (!input.partnerTransfers && (id === 'partnerTransferProvince' || id === 'partnerTransferChildren')) continue;
+    if (id === 'otherPersonSplitIncome') continue; // Only positive claims count. Check after Step 6.
+    if (id === 'partnerMedicalAdjustments') continue; // Checked at 45200 and separately for benefits.
+    if (id === 'cppPensionStarted' && !exemptionMatters(input)) continue;
+    // Schedule 8 can settle a business with zero CPP for every possible month count.
+    if (id === 'cpt30ElectionOrRevocation' && (input.selfEmployment || input.farming) && !hasPay(input)) continue;
+    if (id === 'cppDisabilityPension' && !hasPay(input)) continue;
+    add(`questions.${id}`, QUESTIONS[id]);
   }
   return found;
 }
 
 function findWarnings(input: TaxInput): Warning[] {
-  return [...eachSection(input, (section, value, id) => section.warnings(value, id)),
+  return [...eachSection(input, (section, value, id) => {
+    const notices = section.warnings(value, id);
+    if (id === 'selfEmployment') return [...businessCostWarnings(input), ...notices];
+    if (id === 'farming' && input.farmCca) return notices.map(note => note.code === 'FARM_OMISSIONS'
+      ? { ...note, message: farmOmissions(true) } : note);
+    if (id === 'rentalIncome' && (input.farmCca || input.businessCca || input.businessVehicle?.cca)) return notices.map(note => note.code === 'RENTAL_NO_CCA'
+      ? { ...note, message: 'This estimate leaves out rental CCA. You cannot use CCA to create or increase a rental loss.' } : note);
+    return notices;
+  }),
     ...t4MedicalWarnings(input.t4Slips, input.medicalExpenses),
     ...cwbStudyWarnings(input.canadaWorkersBenefit, input.tuition)]
+    .filter(warning => warning.code !== 'CHILD_CARE_OMITTED' || !input.childCare?.expenses)
+    .filter(warning => warning.code !== 'PENSION_SPLIT_OMITTED' || !input.pensionSplit?.splitAmount)
+    .filter(warning => warning.code !== 'PARTNER_TRANSFERS_OMITTED' || !input.partnerTransfers)
     .filter(warning => warning.code !== 'CWB_DISABILITY_SUPPLEMENT_CHECK' || input.canadaWorkersBenefit?.claimDisabilitySupplement !== true);
 }
 
@@ -112,12 +192,27 @@ function isCoveredYear(input: TaxInput): input is SupportedTaxInput {
 export function checkInput(raw: unknown): InputCheck {
   const reader = new Reader();
   const input = readInput(reader, raw);
+  if (input !== undefined && reader.problems.length === 0) checkVolunteer(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPlan(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkClergy(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkNorthern(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkT3(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkForeignIncome(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkChildCare(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkEligibleAdults(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPartner(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkBenefitAnswers(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkPartnerTransfers(reader, input);
+  if (input !== undefined && reader.problems.length === 0) checkCwbFamily(reader, input);
   if (input !== undefined && reader.problems.length === 0) checkDonationTotals(reader, input.donations, input.t4Slips);
   if (input !== undefined && reader.problems.length === 0) checkRrspRepayments(reader, input);
-  if (input === undefined || reader.problems.length > 0) {
+  if (input !== undefined && reader.problems.length === 0) checkPensions(reader, input);
+  const statements = input?.lateT4a ? { ...input, ...input.lateT4a } : input;
+  if (statements !== undefined && reader.problems.length === 0) checkT4aTotals(reader, statements);
+  if (input === undefined || statements === undefined || reader.problems.length > 0) {
     return deepFreeze({ status: 'invalid', problems: reader.problems });
   }
-  const reasons = findUnsupported(input);
+  const reasons = findUnsupported(input, statements);
   // Another year always has a reason; the second test tells the compiler the year is 2025.
   if (reasons.length > 0 || !isCoveredYear(input)) {
     return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });

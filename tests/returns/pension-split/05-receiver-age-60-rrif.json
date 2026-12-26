@@ -1,0 +1,570 @@
+{
+  "description": "A 60-year-old receives a split from the 69-year-old spouse's own RRIF. Step 4 note 1 gives zero eligible pension income for the receiver's pension amounts.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1965,
+    "birthMonth": 6,
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "t4Slips": [],
+    "rrsp": null,
+    "partner": {
+      "netIncome": "47000.47",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "t4rifSlips": [],
+    "pensionFromSpouseDeath": false,
+    "t4aOas": null,
+    "t4aP": null,
+    "cppElection": null,
+    "pensionSplit": {
+      "role": "receiving",
+      "splitAmount": "31000.03",
+      "taxDeducted": "6756.43",
+      "pensionAmountFromSplit": "0.00",
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T1032",
+      "line": "22",
+      "amount": "31000.03",
+      "working": "Copy the couple's elected split-pension amount."
+    },
+    {
+      "form": "T1032",
+      "line": "32",
+      "amount": "0.00",
+      "working": "Enter zero as directed because T1 lines 11500 and 12900 are blank."
+    },
+    {
+      "form": "T1032",
+      "line": "33",
+      "amount": "0.00",
+      "working": "Copy row 33 of the joint election, worked in the README."
+    },
+    {
+      "form": "T1032",
+      "line": "34",
+      "amount": "0.00",
+      "working": "Add row 32 of 0.00 and row 33 of 0.00."
+    },
+    {
+      "form": "T1032",
+      "line": "36",
+      "amount": "6756.43",
+      "working": "Copy row 36 of the joint election, worked in the README."
+    },
+    {
+      "form": "T1032",
+      "line": "40",
+      "amount": "0.00",
+      "working": "The filer has no slips with tax withheld."
+    },
+    {
+      "form": "T1032",
+      "line": "41",
+      "amount": "6756.43",
+      "working": "Copy row 36."
+    },
+    {
+      "form": "T1032",
+      "line": "42",
+      "amount": "6756.43",
+      "working": "Add row 40 of 0.00 and row 41 of 6756.43."
+    },
+    {
+      "form": "T1",
+      "line": "11600",
+      "amount": "31000.03",
+      "working": "Copy T1032 row 22, the elected split-pension amount."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "31000.03",
+      "working": "Add the filled income lines in rows 1 to 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "31000.03",
+      "working": "Carry row 21 forward. There is no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "31000.03",
+      "working": "Carry row 28 forward. There are no other payments on row 32."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "31000.03",
+      "working": "Copy line 15000."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "31000.03",
+      "working": "Subtract deductions of 0.00 from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as directed because there are no EI benefits, OAS or federal supplements."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "31000.03",
+      "working": "Subtract line 23500 of 0.00 from line 23400 of 31000.03."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "31000.03",
+      "working": "Copy line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "31000.03",
+      "working": "Carry row 57 forward. There are no taxable-income deductions on row 68."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "31000.03",
+      "working": "Copy line 26000."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Use the printed subtraction amount for the applicable federal tax column."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "31000.03",
+      "working": "Subtract row 71 of 0.00 from row 70 of 31000.03."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "4495.00",
+      "working": "Multiply 31000.03 by 14.500%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Use the printed base tax for the applicable federal tax column."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "4495.00",
+      "working": "Add row 74 of 4495.00 and row 75 of 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Claim 16129.00 because line 23600 is at most 177882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add the filled amounts on rows 77 to 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "31400",
+      "amount": "0.00",
+      "working": "Take the lesser of 2000.00 and 0.00 on T1032 row 34."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Add row 85 and the pension amount on line 31400. Row 96 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Carry row 98 forward. No disability amounts are claimed."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Carry row 101 forward. There are no credits on rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Carry row 106 forward. No medical expenses are claimed."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "Multiply line 33500 of 16129.00 by 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Add rows 1 and 2. There are no Schedule 9 amounts."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Use the printed top-up threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract 8319.38 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy Federal Worksheet for line 34990, row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Add lines 33800 and 34990. No donations are claimed."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "4495.00",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "4495.00",
+      "working": "Carry row 119 forward. There is no tax on split income from Form T1206."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.71",
+      "working": "Add rows 122 to 124. Row 122 is the only entry."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "2156.29",
+      "working": "Subtract row 125 of 2338.71 from 4495.00 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "2156.29",
+      "working": "Carry line 42900 forward. There is no federal surtax."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "2156.29",
+      "working": "Carry row 128 forward. There is no foreign tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "2156.29",
+      "working": "Carry row 130 forward. There is no recapture."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "2156.29",
+      "working": "Carry row 132 forward. There is no logging tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "2156.29",
+      "working": "Carry line 40600 forward. There are no credits on row 138."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "2156.29",
+      "working": "Carry line 41700 forward. There are no amounts on rows 140 and 141."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "31000.03",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "31000.03",
+      "working": "Copy row 1 into the applicable tax column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Use the printed subtraction amount for the applicable Saskatchewan tax column."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "31000.03",
+      "working": "Subtract row 3 of 0.00 from row 2 of 31000.03."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "3255.00",
+      "working": "Multiply 31000.03 by 10.500%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Use the printed base tax for the applicable Saskatchewan tax column."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "3255.00",
+      "working": "Add row 6 of 3255.00 and row 7 of 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Enter the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add the filled amounts on rows 9, 10, 13 and 16 to 19."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Carry row 21 forward. There are no amounts on row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "58360",
+      "amount": "0.00",
+      "working": "Take the lesser of 1000.00 and post-split T1 line 31400 of 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Add row 32 and the pension amount on line 58360. There is no caregiver amount."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Carry row 35 forward. No disability amounts are claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Carry row 38 forward. There are no credits on rows 39 to 41."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Carry row 42 forward. No medical expenses are claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Multiply line 58800 of 19491.00 by 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Carry line 58840 forward. No donations are claimed."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "3255.00",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "3255.00",
+      "working": "Carry row 58 forward. There is no farm and small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "3255.00",
+      "working": "Carry row 60 forward. There is no tax on split income from Form T1206."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Copy line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Add rows 63 to 65. Row 63 is the only entry."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "1208.44",
+      "working": "Subtract row 66 of 2046.56 from row 62 of 3255.00 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "1208.44",
+      "working": "Carry row 67 forward. No additional minimum tax applies."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "1208.44",
+      "working": "Carry row 69 forward. There is no provincial foreign tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "1208.44",
+      "working": "Carry row 71 forward. There is no political contribution tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "1208.44",
+      "working": "Carry row 74 forward. There is no labour-sponsored venture capital tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "1208.44",
+      "working": "Carry row 78 forward. There is no mineral exploration tax credit."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "1208.44",
+      "working": "Carry row 80 forward. There is no graduate tuition tax credit."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "2156.29",
+      "working": "Copy line 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "1208.44",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "3364.73",
+      "working": "Add federal tax, Saskatchewan tax and any social benefits repayment."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "3364.73",
+      "working": "Copy line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "6756.43",
+      "working": "Copy T1032 row 42 after allocating withholding."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "6756.43",
+      "working": "Add rows 150 to 165. Line 43700 is the only entry."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-3391.70",
+      "working": "Subtract total credits of 6756.43 from total payable of 3364.73."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "3391.70",
+      "working": "Enter the positive magnitude of the refund from row 167."
+    }
+  ]
+}

@@ -242,7 +242,7 @@ describe('wrong entries, privacy and blocked cases', () => {
       'positive 2025 Canada training credit limit', 'post-secondary', 'certified', 'examination fees', 'Foreign fees do not qualify']) {
       expect(TUITION_AMOUNT_QUESTIONS.trainingCreditClaimed).toContain(words);
     }
-    for (const words of ['one designated parent or grandparent', 'transfer authorization', 'cannot transfer unused amounts from earlier years', '$5,000', 'must use yourself']) {
+    for (const words of ['one designated person', 'your spouse or common-law partner, or a parent or grandparent of either of you', 'transfer authorization', 'cannot transfer unused amounts from earlier years', '$5,000', 'must use yourself']) {
       expect(TUITION_AMOUNT_QUESTIONS.transferredOut).toContain(words);
     }
     expect(TUITION_ENROLMENT_QUESTIONS.monthsPartTime).toContain('box 24');
@@ -294,18 +294,14 @@ describe('wrong entries, privacy and blocked cases', () => {
   });
   test.each([25, 26, 64, 65, 66])('training credit eligibility age %i', age => {
     const answer = calculateReturn(entries({ birthYear: 2025 - age, tuition: tuition({ canadianFees: '1000.00', trainingCreditLimit: '1000.00', trainingCreditClaimed: '100.00' }) }), rateFiles);
-    expect(answer.status).toBe(age >= 26 && age < 65 ? 'estimate' : 'unsupported');
+    expect(answer.status).toBe(age >= 26 && age <= 65 ? 'estimate' : 'unsupported');
     if (age === 25 || age === 66) expect(answer).toMatchObject({ reasons: expect.arrayContaining([expect.objectContaining({ code: 'TRAINING_CREDIT_AGE' })]) });
   });
-  test('age 65 is within the training credit age range despite the general age refusal', () => {
-    // Schedule 11 permits CTC at ages 26 through 65; the engine separately excludes age 65+.
-    const answer = calculateReturn(entries({ birthYear: 1960, tuition: tuition({
+  test('age 65 qualifies for the training credit', () => {
+    const { result } = estimate({ birthYear: 1960, tuition: tuition({
       canadianFees: '1000.00', trainingCreditLimit: '1000.00', trainingCreditClaimed: '100.00',
-    }) }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER' })] });
-    if (answer.status === 'unsupported') {
-      expect(answer.reasons.map(reason => reason.code)).not.toContain('TRAINING_CREDIT_AGE');
-    }
+    }) });
+    expect(result.lines.find(({ ref }) => ref.form === 'T1' && ref.line === '45350')?.value).toEqual({ kind: 'money', amount: 10000 });
   });
   test('a younger student with no training claim may still claim tuition', () => {
     expect(estimate({ birthYear: 2000, tuition: tuition({ canadianFees: '1000.00' }) }).status).toBe('estimate');

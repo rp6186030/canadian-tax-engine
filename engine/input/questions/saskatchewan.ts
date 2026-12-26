@@ -17,8 +17,8 @@ export const SASKATCHEWAN_QUESTIONS = {
   },
   saskatchewanCredits: {
     code: 'SASKATCHEWAN_CREDITS', cra: 'SK428; Form SK479',
-    lines: [],
-    ask: 'Do you want to claim any other Saskatchewan credit that these questions do not name?',
+    lines: ['SK479 59800'],
+    ask: 'Do you want to claim any other Saskatchewan credit that these questions do not name? Leave out the active families benefit if you listed children. Check it separately on Form SK479. Answer yes if you are unsure.',
     message: 'That Saskatchewan credit is not covered yet.',
   },
 } as const satisfies Readonly<Record<string, Question>>;

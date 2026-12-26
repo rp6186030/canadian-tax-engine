@@ -188,7 +188,7 @@ describe('Every line, its working and its sources', () => {
       ['T1 22215', LABELS[22215], '$465.00', '$465.00 from Schedule 8, maximum $1,074.00', CPP_SOURCES],
       ['T1 23300', LABELS[23300], '$2,465.10', `$1,500.10 + $0.00 + $500.00 + $465.00. ${OTHERS}`, DEDUCTIONS],
       ['T1 23400', LABELS[23400], '$47,534.91', '$50,000.01 minus $2,465.10', ['T1 34', 'T1 23300']],
-      ['T1 23500', LABELS[23500], '$0.00', 'No EI benefits, OAS pension or federal supplements, so zero', ['input questions.oldAgeSecurity', 'input questions.employmentInsuranceBenefits']],
+      ['T1 23500', LABELS[23500], '$0.00', 'No EI benefits, OAS pension or federal supplements, so zero', ['input questions.oldAgeSecurity', 'input t4eSlips']],
       ['T1 23600', LABELS[23600], '$47,534.91', '$47,534.91 minus $0.00, not below zero', ['T1 23400', 'T1 23500']],
       ['T1 57', LABELS[57], '$47,534.91', 'Line 23600', ['T1 23600']],
       ['T1 26000', LABELS[26000], '$47,534.91', 'Line 57. Lines 58 to 68 are blank', ['T1 57']],

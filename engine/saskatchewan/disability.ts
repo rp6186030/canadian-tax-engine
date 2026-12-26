@@ -4,8 +4,7 @@
 // https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-d/5008-d-25e.pdf
 // https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/saskatchewan/5008-pc.html
 // Only people aged 18 or older on December 31, 2025 reach here; sections/disabilityAmount.ts blocks
-// under-18 claims. Medical expenses stay blocked, so the rule that limits attendant care together
-// with this amount cannot apply yet.
+// under-18 claims. Attendant care on T929 does not reduce the adult base amount.
 import type { Draft } from '../draft';
 import { ratesFor, show, worksheet, type LineAmount } from '../federal/worksheet';
 import type { SupportedTaxInput } from '../input/types';

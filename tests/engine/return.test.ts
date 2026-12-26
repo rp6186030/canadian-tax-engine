@@ -59,7 +59,7 @@ describe('T1 Step 6', () => {
     expect(lines.find(line => line.ref.line === '42800')!.basis).toEqual([{ kind: 'line', ref: { form: 'SK428', line: '82' } }]);
     expect(Object.fromEntries(lines.map(line => [line.ref.line, line.label]))).toEqual({
       143: 'Amount from line 42000', 42800: 'Provincial or territorial tax', 43500: 'Total payable', 149: 'Enter the amount from line 148 of the previous page.',
-      43700: 'Total income tax deducted', 48200: 'Total credits', 167: 'Refund or balance owing', 48500: 'Balance owing',
+      43700: 'Total income tax deducted (amounts from all Canadian slips)', 48200: 'Total credits', 167: 'Refund or balance owing', 48500: 'Balance owing',
     });
   });
 
@@ -131,8 +131,8 @@ describe('the whole return', () => {
   test('entries that are wrong or not covered give reasons and no numbers', () => {
     const invalid = calculateReturn(entries([slip({ box14: 'abc' })]), { federal, saskatchewan });
     expect(invalid).toEqual({ status: 'invalid', problems: [expect.objectContaining({ field: 't4Slips[0].box14' })] });
-    const unsupported = calculateReturn(entries([slip()], { birthYear: 1960 }), { federal, saskatchewan });
-    expect(unsupported).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'AGE_65_OR_OLDER' })] });
+    const unsupported = calculateReturn(entries([slip()], { birthYear: 1960, hasDependants: true }), { federal, saskatchewan });
+    expect(unsupported).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'DEPENDANTS' })] });
   });
 
   test('swapped rate files are refused', () => {
@@ -219,7 +219,7 @@ describe('checklist', () => {
       { code: 'ALL_T4_SLIPS', cra: 'T1 line 10100', field: 't4Slips', message: 'Check that you entered a T4 from every employer you had in 2025.' },
       { code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp', message: 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.' },
       { code: 'CANADA_WORKERS_BENEFIT', cra: 'T1 line 45300; Schedule 6', field: null, message: 'The Canada workers benefit is not included. If you worked and your income was low, check Schedule 6, because you may get more money back than shown.' },
-      { code: 'CREDITS_AFTER_FILING', cra: 'GST/HST credit; Saskatchewan low-income tax credit', field: null, message: 'The GST/HST credit and the Saskatchewan low-income tax credit are not in this estimate. The CRA works them out after you file.' },
+      { code: 'CREDITS_AFTER_FILING', cra: 'Canada Groceries and Essentials Benefit and Saskatchewan low-income tax credit', field: null, message: 'The Canada Groceries and Essentials Benefit and the Saskatchewan low-income tax credit are left out. The CRA works out both after you file.' },
       { code: 'PAYMENT_DUE', cra: 'T1 line 48500', field: null, message: 'The due date for a 2025 balance owing is April 30, 2026.' },
     ]);
   });
