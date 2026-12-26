@@ -1,5 +1,1415 @@
 # Independent mixed-return review
 
+## December 25, 2026 · #244 Minimum tax and #241 Equipment sales
+
+The two feature branches were joined at `94b0cd6` for this review.
+The merge retained both work logs. The checklist merge retained the
+equipment recapture reminder and minimum tax carryover note. The
+oracle was worked from the printed forms and the official CRA
+instructions checked December 25, 2026.
+
+- T691 Part 2 row 7 uses basic tax before the ordinary foreign tax
+  credit and political credit. Part 3 applies both and Part 5
+  compares the result with minimum tax after the special foreign
+  tax credit. Part 6 row 14 goes to T1 41700 without removing
+  the political credit a second time. In minimum-tax fixture 01,
+  regular tax is $75,795.82 and minimum tax is $80,999.55.
+  SK428 row 68 takes half of the $5,203.73 difference, or $2,601.87.
+  [T691 (25), pages 6–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [SK428 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf)
+- In the foreign tax fixture, Part 4 uses $800.00 of special
+  foreign tax credit, compared with $668.85 of ordinary credit.
+  Part 7 row 12 multiplies $131.15 by the exact fraction
+  $800.00 ÷ $1,200.00, giving $87.43. T2036 uses the $800.00
+  special credit and SK428 row 70 is $400.00.
+  [T691 (25), pages 7 and 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf)
+- Part 8 uses the earlier assessed balance and the room in row 11.
+  The carryover fixture starts with $6,500.00, claims $1,000.00
+  at 40427 and uses $500.00 at SK428 61540. The remaining $800.00
+  from 2018 expires and $4,700.00 carries to 2026. The project
+  applies the oldest amount first. It uses the 2018–2024 years on
+  the printed form.
+  [T691 (25), page 10](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [CRA line 40427](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40427-minimum-tax-carryover.html)
+- Every sale contributes gross proceeds to Schedule 3 line 13599.
+  T2125, T2042 and T1175 use only the lower of cost and net proceeds
+  to close or reduce the class. Gain above cost stays out of the
+  business or farm statement and CPP earnings. T691 note 3 counts
+  rental-only taxable gains in row 6. Equipment gains feed row 15
+  through Schedule 3. On T1175 the oracle rounds each capped sale
+  to whole dollars while keeping cents for Schedule 3.
+  [Guide T4002, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html) · [T1175 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+The first comparison found that the oracle filled T2125 Part 3D
+for four equipment-sale fixtures with no inventory entries. The
+short instruction on the printed form refers to business income.
+T4002 chapter 2 specifies that Part 3D applies to a business that
+buys goods for resale or makes goods for sale. The engine and the
+hand-worked fixtures use the direct carry from 8299 to 4A. The
+oracle was corrected to follow the guide. When there is a cost
+of goods worksheet, 3P and 8519 are still compared.
+
+| Equipment-sale fixture | Amount carried directly to 4A |
+| --- | ---: |
+| 01 Carpenter with two Class 8 sales | $55,200.00 |
+| 02 Designer with a terminal loss | $13,700.00 |
+| 03 Recapture, CPP and CWB | $34,100.00 |
+| 06 Parent with an equipment gain and share loss | $65,000.00 |
+
+[T2125 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [Guide T4002, Part 3D](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-4.html)
+
+The integrated test suite has six stale assertions in
+`tests/engine/equipment-sale.test.ts`. At a $1,200.01 sale price,
+three assertions expect the former generic stop. T691 Part 1
+row 97 is $1,172.95 and row 98 is $1,172.94, leaving $0.01 of
+minimum tax. Part 2 row 7 is −$2,345.88 while T1 42900 is zero.
+The explicit negative-basic-tax stop follows the #244 contract.
+The other three assertions expect the rental section as the field
+for an unknown carrying charge. The integrated engine names
+`rentalIncome.minimumTaxCarryingCharges`, where the filer can enter
+the amount required by T691 Part 1 row 5. Both type checks and 5,601
+of 5,607 tests passed.
+[T691 (25), pages 1 and 5–6](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [T1 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf)
+
+The comparison checks every displayed nonzero T691 row and the
+applicable subtotals, including zeros. It allows a blank for an
+optional source row whose amount is zero. For a rental loss with
+unknown carrying charges, it uses the full-loss upper bound to
+rule out minimum tax. It requires the actual charges to print
+Part 1 if that bound does not clear the return. When two entries
+independently prevent an estimate, the comparison accepts either
+form-supported stop. Early runs exposed this for incomplete
+foreign tax details alongside an excessive carryover claim or a
+missing Part 1 amount.
+
+Both seeds exited 0 against `94b0cd6` with Node 26.10.0 and
+five workers. Each checked all 587 hand-worked returns and 71,195
+values, 12,000 random returns, 5,819 directed returns and 1,200
+couples. There were no remaining calculation, status, benefit or
+couple differences. Each covered every eligible equipment class
+on T2125, T2042 and T1175.
+
+| Check | Seed 777484 | Seed 777485 |
+| --- | ---: | ---: |
+| Shared tax rows / T691 rows | 6,465,343 / 218,761 | 6,487,141 / 220,408 |
+| Shared benefit rows | 439,145 | 441,081 |
+| Random returns with minimum tax payable | 1,455 | 1,471 |
+| Estimates with minimum tax payable / a carryover claim | 1,709 / 142 | 1,727 / 140 |
+| Random equipment sales / with a rental sale / with a home sale | 6,458 / 2,889 / 5,512 | 6,495 / 2,887 / 5,542 |
+| Equipment and rental proceeds reconciliations | 6,517 | 6,542 |
+| Couples with two reconciled estimates | 1,198 | 1,198 |
+| Couple setup stops checked and redrawn | 137 | 143 |
+| Elapsed time | 46.49 s | 51.91 s |
+
+## December 25, 2026 · #234 Spousal plans and #237 RDSP
+
+The oracle was worked from the printed 2025 forms and the CRA
+instructions checked December 25, 2026. It keeps each person's
+ordinary net income and recalculates adjusted income only for the
+programs that use it.
+
+- In spousal-plan fixture 05, the earlier $4,500.00 uses $2,600.00
+  from 2022 and $1,900.00 from 2023. Only $1,900.00 enters T2205
+  row 7 for 2025. The form's example refers to line 5, while the
+  printed rows and the “Lines 7 and 18” heading identify the prior
+  amount as line 7. In fixture 03, row 10 uses $2,700.00 of the
+  $4,450.00 contribution. Row 18 removes that use from Part 2.
+  Row 21 assigns $1,750.00 to the contributor and row 22 carries
+  $12,250.00 to the slip holder's T1 11500, including the RRIF
+  minimum. The holder claims the slip withholding.
+  [T2205 (25), both pages](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2205/t2205-25e.pdf)
+- A transferor aged 64 can split eligible employer pension income
+  while also receiving an attributed RRIF. The RRIF amount goes to
+  13000 at that age, outside T1032 row 17 and its tax calculation.
+  At age 65 the RRIF enters 11500 and the project stops if the
+  spousal RRIF is partly attributed and has withholding. T1032
+  provides no allocation for withholding retained by a slip holder
+  after T2205. The linked returns test both persons and reconcile
+  their combined RRSP and RRIF income to the source slips.
+  [Federal Worksheet (25), page 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T1032 (25), pages 2 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1032/t1032-25e.pdf)
+- RDSP fixture 02 opens the 23500 worksheet with $96,000.00 on
+  23400. Its $8,100.00 receipt and $100.00 repayment bring row 15
+  to $88,000.00. Row 19 is zero and the same adjustment preserves
+  the full line 25000 deduction. Fixture 06 has $81,614.00 on
+  23400. After removing $400.00 and adding $1,500.00, the T4E
+  chart uses $82,714.00. It gives $176.70 of EI repayment and
+  passes $82,537.30 to worksheet row 15. The printed worksheet
+  opens on unadjusted income. The CRA instructions test adjusted
+  income. The project opens it if either test passes.
+  [Federal Worksheet (25), pages 2 and 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [CRA line 23500](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/completing-a-tax-return/deductions-credits-expenses/line-23500-social-benefits-repayment.html)
+- Schedule 6 and the medical supplement start with signed income
+  and floor each column after adding the repayment and removing
+  RDSP income. A partner's reported zero may conceal a signed loss.
+  If the income is at least the repayment, the adjusted column
+  must be zero, with the unknown signed income and subtotal left
+  blank. One cent more in repayments can require a review. CCB
+  and CGEB start with reported 23600 and apply both persons'
+  RDSP adjustments. T691 takes the receipt and eligible repayment
+  through signed taxable income with no separate adjustment.
+  [Schedule 6 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf) · [Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [CCB](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) · [CGEB](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4210/canada-groceries-essentials-benefit.html)
+- The initial mixed run found carryover refusals in the oracle
+  because its older T1A calculation omitted line 12500. T1A Part 2
+  expressly includes 12500 in “Income from other sources”, which
+  feeds A and D. The RDSP repayment on 23200 belongs in E. The
+  new cent-boundary control uses a $2.00 business investment loss,
+  or $1.00 on T1 21700. With no other income or deductions,
+  $0.99 on line 12500 leaves a $0.01 loss at T1A L. At $1.00,
+  amount L is $0.00 and the estimate can proceed. The engine's
+  treatment was correct.
+  [T1A (25), Part 2, pages 1 and 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+Before the T1A correction, the oracle refused the following inputs
+that the engine estimated. They shared the same missing source row.
+
+| Seed | Random return indices | Couple setup index |
+| --- | --- | --- |
+| 777482 | 954, 2506, 2949, 6699, 7140, 7469, 8120, 8652, 9604, 10258, 11034, 11144, 11489 | 1244 |
+| 777483 | 422, 674, 730, 2387, 2849, 3474, 3978, 5544, 7534, 8092, 8680, 9289, 9954, 11123, 11676 | — |
+
+Both final seeds exited 0 against `dab65e1` with Node 26.10.0 and
+five workers. Each checked 575 hand-worked returns and 67,416
+values, including all 12 new fixtures, and ran 12,000 random and
+5,692 directed returns. Each compared 1,200 couples, with 1,198
+pairs reconciling to two estimates and two pairs containing an
+expected stop. All 5,504 tests and both type checks passed.
+
+| Check | Seed 777482 | Seed 777483 |
+| --- | ---: | ---: |
+| Shared tax rows / benefit rows | 6,828,202 / 509,893 | 6,894,008 / 506,791 |
+| Random returns with spousal plans / RDSP | 8,400 / 8,572 | 8,400 / 8,572 |
+| Random returns with both | 6,168 | 6,168 |
+| Spousal plans with home sale / rental sale | 7,200 / 4,451 | 7,200 / 4,465 |
+| RDSP with home sale / rental sale | 8,572 / 3,568 | 8,572 / 3,552 |
+| T2205 Part 1 only / Part 2 only / both | 910 / 743 / 726 | 908 / 769 / 718 |
+| T2205 with prior amount at row 7 / a copied amount | 541 / 2,378 | 532 / 2,414 |
+| RDSP meets only the printed / adjusted 23500 test | 133 / 97 | 140 / 86 |
+| RDSP with positive CWB / medical supplement | 571 / 755 | 579 / 748 |
+| Couples with reconciled spousal plans / RDSP amounts | 949 / 857 | 949 / 857 |
+| Couple setup stops checked and redrawn | 68 | 69 |
+| Elapsed time | 55.42 s | 58.16 s |
+
+## December 25, 2026 · #231 Selling a rental property
+
+The oracle follows the printed 2025 T776 Areas A, D, E and F,
+Schedule 3, and T691 note 3. Guide T4036 chapter 4 and Calculation A
+were checked December 25, 2026, before comparing with the engine.
+The directed cases cross opening UCC and capital cost at the cent,
+with and without sale costs, for Classes 1, 3, 6, 8 and 12.
+[T776 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) · [Schedule 3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- In fixture 01, gross proceeds of $336,000.00 go to 13599. The
+  $250,000.00 capped building proceeds go through Area E to Area A,
+  with $20,000.00 of recapture at 9947. Schedule 3 line 13800 takes
+  the $4,000.00 building gain and $24,100.00 land gain. T1 12600 is
+  $28,400.00 and T1 12700 is $14,050.00. Across accepted cases, the
+  public Areas D and E totals plus the rental-only result on 13800
+  reconcile to gross proceeds less selling expenses and land basis.
+- The Calculation A grid includes a $90,000.00 opening UCC and
+  $10,000.00 of additions. Line 9 is $100,000.00. With gross prices
+  of $80,000.00 for the building and $45,000.00 for the land,
+  line 13 assigns $100,000.00 to the building and line 16 leaves
+  $25,000.00 for the land. A $20,000.00 land basis leaves a
+  $5,000.00 land gain. When the land price equals its basis, line 13
+  keeps the original building price. The form contract sends a
+  changed allocation with building selling costs for review. The
+  guide provides no method for those costs in Calculation A.
+- A pooled building gets its proportionate share of opening UCC plus
+  additions, based on capital cost, for Calculation A. A retained
+  class can take CCA subject to the combined amount 5. A closed class
+  uses 9947 or 9948 when column 7 is negative or positive,
+  respectively. The shared-rental checks reconcile each owner's
+  post-sale rental income, property shares and combined sale proceeds.
+- T691 note 3 brings the taxable gain from rental dispositions into
+  row 6. The directed boundaries vary the signed rental-only gain
+  beside a share gain and compare the public result at one cent
+  below, at and above minimum tax payable. The checker calculates the
+  worksheet internally because the estimate does not publish it.
+  [T691 (25), Part 1 and note 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+Both seeds exited 0 against `a860efa` using Node 26.10.0 and five
+workers. Each checked all 563 hand-worked returns and 65,026 values,
+including all six rental-sale fixtures. There were no amount, status,
+benefit or couple differences. Rental sales paired with every other
+reported part in both seeds. The expected stops and entry errors for
+this part covered missing sale conditions, a flipped property,
+building or equipment costs above the price, building costs when
+Calculation A moves proceeds, a missing property-left answer and a
+missing rental-group number.
+Both type checks and all 5,357 tests passed.
+
+| Check | Seed 777479 | Seed 777480 |
+| --- | ---: | ---: |
+| Random / directed returns | 12,000 / 5,582 | 12,000 / 5,582 |
+| Shared tax rows / benefit rows | 6,915,412 / 519,895 | 6,935,065 / 523,100 |
+| Random returns with a rental sale | 5,071 | 4,985 |
+| Estimates with sale in Class 1 / 3 / 6 / 8 / 12 | 2,187 / 1,028 / 333 / 466 / 310 | 2,181 / 1,070 / 298 / 449 / 309 |
+| Estimates with recapture / terminal loss | 1,380 / 1,120 | 1,382 / 1,124 |
+| Estimates with property left / additions in the sale class | 952 / 1,813 | 974 / 1,790 |
+| Calculation A changed / unchanged building proceeds | 808 / 472 | 812 / 478 |
+| Estimates with a rental sale and another rental / home or land sale | 2,556 / 3,595 | 2,573 / 3,575 |
+| Rental sale with benefit request / OAS repayment | 1,212 / 635 | 1,257 / 611 |
+| Sale proceeds reconciled between T776 and Schedule 3 | 4,042 | 4,031 |
+| Couples reconciled / couples with a shared rental sale | 1,200 / 342 | 1,200 / 341 |
+| Couple setup stops checked and redrawn | 65 | 69 |
+| Elapsed time | 58.52 s | 56.19 s |
+
+## December 25, 2026 · #230 Homes received from a spouse or partner
+
+The oracle uses the printed 2025 T2091(IND) and Schedule 3 and
+Folio S1-F3-C2 paragraphs 2.69–2.72, checked December 25, 2026.
+The Folio carries the transferor's ownership years to the recipient.
+For a rollover on death, it counts years the transferor could have
+designated. During life it counts the years they designated. Both
+depend on the recipient meeting the residence requirement. The
+project puts the original year in 9955 and uses one T2091 for the
+shares with a common history. The form gives no layout for a rollover.
+[Folio S1-F3-C2](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html) · [T2091(IND) (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf)
+
+- The joint purchase control uses 2014–2021 before a 2022
+  transfer and 2022–2025 after it. That gives 12 years, including
+  2022 once. The all-years and all-but-one cases use box 1 and
+  accept an omitted cost for either share. For a partial exemption,
+  fixture 05 combines $104,000.00 and $90,000.00 at T2091 line 10,
+  then takes $160,833.33 off the $193,000.00 gain. Its $32,166.67
+  on line 54 gives $16,083.34 of taxable capital gains. The
+  undesignated control combines $600.00 and $400.01 before applying
+  the $1,000.00 basis floor once.
+- Joint and sole purchases with the same original year and transfer
+  year use the same start year at 9955. When the seller first took
+  ownership in 2024 and held it less than 365 days, Schedule 3 17905
+  is Yes and a qualifying event enters 17906. A joint purchase in
+  2018 uses the earlier actual ownership and has 17905 No. T2091
+  uses deemed ownership for the exemption. The actual date for a
+  mix of old and new shares follows the project's common-history rule.
+  [Schedule 3 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+- An original sole purchase in 1984 for a seller born in 1986
+  stops under the project scope, for either rollover confirmation
+  answer. Paragraph 2.71 still requires the individual to meet the
+  residence condition for the earlier years. A joint 1984 purchase
+  is an entry error for that seller. The control with a seller born
+  in 1984 reaches an estimate.
+- The living-transfer controls include a $0.02 gain rounded entirely
+  into the exemption and a $0.03 gain leaving $0.01. A missing or
+  negative attribution answer stops the latter, including when
+  a separate share loss would offset the gain. A second home with
+  different years checks box 3 and both property numbers. Reusing
+  an earlier designation year for the second home is rejected.
+  [Guide T4037, transfers to a spouse or common-law partner](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+
+### Comparison
+
+Both seeds exited 0 against `82ab39c` using Node 26.10.0 and five
+workers. Each checked all 557 hand-worked returns and 63,616 values.
+There were no differences in amounts, stops, benefits or coupled
+returns. The control with the same combined basis and ownership and
+designation years produced the same amounts without a rollover.
+The random rollovers paired with every other reported part in both
+seeds. Both type checks and all 5,303 tests passed.
+
+| Check | Seed 777477 | Seed 777478 |
+| --- | ---: | ---: |
+| Base returns | 20,149 | 20,150 |
+| Random / directed returns | 12,000 / 5,502 | 12,000 / 5,502 |
+| Shared tax rows / benefit rows | 6,787,892 / 519,753 | 6,817,216 / 522,242 |
+| Random returns with a home rollover | 6,176 | 6,160 |
+| Rollover after death / during life | 3,102 / 1,478 | 3,112 / 1,474 |
+| Originally joint / sole purchase | 2,157 / 2,423 | 2,179 / 2,407 |
+| Rollover designation boxes 1 / 2 / 3 | 1,555 / 1,549 / 673 | 1,558 / 1,543 / 682 |
+| Rollover with both costs / short ownership | 3,025 / 809 | 3,028 / 806 |
+| Rollover with benefit request / OAS repayment | 819 / 829 | 822 / 782 |
+| Rollover within one cent of minimum tax | 3 | 3 |
+| Couples reconciled / couples with a transferred home | 1,200 / 253 | 1,200 / 254 |
+| Couple setup stops checked and redrawn | 67 | 68 |
+| Elapsed time | 54.58 s | 66.49 s |
+
+## December 25, 2026 · #227 Joint investments
+
+The oracle uses the 2025 T5, T3, federal worksheet, Schedule 3,
+T2209 and T2036 and the CRA reporting instructions checked December
+25, 2026. T5 box 23 and T3 box 18 identify a joint recipient with
+code 2. The project also accepts a manual marker when the slip code
+is absent. It applies the worksheet rates and limits to the amounts
+the owner enters. There is no further split. CRA line 12100 generally
+allocates joint interest by contributions, and T4015 asks each holder
+to report their fair share of the T5 amounts.
+[T5 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t5/t5-fill-25e.pdf) · [T3 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t3/t3-fill-25e.pdf) · [Guide T4015](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4015/t5-guide-return-investment-income.html) · [Guide T4013, box 18](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4013/t3-trust-guide.html) · [CRA line 12100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-12100-interest-other-investment-income.html)
+
+- The project allows one cent for the separately rounded taxable
+  and credit boxes on a joint slip. An actual amount of $0.00 can
+  have $0.01 taxable with a $0.00 credit. If actual and taxable are
+  both $0.02, the maximum credit is $0.01. The respective limits
+  for a sole-owner slip are $0.00 taxable and $0.00 credit. The
+  controls check the limit and the cent above it on both dividend
+  groups of each slip. The allowance does not let the taxable
+  amount fall below actual or let the credit exceed actual.
+  [Issue #227](https://github.com/rp6186030/canadian-tax-engine/issues/227) · [5000-D1 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- With $60.01 in T5 box 13 and $30.01 of ordinary unslipped joint
+  interest, line 12100 is $90.02 without the joint confirmation.
+  A declined confirmation stops active joint interest. Joint marks
+  on blank or zero shares leave the estimate available. Interest
+  on a tax refund remains personal.
+- Each linked owner reports a separate slip share. The sum of those
+  boxes agrees with the issuer amounts even if an odd cent goes to
+  only one owner. The check reconciles the federal dividend and
+  credit worksheets and Schedule 3 rows 17400 and 17600. It also
+  compares the final form lines and benefits with the same amounts
+  entered without the joint markers where both entries are valid.
+- The foreign controls test $149.99, $150.00 and $150.01 of tax on
+  $1,000.00 of income, and $200.00 and $200.01 of tax around the
+  country-detail threshold. T2209 line 43100 is $150.00 when the
+  owner enters $200.00 from various countries. One cent more
+  requires the country breakdown. Direct and T5 tax use the 15%
+  limit, while T3 box 34 uses the reported share.
+  [T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [T2036 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2036/t2036-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `44c8d35` using Node 26.10.0 and five
+workers. Each checked all 551 hand-worked returns and 62,342 values.
+There were no differences. The random cases paired joint investments
+with every other reported part in each seed. Both type checks and
+all 5,277 tests passed.
+
+| Check | Seed 777475 | Seed 777476 |
+| --- | ---: | ---: |
+| Base returns | 20,110 | 20,110 |
+| Random / directed returns | 12,000 / 5,445 | 12,000 / 5,445 |
+| Shared tax rows / benefit rows | 6,709,624 / 517,857 | 6,714,243 / 519,167 |
+| Random returns with joint investments | 10,286 | 10,286 |
+| Complete comparisons with the same amounts entered without markers | 7,803 | 7,775 |
+| Joint T5 other than interest only / joint T3 | 8,221 / 5,343 | 8,236 / 5,296 |
+| Joint direct foreign income / sales | 4,673 / 5,195 | 4,689 / 5,200 |
+| Joint unslipped dividends / interest | 7,636 / 8,320 | 7,635 / 8,320 |
+| Joint interest only with confirmation left out | 13 | 10 |
+| Joint investments with benefit requests / OAS repayment | 1,869 / 1,208 | 1,880 / 1,152 |
+| Couples reconciled / couples reconciling joint slips | 1,200 / 460 | 1,200 / 460 |
+| Couple setup stops checked and redrawn | 92 | 92 |
+| Elapsed time | 57.05 s | 50.73 s |
+
+## December 25, 2026 · #224 Home, cottage and land sales
+
+The oracle uses the printed 2025 T2091(IND) and Schedule 3 and
+the 2025 Guide T4037, checked December 25, 2026. The year count
+includes both the acquisition year and 2025 in the supported cases.
+The designation confirmation covers the family and any December 31
+acquisition. Line 17900 selects box 1 for one designation leaving
+at most one year, box 2 for one leaving more years, and box 3 for
+several designated properties. A second sale without a designation
+leaves the first selection in place.
+[T2091(IND) (25), pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf) · [Schedule 3 (25), pages 1–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- Box 1 completes Section 1 of T2091 and omits a gain for that
+  property on 15800. In fixture 02, the cottage's $50,000.00 gain
+  and three designated years give $20,000.00 on line 23 after the
+  extra year. The remaining $30,000.00 enters Schedule 3 via line 54.
+  Fixture 03 works both property sheets separately before combining
+  their lines 54.
+- The $1,000.00 floors apply to proceeds and basis separately for
+  undesignated personal-use sales. $1,000.01 of proceeds and $999.99
+  of basis give a $0.01 gain before selling costs. A $0.01 selling
+  cost leaves zero. A second personal loss cannot offset the gain.
+  The investment land controls combine signed 13800 with 15800 and
+  the gain or loss on shares before the 50% inclusion calculation.
+  [Guide T4037, chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html)
+- The short-hold controls check each box on 17906 and combine the
+  applicable events when more than one home was held for less than
+  365 days. Without an exception, the flipped-property rule stops
+  the estimate. A 2025 acquisition cannot be held for 365 days
+  for a covered 2025 sale under the entry contract.
+- The partial-exemption and other gains enter the T691 minimum-tax
+  comparison through Schedule 3 19700 and T1 12700. The OAS controls
+  include a $6,535.00 taxable gain. At net income before adjustments
+  of $93,454.03, repayment rounds to $0.00. At $93,454.04, it rounds
+  to $0.01 on T1 line 23500. The linked cases work both partners'
+  benefits from their own and their partner's income after the gain.
+  [T691 (25), Part 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### First comparison and corrections
+
+Both first runs flagged `Schedule 3 box 3 with cottage basis 220001`.
+The cottage's $1,800.01 proceeds less $2,200.01 basis give an economic
+loss of $400.00. Folio S1-F3-C2 paragraph 2.31 deems that loss nil.
+The engine's zero is correct before applying the extra year. The
+first oracle carried the loss through the exemption formula and
+invented a $133.33 gain. The table shows the original comparison.
+[Folio S1-F3-C2, paragraph 2.31](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c2-principal-residence.html)
+
+| Row | First oracle | Engine and corrected oracle |
+| --- | ---: | ---: |
+| Cottage T2091 lines 18 and 19 | −$400.00 | $0.00 |
+| Cottage T2091 line 21 | −$1,600.00 | $0.00 |
+| Cottage T2091 line 23 | −$533.33 | $0.00 |
+| Cottage T2091 lines 24 and 54 | $133.33 | $0.00 |
+| Combined Schedule 3 15800 | $7,915.36 | $7,782.03 |
+| T1 12700 | $3,957.68 | $3,891.02 |
+| T1 48500 | $8,524.52 | $8,500.02 |
+
+The five OAS and benefits controls at −1, 0, +1, +3 and +4 cents
+relative to the 23400 threshold initially omitted the two required
+zero fields for interest credited but not received and interest on
+a tax refund. The engine correctly returned entry errors before it
+could produce an estimate. The controls now enter both zeros.
+
+### Final comparison
+
+Both seeds exited 0 against `d4e5a33` using Node 26.10.0 and five
+workers. Each checked all 545 hand-worked returns and 61,056 values
+with zero differences in amounts, stops, benefits or linked returns.
+Both type checks and all 5,234 tests passed. The random sales mixed
+with every other reported part in both seeds.
+
+| Check | Seed 777473 | Seed 777474 |
+| --- | ---: | ---: |
+| Base returns | 19,870 | 19,875 |
+| Random / directed returns | 12,000 / 5,270 | 12,000 / 5,270 |
+| Shared tax rows / benefit rows | 6,708,994 / 522,935 | 6,678,679 / 524,722 |
+| Random returns with sales | 10,286 | 10,286 |
+| 17900 boxes 1 / 2 / 3 | 3,392 / 1,533 / 985 | 3,394 / 1,519 / 963 |
+| 17905 yes / no | 1,403 / 5,495 | 1,415 / 5,449 |
+| With OAS repayment / a benefit request | 1,248 / 1,942 | 1,259 / 1,926 |
+| With investment land loss / positive 15800 | 1,334 / 4,829 | 1,328 / 4,779 |
+| Within one cent of minimum tax | 3 | 3 |
+| Couples reconciled / sharing a home sale | 1,200 / 492 | 1,200 / 491 |
+| Couple setup stops checked and redrawn | 33 | 38 |
+| Elapsed time | 35.44 s | 37.62 s |
+
+## December 25, 2026 · #225 Co-owned rental property
+
+The oracle uses the saved T776 E (25) and Guide T4036 Rev. 25,
+checked December 25, 2026. Line 8299 and T1 line 12599 carry the
+whole gross rent. Whole expenses after personal use and whole net
+rent stay on amounts 1 and 9369. Multiply signed 9369 by the entered
+ownership share and round once at amount 2. Subtract only the owner's
+separate costs at 9945 before amounts 3 through 5.
+[T776 (25), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Guide T4036, chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+
+- At 37.5%, whole net rent of −$1,000.04 gives an exact share of
+  −$375.015 and amount 2 of −$375.02. At 50%, a $0.01 whole loss
+  gives −$0.01 on each return, within one cent of the whole after
+  adding them together. The controls also cover one-third shares
+  and the smallest and largest percentages below 100% in the entry.
+- $10.01 of whole profit gives $5.01 at 50%. A $5.02 own expense
+  on 9945 produces a $0.01 loss. CCA cannot increase that loss.
+- A loss of $8.01 in one group and profit of $100.02 in another
+  leave $92.01 at combined amount 5. Adding a third loss of $0.02
+  lowers the cap to $91.99. The directed controls check both exact
+  caps and claims one cent either side. The entry already limits Area A
+  to the owner's share. Endnote 10 carries that share to 9936.
+  T1 line 12600 takes the combined amount 5 less that CCA.
+  [T776 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf#page=7) · [Guide T4036, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html)
+- A separate directed case reaches a one-cent rental loss through
+  interest on 9945. T691 Part 1 row 5 includes the owner's qualifying
+  interest, row 6 floors net rent plus row 5 at zero, and row 7 adds
+  back the loss where the interest covers it. The live comparison
+  checks the minimum-tax decision under the existing full-loss bound.
+  [T691 (25), Part 1 rows 5–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- The checker expects a stop when the person marks the rental
+  exceptions question, including before they enter amounts. T776 page 1
+  asks owners to resolve whether a partnership exists before Part 1.
+
+The first two runs found five diagnostic differences per seed and no
+amount differences. At 0.000001% ownership, Class 6 opening UCC and
+additions each rounded to $0.00 in seed 777471 return 1207, but the
+generator still chose a $13.01 claim. Area A columns 2 and 3 give a
+zero base, so the correct class maximum is $0.00. The engine was right
+to reject the claim. The generator now uses the owner's rounded basis
+and the class maximum when choosing a claim.
+
+### Comparison
+
+Both seeds exited 0 against `76d7764` using Node 26.10.0 and five
+workers. Each checked all 539 hand-worked returns and 59,785 values,
+with no differences in amounts, stops, benefits or linked returns.
+Both type checks and all 5,193 tests passed. The random cases paired
+shared rentals with every other reported part in each seed.
+
+| Check | Seed 777471 | Seed 777472 |
+| --- | ---: | ---: |
+| Base returns | 19,770 | 19,774 |
+| Random / directed returns | 12,000 / 5,201 | 12,000 / 5,201 |
+| Shared tax rows / benefit rows | 7,027,322 / 553,250 | 6,985,193 / 554,049 |
+| Random returns with co-owned rent | 6,167 | 6,099 |
+| Shared rent with profit and loss groups | 2,627 | 2,594 |
+| Profit share turned into loss by own costs | 212 | 205 |
+| Shared rent with CCA at the combined limit | 12 | 10 |
+| Shared rent with a benefit request | 1,341 | 1,357 |
+| Shared rent within one cent of minimum tax | 3 | 3 |
+| Couples reconciled / sharing a rental | 1,200 / 481 | 1,200 / 482 |
+| Couples with several shared rental groups | 320 | 322 |
+| Couple setup stops checked and redrawn | 10 | 14 |
+| Elapsed time | 35.96 s | 37.28 s |
+
+## December 25, 2026 · #217 T4A fees reported in an earlier year
+
+The oracle uses the saved 2025 T4A, T2125, T2042 and T1163 and the
+CRA guides, checked December 25, 2026. With accrual accounting, the
+fees belong to the year earned. The amount already reported changes
+the slip comparison and triggers a reminder to explain the difference
+to the CRA. T2125 gross sales and T2042 line 9601 still take the entered
+current-year amount. T1163 uses its existing accrual question and letter
+reminder.
+[T4A (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf) · [T2125 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf) · [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Guide T4002, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-3.html) · [Guide RC4060, chapter 1](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-03.html)
+
+- Two matching slips with $120.00 and $80.01 leave $150.00 of
+  current fees when $50.01 was reported earlier. The directed cases
+  check this exact amount and one cent on each side. Entering $200.02
+  or reporting an earlier amount without a matching slip stops the
+  return, including when the only slip has the other fee box.
+- Reporting the full $200.01 earlier with no current activity leaves
+  $13.07 of slip withholding on T1 line 43700. There is no current
+  business or farm income and no self-employment CPP on those fees.
+- The comparisons include omitted, null and zero amounts, cash and
+  accrual methods for commissions and farms, and a former business
+  alongside a current farm and vice versa. An early probe found four
+  cases with both an unconfirmed commission method and an amount above
+  the slips. The checker now expects the method question first. Both
+  answers independently prevent the estimate. No form amount changed.
+
+### Comparison
+
+Both seeds exited 0 against `611d0f3` using Node 26.10.0 and five
+workers. Each checked all 533 hand-worked returns and their 58,493
+values. Both type checks and all 5,173 tests passed. There were zero
+differences in amounts, stops, reminders, benefits or coupled returns.
+
+| Check | Seed 777451 | Seed 777452 |
+| --- | ---: | ---: |
+| Base returns | 19,647 | 19,645 |
+| Random / directed returns | 12,000 / 5,083 | 12,000 / 5,083 |
+| Shared tax rows / benefit rows | 6,909,442 / 555,122 | 6,882,752 / 553,116 |
+| Random returns with an earlier amount | 3,743 | 3,843 |
+| Accepted returns compared with the entry omitted | 1,814 | 1,855 |
+| Accepted returns compared with fully earlier fees removed and withholding retained | 1,006 | 1,038 |
+| Earlier-fee reminders / entry stops | 3,297 / 124 | 3,383 / 124 |
+| Couples reconciled / with an earlier amount | 1,200 / 290 | 1,200 / 291 |
+| Couples with an earlier amount on one return and T1163 on the other | 45 | 45 |
+| Couple setup stops checked and redrawn | 12 | 10 |
+| Elapsed time | 35.88 s | 35.42 s |
+
+The random returns paired an earlier amount with every other part
+available on the same return. The AgriStability combination was checked
+as a stop for one filer and as an estimate with separate filers in a
+couple. The checker verifies the CRA letter reminder's presence. The
+letter itself is prepared outside the estimate.
+
+## December 25, 2026 · #215 Child care while studying
+
+The oracle uses the saved T778 E (25) and CRA Folio S1-F3-C1,
+checked December 25, 2026. It calculates rows 15–25 using income
+before 21400 and 23500 and carries the new deduction through the
+return and the separate benefit estimates. The linked test prepares
+the higher earner first, carries that person's total on 21400 to
+the lower earner's row 8, and works both returns again for the
+partner's credits, benefits and transfers.
+[T778 (25), pages 2–4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf)
+
+Each limit can bind by itself. The following directed cases use one
+child under seven and the $8,000.00 annual limit.
+
+| Limiting row | Worked amount |
+| --- | --- |
+| 18 (67990) | Two full-time weeks at $200.00 give $400.00. |
+| 19 | $8,000.00 annual limit less the $7,900.00 basic claim leaves $100.00. |
+| 20 | $6,100.00 of costs less the $6,000.00 basic claim leaves $100.00. |
+| 21 | $6,000.00 of pay less $5,850.00 of job costs gives $150.00 before child care and repayments. Two thirds gives $100.00. |
+| 22 | Twenty-five Part C weeks at $200.00 give $5,000.00 on 67980. Subtracting $4,800.00 on line 6 leaves $200.00. |
+
+- In fixture 04, line 13 is $1,300.00 and line 6 is $7,750.00.
+  There is no excess, so row 22 is zero and row 25 preserves
+  the $1,300.00 claim from Part C. Lower and equal earners stop
+  at row 9 even if they enter 16 shared weeks and the Part C
+  count is zero. A higher earner who reaches Part D still needs
+  sufficient weeks on Part C.
+  [Folio S1-F3-C1, paragraphs 1.37 and 1.46](https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-1-individuals/folio-3-family-unit-issues/income-tax-folio-s1-f3-c1-child-care-expense-deduction.html)
+- With $6,000.00 on row 6 and costs of $5,999.99, row 7 is lower
+  and Part B supplies the claim. At $6,000.00 of costs, the rows
+  tie but nothing remains on row 20. Blank counts can be accepted
+  there. One cent more of eligible costs makes the counts matter
+  and the blank entry stops. The separate controls cover 53 weeks,
+  12 months and mixed periods at and beyond the calendar limits.
+- The coupled workers-benefit control carries $4,800.00 on row 14
+  and $200.00 on row 23 to $5,000.00 on row 25. The lower earner has
+  $5,100.00 of income and their row 8 uses the full $5,000.00.
+  Their row 9 is zero. The claimant's net income is $2,200.00 and
+  their line 45300 is $2,511.00. The family benefit comparison uses
+  the same two net incomes.
+- The probe's reminder comparison initially treated any box 105
+  amount as evidence of a study award. T778 requires qualifying
+  enrolment and a slip alone does not establish it. The check now
+  distinguishes a generic award from an entered full-time exemption
+  or part-time award. Tuition months can also trigger the reminder.
+  The reminder changes no amounts.
+- T691 Part 1 row 52 carries line 21400. The live check observes
+  its effect on the minimum-tax decision, including at zero and
+  one cent either side. The six figures for row 52 in the
+  hand-worked notes also agree with the oracle.
+  [T691 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `cb40559`. The 533 hand-worked returns
+agreed on 58,493 values, including 1,480 in the six new fixtures.
+Both type checks and all 5,159 tests passed.
+
+| Check | Seed 777431 | Seed 777432 |
+| --- | ---: | ---: |
+| Base returns | 19,321 | 19,321 |
+| Random / directed returns | 12,000 / 4,757 | 12,000 / 4,757 |
+| Shared tax rows | 6,879,471 | 6,863,007 |
+| Benefit rows | 553,845 | 553,834 |
+| Random returns with a study answer | 2,400 | 2,400 |
+| Part D returns with an additional deduction | 124 | 116 |
+| Unique minimum at rows 18 / 19 / 20 / 21 / 22 | 34 / 17 / 53 / 10 / 88 | 31 / 12 / 56 / 11 / 77 |
+| With a disabled child / taxable scholarship / tuition | 163 / 39 / 62 | 148 / 36 / 54 |
+| With a partner / a benefits request | 105 / 25 | 103 / 13 |
+| With CWB / disability supports | 42 / 31 | 27 / 31 |
+| With farm program income / clergy deduction | 35 / 94 | 33 / 73 |
+| With EI / OAS repayment | 13 / 6 | 10 / 1 |
+| Within one cent of minimum tax | 3 | 3 |
+| Study reminders | 379 | 378 |
+| Stops because missing study counts could affect Part D | 8 | 10 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples checked with Part C and D / additional Part D claim | 63 / 22 | 67 / 29 |
+| Couple setup stops compared | 12 | 12 |
+| Slip order / empty / all-zero / split checks | 832 / 833 / 834 / 833 | 821 / 822 / 823 / 822 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 29.64 s | 35.17 s |
+
+Random returns paired the study input with every sampled part except
+couple CWB. The directed couple with both Part D and couple CWB covers
+that combination. The runner compared refused setup returns separately
+and drew replacements for the full pair reconciliation.
+
+The calendar and income checks apply to the data entered. Actual school
+records, enrolment eligibility and the filing screens are outside this
+comparison.
+
+## December 25, 2026 · #211 AgriStability and AgriInvest farm income
+
+The oracle uses the saved T1163 E (25), T1175 E (25), AGR-1 (25)
+and Guide RC4060, checked December 25, 2026. The combined checks
+include clergy housing, business investment losses, child care,
+both returns from couples, and the separate family benefit estimates.
+
+- Fixture 01 has $599.00 of profit before current home expenses.
+  T1175 row 9 adds $1,293.00 to T1163 line 9896 and changes line
+  9969 to a $694.00 loss. Line 9942 then adds $694.00 of purchased
+  inventory. T2042 would still show the $599.00 profit before
+  taking home expenses, so its mandatory adjustment would be zero.
+  The $49,600.00 optional adjustment leaves final T1163 profit of
+  $49,600.00, $694.00 more than the equivalent T2042.
+  [T1163 (25), pages 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf) · [Guide RC4060, lines 9941–9942](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html#line9942)
+- In fixture 03, $5,969.00 of loss on 9969 less $362.00 on
+  9940 gives a $6,331.00 loss on amount A. The $2,981.00 mandatory
+  adjustment leaves a $3,350.00 loss on 9944. The $1,581.00
+  add-back on 9934 leaves $1,769.00 to deduct. T1175 carries the
+  $1,581.00 of home expenses to a later year.
+  [T1175 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf)
+- Fixture 02 uses $2,250.00 of recapture on 9575 and $1,032.00 of
+  terminal loss within 9896. T1175 endnote 3 and T1163's printed
+  income line govern the recapture even though RC4060 chapter 4
+  names 9600. In fixture 05 the running costs of $4,588.04 go to
+  9819 as $4,588.00. The $2,354.92 of loan interest goes to 9829
+  as $2,355.00. Positive Fund 2 of $1,783.47 goes to T1 line
+  13000 in cents. The negative AGR-1 box 18 controls correctly
+  stop with the scope reason for the separate deduction on 23200.
+  [T1175 (25), endnote 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Guide RC4060, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-06.html) · [AGR-1 (25), box 18](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/agr-1/agr-1-fill-25e.pdf)
+- Custom feeding belongs in Total A and its purchases in Total C.
+  For the directed cash farm with $10,000.00 on 9950 and $2,175.00
+  spread over the four other supported fee lines, the issue's
+  rounding allowance gives a box 048 limit of $12,176.50.
+  The return with $12,176.51 stops. The accrued-fee reminder applies
+  to accrual farms because the slip can include fees already reported.
+  The accrual stock controls exercise -$2.49, -$2.50 and -$2.51
+  on 9950 and 9960. They print as -$2.00, -$3.00 and -$3.00.
+  Negative cash entries are invalid.
+  [Guide RC4060, chapter 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html)
+
+### Differences found during development
+
+- Couple 699 in both seeds exposed an oracle rounding error on 9829.
+  Chart C allows $78.99 and the farm-use ratio is 9,000 ÷ 18,000.
+  The share is exactly $39.495. T1163 rounds the amount on 9829
+  to $39.00. The checker had rounded to cents first, producing
+  $40.00. The $1.00 farm profit difference then flowed into
+  Schedule 8, net income and the partner's entered amounts. The
+  smallest directed version allocates half of $0.99 of truck interest.
+  The exact $0.495 rounds to zero on 9829. Half of $1.00 rounds
+  to $1.00. The engine is right. The initial probe also lacked the
+  engine's supplemental Chart A financing entries. They provide the
+  amounts underlying 9829 and do not enter the running-cost subtotal.
+  [T1163 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1163/t1163-25e.pdf) · [Guide RC4060, line 9829](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/rc4060/rc4060-05.html#line9829)
+- Random return 6518 in seed 777411 and return 1586 in seed 777412
+  each have two independent stops. On T1175 column 21, the Class 8
+  basis of $4,072.00 allows $477.00 after 214 days. The entered
+  $477.58 rounds to $478.00. The second return's Class 50 basis
+  of $2,403.00 allows $655.00 after 181 days. Its $655.52 claim
+  rounds to $656.00. Both filers also had pensionable wages and
+  started receiving CPP in 2025. Schedule 8 Part 2 requires a
+  prorated exemption whose month count is unresolved. The engine
+  correctly stops for that reason and the oracle now checks both.
+  [T1175 (25), Area A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1175/t1175-25e.pdf) · [Schedule 8 (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+### Comparison
+
+Both runs exited 0 against `f6ebe00`. The 527 hand-worked returns
+agreed on 57,013 values, including 910 in the six new fixtures.
+Both type checks and all 5,125 tests passed.
+
+| Check | Seed 777411 | Seed 777412 |
+| --- | ---: | ---: |
+| Base returns | 19,232 | 19,232 |
+| Random / directed returns | 12,000 / 4,675 | 12,000 / 4,675 |
+| Shared tax rows | 6,761,075 | 6,800,003 |
+| Benefit rows | 542,547 | 548,535 |
+| Random returns with T1163 input | 3,819 | 3,826 |
+| Cash / accrual T1163 calculations | 2,621 / 959 | 2,644 / 969 |
+| Negative Total A / negative Total C | 423 / 471 | 425 / 483 |
+| Mandatory inventory / optional inventory / home expense add-back | 1,073 / 1,402 / 462 | 1,050 / 1,424 / 477 |
+| Mandatory inventory with current home expenses | 270 | 278 |
+| Loan interest / lease costs on 9829 | 983 / 249 | 1,008 / 257 |
+| CCA / recapture / terminal loss | 3,207 / 834 / 786 | 3,247 / 826 / 786 |
+| Main loss / restricted loss with T1A Part 4 P / prior restricted loss | 780 / 677 / 252 | 779 / 691 / 260 |
+| Fund 2 with T1163 / without T1163 | 765 / 1,623 | 767 / 1,641 |
+| With T4A box 048 / accrued-fees reminders | 1,067 / 115 | 1,108 / 114 |
+| With clergy deduction / allowable business investment loss | 1,704 / 1,137 | 1,719 / 1,137 |
+| With child care / workers benefit / disability supports | 803 / 467 / 1,232 | 825 / 475 / 1,261 |
+| With OAS / EI repayment / benefits request | 299 / 438 / 582 | 295 / 427 / 587 |
+| Within a cent of minimum tax | 3 | 3 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples with one or both / both on T1163 | 461 / 327 | 461 / 327 |
+| Couple setup stops compared | 11 | 11 |
+| Slip order / empty / all-zero / split checks | 803 / 804 / 805 / 804 | 822 / 823 / 824 / 823 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 30.51 s | 33.57 s |
+
+Each seed paired T1163 with every other random part except a separate
+self-employment business, which the directed T1163 and T2125 return
+covers as a scope stop. Couple setup stops were separately compared
+before replacements were drawn. They arose from excessive equipment
+CCA claims, a business investment loss carryover or negative T1-M
+net eligible income.
+
+The check verifies income tax and the separate family benefit estimates.
+Participation, commodity eligibility and the AgriStability and AgriInvest
+payments are outside its scope. The fixtures verify the oracle's T691 rows.
+The live comparison checks the resulting minimum-tax decision.
+
+## December 25, 2026 · #207 clergy residence
+
+Checked T1223 E (25), T1-M E (25), T777 E (25), T1A E (25), the
+Federal Worksheet and the CRA reporting pages on December 25, 2026.
+The two T1223 month entries are counts. A qualifying job with
+$10,500.00 of income and $5,250.00 of rent gives $3,500.00 on
+row 10 for three months and $4,000.00 for four. With a $7,000.00
+provided home, the section C limit makes the claim $10,500.00
+either way. Without the provided home, an unanswered part month
+changes the deduction and requires the CRA's answer.
+[T1223 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf)
+
+- When row 6 and row 7 both show $1,200.00, row 8 and row 10
+  are zero. The engine correctly shows section B because the
+  filer entered an owned or rented home. The oracle initially
+  omitted the worksheet at zero and treated the month counts
+  as dollars in the live comparison. Neither changed tax.
+- The CRA's reporting instruction for 10400 applies to the
+  clergy housing in boxes 14 and 30 even when the deduction
+  works out to zero. A single $45,000.00 T4 with $0.01 of
+  confirmed clergy housing and equal rows 6 and 7 leaves
+  $44,999.99 on 10100, $0.01 on 10400 and $0.00 on 23100.
+  The initial oracle kept the penny on 10100. The engine
+  routes it correctly. With no clergy entry, BrightTax has
+  no identified clergy share of box 30 to move.
+  [CRA line 10400, clergy housing instructions](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10400-other-employment-income.html)
+- A $20,000.00 new-workplace T4 and a $6,000.01 share of line
+  23100 give $13,999.99 on T1-M row 28 before any other applicable
+  deductions. At $14,000.00 of costs, row 29 is $13,999.99 and
+  row 30 is $0.01. A split return without the 23100 share cannot
+  supply row 28. Where both the T777 home-office limit and moving
+  costs were unresolved, the engine reported the moving stop first.
+  [T1-M (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1-m/t1-m-25e.pdf)
+- In the same-job control, T777 row 54 claims $1,000.01.
+  At $16,000.00 on row 53 and $15,000.00 on 23100, only
+  $1,000.00 would remain if the clergy deduction came first.
+  The forms do not resolve that order. One more cent on row 53
+  restores the full $1,000.01. The 23100 deduction is irrelevant
+  to that job's limit when the office serves a separate job.
+  The T2125 and T2042 controls instead carry the home-office
+  deduction from 9945 to T1223 row 7 for the same home and period.
+  [T777 (25), rows 51–55](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) · [Guide T4044, chapters 2 and 3](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html)
+- The Federal Worksheet subtracts 23100 from earned employment
+  income after excluding wage-loss payments. With $4,389.99 of
+  resulting earnings the directed filer receives no supplement.
+  At $4,390.00 and one cent above, the listed costs hit the
+  $1,504.00 supplement cap. Adding $1,000.07 of wage-loss
+  replacement to the same pay leaves all three results unchanged.
+  [Federal Worksheet (25), page 9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf)
+- In the T1A control, $20,000.00 of T4 income less the $6,000.00
+  clergy deduction leaves $14,000.00 in Part 2 income. A $2,000.00
+  farm loss and a $12,000.00 allowable business investment loss use it
+  in full. Increasing the allowable loss by one cent produces $0.01
+  on G, all attributable to the farming-loss balance on K, leaving
+  $0.00 on L. The return stops for the unused farm loss.
+  [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- The three minimum-tax controls carry $6,000.01, $13,000.03 and
+  $19,000.04 to T691 row 60. They compare estimates one cent
+  below and at zero to the stop one cent above, where Part 5
+  rows 3 and 4 give $76,077.21 and $76,077.20.
+  BrightTax does not publish a T691 ledger. The hand-worked
+  checks cover its recorded values and the live check compares its
+  effect on the estimate decision.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `9c180ce`. All 521 hand-worked returns
+agreed on 56,103 values, including 946 values in the six clergy
+fixtures. Both type checks and all 5,085 tests passed.
+
+| Check | Seed 777381 | Seed 777382 |
+| --- | ---: | ---: |
+| Base returns | 19,112 | 19,114 |
+| Random / directed returns | 12,000 / 4,566 | 12,000 / 4,566 |
+| Shared tax rows | 6,736,435 | 6,669,607 |
+| Benefit rows | 556,952 | 555,739 |
+| Random returns with a clergy entry | 6,794 | 6,792 |
+| Provided / owned or rented / both | 1,699 / 3,395 / 1,700 | 1,701 / 3,398 / 1,693 |
+| With tips / commissions / stock options / wage-loss pay | 4,355 / 3,365 / 2,430 / 940 | 4,346 / 3,355 / 2,428 / 877 |
+| With a moving deduction | 2,118 | 2,049 |
+| With home office deduction on T777 / T2125 / T2042 | 2,006 / 311 / 359 | 1,952 / 304 / 344 |
+| With medical supplement / workers benefit | 1,011 / 819 | 995 / 804 |
+| With child care / T929 / northern deduction | 1,077 / 1,908 / 3,702 | 1,066 / 1,872 / 3,657 |
+| With farm loss / business investment loss | 1,022 / 1,741 | 986 / 1,710 |
+| With OAS / EI repayment | 480 / 712 | 510 / 728 |
+| With a benefits request after a positive deduction | 991 | 973 |
+| Within one cent of minimum tax | 9 | 9 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples with one or both / both deducting 23100 | 538 / 103 | 537 / 101 |
+| Couple setup stops compared | 0 | 2 |
+| Unchanged tax when benefits requested | 3,150 | 3,152 |
+| Slip order / empty / all-zero / split checks | 840 / 841 / 842 / 841 | 836 / 837 / 838 / 837 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 32.42 s | 28.38 s |
+
+The two additional setup comparisons in seed 777382 both stopped
+because T1-M row 28 would be negative. The engine gave the same
+reason and the checker drew replacements.
+
+Both runs confirmed the stops for an unconfirmed employment status,
+qualifying function, pay and housing, or costs and claim order. They
+also confirmed the entry errors for a missing section B, housing above
+the slip amount and a missing or excessive new-workplace share. The
+directed part-month and other-claim stops follow the T1223 calculations
+above. The T777 stops reflect an unresolved limit when the office may
+serve the qualifying job.
+
+The checks use entered confirmations for qualifying work, housing costs
+and which person claims first. They do not verify those facts or a
+CRA decision about part months. For housing outside the T4, the check
+compares the project's documented scope stop.
+
+## December 25, 2026 · #208 allowable business investment loss
+
+The oracle uses the saved 2025 T1436, Schedule 3 and T691, the
+2025 T1A and Guide T4037 chapter 5, checked December 25, 2026.
+The partial-reduction fixture gives $26,000.00 on T1436 row 7
+and $21,000.00 on row 14, leaving $5,000.00 on rows 15 and
+17. Subtracting the reduction from the $15,555.57 gross loss
+leaves $10,555.57. The half-rate deduction goes to 21700 as
+$5,277.79. The $5,000.00 goes to Schedule 3 line 17800 and
+reduces $6,500.00 of gains to $1,500.00 before the inclusion rate.
+[T1436 E (2025), pages 1–2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf) · [Schedule 3 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+
+- In the mixed 25300 control, a $1,500.07 disposition gain,
+  $500.07 of T3 gains and $200.03 of T5 gains give $2,200.17
+  before the $500.03 reduction. Schedule 3 line 19900 and
+  T1 line 12700 are $850.07, the limit on 25300. A claim of
+  $850.08 is rejected.
+- In the OAS control, a gross loss of $15,289.64 gives $7,644.82
+  on 21700 and leaves $101,155.18 on 23400. The $1,155.18
+  repayment brings net income to $100,000.00, the amount on
+  25300. One more cent of gross loss adds one cent to T1A
+  amount B and leaves a carryover. The EI control has
+  $86,232.14 on 23400 and a $1,232.14 repayment. At a
+  $14,535.72 gross loss, the $85,000.00 on 25300 still uses
+  the full allowable loss. One cent more gives an unused
+  amount. [T1A (25), Part 2 amounts B and E–L](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- In the commission and rental control, a gross loss of
+  $59,419.68 gives $29,709.84 on 21700. Net income is
+  $800.02, exactly the stock-option deduction in amount B.
+  One cent more of gross loss gives $29,709.85 on 21700 and
+  a one-cent non-capital carryover. The rental loss and ABIL
+  both enter B, so either reason can describe the same T1A
+  stop in this case. A deductible farm loss is also counted
+  in H, where it can produce a distinct farming carryover.
+- Seed 777361 case 8184 has two independent stops. The
+  $1,150.01 prior restricted farm loss claim exceeds
+  $1,089.48 of current farm profit. Separately, the
+  $15,875.01 ABIL and the $4,517.01 rental loss contribute
+  to $13,202.48 at T1A amount G. Removing the 25200 claim
+  leaves G unchanged. The directed reproduction gives a
+  $0.01 non-capital carryover on T1A Part 2 L and enters
+  $0.02 of earlier restricted loss with $0.01 on line 14100.
+  Both reasons apply under their own form tests. [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [Guide T4002, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html)
+- In the reclassification minimum-tax control, $7,299.97
+  on 21700 flows through taxable income to T691 row 1.
+  Schedule 3 line 19700 instead feeds row 15 and line 12700
+  feeds row 21. At the positive boundary those rows are
+  $2,388,563.00 and $1,194,281.50, giving the $1,194,281.50
+  adjustment on row 23. Part 5 rows 3 and 4 are $595,339.43
+  and $595,339.42, so the estimate stops for one cent.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `f0abe0c8c0906772b10120c967f474ec390b33ac`.
+All 515 hand-worked returns agreed on 55,157 values, including
+658 values in the six new fixtures. Both type checks and all
+5,040 tests passed.
+
+| Check | Seed 777361 | Seed 777362 |
+| --- | ---: | ---: |
+| Base returns | 18,999 | 18,999 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,453 | 4,453 |
+| Shared tax rows | 6,954,013 | 6,978,476 |
+| Benefit rows | 576,858 | 578,429 |
+| Returns tagged with business investment loss | 6,258 | 6,258 |
+| No prior deduction / partial reduction / full reduction | 1,928 / 1,572 / 2,261 | 1,935 / 1,565 / 2,270 |
+| Odd cents on T1436 row 18 | 3,392 | 3,399 |
+| With Schedule 3 dispositions / net capital loss | 2,972 / 2,602 | 2,957 / 2,571 |
+| With T3 gains / T5 gains / line 25300 | 3,340 / 3,388 / 1,237 | 3,343 / 3,401 / 1,243 |
+| With main / restricted / earlier farm loss | 489 / 541 / 191 | 494 / 545 / 195 |
+| With business income / rental loss | 1,877 / 2,139 | 1,959 / 2,107 |
+| With stock options / commissions and job expenses | 3,313 / 1,952 | 3,312 / 1,999 |
+| With northern deduction / child care / CWB | 2,470 / 1,115 / 872 | 2,479 / 1,098 / 854 |
+| With T929 row 4 / row 5 | 2,194 / 1,828 | 2,196 / 1,829 |
+| With OAS repayment / EI repayment | 523 / 672 | 532 / 654 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples where both claimed an ABIL | 165 | 165 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 29.78 s | 28.79 s |
+
+The checker takes the filer’s calculated totals for earlier deductions
+and reductions as inputs. It checks the carryover decision for an
+unused ABIL. A request to apply that balance to another year is
+outside the estimate.
+
+### Linked-return setup regression
+
+During preparation, each return supplies amounts that go on the other
+person's return. A stop at that stage now becomes a separate engine
+comparison. The checker verifies its reason and draws a replacement
+so it can still reconcile 1,200 complete couples. This applies to both
+initial ledgers and the recalculations for child care and credit claims.
+
+Seeds 777371 and 777373 each stopped once while preparing a pension
+recipient. The recipient had an allowable business investment loss
+that left an unused loss under T1A Part 2, amounts B through L. Both
+stops matched the engine's `BUSINESS_INVESTMENT_LOSS_CARRY` reason.
+[T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+Each rerun used five workers and exited 0 against `f0abe0c`.
+It checked all 515 hand-worked returns (55,157 values), 12,000 random
+returns, 4,453 directed returns and 1,200 reconciled couples.
+There were no status, amount, benefit or invariant differences.
+
+| Seed | Setup stops compared | Shared tax rows | Benefit rows | Seconds |
+| --- | ---: | ---: | ---: | ---: |
+| 777371 | 1 | 6,938,926 | 570,851 | 28.76 |
+| 777372 | 0 | 6,966,110 | 576,026 | 29.40 |
+| 777373 | 1 | 6,959,014 | 578,525 | 30.00 |
+| 777374 | 0 | 6,974,135 | 580,512 | 29.33 |
+| 777375 | 0 | 6,997,149 | 570,441 | 29.07 |
+| 777376 | 0 | 6,964,644 | 579,613 | 29.33 |
+| 777361 | 0 | 6,954,013 | 576,858 | 37.08 |
+| 777362 | 0 | 6,978,476 | 578,429 | 39.58 |
+
+## December 25, 2026 · #204 farm losses
+
+The oracle uses the saved T2042, Schedule 8 and T691, the 2025 T1A
+and the CRA guide checked December 25, 2026. The restriction is
+applied after the inventory and home office steps. A $2,500.01
+restricted loss rounds to a $2,500.01 deduction with no T1A
+amount P. A $2,500.02 loss gives the same deduction and a one-cent
+remainder. At $32,500.01, T2042 line 9946 is −$32,500.01, T1
+line 14100 is −$17,500.00 and T1A Part 4 P is $15,000.01.
+[Guide T4002, chapter 5](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html) · [T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T1A (25), Parts 2 and 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+- The T1A control has $990.00 of employment income after the
+  unused plan contribution, $150.00 on T1 line 22900, $80.00 of
+  interest, a $30.00 rental loss and a $5.00 stock-option
+  deduction. An $885.00 main farm loss leaves amount G at zero.
+  One cent more gives a one-cent farm loss at K and needs a
+  separate carryback or carryforward calculation.
+- With $81,200.00 of pensionable wages and a $2,500.00 deductible
+  farm loss, Part 5 rows 4 and 22 both carry −$2,500.00. Row 30
+  is zero. Row 33 is $78,700.00, which brings in rows 34–42.
+  A loss leaves no earnings subject to second additional CPP,
+  so row 42 is also zero and Part 3b determines the employment
+  amounts. The trial comparison also found Part 5 working on
+  active break-even businesses. Page 1 routes filers reporting
+  both sources to Part 5 even when line 1 is zero.
+  [Schedule 8 (25), pages 1 and 5–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+- In the mixed farm case, line 9899 is −$6,060.03. Inventory
+  rows 9941 and 9942 add $230.07 and $700.01, leaving a $5,129.95
+  loss. Farm home office row 7O carries $490.03 and 9945 is blank.
+  The commission deduction is $2,400.01 and box 77 adds $330.03
+  to line 22900. GST370 rebates $66.19 on eligible deducted costs.
+  The moving variant separately deducts $2,100.03. The alternate
+  variant takes $870.01 of unused wage-loss contributions against
+  plan payments. The senior variants check OAS repayment after
+  the restricted loss.
+- For current-loss minimum-tax controls, T691 row 69 is
+  $4,430.12, row 70 is $3,150.04 and row 71 is $250.01.
+  Row 77 leaves $1,030.07. The earlier-loss controls instead have
+  $6,500.16 on line 25200 and T691 row 48. Only the $5,000.09
+  restricted portion is uncertain, so row 41 is checked at zero
+  and at $5,000.09, leaving $1,500.07 on row 50 at the upper
+  bound. The public comparison observes the minimum-tax referral
+  at the cent boundary.
+  [T691 (25), Part 1 rows 41 and 48–50, rows 69–77, and Part 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `8efacf48b179f1d37e76d305410ef90dc0c1b23b`.
+All 509 hand-worked returns agreed on 54,499 values, including
+1,071 across the six farm-loss fixtures. Both type checks and
+all 5,010 tests passed.
+
+| Check | Seed 777341 | Seed 777342 |
+| --- | ---: | ---: |
+| Base returns | 18,933 | 18,933 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,393 | 4,393 |
+| Shared tax rows | 6,901,405 | 6,912,370 |
+| Benefit rows | 579,710 | 583,159 |
+| Main-source / restricted loss with a worked ledger | 1,007 / 1,075 | 963 / 1,074 |
+| Earlier restricted loss claimed on 25200 | 375 | 380 |
+| Both kinds of earlier losses claimed on 25200 | 156 | 155 |
+| Farm loss with wages and Part 5 | 2,058 | 2,020 |
+| With inventory / machinery / farm home office | 1,019 / 2,053 / 591 | 1,004 / 2,008 / 568 |
+| With interest / rental loss / stock option deduction | 2,049 / 895 / 634 | 2,004 / 856 / 614 |
+| With northern deduction / T929 row 4 / T929 row 5 | 846 / 707 / 532 | 817 / 704 / 523 |
+| With child care / workers benefit / OAS repayment | 622 / 359 / 185 | 589 / 372 / 182 |
+| With box 77 / box 87 / wage-loss contributions | 242 / 892 / 280 | 235 / 891 / 263 |
+| With moving deduction / GST rebate | 849 / 1,176 | 869 / 1,114 |
+| With deductible commission expenses on T691 row 70 | 128 | 117 |
+| Couples reconciled | 1,200 | 1,200 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 31.71 s | 35.82 s |
+
+The check takes the filer’s loss classification and prior-year balance
+as inputs. It stops on a loss to carry under T1A Part 2. Requests for
+carryback and the use of an earlier loss on a sale of farmland are
+outside the estimate.
+
+## December 25, 2026 · #200 remaining T4 amounts
+
+The oracle uses the saved T1, T777, Schedule 6, T778, the federal
+worksheet and T691, plus CRA guidance checked December 25, 2026.
+Box 42 stays within box 14. Box 77 goes directly to 22900. The
+commission cap applies after T777 row 17. In the one-cent-below
+case, $600.01 of meals and $0.01 of entertainment give $300.01 on
+row 4 and $400.01 on row 17 with $100.00 of advertising. A
+$400.00 commission limit and a $1.01 repayment give $401.01
+on line 22900. The salary control has no commission cap.
+[T777 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf) · [Guide T4044, chapter 2](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html)
+
+- Two volunteer employers pay $1,660.04 in total. Keeping the
+  exemption leaves that amount on line 10105. Electing to count it
+  for CWB puts it on Schedule 6 rows 4 and 8 and sets line 38105 to
+  1. Answering no sets it to 2. For the same inputs, T778 includes
+  $1,660.04 in earned income and T929 row 4 stays at $4,200.00.
+  A federal firefighter or rescue claim transfers the pay to 10100.
+  The Saskatchewan medical first responder claim can coexist with
+  the exemption. [Line 10100](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10100-employment-income.html) · [Schedule 6 (25), pages 2–3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s6/5000-s6-25e.pdf)
+- In the medical supplement control, the plan pays $21,500.00 and
+  $1,000.01 of unused contributions offset those payments. At the
+  boundary, 10100 is $26,139.99. Excluding $20,499.99 of taxable
+  plan payments and deducting $1,250.00 on 22900 leaves $4,390.00
+  for the separate federal worksheet earnings test. One cent below
+  produces no supplement. Excess unused contributions floor the
+  taxable plan amount at zero. [Federal Worksheet (25), line 45200](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [CRA line 10130](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10130-wage-loss-replacement-contributions.html) · [IT-428, paragraph 25](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/it428/archived-wage-loss-replacement-plans.html)
+- T691 row 48 is $5,300.03 in both minimum-tax profiles. In the
+  capped profile, row 69 is $4,200.04. Rows 70 and 71 exclude
+  $1,650.00 of commission expenses and $250.01 of fees, leaving
+  $2,300.03 on row 77. In the uncapped profile, rows 69 and 70 are
+  $6,650.07 and $4,100.03, and row 77 stays at $2,300.03. In these
+  cases, Part 5 row 11 is positive only when row 3 exceeds row 4. The public
+  return comparison checks this decision. [T691 (25), Part 1 page 4 and Part 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `f55e8b364e75bdbf9db5e9b4d6ff25a9b44739e7`.
+All 503 hand-worked returns agreed on 53,428 values, including
+907 values in the six new fixtures. Both type checks and all
+4,965 tests passed.
+
+| Check | Seed 777321 | Seed 777322 |
+| --- | ---: | ---: |
+| Base returns | 18,861 | 18,861 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,327 | 4,327 |
+| Shared tax rows | 6,822,964 | 6,778,410 |
+| Benefit rows | 581,141 | 575,606 |
+| Commission method / cap binds | 753 / 411 | 779 / 453 |
+| Salaried method with commissions | 2,896 | 2,878 |
+| Home office / job vehicle / meals or entertainment | 3,601 / 1,853 / 1,161 | 3,563 / 1,868 / 1,182 |
+| Workers’ compensation repayments | 1,770 | 1,698 |
+| Volunteer exemption / pay taxed for a federal volunteer credit | 3,201 / 1,862 | 3,192 / 1,837 |
+| Provincial first responder credit with the exemption | 916 | 882 |
+| Schedule 6 election yes / no | 984 / 1,013 | 980 / 994 |
+| Wage-loss contributions / with medical supplement | 1,597 / 213 | 1,615 / 220 |
+| With farm machinery / stock options | 3,790 / 2,789 | 3,743 / 2,751 |
+| With northern deduction / child care | 3,769 / 1,725 | 3,745 / 1,722 |
+| With T929 row 4 / row 5 | 3,499 / 2,912 | 3,485 / 2,917 |
+| With workers benefit / OAS repayment | 1,080 / 861 | 1,117 / 866 |
+| Couples reconciled | 1,200 | 1,200 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 27.46 s | 27.81 s |
+
+These comparisons cover one job’s commission expenses and one wage-loss
+plan. The inputs identify individual T4 slips, so the checker cannot
+identify several slips from the same volunteer employer.
+
+## December 25, 2026 · #197 farm machinery, sales and trade-ins
+
+The oracle uses the saved T2042 E (25) and Guide T4002 chapter 4,
+checked December 25, 2026. Areas B and C carry the full eligible
+equipment and building costs. Area D subtracts selling expenses and
+totals the farm proceeds by class. The trade-in fixture puts $90,000.00
+in Area B and $30,000.00 in Area D. Area A column 7 is $120,000.00.
+Columns 14 and 16 each carry $30,000.00, leaving $60,000.00 of
+qualifying additions for column 17. Its $30,000.00 adjustment brings
+column 19 to $150,000.00. Column 21 is $45,000.00 and column 22 is
+$75,000.00. T2042 line 9936 takes the $45,000.00 claim.
+[T2042 (25), pages 3 and 5–9](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Guide T4002, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html)
+
+- Two net sales total $450.01. When column 7 is −$0.01, recapture
+  raises other line 9600 income from $70.03 to $70.04, including
+  when another machine stays in the class. When column 7 is $0.01
+  and no property stays, the terminal loss raises line 9790 from
+  $30.01 to $30.02. Both outcomes give zero in columns 21 and 22.
+- For a Class 12 claim of $1,020.00, line 9899 is −$520.01,
+  −$520.00 or −$519.99 across the three receipts controls. With
+  $520.00 of purchased stock, the mandatory adjustment on 9942
+  gives a one-cent loss or breaks even. Only the one-cent loss
+  needs the additional farm loss calculation.
+- The directed refusals cover a chosen amount above Area A column
+  21's ceiling, net proceeds a cent above original cost, selling
+  costs a cent above proceeds, and a sale with unconfirmed facts
+  even at a zero CCA claim. A Class 6 sale needs a building and land
+  calculation outside the supported scope. Duplicate classes and
+  mismatched fiscal periods would misstate Area A. A retained class
+  with no amounts asks the filer to enter the missing amounts or
+  omit the fully depreciated class.
+- Active farm machinery flows through T1 line 14100 into T691 row 1.
+  The directed minimum-tax cases compare Part 5 rows 3 and 4 at one
+  cent below, at, and one cent above the limit. T691 rows 5 to 7
+  cover rental property. They do not add back active farm machinery
+  CCA. [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The first full run of 777301 found four differences in which stop
+appeared first. Both stops were valid. The directed reproduction
+has $0.01 of farm receipts and $0.02 of Class 12 CCA. T2042 line
+9899 is −$0.01 and the cash inventory information for line 9942
+is missing. With $1.00 of pensionable pay and the start of CPP
+retirement benefits at 60, Schedule 8 Part 2 also needs the CPP
+start month to establish the exemption. The checker accepts either
+stop only when both are independently required.
+[T2042 (25), Part 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Schedule 8 (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 against `752f18629c41c4cc749dd2c719605f0a8553dda7`.
+All 497 hand-worked returns agreed on 52,521 values, including
+919 values in the six new machinery fixtures. Both type checks
+and all 4,941 tests passed.
+
+| Check | Seed 777301 | Seed 777302 |
+| --- | ---: | ---: |
+| Base returns | 18,816 | 18,816 |
+| Random returns | 12,000 | 12,000 |
+| Directed returns | 4,288 | 4,288 |
+| Shared tax rows | 6,806,871 | 6,829,285 |
+| Benefit rows | 585,411 | 588,897 |
+| Machinery-tagged returns | 5,118 | 5,103 |
+| Positive machinery CCA | 3,924 | 3,929 |
+| Positive CCA in Classes 6 / 8 / 10 | 2,216 / 594 / 995 | 2,196 / 596 / 987 |
+| Positive CCA in Classes 12 / 16 / 50 | 631 / 1,279 / 589 | 634 / 1,293 / 590 |
+| Several machinery classes | 3,132 | 3,131 |
+| Sale or trade-in | 3,338 | 3,374 |
+| Recapture / terminal loss | 1,183 / 1,081 | 1,193 / 1,077 |
+| Short year with positive CCA / positive chosen claim | 2,542 / 448 | 2,536 / 439 |
+| With farm vehicle expense / home office expense | 2,407 / 1,210 | 2,396 / 1,194 |
+| With inventory adjustment / rental loss | 2,044 / 1,802 | 2,042 / 1,814 |
+| With stock options / northern deduction | 1,396 / 1,874 | 1,381 / 1,891 |
+| With T929 row 4 / row 5 | 1,753 / 1,376 | 1,738 / 1,368 |
+| With child care / workers benefit / OAS repayment | 1,198 / 484 / 443 | 1,205 / 510 / 457 |
+| Couples reconciled | 1,200 | 1,200 |
+| Couples where both claimed positive machinery CCA | 279 | 279 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 27.44 s | 27.43 s |
+
+The public result exposes the minimum-tax decision. The checker works
+the T691 amounts independently. This pass covers the supported classes
+and ordinary sales. It does not model replacement-property elections,
+building sales or mixed personal-use classes.
+
+## December 25, 2026 · #193 stock options and mission pay
+
+The oracle uses the saved 2025 T1212, T1, T691 and payroll forms
+and the CRA instructions checked December 25. T1212 adds the full
+release to line 10100 and half to line 24900. T4 box 14 already
+contains any options benefit shown in box 38 or 90. Line 24900
+also adds the four printed T4 deduction amounts, and line 24400
+takes box 43. Both reduce taxable income after line 23600. T2209
+note 3 subtracts both deductions from net income for its credit
+ratio.
+[T1212 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf) · [CRA line 24900](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-24900-security-options-deductions.html) · [CRA line 24400](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-24400-canadian-forces-personnel-police-deduction.html) · [T2209 (25), note 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+
+- The mixed farm case has $4,923.57 of mandatory inventory
+  adjustment, $1,418.61 of vehicle expenses, $3,004.91 of CCA and
+  $1,110.02 of business-use-of-home costs. T2042 line 9946 is
+  $1,490.01. With a $2,500.05 deferred release, T929 row 4 is
+  $25,490.06 and row 5 is $23,606.47. The filed line 23600 is
+  $19,106.46, giving a $3,821.29 cap on T2222 row 12 before any
+  travel deduction. [T2042 (25), pages 3–8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [T929 E (24)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t929/t929-24e.pdf) · [T2222 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf)
+- In the Form T1A control, $10,020.01 of employment income and
+  $800.00 of farm profit give $10,820.01 at A. The $1,700.00
+  rental loss and $610.01 options deduction give $2,310.01
+  toward B. With $8,510.00 on line 24400, B equals A. One cent
+  more gives a $0.01 loss to review. A separate control with no
+  rental or business loss checks the reminder when the Step 4
+  employment deductions exceed line 23600 by one cent.
+  [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+- At the positive minimum-tax boundary, T691 rows 28, 29 and 35
+  are $1,750.00, $1,600.01 and $4,250.03. Their deductions are
+  restored in full through rows 32 and 38. Row 61 takes $4,900.07
+  of mission pay before the combined half add-back on row 80.
+  Part 5 rows 3 and 4 are $77,904.51 and $77,904.50. At that one-cent
+  difference the engine refers the filer for minimum tax. The
+  adjacent cases with zero or negative difference give estimates.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 on engine `646c31635bc5fc4ffbd68d4d3bae1e5fac5fc694`.
+All 491 hand-worked returns agreed on 51,602 values. The six new
+fixtures contributed 895. Both type checks and all 4,904 tests
+passed. The farm combinations below count cases that reached the
+calculation with line 24400, 24900 or a T1212 entry.
+
+| Check | Seed 777281 | Seed 777282 |
+| --- | ---: | ---: |
+| Base returns | 18,706 | 18,706 |
+| Random returns | 12,000 | 12,000 |
+| Random returns with security options | 4,364 | 4,364 |
+| Random returns with Forces or police pay | 3,273 | 3,273 |
+| Directed returns | 4,184 | 4,184 |
+| Shared tax rows | 6,795,704 | 6,792,310 |
+| Benefit rows | 588,835 | 589,235 |
+| With a farm inventory adjustment | 873 | 893 |
+| With farm home office / vehicle costs | 534 / 1,084 | 524 / 1,104 |
+| With farm CCA | 1,767 | 1,783 |
+| With northern deduction | 2,018 | 2,045 |
+| With T929 row 4 / row 5 | 1,865 / 1,555 | 1,856 / 1,538 |
+| With the workers benefit | 582 | 553 |
+| With OAS repayment / EI repayment | 545 / 772 | 588 / 730 |
+| With foreign tax credit / prior losses | 1,740 / 2,172 | 1,738 / 2,212 |
+| T1212 release without T4 pay | 356 | 365 |
+| Form T1A employment deduction reminders | 5 | 7 |
+| Couples reconciled | 1,200 | 1,200 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 30.09 s | 27.25 s |
+
+## December 25, 2026 · #187 farming income
+
+The oracle uses T2042 E (25), Schedule 8 and Guide T4002 checked
+December 25. It carries line 9659 to T1 line 14099, and line 9946
+to line 14100 and row 27. The T2042 vehicle, equipment and home
+calculations reuse the existing worksheet arithmetic with the
+farm form and printed line numbers. The six farm fixtures add
+904 values to the fixture comparison.
+[T2042 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [2025 T1, page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) · [Schedule 8, Parts 4 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+- The inventory controls start at a $500.00 loss on 9899. At
+  $499.99 of purchased stock with no optional adjustment, 4C is
+  a $0.01 loss and the estimate stops. At $500.00 of stock,
+  9942 is $500.00 and 4C is zero. A specified animal can be
+  valued at its cash cost above market. When 9942 is $500.00 and
+  market value is $490.00, 9941 has a zero ceiling. The accrual
+  controls reject a second inventory adjustment, and a cash loss
+  with missing stock values asks for the inventory entry.
+  [Guide T4002, lines 9899, 9941 and 9942](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-5.html) · [Guide T4002, farm losses](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html)
+- Two T4A slips carry $123.01 and $159.89 in box 048. At $282.90
+  or $282.91 on line 9601 the work is already accounted for in
+  farm receipts. At $282.89 the engine asks the filer to include
+  the full total. The $8.07 of tax in box 022 goes to line 43700.
+  [Guide T4002, line 9601](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-4.html) · [T4A (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t4a/t4a-fill-25e.pdf)
+- With $54.00 of farm profit and $2.00 of interest, T929 rows 4
+  and 5 are $54.00 and $56.00. A $1.00 supports deduction leaves
+  $55.00 on filed line 23600. For one Zone A day, the $11.00
+  residency amount meets the 20% cap on T2222 row 12. Deltas
+  of $0.05 in farm profit place row 12 one cent to either side.
+  [T929 E (24)](https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/t929.html) · [T2222 (25), page 7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2222/t2222-25e.pdf)
+- In the positive minimum-tax case, $7,000.01 of farm profit
+  flows into T691 row 1 through taxable income. With $4,500.07 on
+  row 55 and $8,030.00 on row 62, Part 5 rows 3 and 4 are
+  $77,117.98 and $77,117.97. The $0.01 on row 11 gives the
+  expected referral. The other two cases have row 11 equal to zero.
+  [T691 (25), Parts 1 and 5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+
+The first full runs exposed two checker assumptions. In seeds
+777261 and 777262, 16 and 18 filers had both a farm loss and a new
+CPP retirement pension with pensionable wages. The estimator
+referred them for CPP first. With $0.01 of farm revenue, $0.02 of
+expense and zero stock adjustments, T2042 row 4C is a $0.01 loss.
+For a filer turning 60 with $4,000.00 of pensionable wages and a
+first CPP retirement payment, Schedule 8 Part 2 independently
+requires checking the basic exemption. The checker accepts either
+referral when both conditions hold. [T2042 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf) · [Schedule 8 (25), page 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+Another two returns per seed broke even on T2042 without
+pensionable wages and had an unknown CPP election. The checker
+assumed the 12-month limits of $71,300.00 and $3,500.00 on
+Schedule 8 Part 4 rows 5 and 8. Those limits depend on Part 2
+columns B and E. For a 67-year-old with a pension and $0.01 each
+of farm receipts and expenses, row 27 is zero and Part 4 CPP
+is zero under every possible month count. The engine correctly
+leaves the unknown limits blank. The checker now preserves the
+known zero without assigning a month count. Directed cases cover
+both of these situations. [Schedule 8 (25), pages 3 and 6–7](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf)
+
+### Comparison
+
+Both seeds exited 0 on engine `52d52afd20af97c6b27d16fdea641770fc002d09`.
+All 485 hand-worked returns agreed on 50,707 values. Both type
+checks and all 4,880 tests passed. The engine revision for this
+comparison predates the [lookup change reviewed in #194](https://github.com/rp6186030/canadian-tax-engine/issues/194#issuecomment-8072986016).
+Three separate controls checked that a second empty statement leaves
+the active farm or business estimate available, and that vehicle
+costs with both statements empty need a choice of statement.
+
+| Check | Seed 777261 | Seed 777262 |
+| --- | ---: | ---: |
+| Base returns | 18,662 | 18,662 |
+| Random returns with a farming entry | 5,120 | 5,104 |
+| Directed returns | 4,146 | 4,146 |
+| Shared tax rows | 6,784,391 | 6,776,732 |
+| Benefit rows | 588,900 | 590,787 |
+| Farm and job with self-employment CPP payable | 1,857 | 1,840 |
+| Farm with a northern deduction / residency cap | 1,943 / 62 | 1,937 / 57 |
+| Farm with T929 row 4 / row 5 | 1,819 / 1,426 | 1,818 / 1,430 |
+| Farm with child care / CWB | 1,309 / 546 | 1,276 / 552 |
+| Farm with OAS repayment / benefits requested | 478 / 849 | 494 / 830 |
+| Farm with prior losses / rental loss | 2,198 / 1,875 | 2,207 / 1,834 |
+| Farm with home expenses / vehicle expenses | 1,267 / 2,462 | 1,269 / 2,460 |
+| Farm with CCA / T4A custom work | 4,183 / 1,278 | 4,150 / 1,258 |
+| Farm loss before inventory / breaks even after inventory | 1,071 / 523 | 1,091 / 533 |
+| Couples reconciled / with farm profit | 1,200 / 667 | 1,200 / 667 |
+| Discrepancies | 0 | 0 |
+| Node 26.10.0 with five workers | 125.96 s | 121.91 s |
+
 ## December 25, 2026 · #186 northern residents deductions
 
 The oracle uses the T2222 E (25) form and instructions checked
@@ -1016,11 +2426,10 @@ existing rental warning.
 
 Run the directed input named `Infirm adult with only 30425 and minimum
 tax delta +1` from `infirm_adult_boundaries()` with
-`questions.otherPersonSplitIncome` set to true. The engine reports
-`MINIMUM_TAX_OWED` before the split-income check. The oracle expects the
-T1206 reason because the engine has yet to establish an AMT liability.
-The public engine stops in both cases. The difference is its message
-that the filer owes minimum tax.
+`questions.otherPersonSplitIncome` set to true. At the time of this review, the engine
+reported minimum tax due before checking split income. The oracle expected
+the T1206 reason because the engine had yet to establish a minimum tax
+liability. Both stopped the return, but gave different reasons.
 
 | Row | With $22,000.00 on T1 line 23600 of the adult's return | With $29,000.00 on T1206 line 6 |
 | --- | ---: | ---: |
@@ -2483,7 +3892,7 @@ and an over-refusal for the form facts in this case.
 | --- | ---: | --- |
 | `MOVING_EXPENSE_ALLOCATION` | 910 | Correct refusal given the inputs. The allowable deduction differs across possible workplace shares of CPP and T777 expenses. |
 | `MOVING_CPP_ALLOCATION` | 126 | Correct refusal given the inputs. The allowable deduction depends on the enhanced CPP share. |
-| `MINIMUM_TAX_OWED` | 103 | Correct. Independent T691 Part 5 row 11 is positive. |
+| Minimum tax due | 103 | The engine stopped these returns at the time of this review. The independent calculation gave a positive T691 Part 5 row 11. |
 | `T4E_MULTIPLE_REPAYMENTS` | 2 | Both appeared below $82,125, one with two positive regular-benefit slips and one with an added zero-dollar slip in the invariant check. Project policy explains both refusals. The CRA chart is inactive and the correct repayment is $0.00 in both. |
 | `T4E_STOPPING_BOXES` | 1 | Correct scope refusal. The flag identifies an unsupported or unexplained slip box or code. |
 | `T5007_BOX11_REVIEW` | 1 | Correct scope refusal. The supplied answer leaves the person who must report box 11 unresolved. |

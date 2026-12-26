@@ -1,4 +1,5 @@
 // T2125 E (25) pp. 3 and 7, checked 2026-12-24. See docs/business-vehicle-2025.md.
+import { farmDollars } from './farm-dollars';
 import { EntryError } from '../entry-error';
 import type { BusinessVehicle, VehicleCost } from '../input/sections/businessVehicle';
 import { cents, minCents, multiplyDivide, ZERO } from '../money';
@@ -33,9 +34,10 @@ function interest(form: Worksheet, file: RateFile, loan: NonNullable<BusinessVeh
   return form.money('Chart A 4', label, allowed.amount, 'Chart B amount 19', [allowed]);
 }
 
-export function motorVehicleExpenses(form: Worksheet, file: RateFile, claim: BusinessVehicle) {
+function vehicleChart(form: Worksheet, file: RateFile, claim: BusinessVehicle) {
   const { businessKm, totalKm } = claim;
-  const farm = form.form === 'T2042';
+  const agri = form.form === 'T1163';
+  const farm = form.form === 'T2042' || agri;
   const business = form.count('Chart A 1', farm ? 'Kilometres you drove in the tax year to earn farming income' : 'Kilometres you drove in the fiscal period that was part of earning business income',
     businessKm, 'Business kilometres', [input('businessKm')]);
   const total = form.count('Chart A 2', farm ? 'Total kilometres you drove in the tax year' : 'Total kilometres you drove in the fiscal period',
@@ -49,13 +51,19 @@ export function motorVehicleExpenses(form: Worksheet, file: RateFile, claim: Bus
     return addLines(form, 'Chart A ' + line, label, parts);
   };
   // All other eligible running expenses fit on row 10, leaving 11 blank.
+  const financing: LineAmount[] = [];
+  function include(line: LineAmount) {
+    if (!agri) return [line];
+    financing.push(line);
+    return [];
+  }
   const costs = sum('12', 'Total motor vehicle expenses', [
     cost('3', 'Fuel and oil', 'fuel'),
-    ...(claim.interest ? [interest(form, file, claim.interest)] : []),
+    ...(claim.interest ? include(interest(form, file, claim.interest)) : []),
     cost('5', 'Insurance', 'insurance'),
     cost('6', 'Licence and registration', 'licence'),
     cost('7', 'Maintenance and repairs', 'maintenance'),
-    ...(claim.lease ? [chartC(form, file, claim.lease)] : []),
+    ...(claim.lease ? include(chartC(form, file, claim.lease)) : []),
     cost('9', 'Electricity for zero-emission vehicles', 'electricity'),
     cost('10', 'Other expenses (specify):', 'other'),
   ]);
@@ -67,6 +75,24 @@ export function motorVehicleExpenses(form: Worksheet, file: RateFile, claim: Bus
   const allowed = sum('16', 'Allowable motor vehicle expenses', [
     share, cost('14', 'Business parking fees', 'parking'), cost('15', 'Supplementary business insurance', 'supplementaryInsurance'),
   ]);
+  return { business, total, allowed, financing: financing[0] };
+}
+
+export function agriVehicle(form: Worksheet, file: RateFile, claim: BusinessVehicle) {
+  const { business, total, allowed, financing } = vehicleChart(form, file, claim);
+  const conditions = input('meetsConditions');
+  const costs = form.money('9819', 'Motor vehicle expenses', farmDollars(allowed.amount, 'businessVehicle'),
+    'Chart A amount 16 rounded to whole dollars. Interest and leasing go on line 9829', [allowed, conditions]);
+  const loan = financing && form.money('9829', 'Motor vehicle interest and leasing costs',
+    farmDollars(financing.amount, 'businessVehicle', BigInt(claim.businessKm), BigInt(claim.totalKm)),
+    `${claim.businessKm}/${claim.totalKm} times ${show(financing.amount)}, rounded to whole dollars`,
+    [business, total, financing, conditions]);
+  return { costs, loan };
+}
+
+export function motorVehicleExpenses(form: Worksheet, file: RateFile, claim: BusinessVehicle) {
+  const { allowed } = vehicleChart(form, file, claim);
+  const farm = form.form === 'T2042';
   return form.money(farm ? '9819' : '9281', 'Motor vehicle expenses (not including CCA) (amount 16 of Chart A)',
     allowed.amount, 'Chart A amount 16', [allowed, input('meetsConditions')]);
 }

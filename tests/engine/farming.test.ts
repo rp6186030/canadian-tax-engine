@@ -1,4 +1,5 @@
 // Invented entries. Expected values are worked from T2042 E (25) and the forms named below.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -7,6 +8,7 @@ import { checkInput } from '../../engine/input/check-input';
 import { farmIncomeHelp, farmInventoryHelp, farmProgramsQuestion, farmingConditionsQuestion, grainHelp } from '../../engine/input/sections/farming';
 import { businessCcaConditionsQuestion } from '../../engine/input/sections/businessCca';
 import { businessVehicleConditionsQuestion } from '../../engine/input/sections/businessVehicle';
+import { lateT4aConditionsQuestion } from '../../engine/input/sections/selfEmployment';
 import { QUESTIONS } from '../../engine/input/scope';
 import { NO_ENTRIES } from '../../engine/input/sections';
 import { ZERO } from '../../engine/money';
@@ -58,13 +60,11 @@ test.each([
   expect(a).toMatchObject({ status: 'invalid', problems: [{ field: 'farming.' + field }] });
   expect(JSON.stringify(a)).not.toContain('invented-private');
 });
-test('programs come first, even if other farm answers are stale', () => {
-  for (const f of [{ agriPrograms: true }, { agriPrograms: true, income: 'invented-private' }]) {
-    const a = run(f);
-    expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_PROGRAMS', field: 'farming.agriPrograms',
-      message: 'Saskatchewan individuals in either program generally need Form T1163 and Form T1164 for each additional farm. Use T1175 for depreciation and home expenses. Check Guide RC4060 or ask your program office which forms to use. If you only took money out of an old AgriInvest account, ask the CRA which form to use and where to report it.' }] });
-    expect(a).not.toHaveProperty('outcome');
-  }
+test('unsure about programs stops before the rest of the farm questions', () => {
+  const a = run({ agriPrograms: true });
+  expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_PROGRAMS', field: 'farming.agriPrograms',
+    message: 'Check with your program office whether you need Form T1163. Use T1164 for each additional farm and T1175 for depreciation and home expenses. BrightTax covers only one farm. Check Guide RC4060 before continuing.' }] });
+  expect(a).not.toHaveProperty('outcome');
   expect(run(farm('0.01', { meetsConditions: false }))).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_CONDITIONS' }] });
   for (const [key, code] of [['selfEmployment', 'SELF_EMPLOYMENT'], ['farmersFuelCharge', 'FARMERS_FUEL_CHARGE']] as const) {
     expect(run(farm('1.00'), { questions: { ...questions, [key]: true } })).toMatchObject({ status: 'unsupported', reasons: [{ code }] });
@@ -87,7 +87,7 @@ test('T4002 ch 3, 9899 loss needs stock before the remaining loss can be judged'
   for (const value of [z, '9.99']) {
     const a = run({ ...f, inventory: stock(value) });
     expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_LOSS',
-      message: 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss.' }] });
+      message: 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html' }] });
     expect(a).not.toHaveProperty('result');
   }
   for (const value of ['10.00', '10.01']) {
@@ -156,7 +156,7 @@ test.each([
   const f = farm('4500.00');
   if (gross > 117294) {
     const answer = run(f, changes);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+    expectNegativeBasic(answer);
     expect(answer).not.toHaveProperty('outcome');
     return;
   }
@@ -328,16 +328,16 @@ test('no sales, optional stock only, no home or vehicle', () => {
 });
 
 test('RC4060, T4002 chapters 1–3 and T2042. Complete questions and line help', () => {
-  expect(farmProgramsQuestion).toBe(`Are you taking part in AgriStability or AgriInvest for 2025? Answer yes if you are unsure.
-- AgriStability is income protection. Answer yes if you are in it for 2025, whatever year you joined, or plan to be. Also answer yes if you received an interim payment or targeted advance for 2025.
-- AgriInvest is a savings account with matching government deposits. Answer yes if you applied or plan to apply for 2025.
-- Answer yes if you took money out of an AgriInvest account in 2025.
-- An older AgriInvest account does not count by itself. Answer no if you are not applying for 2025 and took nothing out in 2025.
-- Crop insurance on its own does not count.`);
+  expect(farmProgramsQuestion).toBe(`Are you taking part in AgriStability or AgriInvest for 2025 and producing an allowable commodity?
+- For AgriStability, count 2025 coverage, plans to participate and any interim payment or targeted advance for 2025.
+- For AgriInvest, count an application you made or plan to make for 2025.
+- An old account, a withdrawal or crop insurance alone does not count. Enter taxable Fund 2 withdrawals separately.
+- Did you produce an allowable commodity such as grain or cattle? Check Guide RC4060, chapter 3. For AgriInvest, supply-managed products alone do not count. If you produced no allowable commodity, use T2042 and answer no.
+- Answer yes only if both parts apply. If unsure, choose Unsure and check with your program office before entering amounts.`);
   expect(farmIncomeHelp).toBe(`Rent from land you rent out is rental income, not farm income, even if you are paid with a share of the crop.
 - Use 9470 for beekeeping income and other livestock and animal products with no separate line.
 - Use 9540 for other taxable program payments such as disaster aid or compensation for destroying livestock.`);
-  expect(grainHelp).toBe(`Use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420.
+  expect(grainHelp).toBe(`On T2042, use lines 9371 to 9378 for the grains listed and 9370 for other grains and oilseeds. Put pulses on 9420. On T1163, use the commodity codes for Total A.
 Enter the full ticket amount before costs were taken off. Claim eligible costs separately.
 With accrual accounting, include all grain you sold in 2025, even if the ticket pays later. The points below are for the cash method.
 - A storage ticket is not a sale. Include an ordinary cash purchase ticket in the year you receive it.
@@ -345,11 +345,11 @@ With accrual accounting, include all grain you sold in 2025, even if the ticket 
 - If you swapped a storage ticket for a cash purchase ticket, use the date of the swap as the delivery date.
 - These deferral rules apply to wheat, oats, barley, rye, flaxseed and rapeseed (canola) grown in a designated area and delivered to a licensed primary or process elevator. All of Saskatchewan is a designated area.
 - For another crop or buyer, a ticket with interest or any uncertainty, check CRA bulletin IT-184R or ask the CRA before continuing.`);
-  expect(farmInventoryHelp).toBe(`With the cash method, fill this in if line 9899 is a loss or you choose to add inventory to income.
+  expect(farmInventoryHelp).toBe(`With the cash method, fill this in if line 9899 of T2042 or line 9969 of T1163 is a loss or you choose to add inventory to income.
 - For purchased stock, count feed, seed, fertilizer, fuel, cattle and other animals that you bought, paid for and still had at year-end, whatever year you bought them. Except for the animals in the last point, use the lower of what you paid and market value for each item or group. Add them up. Leave out seed already planted and fertilizer already applied. Enter zero if none.
 - For total market value, include all farm stock at year-end, even crops you grew and standing crops. Do not count planted seed or applied fertilizer again.
 - Enter any optional amount to add to income, or zero. It cannot be more than the total market value less the mandatory amount. If the mandatory amount is the same or higher, enter zero.
-- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 also allows a lower value using its charts. If you bought the animal from a relative, check the guide first.`);
+- Horses are valued differently. So are registered cattle if you told the CRA you chose this treatment. You can use what you paid, even if the animal is now worth less. Guide T4002 and Guide RC4060 also allow a lower value using their charts. If you bought the animal from a relative, check the guide first.`);
   const ask = (value: Fields) => {
     const checked = checkInput(entries(value));
     if (checked.status !== 'supported' || !checked.input.farming || checked.input.farming.agriPrograms) throw new Error('Expected a farm');
@@ -443,7 +443,7 @@ test('T2042 pp. 3, 5, 7–8. Shared equipment and vehicle charts use the farm fo
   if (parsed.status !== 'supported' || !parsed.input.businessCca || !parsed.input.businessVehicle) throw new Error('Expected both claims');
   const { businessCca, businessVehicle } = parsed.input;
   const ccaText = businessCcaConditionsQuestion(businessCca, 'T2042');
-  expect(ccaText.split('\n')).toContain('- I checked the class for each farm purchase. I left out tractors, combines, buildings and quota. Owning them does not prevent me from claiming eligible equipment.');
+  expect(ccaText.split('\n')).toContain('- I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, Class 6 farm buildings, fences, dugouts or classes with sales that I entered. I left out quota.');
   expect(ccaText.split('\n')).toContain('- Each opening balance comes from column 19 of Area A on my 2024 Form T2042. I still owned equipment in that class when my 2025 business year ended.');
   const carText = businessVehicleConditionsQuestion(businessVehicle, 'T2042');
   expect(carText.split('\n')).toContain('- I kept the class and whole-vehicle balance from Area A, column 19 of my 2024 Form T2042. This balance covers only this vehicle. If that form shows no balance for it, leave out this claim.');
@@ -482,8 +482,21 @@ test('Chart C is on T2042, and Area B includes only equipment purchases', () => 
   expect(JSON.stringify(farmLines(a))).not.toContain('T2125');
 });
 
+test.each(['5000.00', '3000.00'])('T4002 p. 13, late slip with %s reported earlier and a different current business', t4aReportedEarlier => {
+  const t4aSlips = [{ hasOtherBoxes: false, box048: '5000.00' }];
+  const lateBusiness = { ...business, sales: z, t4aReportedEarlier };
+  const lateFarm = farm(z, { method: 'accrual', t4aReportedEarlier });
+  const stop = { code: 'MULTIPLE_BUSINESSES', field: 'farming', cra: 'Forms T2042 and T2125',
+    message: 'BrightTax cannot combine a farm and another business, even if one only has fees or commissions from an earlier year. When you prepare your return, leave out any amount you already reported and include all other income from both.' };
+  expect(run(farm('90000.00'), { selfEmployment: lateBusiness, t4aSlips })).toEqual({ status: 'unsupported', reasons: [stop] });
+  // A partially reported farm slip also leaves fees unaccounted for on 9601.
+  const reasons = t4aReportedEarlier === '5000.00' ? [stop] : [stop, { code: 'T4A_048_SALES' }];
+  expect(run(lateFarm, { selfEmployment: business, t4aSlips })).toMatchObject({ status: 'unsupported', reasons });
+});
+
 test('one active statement only, no duplicate vehicle costs or empty second business', () => {
-  expect(run(farm('1.00'), { selfEmployment: business })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MULTIPLE_BUSINESSES' }] });
+  expect(run(farm('1.00'), { selfEmployment: business })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MULTIPLE_BUSINESSES',
+    message: 'BrightTax cannot combine a farm and another business. Include both when you prepare your return.' }] });
   const selfEmployment = { ...business, sales: z, meetsConditions: false };
   const empty = farm(z, { meetsConditions: false });
   const costs = { businessVehicle: car };
@@ -526,7 +539,7 @@ test('T4002 line 9942 allows a purchased horse at cash cost even above market', 
 test('a cash loss only suggests more inventory when there is room on 9941', () => {
   // $10 paid, purchased stock $4 and total stock $5. MIA $4, optional room $1.
   const f = farm(z, { expenses: { 9711: '10.00' } });
-  const why = 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss.';
+  const why = 'A farm loss remains after inventory adjustments. How much you can deduct depends on whether farming was your main source of income. Check Chapter 5 of Guide T4002 or ask the CRA before claiming the loss. https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html';
   const more = ' With the cash method, you can also choose to add inventory to income, up to its market value. You deduct that amount next year.';
   for (const [optional, hint] of [['0.99', more], ['1.00', '']] as const) {
     expect(run({ ...f, inventory: stock('4.00', '5.00', optional) })).toMatchObject({
@@ -547,7 +560,7 @@ test('T4A box 048 totals must fit either incidental farm work on 9601 or T2125 s
     if (amount === '400.01') {
       const a = run(f, slips);
       expect(a).toMatchObject({ status: 'unsupported', reasons: [{ code: 'T4A_048_SALES', cra: 'T4A box 048 and T2042 line 9601',
-        message: 'T4A box 048 is for work you did for others. If it was a side activity of this farm, such as custom work or hauling, include the full amount before GST/HST on line 9601. BrightTax cannot combine a farm with a separate business.' }] });
+        message: 'Check your T4A slips and farm work on line 9601 before GST/HST. BrightTax cannot combine a farm with a separate business. Check all fees received in 2025.' }] });
       expect(a).not.toHaveProperty('result');
       expect(run(null, { ...slips, selfEmployment: sole })).toMatchObject({ status: 'unsupported', reasons: [{ code: 'T4A_048_SALES' }] });
     } else {
@@ -566,6 +579,69 @@ test('T4A box 048 totals must fit either incidental farm work on 9601 or T2125 s
   const question = farmingConditionsQuestion(farming, []);
   expect(farmingConditionsQuestion(farming, t4aSlips)).toBe(question + '\n- I included the full amount of every T4A box 048 on 9601 before GST/HST.');
   expect(farmingConditionsQuestion(farming, [{ box048: null }, { box048: ZERO }])).toBe(question);
+});
+
+test('T4002 p. 13, only a late slip with no current farm has the short confirmation', () => {
+  const late = farm(z, { method: 'accrual', t4aReportedEarlier: '20000.00' });
+  const fees = { t4aSlips: [{ box048: '20000.00', hasOtherBoxes: false }] };
+  const ask = (f: Fields, changes: Fields = {}) => {
+    const checked = checkInput(entries(f, { ...fees, ...changes }));
+    if (checked.status !== 'supported') throw new Error(JSON.stringify(checked));
+    return lateT4aConditionsQuestion(checked.input);
+  };
+  expect(ask(late)).toBe(`Are these statements true? Answer no if any is false or you are unsure.
+- I had no activity on this farm in 2025.
+- I reported the full amount of my T4A box 048 fees in an earlier year.
+- I checked the amount I reported earlier against my previous returns.`);
+  for (const lossType of [null, 'unsure', 'personal']) {
+    expect(run({ ...late, lossType, meetsConditions: false }, fees)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_CONDITIONS' }] });
+  }
+  expect(ask(late, { businessVehicle: car })).toBeNull();
+  expect(ask(late, { businessCca: equipment })).toBeNull();
+  expect(ask(late, { farmCca: { ...equipment, classes: [{ class: '8', openingUcc: '10.00', additions: z, claim: z,
+    dispositions: [], hasPropertyAtYearEnd: true }] } })).toBeNull();
+  const current = { ...late, income: { 9371: '90000.00' } };
+  expect(ask(current)).toBeNull();
+  const a = estimate(current, fees);
+  expect(a.result).toEqual(estimate(farm('90000.00', { method: 'accrual' })).result);
+  expect(a.t1('14100')).toBe(9000000);
+  expect(a.note('T4A_REPORTED_EARLIER')).toEqual({ field: 't4aSlips', code: 'T4A_REPORTED_EARLIER', cra: 'T4002 page 13',
+    message: 'Write a letter for the CRA showing the amount and the year you reported it. Identify the T4A slip for each amount. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.' });
+});
+
+test('T2042 line 9601 covers only the balance of the box 048 slips', () => {
+  const fees = { t4aSlips: [{ box048: '3999.99', hasOtherBoxes: false }, { box048: '2000.01', hasOtherBoxes: false }] };
+  const f = farm(z, { method: 'accrual', income: { 9601: '4500.00' } });
+  const before = estimate(f);
+  // $6,000 less $1,500 reported earlier leaves $4,500. Unpaid work can make this year's fees higher.
+  for (const t4aReportedEarlier of ['1500.00', '1500.01', '5999.99', '6000.00']) {
+    const a = estimate({ ...f, t4aReportedEarlier }, fees);
+    expect(a.result).toEqual(before.result);
+    expect(a.amount('9601')).toBe(450000);
+  }
+  for (const t4aReportedEarlier of [undefined, null, z, '1499.99']) {
+    expect(run({ ...f, t4aReportedEarlier }, fees)).toMatchObject({ status: 'unsupported', reasons: [{ code: 'T4A_048_SALES',
+      message: 'Check your T4A slips and farm work on line 9601 before GST/HST. BrightTax cannot combine a farm with a separate business. If you count income when earned, include all fees earned in 2025, even if unpaid. Enter any part of the slips you reported in an earlier year separately. Do not count it again.' }] });
+  }
+  const checked = checkInput(entries({ ...f, t4aReportedEarlier: '1500.00' }, fees));
+  if (checked.status !== 'supported' || !checked.input.farming || checked.input.farming.agriPrograms) throw new Error('Expected a farm');
+  const { farming, t4aSlips } = checked.input;
+  const base = checkInput(entries(f));
+  if (base.status !== 'supported' || !base.input.farming || base.input.farming.agriPrograms) throw new Error('Expected a farm');
+  expect(farmingConditionsQuestion(farming, t4aSlips)).toBe(farmingConditionsQuestion(base.input.farming, []) +
+    '\n- My T4A box 048 fees were for this farm. On line 9601 before GST/HST, I included all fees earned in 2025, even if unpaid. I left out any fees I reported in an earlier year.' +
+    '\n- I checked the amount I reported earlier against my previous returns.');
+  const field = 'farming.t4aReportedEarlier';
+  const invalid = (message: string) => ({ status: 'invalid', problems: [{ field, message }] });
+  expect(run({ ...f, t4aReportedEarlier: '6000.01' }, fees)).toEqual(invalid('The amount reported earlier cannot exceed the total of box 048 on your T4A slips.'));
+  expect(run({ ...f, t4aReportedEarlier: '0.01' })).toEqual(invalid('Enter the T4A slip showing box 048 before entering fees reported earlier.'));
+  expect(run({ ...f, method: 'cash', t4aReportedEarlier: '1500.00' }, fees)).toEqual(invalid('Leave the amount reported earlier blank if you count income when received.'));
+  for (const method of ['cash', 'accrual']) {
+    expect(run({ ...f, method, agriPrograms: true, t4aReportedEarlier: '0.01' }, fees)).toEqual(
+      invalid('For T1163, leave this amount blank. Confirm the year you earned the fees in the farm statements.'));
+    const entry = { ...f, method };
+    for (const t4aReportedEarlier of [null, z]) expect(run({ ...entry, t4aReportedEarlier })).toEqual(run(entry));
+  }
 });
 
 test('T4A box 030 already on 9605 leaves box 022 on 43700', () => {
@@ -600,7 +676,7 @@ test('northern farmer uses T929 before T2222 and the filed net income for the 20
   // D1 p. 9: $4,500 working income clears $4,390. No phaseout. 25% of 21500 less $119 CPP.
   expect([a.t1('45200'), a.t1('42100')]).toEqual([25000, 11900]);
   expect(a.outcome).toEqual({ kind: 'refund', amount: 13100 });
-  // A loss after stock is always refused before the T929 pre-pass or T2222 can use it.
+  // An unclassified loss after stock is refused before the T929 pre-pass or T2222 can use it.
   expect(run(farm('499.99', { expenses: { 9811: '500.00' }, inventory: stock() }), changes))
     .toMatchObject({ status: 'unsupported', reasons: [{ code: 'FARM_LOSS' }] });
 });
@@ -616,7 +692,7 @@ test('farm profit and federal supplements keep the T929 row 5 calculation separa
     .toEqual([8700000, 9391810, 9300000, 0, 100000, 9200000]);
 });
 
-test('T1A checks use farm profit against rental losses but cannot absorb a remaining farm loss', () => {
+test('T1A checks use farm profit against rental losses but still need a loss classification', () => {
   // Rent $100 less $600 = -$500. Exactly $500 farm profit covers it, $499.99 falls short.
   const rent = (grossRents: string) => ({ rentalIncome: { grossRents, otherIncome: z, personalPortion: z, meetsConditions: true,
     expenses: { advertising: z, insurance: z, interestAndBankCharges: z, office: z, professionalFees: z, management: z,

@@ -1,4 +1,5 @@
 // Invented amounts worked from the printed 2025 forms. See docs/employment-expenses-2025.md.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -232,10 +233,8 @@ test('unconfirmed positive claims and excluded situations stop even without a su
       });
     }
   }
-  for (const [box, code] of [['box42', 'COMMISSIONS'], ['box77', 'WORKERS_COMPENSATION_REPAID']] as const) {
-    expect(run(null, { t4Slips: [slip({ [box]: '123.45' })] })).toEqual({
-      status: 'unsupported', reasons: [expect.objectContaining({ code, field: 't4Slips[0].' + box })],
-    });
+  for (const box of ['box42', 'box77']) {
+    expect(run(null, { t4Slips: [slip({ [box]: '123.45' })] }).status).toBe('estimate');
   }
 });
 
@@ -296,10 +295,7 @@ test.each([
   expect(legal.part3[15]).toBe(dollars(regular));
   const result = run({ ...empty, lodging: cost }, changes);
   if (dollars(minimumTax) > dollars(regular)) {
-    expect(result).toEqual({ status: 'unsupported', reasons: [{
-      code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-      message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-    }] });
+    expectMinimumTax(result, 1);
     return;
   }
   if (result.status !== 'estimate') throw new Error('Expected an estimate.');

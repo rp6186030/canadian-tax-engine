@@ -1,4 +1,5 @@
 // T2125 E (25), Area A and Chart C. Sources and examples in docs/vehicle-cca-lease-2025.md.
+import { farmDollars } from './farm-dollars';
 import { EntryError } from '../entry-error';
 import type { Lease, VehicleCca } from '../input/sections/vehicleCcaLease';
 import { add, cents, maxCents, minCents, multiplyDivide, subtract, type Cents } from '../money';
@@ -39,7 +40,8 @@ export function vehicleAddition(sheet: Worksheet, rates: Rates, car: VehicleCca,
       message: 'The full cost includes no sales tax. Add the GST and Saskatchewan PST you paid. If either tax did not apply, leave out vehicle depreciation.',
     });
   }
-  return sheet.money('3', label, cap ? minCents(car.cost, cap.amount) : car.cost,
+  const amount = cap ? minCents(car.cost, cap.amount) : car.cost;
+  return sheet.money('3', label, sheet.form === 'T1175' ? farmDollars(amount, 'businessVehicle.cca.cost') : amount,
     cap ? `Whole vehicle from Area B, column 5. Lesser of cost and ${show(cap.amount)} including GST and PST`
       : 'Whole vehicle from Area B, column 5. No cost limit for this class and type',
     [...sources, ...(cap?.sources ?? []), vehicleInput('meetsConditions')]);

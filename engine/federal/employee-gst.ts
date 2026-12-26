@@ -12,20 +12,37 @@ export const employeeRebate: AddedLine = (input, files) => draft => {
   const dues = draft.find('T1', '21200');
   const expenses = draft.find('T1', '22900');
   const deductions = [dues, expenses].filter(line => line !== null);
-  const limit = BigInt(dues?.amount ?? ZERO) + BigInt(expenses?.amount ?? ZERO);
+  const repayment = draft.fed('22900').reduce((n, p) => n + BigInt(p.amount), 0n);
+  const costs = BigInt(expenses?.amount ?? ZERO) - repayment;
+  const limit = BigInt(dues?.amount ?? ZERO) + costs;
   const total = add(claim.expensesGst5, claim.expensesHst13, claim.expensesHst14, claim.expensesHst15);
   if (BigInt(total) > limit) {
+    if (repayment) throw new EntryError('employeeGstRebate', 'Leave out workers’ compensation repaid to your employer in box 77. It does not qualify for the GST/HST rebate.');
     throw new EntryError('employeeGstRebate', 'The four expenses together cannot exceed the deductions on lines 21200 and 22900. Leave out unused home office costs.');
   }
   // Chart 1 blacks out vehicle insurance and registration. Give reimbursements
   // first use of these costs and round down, so only an impossible claim fails.
+  const raw = input.employmentExpenses ? BigInt(draft.get('T777', '17').amount) : 0n;
+  // Assign costs lost to the commission cap or home limit to ineligible items
+  // first. The receipts still determine which remaining amounts qualify.
+  let possible = BigInt(dues?.amount ?? ZERO) + raw;
   const car = input.employmentExpenses?.vehicle;
   if (car) {
     const excluded = car.fuel || car.maintenance || car.other
       ? BigInt(add(car.insurance, car.licence)) * BigInt(car.workKm) / BigInt(car.totalKm) - BigInt(car.reimbursements)
       : BigInt(draft.get('T777', '32').amount);
-    if (BigInt(total) > limit - excluded) {
+    if (excluded > 0n) possible -= excluded;
+    if (BigInt(total) > possible) {
       throw new EntryError('employeeGstRebate', 'Leave out vehicle insurance, licence and registration costs. They do not qualify on GST370 Chart 1.');
+    }
+  }
+
+  const home = input.employmentExpenses?.homeOffice;
+  if (home && (home.insurance || home.propertyTaxes)) {
+    const eligible = applyRate(add(home.utilities, home.maintenance, home.other), home.employmentUsePercent);
+    const used = draft.get('T777', '54').amount;
+    if (used > eligible && BigInt(total) > possible - BigInt(used - eligible)) {
+      throw new EntryError('employeeGstRebate', 'Leave out home insurance and property taxes. They do not qualify on GST370 Chart 1.');
     }
   }
 
@@ -38,7 +55,7 @@ export const employeeRebate: AddedLine = (input, files) => draft => {
   const amounts = columns.map(([col, key]) => {
     const sources = [{ input: 'employeeGstRebate.' + key }, { input: 'employeeGstRebate.meetsConditions' }, ...deductions];
     // T4044 chapter 11, situation 1: dues alone go straight to Part B.
-    if (!expenses?.amount) return { col, amount: claim[key], working: 'Eligible professional dues from receipts', sources };
+    if (!costs) return { col, amount: claim[key], working: 'Eligible professional dues from receipts', sources };
     const line = chart.money(col, 'Total eligible expenses (other than CCA) in each of columns 3A, 3B, 3C and 3D',
       claim[key], `Column ${col} total after excluding ineligible expenses`, sources);
     return { col, amount: line.amount, working: `Chart 1 column ${col}`, sources: [line] };

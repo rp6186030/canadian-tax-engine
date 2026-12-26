@@ -110,7 +110,7 @@ export const northernDeduction: AddedLine = (input, files) => draft => {
   const r17 = form.money('17', 'Residency deduction', r13.amount, 'Line 13', [r13]);
   const r18 = form.money('18', 'Travel deduction', r16.amount, 'Line 16', [r16]);
   // Before either the form total or T1 line 25700 narrows to safe cents.
-  const prior = ['25000', '25200', '25300'].reduce((n, line) => n + BigInt(draft.find('T1', line)?.amount ?? ZERO), 0n);
+  const prior = ['24400', '24900', '25000', '25200', '25300'].reduce((n, line) => n + BigInt(draft.find('T1', line)?.amount ?? ZERO), 0n);
   check(prior + BigInt(r17.amount) + BigInt(r18.amount));
   const r19 = addLines(form, '19', 'Northern residents deductions', [r17, r18]);
   return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('25500',

@@ -7,7 +7,7 @@ import { FED_LINES, type FedLine } from './federal/fed-lines';
 import { show, worksheet, type LineAmount } from './federal/worksheet';
 import type { Feed } from './input/section';
 import { add, ZERO } from './money';
-import { lineKey, type FormId, type LineRef, type ResultLine } from './result';
+import { sameLine, type FormId, type LineRef, type ResultLine } from './result';
 import { SUPPORTING_LINES } from './supporting-lines';
 
 // Writes its own lines, ending with the line that was asked for. Null leaves the line blank.
@@ -45,7 +45,7 @@ export function createDraft(taxYear: number, feeds: readonly Feed[] = [], added:
   let running: string | null = null; // the line whose calculation is running
 
   const written = (ref: LineRef): LineAmount | null => {
-    const found = lines.find(candidate => lineKey(candidate.ref) === lineKey(ref));
+    const found = lines.find(candidate => sameLine(candidate.ref, ref));
     if (found === undefined) return null;
     if (found.value.kind !== 'money') throw new Error(`${ref.form} line ${ref.line} is a count, not money.`);
     return { ref: found.ref, amount: found.value.amount };
@@ -71,7 +71,7 @@ export function createDraft(taxYear: number, feeds: readonly Feed[] = [], added:
       running = null;
     }
     const own = written(ref);
-    if (answer === null ? own !== null : own === null || answer.amount !== own.amount || lineKey(answer.ref) !== lineKey(own.ref)) {
+    if (answer === null ? own !== null : own === null || answer.amount !== own.amount || !sameLine(answer.ref, own.ref)) {
       throw new Error(`${name}: the calculation must write this line down and return it, or leave it blank.`);
     }
     for (const other of lines.slice(before).map(line => mainLine(line.ref))) {

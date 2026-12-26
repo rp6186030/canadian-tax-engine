@@ -78,8 +78,10 @@ function rows(lines: ResultLine[], file: RateFile, p: Part2, net: LineAmount, pa
   const plus = (line: string, a: LineAmount, b: LineAmount, label = `Line ${a.ref.line} plus line ${b.ref.line}`) =>
     money(line, label, add(a.amount, b.amount), `${show(a.amount)} plus ${show(b.amount)}`, [a, b]);
   const minus = (line: string, a: LineAmount, b: LineAmount, floor = false, label = `Line ${a.ref.line} minus line ${b.ref.line}`) => {
-    const value = subtract(a.amount, b.amount);
-    return money(line, label, floor ? floorAtZero(value) : value,
+    // Rows 28 and 30 can subtract a positive amount from a loss already at
+    // the safe cents limit. Apply the printed zero floor before subtracting.
+    const value = floor && a.amount < b.amount ? ZERO : subtract(a.amount, b.amount);
+    return money(line, label, value,
       `${show(a.amount)} minus ${show(b.amount)}${floor ? ', not below zero' : ''}`, [a, b]);
   };
   const lesser = (line: string, a: LineAmount, b: LineAmount, label = 'Line ' + line) =>
@@ -192,7 +194,11 @@ export function part5(lines: ResultLine[], file: RateFile, p: Part2, net: LineAm
     const l39 = minus('39', l37, l38);
     const l40 = copy('40', l30);
     const l41 = minus('41', l39, l40);
-    l42 = lesser('42', l36, l41, subjectToSecond);
+    // High T4 pay can take row 33 past B even with a loss. Keep row 41
+    // signed, but a loss cannot create negative CPP2 or a refund (#204).
+    l42 = l4.amount <= ZERO
+      ? money('42', subjectToSecond, ZERO, 'No positive earnings on line 4. A loss cannot reduce CPP on employment income.', [l4, l36, l41])
+      : lesser('42', l36, l41, subjectToSecond);
   } else l42 = money('42', subjectToSecond, ZERO, 'Line 33 does not exceed line 17', [l33, l17]);
   // Page 9 directs the reader back to Part 3 before any credit or deduction is calculated.
   if (!l30.amount && !l42.amount) return null;

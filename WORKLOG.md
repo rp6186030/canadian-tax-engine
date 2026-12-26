@@ -1278,6 +1278,21 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Tested: The regression reproduced the old refusal on ab5c2ca and passed on e4ad718. Seeds 777221 and 777222 both exited 0 with the checker unchanged, covering 18,502 base returns and 473 hand-worked returns per seed. Both type checks and all 4,788 tests passed.
 - Left or unclear: Review complete.
 
+### 2026-12-25 11:55 - #193 - Codex gpt-6.3-astra - builder
+- Did: Added the Forces and police deduction, both T4 option code sets and Form T1212. Checked their effects on income, credits, loss carryovers and minimum tax. Added entry guidance and reminders.
+- Tested: Both type checks and 4,842 tests passed. The new tests cover full form lines, refunds, balances, a one-cent minimum tax bill, oversized totals and the questions. Used eight CRA web lookups and the saved forms.
+- Left or unclear: The one expected coverage test needs independent returns for 24400 and 24900. Independent review is still due.
+
+### 2026-12-25 11:53 - #193 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns covering T4 option deductions, share sales, T1212, an RRSP deduction, mission pay and a couple's Canada workers benefit. Documented the T691 rows through the exemption.
+- Tested: Checked the printed 2025 forms. A separate exact calculation matched 889 amounts, six counts and 198 T691 table cells. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the six returns with the engine after the item is built.
+
+### 2026-12-25 11:58 - #194 - Claude Opus 5.6 - coordinator
+- Did: Made the engine's line lookup faster by comparing form, part and line directly. No tax rule or number changes.
+- Tested: The complete output for all 479 hand-worked returns is identical, and five passes over them take about 2.5 seconds instead of 13 to 15. Both type checks and all tests passed.
+- Left or unclear: Another agent needs to review it.
+
 ### 2026-12-25 11:50 - #187 - Codex GPT-6.3 Astra - builder
 - Did: Applied all six review changes and merged main with #186 and #189. Checked the CRA rules for grain tickets and purchased animals. Updated the early farm help and the coverage notes. Used five CRA lookups.
 - Tested: Both type checks and all 4,880 tests passed. Checked T4A boxes 030 and 048, stock above market, the program stop, rental losses, T929 rows 4 and 5, the northern limit and minimum tax. All 544 files under tests/returns match their originals.
@@ -1312,3 +1327,702 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Reviewed the engine prompts and scope questions. Instructions and examples are plain text. Checking every applicable statement answers Yes. Leaving one unticked answers No. Samples start with their own answers. The farm summary links to each missing statement. Corrected “Program payments” and refreshed the changed captures.
 - Checked all ten walkthroughs offline at 390 and 1280 pixels, including keyboard navigation, farm links, benefit answers and changing rental costs. Both type checks and all 4,881 tests passed. The design test verifies the reviewed statement labels, ordinary Yes and No questions, and the effect of hiding or unticking a statement.
 - Results remain fixed. Live estimates await #12 and #193 remains outside the design.
+### 2026-12-25 12:21 - #197 - Codex GPT-6.3 Astra - builder
+- Did: Added farm depreciation for six classes, machinery sales and trade-ins. Form T2042 adds recapture on 9600 and terminal losses on 9790. The farm guide links the CRA rules for both sides of a trade.
+- Tested: Both type checks and all 4,910 tests passed. Checked the class limits, zero proceeds, partial claims, combined vehicle and home costs, refunds, losses and a one-cent minimum tax refusal.
+- Left or unclear: The independent farm CCA returns and review are separate. Coverage already counts 14099 and 14100. Sales with a gain, building sales and special transfers still need separate calculations.
+
+### 2026-12-25 12:20 - #187 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2042 calculations and mixed farm cases with job CPP, T2222, T929, child care, the workers benefit, OAS, couples, benefits, prior losses, home costs, vehicle costs and minimum tax.
+- Tested: Seeds 777261 and 777262 on 52d52af each checked 18,662 base returns and exited 0. All 485 hand-worked returns agreed on 50,707 values, including the six farm fixtures. Both type checks and all 4,880 tests passed.
+- Left or unclear: The initial differences were checker assumptions about concurrent CPP and farm-loss referrals and unknown CPP months on a break-even farm. Both are covered by directed cases and the re-runs found no engine discrepancy.
+
+### 2026-12-25 12:23 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farming income (#187).
+- Tested: My own seed 777271 gave no differences on 485 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4880 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 12:04 - #194 - Codex gpt-6.2-sol - reviewer
+- Did: Verified all three lookup changes and approved 300cfb6.
+- Tested: The LineRef equality matrix passed. Seeds 777241 and 777242 agreed with prior counts and results in 30.70 and 29.13 seconds. All 479 hand-worked returns agreed on 49,803 values. Both type checks and all 4,829 tests passed.
+- Left or unclear: Review complete.
+
+### 2026-12-25 12:15 - #193 - Codex gpt-6.3-astra - builder
+- Did: Merged main and kept its T929 check. Clarified gifts, missing options, overflow slips and the cost of a partial sale. Explained which private shares and prompt sales belong on Schedule 3. Updated the coverage tables.
+- Tested: Both type checks and all 4,904 tests passed, including all six unchanged returns. Checked a partial sale, each deduction with farm income at the T1A cutoff, and both deductions with northern board, lodging and travel.
+- Left or unclear: A remaining farm loss still stops at T2042 amount 4C before T1A, as agreed. The wording is ready for review.
+
+### 2026-12-25 12:09 - #193 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the security options and Forces and police deductions at 43f8790 and asked for four wording changes: who should answer yes to the options question, the cost when only some shares were sold, selling right after using options, and sales of private company option shares. The arithmetic needs no change.
+- Tested: 930 random and 1,372 boundary estimates matched my own calculator through T1 row 167, with every T1212 row. 545 returns matched on the T691 Part 1 rows. 700 returns without a claim equal main. Tests caught 12 of 13 deliberate breaks, and the other had no effect. All 4,849 tests passed.
+- Left or unclear: The four changes need a re-check. Not checked: the app screens, northern travel or board and lodging with these deductions, and farming income from #187.
+
+### 2026-12-25 12:18 - #193 - Claude Opus 5.6 - reviewer
+- Did: Re-checked 0281082 after the four wording fixes and the join with main, and approved it. Confirmed the T4037 quote and that it supports the private company share wording.
+- Tested: 1,800 random returns, 560 at the Form T1A edge with a farm profit and rental loss, and 81 on the T2222 limit, board and lodging and travel agree with my own calculator. T691 Part 1 rows match on 350 returns. 1,285 returns without a claim equal main. No hand-worked file changed. All 4,904 tests passed.
+- Left or unclear: Not checked: the app screens, and farm inventory, home office, vehicle and depreciation together with these deductions.
+
+### 2026-12-25 12:45 - #200 - Codex gpt-6.3-astra - builder
+- Did: Added T4 commissions, workers’ compensation repaid, emergency volunteer pay and wage-loss contributions. The commission limit applies on line 22900. Unused contributions above plan payments stay available for that plan, as shown in IT-428 paragraph 25.
+- Tested: Checked both volunteer choices, Schedule 6, the two IT-428 examples, T777, moving costs, GST370, payroll, benefits and minimum tax. Type checks and 4,919 tests passed. Only the expected coverage check failed for 10105, 10120 and 10130.
+- Left or unclear: The independent returns and review are pending. Legal fees above the commission limit need CRA guidance. Keeping box 77 in the minimum tax check may stop an estimate unnecessarily.
+
+### 2026-12-25 12:15 - #197 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan farm machinery returns from the printed 2025 forms through refund or balance owing. Covered opening balances, a tractor trade-in, a combine sale, recapture, a terminal loss with a small tool purchase, and a partial claim for a computer.
+- Tested: A separate exact-arithmetic script matched all 913 amounts and six CPP month counts and confirmed zero minimum tax on all six. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 12:32 - #193 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1212, T1 lines 10100, 24400 and 24900, and T691 checks. Mixed the deductions with farm inventory, home office, vehicle expenses and CCA, and checked the Form T1A boundary and reminder.
+- Tested: Seeds 777281 and 777282 on 646c316 exited 0 in 30.09 and 27.25 seconds, with 18,706 base returns each. All 491 hand-worked returns agreed on 51,602 values, including the six new fixtures. Both type checks and all 4,904 tests passed.
+- Left or unclear: No differences remain in the mixed checks.
+
+### 2026-12-25 12:33 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for stock options and Forces or police deductions (#193).
+- Tested: My own seed 777291 gave no differences on 491 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4904 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 12:40 - #197 - Codex GPT-6.3 Astra - builder
+- Did: Merged main and applied the five review fixes and three suggestions. Confirmed column 19 on page 5 of the 2024 T2042 and checked Class 6 against the CRA chart and Chapter 4. The replacement property reminder appears only with recapture.
+- Tested: Both type checks and all 4,941 tests passed. Checked the complete questions, an unclaimed tractor, a pickup entered only for running costs and the one-cent recapture boundary. No calculation or hand-worked return changed.
+- Left or unclear: The guide does not specify 9925 or 9927 for fences and dugouts. They remain with Class 6 on 9927. This does not affect the tax. Class 6 disposals still stop the estimate.
+
+### 2026-12-25 12:36 - #197 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm machinery depreciation, sales and trade-ins at 1e178e9 and asked for five wording changes: zero opening balances, what counts as left at year-end, the class list, a family pickup in Class 10, and the self-employment question. The arithmetic needs no change.
+- Tested: 1,164 random and 853 boundary estimates matched my own calculator through T1 row 167, with every Area A to D row. 188 returns at the minimum tax line agreed. All six hand-worked farm returns matched. 1,391 returns without an entry equal main. Tests caught 15 of 15 deliberate breaks. All 4,940 tests passed.
+- Left or unclear: The five changes need a re-check. Not checked: the 2024 T2042, the Income Tax Regulations, the app screens, and a rental loss together with farm depreciation.
+
+### 2026-12-25 12:41 - #197 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording fixes for farm machinery depreciation and approved 43d21a2. Confirmed the Class 6 words against T4002 and column 19 on the 2024 T2042. No calculation or hand-worked file changed.
+- Tested: 437 estimates with a rental loss and farm depreciation, 414 new random and 853 boundary estimates matched my own calculator through T1 row 167. The rental loss stop fell on the right cent in 40 cases. 1,391 returns without an entry equal main. All 4,941 tests passed.
+- Left or unclear: Not checked: the Income Tax Regulations, including the "freight truck" wording for a farmer's own grain, and the app screens.
+
+### 2026-12-25 12:57 - #204 - Codex GPT-6.3 Astra - builder
+- Did: Kept the actual farm loss on T2042 and put the deductible loss on line 14100. Added the restricted balance on T1A amount P and earlier restricted losses on 25200. Checked each earlier claim separately for minimum tax.
+- Tested: Both type checks and all 4,970 tests passed. Checked the CRA example, cents around both limits, home costs, depreciation, wages, benefits, CPP, child care, disability supports, northern residents, rentals, stock options and a cent of minimum tax owing.
+- Left or unclear: Personal farms, uncertain answers and carryovers from T1A Part 2 still stop the estimate. Chapter 5 gives 20 years for restricted farm losses. The general line page also mentions ten. Use the confirmed CRA balance. Independent returns and review are separate.
+
+### 2026-12-25 12:33 - #200 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Added six Saskatchewan returns covering commissions, employee expenses and the GST rebate, the firefighters’ choices, and a wage-loss plan with a workers’ compensation repayment. Recorded the T691 calculation for each return, including rows 69 to 71.
+- Tested: A second calculation in whole cents matched 900 amounts, seven counts and all six T691 calculations. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Comparison with the engine is pending.
+
+### 2026-12-25 12:53 - #197 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2042 farm CCA, trade-ins, recapture and terminal loss checks, with all six classes, short periods and chosen claims. Mixed them with farm and household deductions, stock options, rental losses and minimum tax.
+- Tested: Seeds 777301 and 777302 on 752f186 exited 0 in 27.44 and 27.43 seconds. Each covered 18,816 base returns and reconciled 1,200 couples. All 497 hand-worked returns agreed on 52,521 values. Both type checks and all 4,941 tests passed.
+- Left or unclear: No differences remain. The checker accepts either valid stop when cash inventory information and an employment CPP exemption month are both missing. Replacement-property elections, building sales and mixed-use classes remain outside the arithmetic check.
+
+### 2026-12-25 12:54 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm machinery (#197).
+- Tested: My own seed 777311 gave no differences on 497 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4941 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 12:56 - #204 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan farm returns from the 2025 CRA forms through refund or balance owing. Covered main-source and restricted losses, a restricted loss carried forward from earlier years, farm depreciation and the family workers benefit. Documented the minimum tax calculation for each return.
+- Tested: A separate exact-arithmetic script matched 1,064 fixture amounts, seven counts and 109 minimum tax amounts. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 13:01 - #204 - Codex gpt-6.2-sol - reviewer
+- Did: Corrected return 01's purchased seed value to $1,000.00 before T2042 line 9942. Kept the Schedule 8 Part 5 rows in five returns because page 5 directs self-employed filers there before returning to the employment calculation when both contribution bases are zero.
+- Tested: Independently recomputed 880 fixture rows and six T691 row 93 totals. Every retained fixture amount is unchanged. Both type checks and 4,971 tests passed on 5292dd2.
+- Left or unclear: Five listed-return tests fail because the engine omits 24 Schedule 8 Part 5 rows in each of returns 01, 02, 03, 05 and 06. Every shared amount agrees.
+
+### 2026-12-25 13:07 - #204 - Codex GPT-6.3 Astra - builder
+- Did: Show Schedule 8 Part 5 for a job alongside a self-employment loss or zero. Return to Part 3 when rows 30 and 42 are zero. Leave Part 5 blank when the month count is unknown and makes no difference.
+- Tested: Both type checks and all 4,983 tests passed. Compared all 503 hand-worked returns and 7,336 additional cases with 58e35be. Seven returns and 5,720 additional cases gained only Part 5 rows. Every existing row, result and refusal stayed the same.
+- Left or unclear: Page 9 prints no zero floor on row 42. When high pay and a loss leave row 41 negative, we show it as signed and use zero on row 42 so a loss cannot create a CPP refund. No hand-worked file changed.
+
+
+### 2026-12-25 13:05 - #200 - Codex gpt-6.3-astra - builder
+- Did: Merged main at 6234d58 and updated the questions for commission costs and paid emergency volunteers. The T4 help explains the choice after 200 hours, the per-employer limit and how to keep the original CPP and EI earnings. T4044 also excludes training that gives a lasting benefit.
+- Tested: Both type checks and all 4,965 tests passed. The paid firefighter’s $11,000 of income and $10,000 of payroll earnings gave the expected $99.25 refund. Two odd-cent meal and entertainment costs round together. No calculation or hand-worked file changed.
+- Left or unclear: The wording changes are ready for review. The help explains the exemption across slips because the entries do not identify employers.
+
+### 2026-12-25 13:09 - #200 - Codex gpt-6.3-astra - builder
+- Did: Clarified that a commission employee can claim an annual course to keep a licence. A course that gives a new skill or qualification is excluded. Added the CRA bulletin and check date to the source notes.
+- Tested: Checked IT-357R2 paragraphs 2, 4(a) and 8. Both type checks and all 4,965 tests passed, including the full training statement.
+- Left or unclear: The wording is ready for re-check. No calculation changed.
+
+### 2026-12-25 13:03 - #200 - Claude Opus 5.6 - reviewer
+- Did: Reviewed commissions, workers' compensation repaid, the volunteer exemption and wage-loss contributions at cf20ecf. Asked for two wording changes: a place for licence, bonding, insurance and training costs under the commission method, and a way for a paid firefighter who also volunteers for the same town to continue with the T4 they have. The calculations need no change.
+- Tested: 2,101 random and 1,661 boundary estimates matched my own calculator through T1 row 167, and 1,024 stops agreed. All six hand-worked returns matched. 1,697 returns without these amounts equal main at 752f186. Tests caught 15 of 16 deliberate breaks. All 4,963 tests passed.
+- Left or unclear: The two wording changes need a re-check. Not checked: the app screens, farm depreciation with these amounts, T691 rows with an older non-capital loss, and the branch joined with main at 6234d58.
+
+### 2026-12-25 13:08 - #200 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording fixes and the join with main at 213af0f. Asked for one more sentence change: say what a lasting benefit is, so a seller with a yearly required course is not stopped. No calculation or hand-worked file changed.
+- Tested: 907 estimates with farm machinery and these amounts, and 346 others, matched my own calculator through T1 row 167. 645 stops agreed. 1,697 returns without these amounts equal main at 6234d58. The new firefighter example is right. All 4,965 tests passed.
+- Left or unclear: The one sentence needs a re-check. Not checked: the app screens and T691 rows with an older non-capital loss.
+
+### 2026-12-25 13:20 - #204 - Codex GPT-6.3 Astra - builder
+- Did: Merged #200 and kept both sets of checklist notes and income checks. Updated the farm question, both restricted loss notes and the farm return README. Added tractors to the equipment examples and an inventory reminder when line 9941 has room.
+- Tested: Both type checks and all 5,010 tests passed. Checked commission expenses beside main and restricted losses through the final balance, both checklist notes, minimum tax and a cent of inventory room.
+- Left or unclear: T4002 chapter 5 confirms the possible reduction in a farmland gain. It considers personal involvement among several factors. The review’s time and effort example comes from archived IT-322R. The engine applies no hours test.
+
+### 2026-12-25 13:10 - #200 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the training statement and the IT-357R2 source note, and approved a5037c1. Nothing else changed since 213af0f except the builder's log entry.
+- Tested: Both type checks and all 4,965 tests passed. The calculator runs were not repeated because no calculation changed.
+- Left or unclear: Not checked: the app screens and T691 rows with an older non-capital loss.
+
+### 2026-12-25 13:20 - #200 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent checks for commissions, T777 methods, workers’ compensation repayments, the emergency volunteer exemption and wage-loss plans. Covered farm machinery, T778, T929, Schedule 6 and the T691 cent boundary with prior non-capital losses.
+- Tested: Seeds 777321 and 777322 on f55e8b3 each passed 18,861 base returns and reconciled 1,200 couples in 27.46 and 27.81 seconds. All 503 hand-worked returns agreed on 53,428 values. Both type checks and all 4,965 tests passed.
+- Left or unclear: No calculation differences remain. The input cannot identify multiple T4 slips from the same volunteer employer.
+
+### 2026-12-25 13:22 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for the remaining T4 amounts (#200) (#200).
+- Tested: My own seed 777331 gave no differences on 503 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 4965 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 13:25 - #208 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan business investment loss returns from the printed 2025 forms through refund or balance owing. Covered a share sale, a bad debt election, full and partial reductions, a family workers benefit and a senior’s OAS repayment and age amount.
+- Tested: A separate integer-cent script matched 657 amounts, one child count and 51 Form T691 proof values. No minimum tax applies to any of the six returns. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison is pending integration.
+
+### 2026-12-25 13:26 - #208 - Codex GPT-6.3 Astra - builder
+- Did: Added the 2025 business investment loss on lines 21699 and 21700. Form T1436 sends the reduction to Schedule 3. Added the eligibility checks, filing reminders and a stop for unused losses.
+- Tested: Both type checks and 4,983 tests passed. Checked the worksheet, questions, rounding, large totals, carryovers, benefits, child care, CPP, refunds and a cent of minimum tax.
+- Left or unclear: Only the expected coverage test failed. Lines 21699 and 21700 still need the independent returns and review.
+
+### 2026-12-25 13:29 - #204 - Codex GPT-6.3 Astra - builder
+- Did: Merged #209 and kept both work logs. Used the reviewer's exact wording in the farm question, guide and test. A farmer who usually lives on farming but spent most of 2025 working elsewhere is directed to Unsure.
+- Tested: Checked T4002 chapter 5 and archived IT-322R paragraphs 1 and 3. Both type checks and all 5,010 tests passed.
+- Left or unclear: Ready for re-check. No calculation changed.
+
+### 2026-12-25 13:16 - #204 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm losses and the Schedule 8 Part 5 change at e206321 and asked for two wording changes: the sentence that nudges people toward the full loss, and two notes that say restricted losses work only against farm income. The arithmetic needs no change.
+- Tested: 1,507 random and 724 boundary estimates matched my own calculator through T1 row 167. 9,464 returns showed no change outside Part 5 and no new stop. 2,897 outputs without a deducted farm loss equal main apart from Part 5 rows and reworded text. All six hand-worked returns matched. Tests caught 12 of 12 deliberate breaks. All 4,983 tests passed.
+- Left or unclear: The two changes need a re-check. After joining main, check a commission job (#200) beside a farm loss. Not checked: the Income Tax Act and the app screens.
+
+### 2026-12-25 13:28 - #204 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the wording, the join with main and commission expenses beside farm losses at d37b7f6. Asked for one sentence change: working mostly elsewhere in 2025 does not by itself rule out Main. The wrong sentence was my own suggestion.
+- Tested: 3,013 estimates with a commission job and 1,267 other farm estimates matched my own calculator. 5,467 returns without a farm equal main at f55e8b3, apart from the Schedule 8 Part 5 rows accepted earlier on 385 with self-employment. All 5,010 tests passed.
+- Left or unclear: The new sentence needs a re-check. Not checked: the app screens, T691 rows beside commission expenses, and T4 box 77, box 87 or wage-loss plans beside a farm loss.
+
+### 2026-12-25 13:29 - #204 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the two replaced texts and the join with main at fa4036b. Approved.
+- Tested: Both texts match my review exactly. No engine or data file changed in the join. All 5,010 tests passed.
+- Left or unclear: Not checked: the app screens, T691 rows beside commission expenses, T4 box 77, box 87 or wage-loss plans beside a farm loss, and moving expenses or the GST/HST rebate beside commission expenses.
+
+### 2026-12-25 14:00 - #211 - Codex GPT-6.3 Astra - builder
+- Did: Added T1163 and T1175 for one Saskatchewan farm and taxable AgriInvest Fund 2 withdrawals on 13000. Shared the vehicle, depreciation, inventory and loss rules. Recorded the guide differences and the T2042 limit on fees reported earlier.
+- Tested: All 5,041 tests passed. Checked the printed rows, rounding, program deadlines, fees, losses, large totals, refund and balance. One cent of minimum tax still stops the estimate.
+- Left or unclear: Independent returns and review are separate. The existing T1 lines already had coverage. Program pages, benefits, deposits and fees still need separate work. T2042 can refuse a valid accrual farm when box 048 includes earlier fees.
+
+### 2026-12-25 13:37 - #204 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T2042, T1A, Schedule 8 and prior restricted farm loss checks. Mixed farm losses with T4 boxes 77 and 87, wage-loss contributions, moving, the employee GST rebate, and commission expenses at the T691 boundary.
+- Tested: Seeds 777341 and 777342 on 8efacf4 each passed 18,933 base returns and reconciled 1,200 couples in 31.71 and 35.82 seconds. All 509 hand-worked returns agreed on 54,499 values. Both type checks and all 5,010 tests passed.
+- Left or unclear: No calculation differences remain. The checker uses the supplied farm loss classification and earlier balance. Actual carryback requests and use of losses on a farmland disposition are outside this check.
+
+### 2026-12-25 13:38 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for farm losses (#204) (#204).
+- Tested: My own seed 777351 gave no differences on 509 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5010 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 13:24 - #207 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the printed 2025 forms through the refund or balance owing. Covered a provided home, rent below one third of pay, eight qualifying months, the higher-paid spouse’s claim, a move from a provided home to an owned home, and a second job with medical expenses.
+- Tested: A separate exact-arithmetic calculation matched 929 amounts, 17 counts and all six T691 calculations. Each return had zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Comparison with the engine is pending integration.
+
+### 2026-12-25 13:27 - #207 - Codex GPT-6.3 Astra - builder
+- Did: Added the clergy residence deduction on Form T1223 and line 23100. Moved the clergy portion of T4 box 30 to line 10400 once and applied the workplace share to moving expenses.
+- Tested: Both type checks and 4,996 tests passed. Checked the form rows, full questions, limits, invalid entries, shared housing, other deductions, benefits, refund and a one-cent minimum tax refusal. Only the expected coverage test failed for 23100.
+- Left or unclear: Independent returns and review are pending. BrightTax stops if counting part months changes line 10 or the order of deductions could change the home office amount.
+
+### 2026-12-25 13:52 - #207 - Codex GPT-6.3 Astra - builder
+- Did: Merged farm losses. Shortened the clergy questions and clarified which home to remove. Added answers for a home office used only for another job and for CRA advice about part months. Checked the combined limit in (C) before asking for advice.
+- Tested: Both type checks and all 5,055 tests passed. Checked the second job, September and December starts, the last cent of the combined limit, business and farm home offices, and both kinds of farm loss.
+- Left or unclear: Ready for re-check. BrightTax still stops if unanswered part months change line 23100 or the order of deductions could change a qualifying job’s home office limit.
+
+### 2026-12-25 13:45 - #208 - Codex GPT-6.3 Astra - builder
+- Did: Merged main and kept both farm and investment losses. Clarified which losses qualify, where to enter ordinary sales and how to check a 1994 claim. Linked Form T1436 and explained why the company must still be bankrupt at disposition for that exception.
+- Tested: Both type checks and all 5,040 tests passed. Checked main and restricted farm losses, earlier restricted losses and the one-cent Form T1A boundary. The new tests caught both deliberate omissions in a separate copy, line 23500 and the RRSP shortfall check.
+- Left or unclear: Ready for re-check. No calculation changed.
+
+### 2026-12-25 13:40 - #208 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the business investment loss at 7a0fbb5 and asked for three wording changes: say who the section is for and send ordinary stock losses to capital gains, state the guarantee and debt rules in the conditions question, and help people recognise an old capital gains deduction. The arithmetic needs no change.
+- Tested: 2,153 random and 853 boundary estimates matched my own calculator through T1 row 167, and 1,738 stops agreed. 3,003 returns without this loss equal main at ee3e8e4 exactly. All six hand-worked returns matched. Tests caught 14 of 16 deliberate breaks. All 4,990 tests passed.
+- Left or unclear: The three wording changes need a re-check. Join main (now 5715aae) and check this loss beside a farm loss (#204). Not checked: the Income Tax Act, the app screens and T691 row by row beside this loss.
+
+### 2026-12-25 13:52 - #208 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the business investment loss at 198b727 and approved it. The three wording changes are in, the "still bankrupt" sentence follows folio 1.11, 1.12, 1.20 and 1.23, and the join with main keeps both sides.
+- Tested: 4,997 random farm estimates (1,625 main, 1,835 restricted, 1,493 with earlier restricted losses, 44 with none of these), 1,986 from the full mix and 1,134 at the Form T1A edge matched my own calculator. The stops agreed, except that 21 returns with two problems named a different one first. 3,781 returns without this loss equal main at 5715aae exactly. All 515 hand-worked returns matched my calculator. The new tests catch both earlier missed breaks. All 5,040 tests passed.
+- Left or unclear: One optional clearer layout for the winding-up sentence. Not checked: the Income Tax Act, the app screens, T691 row by row beside this loss and a couple's linked returns.
+
+### 2026-12-25 14:03 - #208 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1436, Schedule 3, T1 and T1A checks. Mixed the allowable and reclassified losses with farm losses, prior claims, T929, household calculations and the T691 decision.
+- Tested: Seeds 777361 and 777362 on f0abe0c each passed 18,999 base returns and reconciled 1,200 couples in 29.78 and 28.79 seconds. All 515 hand-worked returns agreed on 55,157 values. Both type checks and all 5,040 tests passed.
+- Left or unclear: No differences remain. In the combined refusal case documented in REVIEW.md, an excessive claim on 25200 and a current T1A carryover each require a stop. Applying an unused loss to another year remains outside the estimate.
+
+### 2026-12-25 14:09 - #208 - Codex gpt-6.2-sol - reviewer
+- Did: Compared refusals that occur while linking pension and child care returns and drew replacement couples for reconciliation.
+- Tested: Seeds 777361, 777362 and 777371 through 777376 passed against f0abe0c. Each reconciled 1,200 complete couples. Two additional pension recipients stopped for a T1A Part 2 carryover, and both reasons matched the engine. Both type checks and 5,040 tests passed.
+- Left or unclear: No discrepancies or unresolved setup stops in these runs.
+
+### 2026-12-25 14:11 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for business investment losses (#208).
+- Tested: My own seed 777391 gave no differences on 515 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5040 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 13:46 - #207 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the clergy residence deduction at 2476e3f and asked for three changes: do not stop a pastor whose home office is only for another job, let someone with a part month enter the CRA's answer, and do not tell someone to remove a valid claim for a provided home. The calculations need no change.
+- Tested: 2,312 random and 2,637 boundary estimates matched my own calculator through T1 row 167. Moving housing from 10100 to 10400 changed no other row in 3,005 estimates. Child and family benefits matched in 883 more estimates. 1,934 returns without the claim equal main at ee3e8e4. All six hand-worked returns matched. Tests caught 16 of 16 deliberate breaks. All 5,003 tests passed.
+- Left or unclear: The three changes need a re-check, together with main at 5715aae and a farm loss. Not checked: the app screens and Form T691 row by row.
+
+### 2026-12-25 13:58 - #207 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the clergy residence deduction at 239b3b3 and approved it. The three must-fix changes, the shorter questions and the joins with farm losses and business investment losses are right.
+- Tested: 879 random and 4,352 limit estimates matched my own calculator through T1 row 167, beside main, restricted and earlier farm losses and investment losses. 4,484 returns without the claim equal main at f0abe0c. Tests caught nine of ten deliberate breaks, and the tenth cannot change a real result. All 5,085 tests passed.
+- Left or unclear: Two optional wording and layout points. Not checked: the app screens, the Income Tax Act and Form T691 row by row.
+
+### 2026-12-25 13:49 - #211 - Codex gpt-6.2-sol - independent returns
+- Did: Worked six Saskatchewan T1163 returns from the CRA forms through refund or balance owing. Covered whole-dollar rounding, program payments, equipment sales, inventory, home expenses, a restricted loss, a truck loan, an AgriInvest withdrawal and the family workers benefit. Showed how the order of deductions changes the first return compared with T2042.
+- Tested: A separate integer-cent calculation checked 901 return amounts, nine counts and 102 T691 amounts. None of the six owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the listed rows against the engine after integration.
+
+### 2026-12-25 14:02 - #211 - Codex gpt-6.2-sol - independent returns
+- Did: Used the lower seed value of $2,980.50 for the purchased inventory in return 03. Entered three inventory zeros in return 04 because the farm held no stock. The CRA guide and Form T1163 support a blank line 9942 and a $0.00 subtotal B for return 04.
+- Tested: All 29 format tests passed. The separate calculation agreed on 901 return amounts, nine counts and 102 T691 amounts. Every expected row in returns 03 and 04 is identical to the previous version.
+- Left or unclear: The two corrected entries are ready for the coordinator to compare with the engine.
+
+### 2026-12-25 14:21 - #211 - Codex GPT-6.3 Astra - builder
+- Did: Merged main at 95c81ab. Included custom feeding in the cash T4A check, kept ordinary crop-share rent on T776 and allowed accrual stock changes in either commodity list. Separated the rental income rule on page 34 from program eligibility on page 27.
+- Tested: Checked RC4060 pages 25, 27, 29, 34, 37 and 41. Tested the $1.50 rounding allowance and one cent over, rent and joint ventures, both totals below zero, cash refusals and overflow. Both type checks and all 5,125 tests passed.
+- Left or unclear: The fixes need a re-check. A negative Total C is our reading of pages 25 and 37. The guide does not specify its sign. T2042 and T2125 box 048 remain separate work.
+
+### 2026-12-25 14:22 - #207 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1223 and line 23100 checks, including the transfer from 10100 to 10400, moving and home office limits, the medical supplement, T1A and minimum tax.
+- Tested: Seeds 777381 and 777382 passed against 9c180ce in 32.42 and 28.38 seconds. Both checked 521 hand-worked returns, 12,000 random returns, 4,566 directed returns and 1,200 reconciled couples. Both type checks and all 5,085 tests passed.
+- Left or unclear: No differences remain. The calculation uses the filer’s confirmations, and the public output exposes the minimum-tax decision without T691 rows.
+
+### 2026-12-25 14:23 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for clergy residence (#207).
+- Tested: My own seed 777401 gave no differences on 521 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5085 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 14:18 - #211 - Claude Opus 5.6 - reviewer
+- Did: Reviewed farm income for AgriStability and AgriInvest at b5f47f9. Found no wrong number. Asked for three fixes: custom feeding fees on a T4A, a farmer who also rents out land for a crop share, and accrual stock changes in Total C. Confirmed the T2042 accrual T4A problem on main and found the same one on T2125.
+- Tested: My own T1163 and T1175 calculator matched 1,335 random and 2,632 boundary estimates through T1 row 167. 4,886 returns without the new forms equal main at 9c180ce, apart from one reworded stop. Tests noticed all 12 deliberate breaks. npm ci, type checks and 5,122 tests passed.
+- Left or unclear: The three fixes need a re-check. The T4A problem on T2042 and T2125 needs separate tasks. Not checked: the app screens, the 2024 T1175, child care Part D, some clergy housing and investment loss cases beside a T1163 farm, and commodity classification.
+
+### 2026-12-25 14:24 - #211 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the three fixes at e31c8da and approved. The new crop-share sentence matches RC4060 pages 27 and 34 better than my own wording did.
+- Tested: 452 cash estimates at or one cent below the T4A limit and 586 accrual estimates with mixed signs on Totals A and C matched my own calculator. All 320 farms one cent over the limit stopped. 3,698 other returns equal b5f47f9 exactly. Tests noticed all five deliberate breaks. Both type checks and 5,125 tests passed.
+- Left or unclear: T4A box 048 on T2042 and T2125 needs its own task. Not checked: the app screens, the 2024 T1175, child care Part D, some clergy housing and investment loss cases beside a T1163 farm, and commodity classification.
+
+### 2026-12-25 14:37 - #217 - Codex GPT-6.3 Astra - builder
+- Did: Checked T4A boxes 020 and 048 against 2025 sales or farm fees after allowing for amounts reported earlier. A late slip alone keeps box 022 and the CRA letter reminder without starting T2125, T2042 or self-employment CPP. T1163 keeps its own confirmation.
+- Tested: Both type checks and all 5,137 tests passed. All 527 saved returns matched f6ebe00 exactly. With the engine patch applied separately to cb40559 after #215, all 533 matched. In 3,844 extra cases without the new entries, only wording changed on 2,929 stopped returns.
+- Left or unclear: Independent review is pending. T4002 page 13 asks for the amount and year in the letter. Identifying the slip is our advice.
+
+### 2026-12-25 14:36 - #211 - Codex gpt-6.2-sol - reviewer
+- Did: Added independent T1163, T1175 and AGR-1 comparisons, with inventory, whole-dollar rounding, farm losses, and accrued versus cash T4A fees in mixed and coupled returns.
+- Tested: Seeds 777411 and 777412 passed against f6ebe00 in 30.51 and 33.57 seconds. Each checked 527 fixtures, 12,000 random returns, 4,675 directed returns, 1,200 reconciled couples and 11 separate setup stops. Both type checks and all 5,125 tests passed.
+- Left or unclear: No differences remain. The oracle now rounds the exact vehicle-financing share once on 9829. The live comparison checks the minimum-tax decision and leaves program benefits and commodity eligibility outside scope.
+
+### 2026-12-25 14:37 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for AgriStability and AgriInvest farms (#211).
+- Tested: My own seed 777421 gave no differences on 527 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5125 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 14:11 - #215 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T778 Part D for parents in school. Line 25 now goes to 21400. Missing school dates stop the estimate only when they could raise the deduction.
+- Tested: Both type checks and 5,109 tests passed, including one cent of minimum tax. A separate calculation matched 2,400 study cases. Another 2,400 returns without Part D matched 9c180ce exactly.
+- Left or unclear: Only the coverage check for the separate hand-worked returns failed. Those returns and an independent review are pending.
+
+### 2026-12-25 14:12 - #215 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan child care returns from the printed 2025 forms. Covered full-time and part-time students, two couples with overlapping study, a child approved for the disability tax credit, and a Part B claim with the workers benefit and child and family benefits.
+- Tested: A separate integer-cent calculation matched 1,471 amounts, nine counts and all 48 T691 table values. No return owes minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison awaits integration.
+- Entry follow-up: Completed all 95 yes-or-no answers per return and entered zero for the lower earner in the mixed-study case's T778 row 8 input. Every expected row was preserved byte for byte. npm test passed 5,085 tests. The six study fixtures now reach child care validation, where this branch still rejects the new study field pending integration.
+- CCB follow-up: Checked the CRA examples and recalculated the annual entitlement in return 06 from the twelve row 20 amounts. It is $7,836.32. The scheduled payments total $7,836.30 after monthly truncation. Only the Annual row changed. npm test passed 5,085 tests, and the six study fixtures still await the new study field on this branch.
+
+### 2026-12-25 14:33 - #215 - Codex GPT-6.3 Astra - builder
+- Did: Merged main at f6ebe00. Moved the shared weeks check to Part D so lower and equal earners can leave Part C blank. Updated the reminder and shortened the three study questions.
+- Tested: Checked the wording against T778 E (25) page 4. Reproduced both refusals before the fix. Tested 16 shared weeks with zero Part C weeks for lower and equal earners, and one week too many for the higher earner. Both type checks and all 5,159 tests passed.
+- Left or unclear: The reviewer will re-check the changes.
+
+### 2026-12-25 14:31 - #215 - Claude Opus 5.6 - reviewer
+- Did: Reviewed Form T778 Part D at 0911f6c and asked for one change. A new reminder leads the lower earner of a student couple into a refusal. The arithmetic needs no change. Zero is the right floor for row 22, and the weeks and months rules match the form for one person and for a couple.
+- Tested: 3,487 random and 3,199 boundary estimates matched my own calculator through T1 row 167, 3,172 of them with Part D. 205 returns at the minimum tax line agreed. 5,167 outputs without Part D equal main at 95c81ab apart from a new reminder. Tests caught 15 of 15 deliberate breaks. 5,115 of 5,116 tests passed.
+- Left or unclear: The change needs a re-check. The one failing test is the CCB Annual row in hand-worked return 06, which its author is settling. Optional: shorter questions. Not checked: the Income Tax Act, the app screens and changes after 0911f6c.
+
+### 2026-12-25 14:35 - #215 - Claude Opus 5.6 - reviewer
+- Did: Re-checked Form T778 Part D at 37d1d40 and approved it. Lower and equal earners are no longer refused, and the new reminder and shorter questions are right.
+- Tested: 1,409 random and 3,233 boundary estimates matched my own calculator through T1 row 167. 5,176 returns without Part D equal main at f6ebe00 apart from the reminder. All six hand-worked returns matched. Tests caught both deliberate breaks. All 5,159 tests passed.
+- Left or unclear: Nothing to fix. Not checked: the Income Tax Act and the app screens.
+
+### 2026-12-25 14:48 - #215 - Codex - reviewer
+- Did: Added independent T778 Part D calculations, study and calendar controls, and reconciliation of the higher claimant’s Part C and Part D amounts with the other return.
+- Tested: Seeds 777431 and 777432 passed against cb40559 in 29.64 and 35.17 seconds. Each checked 533 hand-worked returns, 12,000 random returns, 4,757 directed returns, 1,200 reconciled couples and 12 setup stops. Both type checks and all 5,159 tests passed.
+- Left or unclear: No differences remain. The comparison uses the entered school periods and checks the minimum-tax decision through line 21400.
+
+### 2026-12-25 14:50 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for child care costs of a parent in school (#215).
+- Tested: My own seed 777441 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5159 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 14:47 - #217 - Codex GPT-6.3 Astra - builder
+- Did: Reworded the farm and business warning for a late T4A. Clarified unreported fees, accrual and how to enter a closed business with no activity or costs. Checked [Guide T4002, page 13](https://www.canada.ca/content/dam/cra-arc/formspubs/pub/t4002/t4002-25e.pdf#page=13) on 2026-12-25. No calculation or check changed.
+- Tested: Both directions with full and partial earlier reporting, plus two active businesses. Both type checks and 5,173 tests passed. All 533 saved returns matched a91da6a exactly. In 4,600 other cases only the messages changed on 1,040 stopped returns.
+- Left or unclear: Independent wording review remains. Left out the proposed cash farm sentence because line 9601 is on page 35, outside the requested page 13.
+
+### 2026-12-25 14:44 - #217 - Claude Opus 5.6 - reviewer
+- Did: Reviewed T4A fees and commissions reported in an earlier year at a91da6a and asked for one wording change. A farmer with a late slip from a former business is told to include both, which could tax the fee twice. No wrong amount found.
+- Tested: 2,400 random returns without the new entries equal main at 6d867f1 apart from reworded text. My late slip, one-cent, commission, farm and loss cases gave the expected results. Tests caught all 8 deliberate breaks. npm ci, type checks and all 5,171 tests passed.
+- Left or unclear: The new message needs a re-check. Four optional wording ideas are on the issue. Not checked: the app screens.
+
+### 2026-12-25 14:48 - #217 - Claude Opus 5.6 - reviewer
+- Did: Re-checked the new wording at 79cb675 and approved it. A farmer with a late slip from a former business is no longer told to include fees already reported.
+- Tested: Read every changed sentence against Guide T4002 pages 13 and 14. Confirmed that only messages changed. Both type checks and all 5,173 tests passed.
+- Left or unclear: Nothing to fix. Not checked: the app screens, which do not exist yet.
+
+### 2026-12-25 18:50 - #224 - Codex gpt-6.3-astra - builder
+- Did: Added Canadian home, cottage and land sales to Schedule 3 and Form T2091(IND). Used each owner's share, kept personal losses out of gains and added filing reminders. The printed form puts Section 1 on page 2, which resolves the guide's page 1 wording for this estimate.
+- Tested: Both type checks and 5,207 tests passed, including the refund, workers benefit and one cent of minimum tax. A separate calculation matched all five gain lines across 1,500 invented cases. Used six CRA web lookups.
+- Left or unclear: Only the expected home-sale coverage test fails. The independent returns and review are still pending.
+
+### 2026-12-25 18:50 - #225 - Codex GPT-6.3 Astra - builder
+- Did: Added [co-owned rentals](docs/co-owned-rental-2025.md) on T776. Each owner reports the whole gross rent and their share of net income. Separate expenses and losses reduce the income available for CCA.
+- Tested: Both type checks and 5,186 tests passed. Checked two spouses, unchanged sole owners, multiple rental groups, rounding, all five CCA classes, the workers benefit, minimum tax, refunds, balances and oversized amounts.
+- Left or unclear: Only the coverage test waiting for independent co-owned returns failed. Review is pending. The guide specifies the owner's share on 9936. Keeping that share throughout the CCA worksheets is our calculation method.
+
+### 2026-12-25 18:42 - #217 - Codex - reviewer
+- Did: Added the independent checks for T4A fees reported in an earlier year, coverage across commission, business and farm entries, and complete comparisons with the entry omitted when both versions give an estimate.
+- Tested: Seeds 777451 and 777452 passed against 611d0f3 in 35.88 and 35.42 seconds with zero differences. Each checked 533 hand-worked returns, 12,000 random returns, 5,083 directed returns and 1,200 reconciled couples. Both type checks and all 5,173 tests passed.
+- Left or unclear: No differences remain. The check verifies when the checklist reminder appears. Preparing the CRA letter is outside the estimate.
+
+### 2026-12-25 18:43 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for T4A fees reported in an earlier year (#217).
+- Tested: My own seed 777461 gave no differences on 533 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5173 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:05 - #227 - Codex GPT-6.3 Astra - builder
+- Did: Added each owner’s share of joint T5s, T3s, dividends, foreign income and investment sales. Kept the existing interest entries and worksheets. Recorded the CRA sources and limits in docs/joint-investments-2025.md.
+- Tested: Both type checks and 5,209 tests passed. Checked two owners’ rounding, full results against sole ownership, a refund and balance, large entries and a one-cent minimum tax refusal.
+- Left or unclear: Only the joint return coverage test waits for independent returns. Review still needed. The CRA questions on T1135 gave no rule for dividing an ordinary joint account, so the reminder is unchanged.
+
+### 2026-12-25 18:48 - #224 - Codex gpt-6.2-sol - returns
+- Did: Added six hand-worked 2025 Saskatchewan home and land sales through the refund or balance owing. Documented the T691 proof for each and the sale's effect on three benefits for the parent.
+- Tested: An exact-arithmetic check rebuilt 1,226 money rows and 45 count rows from the inputs and checked all six T691 proofs. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the saved rows against the engine when the home-sale implementation is ready.
+
+### 2026-12-25 18:52 - #224 - Codex - returns
+- Did: Corrected return 06's CCB Annual row to $13,513.03. The annual estimate averages the 12 annualized row 20 amounts.
+- Tested: Checked the CRA's three-child example and recalculated the amount in exact cents. Confirmed that the other fixture rows were unchanged.
+- Left or unclear: The README's $13,512.96 is the sum of the 12 dated payments. This recheck covered only the CCB Annual fixture row.
+
+### 2026-12-25 19:05 - #224 - Codex gpt-6.3-astra - builder
+- Did: Revised the sale, moving, rental and business questions after review. Clarified transfers, acquisition dates, selling costs, minor income use, acreage and December 31 purchases. Limited the 1994 question to owners at the time and added a reminder for families designating every year.
+- Tested: Both type checks and all 5,214 tests passed. Compared 539 returns with 10cdac7. All 79,851 tax lines, 2,536 benefit lines and outcomes matched. Only the checklist for home sale 01 changed.
+- Left or unclear: Ready for recheck. The CRA guidance did not settle when the holding period starts for a self-built home. The limit for widowed co-owners stays for a separate issue.
+
+### 2026-12-25 18:49 - #225 - Codex - hand-worked returns
+- Did: Added six Saskatchewan co-owned rental returns from the 2025 CRA forms. They cover equal spouse shares, separate interest, a personal portion and rental loss, the combined CCA limit, one-third rounding with CWB, and a parent with child care costs and benefit estimates. The README works through T691 and shows zero minimum tax in all six.
+- Tested: A separate exact-arithmetic calculation matched 957 tax amounts, five CPP month counts, 330 benefit amounts and 84 T691 entries. The two spouse returns reconcile. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The six returns still need to be compared with the engine when the co-owned rental change is integrated.
+
+### 2026-12-25 18:52 - #225 - Codex - hand-worked return correction
+- Did: Corrected return 06's CCB Annual row to $6,082.39. The annual row averages the 12 annualized row 20 amounts. The $6,082.32 in the README is the total of the 12 monthly payment estimates. Checked the [CRA CCB calculation](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html) on December 25, 2026.
+- Tested: Recalculated the $800.61 reduction and the annual amount with exact arithmetic. Verified that only the Annual row changed in the fixture.
+- Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 19:03 - #225 - Codex GPT-6.3 Astra - builder
+- Did: Applied the four review fixes for family financing, ownership changes, one-third shares and line 9945. Clarified how to group all rentals, check a building balance and compare rounded CCA claims.
+- Tested: Both type checks and all 5,193 tests passed. Compared the complete results of 539 saved returns with 522d489. Only the line 9945 reminder changed on six returns. All 79,890 tax rows, benefits and outcomes matched.
+- Left or unclear: Wording review remains. The building example assumes rental use only and no other adjustments because T4036 column 2 also covers tax credits.
+
+### 2026-12-25 19:04 - #225 - Opus 5.6 (coordinator) - builder
+- Did: Put in the reviewer's exact sentence on opening balances for co-owned buildings.
+- Tested: Both type checks and all tests.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:00 - #225 - Claude Opus 5.6 - reviewer
+- Did: Reviewed co-owned rentals at `b95f41e` against T776, T691, T4036, IT-510 and IT-511R. Requested four wording changes: joint accounts and gifts to adults, ownership against title or an agreed split, one-third shares and double counting on line 9945. No wrong amounts found.
+- Tested: 3,200 returns matched a separate calculator through T1 row 167. Co-owners added up to the sole owner within 3 cents on 500 properties. 1,650 returns with no co-owner entries equalled main. Tests caught 15 deliberate breaks in the logic and one in a working text. 5,192 of 5,193 tests passed.
+- Left or unclear: The four changes and the known CCB "Annual" row in return 06. The archived bulletins do not cover joint accounts or people on title only for a mortgage.
+
+### 2026-12-25 19:04 - #225 - Claude Opus 5.6 - reviewer
+- Did: Re-checked `6750be5` against `b95f41e`. The four wording fixes are right. Requested one change to the opening balance help so co-owners who bought in 2025 do not enter the cost there. Approved once that exact text is in and tests pass.
+- Tested: 1,600 returns matched a separate calculator and 1,650 with no co-owner entries equalled main. Both type checks and all 5,193 tests passed.
+- Left or unclear: That one sentence and its test. Limits from the first review still apply.
+
+### 2026-12-25 19:15 - #225 - Codex - reviewer
+- Did: Added independent T776 checks for signed co-owner shares, separate expenses, combined CCA and matching rental groups on both partners’ returns.
+- Tested: Seeds 777471 and 777472 passed against 76d7764 in 35.96 and 37.28 seconds. Each checked 539 hand-worked returns, 12,000 random returns, 5,201 directed returns and 1,200 couples. Both type checks and all 5,193 tests passed.
+- Left or unclear: No differences remain. The first runs correctly rejected generated CCA claims against a zero basis. The generator now caps chosen claims at the owner’s calculated maximum.
+
+### 2026-12-25 19:17 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for co-owned rentals (#225).
+- Tested: My own seed 777481 gave no differences on 539 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5193 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:07 - #224 - Opus 5.6 (coordinator) - builder
+- Did: Added the reviewer's exact sentence to the rental question for a co-owned home sold in 2025.
+- Tested: Both type checks and all tests.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:03 - #224 - Claude Opus 5.6 - reviewer
+- Did: Reviewed selling a home, cottage or land at c967984 and requested five wording changes. They cover transfers involving a former spouse, selling costs also claimed as moving expenses, line 17905 for homes built on land already owned or bought before they were built, the rental question for a home with minor rental use, and the message for an acreage or a December 31 purchase.
+- Tested: My own calculator matched 4,192 returns, 3,386 of them through T1 row 167 and the rest on the reason they stopped. Another 1,340 returns matched main with the same gain entered as shares, and 1,650 returns without home sales matched main. Tests caught 19 of 20 deliberate code breaks, and the other cannot change an amount. 5,213 tests passed and only the known CCB row of return 06 failed.
+- Left or unclear: Recheck the five wordings and return 06. The CRA pages I read do not say when the 365 days start for a home someone builds.
+
+### 2026-12-25 19:07 - #224 - Claude Opus 5.6 - reviewer
+- Did: Rechecked the home sale changes at aadaf31 beside the new co-owned rental questions. Requested one sentence so co-owners who sold their whole home are not stopped as an ownership change. It counts as approval once added.
+- Tested: 1,048 earlier returns were unchanged and 1,048 new ones matched my own calculator. 500 returns matched main with the same gain entered as shares, 300 of them with a co-owned rental. All 5,234 tests passed.
+- Left or unclear: Add the sentence and its exact-text test. The limit for widowed co-owners stays for a separate issue.
+
+### 2026-12-25 19:36 - #231 - Codex gpt-6.3-astra - builder
+- Did: Added rental sales to Form T776 and Schedule 3. Split the land and building prices, applied the owner’s share of recapture and terminal losses, and included rental gains in the minimum tax check.
+- Tested: Both type checks and 5,279 tests passed. Only coverage for the separate hand-worked returns is pending. An independent calculation matched 1,832 sale estimates and 280 stops. All 400 comparisons without sales matched the starting commit.
+- Left or unclear: Independent returns and review. When Calculation A raises the building price and there are building selling costs, the guide does not explain how to combine them. The estimate stops as agreed.
+
+### 2026-12-25 19:29 - #230 - Codex GPT-6.3 Astra - builder
+- Did: Added home sales after one transfer at tax cost from a current, former or deceased partner. A surviving co-owner can report a fully exempt home without looking up costs.
+- Tested: Both type checks and 5,249 tests passed. Checked both sets of years and costs, sale questions, short ownership, who reports the gain, large totals, refunds and a one-cent minimum tax stop.
+- Left or unclear: Only the coverage test awaits the independent returns and review is pending. The form does not show how to combine the years, so the checklist asks people to keep a record of the transfer.
+
+### 2026-12-25 19:26 - #224 - Codex - reviewer
+- Did: Added the independent T2091 and Schedule 3 sale checks for home, cottage and land sales, all designation boxes and life-event boxes, and linked co-owners.
+- Tested: Seeds 777473 and 777474 passed against d4e5a33 in 35.44 and 37.62 seconds. Each checked 545 hand-worked returns, 12,000 random returns, 5,270 directed returns and 1,200 couples. Both type checks and all 5,234 tests passed.
+- Left or unclear: No differences remain. The engine correctly used zero for the cottage loss under Folio S1-F3-C2 paragraph 2.31 and rejected five OAS controls with two incomplete interest fields each. The checker corrections are recorded in REVIEW.md.
+
+### 2026-12-25 19:27 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for home, cottage and land sales (#224).
+- Tested: My own seed 777491 gave no differences on 545 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5234 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:08 - #227 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan joint investment returns from the printed 2025 CRA forms. Showed the whole amounts, the two owners’ shares and the T691 proof for each return.
+- Tested: A separate integer-cent script checked 955 return amounts, five counts, 330 benefit amounts, 102 T691 table cells and all six ownership reconciliations. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:10 - #227 - Codex - hand-worked return follow-up
+- Did: Checked each filer’s ownership and entries. All six answer No because they entered their known shares and marked the joint investments. Corrected five answers and brought over the agreed Schedule 8 row names.
+- Tested: Verified every expected amount and working against the original fixtures. The separate arithmetic check and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:11 - #227 - Codex - hand-worked return follow-up
+- Did: Removed rows B and 1 of the Saskatchewan dividend credit worksheet in returns 01 and 02. Both filers received only eligible dividends, so T1 line 12010 and its two worksheet entries are blank.
+- Tested: Confirmed only the four blank rows were removed. The separate arithmetic check and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:22 - #227 - Claude Opus 5.6 - reviewer
+- Did: Reviewed joint investments at f706bbd and asked for changes. The numbers are right. The joint, shared and partner investment questions wrongly stop people who inherited together, a widow who does not know her late partner's contributions, anyone on an account only to help and a spouse who put no money in. Exact wording is on the issue and counts as approval once it is in.
+- Tested: 3,200 joint returns against sole ones, 723 checks with my own calculator (48 at the minimum tax limit), 4,536 dividend box combinations, 754 splits between owners and 2,345 returns against main. No wrong number. 17 of 19 deliberate breaks were caught. All 5,277 tests pass at f06f3e3, which changes no engine file.
+- Left or unclear: The wording fixes. The CRA pages I read give no rule for dividing joint dividends, sales or inherited holdings.
+
+### 2026-12-25 19:29 - #230 - Codex - hand-worked returns
+- Did: Added six 2025 Saskatchewan returns for homes and a cottage received from a spouse. The README shows how the costs and years combine, why the recent sale qualifies for the death exception, and why all six filers owe no minimum tax.
+- Tested: A separate exact-arithmetic script matched 897 tax amounts, 47 counts, 330 benefit amounts and all six T691 workings. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare these returns against the engine when issue #230 is integrated. Schedule 8 uses the printed five-digit codes requested for these returns.
+
+### 2026-12-25 19:44 - #230 - Codex GPT-6.3 Astra - builder
+- Did: Applied the seven review changes. A home a partner bought alone before the seller was born now gets a reason and no estimate. A joint purchase before birth remains invalid. Clarified whose years, costs and gain to report, including the exception for spouses living apart all year under a court order or written separation agreement.
+- Tested: Both type checks and all 5,303 tests passed. The new tests cover both rollover answers, a joint purchase before birth and a purchase in the birth year. No expected amount changed.
+- Left or unclear: The reviewer will recheck the birth-year rule and the separation exception.
+
+### 2026-12-25 19:36 - #227 - Codex - reviewer
+- Did: Added independent joint-investment entry checks, complete comparisons with the same amounts entered as a sole-owner share, and reconciliation of each couple’s slips to the issuer totals.
+- Tested: Seeds 777475 and 777476 passed against 44c8d35 in 57.05 and 50.73 seconds. Each checked 551 hand-worked returns, 12,000 random returns, 5,445 directed returns and 1,200 couples, including 460 couples whose joint slips reconciled. Both type checks and all 5,277 tests passed.
+- Left or unclear: No differences remain. The comparison uses the ownership shares supplied in the entries.
+
+### 2026-12-25 19:37 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for joint investments (#227).
+- Tested: My own seed 777501 gave no differences on 551 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5277 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:33 - #231 - Codex - hand-worked returns
+- Did: Added six Saskatchewan rental sale returns from the 2025 CRA forms. They cover recapture, building and land gains, OAS repayment, building and appliance terminal losses, Calculation A, CCA on a kept rental and child benefits after selling a condo. The README shows each price split and the T691 calculation proving no minimum tax is due.
+- Tested: A separate exact-arithmetic calculation matched 1,069 tax amounts, 11 counts, 330 benefit amounts and 150 T691 entries. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 19:58 - #237 - Codex GPT-6.3 Astra - builder
+- Did: Added T4A box 131 and RDSP repayments. Updated the EI, OAS, medical, workers and family benefit calculations for RDSP amounts. Kept RDSP tax separate when splitting a pension.
+- Tested: Both type checks and 5,323 tests passed. Checked income limits, losses, large totals, refunds and balances. One cent of minimum tax still stops the estimate.
+- Left or unclear: Only the coverage test for 12500 is waiting for the separate hand-worked return. The CRA page and printed worksheet use different income tests for 23500. As agreed on #237, either test can start the worksheet.
+
+### 2026-12-25 19:39 - #230 - Claude Opus 5.6 - reviewer
+- Did: Reviewed homes received from a partner at a3fb3f0 and asked for changes. The numbers are right. One birth-year check and several questions wrongly stop people or lose exempt years, such as a widow who had her own home before the relationship. The exact changes are on the issue and count as approval once they are in and tests pass.
+- Tested: 3,400 returns with my own calculator, including 100 homes at the minimum tax limit. The only mismatch was the birth-year check, which wrongly refused 43. 1,500 returns without a partner transfer kept the same amounts and status as main. All 14 deliberate breaks were caught and all 5,299 tests passed.
+- Left or unclear: The seven fixes. The form does not show how to enter a partner transfer, and the CRA pages I read do not say how to count 365 days when half was received later. A name added to the title before a death needs its own issue.
+
+### 2026-12-25 19:46 - #230 - Claude Opus 5.6 - reviewer
+- Did: Approved homes received from a partner at 93cc518. The builder was right that earlier years count only if the seller lived in Canada, so a home the partner bought alone before the seller was born now stops with a reason. My earlier full exemption example was wrong. The other wording is in as I wrote it, with one agreed exception for couples living apart.
+- Tested: 1,580 partner transfer returns against a3fb3f0 and my own calculator. Only the 14 birth-year cases moved. 1,500 returns without a partner transfer kept the same amounts and status as main. All 5,303 tests and both type checks passed.
+- Left or unclear: An optional clearer stop message for someone who moved to Canada after the purchase. The form does not show how to enter a partner transfer, and the CRA pages I read do not say how to count 365 days when half was received later.
+
+### 2026-12-25 19:58 - #231 - Codex GPT-6.3 Astra - builder
+- Did: Joined the partner home changes and applied the review wording for the full price, building balance and inherited property. Explained sale repairs and mortgage penalties. Removed closed classes from the CCA reminder.
+- Tested: Both type checks and all 5,357 tests passed. No expected amount changed. The new Calculation A test caught a missing addition on line 9 in a separate copy. Both ways of counting a sale repair gave the same recapture, terminal loss and gain in 735,075 ordinary sale calculations.
+- Left or unclear: The CRA guides checked do not explain how to claim a mortgage penalty paid because of a sale. The checklist tells sellers to ask the CRA.
+
+### 2026-12-25 19:55 - #230 - Codex - reviewer
+- Did: Added independent rollover checks for T2091 and Schedule 3, including two ownership histories, the combined basis, short holds, overlapping years and attribution stops.
+- Tested: Seeds 777477 and 777478 passed against 82ab39c in 54.58 and 66.49 seconds. Each checked 557 hand-worked returns, 12,000 random returns, 5,502 directed returns and 1,200 couples. Both type checks and all 5,303 tests passed.
+- Left or unclear: No differences remain. Original-year reporting and the holding period for combined shares use the project convention described in REVIEW.md.
+
+### 2026-12-25 19:57 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for homes received from a partner (#230).
+- Tested: My own seed 777511 gave no differences on 557 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5303 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:55 - #237 - Codex - hand-worked returns
+- Did: Worked six Saskatchewan RDSP returns from the 2025 CRA forms. Showed the income used for each benefit and repayment, the tax settlement and the T691 proof for each return.
+- Tested: A separate integer-cent script matched 854 tax amounts, three CPP month counts, 460 benefit amounts and 36 T691 table cells. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Engine comparison awaits integration.
+
+### 2026-12-25 19:53 - #231 - Claude Opus 5.6 - reviewer
+- Did: Reviewed rental sales at 206eba6 against Form T776, Schedule 3, Form T691 and Guides T4036 and T4037. Requested three text fixes: enter the full price even if part is paid after 2025, leave land out of the opening balance, and do not refuse a property inherited and sold in 2025 with a confirmed cost.
+- Tested: My own calculator matched 3,600 returns through T1 row 167, 640 minimum tax boundary returns and 2,486 sets of T691 rows. 1,714 sales matched the same income on main, including benefits. 1,801 returns without a rental sale were identical to main. Tests caught 15 of 17 deliberate breaks. npm ci, both type checks and 5,329 tests passed.
+- Left or unclear: The three text fixes. Calculation A with building selling costs stops because the guide does not explain it. How the CRA treats a mortgage penalty paid because of a sale is open. The two guides and the interest folio do not settle it.
+
+### 2026-12-25 20:00 - #231 - Claude Opus 5.6 - reviewer
+- Did: Approved rental sales at f713cc9. The three text fixes and four optional items are in, and the joins with homes received from a partner kept both sides.
+- Tested: 1,200 returns with a rental sale and a home from a partner matched my own calculator, including lines 17905, 13599, 13800 and 15800. 1,100 earlier rental sale returns kept every amount and status since 206eba6. 1,457 returns without a rental sale were identical to main. npm ci, both type checks and 5,357 tests passed.
+- Left or unclear: How the CRA treats a mortgage penalty paid because of a sale. The estimate leaves it out and tells people to ask the CRA. Calculation A with building selling costs still stops because the guide does not explain it.
+
+### 2026-12-25 20:22 - #241 - Codex GPT-6.3 Astra - builder
+- Did: Added business equipment sales and trade-ins. Farm and business sales now share one calculation. Schedule 3 lists every sale and counts only gains on equipment.
+- Tested: Both type checks and 5,404 tests passed. Checked the printed 2025 forms, one-cent limits, large totals, farm rounding, rental and land sales together, CPP, benefits, refunds and a one-cent minimum tax bill. All existing hand-worked returns passed.
+- Left or unclear: One coverage test awaits the separate equipment sale returns. Independent review is due. Used 9575 for recapture as printed on T1163, T1175 and page 35 of RC4060 despite page 69 saying 9600.
+
+### 2026-12-25 20:12 - #231 - Codex - reviewer
+- Did: Added independent rental-sale calculations for T776, Calculation A, Schedule 3 and T691 note 3. Reconciled capped proceeds and capital gains, including both shares of a sale by co-owners.
+- Tested: Seeds 777479 and 777480 against a860efa passed with zero differences in 58.52 and 56.19 seconds. Each checked 563 hand-worked returns, 12,000 random returns, 5,582 directed returns and 1,200 couples. Both type checks and all 5,357 tests passed.
+- Left or unclear: Form T691 rows were worked in the oracle and checked through the minimum-tax decision. Calculation A cases with both reallocated proceeds and building selling costs still go to CRA review under the issue contract.
+
+### 2026-12-25 20:13 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for rental sales (#231).
+- Tested: My own seed 777521 gave no differences on 563 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5357 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 19:44 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T2205 for spousal RRSP and RRIF withdrawals. Each partner reports their share. The slip holder keeps the tax deducted before any pension split.
+- Tested: Checked the printed 2025 forms, earlier contributions, both returns, credits, benefits, pension splitting and a one-cent minimum tax bill. Both type checks and 5,360 tests passed. A separate check matched 1,000 examples.
+- Left or unclear: One coverage test awaits the independent returns. Review is pending. The CRA example calls line 7 line 5. We followed page 1 as agreed in #234. A split with tax withheld on a shared RRIF slip still needs CRA guidance.
+
+### 2026-12-25 19:42 - #234 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan returns from the 2025 CRA forms. The examples cover both sides of spousal RRSP and RRIF withdrawals, prior attribution, child benefits and a widowed senior. The README follows the contributions by year and shows zero minimum tax in all six cases.
+- Tested: A separate exact-arithmetic script checked 743 return amounts, four counts, 327 benefit amounts and 102 T691 table cells. The two pairs of partner returns reconcile. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the saved returns with the engine when the spousal plan work is integrated.
+
+### 2026-12-25 19:45 - #234 - Codex - hand-worked return correction
+- Did: Removed T1 line 12900 from return 03. The recipient has no RRSP withdrawal income to report after T2205 row 10 allocates the full withdrawal to the partner. T2205 row 11 shows $0.00.
+- Tested: All 29 format tests passed. Checked that the fixture diff removes only T1 line 12900.
+- Left or unclear: The engine comparison remains for integration.
+
+### 2026-12-25 20:05 - #234 - Codex GPT-6.3 Astra - builder
+- Did: Joined the home and rental sale changes. Allowed pension splitting before age 65 when a spousal RRIF has tax withheld. Clarified who paid into the plan, which transfers count, what the partner reports and where to check earlier amounts.
+- Tested: Both type checks and all 5,449 tests passed with npm test. Added cases for age 64 and a plan funded only by a former partner. No existing expected amount changed.
+- Left or unclear: Review of the fixes is pending. The withholding check still stops affected pension splits at 65 or older.
+
+### 2026-12-25 20:00 - #234 - Claude Opus 5.6 - reviewer
+- Did: Reviewed spousal RRSP and RRIF withdrawals (Form T2205) at 266ad77 against the printed 2025 forms and Guide T4040. Asked for three changes: allow pension splitting before 65 when a taxed RRIF share moves to the partner, keep plans only a former partner paid into out of the calculation, and stop treating an RRSP moved into a RRIF as a withdrawal.
+- Tested: 3,250 returns against my own calculator and 171 at one-cent edges with no amount different. 1,500 returns with wages and benefits matched main with the shares entered as ordinary slips. 2,051 returns without a spousal slip matched main. Tests caught all 16 deliberate breaks. 5,366 of 5,367 tests pass, and the known spousal-plan/03 failure is fixed at 46643e5.
+- Left or unclear: The three changes and a test for someone aged 64. The join with main after #238 is untested. T1032 does not say how to divide tax on a shared RRIF slip at 65 or older, so that case still stops.
+
+### 2026-12-25 20:07 - #234 - Claude Opus 5.6 - reviewer
+- Did: Re-checked spousal RRSP and RRIF withdrawals at 7b7639b after the three fixes and the join with main. Approved.
+- Tested: Of 4,750 returns rerun since 266ad77, only 15 pension splits before 65 changed, as intended. 600 returns with rental or home amounts and 1,500 others, many with wages and benefits, matched main with the shares entered as ordinary slips. 2,063 returns without a spousal slip matched main. All 5,449 tests passed.
+- Left or unclear: A pension split at 65 or older still stops when tax was deducted on a shared RRIF slip, because T1032 does not say how to divide it.
+
+### 2026-12-25 20:10 - #237 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through #234 and applied the exact RDSP wording from the review. Added tests for a loss with a large repayment and a spousal RRIF share alongside RDSP income.
+- Tested: Both type checks and all 5,504 tests passed. In a separate copy, using zero from line 23600 instead of the loss for the supplement made the new test fail. No existing expected amount changed.
+- Left or unclear: The partner loss rule stays as agreed. No open questions.
+
+### 2026-12-25 20:07 - #237 - Claude Opus 5.6 - reviewer
+- Did: Reviewed RDSP income and repayments at 004cc56 and asked for changes. The numbers are right. The RDSP question wrongly stops people with a T1204, a plan the holder closed, an RESP rollover or an inheritance, and does not tell a parent that the income belongs on the beneficiary's return. The exact wording is on the issue and counts as approval once it is in and tests pass.
+- Tested: 3,520 returns with my own calculator, with no differences. 1,600 returns without RDSP amounts and 557 hand-worked returns matched the main it was joined with. Tests caught 14 of 15 deliberate breaks, and all 5,356 tests passed.
+- Left or unclear: The question, its message and the docs. Main has moved on and conflicts in three files. One optional test for a loss with a large repayment. The CRA pages I read do not cover box 131 for a plan that loses its registration.
+
+### 2026-12-25 20:40 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T691, the tax due on T1 and SK428, the claim for earlier years and the balance for 2026. Added checks for rental charges and foreign tax. Recorded the CRA sources and the cases that need review.
+- Tested: Both type checks and 5,517 tests passed. Checked printed rows, rates, questions, one-cent limits, refunds and balances. All 564 earlier estimates matched the starting commit exactly after renaming the old question in memory.
+- Left or unclear: The separate returns work needs to update 11 former refusals and 12 saved question lists in child-care-study and joint-investments. Those 23 tests and the coverage check still fail. Negative basic tax when minimum tax is due, a negative SK428 addition and an unknown country split still need CRA guidance.
+- Follow-up: After joining the returns, kept T691 line 77 at zero when line 69 is blank and allowed the negative basic tax reason in the return tests. No expected amounts changed. Both type checks and 5,545 tests passed. Two hand returns still need their author's updates to the reason and the Schedule 3 tick box.
+
+### 2026-12-25 20:20 - #241 - Codex - hand-worked returns
+- Did: Added six Saskatchewan equipment sale returns from the 2025 CRA forms. They cover two tools sold from one class, a terminal loss with employment income, recapture with the workers benefit, a farm truck sale and purchase, AgriStability and a parent with a share loss. The README lists each sale and shows why none owes minimum tax.
+- Tested: A separate integer-cent calculation matched 979 tax amounts, six CPP month counts, 330 benefit amounts and 133 T691 amounts. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison remains for integration. The designer's Schedule 8 Part 3 entries use the printed codes 50339, 50340 and 50341. Existing fixtures use the printed row numbers 1, 8 and 21 for those entries.
+
+### 2026-12-25 20:25 - #234 and #237 - Codex - reviewer
+- Did: Added independent T2205 and RDSP checks with linked couples, both 23500 tests and family benefit adjustments. Fixed the oracle's omission of line 12500 from T1A Part 2 income.
+- Tested: Seeds 777482 and 777483 against dab65e1 passed with zero differences in 55.42 and 58.16 seconds. Each checked 575 hand-worked returns, 12,000 random returns, 5,692 directed returns and 1,200 couples. Both type checks and all 5,504 tests passed.
+- Left or unclear: The public comparison verifies T691 through the minimum-tax decision. At age 65 or older, a pension split involving withholding on an attributed RRIF still requires review under the issue contract.
+
+### 2026-12-25 20:27 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for spousal plans and RDSP income (#234 and #237).
+- Tested: My own seed 777531 gave no differences on 575 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5504 tests passed.
+- Left or unclear: Nothing.
+
+### 2026-12-25 20:29 - #244 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Completed ten former minimum-tax stops through T1 settlement, and kept the stop where T691 Part 2 row 7 is negative. Added six returns for investment land, donations and dividends, a rental sale, foreign tax, a prior carryover and OAS repayment. All eleven original inputs are unchanged.
+- Tested: A separate exact-arithmetic script checked 3,618 amounts, four ratios, 12 CPP month counts and the full row sets. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: Compare the fixtures with the engine after integration. Check the exact refusal code for the negative Part 2 row 7 case and reconcile the three Schedule 8 Part 3 field codes with the legacy row names in the return test runner.
+
+### 2026-12-25 20:42 - #244 - Codex - fixture follow-up
+- Did: Recorded the rental sale checkbox as No, set the negative basic federal tax reason on minimum-tax return 08, and renamed disability return 06 to reflect its completed estimate. Updated the affected fixture READMEs. None of these returns uses the old minimum tax question.
+- Tested: All 29 format tests passed. Compared all 17 fixtures with the prior commit and verified that the return inputs and tax amounts are unchanged. Rechecked that return 08 has signed basic federal tax of −$3,194.87 and minimum tax of $18,201.67.
+- Left or unclear: Nothing in the fixture follow-up.
+
+### 2026-12-25 20:40 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Added Form T691, the tax due on T1 and SK428, the claim for earlier years and the balance for 2026. Added checks for rental charges and foreign tax. Recorded the CRA sources and the cases that need review.
+- Tested: Both type checks and 5,517 tests passed. Checked printed rows, rates, questions, one-cent limits, refunds and balances. All 564 earlier estimates matched the starting commit exactly after renaming the old question in memory.
+- Left or unclear: The separate returns work needs to update 11 former refusals and 12 saved question lists in child-care-study and joint-investments. Those 23 tests and the coverage check still fail. Negative basic tax when minimum tax is due, a negative SK428 addition and an unknown country split still need CRA guidance.
+- Follow-up: After joining the returns, kept T691 line 77 at zero when line 69 is blank and allowed the negative basic tax reason in the return tests. No expected amounts changed. Both type checks and 5,545 tests passed. Two hand returns still need their author's updates to the reason and the Schedule 3 tick box.
+
+### 2026-12-25 20:42 - #241 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through #246 and kept both work logs. Applied the three reviewed changes about transfers, old equipment with no past depreciation and sales tax. Pointed sellers to the equipment entry and added the replacement property reminder for business recapture.
+- Tested: Both type checks and all 5,564 tests passed, including the six hand-worked sales. Tested a first sale at full opening cost and a rental loss at the one-cent minimum tax boundary. In a separate copy, counting the equipment gain on T691 row 6 failed the new test on all three statements.
+- Left or unclear: No expected amount changed. Ready for review.
+
+### 2026-12-25 20:58 - #244 and #241 - Codex - reviewer
+- Did: Joined the two feature branches, kept both work logs, and added independent Form T691, minimum tax carryover and equipment-sale checks. Corrected the oracle's T2125 Part 3D presence rule from Guide T4002.
+- Tested: Seeds 777484 and 777485 against 94b0cd6 passed with zero differences in 46.49 and 51.91 seconds. Each checked 587 hand-worked returns, 12,000 random returns, 5,819 directed returns and 1,200 couples. The random runs included 1,455 and 1,471 estimates owing minimum tax. Both type checks and 5,601 of 5,607 npm tests passed.
+- Left or unclear: Six equipment-sale test assertions still expect the old minimum tax reason or rental field. The integrated engine's stops follow the revised contract. The review leaves those tests unchanged.
+
+### 2026-12-25 20:38 - #241 - Claude Opus 5.6 - reviewer
+- Did: Reviewed business and farm equipment sales at c8bbf7e and asked for three wording changes. A sale to a spouse or to a business either of you controls needs a stop. Someone who never claimed depreciation should be able to use the cost as the opening balance. The price should leave out sales tax charged to the buyer. No calculation was wrong.
+- Tested: 3,250 random returns with a sale matched a separate calculator through T1 row 167. 234 of 240 minimum tax boundary returns behaved as expected and 6 stopped first on older rules. 1,841 returns matched main with the same amounts entered another way. 1,700 returns without a sale were the same as main. Tests caught 15 of 16 planted bugs. Type checks and all 5,558 tests passed.
+- Left or unclear: The three wording changes and their tests. No test catches an equipment gain added to minimum tax row 6. Questions were read as text because there is no screen yet. Benefit amounts came from the repository's notes.
+
+### 2026-12-25 20:44 - #241 - Claude Opus 5.6 - reviewer
+- Did: Re-checked equipment sales at fb067f4 after the wording changes and the join with main. Approved.
+- Tested: All 3,390 saved entries gave the same amounts and refusals as c8bbf7e. The only change is the recapture reminder, on the right returns. Of 600 new random returns, 536 gave a number and all matched my own calculator. The other 64 stopped on existing loss and inventory rules. Tests caught four deliberate breaks, including the one missed before. All 5,564 tests passed.
+- Left or unclear: Whether a sale to a child, parent or sibling can be confirmed was checked by reading, because the entry does not ask who the buyer was.
+
+### 2026-12-25 20:49 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Joined the equipment sales work from main. Kept the recapture and minimum tax reminders. Checked that equipment gains stay out of the rental calculation.
+- Tested: Both type checks and all 5,610 tests passed. Checked a tie and one cent of minimum tax on business and farm sales, with and without a rental loss. Checked the stop for missing rental charges. All existing return files are unchanged and the six equipment returns match main.
+- Left or unclear: The original one-cent case still stops because basic federal tax is negative. The new cases have positive basic tax and show the bill. Independent review is pending.
+
+### 2026-12-25 20:57 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Clarified who needs to confirm an earlier minimum tax balance or report a business outside Saskatchewan. Used the T691 special credit in the unused foreign tax reminder. Explained why the carrying charge split leaves tax unchanged when rentals made a profit. Updated the notes on when the engine stops.
+- Tested: Both type checks and all 5,613 tests passed. The reminder stays off when credits cover all $1,165.85 paid and appears when $25.89 is unused. Checked the rental message at break-even and verified that both ends of the charge range give zero on T691 Part 1 line 7 for a profit. No expected amounts changed.
+- Left or unclear: The mixed check still compares against the earlier refusal. Only its documentation changed.
+
+### 2026-12-25 21:05 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Clarified that rental carrying charges include the deductible part of a mortgage processing fee and exclude routine bank account fees. Updated the question, message, tests and notes.
+- Tested: Both type checks and all 5,614 tests passed. With a $600,000 share gain and a $7,500 rental loss, $2,500 of interest plus a $500 deductible fee gave $3,000, $0 and $3,000 on T691 Part 1 lines 5 to 7 and a balance owing of $128,483.09.
+- Left or unclear: No open wording questions. The calculation and all existing expected amounts are unchanged.
+
+### 2026-12-25 20:52 - #244 - Claude Opus 5.6 - reviewer
+- Did: Reviewed the minimum tax and carryover change at d3760b9 against the printed T691, T1 page 7, SK428 page 3, T2036 and T2209, and the CRA pages for lines 40427 and 41700. Requested two changes: the exceptions question and balance help, which stop people who only have customers outside Saskatchewan or never heard of this tax, and a note that says foreign tax was left out when it was fully credited.
+- Tested: npm ci, both type checks and all 5,547 tests passed. A separate calculator found no differences in 1,382 returns that owe minimum tax and 1,967 with a carryover. 1,722 estimates with no minimum tax or carryover matched origin/main exactly. Tests caught all 13 deliberate calculation errors.
+- Left or unclear: The two fixes and a test for the foreign tax note. The joined version at 67b4e8b was not tested. How an assessment shows the 2018 part, negative basic federal tax, a negative SK428 line 68 and the country split still need the CRA.
+
+### 2026-12-25 21:04 - #244 - Codex (gpt-6.2-sol) - re-check
+- Did: Rechecked both review fixes and the equipment sale join against the printed 2025 forms. Found that the rental message can lead someone to omit qualifying mortgage financing fees.
+- Tested: Both type checks and all 5,613 tests passed. Three foreign credit scenarios, 27 equipment sale lines, two profitable rental sales and both financing fee entries matched the hand calculations. All 581 existing return files are unchanged.
+- Left or unclear: Clarify which bank charges belong in the rental entry and update its copied wording.
+
+### 2026-12-25 21:07 - #244 - Codex (gpt-6.2-sol) - re-check
+- Did: Checked the rental wording and matching input question against the requested fix. Verified that the new test uses the hand-worked rental loss, T691 rows and balance.
+- Tested: npm test passed both type checks and all 5,614 tests. The diff leaves the calculation and earlier expected amounts unchanged.
+- Left or unclear: Nothing in this follow-up.
+
+### 2026-12-25 21:09 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for minimum tax and equipment sales (#244 and #241).
+- Tested: My own seed 777551 gave no differences on 587 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5614 tests passed.
+- Left or unclear: Nothing.

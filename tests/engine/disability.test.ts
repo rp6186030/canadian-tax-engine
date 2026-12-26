@@ -1,6 +1,7 @@
 // Disability amount for self (T1 line 31600 and SK428 line 58440). Every expected amount is worked
 // by hand from 5000-R E (25) page 6, 5000-D1 E (25) page 5, 5008-C E (25) page 2, 5008-D E (25)
 // page 2, 5008-PC, and Form T691 E (25) pages 5 and 6.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -253,31 +254,22 @@ describe('minimum tax (Form T691)', () => {
   // Without disability: 33800 = 35000 = 2,321.31 -> T691 row 98 = 1,160.66 -> row 103 = 106,514.04;
   //   regular line 42000 = 106,514.04 -> Part 5 row 11 = 0.00 (estimate allowed).
   // With disability: 33500 = 26,147.00, 33800 = 35000 = 3,791.32 -> T691 row 98 = 1,895.66 -> row 103 = 105,779.04;
-  //   regular line 42000 = 108,835.35 - 3,791.32 = 105,044.03 -> Part 5 row 11 = 735.01 > 0 -> refused.
+  //   regular line 42000 = 108,835.35 - 3,791.32 = 105,044.03 -> Part 5 row 11 = 735.01 > 0.
   const borderlineSlip = {
     box14: '1000000.00', box16: null, box16A: null, box18: null, box22: null,
     box24: '0.00', box26: '0.00', box44: '593751.16',
   };
 
-  test('a return that owes minimum tax is still refused, including when line 31600 pushes it over', () => {
+  test('line 31600 can make minimum tax payable', () => {
     expect(calculateReturn(entries(null, borderlineSlip), rateFiles).status).toBe('estimate');
-    expect(calculateReturn(entries(CLAIM, borderlineSlip), rateFiles)).toEqual({
-      status: 'unsupported',
-      reasons: [{
-        code: 'MINIMUM_TAX_OWED',
-        field: 'input',
-        cra: 'Form T691; T1 line 41700',
-        message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-      }],
-    });
+    expectMinimumTax(calculateReturn(entries(CLAIM, borderlineSlip), rateFiles), 73501);
   });
 
-  test('a return already owing minimum tax remains refused when claiming disability', () => {
+  test('a return already owing minimum tax still owes it when claiming disability', () => {
     const amtSlip = { ...borderlineSlip, box14: '600000.00', box44: '500000.00' };
-    expect(calculateReturn(entries(CLAIM, amtSlip), rateFiles)).toEqual({
-      status: 'unsupported',
-      reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED', field: 'input' })],
-    });
+    // 14.5% × (16,129 + 1,471 + 10,138) = 4,022.01. Subtract the full
+    // credit from 17,057.51, and half from (350,000 − 177,882) × 20.5%.
+    expectMinimumTax(calculateReturn(entries(CLAIM, amtSlip), rateFiles), 3327318 - 1303550);
   });
 });
 

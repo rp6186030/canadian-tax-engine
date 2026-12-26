@@ -95,6 +95,9 @@ export const hasPay = (input: TaxInput) => input.t4Slips.some(s => s.box14 || s.
 export const exemptionMatters = (input: TaxInput) => input.birthYear >= turningSeventy
   && input.t4Slips.some(slip => (slip.box26 ?? slip.box14) > ZERO);
 
+export const canElectCpp = ({ t4aP, birthYear }: TaxInput) =>
+  !!t4aP?.box14 && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
+
 export function checkPensions(reader: Reader, input: TaxInput): void {
   if (input.taxYear !== 2025) return;
   const { birthYear, birthMonth, cppElection: election, t4aP: p, t4aOas: o, questions: q } = input;
@@ -108,7 +111,7 @@ export function checkPensions(reader: Reader, input: TaxInput): void {
   if (p && p.box20 === null && (p.box14 || p.box15 || p.box16 || p.box19)) {
     reader.fail('t4aP.box20', 'Enter the taxable CPP benefits from box 20. Check the slip if it is blank.');
   }
-  const eligible = p?.box14 && birthYear <= seniorBirthYear && birthYear >= turningSeventy;
+  const eligible = canElectCpp(input);
   if (!election) {
     // With only a business, wait for T1 row 27. A loss does not need election details.
     if (eligible && hasPay(input) && !(q.cppPensionStarted && (exemptionMatters(input) || input.selfEmployment || input.farming))
@@ -166,7 +169,7 @@ export function selfCppReason(input: TaxInput, net: Cents): UnsupportedReason | 
   const { birthYear, t4aP, questions, cppElection } = input;
   if (birthYear < turningSeventy) return; // Part 2(g) fixes the count at zero.
   const pay = hasPay(input);
-  if (net <= ZERO && pay) return; // Only Part 3 applies, checked at entry.
+  if (net <= ZERO && pay) return; // Part 5 returns to Part 3, checked at entry.
   if (net > ZERO) {
     if (questions.cppPensionStarted) return reasonAt('questions.cppPensionStarted', STARTED_PENSION);
     if (birthYear === retirementBirthYear && t4aP?.box14) return reasonAt('t4aP.box14', STARTED_PENSION);

@@ -55,7 +55,7 @@ The review checked T1206, RC4210, CCB eligibility and payment dates, and disabil
   and [line 23600](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-23600-net-income.html)
   (2026-01-20) give each person’s net income, floored at zero. Both benefit pages use the sum,
   less UCCB and RDSP income (11700 and 12500), plus their repayments (21300 and the RDSP
-  part of 23200). The return already stops for the filer’s adjustments. A yes to
+  part of 23200). Enter [RDSP amounts](rdsp-income-2025.md) for both partners. UCCB still stops the return. A yes to
   `partnerMedicalAdjustments` also stops both benefit estimates for a couple. A child’s income is excluded.
 - [Who can apply](https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/who-apply.html) (2026-10-22) covers care, Canadian residence,
   status, temporary permits, special allowances and the 40% to 60% shared custody range.

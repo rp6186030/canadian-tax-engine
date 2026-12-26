@@ -90,8 +90,11 @@ export const disabilityTransfer = (region: 'federal' | 'saskatchewan'): AddedLin
   if (federal && claims.length && input.childCare?.expenses && claims.length === input.dependentChildren.length) {
     const claimed = BigInt(draft.get('T1', '21400').amount);
     const reported = input.dependentChildren.reduce((sum, child) => sum + BigInt(child.disability!.transfer!.careExpenses), 0n);
-    if (reported < claimed) throw new EntryError('dependentChildren',
-      'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 9 or 14 of Form T778.');
+    if (reported < claimed) {
+      const line = draft.lines.some(({ ref }) => ref.form === 'T778' && ref.line === '25') ? '25' : '9 or 14';
+      throw new EntryError('dependentChildren',
+        `Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line ${line} of Form T778.`);
+    }
   }
   input.otherDependants.forEach(({ care }, i) => {
     if (!care?.transfer) return;

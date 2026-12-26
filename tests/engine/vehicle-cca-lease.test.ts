@@ -1,4 +1,5 @@
 // Invented figures, worked from T2125 E (25) pp. 3, 5–9 and T4002 chapters 3–4.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -152,7 +153,7 @@ test.each([
   for (const fields of [depreciation(amount), leasing(amount)]) {
     if (gross > 117294) {
       const a = run(fields, changes);
-      expect(a).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+      expectNegativeBasic(a);
       continue;
     }
     const a = estimate(fields, changes);

@@ -3,13 +3,13 @@ import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import { eligibleT4a, T4A_PENSION_BOXES } from '../input/sections/pensions';
 import type { SupportedTaxInput } from '../input/types';
-import { add, minCents, subtract, ZERO, type Cents } from '../money';
+import { add, minCents, subtract, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import { FED_LINES } from './fed-lines';
-import { addLines, ratesFor, show, worksheet, type Source } from './worksheet';
+import { paymentSources, paymentSum, planPayments, spousalForm, writtenShare, type Payment } from './spousal-plan';
+import { addLines, ratesFor, show, worksheet, type LineAmount } from './worksheet';
 
 const ageSources = [{ input: 'birthYear' }, { rateId: 'seniorLatestBirthDate', jurisdiction: 'federal' }] as const;
-type Payment = { amount: Cents; input: string; plan?: string };
 
 export function pensionSenior(input: SupportedTaxInput, federal: RateFile) {
   ratesFor('federal', federal, input.taxYear);
@@ -19,7 +19,7 @@ export function pensionSenior(input: SupportedTaxInput, federal: RateFile) {
 }
 
 // Keep the same partition for Step 2, the worksheet and the overflow checks.
-export function pensionAmounts(input: SupportedTaxInput, federal: RateFile) {
+export function pensionAmounts(input: SupportedTaxInput, federal: RateFile, share?: LineAmount) {
   const senior = pensionSenior(input, federal);
   const eligible: Payment[] = [];
   const other: Payment[] = [];
@@ -34,33 +34,35 @@ export function pensionAmounts(input: SupportedTaxInput, federal: RateFile) {
     }
   });
   input.t4rifSlips.forEach((slip, i) => {
-    if (slip.box16) byAge.push({ amount: slip.box16, input: `t4rifSlips[${i}].box16` });
+    if (slip.box16 && !(share && slip.spousal)) byAge.push({ amount: slip.box16, input: `t4rifSlips[${i}].box16` });
     // Positive box 22 at 65 or older is refused before calculation.
     if (slip.box22) other.push({ amount: slip.box22, input: `t4rifSlips[${i}].box22` });
   });
+  byAge.push(...planPayments(input, share, 'line21'));
   const annuities = input.t4rspSlips.flatMap((slip, i) => senior && slip.box16
     ? [{ amount: slip.box16, input: `t4rspSlips[${i}].box16` }] : []);
   return { eligible, other, annuities, senior };
 }
 
 export const pensionIncome = (line: '11500' | '13000'): AddedLine => (input, files) => draft => {
-  const { eligible, other } = pensionAmounts(input, files.federal);
+  const share = line === '11500' ? spousalForm(input, draft.lines).rrif : writtenShare(draft, '22');
+  const { eligible, other } = pensionAmounts(input, files.federal, share);
   const pensions = line === '11500' ? eligible : other;
   const entries = line === '11500' ? eligible : [...draft.fed('13000'), ...other];
   if (!entries.length) return null;
-  const sources: Source[] = entries.map(({ input }) => ({ input }));
+  const sources = paymentSources(entries);
   if (pensions.length) {
     sources.push(...ageSources, { input: 'pensionFromSpouseDeath' });
     for (const payment of pensions) if (payment.plan) sources.push({ input: payment.plan });
   }
   const label = line === '11500' ? 'Other pensions and superannuation' : FED_LINES['13000'];
   return worksheet(input.taxYear, 'T1', undefined, draft.lines).money(line, label, add(...entries.map(e => e.amount)),
-    `Sum of slips: ${entries.map(e => show(e.amount)).join(' + ')}`, sources);
+    paymentSum(entries, 'Sum of slips: '), sources);
 };
 
 export function pensionWorksheet(input: SupportedTaxInput, federal: RateFile, draft: Draft) {
   const pension = draft.find('T1', '11500');
-  const { senior, annuities } = pensionAmounts(input, federal);
+  const { senior, annuities } = pensionAmounts(input, federal, writtenShare(draft, '22'));
   if (!pension && !annuities.length && !input.pensionSplit?.splitAmount) return null;
   const w = worksheet(input.taxYear, '5000-D1', 'Line 31400 worksheet', draft.lines);
   const one = w.money('1', 'Amount from line 11500 of your return', pension?.amount ?? ZERO,

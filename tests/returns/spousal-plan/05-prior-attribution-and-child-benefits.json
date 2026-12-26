@@ -1,0 +1,3291 @@
+{
+  "description": "A parent uses line 7 to account for part of the 2024 withdrawal already reported by the partner, and estimates child benefits.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1989,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "30000.00",
+        "box16": "1576.75",
+        "box16A": "0.00",
+        "box18": "492.00",
+        "box22": "2500.00",
+        "box24": "30000.00",
+        "box26": "30000.00"
+      }
+    ],
+    "rrsp": null,
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "partner": {
+      "netIncome": "33000.00",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    },
+    "spousalPlan": {
+      "received": {
+        "contributions2023": "5700.00",
+        "contributions2024": "1400.00",
+        "contributions2025": "0.00",
+        "prior": {
+          "available2021": "0.00",
+          "available2022": "2600.00",
+          "attributed2023": "0.00",
+          "attributed2024": "4500.00"
+        }
+      },
+      "line10": "0.00",
+      "line21": "0.00",
+      "meetsConditions": true
+    },
+    "t4rspSlips": [
+      {
+        "box22": "8800.00",
+        "box30": "1760.00",
+        "spousal": true,
+        "hasOtherAmounts": false,
+        "meetsConditions": true
+      }
+    ],
+    "hasDependants": false,
+    "dependentChildren": [
+      {
+        "netIncome": "0.00",
+        "claim": "childAmount"
+      }
+    ],
+    "partnerTransfers": null,
+    "benefits": {
+      "stable": true,
+      "ccb": "yes",
+      "cgeb": "yes",
+      "partnerSplitIncome": "no",
+      "cgebPartner": "yes",
+      "children": [
+        {
+          "birthYear": 2020,
+          "birthMonth": 8,
+          "sharedCustody": false,
+          "disabilityTaxCredit": "none",
+          "ccb": true,
+          "cgeb": true
+        }
+      ]
+    }
+  },
+  "lines": [
+    {
+      "form": "T2205",
+      "line": "1",
+      "amount": "8800.00",
+      "working": "Copy the taxable withdrawal in T4RSP box 22."
+    },
+    {
+      "form": "T2205",
+      "line": "3",
+      "amount": "8800.00",
+      "working": "Carry row 1. No taxable FHSA transfer on row 2."
+    },
+    {
+      "form": "T2205",
+      "line": "5",
+      "amount": "8800.00",
+      "working": "Carry row 3. No direct transfer on row 4."
+    },
+    {
+      "form": "T2205",
+      "line": "6",
+      "amount": "7100.00",
+      "working": "Add the partner’s 2023, 2024 and 2025 contributions to this filer’s plans."
+    },
+    {
+      "form": "T2205",
+      "line": "7",
+      "amount": "1900.00",
+      "working": "Apply the partner’s 4,500.00 of 2024 attribution first to 2,600.00 of unused 2022 contributions. Only the remaining 1,900.00 uses 2023 contributions included on row 6."
+    },
+    {
+      "form": "T2205",
+      "line": "8",
+      "amount": "5200.00",
+      "working": "Subtract any amount on row 7 from row 6."
+    },
+    {
+      "form": "T2205",
+      "line": "9",
+      "amount": "8800.00",
+      "working": "Copy the withdrawal on row 3."
+    },
+    {
+      "form": "T2205",
+      "line": "10",
+      "amount": "5200.00",
+      "working": "Use the smaller of the taxable withdrawals on row 5 and the unused contributions on row 8. The partner reports this on line 12900."
+    },
+    {
+      "form": "T2205",
+      "line": "11",
+      "amount": "3600.00",
+      "working": "Subtract row 10 from row 9. The person who received the slip reports this on line 12900."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "30000.00",
+      "working": "Employment income from T4 box 14."
+    },
+    {
+      "form": "T1",
+      "line": "12900",
+      "amount": "3600.00",
+      "working": "Copy the recipient’s portion on T2205 row 11."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "33600.00",
+      "working": "Add the income reported on rows 1 to 20."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "33600.00",
+      "working": "Carry row 21. There is no self-employment income."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "33600.00",
+      "working": "Carry row 28. There are no workers’ compensation, social assistance or federal supplement amounts."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "33600.00",
+      "working": "Copy line 15000."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "count": 12,
+      "working": "CPP applied for all 12 months of the year."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "amount": "71300.00",
+      "working": "Maximum pensionable earnings from the 12-month row."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "amount": "9900.00",
+      "working": "Maximum amount subject to second additional contributions from the 12-month row."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "amount": "81200.00",
+      "working": "Additional maximum pensionable earnings from the 12-month row."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "amount": "3500.00",
+      "working": "Basic exemption from the 12-month row."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "1",
+      "amount": "30000.00",
+      "working": "Pensionable earnings from T4 box 26, CRA field 50339."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "2",
+      "amount": "30000.00",
+      "working": "Use the smaller of row 1 and Part 2 line D."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "3",
+      "amount": "71300.00",
+      "working": "Copy Part 2 line B."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Subtract row 3 from row 2 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "5",
+      "amount": "30000.00",
+      "working": "Subtract row 4 from row 2."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "6",
+      "amount": "3500.00",
+      "working": "Copy the basic exemption from Part 2 line E."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "7",
+      "amount": "26500.00",
+      "working": "Subtract row 6 from row 5 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "8",
+      "amount": "1576.75",
+      "working": "Actual CPP from T4 box 16, CRA field 50340."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "9",
+      "amount": "1311.75",
+      "working": "Multiply row 8 by 83.1933%."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "10",
+      "amount": "265.00",
+      "working": "Subtract row 9 from row 8."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "11",
+      "amount": "1311.75",
+      "working": "Multiply row 7 by 4.95%, up to 3,356.10."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "12",
+      "amount": "265.00",
+      "working": "Multiply row 7 by 1%, up to 678.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "13",
+      "amount": "1576.75",
+      "working": "Add rows 11 and 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "14",
+      "amount": "1311.75",
+      "working": "Copy row 9."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "15",
+      "amount": "1311.75",
+      "working": "Copy row 11."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "16",
+      "amount": "0.00",
+      "working": "Subtract row 15 from row 14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "17",
+      "amount": "265.00",
+      "working": "Copy row 10."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "18",
+      "amount": "265.00",
+      "working": "Copy row 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 17."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "20",
+      "amount": "0.00",
+      "working": "Add rows 16 and 19."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "21",
+      "amount": "0.00",
+      "working": "Actual CPP2 from T4 box 16A, CRA field 50341."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Multiply row 4 by 4%, up to 396.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Subtract row 22 from row 21."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Add rows 20 and 23. A zero balance goes to Part 3b."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "30",
+      "amount": "1311.75",
+      "working": "Part 3 row 16 is zero. Copy Part 3 row 15."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "36",
+      "amount": "1311.75",
+      "working": "Carry row 30. Skip rows 31 to 35."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "37",
+      "amount": "265.00",
+      "working": "Part 3 row 19 is zero. Copy Part 3 row 18."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "43",
+      "amount": "265.00",
+      "working": "Carry row 37. Skip rows 38 to 42."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "44",
+      "amount": "0.00",
+      "working": "Part 3 row 23 is zero. Copy Part 3 row 22."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "47",
+      "amount": "0.00",
+      "working": "Carry row 44. Skip rows 45 and 46."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "48",
+      "amount": "265.00",
+      "working": "Add rows 43 and 47."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "265.00",
+      "working": "Carry Schedule 8 Part 3b row 48 to the CPP enhancement deduction."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "265.00",
+      "working": "Sum rows 35 to 52. Only line 22215 is filled."
+    },
+    {
+      "form": "T2204",
+      "line": "1",
+      "amount": "30000.00",
+      "working": "Insurable earnings from T4 box 24."
+    },
+    {
+      "form": "T2204",
+      "line": "3",
+      "amount": "30000.00",
+      "working": "Carry row 1, capped at 65,700.00."
+    },
+    {
+      "form": "T2204",
+      "line": "4",
+      "amount": "492.00",
+      "working": "Paycheque deductions from T4 box 18."
+    },
+    {
+      "form": "T2204",
+      "line": "6",
+      "amount": "492.00",
+      "working": "Carry row 4. There are no self-employment premiums."
+    },
+    {
+      "form": "T2204",
+      "line": "7",
+      "amount": "28000.00",
+      "working": "Subtract the printed 2,000.00 from row 3, then floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "8",
+      "amount": "0.00",
+      "working": "Subtract row 7 from row 6, then floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "9",
+      "amount": "492.00",
+      "working": "Copy row 4."
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "amount": "492.00",
+      "working": "Multiply row 1 by 1.64%, capped at 1,077.48."
+    },
+    {
+      "form": "T2204",
+      "line": "12",
+      "amount": "492.00",
+      "working": "Copy the non-Quebec result on row 10."
+    },
+    {
+      "form": "T2204",
+      "line": "13",
+      "amount": "0.00",
+      "working": "Subtract row 12 from row 9, then floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Take the greater of rows 8 and 13."
+    },
+    {
+      "form": "T2204",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Take the smaller of rows 9 and 14. No overpayment transfers to the T1."
+    },
+    {
+      "form": "T2204",
+      "line": "16",
+      "amount": "492.00",
+      "working": "Take the least of rows 7, 9 and 12. Carry to the federal and provincial credits."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "33335.00",
+      "working": "Subtract any deductions on line 23300 from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "The return has no repayable benefits. There are no EI benefits and any OAS is below the 93,454.00 repayment threshold."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "33335.00",
+      "working": "Subtract line 23500 from line 23400, floored at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "33335.00",
+      "working": "Copy line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "33335.00",
+      "working": "Carry row 57. There are no taxable income deductions on rows 58 to 67."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "33335.00",
+      "working": "Copy line 26000 into the applicable federal bracket column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit for the selected federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "33335.00",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "4833.58",
+      "working": "Multiply row 72 by the printed rate of 14.5%."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed base tax for the selected federal bracket."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "4833.58",
+      "working": "Add rows 74 and 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Use the printed basic personal amount for net income at or below 177,882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add any amounts on rows 77 to 83."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "1311.75",
+      "working": "Copy Schedule 8 Part 3b row 36."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "492.00",
+      "working": "Copy T2204 row 16."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Take the smaller of 1,471.00 and eligible employment income."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "3274.75",
+      "working": "Add base CPP, EI and the Canada employment amount."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "19403.75",
+      "working": "Add row 85 and any amounts on rows 96 and 97."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "19403.75",
+      "working": "Carry row 98. No disability amounts apply."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "19403.75",
+      "working": "Carry row 101. No student or transferred amounts apply."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "19403.75",
+      "working": "Carry row 106. No medical expenses apply."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2813.54",
+      "working": "Multiply line 33500 by the printed credit rate of 14.5%."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2813.54",
+      "working": "Copy T1 line 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2813.54",
+      "working": "Carry row 1. No amounts from Schedule 9."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up tax credit threshold."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3, floored at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Multiply row 5 by 3.45%."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy Federal Worksheet for line 34990, row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2813.54",
+      "working": "Add lines 33800 and 34990. No donation amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "4833.58",
+      "working": "Copy row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "4833.58",
+      "working": "Carry row 119. No tax on split income."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2813.54",
+      "working": "Copy line 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2813.54",
+      "working": "Sum rows 122 to 124. Only row 122 is filled."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "2020.04",
+      "working": "Subtract row 125 from line 40400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "2020.04",
+      "working": "Carry line 42900. No federal surtax applies."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "2020.04",
+      "working": "Carry row 128. No federal foreign tax credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "2020.04",
+      "working": "Carry row 130. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "2020.04",
+      "working": "Carry row 132. No logging tax credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "2020.04",
+      "working": "Carry line 40600. Line 41600 is blank."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "2020.04",
+      "working": "Carry line 41700. No advance CWB or special tax applies."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "33335.00",
+      "working": "Copy T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "33335.00",
+      "working": "Copy row 1 into the applicable Saskatchewan bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed lower limit for the selected Saskatchewan bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "33335.00",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "3500.18",
+      "working": "Multiply row 4 by the printed rate of 10.5%."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed base tax for the selected Saskatchewan bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "3500.18",
+      "working": "Add rows 6 and 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58209",
+      "count": 1,
+      "working": "One child born in 2007 or later is designated for the Saskatchewan child amount."
+    },
+    {
+      "form": "SK428",
+      "line": "58210",
+      "amount": "7704.00",
+      "working": "Multiply the one eligible child on line 58209 by the printed 7,704.00."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "27195.00",
+      "working": "Add the applicable personal, age, senior and child amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "27195.00",
+      "working": "Copy row 20."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "1311.75",
+      "working": "Copy T1 line 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "492.00",
+      "working": "Copy T1 line 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "1803.75",
+      "working": "Add the base CPP and EI amounts on rows 22 and 24."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "28998.75",
+      "working": "Add row 21 and any amount on row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "28998.75",
+      "working": "Add row 32 and any pension amount. No caregiver claim."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "28998.75",
+      "working": "Carry row 35. No disability amounts apply."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "28998.75",
+      "working": "Carry row 38. No student or transferred amounts apply."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "28998.75",
+      "working": "Carry row 42. No allowable medical expenses apply."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "3044.87",
+      "working": "Multiply line 58800 by the printed 10.5% rate."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "3044.87",
+      "working": "Carry line 58840. No donation credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "3500.18",
+      "working": "Copy row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "3500.18",
+      "working": "Carry row 58. No farm and small business capital gains credit."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "3500.18",
+      "working": "Carry row 60. No tax on split income."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "3044.87",
+      "working": "Copy line 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "3044.87",
+      "working": "Carry row 63. Rows 64 and 65 are blank."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "455.31",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "455.31",
+      "working": "Carry row 67. No Saskatchewan additional minimum tax applies."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "455.31",
+      "working": "Carry row 69. No provincial foreign tax credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "455.31",
+      "working": "Carry row 71. No political contribution credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "455.31",
+      "working": "Carry row 74. No labour-sponsored venture capital credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "455.31",
+      "working": "Carry row 78. No mineral exploration credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "455.31",
+      "working": "Carry row 80. No graduate tuition credit applies. Transfer to line 42800."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "2020.04",
+      "working": "Copy line 42000, net federal tax."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "455.31",
+      "working": "Copy SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "2475.35",
+      "working": "Add the federal tax on row 143 and Saskatchewan tax on line 42800."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "2475.35",
+      "working": "Copy line 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "4260.00",
+      "working": "Use only withholding on this filer’s slips, 2,500.00 from T4 box 22 + 1,760.00 from T4RSP box 30. All withholding stays with the person named on the slip."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "4260.00",
+      "working": "Carry line 43700. No other credits apply."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-1784.65",
+      "working": "Subtract line 48200 from row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "1784.65",
+      "working": "Enter the refund as the positive magnitude of row 167."
+    }
+  ],
+  "benefitLines": [
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "1",
+      "amount": "8157.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "2",
+      "amount": "0.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "3",
+      "amount": "8157.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "13",
+      "amount": "6190.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "20",
+      "amount": "6190.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-07",
+      "line": "21",
+      "amount": "515.84",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "1",
+      "amount": "8157.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "2",
+      "amount": "0.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "3",
+      "amount": "8157.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "13",
+      "amount": "6190.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "20",
+      "amount": "6190.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-08",
+      "line": "21",
+      "amount": "515.84",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-09",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-10",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-11",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2026-12",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-01",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-02",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-03",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-04",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-05",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "1",
+      "amount": "0.00",
+      "working": "Multiply the count in the under-six band by 8,157.00. The child remains in this band through August, the birthday month."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "2",
+      "amount": "6883.00",
+      "working": "Multiply the count in the older band by 6,883.00. The child enters this band in September."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "3",
+      "amount": "6883.00",
+      "working": "Add the two age-band maxima on rows 1 and 2."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "4",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "5",
+      "amount": "38237.00",
+      "working": "First CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "6",
+      "amount": "28098.00",
+      "working": "Subtract row 5 from row 4, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "7",
+      "amount": "1966.86",
+      "working": "Multiply row 6 by 7% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "8",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "9",
+      "amount": "82847.00",
+      "working": "Upper CCB income threshold for July 2026 to June 2027."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Subtract row 9 from row 8, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Multiply row 10 by 3.2% for one eligible child and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "12",
+      "amount": "1966.86",
+      "working": "Add the reductions on rows 7 and 11."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "13",
+      "amount": "4916.14",
+      "working": "Subtract row 12 from row 3, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "14",
+      "amount": "0.00",
+      "working": "No child has an approved disability tax credit. Zero times 3,480.00."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "15",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 4."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "16",
+      "amount": "82847.00",
+      "working": "Child disability benefit income threshold for this benefit year."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Subtract row 16 from row 15, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "18",
+      "amount": "0.00",
+      "working": "There is no child disability benefit reduction without an eligible child."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 14, floored at zero."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "20",
+      "amount": "4916.14",
+      "working": "Add annualized child benefit and child disability benefit on rows 13 and 19. No shared custody."
+    },
+    {
+      "form": "CCB",
+      "part": "2027-06",
+      "line": "21",
+      "amount": "409.67",
+      "working": "Divide row 20 by 12 and drop fractional cents for this month’s payment."
+    },
+    {
+      "form": "CCB",
+      "line": "Annual",
+      "amount": "5128.47",
+      "working": "Average the 12 annualized amounts on row 20 and drop fractional cents."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-07-20",
+      "amount": "515.84",
+      "working": "Copy 2026-07 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-08-20",
+      "amount": "515.84",
+      "working": "Copy 2026-08 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-09-18",
+      "amount": "409.67",
+      "working": "Copy 2026-09 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-10-20",
+      "amount": "409.67",
+      "working": "Copy 2026-10 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-11-20",
+      "amount": "409.67",
+      "working": "Copy 2026-11 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2026-12-11",
+      "amount": "409.67",
+      "working": "Copy 2026-12 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-01-20",
+      "amount": "409.67",
+      "working": "Copy 2027-01 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-02-19",
+      "amount": "409.67",
+      "working": "Copy 2027-02 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-03-19",
+      "amount": "409.67",
+      "working": "Copy 2027-03 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-04-20",
+      "amount": "409.67",
+      "working": "Copy 2027-04 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-05-20",
+      "amount": "409.67",
+      "working": "Copy 2027-05 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CCB",
+      "line": "2027-06-18",
+      "amount": "409.67",
+      "working": "Copy 2027-06 row 21 to the CRA payment date."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Base amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "2",
+      "amount": "445.00",
+      "working": "Base amount for an eligible spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "3",
+      "amount": "0.00",
+      "working": "The filer is married. The single-parent first-child amount is zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "4",
+      "amount": "234.00",
+      "working": "One eligible child at 234.00."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "5",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Printed phase-in threshold for the single supplement."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "7",
+      "amount": "54771.00",
+      "working": "Subtract row 6 from row 5, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "8",
+      "amount": "0.00",
+      "working": "The filer is married. No single supplement applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add rows 1 to 4 and row 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "10",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 5."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Printed CGEB phase-out threshold for this benefit year."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "12",
+      "amount": "19903.00",
+      "working": "Subtract row 11 from row 10, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "13",
+      "amount": "995.15",
+      "working": "Multiply row 12 by 5%, rounded to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "14",
+      "amount": "128.85",
+      "working": "Subtract row 13 from row 9, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-07",
+      "line": "15",
+      "amount": "32.21",
+      "working": "Divide row 14 by four and round to cents before applying the small-payment rule."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Base amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "2",
+      "amount": "445.00",
+      "working": "Base amount for an eligible spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "3",
+      "amount": "0.00",
+      "working": "The filer is married. The single-parent first-child amount is zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "4",
+      "amount": "234.00",
+      "working": "One eligible child at 234.00."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "5",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Printed phase-in threshold for the single supplement."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "7",
+      "amount": "54771.00",
+      "working": "Subtract row 6 from row 5, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "8",
+      "amount": "0.00",
+      "working": "The filer is married. No single supplement applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add rows 1 to 4 and row 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "10",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 5."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Printed CGEB phase-out threshold for this benefit year."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "12",
+      "amount": "19903.00",
+      "working": "Subtract row 11 from row 10, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "13",
+      "amount": "995.15",
+      "working": "Multiply row 12 by 5%, rounded to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "14",
+      "amount": "128.85",
+      "working": "Subtract row 13 from row 9, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2026-10",
+      "line": "15",
+      "amount": "32.21",
+      "working": "Divide row 14 by four and round to cents before applying the small-payment rule."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Base amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "2",
+      "amount": "445.00",
+      "working": "Base amount for an eligible spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "3",
+      "amount": "0.00",
+      "working": "The filer is married. The single-parent first-child amount is zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "4",
+      "amount": "234.00",
+      "working": "One eligible child at 234.00."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "5",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Printed phase-in threshold for the single supplement."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "7",
+      "amount": "54771.00",
+      "working": "Subtract row 6 from row 5, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "8",
+      "amount": "0.00",
+      "working": "The filer is married. No single supplement applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add rows 1 to 4 and row 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "10",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 5."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Printed CGEB phase-out threshold for this benefit year."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "12",
+      "amount": "19903.00",
+      "working": "Subtract row 11 from row 10, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "13",
+      "amount": "995.15",
+      "working": "Multiply row 12 by 5%, rounded to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "14",
+      "amount": "128.85",
+      "working": "Subtract row 13 from row 9, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-01",
+      "line": "15",
+      "amount": "32.21",
+      "working": "Divide row 14 by four and round to cents before applying the small-payment rule."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "1",
+      "amount": "445.00",
+      "working": "Base amount for an eligible individual."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "2",
+      "amount": "445.00",
+      "working": "Base amount for an eligible spouse."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "3",
+      "amount": "0.00",
+      "working": "The filer is married. The single-parent first-child amount is zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "4",
+      "amount": "234.00",
+      "working": "One eligible child at 234.00."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "5",
+      "amount": "66335.00",
+      "working": "Add both 2025 T1 line 23600 amounts after T2205. There are no UCCB or RDSP adjustments."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "6",
+      "amount": "11564.00",
+      "working": "Printed phase-in threshold for the single supplement."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "7",
+      "amount": "54771.00",
+      "working": "Subtract row 6 from row 5, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "8",
+      "amount": "0.00",
+      "working": "The filer is married. No single supplement applies."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "9",
+      "amount": "1124.00",
+      "working": "Add rows 1 to 4 and row 8."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "10",
+      "amount": "66335.00",
+      "working": "Copy adjusted family net income from row 5."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "11",
+      "amount": "46432.00",
+      "working": "Printed CGEB phase-out threshold for this benefit year."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "12",
+      "amount": "19903.00",
+      "working": "Subtract row 11 from row 10, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "13",
+      "amount": "995.15",
+      "working": "Multiply row 12 by 5%, rounded to cents."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "14",
+      "amount": "128.85",
+      "working": "Subtract row 13 from row 9, floored at zero."
+    },
+    {
+      "form": "CGEB",
+      "part": "2027-04",
+      "line": "15",
+      "amount": "32.21",
+      "working": "Divide row 14 by four and round to cents before applying the small-payment rule."
+    },
+    {
+      "form": "CGEB",
+      "line": "Annual",
+      "amount": "128.85",
+      "working": "Average the four annualized amounts on row 14."
+    },
+    {
+      "form": "CGEB",
+      "line": "2026-07-03",
+      "amount": "128.85",
+      "working": "Quarterly entitlement is below 50.00. Pay the annual amount in July."
+    }
+  ]
+}

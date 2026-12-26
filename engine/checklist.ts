@@ -19,10 +19,12 @@ type ChecklistInputs = {
   readonly netIncomeBeforeAdjustments: Cents; // T1 line 23400
   readonly disabilitySupportsDeduction?: Cents | undefined;
   readonly childCareDeduction?: Cents | undefined;
+  readonly childCareStudyApplied?: boolean;
   readonly rrspCarryforward: Cents | null; // Schedule 7 Part D line 23
-  readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O
+  readonly businessCarryforward?: Cents; // T2125 or T2042 amount 7O, or T1163 line 9934
   readonly homeOfficeCarryforward: Cents | null; // T777 line 55
   readonly scholarshipBasic: Cents | null; // basic exemption when line 13010 is taxable
+  readonly hasEquipmentRecapture?: boolean;
   readonly hasNetCapitalLoss: boolean; // Schedule 3 line 19900
   readonly unusedForeignTax?: boolean;
   readonly owes: boolean;
@@ -30,9 +32,14 @@ type ChecklistInputs = {
 };
 
 export function buildChecklist({
-  input, warnings, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
+  input, warnings, hasEquipmentRecapture, estimatedCgeb, unusedForeignTax, disabilitySupportsDeduction, childCareDeduction, childCareStudyApplied, businessCarryforward, netIncomeBeforeAdjustments, rrspCarryforward, homeOfficeCarryforward, scholarshipBasic, hasNetCapitalLoss, owes,
 }: ChecklistInputs): readonly ChecklistItem[] {
-  const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({ code, message, field, cra: null }));
+  const equipmentNote = input.farming ? 'FARM_CCA_BALANCES' : 'BUSINESS_CCA_BALANCES';
+  const items: ChecklistItem[] = warnings.map(({ code, message, field }) => ({
+    code, message: code === equipmentNote && hasEquipmentRecapture
+      ? message + ' Check whether you can defer any recapture for replacement property.' : message,
+    field, cra: null,
+  }));
 
   const withdrawals = input.fhsa?.withdrawals;
   if (withdrawals?.slips.some(slip => slip.box20)) {
@@ -77,11 +84,21 @@ export function buildChecklist({
     }
   }
 
+  // Schedule 11 months and award exemptions do not establish T778 enrolment or shared dates.
+  if (input.childCare?.expenses && !input.questions.childCareStudy &&
+    (input.tuition?.monthsFullTime || input.tuition?.monthsPartTime || input.scholarships?.fullTimeExempt || input.scholarships?.partTimeAwards)) {
+    items.push({ code: 'CHILD_CARE_STUDY', field: 'questions.childCareStudy', cra: 'Form T778, Part D',
+      message: 'You entered study months or a scholarship. Part D of Form T778 may allow more child care expenses if you chose no other person. It may also apply if your net income was higher than the other person’s and you were both in school at the same time. If either fits, check your 2025 school records and answer yes to the study question. Otherwise, make no change.' });
+  }
+
   if (input.childCare && childCareDeduction !== undefined && childCareDeduction < input.childCare.expenses) {
     const other = input.childCare.otherPerson;
     const higher = other && netIncomeBeforeAdjustments + childCareDeduction > other.netIncome;
     let message = 'The deduction is less than the costs entered. Check the child counts and earned income on Form T778. Check line 8 only if you entered someone with higher net income.';
-    if (higher && !other.situation.weeks && !other.situation.partTimeMonths) {
+    if (childCareStudyApplied) {
+      message = 'Part D of Form T778 leaves some child care costs unused. Check your school dates and the limits on lines 18 to 23.'
+        + (higher ? ' Check both forms. The other person may be able to claim some of the rest.' : '');
+    } else if (higher && !other.situation.weeks && !other.situation.partTimeMonths) {
       message = 'You have the higher net income and no qualifying weeks or months in Part C. Your deduction is zero. Did the person you entered live with you at some point in 2025 and again in the first 60 days of 2026? If yes, they may be able to claim. If no, remove them and check your costs.';
     } else if (!higher && other?.claimed && !childCareDeduction) {
       message = 'The claim on line 8 of Form T778 already uses your limit. Your deduction is zero. Check that the person you entered lived with you at some point in 2025 and again in the first 60 days of 2026.';
@@ -146,7 +163,7 @@ export function buildChecklist({
   } else if (input.rrsp === null) {
     items.push({
       code: 'NO_RRSP', cra: 'Schedule 7; T1 line 20800', field: 'rrsp',
-      message: input.t4rspSlips.some(hasRrspAmount)
+      message: input.spousalPlan?.line10 || input.t4rspSlips.some(hasRrspAmount)
         ? 'No RRSP contributions are entered. Add any contributions from March 4, 2025, to March 2, 2026, or unused contributions from earlier years.'
         : 'No RRSP is entered. Add it if you contributed from March 4, 2025, to March 2, 2026, or have unused contributions from earlier years.',
     });
@@ -157,13 +174,23 @@ export function buildChecklist({
       message: `${formatDollars(rrspCarryforward)} of RRSP contributions is not deducted for 2025. Include Schedule 7 when you file, so it is on record for a later year.`,
     });
   }
-  if (input.farming && !input.farming.agriPrograms && input.farming.inventory &&
+  if (input.lateT4a || input.selfEmployment?.t4aReportedEarlier ||
+      (input.farming && 'method' in input.farming && input.farming.t4aReportedEarlier)) items.push({
+    code: 'T4A_REPORTED_EARLIER', cra: 'T4002 page 13', field: 't4aSlips',
+    message: 'Write a letter for the CRA showing the amount and the year you reported it. Identify the T4A slip for each amount. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.',
+  });
+  if (input.farming?.agriPrograms && 'method' in input.farming && input.farming.method === 'accrual'
+    && input.t4aSlips.some(s => s.box048)) items.push({
+    code: 'FARM_ACCRUED_FEES', cra: 'RC4060 page 10', field: 't4aSlips',
+    message: 'If your T4A includes fees you reported in an earlier year, write a letter giving the amount and the year you reported it. You can include the letter with a paper return. If you file electronically, keep it in case the CRA asks.',
+  });
+  if (input.farming && 'method' in input.farming && input.farming.inventory &&
     (input.farming.inventory.optional || input.farming.inventory.purchasedValue)) items.push({
-    code: 'FARM_INVENTORY', cra: 'T2042 lines 9941 and 9942', field: 'farming.inventory',
+    code: 'FARM_INVENTORY', cra: input.farming.agriPrograms ? 'T1163 lines 9941 and 9942' : 'T2042 lines 9941 and 9942', field: 'farming.inventory',
     message: 'Keep your inventory records. Deduct any amounts included on lines 9942 and 9941 this year on lines 9937 and 9938 respectively in your next farm year.',
   });
   if (businessCarryforward) items.push({
-    code: 'BUSINESS_HOME_CARRYFORWARD', cra: input.farming ? 'T2042 amount 7O' : 'T2125 amount 7O',
+    code: 'BUSINESS_HOME_CARRYFORWARD', cra: input.farming?.agriPrograms ? 'T1163 line 9934' : input.farming ? 'T2042 amount 7O' : 'T2125 amount 7O',
     field: input.farming ? 'farming.homeOffice' : 'selfEmployment.homeOffice',
     message: `Keep a record of ${formatDollars(businessCarryforward)} in unused business-use-of-home expenses. You can carry them forward for this business if your workspace still qualifies.`,
   });

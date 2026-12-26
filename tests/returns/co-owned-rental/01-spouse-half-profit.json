@@ -1,0 +1,1035 @@
+{
+  "description": "An employee and their spouse own a long-term rental in equal shares. This filer claims their half of the profit and has no separate expenses or CCA.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1990,
+    "birthMonth": 6,
+    "t4Slips": [
+      {
+        "box10": "SK",
+        "box14": "55200.00",
+        "box16": "3076.15",
+        "box16A": "0.00",
+        "box18": "905.28",
+        "box22": "8750.00",
+        "box24": "55200.00",
+        "box26": "55200.00"
+      }
+    ],
+    "rrsp": null,
+    "rentalIncome": {
+      "grossRents": "24450.55",
+      "otherIncome": "249.65",
+      "expenses": {
+        "advertising": "0.00",
+        "insurance": "1420.40",
+        "interestAndBankCharges": "6000.30",
+        "office": "0.00",
+        "professionalFees": "0.00",
+        "management": "0.00",
+        "repairs": "3210.22",
+        "salaries": "0.00",
+        "propertyTaxes": "3610.25",
+        "travel": "0.00",
+        "utilities": "2100.01",
+        "other": "0.00"
+      },
+      "personalPortion": "0.00",
+      "meetsConditions": true,
+      "ownershipPercent": "50",
+      "coOwnerExpenses": "0.00"
+    },
+    "maritalStatus": "married",
+    "statusChangedIn2025": false,
+    "partner": {
+      "netIncome": "46272.26",
+      "claimPartnerAmount": false,
+      "meetsConditions": true
+    }
+  },
+  "lines": [
+    {
+      "form": "T776",
+      "line": "8141",
+      "amount": "24450.55",
+      "working": "Enter the whole property's gross long-term rents."
+    },
+    {
+      "form": "T776",
+      "line": "8230",
+      "amount": "249.65",
+      "working": "Enter the lease premium received for the whole property."
+    },
+    {
+      "form": "T776",
+      "line": "8299",
+      "amount": "24700.20",
+      "working": "Add gross rents at 8141 and any other rental income at 8230."
+    },
+    {
+      "form": "T776",
+      "line": "8690",
+      "amount": "1420.40",
+      "working": "Enter the whole property's insurance."
+    },
+    {
+      "form": "T776",
+      "line": "8710",
+      "amount": "6000.30",
+      "working": "Enter the whole property's mortgage interest."
+    },
+    {
+      "form": "T776",
+      "line": "8960",
+      "amount": "3210.22",
+      "working": "Enter the whole property's current repairs."
+    },
+    {
+      "form": "T776",
+      "line": "9180",
+      "amount": "3610.25",
+      "working": "Enter the whole property's property taxes."
+    },
+    {
+      "form": "T776",
+      "line": "9220",
+      "amount": "2100.01",
+      "working": "Enter the whole property's utilities."
+    },
+    {
+      "form": "T776",
+      "line": "A",
+      "amount": "16341.18",
+      "working": "Add the whole-property expenses listed above."
+    },
+    {
+      "form": "T776",
+      "line": "1",
+      "amount": "16341.18",
+      "working": "Subtract any personal portion at 9949 from amount A. There are no short-term rentals."
+    },
+    {
+      "form": "T776",
+      "line": "9369",
+      "amount": "8359.02",
+      "working": "Subtract deductible expenses at amount 1 from whole-property income at 8299."
+    },
+    {
+      "form": "T776",
+      "line": "2",
+      "amount": "4179.51",
+      "working": "Multiply 9369 by the filer's 50% ownership share and round to cents."
+    },
+    {
+      "form": "T776",
+      "line": "9945",
+      "amount": "0.00",
+      "working": "The filer paid no separate co-owner expenses."
+    },
+    {
+      "form": "T776",
+      "line": "3",
+      "amount": "4179.51",
+      "working": "Subtract the filer's separate expenses at 9945 from their share at amount 2."
+    },
+    {
+      "form": "T776",
+      "line": "4",
+      "amount": "4179.51",
+      "working": "Carry amount 3 through. There is no recapture at 9947."
+    },
+    {
+      "form": "T776",
+      "line": "5",
+      "amount": "4179.51",
+      "working": "Subtract any terminal loss at 9948 from amount 4. No terminal loss applies."
+    },
+    {
+      "form": "T776",
+      "line": "6",
+      "amount": "4179.51",
+      "working": "Subtract any CCA at 9936 from the rental result before CCA."
+    },
+    {
+      "form": "T776",
+      "line": "9946",
+      "amount": "4179.51",
+      "working": "Carry amount 6 to T1 line 12600."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "count": 12,
+      "working": "CPP applies for all 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "amount": "71300.00",
+      "working": "First pensionable earnings ceiling for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "amount": "9900.00",
+      "working": "Maximum earnings slice subject to CPP2 for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "amount": "81200.00",
+      "working": "Second pensionable earnings ceiling for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "amount": "3500.00",
+      "working": "Basic CPP exemption for 12 months."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "1",
+      "amount": "55200.00",
+      "working": "Copy pensionable earnings from T4 box 26."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "2",
+      "amount": "55200.00",
+      "working": "Take the lesser of row 1 and the Part 2 line D ceiling."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "3",
+      "amount": "71300.00",
+      "working": "Copy the Part 2 line B ceiling."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Subtract row 3 from row 2 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "5",
+      "amount": "55200.00",
+      "working": "Subtract row 4 from row 2."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "6",
+      "amount": "3500.00",
+      "working": "Copy the Part 2 line E exemption."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "7",
+      "amount": "51700.00",
+      "working": "Subtract row 6 from row 5 and floor at zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "8",
+      "amount": "3076.15",
+      "working": "Copy CPP contributions from T4 box 16."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "9",
+      "amount": "2559.15",
+      "working": "Multiply row 8 by 83.1933% for actual base CPP."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "10",
+      "amount": "517.00",
+      "working": "Subtract actual base CPP at row 9 from row 8."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "11",
+      "amount": "2559.15",
+      "working": "Multiply row 7 by 4.95% for required base CPP."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "12",
+      "amount": "517.00",
+      "working": "Multiply row 7 by 1% for required first additional CPP."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "13",
+      "amount": "3076.15",
+      "working": "Add rows 11 and 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "14",
+      "amount": "2559.15",
+      "working": "Carry actual base CPP from row 9."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "15",
+      "amount": "2559.15",
+      "working": "Carry required base CPP from row 11."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "16",
+      "amount": "0.00",
+      "working": "Subtract row 15 from row 14."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "17",
+      "amount": "517.00",
+      "working": "Carry actual first additional CPP from row 10."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "18",
+      "amount": "517.00",
+      "working": "Carry required first additional CPP from row 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "19",
+      "amount": "0.00",
+      "working": "Subtract row 18 from row 17."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "20",
+      "amount": "0.00",
+      "working": "Add the differences from rows 16 and 19."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "21",
+      "amount": "0.00",
+      "working": "Copy CPP2 from T4 box 16A."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "22",
+      "amount": "0.00",
+      "working": "Multiply row 4 by 4% for required CPP2."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "23",
+      "amount": "0.00",
+      "working": "Subtract row 22 from row 21."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3",
+      "line": "24",
+      "amount": "0.00",
+      "working": "Add rows 20 and 23 and continue at Part 3b."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "30",
+      "amount": "2559.15",
+      "working": "Carry Part 3 row 15 because Part 3 row 16 is zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "36",
+      "amount": "2559.15",
+      "working": "Carry row 30 directly to row 36 for the base CPP credit."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "37",
+      "amount": "517.00",
+      "working": "Carry Part 3 row 18 because Part 3 row 19 is zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "43",
+      "amount": "517.00",
+      "working": "Carry row 37 directly to row 43."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "44",
+      "amount": "0.00",
+      "working": "Carry Part 3 row 22 because Part 3 row 23 is zero."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "47",
+      "amount": "0.00",
+      "working": "Carry row 44 directly to row 47."
+    },
+    {
+      "form": "S8",
+      "part": "Part 3b",
+      "line": "48",
+      "amount": "517.00",
+      "working": "Add rows 43 and 47 for the enhanced CPP deduction."
+    },
+    {
+      "form": "T2204",
+      "line": "1",
+      "amount": "55200.00",
+      "working": "Copy insurable earnings from T4 box 24."
+    },
+    {
+      "form": "T2204",
+      "line": "3",
+      "amount": "55200.00",
+      "working": "Carry Saskatchewan insurable earnings up to 65,700.00."
+    },
+    {
+      "form": "T2204",
+      "line": "4",
+      "amount": "905.28",
+      "working": "Copy EI premiums from T4 box 18."
+    },
+    {
+      "form": "T2204",
+      "line": "6",
+      "amount": "905.28",
+      "working": "Carry row 4 because there are no premiums on self-employment."
+    },
+    {
+      "form": "T2204",
+      "line": "7",
+      "amount": "53200.00",
+      "working": "Subtract 2,000.00 from row 3 and floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "8",
+      "amount": "0.00",
+      "working": "Subtract row 7 from row 6 and floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "9",
+      "amount": "905.28",
+      "working": "Copy actual premiums from row 4."
+    },
+    {
+      "form": "T2204",
+      "line": "10",
+      "amount": "905.28",
+      "working": "Multiply row 1 by 1.64%, up to 1,077.48."
+    },
+    {
+      "form": "T2204",
+      "line": "12",
+      "amount": "905.28",
+      "working": "Carry the non-Quebec required premiums from row 10."
+    },
+    {
+      "form": "T2204",
+      "line": "13",
+      "amount": "0.00",
+      "working": "Subtract row 12 from row 9 and floor at zero."
+    },
+    {
+      "form": "T2204",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Take the greater of rows 8 and 13."
+    },
+    {
+      "form": "T2204",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Take the lesser of rows 9 and 14. No EI overpayment transfers to T1."
+    },
+    {
+      "form": "T2204",
+      "line": "16",
+      "amount": "905.28",
+      "working": "Take the least of rows 7, 9 and 12 for the EI credit."
+    },
+    {
+      "form": "T1",
+      "line": "10100",
+      "amount": "55200.00",
+      "working": "Copy T4 employment income from box 14."
+    },
+    {
+      "form": "T1",
+      "line": "12599",
+      "amount": "24700.20",
+      "working": "Copy whole-property gross rental income from T776 line 8299."
+    },
+    {
+      "form": "T1",
+      "line": "12600",
+      "amount": "4179.51",
+      "working": "Copy the filer's net rental result from T776 line 9946."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "59379.51",
+      "working": "Add the signed net rental result to the other income above."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "59379.51",
+      "working": "Carry row 21. No self-employment income applies."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "59379.51",
+      "working": "Carry row 28. No compensation, social assistance or supplement applies."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "59379.51",
+      "working": "Copy total income from 15000."
+    },
+    {
+      "form": "T1",
+      "line": "22215",
+      "amount": "517.00",
+      "working": "Copy the enhanced CPP deduction from Schedule 8 Part 3b row 48."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "517.00",
+      "working": "Add the deductions applicable above."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "58862.51",
+      "working": "Subtract any deductions at 23300 from row 34."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero. No social benefits repayment applies."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "58862.51",
+      "working": "Subtract 23500 from 23400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "58862.51",
+      "working": "Carry net income from line 23600."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "58862.51",
+      "working": "Carry row 57 because no taxable-income deductions apply."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "58862.51",
+      "working": "Enter taxable income in the applicable bracket column."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "57375.00",
+      "working": "Enter the printed lower limit for the bracket."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "1487.51",
+      "working": "Subtract row 71 from row 70."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "304.94",
+      "working": "Multiply row 72 by the printed 20.5% bracket rate."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "8319.38",
+      "working": "Enter the printed base tax for the bracket."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "8624.32",
+      "working": "Add the tax on the slice at row 74 to the base tax at row 75."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Use the printed full basic personal amount because net income is at most 177,882.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Add the applicable personal amounts above."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Copy row 84 from the prior page."
+    },
+    {
+      "form": "T1",
+      "line": "30800",
+      "amount": "2559.15",
+      "working": "Carry Schedule 8 Part 3b row 36, base employment CPP."
+    },
+    {
+      "form": "T1",
+      "line": "31200",
+      "amount": "905.28",
+      "working": "Carry T2204 row 16, the allowable EI premiums."
+    },
+    {
+      "form": "T1",
+      "line": "31260",
+      "amount": "1471.00",
+      "working": "Use the lesser of employment income and 1,471.00."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "4935.43",
+      "working": "Add the CPP, EI and employment amounts."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "21064.43",
+      "working": "Add row 85, the employment subtotal if applicable, and any pension income amount."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "21064.43",
+      "working": "Carry row 98. No disability amount applies."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "21064.43",
+      "working": "Carry row 101. There are no additional amounts in rows 102 to 105."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "21064.43",
+      "working": "Carry row 106. No eligible medical expenses apply."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "3054.34",
+      "working": "Multiply the base at 33500 by the printed 14.5% credit rate."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "3054.34",
+      "working": "Copy T1 33800."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "3054.34",
+      "working": "Carry row 1. No qualifying donations apply."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Enter the printed threshold for the top-up credit."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Apply the printed 3.45% rate to the zero excess at row 5."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Copy the top-up credit from federal worksheet row 7."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "3054.34",
+      "working": "Add 33800 and 34990. No donation credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "8624.32",
+      "working": "Copy federal tax on taxable income from row 76."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "8624.32",
+      "working": "Carry row 119. No tax on split income applies."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "3054.34",
+      "working": "Copy non-refundable federal credits from 35000."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "3054.34",
+      "working": "Carry row 122. No dividend credit or minimum tax carryover applies."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "5569.98",
+      "working": "Subtract row 125 from 40400 and floor at zero."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "5569.98",
+      "working": "Carry 42900. No federal surtax applies."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "5569.98",
+      "working": "Carry row 128. No foreign tax credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "5569.98",
+      "working": "Carry row 130. No investment tax credit recapture applies."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "5569.98",
+      "working": "Carry row 132. No logging tax credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "5569.98",
+      "working": "Carry 40600. No credits apply at 41600."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "5569.98",
+      "working": "Carry 41700. No advanced CWB or special taxes apply."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "58862.51",
+      "working": "Copy taxable income from T1 line 26000."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "58862.51",
+      "working": "Enter taxable income in the applicable bracket column."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "53463.00",
+      "working": "Enter the printed lower limit for the bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "5399.51",
+      "working": "Subtract row 3 from row 2."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "674.94",
+      "working": "Multiply row 4 by the printed 12.5% bracket rate."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "5613.62",
+      "working": "Enter the printed base tax for the bracket."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "6288.56",
+      "working": "Add the tax on the slice at row 6 to the base tax at row 7."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Enter the printed Saskatchewan basic personal amount."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add the Saskatchewan personal amounts above."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Copy row 20 from the prior page."
+    },
+    {
+      "form": "SK428",
+      "line": "58240",
+      "amount": "2559.15",
+      "working": "Copy the base CPP credit at T1 line 30800."
+    },
+    {
+      "form": "SK428",
+      "line": "58300",
+      "amount": "905.28",
+      "working": "Copy the EI credit at T1 line 31200."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "3464.43",
+      "working": "Add the applicable CPP and EI amounts."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "22955.43",
+      "working": "Add row 21 and any amount at row 31."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "22955.43",
+      "working": "Add row 32 and any pension income amount. No caregiver amount applies."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "22955.43",
+      "working": "Carry row 35. No disability amount applies."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "22955.43",
+      "working": "Carry row 38. There are no interest, tuition or transfer credits."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "22955.43",
+      "working": "Carry row 42. No medical expense credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2410.32",
+      "working": "Apply the printed 10.5% Saskatchewan credit rate to 58800."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2410.32",
+      "working": "Carry 58840. No donation credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "6288.56",
+      "working": "Copy tax on taxable income from row 8."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "6288.56",
+      "working": "Carry row 58. No farm or small business capital gains credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "6288.56",
+      "working": "Carry row 60. No provincial tax on split income applies."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2410.32",
+      "working": "Copy Saskatchewan non-refundable credits from 61500."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2410.32",
+      "working": "Carry row 63. No dividend credit or minimum tax carryover applies."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "3878.24",
+      "working": "Subtract row 66 from row 62 and floor at zero."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "3878.24",
+      "working": "Carry row 67. No provincial minimum tax applies."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "3878.24",
+      "working": "Carry row 69. No provincial foreign tax credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "3878.24",
+      "working": "Carry row 71. No political contribution credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "3878.24",
+      "working": "Carry row 74. No venture capital credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "3878.24",
+      "working": "Carry row 78. No mineral exploration credit applies."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "3878.24",
+      "working": "Carry row 80. No graduate tuition credit applies."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "5569.98",
+      "working": "Copy net federal tax from 42000."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "3878.24",
+      "working": "Copy Saskatchewan tax from SK428 row 82."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "9448.22",
+      "working": "Add net federal tax and Saskatchewan tax."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "9448.22",
+      "working": "Carry total payable from 43500."
+    },
+    {
+      "form": "T1",
+      "line": "43700",
+      "amount": "8750.00",
+      "working": "Enter income tax withheld on the slips."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "8750.00",
+      "working": "Add withheld income tax and any refundable Canada workers benefit."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "698.22",
+      "working": "Subtract 48200 from row 149."
+    },
+    {
+      "form": "T1",
+      "line": "48500",
+      "amount": "698.22",
+      "working": "Copy the positive balance owing from row 167."
+    }
+  ]
+}

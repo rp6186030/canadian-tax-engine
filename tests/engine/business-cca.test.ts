@@ -1,4 +1,5 @@
 // Invented entries. Sources and rounding decisions in docs/business-cca-2025.md.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -67,7 +68,7 @@ test('every Class 50 cent ending gets exactly its cost for a full year', () => {
   for (let i = 0; i < 100; i++) {
     const form = worksheet(2025, 'T2125');
     equipment9936(form, rates, { days: 365, meetsConditions: true,
-      classes: [{ class: '50', openingUcc: ZERO, additions: cents(1100 + i), claim: null }] });
+      classes: [{ class: '50', openingUcc: ZERO, additions: cents(1100 + i), dispositions: [], hasPropertyAtYearEnd: true, claim: null }] });
     const column = (line: string) => form.lines.find(r => r.ref.line === line)?.value;
     expect(column('17')).toEqual({ kind: 'money', amount: 900 + Math.floor((9 * i + 5) / 11) });
     expect(column('21')).toEqual({ kind: 'money', amount: 1100 + i });
@@ -109,7 +110,7 @@ test.each([
     investmentExpenses: { carryingCharges: z, interestExpenses: '367137.86', otherExpenses: z, meetsConditions: true } };
   const entry = software('125.00', claim);
   if (gross > 117294) {
-    expect(run(entry, changes)).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectNegativeBasic(run(entry, changes));
     return;
   }
   const a = estimate(entry, changes);

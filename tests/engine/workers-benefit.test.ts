@@ -1,4 +1,5 @@
 // Expected answers follow Schedule 6 E (25), column 1. No hand-worked return fixtures are read here.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -48,7 +49,7 @@ function schedule(pay: string, net = pay, changes: Loose = {}, other = '0.00', r
   for (const [line, amount] of Object.entries({ '10100': pay, '10400': other, '23400': net, '23500': repayment })) {
     t1.money(line, 'Invented earlier row', parseDollars(amount), 'Test entry', [{ input: 'test' }]);
   }
-  draft.ask('T1', '13010');
+  draft.askEach('T1', ['12500', '13010']);
   draft.ask('T1', '41500');
   draft.ask('T1', '45300');
   draft.finish();
@@ -421,12 +422,9 @@ describe('entries and reasons', () => {
     expect(estimate(cwb(), {}, { birthYear: 2006, birthMonth: 12 }).status).toBe('estimate');
     expect(estimate(cwb({ claimBasic: false, meetsConditions: false, advancedBasic: '50.00' }), {}, { birthYear: 2007 }).status).toBe('estimate');
   });
-  test('box 87 has its existing blocker and a reason explaining the missing CWB election', () => {
+  test('box 87 needs the Schedule 6 choice unless it is zero', () => {
     const answer = calculateReturn(entries(cwb(), { box87: '100.00' }), rateFiles);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [
-      expect.objectContaining({ code: 'EMERGENCY_VOLUNTEER' }),
-      expect.objectContaining({ code: 'CWB_EXEMPT_ALLOWANCE', message: expect.stringContaining('optional choice') }),
-    ] });
+    expect(answer).toMatchObject({ status: 'invalid', problems: [{ field: 'canadaWorkersBenefit.includeExemptIncome' }] });
     expect(estimate(cwb(), { box87: '0.00' }).status).toBe('estimate');
   });
   test.each(['scholarships', 'selfEmployment', 'indianActExemptIncome', 'rdspIncome', 'universalChildCareBenefit'])('%s stays blocked', question => {
@@ -474,7 +472,7 @@ describe('plain questions checked sentence by sentence', () => {
   });
 });
 
-describe('minimum tax is still refused', () => {
+describe('minimum tax with negative Part 2 line 7', () => {
   // T691 row 1 = -100,000; dues add-back 550,000 -> row 82 = 450,000. Row 95 = 272,118.
   // Row 97 = 55,784.19; row 98 = 1,276; row 103 = 54,508.19. Regular tax is zero, so AMT is owed.
   // CWB would otherwise be 1,633 + 843, but neither refundable credit nor advances changes T691.
@@ -482,7 +480,7 @@ describe('minimum tax is still refused', () => {
     const answer = calculateReturn(entries(cwb({ claimDisabilitySupplement: true, advancedBasic }), {
       box14: '1000000.00', box44: '1100000.00',
     }), rateFiles);
-    expect(answer).toEqual({ status: 'unsupported', reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED' })] });
+    expectNegativeBasic(answer);
   });
 });
 

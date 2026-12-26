@@ -1,4 +1,5 @@
 // Invented 2025 cases. T1032 E (25), 5000-R, 5000-D1, SK428, Schedule 9 and T691.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -93,10 +94,7 @@ test.each(['transferring', 'receiving'])('T691 Part 5 line 11 goes from zero to 
   expect(check.part2).toMatchObject({ 1: 3480022, 2: 242571 });
   expect(check.part3[15]).toBe(3237451);
   expect(check.part5[11]).toBe(0);
-  expect(run(sample('340722.86'))).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(sample('340722.86')), 1);
 });
 
 const input = (name: string) => ({ kind: 'input', name });

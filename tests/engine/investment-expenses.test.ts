@@ -1,4 +1,5 @@
 // Expected answers below are worked from the printed 2025 forms, not engine output.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -182,14 +183,13 @@ describe('T691 uses only counsel and borrowing interest', () => {
     expect(checkMinimumTax(draft, files.federal).part1).toMatchObject({ 68: dollars('300.75'), 80: dollars('150.38') });
     expect(T691_T1_LINES['22100']).toBe('used');
   });
-  test.each(['carryingCharges', 'interestExpenses'])('%s still refuses a return owing minimum tax', field => {
+  test.each(['carryingCharges', 'interestExpenses'])('%s can trigger minimum tax', field => {
     // T691:600,000 income-500,000 expenses+250,000 add-back=350,000.
     // (350,000-177,882)x20.5%-50%x2,338.71=34,114.83 > regular14,718.80.
     const result = calculateReturn(entries(claim({ interestExpenses: '0.00', [field]: '500000.00' }), {
       t4Slips: [], otherInterest: { creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip: '600000.00' },
     }), files);
-    expect(result).toEqual({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-      message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] });
+    expectMinimumTax(result, 3411483 - 1471880);
   });
   test('other expenses do not falsely refuse the same return', () => {
     // A repayment of previously included CRA interest need not match current-year income.
@@ -201,12 +201,13 @@ describe('T691 uses only counsel and borrowing interest', () => {
     expect(checkMinimumTax(draft, files.federal, false).part1).toMatchObject({ 1: dollars('100000.00'), 68: dollars('0.00'), 80: dollars('0.00') });
     expect(amount(result.result.lines, '42000')).toEqual(money('14718.80'));
   });
-  test.each([['593751.16', 'estimate'], ['593751.17', 'unsupported']])('one-cent AMT boundary at %s', (expense, status) => {
+  test.each([['593751.16', 'estimate'], ['593751.17', 'owed']])('one-cent AMT boundary at %s', (expense, status) => {
     // $1m pay, expense593,751.17: row82=703,124.42; AMT106,514.04 vs regular106,514.03.
     // At one cent less expense, regular106,514.04 equals AMT; no AMT is owed.
     const result = calculateReturn(entries(claim({ interestExpenses: expense }), { t4Slips: [slip({ box14: '1000000.00', box22: null })] }), files);
-    expect(result.status).toBe(status);
-    if (result.status === 'unsupported') expect(result).not.toHaveProperty('result');
+    if (result.status !== 'estimate') throw new Error('Expected a tax estimate');
+    if (status === 'owed') expectMinimumTax(result, 1);
+    else expect(result.result.lines.some(l => l.ref.form === 'T691')).toBe(false);
   });
 });
 

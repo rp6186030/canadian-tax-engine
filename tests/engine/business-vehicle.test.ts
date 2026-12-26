@@ -1,4 +1,5 @@
 // Invented entries, worked from the forms in docs/business-vehicle-2025.md.
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { createDraft } from '../../engine/draft';
@@ -348,7 +349,7 @@ test.each([
   const interest = { ...loan, amount };
   if (gross > 117294) {
     const answer = run({ ...car, interest }, changes);
-    expect(answer).toMatchObject({ status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }] });
+    expectNegativeBasic(answer);
     expect(answer).not.toHaveProperty('outcome');
     expect(answer).not.toHaveProperty('result');
     return;

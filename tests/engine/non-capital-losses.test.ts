@@ -1,4 +1,5 @@
 // Invented entries. Expectations from T1, SK428, T691 and T1A E (25).
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -103,7 +104,7 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
       'How much do you have in unused non-capital losses from before 2025?',
       '- This is usually a loss from your own business, farm, rental property or job that was more than your other income that year.',
       '- Leave out losses from selling investments such as shares or crypto-assets. Net capital losses go in the line 25300 section.',
-      '- Enter the total non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
+      '- Leave out restricted farm losses. Enter the ordinary non-capital loss balance from your latest CRA assessment, reassessment or My Account, without amounts already used, carried back or expired.',
       '- For losses from tax years ending after 2005, you can generally carry the unused amount forward up to 20 years. Check with the CRA if a loss is close to expiring.',
       '- Leave this section blank if you have no such losses. If unsure of the balance, leave it blank for now and ask the CRA. Your estimate will not include the loss until you enter it.',
     ].join('\n'),
@@ -116,7 +117,7 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
       'Do the losses you want to claim meet all these conditions? Answer no if unsure.',
       '- If you claim 0.00, you can answer no and still get an estimate.',
       '- None are net capital losses, limited partnership losses or fishing losses.',
-      '- None are restricted farm losses. This is the part of a farm loss you could not deduct that year because farming was not your main source of income.',
+      '- None are restricted farm losses. Enter those in the separate restricted farm loss section.',
       '- None began as a business investment loss. Check your earlier return for a loss on shares of a small business corporation or money it owed you.',
     ].join('\n'),
     rentalOrResource: [
@@ -124,16 +125,16 @@ test('T4002 chapter 5, CRA lines 21700 and 25200, and T691 row 41 note 9', () =>
       '- Depreciation (capital cost allowance) or carrying charges, such as mortgage interest, on a rental or leasing property or a multiple-unit residential building.',
       '- Depreciation or carrying charges on a certified feature film or certified production.',
       '- Resource expenditures or depletion allowances.',
-      '- Answer no if the only depreciation was on ordinary business equipment, such as a laptop or shop fixtures you used yourself.',
+      '- Answer no if the only depreciation was on ordinary business equipment, such as a tractor, a laptop or shop fixtures you used yourself.',
     ].join('\n'),
   });
   expect(run(claim('0.01', '0.01', false))).toEqual({ status: 'unsupported', reasons: [{
     field: 'nonCapitalLosses.meetsConditions', code: 'NON_CAPITAL_LOSS_CONDITIONS', cra: 'T1 line 25200',
-    message: 'BrightTax covers only ordinary business, property, employment and farm losses on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
+    message: 'Enter ordinary business, property, employment and farm losses here. Enter restricted farm losses separately on line 25200. Net capital losses go in the line 25300 section. Check the type of loss with the CRA, or enter 0.00 to continue without this claim.',
   }] });
   expect(run(null, { questions: { ...questions, lossesOfOtherYears: true } })).toEqual({ status: 'unsupported', reasons: [{
     field: 'questions.lossesOfOtherYears', code: 'LOSSES_OF_OTHER_YEARS', cra: 'T1 line 25200',
-    message: 'BrightTax does not cover these losses yet. Restricted farm losses can be used only against net farming income. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no.',
+    message: 'BrightTax does not cover these losses yet. For a fishing loss, ask the CRA whether you can use it against your 2025 income. Business investment losses have different carryforward rules. To continue without claiming them, answer no.',
   }] });
 });
 
@@ -153,12 +154,9 @@ test.each([
   expect(minimum.part5[11]).toBe(0);
 });
 
-test('a penny more on 25200 makes minimum tax payable and stops the estimate', () => {
+test('a penny more on 25200 makes minimum tax payable', () => {
   // At .81 regular falls to 12,510.85. Rounded half goes up a cent, so minimum stays 12,510.86.
-  expect(run(claim('311895.81'), income('400000.00'))).toEqual({ status: 'unsupported', reasons: [{
-    field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run({ ...claim('311895.81'), rentalOrResource: false }, income('400000.00')), 1);
 });
 
 const note = (code: string, message: string, cra = 'T1 line 25200') => ({ field, code, message, cra });
@@ -411,11 +409,11 @@ test('T691 tests the full claim only when adjustment is possible and the first c
   for (const answer of [{}, { rentalOrResource: true }, { rentalOrResource: null }]) {
     expect(run({ ...loss, ...answer }, changes)).toEqual({ status: 'unsupported', reasons: [{
       field: 'nonCapitalLosses.rentalOrResource', code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', cra: 'Form T691 row 41; T1 line 41700',
-      message: 'Alternative minimum tax may apply. BrightTax tested your whole claim because losses from rental or leasing property, certified films, resource expenditures or depletion allowances can need an adjustment on Form T691. If none of your loss came from these, answer no to that question. Otherwise, check Form T691 or enter 0.00 on line 25200 to leave out this claim.',
+      message: 'Check whether any losses you claimed on line 25200 came from rental or leasing property, certified films, resource expenditures or depletion allowances. Answer no for each claim where none did. If unsure, check Form T691 or leave out the affected claim.',
     }] });
-    // At 311,895.81 even the first check is one cent over, so no follow-up question.
+    // At 311,895.81 even the low estimate is one cent over. The exact amount still needs line 41.
     expect(run({ ...claim('311895.81'), ...answer }, changes)).toMatchObject({
-      status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED' }],
+      status: 'unsupported', reasons: [{ code: 'NON_CAPITAL_LOSS_MINIMUM_TAX' }],
     });
   }
 });

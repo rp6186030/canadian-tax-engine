@@ -2,6 +2,17 @@
   "year": 2025,
   "jurisdiction": "saskatchewan",
   "values": {
+    "minimumTaxRate": {
+      "kind": "rate",
+      "description": "Saskatchewan minimum tax carryover and additional tax",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5008-c/5008-c-25e.pdf",
+        "form": "5008-C E (25)",
+        "location": "Page 3, Part C, lines 65 and 68",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "infirmDependantBase": {
       "kind": "amount",
       "description": "Amount for infirm dependants aged 18 or older - base per dependant",

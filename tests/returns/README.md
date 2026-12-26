@@ -84,8 +84,9 @@ several agents can add returns side by side. `engine.test.ts` finds them on its 
 
 - Same shape as above: `description`, `input`, `lines`. `input` may also hold the item's own
   entries, named and shaped as its issue says. Leave out what the person does not have.
-- A return the engine must refuse has `"expect": "MINIMUM_TAX_OWED"`. Its `lines` hold only the
-  Form T691 working and are not compared.
+- When minimum tax is due and T691 Part 2 line 7 is negative, use
+  `"expect": "MINIMUM_TAX_NEGATIVE_BASIC"` as in `minimum-tax/08-negative-taxable-owed.json`.
+  The test checks the reason and skips the amounts in `lines`.
 - At least one return per item is complete: every form line, as in the 18 above.
 - Others may add `"compare": "listed"`. Then only the lines written down are compared. List every
   line the item changes, all the way to T1 line 167.

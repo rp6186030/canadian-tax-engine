@@ -87,15 +87,15 @@ export const businessVehicle: Section<BusinessVehicle | null> = {
   feeds: () => [],
 };
 
-export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, 'meetsConditions'>, form: 'T2125' | 'T2042' = 'T2125'): string {
+export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, 'meetsConditions'>, form: 'T2125' | 'T2042' | 'T1163' = 'T2125'): string {
   const statements = [
     'I entered reasonable costs for just one vehicle used to earn business income. I kept records for this fiscal period.',
-    form === 'T2042'
+    form !== 'T2125'
       ? 'I excluded personal trips and commuting. If I lived off the farm, I left out trips between home and the farm. Trips to get farm supplies or parts or to deliver grain count.'
       : 'I excluded personal trips and commuting from business use, including driving to work for an employer. If my home is the base of my business, trips from home to its clients or work sites count as business trips.',
     'I counted each trip only once, even if I also used the vehicle for a job. I never deducted the same share of a cost twice.',
   ];
-  if (form === 'T2042') statements.push('I used only farm trips for business kilometres. I left farm machinery out of this chart and did not count any vehicle costs again on lines 9760 or 9764.');
+  if (form !== 'T2125') statements.push('I used only farm trips for business kilometres. I left farm machinery out of this chart and did not count any vehicle costs again on lines 9760 or 9764.');
   if (claim.interest || amounts.some(k => claim[k])) statements.push(
     claim.cca || claim.lease
       ? "For running costs, I took off refunds, rebates, grants and other assistance. I left out GST/HST I claimed back. I did not subtract an employer's payments for job trips."
@@ -128,8 +128,10 @@ export function businessVehicleConditionsQuestion(claim: Omit<BusinessVehicle, '
   if (claim.parking) statements.push('I entered only business parking fees in full. I left out parking fines.');
   if (claim.supplementaryInsurance) statements.push('I entered the extra premium for business use in full and kept it out of regular insurance.');
   if (claim.cca || claim.lease) statements.push(...vehicleStatements(claim.cca, claim.lease, claim.businessKm, claim.totalKm, form));
-  return [claim.cca || claim.lease
+  return [form === 'T1163'
+    ? 'Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide RC4060, lines 9819 and 9829 and chapter 4.'
+    : claim.cca || claim.lease
     ? 'Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, chapters 3 and 4. You can leave out the lease or depreciation claim and keep separate running costs.'
-    : `Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line ${form === 'T2042' ? '9819' : '9281'}.`,
+    : `Can you confirm these statements? Answer no if any is false or you are unsure. Check Guide T4002, line ${form !== 'T2125' ? '9819' : '9281'}.`,
     ...statements.map(s => '- ' + s)].join('\n');
 }

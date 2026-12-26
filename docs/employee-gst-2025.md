@@ -2,6 +2,8 @@
 
 Checked 2026-12-24 against [GST370 E (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/gst370/gst370-25e.pdf), [T4044 Rev. 25, chapter 11](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html), [5000-G](https://www.canada.ca/en/revenue-agency/services/forms-publications/tax-packages-years/general-income-tax-benefit-package/5000-g.html) and the CRA pages below.
 
+For [commission expenses and travel meals](t4-amounts-2025.md), use the reduced amount from T777 row 4 only once and count only amounts deducted after the commission limit. Exclude box 77, insurance and property taxes.
+
 Use `employeeGstRebate: null` for no claim. Otherwise enter four tax-inclusive expense totals and confirm eligibility. Enter zero for unused rates. Four zeros have no effect. An unconfirmed positive claim stops the estimate.
 
 | Chart 1 | Entry | Part B |

@@ -1,4 +1,5 @@
 // Expectations use 5000-R, 5000-D1, Schedule 6, SK428 and T691 E (25).
+import { expectNegativeBasic } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -180,7 +181,7 @@ describe('Federal Worksheet line 45200', () => {
     expect(calculateReturn(entries(claim('4389.99'), changes), files)).toEqual({
       status: 'unsupported', reasons: [{
         field: 'medicalExpenses.wageLossPlanIncome', code: 'MEDICAL_WAGE_LOSS_PLAN', cra: 'T1 line 45200; 5000-D1 page 9',
-        message: 'Wage-loss replacement plan income must be excluded from the supplement earned-income test. BrightTax cannot separate it from T4 pay yet, so no estimate is shown.',
+        message: 'Wage-loss replacement plan income must be excluded from the supplement earned-income test. Enter the payments and contributions in the wage-loss section so BrightTax can separate them from your other T4 pay.',
       }],
     });
     // At $4,390.00 verified pay, the T4's composition cannot alter eligibility. It still
@@ -215,7 +216,7 @@ describe('invalid or unsupported tips and other employment income', () => {
       expect(calculateReturn(entries(claim('0.00', '500.00'), { ...missingPay, t4Slips }), files)).toEqual({
         status: 'unsupported', reasons: [{
           field: 'questions.employmentIncomeNotOnT4', code: 'EMPLOYMENT_INCOME_NOT_ON_T4', cra: 'T1 lines 10100, 10105 and 10400',
-          message: 'Regular employment pay or emergency volunteer pay missing from the T4 slips you entered is not covered yet.',
+          message: 'Check your T4 entries for missing pay. If your box 87 pay is taxable, move it to box 14 as the T4 help explains. If a T4 is missing or unclear, ask your employer.',
         }],
       });
     }
@@ -279,8 +280,8 @@ describe('invalid or unsupported tips and other employment income', () => {
   });
 
   test.each([
-    ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4', 'T1 lines 10100, 10105 and 10400', 'Regular employment pay or emergency volunteer pay missing from the T4 slips you entered is not covered yet.'],
-    ['wageLossReplacement', 'WAGE_LOSS_REPLACEMENT', 'T1 lines 10130 and 10400', 'Wage-loss replacement payments outside your entered T4 slips and wage-loss replacement contributions are not covered yet.'],
+    ['employmentIncomeNotOnT4', 'EMPLOYMENT_INCOME_NOT_ON_T4', 'T1 lines 10100, 10105 and 10400', 'Check your T4 entries for missing pay. If your box 87 pay is taxable, move it to box 14 as the T4 help explains. If a T4 is missing or unclear, ask your employer.'],
+    ['wageLossReplacement', 'WAGE_LOSS_REPLACEMENT', 'T1 lines 10130 and 10400', 'Check the wage-loss section. BrightTax covers one plan with payments included in box 14 of your T4 slips.'],
     ['otherLine10400Income', 'OTHER_LINE_10400_INCOME', 'T1 line 10400', 'These other sources of employment income need rules that BrightTax does not cover yet.'],
     ['cpt20Election', 'CPT20_ELECTION', 'Schedule 8 lines 50373 and 50399; Form CPT20', 'Paying additional CPP contributions is not covered yet.'],
   ])('an otherwise supported tips return still refuses %s', (id, code, cra, message) => {
@@ -302,9 +303,9 @@ describe('invalid or unsupported tips and other employment income', () => {
       '- You do not want to pay CPP on these amounts using Form CPT20.',
     ]);
     expect(QUESTIONS.wageLossReplacement.ask.split('\n')).toEqual([
-      'Do you have wage-loss replacement amounts to report? Answer yes if either applies or you are unsure.',
+      'Does either statement apply to your wage-loss replacement payments? Answer no if you had none. Answer yes if unsure.',
       '- You received taxable payments from a wage-loss replacement plan in 2025 outside your entered T4 slips.',
-      '- You have contributions to report against wage-loss replacement payments included in T4 box 14.',
+      '- You received payments from more than one plan, or you left out payments or contributions in the wage-loss section.',
     ]);
     expect(QUESTIONS.otherLine10400Income.ask.split('\n')).toEqual([
       'Did you receive any of these in 2025? Answer yes if any apply or you are unsure.',
@@ -368,7 +369,7 @@ describe('Form T691 minimum tax', () => {
     expect(result.owed).toBe(false);
   });
 
-  test('positive minimum tax is refused on a tips-only return', () => {
+  test('negative Part 2 line 7 stops a tips-only return owing minimum tax', () => {
     // T1 page 5: $58,399.85 + ($1,000,000 - $253,414) × 33% = $304,773.23.
     // Schedule 11 uses the tuition carryforward to eliminate ordinary federal tax.
     // T691 Part 1 row 97: ($1,000,000 - $177,882) × 20.5% = $168,534.19.
@@ -378,11 +379,6 @@ describe('Form T691 minimum tax', () => {
       trainingCreditLimit: '0.00', trainingCreditClaimed: '0.00', transferredOut: '0.00',
       monthsPartTime: 0, monthsFullTime: 0, disabilityOrImpairment: false, livedInSaskatchewanAtEndOf2024: true,
     };
-    expect(calculateReturn(entries(claim('1000000.00'), { tuition }), files)).toEqual({
-      status: 'unsupported', reasons: [{
-        field: 'input', code: 'MINIMUM_TAX_OWED', cra: 'Form T691; T1 line 41700',
-        message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-      }],
-    });
+    expectNegativeBasic(calculateReturn(entries(claim('1000000.00'), { tuition }), files));
   });
 });

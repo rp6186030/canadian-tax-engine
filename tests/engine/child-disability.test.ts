@@ -1,4 +1,5 @@
 // Invented amounts worked in cents from the 2025 T1, SK428, both worksheets, Schedule 2, T778 and T691.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import sk from '../../data/2025/saskatchewan.json';
@@ -168,7 +169,7 @@ test('separate and combined claims reach both Step 6 outcomes without changing i
   expect(outcome).toEqual({ kind: 'zero' });
 });
 
-test('T691 Part 5 line 11 refuses even one cent of minimum tax', () => {
+test('T691 Part 5 line 11 includes even one cent of minimum tax', () => {
   // T5 box 18. Half the gain is taxable. 20081.25 + 26% over 114750 = 32165.41 here.
   // (16129 + 2687 + 16052) × 14.5% = 5055.86. Regular tax 27109.55.
   // T691 takes 20.5% of the full gain over 177882, less 2527.93 (half the credit).
@@ -183,9 +184,7 @@ test('T691 Part 5 line 11 refuses even one cent of minimum tax', () => {
     expect(check.part5[11]).toBe(0);
   }
   // 29637.49 less 2527.93 = 27109.56, one cent above regular tax.
-  expect(run([child], gain('322455.10'))).toEqual({ status: 'unsupported', reasons: [
-    expect.objectContaining({ code: 'MINIMUM_TAX_OWED' }),
-  ] });
+  expectMinimumTax(run([child], gain('322455.10')), 1);
 });
 
 const partner = (childCaregiver: unknown, netIncome = z, tuitionUsed = z) => {
@@ -374,6 +373,19 @@ test('a single excess cent on either worksheet gives a field error, even if the 
   invalid(withCredits({ ...exact, line98: '90071992531357.92' }), path + '.transfer.line98');
   invalid(withCredits({ ...exact, saskatchewanRow35: '90071992519437.92' }), path + '.transfer.saskatchewanRow35');
   invalid([child], 'studentLoanInterest', { studentLoanInterest: '90071992547409.91' });
+});
+
+test('row 3 covers the full student deduction including the amount on T778 line 23', () => {
+  // T778: 11,000 × 2.5% × 16 weeks = 4,400. No earned income. Interest covers line 21.
+  // D1 line 31800: 16,052 − (4,400 − 3,464) = 15,116.
+  const entry = { questions: { ...questions, childCareStudy: true },
+    childCare: { ...care, childrenBorn2019OrLater: 0, study: { fullTimeWeeks: 16, months: 0 } } };
+  const children = (careExpenses: string) => [{ ...child, disability: { ...both, transfer: { ...full, careExpenses } } }];
+  expect(run(children('4399.99'), entry)).toEqual({ status: 'invalid', problems: [{ field: 'dependentChildren',
+    message: 'Include all the child care you are claiming on line 21400 for these children in their care expenses. Use the amount after the limits, from line 25 of Form T778.' }] });
+  const { result } = estimate(children('4400.00'), entry);
+  expect(moneyAt(result, t('21400'))).toBe(440000);
+  expect(moneyAt(result, t('31800'))).toBe(1511600);
 });
 
 test('row 3 covers this person’s own claim and asks about the other person’s claim (#145)', () => {

@@ -4,6 +4,7 @@
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import { UnsupportedError } from '../unsupported-error';
+import { adjustedColumn, partnerLoss, rdsp, unknownPartnerNet } from './rdsp';
 import { partnerNet } from './partner';
 import { claimsCwb, type CanadaWorkersBenefitInput } from '../input/sections/canadaWorkersBenefit';
 import type { SupportedTaxInput } from '../input/types';
@@ -36,10 +37,16 @@ function familyRates(entry: CanadaWorkersBenefitInput) {
 // Only listed children require a box 38100 answer. Keep older childless ledgers unchanged.
 const dependantBox = { ref: { form: 'Schedule 6', line: '38100' } } as const;
 
-function partnerAdjusted(draft: Draft) {
+function partnerAdjusted(input: SupportedTaxInput, draft: Draft) {
   const column = worksheet(draft.taxYear, 'Schedule 6', 'Column 2', draft.lines);
   const net = partnerNet(draft);
   const adjustments = [{ input: 'questions.cwbPartnerExemptIncome' }, { input: 'questions.partnerMedicalAdjustments' }];
+  if (unknownPartnerNet(input)) throw new UnsupportedError(partnerLoss);
+  const amounts = rdsp(input, draft, true);
+  if (amounts.sources.length) {
+    const seven = net.amount ? column.money('7', netLabel, net.amount, 'Partner’s net income from T1 page 1', [net]) : net;
+    return adjustedColumn(column, amounts, seven, null, adjustments, adjustedLabel);
+  }
   // With lines 8, 9 and 11 blank, a loss hidden by line 23600 cannot change line 12.
   // Skip the unknown signed lines 7 and 10 in that case.
   if (net.amount === ZERO) return column.money('38110', adjustedLabel, ZERO,
@@ -73,8 +80,8 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
     return s6.money(line, label, applyRate(from.amount, rate.rate), `${show(from.amount)} times ${rate.rate.text}`,
       line === '39' && spouse ? [from, rate, dtc] : [from, rate]);
   };
-  // Row 4 stays blank. Row 3 excludes a loss even though it reduces net income.
-  // T4 box 87 also stays blocked: its inclusion on both rows 4 and 8 is an optional choice.
+  // Row 3 excludes a loss even though it reduces net income.
+  // The election on page 2 includes line 10105 on both rows 4 and 8.
   const employed = hasEmployment(input);
   const pay = employmentLine(employed, draft.find('T1', '10100'), '10100', source => source);
   const employment = [pay, draft.find('T1', '10400')].filter(line => line !== null);
@@ -86,8 +93,15 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   const business = (input.selfEmployment || input.farming) ? draft.get('T1', '27') : null;
   const l3 = business && business.amount > ZERO ? copy('3',
     'Total self-employment income from lines 13500, 13700, 13900, 14100, and 14300 of the return (excluding losses) (2)', business) : null;
+  const exempt = input.t4Slips.some(s => s.box87) ? draft.find('T1', '10105') : null;
+  const choice = exempt ? s6.count('38105', 'Are you choosing to include tax-exempt income to calculate the CWB? (1)',
+    entry.includeExemptIncome ? 1 : 2, entry.includeExemptIncome ? 'Yes, box 1' : 'No, box 2',
+    [{ input: 'canadaWorkersBenefit.includeExemptIncome' }]) : null;
+  const allowance = (id: string, label: string) => exempt && choice && entry.includeExemptIncome
+    ? s6.money(id, label, exempt.amount, 'Line 10105 included by choice on line 38105', [exempt, choice]) : null;
+  const l4 = allowance('4', 'Tax-exempt working income earned on a reserve (from line 10000 of Form T90, Income Exempt From Tax under the Indian Act) (1) and the tax-exempt portion of any allowance received as an emergency volunteer (from line 10105 of the return)');
   // Schedule 6 page 2 explicitly requires row 5 even when working income is zero.
-  const l5 = employmentTotal(employed, s6, '5', 'Working income', [l1, l2, l3]);
+  const l5 = employmentTotal(employed, s6, '5', 'Working income', [l1, l2, l3, l4]);
   if (entry.partner && entry.claimBasic && l5.amount === ZERO) throw new UnsupportedError({
     code: 'CWB_NO_WORKING_INCOME', field: 'canadaWorkersBenefit.claimBasic', cra: 'Schedule 6 page 1 and line 5',
     message: 'You need working income of your own to claim the basic Canada workers benefit. The partner with working income should claim if eligible. Leave out your claim to get an estimate.',
@@ -101,11 +115,19 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   const repayment = draft.get('T1', '23500');
   const l7 = s6.money('7', netLabel,
     subtract(before.amount, repayment.amount), 'T1 line 23400 minus line 23500, keeping a negative result', [before, repayment]);
-  // Rows 8, 9 and 11 are blank: exempt income, UCCB and RDSP income/repayments stay blocked.
-  const l10 = addLines(s6, '10', 'Add lines 7 to 9.', [l7]);
-  const l12 = s6.money('12', adjustedLabel, floorAtZero(l10.amount),
-    'Line 10, not below zero. Line 11 is blank', [l10]);
-  const adjusted = spouse ? partnerAdjusted(draft) : null;
+  const l8 = allowance('8', 'Total of net exempt income earned on a reserve (line 10026 of Form T90) and the tax-exempt portion of any allowance received as an emergency volunteer (line 10105 of the return)');
+  if (l8 && BigInt(l7.amount) + BigInt(l8.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('canadaWorkersBenefit.includeExemptIncome', 'Net income and exempt pay are too large together. Check the amounts.');
+  }
+  const amounts = rdsp(input, draft);
+  let l12: LineAmount;
+  if (amounts.sources.length) {
+    l12 = adjustedColumn(s6, amounts, l7, l8, [{ input: 'questions.universalChildCareBenefit' }], adjustedLabel);
+  } else {
+    const l10 = addLines(s6, '10', 'Add lines 7 to 9.', l8 ? [l7, l8] : [l7]);
+    l12 = s6.money('12', adjustedLabel, floorAtZero(l10.amount), 'Line 10, not below zero. Line 11 is blank', [l10]);
+  }
+  const adjusted = spouse ? partnerAdjusted(input, draft) : null;
   if (adjusted && BigInt(l12.amount) + BigInt(adjusted.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('partner.netIncome', 'The combined net income is too large. Check both returns.');
   }

@@ -23,7 +23,7 @@ Pages 2–4 use family amounts for an eligible dependant or an eligible spouse. 
 | Supplement, rows 29–42 | 27% of your earnings above $1,150 | $843 | 15% above $49,389 | $55,009 |
 | Supplement when both eligible partners qualify for the disability tax credit | Same | $843 | 7.5% above $49,389 | $60,629 |
 
-At the full basic maximum, row 27 rounds to $2,813 at $49,392.30. Row 28 then shows zero until the chart stops Step 2 at $49,393. [Partner and RC210 rules](partner-workers-benefit-2025.md) still apply. Page 5 caps advances on [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) line 41500 at the benefit on line 45300. Exempt income, UCCB and RDSP adjustments remain outside the estimate.
+At the full basic maximum, row 27 rounds to $2,813 at $49,392.30. Row 28 then shows zero until the chart stops Step 2 at $49,393. [Partner and RC210 rules](partner-workers-benefit-2025.md) still apply. Page 5 caps advances on [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) line 41500 at the benefit on line 45300. See [RDSP adjustments](rdsp-income-2025.md) for rows 9 and 11. The restrictions on exempt income and UCCB still apply.
 
 [Form T691](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) names no Schedule 6 row, 41500 or 45300. Part 3 ends before advances. The refundable credit stays outside Part 1 row 98. Neither changes minimum tax. A positive Part 5 line 11 still stops the estimate.
 

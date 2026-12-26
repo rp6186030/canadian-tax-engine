@@ -7,6 +7,8 @@ import type { SupportedTaxInput } from '../input/types';
 import { floorAtZero, minCents, subtract, ZERO, type Cents } from '../money';
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
+import { beforeLossClaims } from './security-options';
+import { farmCarry } from './farm-loss';
 import { checkBusinessLoss } from './self-employment';
 import { checkRentalLoss } from './rental';
 import { calculateRrsp } from './rrsp';
@@ -57,10 +59,11 @@ export function calculateIncome(
   // Refuse before subtracting deductions from an already negative total.
   const rental = draft.find('T1', '12600')?.amount ?? ZERO;
   const business = row27[0]?.amount ?? ZERO;
-  const cca = input.businessCca || input.businessVehicle?.cca ? draft.get(input.farming ? 'T2042' : 'T2125', '9936').amount : ZERO;
-  const property = input.businessVehicle?.cca ? 'business property' : 'business equipment';
+  const cca = input.farmCca || input.businessCca || input.businessVehicle?.cca ? draft.get(input.farming?.agriPrograms ? 'T1163' : input.farming ? 'T2042' : 'T2125', '9936').amount : ZERO;
+  const property = input.farmCca ? 'farm property' : input.businessVehicle?.cca ? 'business property' : 'business equipment';
   const claimNote = cca ? ` You can claim less CCA on ${property} or choose zero. This may leave more income to cover the loss.` : '';
   const checkLosses = (income: Cents, repayment = ZERO, payments = ZERO) => {
+    if (input.farming && business < ZERO && BigInt(income) < BigInt(repayment) + BigInt(payments)) throw farmCarry(input.farming, claimNote);
     checkRentalLoss(rental, income, repayment, payments, claimNote);
     checkBusinessLoss(business, income, repayment, payments, claimNote);
   };
@@ -123,7 +126,7 @@ export function calculateIncome(
       `${show(row57.amount)} minus ${show(l25700.amount)}, not below zero`, [row57, l25700]);
   }
 
-  checkLosses(l23400.amount, l23500.amount, draft.find('T1', '25000')?.amount);
+  checkLosses(l23400.amount, l23500.amount, beforeLossClaims(draft));
   return {
     lines,
     employmentIncome: l10100,

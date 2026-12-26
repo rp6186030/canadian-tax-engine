@@ -1,4 +1,5 @@
 // 2025 T4FHSA pp. 1–2, Schedule 15 pp. 1–4 and T1 pp. 3–8. All dollars are invented.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { checkInput } from '../../engine/input/check-input';
@@ -298,7 +299,7 @@ test('a rental loss cannot hide overflow within either income line', () => {
   }
 });
 
-test('withdrawals, the deduction and withholding still give no estimate when T691 Part 5 row 11 is positive', () => {
+test('withdrawals, the deduction and withholding are included when T691 Part 5 row 11 is positive', () => {
   // 2025 T1: 597,000 + 2,000 + 1,000 − 500,000 dues − 8,000 deduction = 92,000.
   // T691 Part 1: 92,000 + 50% of 500,000 = 342,000. Row 103 = (342,000 − 177,882) × 20.5%
   // − half of ((16,129 + 1,471) × 14.5%) = 32,368.19. Regular tax = 8,319.38 +
@@ -308,10 +309,7 @@ test('withdrawals, the deduction and withholding still give no estimate when T69
     box44: '500000.00', box52: null, box55: null, hasOtherBoxesOrCodes: false }];
   const value = claim([{ box20: '3000.00', box22: '2000.00', box28: '1000.00', box30: '200.00' }],
     current, { openedFirstIn2025: true, contributions2025: '8000.00' });
-  expect(run(value, { t4Slips })).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(value, { t4Slips }), 1950268);
 });
 
 test('the instructions match both sides of the slip and Schedule 15 without asking for the legal tests or an address', () => {

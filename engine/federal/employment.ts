@@ -20,7 +20,8 @@ export function zeroEmploymentCpp(sheet: Worksheet, line: string, label: string)
 export function employmentLine<T>(
   employed: boolean, source: LineAmount | null, line: string, write: (source: LineAmount) => T,
 ): T | null {
-  if (!employed) return null;
+  // A T1212 disposition creates employment income even without a payroll slip.
+  if (!employed && (line !== '10100' || !source)) return null;
   if (source === null) throw new Error(`T1 line ${line}: required when a T4 is entered.`);
   return write(source);
 }

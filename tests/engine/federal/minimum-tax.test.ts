@@ -1,4 +1,5 @@
 // Form T691 E (25). Expected amounts are worked from the form in the comments, never from the engine.
+import { expectMinimumTax, expectNegativeBasic } from '../minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, test } from 'vitest';
@@ -16,7 +17,9 @@ const saskatchewan = parseRateFile(JSON.parse(readFileSync(fileURLToPath(new URL
 
 // Invented T1 lines, written straight into a draft.
 function check(lines: Record<string, string>) {
-  const draft = createDraft(2025);
+  // The 24900 probe supplies a matching paragraph 110(1)(d) deduction for row 28.
+  const draft = createDraft(2025, lines['24900']
+    ? [{ line: '24900', amount: parseDollars(lines['24900']), input: 't4Slips[0].box39' }] : []);
   const t1 = worksheet(2025, 'T1', undefined, draft.lines);
   const all = { '10100': '0.00', '30800': '0.00', '31200': '0.00', '31260': '0.00', '23400': '0.00', '23500': '0.00', '22215': '0.00', '33800': '0.00', '35000': '0.00', '40400': '0.00', ...lines };
   for (const [line, amount] of Object.entries(all)) t1.money(line, 'Invented', parseDollars(amount), 'Invented', [{ input: 'test' }]);
@@ -135,11 +138,11 @@ describe('the list of T1 lines that Form T691 names', () => {
       expect(() => check({ [line]: '0.00' })).toThrow(`T1 line ${line}`);
     });
 
-  test.each(['0.00', '1.00'])('line 23200 without an OAS box 20 source stops even at %s', amount => {
+  test.each(['0.00', '1.00'])('line 23200 without a supported source stops even at %s', amount => {
     expect(() => check({ '23200': amount })).toThrow('T1 line 23200 outside T4A(OAS) box 20');
   });
 
-  // Line 23200 is restricted to a recovery already taken off at 23400, with no add-back.
+  // Line 23200 is restricted to repayments already taken off at 23400, with no add-back.
   // Lines 23600 and 26000 are rebuilt by row 1 without their floors, so they are not read.
   test.each(Object.entries(T691_T1_LINES).filter(([line, use]) => use === 'used' && line !== '23200' && line !== '23600' && line !== '26000').map(([line]) => line))(
     'line %s is used', line => {
@@ -160,21 +163,14 @@ function withDues(box14: string, box44: string) {
     }],
   }, { federal, saskatchewan });
 }
-const refused = {
-  status: 'unsupported',
-  reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }],
-};
 
 describe('whole returns', () => {
   // Line 30000 is $16,129.00 and line 31260 $1,471.00, so line 33800 = 14.5% of 17,600.00 = 2,552.00.
   // $600,000 with $500,000 dues: row 82 = 100,000 + 250,000. Row 103 = 20.5% of 172,118.00 - 1,276.00 = 34,008.19.
   // $1,000,000 with $900,000: row 82 = 550,000. Row 103 = 20.5% of 372,118.00 - 1,276.00 = 75,008.19.
   // Both have line 42000 = 8,319.38 + 20.5% of (100,000 - 57,375) - 2,552.00 = 14,505.51.
-  test.each([['600000.00', '500000.00'], ['1000000.00', '900000.00']])('the issue example %s with dues %s is refused', (pay, dues) => {
-    expect(withDues(pay, dues)).toEqual(refused);
+  test.each([['600000.00', '500000.00'], ['1000000.00', '900000.00']])('the issue example %s with dues %s owes minimum tax', (pay, dues) => {
+    expectMinimumTax(withDues(pay, dues), (pay === '600000.00' ? 3400819 : 7500819) - 1450551);
   });
 
   // $400,000 with $250,000: row 103 = 20.5% of 97,118.00 - 1,276.00 = 18,633.19. Line 42000 =
@@ -196,7 +192,7 @@ describe('whole returns', () => {
   // d = 593,751.17: T = 406,248.83, row 82 = 703,124.42, row 103 = 106,514.04, line 42000 = 106,514.03.
   // d = 593,751.16: row 103 = 106,514.04, line 42000 = 106,514.04.
   test('both sides of the starting point', () => {
-    expect(withDues('1000000.00', '593751.17')).toEqual(refused);
+    expectMinimumTax(withDues('1000000.00', '593751.17'), 1);
     expect(withDues('1000000.00', '593751.16').status).toBe('estimate');
   });
 
@@ -208,23 +204,27 @@ describe('whole returns', () => {
 
   // $1,000,000 with $1,100,000: row 82 = -100,000 + 550,000 = 450,000. Row 103 is above zero, tax is zero.
   test('minimum tax can be owed on negative income', () => {
-    expect(withDues('1000000.00', '1100000.00')).toEqual(refused);
+    expectNegativeBasic(withDues('1000000.00', '1100000.00'));
   });
 });
 
-test('T691 Part 1 row 2 and Part 9 row 1 exclude OAS recovery alone and no other 23200 source', () => {
+test('T691 Part 1 row 2 and Part 9 row 1 exclude only OAS and RDSP repayments on 23200', () => {
   // The recovery of 100 is already deducted on line 23400. No film or resource costs.
-  function withRecovery(field: string, amount: string, extra = false) {
+  function withRecovery(field: string, amount: string, extra = false, source = 't4aOas.box20') {
     const draft = createDraft(2025, [{ line: '23200', input: field, amount: $('100.00') },
       ...(extra ? [{ line: '23200' as const, input: 'unrelated', amount: $('0.00') }] : [])]);
     const t1 = worksheet(2025, 'T1', undefined, draft.lines);
-    t1.money('23200', 'Other deductions (specify):', $(amount), 'Recovery', [{ input: 't4aOas.box20' }]);
+    t1.money('23200', 'Other deductions (specify):', $(amount), 'Recovery', [{ input: source }]);
     for (const line of ['23400', '23500', '33800', '35000', '40400']) {
       t1.money(line, 'Invented', $(line === '23400' ? '299900.00' : '0.00'), 'Invented', [{ input: 'test' }]);
     }
     return checkMinimumTax(draft, federal, false);
   }
   expect(withRecovery('t4aOas.box20', '100.00').part1).toMatchObject({ 1: 29990000, 12: 29990000, 27: 29990000, 93: 29990000 });
+  expect(withRecovery('rdspRepayment.amount', '100.00', false, 'rdspRepayment.amount').part1)
+    .toMatchObject({ 1: 29990000, 12: 29990000, 27: 29990000, 93: 29990000 });
+  expect(() => withRecovery('unrelated', '100.00', false, 'unrelated')).toThrow('T1 line 23200');
+  expect(() => withRecovery('rdspRepayment.amount', '100.00')).toThrow('T1 line 23200');
   expect(() => withRecovery('unrelated', '100.00')).toThrow('T1 line 23200');
   expect(() => withRecovery('t4aOas.box20', '100.01')).toThrow('T1 line 23200');
   expect(() => withRecovery('t4aOas.box20', '100.00', true)).toThrow('T1 line 23200');

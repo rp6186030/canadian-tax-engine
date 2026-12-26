@@ -4,13 +4,15 @@ import type { AddedLine } from '../added-lines';
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import type { EmploymentExpenses } from '../input/sections/employmentExpenses';
-import { add, cents, floorAtZero, minCents, multiplyDivide, subtract } from '../money';
+import type { RateFile } from '../rate-file';
+import { add, cents, ZERO, type Cents, floorAtZero, minCents, multiplyDivide, subtract } from '../money';
 import { applyRate } from '../rate';
 import { UnsupportedError } from '../unsupported-error';
-import { addLines, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
+import { FED_LINES } from './fed-lines';
+import { addLines, federalRates, show, worksheet, type LineAmount, type Worksheet } from './worksheet';
 
 const input = (key: string) => ({ input: 'employmentExpenses.' + key });
-const total = (parts: readonly LineAmount[]) => parts.reduce((n, p) => n + BigInt(p.amount), 0n);
+const total = (parts: readonly { amount: Cents }[]) => parts.reduce((n, p) => n + BigInt(p.amount), 0n);
 function sum(form: Worksheet, line: string, label: string, parts: LineAmount[]) {
   if (total(parts) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('employmentExpenses', 'The expenses total more than this calculator can handle. Check the amounts.');
@@ -47,7 +49,7 @@ function vehicleExpenses(form: Worksheet, vehicle: NonNullable<EmploymentExpense
   return form.money('3', 'Allowable motor vehicle expenses (see chart for line 3 below)', r32.amount, 'Line 32', [r32]);
 }
 
-function homeExpenses(form: Worksheet, home: NonNullable<EmploymentExpenses['homeOffice']>, r15: LineAmount, draft: Draft) {
+function homeExpenses(form: Worksheet, home: NonNullable<EmploymentExpenses['homeOffice']>, r15: LineAmount, draft: Draft, commission: boolean) {
   const { relatedIncome, relatedDeductions, employmentUsePercent } = home;
   const pay = [draft.find('T1', '10100'), draft.find('T1', '10400')].filter(line => line !== null);
   const deductions = [draft.find('T1', '20700'), draft.find('T1', '21200')].filter(line => line !== null);
@@ -60,11 +62,15 @@ function homeExpenses(form: Worksheet, home: NonNullable<EmploymentExpenses['hom
   if (BigInt(relatedDeductions) + BigInt(r15.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError(input('homeOffice.relatedDeductions').input, 'The total on T777 line 52 is too large. Check the deductions and expenses.');
   }
-  const cost = (line: string, label: string, key: 'utilities' | 'maintenance' | 'other') =>
+  const cost = (line: string, label: string, key: 'utilities' | 'maintenance' | 'insurance' | 'propertyTaxes' | 'other') =>
     form.money(line, label, home[key], 'Amount entered', [input('homeOffice.' + key)]);
   const r47 = sum(form, '47', 'Add lines 42 to 46.', [
     cost('42', 'Electricity, heat, water, home Internet access fees', 'utilities'),
     cost('43', 'Maintenance (cleaning supplies, light bulbs, etc.)', 'maintenance'),
+    ...(commission ? [
+      cost('44', 'Home insurance (commission employees only)', 'insurance'),
+      cost('45', 'Property taxes (commission employees only)', 'propertyTaxes'),
+    ] : []),
     cost('46', 'Other expenses (rent, etc.) (specify):', 'other'),
   ]);
   const r48 = form.money('48', 'Total employment-use amount (see example below)', applyRate(r47.amount, employmentUsePercent),
@@ -85,25 +91,66 @@ function homeExpenses(form: Worksheet, home: NonNullable<EmploymentExpenses['hom
 }
 
 // T1-M needs the amount before T1 reaches 22900. Write T777 once, at the first use.
-export function employmentExpenseTotal(claim: EmploymentExpenses, draft: Draft) {
+export function employmentExpenseTotal(claim: EmploymentExpenses, draft: Draft, file: RateFile) {
   const form = worksheet(draft.taxYear, 'T777', undefined, draft.lines);
-  const cost = (line: string, label: string, key: 'legalFees' | 'lodging' | 'parking' | 'officeSupplies' | 'otherExpenses') =>
+  const cost = (line: string, label: string, key: 'legalFees' | 'advertising' | 'lodging' | 'parking' | 'officeSupplies' | 'otherExpenses') =>
     form.money(line, label, claim[key], 'Amount entered', [input(key)]);
+  const commission = claim.method === 'commission';
+  const { legalFees, accountingFees, meals, entertainment } = claim;
+  if (BigInt(legalFees) + BigInt(accountingFees) > BigInt(Number.MAX_SAFE_INTEGER)
+    || BigInt(meals) + BigInt(entertainment) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('employmentExpenses', 'The fees or meal and entertainment costs are too large together. Check the amounts.');
+  }
+  const fees = accountingFees ? form.money('1', 'Accounting and legal fees', add(legalFees, accountingFees),
+    `${show(accountingFees)} plus ${show(legalFees)}`, [input('accountingFees'), input('legalFees')])
+    : cost('1', 'Accounting and legal fees', 'legalFees');
+  const first = [fees];
+  if (commission) first.push(cost('2', 'Advertising and promotion', 'advertising'));
+  if (claim.vehicle) first.push(vehicleExpenses(form, claim.vehicle));
+  if (meals || entertainment) {
+    const rate = federalRates(file, draft.taxYear).rate('employeeMealsRate');
+    first.push(form.money('4', 'Food, beverages, and entertainment expenses', applyRate(add(meals, entertainment), rate.rate),
+      `(${show(meals)} + ${show(entertainment)}) times ${rate.rate.text}`, [input('meals'), input('entertainment'), rate]));
+  }
   const r15 = sum(form, '15', 'Add lines 1 to 14.', [
-    cost('1', 'Accounting and legal fees', 'legalFees'),
-    ...(claim.vehicle ? [vehicleExpenses(form, claim.vehicle)] : []),
+    ...first,
     cost('5', 'Lodging', 'lodging'),
     cost('6', 'Parking', 'parking'),
     cost('7', 'Office supplies (postage, stationery, ink cartridge, etc.)', 'officeSupplies'),
     cost('8', 'Other expenses (employment use of a cell phone, long distance calls for employment purposes, etc.) (specify):', 'otherExpenses'),
   ]);
-  const r16 = claim.homeOffice ? [homeExpenses(form, claim.homeOffice, r15, draft)] : [];
+  const r16 = claim.homeOffice ? [homeExpenses(form, claim.homeOffice, r15, draft, commission)] : [];
   return sum(form, '17', 'Total expenses', [r15, ...r16]);
 }
 
-export const employmentDeduction: AddedLine = ({ employmentExpenses: claim, movingExpenses }) => draft => {
-  if (!claim) return null;
-  const r17 = movingExpenses ? draft.get('T777', '17') : employmentExpenseTotal(claim, draft);
-  return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('22900', 'Other employment expenses (see Guide T4044)',
-    r17.amount, 'Form T777 line 17', [r17]);
+export function employmentCosts(draft: Draft, r17: LineAmount | null, claim: EmploymentExpenses | null) {
+  const repayments = draft.fed('22900');
+  const commission = claim?.method === 'commission';
+  const limit = commission ? draft.find('T1', '10120') : null;
+  if (commission && !limit) throw new UnsupportedError({
+    code: 'COMMISSION_INCOME_MISSING', field: 'employmentExpenses.method', cra: 'T4044 Chapter 2',
+    message: 'Check box 42 on the T4 for this job. BrightTax needs the commissions for the job to apply the commission limit.',
+  });
+  const raw = r17?.amount ?? ZERO;
+  if (limit && raw > limit.amount && claim?.legalFees) throw new UnsupportedError({
+    code: 'COMMISSION_LEGAL_FEES', field: 'employmentExpenses.legalFees', cra: 'T4044 Chapter 2',
+    message: 'Your costs including legal fees exceed your commissions. Check with the CRA whether the fees count toward the limit before claiming them.',
+  });
+  const amount = limit ? minCents(raw, limit.amount) : raw;
+  if (BigInt(amount) + total(repayments) > BigInt(Number.MAX_SAFE_INTEGER)) {
+    throw new EntryError('t4Slips', 'Box 77 amounts and employment expenses are too large together. Check the entries.');
+  }
+  return { amount: add(amount, ...repayments.map(p => p.amount)), repayments, limit };
+}
+
+export const employmentDeduction: AddedLine = ({ employmentExpenses: claim, movingExpenses }, files) => draft => {
+  const r17 = claim ? movingExpenses ? draft.get('T777', '17') : employmentExpenseTotal(claim, draft, files.federal) : null;
+  const { amount, repayments, limit } = employmentCosts(draft, r17, claim);
+  if (!r17 && !repayments.length) return null;
+  const terms = r17 && limit ? [`Lesser of T777 line 17 (${show(r17.amount)}) and line 10120 (${show(limit.amount)})`]
+    : r17 ? ['Form T777 line 17'] : [];
+  const sources = [...(r17 ? [r17] : []), ...(limit ? [limit, input('method')] : [])];
+  if (repayments.length) terms.push('T4 box 77: ' + repayments.map(p => show(p.amount)).join(' + '));
+  return worksheet(draft.taxYear, 'T1', undefined, draft.lines).money('22900', FED_LINES['22900'],
+    amount, terms.join(' plus '), [...sources, ...repayments.map(p => ({ input: p.input }))]);
 };

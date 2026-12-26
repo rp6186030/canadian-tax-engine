@@ -1,4 +1,5 @@
 // Worked from GST370 E (25), T4044 chapter 11 and 5000-R E (25), pages 4–8.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -279,16 +280,13 @@ test('45700 changes no Schedule 6, medical supplement or T691 row', () => {
   expect(minimum(after).part1).toMatchObject({ 51: dollars('105.00'), 69: dollars('1028.00'), 80: dollars('566.50') });
 });
 
-test('one cent of minimum tax still stops an otherwise valid rebate', () => {
+test('one cent of minimum tax leaves the rebate intact', () => {
   // $1m pay less dues $593,751.16 / .17. T691 row 82 = $703,124.42 in both cases.
   // (703,124.42 - 177,882) × 20.5% - 1,160.66 = 106,514.04 after rounding.
   // Regular = 58,399.85 + (net - 253,414) × 33% - 2,321.31 = 106,514.04 / .03.
   const t4Slips = [slip({ box14: '1000000.00' })];
   expect(value(estimate(gst(), { t4Slips, otherDues: dues('593751.16') }), '45700')).toEqual(money('5.00'));
-  expect(run(gst(), { t4Slips, otherDues: dues('593751.17') })).toEqual({ status: 'unsupported', reasons: [{
-    code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.',
-  }] });
+  expectMinimumTax(run(gst(), { t4Slips, otherDues: dues('593751.17') }), 1);
 });
 
 test('the amounts and confirmation cover T4044 chapter 11 and the CRA rebate restrictions in full sentences', () => {
@@ -296,6 +294,8 @@ test('the amounts and confirmation cover T4044 chapter 11 and the CRA rebate res
 - Enter the expenses including tax, not just the tax. Enter zero for each unused rate.
 - Use Form GST370, Chart 1. Subtract ineligible costs in column 2 from the costs in column 1.
 - Enter the totals for 3A (5% GST), 3B (13% HST), 3C (14% HST) and 3D (15% HST). Count each expense once.
+- Leave out T4 box 77. For commission expenses, count only the part you deducted after the commission limit.
+- For meals and entertainment, use the reduced amount from T777 line 4. Do not reduce it again.
 - If you deducted only dues, skip the charts. Enter eligible dues by rate directly from your receipts.`);
   expect(EMPLOYEE_GST_CONDITIONS).toBe(`Can you confirm all of the following for the amounts you entered? Answer no if unsure and check with your employer or the CRA.
 - I am claiming as an employee for 2025. I included only costs I deducted this year. I left out personal use and costs I can only deduct in a later year.

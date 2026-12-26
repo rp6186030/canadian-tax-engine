@@ -1,0 +1,937 @@
+{
+  "description": "Cash-method grain farm with purchased seed on hand, a business-use-of-home carryforward and a current farm loss after the mandatory inventory and home expense adjustments.",
+  "compare": "listed",
+  "input": {
+    "birthYear": 1986,
+    "birthMonth": 6,
+    "t4Slips": [],
+    "rrsp": null,
+    "farming": {
+      "agriPrograms": true,
+      "method": "cash",
+      "income": {
+        "9950": "41500.00"
+      },
+      "expenses": {
+        "9960": "19000.00",
+        "9662": "9200.00",
+        "9764": "4800.00",
+        "9760": "3725.00",
+        "9811": "9525.00"
+      },
+      "inventory": {
+      "purchasedValue": "2980.50",
+        "fairMarketValue": "2980.50",
+        "optional": "0.00"
+      },
+      "homeOffice": {
+        "heat": "170.49",
+        "electricity": "61.50",
+        "insurance": "91.50",
+        "maintenance": "175.20",
+        "mortgageInterest": "520.50",
+        "propertyTaxes": "199.48",
+        "other": "0.00",
+        "carriedForward": "361.50"
+      },
+      "meetsConditions": true,
+      "lossType": "main"
+    },
+    "t5Slips": [
+      {
+        "box13": "1930.27",
+        "hasOtherBoxesOrCodes": false
+      }
+    ],
+    "taxInstalments": "475.35"
+  },
+  "lines": [
+    {
+      "form": "T1175",
+      "line": "1",
+      "amount": "170.00",
+      "working": "Round the workspace share of heat (170.49) = 170.00."
+    },
+    {
+      "form": "T1175",
+      "line": "2",
+      "amount": "62.00",
+      "working": "Round the workspace share of electricity (61.50) = 62.00."
+    },
+    {
+      "form": "T1175",
+      "line": "3",
+      "amount": "92.00",
+      "working": "Round the workspace share of insurance (91.50) = 92.00."
+    },
+    {
+      "form": "T1175",
+      "line": "4",
+      "amount": "175.00",
+      "working": "Round the workspace share of maintenance (175.20) = 175.00."
+    },
+    {
+      "form": "T1175",
+      "line": "5",
+      "amount": "521.00",
+      "working": "Round the workspace share of mortgageInterest (520.50) = 521.00."
+    },
+    {
+      "form": "T1175",
+      "line": "6",
+      "amount": "199.00",
+      "working": "Round the workspace share of propertyTaxes (199.48) = 199.00."
+    },
+    {
+      "form": "T1175",
+      "line": "9",
+      "amount": "1219.00",
+      "working": "Add the rounded workspace expenses in rows 1 to 8 = 1219.00."
+    },
+    {
+      "form": "T1175",
+      "line": "10",
+      "amount": "362.00",
+      "working": "Round the unused workspace expenses from the previous year = 362.00."
+    },
+    {
+      "form": "T1175",
+      "line": "Total",
+      "amount": "1581.00",
+      "working": "Add rows 9 and 10 (1219.00 + 362.00) = 1581.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9950",
+      "amount": "41500.00",
+      "working": "Carry the grain sales from the commodity list = 41500.00."
+    },
+    {
+      "form": "T1163",
+      "line": "Total B",
+      "amount": "0.00",
+      "working": "No other farming income was entered = 0.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9959",
+      "amount": "41500.00",
+      "working": "Add Total A and Total B (41500.00 + 0.00) = 41500.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9960",
+      "amount": "19000.00",
+      "working": "Carry the purchased seed costs from the commodity list = 19000.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9662",
+      "amount": "9200.00",
+      "working": "Round fertilizer (9200.00) = 9200.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9764",
+      "amount": "4800.00",
+      "working": "Round machinery fuel (4800.00) = 4800.00."
+    },
+    {
+      "form": "T1163",
+      "line": "Total D",
+      "amount": "14000.00",
+      "working": "Add the rounded allowable expenses = 14000.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9760",
+      "amount": "3725.00",
+      "working": "Round machinery repairs (3725.00) = 3725.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9811",
+      "amount": "9525.00",
+      "working": "Round cropland rent (9525.00) = 9525.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9896",
+      "amount": "1219.00",
+      "working": "Include current workspace costs of 1219.00 from T1175 row 9 = 1219.00."
+    },
+    {
+      "form": "T1163",
+      "line": "Total E",
+      "amount": "14469.00",
+      "working": "Add all the filled non-allowable expense rows = 14469.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9968",
+      "amount": "47469.00",
+      "working": "Add Totals C, D and E (19000.00 + 14000.00 + 14469.00) = 47469.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9969",
+      "amount": "-5969.00",
+      "working": "Line 9959 (41500.00) less line 9968 (47469.00) = -5969.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9940",
+      "amount": "362.00",
+      "working": "Carry the prior-year workspace expense from T1175 row 10 = 362.00."
+    },
+    {
+      "form": "T1163",
+      "line": "A",
+      "amount": "-6331.00",
+      "working": "Line 9969 (-5969.00) less any separate deduction on line 9940 (362.00) = -6331.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9942",
+      "amount": "2981.00",
+      "working": "Round the lesser of the cash-method loss on line 9969 (5969.00) and purchased inventory value (2980.50) = 2981.00."
+    },
+    {
+      "form": "T1163",
+      "line": "B",
+      "amount": "2981.00",
+      "working": "Add any optional and mandatory inventory adjustments (0.00 + 2981.00) = 2981.00."
+    },
+    {
+      "form": "T1163",
+      "line": "C",
+      "amount": "-3350.00",
+      "working": "Add amounts A and B (-6331.00 + 2981.00) = -3350.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9944",
+      "amount": "-3350.00",
+      "working": "Carry amount C for the sole owner = -3350.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9934",
+      "amount": "1581.00",
+      "working": "Take the lesser of the loss on line 9944 (3350.00) and T1175 Total (1581.00) and carry it forward = 1581.00."
+    },
+    {
+      "form": "T1163",
+      "line": "9946",
+      "amount": "-1769.00",
+      "working": "Add lines 9944 and any workspace addback on 9934 (-3350.00 + 1581.00) = -1769.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "2",
+      "amount": "1930.27",
+      "working": "Carry the bank's interest from T5 box 13 = 1930.27."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "9",
+      "amount": "1930.27",
+      "working": "Add rows 1 to 8. Only T5 interest is entered = 1930.27."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 12100 worksheet",
+      "line": "11",
+      "amount": "1930.27",
+      "working": "Carry row 9 with no interest already reported in another year = 1930.27."
+    },
+    {
+      "form": "T1",
+      "line": "12100",
+      "amount": "1930.27",
+      "working": "Carry the Federal Worksheet for line 12100 = 1930.27."
+    },
+    {
+      "form": "T1",
+      "line": "21",
+      "amount": "1930.27",
+      "working": "Add the filled entries in rows 1 to 20 = 1930.27."
+    },
+    {
+      "form": "T1",
+      "line": "14099",
+      "amount": "41500.00",
+      "working": "Carry gross farming income from T1163 line 9959 = 41500.00."
+    },
+    {
+      "form": "T1",
+      "line": "14100",
+      "amount": "-1769.00",
+      "working": "Carry net farming income or loss from T1163 line 9946 = -1769.00."
+    },
+    {
+      "form": "T1",
+      "line": "27",
+      "amount": "-1769.00",
+      "working": "Carry line 14100 as the only net self-employment amount = -1769.00."
+    },
+    {
+      "form": "T1",
+      "line": "28",
+      "amount": "161.27",
+      "working": "Add row 21 when filled and the signed farm amount on row 27 = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "15000",
+      "amount": "161.27",
+      "working": "Carry row 28 with no income in rows 29 to 32 = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "34",
+      "amount": "161.27",
+      "working": "Carry line 15000 = 161.27."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "A",
+      "count": 12,
+      "working": "CPP applies for all 12 months = 12."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "B",
+      "amount": "71300.00",
+      "working": "Printed 12-month first earnings ceiling = 71300.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "C",
+      "amount": "9900.00",
+      "working": "Printed 12-month CPP2 earnings band = 9900.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "D",
+      "amount": "81200.00",
+      "working": "Printed 12-month second earnings ceiling = 81200.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 2",
+      "line": "E",
+      "amount": "3500.00",
+      "working": "Printed 12-month basic exemption = 3500.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "1",
+      "amount": "-1769.00",
+      "working": "Carry T1 row 27. There is no amount on line 12200 = -1769.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Floor row 1 at zero with no CPT20 election = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "4",
+      "amount": "0.00",
+      "working": "Take the lesser of row 3 and the Part 2 row D ceiling = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "5",
+      "amount": "71300.00",
+      "working": "Carry the first earnings ceiling from Part 2 row B = 71300.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "6",
+      "amount": "0.00",
+      "working": "Subtract row 5 from row 4 and floor at zero = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Subtract row 6 from row 4 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "8",
+      "amount": "3500.00",
+      "working": "Carry the basic exemption from Part 2 row E = 3500.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "9",
+      "amount": "0.00",
+      "working": "Subtract the row 8 exemption from row 7 and floor at zero = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "10",
+      "amount": "0.00",
+      "working": "Apply 9.9% to row 9 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "11",
+      "amount": "0.00",
+      "working": "Apply 2% to row 9 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "12",
+      "amount": "0.00",
+      "working": "Apply 8% to row 6 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "13",
+      "amount": "0.00",
+      "working": "Add rows 11 and 12 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "14",
+      "amount": "0.00",
+      "working": "Add rows 10 and 13 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "15",
+      "amount": "0.00",
+      "working": "Take 50% of row 10 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "16",
+      "amount": "0.00",
+      "working": "Carry the enhanced contributions from row 13 = 0.00."
+    },
+    {
+      "form": "S8",
+      "part": "Part 4",
+      "line": "17",
+      "amount": "0.00",
+      "working": "Add rows 15 and 16 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "22200",
+      "amount": "0.00",
+      "working": "Carry Schedule 8 Part 4 row 17 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23300",
+      "amount": "0.00",
+      "working": "Add the filled deductions from rows 35 to 52 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23400",
+      "amount": "161.27",
+      "working": "Subtract the applicable deductions on line 23300 from row 34 = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "23500",
+      "amount": "0.00",
+      "working": "Enter zero as instructed. There is no EI or OAS repayment = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "23600",
+      "amount": "161.27",
+      "working": "Subtract line 23500 from line 23400 and floor at zero = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "57",
+      "amount": "161.27",
+      "working": "Carry line 23600 = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "26000",
+      "amount": "161.27",
+      "working": "Carry row 57 with no taxable income deductions = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "70",
+      "amount": "161.27",
+      "working": "Enter line 26000 in the applicable bracket column = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Printed lower limit for that federal bracket = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "72",
+      "amount": "161.27",
+      "working": "Subtract row 71 from row 70 = 161.27."
+    },
+    {
+      "form": "T1",
+      "line": "74",
+      "amount": "23.38",
+      "working": "Apply the bracket rate of 14.500% to row 72 = 23.38."
+    },
+    {
+      "form": "T1",
+      "line": "75",
+      "amount": "0.00",
+      "working": "Printed fixed amount for that federal bracket = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "76",
+      "amount": "23.38",
+      "working": "Add rows 74 and 75 = 23.38."
+    },
+    {
+      "form": "T1",
+      "line": "30000",
+      "amount": "16129.00",
+      "working": "Use the printed basic personal amount because net income does not exceed 177882.00 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "84",
+      "amount": "16129.00",
+      "working": "Carry line 30000 as the sole entry in rows 77 to 83 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "85",
+      "amount": "16129.00",
+      "working": "Carry row 84 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "31000",
+      "amount": "0.00",
+      "working": "Carry the self-employment CPP credit from Schedule 8 Part 4 row 15 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "96",
+      "amount": "0.00",
+      "working": "Add the filled amounts from rows 86 to 95 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "98",
+      "amount": "16129.00",
+      "working": "Add row 85 and any filled amounts on rows 96 and 97 = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "101",
+      "amount": "16129.00",
+      "working": "Carry row 98 forward = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "106",
+      "amount": "16129.00",
+      "working": "Carry row 101 forward = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "33500",
+      "amount": "16129.00",
+      "working": "Carry row 106 forward = 16129.00."
+    },
+    {
+      "form": "T1",
+      "line": "33800",
+      "amount": "2338.71",
+      "working": "Apply 14.5% to line 33500 = 2338.71."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "1",
+      "amount": "2338.71",
+      "working": "Carry T1 line 33800 = 2338.71."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "3",
+      "amount": "2338.71",
+      "working": "Carry row 1 with no Schedule 9 credit = 2338.71."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "4",
+      "amount": "8319.38",
+      "working": "Printed top-up threshold = 8319.38."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "5",
+      "amount": "0.00",
+      "working": "Subtract row 4 from row 3 and floor at zero = 0.00."
+    },
+    {
+      "form": "5000-D1",
+      "part": "Line 34990 worksheet",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Apply 3.45% to row 5 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "34990",
+      "amount": "0.00",
+      "working": "Carry Federal Worksheet for line 34990 row 7 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "35000",
+      "amount": "2338.71",
+      "working": "Add lines 33800 and 34990. There is no donation credit = 2338.71."
+    },
+    {
+      "form": "T1",
+      "line": "119",
+      "amount": "23.38",
+      "working": "Carry row 76 = 23.38."
+    },
+    {
+      "form": "T1",
+      "line": "40400",
+      "amount": "23.38",
+      "working": "Carry row 119 with no split-income tax = 23.38."
+    },
+    {
+      "form": "T1",
+      "line": "122",
+      "amount": "2338.71",
+      "working": "Carry line 35000 = 2338.71."
+    },
+    {
+      "form": "T1",
+      "line": "125",
+      "amount": "2338.71",
+      "working": "Carry row 122 as the only filled amount in rows 122 to 124 = 2338.71."
+    },
+    {
+      "form": "T1",
+      "line": "42900",
+      "amount": "0.00",
+      "working": "Subtract row 125 from line 40400 and floor at zero = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "128",
+      "amount": "0.00",
+      "working": "Carry row 42900 forward = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "130",
+      "amount": "0.00",
+      "working": "Carry row 128 forward = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "132",
+      "amount": "0.00",
+      "working": "Carry row 130 forward = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "40600",
+      "amount": "0.00",
+      "working": "Carry row 132 forward = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "41700",
+      "amount": "0.00",
+      "working": "Carry row 40600 forward = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "42000",
+      "amount": "0.00",
+      "working": "Carry row 41700 forward = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "1",
+      "amount": "161.27",
+      "working": "Carry T1 line 26000 = 161.27."
+    },
+    {
+      "form": "SK428",
+      "line": "2",
+      "amount": "161.27",
+      "working": "Enter row 1 in the applicable bracket column = 161.27."
+    },
+    {
+      "form": "SK428",
+      "line": "3",
+      "amount": "0.00",
+      "working": "Printed lower limit for the selected Saskatchewan bracket = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "4",
+      "amount": "161.27",
+      "working": "Subtract row 3 from row 2 = 161.27."
+    },
+    {
+      "form": "SK428",
+      "line": "6",
+      "amount": "16.93",
+      "working": "Apply the bracket rate of 10.500% to row 4 = 16.93."
+    },
+    {
+      "form": "SK428",
+      "line": "7",
+      "amount": "0.00",
+      "working": "Printed fixed amount for that Saskatchewan bracket = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "8",
+      "amount": "16.93",
+      "working": "Add rows 6 and 7 = 16.93."
+    },
+    {
+      "form": "SK428",
+      "line": "58040",
+      "amount": "19491.00",
+      "working": "Use the printed Saskatchewan basic personal amount = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "20",
+      "amount": "19491.00",
+      "working": "Add line 58040 and any amount for dependent children on line 58210 = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "21",
+      "amount": "19491.00",
+      "working": "Carry row 20 = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58280",
+      "amount": "0.00",
+      "working": "Carry T1 line 31000 = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "31",
+      "amount": "0.00",
+      "working": "Add the filled entries in rows 22 to 30 = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "32",
+      "amount": "19491.00",
+      "working": "Add row 21 and any CPP or EI total on row 31 = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "35",
+      "amount": "19491.00",
+      "working": "Carry row 32 forward = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "38",
+      "amount": "19491.00",
+      "working": "Carry row 35 forward = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "42",
+      "amount": "19491.00",
+      "working": "Carry row 38 forward = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58800",
+      "amount": "19491.00",
+      "working": "Carry row 42 forward = 19491.00."
+    },
+    {
+      "form": "SK428",
+      "line": "58840",
+      "amount": "2046.56",
+      "working": "Apply 10.5% to line 58800 = 2046.56."
+    },
+    {
+      "form": "SK428",
+      "line": "61500",
+      "amount": "2046.56",
+      "working": "Carry line 58840 with no donation credit = 2046.56."
+    },
+    {
+      "form": "SK428",
+      "line": "58",
+      "amount": "16.93",
+      "working": "Carry row 8 forward = 16.93."
+    },
+    {
+      "form": "SK428",
+      "line": "60",
+      "amount": "16.93",
+      "working": "Carry row 58 forward = 16.93."
+    },
+    {
+      "form": "SK428",
+      "line": "62",
+      "amount": "16.93",
+      "working": "Carry row 60 forward = 16.93."
+    },
+    {
+      "form": "SK428",
+      "line": "63",
+      "amount": "2046.56",
+      "working": "Carry line 61500 = 2046.56."
+    },
+    {
+      "form": "SK428",
+      "line": "66",
+      "amount": "2046.56",
+      "working": "Carry row 63 as the only filled amount in rows 63 to 65 = 2046.56."
+    },
+    {
+      "form": "SK428",
+      "line": "67",
+      "amount": "0.00",
+      "working": "Subtract row 66 from row 62 and floor at zero = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "69",
+      "amount": "0.00",
+      "working": "Carry row 67 forward = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "71",
+      "amount": "0.00",
+      "working": "Carry row 69 forward = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "74",
+      "amount": "0.00",
+      "working": "Carry row 71 forward = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "78",
+      "amount": "0.00",
+      "working": "Carry row 74 forward = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "80",
+      "amount": "0.00",
+      "working": "Carry row 78 forward = 0.00."
+    },
+    {
+      "form": "SK428",
+      "line": "82",
+      "amount": "0.00",
+      "working": "Carry row 80 forward = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "143",
+      "amount": "0.00",
+      "working": "Carry line 42000 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "42100",
+      "amount": "0.00",
+      "working": "Carry Schedule 8 Part 4 row 14 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "42800",
+      "amount": "0.00",
+      "working": "Carry the Saskatchewan tax from SK428 row 82 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "43500",
+      "amount": "0.00",
+      "working": "Add federal tax, Saskatchewan tax and any self-employment CPP = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "149",
+      "amount": "0.00",
+      "working": "Carry line 43500 = 0.00."
+    },
+    {
+      "form": "T1",
+      "line": "47600",
+      "amount": "475.35",
+      "working": "Enter income tax instalments paid for 2025 = 475.35."
+    },
+    {
+      "form": "T1",
+      "line": "48200",
+      "amount": "475.35",
+      "working": "Add the applicable tax withheld, refundable credits and instalments = 475.35."
+    },
+    {
+      "form": "T1",
+      "line": "167",
+      "amount": "-475.35",
+      "working": "Subtract any total credits on line 48200 from row 149 = -475.35."
+    },
+    {
+      "form": "T1",
+      "line": "48400",
+      "amount": "475.35",
+      "working": "Enter the refund from row 167 as a positive amount = 475.35."
+    }
+  ]
+}

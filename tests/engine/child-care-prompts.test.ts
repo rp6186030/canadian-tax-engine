@@ -40,9 +40,9 @@ test('pages 1 and 2, eligible services, exceptions, employer payments and Folio 
     '- No caregiver under 18 was related to you by blood, marriage, common-law partnership or adoption. This includes siblings, siblings-in-law and your or your partner’s children. Nieces, nephews, aunts and uncles do not count as relatives here.',
     '- If you chose no other person and lived with your year-end partner at any time in 2025, you did not live with that partner at any time in the first 60 days of 2026.',
     '- If you and the person you entered had equal net incomes, you both agreed that you would claim.',
-    'BrightTax counts T4 pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.',
+    'BrightTax counts T4 pay, including exempt emergency volunteer pay, tips, occasional employment earnings, business profits, taxable awards, T4A box 130 apprenticeship grants and CPP disability benefits.',
     '- You had no additional earned income listed on page 2 of Form T778.',
-    '- Check for research grants, exempt pay and government COVID-19 payments on a T4A or T4E.',
+    '- Check for research grants, other exempt pay and government COVID-19 payments on a T4A or T4E.',
     '- Check for earnings supplements under federal employment projects, Part II of the Employment Insurance Act or similar programs.',
   ].join('\n'));
 });
@@ -88,10 +88,21 @@ test('page 2 educational program, page 4 Part C periods without overlap and Part
     '- They were confined to prison or a similar institution for at least two weeks.',
     '- Separately count months when they attended school part time in a qualifying program. Skip any month containing a week you counted.',
   ].join('\n'));
+  expect(care.fullTimeWeeks).toBe([
+    'How many weeks in 2025 were you enrolled full time in a qualifying program? Skip this question and the next if you answered no about studying.',
+    '- Use your school records and count each week once.',
+    '- If you entered another person, count only weeks when you were both enrolled full time in qualifying programs.',
+    '- Enter zero if none. If unsure about either count, leave both blank and check with the school or the CRA.',
+  ].join('\n'));
+  expect(care.months).toBe([
+    'How many other months in 2025 were you enrolled part time in a qualifying program? Count each month once. Skip any month that includes even part of a week you counted above.',
+    '- If you entered another person, count instead the months when you were both enrolled in qualifying programs, full time or part time.',
+    '- Enter zero if none.',
+  ].join('\n'));
   expect(QUESTIONS.childCareStudy.ask).toBe([
-    'Did either situation apply in 2025? Answer no without a child care claim. Answer yes if unsure.',
-    '- You chose no other person and were enrolled in a qualifying educational program at some time in 2025.',
-    '- You had a higher net income than the person you entered and both of you were enrolled in qualifying educational programs at the same time.',
+    'Did either situation apply in 2025? Answer yes if unsure. Answer no if neither applies or you have no child care claim.',
+    '- You chose no other person and attended school in a qualifying full-time or part-time program.',
+    '- You and the other person both attended school in qualifying programs at the same time, full time or part time, and your net income was higher. Compare incomes before child care expenses and social benefits repayment.',
   ].join('\n'));
 });
 

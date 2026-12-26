@@ -16,14 +16,17 @@ import { calculateEi, type EiResult } from './federal/ei';
 import { employmentTotal, hasEmployment, hasEmploymentCpp } from './federal/employment';
 import { foreignTotals } from './federal/foreign-income';
 import { calculateIncome } from './federal/income';
-import { checkMinimumTax, MINIMUM_TAX_OWED } from './federal/minimum-tax';
+import { minimumTaxNotes } from './federal/minimum-tax-return';
+import { farmLossWarnings } from './federal/farm-loss';
+import { t4Warnings } from './federal/t4-amounts';
+import { optionWarnings } from './federal/security-options';
+import { checkBusinessInvestmentCarry } from './federal/business-investment-loss';
 import { lossChecklist } from './federal/other-year-losses';
 import { rentalCcaWarnings } from './federal/rental-cca';
 import { calculateFederalTax } from './federal/tax';
 import { addLines, federalRates, show, worksheet, type LineAmount } from './federal/worksheet';
 import { checkInput } from './input/check-input';
 import { checkDividendTotals } from './input/dividend-totals';
-import { reasonAt } from './input/section';
 import { feedsOf } from './input/sections/index';
 import type { InputCheck, Problem, UnsupportedReason } from './input/types';
 import { add, subtract, ZERO, type Cents } from './money';
@@ -119,7 +122,7 @@ export function calculateReturn(entries: unknown, rateFiles: RateFiles): TaxRetu
   const check = checkInput(entries);
   const answer = calculateCheckedReturn(check, rateFiles);
   if (answer.status !== 'estimate' || check.status !== 'supported') return answer;
-  if (!check.input.netCapitalLosses?.available && !check.input.nonCapitalLosses?.available) return answer;
+  if (!check.input.netCapitalLosses?.available && !check.input.nonCapitalLosses?.available && !check.input.restrictedFarmLosses?.available) return answer;
   // Compare only if needed. Reuse the checked entries and the same worksheets, including minimum tax.
   const notes = lossChecklist(check.input, answer.result, key =>
     calculateCheckedReturn({ ...check, input: { ...check.input, [key]: null } }, rateFiles));
@@ -155,32 +158,13 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     return cpp.enhancedDeduction;
   };
   const income = calculateIncome(input, input.selfEmployment || input.farming ? contributionsFor : contributionsFor(), rateFiles.federal, draft);
+  if (input.businessInvestmentLoss) checkBusinessInvestmentCarry(draft);
   if (!cpp || !ei) throw new Error('CPP and EI contributions were not checked.');
   const { employmentIncome, otherEmploymentIncome, netIncome, taxableIncome } = income;
   const contributions = { baseCpp: cpp.baseContributions, eiPremiums: ei.premiumCredit, hasEmployment: hasEmployment(input),
     hasEmploymentCpp: hasEmploymentCpp(input) };
-  const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft);
-  // A T1206 adjustment to a federal credit could reverse a positive T691 Part 5 row 11.
-  const federalSplitIncome = otherPersonSplitIncomeReason(input, draft, 'beforeMinimumTax');
+  const federal = calculateFederalTax({ taxYear, employmentIncome, otherEmploymentIncome, netIncome, taxableIncome, ...contributions }, rateFiles.federal, draft, input);
   const foreign = foreignTotals(input);
-  const checkMinimum = (adjustment: 'none' | 'full') => checkMinimumTax(draft, rateFiles.federal,
-    contributions.hasEmployment, foreign.income, foreign.nonTaxableGains, adjustment);
-  const minimum = checkMinimum('none');
-  if (minimum.owed) {
-    if (federalSplitIncome) return { status: 'unsupported', reasons: [federalSplitIncome] };
-    if (minimum.part1[7]) return { status: 'unsupported', reasons: [reasonAt('rentalIncome', {
-      code: 'RENTAL_MINIMUM_TAX', cra: 'Form T691 line 67830; T1 line 41700',
-      message: 'Alternative minimum tax may apply. BrightTax checked the full rental loss because the exact carrying charges are unknown. Check Form T691 before relying on an estimate.',
-    })] };
-    return { status: 'unsupported', reasons: [reasonAt('input', MINIMUM_TAX_OWED)] };
-  }
-  const loss = input.nonCapitalLosses;
-  if (loss?.claimed && loss.rentalOrResource !== false && checkMinimum('full').owed) {
-    return { status: 'unsupported', reasons: [federalSplitIncome ?? reasonAt('nonCapitalLosses.rentalOrResource', {
-      code: 'NON_CAPITAL_LOSS_MINIMUM_TAX', cra: 'Form T691 row 41; T1 line 41700',
-      message: 'Alternative minimum tax may apply. BrightTax tested your whole claim because losses from rental or leasing property, certified films, resource expenditures or depletion allowances can need an adjustment on Form T691. If none of your loss came from these, answer no to that question. Otherwise, check Form T691 or enter 0.00 on line 25200 to leave out this claim.',
-    })] };
-  }
   const medicalReasons = medicalSupplementReasons(input, rateFiles, draft);
   if (medicalReasons.length > 0) return { status: 'unsupported', reasons: medicalReasons };
   const saskatchewan = calculateSaskatchewanTax({ taxYear, taxableIncome, ...contributions,
@@ -211,18 +195,26 @@ function workThroughForms(check: InputCheck, rateFiles: RateFiles): TaxReturn {
     checklist: buildChecklist({
       estimatedCgeb: benefits?.status === 'estimate' && benefits.cgeb.status === 'estimate',
       input,
-      warnings: [...check.warnings, ...rentalCcaWarnings(draft.lines)],
-      unusedForeignTax: foreign.hasDirectTax && foreign.paid > add(draft.find('T1', '40500')?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
+      // T2125, T2042 and T1175 note 3. Other income on 8230, 9600 or 9575 alone does not indicate recapture.
+      hasEquipmentRecapture: !!(input.farmCca || input.businessCca) && draft.lines.some(({ ref, value }) =>
+        (ref.form === 'T2125' || ref.form === 'T2042' || ref.form === 'T1175') && ref.part?.startsWith('Area A, Class ')
+        && ref.line === '7' && value.kind === 'money' && value.amount < ZERO),
+      warnings: [...check.warnings, ...minimumTaxNotes(draft, rateFiles.federal), ...farmLossWarnings(draft), ...optionWarnings(input, draft), ...t4Warnings(input, draft), ...rentalCcaWarnings(draft.lines, input.rentalIncome?.cca)],
+      unusedForeignTax: foreign.hasDirectTax && foreign.paid > add((draft.lines.some(l => l.ref.form === 'T691' && l.ref.part === 'Part 4')
+        ? draft.get('T691', '11', 'Part 4') : draft.find('T1', '40500'))?.amount ?? ZERO, draft.find('SK428', '70')?.amount ?? ZERO),
       // Without a program amount, 13010 is present exactly when box 105 exceeds the basic exemption.
       scholarshipBasic: draft.find('T1', '13010') === null ? null
         : federalRates(rateFiles.federal, taxYear).amount('scholarshipBasicExemption').amount,
       hasNetCapitalLoss: capitalResult?.kind === 'money' && capitalResult.amount < ZERO,
       netIncomeBeforeAdjustments: income.netIncomeBeforeAdjustments.amount,
       childCareDeduction: draft.find('T1', '21400')?.amount,
+      childCareStudyApplied: !!input.childCare?.study && draft.lines.some(({ ref }) => ref.form === 'T778' && ref.line === '25'),
       disabilitySupportsDeduction: draft.find('T1', '21500')?.amount,
       rrspCarryforward: income.rrspCarryforward?.amount ?? null,
       businessCarryforward: input.selfEmployment?.homeOffice ? draft.get('T2125', '7O').amount
-        : input.farming && !input.farming.agriPrograms && input.farming.homeOffice ? draft.get('T2042', '7O').amount : ZERO,
+        : input.farming?.agriPrograms ? draft.lines.find(r => r.ref.form === 'T1163' && r.ref.line === '9934')
+          ? draft.get('T1163', '9934').amount : ZERO
+        : input.farming?.homeOffice ? draft.get('T2042', '7O').amount : ZERO,
       homeOfficeCarryforward: input.employmentExpenses?.homeOffice ? draft.get('T777', '55').amount : null,
       owes: outcome.kind === 'balanceOwing',
     }),

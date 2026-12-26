@@ -1,4 +1,5 @@
 // Expected amounts are worked from the 2025 forms, never from engine output or return fixtures.
+import { expectMinimumTax, expectNegativeBasic } from './minimum-tax-assertions';
 import { describe, expect, test } from 'vitest';
 import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
@@ -250,8 +251,6 @@ describe('effect on the final return and existing credits', () => {
 });
 
 describe('T691 reads the combined line 21200', () => {
-  const refused = { status: 'unsupported', reasons: [{ code: 'MINIMUM_TAX_OWED', field: 'input', cra: 'Form T691; T1 line 41700',
-    message: 'You owe alternative minimum tax (Form T691). BrightTax cannot calculate it yet, so no amount is shown.' }] };
   test('line 21200 remains used and row 51 includes both sources', () => {
     const result = estimate(entries(claim('300.75'), { t4Slips: [slip({ box44: '100.25' })] }));
     const draft = createDraft(2025); draft.lines.push(...result.result.lines);
@@ -261,20 +260,23 @@ describe('T691 reads the combined line 21200', () => {
     expect(check.part1).toMatchObject({ 51: dollars('401.00'), 53: dollars('401.00'), 78: dollars('401.00'), 80: dollars('200.50') });
   });
   test.each([['600000.00', '500000.00'], ['1000000.00', '900000.00'], ['1000000.00', '1100000.00']])(
-    'minimum tax on pay %s and receipt dues %s is still refused', (pay, dues) => {
+    'minimum tax on pay %s and receipt dues %s', (pay, dues) => {
       // T691 row82=pay-dues+50% dues. First two:350,000/550,000; less177,882,
       // x20.5%, less50% of credit2,552 =>34,008.19/75,008.19; regular tax14,505.51.
       // Last: signed row1=-100,000; row82=450,000, minimum positive; regular tax zero.
-      expect(calculateReturn(entries(claim(dues), { t4Slips: [slip({ box14: pay, box22: null })] }), files)).toEqual(refused);
+      const answer = calculateReturn(entries(claim(dues), { t4Slips: [slip({ box14: pay, box22: null })] }), files);
+      if (dues === '1100000.00') expectNegativeBasic(answer);
+      else expectMinimumTax(answer, (pay === '600000.00' ? 3400819 : 7500819) - 1450551);
     });
-  test.each([['593751.16', 'estimate'], ['593751.17', 'unsupported']])('one-cent minimum-tax boundary at receipt dues %s', (dues, status) => {
+  test.each([['593751.16', 'estimate'], ['593751.17', 'owed']])('one-cent minimum-tax boundary at receipt dues %s', (dues, status) => {
     // $1m pay: T1 credit=(14,538+1,471)x14.5%=2,321.31; AMT credit=1,160.66.
     // At d=593,751.17: row82=703,124.42; min=(row82-177,882)x20.5%-1,160.66=106,514.04.
     // Regular=58,399.85+(406,248.83-253,414)x33%-2,321.31=106,514.03.
     // d one cent lower: regular=106,514.04, equal to minimum, so no minimum tax owed.
     const result = calculateReturn(entries(claim(dues), { t4Slips: [slip({ box14: '1000000.00', box22: null })] }), files);
-    expect(result.status).toBe(status);
-    if (status === 'unsupported') expect(result).toEqual(refused);
+    if (result.status !== 'estimate') throw new Error('Expected a tax estimate');
+    if (status === 'owed') expectMinimumTax(result, 1);
+    else expect(result.result.lines.some(l => l.ref.form === 'T691')).toBe(false);
   });
   test('negative income is retained for T691 instead of causing a false refusal', () => {
     // $600k pay - $900k dues = -$300k; plus $450k add-back = $150k, below $177,882.
@@ -282,13 +284,13 @@ describe('T691 reads the combined line 21200', () => {
     expect(amount(result.result.lines, '23400')).toEqual(money('-300000.00'));
     expect(result.outcome).toEqual({ kind: 'zero' });
   });
-  test('no T4 does not bypass the minimum-tax refusal', () => {
+  test('no T4 does not bypass minimum tax', () => {
     // T691: $600,000 interest - $500,000 eligible receipt dues + 50% dues = $350,000.
     // AMT=(350,000-177,882)x20.5%-rounded(2,338.71x50%)=34,114.83.
     // Regular=8,319.38+rounded(42,625x20.5%)-2,338.71=14,718.80, below AMT.
-    expect(calculateReturn(entries(claim('500000.00'), { t4Slips: [],
+    expectMinimumTax(calculateReturn(entries(claim('500000.00'), { t4Slips: [],
       otherInterest: { creditedNotReceived: '0.00', onTaxRefund: '0.00', noSlip: '600000.00' },
-    }), files)).toEqual(refused);
+    }), files), 3411483 - 1471880);
   });
 });
 

@@ -1,5 +1,7 @@
 // Lines worked out by their own file, by printed form and line, such as 'T1 33200' or 'SK428 73'.
 // Each calculation runs when its form reaches that line, so earlier lines are ready to read.
+import { carryover40427 } from './federal/minimum-tax-return';
+import { skAdditionalTax, skCarryover } from './saskatchewan/minimum-tax';
 import { caregiver30425 } from './federal/infirm-adults';
 import { adultAmount } from './federal/adult-dependants';
 import { transferredTuition } from './federal/other-dependants';
@@ -21,8 +23,11 @@ import { multigenerationalCredit } from './federal/multigenerational';
 import { federalTuitionAmount, studentLoanInterestAmount, canadaTrainingCredit } from './federal/tuition';
 import { saskatchewanTuitionAmount, skStudentLoanInterestAmount } from './saskatchewan/tuition';
 import type { AddedLines } from './draft';
+import { allowableBusinessInvestmentLoss } from './federal/business-investment-loss';
 import { taxableCapitalGains } from './federal/capital-gains';
 import { supportPayments } from './federal/support-payments';
+import { exemptPay, planContributions } from './federal/t4-amounts';
+import { employmentIncome, securityOptionsDeduction } from './federal/security-options';
 import { northernDeduction } from './federal/northern-residents';
 import { nonCapitalLosses, otherYearLosses } from './federal/other-year-losses';
 import { dividendIncome, federalDividendCredit } from './federal/dividends';
@@ -40,6 +45,7 @@ import { saskatchewanForeignCredit } from './saskatchewan/foreign-income';
 import { interestLine } from './federal/interest';
 import { investmentExpenseDeduction } from './federal/investment-expenses';
 import { employmentDeduction } from './federal/employment-expenses';
+import { clergyDeduction } from './federal/clergy-residence';
 import { movingDeduction } from './federal/moving';
 import { annualDues } from './federal/other-dues';
 import { farmingNet } from './federal/farming';
@@ -63,6 +69,10 @@ import { skFirefighterAmount, skMedicalResponderAmount, skSearchAndRescueAmount 
 export type AddedLine = (input: SupportedTaxInput, rateFiles: RateFiles) => AddedLines[string];
 
 export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
+  'T1 10100': employmentIncome,
+  'T1 10105': exemptPay,
+  'T1 10130': planContributions,
+  'T1 24900': securityOptionsDeduction,
   'T1 11500': pensionIncome('11500'),
   'T1 13000': pensionIncome('13000'),
   'T1 11600': splitIncome,
@@ -97,6 +107,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 21500': disabilitySupportsDeduction(addedLinesFor),
   'T1 21900': movingDeduction,
   'T1 22900': employmentDeduction,
+  'T1 23100': clergyDeduction,
   'T1 22100': investmentExpenseDeduction,
   'T1 21200': annualDues,
   'T1 20805': fhsaDeduction,
@@ -112,6 +123,7 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'T1 42100': selfCpp('42100'),
   'SK428 58280': skSelfCpp,
   'T1 12700': taxableCapitalGains,
+  'T1 21700': allowableBusinessInvestmentLoss,
   'T1 25200': nonCapitalLosses,
   'T1 12800': supportPayments('received'),
   'T1 22000': supportPayments('paid'),
@@ -151,6 +163,9 @@ export const ADDED_LINES: Readonly<Record<string, AddedLine>> = {
   'SK428 58340': skHomeRenovationExpenses,
   'SK428 58440': skDisabilityAmount,
   'T1 12100': interestLine,
+  'T1 40427': carryover40427,
+  'SK428 61540': skCarryover,
+  'SK428 68': skAdditionalTax,
   'T1 40500': federalForeignCredit,
   'SK428 70': saskatchewanForeignCredit,
   'T1 41000': federalPoliticalCredit,

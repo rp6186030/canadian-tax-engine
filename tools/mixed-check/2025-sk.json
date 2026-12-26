@@ -15,6 +15,7 @@
   "sk_renovation_caps": [500000, 600000],
   "capital_inclusion": 50,
   "moving_vacant_home": 500000,
+  "clergy_monthly": [100000, 1000000],
   "scholarship_basic": 50000,
   "rrsp_withdrawal_limits": [6000000, 1000000],
   "disability_supports": [37500, 1500000],
@@ -44,6 +45,7 @@
     "passenger2001To2023": 30000
   },
   "equipment_cca": {"8": [20, 1, 2], "12": [100, 0, 1], "50": [55, 9, 11]},
+  "farm_cca": {"6": [10, 1, 2], "8": [20, 1, 2], "10": [30, 1, 2], "12": [100, 0, 1], "16": [40, 1, 2], "50": [55, 9, 11]},
   "vehicle_cca": {"10": [30, 1, 2], "10.1": [30, 1, 2], "54": [30, 7, 3]},
   "vehicle_passenger_purchase_limits": {"10.1": 3800000, "54": 6100000},
   "vehicle_lease_limits": {
@@ -66,5 +68,8 @@
   "cwb_family": [281300, 3063900, 4938900, 1638600],
   "cwb_family_cutoffs": [4939300, 5500900, 6062900],
   "home_buyers": [1000000, 1500000],
+  "emergency_volunteer_exemption": 100000,
+  "restricted_farm_loss": [250000, 1750000],
+  "agri_custom_feeding_rounding": 150,
   "disability_volunteer_supplies": [600000, 600000, 300000, 100000]
 }

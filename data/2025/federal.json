@@ -2,6 +2,116 @@
   "year": 2025,
   "jurisdiction": "federal",
   "values": {
+    "minimumTaxCarryforwardYears": {
+      "kind": "multiplier",
+      "description": "Years an unused minimum tax balance can be carried forward",
+      "multiplier": "7",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-40427-minimum-tax-carryover.html",
+        "form": "CRA line 40427 (2025)",
+        "location": "Who can claim this credit, carry-forward period",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "agriInitialDeadline": {
+      "kind": "date",
+      "description": "Initial deadline for Saskatchewan AgriStability and AgriInvest forms",
+      "date": "2026-06-30",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/rc4060/rc4060-25e.pdf",
+        "form": "RC4060(E) Rev. 25",
+        "location": "Page 14, Dates to remember",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "agriFinalDeadline": {
+      "kind": "date",
+      "description": "Final deadline for Saskatchewan AgriStability and AgriInvest forms",
+      "date": "2026-09-30",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pub/rc4060/rc4060-25e.pdf",
+        "form": "RC4060(E) Rev. 25",
+        "location": "Page 14, Dates to remember",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "volunteerHours": {
+      "kind": "multiplier",
+      "description": "Minimum hours of eligible volunteer services",
+      "multiplier": "200",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-31220-volunteer-firefighters-amount-line-31240-search-rescue-volunteers-amount.html",
+        "form": "Lines 31220 and 31240 (canada.ca)",
+        "location": "How to determine your eligible hours",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "volunteerExemptMaximum": {
+      "kind": "amount",
+      "description": "Maximum emergency volunteer exemption for each eligible employer",
+      "amount": "1000.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/personal-income/line-10100-employment-income.html",
+        "form": "Line 10100 (canada.ca)",
+        "location": "Emergency services volunteers",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "employeeMealsRate": {
+      "kind": "rate",
+      "description": "Deductible share of eligible meals and entertainment",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t777/t777-25e.pdf",
+        "form": "T777 E (25)",
+        "location": "Page 1, line 4",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "employeeMealHours": {
+      "kind": "multiplier",
+      "description": "Minimum consecutive hours away for employee travel meals",
+      "multiplier": "12",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4044/employment-expenses.html",
+        "form": "T4044 Rev. 25",
+        "location": "Chapters 2 and 3, food and beverages",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "deferredOptionsAfter": {
+      "kind": "date",
+      "description": "Exercise must be after this date",
+      "date": "2000-02-27",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf",
+        "form": "T1212 E (25)",
+        "location": "Opening instructions, first paragraph",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "deferredOptionsUntil": {
+      "kind": "date",
+      "description": "Last exercise date, up to 4 pm Eastern time",
+      "date": "2010-03-04",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf",
+        "form": "T1212 E (25)",
+        "location": "Opening instructions, first paragraph",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "deferredOptionsRate": {
+      "kind": "rate",
+      "description": "Deductible share of deferred benefits on disposition",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1212/t1212-25e.pdf",
+        "form": "T1212 E (25)",
+        "location": "Footnote (1), line 2 to T1 line 24900",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "northernDayA": {
       "kind": "amount",
       "description": "Zone A daily basic and additional amounts",
@@ -706,6 +816,28 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "rentalLandGainYears": {
+      "kind": "multiplier",
+      "description": "Period before a building sale to check earlier related land gains",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html",
+        "form": "T4036 (2025)",
+        "location": "Chapter 4, Disposing of a building, Calculation A line 5",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "rentalCcaHalfYear": {
+      "kind": "rate",
+      "description": "Area A column 18 half-year adjustment on net additions",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf",
+        "form": "T776 E (25)",
+        "location": "Page 3, Area A column 18",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "rentalCcaRate1": {
       "kind": "rate",
       "description": "CCA rate for Class 1",
@@ -1113,6 +1245,72 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "farmCcaRate16": {
+      "kind": "rate",
+      "description": "CCA rate for Class 16",
+      "rate": "40%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-10.html",
+        "form": "T4002 (2025)",
+        "location": "Rate by class, Class 16",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "farmCcaFreightDate": {
+      "kind": "date",
+      "description": "A freight truck must be acquired after this date for Class 16",
+      "date": "1991-12-06",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-6.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 4, Class 16, freight trucks",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "farmCcaFactor": {
+      "kind": "rate",
+      "description": "Area A column 17 factor for RIIPs in Classes 6, 8, 10 and 16",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf",
+        "form": "T2042 E (25)",
+        "location": "Page 9, endnote 8, Area A column 17",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "farmCcaHalfYear": {
+      "kind": "rate",
+      "description": "Area A column 18 half-year adjustment on eligible net additions",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2042/t2042-25e.pdf",
+        "form": "T2042 E (25)",
+        "location": "Page 5, Area A column 18",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "equipmentSaleFirstYear": {
+      "kind": "multiplier",
+      "description": "First acquisition year without the special pre-1972 capital gain calculation",
+      "multiplier": "1972",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-9.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 6, If you sold in 2025 capital property that you owned before 1972",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "businessCcaHalfYear": {
+      "kind": "rate",
+      "description": "T2125 half-year adjustment on eligible net additions",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2125/t2125-25e.pdf",
+        "form": "T2125 E (25)",
+        "location": "Page 5, Area A column 18",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "businessCcaYearDays": {
       "kind": "multiplier",
       "description": "Days in a full year for prorating the CCA limit",
@@ -1465,6 +1663,39 @@
         "dateChecked": "2026-12-24"
       }
     },
+    "childCareStudyRate": {
+      "kind": "rate",
+      "description": "Share of the annual child care limit per week or month of study",
+      "rate": "2.5%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part D, line 15",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "childCareNetNumerator": {
+      "kind": "multiplier",
+      "description": "Numerator of the net income fraction for child care during study",
+      "multiplier": "2",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part D, line 21",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "childCareNetDenominator": {
+      "kind": "multiplier",
+      "description": "Denominator of the net income fraction for child care during study",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t778/t778-25e.pdf",
+        "form": "T778 E (25)",
+        "location": "Page 4, Part D, line 21",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "pensionSplitNoteThreshold": {
       "kind": "amount",
       "description": "Remaining pension income at which the receiving partner uses all of line 30",
@@ -1762,6 +1993,116 @@
         "dateChecked": "2026-12-23"
       }
     },
+    "homeRolloverMonths": {
+      "kind": "multiplier",
+      "description": "Usual time after death for the surviving partner to acquire an unconditional right to the property, in months",
+      "multiplier": "36",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/tax/technical-information/income-tax/income-tax-folios-index/series-6-trusts/folio-4-testamentary-trusts/income-tax-folio-s6-f4-c1-testamentary-spouse-common-law-partner-trusts.html",
+        "form": "CRA Income Tax Folio S6-F4-C1",
+        "location": "Paragraph 1.2, subsection 70(6)",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residencePriorYear": {
+      "kind": "multiplier",
+      "description": "Last year before the separate post-1981 designation and ownership counts",
+      "multiplier": "1981",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Pages 2 and 3, lines 1 and 5",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residenceExtraYear": {
+      "kind": "multiplier",
+      "description": "Extra year in the exemption for a resident in the year of acquisition",
+      "multiplier": "1",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Page 3, line 20 and page 4, Note",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residenceFamilyAge": {
+      "kind": "multiplier",
+      "description": "Age limit for children and the additional family confirmation",
+      "multiplier": "18",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Page 2, Section 1, Designation",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residenceLandHectares": {
+      "kind": "multiplier",
+      "description": "Usual limit on land included with a principal residence, in hectares",
+      "multiplier": "0.5",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 6, What is a principal residence",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "homeHoldingDays": {
+      "kind": "multiplier",
+      "description": "Consecutive days to rule out a flipped property under Part 1",
+      "multiplier": "365",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf",
+        "form": "5000-S3 E (25)",
+        "location": "Page 1, Part 1, line 17905",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "homeSeparationDays": {
+      "kind": "multiplier",
+      "description": "Minimum days apart before the sale for the relationship breakdown exception",
+      "multiplier": "90",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf",
+        "form": "5000-S3 E (25)",
+        "location": "Page 2, line 17906, box 3",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "homeRelocationKm": {
+      "kind": "multiplier",
+      "description": "Minimum distance closer in kilometres for the eligible relocation exception",
+      "multiplier": "40",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf",
+        "form": "5000-S3 E (25)",
+        "location": "Page 2, line 17906, box 6",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "residencePartnerYear": {
+      "kind": "multiplier",
+      "description": "First year of the current common-law partner definition for designations",
+      "multiplier": "2001",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2091ind/t2091ind-25e.pdf",
+        "form": "T2091(IND) E (25)",
+        "location": "Page 1, Definitions and Note",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "propertyLossWindowDays": {
+      "kind": "multiplier",
+      "description": "Calendar days before and after a sale for the superficial loss test",
+      "multiplier": "30",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, Superficial loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
     "personalUsePropertyFloor": {
       "kind": "amount",
       "description": "Minimum proceeds and adjusted cost base for ordinary personal-use property in the Schedule 3 screening question",
@@ -1794,6 +2135,72 @@
         "dateChecked": "2026-12-23"
       },
       "amount": "100000.00"
+    },
+    "restrictedFarmLossBase": {
+      "kind": "amount",
+      "description": "Farm loss deductible in full before the percentage applies",
+      "amount": "2500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossRate": {
+      "kind": "rate",
+      "description": "Deductible share above the base for a restricted farm loss",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossThreshold": {
+      "kind": "amount",
+      "description": "Farm loss at which the annual maximum applies",
+      "amount": "32500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossMaximum": {
+      "kind": "amount",
+      "description": "Annual maximum deduction when farm losses are restricted",
+      "amount": "17500.00",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, How to calculate your restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossCarrybackYears": {
+      "kind": "multiplier",
+      "description": "Years a restricted farm loss may be carried back",
+      "multiplier": "3",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Applying your 2025 restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "restrictedFarmLossCarryforwardYears": {
+      "kind": "multiplier",
+      "description": "Years a restricted farm loss may be carried forward",
+      "multiplier": "20",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4002/t4002-8.html",
+        "form": "T4002 (2025)",
+        "location": "Chapter 5, Applying your 2025 restricted farm loss",
+        "dateChecked": "2026-12-25"
+      }
     },
     "nonCapitalLossCarryforwardYears": {
       "kind": "multiplier",
@@ -1859,6 +2266,50 @@
         "form": "T4037(E) Rev. 25",
         "location": "Chapter 5, Applying your net capital losses of other years to 2025",
         "dateChecked": "2026-12-24"
+      }
+    },
+    "businessInvestmentLossRate": {
+      "kind": "rate",
+      "description": "2025 allowable share of the business investment loss after reduction",
+      "rate": "50%",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1436/t1436-25e.pdf",
+        "form": "T1436 E (2025)",
+        "location": "Page 2, Line 21700, row 19",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "smallBusinessAssetShare": {
+      "kind": "rate",
+      "description": "Minimum qualifying share of asset value for a small business corporation",
+      "rate": "90%",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Definitions, Small business corporation",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "businessInvestmentLookbackMonths": {
+      "kind": "multiplier",
+      "description": "Small business corporation status before disposition, in months",
+      "multiplier": "12",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, What is a business investment loss",
+        "dateChecked": "2026-12-25"
+      }
+    },
+    "businessInvestmentRestartMonths": {
+      "kind": "multiplier",
+      "description": "Months after year-end to check for a business starting again after a share election",
+      "multiplier": "24",
+      "source": {
+        "url": "https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html",
+        "form": "T4037(E) Rev. 25",
+        "location": "Chapter 5, What is a business investment loss, note",
+        "dateChecked": "2026-12-25"
       }
     },
     "capitalGainsInclusionRate": {
@@ -3236,6 +3687,61 @@
         "location": "Page 1 (opened in 2023 or 2024), page 2 line 14: two years of annual room; page 3 line 42"
       },
       "amount": "16000.00"
+    },
+    "clergyYearMonths": {
+      "kind": "multiplier",
+      "description": "Calendar months in the year",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), months in 2025",
+        "dateChecked": "2026-12-25"
+      },
+      "multiplier": "12"
+    },
+    "clergyNumerator": {
+      "kind": "multiplier",
+      "description": "Numerator of the qualifying income fraction",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 2",
+        "dateChecked": "2026-12-25"
+      },
+      "multiplier": "1"
+    },
+    "clergyDenominator": {
+      "kind": "multiplier",
+      "description": "Denominator of the qualifying income fraction",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 2",
+        "dateChecked": "2026-12-25"
+      },
+      "multiplier": "3"
+    },
+    "clergyMonthly": {
+      "kind": "amount",
+      "description": "Amount per month in qualifying employment",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 4",
+        "dateChecked": "2026-12-25"
+      },
+      "amount": "1000.00"
+    },
+    "clergyMaximum": {
+      "kind": "amount",
+      "description": "Maximum for the monthly calculation only",
+      "source": {
+        "url": "https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1223/t1223-25e.pdf",
+        "form": "T1223 E (25)",
+        "location": "Page 2, Part C (B), line 4",
+        "dateChecked": "2026-12-25"
+      },
+      "amount": "10000.00"
     },
     "fhsaCarryforwardMaximum": {
       "kind": "amount",

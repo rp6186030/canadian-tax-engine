@@ -2,6 +2,7 @@
 // treatment tax credit (Form SK479 line 61268, rows 9 and 10, T1 line 47900).
 // Every expected amount is worked by hand from 5008-S12 E (25), 5008-C E (25) page 2,
 // 5008-TC E (25) page 1 and 5000-R E (25) page 8.
+import { expectMinimumTax } from './minimum-tax-assertions';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
@@ -453,16 +454,13 @@ describe('blocked cases and condition questions', () => {
   });
 
   // Form T691: neither SK428 line 58340 nor Form SK479 / T1 line 47900 changes any T691 row.
-  // $600,000 pay with $500,000 union dues (CPP/EI exempt) owes minimum tax and is still refused.
-  test('a return that owes minimum tax is still refused when these credits are claimed', () => {
+  // $600,000 pay with $500,000 union dues (CPP/EI exempt) owes minimum tax.
+  test('minimum tax still applies when these credits are claimed', () => {
     const answer = calculateReturn(entries(
       { ...reno('5000.00'), ...fertility('20000.00') },
       { box14: '600000.00', box16: null, box16A: null, box18: null, box22: null, box24: '0.00', box26: '0.00', box44: '500000.00' },
     ), rateFiles);
-    expect(answer).toEqual({
-      status: 'unsupported',
-      reasons: [expect.objectContaining({ code: 'MINIMUM_TAX_OWED', field: 'input' })],
-    });
+    expectMinimumTax(answer, 3400819 - 1450551);
   });
 
   // Whole-sentence checks so deleting, reversing or narrowing any condition, exclusion, provider

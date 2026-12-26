@@ -2,10 +2,10 @@
 import { benefitIncomeProblem } from '../input/dividend-totals';
 import type { BenefitChild, BenefitRequest, Benefits } from '../input/sections/benefits';
 import type { SupportedTaxInput, UnsupportedReason } from '../input/types';
-import { add, cents, floorAtZero, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
+import { add, cents, minCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { applyRate, type Rate } from '../rate';
 import type { RateFile } from '../rate-file';
-import { createBenefitResult, type Result, type ResultLine } from '../result';
+import { createBenefitResult, moneyAt, type Result, type ResultLine } from '../result';
 import { federalRates, show, worksheet, type LineAmount, type Rates, type Source, type Worksheet } from './worksheet';
 
 const notice = 'The CRA decides what you receive, and this estimate assumes your marital status, custody, residence and other benefits stay the same through June 2027. One-time payments are excluded. Rounding can make payments differ from the yearly amount and the CRA’s figures by a few cents.';
@@ -19,12 +19,12 @@ export type BenefitResult = (Stop & { readonly ccb?: Benefit; readonly cgeb?: Be
   readonly result: Result;
 };
 
-type Family = { income: Cents; partner: boolean; under19Exception?: 'yes' | 'no'; sources: Source[] };
+type Family = { income: Cents; rdsp: boolean; partner: boolean; under19Exception?: 'yes' | 'no'; sources: Source[] };
 type Period = { annual: LineAmount; payment: LineAmount; share?: ReturnType<Rates['rate']> };
 const children = { input: 'benefits.children' };
 const status = { input: 'maritalStatus' };
 const source = (rateId: string) => ({ jurisdiction: 'federal' as const, rateId });
-const above = (a: Cents, b: Cents) => floorAtZero(subtract(a, b));
+const above = (a: Cents, b: Cents) => a > b ? subtract(a, b) : ZERO;
 
 // For the CCB and the claimant’s CGEB age test, use age at the previous month end.
 function under(person: { birthYear: number; birthMonth: number }, age: number, date: string) {
@@ -40,7 +40,8 @@ function age(file: RateFile, id: string) {
 
 function income(s: Worksheet, line: string, family: Family) {
   return s.money(line, 'Adjusted family net income', family.income,
-    family.partner ? 'Both amounts on line 23600, with no UCCB or RDSP adjustments'
+    family.rdsp ? 'Family net income from line 23600 minus RDSP income plus RDSP repayments'
+      : family.partner ? 'Both amounts on line 23600, with no UCCB or RDSP adjustments'
       : 'Line 23600, with no UCCB or RDSP adjustments', family.sources);
 }
 
@@ -269,12 +270,23 @@ export function calculateBenefits(request: Benefits, input: SupportedTaxInput, f
   }
   if (partner && input.questions.partnerMedicalAdjustments) return common('BENEFITS_ADJUSTMENTS', 'questions.partnerMedicalAdjustments',
     'Your partner’s universal child care benefit or registered disability savings plan amounts could change both benefits. Check with the CRA.');
-  const problem = benefitIncomeProblem(net.amount, partner?.amount ?? ZERO);
+  // CCB and RC4210 start with the sum of the two reported 23600 amounts.
+  // Unlike Schedule 6, do not floor each person's adjusted share.
+  const ref = { form: 'T1', line: '12500' } as const;
+  const received = input.t4aSlips.some(slip => slip.box131) ? moneyAt(tax, ref) : ZERO;
+  const repaid = input.rdspRepayment?.amount ?? ZERO;
+  const otherIncome = input.partner?.rdspIncome ?? ZERO;
+  const otherRepaid = input.partner?.rdspRepayment ?? ZERO;
+  const adjusted = BigInt(net.amount) + BigInt(partner?.amount ?? ZERO) - BigInt(received) - BigInt(otherIncome)
+    + BigInt(repaid) + BigInt(otherRepaid);
+  const problem = benefitIncomeProblem(net.amount, partner?.amount ?? ZERO, adjusted);
   if (problem) return common('BENEFITS_INCOME', problem.field, problem.message);
   const family: Family = {
-    income: add(net.amount, partner?.amount ?? ZERO), partner: !!partner,
+    income: cents(Number(adjusted)), partner: !!partner, rdsp: !!(received || repaid || otherIncome || otherRepaid),
     sources: [net, ...(partner ? [partner, { input: 'questions.partnerMedicalAdjustments' }, { input: 'benefits.partnerSplitIncome' }] : []),
-      status, { input: 'benefits.stable' }, { input: 'questions.universalChildCareBenefit' }, { input: 'questions.rdspIncome' }],
+      status, { input: 'benefits.stable' }, { input: 'questions.universalChildCareBenefit' }, { input: 'questions.rdspIncome' },
+      ...(received ? [{ ref }] : []), ...(repaid ? [{ input: 'rdspRepayment.amount' }] : []),
+      ...(otherIncome ? [{ input: 'partner.rdspIncome' }] : []), ...(otherRepaid ? [{ input: 'partner.rdspRepayment' }] : [])],
   };
   const rates = federalRates(file, input.taxYear);
   const lines: ResultLine[] = [];

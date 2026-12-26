@@ -13,6 +13,8 @@ export const MARITAL_STATUSES = [
 export type MaritalStatus = (typeof MARITAL_STATUSES)[number];
 
 export type TaxInput = SectionValues & {
+  // Earlier fees with no current activity. Check the slips without starting a form or CPP.
+  readonly lateT4a?: Partial<Pick<SectionValues, 'selfEmployment' | 'farming'>>;
   readonly taxYear: number;
   readonly birthYear: number;
   readonly birthMonth: number;

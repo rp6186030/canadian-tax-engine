@@ -1,4 +1,4 @@
-// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md and docs/pensions-2025.md.
+// T4A (25), pages 1 and 2 and CRA Folio S1-F2-C3. See docs/t4a-students-2025.md, docs/pensions-2025.md and docs/rdsp-income-2025.md.
 import { ZERO, type Cents } from '../../money';
 import type { Reader } from '../reader';
 import { reasonAt, type Section } from '../section';
@@ -7,7 +7,7 @@ import { seniorBirthYear } from './seniors';
 
 export const OTHER_BOXES = [
   'Does this T4A show any other amount? Answer yes if you are unsure.',
-  '- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105, 116, 124 and 130.',
+  '- Enter only boxes 016, 018, 020, 022, 024, 028, 042, 048, 105, 116, 124, 130 and 131.',
   '- Ignore box 030 if all of it is a farm patronage dividend you already included on line 9605.',
   '- Ignore boxes 108, 158, 180 and 190. Box 018 already includes them.',
   '- Ignore boxes 111 and 115. Box 024 already includes them.',
@@ -41,7 +41,7 @@ export const BOX018_QUESTION = [
 
 const plans = ['yes', 'no', 'unsure'] as const;
 const pensionBoxes = ['box016', 'box018', 'box024'] as const;
-const boxes = [...pensionBoxes, 'box020', 'box022', 'box028', 'box042', 'box048', 'box105', 'box116', 'box124', 'box130'] as const;
+const boxes = [...pensionBoxes, 'box020', 'box022', 'box028', 'box042', 'box048', 'box105', 'box116', 'box124', 'box130', 'box131'] as const;
 type Slip = Readonly<Record<typeof boxes[number], Cents | null>> & {
   readonly hasOtherBoxes: boolean;
   readonly box018Plan: typeof plans[number] | null;
@@ -90,9 +90,9 @@ export const t4aSlips: Section<readonly Slip[]> = {
     return reasons;
   }),
   warnings: () => [],
-  feeds: (slips, path) => slips.flatMap((slip, i) => (['box022', 'box028', 'box042', 'box130'] as const).flatMap(box => {
+  feeds: (slips, path) => slips.flatMap((slip, i) => (['box022', 'box028', 'box042', 'box130', 'box131'] as const).flatMap(box => {
     const amount = slip[box];
-    const line = box === 'box022' ? '43700' : '13000';
+    const line = box === 'box022' ? '43700' : box === 'box131' ? '12500' : '13000';
     return amount === null ? [] : [{ line, amount, input: `${path}[${i}].${box}` }];
   })),
 };
@@ -115,7 +115,7 @@ export const scholarships: Section<Split | null> = {
   feeds: () => [],
 };
 
-export function checkT4aTotals(reader: Reader, { t4aSlips, scholarships }: TaxInput): void {
+export function checkT4aTotals(reader: Reader, { taxYear, t4aSlips, scholarships, selfEmployment, farming }: TaxInput): void {
   let total = 0n;
   const fees = { box020: 0n, box048: 0n };
   for (const [i, slip] of t4aSlips.entries()) {
@@ -133,6 +133,18 @@ export function checkT4aTotals(reader: Reader, { t4aSlips, scholarships }: TaxIn
   if (scholarships && BigInt(scholarships.fullTimeExempt) + BigInt(scholarships.partTimeAwards) > total) {
     reader.fail('scholarships', 'The full-time and part-time awards together cannot exceed the total of all T4A boxes 105.');
   }
+  if (taxYear !== 2025) return;
+  function checkEarlier(field: string, earlier: Cents | undefined, commission: boolean) {
+    if (!earlier) return;
+    const slips = commission ? fees.box020 : fees.box048;
+    if (!slips) reader.fail(field, commission
+      ? 'Enter the T4A slip showing box 020 before entering commissions reported earlier.'
+      : 'Enter the T4A slip showing box 048 before entering fees reported earlier.');
+    else if (BigInt(earlier) > slips) reader.fail(field,
+      `The amount reported earlier cannot exceed the total of box ${commission ? '020' : '048'} on your T4A slips.`);
+  }
+  if (selfEmployment) checkEarlier('selfEmployment.t4aReportedEarlier', selfEmployment.t4aReportedEarlier, selfEmployment.kind === 'commission');
+  if (farming && 'method' in farming) checkEarlier('farming.t4aReportedEarlier', farming.t4aReportedEarlier, false);
 }
 
 export function awardReasons(input: TaxInput) {
