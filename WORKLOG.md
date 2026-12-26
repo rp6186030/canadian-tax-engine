@@ -2286,3 +2286,8 @@ All 22 samples reached the expected results offline in Chromium at 390, 768 and 
 - Added 2026-12-26 14:57: Worked return 07 with a qualified Class 8 silo and farmland. The $283,637.00 capital gains deduction leaves $1,618.67 in additional federal tax and $809.34 in Saskatchewan minimum tax. Recorded the carryover available in 2026 and the $9,003.99 balance.
 - Tested return 07: npm ci, both type checks and all 29 format tests passed. Separate exact arithmetic matched all 277 listed amounts, the CPP month count and the T691 workings through Part 8.
 - Left or unclear: The coordinator confirmed that returns 01–06 match. Engine comparison for return 07 remains for integration.
+
+### 2026-12-26 15:15 - #259 - Codex gpt-6.3-astra high - builder recheck
+- Did: Applied the six review fixes for fence qualification, wells, grain bins, inherited costs, rented parcels and items kept. Ask about extra land whenever a building sells below both limits, even if the whole parcel shows no gain.
+- Tested: Both type checks and all 5,847 tests passed. All 96,204 rows on 619 saved returns, including all seven structure returns, and 1,600 generated cases matched 5ee4423c. No calculation changed.
+- Left or unclear: The guides leave the price of the drilled well itself open. The help sends that case to the CRA. The design preview still uses earlier building wording and the old land gain check. Independent recheck is pending.

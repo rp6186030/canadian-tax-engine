@@ -37,7 +37,7 @@ export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
       if (s.yearAcquired < input.birthYear) throw new EntryError(s.path + '.yearAcquired',
         'Enter the year you acquired the ' + kind + '. It cannot be before your year of birth.');
       if (parcel?.use !== 'farm') throw new EntryError(s.path + '.landSale',
-        'Choose the farm land sale for this ' + kind + '. The parcel must be used for your own farm.');
+        'Choose the farm land sale for this ' + kind + '. The parcel must be used for your own farm. If you rented the land out or held it for another use, check with the CRA how to report this sale.');
       const at = (key: string) => ({ input: s.path + '.' + key });
       const cost = costAmount(row, s);
       if (cost === 'overflow') throw new EntryError(field, 'The balance or total building cost is too large. Check the class amounts.');

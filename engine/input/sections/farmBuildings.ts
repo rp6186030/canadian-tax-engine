@@ -26,13 +26,15 @@ export type BuildingClass = Omit<EquipmentClass<typeof buildingClasses[number] |
 };
 
 export function salesPerParcel(entry: TaxInput['farmCca'] = null) {
-  const counts = new Map<string, { buildings: number; structure: boolean }>();
+  const counts = new Map<string, { buildings: number; structure: boolean; split: boolean }>();
   for (const row of entry?.classes ?? []) if ('classCapitalCost' in row) {
     for (const s of row.dispositions) {
       if (!isLinked(s)) continue;
       const path = 'farmLandSales[' + (s.landSale - 1) + ']';
-      const link = counts.get(path) ?? { buildings: 0, structure: false };
+      const link = counts.get(path) ?? { buildings: 0, structure: false, split: false };
       if (isBuilding(s)) link.buildings++;
+      // Folio S3-F4-C1 ¶1.93. A loss on extra land can hide a gain on the yard.
+      if (typeof costAmount(row, s) === 'number') link.split = true;
       if (s.structure) link.structure = true;
       counts.set(path, link);
     }
@@ -138,7 +140,7 @@ export function buildingReason(row: BuildingClass, path: string) {
     if (s.yearAcquired < Number(federal.values.equipmentSaleFirstYear.multiplier)) return reasonAt(s.path + '.yearAcquired', {
       code: 'FARM_BUILDING_EARLY', cra, message: 'A ' + kind + ' owned before 1972 needs a separate calculation. Check Form T1105 with the CRA.' });
     if (s.qualified === 'unsure') return reasonAt(s.path + '.qualified', { code: 'FARM_BUILDING_QUALIFICATION', cra,
-      message: s.structure ? 'Check with the CRA whether this property is real estate and meets the ownership and farming tests in Guide T4002, Chapter 6. Check it separately from the land.'
+      message: s.structure ? 'Check with the CRA whether this property is real estate and meets the ownership and farming tests in Guide T4002, Chapter 6. Check it separately from the land. Choose No for an estimate without treating it as qualified. Your tax may be lower if it qualifies.'
         : 'Check who owned and used this building and when. Ask the CRA about Guide T4002, Chapter 6. Choose No for an estimate without treating the building as qualified. Your tax may be lower if it qualifies.' });
   }
 }
