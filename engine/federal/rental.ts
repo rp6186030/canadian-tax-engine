@@ -89,7 +89,7 @@ export function rentalForm(entry: Rental, file: RateFile, lines: ResultLine[] = 
     if (!multiple) return parts[0]!;
     const total = parts.reduce((sum, part) => sum + BigInt(part.amount), 0n);
     return form.money(line, label, checked(total, 'rentalIncome.additionalProperties'),
-      parts.map(part => show(part.amount)).join(' + '), parts);
+      parts.map(part => show(part.amount)).join(' + ').replaceAll(' + -', ' - '), parts);
   }
   const gross = combined('8299', 'Total gross rental income', groups.map(group => group.gross));
   const afterLoss = combined('5', 'Subtotal', groups.map(group => group.afterLoss));
