@@ -14,10 +14,11 @@ export type Draft = {
   finished: Partial<Record<Page, string>>;
   ticks: Record<string, Record<string, boolean>>;
   displayNames: Record<string, string>;
+  subjects: Record<string, string>;
 };
 
 export function newDraft(): Draft {
-  return { version: 1, values: {}, counts: {}, parts: {}, selected: [], finished: {}, ticks: {}, displayNames: {} };
+  return { version: 1, values: {}, counts: {}, parts: {}, selected: [], finished: {}, ticks: {}, displayNames: {}, subjects: {} };
 }
 
 // Screens draw the adapter’s controls. Test forms exercise sections still under development.
@@ -60,7 +61,7 @@ export function pageFor(path: string, selected: readonly SectionId[]): Page | 'r
   return attached[key as SectionId] ?? key as SectionId;
 }
 
-export function controls(draft: Draft, form: Form = []) {
+export function baseControls(draft: Draft, form: Form = []) {
   const active = new Set<string>(pages(draft));
   return [...core, ...formFor(draft, form)].map(control => ({
     ...control, page: control.page ?? pageFor(control.path, draft.selected),
@@ -76,32 +77,33 @@ export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
   delete draft.finished.scope;
 }
 
+// A shared confirmation belongs to the claimant or row selected at review time.
+export function subject(draft: Draft, path: string): string {
+  if (path === 'eligibleDependantConditions') {
+    const claim = Object.keys(draft.values).find(k => /^dependentChildren\.\d+\.claim$/.test(k) &&
+      draft.values[k] === 'eligibleDependant');
+    const index = claim?.split('.')[1];
+    return JSON.stringify([claim, draft.displayNames['child' + index], draft.values['dependentChildren.' + index + '.netIncome']]);
+  }
+  const row = path.match(/^(.*)\.(\d+)\.[^.]+$/);
+  if (row) {
+    const prefix = row[1] + '.' + row[2] + '.';
+    return JSON.stringify([path, draft.counts[row[1]!], ...['birthYear','birthMonth','yearAcquired','landSale'].map(k => draft.values[prefix + k])]);
+  }
+  return path;
+}
+
 // Absence means unseen. A displayed unticked sentence has its own false entry.
 export function tick(draft: Draft, path: string, sentence: string, checked: boolean) {
   if (typeof fieldAt(path) !== 'string' || !sentence || Object.hasOwn(Object.prototype, sentence))
     throw new Error('Unknown statement.');
+  delete draft.values[path];
+  const key = subject(draft, path);
+  if (draft.subjects[path] !== key) draft.ticks[path] = {};
+  draft.subjects[path] = key;
   const points = draft.ticks[path] ??= {};
   points[sentence] = checked;
   delete draft.finished[pageFor(path, draft.selected) as Page];
-}
-
-function signature(draft: Draft, page: Page, current: ReturnType<typeof controls>): string {
-  if (page === 'pick') return JSON.stringify(draft.selected);
-  return JSON.stringify(current.filter(c => c.page === page)
-    .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, c.whenOff, draft.parts[c.path], draft.counts[c.path]]));
-}
-
-export function finish(draft: Draft, page: Page, form: Form = []) {
-  const current = controls(draft, form);
-  const unseen = current.some(c => c.page === page && c.statements &&
-    (!c.statements.length || c.statements.some(s => !Object.hasOwn(draft.ticks[c.path] ?? {}, s))));
-  if (unseen || current.some(c => c.page === page && c.missing)) delete draft.finished[page];
-  else draft.finished[page] = signature(draft, page, current);
-}
-
-export function unfinished(draft: Draft, form: Form = []): Page[] {
-  const current = controls(draft, form);
-  return pages(draft).filter(page => draft.finished[page] !== signature(draft, page, current));
 }
 
 const record = (value: unknown): value is Record<string, unknown> =>
@@ -112,7 +114,7 @@ const isPage = (key: string) => section(key) || ['about', 'year', 'pick', 'scope
 
 export function validDraft(value: unknown): value is Draft {
   if (!record(value) || value.version !== 1 || Object.keys(value).some(k => !Object.hasOwn(newDraft(), k))) return false;
-  const { values, counts, selected, finished, ticks, displayNames, parts } = value;
+  const { values, counts, selected, finished, ticks, subjects, displayNames, parts } = value;
   if (!record(counts)) return false;
   const inRange = (path: string) => {
     const names = path.split('.');
@@ -141,6 +143,7 @@ export function validDraft(value: unknown): value is Draft {
     record(parts) && Object.entries(parts).every(([k, v]) =>
       k.includes('.') && inRange(k) && typeof fieldAt(k) === 'object' && typeof v === 'boolean') &&
     record(finished) && Object.entries(finished).every(([k, v]) => isPage(k) && text(v)) &&
+    record(subjects) && Object.entries(subjects).every(([k, v]) => inRange(k) && typeof fieldAt(k) === 'string' && text(v)) &&
     record(ticks) && Object.entries(ticks).every(([k, group]) =>
       inRange(k) && typeof fieldAt(k) === 'string' && record(group) && Object.entries(group).every(([s, v]) =>
         s.length > 0 && !Object.hasOwn(Object.prototype, s) && typeof v === 'boolean')) &&

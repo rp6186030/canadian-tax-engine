@@ -1,4 +1,5 @@
-import { answerNone, finish, type Page } from './answers';
+import { answerNone, type Page } from './answers';
+import { finish } from './entries';
 import { checks, choose, employeeResult, fresh, issues, order, pending, resize, slipSignature, steps, validEmployee, type Step } from './employee';
 import { listSignature } from './scope';
 import { localCopy } from './storage';

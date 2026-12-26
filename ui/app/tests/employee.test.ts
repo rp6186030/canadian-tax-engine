@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { answerNone, finish } from '../answers';
+import { answerNone } from '../answers';
+import { finish } from '../entries';
 import { checks, choose, employeeResult, fresh, issues, pending, resize, slipSignature, validEmployee } from '../employee';
 import { listSignature, titles } from '../scope';
 import { fixture } from './fixtures';

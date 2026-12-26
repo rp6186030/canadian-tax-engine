@@ -3,7 +3,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { NO_ENTRIES, SECTION_IDS } from '../../../engine/input/sections';
 import { QUESTIONS } from '../../../engine/input/scope';
-import { finish, ids, newDraft, pages, type Control } from '../answers';
+import { ids, newDraft, pages, tick, type Control } from '../answers';
+import { controls, finish } from '../entries';
 import { keys } from '../forms';
 import { fieldAt, personal } from '../fields';
 
@@ -81,6 +82,10 @@ export function fixture(file: string) {
   }
   if (form.some(c => c.path.startsWith('rentalIncome.cca.'))) draft.values['rentalIncome.cca.includesHome'] = 'false';
   if (form.some(c => c.path.endsWith('.landSale'))) draft.values['farmCca.specialAcquisition'] = 'false';
+  for (const c of controls(draft, form)) if (c.statements) {
+    const yes = draft.values[c.path] === 'true';
+    for (const sentence of c.statements) tick(draft, c.path, sentence, yes);
+  }
   for (const page of pages(draft)) finish(draft, page, form);
   return { draft, form };
 }

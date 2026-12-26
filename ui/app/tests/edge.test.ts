@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { answerNone, finish, ids, pages, restore, storageKey } from '../answers';
+import { answerNone, ids, pages, restore, storageKey } from '../answers';
+import { finish } from '../entries';
 import { dollars, toEntries } from '../entries';
 import { estimate, locate, session } from '../estimate';
 import { localDraft } from '../storage';
@@ -70,7 +71,7 @@ test.each([
   expect(draft.values[path]).toBeDefined();
   delete draft.values[path];
   const result = estimate(draft, form);
-  expect(result).toMatchObject({ status: 'invalid', problems: [{ box: path }] });
+  expect(result).toMatchObject({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ box: path })]) });
   expect(result).not.toHaveProperty('lines');
   expect(result).not.toHaveProperty('outcome');
 });
@@ -149,13 +150,12 @@ test('wrong entries and unsupported reasons point to the matching page and box',
 test('unexpected failures and bad amounts keep the answers private and clear the old estimate', () => {
   const { draft, form } = fixture('04-middle');
   const typed = 'sample-only-private-text';
-  let fail = false;
-  const app = session(draft, () => { if (fail) throw Error(typed); return form; });
+  const app = session(draft, form);
   expect(app.run().status).toBe('estimate');
   app.edit('t4Slips', d => { d.values['t4Slips.0.box14'] = typed; });
   expect(app.result).toBeUndefined();
   expect(JSON.stringify(app.run())).not.toContain(typed);
-  fail = true;
+  Object.defineProperty(form[0]!, 'path', { get() { throw Error(typed); } });
   expect(app.run()).toEqual({ status: 'error', message: 'We could not work out an estimate. Your entries are kept. Try again.' });
   expect(draft.values['t4Slips.0.box14']).toBe(typed);
 });
@@ -198,7 +198,7 @@ test('damaged or unknown saved data cannot inject keys or an old amount', () => 
 
 test('removing and restoring a topic needs both list confirmation and a fresh page review', () => {
   const { draft, form } = fixture('14-rrsp-partial');
-  const app = session(draft, () => form);
+  const app = session(draft, form);
   expect(app.run().status).toBe('estimate');
   app.edit('year', d => { d.selected = ['t4Slips']; });
   expect(draft.values.pickedAll).toBeUndefined();

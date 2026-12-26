@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
-import { newDraft, answerNone, finish } from '../answers';
+import { newDraft, answerNone } from '../answers';
+import { finish } from '../entries';
 import { estimate } from '../estimate';
 import { fixture } from './fixtures';
 

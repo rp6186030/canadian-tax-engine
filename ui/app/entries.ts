@@ -1,10 +1,11 @@
 import { applicable } from './forms';
 import { Reader } from '../../engine/input/reader';
-import { wording } from './questions';
+import { CHILD_QUESTIONS } from '../../engine/input/sections/dependentChildren';
+import { farmConfirmation, wording } from './questions';
 import { parseDollars } from '../../engine/money';
 import { SECTION_IDS, SECTIONS } from '../../engine/input/sections';
 import type { Problem } from '../../engine/input/types';
-import { controls, unfinished, validDraft, type Draft, type Form, type Control } from './answers';
+import { baseControls, pages, subject, validDraft, type Page, type Draft, type Form, type Control } from './answers';
 import { fieldAt, personal, type Field } from './fields';
 
 // Strip only unambiguous Canadian grouping. Never convert a dollar amount to a float.
@@ -24,6 +25,77 @@ type Entries = Record<string, unknown>;
 export type Ready = { kind: 'ready'; entries: Entries; leftOut: string[] };
 type Invalid = { kind: 'invalid'; problems: Problem[]; leftOut: string[] };
 
+function dynamic(draft: Draft, path: string) {
+  return /^(?:rentalIncome(?:\.additionalProperties\.\d+|\.cca)?|farmCca|farmLandSales\.\d+)\.meetsConditions$/.test(path) ||
+    (path === 'eligibleDependantConditions' && Object.entries(draft.values).some(([k, v]) =>
+      /^dependentChildren\.\d+\.claim$/.test(k) && v === 'eligibleDependant'));
+}
+
+export function controls(draft: Draft, form: Form = []): ReturnType<typeof baseControls> {
+  const all = baseControls(draft, form);
+  if (!all.some(c => dynamic(draft, c.path) || c.path.startsWith('benefits.children.'))) return all;
+  const questions = forQuestions(draft, form);
+  return all.filter(c => {
+    const match = /^benefits\.children\.\d+\.(ccb|cgeb)$/.exec(c.path);
+    if (match && draft.values['benefits.' + match[1]] !== 'yes' && !draft.ticks['benefits.' + match[1]]) {
+      // Preserve an explicit false in a handwritten return, but never carry an
+      // earlier Yes to a benefit the person now chooses to skip.
+      if (draft.values[c.path] !== 'false') return false;
+    }
+    return !/^benefits\.children\.\d+\.disabilityTaxCredit$/.test(c.path) || questions.prompts[c.path];
+  })
+    .map(c => {
+      if (!dynamic(draft, c.path)) return c;
+      const path = c.path;
+      if (path === 'farmCca.meetsConditions' || /^farmLandSales\.\d+\.meetsConditions$/.test(path)) {
+        const group = farmConfirmation(questions, path as Parameters<typeof farmConfirmation>[1]);
+        return { ...c, statements: [], ...group };
+      }
+      const prompt = path === 'eligibleDependantConditions' ? CHILD_QUESTIONS.eligibleDependantConditions : questions.prompts[path] ?? '';
+      const statements = prompt.split('\n').filter(line => line.startsWith('- ') &&
+        !/^- (Accrual counts|Cash counts|Cash is allowed|CCA cannot|Before claiming CCA)/.test(line)).map(line => line.slice(2));
+      return { ...c, prompt, statements };
+    });
+}
+
+type Current = ReturnType<typeof controls>;
+function signature(draft: Draft, page: Page, current: Current): string {
+  if (page === 'pick') return JSON.stringify(draft.selected);
+  return JSON.stringify(current.filter(c => c.page === page)
+    .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, c.whenOff, draft.parts[c.path], draft.counts[c.path],
+      c.statements && subject(draft, c.path), c.path.endsWith('includesHome') && draft.values[c.path]]));
+}
+
+// A removed sentence must not spring back checked if a later edit restores it.
+export function invalidate(draft: Draft, form: Form = []) {
+  const current = controls(draft, form);
+  for (const [path, points] of Object.entries(draft.ticks)) {
+    const group = current.find(c => c.path === path);
+    const same = draft.subjects[path] === subject(draft, path);
+    for (const sentence of Object.keys(points))
+      if (!same || !group?.statements?.includes(sentence)) delete points[sentence];
+  }
+  return current;
+}
+
+const explicit = (path: string, value?: string) => path.startsWith('benefits.') &&
+  ['skip', 'unsure', 'no', 'yes'].includes(value ?? '');
+
+export function finish(draft: Draft, page: Page, form: Form = []) {
+  const current = invalidate(draft, form);
+  const unseen = current.some(c => c.page === page && c.statements && !explicit(c.path, draft.values[c.path]) &&
+    (!c.statements.length || c.statements.some(s => !Object.hasOwn(draft.ticks[c.path] ?? {}, s))));
+  if (unseen || current.some(c => c.page === page && (c.missing ||
+    (c.path.endsWith('includesHome') || c.path === 'farmCca.specialAcquisition' || c.path === 'farmCca.inheritedThisYear') &&
+    !['true', 'false'].includes(draft.values[c.path] ?? '')))) delete draft.finished[page];
+  else draft.finished[page] = signature(draft, page, current);
+}
+
+export function unfinished(draft: Draft, form: Form = []): Page[] {
+  const current = controls(draft, form);
+  return pages(draft).filter(page => draft.finished[page] !== signature(draft, page, current));
+}
+
 function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   const root = node();
   const problems: Problem[] = [];
@@ -34,7 +106,7 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
   let includesHome: boolean | undefined;
   const acquisition: { specialAcquisition?: boolean; inheritedThisYear?: boolean } = {};
   const active = new Set<string>(['pickedAll']);
-  for (const control of controls(draft, form)) {
+  for (const control of pending ? baseControls(draft, form) : controls(draft, form)) {
     const { path } = control;
     if (control.missing) fail(path, 'A box is missing from this form. This version cannot give an estimate.');
     if (!fieldAt(path)) {
@@ -97,7 +169,11 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
     if (draft.values[path] === undefined && pending?.has(path) && field === 'boolean' && !path.startsWith('questions.') &&
         /(?:Conditions|Confirmed|Eligible|had200EligibleHours|noMedicalOverlap)$/.test(path)) return false;
     const value = draft.values[path];
-    if (control?.statements) {
+    if (value !== undefined && draft.ticks[path] && Object.keys(draft.ticks[path]).length)
+      return fail(path, 'Choose an answer or review the statements again.');
+    if (control?.statements && !explicit(path, value)) {
+      if (value !== undefined || draft.subjects[path] !== subject(draft, path))
+        return fail(path, 'Review every statement before continuing.');
       const points = draft.ticks[path];
       if (!points || !control.statements.length || !control.statements.every(s => Object.hasOwn(points, s)))
         return fail(path, 'Review every statement before continuing.');
@@ -173,6 +249,7 @@ export function toEntries(draft: Draft, form: Form = []): Ready | Invalid {
 
 // Kept separate from Ready. Only the question helpers consume this branch.
 export function forQuestions(draft: Draft, form: Form = [], pending: readonly string[] = []) {
-  const { entries, problems, acquisition, includesHome } = collect(draft, form, new Set(pending));
+  const paths = baseControls(draft, form).filter(c => dynamic(draft, c.path)).map(c => c.path);
+  const { entries, problems, acquisition, includesHome } = collect(draft, form, new Set([...paths, ...pending]));
   return wording(entries, problems.filter(p => !p.field.startsWith('questions.')), includesHome, acquisition);
 }

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { estimate } from '../estimate';
-import { finish, newDraft, pages } from '../answers';
-import { toEntries } from '../entries';
+import { estimate, session } from '../estimate';
+import { newDraft, pages, tick } from '../answers';
+import { controls, finish, forQuestions, toEntries, unfinished } from '../entries';
 import { localDraft } from '../storage';
 import { fixture } from './fixtures';
 
@@ -115,4 +115,95 @@ test('2. saved off decision suppresses a home office even without the switch des
   finish(draft, 'selfEmployment', form);
   expect(estimate(draft, form)).toMatchObject({ status: 'estimate', outcome: { amount: 1213584 },
     leftOut: expect.arrayContaining(['selfEmployment.homeOffice.heat']) });
+});
+
+test('3. changing rental income adds two new statements and a raw Yes is never evidence', () => {
+  const { draft, form } = fixture('rental/05-rent-only');
+  const path = 'rentalIncome.meetsConditions';
+  const reviewed = Object.keys(draft.ticks[path]!);
+  const app = session(draft, form);
+  expect(app.run().status).toBe('estimate');
+  app.edit('rentalIncome', d => { d.values['rentalIncome.otherIncome'] = '250'; });
+  const statements = controls(draft, form).find(c => c.path === path)!.statements!;
+  expect(statements.length).toBe(reviewed.length + 2);
+  expect(Object.keys(draft.ticks[path]!)).toEqual(reviewed);
+  finish(draft, 'rentalIncome', form);
+  expect(app.run().status).toBe('invalid');
+  for (const sentence of statements) tick(draft, path, sentence, true);
+  finish(draft, 'rentalIncome', form);
+  expect(app.run().status).toBe('estimate');
+  app.edit('rentalIncome', d => { d.values[path] = 'true'; });
+  finish(draft, 'rentalIncome', form);
+  expect(app.run().status).toBe('invalid');
+});
+
+test('3. switching eligible children cannot carry the first child’s review to the second', () => {
+  const { draft, form } = fixture('children/01-one-child-no-income');
+  draft.counts.dependentChildren = 2;
+  draft.values['dependentChildren.1.netIncome'] = '5000';
+  draft.values['dependentChildren.1.claim'] = 'none';
+  form.push({ path: 'dependentChildren.1.netIncome' }, { path: 'dependentChildren.1.claim' });
+  finish(draft, 'dependentChildren', form);
+  const app = session(draft, form);
+  expect(app.run()).toMatchObject({ status: 'estimate', outcome: { kind: 'refund', amount: 24741 } });
+  app.edit('dependentChildren', d => {
+    d.values['dependentChildren.0.claim'] = 'none';
+    d.values['dependentChildren.1.claim'] = 'eligibleDependant';
+  });
+  finish(draft, 'dependentChildren', form);
+  expect(app.run().status).toBe('invalid');
+  const path = 'eligibleDependantConditions';
+  expect(draft.ticks[path]).toEqual({});
+  for (const sentence of controls(draft, form).find(c => c.path === path)!.statements!) tick(draft, path, sentence, true);
+  finish(draft, 'dependentChildren', form);
+  expect(app.run()).toMatchObject({ status: 'estimate', outcome: { kind: 'balanceOwing', amount: 47759 } });
+});
+
+test.each(['unsure', 'skip'])('4. changing a reviewed Yes to %s clears evidence and conflicts block', choice => {
+  const { draft, form } = fixture('benefits/02-single-parent-child-turns-six');
+  const path = 'benefits.ccb';
+  const text = forQuestions(draft, form).prompts[path]!.split('\n')[1]!;
+  form.find(c => c.path === path)!.statements = [text];
+  tick(draft, path, text, true);
+  expect(draft.values[path]).toBeUndefined();
+  finish(draft, 'benefits', form);
+  expect(estimate(draft, form).status).toBe('estimate');
+  const app = session(draft, form);
+  app.edit('benefits', d => { d.values[path] = choice; });
+  expect(draft.ticks[path]).toBeUndefined();
+  finish(draft, 'benefits', form);
+  const entries = toEntries(draft, form);
+  expect(entries.kind === 'ready' && entries.entries.benefits).toHaveProperty('ccb', choice);
+  expect(app.run().status).toBe('estimate');
+  tick(draft, path, text, true);
+  expect(draft.values[path]).toBeUndefined();
+  draft.values[path] = choice;
+  finish(draft, 'benefits', form);
+  expect(toEntries(draft, form).kind).toBe('invalid');
+});
+
+test('5. a home is a required saved decision before showing a rental depreciation checklist', () => {
+  const { draft, form } = fixture('rental-cca/01-worker-older-building');
+  const path = 'rentalIncome.cca.includesHome';
+  const confirm = 'rentalIncome.cca.meetsConditions';
+  const wording = () => forQuestions(draft, form).prompts[confirm];
+  expect(wording()!.split('\n').slice(1)).toHaveLength(3);
+  expect(estimate(draft, form)).toMatchObject({ outcome: { amount: 209584 } });
+  const app = session(draft, form);
+  app.edit('rentalIncome', d => { delete d.values[path]; });
+  expect(wording()).toBeUndefined();
+  finish(draft, 'rentalIncome', form);
+  expect(unfinished(draft, form)).toContain('rentalIncome');
+  expect(app.run()).toMatchObject({ status: 'invalid', problems: expect.arrayContaining([expect.objectContaining({ box: path })]) });
+  app.edit('rentalIncome', d => { d.values[path] = 'true'; });
+  expect(wording()!.split('\n').slice(1)).toHaveLength(10);
+  finish(draft, 'rentalIncome', form);
+  expect(app.run().status).toBe('invalid');
+});
+
+test('7. the count still guards an incomplete list in an additional section definition', () => {
+  const { draft, form } = fixture('t3-slips/01-ordinary-fund');
+  draft.counts.t3Slips = 2;
+  finish(draft, 't3Slips', form);
+  expect(toEntries(draft, form)).toMatchObject({ kind: 'invalid', problems: [{ field: 't3Slips' }] });
 });

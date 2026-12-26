@@ -163,12 +163,15 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   if (s.businessCca) ask('businessCca.meetsConditions', businessCcaConditionsQuestion(s.businessCca, form));
   const parcels = s.farmLandSales.filter(p => p.use === 'farm').map(p => Number(p.path.match(/\d+/)![0]) + 1);
   let acquisition: ReturnType<typeof buildingPrompts>['acquisition'] = 'special';
+  let acquisitionKnown = true;
   if (s.farmCca) {
     for (const [i, row] of s.farmCca.classes.entries()) {
       if (!('classCapitalCost' in row) || !row.dispositions.length) continue;
       const at = 'farmCca.classes.' + i + '.';
       const choice = buildingPrompts(parcels, row, answers);
       acquisition = choice.acquisition;
+      acquisitionKnown = answers?.specialAcquisition !== undefined &&
+        (!answers.specialAcquisition || answers.inheritedThisYear !== undefined);
       const q = choice.questions;
       ask('farmCca.specialAcquisition', q.specialAcquisition);
       ask('farmCca.inheritedThisYear', q.inheritedThisYear);
@@ -179,7 +182,7 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
           ask(sale.path + '.' + key, q[key]);
       }
     }
-    ask('farmCca.meetsConditions', farmCcaConditionsQuestion(s.farmCca, acquisition));
+    if (acquisitionKnown) ask('farmCca.meetsConditions', farmCcaConditionsQuestion(s.farmCca, acquisition));
   }
 
   const rental = s.rentalIncome;
@@ -196,7 +199,7 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
       });
     }
   }
-  if (!stop && !land.problems.length) {
+  if (acquisitionKnown && !stop && !land.problems.length) {
     const conditions = linkedLandConditions(input, acquisition !== 'ordinary');
     s.farmLandSales.forEach((parcel, i) => ask(parcel.path + '.meetsConditions', conditions[i]));
   }

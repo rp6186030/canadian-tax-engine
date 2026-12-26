@@ -2,8 +2,8 @@ import federal from '../../data/2025/federal.json';
 import saskatchewan from '../../data/2025/saskatchewan.json';
 import { parseRateFile } from '../../engine/rate-file';
 import { calculateReturn } from '../../engine/return';
-import { pageFor, unfinished, type Draft, type Form, type Page } from './answers';
-import { toEntries, type Ready } from './entries';
+import { pageFor, type Draft, type Form, type Page } from './answers';
+import { invalidate, toEntries, unfinished, type Ready } from './entries';
 import { fieldAt } from './fields';
 
 export function locate(field: string, draft: Draft, form: Form = []) {
@@ -51,19 +51,20 @@ export type ScreenResult = ReturnType<typeof estimate>;
 
 // Use one edit path for names, selection, repeated rows and answers. Rebuild
 // every topic so that a later edit can reopen an earlier step.
-export function session(draft: Draft, describe: (draft: Draft) => Form) {
+export function session(draft: Draft, form: Form = []) {
   let result: ScreenResult | undefined;
   return {
     get result() { return result; },
     run() {
       result = undefined;
-      try { result = estimate(draft, describe(draft)); } catch { result = failure; }
+      try { result = estimate(draft, form); } catch { result = failure; }
       return result;
     },
     edit(page: Page, change: (draft: Draft) => void) {
       result = undefined;
       delete draft.finished[page];
       const selected = [...draft.selected];
+      const before = { ...draft.values };
       try {
         change(draft);
         if (JSON.stringify(selected) !== JSON.stringify(draft.selected)) {
@@ -71,7 +72,13 @@ export function session(draft: Draft, describe: (draft: Draft) => Form) {
           delete draft.finished.pick;
           for (const id of selected) if (!draft.selected.includes(id)) delete draft.finished[id];
         }
-        const form = describe(draft);
+        for (const path of Object.keys(draft.ticks)) {
+          if (draft.values[path] !== undefined && draft.values[path] !== before[path]) {
+            delete draft.ticks[path];
+            delete draft.subjects[path];
+          }
+        }
+        invalidate(draft, form);
         for (const topic of unfinished(draft, form)) delete draft.finished[topic];
       } catch { result = failure; }
     },

@@ -10,7 +10,8 @@ import { t3ConditionsQuestion } from '../../../engine/input/sections/t3';
 import { t5013ConditionsQuestion } from '../../../engine/input/sections/t5013Questions';
 import { rentalSaleConditions } from '../../../engine/input/sections/rentalSales';
 import { forQuestions, toEntries, type Ready } from '../entries';
-import { finish, tick, unfinished } from '../answers';
+import { tick } from '../answers';
+import { finish, unfinished } from '../entries';
 import { estimate, session } from '../estimate';
 import { fixture, reference } from './fixtures';
 
@@ -57,25 +58,22 @@ test('partnership, rental and foreign pension wording uses real slips and classe
 test('a new field on an earlier page reopens the topic and keeps the previous value out while hidden', () => {
   const { draft, form } = fixture('benefits/03-couple-three-children');
   const path = 'benefits.children.0.disabilityTaxCredit';
-  const describe = () => {
-    const { prompts } = forQuestions(draft, form);
-    return prompts[path] ? form : form.filter(c => c.path !== path);
-  };
-  const app = session(draft, describe);
+
+  const app = session(draft, form);
   expect(app.run().status).toBe('estimate');
   app.edit('about', d => { d.values['benefits.children.0.ccb'] = 'false'; });
   expect(app.result).toBeUndefined();
-  expect(unfinished(draft, describe())).toContain('benefits');
-  finish(draft, 'about', describe());
-  finish(draft, 'benefits', describe());
-  const result = toEntries(draft, describe());
+  expect(unfinished(draft, form)).toContain('benefits');
+  finish(draft, 'about', form);
+  finish(draft, 'benefits', form);
+  const result = toEntries(draft, form);
   if (result.kind !== 'ready') throw Error(JSON.stringify(result.problems));
   expect(result.leftOut).toContain(path);
   expect(result.entries.benefits).not.toHaveProperty('children.0.disabilityTaxCredit');
   expect(draft.values[path]).toBe('none');
   app.edit('about', d => { d.values['benefits.children.0.ccb'] = 'true'; });
-  finish(draft, 'about', describe());
-  expect(unfinished(draft, describe())).toEqual(['benefits']);
+  finish(draft, 'about', form);
+  expect(unfinished(draft, form)).toEqual(['benefits']);
   expect(app.run().status).toBe('invalid');
 });
 
@@ -116,12 +114,9 @@ test('a lower sale price adds three exact building statements and reopens the li
   const land = 'farmLandSales.0.meetsConditions';
   const paths = [farm, land] as const;
   const read = () => forQuestions(draft, form, paths);
-  const describe = () => {
-    const questions = read();
-    return [...form.filter(c => c.path !== farm && c.path !== land),
-      ...paths.map(path => farmConfirmation(questions, path)!)];
-  };
+
   for (const path of paths) delete draft.values[path];
+  for (const path of paths) delete draft.ticks[path];
   const initial = read();
   const check = checkInput(reference(file));
   if (check.status !== 'supported' || !check.input.farmCca) throw Error('Expected building sale');
@@ -133,15 +128,15 @@ test('a lower sale price adds three exact building statements and reopens the li
     for (const sentence of farmConfirmation(initial, path)!.statements) tick(draft, path, sentence, true);
   }
   const done = () => {
-    finish(draft, 'farmCca', describe());
-    finish(draft, 'farmLandSales', describe());
+    finish(draft, 'farmCca', form);
+    finish(draft, 'farmLandSales', form);
   };
   done();
-  const app = session(draft, describe);
+  const app = session(draft, form);
   expect(app.run().status).toBe('estimate');
   app.edit('farmCca', d => { d.values['farmCca.classes.0.dispositions.0.proceeds'] = '$12,000'; });
   expect(app.result).toBeUndefined();
-  expect(unfinished(draft, describe()).sort()).toEqual(['farmCca', 'farmLandSales']);
+  expect(unfinished(draft, form).sort()).toEqual(['farmCca', 'farmLandSales']);
   const extra = (path: typeof paths[number]) =>
     farmConfirmation(read(), path)!.statements.filter(s => !Object.hasOwn(draft.ticks[path]!, s));
   const added = extra(farm);
@@ -159,6 +154,14 @@ test('a lower sale price adds three exact building statements and reopens the li
   }
   done();
   expect(app.run().status).toBe('estimate');
+  app.edit('farmCca', d => { d.values['farmCca.classes.0.dispositions.0.proceeds'] = '32345.62'; });
+  done();
+  expect(app.run().status).toBe('estimate');
+  app.edit('farmCca', d => { d.values['farmCca.classes.0.dispositions.0.proceeds'] = '12000'; });
+  done();
+  expect(extra(farm)).toEqual(added);
+  expect(extra(land)).toHaveLength(1);
+  expect(app.run().status).toBe('invalid');
 });
 
 test('the building acquisition choices change both confirmations and stay out of the engine', () => {
@@ -168,6 +171,10 @@ test('the building acquisition choices change both confirmations and stay out of
   delete draft.values['farmCca.specialAcquisition'];
   expect(estimate(draft, form).status).toBe('invalid');
   draft.values['farmCca.specialAcquisition'] = 'true';
+  const waiting = forQuestions(draft, form).prompts;
+  expect(waiting['farmCca.meetsConditions']).toBeUndefined();
+  expect(waiting['farmCca.inheritedThisYear']).toBeTruthy();
+  draft.values['farmCca.inheritedThisYear'] = 'false';
   const special = forQuestions(draft, form).prompts;
   for (const path of ['farmCca.meetsConditions', 'farmLandSales.0.meetsConditions'])
     expect(special[path]).not.toEqual(initial[path]);
@@ -175,6 +182,10 @@ test('the building acquisition choices change both confirmations and stay out of
   finish(draft, 'farmCca', form);
   expect(estimate(draft, form).status).toBe('invalid');
   draft.values['farmCca.inheritedThisYear'] = 'false';
+  for (const path of ['farmCca.meetsConditions', 'farmLandSales.0.meetsConditions'] as const)
+    for (const item of farmConfirmation(forQuestions(draft, form), path)!.statements) tick(draft, path, item, true);
+  finish(draft, 'farmCca', form);
+  finish(draft, 'farmLandSales', form);
   const ready = toEntries(draft, form);
   expect(ready.kind === 'ready' && ready.entries).toStrictEqual(reference(file));
   draft.values['farmCca.specialAcquisition'] = 'false';

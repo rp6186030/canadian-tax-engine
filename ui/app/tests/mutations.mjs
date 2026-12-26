@@ -23,9 +23,13 @@ const mistakes = [
   ['entries', 'return amount;', 'return amount.replace(/^-/, "");'],
   ['entries', '.filter(path => !active.has(path))', '.filter(() => false)'],
   ['answers', 'for (const id of shown)', 'for (const id of ids)'],
-  ['answers', 'c.prompt, c.statements', 'c.prompt, []'],
+  ['entries', 'c.prompt, c.statements', 'c.prompt, []'],
   ['answers', 'value.version !== 1', 'false'],
-  ['answers', 'active.has(c.page)', 'true'],
+  ['forms', 'applicable(draft, key)', 'true'],
+  ['forms', "require('pensionFromSpouseDeath')", 'void 0'],
+  ['entries', "(!count && !path.includes('.'))", 'false'],
+  ['entries', '...Object.keys(draft.ticks)', ''],
+  ['storage', '!valid(draft) || previous === undefined', 'previous === undefined'],
   ['answers', 'if (validDraft(value)) return value;', 'return value;'],
   ['estimate', "field.replace(/\\[(\\d+)\\]/g, '.$1')", 'field'],
   ['estimate', "result = undefined;\n      delete draft.finished", "delete draft.finished"],
@@ -47,7 +51,7 @@ export default {
       return code.replace(before, () => after);
     },
   }],
-  test: { include: ['ui/app/tests/{answers,edge,questions}.test.ts'], cache: false, fsModuleCache: false },
+  test: { include: ['ui/app/tests/{answers,edge,questions,review}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {
