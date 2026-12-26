@@ -33,10 +33,10 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
   const reduction = businessInvestmentReduction(draft, input.businessInvestmentLoss);
   const equipment = equipmentSales(input);
   const rentals = rentalPrices(input.rentalIncome?.cca, files.federal);
-  if (!equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
-  const field = equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
+  if (!input.farmLandSales.length && !equipment.parts.length && !rentals.length && !input.homeSales.length && !entries.length && !boxes.length && !trusts.length && !reduction?.amount) return null;
+  const field = input.farmLandSales.length ? 'farmLandSales' : equipment.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : input.homeSales.length ? 'homeSales' : entries.length ? 'capitalGains.dispositions' : trusts.length ? 't3Slips' : 't5Slips';
   const sheet = worksheet(input.taxYear, 'Schedule 3', undefined, draft.lines);
-  const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals, equipment);
+  const totals = homeSaleRows(input.homeSales, files.federal, sheet, rentals, equipment, input.farmLandSales);
   for (const [type, proceedsLine, gainLine] of groups) {
     const sales = entries.flatMap((d, i) => {
       if (d.type !== type) return [];
@@ -54,7 +54,7 @@ export const taxableCapitalGains = (input: SupportedTaxInput, files: RateFiles) 
       sales.map(d => `${show(d.proceeds)} minus ${show(d.adjustedCostBase)} minus ${show(d.outlaysAndExpenses)} = ${show(d.gain)}`).join('. '),
       [proceeds, ...sales.flatMap(d => [{ input: d.path + '.adjustedCostBase' }, { input: d.path + '.outlaysAndExpenses' }])]));
   }
-  // Part 3 adds rows 4, 5, 6, 7 and 9 in printed order.
+  // Part 3 adds rows 2, 4, 5, 6, 7 and 9 in printed order.
   totals.sort((a, b) => Number(a.ref.line) - Number(b.ref.line));
   const totalLabel = 'Total gains or losses of qualified properties and other properties';
   checked(totals.reduce((sum, d) => sum + BigInt(d.amount), 0n), field);

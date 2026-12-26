@@ -1,17 +1,19 @@
 // T2042 E (25), pp. 2–5, T4002 ch. 3, lines 9941 and 9942. See docs/farming-2025.md.
+import { farmDollars } from './farm-dollars';
+import { EntryError } from '../entry-error';
 import type { AddedLine } from '../added-lines';
 import { agriForm } from './agri-programs';
 import { farmInventory } from './farm-inventory';
 import { farmExpenses, incomeRows, type Farm } from '../input/sections/farming';
 import type { SupportedTaxInput } from '../input/types';
-import { ZERO } from '../money';
+import { cents, ZERO } from '../money';
 import type { RateFile } from '../rate-file';
 import { farmNet14100 } from './farm-loss';
 import { equipmentAdjustment, equipmentAreas } from './farm-cca';
 import { equipment9936 } from './business-cca';
 import { motorVehicleExpenses } from './business-vehicle';
 import { businessRows } from './self-employment';
-import { worksheet, type LineAmount } from './worksheet';
+import { show, worksheet, type LineAmount } from './worksheet';
 
 export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput['businessVehicle'],
   cca: SupportedTaxInput['businessCca'], farmCca: SupportedTaxInput['farmCca'], form = worksheet(file.year, entry.agriPrograms ? 'T1163' : 'T2042')) {
@@ -48,7 +50,18 @@ export function farmForm(entry: Farm, file: RateFile, vehicle: SupportedTaxInput
   return farmNet14100(t1, file, entry, actual, !!deductions[1]?.amount);
 }
 
-export const farmingNet: AddedLine = ({ farming, businessVehicle, businessCca, farmCca }, files) => draft => {
+export const farmingNet: AddedLine = ({ farming, businessVehicle, businessCca, farmCca, farmLandSales }, files) => draft => {
+  const land = farmLandSales.filter(s => s.use === 'farm');
+  if (land.length) {
+    const sum = Number(land.reduce((n, s) => n + BigInt(s.proceeds), 0n));
+    if (!Number.isSafeInteger(sum)) throw new EntryError('farmLandSales', 'Total proceeds on line 9924 are too large. Check your farm land sales.');
+    const total = cents(sum);
+    const program = farming?.agriPrograms;
+    worksheet(draft.taxYear, program ? 'T1175' : 'T2042', 'Area F', draft.lines).money('9924',
+      'Total proceeds from all land dispositions in the year', program ? farmDollars(total, 'farmLandSales') : total,
+      land.map(s => show(s.proceeds)).join(' + ') + (program ? ', rounded to the nearest dollar' : ''),
+      land.flatMap(s => [{ input: s.path + '.use' }, { input: s.path + '.proceeds' }]));
+  }
   if (!farming || !('method' in farming)) return null;
   return farmForm(farming, files.federal, businessVehicle, businessCca, farmCca,
     worksheet(draft.taxYear, farming.agriPrograms ? 'T1163' : 'T2042', undefined, draft.lines));

@@ -35,6 +35,7 @@ import {
 } from './scope';
 import { reasonAt, type Section } from './section';
 import { eachSection, SECTION_IDS, SECTIONS, type SectionValues } from './sections/index';
+import { checkFarmLand } from './sections/farmLandSales';
 import { checkDonationTotals } from './sections/donations';
 import {
   MARITAL_STATUSES,
@@ -234,5 +235,7 @@ export function checkInput(raw: unknown): InputCheck {
   if (reasons.length > 0 || !isCoveredYear(input)) {
     return deepFreeze({ status: 'unsupported', unsupportedInput: input, reasons });
   }
+  checkFarmLand(reader, input);
+  if (reader.problems.length) return deepFreeze({ status: 'invalid', problems: reader.problems });
   return deepFreeze({ status: 'supported', input, warnings: findWarnings(input) });
 }

@@ -61,7 +61,7 @@ function part8(draft: Draft, input: SupportedTaxInput, before: LineAmount, minim
 function calculate(draft: Draft, input: SupportedTaxInput, file: RateFile, credits: LineAmount | null, early: boolean) {
   const balance = input.minimumTaxCarryover;
   const rental = input.rentalIncome;
-  const gain = rentalGain(rentalPrices(rental?.cca, file));
+  const gain = rentalGain(rentalPrices(rental?.cca, file), input.farmLandSales);
   const foreign = foreignTotals(input);
   const check = (adjustment: Cents) => checkMinimumTax(draft, file, hasEmployment(input),
     foreign.income, foreign.nonTaxableGains, adjustment, gain, rental?.minimumTaxCarryingCharges);

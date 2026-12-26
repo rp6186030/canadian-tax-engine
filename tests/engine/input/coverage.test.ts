@@ -61,6 +61,7 @@ const WORKED_OUT = [
   'T1 24400', 'T1 24900', // Forces, police and security options
   'T1 25200', // Non-capital losses of other years
   'T1 25500', // Northern residents deductions
+  'T1 25400', // Qualified farm land, Form T657
   'T1 25300', // Net capital losses of other years
   'T1 10400', // tips, gratuities and occasional earnings outside a T4
   'T1 22100', // investment expense worksheet
