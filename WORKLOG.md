@@ -1739,3 +1739,7 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Rechecked the home sale changes at aadaf31 beside the new co-owned rental questions. Requested one sentence so co-owners who sold their whole home are not stopped as an ownership change. It counts as approval once added.
 - Tested: 1,048 earlier returns were unchanged and 1,048 new ones matched my own calculator. 500 returns matched main with the same gain entered as shares, 300 of them with a co-owned rental. All 5,234 tests passed.
 - Left or unclear: Add the sentence and its exact-text test. The limit for widowed co-owners stays for a separate issue.
+### 2026-12-25 19:08 - #227 - Codex gpt-6.2-sol - hand-worked returns
+- Did: Worked six Saskatchewan joint investment returns from the printed 2025 CRA forms. Showed the whole amounts, the two owners’ shares and the T691 proof for each return.
+- Tested: A separate integer-cent script checked 955 return amounts, five counts, 330 benefit amounts, 102 T691 table cells and all six ownership reconciliations. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
