@@ -67,7 +67,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "50000.00",
       "working": "Copy T4 box 26 up to the printed $81,200.00 cap."
     },
@@ -116,7 +116,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "2766.75",
       "working": "Copy T4 box 16."
     },
@@ -207,7 +207,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Copy T4 box 16A."
     },
