@@ -41,7 +41,9 @@ function focusBox(key: string) {
   const node = byName(key) ?? document.getElementById(key) ?? app.querySelector<HTMLElement>('h1')!;
   for (let parent = node.parentElement; parent; parent = parent.parentElement)
     if (parent instanceof HTMLDetailsElement) parent.open = true;
-  node.focus();
+  if (key === 'listReviewed' && byName(key)?.disabled) {
+    app.querySelector<HTMLElement>('summary')?.focus();
+  } else node.focus();
 }
 
 function showErrors(problems: Problem[]) {
@@ -68,8 +70,7 @@ function showErrors(problems: Problem[]) {
   }
   app.querySelector('h1')!.after(summary);
   const key = problems[0]!.field;
-  if (key === 'list' && byName('listReviewed')?.disabled) app.querySelector('summary')?.focus();
-  else focusBox(key);
+  focusBox(key === 'list' ? 'listReviewed' : key);
 }
 
 function parts(step: Step) {
@@ -103,6 +104,7 @@ function draw(box = '') {
       more.ontoggle = () => {
         if (!more.open || page !== 'pick') return;
         opened = true;
+        if (more.querySelector<HTMLInputElement>('input[type=search]')!.value.trim()) return;
         byName('listReviewed')!.disabled = false;
         document.getElementById('confirmHelp')!.textContent = 'Check this only after reading every topic.';
       };
@@ -157,7 +159,11 @@ function advance() {
   }
   const problems = issues(s, page);
   const visible = problems.filter(p => p.field === 'list' || byName(p.field));
-  if (visible.length) return showErrors(visible);
+  if (visible.length) {
+    const search = app.querySelector<HTMLInputElement>('input[type=search]');
+    if (search?.value) { search.value = ''; change(search); }
+    return showErrors(visible);
+  }
   if (part + 1 < parts(page)) return go(page, part + 1);
   if (problems.length) return edit(page, problems[0]!.field);
   if (page === 'scope') s.checked = JSON.stringify(checks(s));

@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const mistakes = [
+  ['engine/input/sections/t4', 'const SLIP_KEYS = [', "const SLIP_KEYS = ['box99',"],
   ['entries', 'if (value === undefined) return fail(path);', 'if (value === undefined) return false;'],
   ['entries', "field === 'money' || control?.nullable)) return null", "field === 'money' || control?.nullable)) return '0.00'"],
   ['entries', "return dollars(value) ??", "return (value === '0.00' ? null : dollars(value)) ??"],
@@ -46,12 +47,12 @@ export default {
     enforce: 'pre',
     transform(code, id) {
       const [file, before, after] = mistakes[Number(index)] ?? [];
-      if (!id.endsWith('/ui/app/' + file + '.ts')) return;
+      if (!file || !id.endsWith((file.startsWith('engine/') ? '/' : '/ui/app/') + file + '.ts')) return;
       if (code.split(before).length !== 2) throw Error('Update mutation for ' + before);
       return code.replace(before, () => after);
     },
   }],
-  test: { include: ['ui/app/tests/{answers,edge,questions,review}.test.ts'], cache: false, fsModuleCache: false },
+  test: { include: [Number(index) === 0 ? 'ui/app/tests/raw.test.ts' : 'ui/app/tests/{answers,edge,questions,review}.test.ts'], cache: false, fsModuleCache: false },
 };
 
 async function run(i) {
@@ -83,7 +84,7 @@ if (index === undefined) {
     await Promise.all(mistakes.slice(start, start + 3).map(async ([file, before], offset) => {
       const i = start + offset;
       const result = await run(i);
-      if (result.numTotalTests !== baseline.numTotalTests) throw Error('Changed test count');
+      if (result.numTotalTests !== (i === 0 ? 1 : baseline.numTotalTests)) throw Error('Changed test count');
       if (result.numFailedTests > 0) caught++;
       else console.error('Missed', file, before);
     }));

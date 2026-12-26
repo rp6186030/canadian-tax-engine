@@ -53,7 +53,10 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
   }
   const pages: CheckGroup[][] = [];
   for (const group of sections) {
-    if (!group.when!.split(' ').some(term => term.split('+').every(key => active.has(key)))) continue;
+    // A previous direct answer still belongs on the page, even if an edit
+    // removed its trigger. A list confirmation can never replace it.
+    if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
+        !group.when!.split(' ').some(term => term.split('+').every(key => active.has(key)))) continue;
     const entry = { title: group.title!, ids: group.ids as QuestionId[] };
     const last = pages.at(-1);
     if (last && last.flatMap(g => g.ids).length + entry.ids.length <= 3) last.push(entry);

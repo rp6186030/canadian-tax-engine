@@ -2,10 +2,9 @@ import { OTHER_BOX_REASON } from '../../engine/input/sections/t4';
 import { MARITAL_STATUSES, type Problem } from '../../engine/input/types';
 import { RESIDENCY_REASON } from '../../engine/input/scope';
 import { newDraft, validDraft, type Draft } from './answers';
-import { unfinished } from './entries';
+import { checkSlips, unfinished } from './entries';
 import { exemptions, keys, slipSignature } from './forms';
 export { common, entered, exemptions, more, slipSignature } from './forms';
-import { checkSlips } from './entries';
 import { estimate } from './estimate';
 import { lastChecks, listSignature, residence, reviewed, scopeValues, titles } from './scope';
 
@@ -42,7 +41,6 @@ export function validEmployee(raw: unknown): raw is Employee {
     Object.keys(d.counts).every(k => k === 't4Slips') && !Object.keys(d.ticks).length && !Object.keys(d.parts).length &&
     Object.keys(d.values).every(k => about.includes(k) || k.startsWith('questions.') || k.startsWith('t4Slips.'));
 }
-
 
 export const checks = (s: Employee) => lastChecks(s.draft, s.chosen);
 export function choose(s: Employee, id: string, yes: boolean) {

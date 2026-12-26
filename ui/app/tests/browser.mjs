@@ -2,8 +2,8 @@
 // browser profiles. All tax entries come from typing and clicking controls.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { readdirSync, readFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
@@ -26,68 +26,86 @@ async function open(width) {
   return page;
 }
 
-function controls(page) {
+function controls(page, keyboard = false) {
+  const activate = async target => {
+    if (!keyboard) return target.click();
+    await target.press('Space');
+  };
   const field = name => page.locator('[name="' + name + '"]');
-  const radio = (name, yes = false) => page.locator('[name="' + name + '"][value="' + yes + '"]').check();
-  const go = action => page.locator('[data-go="' + action + '"]').first().click();
+  const radio = (name, yes = false) => activate(page.locator('[name="' + name + '"][value="' + yes + '"]'));
+  const go = action => activate(page.locator('[data-go="' + action + '"]').first());
   const next = () => go('next');
   const type = async (name, text) => {
-    await field(name).click();
+    if (!keyboard) await field(name).click();
     await field(name).pressSequentially(String(text));
   };
   const fit = async () => {
+    if (keyboard) await page.evaluate(() => {
+      const nodes = Array.from(document.querySelectorAll('body, body *:not(svg, svg *)'));
+      const sizes = nodes.map(n => parseFloat(getComputedStyle(n).fontSize));
+      nodes.forEach((n, i) => { n.style.fontSize = sizes[i] * 2 + 'px'; });
+    });
     const { width, scroll, title } = await page.evaluate(() =>
       ({ width: innerWidth, scroll: document.documentElement.scrollWidth, title: document.title }));
-    assert.ok(scroll <= width, title + ' overflow at ' + width + 'px');
+    assert.ok(scroll <= width, title + ' overflow at ' + width + 'px to ' + scroll);
+    if (keyboard) await page.evaluate(() => document.querySelectorAll('[style]').forEach(n => n.style.removeProperty('font-size')));
   };
-  return { field, radio, go, next, type, fit };
+  const select = async (name, value) => {
+    if (!keyboard) return field(name).selectOption(value);
+    const option = await field(name).locator('option[value="' + value + '"]').innerText();
+    await field(name).pressSequentially(option);
+    assert.equal(await field(name).inputValue(), value);
+  };
+  return { field, radio, go, next, type, fit, select, activate };
 }
 
 async function run(file, width, stop = false) {
   const page = await open(width);
-  const { field, radio, go, next, type, fit } = controls(page);
+  const keyboard = file === '01-no-tax';
+  const { field, radio, go, next, type, fit, select, activate } = controls(page, keyboard);
   const { input, lines } = read(file);
   try {
     await fit();
     await go('start');
-    await field('province').selectOption('Saskatchewan');
+    await select('province', 'Saskatchewan');
     await type('birthYear', input.birthYear);
-    await field('birthMonth').selectOption(String(input.birthMonth));
+    await select('birthMonth', String(input.birthMonth));
     await radio('residentOfSaskatchewanAllYear', true);
     await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
-    await field('maritalStatus').selectOption('single');
+    await select('maritalStatus', 'single');
     for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key);
     await fit();
     await next();
-    await field('year-t4Slips').check();
+    await activate(field('year-t4Slips'));
     await fit();
     await next();
     await fit();
     await next();
     assert.ok(await field('listReviewed').isDisabled());
-    await page.locator('summary').first().click();
+    await activate(page.locator('summary').first());
+    await page.locator('[name=listReviewed]:enabled').waitFor();
     await fit();
-    await field('listReviewed').check();
+    await activate(field('listReviewed'));
     await next();
     for (const [i, slip] of input.t4Slips.entries()) {
       if (i) await go('add');
       const at = 't4Slips.' + i + '.';
       for (const [key, value] of Object.entries(slip)) {
-        if (key === 'box10') await field(at + key).selectOption(stop ? 'QC' : value);
+        if (key === 'box10') await select(at + key, stop ? 'QC' : value);
         else if (key === 'box28') {
-          for (const [kind, checked] of Object.entries(value)) if (checked) await field(at + key + '.' + kind).check();
+          for (const [kind, checked] of Object.entries(value)) if (checked) await activate(field(at + key + '.' + kind));
         } else if (key === 'hasOtherBoxesOrCodes') assert.equal(value, false);
         else if (value !== null) await type(at + key, value);
       }
       await radio(at + 'hasOtherBoxesOrCodes');
-      await field('slip-' + i).check();
+      await activate(field('slip-' + i));
     }
     await fit();
     await next();
     await radio('questions.employmentIncomeNotOnT4');
     while (await page.locator('.scope-group').count()) {
       await fit();
-      for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
+      for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
       await next();
     }
     assert.match(await page.locator('h1').innerText(), /Review/);
@@ -125,10 +143,134 @@ async function run(file, width, stop = false) {
     assert.equal(await page.locator('h1').innerText(), 'What to do next');
     await page.goBack();
     assert.equal(await page.locator('h1').innerText(), heading);
+    await page.goBack();
+    await go('edit:t4Slips');
+    await type('t4Slips.0.box14', '0');
+    assert.equal(await field('slip-0').isChecked(), false);
+    await page.goBack();
+    assert.match(await page.locator('main').innerText(), /Still to finish/);
+    assert.equal(await page.locator('output').count(), 0);
     console.log(file, width, heading, outcome, shared, 'shared lines');
   } catch (error) {
     console.error(file, (await page.locator('main').innerText()).slice(-540));
     throw error;
+  } finally { await page.close(); }
+}
+
+async function device() {
+  const profile = mkdtempSync(join(tmpdir(), 'brighttax-'));
+  const launch = () => chromium.launchPersistentContext(profile, { channel: 'chrome', headless: true });
+  const saved = page => page.evaluate(() => localStorage.getItem('brighttax.app.2025.v1'));
+  const label = '<b>Example</b>';
+  let context = await launch();
+  try {
+    const openFile = async () => {
+      const page = await context.newPage();
+      page.setDefaultTimeout(5000);
+      await page.goto(url);
+      await controls(page).go('start');
+      return page;
+    };
+    const first = await openFile();
+    await controls(first).type('first', label);
+    await first.reload();
+    await controls(first).go('start');
+    assert.equal(await controls(first).field('first').inputValue(), label);
+    await context.close();
+    context = await launch();
+    const page = await openFile();
+    const { field, type, go } = controls(page);
+    assert.equal(await field('first').inputValue(), label);
+    assert.match(await page.locator('aside').textContent(), /<b>Example<\/b>/);
+    const other = await openFile();
+    await type('last', 'Two');
+    const before = await saved(page);
+    await controls(other).type('last', 'Three');
+    assert.match(await other.locator('[role=alert]').first().innerText(), /another tab/);
+    assert.equal(await saved(other), before);
+    await go('clear');
+    await go('keep');
+    assert.equal(await saved(page), before);
+    await go('clear');
+    await go('erase');
+    await page.goBack();
+    assert.equal(await saved(page), null);
+    assert.match(await page.locator('main').innerText(), /Get started/);
+    await page.evaluate(() => localStorage.setItem('brighttax.app.2025.v1', 'damaged'));
+    await page.reload();
+    assert.match(await page.locator('[role=alert]').innerText(), /unreadable/);
+    assert.equal(await saved(page), 'damaged');
+    await go('clear');
+    await go('erase');
+    await page.addInitScript(() => { Storage.prototype.setItem = () => { throw Error(); }; });
+    await page.reload();
+    await go('start');
+    await type('first', 'Example');
+    assert.match(await page.locator('[role=alert]').innerText(), /could not be saved/);
+    assert.equal(await field('first').inputValue(), 'Example');
+    assert.equal(await saved(page), null);
+    console.log('Reload, reopen, two tabs, clear, broken copy and blocked saving passed');
+  } finally {
+    await context.close();
+    rmSync(profile, { recursive: true, force: true });
+  }
+}
+
+async function corrections() {
+  const page = await open(390);
+  try {
+    const { field, radio, go, next, type, fit } = controls(page);
+    await go('start');
+    await field('province').selectOption('Saskatchewan');
+    await type('birthYear', '1980');
+    await field('birthMonth').selectOption('1');
+    await radio('residentOfSaskatchewanAllYear', true);
+    await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
+    await field('maritalStatus').selectOption('married');
+    for (const key of ['statusChangedIn2025', 'children', 'hasDependants']) await radio(key);
+    const invalid = async name => {
+      await next();
+      const input = page.locator(':focus');
+      assert.equal(await input.getAttribute('name'), name);
+      assert.ok(await input.getAttribute('aria-describedby'));
+      assert.equal(await page.locator('output').count(), 0);
+    };
+    await invalid('maritalStatus');
+    await field('maritalStatus').selectOption('single');
+    await next();
+    await field('year-t4Slips').check();
+    await next();
+    await next();
+    await page.locator('summary').first().click();
+    const search = page.locator('input[type=search]');
+    await search.fill('rrsp');
+    await field('topic-rrsp').check();
+    assert.ok(await field('listReviewed').isDisabled());
+    await search.fill('');
+    await field('listReviewed').check();
+    await invalid('topic-rrsp');
+    await field('topic-rrsp').uncheck();
+    assert.ok(!await field('listReviewed').isChecked());
+    await field('listReviewed').check();
+    await next();
+    await go('skip');
+    await radio('questions.employmentIncomeNotOnT4');
+    while (await page.locator('.scope-group').count()) {
+      for (const button of await page.locator('button[data-go^="none:"]').all()) await button.click();
+      await next();
+    }
+    assert.match(await page.locator('main').innerText(), /Still to finish/);
+    await next();
+    assert.equal(await page.locator(':focus').getAttribute('name'), 't4Slips.0.box10');
+    await field('t4Slips.0.box10').selectOption('SK');
+    await type('t4Slips.0.box14', '1,23');
+    await radio('t4Slips.0.hasOtherBoxesOrCodes', true);
+    await invalid('t4Slips.0.box14');
+    assert.equal(await field('t4Slips.0.box14').inputValue(), '1,23');
+    await field('t4Slips.0.box14').fill('$1,234.50');
+    await invalid('t4Slips.0.hasOtherBoxesOrCodes');
+    await fit();
+    console.log('Unsupported topics, confirmation, skip, errors, focus and unknown codes passed');
   } finally { await page.close(); }
 }
 
@@ -138,7 +280,7 @@ try {
     ['08-cpp-short', 768], ['10-ei-under-2000', 1280], ['11-ei-one-dollar', 390],
     ['03-federal-boundary', 390, true],
   ];
-  const results = await Promise.allSettled(cases.map(args => run(...args)));
+  const results = await Promise.allSettled([...cases.map(args => run(...args)), device(), corrections()]);
   assert.deepEqual(errors, []);
-  for (const result of results) if (result.status === 'rejected') throw result.reason;
+  for (const result of results) if (result.status === 'rejected') { console.error(result.reason); process.exitCode = 1; }
 } finally { await browser.close(); }

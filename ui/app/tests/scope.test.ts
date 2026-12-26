@@ -34,6 +34,16 @@ test('only the exact confirmed list covers inapplicable questions, without chang
   } finally { report.rrspTransfer.ask = prior; }
 });
 
+test('a direct answer survives removal of the box that first triggered its question', () => {
+  const draft = newDraft();
+  const chosen = ['t4Slips'];
+  draft.values['t4Slips.0.box46'] = '100';
+  draft.values['questions.donations'] = 'true';
+  delete draft.values['t4Slips.0.box46'];
+  expect(lastChecks(draft, chosen).flat().flatMap(group => group.ids)).toContain('donations');
+  expect(scopeValues(draft, chosen, listSignature(chosen))!['questions.donations']).toBe('true');
+});
+
 test.each([
   ['box46', 'donations'], ['box52', 'pensionIncome'], ['box38', 'securityOptions'],
   ['box44', 'gstHstRebate'], ['box67', 'rrspTransfer'], ['box77', 'employmentExpenses'],

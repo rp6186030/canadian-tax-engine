@@ -190,7 +190,7 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
     [rental, ...rental.additionalProperties].forEach((r, i) => ask(rentalPath(i) + '.meetsConditions', rentalConditionsQuestion(r)));
     const cca = rental.cca;
     if (cca) {
-      ask('rentalIncome.cca.includesHome', 'Does this rental include all or part of a home you lived in?');
+      ask('rentalIncome.cca.includesHome', 'Does this rental include all or part of your current or former home?');
       if (includesHome !== undefined) ask('rentalIncome.cca.meetsConditions', rentalCcaConditionsQuestion(cca, includesHome));
       cca.classes.forEach((row, i) => {
         for (const [key, text] of Object.entries(rentalCcaFieldHelp(row.class, cca.coOwned)))
