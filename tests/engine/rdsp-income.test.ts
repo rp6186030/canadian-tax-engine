@@ -99,7 +99,7 @@ Are both statements true? Answer no if you are unsure.
   }] });
   expect(run({ questions: { ...questions, rdspIncome: true } })).toEqual({ status: 'unsupported', reasons: [{
     code: 'RDSP_INCOME', field: 'questions.rdspIncome', cra: 'T1 line 12500',
-    message: 'BrightTax needs the taxable amount on a 2025 T4A. It cannot handle an RDSP payment after death, a closed or deregistered plan, a rollover into an RDSP, a T4A from another year or a T1204.',
+    message: 'BrightTax needs the taxable amount on your 2025 T4A. It cannot handle a T4A in your own name for an RDSP payment made after the beneficiary died, a plan that lost its registration, retirement savings rolled into your RDSP or a T4A for another year.',
   }] });
 });
 
@@ -282,6 +282,35 @@ test('CCB, disability and groceries use both reported 23600 amounts, with both a
       }
     }
   }
+});
+
+test('line 45200 tests the signed loss before adding back a large RDSP repayment', () => {
+  // 5000-D1 p. 9, rows 1–6. $40,000 tips less $70,000 repaid leaves a $30,000 loss.
+  // Adding $70,000 to the signed amount gives $40,000, below $63,374. Starting
+  // at the zero on 23600 would wrongly rule out the supplement. Rows 8–16 give
+  // min(25% × $7,000, $1,504) less 5% × ($40,000 - $33,294) = $1,168.70.
+  const { result } = estimate({ otherEmploymentIncome: tips('40000.00'), rdspRepayment: claim('70000.00'), medicalExpenses });
+  const w = d('45200');
+  expect(moneyAt(result, t('23600'))).toBe(0);
+  expect([w('1'), w('2'), w('6'), t('45200')].map(ref => moneyAt(result, ref)))
+    .toEqual([-3000000, 7000000, 4000000, 116870]);
+});
+
+test('the spousal RRIF share stays in family income while RDSP income comes out on line 45200', () => {
+  // T2205 rows 21–22. The partner reports the lesser of $4,500 excess and $3,500
+  // contributions. At 65 the filer reports $6,000 - $3,500 = $2,500 on 11500.
+  // 5000-D1 p. 9. $72,500 net less $40,000 RDSP plus $3,500 partner = $36,000.
+  // 25% × ($7,000 - 3% × $72,500) less 5% × ($36,000 - $33,294) = $1,070.95.
+  const { result } = estimate({ ...couple('3500.00'), birthYear: 1960, otherEmploymentIncome: tips('30000.00'),
+    t4aSlips: [slip('40000.00')], medicalExpenses,
+    t4rifSlips: [{ spousal: true, box16: '6000.00', box22: null, box24: '4500.00', box28: null }],
+    spousalPlan: { line10: z, line21: z, meetsConditions: true,
+      received: { contributions2023: z, contributions2024: z, contributions2025: '3500.00', prior: null } } });
+  expect(moneyAt(result, { form: 'T2205', line: '21' })).toBe(350000);
+  expect(moneyAt(result, { form: 'T2205', line: '22' })).toBe(250000);
+  const w = d('45200');
+  expect([t('11500'), t('12500'), t('23600'), w('4'), w('5'), w('6'), t('45200')].map(ref => moneyAt(result, ref)))
+    .toEqual([250000, 4000000, 7250000, 4000000, 3250000, 3600000, 107095]);
 });
 
 test('signed filer loss and a partner with RDSP income above net income', () => {

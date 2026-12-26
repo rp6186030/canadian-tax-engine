@@ -1890,3 +1890,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Re-checked spousal RRSP and RRIF withdrawals at 7b7639b after the three fixes and the join with main. Approved.
 - Tested: Of 4,750 returns rerun since 266ad77, only 15 pension splits before 65 changed, as intended. 600 returns with rental or home amounts and 1,500 others, many with wages and benefits, matched main with the shares entered as ordinary slips. 2,063 returns without a spousal slip matched main. All 5,449 tests passed.
 - Left or unclear: A pension split at 65 or older still stops when tax was deducted on a shared RRIF slip, because T1032 does not say how to divide it.
+
+### 2026-12-25 20:10 - #237 - Codex GPT-6.3 Astra - builder
+- Did: Joined main through #234 and applied the exact RDSP wording from the review. Added tests for a loss with a large repayment and a spousal RRIF share alongside RDSP income.
+- Tested: Both type checks and all 5,504 tests passed. In a separate copy, using zero from line 23600 instead of the loss for the supplement made the new test fail. No existing expected amount changed.
+- Left or unclear: The partner loss rule stays as agreed. No open questions.
