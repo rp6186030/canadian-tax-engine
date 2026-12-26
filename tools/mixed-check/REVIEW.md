@@ -1,5 +1,99 @@
 # Independent mixed-return review
 
+## December 26, 2026 · #254 T5013 slips
+
+The checker reviewed `e3c66898` before merge. It uses the Part A
+decisions in the issue and the printed CRA worksheets for 2025.
+The T5013 slip is the CRA's (21) edition and the recipient and
+issuer guides are Rev. 25. [Issue #254](https://github.com/rp6186030/canadian-tax-engine/issues/254) · [CRA recipient instructions](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t5013-inst/statement-partnership-income-instructions-recipient.html) · [Guide T4068](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4068/guide-partnership-information-return-t5013-forms.html)
+
+- The issuer's signed business income goes to T1 12200. For the
+  at-risk check the losses in boxes 104 and 107 count together.
+  A profit does not reduce the other box's loss. Boxes 108 and
+  109 remain information for the estimate. Schedule 8 Parts 4
+  and 5 use signed 12200 plus row 27 before proration. In
+  fixture 03, $1,800.00 of insurable wages beside positive
+  partnership income still gives zero on T2204 row 7. Row 15
+  is $29.52 and row 16 is zero, the same as when the wages on
+  row 1 are set to zero.
+  [Schedule 8 (25), Parts 4–5](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [T2204 (25), footnote 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2204/t2204-25e.pdf)
+- T776 row 7 takes the issuer's net rental amount, and row 9946
+  feeds line 12600. Fixture 04 has $7,000.00 of own net rent
+  before CCA and $1,600.00 from the partnership. The actual own
+  CCA of $2,400.00 fits both the $8,600.00 cap and the $8,300.00
+  cap after box 212. Line 12600 is $6,200.00. In the first smoke
+  run, the checker omitted $6,000.02 of separate slip rentals
+  in pair 0. The engine's combined line 12600 of $14,977.04
+  was correct. The revised reconciliation includes each returning
+  partner's gross and net slip amounts, and Schedule 3 includes
+  box 151 alongside T5 box 18.
+  [T776 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) · [Schedule 3 (25), page 4](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf)
+- The line 12100 worksheet takes 128, 135 and ordinary 146 on
+  row 3. The dividend worksheets take 130 and 133 and the
+  issuer's credit from 131 and 134. Box 210 joins other
+  carrying charges on line 22100. T936 assigns a negative or
+  positive 12200 to row 3 or 10 before T657 works the annual
+  and cumulative limits. T2209 limits the eligible tax for
+  each foreign investment before grouping the countries.
+  The initial country-sheet differences were numbering only.
+  [5000-D1 (25), pages 1–2 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-d1/5000-d1-25e.pdf) · [T936 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t936/t936-25e.pdf) · [T2209 (25), page 1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf)
+- With $350,641.05 of ordinary gains and $10,000.00 interest,
+  a $100.00 partnership rental loss and $100.00 on box 220
+  produce $100.00 on T691 rows 5 and 7 and zero on row 6.
+  Regular federal tax is $36,307.45 and minimum tax is
+  $36,307.46. Decreasing the gain by one cent gives a tie.
+  Rows 10 and 11 use only the excess of box 215 over the income
+  confirmed for each slip. Row 68 excludes boxes 212 and 215.
+  When box 151 can include rental gains and the split is unknown,
+  the highest-tax check uses zero on row 6. The checker omits
+  those provisional rows if the check rules out minimum tax
+  and the filer claims no carryover.
+  [T691 (25), pages 1 and 4, notes 1–6 and 11](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf)
+- With $100.00 of Social Security and a $100.00 qualified farm
+  land gain, T1A Part 2 amount A is $150.00. Amount B includes
+  $15.00 from 25600, $50.00 from 25400 and the box 104 business
+  loss. At $85.00 of loss, G is zero. At $85.01 it is one cent
+  and both the oracle and engine stop for the carryover review.
+  [T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf)
+
+The first full runs agreed on all amounts. They flagged these cases
+where two checks required a stop. The oracle now checks the conditions
+for both reasons before accepting either, except where the Part A
+check for missing issuer details takes precedence over the credit.
+
+| Seed and random return | Form working |
+| --- | --- |
+| 777591: 3118, 4427. 777592: 10444. | T1A Part 2 counts both the T5013 business loss and line 21700 in B. G was $1,730.70, $5,035.98 and $6,334.63 respectively. The engine's business-loss stop and the original oracle's investment-loss stop describe the same unabsorbed amount. |
+| 777591: 4510, 5289, 5412, 7585, 8118, 8979. 777592: 4100, 4510, 5289, 5412, 7585, 8118, 8979, 10291. | T1206 affects a positive credit, but T691 Part 1 also needs a missing rental share of box 151, the kind of expense in box 211, or partnership income for box 215. The engine correctly asks for the issuer's detail first. For example, return 7585 would put $100.00 on rows 10 and 11 if the related income were zero. That is an upper bound until the issuer confirms the income. |
+| 777591: 7910, 10990. 777592: 1640, 10990. | T2209 requires the country breakdown and T691 Part 8 requires the missing rental share of box 151. Return 7910 claims $100.03 of carryover. The provisional T691 Part 1 row 7 is $211.05 with row 6 at zero. Actual row 6 needs the missing rental share. Both forms justify a stop. |
+| 777592: 3881, 9118. | Schedule 8 Part 2 needs the retirement-pension start month to prorate the exemption on pensionable pay. The T776 box 212 review also applies. For return 3881, the $1,502.98 CCA fits the cap before box 212, and the cap falls to $1,452.95 if the $50.03 is subtracted. Either reason stops the same return. |
+
+[T1A (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) · [T691 (25), Parts 1 and 8](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t691/t691-25e.pdf) · [T2209 (25)](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t2209/t2209-25e.pdf) · [Schedule 8 (25), Part 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s8/5000-s8-25e.pdf) · [T776 (25), page 2](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf)
+
+Each full seed checked 605 hand-worked returns with 74,308 recorded
+values, including all six new T5013 returns. Each also checked six more
+hand-worked T5013 boundary cases, 5,984 directed cases, 12,000 random
+returns and 1,200 reconciled couples. Of the random returns, 7,060
+included a T5013 on each seed. The six benefit fixtures were checked
+along with the generated benefit requests and the unchanged-return check.
+
+| Seed | Seconds | Shared rows | T691 rows | Benefit rows | Compared couple setup stops |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 777591 | 54.60 | 6,444,779 | 228,619 | 429,750 | 347 |
+| 777592 | 52.16 | 6,445,408 | 232,990 | 422,554 | 343 |
+
+Both runs exited zero with no amount, status, benefit, invariant or
+couple discrepancies. They used Node 26.10.0 and four workers. The
+T5013 estimates included 1,695 and 1,738 with a T657 deduction, 2,889 and
+2,863 with a foreign pension and foreign tax credit, and 790 and 810
+owing minimum tax. The two type checks and all 5,764 npm tests passed.
+
+Earlier limited partnership loss claims on line 25100, active partners,
+tax shelters and the other exclusions in the approved scope remain
+outside the amount comparison. The runner still reports unshared rows
+separately, including the existing Quebec-only T2204 row 11 and
+identification fields. All compared T691 rows agreed.
+
 ## December 26, 2026 · #250 Farm land and the capital gains deduction
 
 The join of round 36 with the farm-land branch is `0f39f1e`. Both work

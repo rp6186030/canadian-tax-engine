@@ -28,7 +28,7 @@ PARTS = (*PERSON_PARTS, "partner",
          "business investment loss", "clergy residence", "clergy provided", "clergy owned or rented", "clergy both homes",
          "farm programs", "AgriInvest Fund 2", "child care study", "earlier T4A fees", "co-owned rental", "home sale",
          "joint investments", "home from spouse", "rental sale", "spousal plan", "RDSP",
-         "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale")
+         "equipment sale", "minimum tax", "minimum tax carryover", "foreign pension", "farm land sale", "T5013")
 SLIP_KEYS = ("t4Slips", "t5Slips", "t4eSlips", "t5007Slips", "t4aSlips", "t4rspSlips", "t4rifSlips", "t3Slips")
 MOVE_COSTS = ("transportationAndStorage", "travel", "travelAccommodation", "travelMeals", "temporaryAccommodation",
               "temporaryMeals", "leaseCancellation", "incidentalCosts", "vacantHomeCosts", "realEstateCommission",
@@ -2691,6 +2691,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
             parts.append("T3")
         sample_joint_investments(inputs, parts, index)
         sample_farm_land(inputs, parts, index)
+        sample_t5013(inputs, parts, index)
         sample_net_capital_losses(inputs, parts, index, net_capital_losses)
         return inputs, parts
     net = random.choice((0, 194899, 194900, 194901, 1453800, 1612899, 1612900,
@@ -2751,6 +2752,7 @@ def sampled_return(random, index, *, couple_cwb=True, partner_transfers=True, ch
         parts.append("T3")
     sample_joint_investments(inputs, parts, index)
     sample_farm_land(inputs, parts, index)
+    sample_t5013(inputs, parts, index)
     sample_net_capital_losses(inputs, parts, index, net_capital_losses)
     return inputs, sorted(parts, key=PARTS.index)
 
@@ -4401,8 +4403,8 @@ def joint_investment_boundaries():
     base = {"birthYear": 1985, "birthMonth": 6, "t4Slips": [t4(5303701)], "t3Conditions": True,
             "foreignIncomeConditions": True, "foreignTaxConditions": True}
     parts = ["joint investments"]
-    for collection, groups in DIVIDEND_BOXES.items():
-        for actual_box, taxable_box, credit_box in groups:
+    for collection in JOINT_SLIP_CODES:
+        for actual_box, taxable_box, credit_box in DIVIDEND_BOXES[collection]:
             for label, marker in (("code 2", {JOINT_SLIP_CODES[collection]: "2"}), ("manual", {"joint": True}),
                                   ("sole", {})):
                 for actual, taxable, credit in ((0, 1, 0), (0, 2, 0), (1, 2, 1), (1, 3, 1), (1, 4, 0),
@@ -5209,6 +5211,200 @@ def zero_capital_loss_variants():
         }
 
 
+def t5013_slip(code="0", **fields):
+    return {"box002": code, "hasOtherBoxesOrCodes": False, **fields}
+
+
+def t5013_dividends(other, eligible):
+    issued = dividends(eligible, other)
+    return {target: issued[source] for target, source in zip(
+        ("box129", "box130", "box131", "box132", "box133", "box134"),
+        ("box10", "box11", "box12", "box24", "box25", "box26"))}
+
+
+def t5013_foreign(country, income, tax, *, exempt=None):
+    return {"country": country, "treatyExempt": exempt, **amounts(box135=income, box171=tax)}
+
+
+def sample_t5013(inputs, parts, index, *, paired=False):
+    profile = index % 17
+    if profile >= 10:
+        return
+    senior = inputs["birthYear"] <= 1960
+    code = "1" if profile % 3 == 1 else "0"
+    business_box, rent_box = ("box116", "box110") if code == "1" else ("box104", "box107")
+    scale = index // 17 % 7
+    net = (350001, -85001, 0, 1850017, 8120001, -150003, 7300001)[scale]
+    if paired and net < 0:
+        net = -1759
+    slip = t5013_slip(code, **amounts(**{business_box: net}, box118=abs(net) + 50001, box168=5007))
+    if profile in (0, 1, 3, 5, 9):
+        rental_net = (300001, 0, -20007, 80003)[index // 17 % 4]
+        slip.update(amounts(**{rent_box: rental_net}, box117=900003, box040=17501, box220=14502))
+    if profile in (2, 3, 5, 6):
+        # One issuer amount for each tax treatment, including blank
+        # details for the highest-tax test.
+        interest = 10001 + index % 125
+        type_211 = ("interest", "counsel", "financing", "other")[scale % 4]
+        slip.update(amounts(box210=interest + 15003, box211=interest, box212=5003, box215=10000))
+        slip.update(box211Type=type_211, incomeForBox215="unsure" if scale == 5 else dollars(scale * 5001))
+    if profile in (0, 3, 5, 8, 9):
+        gain = (0, -70003, 150007, 8500017)[scale % 4]
+        slip.update(amounts(box151=gain, box030=gain))
+        if money(slip, rent_box) and scale != 4:
+            slip["rentalCapitalGain"] = dollars(gain // 3)
+    if profile in (3, 6) and inputs["birthYear"] < 2008:
+        slip.update(t5013_dividends(17909, 38701))
+    if code == "0" and profile == 5:
+        loss = positive(-money(slip, "box104")) + positive(-money(slip, "box107"))
+        slip.update(amounts(box105=loss, box106=loss + 1, box108=17001, box109=23009))
+    slips = [slip]
+    if profile in (1, 6, 8):
+        second = t5013_slip(**amounts(box128=27501, box146=7501), box147="ordinary")
+        if profile == 6:
+            second.update(joint=True)
+            inputs["jointInvestmentConditions"] = True
+        if profile in (1, 8):
+            inputs["foreignIncomeConditions"] = inputs["foreignTaxConditions"] = True
+            second["foreign"] = [t5013_foreign("IRL", 200003, 20000 + scale % 2)]
+        slips.append(second)
+    if senior and profile == 8:
+        # A confirmed rental loss allocation can differ from the net gain
+        # on the slip, because another disposition may offset it.
+        slip["rentalCapitalGain"] = "0.00"
+    inputs.update(t5013Slips=slips, t5013Conditions=True)
+    parts.append("T5013")
+
+
+def t5013_boundaries():
+    parts = ["T5013"]
+    base = {"birthYear": 1980, "birthMonth": 6, "t5013Conditions": True}
+    def one(**fields):
+        return base | {"t5013Slips": [t5013_slip(**fields)]}
+
+    for box in ("box105", "box106"):
+        for delta in (-1, 0, 1):
+            yield f"T5013 {box} combined losses, {delta:+d} cent of room", one(**amounts(
+                box104=-201, box107=-177, box108=20000, box109=10000, **{box: 378 + delta})) | {
+                "t5Slips": [dividends(0, 0, 25000)]}, parts
+            yield f"T5013 {box} profits leave losses unchanged, {delta:+d} cent", one(**amounts(
+                box104=201, box107=-177, **{box: 177 + delta})), parts
+    yield "T5013 loss allowed without either at-risk box", one(**amounts(box104=-10000, box108=70000)) | {
+        "t4Slips": [t4(450000)]}, parts
+    yield "T5013 prior loss deduction requested", one(**amounts(box109=100)) | {
+        "questions": {"limitedPartnership": True}}, parts
+    for net in (349999, 350000, 350001, 7129999, 7130000, 7130001, 8119999, 8120000, 8120001):
+        yield f"Schedule 8 partnership net {net} cents", one(**amounts(box104=net)), parts
+    for profile in ("job", "business job", "farm job", "business", "farm"):
+        inputs = one(**amounts(box104=110003, box118=260008, box168=3001))
+        if "business" in profile:
+            inputs["selfEmployment"] = business(1500001)
+        if "farm" in profile:
+            inputs["farming"] = farm({"9371": 1500001})
+        if "job" in profile:
+            inputs["t4Slips"] = [t4(5800000)]
+        yield f"Schedule 8 with T5013 and {profile}", inputs, parts
+    for net in (-1, 0, 1):
+        yield f"T2204 combined positive partnership income {net:+d} cent with low pay", one(**amounts(
+            box104=-10000 + net)) | {"t4Slips": [t4(180000)],
+                                    "selfEmployment": business(10000)}, parts + ["employment"]
+    for claimed in (144999, 145000, 145001, 149999, 150000, 150001):
+        inputs = one(**amounts(box107=50000, box117=198001, box210=5000, box212=5000, box040=9507, box220=9507))
+        inputs["rentalIncome"] = rental(100000) | {"cca": rental_cca_entry(cca_class("1", 5000000, 0, claimed))}
+        yield f"Rental CCA and 212, claim {claimed} cents", inputs, parts + ["rental", "rental CCA"]
+    for fields in ({"box107":"0.00"}, {"box117":"0.00"}, {"box104":"0.00"}, {"box151":"0.00"},
+                   {"box128":"0.00"}, {"box168":"0.00"}, {"box210":"0.00", "box215":"0.00"}):
+        yield f"T5013 printed zero {next(iter(fields))}", one(**fields) | {"t5013Conditions": False}, parts
+    for joint in (False, True):
+        yield f"T5013 dividend rounding cent, joint {joint}", one(
+            **amounts(box129=0, box130=1, box131=0), joint=joint) | {"jointInvestmentConditions": True}, parts
+    yield "T5013 unknown rental gains beside own rental", one(**amounts(box151=-70003)) | {
+        "capitalGains": share_sale(85000003), "rentalIncome": rental(0, repairs=110003),
+    }, parts + ["rental", "minimum tax"]
+    yield "Several T5013 rental shares and a gross-only slip", base | {"t5013Slips": [
+        t5013_slip(**amounts(box128=100)), t5013_slip(**amounts(box107=-10000)),
+        t5013_slip("1", **amounts(box110=14753)), t5013_slip("1", **amounts(box117=30000))]}, parts + ["rental"]
+    for tax in (19999, 20000, 20001):
+        yield f"Two countries with T5013 foreign tax {tax} cents and a foreign pension", one(foreign=[
+            t5013_foreign("GBR", 700000, 10000), t5013_foreign("USA", 700000, tax-10000)]) | {
+            "foreignIncomeConditions": True, "foreignTaxConditions": True,
+            "foreignPensions": [overseas_pension("GBR", 1900001, 1000000), social_security(768001)],
+            "t4Slips": [t4(4500000)], "t5Slips": [dividends(50003, 29999, gain=21003)],
+            "t3Slips": [trust_slip(35001, 49805, gain=10001)], "t3Conditions": True,
+        }, parts + ["foreign pension", "foreign income", "T3"]
+    for net in (-50305, 0, 90103):
+        yield f"Farm land deduction with T5013 net {net} cents", one(**amounts(
+            box104=net, box107=-21001, box128=5011, box151=310004, box210=20003, box211=20003),
+            box211Type="interest", rentalCapitalGain="0.00") | {
+            "farmLandSales": [farm_land_parcel(22500005)], "capitalGainsDeduction": farm_land_claim(),
+            "netCapitalLosses": net_capital_loss(200003, 150001), "t4Slips": [t4(5000001)],
+        }, parts + ["farm land sale", "net capital losses"]
+    for number, fields in (
+            ("211", amounts(box210=5001, box211=5001) | {"box211Type": "other"}),
+            ("215", amounts(box210=4003, box215=4003) | {"incomeForBox215": "unsure"}),
+            ("220", amounts(box040=6007, box107=-5004)),
+            ("151", amounts(box107=-10001, box151=20005) | {"rentalCapitalGain": "unsure"})):
+        for profile in ("low", "unclaimed carryover", "claimed carryover", "high"):
+            inputs = one(**(amounts(box128=2000000) | fields))
+            if "carryover" in profile:
+                inputs["minimumTaxCarryover"] = amt_carryover(100, 0, int(profile == "claimed carryover"))
+            if profile == "high":
+                inputs["capitalGains"] = share_sale(65000003)
+            yield f"T691 unknown T5013 box {number}, {profile}", inputs, parts + ["minimum tax"]
+    yield "T691 exact T5013 rental, financing and acquisition add-backs", base | {"t5013Slips": [
+        t5013_slip(**amounts(box107=-3501, box040=2500, box220=2000, box151=1000, box210=3300,
+                             box212=1000, box215=2000, box211=300, rentalCapitalGain=4000,
+                             incomeForBox215=500), box211Type="financing"),
+        t5013_slip(**amounts(box210=1000, box215=600, incomeForBox215=1000, box211=400), box211Type="interest"),
+        t5013_slip(**amounts(box210=300, box211=300), box211Type="counsel"),
+    ], "t5Slips": [dividends(9003, 2003, interest=22000001)], "capitalGains": share_sale(65000003)}, parts + ["minimum tax"]
+    yield "T929 no earnings from T5013 passive partnership", one(**amounts(box104=915000)) | {
+        "disabilitySupports": disability_support_claim(240003), "t4Slips": [t4(190005)],
+    }, parts + ["disability supports"]
+
+
+def t5013_worked_cases():
+    """Printed T691 values with the same interest and two adjoining gains."""
+    base = {"birthYear": 1980, "birthMonth": 6, "t5013Conditions": True}
+    parts = ["T5013", "minimum tax"]
+    # Box 220 restores the $100 loss on row 7, so adjusted taxable
+    # income stays fixed. Regular tax and the prorated basic amount change.
+    for gain, net, cca, ordinary, minimum in (
+            (35064105, 0, 0, 3633675, 3630761),
+            (35064104, -10000, 10000, 3630745, 3630745),
+            (35064105, -10000, 10000, 3630745, 3630746)):
+        slip = t5013_slip(**amounts(box128=1000000))
+        if net:
+            slip.update(amounts(box107=net, box220=cca))
+        yield f"Worked T691 rental result {net}, total ordinary gain {gain}", base | {
+            "capitalGains": share_sale(gain), "t5013Slips": [slip]}, parts, {
+                ("T691", "Part 1"): {5: cca, 6: 0, 7: cca, 93: gain + 1000000, 103: minimum},
+                ("T691", "Part 5"): {3: minimum, 4: ordinary, 11: positive(minimum - ordinary)},
+                ("T1", ""): {41700: max(ordinary, minimum)},
+            }
+    for loss in (8499, 8500, 8501):
+        # The $150.00 income in A bears both the $15 treaty relief and
+        # $50 land deduction in B, plus the signed box 104 loss.
+        yield f"T1A with T5013 business loss {loss}, land and treaty deductions", base | {
+            "t5013Slips": [t5013_slip(**amounts(box104=-loss, box105=loss, box106=loss))],
+            "foreignPensions": [social_security(10000)],
+            "farmLandSales": [farm_land_parcel(10000)],
+            "capitalGainsDeduction": farm_land_claim(history=farm_land_history(investmentIncome="100.00")),
+        }, parts, {
+            ("T1", ""): {12200: -loss, 25400: 5000, 25600: 1500, 25700: 6500, 26000: 8500 - loss},
+        } if loss <= 8500 else "farm land loss carry"
+
+
+def t5013_variants():
+    base = {"birthYear": 1980, "birthMonth": 6, "t5013Conditions": True,
+            "t5013Slips": [t5013_slip(**amounts(box104=800003, box151=357373, box168=20009)),
+                           t5013_slip("1", **amounts(box116=15001, box128=124007))]}
+    yield "T5013 independent allocation of slip order", base, {
+        "T5013 order": base | {"t5013Slips": list(reversed(base["t5013Slips"]))},
+        "empty T5013 slip": base | {"t5013Slips": [*base["t5013Slips"], t5013_slip()]},
+    }
+
+
 def farm_land_parcel(gain, *, qualified="yes", use="other", basis=6000000, outlays=23501, year=2004):
     return {"yearAcquired": year, "qualified": qualified, "use": use,
             **confirmation(proceeds=basis + outlays + gain, adjustedCostBase=basis, outlaysAndExpenses=outlays)}
@@ -5735,7 +5931,7 @@ def paired_child_care(people, initial_rows, count, index, disabled=0, **features
 
 
 def cwb_work(rows):
-    return sum(rows["T1", "", row] for row in ("10100", "10400", "13010")) + max(0, rows["T1", "", "27"])
+    return sum(rows["T1", "", row] for row in ("10100", "10400", "13010")) + max(0, rows.get(("T1", "", "27"), 0))
 
 
 def paired_spousal_plan(people, index, pension, eligible_tax, amount, months, lifetime):
@@ -5895,6 +6091,7 @@ def paired_pension_returns(random, index, *, couple_cwb, partner_transfers, chil
             else:
                 data["homeSales"] = [land_sale("investmentLand", 2019, 150001, 130007, 403)]
         sample_farm_land(data, [], index * 2 + i, paired=True)
+        sample_t5013(data, [], index * 2 + i, paired=True)
         if claim := data.get("netCapitalLosses"):
             claim["claimed"] = dollars(min(money(claim, "claimed"), capital_gain_for_loss_claim(data, data["t5Slips"])))
         sample_support_payments(data, index * 2 + i, support_payments, paired=True)

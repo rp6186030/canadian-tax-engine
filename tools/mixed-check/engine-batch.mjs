@@ -124,6 +124,7 @@ async function compareReturns() {
     || /^Schedule 6\|(?:Column 2)?\|(?:9|11)$/.test(key);
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') || key.startsWith('T691|') ||
+    key === 'T1||12200' || key.startsWith('T776|Partnership ') ||
     key === 'T1||25600' || key === 'T1||25400' || key.startsWith('T657|') || key.startsWith('T936|') ||
     /^(?:T2042|T1175)\|Area F\|9924$/.test(key) || key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') || key.startsWith('T2205|') ||
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
@@ -194,6 +195,15 @@ async function compareReturns() {
       const requiresCppRoute = (input.selfEmployment != null || input.farming != null) && hasPart4;
       const missingCppMonths = requiresCppRoute && !Object.hasOwn(expected, 'S8|Part 2|A');
       const deferralWithoutSlip = expected['T1212||65210'] > 0 && !input.t4Slips?.length;
+      const t5013 = input.t5013Slips ?? [];
+      const slipField = (...fields) => t5013.some(slip => fields.some(field => slip[field] != null));
+      const partnershipRow = key => t5013.length && (
+        (key === 'T1||12599' && slipField('box117')) ||
+        (key === 'T1||12600' && slipField('box107', 'box110', 'box117')) ||
+        (key === 'T1||13499' && slipField('box118')) ||
+        (key === 'T1||43700' && slipField('box168')) ||
+        (key === 'Schedule 3||17400' && slipField('box151')) ||
+        /^5000-D1\|(?:Line 12100 worksheet\|3|Lines 12000 and 12010 worksheet\|[49]|Line 40425 worksheet\|4)$/.test(key));
       const foreignPension = input.foreignPensions?.some(entry => Number(entry.amount) > 0);
       const foreignPensionRow = key => foreignPension && (
         key.startsWith('5000-D1|Line 31400 worksheet|') ||
@@ -228,7 +238,7 @@ async function compareReturns() {
         } else {
           onlyEngine.push([key, amount]);
           if (amount === 0 && optionalMinTaxZero(key)) continue;
-          if (requiredRows(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) ||
+          if (requiredRows(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) || partnershipRow(key) ||
               (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key))) ||
               (deferralWithoutSlip && (key.startsWith('T2204|') || (!requiresCppRoute && key.startsWith('S8|')))) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
@@ -247,7 +257,7 @@ async function compareReturns() {
           const row3 = `T2036|${key.split('|', 2)[1]}|3`;
           if (expected[row3] === 0 && !Object.hasOwn(result.rows, row3)) continue;
         }
-        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) ||
+        if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) || shareRow(key) || businessSaleRow(key) || foreignPensionRow(key) || partnershipRow(key) ||
             (expected['S8|Part 5|1'] < 0 && (key === 'S8|Part 5|30' || key === 'S8|Part 5|42')) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
             (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key) || requiredAmounts.has(key)))) {
