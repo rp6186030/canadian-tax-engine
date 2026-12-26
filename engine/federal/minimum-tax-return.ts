@@ -49,7 +49,7 @@ function part8(draft: Draft, input: SupportedTaxInput, before: LineAmount, minim
     'The earlier balance and new minimum tax carryover are too large together. Check your entries.');
   const total = plus(s, 15, 'Line 13 plus line 14', rest, added);
   const expired = s.money('16', 'Unapplied 2018 minimum tax carryover', floorAtZero(subtract(balance?.from2018 ?? ZERO, used.amount)),
-    balance ? '2018 balance minus line 12, not below zero. You chose to use 2018 first' : 'No 2018 balance',
+    balance ? '2018 balance minus line 12, not below zero. BrightTax uses 2018 first by choice' : 'No 2018 balance',
     balance ? [{ input: field + '.from2018' }, used] : [available]);
   minus(s, 17, 'Total minimum tax carryover available for 2026: line 15 minus line 16', total, expired, false);
   return used;
@@ -131,8 +131,9 @@ export function minimumTaxNotes(draft: Draft, file: RateFile): Warning[] {
   const amount = (n: number) => line(draft, 8, n).amount;
   const messages = [
     'Keep Form T691 and attach a copy if you file on paper.',
-    `Your minimum tax balance for 2026 is ${show(amount(17))}. You can recover minimum tax in the next ${years.multiplier.text} years after you paid it when regular tax is higher. Keep a separate balance for each year.`,
+    `Your minimum tax balance for 2026 is ${show(amount(17))}. You may recover minimum tax when regular tax is higher. Each amount lasts ${years.multiplier.text} years after the year you paid it. Keep track of each year separately.`,
   ];
+  if (draft.lines.some(l => l.ref.form === 'T691' && l.ref.part === 'Part 7') && amount(14)) messages.push(`You can use the 2025 amount from 2026 through ${draft.taxYear + Number(years.multiplier.text)}.`);
   if (amount(16)) messages.push('Any unused 2018 amount expires after 2025.');
   if (minCents(amount(1), amount(11)) > amount(12)) messages.push(`You could claim up to ${show(minCents(amount(1), amount(11)))} this year. Compare the tax saved before you file.`);
   if (amount(12) && draft.find('T1', '40500')) messages.push('Using a carryover can reduce your foreign tax credit. Compare a smaller claim before you file.');

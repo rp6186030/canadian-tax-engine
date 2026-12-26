@@ -91,9 +91,9 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
   const other = second && plus(s, 38, 'Add lines 35 to 37.', second);
   const losses = t1('25200');
   const capital = t1('25300');
-  const prior = losses && write(41, 'Line 41', 'No adjustment to the confirmed losses on line 25200', [losses,
+  const prior = losses && write(41, 'If you claimed non-capital losses, including restricted farm losses or farm losses, incurred in another year on line 25200 of your 2025 return (9), indicate the difference between those losses and the losses that are deductible for AMT purposes (adjusted to restrict CCA or carrying charges claimed on multiple-unit residential buildings, rental and leasing property, certified feature films or certified productions, as well as the part for resource expenditures and depletion allowances).', 'No adjustment to the confirmed losses on line 25200', [losses,
     ...(['nonCapitalLosses', 'restrictedFarmLosses'] as const).flatMap(key => input[key]?.claimed ? [{ input: key + '.rentalOrResource' }] : [])]);
-  const net = capital && write(42, 'Line 42', 'The same net capital losses are deductible for minimum tax', [capital, { input: 'netCapitalLosses.meetsConditions' }]);
+  const net = capital && write(42, 'If you claimed net capital losses, incurred in another year on line 25300 of your 2025 return, indicate the difference between those losses and the losses that are deductible for AMT purposes. (10)', 'The same net capital losses are deductible for minimum tax', [capital, { input: 'netCapitalLosses.meetsConditions' }]);
   plus(s, 43, 'Line 39 or 40, as applicable, plus line 41 and 42', prior, net);
   plus(s, 44, 'Add lines 34, 38, and 43.', get(34), other, get(43));
   const loss = from(48, 'The amount of non-capital losses of other years, including restricted farm losses or farm losses (from line 25200 of your return)', losses);
@@ -136,8 +136,8 @@ export function minimumAmount(draft: Draft, input: SupportedTaxInput, file: Rate
     const b = t1('12010');
     const other = s.money('B', 'Line 12010 of your return', b?.amount ?? ZERO, b ? 'T1 line 12010' : 'No other than eligible dividends', [b ?? a]);
     const c = s.money('C', 'Amount A minus Amount B', subtract(a.amount, other.amount), `${show(a.amount)} minus ${show(other.amount)}`, [a, other]);
-    nonEligible = times(84, 'Line 84', other, 'minimumTaxOtherDividendRate');
-    eligible = times(85, 'Line 85', c, 'minimumTaxEligibleDividendRate');
+    nonEligible = times(84, 'Amount B × ' + rates.rate('minimumTaxOtherDividendRate').rate.text, other, 'minimumTaxOtherDividendRate');
+    eligible = times(85, 'Amount C × ' + rates.rate('minimumTaxEligibleDividendRate').rate.text, c, 'minimumTaxEligibleDividendRate');
   }
   plus(s, 86, 'Line 84 plus line 85', nonEligible, eligible);
   plus(s, 88, 'Line 86 plus line 87', get(86));

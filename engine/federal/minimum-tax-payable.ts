@@ -23,7 +23,7 @@ export function additionalTax(draft: Draft, file: RateFile, check: MinimumTaxChe
   const one = copy(regular, 1, 'Amount from line 7 of Part 2', basic);
   const noSurtax = 'No federal surtax applies to this Saskatchewan return';
   const jurisdiction = [{ input: 'residentOfSaskatchewanAllYear' }, { input: 'questions.minimumTaxExceptions' }];
-  const four = regular.money('4', 'Line 4', ZERO, noSurtax, jurisdiction);
+  const four = regular.money('4', 'If you have an amount on line 3, enter that amount. If not, and you are a non-resident or deemed resident, enter the amount from line 2. Otherwise, enter "0".', ZERO, noSurtax, jurisdiction);
   const six = plus(regular, 6, 'Add lines 1, 4, and 5.', one, four);
   const ftc = draft.find('T1', '40500');
   const seven = ftc && copy(regular, 7, 'Federal foreign tax credit from Form T2209', ftc);
@@ -84,7 +84,7 @@ export function additionalTax(draft: Draft, file: RateFile, check: MinimumTaxChe
     `Greater of ${show(before.amount)} and ${show(alternative.amount)}`, [before, alternative]);
   plus(tax, 7, 'Line 5 plus line 6 (14)', higher);
   const payable = copy(tax, 8, 'Net minimum tax payable from line 3 of Part 5', net);
-  const surtax = tax.money('11', 'Line 11', ZERO, noSurtax, jurisdiction);
+  const surtax = tax.money('11', 'If you have an amount on line 10, enter that amount. If not, and you are a non-resident or deemed resident, enter the amount from line 9. Otherwise, enter "0".', ZERO, noSurtax, jurisdiction);
   const amount = plus(tax, 12, 'Line 8 plus line 11', payable, surtax);
   tax.money('14', 'Enter whichever is more: amount from line 12 or line 13. Enter this amount on line 41700 of your return.',
     amount.amount, 'Line 12. No tax on split income', [amount, { input: 'questions.splitIncome' }]);
@@ -100,9 +100,9 @@ export function additionalTax(draft: Draft, file: RateFile, check: MinimumTaxChe
   const tenth = seven && copy(extra, 10, 'Federal foreign tax credit from line 7 of Part 3', seven);
   const difference = ninth ? minus(extra, 11, 'Line 9 minus line 10 (if negative, enter "0")', ninth, tenth)
     : extra.money('11', 'Line 9 minus line 10 (if negative, enter "0")', ZERO, 'No foreign tax credit', [nine]);
-  const portion = weighted && total ? extra.money('12', 'Line 12', multiplyDivide(difference.amount, weighted.amount, total),
+  const portion = weighted && total ? extra.money('12', 'Line 11 × Foreign taxes* paid for special foreign tax credit (line 9 of Part 4) / Foreign taxes* paid (non-business income tax paid to a foreign country (15) plus business income tax paid to a foreign country (16))', multiplyDivide(difference.amount, weighted.amount, total),
     `${show(difference.amount)} times ${show(weighted.amount)} divided by ${show(total)}`, [difference, weighted, ...paid])
-    : extra.money('12', 'Line 12', ZERO, 'No eligible foreign tax paid', [difference]);
+    : extra.money('12', 'Line 11 × Foreign taxes* paid for special foreign tax credit (line 9 of Part 4) / Foreign taxes* paid (non-business income tax paid to a foreign country (15) plus business income tax paid to a foreign country (16))', ZERO, 'No eligible foreign tax paid', [difference]);
   const offset = plus(extra, 13, 'Line 8 plus line 12', left, portion);
   return minus(extra, 14, 'Additional taxes paid for minimum tax carryover', first, offset);
 }

@@ -43,7 +43,7 @@ export function calculateFederalTax(
   };
   const l119 = carry('119', 'Enter the amount from line 76.', taxOnTaxableIncome);
   // Not asked for, because each one changes other lines too: 40424 (split income), 127 (income earned
-  // outside Canada), 131 (investment tax credit recapture), 133 (logging) and minimum tax on 41700.
+  // outside Canada), 131 (investment tax credit recapture), 133 (logging).
   const l40400 = carry('40400', 'Line 119 plus line 120', l119, '. Line 120 is blank');
   const l122 = carry('122', 'Amount from line 35000', credits.totalCredits);
   // Part 8 needs line 41600 before a claim can be made on 40427. These

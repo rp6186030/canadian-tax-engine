@@ -33,7 +33,7 @@ type Carryover = { available: Cents; from2018: Cents; claimed: Cents; meetsCondi
 export const minimumTaxCarryover: Section<Carryover | null> = {
   none: null,
   read(reader, raw, path, otherYear) {
-    if (raw === null) return null;
+    if (raw === null || raw === undefined) return null;
     const obj = reader.object(raw, path, ['available', 'from2018', 'claimed', 'meetsConditions']);
     if (!obj) return undefined;
     const available = reader.requiredMoney(obj, 'available', path);
