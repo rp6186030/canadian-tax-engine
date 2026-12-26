@@ -3,7 +3,8 @@ import { QUESTIONS } from '../../engine/input/scope';
 import { deductionQuestions, farmLandConditions, farmLandQuestions } from '../../engine/input/sections/farmLandQuestions';
 
 test('Schedule 3 p.3, T4037 and T4002 ch.6 distinguish the sale price from the costs and the type of use', () => {
-  expect(QUESTIONS.capitalGainsDeduction.ask).toBe('Do you want a deduction for a qualifying business transfer or cooperative conversion on line 25395, or a capital gains deduction other than one for land you entered under farm land sales? Answer yes if unsure.');
+  expect(QUESTIONS.capitalGainsDeduction.message).toBe('BrightTax covers only the capital gains deduction for qualified farm land and farm buildings sold with it. Check Form T2048 for a transfer or conversion and Form T657 for other qualified property.');
+  expect(QUESTIONS.capitalGainsDeduction.ask).toBe('Do you want a deduction for a qualifying business transfer or cooperative conversion on line 25395, or a capital gains deduction other than one for land or buildings you entered under farm land sales or farm depreciation? Answer yes if unsure.');
   expect(farmLandQuestions).toEqual({
     sales: 'Enter each parcel of farm land you sold in 2025 once. Use only your share in Canadian dollars. Leave the sale out of farm income, rent and other sales.',
     yearAcquired: 'When did you become an owner? Enter the year.',
