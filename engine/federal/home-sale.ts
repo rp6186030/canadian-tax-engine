@@ -4,6 +4,7 @@ import { designatedCount, designationBox, type HomeSale } from '../input/section
 import { cents, floorAtZero, maxCents, multiplyDivide, subtract, ZERO, type Cents } from '../money';
 import { UnsupportedError } from '../unsupported-error';
 import type { RateFile } from '../rate-file';
+import type { EquipmentSales } from './equipment-sale';
 import { rentalPropertyParts, type RentalPrices } from './rental-sale';
 import { federalRates, show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
@@ -98,8 +99,9 @@ function designation(s: HomeSale, box: number, file: RateFile, schedule: Workshe
 }
 
 // The income overflow check uses the same worksheets in isolation.
-export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet = worksheet(file.year, 'Schedule 3'), rentals: RentalPrices = []) {
-  if (!sales.length && !rentals.length) return [];
+export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet = worksheet(file.year, 'Schedule 3'), rentals: RentalPrices = [],
+  equipment?: EquipmentSales) {
+  if (!sales.length && !rentals.length && !equipment?.parts.length) return [];
   const homes = sales.filter(s => s.type === 'home');
   const units = [...homes.map(s => ({ ...s, path: 'homeSales[' + s.index + ']' })),
     ...rentals.flatMap(({ s }) => s.housingUnit ? [s] : [])];
@@ -146,9 +148,9 @@ export function homeSaleRows(sales: readonly HomeSale[], file: RateFile, sheet =
     gain: checked(BigInt(s.proceeds) - BigInt(s.adjustedCostBase) - BigInt(s.outlaysAndExpenses), `homeSales[${s.index}]`),
     priceSources: [field(s, 'type'), field(s, 'yearAcquired'), field(s, 'proceeds')],
     costs: [field(s, 'adjustedCostBase'), field(s, 'outlaysAndExpenses')] }));
-  const realty = [...land, ...rentalPropertyParts(rentals)];
+  const realty = [...land, ...rentalPropertyParts(rentals), ...equipment?.parts ?? []];
   if (realty.length) {
-    const path = rentals.length ? 'rentalIncome.cca.classes' : 'homeSales';
+    const path = equipment?.parts.length ? equipment.field : rentals.length ? 'rentalIncome.cca.classes' : 'homeSales';
     const proceeds = sheet.money('13599', 'Total proceeds of disposition', checked(realty.reduce((n, s) => n + BigInt(s.proceeds), 0n), path),
       realty.map(s => show(s.proceeds)).join(' + '), realty.flatMap(s => s.priceSources));
     totals.push(sheet.money('13800', 'Total gain or loss', checked(realty.reduce((n, s) => n + BigInt(s.gain), 0n), path),

@@ -616,8 +616,8 @@ test('No number for unsupported operations, accounts, losses, sales and unconfir
   // $200 cost + $1 expense. One cent over cost still needs Schedule 3 even when it would round down.
   const sold = (price: string, n = '10') => ({ farmCca: group([item(n, { dispositions: [sale(price, '200.00', '1.00')] })]) });
   expect(estimate(f, sold('201.00')).amount('9575', form)).toBe(10000);
-  expect(blocked(f, 'FARM_CAPITAL_GAIN', sold('201.01'))?.message)
-    .toBe('After selling costs, you received more than the machine cost. Check the capital gain on Schedule 3 and any depreciation to add back on Form T1163, line 9575. Ask the CRA or a tax preparer about both before filing.');
+  const above = estimate(f, sold('201.01'));
+  expect([above.amount('9575', form), above.amount('13800', 'Schedule 3'), above.amount('12700')]).toEqual([10000, 1, 1]);
   expect(blocked(f, 'FARM_SALE_COSTS', sold('0.99'))?.message).toBe('Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T1175.');
   blocked(f, 'FARM_BUILDING_SALE', sold('10.00', '6'));
   invalid(f, 'farmCca.classes[0].class', { farmCca: group([item()]), businessVehicle: vehicle });

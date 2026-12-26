@@ -1,18 +1,15 @@
-// T2125 E (25), Areas A and B. See docs/business-cca-2025.md for the 2025 guide and scope.
+// T2125 E (25), Areas A, B and D. See docs/business-cca-2025.md for the 2025 guide and scope.
 import federal from '../../../data/2025/federal.json';
-import { formatDollars, parseDollars, ZERO, type Cents } from '../../money';
+import { formatDollars, parseDollars, ZERO } from '../../money';
 import { join } from '../reader';
-import { reasonAt, type Section } from '../section';
+import { reasonAt, type Person, type Section } from '../section';
+import type { TaxInput } from '../types';
+import { activeClass, readEquipmentClass, saleReminder, saleStatements, type EquipmentClass } from './equipmentSales';
 
 const numbers = ['8', '12', '50'] as const;
 const year = Number(federal.values.businessCcaYearDays.multiplier);
 const tool = formatDollars(parseDollars(federal.values.businessCcaToolLimit.amount));
-type Equipment = {
-  readonly class: typeof numbers[number];
-  readonly openingUcc: Cents;
-  readonly additions: Cents;
-  readonly claim: Cents | null;
-};
+type Equipment = EquipmentClass<typeof numbers[number]>;
 export type BusinessCca = {
   readonly days: number;
   readonly classes: readonly Equipment[];
@@ -36,43 +33,82 @@ export const businessCca: Section<BusinessCca | null> = {
     const classes: Equipment[] = [];
     for (let i = 0; i < rows.length; i++) {
       const at = `${list}[${i}]`;
-      const row = reader.object(Object.hasOwn(rows, i) ? rows[i] : undefined, at, ['class', 'openingUcc', 'additions', 'claim']);
+      const row = readEquipmentClass(reader, Object.hasOwn(rows, i) ? rows[i] : undefined, at, numbers, false);
       if (!row) return undefined;
-      const number = reader.choice(row, 'class', at, numbers);
-      const openingUcc = reader.requiredMoney(row, 'openingUcc', at);
-      const additions = reader.requiredMoney(row, 'additions', at);
-      const claim = reader.money(row, 'claim', at);
-      if (!number || openingUcc === undefined || additions === undefined || claim === undefined) return undefined;
-      if (classes.some(c => c.class === number)) return reader.fail(join(at, 'class'), 'Enter each class only once.');
-      if (claim && !openingUcc && !additions) return reader.fail(join(at, 'claim'), 'There is no balance or purchase to claim against.');
-      classes.push({ class: number, openingUcc, additions, claim });
+      if (classes.some(c => c.class === row.class)) return reader.fail(join(at, 'class'), 'Enter each class only once.');
+      classes.push(row);
     }
     if (days === undefined || meetsConditions === undefined) return undefined;
     // Retain empty rows in a mixed list so sources and errors keep the original indices.
-    const active = classes.filter(c => c.openingUcc || c.additions);
-    if (!active.length || (!meetsConditions && active.every(c => c.claim === ZERO))) return null;
+    const active = classes.filter(activeClass);
+    if (!active.length || (!meetsConditions && active.every(c => !c.dispositions.length && c.claim === ZERO))) return null;
     return { days, classes, meetsConditions };
   },
-  reasons: (entry, path) => entry && !entry.meetsConditions ? [reasonAt(join(path, 'meetsConditions'), {
-    code: 'BUSINESS_CCA_CONDITIONS', cra: 'Form T2125, Area A and Guide T4002, Chapter 4',
-    message: 'Check the equipment classes, balances, purchases and fiscal period with the CRA. To continue without this deduction, leave out the claim or choose zero for each class.',
-  })] : [],
+  reasons(entry, path, person: Person & { farming?: TaxInput['farming'] }) {
+    if (!entry) return [];
+    const cra = 'Form T2125, Areas A and D and Guide T4002, Chapter 4';
+    for (const [i, row] of entry.classes.entries()) {
+      if (!activeClass(row) || !row.dispositions.length) continue;
+      const list = `${path}.classes[${i}].dispositions`;
+      if (person.farming) return [reasonAt(list, { code: 'FARM_EQUIPMENT_SECTION', cra,
+        message: 'Report the whole class under farm depreciation instead. Include every sale, trade-in or scrapped item, even if you claim no depreciation.' })];
+      const j = row.dispositions.findIndex(s => s.sellingExpenses > s.proceeds);
+      if (j >= 0) return [reasonAt(`${list}[${j}].sellingExpenses`, { code: 'BUSINESS_SALE_COSTS', cra,
+        message: 'Selling costs exceed what you received. Ask the CRA how to report the costs and the sale on Form T2125.' })];
+      if (!entry.meetsConditions) return [reasonAt(join(path, 'meetsConditions'), { code: 'BUSINESS_CCA_CONDITIONS', cra,
+        message: 'Check the class, costs and sales with the CRA. Report every sale or trade-in even if you claim no depreciation.' })];
+    }
+    return entry.meetsConditions ? [] : [reasonAt(join(path, 'meetsConditions'), {
+      code: 'BUSINESS_CCA_CONDITIONS', cra: 'Form T2125, Area A and Guide T4002, Chapter 4',
+      message: 'Check the equipment classes, balances, purchases and fiscal period with the CRA. To continue without this deduction, leave out the claim or choose zero for each class.',
+    })];
+  },
   warnings: (entry, field) => entry ? [{ field, code: 'BUSINESS_CCA_BALANCES',
-    message: 'Keep column 22 of Area A for each class next year. If you chose less than the maximum, a larger claim may reduce your tax or CPP now. Claiming more leaves less for future years.',
+    message: 'Keep column 22 of Area A for each class next year. If you chose less than the maximum, a larger claim may reduce your tax or CPP now. Claiming more leaves less for future years.'
+      + (entry.classes.some(c => activeClass(c) && c.dispositions.length) ? saleReminder : ''),
   }] : [],
   feeds: () => [],
 };
 
+export const businessSaleHelp = [
+  'For a farm, use farm depreciation for the whole class. For a business, use one row per class and include every purchase, sale, trade-in and scrapped item in that class.',
+  `Class 8 includes furniture, printers, phones and ordinary tools costing ${tool} or more each. Class 12 includes ordinary tools costing less than ${tool} each and purchased application software. Class 50 includes general-purpose computers and their operating systems.`,
+  'Use the class balance from Area A, column 19 of your 2024 Form T2125. If you never claimed depreciation on this class, enter the total cost of everything you owned in it at the start of 2025, after subtracting sales taxes you recovered, rebates and grants. Do this only if you never deducted that cost as an expense, used everything in the class only for this business since you bought it and got rid of nothing in the class before 2025. Otherwise, or if you cannot find the balance, ask the CRA. Do not assume it is zero.',
+  'Count everything you still owned in that class at year-end, even fully depreciated items. If nothing was left, include everything you got rid of.',
+  'For each item, enter its cost before depreciation. Include buying costs and improvements. Subtract any sales taxes you recovered, rebates and grants.',
+  'Use the full price before fees or loan payments, including amounts due later. Leave out any GST/HST or PST you charged the buyer. Enter selling costs separately. If you got nothing for a scrapped item, enter zero proceeds.',
+  'For a trade-in, enter the dealer allowance as the old item’s price. Include the full new cost in purchases before the trade-in.',
+  'Leave these sales out of line 8000. BrightTax adds recapture to 8230, terminal losses to 9270 and gains to Schedule 3. Enter only other amounts on those lines.',
+  'If you are unsure about a sale, answer no to the equipment statements and ask the CRA. You cannot skip a sale by claiming zero depreciation.',
+].join('\n');
+
 export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCca, 'meetsConditions'>, form: 'T2125' | 'T2042' | 'T1163' = 'T2125'): string {
+  const selling = classes.some(c => activeClass(c) && c.dispositions.length);
   const statements = [
-    'I own this equipment and use it in my business. I did not also claim its cost as another expense.',
-    'I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.',
+    ...selling ? [
+      'I checked the classes in Guide T4002. I owned the equipment and kept its cost out of other expenses.',
+      'For each class with a sale, trade-in or scrapped item, I included the whole class. I used everything in it only for this business.',
+      'I included no vehicles, buildings, land, quota or goodwill in these classes.',
+    ] : [
+      'I own this equipment and use it in my business. I did not also claim its cost as another expense.',
+      'I entered only the business share. For example, for a laptop used 70% for work, I entered 70% of its cost.',
+    ],
     'I did not file an election to put any of it in a separate class.',
     days === year
       ? 'My business ran from January 1 to December 31, 2025.'
       : 'My business started or stopped in 2025. I counted every day it ran in 2025, including the first and last, not the days I owned the equipment. For example, June 1 to December 31 is 214 days.',
   ];
-  if (classes.some(c => c.openingUcc)) statements.push(
+  if (selling) {
+    statements.push(
+      'Any positive opening balance comes from Area A, column 19 of my 2024 Form T2125 or the CRA, unless I never claimed depreciation on the class. In that case it is the total cost of everything I owned in it at the start of 2025, after subtracting recovered sales taxes, rebates and grants. I never deducted that cost as an expense, I used everything in the class only for this business since I bought it, and I got rid of nothing in the class before 2025. I used zero only for a new or fully depreciated class or a confirmed zero balance.',
+      'If I had an investment tax credit for this equipment claimed or refunded in 2024 or carried back from 2024, I subtracted it.',
+      'I counted everything I still owned at year-end, including fully depreciated items.',
+      ...saleStatements,
+    );
+    if (classes.some(c => activeClass(c) && !c.dispositions.length)) statements.push(
+      'In classes without sales or disposals, I still owned equipment at year-end. I entered only the business share and that share has not changed for older items.',
+    );
+  } else if (classes.some(c => c.openingUcc)) statements.push(
     `Each opening balance comes from column 19 of Area A on my 2024 Form ${form === 'T1163' ? 'T2042 or T1175' : form}. I still owned equipment in that class when my 2025 business year ended.`,
     'I subtracted any investment tax credit for this equipment that I claimed or was refunded in 2024, or carried back from 2024. I can confirm this if I had none.',
     'My business share of anything I also use personally has not changed.',
@@ -84,6 +120,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   );
   const added = (number: Equipment['class']) => classes.some(c => c.class === number && c.additions);
   if (form !== 'T2125') statements.push('I checked the class for each farm purchase. I used the farm depreciation section for any tractors, combines, Class 6 farm buildings, fences, dugouts or classes with sales that I entered. I left out quota.');
+  if (selling && classes.some(c => c.additions)) statements.push('I did not receive any of these purchases in a transfer that postponed tax.');
   if (added('8')) statements.push(
     `Class 8: I entered furniture, appliances, printers, photocopiers, phones (including cell phones), tools costing ${tool} or more each, or other equipment that has no class of its own.`,
   );
@@ -93,6 +130,7 @@ export function businessCcaConditionsQuestion({ days, classes }: Omit<BusinessCc
   if (added('50')) statements.push(
     'Class 50: I entered computers, such as laptops and desktops, or their operating systems. Printers and phones belong in Class 8, not here. I left out network equipment, such as routers, and equipment used mainly to control or monitor machines or communications.',
   );
-  return [`Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form ${form === 'T1163' ? 'T1175' : form}, and the balance shown here for next year will not include it.`,
+  return [selling ? 'Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. Report sales even if you claim no depreciation.'
+    : `Are these statements true for the equipment you entered? Answer no if any is false or you are unsure. You can leave out an item you are unsure about and claim the rest. It still has to be shown on your Form ${form === 'T1163' ? 'T1175' : form}, and the balance shown here for next year will not include it.`,
     ...statements.map(s => '- ' + s)].join('\n');
 }

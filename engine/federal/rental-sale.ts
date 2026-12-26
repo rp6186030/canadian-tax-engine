@@ -6,7 +6,7 @@ import { cents, floorAtZero, maxCents, minCents, multiplyDivide, subtract, ZERO,
 import type { RateFile } from '../rate-file';
 import type { ResultLine } from '../result';
 import { UnsupportedError } from '../unsupported-error';
-import { ccaOpening, ccaTotal, dispositionAmount, dispositionBalance } from './cca';
+import { ccaOpening, ccaTotal, depreciableGain, dispositionAmount, dispositionBalance } from './cca';
 import { show, worksheet, type LineAmount, type Source, type Worksheet } from './worksheet';
 
 const classes = 'rentalIncome.cca.classes';
@@ -87,7 +87,7 @@ function classPrices({ row, field, suffix }: RentalClass, file: RateFile, lines:
   const table = worksheet(file.year, 'T776', 'Calculation A' + suffix, lines);
   return row.sales.dispositions.map(s => {
     const { asset, land } = prices(s, row, field, table);
-    const gain = floorAtZero(subtract(subtract(asset.amount, s.sellingExpenses), s.capitalCost));
+    const gain = depreciableGain(s.capitalCost, asset.amount, s.sellingExpenses);
     const landGain = land && s.land ? checkedRental(BigInt(land.amount) - BigInt(s.land.adjustedCostBase)
       - BigInt(s.land.sellingExpenses), s.path + '.land') : ZERO;
     return { s, asset, land, gain, landGain };
