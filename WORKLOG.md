@@ -1825,3 +1825,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Approved homes received from a partner at 93cc518. The builder was right that earlier years count only if the seller lived in Canada, so a home the partner bought alone before the seller was born now stops with a reason. My earlier full exemption example was wrong. The other wording is in as I wrote it, with one agreed exception for couples living apart.
 - Tested: 1,580 partner transfer returns against a3fb3f0 and my own calculator. Only the 14 birth-year cases moved. 1,500 returns without a partner transfer kept the same amounts and status as main. All 5,303 tests and both type checks passed.
 - Left or unclear: An optional clearer stop message for someone who moved to Canada after the purchase. The form does not show how to enter a partner transfer, and the CRA pages I read do not say how to count 365 days when half was received later.
+
+### 2026-12-25 19:58 - #231 - Codex GPT-6.3 Astra - builder
+- Did: Joined the partner home changes and applied the review wording for the full price, building balance and inherited property. Explained sale repairs and mortgage penalties. Removed closed classes from the CCA reminder.
+- Tested: Both type checks and all 5,357 tests passed. No expected amount changed. The new Calculation A test caught a missing addition on line 9 in a separate copy. Both ways of counting a sale repair gave the same recapture, terminal loss and gain in 735,075 ordinary sale calculations.
+- Left or unclear: The CRA guides checked do not explain how to claim a mortgage penalty paid because of a sale. The checklist tells sellers to ask the CRA.

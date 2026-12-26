@@ -14,7 +14,7 @@ const expenseQuestions = {
   interestAndBankCharges: [
     'I claimed only eligible interest and bank charges. I left out loan principal and did not deduct interest for personal use.',
     'I can include interest on money borrowed to buy or improve the rental and interest paid to tenants on deposits.',
-    'I spread any lump-sum interest, rate reduction fees and early payoff penalties or bonuses over the remaining original loan term.',
+    'For any lump-sum interest, rate reduction fees and early payoff penalties or bonuses I claimed, I spread the cost over the remaining original loan term.',
     `I used only the allowable share of any loan fees, such as mortgage application and guarantee fees. Usually this is ${federal.values.rentalLoanFeeRate.rate} a year for five years, reduced for a short fiscal period.`,
     'I checked the rules in Guide T4036 for any early repayment or fees deductible in full.',
     'I did not also claim rental interest on line 22100.',
@@ -217,7 +217,9 @@ export const rentalIncome: Section<Rental | null> = {
     const notes = [];
     const classes = entry.cca?.classes.some(c => c.openingUcc || c.additions || c.sales);
     if (entry.cca?.classes.some(c => c.sales)) notes.push({ field: field + '.cca', code: 'RENTAL_SALES',
-      message: 'Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax.',
+      message: 'Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax.'
+        + (entry.cca.classes.some(c => c.sales?.dispositions.some(s => s.land))
+          ? ' The CRA pages we checked do not say how to claim a penalty for paying off a mortgage early because of a sale. Ask the CRA before you file. It could lower your tax.' : ''),
     });
     if (!classes) notes.push({
       field, code: 'RENTAL_NO_CCA',

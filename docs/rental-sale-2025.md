@@ -22,6 +22,21 @@ Report [rent and expenses](rental-2025.md) up to the sale as usual, including ze
 - Report buildings in Classes 1, 3 and 6 with their land, including condo land. Use separate classes where required, generally buildings acquired after 1971 at a cost of at least $50,000. For one building sold from a continuing pool, enter `classCapitalCost` for everything in that pool just before sale. Include additions made before the sale. Count fully depreciated items when answering `hasPropertyAtYearEnd`. Equipment in Classes 8 and 12 can have multiple sales. Omit the land and housing questions for equipment.
 - With multiple rental groups, enter `rentalGroup` on each class with a sale. The first group is 1. For housing acquired in 2024 or 2025, use [the holding question and life events](home-sale-2025.md#what-to-enter). [Schedule 3](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-s3/5000-s3-25e.pdf) combines homes and rental housing on 17905 and 17906.
 
+## Price, repairs and mortgage penalties
+
+Enter your share of the full sale price before fees and mortgage repayment, including amounts due after 2025. [Guide T4036, Area F](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) includes payments still to come. [Guide T4037, Claiming a reserve](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4037/capital-gains.html) works out the full gain first. A reserve is optional and outside this estimate.
+
+T4036 chapter 3 treats repairs made only to sell as a capital expense. T4037 lists fixing-up costs under outlays and expenses. Enter these repairs once in `sellingExpenses`. Leave them out of rental expenses, capital cost and additions.
+
+For an ordinary sale with no price moved from land, putting the same repair into 2025 improvements would raise both capital cost and UCC by the repair amount. Net proceeds would rise by that amount too. The lower of cost and net proceeds rises by exactly the same amount as UCC, leaving T776 column 7 unchanged. Net proceeds less capital cost also stays the same on Schedule 3.
+
+For example, take a building that cost $100,000 with $90,000 of UCC and a $1,000 repair made only to sell it.
+
+- At $116,000 with no other fees, recapture is $100,000 minus $90,000, or $10,000. The gain is $115,000 minus $100,000, or $15,000. As an improvement, the same differences are $101,000 minus $91,000 and $116,000 minus $101,000.
+- At $92,000 with $2,000 of other fees and nothing left in the class, the terminal loss is $90,000 minus $89,000, or $1,000. As an improvement it is $91,000 minus $90,000. Neither gives a gain.
+
+Leave a penalty for paying off a mortgage early because of the sale out of both selling costs and rental expenses. T4036 line 8710 normally spreads a penalty over the remaining original term. The CRA guides checked here do not explain how to claim it on sale. Ask the CRA before filing because it could lower your tax.
+
 ## Following the money
 
 [Guide T4036, chapter 4](https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/t4036/rental-income.html) compares the gross building price with both capital cost and its share of UCC. For a pool, multiply UCC by building cost divided by class cost, rounding once to cents. Below both limits, use Calculation A. In the example, lines 3 and 7 give $105,000 and $20,000. Line 13 takes the lower of $85,000 and $90,000. Line 16 leaves $20,000 for land. The terminal loss falls to $5,000 and the land gain is zero.

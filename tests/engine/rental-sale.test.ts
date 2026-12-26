@@ -146,6 +146,36 @@ const soldAt = (proceeds: string, changes: Fields = {}, row: Fields = {}) =>
   one({ proceeds, sellingExpenses: z, land: flat, ...changes }, row);
 const absent = (result: Result, line: string, form = 'T776') => expect(result.lines.some(r => r.ref.form === form && r.ref.line === line)).toBe(false);
 
+test('T4036 Calculation A includes additions made before the sale in line 9', () => {
+  // Lines 3, 7 and 8: 80,000 + 45,000 = 125,000, less min(45,000, 20,000) = 105,000.
+  // Line 9: 90,000 + 10,000 = 100,000. Lines 11 and 12: max(80,000, min(100,000, 100,000)).
+  // Line 13: min(105,000, 100,000) clears the class. Line 16: 125,000 - 100,000 = 25,000.
+  // Only land has a gain on Schedule 3: 25,000 - 20,000 = 5,000.
+  const a = estimate([soldAt('80000.00', { land: { ...land, proceeds: '45000.00' } }, { additions: '10000.00' })]);
+  expect(a.amount('9', table)).toBe(10000000);
+  expect(a.amount('13', table)).toBe(10000000);
+  expect(a.amount('16', table)).toBe(2500000);
+  expect(a.amount('7', area)).toBe(0);
+  absent(a.result, '9948');
+  absent(a.result, '9947');
+  expect(a.schedule('13800')).toBe(500000);
+});
+
+test('the balance note lists only classes still held, including a fully depreciated one', () => {
+  const balances = (rows: unknown[]) => estimate(rows).checklist.filter(n => n.code === 'RENTAL_CCA_BALANCES');
+  // Recapture, break-even and terminal loss all close the class when nothing remains.
+  for (const sale of [sold, soldAt('90000.00'), soldAt('89000.00')]) expect(balances([sale])).toEqual([]);
+  // A zero claim leaves 1,000 for the second building. Class 8 still owns an item after
+  // the 500 sale clears its 500 balance, so it needs the zero carried forward.
+  const kept = { class: '1', openingUcc: '1000.00', additions: z, claim: z };
+  const pool = { ...sold, class: '8', openingUcc: '500.00', hasPropertyAtYearEnd: true, dispositions: [machine] };
+  expect(balances([sold, kept, pool]).map(n => n.message)).toEqual([
+    'Rental CCA cannot create or increase a loss. BrightTax reserves your chosen claims first, then uses the remaining rental income in entry order for maximum claims. You can split the claim differently. This estimate leaves out CCA on anything you did not enter. A larger allowable claim may reduce tax now but leaves less for later. If you already pay no income tax, consider claiming less. Keep these Form T776 column 24 balances for next year. Class 1, building 2 $1,000.00. Class 8 $0.00.',
+  ]);
+  expect(estimate([pool]).checklist).toContainEqual({ field: 'rentalIncome.cca', code: 'RENTAL_SALES', cra: null,
+    message: 'Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax.' });
+});
+
 test.each([
   // Area A 7 = 90000 - min(100000, price). Land sold at cost. 13800 only above 100000.
   ['89999.99', 1, 1, 0, 0], ['90000.00', 0, 0, 0, 0], ['90000.01', -1, 0, 1, 0],
@@ -514,7 +544,7 @@ test('the person sees sale costs, rent, pooling and holding instructions separat
     capitalCost: 'Use the cost before depreciation. Include buying costs and capital improvements. Keep land separate. Enter selling costs such as commissions and legal fees separately.',
     proceeds: 'Enter your share of the full sale price, before selling costs and before paying off any mortgage. Include any part the buyer will pay after 2025. Enter the building, land and any equipment separately.',
     openingUcc: 'Use your confirmed balance for the whole class. Leave out land. For a building in its own class that you rented before 2025 with no other adjustments, use your share of the building cost before 2025, without land, less the depreciation you claimed. If you never claimed any, use that building cost. Use zero for a fully depreciated class. If unsure, ask the CRA for the balance.',
-    claim: 'Leave the claim blank for the maximum or choose a smaller amount. Enter zero for a class with recapture or a terminal loss. Keep every sale even if you choose zero.',
+    claim: 'Enter zero if nothing was left in the class at year-end or the class has recapture. Otherwise, leave the claim blank for the maximum or choose a smaller amount. Keep every sale even if you choose zero.',
     classCapitalCost: 'Add the costs before depreciation of all buildings in this pool just before the sale. Include the building you sold and any improvements. Leave out land.',
     hasPropertyAtYearEnd: 'Did you still own anything in this class on December 31, 2025? Count fully depreciated items. Leave out buildings in separate classes. If unsure, check your records before answering.',
     rentalGroup: 'Which rental group does this sale belong to? The first group is 1. For equipment from different groups in one class, check which group should report any recapture or terminal loss.',
@@ -550,7 +580,8 @@ test('ask the building questions only for buildings, and keep a sale even withou
 - The building was never my principal residence. There was no change of use. I sold the land with the building.
 - If you built or placed housing on land you already owned and the holding question was skipped, answer no unless you owned the finished unit for at least 365 consecutive days.
 - I split the price using the market value of each part. I made any additions in this class before the sale.
-- I excluded repairs made only to sell the property from rental expenses. Repairs I would have made anyway can still qualify.
+- I counted repairs made only to sell the property once, in selling costs. I left them out of improvements and rental expenses. Repairs I would have made anyway can still qualify as rental expenses.
+- I left any penalty for paying off the mortgage early because of this sale out of both selling costs and rental expenses.
 - In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4036, Calculation A, line 5 if unsure.
 - Only for a land loss, check whether you or an affiliated person bought or had the right to buy the same or identical land from 30 calendar days before through 30 calendar days after the sale.
 - If that happened and any of you still owned it or had that right 30 days after the sale, answer no unless you confirmed an exception in Guide T4037. Affiliated people include your spouse or common-law partner and a company you control.`);
@@ -580,7 +611,7 @@ test('ask the building questions only for buildings, and keep a sale even withou
 - If unfinished work does not meet this test in a class with a sale, answer no. Keep the sale and ask the CRA how to report the work.
 - If I improved an older building, I checked Guide T4036 for costs I may have to split between classes.`);
   expect(estimate([sold]).checklist).toContainEqual({ field: 'rentalIncome.cca', code: 'RENTAL_SALES', cra: null,
-    message: 'Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax.' });
+    message: 'Report each sale on Schedule 3 and Form T776. Keep records of how you split the price and costs. If this was your last year renting, mark the final year in Part 1 of Form T776. Check any eligible costs you left out as they may reduce your tax. The CRA pages we checked do not say how to claim a penalty for paying off a mortgage early because of a sale. Ask the CRA before you file. It could lower your tax.' });
 });
 
 test('recapture and taxable gain enter the family income used by both benefit estimates', () => {

@@ -79,9 +79,11 @@ export function rental9936(form: Worksheet, file: RateFile, cca: RentalCca, befo
     'Area A amount ii. Only the rental share is included', [ii, conditions]);
 }
 
-export function rentalCcaWarnings(lines: readonly ResultLine[]): Warning[] {
+export function rentalCcaWarnings(lines: readonly ResultLine[], cca: RentalCca | null | undefined): Warning[] {
+  const closed = new Set(rentalClasses(cca).filter(({ row }) => row.sales?.hasPropertyAtYearEnd === false)
+    .map(({ suffix }) => 'Area A' + suffix));
   const balances = lines.flatMap(({ ref, value }) =>
-    ref.form === 'T776' && ref.line === '24' && ref.part && value.kind === 'money'
+    ref.form === 'T776' && ref.line === '24' && ref.part && !closed.has(ref.part) && value.kind === 'money'
       ? [ref.part.slice('Area A, '.length) + ' ' + show(value.amount)] : []);
   if (!balances.length) return [];
   return [{ code: 'RENTAL_CCA_BALANCES', field: path,
