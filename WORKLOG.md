@@ -1744,3 +1744,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Rechecked the home sale changes at aadaf31 beside the new co-owned rental questions. Requested one sentence so co-owners who sold their whole home are not stopped as an ownership change. It counts as approval once added.
 - Tested: 1,048 earlier returns were unchanged and 1,048 new ones matched my own calculator. 500 returns matched main with the same gain entered as shares, 300 of them with a co-owned rental. All 5,234 tests passed.
 - Left or unclear: Add the sentence and its exact-text test. The limit for widowed co-owners stays for a separate issue.
+
+### 2026-12-25 19:33 - #231 - Codex - hand-worked returns
+- Did: Added six Saskatchewan rental sale returns from the 2025 CRA forms. They cover recapture, building and land gains, OAS repayment, building and appliance terminal losses, Calculation A, CCA on a kept rental and child benefits after selling a condo. The README shows each price split and the T691 calculation proving no minimum tax is due.
+- Tested: A separate exact-arithmetic calculation matched 1,069 tax amounts, 11 counts, 330 benefit amounts and 150 T691 entries. npm ci, both type checks and all 29 format tests passed.
+- Left or unclear: The engine comparison remains for integration.
