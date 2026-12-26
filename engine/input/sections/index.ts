@@ -2,6 +2,7 @@
 import { wageLossReplacement } from './wageLossReplacement';
 import { deferredSecurityOptions } from './deferredSecurityOptions';
 import { northernResidents } from './northernResidents';
+import { minimumTaxCarryover } from './minimumTaxCarryover';
 import { benefits } from './benefits';
 import { otherDependants, otherDependantsConditions } from './otherDependants';
 import { childCare } from './childCare';
@@ -67,7 +68,7 @@ import { studentLoanInterest } from './studentLoanInterest';
 import { volunteer } from './volunteer';
 
 export const SECTIONS = {
-  benefits, northernResidents, deferredSecurityOptions, wageLossReplacement, partner,
+  minimumTaxCarryover, benefits, northernResidents, deferredSecurityOptions, wageLossReplacement, partner,
   statusChangedIn2025, partnerTransfers, pensionSplit, dependentChildren, childCare, otherDependants,
   otherDependantsConditions, eligibleDependantConditions, t4aOas, t4aP, cppElection, t4rifSlips,
   pensionFromSpouseDeath, businessCca, farmCca, selfEmployment, farming, agriInvest, businessVehicle, rentalIncome,

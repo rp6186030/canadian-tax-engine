@@ -68,7 +68,7 @@ const QUESTION_NAMES = [
   'donations',
   'splitIncome',
   'splitIncomeReserve',
-  'minimumTax',
+  'minimumTaxExceptions',
   'foreignIncomeTax',
   'investmentTaxCredit',
   'labourSponsoredFunds',
