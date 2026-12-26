@@ -139,7 +139,7 @@ export function buildingReason(row: BuildingClass, path: string) {
       code: 'FARM_BUILDING_EARLY', cra, message: 'A ' + kind + ' owned before 1972 needs a separate calculation. Check Form T1105 with the CRA.' });
     if (s.qualified === 'unsure') return reasonAt(s.path + '.qualified', { code: 'FARM_BUILDING_QUALIFICATION', cra,
       message: s.structure ? 'Check with the CRA whether this property is real estate and meets the ownership and farming tests in Guide T4002, Chapter 6. Check it separately from the land.'
-        : 'Check who owned and used this ' + kind + ' and when. Ask the CRA about Guide T4002, Chapter 6. Choose No for an estimate without treating the ' + kind + ' as qualified. Your tax may be lower if it qualifies.' });
+        : 'Check who owned and used this building and when. Ask the CRA about Guide T4002, Chapter 6. Choose No for an estimate without treating the building as qualified. Your tax may be lower if it qualifies.' });
   }
 }
 

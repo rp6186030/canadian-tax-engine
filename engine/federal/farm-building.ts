@@ -19,7 +19,7 @@ export type FarmProperty = {
 export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
   const prices = new Map<string, LineAmount>();
   const parcels = new Map(input.farmLandSales.map(p => [p.path, p]));
-  const buildings: FarmProperty[] = [];
+  const linked: FarmProperty[] = [];
   const counts = salesPerParcel(input.farmCca);
   const classes = input.farmCca?.classes ?? [];
   const form = input.farming?.agriPrograms ? 'T1175' : 'T2042';
@@ -27,9 +27,12 @@ export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
   for (const [i, row] of classes.entries()) {
     if (!('classCapitalCost' in row)) continue;
     const field = 'farmCca.classes[' + i + ']';
-    for (const [j, s] of row.dispositions.entries()) {
+    let buildingNumber = 0;
+    for (const s of row.dispositions) {
       if (!isLinked(s)) continue;
-      const kind = isBuilding(s) ? 'building' : 'structure';
+      const building = isBuilding(s);
+      const kind = building ? 'building' : 'structure';
+      if (building) buildingNumber++;
       const parcel = parcels.get('farmLandSales[' + (s.landSale - 1) + ']');
       if (s.yearAcquired < input.birthYear) throw new EntryError(s.path + '.yearAcquired',
         'Enter the year you acquired the ' + kind + '. It cannot be before your year of birth.');
@@ -39,7 +42,7 @@ export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
       const cost = costAmount(row, s);
       if (cost === 'overflow') throw new EntryError(field, 'The balance or total building cost is too large. Check the class amounts.');
       if (cost !== null) {
-        const part = 'Calculation A, Class ' + row.class + (j ? ', building ' + (j + 1) : '');
+        const part = 'Calculation A, Class ' + row.class + (buildingNumber > 1 ? ', building ' + buildingNumber : '');
         const pool = row.classCapitalCost ? [at('capitalCost'), { input: field + '.classCapitalCost' }]
           : row.dispositions.length > 1 ? row.dispositions.map(b => ({ input: b.path + '.capitalCost' })) : [];
         const { asset, land } = calculationA(worksheet(input.taxYear, form, part, lines), s, parcel, parcel.path, field, cost, pool);
@@ -53,9 +56,9 @@ export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
       const proceeds = price?.amount ?? s.proceeds;
       if (s.sellingExpenses > proceeds) throw new UnsupportedError({
         field: s.path + '.sellingExpenses', code: 'FARM_BUILDING_COSTS', cra,
-        message: !isBuilding(s) ? 'Selling costs exceed the structure price. Ask the CRA how to report these costs.'
+        message: !building ? 'Selling costs exceed the structure price. Ask the CRA how to report these costs.'
           : 'Selling costs exceed the building proceeds after any land adjustment. Ask the CRA how to report these costs.' });
-      buildings.push({ qualified: s.qualified, proceeds, adjustedCostBase: s.capitalCost, outlaysAndExpenses: s.sellingExpenses,
+      linked.push({ qualified: s.qualified, proceeds, adjustedCostBase: s.capitalCost, outlaysAndExpenses: s.sellingExpenses,
         gain: depreciableGain(s.capitalCost, proceeds, s.sellingExpenses), depreciable: true,
         priceSources: [at('qualified'), at('yearAcquired'), at('landSale'), ...s.structure ? [at('structure')] : [], price ?? at('proceeds')],
         costs: [at('capitalCost'), at('sellingExpenses')] });
@@ -71,5 +74,5 @@ export function farmSales(input: TaxInput, lines: ResultLine[] = []) {
       priceSources: [at('qualified'), at('yearAcquired'), at('meetsConditions'), price ?? at('proceeds')],
       costs: [at('adjustedCostBase'), at('outlaysAndExpenses')] };
   });
-  return { prices, land, properties: [...land, ...buildings] };
+  return { prices, land, properties: [...land, ...linked] };
 }

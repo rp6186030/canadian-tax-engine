@@ -2166,3 +2166,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Made the one-line change from reviewer re-check 3. The class cost check (Folio S3-F4-C1, 1.90) now shows whenever something is left in the class and the price can matter, even if the sold building was an ordinary purchase.
 - Tested: Added the reviewer's kept shed example. No calculation changed. Type checks and all 5,815 tests passed.
 - Left or unclear: The reviewer looks at this line before the merge.
+
+### 2026-12-26 14:52 - #259 - Codex gpt-6.3-astra high - builder
+- Did: Added farm structures sold with land. Kept machines and fixed structures separate on the form and counted them together once per class. Only buildings can take part of the land price. Documented the old fence questions and CRA checks.
+- Tested: Both type checks and 5,832 tests passed. Checked minimum tax with and without a deduction. All 94,878 rows on 612 existing returns matched 37f1512d, as did 2,000 more cases without a sale. No crashes in 3,000 large Class 8 cases.
+- Left or unclear: One coverage test awaits the hand-worked returns. Independent review is pending. The guides leave placement open for fixed non-buildings. The checklist explains Area E and Class 8 additions in Area B.

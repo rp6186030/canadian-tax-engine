@@ -82,7 +82,7 @@ test('one Class 8 building on the same parcel as a silo and equipment uses the e
   // $164,000 × $100,000 / $205,000 = $80,000. Building price $79,000 moves $1,000.
   // Area E = ($80,000 - $1,000) + $79,000.50. Area D = $5,000.
   const barn = { ...building, structure: 'building', proceeds: '79000.00' };
-  const a = estimate(entries([row({}, { class: '8', openingUcc: '164000.00', dispositions: [barn, machine, silo] })]));
+  const a = estimate(entries([row({}, { class: '8', openingUcc: '164000.00', dispositions: [machine, silo, barn] })]));
   expect(a.amount('9', 'T2042', 'Calculation A, Class 8')).toBe(8000000);
   expect(a.amount('9928', 'T2042', 'Area E')).toBe(15800050);
   expect(a.amount('9926', 'T2042', 'Area D')).toBe(500000);

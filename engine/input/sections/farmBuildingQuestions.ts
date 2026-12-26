@@ -36,7 +36,7 @@ export const farmStructureQuestions = {
   wellEquipment: 'Include only confirmed Class 8 casing, cribwork or water distribution equipment fixed to the land. Check pipes with the CRA. If the sale includes drilling or digging costs you deducted, stop and check with the CRA.',
   help: 'Use market values when splitting the original purchase and the sale. If you left the structure out of a class where you claimed depreciation, ask the CRA for a corrected opening balance. Do not subtract depreciation you never claimed.',
   hasPropertyAtYearEnd: farmBuildingQuestions.hasPropertyAtYearEnd,
-  specialAcquisition: 'Did you inherit this land or any item sold from these classes, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
+  specialAcquisition: 'Did you inherit any of this land or any item sold from these classes, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
   inheritedThisYear: 'Did you inherit any of these structures in 2025 and sell it in 2025 with nothing left in its class?',
   qualified: 'Does this structure qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes only if it is fixed real estate and meets the test, No if it fails the test, or Unsure if you need to check.\n' + test.replace('for land you got', 'for a structure you got').replaceAll(/\bland\b/g, 'structure'),
 };
@@ -46,6 +46,8 @@ export function buildingPrompts(parcels: readonly number[],
   row: Pick<BuildingClass, 'hasPropertyAtYearEnd' | 'openingUcc' | 'additions' | 'dispositions'>,
   answers: { specialAcquisition?: boolean; inheritedThisYear?: boolean; structure?: boolean; wellEquipment?: boolean } = {}) {
   const { classCapitalCost, ...building } = farmBuildingQuestions;
+  // A shared balance can also include a sold machine or another structure.
+  if (row.dispositions.some(s => isLinked(s) && s.structure)) building.specialAcquisition = farmStructureQuestions.specialAcquisition;
   const { wellEquipment, ...structure } = farmStructureQuestions;
   const { landSale, inheritedThisYear, ...common } = answers.structure ? structure : building;
   const specialAcquisition = answers.specialAcquisition !== false;
@@ -87,7 +89,7 @@ export function buildingStatements(rows: BuildingClass[], acquisition: Acquisiti
     ...structures ? [
       'I sold each structure with my farm land at market value. I owned it directly and sold my entire share. I was a Canadian tax resident throughout my ownership. There was no change of use.',
       'I checked each class and whether each structure was a building. I entered only fixed structures here and kept movable equipment separate.',
-      'I know each original cost and included it in the correct class. I never deducted that cost as an expense. Deducting repairs is fine.',
+      'I know each original cost. It was a capital cost, and I never deducted it as an expense. Repairs are separate. If I left a structure out of a class where I claimed depreciation, I used a corrected class balance from the CRA.',
     ] : [],
     'I left land out of the opening balance and additions. I used the same cost before depreciation for Schedule 3 and the depreciation calculation.',
     ...acquisition === 'ordinary' ? [] : [

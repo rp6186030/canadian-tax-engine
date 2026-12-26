@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { values as v } from '../../data/2025/federal.json';
+import { values as sk } from '../../data/2025/saskatchewan.json';
 
 test('RC4060 pp.107–108 and T4002 CCA chart, including Class 8 silage buildings', () => {
   for (const [entry, number, rate] of [[v.rentalCcaRate6, '6', '10%'], [v.businessCcaRate8, '8', '20%']] as const) {
@@ -15,4 +16,6 @@ test('RC4060 pp.107–108 and T4002 CCA chart, including Class 8 silage building
   expect([v.capitalGainsInclusionRate.rate, v.capitalGainsDeductionLimit.amount, v.minimumTaxCapitalGainsDeductionRate.rate,
     v.minimumTaxBasicExemption.amount, v.minimumTaxRate.rate, v.minimumTaxCreditRate.rate])
     .toEqual(['50%', '625000.00', '40%', '177882.00', '20.5%', '50%']);
+  // SK428 p.3 lines 65 and 68, T1237 p.1 opening instructions.
+  expect([sk.minimumTaxRate.rate, sk.farmCreditIncomeThreshold.amount]).toEqual(['50%', '53463.00']);
 });

@@ -31,7 +31,7 @@ test('the old fence question applies even to a separate parcel with no buildings
     sellingExpenses: 'What did you spend to sell it? Include its share of commissions and legal fees and any repairs made only to sell it. Count each cost once. Enter zero if none.',
     help: 'Use market values when splitting the original purchase and the sale. If you left the structure out of a class where you claimed depreciation, ask the CRA for a corrected opening balance. Do not subtract depreciation you never claimed.',
     hasPropertyAtYearEnd: 'Did you still own anything in this class at year-end? Count fully depreciated items, including fences in Class 6. If unsure, check your records before answering.',
-    specialAcquisition: 'Did you inherit this land or any item sold from these classes, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
+    specialAcquisition: 'Did you inherit any of this land or any item sold from these classes, receive any of it as a gift, or get any of it from a relative or connected business? Answer yes if unsure.',
     qualified: 'Does this structure qualify as farm property for the capital gains deduction? Check it separately from the land. Choose Yes only if it is fixed real estate and meets the test, No if it fails the test, or Unsure if you need to check.\n'
       + farmLandQuestions.qualified.split('\n').slice(1).join('\n').replace('for land you got', 'for a structure you got').replaceAll(/\bland\b/g, 'structure'),
   });
@@ -49,7 +49,7 @@ test('the old fence question applies even to a separate parcel with no buildings
   expect(conditions.split('\n').slice(-7)).toEqual([
     '- I sold each structure with my farm land at market value. I owned it directly and sold my entire share. I was a Canadian tax resident throughout my ownership. There was no change of use.',
     '- I checked each class and whether each structure was a building. I entered only fixed structures here and kept movable equipment separate.',
-    '- I know each original cost and included it in the correct class. I never deducted that cost as an expense. Deducting repairs is fine.',
+    '- I know each original cost. It was a capital cost, and I never deducted it as an expense. Repairs are separate. If I left a structure out of a class where I claimed depreciation, I used a corrected class balance from the CRA.',
     '- I left land out of the opening balance and additions. I used the same cost before depreciation for Schedule 3 and the depreciation calculation.',
     '- I received the full price by the end of 2025. I split the price at market value and counted each selling cost once. I kept the sale, selling costs, recapture and terminal loss out of my other income and expense entries.',
     '- I did not sell to a current or former spouse or common-law partner, a trust for either of us or a business either of us controls. I did not get a structure from a partner during their lifetime.',
@@ -83,6 +83,11 @@ test('special costs, an inherited fence, class timing and connected land in mixe
   expect(ask([mixed('89999.99')], 'special').conditions).toContain(limited);
   expect(ask([mixed('89999.99', true)]).conditions).toContain(limited);
   const machine = { capitalCost: '5000.00', proceeds: '4000.00', sellingExpenses: z };
+  // A Class 8 building sharing a pool with a machine also asks about that machine.
+  const { pool } = ask([row({}, { class: '8', dispositions: [machine, { ...building, structure: 'building' }] })]);
+  const prompts = buildingPrompts([1], pool).questions;
+  expect(prompts.specialAcquisition).toBe(farmStructureQuestions.specialAcquisition);
+  expect(prompts).toHaveProperty('parcelHelp');
   const equipment = ask([row({}, { class: '8', dispositions: [silo, machine] })]).conditions;
   expect(equipment.split('\n')).toContain('- For equipment sales only');
   expect(equipment.split('\n')).toContain('- I left land, buildings and structures out of the equipment prices. The sale included no quota or goodwill.');
