@@ -39,7 +39,7 @@ Investment land uses **13599** for proceeds and **13800** for the signed gain or
 
 BrightTax requires direct ownership from 1982 onward and Canadian residency throughout. It excludes trusts, partnerships, farms, investments in housing, uncertain family values, reserves, foreclosures, repossessions and changes of use.
 
-- Stop if any part was inherited, received as a gift or transferred to or from a current or former spouse or common-law partner. A rollover can bring earlier years of ownership into the calculation (Folio S1-F3-C2, paragraphs 2.69–2.71). Check the T664 or T664(Seniors) election only if you owned the property on February 22, 1994. BrightTax cannot handle that election.
+- For a home received at tax cost from a current, former or deceased spouse or common-law partner, use [the partner transfer questions](home-from-spouse-2025.md) instead. Other inheritances, gifts and transfers to or from a partner stop the estimate. If either owner held the property on February 22, 1994, check for a T664 or T664(Seniors) election. BrightTax cannot handle that election.
 - If rental or business use was minor, there were no structural changes for it and nobody claimed CCA on the home, enter the sale in the home and land section only. Still report any rental or business income (folio paragraphs 2.59–2.60).
 - BrightTax stops a designation for a lot over **0.5 hectare** or a December 31 acquisition. The form counts tax years ending after acquisition on lines 1 and 5. You may still qualify for an exemption. Keep the chosen years and check T4037 chapter 6. Clearing them would tax the whole gain.
 - The form's family confirmation includes qualifying children under **18**. Use the earlier partner guidance for years before **2001**.
