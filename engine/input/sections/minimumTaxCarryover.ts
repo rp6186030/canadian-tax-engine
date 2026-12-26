@@ -6,7 +6,7 @@ export const minimumTaxQuestions = {
   available: [
     'How much unused alternative minimum tax do you have from 2018 to 2024?',
     '- Check your latest CRA notice of assessment or reassessment.',
-    '- Leave this section blank if you have none. If you are unsure, answer yes to the minimum tax exceptions question.',
+    '- Leave this section blank if you did not pay alternative minimum tax for any of those years or have none left. If you paid it and cannot confirm the balance, answer yes to the minimum tax exceptions question.',
   ].join('\n'),
   from2018: [
     'How much of that balance is from 2018?',

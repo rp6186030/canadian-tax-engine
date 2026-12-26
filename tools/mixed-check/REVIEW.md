@@ -2327,11 +2327,10 @@ existing rental warning.
 
 Run the directed input named `Infirm adult with only 30425 and minimum
 tax delta +1` from `infirm_adult_boundaries()` with
-`questions.otherPersonSplitIncome` set to true. The engine reports
-`MINIMUM_TAX_OWED` before the split-income check. The oracle expects the
-T1206 reason because the engine has yet to establish an AMT liability.
-The public engine stops in both cases. The difference is its message
-that the filer owes minimum tax.
+`questions.otherPersonSplitIncome` set to true. At the time of this review, the engine
+reported minimum tax due before checking split income. The oracle expected
+the T1206 reason because the engine had yet to establish a minimum tax
+liability. Both stopped the return, but gave different reasons.
 
 | Row | With $22,000.00 on T1 line 23600 of the adult's return | With $29,000.00 on T1206 line 6 |
 | --- | ---: | ---: |
@@ -3794,7 +3793,7 @@ and an over-refusal for the form facts in this case.
 | --- | ---: | --- |
 | `MOVING_EXPENSE_ALLOCATION` | 910 | Correct refusal given the inputs. The allowable deduction differs across possible workplace shares of CPP and T777 expenses. |
 | `MOVING_CPP_ALLOCATION` | 126 | Correct refusal given the inputs. The allowable deduction depends on the enhanced CPP share. |
-| `MINIMUM_TAX_OWED` | 103 | Correct. Independent T691 Part 5 row 11 is positive. |
+| Minimum tax due | 103 | The engine stopped these returns at the time of this review. The independent calculation gave a positive T691 Part 5 row 11. |
 | `T4E_MULTIPLE_REPAYMENTS` | 2 | Both appeared below $82,125, one with two positive regular-benefit slips and one with an added zero-dollar slip in the invariant check. Project policy explains both refusals. The CRA chart is inactive and the correct repayment is $0.00 in both. |
 | `T4E_STOPPING_BOXES` | 1 | Correct scope refusal. The flag identifies an unsupported or unexplained slip box or code. |
 | `T5007_BOX11_REVIEW` | 1 | Correct scope refusal. The supplied answer leaves the person who must report box 11 unresolved. |

@@ -1966,3 +1966,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Joined the equipment sales work from main. Kept the recapture and minimum tax reminders. Checked that equipment gains stay out of the rental calculation.
 - Tested: Both type checks and all 5,610 tests passed. Checked a tie and one cent of minimum tax on business and farm sales, with and without a rental loss. Checked the stop for missing rental charges. All existing return files are unchanged and the six equipment returns match main.
 - Left or unclear: The original one-cent case still stops because basic federal tax is negative. The new cases have positive basic tax and show the bill. Independent review is pending.
+
+### 2026-12-25 20:57 - #244 - Codex GPT-6.3 Astra - builder
+- Did: Clarified who needs to confirm an earlier minimum tax balance or report a business outside Saskatchewan. Used the T691 special credit in the unused foreign tax reminder. Explained why the carrying charge split leaves tax unchanged when rentals made a profit. Updated the notes on when the engine stops.
+- Tested: Both type checks and all 5,613 tests passed. The reminder stays off when credits cover all $1,165.85 paid and appears when $25.89 is unused. Checked the rental message at break-even and verified that both ends of the charge range give zero on T691 Part 1 line 7 for a profit. No expected amounts changed.
+- Left or unclear: The mixed check still compares against the earlier refusal. Only its documentation changed.
