@@ -1,7 +1,8 @@
 // T691 E (25) notes 1–6, 11 and 12. Amounts in cents.
 import { expect, test } from 'vitest';
+import { rent } from './farm-land-helpers';
 import { expectMinimumTax } from './minimum-tax-assertions';
-import { blocked, box, estimate, input, invalid, one, prior, rate, run, slip, z } from './t5013-helpers';
+import { blocked, box, estimate, type Fields, input, invalid, one, prior, rate, run, slip, z } from './t5013-helpers';
 
 const part = 'Part 1';
 const t = (n: number) => prior('T691', String(n), part);
@@ -105,6 +106,60 @@ test('the bounds themselves matter at the first cent of minimum tax', () => {
   // A breakdown of 215 with full cover also leaves the tie.
   estimate(one({ ...funds, box210: '1.00', box215: '1.00', incomeForBox215: '1.00' })).blank('1', 'T691', part);
   invalid({ t5013Slips: [slip({ box220: '90071992547409.91' }), slip({ box220: '0.01' })] }, 't5013Slips');
+});
+
+function needsDetail(fields: Fields, field: string) {
+  const a = run(fields);
+  expect(a.status).toBe('unsupported');
+  if (a.status === 'unsupported') expect(a.reasons).toContainEqual(expect.objectContaining({ code: 'T5013_MINIMUM_TAX', field }));
+}
+
+test('gross rent or rental charges beside box 040 can change minimum tax and line 40427 without net rent', () => {
+  const own = rent('10000.00').rentalIncome;
+  const job = { box10: 'SK', box14: '60000.00', box16: '3361.75', box16A: z, box18: '984.00', box20: null, box22: null,
+    box24: '60000.00', box26: '60000.00', box28: { cppQpp: false, ei: false, ppip: false }, box44: null, box52: null,
+    box55: null, hasOtherBoxesOrCodes: false };
+  const entry = (proceeds: string) => ({
+    t4Slips: [job],
+    rentalIncome: { ...own, expenses: { ...own.expenses, repairs: '40000.00' }, minimumTaxCarryingCharges: z },
+    capitalGains: { meetsConditions: true, dispositions: [{ type: 'shares', proceeds, adjustedCostBase: z, outlaysAndExpenses: z }] },
+  });
+  const gross = { box117: '60000.00', box040: '40000.00' };
+  const claim = { ...entry('300000.00'), minimumTaxCarryover: { available: '4271.93', claimed: '4271.93', from2018: z, meetsConditions: true } };
+  const sale = entry('372000.00');
+  // Own rent = 10000 - 40000 = -30000. At full rental CCA, T691 rows 5 to 7
+  // are 40000, 10000 and 30000. At zero CCA all three are zero. The change
+  // costs $9,214.64 including the SK addition. A blank 220 cannot settle either bill.
+  const full = one({ ...gross, box220: '40000.00' });
+  const none = one({ ...gross, box220: z });
+  const a = estimate({ ...sale, ...full });
+  expect([5, 6, 7].map(n => a.amount(String(n), 'T691', part))).toEqual([4000000, 1000000, 3000000]);
+  expect(a.outcome).toEqual({ kind: 'balanceOwing', amount: 7828536 });
+  expect(estimate({ ...sale, ...none }).outcome).toEqual({ kind: 'balanceOwing', amount: 6907072 });
+  // At $300,000 of gains, the $4,271.93 credit fits only if there is no current minimum tax.
+  expect(estimate({ ...claim, ...none }).amount('40427')).toBe(427193);
+  blocked({ ...claim, ...full }, 'MINIMUM_TAX_SAME_YEAR');
+  // A printed zero in 117 still identifies a rental. Zero charges alone do not.
+  const charges = (amount: string) => ({ box040: '40000.00', box210: amount, box212: amount });
+  expect(estimate({ ...sale, ...one(charges(z)) }).outcome).toEqual({ kind: 'balanceOwing', amount: 6907072 });
+  for (const fields of [gross, { ...gross, box107: z }, { ...gross, box117: z }, charges('0.01')]) {
+    for (const example of [sale, claim]) needsDetail({ ...example, ...one(fields) }, 't5013Slips[0].box220');
+  }
+});
+
+test('an unsure loss in box 151 could offset a known rental gain on another slip', () => {
+  // Net gain $340569.53 leaves the taxes tied. Rent -$1 plus $1 CCA gives zero before gains.
+  // Half the known $2 rental gain covers the CCA unless the $2 loss is also rental.
+  // In that case row 6 is zero and the $1 on row 7 triggers minimum tax.
+  const pair = (rentalCapitalGain: string) => ({ t5013Slips: [
+    slip({ box151: '340571.53', rentalCapitalGain: '2.00', box107: '-1.00', box128: '1.00', box220: '1.00' }),
+    slip({ box151: '-2.00', rentalCapitalGain }),
+  ] });
+  estimate(pair(z)).blank('1', 'T691', part);
+  const a = estimate(pair('-2.00'));
+  expect(a.amount('6', 'T691', part)).toBe(0);
+  expect(a.amount('7', 'T691', part)).toBe(100);
+  needsDetail(pair('unsure'), 't5013Slips[1].rentalCapitalGain');
 });
 
 test('Part 4 uses only taxed income and the allowed part of box 171', () => {
