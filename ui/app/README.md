@@ -12,12 +12,22 @@ Open **More** on Your slips and read the whole list. Select every topic that app
 including topics marked **Not in the app yet**. If you need one of those, BrightTax
 will tell you why it cannot give an estimate. On each T4, copy every amount, code
 and check mark. Leave empty boxes blank. Enter a printed zero as `0.00`.
-Your total appears only after Review. An edit clears it.
+A code in box 29 stops the estimate. If box 85 is filled, choose whether
+to claim those premiums. A claim needs the medical form, which is still to come.
+If you leave the claim out, the estimate excludes the refundable medical expense
+supplement on line 45200. The Canada Child Benefit is separate from your refund.
+
+Answer the foreign property question even if you only invest through a Canadian
+broker. Your total appears only after Review. An edit clears it.
 
 Your browser can keep names and answers on this device. On a shared computer,
 untick **Save my answers on this device**. **Clear my answers** asks before it
-removes the copy. If saving fails, keep the page open. If another tab has saved
-changes, check that copy before continuing. An unreadable copy is left alone.
+removes the copy. Wait for **Saving…** to disappear before reloading or closing.
+If saving fails, keep the page open and check the other tab for changes. If this
+browser cannot lock the draft, use only one tab. Unreadable copies are left alone.
+
+The app only opens canada.ca when you follow the marked link on What to do next.
+It opens a separate tab without sending your answers or the file address.
 
 ## Building and checking a copy
 
@@ -30,10 +40,9 @@ The generated file stays out of Git.
 - `npm test` runs all three TypeScript checks and the tests together.
 - `npm run app:check` checks just the browser code.
 - `npm run app:build && node ui/app/tests/browser.mjs` uses Chrome with temporary
-  profiles. The runner uses an existing Playwright install in the npm cache.
-  To choose a different existing install, set `PLAYWRIGHT_PATH` to the absolute
-  path of its `node_modules/playwright` folder. No browser test enters tax answers
-  through storage or the app's code.
+  profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
+  uses Node and Chrome’s private debugging pipe. It needs no extra packages.
+  The existing GitHub job `test` runs this and `npm test` side by side.
 - `node ui/app/tests/mutations.mjs` checks 31 mistakes in memory. It leaves
   the source files alone.
 
