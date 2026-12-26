@@ -29,7 +29,7 @@ app.before(status);
 function save() {
   if (started && saving && !incompatible && !store.save(s)) {
     saving = false;
-    warning = 'Your latest answers could not be saved. The earlier copy was kept. Keep this page open.';
+    warning = 'Your latest answers could not be saved. The saved copy may have changed in another tab. Keep this page open and check the other copy.';
     const control = byName('save');
     if (control) control.checked = false;
   }
@@ -180,7 +180,7 @@ function change(input: HTMLInputElement | HTMLSelectElement) {
   if (name === 'full') return;
   if (name === 'save') {
     saving = checked;
-    warning = saving || store.clear() ? '' : 'This browser could not remove the saved copy.';
+    warning = saving || store.clear(false) ? '' : 'This browser could not remove the saved copy.';
     return save();
   }
   result = undefined;
