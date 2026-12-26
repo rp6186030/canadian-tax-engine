@@ -1784,3 +1784,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan returns from the 2025 CRA forms. The examples cover both sides of spousal RRSP and RRIF withdrawals, prior attribution, child benefits and a widowed senior. The README follows the contributions by year and shows zero minimum tax in all six cases.
 - Tested: A separate exact-arithmetic script checked 743 return amounts, four counts, 327 benefit amounts and 102 T691 table cells. The two pairs of partner returns reconcile. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Compare the saved returns with the engine when the spousal plan work is integrated.
+
+### 2026-12-25 19:45 - #234 - Codex - hand-worked return correction
+- Did: Removed T1 line 12900 from return 03. The recipient has no RRSP withdrawal income to report after T2205 row 10 allocates the full withdrawal to the partner. T2205 row 11 shows $0.00.
+- Tested: All 29 format tests passed. Checked that the fixture diff removes only T1 line 12900.
+- Left or unclear: The engine comparison remains for integration.
