@@ -228,8 +228,8 @@
     {
       "form": "Schedule 3",
       "line": "17905",
-      "amount": "0.00",
-      "working": "The Canadian housing unit was held for at least 365 consecutive days."
+      "count": 0,
+      "working": "No. The Canadian housing unit sold was held for at least 365 consecutive days."
     },
     {
       "form": "Schedule 3",

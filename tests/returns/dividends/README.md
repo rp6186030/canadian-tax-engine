@@ -1,9 +1,8 @@
 # Canadian dividends: independent 2025 returns
 
 Issue #55. Prepared by Codex from official CRA sources, checked **2026-12-23**.
-There are 28 invented returns: one complete mixed-dividend return, 24 listed
-returns through signed T1 row 167, and three AMT refusals containing only T691
-workings. No engine source, engine tests or other agents' answers were used to
+There are 28 invented returns, including one complete mixed-dividend return
+and 27 listed returns through signed T1 row 167. No engine source, engine tests or other agents' answers were used to
 calculate the expected amounts. This is preparer checking, not reviewer approval.
 
 ## Sources
@@ -116,9 +115,7 @@ Saskatchewan minimum tax at SK428 row 68.
 
 ## Refusals and blank fields
 
-These cases belong in implementation input/scope tests, not successful numeric
-fixtures. The documented fixture refusal format only covers AMT, so the other
-refusals are recorded here:
+These cases belong in the engine's dividend input and scope tests.
 
 - Within either T5 triple, a positive amount with either companion box omitted
   or null is invalid. For example, positive box 10 without boxes 11/12, or
@@ -148,14 +145,11 @@ was not committed as production code. No expected answer was changed to match
 engine output.
 
 `npm run typecheck` passed. `npx vitest run tests/returns/format.test.ts` passed
-all 20 tests. Engine comparison and independent reviewer approval await the
-separate issue #55 implementation.
+all 20 tests at the original checkpoint. The #244 engine comparison matched
+all amounts in the completed returns 18–20.
 
 Original format follow-up: all 24 listed returns omit blank T1 25700, T1 41600
 and row 2 of the line 34990 worksheet. The eligible-only T5 case also omits
 Saskatchewan dividend worksheet B and row 1 because no other-dividend amount
-was entered. This removes 74 placeholder zeros, leaving 2,989 monetary entries.
-All retained amounts, explicit input zeros and calculated zeros are unchanged;
-the complete return and three AMT refusals are unchanged. Included new-form
-rows have no additional printed five-digit field codes to substitute for their
-row numbers or letters.
+was entered. This removed 74 placeholder zeros, leaving 2,989 monetary entries
+in that checkpoint.
