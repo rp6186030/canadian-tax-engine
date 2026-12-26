@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { boxLabel } from '../pages';
+import { boxLabel } from '../labels';
 import { keys } from '../forms';
 
 // Independently check the complete set rendered, including the entries that stop.

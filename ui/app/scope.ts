@@ -9,7 +9,8 @@ import review from './scope-review.json';
 
 export const residence = 'livedOutsideSaskatchewanAtEndOf2024';
 export const categories = { ...groups, 'Other income, claims and special taxes': { ...topics, ...split } };
-export const titles: Record<string, string> = Object.assign({}, ...Object.values(categories), names);
+export const titles: Record<string, string> = Object.assign({}, ...Object.values(categories));
+for (const [id, title] of Object.entries(names)) if (Object.hasOwn(titles, id)) titles[id] = title;
 export const topicText = (id: string) => titles[id] + (help[id] ? ' — ' + help[id] : '');
 export const statement = 'I read the whole list. Nothing else on it applied to me in 2025.';
 export const listSignature = (chosen: string[]) => JSON.stringify([statement, chosen,

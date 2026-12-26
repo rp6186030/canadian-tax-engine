@@ -1,3 +1,19 @@
+import { askPremiums } from './forms';
+
+export function officialURL(address: string) {
+  const url = new URL(address);
+  if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+      !/^(www\.)?(canada|saskatchewan)\.ca$/.test(url.hostname)) throw Error('Unknown government link.');
+  return url.href;
+}
+
+export function boxLabel(key: string) {
+  if (key === 'claim85') return askPremiums;
+  const code = key.slice(3);
+  const heading = Number(code) >= 30 && !['44','45','46','52','55','56'].includes(code) ? 'Code ' : 'Box ';
+  return heading + code + ' · ' + boxes[key];
+}
+
 export const yearPages: [string, Record<string,string>, string[]][] = [
   [
     'Work and income',

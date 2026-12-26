@@ -36,6 +36,12 @@ test('only the exact confirmed list covers inapplicable questions, without chang
   } finally { report.rrspTransfer.ask = prior; }
 });
 
+test('every employee has to answer the T1135 question separately', () => {
+  const groups = lastChecks(newDraft(), ['t4Slips']).flat();
+  expect(groups.filter(group => group.ids.includes('foreignPropertyReporting')).map(group => group.ids))
+    .toEqual([['foreignPropertyReporting']]);
+});
+
 test('a direct answer survives removal of the box that first triggered its question', () => {
   const draft = newDraft();
   const chosen = ['t4Slips'];

@@ -37,6 +37,17 @@ test('the full confirmed flow calculates without saving any derived answers', ()
   }
 });
 
+test('a missing T1135 answer stops at Review and Yes restores the T1135 warning', () => {
+  const s = complete();
+  const field = 'questions.foreignPropertyReporting';
+  delete s.draft.values[field];
+  expect(employeeResult(s)).toBeUndefined();
+  expect(pending(s)).toContainEqual({ step: 'scope', box: field });
+  s.draft.values[field] = 'true';
+  const result = employeeResult(s);
+  expect(result?.status === 'estimate' && result.checklist.some(item => item.message.includes('T1135'))).toBe(true);
+});
+
 test('every other topic blocks the estimate, even if the list was confirmed', () => {
   const s = complete();
   for (const id of Object.keys(titles)) if (id !== 't4Slips') {

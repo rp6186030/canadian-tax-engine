@@ -48,6 +48,9 @@ function controls(page, keyboard = false) {
     });
     for (const a of await page.locator('a[href]').all()) {
       assert.match(await a.getAttribute('href'), /^https:\/\/(www\.)?(canada|saskatchewan)\.ca\//);
+      assert.equal(await a.getAttribute('target'), '_blank');
+      const url = new URL(await a.getAttribute('href'));
+      assert.equal(url.search + url.hash, '');
       assert.match(await a.innerText(), /opens (canada|saskatchewan)\.ca/);
       assert.equal(await a.getAttribute('rel'), 'noopener noreferrer');
     }
@@ -113,7 +116,10 @@ async function run(file, width, stop = false) {
     for (let step = 0; await page.locator('.scope-group').count(); step++) {
       assert.ok(step < 32, 'Last checks did not advance');
       await fit();
-      if (await field('questions.foreignPropertyReporting').count()) await radio('questions.foreignPropertyReporting');
+      if (await field('questions.foreignPropertyReporting').count()) {
+        assert.match(await page.locator('main').innerText(), /foreign bank accounts.*non-registered foreign shares.*Canadian broker/);
+        await radio('questions.foreignPropertyReporting');
+      }
       for (const button of await page.locator('button[data-go^="none:"]').all()) await activate(button);
       await next();
     }
@@ -185,17 +191,18 @@ async function device() {
   const label = '<b>Example</b>';
   let context = launch(profile, url, errors);
   try {
+    const settled = page => page.locator('main[aria-busy="false"]').waitFor();
     const openFile = async () => {
       const page = await context.newPage();
-      await controls(page).go('start');
+      await controls(page, true).go('start');
+      await settled(page);
       return page;
     };
     const first = await openFile();
     await controls(first).type('first', label);
-    const settled = page => page.locator('main[aria-busy="false"]').waitFor();
     await settled(first);
     await first.reload();
-    await controls(first).go('start');
+    await controls(first, true).go('start');
     assert.equal(await controls(first).field('first').inputValue(), label);
     await settled(first);
     await context.close();
@@ -205,7 +212,6 @@ async function device() {
     assert.equal(await field('first').inputValue(), label);
     assert.match(await page.locator('aside').textContent(), /<b>Example<\/b>/);
     const other = await openFile();
-    await settled(other);
     // Hold the same Web Lock in a second tab. No keystroke can be saved
     // until it is released, then all the waiting edits must be written.
     const initial = await saved(page);
@@ -267,8 +273,8 @@ async function corrections() {
     const { field, radio, go, next, type, fit } = controls(page);
     await go('start');
     await field('province').selectOption('Saskatchewan');
-    await type('birthYear', '1980');
-    await field('birthMonth').selectOption('1');
+    await type('birthYear', '1992');
+    await field('birthMonth').selectOption('3');
     await radio('residentOfSaskatchewanAllYear', true);
     await radio('questions.livedOutsideSaskatchewanAtEndOf2024');
     await field('maritalStatus').selectOption('married');
@@ -288,6 +294,8 @@ async function corrections() {
     await next();
     await page.locator('summary').click();
     await page.locator('[name=listReviewed]:enabled').waitFor();
+    assert.match(await page.locator('#list').innerText(), /Tips and occasional pay missing from your T4/);
+    assert.match(await page.locator('#list').innerText(), /T3 box 38 or T5013 box 209/);
     const search = page.locator('input[type=search]');
     await search.fill('rrsp');
     await field('topic-rrsp').click();
@@ -339,6 +347,10 @@ async function corrections() {
     await go('edit:t4Slips');
     assert.equal(await field('t4Slips.0.box14').inputValue(), '$1,234.50');
     await radio('t4Slips.0.hasOtherBoxesOrCodes');
+    // Reproduce the reviewer's invented return with $1,300 of premiums.
+    await field('t4Slips.0.box14').fill('18000.00');
+    for (const [box, amount] of Object.entries({ 16: '862.75', 18: '295.20', 22: '540.12', 24: '18000.00', 26: '18000.00' }))
+      await type('t4Slips.0.box' + box, amount);
     await page.locator('section details summary').click();
     await type('t4Slips.0.box85', '1300');
     await field('slip-0').click();
@@ -350,6 +362,8 @@ async function corrections() {
     await next();
     await next();
     assert.match(await page.locator('main').innerText(), /refundable medical expense supplement on line 45200/);
+    assert.equal(await page.locator('h1').innerText(), 'Estimated refund');
+    assert.equal(await page.locator('output').innerText(), '$540.12');
     await fit();
     console.log('Unsupported topics, confirmation, skip, errors, focus and unknown codes passed');
   } finally { await page.close(); }

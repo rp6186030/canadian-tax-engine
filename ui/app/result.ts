@@ -1,6 +1,7 @@
 import { formatDollars } from '../../engine/money';
 import type { ResultLine } from '../../engine/result';
 import type { ScreenResult } from './estimate';
+import { officialURL } from './labels';
 import { btn, div, el, h1, h2, p, row, tick } from './elements';
 
 const forms: Record<string, string> = {
@@ -10,13 +11,6 @@ const forms: Record<string, string> = {
   'Schedule 9': 'Schedule 9 · Donations and gifts', T691: 'T691 · Alternative minimum tax',
   CCB: 'CCB · Canada Child Benefit', CGEB: 'CGEB · Canada Groceries and Essentials Benefit',
 };
-
-export function officialURL(address: string) {
-  const url = new URL(address);
-  if (url.protocol !== 'https:' || url.username || url.password || url.port ||
-      !/^(www\.)?(canada|saskatchewan)\.ca$/.test(url.hostname)) throw Error('Unknown government link.');
-  return url.href;
-}
 
 function workings(lines: readonly ResultLine[]) {
   return [...new Set(lines.map(l => l.ref.form))].map(form =>

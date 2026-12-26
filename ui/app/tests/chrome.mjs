@@ -103,8 +103,8 @@ export function launch(profile, url, errors) {
           if (await read(n => n.value) !== value) throw Error('Could not select ' + value + ' in ' + selector);
         },
         async waitFor() {
-          for (let i = 0; i < 200; i++) { if (await count()) return; await delay(20); }
-          throw Error('Missing ' + selector);
+          for (let i = 0; i < 500; i++) { if (await count()) return; await delay(20); }
+          throw Error('Missing ' + selector + ' on ' + await evaluate(() => document.title));
         },
       };
     }

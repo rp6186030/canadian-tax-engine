@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { expect, test } from 'vitest';
 
-import { officialURL } from '../result';
+import { officialURL } from '../labels';
 
 test('only HTTPS government destinations can be opened on request', () => {
   for (const host of ['www.canada.ca','canada.ca','www.saskatchewan.ca','saskatchewan.ca']) {

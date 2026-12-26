@@ -6,7 +6,7 @@ import { checks, common, entered, exemptions, more, pending, provinces, slipSign
 import { help } from './topic-help';
 import { categories, listSignature, residence, statement, titles } from './scope';
 import { askPremiums } from './forms';
-import { boxes, yearPages } from './labels';
+import { boxLabel, yearPages } from './labels';
 import { btn, details, div, el, field, h1, h2, p, question, row, tick } from './elements';
 
 export const nameOf = (s: Employee) => [s.draft.displayNames.first, s.draft.displayNames.last].join(' ').trim();
@@ -94,13 +94,6 @@ export function picker(s: Employee, opened: boolean) {
   return [h1('Your slips'), p('Keep only the slips and situations you have. Untick anything that does not apply.', 'lead'),
     ...selected, list, div('notice', confirm, el('small', { id: 'confirmHelp' }, opened ?
       'Check this only after reading every topic.' : 'Open More and read the whole list first.'))];
-}
-
-export function boxLabel(key: string) {
-  if (key === 'claim85') return askPremiums;
-  const code = key.slice(3);
-  const heading = Number(code) >= 30 && !['44','45','46','52','55','56'].includes(code) ? 'Code ' : 'Box ';
-  return heading + code + ' · ' + boxes[key];
 }
 
 export function slips(s: Employee) {
