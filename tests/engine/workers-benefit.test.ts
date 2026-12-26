@@ -48,7 +48,7 @@ function schedule(pay: string, net = pay, changes: Loose = {}, other = '0.00', r
   for (const [line, amount] of Object.entries({ '10100': pay, '10400': other, '23400': net, '23500': repayment })) {
     t1.money(line, 'Invented earlier row', parseDollars(amount), 'Test entry', [{ input: 'test' }]);
   }
-  draft.ask('T1', '13010');
+  draft.askEach('T1', ['12500', '13010']);
   draft.ask('T1', '41500');
   draft.ask('T1', '45300');
   draft.finish();

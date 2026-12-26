@@ -6,6 +6,7 @@ import { EntryError } from '../entry-error';
 import { add, floorAtZero, minCents, subtract, ZERO } from '../money';
 import { applyRate } from '../rate';
 import { UnsupportedError } from '../unsupported-error';
+import { rdsp, rdspCents } from './rdsp';
 import { eiChart } from './ei-social-benefits';
 import { federalRates, show, worksheet, type LineAmount, type Source } from './worksheet';
 
@@ -28,7 +29,7 @@ export const supplements: AddedLine = input => draft => {
 };
 
 const uccb = { input: 'questions.universalChildCareBenefit' };
-const rdsp = { input: 'questions.rdspIncome' };
+const rdspQuestion = { input: 'questions.rdspIncome' };
 const deductions = { input: 'questions.otherDeductions' };
 const chart = (draft: Draft, line: string) => worksheet(draft.taxYear, '5000-D1', `Line ${line} worksheet`, draft.lines);
 
@@ -44,16 +45,20 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
   const label = 'Social benefits repayment';
   const payment = (amount: LineAmount['amount'], working: string, sources: Source[]) =>
     t.money('23500', label, amount, working, sources);
-  const aboveEiThreshold = before.amount > threshold.amount;
-  const eiRequired = ei && aboveEiThreshold;
-  const repayment = aboveEiThreshold && input.t4eSlips.length
-    ? eiChart(input, rates, draft, before) : null;
+  // T1 p. 4 and D1 p. 2 use unadjusted income. CRA line 23500 also requires
+  // the worksheet when adding a repayment crosses a threshold. T4E uses only adjusted income.
+  const amounts = rdsp(input, draft);
+  const adjusted = rdspCents(BigInt(before.amount) - BigInt(amounts.income) + BigInt(amounts.repaid));
+  const eiRequired = ei && (before.amount > threshold.amount || adjusted > threshold.amount);
+  const repayment = adjusted > threshold.amount && input.t4eSlips.length
+    ? eiChart(input, rates, draft, before, adjusted, amounts) : null;
   if (!pension && !supplements && !ei) return null;
   // Explicit zeros still appear on the T1. They do not trigger the OAS worksheet.
-  if ((!pension && !supplements) || (input.t4aOas && !Object.values(input.t4aOas).some(Boolean))) {
+  const noOas = (!pension && !supplements) || (input.t4aOas && !Object.values(input.t4aOas).some(Boolean));
+  if (noOas && !(eiRequired && amounts.sources.length)) {
     if (!ei) return payment(ZERO, 'No EI benefits, OAS pension or federal supplements, so zero',
       [{ input: 't4aOas' }, { input: 't4eSlips' }]);
-    if (!eiRequired) return payment(ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold]);
+    if (!eiRequired) return payment(ZERO, `Line 23400 is at or below ${show(threshold.amount)}, so zero`, [before, threshold, ...amounts.sources]);
     if (repayment) return payment(repayment.amount, 'T4E repayment chart, line 4', [repayment]);
     const rate = rates.rate('eiRepaymentRate');
     return payment(ZERO, `No T4E with amounts shows ${rate.rate.text} in box 7, so zero`,
@@ -61,9 +66,9 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
   }
 
   const base = rates.amount('oasBase');
-  if (!eiRequired && before.amount <= base.amount) return payment(ZERO,
+  if (!eiRequired && before.amount <= base.amount && adjusted <= base.amount) return payment(ZERO,
     'Line 23400 does not exceed any applicable repayment threshold, so zero',
-    [before, pension ?? { input: 't4aOas.box18' }, supplements ?? { input: 't4aOas.box21' }, base, ...(ei ? [ei, threshold] : [])]);
+    [before, pension ?? { input: 't4aOas.box18' }, supplements ?? { input: 't4aOas.box21' }, base, ...(ei ? [ei, threshold] : []), ...amounts.sources]);
 
   const w = chart(draft, '23500');
   const one = w.money('1', 'Old age security (OAS) pension from line 11300 of your return', pension?.amount ?? ZERO,
@@ -79,11 +84,18 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
   const six = w.money('6', 'Net income before adjustments from line 23400 of your return', before.amount, 'T1 line 23400', [before]);
   const seven = w.money('7', 'EI benefits repayment from line 4 of the repayment chart on your T4E slip, if any',
     repayment?.amount ?? ZERO, repayment ? 'T4E repayment chart, line 4' : 'No EI repayment applies',
-    repayment ? [repayment] : [{ input: 't4eSlips' }, before, threshold, rates.rate('eiRepaymentRate')]);
-  const ten = w.money('10', 'Add lines 7 to 9.', seven.amount, 'Line 7. Lines 8 and 9 are blank', [seven, uccb, rdsp]);
-  const eleven = w.money('11', 'Line 6 minus line 10', subtract(six.amount, ten.amount),
+    repayment ? [repayment] : [{ input: 't4eSlips' }, before, threshold, rates.rate('eiRepaymentRate'), ...amounts.sources]);
+  const nine = amounts.income ? w.money('9', 'Registered disability savings plan (RDSP) income from line 12500 of your return',
+    amounts.income, 'T1 line 12500', [amounts.incomeSource]) : null;
+  const ten = nine ? w.money('10', 'Add lines 7 to 9.', rdspCents(BigInt(seven.amount) + BigInt(nine.amount), 't4aSlips'),
+    'Line 7 plus line 9. Line 8 is blank', [seven, uccb, nine])
+    : w.money('10', 'Add lines 7 to 9.', seven.amount, 'Line 7. Lines 8 and 9 are blank', [seven, uccb, rdspQuestion]);
+  const eleven = w.money('11', 'Line 6 minus line 10', rdspCents(BigInt(six.amount) - BigInt(ten.amount)),
     `${show(six.amount)} minus ${show(ten.amount)}`, [six, ten]);
-  const fourteen = w.money('14', 'Line 12 plus line 13', ZERO, 'No UCCB or RDSP repayment', [uccb, deductions]);
+  const thirteen = amounts.repaid ? w.money('13', 'RDSP income repayment (included in the amount on line 23200 of your return)',
+    amounts.repaid, 'RDSP part of T1 line 23200', [amounts.repaymentSource]) : null;
+  const fourteen = thirteen ? w.money('14', 'Line 12 plus line 13', thirteen.amount, 'Line 13. Line 12 is blank', [uccb, thirteen])
+    : w.money('14', 'Line 12 plus line 13', ZERO, 'No UCCB or RDSP repayment', [uccb, deductions]);
   const fifteen = w.money('15', 'Adjusted net income', add(eleven.amount, fourteen.amount), 'Line 11 plus line 14', [eleven, fourteen]);
   const sixteen = w.money('16', 'OAS benefits base amount', base.amount, 'Printed base amount', [base]);
   const seventeen = w.money('17', 'Line 15 minus line 16 (if negative, enter "0")', floorAtZero(subtract(fifteen.amount, sixteen.amount)),
@@ -99,7 +111,7 @@ export const socialRepayment: AddedLine = (input, files) => draft => {
   return payment(total.amount, 'Federal Worksheet for line 23500, line 21', [total]);
 };
 
-export const otherPaymentsDeduction: AddedLine = (_, files) => draft => {
+export const otherPaymentsDeduction: AddedLine = (input, files) => draft => {
   const supplement = draft.find('T1', '14600');
   if (!supplement && !draft.find('T1', '14400') && !draft.find('T1', '14500')) return null;
   const payments = draft.get('T1', '14700');
@@ -116,9 +128,16 @@ export const otherPaymentsDeduction: AddedLine = (_, files) => draft => {
   const before = draft.get('T1', '23400');
   const one = w.money('1', 'Amount from line 23400 of your return (if negative, enter "0")', floorAtZero(before.amount),
     'T1 line 23400, not below zero', [before]);
-  const four = w.money('4', 'Line 2 plus line 3', ZERO, 'No UCCB or RDSP income', [uccb, rdsp]);
+  const amounts = rdsp(input, draft);
+  const three = amounts.income ? w.money('3', 'Amount from line 12500 of your return',
+    amounts.income, 'T1 line 12500', [amounts.incomeSource]) : null;
+  const four = three ? w.money('4', 'Line 2 plus line 3', three.amount, 'Line 3. Line 2 is blank', [uccb, three])
+    : w.money('4', 'Line 2 plus line 3', ZERO, 'No UCCB or RDSP income', [uccb, rdspQuestion]);
   const five = w.money('5', 'Line 1 minus line 4', subtract(one.amount, four.amount), 'Line 1 minus line 4', [one, four]);
-  const eight = w.money('8', 'Line 6 plus line 7', ZERO, 'No UCCB or RDSP repayment', [uccb, deductions]);
+  const seven = amounts.repaid ? w.money('7', 'RDSP income repayment (included in the amount on line 23200 of your return)',
+    amounts.repaid, 'RDSP part of T1 line 23200', [amounts.repaymentSource]) : null;
+  const eight = seven ? w.money('8', 'Line 6 plus line 7', seven.amount, 'Line 7. Line 6 is blank', [uccb, seven])
+    : w.money('8', 'Line 6 plus line 7', ZERO, 'No UCCB or RDSP repayment', [uccb, deductions]);
   const nine = w.money('9', 'Line 5 plus line 8', add(five.amount, eight.amount), 'Line 5 plus line 8', [five, eight]);
   const limit = federalRates(files.federal, draft.taxYear).amount('oasBase');
   if (nine.amount > limit.amount) throw new UnsupportedError({

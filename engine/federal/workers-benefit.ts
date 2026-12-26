@@ -4,6 +4,7 @@
 import type { Draft } from '../draft';
 import { EntryError } from '../entry-error';
 import { UnsupportedError } from '../unsupported-error';
+import { adjustedColumn, partnerLoss, rdsp, unknownPartnerNet } from './rdsp';
 import { partnerNet } from './partner';
 import { claimsCwb, type CanadaWorkersBenefitInput } from '../input/sections/canadaWorkersBenefit';
 import type { SupportedTaxInput } from '../input/types';
@@ -36,10 +37,16 @@ function familyRates(entry: CanadaWorkersBenefitInput) {
 // Only listed children require a box 38100 answer. Keep older childless ledgers unchanged.
 const dependantBox = { ref: { form: 'Schedule 6', line: '38100' } } as const;
 
-function partnerAdjusted(draft: Draft) {
+function partnerAdjusted(input: SupportedTaxInput, draft: Draft) {
   const column = worksheet(draft.taxYear, 'Schedule 6', 'Column 2', draft.lines);
   const net = partnerNet(draft);
   const adjustments = [{ input: 'questions.cwbPartnerExemptIncome' }, { input: 'questions.partnerMedicalAdjustments' }];
+  if (unknownPartnerNet(input)) throw new UnsupportedError(partnerLoss);
+  const amounts = rdsp(input, draft, true);
+  if (amounts.sources.length) {
+    const seven = net.amount ? column.money('7', netLabel, net.amount, 'Partner’s net income from T1 page 1', [net]) : net;
+    return adjustedColumn(column, amounts, seven, null, adjustments, adjustedLabel, !!net.amount);
+  }
   // With lines 8, 9 and 11 blank, a loss hidden by line 23600 cannot change line 12.
   // Skip the unknown signed lines 7 and 10 in that case.
   if (net.amount === ZERO) return column.money('38110', adjustedLabel, ZERO,
@@ -112,10 +119,15 @@ function steps1To3(input: SupportedTaxInput, rateFiles: RateFiles, draft: Draft)
   if (l8 && BigInt(l7.amount) + BigInt(l8.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('canadaWorkersBenefit.includeExemptIncome', 'Net income and exempt pay are too large together. Check the amounts.');
   }
-  const l10 = addLines(s6, '10', 'Add lines 7 to 9.', l8 ? [l7, l8] : [l7]);
-  const l12 = s6.money('12', adjustedLabel, floorAtZero(l10.amount),
-    'Line 10, not below zero. Line 11 is blank', [l10]);
-  const adjusted = spouse ? partnerAdjusted(draft) : null;
+  const amounts = rdsp(input, draft);
+  let l12: LineAmount;
+  if (amounts.sources.length) {
+    l12 = adjustedColumn(s6, amounts, l7, l8, [{ input: 'questions.universalChildCareBenefit' }], adjustedLabel);
+  } else {
+    const l10 = addLines(s6, '10', 'Add lines 7 to 9.', l8 ? [l7, l8] : [l7]);
+    l12 = s6.money('12', adjustedLabel, floorAtZero(l10.amount), 'Line 10, not below zero. Line 11 is blank', [l10]);
+  }
+  const adjusted = spouse ? partnerAdjusted(input, draft) : null;
   if (adjusted && BigInt(l12.amount) + BigInt(adjusted.amount) > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new EntryError('partner.netIncome', 'The combined net income is too large. Check both returns.');
   }

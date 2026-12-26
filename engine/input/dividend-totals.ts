@@ -40,8 +40,9 @@ function sumProblem(entries: readonly Entry[]): Problem | undefined {
 
 // CCB and CGEB never enter line 15000. Only after both 23600 amounts are known
 // can we check their sum. A problem here belongs to the benefit estimate alone.
-export function benefitIncomeProblem(net: number, partner: number): Problem | undefined {
-  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }]);
+export function benefitIncomeProblem(net: number, partner: number, adjusted: bigint): Problem | undefined {
+  return sumProblem([{ field: 'benefits', amount: BigInt(net) }, { field: 'partner.netIncome', amount: BigInt(partner) }])
+    ?? sumProblem([{ field: 'benefits', amount: adjusted }]);
 }
 
 // Same exact half-cent rule as the calculation, without narrowing the result to safe cents.
