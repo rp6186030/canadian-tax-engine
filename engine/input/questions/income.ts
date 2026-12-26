@@ -225,7 +225,11 @@ export const INCOME_QUESTIONS = {
     lines: [],
     ask: [
       'Did any of these apply to your rentals in 2025? Answer yes if you are unsure.',
-      '- You had a co-owner or rented through a partnership or trust.',
+      '- You rented through a trust or a partnership, even without a T5013 slip. A partnership can exist if you run a business together for profit, even without a written agreement.',
+      '  Answer no for simply owning a rental together as an investment, including with your spouse or common-law partner.',
+      '- Your ownership percentage changed while you owned the property in 2025, or you need to report a different share of the income or loss.',
+      '- A gift, transfer or loan means the person who provided the property or money must report someone else’s rental income or loss. This can happen between spouses or common-law partners or with a related child.',
+      '  If you each paid for your share with your own money, answer no for this point. If someone helped buy a share or pay down the mortgage, check who must report the rent. Answer yes if unsure.',
       '- You rented property outside Canada or used a tax shelter.',
       '- You had a short-term rental. This includes residential property rented or offered for rent for less than 90 consecutive days.',
       '- Did you start renting a home you used to live in, move into a former rental, or otherwise change its use in 2025? Include changes affecting only part of a home. For a small rental use of your own home, answer no for this point if you made no structural changes to rent it out and you claim no CCA on the building. An actual change of use may have to be reported even with no CCA claim.',

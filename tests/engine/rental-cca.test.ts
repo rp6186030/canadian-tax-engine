@@ -393,6 +393,18 @@ test('questions for each entry follow T4036 definitions and Chapters 4–5, and 
 - I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits. I still owned it on December 31, 2025.
 - I used the ordinary rate for this class and counted eligible costs only once. If I lived in this property, I checked the home and change-of-use rules before claiming.
 - My rentals can use one CCA limit. If you charge separately to lease equipment, check whether it needs a separate limit. If it does or you’re unsure, leave the whole CCA claim blank. Keep reporting all rental and leasing income and expenses.`;
+  // T776 note 10. A co-owner must see this in both versions, even if only the second group is shared.
+  const share = '\n- I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.';
+  const shared = { ...rent(undefined), ownershipPercent: '50', coOwnerExpenses: z };
+  const { cca: unused, ...second } = shared;
+  expect(unused).toBeUndefined();
+  for (const entry of [shared, { ...rent(null), additionalProperties: [second] }]) {
+    const check = checkInput(entries({ ...entry, cca: cca([old]) }));
+    if (check.status !== 'supported' || !check.input.rentalIncome?.cca) throw new Error('Expected shared CCA');
+    const claim = check.input.rentalIncome.cca;
+    expect(rentalCcaConditionsQuestion(claim)).toBe(short.replace('\n', share + '\n'));
+    expect(rentalCcaConditionsQuestion(claim, true)).toBe(ask + share + common + opening + building);
+  }
   expect(question([old, property('8')])).toBe(short);
   for (const n of ['1', '3', '6']) expect(question([property(n, '25000.00')])).toBe(short);
   expect(question([old], z, true)).toBe(ask + common + opening + building);
@@ -418,6 +430,14 @@ test('class and opening help appears at the relevant field, before the condition
     '8': "Class 8 includes freestanding appliances such as stoves and fridges, furniture, phones and tools costing $500.00 or more each. Central heating such as a furnace, plumbing and wiring generally go in the building's class.",
     '12': 'Class 12 includes tools and kitchen utensils costing less than $500.00 each, china, cutlery and linens. Leave out phones and computers whatever they cost.',
   };
+  for (const n of ['1', '3', '6', '8', '12'] as const) {
+    const sole = rentalCcaFieldHelp(n);
+    expect(rentalCcaFieldHelp(n, true)).toEqual({
+      ...sole, openingUcc: 'Enter your share only. ' + sole.openingUcc, additions: 'Enter your share only. ' + sole.additions,
+      claim: 'Enter your share only. Leave the claim blank for the maximum allowed on your share.',
+      landAdditions: 'Enter your share only of the land cost on line 9923.',
+    });
+  }
   for (const n of ['1', '3', '6'] as const) expect(rentalCcaFieldHelp(n)).toEqual({
     calendarYear, ordinaryRate: 'I left out buildings with extra allowances, including the proposed 10% rate for new purpose-built rental housing and qualifying conversions from commercial use.',
     class: details[n] + separate, openingUcc: opening + first + mixed,

@@ -58,14 +58,26 @@ type Rental = RentalSet & {
   readonly cca: RentalCca | null;
 };
 
+export const coOwnerHelp = {
+  ownershipPercent: 'Enter your share as a percentage, for example 50 for half. Leave it blank only if you own the whole property. Group rentals only when all owners and shares match. If you cannot enter your exact share in six decimal places, check with the CRA before using an estimate.',
+  coOwnerExpenses: 'Enter only your own extra deductible expenses on line 9945. Leave out anything already in the expenses for all owners or claimed elsewhere. Enter 0.00 if you have none.',
+};
+
 export function rentalConditionsQuestion(entry: Omit<RentalSet, 'meetsConditions'>): string {
   const costs = expenseKeys.filter(key => entry.expenses[key] > ZERO);
   const statements = [
-    'I am the sole owner of each rental property. All are in Canada.',
+    ...(entry.ownershipPercent ? [
+      'I entered my ownership percentage for this group of Canadian rentals. I used the same share for income and losses.',
+      'I entered the full rent and other income for all owners. I included all shared expenses and the personal portions of all owners.',
+      ...(entry.coOwnerExpenses ? [
+        'On line 9945 I claimed only my own eligible rental costs, such as interest on my own loan to buy my share. I excluded loan principal and personal costs.',
+        'I left these costs out of the shared expenses. I did not claim them anywhere else, including line 22100.',
+      ] : []),
+    ] : ['I own each rental in this group on my own. All are in Canada.']),
     'I rent to earn a profit. I left out payments just for sharing household costs with family or roommates.',
     'I earn income from property. I provide at most basic services such as heat, light, parking or laundry facilities.',
     'I do not run a rental business or offer tenants extra services such as cleaning, security or meals.',
-    'I combined all my rentals for 2025. I used one of these methods.',
+    'I grouped my 2025 rentals by owners and ownership percentages. I used one of these methods.',
     'Accrual counts income when earned and expenses when incurred.',
     'Cash counts income when received and expenses when paid. A postdated cheque held as security counts when payable.',
     'Cash is allowed only if almost nothing was owed to me and no expenses were outstanding at year-end. It must give almost the same net result as accrual.',
@@ -82,8 +94,8 @@ export function rentalConditionsQuestion(entry: Omit<RentalSet, 'meetsConditions
     'I used fair market value for any goods, services or crop shares received as rent.',
     'I included the reportable part of any payments for granting, extending, allowing or cancelling a lease or sublease.',
   );
-  if (costs.length) statements.push(
-    'I entered full expenses before personal use. I counted each cost once and entered any personal share separately.',
+  if (costs.length) statements.push('I entered full expenses before personal use. I counted each cost once and entered any personal share separately.');
+  if (costs.length || entry.coOwnerExpenses) statements.push(
     'After removing personal use, I claimed only reasonable costs to earn rent that Guide T4036 allows for 2025.',
     'Current expenses usually recur or restore the property. A new appliance or an improvement beyond the original condition is usually a capital cost. I excluded capital costs except for eligible disability-related changes I chose to deduct.',
     'I excluded land transfer taxes, penalties on tax assessments and the value of my own work.',

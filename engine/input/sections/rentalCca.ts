@@ -71,38 +71,47 @@ const classHelp = {
   '12': `Class 12 includes tools and kitchen utensils costing less than ${tool} each, china, cutlery and linens. Leave out phones and computers whatever they cost.`,
 };
 
-export function rentalCcaFieldHelp(number: Property['class']) {
+export function rentalCcaFieldHelp(number: Property['class'], coOwned = false) {
   const building = number !== '8' && number !== '12';
+  const share = coOwned ? 'Enter your share only. ' : '';
   const opening = 'For property you already rented before 2025, enter the confirmed rental-only opening balance in BrightTax. Use the rental-only closing balance from Area A, column 21 of your 2024 T776 if available. If that column is blank because you never claimed CCA, check the opening balance before entering it.';
   return {
     calendarYear,
     ordinaryRate: building ? ordinaryRate : null,
     class: classHelp[number] + (building
       ? ` Use a separate row for each rental building acquired after 1971 with a building capital cost of ${limit} or more. Include costs of buying the building, such as its share of legal fees. Leave land out of that test. Group smaller buildings in the same class.` : ''),
-    openingUcc: opening + (building
+    openingUcc: share + opening + (building
       ? ' For a building always used only as a rental, with no earlier CCA or other adjustments, use its cost without land, including eligible capital costs from before 2025.' : '')
       + ' If use was mixed or changed, leave out this class unless you confirmed the rental-only balance separately. Never enter a pre-2025 cost as a 2025 addition.',
-    additions: building
+    additions: share + (building
       ? 'Keep the additions field for 2025 purchases and eligible improvements only. Split the purchase price and shared costs in proportion to the building and land values. Include the land share that comes with a condo. Enter only the rental part of the building under additions. Enter the land cost separately on line 9923.'
-      : 'Enter only the rental part of equipment bought in 2025.',
+      : 'Enter only the rental part of equipment bought in 2025.'),
+    ...(coOwned && {
+      claim: 'Enter your share only. Leave the claim blank for the maximum allowed on your share.',
+      landAdditions: 'Enter your share only of the land cost on line 9923.',
+    }),
   };
 }
 
 // Home use is a prompt choice. It cannot be inferred from this year's expenses.
 export function rentalCcaConditionsQuestion(
-  { classes, landAdditions }: Omit<RentalCca, 'meetsConditions'>, includesHome = false,
+  { classes, landAdditions, coOwned }: Omit<RentalCca, 'meetsConditions'>, includesHome = false,
 ): string {
   const active = classes.filter(c => c.openingUcc || c.additions);
+  const ownership = coOwned ? [
+    'I used only my share of each opening balance, purchase, improvement, land cost and claim that I entered. BrightTax will not split these amounts again.',
+  ] : [];
   const buildings = active.filter(c => !equipment(c));
   if (!includesHome && active.length === 1 && buildings[0] && !buildings[0].additions && !landAdditions) {
     return [
       'Confirm each statement that applies. You can leave the CCA claim blank and still get an estimate.',
+      ...ownership.map(text => '- ' + text),
       '- I used the building’s class and its confirmed rental-only opening balance, adjusted for any investment tax credits. I still owned it on December 31, 2025.',
       '- I used the ordinary rate for this class and counted eligible costs only once. If I lived in this property, I checked the home and change-of-use rules before claiming.',
       '- ' + combinedLimit,
     ].join('\n');
   }
-  const statements = [];
+  const statements = [...ownership];
   if (active.length) statements.push(
     'CCA cannot create or increase a rental loss. BrightTax limits the total claim to combined net rental income before CCA.',
     combinedLimit,
