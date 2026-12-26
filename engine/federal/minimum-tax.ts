@@ -81,7 +81,9 @@ export const T691_T1_LINES = {
   // through ordinary tax and credits. Neither 43700 nor Schedule 6 enters T691.
   // Part 1. Row 1 is line 26000 without "if negative, enter 0", so it starts from line 23400.
   '23400': 'used', '23500': 'used', '25700': 'used', '23600': 'used', '26000': 'used', // row 1
-  '12600': 'used', // T776 line 9936 and net 12600 enter rows 5–7. Gross 12599 and partnership row 8 do not apply.
+  // T776 #225: the owner's share after 9945 and 9936 enters rows 5–7 via 12600.
+  // The loss bound covers interest in 9945 too. No gross 12599 or partnership row 8.
+  '12600': 'used',
   '12200': 'stops',
   // #211: T1163 uses the same 14100. Fund 2 on 13000 enters signed row 1.
   // Neither T1175 nor 14099 is added back. See docs/agri-programs-2025.md.

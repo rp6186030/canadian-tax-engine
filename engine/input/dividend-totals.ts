@@ -255,7 +255,9 @@ export function checkDividendTotals(input: SupportedTaxInput, file: RateFile): P
     // A loss must not hide an oversized withdrawal total or benefit subtotal.
     const problem = sumProblem([...rrspIncome, ...withdrawals]) ?? sumProblem(benefits);
     if (problem) return problem;
-    combined.push({ field: 'rentalIncome', amount: BigInt(rentalForm(rental, file).result.amount) });
+    // T776 checks the whole gross and each signed share before combining all groups for CCA.
+    const { result } = rentalForm(rental, file);
+    combined.push({ field: 'rentalIncome', amount: BigInt(result.amount) });
   }
   // A business or rental loss can hide overflow on D1 line 23500 row 3.
   if ((business || rental) && BigInt(input.t4aOas?.box18 ?? ZERO) + BigInt(supplement) > LIMIT) {

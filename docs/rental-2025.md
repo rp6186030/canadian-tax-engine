@@ -1,6 +1,6 @@
 # Rental income for a sole owner, 2025
 
-Checked 2026-12-23. Rental CCA and changes of use checked 2026-12-24. The owner enters one set of totals for all Canadian rentals, without addresses. Use `null` for no rentals. An all-zero entry also leaves the return unchanged.
+Checked 2026-12-23. Rental CCA and changes of use checked 2026-12-24. A sole owner enters one set of totals for all Canadian rentals, without addresses. For shared property or mixed ownership, see [co-owned rentals](co-owned-rental-2025.md). Use `null` for no rentals. An all-zero entry also leaves the return unchanged.
 
 ## What the owner confirms
 
@@ -10,7 +10,7 @@ Checked 2026-12-23. Rental CCA and changes of use checked 2026-12-24. The owner 
 - Chapter 3 covers current and capital costs, partial use, losses and the individual expense categories. Enter full expenses, then the personal share once. Confirm only the groups used. For travel, line 9200 also requires the conditions under 9281. Vehicle claims themselves are outside this estimate.
 - Line 8710 gives the usual **20%** annual share for qualifying loan fees over five years. This rate appears in the question only. Enter the allowable 2025 amount after any short-period or early repayment adjustments. Chapter 4 allows a zero CCA claim and prohibits using CCA to create or increase a loss.
 
-BrightTax covers sole owners earning property income. It excludes rental businesses, short-term rentals (residential rentals offered or rented for fewer than 90 consecutive days), co-owners, partnerships, trusts, tax shelters, foreign rentals, sales, changes of use, recapture, terminal losses, unsplit home expenses or GST/HST rental operations. Rent is [split income](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) only through a partnership or trust (T1206 p. 1), which is already refused, so sole owners are not asked about it. These are scope limits. If you are unsure about these exclusions, check with the CRA.
+BrightTax covers sole owners and co-owners earning property income. It excludes rental businesses, short-term rentals (residential rentals offered or rented for fewer than 90 consecutive days), partnerships, trusts, tax shelters, foreign rentals, sales, changes of use, recapture, terminal losses, unsplit home expenses or GST/HST rental operations. Rent is [split income](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1206/t1206-25e.pdf) only through a partnership or trust (T1206 p. 1), which is already refused, so sole owners are not asked about it. These are scope limits. If you are unsure about these exclusions, check with the CRA.
 
 ## Homes and changes of use
 
@@ -29,7 +29,7 @@ Enter these deductions once in `expenses.other`. [T4036, Chapter 3, line 9270](h
 
 ## Where the amounts go
 
-[Form T776](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) pp. 1–2 gives 8299 = 8141 + 8230, including other income despite the guide’s shorter description. Amount 1 is A less 9949, with 9366 blank. Line 9369 is 8299 less amount 1. A sole owner carries the whole result to amount 5. Subtract any [rental CCA](rental-cca-2025.md) on 9936 to get amount 6 and 9946. Co-owner and partnership entries stay blank.
+[Form T776](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t776/t776-25e.pdf) pp. 1–2 gives 8299 = 8141 + 8230, including other income despite the guide’s shorter description. Amount 1 is A less 9949, with 9366 blank. Line 9369 is 8299 less amount 1. A sole owner carries the whole result to amount 5. Subtract any [rental CCA](rental-cca-2025.md) on 9936 to get amount 6 and 9946. For a sole owner the co-owner and partnership entries stay blank.
 
 [T1](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/5000-r/5000-r-25e.pdf) pp. 3–6 shows 8299 on 12599. Only 9946 on 12600 enters row 21 and 15000. A loss can offset income. The size check includes [T4RSP withdrawals and T4 retiring allowances](rrsp-income-2025.md) and checks 12900 and 13000 separately so a rental loss cannot hide an oversized subtotal. Stop for negative 15000 or a potential carryover. In [T1A](https://www.canada.ca/content/dam/cra-arc/formspubs/pbg/t1a/t1a-25e.pdf) Part 2 a rental loss makes C positive. With no farming or fishing, L is positive exactly when D − E − C is negative. For covered returns this is 23400 − 23500 − 25000 before floors. The T5007 income in 14700 also enters C via 25000.
 
