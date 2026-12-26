@@ -85,6 +85,11 @@ export function subject(draft: Draft, path: string): string {
     const index = claim?.split('.')[1];
     return JSON.stringify([claim, draft.displayNames['child' + index], draft.values['dependentChildren.' + index + '.netIncome']]);
   }
+  if (path === 'farmCca.meetsConditions') {
+    const items = Object.entries(draft.values).filter(([key]) =>
+      /^farmCca\.classes\.\d+\.(class|dispositions\.\d+\.(structure|landSale|yearAcquired))$/.test(key));
+    return JSON.stringify(items);
+  }
   const row = path.match(/^(.*)\.(\d+)\.[^.]+$/);
   if (row) {
     const prefix = row[1] + '.' + row[2] + '.';

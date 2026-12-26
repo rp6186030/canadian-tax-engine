@@ -26,7 +26,7 @@ export type Ready = { kind: 'ready'; entries: Entries; leftOut: string[] };
 type Invalid = { kind: 'invalid'; problems: Problem[]; leftOut: string[] };
 
 function dynamic(draft: Draft, path: string) {
-  return /^(?:rentalIncome(?:\.additionalProperties\.\d+|\.cca)?|farmCca|farmLandSales\.\d+)\.meetsConditions$/.test(path) ||
+  return /^(?:rentalIncome(?:\.additionalProperties\.\d+|\.cca(?:\.classes\.\d+\.dispositions\.\d+)?)?|farmCca|farmLandSales\.\d+)\.meetsConditions$/.test(path) ||
     (path === 'eligibleDependantConditions' && Object.entries(draft.values).some(([k, v]) =>
       /^dependentChildren\.\d+\.claim$/.test(k) && v === 'eligibleDependant'));
 }

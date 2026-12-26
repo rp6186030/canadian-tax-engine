@@ -43,7 +43,7 @@ The generated file stays out of Git.
   profiles. Set `CHROME_PATH` if Chrome is outside its usual location. The runner
   uses Node and Chrome’s private debugging pipe. It needs no extra packages.
   The existing GitHub job `test` runs this and `npm test` side by side.
-- `node ui/app/tests/mutations.mjs` checks 31 mistakes in memory. It leaves
+- `node ui/app/tests/mutations.mjs` checks 33 mistakes in memory. It leaves
   the source files alone.
 
 ## Adding another topic
@@ -62,6 +62,9 @@ Use `forQuestions` for current prompts. It cannot supply calculation entries.
 Save any answer that decides wording, including the home and farm acquisition
 questions. If there is only one eligible farm parcel, show it for confirmation
 and record its number at the disposition’s `landSale` path before finishing.
+Ask about structures on each parcel. A sale’s `structure` choice controls its
+questions, including help for well equipment. Rental sale statements depend
+on the complete class, including the land amounts and selling costs.
 
 Use `session.edit` for changes to statement groups. Record each seen sentence
 with `tick`, including false when left unticked, then call `finish`. A change of

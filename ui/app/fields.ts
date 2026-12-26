@@ -155,7 +155,7 @@ const sections = {
     classes: repeat({
       dispositions: repeat({
         ...boxes('money', 'capitalCost proceeds sellingExpenses'),
-        ...boxes('number', 'landSale yearAcquired'), qualified: 'string',
+        ...boxes('number', 'landSale yearAcquired'), qualified: 'string', structure: 'string',
       }),
       class: 'string',
       ...boxes('money', 'openingUcc additions claim classCapitalCost'),

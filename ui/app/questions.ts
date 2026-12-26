@@ -12,6 +12,8 @@ import { clergyFollowUpQuestions } from '../../engine/input/sections/clergyResid
 import { employmentExpenseGroups, EMPLOYMENT_EXPENSES_QUESTION } from '../../engine/input/sections/employmentExpenses';
 import { farmCcaConditionsQuestion } from '../../engine/input/sections/farmCca';
 import { farmEntry, farmingConditionsQuestion } from '../../engine/input/sections/farming';
+import { isLinked, isBuilding } from '../../engine/input/sections/farmBuildings';
+import { farmLandQuestions } from '../../engine/input/sections/farmLandQuestions';
 import { checkFarmLand } from '../../engine/input/sections/farmLandSales';
 import { buildingPrompts, linkedLandConditions } from '../../engine/input/sections/farmBuildingQuestions';
 import { checkForeignIncome, FOREIGN_INCOME_QUESTION, FOREIGN_TAX_QUESTION, TREATY_EXEMPT_QUESTION } from '../../engine/input/sections/foreignIncome';
@@ -19,7 +21,7 @@ import { FOREIGN_PENSION_QUESTIONS, pensionCreditCountries, usSocialSecurity } f
 import { designationConditions, homeTransferQuestions, saleConditions } from '../../engine/input/sections/homeSaleQuestions';
 import { JOINT_INVESTMENT_QUESTION, needsJointAnswer } from '../../engine/input/sections/jointInvestments';
 import { movingWorkQuestion } from '../../engine/input/sections/movingExpenses';
-import { equipment, rentalCcaConditionsQuestion, rentalCcaFieldHelp } from '../../engine/input/sections/rentalCca';
+import { rentalCcaConditionsQuestion, rentalCcaFieldHelp } from '../../engine/input/sections/rentalCca';
 import { rentalConditionsQuestion, rentalPath } from '../../engine/input/sections/rentalIncome';
 import { rentalSaleConditions } from '../../engine/input/sections/rentalSales';
 import { businessEntry, lateT4aConditionsQuestion, selfEmploymentConditionsQuestion, t4aReportedEarlierQuestion } from '../../engine/input/sections/selfEmployment';
@@ -162,9 +164,11 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
   if (s.businessVehicle) ask('businessVehicle.meetsConditions', businessVehicleConditionsQuestion(s.businessVehicle, form));
   if (s.businessCca) ask('businessCca.meetsConditions', businessCcaConditionsQuestion(s.businessCca, form));
   const parcels = s.farmLandSales.filter(p => p.use === 'farm').map(p => Number(p.path.match(/\d+/)![0]) + 1);
+  for (const p of s.farmLandSales) ask(p.path + '.structures', farmLandQuestions.structures);
   let acquisition: ReturnType<typeof buildingPrompts>['acquisition'] = 'special';
   let acquisitionKnown = true;
   if (s.farmCca) {
+    const inherited = new Set<string>();
     for (const [i, row] of s.farmCca.classes.entries()) {
       if (!('classCapitalCost' in row) || !row.dispositions.length) continue;
       const at = 'farmCca.classes.' + i + '.';
@@ -174,14 +178,24 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
         (!answers.specialAcquisition || answers.inheritedThisYear !== undefined);
       const q = choice.questions;
       ask('farmCca.specialAcquisition', q.specialAcquisition);
-      ask('farmCca.inheritedThisYear', q.inheritedThisYear);
       ask(at + 'classCapitalCost', q.classCapitalCost);
       ask(at + 'hasPropertyAtYearEnd', q.hasPropertyAtYearEnd);
       for (const sale of row.dispositions) {
+        if (!isLinked(sale)) continue;
+        const tagged = sale.structure && buildingPrompts(parcels, row, {
+          ...answers, structure: true, wellEquipment: sale.structure === 'wellEquipment',
+        }).questions;
+        if (tagged && 'structure' in tagged) {
+          ask(sale.path + '.structure', tagged.structure);
+          ask(sale.path + '.wellEquipment', tagged.wellEquipment);
+        }
+        const item = tagged && !isBuilding(sale) ? tagged : q;
+        if (item.inheritedThisYear) inherited.add(item.inheritedThisYear);
         for (const key of ['landSale', 'yearAcquired', 'capitalCost', 'proceeds', 'sellingExpenses', 'qualified'] as const)
-          ask(sale.path + '.' + key, q[key]);
+          ask(sale.path + '.' + key, item[key]);
       }
     }
+    ask('farmCca.inheritedThisYear', [...inherited]);
     if (acquisitionKnown) ask('farmCca.meetsConditions', farmCcaConditionsQuestion(s.farmCca, acquisition));
   }
 
@@ -195,7 +209,7 @@ export function wording(raw: Record<string, unknown>, problems: Problem[], inclu
       cca.classes.forEach((row, i) => {
         for (const [key, text] of Object.entries(rentalCcaFieldHelp(row.class, cca.coOwned)))
           ask('rentalIncome.cca.classes.' + i + '.' + key, text);
-        for (const sale of row.sales?.dispositions ?? []) ask(sale.path + '.meetsConditions', rentalSaleConditions(!equipment(row)));
+        for (const sale of row.sales?.dispositions ?? []) ask(sale.path + '.meetsConditions', rentalSaleConditions(row));
       });
     }
   }

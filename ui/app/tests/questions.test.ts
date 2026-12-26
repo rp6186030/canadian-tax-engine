@@ -1,15 +1,15 @@
 import { expect, test } from 'vitest';
 import { FOREIGN_INCOME_QUESTION, FOREIGN_TAX_QUESTION, TREATY_EXEMPT_QUESTION } from '../../../engine/input/sections/foreignIncome';
 import { farmConfirmation } from '../questions';
-import { earlierLandGains } from '../../../engine/input/sections/buildingSaleQuestions';
-import { linkedLandConditions } from '../../../engine/input/sections/farmBuildingQuestions';
+import { classCostStatement, connectedLandSale, earlierLandGains } from '../../../engine/input/sections/buildingSaleQuestions';
+import { farmBuildingQuestions, farmStructureQuestions, linkedLandConditions } from '../../../engine/input/sections/farmBuildingQuestions';
 import { farmCcaConditionsQuestion } from '../../../engine/input/sections/farmCca';
 import { checkInput } from '../../../engine/input/check-input';
-import { farmLandConditions } from '../../../engine/input/sections/farmLandQuestions';
+import { farmLandConditions, farmLandQuestions } from '../../../engine/input/sections/farmLandQuestions';
 import { t3ConditionsQuestion } from '../../../engine/input/sections/t3';
 import { t5013ConditionsQuestion } from '../../../engine/input/sections/t5013Questions';
 import { rentalSaleConditions } from '../../../engine/input/sections/rentalSales';
-import { forQuestions, toEntries, type Ready } from '../entries';
+import { controls, forQuestions, toEntries, type Ready } from '../entries';
 import { tick } from '../answers';
 import { finish, unfinished } from '../entries';
 import { estimate, session } from '../estimate';
@@ -48,8 +48,11 @@ test('partnership, rental and foreign pension wording uses real slips and classe
     return forQuestions(draft, form).prompts;
   };
   expect(prompts(file).t5013Conditions).toBe(t5013ConditionsQuestion(check.input.t5013Slips));
-  expect(prompts('rental-sale/05-half-owner-keeps-second-rental')
-    ['rentalIncome.cca.classes.0.dispositions.0.meetsConditions']).toBe(rentalSaleConditions(true));
+  const rental = 'rental-sale/05-half-owner-keeps-second-rental';
+  const checked = checkInput(reference(rental));
+  if (checked.status !== 'supported' || !checked.input.rentalIncome?.cca) throw Error('Expected a rental sale');
+  expect(prompts(rental)['rentalIncome.cca.classes.0.dispositions.0.meetsConditions'])
+    .toBe(rentalSaleConditions(checked.input.rentalIncome.cca.classes[0]!));
   const us = prompts('foreign-pension/01-us-social-security-oas-cpp');
   expect(us['foreignPensions.0.longTerm']).toBeTruthy();
   expect(us['foreignPensions.0.exemptAmount']).toBeUndefined();
@@ -122,7 +125,8 @@ test('a lower sale price adds three exact building statements and reopens the li
   if (check.status !== 'supported' || !check.input.farmCca) throw Error('Expected building sale');
   expect(initial.prompts[farm]).toBe(farmCcaConditionsQuestion(check.input.farmCca, 'ordinary'));
   expect(initial.prompts[land]).toBe(linkedLandConditions(check.input, false)[0]);
-  expect(initial.prompts['farmCca.classes.0.classCapitalCost']).toBeTruthy();
+  expect(initial.prompts['farmCca.classes.0.classCapitalCost']).toBe(farmBuildingQuestions.classCapitalCost);
+  expect(initial.prompts['farmCca.specialAcquisition']).toBe(farmBuildingQuestions.specialAcquisition);
   expect(initial.prompts['farmCca.classes.0.dispositions.0.landSale']).toBeUndefined();
   for (const path of paths) {
     for (const sentence of farmConfirmation(initial, path)!.statements) tick(draft, path, sentence, true);
@@ -141,11 +145,12 @@ test('a lower sale price adds three exact building statements and reopens the li
     farmConfirmation(read(), path)!.statements.filter(s => !Object.hasOwn(draft.ticks[path]!, s));
   const added = extra(farm);
   expect(added).toEqual([
-    'Class 6. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.',
+    classCostStatement('6'),
     earlierLandGains('T4002'),
-    'No one connected to me sold any of the land needed to use the building in 2025.',
+    connectedLandSale,
   ]);
-  expect(extra(land)).toEqual([expect.stringContaining('The linked parcel is only the land needed')]);
+  expect(extra(land)).toHaveLength(1);
+  expect(read().prompts[land]).toBe(farmLandConditions(false, { building: true, split: true, specialAcquisition: false }));
   for (const sentence of extra(land)) tick(draft, land, sentence, true);
   for (const sentence of added) {
     done();
@@ -162,6 +167,64 @@ test('a lower sale price adds three exact building statements and reopens the li
   expect(extra(farm)).toEqual(added);
   expect(extra(land)).toHaveLength(1);
   expect(app.run().status).toBe('invalid');
+});
+
+test('a structure uses its own prompts and changing its kind retires prior ticks', () => {
+  const file = 'farm-structure/05-agristability-silo-and-auger';
+  const { draft, form } = fixture(file);
+  const app = session(draft, form);
+  const sale = 'farmCca.classes.0.dispositions.0.';
+  const farm = 'farmCca.meetsConditions';
+  const read = () => forQuestions(draft, form).prompts;
+  const check = checkInput(reference(file));
+  if (check.status !== 'supported' || !check.input.farmCca) throw Error('Expected a structure');
+  const prompts = read();
+  expect(prompts[farm]).toBe(farmCcaConditionsQuestion(check.input.farmCca, 'ordinary'));
+  expect(prompts['farmLandSales.0.structures']).toBe(farmLandQuestions.structures);
+  expect(prompts['farmLandSales.0.meetsConditions']).toBe(linkedLandConditions(check.input, false)[0]);
+  expect(prompts[sale + 'structure']).toBe(farmStructureQuestions.structure);
+  expect(prompts[sale + 'capitalCost']).toBe(farmStructureQuestions.capitalCost);
+  expect(prompts[sale + 'wellEquipment']).toBeUndefined();
+  expect(prompts['farmCca.classes.0.dispositions.1.structure']).toBeUndefined();
+  expect(app.run().status).toBe('estimate');
+  app.edit('farmCca', d => { d.values[sale + 'structure'] = 'wellEquipment'; });
+  expect(read()[sale + 'wellEquipment']).toBe(farmStructureQuestions.wellEquipment);
+  expect(draft.ticks[farm]).toEqual({});
+  finish(draft, 'farmCca', form);
+  expect(app.run().status).toBe('invalid');
+  app.edit('farmCca', d => {
+    d.values[sale + 'structure'] = 'building';
+    d.values[sale + 'proceeds'] = '36000'; // A below-cost building would also require the whole class cost.
+  });
+  expect(read()[sale + 'capitalCost']).toBe(farmBuildingQuestions.capitalCost);
+  expect(read()[sale + 'wellEquipment']).toBeUndefined();
+});
+
+test('the rental sale checklist follows the class and price, including a price changed back', () => {
+  const file = 'rental-price/02-continuing-class-balance';
+  const { draft, form } = fixture(file);
+  const app = session(draft, form);
+  const sale = 'rentalIncome.cca.classes.0.dispositions.0.';
+  const path = sale + 'meetsConditions';
+  const group = () => controls(draft, form).find(c => c.path === path)!;
+  const checked = checkInput(reference(file));
+  if (checked.status !== 'supported' || !checked.input.rentalIncome?.cca) throw Error('Expected rental property');
+  const prompt = rentalSaleConditions(checked.input.rentalIncome.cca.classes[0]!);
+  const bullets = prompt.split('\n').filter(s => s.startsWith('- ')).map(s => s.slice(2));
+  expect(group()).toMatchObject({ prompt, statements: bullets });
+  expect(bullets).toContain(earlierLandGains('T4036'));
+  expect(bullets).toContain(connectedLandSale);
+  expect(app.run().status).toBe('estimate');
+  app.edit('rentalIncome', d => { d.values[sale + 'proceeds'] = '60000'; });
+  expect(group().statements).not.toContain(connectedLandSale);
+  app.edit('rentalIncome', d => { d.values[sale + 'proceeds'] = '17000.67'; });
+  expect(group().statements).toEqual(bullets);
+  expect(draft.ticks[path]![connectedLandSale]).toBeUndefined();
+  finish(draft, 'rentalIncome', form);
+  expect(app.run().status).toBe('invalid');
+  for (const sentence of bullets) tick(draft, path, sentence, true);
+  finish(draft, 'rentalIncome', form);
+  expect(app.run().status).toBe('estimate');
 });
 
 test('the building acquisition choices change both confirmations and stay out of the engine', () => {

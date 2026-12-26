@@ -37,6 +37,8 @@ const mistakes = [
   ['estimate', 'Your entries are kept.', ''],
   ['questions', "acquisition !== 'ordinary'", 'true'],
   ['questions', 't3ConditionsQuestion(s.t3Slips)', 't3ConditionsQuestion([])'],
+  ['questions', 'rentalSaleConditions(row)', 'rentalSaleConditions(true)'],
+  ['questions', 'tagged && !isBuilding(sale)', 'false'],
   ['questions', 't5013ConditionsQuestion(s.t5013Slips)', 't5013ConditionsQuestion([])'],
 ];
 
