@@ -89,7 +89,7 @@ const linked = `Are these statements true for this sale? Answer no if any applic
 - There was no replacement property, expropriation, foreclosure, repossession or change of use that counts as a sale. I did not add restricted farm losses to the cost of the land.`;
 const split = linked + '\n- The linked parcel is only the land needed to use the building. I entered any extra land as a separate farm land sale and split the price, cost and selling costs reasonably between them.';
 const connected = '- No one connected to me sold any of the land needed to use the building in 2025.';
-const limited = '- Class 6. No building in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
+const limited = '- Class 6. No item in this class had its cost for depreciation limited because I got it from a relative or connected business or changed how I used it.';
 const prior = '- In the 3 years before this sale, neither I nor anyone connected to me had a gain on a transfer of this land to me or someone connected to me. Count changes of use. Check Guide T4002, Calculation A, line 5 if unsure.';
 
 test('ordinary sale at UCC omits Calculation A and asks only the applicable questions', () => {
@@ -201,7 +201,17 @@ test('Folio 1.90 checks a possible limited cost before using the recorded share'
   const shop = { ...building, capitalCost: '60000.00', proceeds: '32000.00', sellingExpenses: z };
   const one = row(shop, pool);
   expect(questions([one], 'special').conditions.split('\n').at(-1)).toBe(limited);
-  expect(questions([one], 'ordinary').conditions).toBe(ordinary.replace(/- I owned nothing else.*\n/, ''));
+  // The acquisition question covers only the sold buildings, so a building kept in
+  // the class still needs the check after a no.
+  expect(questions([one], 'ordinary').conditions).toBe(ordinary.replace(/- I owned nothing else.*\n/, '') + '\n' + limited);
+  expect(questions([row({}, { openingUcc: pool.openingUcc })], 'ordinary').conditions).not.toContain(limited);
+  // A $60,000 bin sold for $25,000 with a kept shed entered at a limited $40,000:
+  // share $30,000, so $5,000 moves. At the shed's $80,000 value the share is
+  // $50,000 × $60,000 / $140,000 = $21,428.57 and nothing moves.
+  const kept = row({ ...shop, proceeds: '25000.00' }, pool);
+  const parcel = [{ ...land, proceeds: '60000.00', adjustedCostBase: '20000.00' }];
+  expect(questions([kept], 'ordinary', 365, parcel).conditions).toContain(limited);
+  expect(estimate({ ...entries([kept], parcel), ...interest('60000.00') }).amount('13', 'T2042', 'Calculation A, Class 6')).toBe(3000000);
   const other = { ...building, capitalCost: '40000.00', proceeds: '41000.00' };
   const both = row({}, { openingUcc: pool.openingUcc, dispositions: [shop, other] });
   expect(questions([both], 'special').conditions).toContain(limited);
