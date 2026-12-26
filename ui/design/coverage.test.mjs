@@ -65,6 +65,7 @@ test('every leaf in the four conditional sections has a labelled control and a t
 function renderContext() {
   const stub = {
     addEventListener() {},
+    insertAdjacentHTML() {},
     querySelectorAll() {
       return [];
     },
@@ -332,4 +333,24 @@ test('optional labels stay separate from engine answers and render as text', () 
   assert.equal(run('reset();fullName()'), '');
   assert.equal(run('childLabel(0)'), 'Child 1');
   assert.equal(run('estimateLabel()'), '2025 estimate');
+});
+
+test('Your year and About you reach every picker topic in the approved order', () => {
+  const run = renderContext();
+  const html = run('reset(1);about()+yearPage()');
+  for (const key of run('entries')) {
+    if (key === 'partner') assert(html.includes('name="maritalStatus"'));
+    else if (key === 'dependentChildren') assert(html.includes('name="childrenAtHome"'));
+    else assert.equal(html.split('id="year-' + key + '"').length, 2, key);
+  }
+  for (const key of run('Object.keys(topics)')) assert(html.includes('id="' + key + '"'), key);
+  assert.equal(
+    run("route().join(',')"),
+    'about,year,pick,t4Slips,partner,dependentChildren,benefits,scope,review,result,nextSteps',
+  );
+  assert(run("values.extraSavings='true'; visibleGroups().some(g=>g.ids.includes('limitedPartnership'))"));
+  assert(!run("values.yearPartnership='false';visibleGroups().some(g=>g.ids.includes('limitedPartnership'))"));
+  assert(run("page='year';values.yearPartnership='true';validate()===checks.limitedPartnership.message"));
+  assert(run("reset(0);progress.t4Slips='In progress';unfinished().includes('t4Slips')"));
+  assert(!run("progress.t4Slips='Done';unfinished().includes('t4Slips')"));
 });

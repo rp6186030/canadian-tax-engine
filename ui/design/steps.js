@@ -5,14 +5,37 @@ const panel = (title, body) => (body ? '<div data-panel="' + escapeText(title) +
 let currentPart = 0,
   parts = [];
 function showPart(index, focus = false) {
-  if (!parts.length) return;
+  if (!parts.length) {
+    currentPart = 0;
+    return;
+  }
   currentPart = Math.max(0, Math.min(parts.length - 1, index));
   const active = parts[currentPart];
   for (const step of parts) step.hidden = step !== active;
   const title = app.querySelector('h1');
   title.textContent = active.dataset.panel.replace(/^Child (\d+) · /, (_, n) => childLabel(n - 1) + ' · ');
+  const numbered = /^(Rental|Property|Parcel|Pension|Group|Child) (\d+) · /;
+  const group = numbered.exec(active.dataset.panel);
+  let label = steps[page],
+    siblings = parts;
+  if (group) {
+    const [, kind, n] = group;
+    const related = parts.filter((el) => numbered.exec(el.dataset.panel)?.[1] === kind);
+    const count = new Set(related.map((el) => el.dataset.panel.split(' · ')[0])).size;
+    siblings = related.filter((el) => el.dataset.panel.startsWith(group[0]));
+    label =
+      (kind === 'Rental' ? 'Property' : kind === 'Child' ? childLabel(n - 1) : kind) +
+      (kind === 'Child' ? '' : ' ' + n) +
+      ' of ' +
+      count;
+  } else {
+    siblings = parts.filter((el) => !numbered.test(el.dataset.panel));
+  }
   document.getElementById('part-count').textContent =
-    steps[page] + ' · Step ' + (currentPart + 1) + ' of ' + parts.length;
+    label + ' · Step ' + (siblings.indexOf(active) + 1) + ' of ' + siblings.length;
+  if (editing)
+    app.querySelector('[data-go=next]').textContent =
+      currentPart === parts.length - 1 ? 'Back to review →' : 'Continue →';
   document.title = steps[page] + ' · BrightTax';
   if (focus) {
     window.scrollTo(0, 0);
@@ -25,7 +48,10 @@ function revealPart(el) {
 }
 function prepareParts() {
   parts = Array.from(app.querySelectorAll('[data-panel]'));
-  if (!parts.length) return;
+  if (!parts.length) {
+    currentPart = 0;
+    return;
+  }
   const marker = document.createElement('div');
   marker.id = 'part-count';
   marker.className = 'kicker';

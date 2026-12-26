@@ -798,3 +798,11 @@ h1, h2, .lead, .row, .child-switch button {
   letter-spacing: normal;
 }
 .clear { margin: 16px 0; }
+.status {
+  display: block;
+  margin: 3px 0 0;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.bottom { flex-wrap: wrap; gap: 12px; }
+#suggestions, [data-panel] > .check { margin-bottom: 12px; }

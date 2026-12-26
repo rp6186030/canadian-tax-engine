@@ -2141,3 +2141,7 @@ Added optional first and last names and first names for partners and children. L
 ### 2026-12-26 13:57 CST — #30 browser drafts
 
 Added opt-out local drafts including names, separate samples, inline clearing and incompatible-copy handling. Tested reload, sample isolation, untick, cancel, clear and an older copy at all three widths and passed nine coverage checks. Correction to the previous count after checking individual controls: there was also one standalone No, so the baseline is 14 taps on nine screens. Page changes follow.
+
+### 2026-12-26 14:04 CST — #30 walkthrough and review
+
+Added province-first About you, two Your year screens, suggested slips and the full picker, ordered topics with local progress, confirmation before excluding prior amounts, Skip for now, Last checks, review links, unfinished-topic blocking and What to do next. The CRA filing dates page was checked on 2026-12-26. The browser still shows fixed examples only. All 5,707 tests, the design suite and ten coverage checks passed in parallel. Tested a parent with a T4, child care and two rentals, a province stop, an older saved copy, clearing, Back, reload and edits at 390, 768 and 1280 px. Final captures and walkthrough notes follow.

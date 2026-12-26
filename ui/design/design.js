@@ -147,7 +147,7 @@ function updateName(key, value) {
 function reset(index) {
   seenAnswers.clear();
   progress = {};
-  yearChoices = {};
+  pendingChange = undefined;
   suggestions = [];
   sample = examples[index];
   displayNames = sample ? { ...(sampleNames[sample.path] ?? { first: 'Jordan', last: 'Chen' }) } : {};
@@ -183,18 +183,22 @@ function reset(index) {
     (sale, i) => (values['transfer.homeSales.' + i] = String(!!sale.spouseTransfer)),
   );
   for (const id of entries) if (sample.input[id] && counts[id] !== 0) selected.add(id);
+  values.childrenAtHome = String(selected.has('dependentChildren'));
+  suggestions = [...selected];
   sample.input.t4Slips?.forEach((_, i) => (values['t4Slips.' + i + '.hasOtherBoxesOrCodes'] = 'false'));
 }
 const couple = () => ['married', 'commonLaw'].includes(values.maritalStatus);
 const steps = {
   ...titles,
-  pick: 'Your slips and claims',
-  scope: 'Remaining questions',
+  year: 'Your year',
+  pick: 'Your slips',
+  scope: 'Last checks',
   review: 'Check entries',
-  result: 'Estimate',
+  result: 'Your estimate',
+  nextSteps: 'What to do next',
   samples: 'Fixed examples',
 };
-const route = () => ['about', 'pick', ...entries.filter((id) => selected.has(id)), 'scope', 'review', 'result'];
+const route = () => ['about', 'year', 'pick', ...orderedTopics(), 'scope', 'review', 'result', 'nextSteps'];
 const names = {
   socialSecurity: 'Social security',
   investmentLand: 'Investment land',
@@ -324,32 +328,36 @@ function field(path, label, type, text = '') {
 }
 function about() {
   const ask = (k) => field(k, k, fields[k], prompts.about['PARTNER_QUESTIONS.' + k]);
-  return (
+  const intro =
     heading('About you', 'Start with your situation in 2025.') +
     saveOption() +
-    `<div class="grid">${nameField('first', 'First name')}${nameField('last', 'Last name')}</div>
-    <p>You don't need your SIN here. You'll use it when you file.</p>` +
-    `<div class="grid">${field('birthYear', 'Birth year', 'number')}${field(
-      'birthMonth',
-      'Birth month',
-      months.map((_, i) => i + 1),
-    )}</div>` +
     field('province', 'Where did you live on December 31, 2025?', provinces) +
-    '<small>Only Saskatchewan is available today.</small>' +
-    field('residentOfSaskatchewanAllYear', 'Did you live there all year?', 'boolean') +
-    field(lastYear, '', 'boolean', checks[lastYear].ask) +
-    ask('maritalStatus') +
-    ask('statusChangedIn2025') +
-    ask('hasDependants')
+    '<small>Only Saskatchewan is available today.</small>';
+  if (!values.province) return intro;
+  if (values.province !== 'Saskatchewan')
+    return intro + '<p role="alert">' + escapeText(stops.RESIDENCY_REASON) + '</p>';
+  return (
+    intro +
+    (`<div class="grid">${nameField('first', 'First name')}${nameField('last', 'Last name')}</div>
+    <p>You don't need your SIN here. You'll use it when you file.</p>` +
+      `<div class="grid">${field('birthYear', 'Birth year', 'number')}${field(
+        'birthMonth',
+        'Birth month',
+        months.map((_, i) => i + 1),
+      )}</div>` +
+      field('residentOfSaskatchewanAllYear', 'Did you live there all year?', 'boolean') +
+      field(lastYear, '', 'boolean', checks[lastYear].ask) +
+      ask('maritalStatus') +
+      '<small>We show one person’s estimate at a time. For a couple, make a separate estimate for each person.</small>' +
+      ask('statusChangedIn2025') +
+      field('childrenAtHome', 'Do you have dependent children?', 'boolean') +
+      ask('hasDependants'))
   );
 }
 function picker() {
   return (
-    heading(
-      'Your slips and claims',
-      (fullName() ? 'Hi, ' + escapeText(person('first') || person('last')) + '! ' : '') +
-        'Select what applies to you. You can continue without a T4.',
-    ) +
+    heading('Your slips', 'Keep only the slips and situations you have. Untick anything that does not apply.') +
+    '<div id="suggestions"></div><details><summary>Add something else</summary>' +
     `<label class="field"><b>Find a slip or claim</b><input type="search" placeholder="Try T4, tuition or rent"></label><p role="status" id="picked"></p><div id="list">` +
     Object.entries(groups)
       .map(([group, items]) =>
@@ -361,7 +369,7 @@ function picker() {
             )
             .map(
               ([id, title]) =>
-                `<div class="item">${tick(id, title, 'pick', selected.has(id))}${id === 'farming' ? '<small>' + escapeText(prompts.farming.farmIncomeHelp.split('\n')[0]) + '</small>' : id === 'disabilitySupports' ? '<small>' + escapeText(prompts.disabilitySupports['DISABILITY_SUPPORTS_QUESTIONS.paid'].split('\n')[3].slice(2)) + '</small>' : ''}</div>`,
+                `<div class="item">${tick(id, slipTitle(id), 'pick', selected.has(id))}${id === 'farming' ? '<small>' + escapeText(prompts.farming.farmIncomeHelp.split('\n')[0]) + '</small>' : id === 'disabilitySupports' ? '<small>' + escapeText(prompts.disabilitySupports['DISABILITY_SUPPORTS_QUESTIONS.paid'].split('\n')[3].slice(2)) + '</small>' : ''}</div>`,
             )
             .join(''),
           false,
@@ -377,7 +385,7 @@ function picker() {
           .join(''),
       Object.keys(topics).some((k) => values[k] === 'true'),
     ) +
-    '<div class="notice">' +
+    '</details><div class="notice">' +
     tick('pickedAll', 'I’ve selected all my slips and situations, including any I’m unsure about.') +
     '</div>'
   );
@@ -390,18 +398,11 @@ function updatePicker() {
       item.hidden = !(item.textContent + ' ' + id + ' ' + group.firstElementChild.textContent)
         .toLowerCase()
         .includes(search);
-      item.querySelector('input').disabled =
-        id === 'partner' ||
-        (['businessCca', 'businessVehicle'].includes(id) && selected.has('farming')) ||
-        (id === 'farming' && selected.has('farmCca')) ||
-        (id === 'selfEmployment' &&
-          (selected.has('farming') || selected.has('businessVehicle') || selected.has('businessCca'))) ||
-        (id === 't4aSlips' && selected.has('scholarships'));
-      item.querySelector('input').checked = selected.has(id);
     }
     group.hidden = !group.querySelector('.item:not([hidden])');
     if (search && !group.hidden) group.open = true;
   }
+  refreshChoices();
   document.querySelector('#picked').textContent = app.querySelector('#list details:not([hidden])')
     ? selected.size +
       ' selected' +
@@ -949,7 +950,10 @@ function entry() {
   }
   return (
     heading(stepLabel(page)) +
-    (page === 'partner' ? nameField('partner', 'First name') : '') +
+    (page === 'partner'
+      ? '<p>This estimate is for one person. Your partner needs a separate estimate.</p>' +
+        nameField('partner', 'First name')
+      : '') +
     (help.length ? detail('Questions and instructions', help.join('')) : '') +
     body
   );
@@ -1005,9 +1009,13 @@ function visibleGroups() {
       }
   if (couple() && values['partner.claimPartnerAmount'] === 'true') active.add('partnerClaim');
   if (couple() && values['partner.caregiver'] === 'true') active.add('partnerCare');
-  return sections.filter(({ when }) =>
-    when.split(' ').some((term) => term.split('+').every((id) => active.has(id))),
-  );
+  return sections
+    .filter(({ when }) => when.split(' ').some((term) => term.split('+').every((id) => active.has(id))))
+    .map((group) => ({
+      ...group,
+      ids: group.ids.filter((id) => id !== 'limitedPartnership' || values.yearPartnership !== 'false'),
+    }))
+    .filter((group) => group.ids.length);
 }
 function scopePage() {
   const groups = visibleGroups();
@@ -1033,10 +1041,7 @@ function scopePage() {
     } else pages.push({ title, body: group, size: ids.length });
   }
   return (
-    heading(
-      'Remaining questions',
-      'Answer each question or choose “None of these apply to me” for a whole group.',
-    ) +
+    heading('Last checks', 'Answer each question or choose “None of these apply to me” for a whole group.') +
     pages.map(({ title, body }) => panel(title, body.replace('<h2>' + escapeText(title) + '</h2>', ''))).join('')
   );
 }
@@ -1048,8 +1053,9 @@ function review() {
         ? 'Your fixed example is unchanged by edits.'
         : 'Choose an example next. Your entries will not be calculated.',
     ) +
+    outstanding() +
     route()
-      .slice(0, -2)
+      .slice(0, -3)
       .map((id) => {
         const rows =
           id === 'scope'
@@ -1064,6 +1070,7 @@ function review() {
                         'birthYear',
                         'maritalStatus',
                         'hasDependants',
+                        'childrenAtHome',
                         'statusChangedIn2025',
                         lastYear,
                         'residentOfSaskatchewanAllYear',
@@ -1073,43 +1080,45 @@ function review() {
                       (id === 'farmLandSales' && key.startsWith('capitalGainsDeduction.'))),
               );
         return `<section><div class="row"><h2>${stepLabel(id)}</h2>${btn('Edit', 'edit:' + id)}</div>${
-          id === 'pick'
-            ? [...selected]
-                .map(stepLabel)
-                .concat(
-                  Object.keys(topics)
-                    .filter((k) => values[k] === 'true')
-                    .map((k) => topics[k]),
-                )
-                .join(' · ')
-            : rows.length
-              ? detail(
-                  'View entries',
-                  rows
-                    .map(([key, v]) =>
-                      row(
-                        id === 'scope'
-                          ? escapeText(points(checks[key.slice(6)].ask)[0])
-                          : key
-                              .split('.')
-                              .map((k, i) =>
-                                /^\d{4}$/.test(k) && id === 'farming'
-                                  ? 'Line ' + k
-                                  : /^\d+$/.test(k)
-                                    ? /^(dependentChildren|benefits\.children)\.\d+\./.test(key)
-                                      ? escapeText(childLabel(k))
-                                      : '#' + (Number(k) + 1)
-                                    : pretty(k),
-                              )
-                              .join(' · '),
-                        escapeText(key === 'birthMonth' ? months[v - 1] : pretty(v)),
-                      ),
-                    )
-                    .join(''),
-                )
-              : id === 'scope'
-                ? 'No items marked Yes.'
-                : '—'
+          id === 'year'
+            ? orderedTopics().map(slipTitle).join(' · ') || 'None selected'
+            : id === 'pick'
+              ? [...selected]
+                  .map(stepLabel)
+                  .concat(
+                    Object.keys(topics)
+                      .filter((k) => values[k] === 'true')
+                      .map((k) => topics[k]),
+                  )
+                  .join(' · ')
+              : rows.length
+                ? detail(
+                    'View entries',
+                    rows
+                      .map(([key, v]) =>
+                        row(
+                          id === 'scope'
+                            ? escapeText(points(checks[key.slice(6)].ask)[0])
+                            : key
+                                .split('.')
+                                .map((k, i) =>
+                                  /^\d{4}$/.test(k) && id === 'farming'
+                                    ? 'Line ' + k
+                                    : /^\d+$/.test(k)
+                                      ? /^(dependentChildren|benefits\.children)\.\d+\./.test(key)
+                                        ? escapeText(childLabel(k))
+                                        : '#' + (Number(k) + 1)
+                                      : pretty(k),
+                                )
+                                .join(' · '),
+                          escapeText(key === 'birthMonth' ? months[v - 1] : pretty(v)),
+                        ),
+                      )
+                      .join(''),
+                  )
+                : id === 'scope'
+                  ? 'No items marked Yes.'
+                  : '—'
         }</section>`;
       })
       .join('')
@@ -1179,7 +1188,18 @@ function draw(focus) {
   const path = route(),
     index = path.indexOf(page);
   const end = page === 'result';
-  const screen = { 0: start, about, pick: picker, scope: scopePage, review, result, samples };
+  if (selected.has(page) && !progress[page]) progress[page] = 'In progress';
+  const screen = {
+    0: start,
+    about,
+    year: yearPage,
+    pick: picker,
+    scope: scopePage,
+    review,
+    result,
+    nextSteps,
+    samples,
+  };
   const reason = stop || (end && sample.stop);
   const body = reason
     ? heading('BrightTax cannot estimate this') +
@@ -1194,23 +1214,36 @@ function draw(focus) {
     : '';
   const next =
     page === 'review'
-      ? sample
-        ? sample.stop
-          ? 'See reason'
-          : 'See estimate'
-        : 'View samples'
+      ? unfinished().length
+        ? 'Finish next item'
+        : sample
+          ? sample.stop
+            ? 'See reason'
+            : 'See estimate'
+          : 'View samples'
       : editing
         ? 'Back to review'
         : 'Continue';
-  const nav = `<div class="bottom screen">${btn('← Back', 'back')}${end ? btn('View samples', 'samples', 'outline') : reason ? btn('Check my entry', 'retry', 'primary') : btn(next + ' →', 'next', 'primary')}</div>`;
+  const action =
+    page === 'nextSteps' || (end && reason)
+      ? btn('View samples', 'samples', 'outline')
+      : reason
+        ? btn('Check my entry', 'retry', 'primary')
+        : end
+          ? btn('What to do next →', 'next', 'primary')
+          : page === 'about' && values.province !== 'Saskatchewan'
+            ? ''
+            : btn(next + ' →', 'next', 'primary');
+  const nav = `<div class="bottom screen">${btn('← Back', 'back')}${selected.has(page) && !reason ? btn('Skip for now', 'later') : ''}${action}</div>`;
   app.innerHTML =
     page === '0'
       ? body
-      : `<div class="layout"><aside><div class="kicker">${caption('estimate', '2025 estimate')}</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${stepLabel(id)}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${stepLabel(page)}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Sample · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
-  app.innerHTML += clearPrompt();
+      : `<div class="layout"><aside><div class="kicker">${caption('estimate', '2025 estimate')}</div>${index < 0 ? '' : path.map((id, i) => `<div class="step" ${id === page ? 'aria-current="step"' : ''}><span>${i + 1}</span>${statusLabel(id)}</div>`).join('')}</aside><form autocomplete="off" novalidate>${index < 0 ? '' : `<div class="mobile">Step ${index + 1} of ${path.length} · ${statusLabel(page)}</div>`}${sample && !end && index >= 0 ? `<p class="notice">Sample · ${sample.title}</p>` : ''}${summary}${body}${index < 0 ? btn('← Home', '0') : nav}</form></div>`;
+  app.insertAdjacentHTML('beforeend', clearPrompt());
   syncConfirmations();
   prepareParts();
   if (page === 'pick') updatePicker();
+  if (page === 'year') refreshChoices();
   document.title = (steps[page] || '2025 estimate') + ' · BrightTax';
   if (focus) {
     const target = document.getElementById(focus) || document.getElementById(focus + 'true');
@@ -1236,7 +1269,13 @@ function validate() {
         '”.';
     }
   }
+  if (page === 'year' && values.yearPartnership === 'true') return checks.limitedPartnership.message;
   if (page === 'about') {
+    if (!values.province) {
+      errors.province = 'Choose your province or territory.';
+      return;
+    }
+    if (values.province !== 'Saskatchewan') return stops.RESIDENCY_REASON;
     for (const [key, label] of Object.entries({
       birthYear: 'birth year',
       birthMonth: 'birth month',
@@ -1246,6 +1285,7 @@ function validate() {
       maritalStatus: 'marital status',
       statusChangedIn2025: 'change in status',
       hasDependants: 'other dependant claims',
+      childrenAtHome: 'dependent children',
     }))
       if (!values[key]) errors[key] = 'Check your ' + label + '.';
     if (!/^[1-9]\d{3}$/.test(values.birthYear) || values.birthYear > '2025')
@@ -1259,7 +1299,7 @@ function validate() {
     if (values.hasDependants === 'true') return stops.DEPENDANTS_REASON;
     if (values.statusChangedIn2025 === 'true') return preview.statusReason;
     if (couple()) selected.add('partner');
-    else for (const id of ['partner', 'partnerTransfers', 'pensionSplit', 'spousalPlan']) selected.delete(id);
+    else for (const id of partnerTopics) selected.delete(id);
   }
   if (['t4aSlips', 't4rifSlips', 't4rspSlips'].includes(page) && values.pensionFromSpouseDeath === 'true')
     return preview.deathReason;
@@ -1274,6 +1314,14 @@ function validate() {
       })) {
         if (!values[prefix + key]) errors[prefix + key] = 'Check ' + label + ' on T4 ' + (i + 1) + '.';
       }
+    }
+  }
+  if (selected.has(page) && !sample && !Object.keys(errors).length && currentPart >= parts.length - 1) {
+    const inputs = [...app.querySelectorAll('input[name],select[name]')].filter(
+      (el) => !el.closest('[data-condition][hidden]'),
+    );
+    if (inputs.length && !inputs.some((el) => values[el.name]) && !app.querySelector('[data-confirm]:checked')) {
+      errors[inputs[0].name] = 'Enter your details or choose Skip for now.';
     }
   }
   if (page === 'pick' && values.pickedAll !== 'true')
@@ -1339,6 +1387,7 @@ document.addEventListener('click', (event) => {
   const [op, id, childIndex] = action.split(':');
   const path = route(),
     i = path.indexOf(page);
+  if (['skip', 'unsure', 'resume', 'loss'].includes(op)) progress[page] = 'In progress';
   if (['skip', 'unsure', 'resume'].includes(op)) {
     values[id] = op === 'resume' ? 'false' : op;
     draw();
@@ -1371,6 +1420,7 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (op === 'none') {
+    progress.scope = 'In progress';
     const group = visibleGroups().find((g) => g.ids[0] === id);
     for (const key of group.ids) {
       values['scope.' + key] = 'false';
@@ -1382,12 +1432,25 @@ document.addEventListener('click', (event) => {
     next.scrollIntoView({ block: 'start' });
     return;
   }
+  if (op === 'cancelChange' || op === 'acceptChange') {
+    const { accept, control } = pendingChange;
+    pendingChange = undefined;
+    document.getElementById('change-selection').remove();
+    for (const el of app.querySelectorAll('[data-locked]')) {
+      el.disabled = false;
+      delete el.dataset.locked;
+    }
+    if (op === 'acceptChange') accept();
+    else if (control.name) return draw(control.id);
+    control.focus();
+    return;
+  }
   if (op === 'print') {
     window.print();
     return;
   }
   if (op === 'edit') {
-    editing = id === 'scope';
+    editing = true;
     return go(id);
   }
   if (op === 'child') {
@@ -1399,6 +1462,7 @@ document.addEventListener('click', (event) => {
     return;
   }
   if (op === 'add' || op === 'remove') {
+    progress[page] = 'In progress';
     const n =
       counts[id] ??
       (id === 'rentalIncome.cca.classes' ||
@@ -1468,14 +1532,27 @@ document.addEventListener('click', (event) => {
   }
   if (op === 'back') {
     if (parts.length && currentPart > 0) return showPart(currentPart - 1, true);
-    editing = false;
+    if (editing) {
+      editing = false;
+      return go('review');
+    }
     if ((page === 'result' && direct) || (page === 'about' && sample)) {
       reset();
       return go('samples');
     }
     return go(path[i - 1] || '0', true);
   }
+  if (op === 'later') {
+    progress[page] = 'In progress';
+    const target = editing ? 'review' : path[i + 1];
+    editing = false;
+    return go(target);
+  }
   if (op === 'next') {
+    if (page === 'review' && unfinished().length) {
+      editing = true;
+      return go(unfinished()[0]);
+    }
     errors = {};
     stop = validate() || '';
     if (stop || Object.keys(errors).length) return draw();
@@ -1484,11 +1561,15 @@ document.addEventListener('click', (event) => {
       if (page !== 'scope') draw();
       if (from < parts.length - 1) return showPart(from + 1, true);
     }
+    if (selected.has(page) || ['scope', 'about', 'year'].includes(page)) progress[page] = 'Done';
     if (editing) {
       editing = false;
       return go('review');
     }
-    if (page === 'review' && !sample) return go('samples');
+    if (page === 'review' && !sample) {
+      reset();
+      return go('samples');
+    }
     return go(path[i + 1]);
   }
 });
@@ -1499,23 +1580,30 @@ app.addEventListener('input', ({ target: t }) => {
     if (!saveHere) forgetDraft();
     return;
   }
+  if (selected.has(page) || ['scope', 'about', 'year'].includes(page)) progress[page] = 'In progress';
   if (t.dataset.person) return updateName(t.dataset.person, t.value);
   if (t.type === 'search') return updatePicker();
-  if (['pick', 'topic'].includes(t.dataset.kind)) {
+  if (['pick', 'year', 'suggest'].includes(t.dataset.kind)) return chooseTopic(t);
+  if (t.dataset.kind === 'topic') {
     delete values.pickedAll;
-    document.getElementById('pickedAll').checked = false;
+    const all = document.getElementById('pickedAll');
+    if (all) all.checked = false;
   }
-  if (t.dataset.kind === 'pick') {
-    t.checked ? selected.add(t.id) : selected.delete(t.id);
-    if (selected.has('farmCca')) selected.add('farming');
-    if (selected.has('farming')) {
-      selected.delete('businessCca');
-      selected.delete('businessVehicle');
-    }
-    if (selected.has('farming')) selected.delete('selfEmployment');
-    else if (selected.has('businessVehicle') || selected.has('businessCca')) selected.add('selfEmployment');
-    if (selected.has('scholarships')) selected.add('t4aSlips');
-    return updatePicker();
+  if (t.name === 'province') {
+    values.province = t.value;
+    errors = {};
+    return draw('province');
+  }
+  if (t.name === 'maritalStatus' || t.name === 'childrenAtHome') {
+    const next = new Set(selected);
+    if (t.name === 'maritalStatus') {
+      if (['commonLaw', 'married'].includes(t.value)) next.add('partner');
+      else for (const id of partnerTopics) next.delete(id);
+    } else if (t.value === 'true') next.add('dependentChildren');
+    else next.delete('dependentChildren');
+    return changeSelection(next, t, () => {
+      values[t.name] = t.value;
+    });
   }
   if (t.name || t.id) values[t.name || t.id] = t.type === 'checkbox' ? String(t.checked) : t.value;
   if (conditions.length && app.querySelector('[data-condition]')) updateConditions();
