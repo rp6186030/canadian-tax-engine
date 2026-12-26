@@ -1669,3 +1669,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Worked six Saskatchewan joint investment returns from the printed 2025 CRA forms. Showed the whole amounts, the two owners’ shares and the T691 proof for each return.
 - Tested: A separate integer-cent script checked 955 return amounts, five counts, 330 benefit amounts, 102 T691 table cells and all six ownership reconciliations. All six returns owe zero minimum tax. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: The engine comparison awaits integration.
+
+### 2026-12-25 19:10 - #227 - Codex - hand-worked return follow-up
+- Did: Checked each filer’s ownership and entries. All six answer No because they entered their known shares and marked the joint investments. Corrected five answers and brought over the agreed Schedule 8 row names.
+- Tested: Verified every expected amount and working against the original fixtures. The separate arithmetic check and all 29 format tests passed.
+- Left or unclear: The engine comparison awaits integration.
