@@ -1914,3 +1914,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Completed ten former minimum-tax stops through T1 settlement, and kept the stop where T691 Part 2 row 7 is negative. Added six returns for investment land, donations and dividends, a rental sale, foreign tax, a prior carryover and OAS repayment. All eleven original inputs are unchanged.
 - Tested: A separate exact-arithmetic script checked 3,618 amounts, four ratios, 12 CPP month counts and the full row sets. npm ci, both type checks and all 29 format tests passed.
 - Left or unclear: Compare the fixtures with the engine after integration. Check the exact refusal code for the negative Part 2 row 7 case and reconcile the three Schedule 8 Part 3 field codes with the legacy row names in the return test runner.
+
+### 2026-12-25 20:42 - #244 - Codex - fixture follow-up
+- Did: Recorded the rental sale checkbox as No, set the negative basic federal tax reason on minimum-tax return 08, and renamed disability return 06 to reflect its completed estimate. Updated the affected fixture READMEs. None of these returns uses the old minimum tax question.
+- Tested: All 29 format tests passed. Compared all 17 fixtures with the prior commit and verified that the return inputs and tax amounts are unchanged. Rechecked that return 08 has signed basic federal tax of −$3,194.87 and minimum tax of $18,201.67.
+- Left or unclear: Nothing in the fixture follow-up.

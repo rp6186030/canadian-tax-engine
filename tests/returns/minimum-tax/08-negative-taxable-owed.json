@@ -363,5 +363,5 @@
       "working": "Subtract row 10 from row 7 and floor at zero. A positive amount requires minimum tax."
     }
   ],
-  "expect": "MINIMUM_TAX_OWED"
+  "expect": "MINIMUM_TAX_NEGATIVE_BASIC"
 }

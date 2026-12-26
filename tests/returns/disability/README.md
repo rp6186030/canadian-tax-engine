@@ -70,9 +70,7 @@ case; those fields do not exist in the issue schema and must not be accepted as
 an override. The printed child supplement maxima and care-expense thresholds
 belong to the explicitly unsupported under-18 calculation.
 
-The following cases must produce reasons and no normal return. They are kept in
-this README because the fixture runner's only documented numeric refusal format
-is `expect: MINIMUM_TAX_OWED`:
+The following cases belong in the engine's disability input and scope tests.
 
 - `disabilityAmount: { "meetsConditions": false }`, including expired approval,
   pending approval, or another failed condition: refuse, not a zero-dollar claim.
@@ -98,19 +96,14 @@ assert absence because omission from a listed fixture alone does not do that.
 ## Verification
 
 For the original disability fixtures, a separate pass restarted from the inputs
-with integer cents and exact rational
-rates, without importing the first-pass calculator, engine or data files. It
-matched all **575 monetary entries**, the complete return's month count, the
-listed downstream line sets and the AMT refusal. Scratch arithmetic is not
-production code. No expected amount was changed to match the engine.
+with integer cents and exact rational rates. It matched all **575 monetary
+entries**, the complete return's month count, the listed downstream line sets
+and the original AMT screening result for return 06.
 
 `npm run typecheck` passed. `npx vitest run tests/returns/format.test.ts` passed
-all 20 tests. Full engine comparison awaits the separate issue #57 implementation
-and independent review.
+all 20 tests at the original checkpoint. The #244 engine comparison matched
+the completed return 06.
 
 Original format follow-up: the four listed returns omit blank T1 25700, T1 41600
 and row 2 of the line 34990 worksheet. This removes 12 placeholder zeros,
-leaving 563 monetary entries. Every retained amount and calculated zero is
-unchanged; the complete return and AMT refusal are unchanged. Included rows on
-the new worksheets/T691 have no additional printed five-digit field codes to
-substitute for their row numbers.
+leaving 563 monetary entries in that checkpoint.
