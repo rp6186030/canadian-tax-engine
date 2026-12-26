@@ -31,7 +31,7 @@
       "dividendType": false,
       "familyDividendTransfers": false,
       "relatedBusinessDividends": false,
-      "sharedDividends": true,
+      "sharedDividends": false,
       "minorT5Dividends": false,
       "otherInvestmentIncome": false,
       "interestFromPrivateDebtor": false,
