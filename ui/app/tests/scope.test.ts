@@ -109,3 +109,31 @@ test.each([
   expect(lastChecks(draft, list).flat().flatMap(g => g.ids)).toContain(question);
   expect(scopeValues(draft, list, listSignature(list))!['questions.' + question]).toBeUndefined();
 });
+
+test('only gains and the foreign gain footnote trigger the sale checks, never a beneficiary code', () => {
+  const draft = newDraft();
+  const visible = (id: string) => lastChecks(draft, [id]).flat().flatMap(g => g.ids);
+  draft.values['t3Slips.0.box18'] = '1';
+  expect(visible('t3Slips')).not.toContain('capitalGains');
+  for (const key of ['t3Slips.0.box21','t3Slips.0.foreignCapitalGains','t5Slips.0.box18']) {
+    draft.values[key] = '1';
+    expect(visible(key.split('.')[0]!)).toContain('capitalGainsDeduction');
+    delete draft.values[key];
+  }
+  expect(visible('rrsp')).toContain('partnerPlanContributions');
+  expect(visible('t4eSlips')).toContain('benefitsOutsideSlips');
+  expect(visible('t5Slips')).toContain('sharedDividends');
+});
+
+test('the T5 age answer exists only on the calculation copy for an adult', () => {
+  const d = newDraft();
+  const chosen = ['t5Slips'];
+  const answer = () => scopeValues(d, chosen, listSignature(chosen))?.['questions.minorT5Dividends'];
+  expect(answer()).toBeUndefined();
+  d.values.birthYear = '2007';
+  expect(answer()).toBe('false');
+  expect(d.values['questions.minorT5Dividends']).toBeUndefined();
+  d.values.birthYear = '2008';
+  expect(answer()).toBeUndefined();
+  expect(lastChecks(d, chosen).flat().flatMap(g => g.ids)).toContain('minorT5Dividends');
+});

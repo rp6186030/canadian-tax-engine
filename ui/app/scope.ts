@@ -29,7 +29,18 @@ export function reviewed() {
 
 // T1135 is always a separate decision, even without foreign income.
 const foreign = 'foreignPropertyReporting';
-const routing = [...sections.map(group => ({ ...group, ids: group.ids.filter(id => id !== foreign) })),
+// Extend the preview's triggers without duplicating the question groups.
+const also: Record<string, string> = {
+  employerPrpp: 'always', partnerPlanContributions: 'rrsp', hbpOrLlpActivity: 'rrsp',
+  sharedDividends: 't3Slips t5Slips',
+};
+const routing = [...sections.flatMap(group => {
+  const ids = group.ids.filter(id => id !== foreign);
+  const when = group.when!.replace(/\bt3Slips\b/g, ids.includes('capitalGains') ? 't3Gain' : 't3Slips');
+  const shared = ids.includes('sharedDividends') ? ['sharedDividends'] : [];
+  return [ids.filter(id => !shared.includes(id)), shared].filter(keys => keys.length).map(keys =>
+    ({ ...group, ids: keys, when: [when, ...keys.map(k => also[k])].filter(Boolean).join(' ') }));
+}),
   { title: 'Foreign property · T1135', when: 'always', ids: [foreign] }];
 
 export function confirmList(chosen: string[], checked: boolean, opened: boolean, search: string) {
@@ -51,6 +62,14 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
     active.add('minor');
     active.add('t5Dividends'); // Ask the minor directly, even if no T5 was chosen.
   }
+  const slip = (id: string, ...boxes: string[]) => has(id) && Object.entries(v).some(([path, value]) =>
+    path.startsWith(id + '.') && boxes.includes(path.split('.')[2]!) && value !== '');
+  if (slip('t5Slips', 'box18')) active.add('t5Gain');
+  if (slip('t3Slips', 'box21', 'foreignCapitalGains')) active.add('t3Gain');
+  if (slip('t5Slips', 'box15', 'box16') || slip('t3Slips', 'box25', 'box34', 'foreignCapitalGains'))
+    active.add('foreignBoxes');
+  if (slip('t5Slips', 'box10','box11','box12','box24','box25','box26') ||
+      slip('t3Slips', 'box23','box32','box39','box49','box50','box51')) active.add('dividendIncome');
   if (has('t4Slips')) {
     if (marked('box38', 'box39', 'box41', 'box86', 'box90', 'box91', 'box92')) active.add('optionBoxes');
     if (marked('box46')) active.add('payrollGift');
@@ -71,6 +90,7 @@ export function lastChecks(draft: Draft, chosen: readonly string[]): CheckGroup[
   for (const group of routing) {
     // A previous direct answer still belongs on the page, even if an edit
     // removed its trigger. A list confirmation can never replace it.
+    if (group.ids.includes('minorT5Dividends') && !has('minor')) continue;
     if (!group.ids.some(id => v['questions.' + id] !== undefined) &&
         !group.when!.split(' ').some(term => term.split('+').every(key => active.has(key)))) continue;
     const entry = { title: group.title!, ids: group.ids as QuestionId[] };
@@ -88,7 +108,10 @@ export function scopeValues(draft: Draft, chosen: string[], confirmed: string) {
   for (const id of ids) {
     if (visible.has(id)) continue;
     const row = review[id];
-    if (!('id' in row) || chosen.includes(row.id)) return;
+    if (id === 'minorT5Dividends' && chosen.includes('t5Slips')) {
+      const year = Number(values.birthYear);
+      if (!Number.isInteger(year) || year < 1000 || year > 2025 - ADULT_AGE) return;
+    } else if (!('id' in row) || chosen.includes(row.id)) return;
     values['questions.' + id] = 'false';
   }
   return values;
