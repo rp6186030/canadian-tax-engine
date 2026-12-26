@@ -201,25 +201,25 @@
     {
       "form": "T2209",
       "line": "2",
-      "amount": "540.37",
-      "working": "8321.60 divided by 55910.68 under note 3, times T1 42900 of 3630.60."
+      "amount": "858.54",
+      "working": "8321.60 divided by 55910.68 under note 3, times 5768.34 (T1 42900 plus 40425 under note 4)."
     },
     {
       "form": "T2209",
       "line": "3",
-      "amount": "540.37",
+      "amount": "858.54",
       "working": "Lesser of eligible tax and row 2."
     },
     {
       "form": "T2209",
       "line": "12",
-      "amount": "540.37",
+      "amount": "858.54",
       "working": "Carry row 3."
     },
     {
       "form": "T2209",
       "line": "13",
-      "amount": "540.37",
+      "amount": "858.54",
       "working": "No business foreign tax; carry row 12 to T1 40500."
     },
     {
@@ -231,13 +231,13 @@
     {
       "form": "T2036",
       "line": "2",
-      "amount": "540.37",
+      "amount": "858.54",
       "working": "Carry T2209 row 3."
     },
     {
       "form": "T2036",
       "line": "3",
-      "amount": "707.87",
+      "amount": "389.70",
       "working": "Row 1 minus row 2."
     },
     {
@@ -512,12 +512,6 @@
     },
     {
       "form": "T1",
-      "line": "25700",
-      "amount": "0.00",
-      "working": "No Step 4 deductions."
-    },
-    {
-      "form": "T1",
       "line": "26000",
       "amount": "55910.68",
       "working": "Subtract line 25700 from row 57."
@@ -669,49 +663,43 @@
     {
       "form": "T1",
       "line": "40500",
-      "amount": "540.37",
+      "amount": "858.54",
       "working": "T2209 row 13."
     },
     {
       "form": "T1",
       "line": "130",
-      "amount": "3090.23",
+      "amount": "2772.06",
       "working": "Row 128 minus line 40500."
     },
     {
       "form": "T1",
       "line": "132",
-      "amount": "3090.23",
+      "amount": "2772.06",
       "working": "No investment tax credit recapture."
     },
     {
       "form": "T1",
       "line": "40600",
-      "amount": "3090.23",
+      "amount": "2772.06",
       "working": "No logging credit."
     },
     {
       "form": "T1",
-      "line": "41600",
-      "amount": "0.00",
-      "working": "No credits in rows 135 to 137."
-    },
-    {
-      "form": "T1",
       "line": "41700",
-      "amount": "3090.23",
+      "amount": "2772.06",
       "working": "Line 40600 minus line 41600."
     },
     {
       "form": "T1",
       "line": "42000",
-      "amount": "3090.23",
+      "amount": "2772.06",
       "working": "No advance workers benefit or special taxes."
     },
     {
       "form": "T1",
       "line": "143",
-      "amount": "3090.23",
+      "amount": "2772.06",
       "working": "Carry line 42000."
     },
     {
@@ -723,13 +711,13 @@
     {
       "form": "T1",
       "line": "43500",
-      "amount": "5288.68",
+      "amount": "4970.51",
       "working": "Add rows 143 to 147."
     },
     {
       "form": "T1",
       "line": "149",
-      "amount": "5288.68",
+      "amount": "4970.51",
       "working": "Carry line 43500."
     },
     {
@@ -741,13 +729,13 @@
     {
       "form": "T1",
       "line": "167",
-      "amount": "5288.68",
+      "amount": "4970.51",
       "working": "Line 43500 minus line 48200."
     },
     {
       "form": "T1",
       "line": "48500",
-      "amount": "5288.68",
+      "amount": "4970.51",
       "working": "Refund or balance owing per the sign of row 167."
     }
   ]

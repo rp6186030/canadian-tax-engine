@@ -290,12 +290,6 @@
     },
     {
       "form": "T1",
-      "line": "25700",
-      "amount": "0.00",
-      "working": "No Step 4 deductions."
-    },
-    {
-      "form": "T1",
       "line": "26000",
       "amount": "13372.17",
       "working": "Subtract line 25700 from row 57."
@@ -455,12 +449,6 @@
       "line": "40600",
       "amount": "0.00",
       "working": "No logging credit."
-    },
-    {
-      "form": "T1",
-      "line": "41600",
-      "amount": "0.00",
-      "working": "No credits in rows 135 to 137."
     },
     {
       "form": "T1",

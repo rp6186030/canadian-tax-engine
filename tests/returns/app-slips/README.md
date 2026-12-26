@@ -10,7 +10,7 @@ footnote that changes its treatment.
 | --- | --- | ---: |
 | [01 mixed](01-mixed.json) | T4, T5, T3 and regular T4E benefits, with a partial RRSP deduction | Owing $1,503.68 |
 | [02 T4E only](02-t4e-only.json) | No T4, no CPP or EI premium credit, no repayment at this income | Refund $1,089.32 |
-| [03 T5 and T3 only](03-t5-t3-only.json) | No T4, both kinds of Canadian dividends and US non-business tax | Owing $5,288.68 |
+| [03 T5 and T3 only](03-t5-t3-only.json) | No T4, both kinds of Canadian dividends and US non-business tax | Owing $4,970.51 |
 
 01 models 42 weekly pays. T4 boxes 14, 24 and 26 show $61,234.57.
 Weekly CPP and EI deductions total $3,475.07 and $1,004.22. Schedule 8
@@ -26,9 +26,10 @@ EI. Net income is below $82,125, so line 23500 is zero. Both basic
 personal amounts cover tax and the refund equals T4E box 22.
 
 03 puts $8,321.60 of U.S. portfolio dividends on line 12100 with the
-Canadian interest. The federal dividend credit uses the printed Canadian
-slip amounts. T2209 uses $55,910.68 of net income and limits the
-$1,248.24 of foreign tax to a federal credit of $540.37. T2036 applies
+Canadian interest. T2209 row 2 uses $55,910.68 of net income. Note 4 adds
+the $2,137.74 Canadian dividend credit back to $3,630.60 of basic federal
+tax before multiplying by the income fraction. The result limits the
+$1,248.24 of foreign tax to a federal credit of $858.54. T2036 applies
 the same income fraction to Saskatchewan tax before the foreign credit,
 giving $384.43 on SK428 row 70.
 
