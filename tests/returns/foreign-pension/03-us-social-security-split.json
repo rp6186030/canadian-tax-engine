@@ -75,7 +75,7 @@
     },
     {
       "form": "T1032",
-      "line": "68020",
+      "line": "1",
       "amount": "30600.34",
       "working": "Row 1 copies the transferring spouse's Federal Worksheet row 8 for line 31400."
     },
@@ -141,13 +141,13 @@
     },
     {
       "form": "T1032",
-      "line": "68040",
+      "line": "35",
       "amount": "0.00",
       "working": "Row 35 is zero because no tax was deducted from the U.S. Social Security."
     },
     {
       "form": "T1032",
-      "line": "68050",
+      "line": "36",
       "amount": "0.00",
       "working": "Row 36 multiplies row 35 by the exact ratio of row 22 to row 17."
     },

@@ -66,7 +66,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50339",
+      "line": "1",
       "amount": "48000.00",
       "working": "Use T4 box 26, capped at $81,200.00 per slip."
     },
@@ -115,7 +115,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50340",
+      "line": "8",
       "amount": "2647.75",
       "working": "Enter T4 box 16."
     },
@@ -206,7 +206,7 @@
     {
       "form": "S8",
       "part": "Part 3",
-      "line": "50341",
+      "line": "21",
       "amount": "0.00",
       "working": "Enter T4 box 16A."
     },
