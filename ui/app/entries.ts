@@ -7,7 +7,7 @@ import { fieldAt, personal, type Field } from './fields';
 
 // Strip only unambiguous Canadian grouping. Never convert a dollar amount to a float.
 export function dollars(text: string): string | undefined {
-  const match = /^(-?) *\$? *(\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.(\d{1,2}))?$/
+  const match = /^(-?)(?: *\$)? *(\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+)(?:\.(\d{1,2}))?$/
     .exec(text.trim().replace(/[\u00a0\u202f]/g, ' '));
   if (!match) return;
   const whole = match[2]!.replace(/[ ,]/g, '').replace(/^0+(?=\d)/, '');
@@ -36,19 +36,25 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
       fail('input', 'This page contains an unknown entry.');
       continue;
     }
+    if (control.whenOff) {
+      if (draft.parts[path] === undefined) { fail(path); continue; }
+      if (!draft.parts[path] && control.whenOff === 'omit') continue;
+    }
     let at = root;
     for (const key of path.split('.')) {
       if (!at.children.has(key)) at.children.set(key, node());
       at = at.children.get(key)!;
     }
     if (at.control) fail(path, 'This entry appears twice.');
-    at.control = control;
+    at.control = control.whenOff && !draft.parts[path] ? { ...control, group: 'blank' } : control;
     active.add(path);
   }
 
   function read(path: string, at: Node, field: Field): unknown {
     const control = at.control;
     if (typeof field !== 'string') {
+      if (control?.group && (!path.includes('.') || at.children.size)) return fail(path, 'Check which parts of this entry apply.');
+      if (control?.group === 'blank') return null;
       if ('repeat' in field) {
         const count = draft.counts[path];
         if (count === undefined || count !== at.children.size || (!count && !path.includes('.')))
@@ -61,15 +67,13 @@ function collect(draft: Draft, form: Form, pending?: ReadonlySet<string>) {
         }
         return list;
       }
-      if (control?.group && at.children.size) return fail(path, 'Check which parts of this entry apply.');
-      if (control?.group === 'blank') return null;
       if (control?.group === 'unsure' && path === 'capitalGainsDeduction.history') return 'unsure';
       if (!at.children.size && control?.group !== 'empty') return fail(path);
       return Object.fromEntries(Array.from(at.children, ([key, child]) =>
         [key, read(path + '.' + key, child, field[key]!)]));
     }
     // Only the private question reader may supply a provisional confirmation.
-    if (pending?.has(path) && field === 'boolean' && !path.startsWith('questions.') &&
+    if (draft.values[path] === undefined && pending?.has(path) && field === 'boolean' && !path.startsWith('questions.') &&
         /(?:Conditions|Confirmed|Eligible|had200EligibleHours|noMedicalOverlap)$/.test(path)) return false;
     const value = draft.values[path];
     if (control?.statements) {

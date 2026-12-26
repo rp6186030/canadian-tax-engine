@@ -25,6 +25,8 @@ function calculate(ready: Ready) {
   });
 }
 
+const failure = { status: 'error', message: 'We could not work out an estimate. Your entries are kept. Try again.' } as const;
+
 export function estimate(draft: Draft, form: Form = []) {
   try {
     const ready = toEntries(draft, form);
@@ -41,7 +43,7 @@ export function estimate(draft: Draft, form: Form = []) {
       }
     }
   } catch {
-    return { status: 'error', message: 'We could not work out an estimate. Your entries are kept. Try again.' } as const;
+    return failure;
   }
 }
 
@@ -53,7 +55,11 @@ export function session(draft: Draft, describe: (draft: Draft) => Form) {
   let result: ScreenResult | undefined;
   return {
     get result() { return result; },
-    run() { return result = estimate(draft, describe(draft)); },
+    run() {
+      result = undefined;
+      try { result = estimate(draft, describe(draft)); } catch { result = failure; }
+      return result;
+    },
     edit(page: Page, change: (draft: Draft) => void) {
       result = undefined;
       delete draft.finished[page];

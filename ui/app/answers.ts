@@ -8,6 +8,7 @@ export type Draft = {
   version: 1;
   values: Record<string, string>;
   counts: Record<string, number>;
+  parts: Record<string, boolean>;
   selected: SectionId[];
   finished: Partial<Record<Page, string>>;
   ticks: Record<string, Record<string, boolean>>;
@@ -15,7 +16,7 @@ export type Draft = {
 };
 
 export function newDraft(): Draft {
-  return { version: 1, values: {}, counts: {}, selected: [], finished: {}, ticks: {}, displayNames: {} };
+  return { version: 1, values: {}, counts: {}, parts: {}, selected: [], finished: {}, ticks: {}, displayNames: {} };
 }
 
 // The screens supply the current controls for ALL steps, including other pages.
@@ -29,6 +30,8 @@ export type Control = {
   nullable?: boolean;
   // Inactive optional groups can require a literal null. An empty open group is {}.
   group?: 'blank' | 'empty' | 'unsure';
+  // Require an explicit decision on this nested group and retain hidden answers.
+  whenOff?: 'omit' | 'blank';
 };
 export type Form = readonly Control[];
 export const ids = Object.keys(QUESTIONS) as QuestionId[];
@@ -64,7 +67,9 @@ export function controls(draft: Draft, form: Form) {
     /^dependentChildren\.\d+\.claim$/.test(key) && value === 'eligibleDependant'))
     required.push('eligibleDependantConditions');
   const linked = required.filter(path => !form.some(c => c.path === path)).map(path => ({ path }));
-  const current: Form = [...core, ...form, ...linked];
+  const closed = form.filter(c => c.whenOff && draft.parts[c.path] !== true);
+  const current: Form = [...core, ...form, ...linked].filter(c =>
+    !closed.some(parent => c.path.startsWith(parent.path + '.')));
   return current.map(control => ({
     ...control, page: control.page ?? pageFor(control.path, draft.selected),
   })).filter(c => active.has(c.page));
@@ -81,15 +86,17 @@ export function answerNone(draft: Draft, shown: readonly QuestionId[]) {
 
 // Absence means unseen. A displayed unticked sentence has its own false entry.
 export function tick(draft: Draft, path: string, sentence: string, checked: boolean) {
+  if (typeof fieldAt(path) !== 'string' || !sentence || Object.hasOwn(Object.prototype, sentence))
+    throw new Error('Unknown statement.');
   const points = draft.ticks[path] ??= {};
-  Object.defineProperty(points, sentence, { value: checked, enumerable: true, configurable: true, writable: true });
+  points[sentence] = checked;
   delete draft.finished[pageFor(path, draft.selected) as Page];
 }
 
 function signature(draft: Draft, page: Page, form: Form): string {
   if (page === 'pick') return JSON.stringify(draft.selected);
   return JSON.stringify(controls(draft, form).filter(c => c.page === page)
-    .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, draft.counts[c.path]]));
+    .map(c => [c.path, c.prompt, c.statements, c.group, c.nullable, c.whenOff, draft.parts[c.path], draft.counts[c.path]]));
 }
 
 export function finish(draft: Draft, page: Page, form: Form = []) {
@@ -108,23 +115,37 @@ const isPage = (key: string) => section(key) || ['about', 'year', 'pick', 'scope
 
 export function validDraft(value: unknown): value is Draft {
   if (!record(value) || value.version !== 1 || Object.keys(value).some(k => !Object.hasOwn(newDraft(), k))) return false;
-  const { values, counts, selected, finished, ticks, displayNames } = value;
+  const { values, counts, selected, finished, ticks, displayNames, parts } = value;
+  if (!record(counts)) return false;
+  const inRange = (path: string) => {
+    const names = path.split('.');
+    return names.every((part, i) => {
+      if (!/^\d+$/.test(part)) return true;
+      const parent = names.slice(0, i).join('.');
+      const kind = fieldAt(parent);
+      if (typeof kind !== 'object' || !('repeat' in kind)) return true; // Farm line number.
+      const count = counts[parent];
+      return typeof count === 'number' && Number(part) < count;
+    });
+  };
   return Array.isArray(selected) && selected.every(section) && new Set(selected).size === selected.length &&
     record(values) && Object.entries(values).every(([k, v]) => {
-      if (!text(v)) return false;
+      if (!text(v) || !inRange(k)) return false;
       if (k === 'pickedAll') return v === 'true' || v === 'false';
       const field = fieldAt(k);
       if (typeof field !== 'string') return false;
       return field !== 'boolean' && field !== 'stable' || ['true', 'false', '', 'unsure'].includes(v);
     }) &&
-    record(counts) && Object.entries(counts).every(([k, n]) => {
+    Object.entries(counts).every(([k, n]) => {
       const field = fieldAt(k);
-      return typeof field === 'object' && 'repeat' in field && typeof n === 'number' &&
+      return inRange(k) && typeof field === 'object' && 'repeat' in field && typeof n === 'number' &&
         Number.isSafeInteger(n) && n >= 0 && n < 10000;
     }) &&
+    record(parts) && Object.entries(parts).every(([k, v]) =>
+      k.includes('.') && inRange(k) && typeof fieldAt(k) === 'object' && typeof v === 'boolean') &&
     record(finished) && Object.entries(finished).every(([k, v]) => isPage(k) && text(v)) &&
     record(ticks) && Object.entries(ticks).every(([k, group]) =>
-      typeof fieldAt(k) === 'string' && record(group) && Object.entries(group).every(([s, v]) =>
+      inRange(k) && typeof fieldAt(k) === 'string' && record(group) && Object.entries(group).every(([s, v]) =>
         s.length > 0 && !Object.hasOwn(Object.prototype, s) && typeof v === 'boolean')) &&
     record(displayNames) && Object.entries(displayNames).every(([k, v]) =>
       /^(first|last|partner|child\d{1,4})$/.test(k) && text(v));
