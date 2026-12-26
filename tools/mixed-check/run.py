@@ -32,12 +32,14 @@ from cases import (LinkedReturnStop, adult_dependant_boundaries, agri_boundaries
                    paired_pension_returns, pension_split_boundaries,
                    refusal_probes, rental_carrying_case,
                    COUPLE_RENTAL_SALE, rental_depreciation_boundaries, rental_sale_boundaries, sole_rental_variant,
-                   sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
+                   rdsp_boundaries, sample_benefits, sample_northern_residents, sampled_return, security_options_boundaries,
+                   spousal_plan_boundaries,
                    split_income_boundaries, support_payment_boundaries, t3_boundaries, targeted,
                    t4_amount_boundaries, targeted_variants, variants, vehicle_cca_lease_boundaries,
                    zero_capital_loss_variants)
 from oracle import (JOINT_SLIP_CODES, LIMITS, ROOT, T3_AMOUNTS, T5_AMOUNTS, Ledger, Refusal, boxes, calculate,
-                    check_fixtures, dividend_box_error, joint_investment_activity, joint_slip, money, rental_groups, rental_ownership,
+                    check_fixtures, dividend_box_error, joint_investment_activity, joint_slip, money, partner_rdsp,
+                    rental_groups, rental_ownership,
                     transferred_amounts, whole_dollars)
 
 
@@ -165,6 +167,12 @@ REFUSALS = {
     "partner medical adjustments": {"PARTNER_MEDICAL_ADJUSTMENTS"},
     "partner plan contributions": {"PARTNER_PLAN_CONTRIBUTIONS"},
     "spousal plan income": {"SPOUSAL_PLAN_INCOME"},
+    "spousal plan conditions": {"SPOUSAL_PLAN_CONDITIONS"},
+    "spousal RRIF split withholding": {"SPOUSAL_RRIF_SPLIT"},
+    "RDSP income": {"RDSP_INCOME"},
+    "RDSP repayment conditions": {"RDSP_REPAYMENT"},
+    "partner RDSP workers benefit": {"RDSP_PARTNER_NET"},
+    "partner RDSP medical supplement": {"RDSP_PARTNER_NET"},
     "partner investments": {"PARTNER_INVESTMENTS"},
     "partner receipts": {"PARTNER_RECEIPTS"},
     "partner transfers unavailable": {"PARTNER_TRANSFERS"},
@@ -333,7 +341,7 @@ def prepare(case, invariant_stride, **features):
             "both EI and OAS repayments positive": ei_chart > 0 and oas_chart > 0,
             "OAS repayment limited by benefits": oas_chart > 0 and oas_chart ==
                 ledger.get(("5000-D1", "Line 23500 worksheet", "5")),
-            "OAS recovery on 23200": ledger["T1", "", "23200"] > 0,
+            "OAS recovery on 23200": money(inputs.get("t4aOas"), "box20") > 0,
             "GIS deducted": ledger["T1", "", "14600"] > 0 and ledger["T1", "", "25000"] > 0,
             "OAS within four cents of $93,454 before EI": active_oas and abs(before - LIMITS["oas_repayment"][0]) <= 4,
             "OAS within four cents of $93,454 after EI": active_oas and abs(before - ei_chart - LIMITS["oas_repayment"][0]) <= 4,
@@ -548,6 +556,39 @@ def prepare(case, invariant_stride, **features):
             for row in ("26", "27"):
                 threshold_signals[f"vehicle lease limited by Chart C row {row}"] = (
                     lease_claim > 0 and lease_claim == ledger["T2125", "Chart C", row])
+        own_rdsp = ledger["T1", "", "12500"]
+        own_rdsp_repayment = money(inputs.get("rdspRepayment"), "amount")
+        spouse_rdsp, spouse_rdsp_repayment = partner_rdsp(partner)
+        if own_rdsp or own_rdsp_repayment or spouse_rdsp or spouse_rdsp_repayment:
+            adjusted = before - own_rdsp + own_rdsp_repayment
+            thresholds = [LIMITS["ei_repayment"][0]] if ledger["T1", "", "11900"] else []
+            if active_oas:
+                thresholds.append(LIMITS["oas_repayment"][0])
+            threshold_signals.update({
+                "RDSP person income": own_rdsp > 0, "RDSP person repayment": own_rdsp_repayment > 0,
+                "RDSP partner income": spouse_rdsp > 0, "RDSP partner repayment": spouse_rdsp_repayment > 0,
+                "RDSP on both returns": bool((own_rdsp or own_rdsp_repayment) and (spouse_rdsp or spouse_rdsp_repayment)),
+                "RDSP and only printed 23500 test": any(before > limit >= adjusted for limit in thresholds),
+                "RDSP and only adjusted 23500 test": any(adjusted > limit >= before for limit in thresholds),
+                "RDSP and line 25000 deduction": ledger["T1", "", "25000"] > 0,
+                "RDSP and positive CWB": ledger["T1", "", "45300"] > 0,
+                "RDSP and medical supplement": ledger["T1", "", "45200"] > 0,
+                "RDSP and benefits requested": inputs.get("benefits") is not None,
+            })
+        spousal = any(slip.get("spousal") for key in ("t4rspSlips", "t4rifSlips") for slip in inputs.get(key) or ())
+        if spousal or inputs.get("spousalPlan"):
+            part1 = ("T2205", "", "1") in ledger
+            part2 = ("T2205", "", "13") in ledger
+            threshold_signals.update({
+                "spousal plan Part 1 only": part1 and not part2,
+                "spousal plan Part 2 only": part2 and not part1,
+                "spousal plan both parts": part1 and part2,
+                "spousal plan past amounts at row 7": ledger.get(("T2205", "", "7"), 0) > 0,
+                "spousal plan copied attribution": money(inputs.get("spousalPlan"), "line10", "line21") > 0,
+                "spousal slip without partner": spousal and not partner,
+                "spousal plan with pension splitting": bool(ledger["T1", "", "11600"] or ledger["T1", "", "21000"]),
+                "spousal plan with RDSP": bool(own_rdsp or own_rdsp_repayment or spouse_rdsp or spouse_rdsp_repayment),
+            })
         if rental_cca:
             threshold_signals.update({
                 f"positive rental CCA Class {part.removeprefix('Area A, Class ').split(',')[0]}": True
@@ -1091,6 +1132,12 @@ def run_batch(cases, invariant_stride, features, batch_runner, engine_node="node
 
 
 INVALID_FIELDS = {
+    "spousal contributions needed": {"spousalPlan.received"},
+    "spousal plan without partner": {"spousalPlan"},
+    "spousal prior attribution 2023": {"spousalPlan.received.prior.attributed2023"},
+    "spousal prior attribution 2024": {"spousalPlan.received.prior.attributed2024"},
+    "spousal RRIF missing excess": {"t4rifSlips[0].box24"},
+    "spousal RRIF excess": {"t4rifSlips[0].box24"},
     "rental sale group": {"rentalIncome.cca.classes[0].rentalGroup"},
     "rental sale property left": {"rentalIncome.cca.classes[0].hasPropertyAtYearEnd"},
     "rental sale holding period": {"rentalIncome.cca.classes[0].dispositions[0].held365Days"},
@@ -1249,6 +1296,27 @@ def couple_differences(giver, receiver):
     reconcile("T1032 rows 38 and 41", give.get("T1032||38"), receive.get("T1032||41"))
     reconcile("T1 43700 before and after the split", give_case["original_tax"],
               give["T1||43700"] + receive["T1||43700"])
+    if any("spousal plan" in case["parts"] for case in (give_case, receive_case)):
+        people = (give_case["input"], receive_case["input"])
+        for plan, rows, other in ((people[0], give, receive), (people[1], receive, give)):
+            for slip_key, box, copied, kept in (("t4rspSlips", "box22", "10", "11"),
+                                                ("t4rifSlips", "box16", "21", "22")):
+                reconcile(f"copied T2205 row {copied}", other.get(f"T2205||{copied}", 0),
+                          money(plan.get("spousalPlan"), f"line{copied}"))
+                if f"T2205||{kept}" in rows:
+                    reconcile(f"plan shares on T2205 rows {copied} and {kept}",
+                              boxes((slip for slip in plan.get(slip_key, ()) if slip.get("spousal")), box),
+                              rows[f"T2205||{copied}"] + rows[f"T2205||{kept}"])
+        reconcile("shared RRSP slip income on both T1 returns",
+                  sum(boxes(person.get("t4rspSlips", ()), "box16", "box22", "box26", "box28") for person in people),
+                  give.get("T1||12900", 0) + receive.get("T1||12900", 0))
+        private_receipts = sum(boxes(person.get("t4rifSlips", ()), "box16", "box22")
+                              + boxes(person.get("t4aSlips", ()), "box016", "box018", "box024", "box028", "box042", "box130")
+                              + boxes(person.get("t4Slips", ()), "box66", "box67")
+                              + boxes(person.get("t3Slips", ()), "box26") + money(person.get("agriInvest"), "fund2")
+                              for person in people)
+        reconcile("shared RRIF and other slips on T1 11500 and 13000", private_receipts,
+                  sum(rows.get(f"T1||{row}", 0) for rows in (give, receive) for row in ("11500", "13000")))
     if give_case["name"] % 5 in (0, 1):
         for code in ("1", "9955", "9956", "54"):
             key = f"T2091(IND)|Property 1|{code}"
@@ -1318,7 +1386,8 @@ def couple_differences(giver, receiver):
             donor_work = sum(donor.get(f"T1||{row}", 0) for row in (10100, 10400, 13010)) + max(0, donor.get("T1||27", 0))
             reconcile("Schedule 6 partner working income", donor_work,
                       recipient_rows.get("Schedule 6|Column 2|38108"))
-            reconcile("Schedule 6 partner adjusted net income", donor["T1||23600"],
+            income, repaid = partner_rdsp(inputs["partner"])
+            reconcile("Schedule 6 partner adjusted net income", max(0, donor["T1||23600"] + repaid - income),
                       recipient_rows.get("Schedule 6|Column 2|38110"))
         claim = inputs.get("partnerTransfers")
         if not claim:
@@ -1371,13 +1440,16 @@ def generated_cases(args, features):
     yield from (("targeted", *case) for case in co_owned_rental_boundaries())
     yield from (("targeted", *case) for case in home_sale_boundaries())
     yield from (("targeted", *case) for case in spouse_home_boundaries())
+    yield from (("targeted", *case) for case in spousal_plan_boundaries())
+    yield from (("targeted", *case) for case in rdsp_boundaries())
     yield ("property", *spouse_home_variant())
     yield from (("targeted", *case) for case in joint_investment_boundaries())
     yield from (("property", *case) for case in home_sale_variants())
     yield ("property", *sole_rental_variant())
     for directory in ("fhsa-withdrawals", "disability-supports", "northern-residents", "farming", "security-options",
                       "farm-cca", "t4-amounts", "farm-loss", "business-investment-loss", "child-care-study",
-                      "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale"):
+                      "co-owned-rental", "home-sale", "joint-investments", "home-from-spouse", "rental-sale",
+                      "spousal-plan", "rdsp-income"):
         for path in sorted((ROOT / "tests" / "returns" / directory).glob("*.json")):
             yield ("new fixture", path.name, json.loads(path.read_text())["input"], [directory])
     yield from (("targeted", *case) for case in targeted())
@@ -1443,6 +1515,10 @@ def generated_cases(args, features):
         prepared += 1
         for role, inputs in (("transferring", give), ("receiving", receive)):
             parts = ["partner", f"pension split {role}"]
+            if inputs.get("spousalPlan"):
+                parts.append("spousal plan")
+            if boxes(inputs.get("t4aSlips", ()), "box131") or inputs.get("rdspRepayment") or any(partner_rdsp(inputs["partner"])):
+                parts.append("RDSP")
             if any(joint_investment_activity(inputs)):
                 parts.append("joint investments")
             if inputs.get("homeSales"):
@@ -1716,6 +1792,10 @@ def main():
                                     pair_checks["couples with a shared rental sale"] += 1
                                 if "T776|Rental 2|2" in half[1]:
                                     pair_checks["couples with several shared rental groups"] += 1
+                            if all("spousal plan" in person[0]["parts"] for person in (previous_half, half)):
+                                pair_checks["couples with reconciled spousal plan"] += 1
+                            if all("RDSP" in person[0]["parts"] for person in (previous_half, half)):
+                                pair_checks["couples with RDSP"] += 1
                             if any("T778||25" in rows for rows in pair_rows):
                                 pair_checks["couples compared with Part C and Part D"] += 1
                                 if any(rows.get("T778||23", 0) > 0 for rows in pair_rows):

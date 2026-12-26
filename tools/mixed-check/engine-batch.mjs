@@ -94,7 +94,8 @@ async function compareReturns() {
   const zeroEquivalent = new Set(['empty parts', 'all-zero parts', 'zero 30% T4E', 'zero disposition']);
   const isBlankOrZero = value => value === null || value === 0;
   const requiredAmounts = new Set([
-    'T1||12599', 'T1||12600', 'T1||12900', 'T1||12905', 'T1||12906', 'T1||20805', 'T1||21500', 'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
+    'T1||12500', 'T1||12599', 'T1||12600', 'T1||12900', 'T1||12905', 'T1||12906', 'T1||20805', 'T1||21500',
+    'T1||13000', 'T1||43700', 'T1||48400', 'T1||48500',
     'T1||11300', 'T1||11400', 'T1||11410', 'T1||14600', 'T1||23200', 'T1||23500', 'T1||25000',
     'T1||30100', 'T1||42200', 'SK428||58080', 'SK428||58220',
     'T1||11500', 'T1||13499', 'T1||13500', 'T1||13699', 'T1||13700', 'T1||13899', 'T1||13900',
@@ -119,9 +120,11 @@ async function compareReturns() {
     '5000-D1|Child ', '5008-D|Child ', '5000-D1|Line 33199 worksheet',
     'Schedule 5|Line 30425|', 'Schedule 5|Line 30450', '5008-D|Line 58200 worksheet', '5008-D|Line 58400 worksheet',
     '5000-D1|Dependant ', '5008-D|Dependant ', 'T2209|', 'T2036|'];
+  const rdspRows = key => /^5000-D1\|Line (?:23500 worksheet\|(?:9|13)|25000 worksheet\|(?:3|7)|45200 worksheet(?:, column 2)?\|(?:2|4))$/.test(key)
+    || /^Schedule 6\|(?:Column 2)?\|(?:9|11)$/.test(key);
   const newWorksheet = key => worksheetPrefixes.some(prefix => key.startsWith(prefix));
   const requiredRows = key => key.startsWith('Schedule 6|Column 2|') ||
-    key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') ||
+    key.startsWith('T929|') || key.startsWith('T2222|') || key.startsWith('T1212|') || key.startsWith('T2205|') ||
     key.startsWith('T1436|Line 21700|') || key === 'T1||21699' || key === 'T1||21700' || key.startsWith('T1223|') ||
     key === 'Schedule 3||17800' ||
     /^Schedule 3\|[^|]*\|(?:13599|13800|15800|17900|17905|17906)$/.test(key) || key.startsWith('T2091(IND)|') ||
@@ -204,7 +207,7 @@ async function compareReturns() {
           }
         } else {
           onlyEngine.push([key, amount]);
-          if (requiredRows(key) || shareRow(key) || (amount !== 0 && (newWorksheet(key) || otherT4Rows(key))) ||
+          if (requiredRows(key) || shareRow(key) || (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key))) ||
               (deferralWithoutSlip && (key.startsWith('T2204|') || (!requiresCppRoute && key.startsWith('S8|')))) ||
               (requiresCppRoute && /^S8\|Part (3[ab]?|5)\|/.test(key))) {
             differences.push([key, null, amount]);
@@ -224,7 +227,7 @@ async function compareReturns() {
         if (key === 'T1||167' || requiredRows(key) || requiredMachineryRow(key) || shareRow(key) ||
             (expected['S8|Part 5|1'] < 0 && (key === 'S8|Part 5|30' || key === 'S8|Part 5|42')) ||
             (requiresCppRoute && key === 'S8|Part 4|14') ||
-            (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || requiredAmounts.has(key)))) {
+            (amount !== 0 && (newWorksheet(key) || otherT4Rows(key) || rdspRows(key) || requiredAmounts.has(key)))) {
           differences.push([key, amount, null]);
         }
       }

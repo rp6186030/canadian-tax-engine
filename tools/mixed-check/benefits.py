@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from oracle import boxes, money, partner_rdsp
+
 BENEFIT_RATES = json.loads(Path(__file__).with_name("2026-27-benefits.json").read_text())
 CCB, CGEB = (BENEFIT_RATES[benefit] for benefit in ("ccb", "cgeb"))
 CCB_DATES, CGEB_DATES = CCB["dates"], CGEB["dates"]
@@ -176,7 +178,10 @@ def estimate_benefits(data, net_income, partner_net):
             return stop_household("BENEFITS_SPLIT_INCOME")
     if partnered and data.get("questions", {}).get("partnerMedicalAdjustments"):
         return stop_household("BENEFITS_ADJUSTMENTS")
-    afni = max(0, net_income) + (max(0, partner_net) if partnered else 0)
+    afni = max(0, net_income) - boxes(data.get("t4aSlips") or (), "box131") + money(data.get("rdspRepayment"), "amount")
+    if partnered:
+        income, repaid = partner_rdsp(data.get("partner"))
+        afni += max(0, partner_net) - income + repaid
     rows = {}
     ccb = child_benefit(entry, children, afni, rows)
     cgeb = groceries_benefit(data, entry, children, partnered, afni, rows)
