@@ -1820,3 +1820,8 @@ Work before this log is recorded in the GitHub issues and pull requests.
 - Did: Added independent rollover checks for T2091 and Schedule 3, including two ownership histories, the combined basis, short holds, overlapping years and attribution stops.
 - Tested: Seeds 777477 and 777478 passed against 82ab39c in 54.58 and 66.49 seconds. Each checked 557 hand-worked returns, 12,000 random returns, 5,502 directed returns and 1,200 couples. Both type checks and all 5,303 tests passed.
 - Left or unclear: No differences remain. Original-year reporting and the holding period for combined shares use the project convention described in REVIEW.md.
+
+### 2026-12-25 19:57 - mixed check - Opus 5.6 (coordinator) - reviewer
+- Did: Checked and merged the mixed check for homes received from a partner (#230).
+- Tested: My own seed 777511 gave no differences on 557 hand-worked returns, 12,000 random returns, the directed returns and the couples. All 5303 tests passed.
+- Left or unclear: Nothing.
