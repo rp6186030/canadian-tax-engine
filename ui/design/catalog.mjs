@@ -41,7 +41,7 @@ export const groups = {
     farmLandSales: 'Farm land sales and capital gains deduction',
     farming: 'Farming · T2042',
     agriInvest: 'AgriInvest withdrawals',
-    farmCca: 'Farm machinery and equipment sales',
+    farmCca: 'Farm depreciation and sales · Buildings and equipment',
     selfEmployment: 'Sole owner · T2125',
     businessVehicle: 'Business vehicle',
     businessCca: 'Equipment depreciation and sales',
@@ -127,4 +127,6 @@ export const samples = {
   'co-owned-rental/02-spouse-half-own-interest': 'Co-owner with separate rental expenses',
   'farm-land/03-farmer-with-investment-history': 'Farmer with earlier deductions',
   'partnership-slip/01-employee-limited-business-loss': 'Employee with a T5013 partnership loss',
+  'farm-building/02-shop-calculation-a': 'Farmer who sold a shop with land',
+  'farm-building/01-retiring-bin-max-deduction': 'Retiring farmer who sold a fixed grain bin',
 };

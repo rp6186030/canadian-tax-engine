@@ -128,7 +128,7 @@ const yearPages = [
       farmLandSales: 'Sell farm land?',
       capitalGains: 'Sell shares or other investments?',
       businessCca: 'Sell business equipment?',
-      farmCca: 'Sell farm machinery?',
+      farmCca: 'Sell farm machinery or a farm building with land?',
       tuition: 'Go to college or university?',
       studentLoanInterest: 'Pay interest on a student loan?',
       childCare: 'Pay for child care?',
@@ -198,7 +198,7 @@ function yearPage() {
   );
 }
 function orderedTopics() {
-  const sales = ['capitalGains', 'homeSales', 'farmLandSales', 'businessCca', 'farmCca'];
+  const sales = ['capitalGains', 'homeSales', 'businessCca', 'farmCca', 'farmLandSales'];
   const order = [
     ...Object.keys(groups.Work),
     ...Object.keys(groups['Savings and investments']),
@@ -211,6 +211,7 @@ function orderedTopics() {
 }
 function locked(id) {
   return (
+    (id === 'farmLandSales' && soldBuildings().length > 0) ||
     id === 'partner' ||
     (id === 'farming' && selected.has('farmCca')) ||
     (id === 'selfEmployment' && (selected.has('businessVehicle') || selected.has('businessCca'))) ||
@@ -225,7 +226,10 @@ function proposed(id, checked) {
     for (const key of ['selfEmployment', 'businessCca', 'businessVehicle']) next.delete(key);
   if (checked && ['selfEmployment', 'businessCca', 'businessVehicle'].includes(id))
     for (const key of ['farming', 'farmCca']) next.delete(key);
-  if (next.has('farmCca')) next.add('farming');
+  if (next.has('farmCca')) {
+    next.add('farming');
+    if (farmRows().some((at) => buildingClass(at) && salesIn(at).length)) next.add('farmLandSales');
+  }
   if (next.has('businessVehicle') || next.has('businessCca')) next.add('selfEmployment');
   if (next.has('scholarships')) next.add('t4aSlips');
   return next;

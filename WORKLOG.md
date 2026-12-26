@@ -2213,6 +2213,7 @@ All 19 samples reached their expected outcomes at 390, 768 and 1280 px. Checked 
 Added T5013 from #254 to Your year, Your slips and Last checks. The employee partnership-loss sample uses the hand-worked return. Slip codes and entered boxes drive the follow-ups and the shared confirmation. The engine supplies questions and refusal text. Added the empty noScreenYet catalog list and coverage checks. Temporarily removing taxInstalments made generation fail, explicitly deferring it made the notice and coverage checks pass, then I restored its screen and regenerated.
 
 All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, foreign entries, the treaty question, unsupported codes and unticked statements. The parallel run passed 5,767 npm tests, tests/design.test.ts and all 13 coverage checks. Refreshed captures and added the T5013 series. Farm buildings follow when #257 reaches main.
+
 ### 2026-12-26 14:42 - #257 - Codex gpt-6.3-astra high - builder recheck
 - Did: Added the connected land sale and limited class cost checks from Folio S3-F4-C1 paragraphs 1.88 and 1.90. Clarified when to split a parcel. No calculation changed.
 - Tested: Both type checks and all 5,815 tests passed. Covered both review examples, the cent on each side of the limits, a sole building, shared classes, ordinary purchases and missing or negative answers.
@@ -2252,3 +2253,9 @@ All 20 samples passed offline at 390, 768 and 1280 px. Also tested two slips, fo
 - Did: Checked 37f1512d. The class cost statement now also shows when a building kept in the class may be limited. Approved.
 - Tested: The new test fails with the old condition. 4,692 earlier returns gave the same answers. Type checks and all 5,815 tests passed.
 - Left or unclear: Fences on extra land stay in #259 and should be in before release. Rental sales may need the connected land check. Screens were not checked.
+
+### 2026-12-26 14:48 CST — #30 farm buildings and preview coverage
+
+Merged main through 38e179c5 and regenerated the preview. Added the shop and fixed grain bin returns, a parcel link and extra land option, acquisition questions before confirmations, and conditional class, timing, earlier gain, connected sale and necessary land checks. The preview asks for worksheet comparisons where a combined or allocated balance would require tax calculations. Updated captures and the table. Fences and other structures remain outside this change (#259).
+
+All 22 samples reached the expected results offline in Chromium at 390, 768 and 1280 px. Checked keyboard navigation, labels, contrast, overflow, Back, two parcels, property retained and gift or inheritance follow-ups. The parallel checks passed 5,816 tests under npm test, the separate design test and all 14 manual coverage tests. The CI test previously compared the entire snapshot. It now checks missing sections and scope questions. Run node ui/design/generate.mjs --check separately to compare the exact snapshot. The explicit noScreenYet list is empty.

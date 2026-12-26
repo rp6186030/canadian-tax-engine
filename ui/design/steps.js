@@ -120,7 +120,11 @@ function parcelEntry() {
   const p = prompts.farmLandSales;
   const count = counts.farmLandSales || 1;
   let body = '',
-    qualified = false;
+    qualified = soldBuildings().some(
+      (sale) =>
+        values[sale + '.qualified'] === 'yes' &&
+        Number(values[sale + '.proceeds']) > Number(values[sale + '.capitalCost']),
+    );
   for (let i = 0; i < count; i++) {
     const path = 'farmLandSales.' + i + '.',
       title = 'Parcel ' + (i + 1) + ' · ';
@@ -135,12 +139,17 @@ function parcelEntry() {
           'loss:' + path,
           'outline',
         ) +
-        (i && i === count - 1 ? btn('Remove parcel', 'remove:farmLandSales') : ''),
+        (linkedSales(i).length ? extraLand() : '') +
+        (i && i === count - 1 && !linkedSales(i).length ? btn('Remove parcel', 'remove:farmLandSales') : ''),
     );
     body += checkPanels(
       title + 'Sale conditions',
       path + 'meetsConditions',
-      values[path + 'loss'] === 'true' ? p.farmLandLoss : p.farmLandConditions,
+      linkedSales(i).length
+        ? p[['farmLinked', buildingApplies('special'), movedPrice(i), values[path + 'loss'] === 'true'].join('.')]
+        : values[path + 'loss'] === 'true'
+          ? p.farmLandLoss
+          : p.farmLandConditions,
     );
     body += panel(
       title + 'How the land was used',
@@ -203,12 +212,24 @@ function stepStop() {
       parts.slice(currentPart + 1).some((node) => node.querySelector('[data-answer="' + path + '"]'))
     )
       continue;
+    if (page === 'farmCca') {
+      if (key === 'qualified' && v === 'unsure') return reasons.FARM_BUILDING_QUALIFICATION;
+      if (key === 'yearAcquired' && v && Number(v) < preview.buildingFirstYear) return reasons.FARM_BUILDING_EARLY;
+      if (key === 'class' && ['1', '3'].includes(v) && !salesIn(path.slice(0, -6)).length)
+        return reasons.FARM_BUILDING_CLASS;
+      if (path === 'farmCca.meetsConditions' && v === 'false' && soldBuildings().length)
+        return reasons.FARM_BUILDING_CONDITIONS;
+    }
     if (page === 'foreignPensions') {
       if (key === 'meetsConditions' && v === 'false') return reasons.FOREIGN_PENSION_CONDITIONS;
       if (v === 'unsure')
         return reasons[key === 'longTerm' ? 'US_SOCIAL_SECURITY_HISTORY' : 'FOREIGN_PENSION_SOURCE'];
     }
     if (page === 'farmLandSales') {
+      if (key === 'meetsConditions' && v === 'false' && path.startsWith('farmLand')) {
+        const i = Number(path.split('.')[1]);
+        if (linkedSales(i).length) return preview.linkedStops[movedPrice(i) ? 1 : 0];
+      }
       if (key === 'meetsConditions' && v === 'false')
         return reasons[path.startsWith('farmLand') ? 'FARM_LAND_CONDITIONS' : 'FARM_LAND_DEDUCTION'];
       if (v === 'unsure' && key !== 'history')
@@ -319,6 +340,7 @@ function equipmentSteps(prefix, rental = false) {
       type = schema.classes.repeat,
       group = (keys) => rowsFor(at, type, keys);
     const title = count > 1 ? 'Group ' + (i + 1) + ' · ' : '';
+    const building = page === 'farmCca' && buildingClass(at);
     const last = i === count - 1;
     const intro = rental
       ? ''
@@ -337,16 +359,26 @@ function equipmentSteps(prefix, rental = false) {
     const sales = at + '.dispositions',
       number = counts[sales] || 0;
     body += panel(
-      title + (rental ? 'Rental property class' : 'Equipment class'),
+      title +
+        (rental ? 'Rental property class' : page === 'farmCca' ? 'Farm depreciation class' : 'Equipment class'),
       intro +
         group(['class']) +
         tips +
+        (building ? detail('Farm buildings', paragraphs(buildingQuestion('help'))) : '') +
         group(['openingUcc', 'additions']) +
-        btn('+ Add sale', 'add:' + sales, 'outline') +
+        btn(building ? '+ Add building sold with land' : '+ Add sale', 'add:' + sales, 'outline') +
         (last && (rental || i) ? btn('Remove class', 'remove:' + classes) : ''),
     );
     for (let j = 0; j < number; j++) {
       const sale = sales + '.' + j;
+      if (building) {
+        body += buildingPanels(
+          sale,
+          title + 'Building ' + (j + 1),
+          j === number - 1 ? btn('Remove building', 'remove:' + sales) : '',
+        );
+        continue;
+      }
       body += salePanels(
         sale,
         title + 'Sale ' + (j + 1),
@@ -357,7 +389,9 @@ function equipmentSteps(prefix, rental = false) {
     }
     body += panel(
       title + 'Year-end amounts',
-      group(['hasPropertyAtYearEnd', ...(rental ? ['rentalGroup', 'classCapitalCost'] : []), 'claim']) +
+      (building && number
+        ? buildingYearEnd(at) + group(['claim'])
+        : group(['hasPropertyAtYearEnd', ...(rental ? ['rentalGroup', 'classCapitalCost'] : []), 'claim'])) +
         (last
           ? (rental ? renderFields(prefix + '.landAdditions', 'money') : '') +
             btn('+ Add class', 'add:' + classes, 'outline')
@@ -366,7 +400,13 @@ function equipmentSteps(prefix, rental = false) {
   }
   return (
     body +
-    checkPanels('Depreciation conditions', prefix + '.meetsConditions', promptFor(prefix + '.meetsConditions'))
+    (page === 'farmCca' && soldBuildings().length
+      ? buildingConfirmation()
+      : checkPanels(
+          'Depreciation conditions',
+          prefix + '.meetsConditions',
+          promptFor(prefix + '.meetsConditions'),
+        ))
   );
 }
 function businessSteps() {

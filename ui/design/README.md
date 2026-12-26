@@ -6,7 +6,7 @@ First and last names are optional. A single name in either field works. Partner 
 
 The browser reads only the local snapshot. Changes demonstrate the screens and never alter a fixed result. The picker follows the 2025 Saskatchewan coverage on main. Other provinces stop before entry. Engine integration awaits #12.
 
-See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The twenty examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
+See the [screenshots](screenshots/) for one capture per distinct view, using a mix of phone and desktop layouts. The twenty-two examples and their fixture paths are listed in [catalog.mjs](catalog.mjs). The refusal example uses the minimum-tax reason and shows no amount.
 
 ## Walkthrough
 
@@ -23,6 +23,12 @@ See the [screenshots](screenshots/) for one capture per distinct view, using a m
 | What to do next | Read how to use the printed lines and check the [CRA filing and payment dates for 2025](https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals/filing-dates-tax-return.html) (checked December 26, 2026). The link opens only on request. | `nextSteps.png` |
 
 The personal draft is stored in this browser’s local storage. Other people with access to the same browser profile may be able to read it. Local file storage depends on the browser, profile and location of the preview. An unavailable store gives a warning. A draft with an incompatible format offers a fresh start. **Clear my answers** asks once before removing the draft and current answers. See `olderDraft.png` and `clearAnswers.png`.
+
+## Farm buildings sold with land
+
+Try **Farmer who sold a shop with land** and **Retiring farmer who sold a fixed grain bin** from [the hand-worked returns](../../tests/returns/farm-building). Choose Farm depreciation and sales, select class 1, 3 or 6 and add a building. One parcel links automatically. Choose **Add extra land as parcel 2** to separate any additional land. Check qualification for the building separately from the land.
+
+The gift or inheritance answer comes before confirmations. Sale timing, earlier gains, necessary land and total class cost depend on the entries. Where a comparison needs a combined balance or a share of a class, the preview asks for the worksheet comparison directly. It does not calculate an allocation. Try `buildingParcel.png`, `extraLand.png`, `buildingPrice.png`, `buildingTest.png`, `buildingKept.png`, `buildingAcquisition.png`, `buildingChecks4.png`, `linkedLand.png` and `farmBuildingResult.png`.
 
 ## Partnership slips
 
@@ -93,7 +99,7 @@ The December 31, 2024 residence question appears earlier in **About you**. Each 
 
 **No screen yet.** The `noScreenYet` object in [catalog.mjs](catalog.mjs) is the explicit exception list. To defer a new section, map its exact engine ID to a plain-language label and regenerate. Welcome and Your year show the label under **Not covered yet**. The section has no selectable entry. Remove it from the list when adding the screen. Unlisted gaps, duplicate IDs and missing notices fail the coverage test. Scope questions always require an explicit route.
 
-Run `npm ci` and `npm test` at the repository root. [The design test](../../tests/design.test.ts) runs the same check as `node --test ui/design/coverage.test.mjs`. To update the snapshot and table run `node ui/design/generate.mjs`. You can also invoke either script by absolute path from another directory.
+Run `npm ci` and `npm test` at the repository root. [The design test](../../tests/design.test.ts) checks live section and scope question IDs against the preview routes and table. Wording changes and new fields within an existing section do not block engine work. Run `node ui/design/generate.mjs --check` manually for the exact snapshot comparison, or `node --test ui/design/coverage.test.mjs` for that comparison plus the rendering and coverage tests. To update the snapshot and table run `node ui/design/generate.mjs`. You can also invoke either script by absolute path from another directory.
 
 During generation only, the engine runs once per example. A mismatch stops generation before either file is written. The line checks follow [the return tests](../../tests/returns/engine.test.ts), including their rules for listed lines, omitted zero amounts and hand-only worksheet ratios. The amounts and workings on screen come from the hand-worked files. The checklist and refusal reason come directly from the engine’s answer. The browser runs no tax calculations.
 
@@ -128,7 +134,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `foreignPensions` | Foreign pensions and U.S. Social Security | Savings and investments selection |
 | `pensionFromSpouseDeath` | T4A, T4RIF or T4RSP | First selected pension slip |
 | `businessCca` | Equipment depreciation and sales | Business and rental selection |
-| `farmCca` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
 | `selfEmployment` | Sole owner · T2125 | Business and rental selection |
 | `farming` | Farming · T2042 | Business and rental selection |
 | `agriInvest` | AgriInvest withdrawals | Business and rental selection |
@@ -183,7 +189,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `capitalGains` | Capital gains and losses | Savings and investments selection |
 | `homeSales` | Home, cottage and land sales · T2091 | Home selection |
 | `farmLandSales` | Farm land sales and capital gains deduction | Business and rental selection |
-| `capitalGainsDeduction` | Farm land · The claim | Qualified farm land |
+| `capitalGainsDeduction` | Farm land · The claim | Qualified farm land or building |
 | `businessInvestmentLoss` | Business investment loss | Savings and investments selection |
 | `nonCapitalLosses` | Non-capital losses of other years | Past years selection |
 | `restrictedFarmLosses` | Restricted farm losses | Past years selection |
@@ -202,8 +208,8 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farmLandQuestions.outlaysAndExpenses` | Farm land · The sale | Each parcel sold |
 | `farmLandQuestions.use` | Farm land · How the land was used | Each parcel sold |
 | `farmLandQuestions.qualified` | Farm land · How the land was used | Each parcel sold |
-| `deductionQuestions.claimed` | Farm land · The claim | Qualified farm land |
-| `deductionQuestions.history` | Farm land · Earlier deductions | Qualified farm land |
+| `deductionQuestions.claimed` | Farm land · The claim | Qualified farm land or building |
+| `deductionQuestions.history` | Farm land · Earlier deductions | Qualified farm land or building |
 | `deductionQuestions.amounts` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `deductionQuestions.investment` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `deductionQuestions.gains` | Farm land · Earlier deductions | Yes to earlier amounts |
@@ -211,9 +217,39 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `deductionQuestions.businessInvestmentLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `deductionQuestions.netCapitalLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `deductionQuestions.deductions` | Farm land · Earlier deductions | Yes to earlier amounts |
-| `deductionQuestions.meetsConditions` | Farm land · The claim | Qualified farm land |
+| `deductionQuestions.meetsConditions` | Farm land · The claim | Qualified farm land or building |
 | `farmLandConditions` | Farm land · Sale conditions | Each parcel sold |
 | `farmLandLoss` | Farm land · Sale conditions | When a parcel was sold at a loss |
+| `farmLinked.false.false.false` | Farm land · Sale conditions | Linked building · ordinary acquisition · no reallocation · no loss |
+| `farmLinked.false.false.true` | Farm land · Sale conditions | Linked building · ordinary acquisition · no reallocation · loss |
+| `farmLinked.false.true.false` | Farm land · Sale conditions | Linked building · ordinary acquisition · price reallocated · no loss |
+| `farmLinked.false.true.true` | Farm land · Sale conditions | Linked building · ordinary acquisition · price reallocated · loss |
+| `farmLinked.true.false.false` | Farm land · Sale conditions | Linked building · gift or inheritance · no reallocation · no loss |
+| `farmLinked.true.false.true` | Farm land · Sale conditions | Linked building · gift or inheritance · no reallocation · loss |
+| `farmLinked.true.true.false` | Farm land · Sale conditions | Linked building · gift or inheritance · price reallocated · no loss |
+| `farmLinked.true.true.true` | Farm land · Sale conditions | Linked building · gift or inheritance · price reallocated · loss |
+| `farmBuildingQuestions.sales` | Farm depreciation · Land and ownership | Building sold with land |
+| `farmBuildingQuestions.landSale` | Farm depreciation · Land and ownership | Building sale · only parcel selected automatically |
+| `farmBuildingQuestions.parcelHelp` | Farm depreciation · Land and ownership | Building sold with land |
+| `farmBuildingQuestions.yearAcquired` | Farm depreciation · Land and ownership | Building sold with land |
+| `farmBuildingQuestions.capitalCost` | Farm depreciation · Price and costs | Building sold with land |
+| `farmBuildingQuestions.proceeds` | Farm depreciation · Price and costs | Building sold with land |
+| `farmBuildingQuestions.sellingExpenses` | Farm depreciation · Price and costs | Building sold with land |
+| `farmBuildingQuestions.hasPropertyAtYearEnd` | Farm depreciation · Year-end amounts | Each class |
+| `farmBuildingQuestions.classCapitalCost` | Farm depreciation · Year-end amounts | Property kept, positive balance or additions and sale below cost |
+| `farmBuildingQuestions.specialAcquisition` | Farm depreciation · How you acquired the property | Building sold with land |
+| `farmBuildingQuestions.inheritedThisYear` | Farm depreciation · How you acquired the property | Gift or inheritance |
+| `farmBuildingQuestions.qualified` | Farm depreciation · Farm property test | Building sold with land |
+| `farmBuildingQuestions.help` | Farm depreciation · Farm depreciation class | Building sold with land |
+| `farmCcaHelp` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCcaConditionsQuestion.full.sale` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCcaConditionsQuestion.full` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCcaConditionsQuestion.partial.sale` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCcaConditionsQuestion.partial` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmBuildingChecks.full` | Farm depreciation conditions | Building sold · full year · buildings only |
+| `farmBuildingChecks.full.mixed` | Farm depreciation conditions | Building sold · full year · with equipment |
+| `farmBuildingChecks.partial` | Farm depreciation conditions | Building sold · short year · buildings only |
+| `farmBuildingChecks.partial.mixed` | Farm depreciation conditions | Building sold · short year · with equipment |
 | `ADOPTION_EXPENSES_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_REIMBURSED_QUESTION` | Adoption expenses | Family selection |
 | `ADOPTION_CLAIMED_BY_OTHER_PARENT_QUESTION` | Adoption expenses | Family selection |
@@ -739,11 +775,6 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `minimumTaxQuestions.meetsConditions` | Minimum tax from previous years · T691 | Past years selection |
 | `minimumTaxQuestions.minimumTaxCarryingCharges` | Minimum tax from previous years · T691 | Past years selection |
 | `RDSP_REPAYMENT` | Disability savings plan repayments | Past years selection |
-| `farmCcaHelp` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCcaConditionsQuestion.full.sale` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCcaConditionsQuestion.full` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCcaConditionsQuestion.partial.sale` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCcaConditionsQuestion.partial` | Farm machinery and equipment sales | Business and rental selection |
 | `agriInvestQuestion` | AgriInvest withdrawals | Business and rental selection |
 | `T1163.income.9950` | Farming · T2042 | AgriStability or AgriInvest · Commodity sales |
 | `T1163.income.9540` | Farming · T2042 | AgriStability or AgriInvest · Other income |
@@ -798,7 +829,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `T1163.expenses.9937` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
 | `T1163.expenses.9938` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
 | `T1163.expenses.9896` | Farming · T2042 | AgriStability or AgriInvest · Other expenses |
-| `capitalGainsDeduction.claimed` | Farm land · The claim | Qualified farm land |
+| `capitalGainsDeduction.claimed` | Farm land · The claim | Qualified farm land or building |
 | `capitalGainsDeduction.history.businessInvestmentLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `capitalGainsDeduction.history.deductions` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `capitalGainsDeduction.history.gains1985To1991` | Farm land · Earlier deductions | Yes to earlier amounts |
@@ -813,7 +844,7 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `capitalGainsDeduction.history.investmentIncome` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `capitalGainsDeduction.history.loss1985` | Farm land · Earlier deductions | Yes to earlier amounts |
 | `capitalGainsDeduction.history.netCapitalLosses` | Farm land · Earlier deductions | Yes to earlier amounts |
-| `capitalGainsDeduction.meetsConditions` | Farm land · The claim | Qualified farm land |
+| `capitalGainsDeduction.meetsConditions` | Farm land · The claim | Qualified farm land or building |
 | `t4Slips.repeat.box17` | T4 · Employment income | Work selection |
 | `t4Slips.repeat.box17A` | T4 · Employment income | Work selection |
 | `t4Slips.repeat.box30` | T4 · Employment income | Work selection |
@@ -1243,16 +1274,20 @@ Fixed walkthroughs retain the example’s original conditions. Blank entries can
 | `farming.homeOffice.propertyTaxes` | Farming · T2042 | Farmhouse costs |
 | `farming.meetsConditions` | Farming · T2042 | Farm outside AgriStability and AgriInvest |
 | `agriInvest.fund2` | AgriInvest withdrawals | Business and rental selection |
-| `farmCca.days` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCca.classes.class` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCca.classes.openingUcc` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCca.classes.additions` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCca.classes.dispositions.capitalCost` | Farm machinery and equipment sales | Sale in this class · land and housing questions for buildings |
-| `farmCca.classes.dispositions.proceeds` | Farm machinery and equipment sales | Sale in this class · land and housing questions for buildings |
-| `farmCca.classes.dispositions.sellingExpenses` | Farm machinery and equipment sales | Sale in this class · land and housing questions for buildings |
-| `farmCca.classes.hasPropertyAtYearEnd` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCca.classes.claim` | Farm machinery and equipment sales | Business and rental selection |
-| `farmCca.meetsConditions` | Farm machinery and equipment sales | Business and rental selection |
+| `farmCca.days` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCca.classes.class` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCca.classes.openingUcc` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCca.classes.additions` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCca.classes.dispositions.landSale` | Farm depreciation · Land and ownership | Building sale · only parcel selected automatically |
+| `farmCca.classes.dispositions.yearAcquired` | Farm depreciation · Land and ownership | Building sold with land |
+| `farmCca.classes.dispositions.qualified` | Farm depreciation · Farm property test | Building sold with land |
+| `farmCca.classes.dispositions.capitalCost` | Farm depreciation · Price and costs | Each building or equipment sale |
+| `farmCca.classes.dispositions.proceeds` | Farm depreciation · Price and costs | Each building or equipment sale |
+| `farmCca.classes.dispositions.sellingExpenses` | Farm depreciation · Price and costs | Each building or equipment sale |
+| `farmCca.classes.hasPropertyAtYearEnd` | Farm depreciation · Year-end amounts | Each class |
+| `farmCca.classes.claim` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
+| `farmCca.classes.classCapitalCost` | Farm depreciation · Year-end amounts | Property kept, positive balance or additions and sale below cost |
+| `farmCca.meetsConditions` | Farm depreciation and sales · Buildings and equipment | Business and rental selection |
 | `selfEmployment.kind` | Sole owner · T2125 | Business and rental selection |
 | `selfEmployment.sales` | Sole owner · T2125 | Business and rental selection |
 | `selfEmployment.t4aReportedEarlier` | Sole owner · T2125 | Accrual method with T4A fees or commissions |

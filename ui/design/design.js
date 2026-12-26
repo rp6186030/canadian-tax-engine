@@ -173,6 +173,7 @@ function reset(index) {
     [lastYear]: false,
     ...sample.input,
   });
+  if (sample.path.startsWith('farm-building/')) values['farmCca.specialAcquisition'] = 'false';
   if (sample.input.capitalGainsDeduction)
     values['capitalGainsDeduction.history'] = sample.input.capitalGainsDeduction.history ? 'yes' : 'no';
   sample.input.foreignPensions?.forEach((p, i) => {
@@ -286,7 +287,7 @@ function field(path, label, type, text = '') {
   const v = values[path] ?? '',
     err = errors[path];
   const attr = `name="${path}" id="${path}" ${err ? 'aria-invalid="true" aria-describedby="err-' + path + '"' : ''}`;
-  const short = ['farmLandSales', 'foreignPensions', 't5013Slips'].includes(page);
+  const short = ['farmCca', 'farmLandSales', 'foreignPensions', 't5013Slips'].includes(page);
   const [lead, ...items] = short
     ? [...sentences.segment((text || label).split('\n')[0])]
         .map((s) => s.segment.trim())
@@ -1272,6 +1273,12 @@ function validate() {
         '”.';
     }
   }
+  if (page === 'farmCca' && soldBuildings().length) {
+    for (const el of parts[currentPart]?.querySelectorAll('select,input[name]') || []) {
+      if (el.closest('[data-condition][hidden]') || values[el.name] || el.name.endsWith('.claim')) continue;
+      errors[el.name] = 'Complete the building details or choose Skip for now.';
+    }
+  }
   if (page === 't5013Slips') {
     for (const input of parts[currentPart]?.querySelectorAll('[name]') || []) {
       const k = input.name,
@@ -1490,7 +1497,17 @@ document.addEventListener('click', (event) => {
     active.scrollIntoView({ block: 'start' });
     return;
   }
+  if (op === 'extraLand') {
+    counts.farmLandSales = 2;
+    progress.farmLandSales = 'In progress';
+    if (page === 'farmLandSales') return draw('farmLandSales.1.yearAcquired');
+    draw();
+    parts[currentPart]?.querySelector('[name$=".landSale"]')?.focus();
+    return;
+  }
   if (op === 'add' || op === 'remove') {
+    if (page === 'farmCca' && op === 'add' && id.endsWith('.dispositions') && buildingClass(id.slice(0, -13)))
+      selected.add('farmLandSales');
     progress[page] = 'In progress';
     const n =
       counts[id] ??
@@ -1635,7 +1652,9 @@ app.addEventListener('input', ({ target: t }) => {
       values[t.name] = t.value;
     });
   }
+  if (page === 'farmCca' && selected.has('farmLandSales')) progress.farmLandSales = 'In progress';
   if (t.name || t.id) values[t.name || t.id] = t.type === 'checkbox' ? String(t.checked) : t.value;
+  if (page === 'farmCca' && t.name?.endsWith('.class') && soldBuildings().length) selected.add('farmLandSales');
   if (conditions.length && app.querySelector('[data-condition]')) updateConditions();
   if (t.dataset.confirm || conditions.length) syncConfirmations();
 });

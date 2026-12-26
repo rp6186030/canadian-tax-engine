@@ -81,6 +81,7 @@ function renderContext() {
   for (const file of [
     'preview.js',
     'answers.js',
+    'buildings.js',
     'steps.js',
     'sales.js',
     'claims.js',
@@ -184,7 +185,7 @@ test('the split keeps every reviewed statement and note exactly once, with stabl
   for (const [screen, set] of Object.entries(run('preview.confirmations'))) {
     for (const [key] of Object.entries(set)) {
       if (
-        !/^(t5013|farmLand|rental|saleConditions|death\.|living\.|designationConditions|HOME_SALE|business|selfEmployment|farmCca|agriConditions|lateT4a|PENSION_SPLIT|INVESTMENT_EXPENSES)/.test(
+        !/^(t5013|farmLinked|farmBuilding|farmLand|rental|saleConditions|death\.|living\.|designationConditions|HOME_SALE|business|selfEmployment|farmCca|agriConditions|lateT4a|PENSION_SPLIT|INVESTMENT_EXPENSES)/.test(
           key,
         )
       )
@@ -290,7 +291,10 @@ test('each split property and pension input has a reachable labelled control', (
     [
       'farmCca',
       'Grain farmer',
-      ["counts['farmCca.classes.0.dispositions']=1;values['farmCca.classes.0.class']='8'"],
+      [
+        "counts['farmCca.classes.0.dispositions']=1;values['farmCca.classes.0.class']='8'",
+        "counts.farmLandSales=2;values['farmCca.classes.0.class']='1'",
+      ],
     ],
     [
       'selfEmployment',
@@ -446,4 +450,54 @@ test('T5013 covers every input and only the applicable partnership statements', 
   const sample = run("reset(examples.findIndex(e=>e.path.startsWith('partnership-slip/')));entry()");
   assert(sample.includes('value="-4300.00"'));
   assert(sample.includes('data-confirm="t5013Conditions"'));
+});
+
+test('farm buildings link parcels and ask only the applicable class and acquisition questions', () => {
+  const run = renderContext();
+  run(`reset(examples.findIndex(e=>e.path.startsWith('farm-building/02-')));page='farmCca';
+ const at='farmCca.classes.0', sale=at+'.dispositions.0';`);
+  const html = run('entry()');
+  assert(!html.includes('name="farmCca.classes.0.dispositions.0.landSale"'));
+  assert.equal(run("values[sale+'.landSale']"), '1');
+  assert(html.includes('Add extra land as parcel 2'));
+  assert(html.includes('You only need to do this if part of the land price moves'));
+  assert(
+    html.indexOf('name="farmCca.specialAcquisition"') < html.indexOf('data-answer="farmCca.meetsConditions"'),
+  );
+  assert(run('counts.farmLandSales=2;entry()').includes('name="farmCca.classes.0.dispositions.0.landSale"'));
+  assert(run("buildingApplies('earlier') && movedPrice(0) && !movedPrice(1)"));
+  assert(
+    run(
+      "!buildingApplies('special') && !buildingApplies('limited1') && !buildingApplies('timing1') && !needsClassCost(at)",
+    ),
+  );
+  assert(
+    run(
+      "values[at+'.hasPropertyAtYearEnd']='true';needsClassCost(at)&&buildingApplies('limited1')&&!buildingApplies('limited3')",
+    ),
+  );
+  assert(
+    run(
+      "values[at+'.hasPropertyAtYearEnd']='false';counts[at+'.dispositions']=2;buildingApplies('timing1.2')&&!buildingApplies('timing1.1')&&!buildingApplies('limited1')",
+    ),
+  );
+  assert(run("values['farmCca.specialAcquisition']='true';buildingApplies('limited1')"));
+  assert(run("values[at+'.additions']='50';buildingApplies('timing1.1')"));
+  assert(
+    run(
+      "values[sale+'.proceeds']='70000';!buildingApplies('timing1')&&!buildingApplies('limited1')&&!buildingApplies('earlier')",
+    ),
+  );
+  assert(
+    run(
+      "reset(examples.findIndex(e=>e.path.startsWith('farm-building/01-'))); !buildingApplies('earlier')&&!movedPrice(0)",
+    ),
+  );
+  const parts = run("preview.confirmations.farmCca['farmBuildingChecks.full'].parts");
+  for (const [prefix, rule] of [
+    ['No one connected to me sold', 'earlier'],
+    ['No building in this class', 'limited1'],
+    ['In the 3 years', 'earlier'],
+  ])
+    assert(parts.some(([text, tick, tag]) => text.startsWith(prefix) && tick && tag === 'building:' + rule));
 });
